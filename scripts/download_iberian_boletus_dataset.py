@@ -43,23 +43,41 @@ ALLOWED_LICENSES = "cc0,cc-by,cc-by-nc"
 USER_AGENT = "BoletariaResearchDatasetCurator/1.0 (+https://boletaria.es)"
 
 
-def _http_get_bytes(url: str, params: Optional[Dict[str, Any]] = None, timeout: int = 25) -> Tuple[int, bytes]:
+def _http_get_bytes(
+    url: str,
+    params: Optional[Dict[str, Any]] = None,
+    timeout: int = 45,
+    retries: int = 4,
+) -> Tuple[int, bytes]:
     full_url = f"{url}?{urlencode(params)}" if params else url
     req = Request(full_url, headers={"User-Agent": USER_AGENT})
-    try:
-        with urlopen(req, timeout=timeout) as resp:
-            return int(getattr(resp, "status", 200)), resp.read()
-    except HTTPError as exc:
-        return int(exc.code), b""
-    except URLError as exc:
-        raise RuntimeError(f"Network error fetching {full_url}: {exc}") from exc
+    for attempt in range(max(1, int(retries))):
+        try:
+            with urlopen(req, timeout=timeout) as resp:
+                return int(getattr(resp, "status", 200)), resp.read()
+        except HTTPError as exc:
+            code = int(exc.code)
+            if code == 429 or 500 <= code < 600:
+                wait_s = 12.0 if code == 429 else 2.5 * (2 ** attempt)
+                print(f"  [RETRY] HTTP {code} ({url}); esperando {wait_s:.1f}s...")
+                time.sleep(wait_s)
+                continue
+            return code, b""
+        except (TimeoutError, OSError, URLError) as exc:
+            wait_s = 2.5 * (2 ** attempt)
+            print(f"  [RETRY] Timeout/red ({exc}); reintento {attempt + 1}/{retries} en {wait_s:.1f}s...")
+            time.sleep(wait_s)
+    return 0, b""
 
 
-def _http_get_json(url: str, params: Optional[Dict[str, Any]] = None, timeout: int = 25) -> Tuple[int, Dict[str, Any]]:
-    status, body = _http_get_bytes(url, params=params, timeout=timeout)
+def _http_get_json(url: str, params: Optional[Dict[str, Any]] = None, timeout: int = 45) -> Tuple[int, Dict[str, Any]]:
+    status, body = _http_get_bytes(url, params=params, timeout=timeout, retries=4)
     if status != 200 or not body:
         return status, {}
-    return status, json.loads(body.decode("utf-8"))
+    try:
+        return status, json.loads(body.decode("utf-8"))
+    except ValueError:
+        return status, {}
 
 
 def _resolve_taxon_id(scientific_name: str, cache: Dict[str, int]) -> Optional[int]:
@@ -86,6 +104,64 @@ def _medium_url(raw_url: str) -> str:
     return raw_url.replace("/square.", "/medium.").replace("/small.", "/medium.").replace("/thumb.", "/medium.")
 
 
+def _scan_existing_dir(
+    target_dir: Path,
+    slug: str,
+    taxon_default: str,
+    existing_records: List[Dict[str, Any]],
+) -> List[Dict[str, Any]]:
+    """Recover both manifest-tracked and already-downloaded valid JPEGs from disk."""
+    by_path: Dict[str, Dict[str, Any]] = {}
+    for rec in existing_records:
+        p = Path(rec.get("abs_path") or "")
+        if p.exists() and p.stat().st_size > 0:
+            by_path[str(p.resolve())] = dict(rec)
+
+    if target_dir.exists():
+        for jpg in sorted(target_dir.glob("*.jpg")):
+            resolved = str(jpg.resolve())
+            if jpg.stat().st_size == 0:
+                try:
+                    jpg.unlink()
+                except OSError:
+                    pass
+                continue
+            if resolved in by_path:
+                continue
+            try:
+                with Image.open(jpg) as pil_raw:
+                    pil = pil_raw.convert("RGB")
+                if min(pil.width, pil.height) < 224:
+                    continue
+                dh = compute_dhash(pil)
+            except Exception:
+                try:
+                    jpg.unlink()
+                except OSError:
+                    pass
+                continue
+            parts = jpg.stem.split("_", 1)
+            obs_id = parts[0] if parts else jpg.stem
+            pid = parts[1] if len(parts) > 1 else jpg.stem
+            by_path[resolved] = {
+                "label": slug,
+                "observation_id": obs_id,
+                "photo_id": pid,
+                "taxon_name": taxon_default,
+                "region_pass": "resumed_disk",
+                "place_guess": "",
+                "license": "",
+                "url": "",
+                "width": pil.width,
+                "height": pil.height,
+                "path": str(jpg.relative_to(target_dir.parent.parent)),
+                "abs_path": str(jpg),
+                "dhash": dh,
+            }
+
+    return list(by_path.values())
+
+
 def _fetch_class_photos(
     slug: str,
     taxon_names: List[str],
@@ -97,7 +173,7 @@ def _fetch_class_photos(
     dry_run: bool = False,
 ) -> List[Dict[str, Any]]:
     target_dir.mkdir(parents=True, exist_ok=True)
-    records: List[Dict[str, Any]] = [r for r in existing_records if Path(r["abs_path"]).exists()]
+    records = _scan_existing_dir(target_dir, slug, taxon_names[0], existing_records)
     seen_hashes: List[int] = [int(r["dhash"]) for r in records if r.get("dhash") is not None]
     seen_photo_ids = {str(r["photo_id"]) for r in records if r.get("photo_id")}
 
@@ -187,7 +263,7 @@ def _fetch_class_photos(
                         continue
 
                     try:
-                        img_status, img_bytes = _http_get_bytes(img_url, timeout=20)
+                        img_status, img_bytes = _http_get_bytes(img_url, timeout=30, retries=3)
                         if img_status != 200 or not img_bytes:
                             continue
                         pil = Image.open(BytesIO(img_bytes)).convert("RGB")
@@ -203,7 +279,9 @@ def _fetch_class_photos(
 
                     fname = f"{obs_id}_{pid}.jpg"
                     out_file = target_dir / fname
-                    pil.save(out_file, format="JPEG", quality=92)
+                    tmp_file = target_dir / f".{fname}.tmp"
+                    pil.save(tmp_file, format="JPEG", quality=92)
+                    tmp_file.replace(out_file)
                     seen_hashes.append(dh)
                     seen_photo_ids.add(pid)
                     records.append({
@@ -251,7 +329,27 @@ def main() -> None:
             rec["abs_path"] = str(out_dir / rec["path"])
             prev_by_label.setdefault(rec["label"], []).append(rec)
 
+    def _save_manifest() -> Dict[str, Any]:
+        clean_all = [{k: v for k, v in rec.items() if k != "abs_path"} for rec in all_records]
+        clean_ret = [{k: v for k, v in rec.items() if k != "abs_path"} for rec in retention_records]
+        splits_cur = group_stratified_split(clean_all, train_ratio=0.70, val_ratio=0.15, seed=42)
+        payload_cur = {
+            "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+            "dry_run": args.dry_run,
+            "classes": IBERIAN_CLASSES,
+            "class_summary": class_summary,
+            "taxon_cache": taxon_cache,
+            "split_counts": {k: len(v) for k, v in splits_cur.items()},
+            "splits": splits_cur,
+            "retention_anchor": clean_ret,
+        }
+        tmp_m = manifest_path.with_suffix(".json.tmp")
+        tmp_m.write_text(json.dumps(payload_cur, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp_m.replace(manifest_path)
+        return payload_cur
+
     all_records: List[Dict[str, Any]] = []
+    retention_records: List[Dict[str, Any]] = []
     class_summary: Dict[str, Any] = {}
     for idx, cls_spec in enumerate(IBERIAN_CLASSES):
         slug = cls_spec["slug"]
@@ -274,9 +372,9 @@ def main() -> None:
             "iberia_med_count": iberia_count,
             "unique_observations": len({r["observation_id"] for r in recs}),
         }
+        _save_manifest()
         print(f"    collected {len(recs)} images ({iberia_count} Iberia/Med, {class_summary[slug]['unique_observations']} unique obs)")
 
-    retention_records: List[Dict[str, Any]] = []
     if not args.no_retention:
         prev_ret: Dict[str, List[Dict[str, Any]]] = {}
         for r in prev_manifest.get("retention_anchor", []):
@@ -298,22 +396,9 @@ def main() -> None:
                 dry_run=args.dry_run,
             )
             retention_records.extend(recs)
+            _save_manifest()
 
-    for rec in all_records + retention_records:
-        rec.pop("abs_path", None)
-
-    splits = group_stratified_split(all_records, train_ratio=0.70, val_ratio=0.15, seed=42)
-    payload = {
-        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-        "dry_run": args.dry_run,
-        "classes": IBERIAN_CLASSES,
-        "class_summary": class_summary,
-        "taxon_cache": taxon_cache,
-        "split_counts": {k: len(v) for k, v in splits.items()},
-        "splits": splits,
-        "retention_anchor": retention_records,
-    }
-    manifest_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    payload = _save_manifest()
     print(f"\nManifest saved to {manifest_path}")
     print(f"Split counts: {payload['split_counts']} | Retention anchors: {len(retention_records)}")
 
