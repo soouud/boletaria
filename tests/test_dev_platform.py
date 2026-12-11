@@ -50,7 +50,10 @@ def test_dev_console_ui_and_overview(tmp_path):
     body = r_html.data
     assert b"INTERNAL" in body
     assert b"DEV BRANCH" in body
-    assert b"dev.js" in body
+    assert b"Boletaria" in body
+    assert b"Boletar<em" in body
+    assert b"Boletiaria" not in body
+    assert b"dev.js?v=2" in body
     assert b"Bluelab Pulse Meter" in body
     assert b"Hanna HALO2" in body
     for tab in (b"checkpoints", b"users", b"audit", b"active-learning", b"rainfall", b"deepmind"):
@@ -58,6 +61,8 @@ def test_dev_console_ui_and_overview(tmp_path):
 
     r_js = client.get("/static/dev.js")
     assert r_js.status_code == 200
+    assert b"cartocdn" not in r_js.data
+    assert b"ign.es/wmts/pnoa-ma" in r_js.data
 
     r_ov = client.get("/api/dev/overview")
     assert r_ov.status_code == 200

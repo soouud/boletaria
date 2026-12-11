@@ -252,7 +252,7 @@
   <header class="dev-header">
     <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
       <a class="brand" href="/dev" aria-label="Boletaria consola interna">
-        <span class="brand-title">Bolet<span class="brand-ia"><span class="brand-i">ı<span class="brand-dot"></span></span>a</span>ria</span>
+        <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
       </a>
       <span class="dev-badge" title="Consola interna — no enlazar desde la web pública"><span class="pulse"></span>INTERNAL · DEV BRANCH</span>
       <span class="tiny mono" id="hdrEngine">Boletáculo® …</span>
@@ -407,6 +407,11 @@
         <div class="toolbar">
           <label class="field">Especie<select id="alSpecies"></select></label>
           <label class="field">Fecha<input type="date" id="alDate" /></label>
+          <label class="field">Mapa base<select id="alBasemap">
+            <option value="pnoa" selected>Ortofoto IGN PNOA</option>
+            <option value="opentopo">Topográfico (OpenTopoMap)</option>
+            <option value="ign_base">Mapa Base IGN</option>
+          </select></label>
           <button class="btn primary" id="alRun">Calcular objetivos</button>
         </div>
       </div>
@@ -641,6 +646,6 @@
   <footer class="dev-foot">Boletaria · consola interna de la rama <span class="mono">dev</span> — no indexar, no enlazar desde la web pública.</footer>
   <div id="toast"></div>
   <div class="chart-tip" id="chartTip"></div>
-  <script src="/static/dev.js"></script>
+  <script src="/static/dev.js?v=2"></script>
 </body>
 </html>

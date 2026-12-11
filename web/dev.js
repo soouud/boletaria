@@ -596,8 +596,21 @@
   }
 
   // ==================================================== 4. ACTIVE LEARNING
+  function applyAlBasemap(key) {
+    if (!state.alMap || !state.alMapReady) return;
+    const vis = {
+      "base-pnoa": key === "pnoa" ? "visible" : "none",
+      "base-opentopo": key === "opentopo" ? "visible" : "none",
+      "base-ign": key === "ign_base" ? "visible" : "none",
+    };
+    Object.entries(vis).forEach(([id, v]) => {
+      if (state.alMap.getLayer(id)) state.alMap.setLayoutProperty(id, "visibility", v);
+    });
+  }
+
   function initAlMap() {
     if (state.alMap || typeof maplibregl === "undefined") return;
+    const initBm = ($("#alBasemap") && $("#alBasemap").value) || "pnoa";
     const map = new maplibregl.Map({
       container: "alMap",
       center: [-3.88, 40.82],
@@ -605,17 +618,35 @@
       style: {
         version: 8,
         sources: {
-          basemap: {
+          "pnoa-ortho": {
             type: "raster",
-            tiles: ["https://basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png"],
+            tiles: [
+              "https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
+            ],
             tileSize: 256,
-            attribution: "© OpenStreetMap · © CARTO",
+            attribution: "Ortofoto PNOA © IGN España",
+          },
+          opentopo: {
+            type: "raster",
+            tiles: ["https://tile.opentopomap.org/{z}/{x}/{y}.png"],
+            tileSize: 256,
+            attribution: "© OpenTopoMap (CC-BY-SA)",
+          },
+          "ign-base": {
+            type: "raster",
+            tiles: [
+              "https://www.ign.es/wmts/ign-base?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=IGNBaseTodo&Style=default&Format=image/png&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
+            ],
+            tileSize: 256,
+            attribution: "Cartografía © IGN España",
           },
           zones: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
           targets: { type: "geojson", data: { type: "FeatureCollection", features: [] } },
         },
         layers: [
-          { id: "basemap", type: "raster", source: "basemap" },
+          { id: "base-pnoa", type: "raster", source: "pnoa-ortho", layout: { visibility: initBm === "pnoa" ? "visible" : "none" } },
+          { id: "base-opentopo", type: "raster", source: "opentopo", layout: { visibility: initBm === "opentopo" ? "visible" : "none" } },
+          { id: "base-ign", type: "raster", source: "ign-base", layout: { visibility: initBm === "ign_base" ? "visible" : "none" } },
           {
             id: "zones-fill",
             type: "fill",
@@ -946,6 +977,7 @@
   function bindActiveLearningActions() {
     $("#alRun").addEventListener("click", () => loadActiveLearning());
     $("#alSpecies").addEventListener("change", () => loadActiveLearning());
+    $("#alBasemap")?.addEventListener("change", (e) => applyAlBasemap(e.target.value));
     $("#alMetric").addEventListener("click", (e) => {
       const btn = e.target.closest("button[data-m]");
       if (!btn) return;
