@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Boletaria · Consola interna (dev)</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #0f172a;
+      --card: #1e293b;
+      --card-2: #172033;
+      --border: rgba(148, 163, 184, 0.18);
+      --border-strong: rgba(148, 163, 184, 0.32);
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --head: #FAF9F5;
+      --terra: #C96442;
+      --terra-soft: rgba(201, 100, 66, 0.16);
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+      --sky: #38bdf8;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --serif: "Newsreader", Georgia, serif;
+      --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 14px; line-height: 1.5; }
+    a { color: var(--terra); }
+    h1, h2, h3, h4 { font-family: var(--serif); color: var(--head); font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+    .num, .mono, td.num, input[type=number] { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+    /* ------------------------------------------------------------ header */
+    header.dev-header {
+      position: sticky; top: 0; z-index: 50;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      padding: 12px 28px; background: rgba(11, 18, 32, 0.92); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 14px; text-decoration: none; color: var(--head); }
+    .brand-title { font-family: var(--serif); font-size: 28px; font-weight: 500; letter-spacing: -0.025em; line-height: 1; }
+    .brand-ia { font-weight: 700; font-style: italic; }
+    .brand-i { position: relative; display: inline-block; font-style: italic; }
+    .brand-dot { position: absolute; top: -0.02em; left: 0.28em; width: 0.18em; height: 0.18em; border-radius: 50%; background: var(--terra); }
+    .dev-badge {
+      display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px;
+      font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; color: #fff;
+      background: linear-gradient(90deg, var(--terra), #a24a2c); border: 1px solid rgba(255,255,255,0.18);
+      box-shadow: 0 0 0 3px rgba(201,100,66,0.18);
+    }
+    .dev-badge .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 8px var(--amber); animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .header-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .header-links a {
+      text-decoration: none; color: var(--text); font-size: 13px; font-weight: 500; padding: 7px 13px;
+      border: 1px solid var(--border-strong); border-radius: 8px; background: var(--panel); transition: all .15s;
+    }
+    .header-links a:hover { border-color: var(--terra); color: var(--head); }
+    .header-links a.primary { background: var(--terra); border-color: var(--terra); color: #fff; }
+    .header-links a.primary:hover { filter: brightness(1.08); }
+
+    /* -------------------------------------------------------------- tabs */
+    nav.tabs {
+      display: flex; gap: 4px; padding: 0 28px; background: var(--panel); border-bottom: 1px solid var(--border);
+      overflow-x: auto; position: sticky; top: 61px; z-index: 40;
+    }
+    nav.tabs button {
+      appearance: none; background: transparent; border: none; color: var(--muted); cursor: pointer;
+      font: 500 13.5px var(--sans); padding: 14px 14px 12px; border-bottom: 2px solid transparent; white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    nav.tabs button .tab-idx { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+    nav.tabs button:hover { color: var(--head); }
+    nav.tabs button.active { color: var(--head); border-bottom-color: var(--terra); }
+    nav.tabs button.active .tab-idx { color: var(--terra); }
+
+    main { max-width: 1480px; margin: 0 auto; padding: 26px 28px 80px; }
+    section.tab-panel { display: none; animation: fade .2s ease; }
+    section.tab-panel.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .panel-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; flex-wrap: wrap; }
+    .panel-head h2 { font-size: 30px; }
+    .panel-head p { margin: 4px 0 0; color: var(--muted); max-width: 820px; }
+    .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--terra); margin-bottom: 4px; }
+
+    /* ------------------------------------------------------------- cards */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+    .card + .card, .grid + .card, .card + .grid, .grid + .grid { margin-top: 18px; }
+    .card h3 { font-size: 20px; margin-bottom: 4px; }
+    .card .sub { color: var(--muted); font-size: 12.5px; margin: 0 0 14px; }
+    .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .grid { display: grid; gap: 18px; }
+    .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.cols-al { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+    @media (max-width: 1100px) { .grid.cols-2, .grid.cols-3, .grid.cols-al { grid-template-columns: 1fr; } }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; position: relative; overflow: hidden; }
+    .kpi::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent, var(--terra)); }
+    .kpi .k-label { font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi .k-val { font-family: var(--mono); font-size: 24px; font-weight: 600; color: var(--head); margin-top: 3px; line-height: 1.2; }
+    .kpi .k-val small { font-size: 13px; color: var(--muted); font-weight: 500; }
+    .kpi .k-foot { font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+    .kpi.emerald { --accent: var(--emerald); } .kpi.amber { --accent: var(--amber); } .kpi.red { --accent: var(--red); } .kpi.sky { --accent: var(--sky); }
+
+    /* ------------------------------------------------------------ tables */
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--panel); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 9px 11px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; background: var(--card-2); position: sticky; top: 0; white-space: nowrap; }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover td { background: rgba(148,163,184,0.05); }
+    td.num, th.num { text-align: right; white-space: nowrap; }
+    td .muted, .muted { color: var(--muted); }
+    td .tiny, .tiny { font-size: 11.5px; color: var(--dim); }
+    .empty { padding: 26px; text-align: center; color: var(--dim); font-style: italic; }
+    .scroll-y { max-height: 420px; overflow-y: auto; }
+
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+    .pill.emerald { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.35); }
+    .pill.amber { background: var(--amber-soft); color: #fcd34d; border-color: rgba(251,191,36,0.35); }
+    .pill.red { background: var(--red-soft); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+    .pill.terra { background: var(--terra-soft); color: #f0a184; border-color: rgba(201,100,66,0.4); }
+    .pill.slate { background: rgba(148,163,184,0.12); color: var(--muted); border-color: var(--border-strong); }
+    .pill.sky { background: rgba(56,189,248,0.12); color: #7dd3fc; border-color: rgba(56,189,248,0.35); }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip { font-family: var(--mono); font-size: 11px; padding: 2px 7px; border-radius: 6px; background: rgba(148,163,184,0.1); color: var(--text); border: 1px solid var(--border); white-space: nowrap; }
+    .chip b { color: var(--muted); font-weight: 500; }
+
+    .bar { position: relative; height: 6px; background: rgba(148,163,184,0.16); border-radius: 4px; overflow: hidden; min-width: 70px; margin-top: 4px; }
+    .bar > span { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; }
+
+    /* ------------------------------------------------------------- forms */
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px 14px; }
+    .form-grid .span-2 { grid-column: span 2; }
+    .form-grid .span-all { grid-column: 1 / -1; }
+    label.field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    label.field .opt { text-transform: none; letter-spacing: 0; color: var(--dim); font-weight: 400; }
+    input, select, textarea {
+      background: var(--panel); color: var(--text); border: 1px solid var(--border-strong); border-radius: 8px;
+      padding: 8px 10px; font: 13.5px var(--sans); outline: none; width: 100%;
+    }
+    textarea { font-family: var(--mono); font-size: 12.5px; resize: vertical; min-height: 130px; }
+    input:focus, select:focus, textarea:focus { border-color: var(--terra); box-shadow: 0 0 0 3px rgba(201,100,66,0.18); }
+    input[type=checkbox] { width: auto; accent-color: var(--terra); }
+    .inline-check { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text); text-transform: none; letter-spacing: 0; font-weight: 500; }
+
+    .btn {
+      appearance: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer;
+      padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--panel); color: var(--text);
+      font: 600 13px var(--sans); text-decoration: none; white-space: nowrap; transition: all .15s;
+    }
+    .btn:hover { border-color: var(--terra); color: var(--head); }
+    .btn:disabled { opacity: 0.5; cursor: wait; }
+    .btn.primary { background: var(--terra); border-color: var(--terra); color: #fff; }
+    .btn.primary:hover { filter: brightness(1.08); }
+    .btn.sm { padding: 4px 9px; font-size: 12px; border-radius: 6px; }
+    .btn.ok { border-color: rgba(16,185,129,0.45); color: #6ee7b7; } .btn.ok:hover, .btn.ok.on { background: var(--emerald); color: #04130d; border-color: var(--emerald); }
+    .btn.warn { border-color: rgba(251,191,36,0.45); color: #fcd34d; } .btn.warn:hover, .btn.warn.on { background: var(--amber); color: #1c1402; border-color: var(--amber); }
+    .btn.bad { border-color: rgba(239,68,68,0.45); color: #fca5a5; } .btn.bad:hover, .btn.bad.on { background: var(--red); color: #fff; border-color: var(--red); }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .toolbar { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+    .toolbar label.field { min-width: 170px; }
+    .seg { display: inline-flex; border: 1px solid var(--border-strong); border-radius: 9px; overflow: hidden; background: var(--panel); }
+    .seg button { appearance: none; border: none; background: transparent; color: var(--muted); padding: 7px 13px; font: 600 12.5px var(--sans); cursor: pointer; border-right: 1px solid var(--border); }
+    .seg button:last-child { border-right: none; }
+    .seg button.active { background: var(--terra); color: #fff; }
+    .seg button .cnt { font-family: var(--mono); font-size: 11px; opacity: 0.85; margin-left: 4px; }
+
+    /* ------------------------------------------------------- map & charts */
+    #alMap { height: 470px; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; background: #0a0f1a; }
+    .map-legend { display: flex; align-items: center; gap: 10px; font-size: 11.5px; color: var(--muted); margin-top: 10px; flex-wrap: wrap; }
+    .legend-ramp { width: 160px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #38bdf8, #10b981, #fbbf24, #C96442, #ef4444); }
+    .legend-sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 4px; }
+    .maplibregl-popup-content { background: var(--card) !important; color: var(--text) !important; border: 1px solid var(--border-strong); border-radius: 10px !important; font-size: 12.5px; box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important; }
+    .maplibregl-popup-tip { border-top-color: var(--card) !important; border-bottom-color: var(--card) !important; }
+    .maplibregl-popup-close-button { color: var(--muted); }
+    .chart { width: 100%; }
+    .chart svg { width: 100%; height: auto; display: block; }
+    .chart text { font-family: var(--mono); fill: var(--muted); font-size: 10.5px; }
+    .chart .axis line, .chart .axis path { stroke: rgba(148,163,184,0.25); }
+    .chart .grid-line { stroke: rgba(148,163,184,0.10); }
+    .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .chart-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+    .chart-tip { position: fixed; pointer-events: none; z-index: 100; background: #020617; border: 1px solid var(--border-strong); color: var(--text); padding: 7px 10px; border-radius: 8px; font: 12px var(--mono); box-shadow: 0 8px 24px rgba(0,0,0,0.5); display: none; white-space: pre; }
+
+    .stack { display: flex; height: 18px; border-radius: 5px; overflow: hidden; border: 1px solid var(--border); }
+    .stack > span { display: block; height: 100%; }
+    .stat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .stat { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; }
+    .stat .s-l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat .s-v { font-family: var(--mono); font-size: 18px; color: var(--head); font-weight: 600; }
+    .stat .s-f { font-size: 11.5px; color: var(--dim); }
+
+    /* -------------------------------------------------------- BLE card */
+    .ble-card { border-color: rgba(201,100,66,0.35); background: linear-gradient(180deg, rgba(201,100,66,0.07), transparent 140px), var(--card); }
+    .verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 900px) { .verdict { grid-template-columns: 1fr; } }
+    .verdict > div { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+    .verdict h4 { font-size: 16px; margin-bottom: 6px; }
+    .verdict ul { margin: 0; padding-left: 18px; font-size: 12.8px; color: var(--text); }
+    .verdict li { margin: 4px 0; }
+    .verdict .yes h4 { color: #6ee7b7; } .verdict .no h4 { color: #fca5a5; }
+    .kits { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    @media (max-width: 900px) { .kits { grid-template-columns: 1fr; } }
+    .kit { border-radius: 10px; padding: 14px 16px; border: 1px solid var(--border-strong); background: var(--panel); }
+    .kit.mvp { border-color: rgba(16,185,129,0.45); }
+    .kit.sci { border-color: rgba(201,100,66,0.5); }
+    .kit h4 { font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+    .kit h4 .price { font-family: var(--mono); font-size: 13px; color: var(--amber); }
+    .kit ul { margin: 8px 0 0; padding-left: 18px; font-size: 12.8px; }
+    .kit li { margin: 3px 0; }
+    .ble-table td:first-child { white-space: nowrap; }
+    .note { font-size: 12px; color: var(--dim); margin-top: 10px; }
+
+    /* -------------------------------------------------------- snapshots */
+    details.snap { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 10px; }
+    details.snap[open] { border-color: var(--border-strong); }
+    details.snap summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    details.snap summary::-webkit-details-marker { display: none; }
+    details.snap summary .caret { color: var(--terra); font-family: var(--mono); transition: transform .15s; }
+    details.snap[open] summary .caret { transform: rotate(90deg); }
+    details.snap .snap-body { padding: 0 14px 14px; }
+    .snap-title { font-family: var(--serif); color: var(--head); font-size: 17px; }
+    .snap-meta { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .delta-pos { color: #6ee7b7; } .delta-neg { color: #fca5a5; }
+
+    /* ----------------------------------------------------------- toast */
+    #toast { position: fixed; right: 22px; bottom: 22px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+    .toast { background: #020617; border: 1px solid var(--border-strong); border-left: 3px solid var(--emerald); color: var(--text); padding: 10px 14px; border-radius: 8px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); max-width: 420px; animation: fade .2s; }
+    .toast.err { border-left-color: var(--red); }
+    .loading { color: var(--dim); font-style: italic; padding: 14px 0; }
+    .err-box { background: var(--red-soft); border: 1px solid rgba(239,68,68,0.4); color: #fecaca; padding: 10px 14px; border-radius: 8px; font-size: 13px; }
+    footer.dev-foot { text-align: center; color: var(--dim); font-size: 12px; padding: 24px; border-top: 1px solid var(--border); }
+  </style>
+</head>
+<body>
+  <header class="dev-header">
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <a class="brand" href="/dev" aria-label="Boletaria consola interna">
+        <span class="brand-title">Bolet<span class="brand-ia"><span class="brand-i">ı<span class="brand-dot"></span></span>a</span>ria</span>
+      </a>
+      <span class="dev-badge" title="Consola interna — no enlazar desde la web pública"><span class="pulse"></span>INTERNAL · DEV BRANCH</span>
+      <span class="tiny mono" id="hdrEngine">Boletáculo® …</span>
+    </div>
+    <div class="header-links">
+      <a href="/studio" class="primary">Boletaria Studio ↗</a>
+      <a href="/">Web pública</a>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs" role="tablist">
+    <button data-tab="checkpoints" class="active"><span class="tab-idx">01</span>Checkpoints &amp; Datasets</button>
+    <button data-tab="users"><span class="tab-idx">02</span>Usuarios &amp; Chinchetas</button>
+    <button data-tab="audit"><span class="tab-idx">03</span>Auditoría de Confianza</button>
+    <button data-tab="active-learning"><span class="tab-idx">04</span>Active Learning &amp; Campo</button>
+    <button data-tab="rainfall"><span class="tab-idx">05</span>Histórico de Lluvias</button>
+    <button data-tab="deepmind"><span class="tab-idx">06</span>DeepMind WeatherNext</button>
+  </nav>
+
+  <main>
+    <!-- ================================================== 1. CHECKPOINTS -->
+    <section class="tab-panel active" id="panel-checkpoints">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">01 · Modelos</div>
+          <h2>Checkpoints &amp; Datasets</h2>
+          <p>Linaje de Boletáculo® v0.0 → v0.5 y del modelo de visión FungiTastic, con métricas extraídas de <span class="mono">data/validation/*.json</span> e inventario de datos en disco.</p>
+        </div>
+        <button class="btn" data-reload="checkpoints">↻ Recargar</button>
+      </div>
+      <div class="kpis" id="cpKpis"><div class="loading">Cargando…</div></div>
+      <div class="card">
+        <div class="card-head"><div><h3>Checkpoints de modelo</h3><p class="sub">Estado, familia, artefacto de validación y métricas clave por versión.</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Checkpoint</th><th>Familia</th><th>Estado</th><th>Métricas</th><th>Artefacto</th></tr></thead>
+          <tbody id="cpTable"><tr><td colspan="5" class="loading">Cargando…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Inventario de datasets</h3><p class="sub">Tamaño en disco, nº de ficheros y cobertura espacial/temporal.</p></div><span class="pill slate mono" id="dsTotal">—</span></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Dataset</th><th>Categoría</th><th>Ruta</th><th class="num">Ficheros</th><th class="num">Tamaño (MB)</th><th>Cobertura</th><th>Registros</th></tr></thead>
+          <tbody id="dsTable"><tr><td colspan="7" class="loading">Cargando…</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== 2. USERS -->
+    <section class="tab-panel" id="panel-users">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">02 · Comunidad</div>
+          <h2>Usuarios &amp; Chinchetas Internas</h2>
+          <p>Actividad de cuentas y chinchetas de usuario, más el registro curado de chinchetas del equipo (verificadas en campo, con observaciones de suelo opcionales).</p>
+        </div>
+        <button class="btn" data-reload="users">↻ Recargar</button>
+      </div>
+      <div class="kpis" id="usKpis"><div class="loading">Cargando…</div></div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Nueva chincheta interna</h3>
+          <p class="sub">Solo equipo Boletaria / validadores acreditados. Se usa como etiqueta de alta confianza en Active Learning.</p>
+          <form id="pinForm" autocomplete="off">
+            <div class="form-grid">
+              <label class="field">Zona<select name="zone" id="pfZone"></select></label>
+              <label class="field">Especie<select name="species" id="pfSpecies"></select></label>
+              <label class="field">Latitud<input name="lat" type="number" step="0.00001" min="-90" max="90" required placeholder="40.8712" /></label>
+              <label class="field">Longitud<input name="lon" type="number" step="0.00001" min="-180" max="180" required placeholder="-3.8640" /></label>
+              <label class="field">Fecha<input name="date" type="date" id="pfDate" /></label>
+              <label class="field">Resultado<select name="found"><option value="true">Presencia (encontrada)</option><option value="false">Ausencia controlada</option></select></label>
+              <label class="field">Verificada por<input name="verified_by" value="Equipo Boletaria" /></label>
+              <label class="field">Etiqueta confianza<select name="confidence_tag">
+                <option value="verificada_campo">verificada_campo</option>
+                <option value="validador_acreditado">validador_acreditado</option>
+                <option value="transecto_ausencia">transecto_ausencia</option>
+                <option value="gnss_rtk">gnss_rtk</option>
+                <option value="foto_cv_confirmada">foto_cv_confirmada</option>
+                <option value="objetivo_al_pendiente">objetivo_al_pendiente</option>
+              </select></label>
+              <label class="field">Humedad suelo VWC % <span class="opt">opcional</span><input name="soil_moisture_obs" type="number" step="0.1" min="0" max="100" /></label>
+              <label class="field">Tª suelo °C <span class="opt">opcional</span><input name="soil_temp_obs" type="number" step="0.1" min="-20" max="50" /></label>
+              <label class="field">pH suelo <span class="opt">opcional</span><input name="soil_ph_obs" type="number" step="0.01" min="2" max="11" /></label>
+              <label class="field span-all">Notas <span class="opt">opcional</span><input name="notes" placeholder="Rodal, dosel, equipo usado (p. ej. Bluelab Pulse + HALO2 + GLO 2)…" /></label>
+            </div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button class="btn primary" type="submit">+ Guardar chincheta interna</button>
+              <button class="btn" type="button" id="pfCenter">⌖ Centro de la zona</button>
+              <button class="btn" type="reset">Limpiar</button>
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Cuenta activa</h3>
+          <p class="sub">Perfil local del Studio (almacén JSON de cuentas).</p>
+          <div id="usUser"><div class="loading">Cargando…</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Chinchetas internas del equipo</h3><p class="sub">Registro curado — persistido en <span class="mono">data/dev_internal_pins.json</span>.</p></div><span class="pill terra mono" id="ipCount">0</span></div>
+        <div class="table-wrap scroll-y"><table>
+          <thead><tr><th>ID</th><th>Zona · Especie</th><th>Resultado</th><th>Coordenadas</th><th>Fecha</th><th>Verificación</th><th class="num">VWC %</th><th class="num">Tª suelo</th><th class="num">pH</th><th>Notas</th><th></th></tr></thead>
+          <tbody id="ipTable"><tr><td colspan="11" class="loading">Cargando…</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Chinchetas de usuario</h3><p class="sub">Hallazgos y visitas sin éxito registrados desde el Studio. La auditoría de cada uno está en la pestaña 03.</p></div><span class="pill slate mono" id="upCount">0</span></div>
+        <div class="table-wrap scroll-y"><table>
+          <thead><tr><th>ID</th><th>Especie</th><th>Resultado</th><th class="num">kg</th><th>Coordenadas</th><th>Fecha</th><th>Notas</th><th></th></tr></thead>
+          <tbody id="upTable"><tr><td colspan="8" class="loading">Cargando…</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- ===================================================== 3. AUDIT -->
+    <section class="tab-panel" id="panel-audit">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">03 · Integridad</div>
+          <h2>Auditoría de Confianza</h2>
+          <p>Cada chincheta de usuario se re-evalúa con Boletáculo® (hábitat estático, fructificación dinámica), tiempo de marcha Tobler desde el parking más cercano y el clasificador anticorrupción. Decide en un clic.</p>
+        </div>
+        <div class="toolbar">
+          <label class="field">Revisor<input id="auReviewer" value="dev-team" /></label>
+          <button class="btn" data-reload="audit">↻ Recargar</button>
+        </div>
+      </div>
+      <div class="kpis" id="auKpis"><div class="loading">Cargando…</div></div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Chinchetas auditadas</h3><p class="sub">Bandas: <span class="pill emerald">confiable</span> &lt;15 % · <span class="pill amber">revision</span> 15–45 % · <span class="pill red">cuarentena</span> &gt;45 % prob. corrupción.</p></div>
+          <div class="seg" id="auFilter">
+            <button data-f="all" class="active">Todas<span class="cnt" id="auCntAll"></span></button>
+            <button data-f="ooc">Fuera de confianza<span class="cnt" id="auCntOoc"></span></button>
+            <button data-f="pending">Pendientes<span class="cnt" id="auCntPend"></span></button>
+          </div>
+        </div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>ID</th><th>Especie · Fecha</th><th>Zona · Coord.</th><th class="num">P(corrupción)</th><th>Banda</th><th class="num">Hábitat estático</th><th class="num">Idoneidad final</th><th>Factor limitante</th><th>Acceso</th><th>Motivos</th><th>Decisión</th><th>Acciones</th></tr></thead>
+          <tbody id="auTable"><tr><td colspan="12" class="loading">Cargando…</td></tr></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- =========================================== 4. ACTIVE LEARNING -->
+    <section class="tab-panel" id="panel-active-learning">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">04 · Muestreo dirigido</div>
+          <h2>Active Learning &amp; Campo</h2>
+          <p>Bloques de 500 m priorizados por adquisición híbrida <span class="mono">0,50·incert. frontera + 0,35·hábitat·dispersión + 0,15·accesibilidad</span>. Promueve objetivos a chinchetas internas antes de la salida de campo.</p>
+        </div>
+        <div class="toolbar">
+          <label class="field">Especie<select id="alSpecies"></select></label>
+          <label class="field">Fecha<input type="date" id="alDate" /></label>
+          <button class="btn primary" id="alRun">Calcular objetivos</button>
+        </div>
+      </div>
+      <div class="grid cols-al">
+        <div class="card">
+          <div class="card-head"><div><h3>Mapa de objetivos prioritarios</h3><p class="sub">Contornos de zonas modeladas + objetivos coloreados por <span class="mono">acquisition_score</span>.</p></div><span class="pill slate mono" id="alMeta">—</span></div>
+          <div id="alMap"></div>
+          <div class="map-legend">
+            <span>acquisition_score</span><span class="mono">0</span><span class="legend-ramp"></span><span class="mono">100</span>
+            <span style="margin-left:12px;"><span class="legend-sw" style="background:#10b981"></span>zona activa</span>
+            <span><span class="legend-sw" style="background:#94a3b8"></span>zona planificada</span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Resumen por zona</h3>
+          <p class="sub">Bloques candidatos y cobertura de etiquetas cercanas (≤1,5 km).</p>
+          <div id="alZones"><div class="loading">Cargando…</div></div>
+          <h3 style="margin-top:18px;">Descomposición de incertidumbre (σ de S)</h3>
+          <p class="sub">Estudio A1 v0.5 — cuota de varianza por fuente.</p>
+          <div id="alVar"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Ranking de objetivos de muestreo</h3><p class="sub">Top 16 bloques. Clic en la fila para centrar el mapa.</p></div></div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>#</th><th>Zona</th><th class="num">Score</th><th class="num">Idoneidad</th><th class="num">Hábitat</th><th class="num">Incert.</th><th class="num">Pines ≤1,5 km</th><th class="num">Cota</th><th>Acceso</th><th>Acciones</th></tr></thead>
+          <tbody id="alTable"><tr><td colspan="10" class="loading">Pulsa «Calcular objetivos».</td></tr></tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Curva de aprendizaje (Estudio A2 · 91 citas GBIF reales, 30 semillas)</h3><p class="sub" id="alProtocol">—</p></div>
+          <div class="seg" id="alMetric">
+            <button data-m="coupled_roc_auc" class="active">AUC acoplado</button>
+            <button data-m="spatial_roc_auc">AUC espacial</button>
+            <button data-m="balanced_brier_score">Brier</button>
+            <button data-m="fn_rate_pct">FN %</button>
+          </div>
+        </div>
+        <div class="chart" id="alCurve"></div>
+        <div class="chart-legend" id="alCurveLegend"></div>
+      </div>
+
+      <!-- BLE hardware protocol: verified by field-researcher (board #59) -->
+      <div class="card ble-card">
+        <div class="card-head">
+          <div>
+            <div class="eyebrow">Protocolo de campo · verificado</div>
+            <h3>Protocolo Hardware BLE de Campo</h3>
+            <p class="sub">Equipo portátil Bluetooth/móvil para calibrar Boletáculo® en Sierra de Guadarrama y Sierra Norte. Modelos, compatibilidad BLE y precios verificados (dic. 2026).</p>
+          </div>
+          <span class="pill terra">Solo validadores acreditados</span>
+        </div>
+        <div class="verdict">
+          <div class="yes">
+            <h4>✓ Lo que SÍ mejora el muestreo móvil/BLE</h4>
+            <ul>
+              <li><b>Refinamiento espacial &gt;350 m y bordes de rodal:</b> el kernel Bayesiano local reduce σ<sub>H</sub> un <span class="mono">34,2 %</span> (<span class="mono">0,1437 → 0,0945</span>) y sube el AUC espacial no visto <span class="mono">0,702 → 0,746</span>; el AL híbrido ahorra <span class="mono">30,9–33,3 %</span> de etiquetas. GNSS multibanda corrige el error monobanda bajo dosel (8–22 m) a ~1,5 m (SBAS) o cm (RTK).</li>
+              <li><b>Calibración in situ de sesgos ERA5-Land</b> (<span class="mono">downscale.py</span>): VWC puntual 5–10 cm y T<sub>suelo</sub> corrigen el ajuste por <span class="mono">twi_norm</span>, drenaje arenoso y amortiguación por FCC (<span class="mono">1 − 0,65·FCC</span>).</li>
+              <li><b>pH edáfico real</b> (<span class="mono">ph_score</span>, corte duro ≤0,01): microtransiciones silíceas/calizas no resueltas en litología 1:50.000.</li>
+              <li><b>Microclima de sotobosque:</b> viento real a 1 m contrasta <span class="mono">effective_wind_kmh</span> y la penalización por viento desecante (&gt;18 km/h).</li>
+              <li><b>Sesgo de accesibilidad y ausencias controladas:</b> GBIF sesgado <span class="mono">8,99×</span> a &lt;15 min de parking; ausencias solo válidas con transectos estandarizados (tiempo/área + presión recolectora previa).</li>
+            </ul>
+          </div>
+          <div class="no">
+            <h4>✗ Lo que el equipo puntual NO puede sustituir</h4>
+            <ul>
+              <li><b>Memoria hídrica antecedente</b> (<span class="mono">api_mm</span> 25 d y pulso fenológico 8–22 d): una sonda mide el estado de hoy, no la lluvia acumulada. Siguen siendo imprescindibles AEMET/SAIH + ERA5/WeatherNext 3 (o loggers enterrados semanas antes, tras su tiempo de asentamiento).</li>
+              <li><b>Detección imperfecta</b> (p<sub>det</sub> &lt; 1) <b>y latencia micelial:</b> ningún sensor BLE detecta primordios hipogeos ni setas recolectadas horas antes (crowding). No encontrar ≠ ausencia.</li>
+              <li>Nunca crowdsourcing abierto de ausencias: solo equipo / validadores.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="table-wrap"><table class="ble-table">
+          <thead><tr><th>Categoría</th><th>Modelo exacto</th><th>BLE / App</th><th class="num">Precio aprox.</th><th>Qué corrobora en Boletáculo®</th></tr></thead>
+          <tbody>
+            <tr><td><span class="pill sky">Suelo VWC+Tª · puntual</span></td><td><b>Bluelab Pulse Meter</b></td><td>BLE 4.0+ · Bluelab Pulse (Android 5.1+ / iOS 12.1+)</td><td class="num">320–350 €</td><td>Spot &lt;10 s: VWC 5–70 % + Tª 5–40 °C + EC; varillas 200 mm (no enterrable).</td></tr>
+            <tr><td><span class="pill sky">Suelo VWC+Tª · científico</span></td><td><b>METER TEROS 12 + ZSC</b></td><td>BLE vía adaptador ZSC · ZENTRA Utility Mobile</td><td class="num">630–700 €</td><td>FDR 70 MHz alta precisión (1.010 mL de influencia): VWC + Tª + EC en transectos.</td></tr>
+            <tr><td><span class="pill sky">Suelo VWC+Tª · TDR</span></td><td><b>FieldScout TDR 150</b></td><td>BLE + GPS integrado · FieldScout Mobile</td><td class="num">1.300–1.400 €</td><td>Referencia TDR georreferenciada para validar <span class="mono">soil_moisture</span> y <span class="mono">twi_norm</span>.</td></tr>
+            <tr><td><span class="pill amber">Suelo · logger fijo</span></td><td><b>Onset HOBO MX2307</b></td><td>BLE (≤30 m) · HOBOconnect</td><td class="num">450–660 €</td><td><b>Requiere entierro</b> (días/semanas de asentamiento): serie VWC ±0,031 + Tª ±0,2 °C en parcelas fijas.</td></tr>
+            <tr><td><span class="pill emerald">pH suelo directo</span></td><td><b>Hanna HALO2 (HI9810302)</b></td><td>BLE 5.0 · Hanna Lab App (Android 6+ / iOS 12+)</td><td class="num">175–210 €</td><td>Electrodo cónico en suelo/slurry (±0,05 pH, IP65): valida <span class="mono">soil_ph</span> y bordes calizos.</td></tr>
+            <tr><td><span class="pill terra">GNSS · básico</span></td><td><b>Garmin GLO 2</b></td><td>BLE · iOS nativo / Android Mock Location (10 Hz)</td><td class="num">120–162 €</td><td>GPS+GLONASS monobanda (~3 m abierto; &gt;10 m bajo dosel cerrado).</td></tr>
+            <tr><td><span class="pill terra">GNSS · GIS/RTK</span></td><td><b>Bad Elf Flex Mini</b></td><td>BLE · Bad Elf Flex, QField/ArcGIS (Mock Location)</td><td class="num">~649 € / ~$1.500 RTK</td><td>L1/L5 SBAS (~1,5 m bajo arbolado) o RTK NTRIP (1–2 cm): pines &gt;350 m precisos.</td></tr>
+            <tr><td><span class="pill terra">GNSS · RTK abierto</span></td><td><b>SparkFun RTK Express (ZED-F9P)</b></td><td>BLE/BT NMEA · QField / SW Maps</td><td class="num">850–1.200 € kit</td><td>Doble banda L1/L2 (10–14 mm con NTRIP): mejor precisión/precio bajo pino/rebollo.</td></tr>
+            <tr><td><span class="pill terra">GNSS · topográfico</span></td><td><b>Emlid Reach RX / RX2</b></td><td>BLE (iOS MFi / Android) · Emlid Flow</td><td class="num">1.749–2.119 €</td><td>Rover RTK multibanda IP68 (7 mm + 1 ppm) para parcelas permanentes.</td></tr>
+            <tr><td><span class="pill slate">Microclima · HR+Tª</span></td><td><b>Govee H5075</b> / <b>Kestrel DROP D2</b></td><td>BLE · Govee / Kestrel LiNK</td><td class="num">14–20 € / 100–120 €</td><td>Solo Tª + HR del aire en sotobosque (déficit de presión de vapor).</td></tr>
+            <tr><td><span class="pill slate">Microclima · +viento</span></td><td><b>WeatherFlow WEATHERmeter</b> / <b>Skywatch BL</b></td><td>BLE · app móvil</td><td class="num">95–110 € / 160–220 €</td><td>Viento puntual + Tª + HR a altura de sotobosque: valida <span class="mono">effective_wind_kmh</span>.</td></tr>
+            <tr><td><span class="pill slate">Microclima · pro</span></td><td><b>Kestrel 5500 LiNK</b></td><td>BLE LiNK · Kestrel LiNK</td><td class="num">410–460 €</td><td>Estación de bolsillo IP67 (viento, dirección, Tª, HR, rocío, 10k registros) para transectos.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="kits">
+          <div class="kit mvp">
+            <h4>Kit MVP · Validación rápida <span class="price">~740–840 €</span></h4>
+            <ul>
+              <li><b>Bluelab Pulse Meter</b> — VWC + Tª instantánea (320–350 €)</li>
+              <li><b>Hanna HALO2 HI9810302</b> — pH directo (175–210 €)</li>
+              <li><b>WeatherFlow WEATHERmeter</b> — viento + HR + Tª (95–110 €)</li>
+              <li><b>Garmin GLO 2</b> (120–162 €) — o móvil dual-frequency L1/L5, asumiendo ~5–12 m bajo dosel</li>
+            </ul>
+            <p class="note">Primeras campañas de validadores en las 4 comarcas.</p>
+          </div>
+          <div class="kit sci">
+            <h4>Kit Validación Científica <span class="price">~1.900–2.450 €</span></h4>
+            <ul>
+              <li><b>METER TEROS 12 + ZSC</b> — VWC/Tª FDR (630–700 €)</li>
+              <li><b>Hanna HALO2 HI9810302</b> — pH (175–210 €)</li>
+              <li><b>Bad Elf Flex Mini</b> o <b>SparkFun RTK ZED-F9P</b> — GNSS L1/L5 o RTK (650–1.200 €)</li>
+              <li><b>Kestrel 5500 LiNK</b> — microclima de sotobosque (410–460 €)</li>
+              <li><i>Opcional:</i> 2–4 × <b>Onset HOBO MX2307</b> (450–660 €/ud) enterrados ≥2 semanas antes del otoño para calibrar <span class="mono">soil_temp_c</span> / <span class="mono">soil_moisture</span> frente a ERA5 / WeatherNext 3.</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note">Descartados para calibración científica: sensores domésticos tipo Xiaomi Flower Care (~15–20 €) — sin VWC calibrado en suelos forestales. Registra las lecturas en los campos opcionales <span class="mono">soil_moisture_obs</span>, <span class="mono">soil_temp_obs</span> y <span class="mono">soil_ph_obs</span> de cada chincheta interna.</p>
+      </div>
+    </section>
+
+    <!-- =================================================== 5. RAINFALL -->
+    <section class="tab-panel" id="panel-rainfall">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">05 · Clima observado</div>
+          <h2>Histórico de Lluvias</h2>
+          <p>Series diarias AEMET 2010–2026 de las estaciones de referencia por zona: precipitación anual y otoñal (Sep–Nov), climatología mensual y vista diaria del año elegido.</p>
+        </div>
+        <div class="toolbar">
+          <label class="field">Zona<select id="rfZone">
+            <option value="all">Todas (media 4 estaciones)</option>
+            <option value="guadarrama_lozoya">Valle del Lozoya (Rascafría)</option>
+            <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
+            <option value="sierra_rincon">Sierra del Rincón (Buitrago)</option>
+            <option value="sierra_oeste">Sierra Oeste (Robledo)</option>
+          </select></label>
+          <label class="field">Año<select id="rfYear"><option value="">Último</option></select></label>
+          <a class="btn primary" id="rfCsv" href="/api/dev/rainfall-history.csv?zone=all" download>⬇ Descargar CSV</a>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Estaciones AEMET</h3>
+        <p class="sub">Cobertura de los ficheros en <span class="mono">data/weather_cache/aemet_historical</span>.</p>
+        <div id="rfStations" class="chips"></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Precipitación anual vs otoñal (Sep–Nov)</h3><p class="sub">mm acumulados por año. El año seleccionado se resalta.</p></div></div>
+        <div class="chart" id="rfAnnual"><div class="loading">Cargando…</div></div>
+        <div class="chart-legend"><span><i style="background:#334155"></i>Anual</span><span><i style="background:#C96442"></i>Otoño (Sep–Nov)</span><span><i style="background:#fbbf24"></i>Media otoñal</span></div>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Climatología mensual</h3>
+          <p class="sub">Precipitación media mensual (mm) y temperatura media 2 m (°C).</p>
+          <div class="chart" id="rfMonthly"></div>
+          <div class="chart-legend"><span><i style="background:#38bdf8"></i>Precipitación (mm)</span><span><i style="background:#fbbf24"></i>Temperatura (°C)</span></div>
+        </div>
+        <div class="card">
+          <h3>Resumen <span id="rfSelLabel" class="mono" style="font-size:15px;color:var(--terra)"></span></h3>
+          <p class="sub">Estadísticos del periodo y anomalía del año seleccionado.</p>
+          <div class="stat-list" id="rfStats"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div><h3>Serie diaria <span id="rfDailyLabel" class="mono" style="font-size:15px;color:var(--terra)"></span></h3><p class="sub">Precipitación diaria del año seleccionado y vista previa tabular.</p></div>
+          <label class="inline-check"><input type="checkbox" id="rfOnlyWet" /> Solo días con lluvia ≥1 mm</label>
+        </div>
+        <div class="chart" id="rfDailyChart"></div>
+        <div class="table-wrap scroll-y" style="margin-top:12px;"><table>
+          <thead><tr><th>Fecha</th><th class="num">Precip. (mm)</th><th class="num">Tª 2 m (°C)</th><th class="num">Viento (km/h)</th><th></th></tr></thead>
+          <tbody id="rfDaily"></tbody>
+        </table></div>
+      </div>
+    </section>
+
+    <!-- =================================================== 6. DEEPMIND -->
+    <section class="tab-panel" id="panel-deepmind">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow">06 · Pronóstico IA</div>
+          <h2>DeepMind WeatherNext Archive</h2>
+          <p>Archivo de snapshots de pronóstico (WeatherNext 3 / 2 / GenCast) con la idoneidad Boletáculo® resultante, comparado a posteriori con lo observado por AEMET.</p>
+        </div>
+        <button class="btn" data-reload="deepmind">↻ Recargar</button>
+      </div>
+      <div class="grid cols-2">
+        <div class="card">
+          <h3>Capturar snapshot actual</h3>
+          <p class="sub">Ejecuta <span class="mono">forecast_evolution</span> de la zona y guarda la serie + comparación con climatología AEMET.</p>
+          <form id="capForm" autocomplete="off">
+            <div class="form-grid">
+              <label class="field">Zona<select name="zone" class="zone-select"></select></label>
+              <label class="field">Especie<select name="species" class="species-select"></select></label>
+              <label class="field">Modelo<select name="model_name" class="model-select"></select></label>
+              <label class="field">Fecha inicio<input name="date" type="date" class="today-date" /></label>
+              <label class="field">Días<input name="days" type="number" min="1" max="14" value="10" /></label>
+              <label class="field" style="justify-content:flex-end;"><span class="inline-check"><input type="checkbox" name="live" /> Meteo en vivo</span></label>
+              <label class="field span-all">Notas<input name="notes" placeholder="Contexto: DANA prevista, frente atlántico…" /></label>
+            </div>
+            <div class="btn-row" style="margin-top:14px;"><button class="btn primary" type="submit">⦿ Capturar snapshot actual</button></div>
+          </form>
+        </div>
+        <div class="card">
+          <h3>Snapshot manual (JSON / tabular)</h3>
+          <p class="sub">Pega un array JSON de días o filas <span class="mono">fecha, precip_mm, temp_2m_c, spread_mm, suitability_pct</span> (coma, punto y coma o tabulador).</p>
+          <form id="manForm" autocomplete="off">
+            <div class="form-grid">
+              <label class="field">Modelo<select name="model_name" class="model-select"></select></label>
+              <label class="field">Zona<select name="zone_id" class="zone-select"></select></label>
+              <label class="field">Especie<select name="species" class="species-select"></select></label>
+              <label class="field">Fecha init<input name="init_date" type="date" class="today-date" /></label>
+              <label class="field span-all">Días<textarea name="days" id="manDays" placeholder="date,precip_mm,temp_2m_c,spread_mm,suitability_pct&#10;2026-10-14,6.2,11.4,1.1,38&#10;2026-10-15,12.8,10.1,2.3,44"></textarea></label>
+              <label class="field span-all">Notas<input name="notes" /></label>
+            </div>
+            <div class="btn-row" style="margin-top:14px;">
+              <button class="btn primary" type="submit">+ Archivar snapshot manual</button>
+              <button class="btn" type="button" id="manExample">Rellenar ejemplo</button>
+              <span class="tiny" id="manPreview"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h3>Snapshots archivados</h3><p class="sub">Despliega para ver la serie diaria. Δ = pronóstico − observado AEMET (cuando ya existe la observación).</p></div><span class="pill terra mono" id="dmCount">0</span></div>
+        <div id="dmList"><div class="loading">Cargando…</div></div>
+      </div>
+      <div class="card">
+        <h3>WeatherNext vs AEMET / ERA5 · sensibilidad climática</h3>
+        <p class="sub">Estudios v0.4 (sensibilidad a la fuente meteorológica) y v0.5 A1-c (ensemble aleatorio M=30).</p>
+        <div id="dmClimate"><div class="loading">Cargando…</div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="dev-foot">Boletaria · consola interna de la rama <span class="mono">dev</span> — no indexar, no enlazar desde la web pública.</footer>
+  <div id="toast"></div>
+  <div class="chart-tip" id="chartTip"></div>
+  <script src="/static/dev.js"></script>
+</body>
+</html>

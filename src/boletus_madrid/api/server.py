@@ -11,6 +11,18 @@ from flask import Flask, Response, jsonify, request, send_from_directory
 from ..account import AccountStore
 from ..account.store import VALID_SPECIES, VALID_ZONES
 from ..config import PROJECT_ROOT
+from ..dev import (
+    DevPlatformStore,
+    build_active_learning,
+    build_deepmind_forecasts_payload,
+    build_overview,
+    build_pin_audit,
+    build_rainfall_history,
+    build_users_and_pins,
+    capture_deepmind_snapshot,
+    create_manual_deepmind_snapshot,
+    rainfall_history_to_csv,
+)
 from ..geo.crs import utm30n_to_wgs84
 from ..model.engine import BoletusEngine, MultiZoneEngine
 from ..model.findings import FindingsStore
@@ -37,6 +49,7 @@ def create_app(
     findings_store: Optional[FindingsStore] = None,
     account_store: Optional[AccountStore] = None,
     account_path: Optional[Path] = None,
+    dev_store: Optional[DevPlatformStore] = None,
 ) -> Flask:
     web_dir = PROJECT_ROOT / "web"
     app = Flask(__name__, static_folder=str(web_dir), static_url_path="/static")
@@ -54,6 +67,7 @@ def create_app(
         except Exception:
             eng = BoletusEngine(findings_store=store)
     acc_store = account_store or AccountStore(account_path=account_path)
+    d_store = dev_store or DevPlatformStore()
 
     @app.route("/", methods=["GET"])
     def index():
@@ -808,5 +822,160 @@ def create_app(
             )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
+
+    # ------------------------------------------------------------------ /dev
+    @app.route("/dev", methods=["GET"])
+    def dev_console():
+        return send_from_directory(str(web_dir), "dev.html")
+
+    @app.route("/api/dev/overview", methods=["GET"])
+    def dev_overview():
+        return jsonify(build_overview(d_store.data_dir))
+
+    @app.route("/api/dev/users-pins", methods=["GET"])
+    def dev_users_pins():
+        return jsonify(build_users_and_pins(acc_store, store, d_store))
+
+    @app.route("/api/dev/internal-pins", methods=["POST"])
+    def dev_add_internal_pin():
+        payload = request.get_json(silent=True) or {}
+        if "lon" not in payload or "lat" not in payload:
+            return jsonify({"error": "Parameters 'lon' and 'lat' are required."}), 400
+        try:
+            created = d_store.add_internal_pin(
+                species=payload.get("species", "edulis"),
+                lon=payload["lon"],
+                lat=payload["lat"],
+                target_date=payload.get("date"),
+                zone=payload.get("zone") or payload.get("zone_id"),
+                found=bool(payload.get("found", True)),
+                verified_by=payload.get("verified_by", "Equipo Boletaria"),
+                confidence_tag=payload.get("confidence_tag", "verificada_campo"),
+                soil_moisture_obs=payload.get("soil_moisture_obs"),
+                soil_temp_obs=payload.get("soil_temp_obs"),
+                soil_ph_obs=payload.get("soil_ph_obs"),
+                notes=payload.get("notes", ""),
+            )
+            return jsonify({"pin": created, "internal_pins": d_store.list_internal_pins()}), 201
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/dev/internal-pins/<pin_id>", methods=["DELETE"])
+    def dev_delete_internal_pin(pin_id: str):
+        if not d_store.delete_internal_pin(pin_id):
+            return jsonify({"error": "Chincheta interna no encontrada."}), 404
+        return jsonify({"deleted": True, "id": pin_id, "internal_pins": d_store.list_internal_pins()})
+
+    @app.route("/api/dev/pin-audit", methods=["GET"])
+    def dev_pin_audit():
+        return jsonify(build_pin_audit(eng, store, d_store))
+
+    @app.route("/api/dev/pin-audit/<int:finding_id>/decision", methods=["POST"])
+    def dev_pin_audit_decision(finding_id: int):
+        if not any(int(f["id"]) == finding_id for f in store.list_findings()):
+            return jsonify({"error": "Hallazgo no encontrado."}), 404
+        payload = request.get_json(silent=True) or {}
+        try:
+            rec = d_store.set_pin_decision(
+                finding_id=finding_id,
+                decision=payload.get("decision", ""),
+                reviewer=payload.get("reviewer", "dev-team"),
+                note=payload.get("note", ""),
+            )
+            return jsonify({"decision": rec, "summary": build_pin_audit(eng, store, d_store)["summary"]})
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/dev/active-learning", methods=["GET"])
+    def dev_active_learning():
+        species = request.args.get("species", "edulis")
+        target_date = request.args.get("date") or None
+        try:
+            return jsonify(build_active_learning(eng, store, d_store, species=species, target_date=target_date))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/dev/rainfall-history", methods=["GET"])
+    def dev_rainfall_history():
+        zone = request.args.get("zone", "all")
+        raw_year = request.args.get("year")
+        year_int: Optional[int] = None
+        if raw_year not in (None, ""):
+            try:
+                year_int = int(raw_year)
+            except ValueError:
+                return jsonify({"error": "El parámetro 'year' debe ser entero."}), 400
+        try:
+            return jsonify(build_rainfall_history(d_store.data_dir, zone_id=zone, year=year_int))
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/dev/rainfall-history.csv", methods=["GET"])
+    def dev_rainfall_history_csv():
+        zone = request.args.get("zone", "all")
+        raw_year = request.args.get("year")
+        year_int: Optional[int] = None
+        if raw_year not in (None, ""):
+            try:
+                year_int = int(raw_year)
+            except ValueError:
+                return jsonify({"error": "El parámetro 'year' debe ser entero."}), 400
+        try:
+            hist = build_rainfall_history(d_store.data_dir, zone_id=zone, year=year_int)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        csv_text = rainfall_history_to_csv(hist)
+        sel_yr = hist.get("selected_year") or "all"
+        return Response(
+            csv_text,
+            mimetype="text/csv; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="boletaria_aemet_{zone}_{sel_yr}.csv"',
+                "Cache-Control": "no-store",
+            },
+        )
+
+    @app.route("/api/dev/deepmind-forecasts", methods=["GET"])
+    def dev_deepmind_forecasts():
+        return jsonify(build_deepmind_forecasts_payload(d_store))
+
+    @app.route("/api/dev/deepmind-forecasts/snapshot", methods=["POST"])
+    def dev_deepmind_snapshot():
+        payload = request.get_json(silent=True) or {}
+        mode = str(payload.get("mode") or "capture").strip().lower()
+        try:
+            if mode == "capture":
+                created = capture_deepmind_snapshot(
+                    eng=eng,
+                    dev_store=d_store,
+                    zone_id=str(payload.get("zone") or payload.get("zone_id") or "guadarrama_lozoya"),
+                    species=str(payload.get("species") or "edulis"),
+                    model_name=str(payload.get("model_name") or "WeatherNext 3"),
+                    base_date=payload.get("date") or payload.get("init_date"),
+                    days=int(payload.get("days", 10)),
+                    use_live=bool(payload.get("live", False)),
+                    notes=str(payload.get("notes") or ""),
+                )
+            elif mode == "manual":
+                created = create_manual_deepmind_snapshot(
+                    dev_store=d_store,
+                    model_name=str(payload.get("model_name") or "WeatherNext 3"),
+                    zone_id=str(payload.get("zone_id") or payload.get("zone") or "guadarrama_lozoya"),
+                    species=str(payload.get("species") or "edulis"),
+                    init_date=str(payload.get("init_date") or payload.get("date") or date.today().isoformat()),
+                    days=payload.get("days") or [],
+                    notes=str(payload.get("notes") or ""),
+                )
+            else:
+                return jsonify({"error": f"Unknown mode '{mode}'. Use 'capture' or 'manual'."}), 400
+            return jsonify({"snapshot": created}), 201
+        except (ValueError, TypeError) as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/dev/deepmind-forecasts/<snap_id>", methods=["DELETE"])
+    def dev_delete_deepmind_snapshot(snap_id: str):
+        if not d_store.delete_deepmind_snapshot(snap_id):
+            return jsonify({"error": "Snapshot no encontrado."}), 404
+        return jsonify({"deleted": True, "id": snap_id})
 
     return app
