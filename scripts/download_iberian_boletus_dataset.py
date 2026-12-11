@@ -17,8 +17,10 @@ from pathlib import Path
 import sys
 import time
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode
+from urllib.request import Request, urlopen
 from PIL import Image
-import requests
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT / "src") not in sys.path:
@@ -41,16 +43,36 @@ ALLOWED_LICENSES = "cc0,cc-by,cc-by-nc"
 USER_AGENT = "BoletariaResearchDatasetCurator/1.0 (+https://boletaria.es)"
 
 
-def _resolve_taxon_id(session: requests.Session, scientific_name: str, cache: Dict[str, int]) -> Optional[int]:
+def _http_get_bytes(url: str, params: Optional[Dict[str, Any]] = None, timeout: int = 25) -> Tuple[int, bytes]:
+    full_url = f"{url}?{urlencode(params)}" if params else url
+    req = Request(full_url, headers={"User-Agent": USER_AGENT})
+    try:
+        with urlopen(req, timeout=timeout) as resp:
+            return int(getattr(resp, "status", 200)), resp.read()
+    except HTTPError as exc:
+        return int(exc.code), b""
+    except URLError as exc:
+        raise RuntimeError(f"Network error fetching {full_url}: {exc}") from exc
+
+
+def _http_get_json(url: str, params: Optional[Dict[str, Any]] = None, timeout: int = 25) -> Tuple[int, Dict[str, Any]]:
+    status, body = _http_get_bytes(url, params=params, timeout=timeout)
+    if status != 200 or not body:
+        return status, {}
+    return status, json.loads(body.decode("utf-8"))
+
+
+def _resolve_taxon_id(scientific_name: str, cache: Dict[str, int]) -> Optional[int]:
     if scientific_name in cache:
         return cache[scientific_name]
-    resp = session.get(
+    status, payload = _http_get_json(
         INAT_TAXA_URL,
         params={"q": scientific_name, "rank": "species", "per_page": 10},
         timeout=20,
     )
-    resp.raise_for_status()
-    results = resp.json().get("results") or []
+    if status != 200:
+        return None
+    results = payload.get("results") or []
     exact = next((t for t in results if str(t.get("name", "")).lower() == scientific_name.lower()), None)
     picked = exact or (results[0] if results else None)
     if picked and picked.get("id"):
@@ -65,7 +87,6 @@ def _medium_url(raw_url: str) -> str:
 
 
 def _fetch_class_photos(
-    session: requests.Session,
     slug: str,
     taxon_names: List[str],
     taxon_cache: Dict[str, int],
@@ -85,7 +106,7 @@ def _fetch_class_photos(
 
     taxon_ids: List[int] = []
     for name in taxon_names:
-        tid = _resolve_taxon_id(session, name, taxon_cache)
+        tid = _resolve_taxon_id(name, taxon_cache)
         if tid:
             taxon_ids.append(tid)
         time.sleep(0.15)
@@ -118,13 +139,15 @@ def _fetch_class_photos(
             if place_ids:
                 params["place_id"] = place_ids
 
-            resp = session.get(INAT_OBS_URL, params=params, timeout=25)
-            if resp.status_code == 429:
+            status, payload_obs = _http_get_json(INAT_OBS_URL, params=params, timeout=25)
+            if status == 429:
                 print("  [RATE] iNaturalist 429; sleeping 10s...")
                 time.sleep(10.0)
                 continue
-            resp.raise_for_status()
-            obs_list = resp.json().get("results") or []
+            if status != 200:
+                print(f"  [WARN] iNaturalist HTTP {status} on page {per_taxon_page}; stopping phase.")
+                break
+            obs_list = payload_obs.get("results") or []
             if not obs_list:
                 break
 
@@ -164,9 +187,10 @@ def _fetch_class_photos(
                         continue
 
                     try:
-                        img_resp = session.get(img_url, timeout=20)
-                        img_resp.raise_for_status()
-                        pil = Image.open(BytesIO(img_resp.content)).convert("RGB")
+                        img_status, img_bytes = _http_get_bytes(img_url, timeout=20)
+                        if img_status != 200 or not img_bytes:
+                            continue
+                        pil = Image.open(BytesIO(img_bytes)).convert("RGB")
                     except Exception:
                         continue
 
@@ -227,9 +251,6 @@ def main() -> None:
             rec["abs_path"] = str(out_dir / rec["path"])
             prev_by_label.setdefault(rec["label"], []).append(rec)
 
-    session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT})
-
     all_records: List[Dict[str, Any]] = []
     class_summary: Dict[str, Any] = {}
     for idx, cls_spec in enumerate(IBERIAN_CLASSES):
@@ -237,7 +258,6 @@ def main() -> None:
         target_n = int(args.max_per_class) if args.max_per_class > 0 else int(cls_spec["target_images"])
         print(f"[{idx + 1}/{len(IBERIAN_CLASSES)}] {cls_spec['scientific_name']} ({slug}) -> target {target_n} imgs...")
         recs = _fetch_class_photos(
-            session=session,
             slug=slug,
             taxon_names=list(cls_spec["query_taxa"]),
             taxon_cache=taxon_cache,
@@ -268,7 +288,6 @@ def main() -> None:
             r_target = min(int(sp["target_images"]), max(5, int(args.max_per_class) // 4)) if args.max_per_class > 0 else int(sp["target_images"])
             print(f"[Retention] {sp['scientific_name']} -> target {r_target} imgs...")
             recs = _fetch_class_photos(
-                session=session,
                 slug=slug,
                 taxon_names=[sp["scientific_name"]],
                 taxon_cache=taxon_cache,
