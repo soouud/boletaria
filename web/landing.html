@@ -8,9 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/landing_forest_scroll.css?v=1" />
+  <link rel="stylesheet" href="/static/landing_forest_scroll.css?v=2" />
   <script src="/static/header_auth.js?v=1" defer></script>
-  <script src="/static/landing_forest_scroll.js?v=1" defer></script>
+  <script src="/static/landing_forest_scroll.js?v=2" defer></script>
   <style>
     :root {
       --bg: #FAF9F5;
@@ -595,17 +595,27 @@
                 <span class="forest-step-pill-label">El rincón con boletus</span>
               </button>
             </div>
-            <div class="forest-scroll-hint" aria-hidden="true">
-              <span>Desliza para explorar</span>
-              <div class="forest-progress-rail">
-                <div class="forest-progress-fill" id="forestProgressFill"></div>
-              </div>
+            <div class="forest-arrow-nav" role="group" aria-label="Navegación entre pasos">
+              <button type="button" class="forest-arrow-btn" id="forestPrevBtn" aria-label="Paso anterior" disabled>
+                <span aria-hidden="true">&larr;</span>
+              </button>
+              <span class="forest-arrow-counter" id="forestStepCounter">1 / 3</span>
+              <button type="button" class="forest-arrow-btn" id="forestNextBtn" aria-label="Paso siguiente">
+                <span aria-hidden="true">&rarr;</span>
+              </button>
             </div>
           </div>
 
           <div class="forest-stage">
             <div class="forest-canvas-wrap">
               <canvas class="forest-canvas" id="forestStoryCanvas" role="img" aria-label="Diorama 3D interactivo de un bosque de montaña que compara dos laderas y revela un boletus en el suelo de musgo"></canvas>
+
+              <button type="button" class="forest-stage-arrow forest-stage-arrow--prev" id="forestStagePrev" aria-label="Escena anterior" disabled>
+                <span aria-hidden="true">&#8249;</span>
+              </button>
+              <button type="button" class="forest-stage-arrow forest-stage-arrow--next" id="forestStageNext" aria-label="Siguiente escena">
+                <span aria-hidden="true">&#8250;</span>
+              </button>
 
               <div class="forest-stage-badge">
                 <span class="forest-stage-dot" aria-hidden="true"></span>

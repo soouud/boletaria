@@ -1149,12 +1149,23 @@
     const scene = buildSceneData();
     const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    const prevBtns = [
+      document.getElementById("forestPrevBtn"),
+      document.getElementById("forestStagePrev"),
+    ].filter(Boolean);
+    const nextBtns = [
+      document.getElementById("forestNextBtn"),
+      document.getElementById("forestStageNext"),
+    ].filter(Boolean);
+    const stepCounterEl = document.getElementById("forestStepCounter");
+
     let width = 800;
     let height = 520;
     let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    let targetT = 0.04;
-    let currentT = 0.04;
+    let selectedStepIdx = 0;
+    let targetT = STEPS[0].targetT;
+    let currentT = STEPS[0].targetT;
     let activeStepIdx = -1;
     let lastRadarAnim = -1;
     let isVisible = true;
@@ -1163,10 +1174,6 @@
     let parallaxY = 0;
     let targetParallaxX = 0;
     let targetParallaxY = 0;
-
-    function isMobileMode() {
-      return window.innerWidth <= 920;
-    }
 
     function resize() {
       const rect = canvas.parentElement.getBoundingClientRect();
@@ -1178,15 +1185,28 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    function computeScrollProgress() {
-      if (isMobileMode()) return;
-      const rect = track.getBoundingClientRect();
-      const stickyEl = track.querySelector(".forest-story-sticky");
-      const stickyH = stickyEl ? stickyEl.offsetHeight : window.innerHeight * 0.78;
-      const topOffset = 78;
-      const scrollable = Math.max(1, rect.height - stickyH - topOffset * 0.5);
-      const scrolled = topOffset - rect.top;
-      targetT = clamp(scrolled / scrollable, 0, 1);
+    function updateNavState(stepIdx) {
+      if (stepCounterEl) {
+        stepCounterEl.textContent = (stepIdx + 1) + " / " + STEPS.length;
+      }
+      prevBtns.forEach(function (btn) {
+        btn.disabled = stepIdx <= 0;
+      });
+      nextBtns.forEach(function (btn) {
+        btn.disabled = stepIdx >= STEPS.length - 1;
+      });
+    }
+
+    function goToStep(idx) {
+      const clamped = clamp(idx, 0, STEPS.length - 1);
+      selectedStepIdx = clamped;
+      targetT = STEPS[clamped].targetT;
+      if (reducedMotion) {
+        currentT = targetT;
+      }
+      updateNavState(clamped);
+      updateUiForProgress(currentT);
+      startLoop();
     }
 
     function updateUiForProgress(t) {
@@ -1244,25 +1264,31 @@
       }
     }
 
-    // Clickable step pills
+    // Clickable step pills & prev/next arrow buttons (no scroll hijacking)
     pillBtns.forEach(function (btn, idx) {
       btn.addEventListener("click", function () {
-        const goalT = STEPS[idx].targetT;
-        if (isMobileMode()) {
-          targetT = goalT;
-          if (reducedMotion) currentT = goalT;
-          updateUiForProgress(goalT);
-          return;
-        }
-        const rect = track.getBoundingClientRect();
-        const trackTopAbs = window.scrollY + rect.top;
-        const stickyEl = track.querySelector(".forest-story-sticky");
-        const stickyH = stickyEl ? stickyEl.offsetHeight : window.innerHeight * 0.78;
-        const topOffset = 78;
-        const scrollable = Math.max(1, rect.height - stickyH - topOffset * 0.5);
-        const destY = trackTopAbs - topOffset + goalT * scrollable;
-        window.scrollTo({ top: Math.max(0, destY), behavior: reducedMotion ? "auto" : "smooth" });
+        goToStep(idx);
       });
+    });
+
+    prevBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        goToStep(selectedStepIdx - 1);
+      });
+    });
+
+    nextBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        goToStep(selectedStepIdx + 1);
+      });
+    });
+
+    track.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowLeft") {
+        goToStep(selectedStepIdx - 1);
+      } else if (ev.key === "ArrowRight") {
+        goToStep(selectedStepIdx + 1);
+      }
     });
 
     // Subtle pointer parallax on desktop stage
@@ -1306,22 +1332,13 @@
     buildRadarSvg(radarSouthSvg, SPOTS.south.axes, "#C96442", "rgba(201, 100, 66, 0.18)", 1);
 
     resize();
-    computeScrollProgress();
+    updateNavState(selectedStepIdx);
     currentT = targetT;
     updateUiForProgress(currentT);
     renderFrame(ctx, width, height, scene, currentT, 0, 0, 0);
 
-    window.addEventListener(
-      "scroll",
-      function () {
-        computeScrollProgress();
-        startLoop();
-      },
-      { passive: true }
-    );
     window.addEventListener("resize", function () {
       resize();
-      computeScrollProgress();
       renderFrame(ctx, width, height, scene, currentT, performance.now() * 0.001, parallaxX, parallaxY);
     });
 
@@ -1330,7 +1347,6 @@
         function (entries) {
           isVisible = entries[0] && entries[0].isIntersecting;
           if (isVisible) {
-            computeScrollProgress();
             startLoop();
           }
         },
