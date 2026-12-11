@@ -1,0 +1,108 @@
+"""Physical microclimate downscaling from coarse weather series to the 10-50m terrain grid."""
+
+from typing import Dict
+import numpy as np
+
+from .open_meteo import DailyWeatherSeries
+
+
+def downscale_microclimate(
+    static_layers: Dict[str, np.ndarray],
+    weather: DailyWeatherSeries,
+    solar_key: str = "solar_mid_autumn",
+    lambda_decay: float = 0.030,
+    interception_max: float = 1.2,
+) -> Dict[str, np.ndarray]:
+    """Downscale coarse meteorological series to every terrain pixel.
+
+    Computes:
+      - soil_temp_c: Lapse-rate adjusted (-0.65 C / 100 m) + topographic solar heating * (1 - 0.65*FCC)
+      - api_mm: Antecedent Precipitation Index (25d exponential decay) adjusted by orographic gain & canopy interception
+      - soil_moisture: Local volumetric soil moisture adjusted by TWI convergence, solar/wind ET0, and sand drainage
+      - thermal_shock_score: Biological trigger [0..1] detecting rain pulse 10-20d prior + optimal post-rain cooling without frost
+      - effective_wind_kmh: Local wind speed attenuated inside sheltered valleys & dense forest canopies
+    """
+    dem = static_layers["dem"].astype(np.float64)
+    twi = static_layers["twi"].astype(np.float64)
+    fcc = static_layers["fcc_pct"].astype(np.float64) / 100.0
+    wind_exp = static_layers["wind_exposure"].astype(np.float64)
+    sand_pct = static_layers["soil_sand_pct"].astype(np.float64)
+    solar = static_layers.get(solar_key, static_layers["solar_mid_autumn"]).astype(np.float64)
+
+    # 1. Solar radiation anomaly (centered around mean, normalized)
+    solar_mean = float(np.mean(solar))
+    solar_std = max(float(np.std(solar)), 0.25)
+    solar_anom = np.clip((solar - solar_mean) / solar_std, -2.5, 2.5)
+
+    # 2. Downscaled current & 5-day mean soil temperature
+    elev_diff = dem - weather.ref_elevation_m
+    lapse_offset = -0.0065 * elev_diff  # -0.65 C per 100 m elevation gain
+
+    # Open clearings heat/cool faster with solar radiation; dense canopy buffers temperature
+    rad_temp_offset = 1.45 * solar_anom * (1.0 - 0.65 * fcc)
+
+    t_soil_latest = weather.soil_temp_c[-1] + lapse_offset + rad_temp_offset
+    t_soil_5d = float(np.mean(weather.soil_temp_c[-5:])) + lapse_offset + rad_temp_offset
+    t_soil_min_5d = float(np.min(weather.soil_temp_c[-5:])) + lapse_offset + 0.5 * rad_temp_offset
+
+    # 3. Orographic precipitation & Canopy Interception -> Antecedent Precipitation Index (API)
+    # Mountains receive slightly more rain than valley ref station (+3.5% per 100 m)
+    orographic_factor = np.clip(1.0 + 0.00035 * elev_diff, 0.85, 1.30)
+    # Dense canopy intercepts ~0.4 - 1.2 mm per rainy day (LOYO-calibrated on Madrid GBIF)
+    interception_mm = interception_max * (fcc ** 1.3)
+
+    n = len(weather.precip_mm)
+    lookback = min(n, 26)
+    api = np.zeros_like(dem, dtype=np.float64)
+    rain_pulse_window = np.zeros_like(dem, dtype=np.float64)
+
+    for k in range(lookback):
+        p_raw = float(weather.precip_mm[n - 1 - k])
+        if p_raw > 0.2:
+            p_oro = p_raw * orographic_factor
+            p_eff = np.maximum(p_oro - interception_mm, 0.0)
+            api += p_eff * np.exp(-lambda_decay * k)
+            if 8 <= k <= 22:
+                rain_pulse_window += p_eff
+
+    # 4. Local wind & Evapotranspiration adjustment -> Soil moisture redistribution
+    # Sheltered valleys & forest interior reduce wind substantially
+    wind_ref = float(np.mean(weather.wind_kmh[-5:]))
+    effective_wind = wind_ref * (0.45 + 0.85 * wind_exp) * (1.0 - 0.55 * fcc)
+
+    # Local ET0 multiplier from solar radiation, wind, and canopy shade
+    et0_mean = float(np.mean(weather.et0_mm[-7:]))
+    local_et0_factor = np.clip((0.55 + 0.22 * solar_anom) * (1.0 - 0.60 * fcc) + 0.012 * effective_wind, 0.15, 1.8)
+
+    # TWI redistribution: wet hollows hold moisture longer, ridges dry faster
+    twi_norm = np.clip((twi - 6.8) / 2.5, -1.0, 1.5)
+    drainage_sand_factor = np.clip(1.0 - 0.004 * (sand_pct - 60.0), 0.85, 1.12)
+
+    base_sm = float(weather.soil_moisture[-1])
+    soil_moisture_local = (
+        base_sm
+        + 0.0014 * (api - 35.0)
+        + 0.045 * twi_norm
+        - 0.028 * (local_et0_factor - 0.7) * (et0_mean / 2.2)
+    ) * drainage_sand_factor
+    soil_moisture_local = np.clip(soil_moisture_local, 0.05, 0.52)
+
+    # 5. Thermal shock & phenological lag window (8-22 days; LOYO-calibrated on 12,766 AEMET mountain station-days)
+    rain_trigger = np.clip((rain_pulse_window - 4.0) / 20.0, 0.0, 1.0)
+    # Recent soil cooling without lethal frost (< 2.5 C floor) favors primordia formation
+    frost_penalty = np.clip((t_soil_min_5d - 2.5) / 3.5, 0.0, 1.0)
+    # Desiccating wind penalty
+    wind_penalty = np.clip(1.0 - np.maximum(effective_wind - 18.0, 0.0) / 18.0, 0.15, 1.0)
+
+    thermal_shock_score = np.clip(rain_trigger * frost_penalty * wind_penalty, 0.0, 1.0)
+
+    return {
+        "soil_temp_c": t_soil_5d.astype(np.float32),
+        "soil_temp_latest_c": t_soil_latest.astype(np.float32),
+        "soil_temp_min_5d_c": t_soil_min_5d.astype(np.float32),
+        "api_mm": api.astype(np.float32),
+        "rain_pulse_10_20d_mm": rain_pulse_window.astype(np.float32),
+        "soil_moisture": soil_moisture_local.astype(np.float32),
+        "effective_wind_kmh": effective_wind.astype(np.float32),
+        "thermal_shock_score": thermal_shock_score.astype(np.float32),
+    }

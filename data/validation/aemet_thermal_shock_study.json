@@ -1,0 +1,107 @@
+{
+  "n_samples": 91,
+  "aemet_window_coverage_n": 85,
+  "aemet_window_coverage_pct": 93.4,
+  "rain_pulse_9_21d_on_gbif": {
+    "aemet_median_mm": 20.7,
+    "aemet_mean_mm": 28.9,
+    "era5_median_mm": 22.5,
+    "era5_mean_mm": 28.9
+  },
+  "orographic_bias_audit": {
+    "guadarrama_lozoya": {
+      "station": "Rascafría (3104Y)",
+      "elev_m": 1159.0,
+      "aemet_days_total": 4621,
+      "matched_rain_days": 4041,
+      "aemet_rain_sum_mm": 11832.2,
+      "era5_rain_sum_mm": 9625.4,
+      "ratio_aemet_over_era5": 1.229,
+      "autumn_ratio_aemet_over_era5": 1.16,
+      "mean_temp_bias_aemet_minus_era5_c": 0.85
+    },
+    "alto_guadarrama": {
+      "station": "Puerto de Navacerrada (2462)",
+      "elev_m": 1894.0,
+      "aemet_days_total": 3994,
+      "matched_rain_days": 3627,
+      "aemet_rain_sum_mm": 13660.0,
+      "era5_rain_sum_mm": 7948.4,
+      "ratio_aemet_over_era5": 1.719,
+      "autumn_ratio_aemet_over_era5": 1.788,
+      "mean_temp_bias_aemet_minus_era5_c": 0.15
+    },
+    "sierra_rincon": {
+      "station": "Buitrago del Lozoya (3110C)",
+      "elev_m": 998.0,
+      "aemet_days_total": 2715,
+      "matched_rain_days": 2530,
+      "aemet_rain_sum_mm": 3463.2,
+      "era5_rain_sum_mm": 5077.5,
+      "ratio_aemet_over_era5": 0.682,
+      "autumn_ratio_aemet_over_era5": 0.703,
+      "mean_temp_bias_aemet_minus_era5_c": 1.53
+    },
+    "sierra_oeste": {
+      "station": "Robledo de Chavela (3200)",
+      "elev_m": 770.0,
+      "aemet_days_total": 1436,
+      "matched_rain_days": 730,
+      "aemet_rain_sum_mm": 702.8,
+      "era5_rain_sum_mm": 919.0,
+      "ratio_aemet_over_era5": 0.765,
+      "autumn_ratio_aemet_over_era5": 0.852,
+      "mean_temp_bias_aemet_minus_era5_c": 1.87
+    }
+  },
+  "comparison": {
+    "A_zero_shot_era5": {
+      "temp_year_auc": 0.783,
+      "temp_aut_auc": 0.556,
+      "coupled_auc": 0.647,
+      "fn_rate_pct": 54.9,
+      "mean_f_pos_pct": 38.6,
+      "mean_f_ctrl_pct": 14.9
+    },
+    "B_loyo_era5": {
+      "temp_year_auc": 0.794,
+      "temp_aut_auc": 0.604,
+      "coupled_auc": 0.684,
+      "fn_rate_pct": 25.3,
+      "mean_f_pos_pct": 68.9,
+      "mean_f_ctrl_pct": 32.3
+    },
+    "C_aemet_fused_prev_cfg": {
+      "temp_year_auc": 0.778,
+      "temp_aut_auc": 0.612,
+      "coupled_auc": 0.688,
+      "fn_rate_pct": 25.3,
+      "mean_f_pos_pct": 67.3,
+      "mean_f_ctrl_pct": 32.7
+    },
+    "D_aemet_fused_loyo_shock": {
+      "temp_year_auc": 0.792,
+      "temp_aut_auc": 0.627,
+      "coupled_auc": 0.687,
+      "fn_rate_pct": 22.0,
+      "mean_f_pos_pct": 68.0,
+      "mean_f_ctrl_pct": 31.1
+    }
+  },
+  "consensus_thermal_shock_params": {
+    "lag_window": [
+      8,
+      22
+    ],
+    "rain_trig_min": 4.0,
+    "rain_trig_span": 20.0,
+    "frost_min_c": 2.5,
+    "shock_base": 0.15,
+    "w_dyn": [
+      0.34,
+      0.26,
+      0.18,
+      0.22
+    ]
+  }
+}

@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Espacio Personal — Boletaria Studio Beta v0</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="/static/header_auth.js?v=1" defer></script>
+  <style>
+    .account-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 36px 32px 84px;
+    }
+    .version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      color: var(--moss);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      margin-bottom: 14px;
+    }
+    .version-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--moss);
+      display: inline-block;
+    }
+    .profile-hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 30px;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 24px;
+      align-items: center;
+      box-shadow: 0 10px 30px rgba(25, 25, 24, 0.04);
+      margin-bottom: 28px;
+    }
+    .profile-avatar-xl {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--moss);
+      background: var(--surface-warm);
+      box-shadow: 0 8px 22px rgba(59, 91, 70, 0.16);
+      display: block;
+    }
+    .profile-hero-meta h1 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 500;
+      line-height: 1.15;
+      margin: 0 0 6px 0;
+      color: var(--text);
+    }
+    .profile-hero-sub {
+      font-size: 14px;
+      color: var(--text-soft);
+      margin: 0 0 10px 0;
+    }
+    .profile-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+    .meta-pill.active {
+      background: rgba(59, 91, 70, 0.10);
+      border-color: rgba(59, 91, 70, 0.32);
+      color: var(--moss);
+    }
+    .meta-pill.accent {
+      background: rgba(201, 100, 66, 0.10);
+      border-color: rgba(201, 100, 66, 0.32);
+      color: var(--accent);
+    }
+    .profile-hero-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: flex-end;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn-secondary:hover {
+      border-color: var(--text);
+      background: var(--surface-warm);
+    }
+    .btn-moss {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--moss);
+      color: var(--bg);
+      border: 1px solid var(--moss);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .btn-moss:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid rgba(180, 67, 50, 0.35);
+      padding: 8px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-danger-outline:hover {
+      background: rgba(180, 67, 50, 0.08);
+      border-color: var(--danger);
+    }
+    .account-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: 24px;
+      align-items: start;
+      margin-bottom: 28px;
+    }
+    .ed-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px 26px;
+    }
+    .ed-card h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 24px;
+      font-weight: 500;
+      margin: 0 0 6px 0;
+      color: var(--text);
+    }
+    .ed-card-sub {
+      font-size: 13.5px;
+      color: var(--text-soft);
+      margin: 0 0 18px 0;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .form-field.full { grid-column: 1 / -1; }
+    .form-field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .form-field input,
+    .form-field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .form-field input:focus,
+    .form-field select:focus {
+      outline: none;
+      border-color: var(--moss);
+      background: var(--surface);
+    }
+    .auth-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .auth-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(25, 25, 24, 0.08);
+    }
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .status-toast {
+      margin-top: 12px;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      display: none;
+    }
+    .status-toast.ok {
+      display: block;
+      background: rgba(59, 91, 70, 0.10);
+      border: 1px solid rgba(59, 91, 70, 0.30);
+      color: var(--moss);
+    }
+    .status-toast.err {
+      display: block;
+      background: #FBF3F1;
+      border: 1px solid rgba(180, 67, 50, 0.35);
+      color: var(--danger);
+    }
+    /* 10-Avatar circular selector grid */
+    .avatar-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 28px;
+      margin-bottom: 28px;
+    }
+    .avatar-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .avatar-section h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 25px;
+      font-weight: 500;
+      margin: 0 0 4px 0;
+    }
+    .avatar-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .avatar-card {
+      appearance: none;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .avatar-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--moss);
+      background: var(--surface);
+    }
+    .avatar-card.selected {
+      border-color: var(--moss);
+      background: #F4F8F5;
+      box-shadow: 0 0 0 3px rgba(59, 91, 70, 0.14);
+    }
+    .avatar-card img {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--border);
+      background: var(--surface-warm);
+      display: block;
+    }
+    .avatar-card.selected img {
+      border-color: var(--moss);
+    }
+    .avatar-card-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.25;
+    }
+    .avatar-card-tag {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.35;
+    }
+    /* Private Boletaculo model card */
+    .privacy-shield {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(59, 91, 70, 0.10);
+      border: 1px solid rgba(59, 91, 70, 0.28);
+      color: var(--moss);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .model-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .model-kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .model-kpi-val {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.1;
+      color: var(--text);
+    }
+    .model-kpi-lbl {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+    .species-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 16px;
+    }
+    .sp-count-pill {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+    .pins-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .pin-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .pin-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .pin-del-btn {
+      background: transparent;
+      border: 1px solid rgba(180, 67, 50, 0.35);
+      color: var(--danger);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pin-del-btn:hover { background: rgba(180, 67, 50, 0.08); }
+    /* ---- Editorial tabs ---- */
+    [hidden] { display: none !important; }
+    .cuenta-tabs {
+      display: flex;
+      gap: 6px;
+      padding: 5px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      margin-bottom: 26px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .cuenta-tabs::-webkit-scrollbar { display: none; }
+    .cuenta-tab {
+      flex: 1 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .cuenta-tab:hover { color: var(--text); }
+    .cuenta-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(25, 25, 24, 0.09);
+    }
+    .tab-count {
+      min-width: 20px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(59, 91, 70, 0.12);
+      color: var(--moss);
+      font-size: 11.5px;
+      font-weight: 700;
+      text-align: center;
+    }
+    .tab-soon {
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(201, 100, 66, 0.12);
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .cuenta-panel { margin-bottom: 28px; }
+    .panel-head { margin-bottom: 18px; }
+    .panel-head h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+      margin: 0 0 4px 0;
+    }
+    .panel-head p { margin: 0; font-size: 14px; color: var(--text-soft); max-width: 720px; }
+    .signin-note {
+      margin: 0 0 18px;
+      padding: 11px 15px;
+      border-radius: 12px;
+      background: rgba(201, 100, 66, 0.08);
+      border: 1px solid rgba(201, 100, 66, 0.28);
+      color: var(--text-soft);
+      font-size: 13.5px;
+    }
+    .signin-note a { color: var(--accent); font-weight: 600; cursor: pointer; }
+    .cuenta-select-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    /* Calendar */
+    .cal-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .cal-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .cal-title {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 24px;
+      font-weight: 500;
+      text-transform: capitalize;
+      text-align: center;
+      flex: 1;
+    }
+    .cal-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .lg-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; border: 1px solid transparent; }
+    .lg-optimo { background: #3B5B46; }
+    .lg-favorable { background: #E4B95A; }
+    .lg-bajo { background: #E7E2D6; border-color: #D3CDBD; }
+    .lg-forecast { background: transparent; border: 1.5px dashed var(--accent); }
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .cal-dow {
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding-bottom: 4px;
+    }
+    .cal-cell {
+      min-height: 74px;
+      border-radius: 10px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 12px;
+      text-decoration: none;
+      color: inherit;
+      position: relative;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    a.cal-cell:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(25, 25, 24, 0.10); }
+    .cal-cell.empty { background: transparent; border-color: transparent; min-height: 44px; }
+    .cal-cell-top { display: flex; justify-content: space-between; align-items: center; gap: 3px; }
+    .cal-day-wrap { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+    .cal-cell .cal-day { font-weight: 700; font-size: 13px; }
+    .cal-today-pill {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FAF9F5;
+    }
+    .cal-cell-bot { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-top: 6px; }
+    .cal-cell .cal-pct { font-size: 12.5px; font-weight: 600; }
+    .cal-found-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: #5C3A21;
+    }
+    .cal-cell.r-optimo .cal-found-icon { color: #FAF9F5; }
+    .cal-add-kg {
+      appearance: none;
+      border: 1px solid rgba(25, 25, 24, 0.18);
+      background: rgba(255, 255, 255, 0.72);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 700;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .cal-cell.r-optimo .cal-add-kg { background: rgba(250, 249, 245, 0.18); color: #FAF9F5; border-color: rgba(250, 249, 245, 0.35); }
+    .cal-add-kg:hover { background: var(--accent); color: #FAF9F5; border-color: var(--accent); }
+    .harvest-loc-box {
+      margin-top: 6px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .harvest-mini-map {
+      width: 100%;
+      height: 205px;
+      background: #E7E2D6;
+    }
+    .harvest-coords-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-warm, #F5F2EA);
+      font-size: 12px;
+    }
+    .harvest-coords-row input {
+      width: 106px;
+      padding: 5px 8px;
+      font-size: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+    }
+    .harvest-loc-btn {
+      padding: 5px 10px !important;
+      font-size: 12px !important;
+    }
+    .harvest-pin-link {
+      color: var(--moss);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .harvest-pin-link:hover { text-decoration: underline; }
+    .cal-cell.r-optimo { background: #3B5B46; color: #FAF9F5; border-color: #3B5B46; }
+    .cal-cell.r-favorable { background: #F6E4B4; color: #4A3A12; border-color: #E4B95A; }
+    .cal-cell.r-bajo { background: #F0EDE4; color: var(--muted); border-color: #E2DDCF; }
+    .cal-cell.is-forecast { border-style: dashed; border-color: var(--accent); }
+    .cal-cell.is-today {
+      box-shadow: 0 0 0 2.5px var(--accent), 0 4px 12px rgba(201, 100, 66, 0.24);
+      border-color: var(--accent);
+    }
+    .harvest-section { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start; }
+    .harvest-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .harvest-kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .harvest-kpi strong { display: block; font-family: "Newsreader", Georgia, serif; font-size: 24px; font-weight: 500; color: var(--text); line-height: 1.1; }
+    .harvest-kpi span { font-size: 11.5px; color: var(--muted); }
+    .harvest-list { display: flex; flex-direction: column; gap: 8px; max-height: 310px; overflow-y: auto; }
+    .harvest-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    @media (max-width: 860px) { .harvest-section { grid-template-columns: 1fr; } }
+    .cal-note { font-size: 12px; color: var(--muted); margin-top: 12px; }
+    .best-days { display: flex; flex-direction: column; gap: 8px; margin: 12px 0 16px; }
+    .best-day {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .best-day strong { color: var(--moss); }
+    /* Permits */
+    .permit-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .permit-list .empty-state { grid-column: 1 / -1; }
+    .permit-card {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 16px;
+      align-items: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 20px 18px;
+      box-shadow: 0 8px 24px rgba(25, 25, 24, 0.04);
+    }
+    .permit-card h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.25;
+      margin: 8px 0 4px;
+    }
+    .permit-meta { font-size: 12.5px; color: var(--text-soft); line-height: 1.55; }
+    .permit-meta b { color: var(--text); font-weight: 600; }
+    .permit-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .permit-qr {
+      width: 108px;
+      height: 108px;
+      padding: 5px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .permit-qr svg { width: 100%; height: 100%; display: block; }
+    .permit-actions { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px dashed var(--border); padding-top: 12px; }
+    .permit-badge {
+      display: inline-flex;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    .permit-badge.vigente { background: rgba(59, 91, 70, 0.12); color: var(--moss); border: 1px solid rgba(59, 91, 70, 0.3); }
+    .permit-badge.caducado { background: #FBF3F1; color: var(--danger); border: 1px solid rgba(180, 67, 50, 0.35); }
+    .permit-badge.muestra { background: var(--surface-warm); color: var(--text-soft); border: 1px solid var(--border); }
+    .empty-state {
+      text-align: center;
+      padding: 34px 20px;
+      border: 1.5px dashed var(--border);
+      border-radius: 16px;
+      color: var(--text-soft);
+      font-size: 14px;
+      background: var(--surface);
+    }
+    .empty-state strong { display: block; font-family: "Newsreader", Georgia, serif; font-size: 20px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+    .form-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      min-height: 64px;
+    }
+    /* Reports */
+    .report-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+    .report-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 14px;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+    }
+    .report-item h3 { font-family: "Newsreader", Georgia, serif; font-size: 18px; font-weight: 500; margin: 0 0 4px; }
+    .report-stats { display: flex; flex-wrap: wrap; gap: 6px 8px; margin-top: 6px; }
+    .report-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+    /* Recolector+ */
+    .rec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 20px 0; }
+    .rec-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .rec-card h3 { font-family: "Newsreader", Georgia, serif; font-size: 19px; font-weight: 500; margin: 0 0 4px; }
+    .rec-card p { margin: 0; font-size: 13.5px; color: var(--text-soft); }
+    .rec-card .rec-icon { font-size: 22px; display: block; margin-bottom: 6px; }
+    .btn-moss.on { background: var(--surface); color: var(--moss); }
+    @media (max-width: 960px) {
+      .cal-layout, .permit-list, .rec-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .cuenta-select-row { grid-template-columns: 1fr; }
+      .report-item { grid-template-columns: 1fr; }
+      .report-actions { justify-content: flex-start; }
+      .cal-cell { min-height: 52px; padding: 4px 5px; }
+      .permit-card { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 960px) {
+      .profile-hero-card { grid-template-columns: 1fr; text-align: center; justify-items: center; }
+      .profile-badges { justify-content: center; }
+      .profile-hero-actions { align-items: center; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+      .account-grid { grid-template-columns: 1fr; }
+      .avatar-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .account-wrap { padding: 24px 18px 64px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .model-kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <div class="account-wrap">
+    <div class="version-pill">
+      <span class="version-dot" aria-hidden="true"></span>
+      <span>Boletaria Studio Beta v0 &middot; Powered by Boletáculo&reg; v0.4</span>
+    </div>
+
+    <section class="profile-hero-card" aria-label="Resumen de tu cuenta">
+      <img id="heroAvatarImg" class="profile-avatar-xl" src="/static/images/avatars/avatar_01_explorador.png" alt="Avatar de usuario Boletaria" />
+      <div class="profile-hero-meta">
+        <h1 id="heroUserName">Espacio Personal Beta</h1>
+        <p class="profile-hero-sub" id="heroUserEmail">Inicia sesión o crea tu cuenta Beta para sincronizar tu avatar y tu capa privada de Boletáculo&reg;.</p>
+        <div class="profile-badges">
+          <span class="meta-pill active" id="heroSessionBadge">Sesión no iniciada</span>
+          <span class="meta-pill accent" id="heroPlanBadge">Beta &middot; Recolector+</span>
+          <span class="meta-pill" id="heroAvatarBadge">Explorador de Sierra</span>
+        </div>
+      </div>
+      <div class="profile-hero-actions">
+        <a class="btn-moss" href="/studio">Entrar en Boletaria Studio</a>
+        <button type="button" class="btn-danger-outline" id="cuentaLogoutBtn" style="display:none">Cerrar sesión</button>
+      </div>
+    </section>
+
+    <div class="cuenta-tabs" id="cuentaTabs" role="tablist" aria-label="Secciones de tu Espacio Personal">
+      <button type="button" class="cuenta-tab active" role="tab" data-cuenta-tab="perfil" aria-selected="true">Perfil y Mi Boletáculo®</button>
+      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="calendario" aria-selected="false">Calendario óptimo</button>
+      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="permisos" aria-selected="false">Permisos y códigos QR <span class="tab-count" id="tabPermitsCount">0</span></button>
+      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="informes" aria-selected="false">Mis informes <span class="tab-count" id="tabReportsCount">0</span></button>
+      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="recolector" aria-selected="false">Recolector+ <span class="tab-soon">Pronto</span></button>
+    </div>
+
+    <div class="cuenta-panel" id="panelPerfil" data-cuenta-panel="perfil" role="tabpanel">
+    <div class="account-grid">
+      <section class="ed-card" id="cuentaAuthCard">
+        <div id="signedOutPanel">
+          <h2>Acceso a tu Espacio Personal</h2>
+          <p class="ed-card-sub">Tu perfil guarda tu avatar de Boletus, comarca favorita y mantiene aislada tu capa personal de Boletáculo&reg; v0.4.</p>
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" id="tabCuentaLogin">Iniciar sesión</button>
+            <button type="button" class="auth-tab" id="tabCuentaRegister">Crear cuenta Beta</button>
+          </div>
+          <form id="cuentaAuthForm">
+            <div class="form-grid">
+              <div class="form-field full" id="cuentaNameWrap" style="display:none">
+                <label for="cuentaAuthName">Nombre o alias</label>
+                <input id="cuentaAuthName" type="text" placeholder="Ej. Elena Sierra" autocomplete="name" />
+              </div>
+              <div class="form-field full">
+                <label for="cuentaAuthEmail">Correo electrónico</label>
+                <input id="cuentaAuthEmail" type="email" required placeholder="tu.nombre@boletaria.es" autocomplete="email" />
+              </div>
+              <div class="form-field" id="cuentaZoneWrap" style="display:none">
+                <label for="cuentaAuthZone">Comarca favorita</label>
+                <select id="cuentaAuthZone">
+                  <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
+                  <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
+                  <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
+                  <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+                </select>
+              </div>
+              <div class="form-field" id="cuentaSpeciesWrap" style="display:none">
+                <label for="cuentaAuthSpecies">Especie favorita</label>
+                <select id="cuentaAuthSpecies">
+                  <option value="edulis">Boletus edulis</option>
+                  <option value="pinophilus">Boletus pinophilus</option>
+                  <option value="aereus">Boletus aereus</option>
+                  <option value="reticulatus">Boletus reticulatus</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-moss" id="cuentaAuthSubmitBtn">Acceder a Boletaria Studio</button>
+              <button type="button" class="btn-secondary" id="cuentaDemoBtn">Entrar con cuenta Beta demo</button>
+            </div>
+          </form>
+        </div>
+
+        <div id="signedInPanel" style="display:none">
+          <h2>Preferencias de tu perfil</h2>
+          <p class="ed-card-sub">Personaliza cómo apareces en Boletaria Studio y tu comarca o especie predeterminada.</p>
+          <form id="cuentaProfileForm">
+            <div class="form-grid">
+              <div class="form-field full">
+                <label for="profileName">Nombre o alias</label>
+                <input id="profileName" type="text" required />
+              </div>
+              <div class="form-field full">
+                <label for="profileEmail">Correo electrónico</label>
+                <input id="profileEmail" type="email" required />
+              </div>
+              <div class="form-field">
+                <label for="profileZone">Comarca favorita</label>
+                <select id="profileZone">
+                  <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
+                  <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
+                  <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
+                  <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="profileSpecies">Especie favorita</label>
+                <select id="profileSpecies">
+                  <option value="edulis">Boletus edulis</option>
+                  <option value="pinophilus">Boletus pinophilus</option>
+                  <option value="aereus">Boletus aereus</option>
+                  <option value="reticulatus">Boletus reticulatus</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn-moss">Guardar preferencias</button>
+              <a class="btn-secondary" href="/studio">Volver al mapa 3D</a>
+            </div>
+          </form>
+        </div>
+        <div id="cuentaToast" class="status-toast" role="status"></div>
+      </section>
+
+      <section class="ed-card" id="privateModelCard">
+        <div class="privacy-shield" id="pmPrivacyMode">Aislado en tu cuenta &middot; Zero-leak</div>
+        <h2>Mi Boletáculo&reg; Privado</h2>
+        <p class="ed-card-sub" id="pmModelVersion">Boletáculo&reg; v0.4 + capa privada (0 chinchetas)</p>
+
+        <div class="callout" style="margin-top:0">
+          <strong>Estado de calibración:</strong> <span id="pmCalibrationStatus">Base (sin chinchetas privadas)</span>. Tu capa bayesiana personal aprende exclusivamente de tus chinchetas en un radio de <strong id="pmRadius">180 m</strong> con memoria climática activa de <strong id="pmNicheDays">12 días</strong>, sin compartir nunca tus coordenadas con otros usuarios.
+        </div>
+
+        <div class="model-kpi-grid">
+          <div class="model-kpi">
+            <div class="model-kpi-val" id="pmTotalPins">0</div>
+            <div class="model-kpi-lbl">Chinchetas privadas</div>
+          </div>
+          <div class="model-kpi">
+            <div class="model-kpi-val" id="pmFoundCount" style="color:var(--moss)">0</div>
+            <div class="model-kpi-lbl">Hallazgos confirmados</div>
+          </div>
+          <div class="model-kpi">
+            <div class="model-kpi-val" id="pmEmptyCount" style="color:var(--muted)">0</div>
+            <div class="model-kpi-lbl">Salidas sin éxito</div>
+          </div>
+        </div>
+
+        <div class="species-pills" id="pmSpeciesBreakdown">
+          <span class="sp-count-pill"><em>B. edulis</em>: 0</span>
+          <span class="sp-count-pill"><em>B. pinophilus</em>: 0</span>
+          <span class="sp-count-pill"><em>B. aereus</em>: 0</span>
+          <span class="sp-count-pill"><em>B. reticulatus</em>: 0</span>
+        </div>
+
+        <strong style="display:block;font-size:13px;margin-bottom:4px">Tus últimas chinchetas privadas</strong>
+        <div class="pins-list" id="pmPinsList">
+          <p style="font-size:13px;color:var(--muted);margin:0">Todavía no has registrado hallazgos privados. Entra en <a class="ext-link" href="/studio">Boletaria Studio</a> y haz clic en cualquier ladera para guardar tu primera chincheta.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="avatar-section" aria-label="Galería de 10 avatares Boletus">
+      <div class="avatar-section-head">
+        <div>
+          <h2>Elige tu avatar Boletus (10 personajes ilustrados)</h2>
+          <p class="ed-card-sub" style="margin:0">Todos los avatares se encuadran en formato circular en Boletaria Studio. Haz clic en cualquiera para actualizar tu perfil al instante.</p>
+        </div>
+        <span class="meta-pill" id="selectedAvatarStatus">Seleccionado: Explorador de Sierra</span>
+      </div>
+      <div class="avatar-grid" id="cuentaAvatarGrid">
+        <button type="button" class="avatar-card selected" data-avatar-id="avatar_01_explorador">
+          <img src="/static/images/avatars/avatar_01_explorador.png" alt="Explorador de Sierra" />
+          <span class="avatar-card-name">Explorador de Sierra</span>
+          <span class="avatar-card-tag">Brújula, mapa topográfico y pinares de altura</span>
+        </button>
+        <button type="button" class="avatar-card" data-avatar-id="avatar_02_micologo">
+          <img src="/static/images/avatars/avatar_02_micologo.png" alt="Micólogo de Campo" />
+          <span class="avatar-card-name">Micólogo de Campo</span>
+          <span class="avatar-card-tag">Lupa botánica y taxonomía de precisión</span>
+        </button>
+        <button type="button" class="avatar-card" data-avatar-id="avatar_03_montanero">
+          <img src="/static/images/avatars/avatar_03_montanero.png" alt="Montañero Invernal" />
+          <span class="avatar-card-name">Montañero Invernal</span>
+          <span class="avatar-card-tag">Cumbres frescas, niebla y cotas altas</span>
+        </button>
+        <button type="button" class="avatar-card" data-avatar-id="avatar_04_fotografo">
+          <img src="/static/images/avatars/avatar_04_fotografo.png" alt="Fotógrafo Naturalista" />
+          <span class="avatar-card-name">Fotógrafo Naturalista</span>
+          <span class="avatar-card-tag">Luz rasante de otoño en el sotobosque</span>
+        </button>
+        <button type="button" class="avatar-card" data-avatar-id="avatar_05_chef">
+          <img src="/static/images/avatars/avatar_05_chef.png" alt="Chef Micológico" />
+          <span class="avatar-card-name">Chef Micológico</span>
+          <span class="avatar-card-tag">Cocina de temporada y respeto al producto</span>
+        </button>
+        <button type="button" class="avatar-card" data-avatar-id="avatar_06_botanico">
+          <img src="/static/images/avatars/avatar_06_botanico.png" alt="Botánico del Bosque" />
+          <span class="avatar-card-name">Botánico del Bosque</span>
+          <span class="avatar-card-tag">Robles, hayas, pinos y simbiosis micorrícica</span>
+        </button>
+        <button type="button" class="avatar-card" data-avatar-id="avatar_07_guardabosques">
+          <img src="/static/images/avatars/avatar_07_guardabosques.png" alt="Guardabosques" />
+          <span class="avatar-card-name">Guardabosques</span>
+          <span class="avatar-card-tag">Custodia forestal y recolección sostenible</span>
+        </button>
+        <button type="button" class="avatar-card" data-avatar-id="avatar_08_meteorologo">
+          <img src="/static/images/avatars/avatar_08_meteorologo.png" alt="Meteorólogo de Montaña" />
+          <span class="avatar-card-name">Meteorólogo de Montaña</span>
+          <span class="avatar-card-tag">Lluvias acumuladas, humedad y choque térmico</span>
+        </button>
+        <button type="button" class="avatar-card" data-avatar-id="avatar_09_cartografo">
+          <img src="/static/images/avatars/avatar_09_cartografo.png" alt="Cartógrafo 3D" />
+          <span class="avatar-card-name">Cartógrafo 3D</span>
+          <span class="avatar-card-tag">Curvas de nivel, TWI y relieve digital</span>
+        </button>
+        <button type="button" class="avatar-card" data-avatar-id="avatar_10_artesano">
+          <img src="/static/images/avatars/avatar_10_artesano.png" alt="Cestero Tradicional" />
+          <span class="avatar-card-name">Cestero Tradicional</span>
+          <span class="avatar-card-tag">Cesta de mimbre, navaja limpia y paso ligero</span>
+        </button>
+      </div>
+    </section>
+    </div>
+
+    <!-- Tab 2: Calendario óptimo -->
+    <div class="cuenta-panel" id="panelCalendario" data-cuenta-panel="calendario" role="tabpanel" hidden>
+      <div class="panel-head">
+        <h2>Calendario óptimo y diario de colectas</h2>
+        <p>Cada porcentaje refleja la <strong>idoneidad máxima en zona recolectable</strong> de la comarca para esa especie y fecha según Boletáculo&reg; (tiempo real AEMET + Open-Meteo en los próximos 10 días y climatología histórica AEMET en el resto). Pulsa un día para abrir Boletaria Studio en ese sector exacto, o usa <strong>+</strong> para anotar tu colecta (con un icono de seta en los días con hallazgo).</p>
+      </div>
+      <div class="cuenta-select-row">
+        <div class="form-field">
+          <label for="calZone">Comarca favorita</label>
+          <select id="calZone" name="favorite_zone">
+            <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
+            <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
+            <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
+            <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="calSpecies">Especie favorita</label>
+          <select id="calSpecies" name="favorite_species">
+            <option value="edulis">Boletus edulis</option>
+            <option value="pinophilus">Boletus pinophilus</option>
+            <option value="aereus">Boletus aereus</option>
+            <option value="reticulatus">Boletus reticulatus</option>
+          </select>
+        </div>
+      </div>
+      <div class="cal-layout">
+        <section class="ed-card">
+          <div class="cal-toolbar">
+            <button type="button" class="btn-secondary" id="calPrevBtn">‹ Anterior</button>
+            <div class="cal-title" id="calTitle">Mes</div>
+            <button type="button" class="btn-secondary" id="calNextBtn">Siguiente ›</button>
+          </div>
+          <div class="cal-legend">
+            <span><i class="lg-dot lg-optimo"></i>Óptimo ≥60%</span>
+            <span><i class="lg-dot lg-favorable"></i>Favorable 35–59%</span>
+            <span><i class="lg-dot lg-bajo"></i>Bajo &lt;35%</span>
+            <span><i class="lg-dot lg-forecast"></i>Previsión +10d</span>
+          </div>
+          <div class="cal-grid" id="calGrid" aria-live="polite"></div>
+          <p class="cal-note" id="calNote">Cargando calendario…</p>
+        </section>
+        <section class="ed-card">
+          <h2>Mejores días recomendados</h2>
+          <p class="ed-card-sub" id="calRecommendation">Selecciona comarca y especie para ver la recomendación.</p>
+          <div class="best-days" id="calBestDays"></div>
+          <a class="btn-moss" id="calStudioLink" href="/studio">Ver sector óptimo en Boletaria Studio</a>
+        </section>
+      </div>
+
+      <div class="harvest-section">
+        <section class="ed-card" id="harvestFormCard">
+          <h2>Registrar colecta</h2>
+          <p class="ed-card-sub">Anota los kilos y la especie recolectada cada día. Se refleja en el calendario y mantiene la trazabilidad de autoconsumo.</p>
+          <form id="harvestForm">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="harvestDate">Fecha de salida</label>
+                <input id="harvestDate" type="date" required />
+              </div>
+              <div class="form-field">
+                <label for="harvestKg">Kilos recolectados (kg)</label>
+                <input id="harvestKg" type="number" min="0.1" max="50" step="0.1" value="1.5" required />
+              </div>
+              <div class="form-field">
+                <label for="harvestSpecies">Tipo de Boletus</label>
+                <select id="harvestSpecies">
+                  <option value="edulis">Boletus edulis</option>
+                  <option value="pinophilus">Boletus pinophilus</option>
+                  <option value="aereus">Boletus aereus</option>
+                  <option value="reticulatus">Boletus reticulatus</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="harvestZone">Comarca</label>
+                <select id="harvestZone">
+                  <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
+                  <option value="alto_guadarrama">Alto Guadarrama</option>
+                  <option value="sierra_rincon">Sierra del Rincón</option>
+                  <option value="sierra_oeste">Sierra Oeste</option>
+                </select>
+              </div>
+              <div class="form-field full">
+                <label for="harvestPinPick">Ubicación exacta (opcional · sincroniza chincheta privada en Studio)</label>
+                <select id="harvestPinPick">
+                  <option value="">Solo comarca (sin punto exacto)</option>
+                  <option value="__map__">Elegir punto haciendo clic en el mapa</option>
+                </select>
+                <div class="harvest-loc-box">
+                  <div id="harvestMiniMap" class="harvest-mini-map" aria-label="Mapa para marcar la ubicación exacta de la colecta"></div>
+                  <div class="harvest-coords-row">
+                    <span>Lat</span>
+                    <input id="harvestLat" type="number" step="0.00001" placeholder="40.86000" />
+                    <span>Lon</span>
+                    <input id="harvestLon" type="number" step="0.00001" placeholder="-3.83000" />
+                    <button type="button" class="btn-secondary harvest-loc-btn" id="harvestGpsBtn">Usar GPS</button>
+                    <button type="button" class="btn-secondary harvest-loc-btn" id="harvestClearLocBtn">Quitar punto</button>
+                  </div>
+                </div>
+              </div>
+              <div class="form-field full">
+                <label for="harvestNotes">Notas de campo (opcional)</label>
+                <input id="harvestNotes" type="text" placeholder="Ej. Dos ejemplares sanos, resto maduros dejados para esporar" />
+              </div>
+            </div>
+            <p class="cal-note" id="harvestQuotaHint" style="margin-top:10px">Tope sostenible recomendado de autoconsumo: 3 kg/persona y día (hasta 5 kg según coto).</p>
+            <div class="form-actions">
+              <button type="submit" class="btn-moss">Guardar colecta</button>
+            </div>
+          </form>
+          <div id="harvestToast" class="status-toast" role="status"></div>
+        </section>
+
+        <section class="ed-card">
+          <h2>Mi diario de cestas</h2>
+          <div class="harvest-kpis">
+            <div class="harvest-kpi"><strong id="harvMonthKg">0 kg</strong><span>Este mes</span></div>
+            <div class="harvest-kpi"><strong id="harvTotalKg">0 kg</strong><span>Total acumulado</span></div>
+            <div class="harvest-kpi"><strong id="harvCount">0</strong><span>Salidas registradas</span></div>
+          </div>
+          <div class="harvest-list" id="harvestList">
+            <p style="font-size:13px;color:var(--muted);margin:0">Todavía no has anotado ninguna colecta. Selecciona una fecha o pulsa + en el calendario.</p>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Tab 3: Permisos y códigos QR -->
+    <div class="cuenta-panel" id="panelPermisos" data-cuenta-panel="permisos" role="tabpanel" hidden>
+      <div class="panel-head">
+        <h2>Cartera digital de permisos</h2>
+        <p>Guarda los permisos y certificados de tus cotos micológicos con un código visual único por permiso para tenerlos a mano en el monte.</p>
+      </div>
+      <div class="signin-note" id="permitsSigninNote" hidden>Inicia sesión desde la pestaña <a data-goto-tab="perfil">Perfil</a> para guardar tus permisos en tu cuenta.</div>
+      <div class="permit-list" id="permitList"></div>
+      <section class="ed-card" id="permitFormCard">
+        <h2>Añadir permiso o certificado</h2>
+        <p class="ed-card-sub">Registra el coto, el titular y la vigencia. Tus datos permanecen aislados en tu cuenta.</p>
+        <form id="permitForm">
+          <div class="form-grid">
+            <div class="form-field full">
+              <label for="permitCoto">Coto o certificado</label>
+              <input id="permitCoto" type="text" required placeholder="Ej. Coto Micológico de Navafría" />
+            </div>
+            <div class="form-field">
+              <label for="permitMunicipality">Municipio</label>
+              <input id="permitMunicipality" type="text" placeholder="Ej. Navafría (Segovia)" />
+            </div>
+            <div class="form-field">
+              <label for="permitHolder">Titular</label>
+              <input id="permitHolder" type="text" placeholder="Nombre del titular" />
+            </div>
+            <div class="form-field">
+              <label for="permitCode">Código del permiso</label>
+              <input id="permitCode" type="text" required placeholder="Ej. CM-NAV-2026-0123" />
+            </div>
+            <div class="form-field">
+              <label for="permitQuota">Cupo diario (kg)</label>
+              <input id="permitQuota" type="number" min="0" step="0.5" value="5" />
+            </div>
+            <div class="form-field">
+              <label for="permitFrom">Válido desde</label>
+              <input id="permitFrom" type="date" />
+            </div>
+            <div class="form-field">
+              <label for="permitTo">Válido hasta</label>
+              <input id="permitTo" type="date" />
+            </div>
+            <div class="form-field full">
+              <label for="permitNotes">Notas</label>
+              <textarea id="permitNotes" placeholder="Condiciones, zonas autorizadas, horarios…"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn-moss">Añadir permiso</button>
+          </div>
+        </form>
+        <div id="permitToast" class="status-toast" role="status"></div>
+      </section>
+      <p class="cal-note">Los códigos son identificadores visuales deterministas generados en tu navegador a partir de los datos del permiso; no sustituyen al documento oficial del coto.</p>
+    </div>
+
+    <!-- Tab 4: Mis informes -->
+    <div class="cuenta-panel" id="panelInformes" data-cuenta-panel="informes" role="tabpanel" hidden>
+      <div class="panel-head">
+        <h2>Mis informes de salida</h2>
+        <p>Cada PDF de auditoría que generas en Boletaria Studio queda guardado aquí para consultarlo, descargarlo o eliminarlo.</p>
+      </div>
+      <div class="signin-note" id="reportsSigninNote" hidden>Inicia sesión desde la pestaña <a data-goto-tab="perfil">Perfil</a> para conservar tus informes en tu cuenta.</div>
+      <div class="report-list" id="reportList"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <a class="btn-moss" href="/studio#informe">Generar nuevo informe en Boletaria Studio</a>
+        <a class="btn-secondary" href="/tutoriales#tutorial-informe">Ver tutorial: cómo generar un informe</a>
+      </div>
+      <div id="reportToast" class="status-toast" role="status"></div>
+    </div>
+
+    <!-- Tab 5: Recolector+ -->
+    <div class="cuenta-panel" id="panelRecolector" data-cuenta-panel="recolector" role="tabpanel" hidden>
+      <section class="ed-card">
+        <div class="privacy-shield">Próximamente · En desarrollo activo</div>
+        <h2>Recolector+</h2>
+        <p class="ed-card-sub">El compañero de campo de Boletaria. Estas son las funciones que estamos construyendo para llevar Boletáculo® al monte.</p>
+        <div class="rec-grid">
+          <div class="rec-card"><span class="rec-icon" aria-hidden="true">🧭</span><h3>Copiloto IA de campo</h3><p>Te orienta sobre el terreno con la idoneidad de cada ladera y el momento óptimo de tu salida.</p></div>
+          <div class="rec-card"><span class="rec-icon" aria-hidden="true">📷</span><h3>Identificación visual con IA</h3><p>Reconocimiento por foto con 100 % de descarte de especies tóxicas en nuestras pruebas de validación.</p></div>
+          <div class="rec-card"><span class="rec-icon" aria-hidden="true">🗺️</span><h3>Cartografía offline</h3><p>Descarga tu comarca y consulta mapas y capas sin cobertura móvil.</p></div>
+          <div class="rec-card"><span class="rec-icon" aria-hidden="true">🧺</span><h3>Modo recuerdo sintético</h3><p>Reconstruye hallazgos pasados en tu Boletáculo® privado, filtrando recuerdos poco fiables.</p></div>
+          <div class="rec-card"><span class="rec-icon" aria-hidden="true">🌡️</span><h3>Alertas de choque térmico</h3><p>Aviso cuando la combinación de lluvia y bajada de temperatura dispara la fructificación en tu comarca.</p></div>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn-moss" id="waitlistBtn">Apuntarme al acceso anticipado</button>
+          <span class="meta-pill" id="waitlistStatus">Aún no estás en la lista</span>
+        </div>
+        <div class="signin-note" id="waitlistSigninNote" style="margin-top:14px" hidden>Inicia sesión desde la pestaña <a data-goto-tab="perfil">Perfil</a> para apuntarte al acceso anticipado.</div>
+        <div id="waitlistToast" class="status-toast" role="status"></div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Plataforma</h3>
+          <a href="/studio">Boletaria Studio</a>
+          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/qa">Preguntas frecuentes</a>
+          <a href="/negocio">Inversores</a>
+        </div>
+        <div class="footer-col">
+          <h3>Campo y Ética</h3>
+          <a href="/compromiso">Nuestro compromiso</a>
+          <a href="/explorador">Guía del Explorador</a>
+          <a href="/tutoriales">Tutoriales Studio</a>
+          <a href="/ayuda">Recorrido por Boletaria Studio</a>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+      </div>
+      <div class="footer-bottom">
+        <span>Boletaria · Cartografía Micológica 3D · EPSG:25830</span>
+        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const ACCOUNT_LS_KEY = "boletaria_studio_account_v1";
+      let accountData = null;
+      let selectedAvatarId = "avatar_01_explorador";
+      let authMode = "login";
+
+      function showToast(msg, isError) {
+        const el = document.getElementById("cuentaToast");
+        if (!el) return;
+        el.textContent = msg;
+        el.className = "status-toast " + (isError ? "err" : "ok");
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode === "register" ? "register" : "login";
+        document.getElementById("tabCuentaLogin").classList.toggle("active", authMode === "login");
+        document.getElementById("tabCuentaRegister").classList.toggle("active", authMode === "register");
+        document.getElementById("cuentaNameWrap").style.display = authMode === "register" ? "flex" : "none";
+        document.getElementById("cuentaZoneWrap").style.display = authMode === "register" ? "flex" : "none";
+        document.getElementById("cuentaSpeciesWrap").style.display = authMode === "register" ? "flex" : "none";
+        document.getElementById("cuentaAuthSubmitBtn").textContent =
+          authMode === "register" ? "Crear cuenta Beta y acceder" : "Acceder a Boletaria Studio";
+      }
+
+      function renderAvatars(avatars, currentId) {
+        const grid = document.getElementById("cuentaAvatarGrid");
+        if (!grid || !avatars || !avatars.length) return;
+        grid.innerHTML = "";
+        avatars.forEach((av) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "avatar-card" + (av.id === currentId ? " selected" : "");
+          btn.dataset.avatarId = av.id;
+          btn.innerHTML = `
+            <img src="${av.url}" alt="${av.label}" />
+            <span class="avatar-card-name">${av.label}</span>
+            <span class="avatar-card-tag">${av.tagline || ""}</span>
+          `;
+          btn.addEventListener("click", () => handleAvatarPick(av));
+          grid.appendChild(btn);
+        });
+      }
+
+      function syncAvatarHighlight(avatarId) {
+        selectedAvatarId = avatarId;
+        const avatars = (accountData && accountData.avatars) || [];
+        const match = avatars.find((a) => a.id === avatarId);
+        document.querySelectorAll("#cuentaAvatarGrid .avatar-card").forEach((el) => {
+          el.classList.toggle("selected", el.dataset.avatarId === avatarId);
+        });
+        if (match) {
+          document.getElementById("heroAvatarImg").src = match.url;
+          document.getElementById("heroAvatarBadge").textContent = match.label;
+          document.getElementById("selectedAvatarStatus").textContent = "Seleccionado: " + match.label;
+        }
+      }
+
+      async function handleAvatarPick(av) {
+        syncAvatarHighlight(av.id);
+        if (accountData && accountData.user && accountData.user.signed_in) {
+          try {
+            const resp = await fetch("/api/account/profile", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ avatar_id: av.id }),
+            });
+            const data = await resp.json();
+            if (resp.ok) {
+              applyAccountState(data);
+              showToast("Avatar actualizado a " + av.label + ".", false);
+            } else {
+              showToast(data.error || "No se pudo guardar el avatar.", true);
+            }
+          } catch (_) {
+            showToast("Error de conexión al guardar el avatar.", true);
+          }
+        } else {
+          showToast("Avatar preseleccionado: " + av.label + ". Inicia sesión o crea tu cuenta para guardarlo.", false);
+        }
+      }
+
+      function applyAccountState(data) {
+        accountData = data;
+        const user = data.user || {};
+        const pm = data.private_model || {};
+        selectedAvatarId = user.avatar_id || "avatar_01_explorador";
+
+        try {
+          localStorage.setItem(ACCOUNT_LS_KEY, JSON.stringify({ signed_in: Boolean(user.signed_in), email: user.email || "", avatar_id: selectedAvatarId }));
+        } catch (_) {}
+
+        renderAvatars(data.avatars || [], selectedAvatarId);
+        syncAvatarHighlight(selectedAvatarId);
+        try { afterAccountState(data); } catch (err) { console.warn(err); }
+
+        const signedIn = Boolean(user.signed_in);
+        document.getElementById("signedOutPanel").style.display = signedIn ? "none" : "block";
+        document.getElementById("signedInPanel").style.display = signedIn ? "block" : "none";
+        document.getElementById("cuentaLogoutBtn").style.display = signedIn ? "inline-flex" : "none";
+
+        document.getElementById("heroUserName").textContent = signedIn
+          ? (user.name || "Explorador Beta")
+          : "Espacio Personal Beta";
+        document.getElementById("heroUserEmail").textContent = signedIn
+          ? (user.email || "Cuenta local Beta")
+          : "Inicia sesión o crea tu cuenta Beta para sincronizar tu avatar y tu capa privada de Boletáculo®.";
+        const sessBadge = document.getElementById("heroSessionBadge");
+        sessBadge.textContent = signedIn ? "Sesión activa · Beta v0" : "Sesión no iniciada";
+        sessBadge.className = "meta-pill " + (signedIn ? "active" : "");
+        document.getElementById("heroPlanBadge").textContent = user.plan || "Beta · Recolector+";
+
+        if (signedIn) {
+          document.getElementById("profileName").value = user.name || "";
+          document.getElementById("profileEmail").value = user.email || "";
+          document.getElementById("profileZone").value = user.favorite_zone || "guadarrama_lozoya";
+          document.getElementById("profileSpecies").value = user.favorite_species || "edulis";
+        } else {
+          if (user.email && !document.getElementById("cuentaAuthEmail").value) {
+            document.getElementById("cuentaAuthEmail").value = user.email;
+          }
+          if (user.name && !document.getElementById("cuentaAuthName").value) {
+            document.getElementById("cuentaAuthName").value = user.name;
+          }
+        }
+
+        // Private model card
+        document.getElementById("pmPrivacyMode").textContent = pm.privacy_mode || "Aislado en tu cuenta · Zero-leak";
+        document.getElementById("pmModelVersion").textContent = pm.model_version || "Boletáculo® v0.4 + capa privada (0 chinchetas)";
+        document.getElementById("pmCalibrationStatus").textContent = pm.calibration_status || "Base (sin chinchetas privadas)";
+        document.getElementById("pmRadius").textContent = (pm.radius_m || 180) + " m";
+        document.getElementById("pmNicheDays").textContent = (pm.active_niche_days || 12) + " días";
+        document.getElementById("pmTotalPins").textContent = String(pm.total_pins || 0);
+        document.getElementById("pmFoundCount").textContent = String(pm.found_count || 0);
+        document.getElementById("pmEmptyCount").textContent = String(pm.empty_count || 0);
+
+        const spCounts = pm.species_counts || {};
+        const spEl = document.getElementById("pmSpeciesBreakdown");
+        spEl.innerHTML = ["edulis", "pinophilus", "aereus", "reticulatus"]
+          .map((sp) => `<span class="sp-count-pill"><em>B. ${sp}</em>: ${spCounts[sp] || 0}</span>`)
+          .join("");
+
+        const pinsEl = document.getElementById("pmPinsList");
+        const pins = pm.recent_pins || [];
+        if (!pins.length) {
+          pinsEl.innerHTML = `<p style="font-size:13px;color:var(--muted);margin:0">Todavía no has registrado hallazgos privados. Entra en <a class="ext-link" href="/studio">Boletaria Studio</a> y haz clic en cualquier ladera para guardar tu primera chincheta.</p>`;
+        } else {
+          pinsEl.innerHTML = "";
+          pins.forEach((pin) => {
+            const row = document.createElement("div");
+            row.className = "pin-item";
+            const statusTag = pin.found
+              ? `<strong style="color:var(--moss)">Hallazgo</strong>`
+              : `<span style="color:var(--muted)">Sin éxito</span>`;
+            row.innerHTML = `
+              <div>
+                ${statusTag} &middot; <em>B. ${pin.species}</em><br/>
+                <span style="font-size:12px;color:var(--muted)">${pin.date} &middot; ${Number(pin.lat).toFixed(4)}, ${Number(pin.lon).toFixed(4)}</span>
+              </div>
+              <div class="pin-item-actions">
+                <a class="btn-secondary" style="padding:5px 11px;font-size:12px" href="/studio">Ver en Studio</a>
+                <button type="button" class="pin-del-btn">Eliminar</button>
+              </div>
+            `;
+            row.querySelector(".pin-del-btn").addEventListener("click", async () => {
+              const delResp = await fetch(`/api/findings/${pin.id}`, { method: "DELETE" });
+              if (delResp.ok) {
+                await loadAccount();
+                showToast("Chincheta eliminada y modelo privado recalculado.", false);
+              }
+            });
+            pinsEl.appendChild(row);
+          });
+        }
+      }
+
+      // ---------------------------------------------------------------
+      // Editorial tabs, calendar, permits, reports and Recolector+
+      // ---------------------------------------------------------------
+      const TAB_IDS = ["perfil", "calendario", "permisos", "informes", "recolector"];
+      const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+      const DOW_ES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+      let activeTab = "perfil";
+      let calYear = new Date().getFullYear();
+      let calMonth = new Date().getMonth() + 1;
+      let calLoadedOnce = false;
+      let calPrefsSeeded = false;
+      let calRequestId = 0;
+
+      function esc(value) {
+        return String(value == null ? "" : value)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function isSignedIn() {
+        return Boolean(accountData && accountData.user && accountData.user.signed_in);
+      }
+
+      function toastIn(id, msg, isError) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = msg;
+        el.className = "status-toast " + (isError ? "err" : "ok");
+      }
+
+      function activateTab(tab, updateHash) {
+        if (TAB_IDS.indexOf(tab) < 0) tab = "perfil";
+        activeTab = tab;
+        document.querySelectorAll("#cuentaTabs .cuenta-tab").forEach((btn) => {
+          const on = btn.dataset.cuentaTab === tab;
+          btn.classList.toggle("active", on);
+          btn.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.querySelectorAll("[data-cuenta-panel]").forEach((panel) => {
+          panel.hidden = panel.dataset.cuentaPanel !== tab;
+        });
+        if (updateHash && window.location.hash !== "#" + tab) {
+          try { history.replaceState(null, "", "#" + tab); } catch (_) { window.location.hash = tab; }
+        }
+        if (tab === "calendario") {
+          loadCalendar();
+          setTimeout(ensureHarvestMap, 60);
+        }
+      }
+
+      function tabFromHash() {
+        const h = (window.location.hash || "").replace("#", "").toLowerCase();
+        return TAB_IDS.indexOf(h) >= 0 ? h : null;
+      }
+
+      // ----- Deterministic inline SVG QR-like code (21x21, no dependencies) -----
+      function buildQrSvg(text) {
+        const N = 21;
+        const str = String(text == null ? "" : text);
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        let state = (h || 0x9e3779b9) >>> 0;
+        function rnd() { // mulberry32
+          state = (state + 0x6D2B79F5) >>> 0;
+          let t = state;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+        const grid = [];
+        const reserved = [];
+        for (let r = 0; r < N; r++) { grid.push(new Array(N).fill(false)); reserved.push(new Array(N).fill(false)); }
+        function finder(r0, c0) {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const r = r0 + dr, c = c0 + dc;
+              if (r < 0 || c < 0 || r >= N || c >= N) continue;
+              reserved[r][c] = true;
+              const inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const ring = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const core = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              grid[r][c] = inside && (ring || core);
+            }
+          }
+        }
+        finder(0, 0);
+        finder(0, N - 7);
+        finder(N - 7, 0);
+        for (let i = 8; i < N - 8; i++) { // timing patterns
+          grid[6][i] = i % 2 === 0; reserved[6][i] = true;
+          grid[i][6] = i % 2 === 0; reserved[i][6] = true;
+        }
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (!reserved[r][c]) grid[r][c] = rnd() < 0.5;
+          }
+        }
+        const quiet = 2;
+        const size = N + quiet * 2;
+        let d = "";
+        for (let r = 0; r < N; r++) {
+          for (let c = 0; c < N; c++) {
+            if (grid[r][c]) d += "M" + (c + quiet) + " " + (r + quiet) + "h1v1h-1z";
+          }
+        }
+        return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + " " + size +
+          '" shape-rendering="crispEdges" role="img" aria-label="Código visual del permiso">' +
+          '<rect width="' + size + '" height="' + size + '" fill="#fff"/>' +
+          '<path d="' + d + '" fill="#191918"/></svg>';
+      }
+      window.buildQrSvg = buildQrSvg;
+
+      function fmtDate(iso) {
+        if (!iso) return "—";
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+        return m ? m[3] + "/" + m[2] + "/" + m[1] : String(iso);
+      }
+
+      // ----- Permits -----
+      function permitStatus(permit) {
+        if (permit.is_demo) return { cls: "muestra", label: "Muestra" };
+        const today = new Date().toISOString().slice(0, 10);
+        if (permit.valid_to && String(permit.valid_to) < today) return { cls: "caducado", label: "Caducado" };
+        return { cls: "vigente", label: "Vigente" };
+      }
+
+      function renderPermits(permits) {
+        const list = document.getElementById("permitList");
+        if (!list) return;
+        document.getElementById("tabPermitsCount").textContent = String((permits || []).length);
+        if (!permits || !permits.length) {
+          list.innerHTML = '<div class="empty-state"><strong>Tu cartera está vacía</strong>Añade tu primer permiso o certificado con el formulario de abajo.</div>';
+          return;
+        }
+        list.innerHTML = permits.map((p) => {
+          const st = permitStatus(p);
+          const qrText = [p.code, p.coto_name, p.holder_name, p.valid_from, p.valid_to].join("|");
+          const quota = p.daily_quota_kg != null && p.daily_quota_kg !== "" ? Number(p.daily_quota_kg).toLocaleString("es-ES") + " kg/día" : "—";
+          return '<article class="permit-card" data-permit-id="' + esc(p.id) + '">' +
+            "<div>" +
+              '<span class="permit-badge ' + st.cls + '">' + st.label + "</span>" +
+              "<h3>" + esc(p.coto_name) + "</h3>" +
+              '<div class="permit-meta">' +
+                "<div><b>Municipio:</b> " + esc(p.municipality || "—") + "</div>" +
+                "<div><b>Titular:</b> " + esc(p.holder_name || "—") + "</div>" +
+                "<div><b>Vigencia:</b> " + esc(fmtDate(p.valid_from)) + " – " + esc(fmtDate(p.valid_to)) + "</div>" +
+                "<div><b>Cupo diario:</b> " + esc(quota) + "</div>" +
+                (p.notes ? "<div>" + esc(p.notes) + "</div>" : "") +
+              "</div>" +
+              '<div class="permit-code">' + esc(p.code) + "</div>" +
+            "</div>" +
+            '<div class="permit-qr">' + buildQrSvg(qrText) + "</div>" +
+            '<div class="permit-actions"><span class="meta-pill">' + (p.is_demo ? "Permiso de demostración" : "Permiso propio") + "</span>" +
+            '<button type="button" class="pin-del-btn" data-del-permit="' + esc(p.id) + '">Eliminar</button></div>' +
+            "</article>";
+        }).join("");
+        list.querySelectorAll("[data-del-permit]").forEach((btn) => {
+          btn.addEventListener("click", () => deletePermit(btn.dataset.delPermit));
+        });
+      }
+
+      async function deletePermit(id) {
+        try {
+          const resp = await fetch("/api/account/permits/" + encodeURIComponent(id), { method: "DELETE" });
+          const data = await resp.json();
+          if (!resp.ok) { toastIn("permitToast", data.error || "No se pudo eliminar el permiso.", true); return; }
+          applyAccountState(data);
+          toastIn("permitToast", "Permiso eliminado.", false);
+        } catch (_) {
+          toastIn("permitToast", "Error de conexión al eliminar el permiso.", true);
+        }
+      }
+
+      async function submitPermit(ev) {
+        ev.preventDefault();
+        const body = {
+          coto_name: document.getElementById("permitCoto").value.trim(),
+          municipality: document.getElementById("permitMunicipality").value.trim(),
+          holder_name: document.getElementById("permitHolder").value.trim(),
+          code: document.getElementById("permitCode").value.trim(),
+          valid_from: document.getElementById("permitFrom").value,
+          valid_to: document.getElementById("permitTo").value,
+          daily_quota_kg: parseFloat(document.getElementById("permitQuota").value) || 0,
+          notes: document.getElementById("permitNotes").value.trim(),
+        };
+        try {
+          const resp = await fetch("/api/account/permits", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await resp.json();
+          if (!resp.ok) { toastIn("permitToast", data.error || "Revisa los datos del permiso.", true); return; }
+          document.getElementById("permitForm").reset();
+          document.getElementById("permitQuota").value = "5";
+          applyAccountState(data);
+          toastIn("permitToast", "Permiso añadido a tu cartera.", false);
+        } catch (_) {
+          toastIn("permitToast", "Error de conexión al guardar el permiso.", true);
+        }
+      }
+
+      // ----- Reports -----
+      function renderReports(reports) {
+        const list = document.getElementById("reportList");
+        if (!list) return;
+        document.getElementById("tabReportsCount").textContent = String((reports || []).length);
+        if (!reports || !reports.length) {
+          list.innerHTML = '<div class="empty-state"><strong>Aún no tienes informes guardados</strong>Marca puntos en Boletaria Studio, abre la pestaña «Informe» y genera tu primer PDF: aparecerá aquí automáticamente.</div>';
+          return;
+        }
+        list.innerHTML = reports.map((r) => {
+          const zones = Array.isArray(r.zones) ? r.zones.join(", ") : (r.zones || "");
+          const score = r.avg_score_pct != null ? Number(r.avg_score_pct).toFixed(0) + " %" : "—";
+          return '<article class="report-item" data-report-id="' + esc(r.id) + '">' +
+            "<div>" +
+              "<h3>" + esc(r.species_name || r.species || "Informe") + "</h3>" +
+              '<div class="permit-meta">' + esc(r.created_at ? String(r.created_at).replace("T", " ").slice(0, 16) : "") + (zones ? " · " + esc(zones) : "") + "</div>" +
+              '<div class="report-stats">' +
+                '<span class="meta-pill">' + esc(r.points_count != null ? r.points_count : 0) + " setales</span>" +
+                '<span class="meta-pill active">Puntuación media ' + esc(score) + "</span>" +
+                (r.verdict ? '<span class="meta-pill accent">' + esc(r.verdict) + "</span>" : "") +
+              "</div>" +
+            "</div>" +
+            '<div class="report-actions">' +
+              '<a class="btn-secondary" href="/api/account/reports/' + encodeURIComponent(r.id) + '/pdf" target="_blank" rel="noopener">Descargar PDF</a>' +
+              '<button type="button" class="pin-del-btn" data-del-report="' + esc(r.id) + '">Eliminar</button>' +
+            "</div>" +
+          "</article>";
+        }).join("");
+        list.querySelectorAll("[data-del-report]").forEach((btn) => {
+          btn.addEventListener("click", () => deleteReport(btn.dataset.delReport));
+        });
+      }
+
+      async function deleteReport(id) {
+        try {
+          const resp = await fetch("/api/account/reports/" + encodeURIComponent(id), { method: "DELETE" });
+          const data = await resp.json();
+          if (!resp.ok) { toastIn("reportToast", data.error || "No se pudo eliminar el informe.", true); return; }
+          applyAccountState(data);
+          toastIn("reportToast", "Informe eliminado.", false);
+        } catch (_) {
+          toastIn("reportToast", "Error de conexión al eliminar el informe.", true);
+        }
+      }
+
+      // ----- Recolector+ waitlist -----
+      function renderWaitlist(on) {
+        const btn = document.getElementById("waitlistBtn");
+        const pill = document.getElementById("waitlistStatus");
+        if (!btn || !pill) return;
+        btn.classList.toggle("on", Boolean(on));
+        btn.textContent = on ? "✓ Estás en la lista · Salir" : "Apuntarme al acceso anticipado";
+        pill.textContent = on ? "Acceso anticipado reservado" : "Aún no estás en la lista";
+        pill.className = "meta-pill" + (on ? " active" : "");
+      }
+
+      async function toggleWaitlist() {
+        if (!isSignedIn()) {
+          document.getElementById("waitlistSigninNote").hidden = false;
+          toastIn("waitlistToast", "Necesitas iniciar sesión para apuntarte.", true);
+          return;
+        }
+        const next = !Boolean(accountData.recolector_waitlist);
+        try {
+          const resp = await fetch("/api/account/profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ recolector_waitlist: next }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) { toastIn("waitlistToast", data.error || "No se pudo actualizar la lista.", true); return; }
+          applyAccountState(data);
+          toastIn("waitlistToast", next ? "¡Apuntado! Te avisaremos cuando Recolector+ esté disponible." : "Has salido de la lista de acceso anticipado.", false);
+        } catch (_) {
+          toastIn("waitlistToast", "Error de conexión.", true);
+        }
+      }
+
+      // ----- Calendar -----
+      function calZone() { return document.getElementById("calZone").value; }
+      function calSpecies() { return document.getElementById("calSpecies").value; }
+
+      function updateCalStudioLink(bestDayUrl) {
+        const defaultUrl = "/studio?zone=" + encodeURIComponent(calZone()) + "&species=" + encodeURIComponent(calSpecies());
+        document.getElementById("calStudioLink").setAttribute("href", bestDayUrl || defaultUrl);
+      }
+
+      const MUSHROOM_SVG =
+        '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+        '<path d="M12 3C6.8 3 3 6.8 3 10.6c0 1.4 1.1 2.4 2.6 2.4h12.8c1.5 0 2.6-1 2.6-2.4C21 6.8 17.2 3 12 3zm-2.4 11.4c-.3 2.4-.8 4.4-1.2 5.6-.3.9.4 1.8 1.4 1.8h4.4c1 0 1.7-.9 1.4-1.8-.4-1.2-.9-3.2-1.2-5.6H9.6z"/>' +
+        "</svg>";
+
+      function renderCalendarGrid(data) {
+        const grid = document.getElementById("calGrid");
+        const year = data.year || calYear;
+        const month = data.month || calMonth;
+        document.getElementById("calTitle").textContent = (data.month_name_es || MONTHS_ES[month - 1]) + " " + year;
+        let html = DOW_ES.map((d) => '<div class="cal-dow">' + d + "</div>").join("");
+        const offset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
+        for (let i = 0; i < offset; i++) html += '<div class="cal-cell empty"></div>';
+        (data.days || []).forEach((day) => {
+          const pct = Number(day.suitability_pct);
+          const cls = ["cal-cell", "r-" + (day.rating || "bajo")];
+          if (day.is_forecast) cls.push("is-forecast");
+          if (day.is_today) cls.push("is-today");
+          const studioUrl = day.studio_url || ("/studio?zone=" + encodeURIComponent(data.zone_id || calZone()) + "&species=" + encodeURIComponent(data.species || calSpecies()) + "&date=" + encodeURIComponent(day.date));
+          const kg = Number(day.harvests_kg || 0);
+          const hasFind = Boolean(day.has_find || kg > 0);
+          const tip = day.date + " · " + (isNaN(pct) ? "" : pct.toFixed(0) + " %") +
+            (day.target_lat && day.target_lon ? " · sector " + Number(day.target_lat).toFixed(3) + ", " + Number(day.target_lon).toFixed(3) : "") +
+            (day.precip_mm != null ? " · " + day.precip_mm + " mm" : "") +
+            (hasFind ? " · hallazgo registrado" + (kg > 0 ? " (" + kg.toLocaleString("es-ES") + " kg)" : "") : "") +
+            " · Clic para abrir en Studio";
+          html += '<a class="' + cls.join(" ") + '" href="' + esc(studioUrl) + '" title="' + esc(tip) + '">' +
+            '<div class="cal-cell-top"><span class="cal-day-wrap"><span class="cal-day">' + esc(day.day) + "</span>" +
+            (day.is_today ? '<span class="cal-today-pill">Hoy</span>' : "") + "</span>" +
+            '<button type="button" class="cal-add-kg" data-pick-date="' + esc(day.date) + '" title="Registrar colecta este día">+</button></div>' +
+            '<div class="cal-cell-bot"><span class="cal-pct">' + (isNaN(pct) ? "—" : pct.toFixed(0) + "%") + "</span>" +
+            (hasFind ? '<span class="cal-found-icon" title="Setas encontradas este día">' + MUSHROOM_SVG + "</span>" : "") +
+            "</div></a>";
+        });
+        grid.innerHTML = html;
+        grid.querySelectorAll("[data-pick-date]").forEach((btn) => {
+          btn.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            document.getElementById("harvestDate").value = btn.dataset.pickDate;
+            document.getElementById("harvestZone").value = calZone();
+            document.getElementById("harvestSpecies").value = calSpecies();
+            document.getElementById("harvestKg").focus();
+            document.getElementById("harvestFormCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          });
+        });
+      }
+
+      function renderBestDays(data) {
+        document.getElementById("calRecommendation").textContent =
+          data.recommendation || "Sin recomendación disponible para este mes.";
+        const box = document.getElementById("calBestDays");
+        const best = Array.isArray(data.best_days) ? data.best_days : [];
+        const dayMap = {};
+        (data.days || []).forEach((d) => { dayMap[d.date] = d; });
+        if (best.length && dayMap[best[0]] && dayMap[best[0]].studio_url) {
+          updateCalStudioLink(dayMap[best[0]].studio_url);
+        } else {
+          updateCalStudioLink();
+        }
+        if (!best.length) {
+          box.innerHTML = '<p style="font-size:13px;color:var(--muted);margin:0">No hay días destacados este mes.</p>';
+          return;
+        }
+        box.innerHTML = best.map((b) => {
+          const iso = typeof b === "string" ? b : (b.date || "");
+          const dObj = dayMap[iso] || (typeof b === "object" ? b : {});
+          const pct = dObj.suitability_pct;
+          const extra = dObj.is_forecast ? " · previsión" : "";
+          const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+          let label = iso;
+          if (m) {
+            const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+            label = DOW_ES[(dt.getDay() + 6) % 7] + " " + Number(m[3]) + " " + MONTHS_ES[Number(m[2]) - 1].slice(0, 3);
+          }
+          const href = dObj.studio_url || ("/studio?zone=" + encodeURIComponent(calZone()) + "&date=" + encodeURIComponent(iso));
+          return '<a class="best-day" style="text-decoration:none;color:inherit" href="' + esc(href) + '"><span>' + esc(label) + esc(extra) + "</span>" +
+            (pct != null ? "<strong>" + Number(pct).toFixed(0) + " % &rarr;</strong>" : "") + "</a>";
+        }).join("");
+      }
+
+      function renderHarvests(harvests) {
+        const list = document.getElementById("harvestList");
+        if (!list) return;
+        const items = harvests || [];
+        const ymPrefix = calYear + "-" + String(calMonth).padStart(2, "0");
+        let monthKg = 0;
+        let totalKg = 0;
+        items.forEach((h) => {
+          const k = Number(h.kg || 0);
+          totalKg += k;
+          if (String(h.date || "").slice(0, 7) === ymPrefix) monthKg += k;
+        });
+        document.getElementById("harvMonthKg").textContent = monthKg.toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " kg";
+        document.getElementById("harvTotalKg").textContent = totalKg.toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " kg";
+        document.getElementById("harvCount").textContent = String(items.length);
+
+        if (!items.length) {
+          list.innerHTML = '<p style="font-size:13px;color:var(--muted);margin:0">Todavía no has anotado ninguna colecta. Selecciona una fecha o pulsa + en el calendario.</p>';
+          return;
+        }
+        const zoneNames = {
+          guadarrama_lozoya: "Lozoya–Morcuera",
+          alto_guadarrama: "Alto Guadarrama",
+          sierra_rincon: "Sierra del Rincón",
+          sierra_oeste: "Sierra Oeste",
+        };
+        list.innerHTML = items.map((h) => {
+          const kgTxt = Number(h.kg || 0).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " kg";
+          const zTxt = zoneNames[h.zone] || h.zone || "";
+          const hasCoords = h.lon != null && h.lat != null && !isNaN(Number(h.lon)) && !isNaN(Number(h.lat));
+          const coordTxt = hasCoords ? Number(h.lat).toFixed(4) + ", " + Number(h.lon).toFixed(4) : "";
+          const studioPinUrl = hasCoords
+            ? "/studio?zone=" + encodeURIComponent(h.zone || calZone()) + "&species=" + encodeURIComponent(h.species || "edulis") +
+              "&date=" + encodeURIComponent(h.date || "") + "&lon=" + Number(h.lon).toFixed(5) + "&lat=" + Number(h.lat).toFixed(5)
+            : "";
+          return '<div class="harvest-item">' +
+            "<div><strong>" + esc(kgTxt) + "</strong> &middot; <em>B. " + esc(h.species) + "</em><br/>" +
+            '<span style="font-size:12px;color:var(--muted)">' + esc(fmtDate(h.date)) + (zTxt ? " &middot; " + esc(zTxt) : "") +
+            (coordTxt ? " &middot; " + esc(coordTxt) : "") +
+            (h.notes ? " &middot; " + esc(h.notes) : "") +
+            (studioPinUrl ? ' &middot; <a class="harvest-pin-link" href="' + esc(studioPinUrl) + '">Ver en Studio &rarr;</a>' : "") +
+            "</span></div>" +
+            '<button type="button" class="pin-del-btn" data-del-harvest="' + esc(h.id) + '">Eliminar</button>' +
+            "</div>";
+        }).join("");
+        list.querySelectorAll("[data-del-harvest]").forEach((btn) => {
+          btn.addEventListener("click", () => deleteHarvest(btn.dataset.delHarvest));
+        });
+      }
+
+      const ZONE_CENTERS = {
+        guadarrama_lozoya: { center: [-3.82, 40.88], zoom: 10.7 },
+        alto_guadarrama: { center: [-4.03, 40.775], zoom: 11.0 },
+        sierra_rincon: { center: [-3.48, 41.06], zoom: 10.9 },
+        sierra_oeste: { center: [-4.375, 40.30], zoom: 10.9 },
+      };
+      let harvestMap = null;
+      let harvestMarker = null;
+
+      function setHarvestCoords(lon, lat, opts) {
+        const options = opts || {};
+        const latEl = document.getElementById("harvestLat");
+        const lonEl = document.getElementById("harvestLon");
+        if (lon == null || lat == null || isNaN(Number(lon)) || isNaN(Number(lat))) {
+          if (latEl) latEl.value = "";
+          if (lonEl) lonEl.value = "";
+          if (harvestMarker) { harvestMarker.remove(); harvestMarker = null; }
+          return;
+        }
+        const fLon = Number(lon);
+        const fLat = Number(lat);
+        if (latEl) latEl.value = fLat.toFixed(5);
+        if (lonEl) lonEl.value = fLon.toFixed(5);
+        if (harvestMap && typeof maplibregl !== "undefined") {
+          if (!harvestMarker) {
+            harvestMarker = new maplibregl.Marker({ color: "#C96442" }).setLngLat([fLon, fLat]).addTo(harvestMap);
+          } else {
+            harvestMarker.setLngLat([fLon, fLat]);
+          }
+          if (options.fly !== false) {
+            harvestMap.flyTo({ center: [fLon, fLat], zoom: Math.max(harvestMap.getZoom(), 12.6), duration: 600 });
+          }
+        }
+      }
+
+      function ensureHarvestMap() {
+        const container = document.getElementById("harvestMiniMap");
+        if (!container || typeof maplibregl === "undefined") return;
+        if (harvestMap) {
+          harvestMap.resize();
+          return;
+        }
+        const zCfg = ZONE_CENTERS[document.getElementById("harvestZone")?.value] || ZONE_CENTERS.guadarrama_lozoya;
+        harvestMap = new maplibregl.Map({
+          container: "harvestMiniMap",
+          center: zCfg.center,
+          zoom: zCfg.zoom,
+          minZoom: 8.5,
+          maxBounds: [[-4.72, 40.08], [-3.18, 41.28]],
+          attributionControl: false,
+          style: {
+            version: 8,
+            sources: {
+              pnoa: {
+                type: "raster",
+                tiles: [
+                  "https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
+                ],
+                tileSize: 256,
+              },
+              habitat: {
+                type: "raster",
+                tiles: [window.location.origin + "/tiles/layer/static_habitat/{z}/{x}/{y}.png?species=edulis&date=2026-10-18"],
+                tileSize: 256,
+                minzoom: 8,
+                maxzoom: 13,
+              },
+            },
+            layers: [
+              { id: "pnoa-base", type: "raster", source: "pnoa" },
+              { id: "habitat-tint", type: "raster", source: "habitat", paint: { "raster-opacity": 0.45 } },
+            ],
+          },
+        });
+        harvestMap.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+        harvestMap.on("load", () => {
+          fetch("/api/zones")
+            .then((r) => r.json())
+            .then((fc) => {
+              if (!harvestMap) return;
+              harvestMap.addSource("cal-zones", { type: "geojson", data: fc });
+              harvestMap.addLayer({
+                id: "cal-zones-line",
+                type: "line",
+                source: "cal-zones",
+                paint: { "line-color": "#10b981", "line-width": 1.6, "line-opacity": 0.85 },
+              });
+            })
+            .catch(() => {});
+          const latVal = parseFloat(document.getElementById("harvestLat")?.value);
+          const lonVal = parseFloat(document.getElementById("harvestLon")?.value);
+          if (Number.isFinite(latVal) && Number.isFinite(lonVal)) {
+            setHarvestCoords(lonVal, latVal, { fly: true });
+          }
+        });
+        harvestMap.on("click", (e) => {
+          setHarvestCoords(e.lngLat.lng, e.lngLat.lat, { fly: false });
+          const pick = document.getElementById("harvestPinPick");
+          if (pick) pick.value = "__map__";
+        });
+      }
+
+      function populateHarvestPinOptions(pm) {
+        const sel = document.getElementById("harvestPinPick");
+        if (!sel) return;
+        const prevVal = sel.value;
+        const pins = (pm && Array.isArray(pm.recent_pins)) ? pm.recent_pins.filter((p) => p && p.found) : [];
+        let html = '<option value="">Solo comarca (sin punto exacto)</option>' +
+          '<option value="__map__">Elegir punto haciendo clic en el mapa</option>';
+        pins.forEach((p) => {
+          const kgTag = (p.kg != null && Number(p.kg) > 0) ? " · " + Number(p.kg) + " kg" : "";
+          const label = "Chincheta Studio · B. " + p.species + " · " + fmtDate(p.date) + kgTag +
+            " (" + Number(p.lat).toFixed(3) + ", " + Number(p.lon).toFixed(3) + ")";
+          html += '<option value="pin:' + esc(p.id) + '" data-lon="' + esc(p.lon) + '" data-lat="' + esc(p.lat) +
+            '" data-date="' + esc(p.date) + '" data-species="' + esc(p.species) + '">' + esc(label) + "</option>";
+        });
+        sel.innerHTML = html;
+        if (prevVal && Array.from(sel.options).some((o) => o.value === prevVal)) {
+          sel.value = prevVal;
+        }
+      }
+
+      async function submitHarvest(ev) {
+        ev.preventDefault();
+        const body = {
+          date: document.getElementById("harvestDate").value,
+          species: document.getElementById("harvestSpecies").value,
+          kg: parseFloat(document.getElementById("harvestKg").value),
+          zone: document.getElementById("harvestZone").value,
+          notes: document.getElementById("harvestNotes").value.trim(),
+        };
+        const rawLat = (document.getElementById("harvestLat")?.value || "").trim();
+        const rawLon = (document.getElementById("harvestLon")?.value || "").trim();
+        if (rawLat && rawLon) {
+          const latF = parseFloat(rawLat);
+          const lonF = parseFloat(rawLon);
+          if (!Number.isFinite(latF) || !Number.isFinite(lonF)) {
+            toastIn("harvestToast", "Coordenadas inválidas en la ubicación.", true);
+            return;
+          }
+          body.lat = latF;
+          body.lon = lonF;
+          const pick = document.getElementById("harvestPinPick");
+          if (pick && pick.value && pick.value.indexOf("pin:") === 0) {
+            body.sync_pin = false;
+          }
+        }
+        try {
+          const resp = await fetch("/api/account/harvests", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await resp.json();
+          if (!resp.ok) { toastIn("harvestToast", data.error || "No se pudo guardar la colecta.", true); return; }
+          document.getElementById("harvestNotes").value = "";
+          setHarvestCoords(null, null);
+          const pick = document.getElementById("harvestPinPick");
+          if (pick) pick.value = "";
+          applyAccountState(data);
+          if (activeTab === "calendario") loadCalendar();
+          toastIn("harvestToast", "Colecta guardada en tu diario.", false);
+        } catch (_) {
+          toastIn("harvestToast", "Error de conexión al guardar la colecta.", true);
+        }
+      }
+
+      async function deleteHarvest(id) {
+        try {
+          const resp = await fetch("/api/account/harvests/" + encodeURIComponent(id), { method: "DELETE" });
+          const data = await resp.json();
+          if (!resp.ok) { toastIn("harvestToast", data.error || "No se pudo eliminar la colecta.", true); return; }
+          applyAccountState(data);
+          if (activeTab === "calendario") loadCalendar();
+          toastIn("harvestToast", "Colecta eliminada.", false);
+        } catch (_) {
+          toastIn("harvestToast", "Error de conexión al eliminar.", true);
+        }
+      }
+
+      function updateHarvestQuotaHint() {
+        const kg = parseFloat(document.getElementById("harvestKg").value || "0");
+        const hint = document.getElementById("harvestQuotaHint");
+        if (!hint) return;
+        if (kg > 5) {
+          hint.textContent = "Aviso: supera los 5 kg/día habituales en cotos regulados. Verifica tu permiso diario.";
+          hint.style.color = "var(--danger)";
+        } else if (kg > 3) {
+          hint.textContent = "Por encima de 3 kg de autoconsumo óptimo; respeta siempre los ejemplares inmaduros y pasados.";
+          hint.style.color = "var(--accent)";
+        } else {
+          hint.textContent = "Tope sostenible recomendado de autoconsumo: 3 kg/persona y día (hasta 5 kg según coto).";
+          hint.style.color = "var(--muted)";
+        }
+      }
+
+      async function loadCalendar() {
+        updateCalStudioLink();
+        const note = document.getElementById("calNote");
+        const reqId = ++calRequestId;
+        note.textContent = "Cargando calendario…";
+        const qs = "zone=" + encodeURIComponent(calZone()) + "&species=" + encodeURIComponent(calSpecies()) +
+          "&year=" + calYear + "&month=" + calMonth + "&live=true";
+        try {
+          const resp = await fetch("/api/account/calendar?" + qs);
+          const data = await resp.json();
+          if (reqId !== calRequestId) return;
+          if (!resp.ok) {
+            note.textContent = data.error || "No se pudo cargar el calendario.";
+            document.getElementById("calGrid").innerHTML = "";
+            return;
+          }
+          calLoadedOnce = true;
+          renderCalendarGrid(data);
+          renderBestDays(data);
+          note.textContent = (data.zone_name || "") + (data.species_name ? " · " + data.species_name : "") +
+            " · Porcentaje = potencial máximo en zona legal; bordes discontinuos: previsión en vivo (+10d); resto: climatología AEMET.";
+        } catch (_) {
+          if (reqId !== calRequestId) return;
+          note.textContent = "Error de conexión al cargar el calendario.";
+        }
+      }
+
+      function shiftMonth(delta) {
+        calMonth += delta;
+        if (calMonth < 1) { calMonth = 12; calYear -= 1; }
+        if (calMonth > 12) { calMonth = 1; calYear += 1; }
+        loadCalendar();
+      }
+
+      // ----- Hook invoked at the end of every account state update -----
+      function afterAccountState(data) {
+        const user = data.user || {};
+        const signedIn = Boolean(user.signed_in);
+        if (typeof window.refreshBoletariaHeaderAuth === "function") window.refreshBoletariaHeaderAuth(data);
+        if (!calPrefsSeeded && signedIn) {
+          calPrefsSeeded = true;
+          if (user.favorite_zone) document.getElementById("calZone").value = user.favorite_zone;
+          if (user.favorite_species) document.getElementById("calSpecies").value = user.favorite_species;
+          if (activeTab === "calendario") loadCalendar();
+        }
+        renderPermits(data.permits || []);
+        renderReports(data.reports || []);
+        renderHarvests(data.harvests || []);
+        populateHarvestPinOptions(data.private_model || {});
+        renderWaitlist(Boolean(data.recolector_waitlist));
+        ["permitsSigninNote", "reportsSigninNote"].forEach((id) => { document.getElementById(id).hidden = signedIn; });
+        document.getElementById("waitlistSigninNote").hidden = signedIn;
+        const holder = document.getElementById("permitHolder");
+        if (signedIn && holder && !holder.value) holder.value = user.name || "";
+      }
+
+      async function loadAccount() {
+        try {
+          const resp = await fetch("/api/account");
+          const data = await resp.json();
+          if (resp.ok) applyAccountState(data);
+        } catch (err) {
+          console.warn("No se pudo cargar /api/account:", err);
+        }
+      }
+
+      document.getElementById("tabCuentaLogin").addEventListener("click", () => setAuthMode("login"));
+      document.getElementById("tabCuentaRegister").addEventListener("click", () => setAuthMode("register"));
+
+      document.getElementById("cuentaAuthForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const email = document.getElementById("cuentaAuthEmail").value.trim();
+        const name = document.getElementById("cuentaAuthName").value.trim();
+        const favorite_zone = document.getElementById("cuentaAuthZone").value;
+        const favorite_species = document.getElementById("cuentaAuthSpecies").value;
+        const endpoint = authMode === "register" ? "/api/account/register" : "/api/account/login";
+        const body = authMode === "register"
+          ? { name, email, avatar_id: selectedAvatarId, favorite_zone, favorite_species }
+          : { email, name: name || undefined, avatar_id: selectedAvatarId };
+        try {
+          const resp = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            showToast(data.error || "Revisa los datos introducidos.", true);
+            return;
+          }
+          applyAccountState(data);
+          showToast("Sesión iniciada en Boletaria Studio Beta v0.", false);
+        } catch (_) {
+          showToast("No se pudo conectar con el servidor.", true);
+        }
+      });
+
+      document.getElementById("cuentaDemoBtn").addEventListener("click", async () => {
+        try {
+          const resp = await fetch("/api/account/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              email: "beta@boletaria.es",
+              name: "Explorador Beta",
+              avatar_id: selectedAvatarId,
+            }),
+          });
+          const data = await resp.json();
+          if (resp.ok) {
+            applyAccountState(data);
+            showToast("Acceso rápido activado con cuenta Beta demo.", false);
+          }
+        } catch (_) {
+          showToast("No se pudo activar la cuenta demo.", true);
+        }
+      });
+
+      document.getElementById("cuentaProfileForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        try {
+          const resp = await fetch("/api/account/profile", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: document.getElementById("profileName").value.trim(),
+              email: document.getElementById("profileEmail").value.trim(),
+              avatar_id: selectedAvatarId,
+              favorite_zone: document.getElementById("profileZone").value,
+              favorite_species: document.getElementById("profileSpecies").value,
+            }),
+          });
+          const data = await resp.json();
+          if (!resp.ok) {
+            showToast(data.error || "No se pudieron guardar las preferencias.", true);
+            return;
+          }
+          applyAccountState(data);
+          showToast("Preferencias guardadas correctamente.", false);
+        } catch (_) {
+          showToast("Error de conexión al guardar.", true);
+        }
+      });
+
+      document.getElementById("cuentaLogoutBtn").addEventListener("click", async () => {
+        try {
+          const resp = await fetch("/api/account/logout", { method: "POST" });
+          const data = await resp.json();
+          if (resp.ok) {
+            applyAccountState(data);
+            showToast("Sesión cerrada. Boletaria Studio te pedirá iniciar sesión al volver.", false);
+          }
+        } catch (_) {
+          showToast("No se pudo cerrar sesión.", true);
+        }
+      });
+
+      document.querySelectorAll("#cuentaTabs .cuenta-tab").forEach((btn) => {
+        btn.addEventListener("click", () => activateTab(btn.dataset.cuentaTab, true));
+      });
+      document.querySelectorAll("[data-goto-tab]").forEach((a) => {
+        a.addEventListener("click", () => activateTab(a.dataset.gotoTab, true));
+      });
+      window.addEventListener("hashchange", () => {
+        const t = tabFromHash();
+        if (t && t !== activeTab) activateTab(t, false);
+      });
+      document.getElementById("calPrevBtn").addEventListener("click", () => shiftMonth(-1));
+      document.getElementById("calNextBtn").addEventListener("click", () => shiftMonth(1));
+      document.getElementById("calZone").addEventListener("change", loadCalendar);
+      document.getElementById("calSpecies").addEventListener("change", loadCalendar);
+      document.getElementById("permitForm").addEventListener("submit", submitPermit);
+      document.getElementById("harvestForm").addEventListener("submit", submitHarvest);
+      document.getElementById("harvestKg").addEventListener("input", updateHarvestQuotaHint);
+      document.getElementById("harvestPinPick").addEventListener("change", (ev) => {
+        const sel = ev.target;
+        const opt = sel.options[sel.selectedIndex];
+        if (!opt || !opt.value) {
+          setHarvestCoords(null, null);
+          return;
+        }
+        if (opt.value === "__map__") {
+          ensureHarvestMap();
+          return;
+        }
+        const lon = parseFloat(opt.dataset.lon);
+        const lat = parseFloat(opt.dataset.lat);
+        if (Number.isFinite(lon) && Number.isFinite(lat)) {
+          ensureHarvestMap();
+          setHarvestCoords(lon, lat, { fly: true });
+          if (opt.dataset.date) document.getElementById("harvestDate").value = opt.dataset.date;
+          if (opt.dataset.species) document.getElementById("harvestSpecies").value = opt.dataset.species;
+        }
+      });
+      document.getElementById("harvestZone").addEventListener("change", (ev) => {
+        if (!harvestMap) return;
+        const hasPoint = Boolean((document.getElementById("harvestLat")?.value || "").trim());
+        const zCfg = ZONE_CENTERS[ev.target.value];
+        if (!hasPoint && zCfg) {
+          harvestMap.flyTo({ center: zCfg.center, zoom: zCfg.zoom, duration: 550 });
+        }
+      });
+      ["harvestLat", "harvestLon"].forEach((id) => {
+        document.getElementById(id).addEventListener("change", () => {
+          const latVal = parseFloat(document.getElementById("harvestLat").value);
+          const lonVal = parseFloat(document.getElementById("harvestLon").value);
+          if (Number.isFinite(latVal) && Number.isFinite(lonVal)) {
+            setHarvestCoords(lonVal, latVal, { fly: true });
+          }
+        });
+      });
+      document.getElementById("harvestGpsBtn").addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          toastIn("harvestToast", "Tu navegador no soporta geolocalización GPS.", true);
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            ensureHarvestMap();
+            setHarvestCoords(pos.coords.longitude, pos.coords.latitude, { fly: true });
+            document.getElementById("harvestPinPick").value = "__map__";
+          },
+          (err) => {
+            toastIn("harvestToast", "No se pudo obtener el GPS: " + err.message, true);
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+      document.getElementById("harvestClearLocBtn").addEventListener("click", () => {
+        setHarvestCoords(null, null);
+        document.getElementById("harvestPinPick").value = "";
+      });
+      if (!document.getElementById("harvestDate").value) {
+        document.getElementById("harvestDate").value = new Date().toISOString().slice(0, 10);
+      }
+      document.getElementById("waitlistBtn").addEventListener("click", toggleWaitlist);
+
+      activateTab(tabFromHash() || "perfil", false);
+      loadAccount();
+    })();
+  </script>
+</body>
+</html>

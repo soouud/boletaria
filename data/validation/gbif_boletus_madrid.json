@@ -1,0 +1,602 @@
+[
+  {
+    "gbifID": "6869347105",
+    "species": "Boletus edulis",
+    "lat": 40.88378,
+    "lon": -3.772707,
+    "eventDate": "2026-10-10T12:06:13",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "6870690947",
+    "species": "Boletus edulis",
+    "lat": 40.85517,
+    "lon": -3.913787,
+    "eventDate": "2026-10-18T11:59:29",
+    "uncertainty_m": 43.0
+  },
+  {
+    "gbifID": "6907222583",
+    "species": "Boletus edulis",
+    "lat": 41.105428,
+    "lon": -3.490223,
+    "eventDate": "2026-11-07T16:58:13",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "6919037845",
+    "species": "Boletus edulis",
+    "lat": 41.106377,
+    "lon": -3.492178,
+    "eventDate": "2026-11-16T12:13:24",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "6919127916",
+    "species": "Boletus edulis",
+    "lat": 40.816435,
+    "lon": -4.004238,
+    "eventDate": "2026-11-13T10:44:23",
+    "uncertainty_m": 24.0
+  },
+  {
+    "gbifID": "6919382706",
+    "species": "Boletus edulis",
+    "lat": 41.106459,
+    "lon": -3.492492,
+    "eventDate": "2026-11-16T12:15:04",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "4976417045",
+    "species": "Boletus edulis",
+    "lat": 40.954066,
+    "lon": -3.576374,
+    "eventDate": "2024-10-28T10:22:53",
+    "uncertainty_m": 7.0
+  },
+  {
+    "gbifID": "5167068510",
+    "species": "Boletus edulis",
+    "lat": 40.771063,
+    "lon": -4.068564,
+    "eventDate": "2023-09-27T14:27:14",
+    "uncertainty_m": 25.0
+  },
+  {
+    "gbifID": "6567017438",
+    "species": "Boletus edulis",
+    "lat": 40.770942,
+    "lon": -4.067621,
+    "eventDate": "2023-09-27T18:36",
+    "uncertainty_m": 92.0
+  },
+  {
+    "gbifID": "4430737638",
+    "species": "Boletus edulis",
+    "lat": 40.84547,
+    "lon": -3.847656,
+    "eventDate": "2023-10-09T16:27",
+    "uncertainty_m": 59.0
+  },
+  {
+    "gbifID": "4430765991",
+    "species": "Boletus edulis",
+    "lat": 40.846061,
+    "lon": -3.85359,
+    "eventDate": "2023-10-09T17:36",
+    "uncertainty_m": 50.0
+  },
+  {
+    "gbifID": "4438809661",
+    "species": "Boletus edulis",
+    "lat": 40.845379,
+    "lon": -3.846134,
+    "eventDate": "2023-10-09T16:25",
+    "uncertainty_m": 58.0
+  },
+  {
+    "gbifID": "4439004464",
+    "species": "Boletus edulis",
+    "lat": 40.814214,
+    "lon": -3.935774,
+    "eventDate": "2023-10-05T18:19",
+    "uncertainty_m": 61.0
+  },
+  {
+    "gbifID": "5759595988",
+    "species": "Boletus edulis",
+    "lat": 40.851312,
+    "lon": -3.845495,
+    "eventDate": "2023-10-30T11:04",
+    "uncertainty_m": 4.0
+  },
+  {
+    "gbifID": "4022164571",
+    "species": "Boletus edulis",
+    "lat": 41.103479,
+    "lon": -3.48965,
+    "eventDate": "2022-10-13T16:11",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "4946008236",
+    "species": "Boletus edulis",
+    "lat": 40.808662,
+    "lon": -4.015433,
+    "eventDate": "2022-10-19T16:20:03",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "3966748994",
+    "species": "Boletus edulis",
+    "lat": 41.105942,
+    "lon": -3.490411,
+    "eventDate": "2022-11-09T11:31",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "4080526479",
+    "species": "Boletus edulis",
+    "lat": 41.105961,
+    "lon": -3.490372,
+    "eventDate": "2022-11-09T11:34:02",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "3391387916",
+    "species": "Boletus edulis",
+    "lat": 40.847873,
+    "lon": -3.736933,
+    "eventDate": "2021-10-10T14:02:13",
+    "uncertainty_m": 16.0
+  },
+  {
+    "gbifID": "6133172828",
+    "species": "Boletus edulis",
+    "lat": 40.833372,
+    "lon": -3.950925,
+    "eventDate": "2021-10-01T12:15:57Z",
+    "uncertainty_m": 34.0
+  },
+  {
+    "gbifID": "3013917552",
+    "species": "Boletus edulis",
+    "lat": 40.975765,
+    "lon": -3.819175,
+    "eventDate": "2020-10-12T08:34:07",
+    "uncertainty_m": 8.0
+  },
+  {
+    "gbifID": "3039198735",
+    "species": "Boletus edulis",
+    "lat": 40.860672,
+    "lon": -3.891506,
+    "eventDate": "2020-10-27T12:03",
+    "uncertainty_m": 4.0
+  },
+  {
+    "gbifID": "3059027645",
+    "species": "Boletus edulis",
+    "lat": 40.828545,
+    "lon": -3.832833,
+    "eventDate": "2020-10-28T20:42:57",
+    "uncertainty_m": 133.0
+  },
+  {
+    "gbifID": "4863707309",
+    "species": "Boletus pinophilus",
+    "lat": 40.84895,
+    "lon": -3.76617,
+    "eventDate": "2024-05-07T11:08:59",
+    "uncertainty_m": 11.0
+  },
+  {
+    "gbifID": "4145475842",
+    "species": "Boletus pinophilus",
+    "lat": 40.792254,
+    "lon": -4.059878,
+    "eventDate": "2023-06-30T15:30:48",
+    "uncertainty_m": 220.0
+  },
+  {
+    "gbifID": "4416714493",
+    "species": "Boletus pinophilus",
+    "lat": 40.806843,
+    "lon": -3.937932,
+    "eventDate": "2023-06-18T10:40:41",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "4431174636",
+    "species": "Boletus pinophilus",
+    "lat": 40.845907,
+    "lon": -3.845144,
+    "eventDate": "2023-10-09T15:52",
+    "uncertainty_m": 46.0
+  },
+  {
+    "gbifID": "4431233592",
+    "species": "Boletus pinophilus",
+    "lat": 40.845865,
+    "lon": -3.84586,
+    "eventDate": "2023-10-09T16:08",
+    "uncertainty_m": 28.0
+  },
+  {
+    "gbifID": "4133868527",
+    "species": "Boletus pinophilus",
+    "lat": 40.758215,
+    "lon": -4.077012,
+    "eventDate": "2022-05-15T11:42:10",
+    "uncertainty_m": 107.0
+  },
+  {
+    "gbifID": "4945481521",
+    "species": "Boletus pinophilus",
+    "lat": 40.818432,
+    "lon": -3.984573,
+    "eventDate": "2022-10-19T11:44:49",
+    "uncertainty_m": 81.0
+  },
+  {
+    "gbifID": "3985825381",
+    "species": "Boletus pinophilus",
+    "lat": 40.790471,
+    "lon": -3.811333,
+    "eventDate": "2022-11-19T14:14:05",
+    "uncertainty_m": 8.0
+  },
+  {
+    "gbifID": "2898328225",
+    "species": "Boletus pinophilus",
+    "lat": 40.868872,
+    "lon": -3.763762,
+    "eventDate": "2018-06-07",
+    "uncertainty_m": 200.0
+  },
+  {
+    "gbifID": "3124604374",
+    "species": "Boletus pinophilus",
+    "lat": 40.849583,
+    "lon": -3.765577,
+    "eventDate": "2018-06-06",
+    "uncertainty_m": 200.0
+  },
+  {
+    "gbifID": "6321231946",
+    "species": "Boletus aereus",
+    "lat": 40.321115,
+    "lon": -3.793152,
+    "eventDate": "2026-05-15T09:47:14",
+    "uncertainty_m": 77.0
+  },
+  {
+    "gbifID": "6334704377",
+    "species": "Boletus aereus",
+    "lat": 41.109489,
+    "lon": -3.129461,
+    "eventDate": "2026-05-24T11:30:13",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "6907267796",
+    "species": "Boletus aereus",
+    "lat": 40.323056,
+    "lon": -3.797702,
+    "eventDate": "2026-11-01T12:27:12",
+    "uncertainty_m": 189.0
+  },
+  {
+    "gbifID": "4982304596",
+    "species": "Boletus aereus",
+    "lat": 40.644588,
+    "lon": -3.838595,
+    "eventDate": "2024-11-17T13:28",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "4982348014",
+    "species": "Boletus aereus",
+    "lat": 40.644638,
+    "lon": -3.838843,
+    "eventDate": "2024-11-17T13:16",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "5167633636",
+    "species": "Boletus aereus",
+    "lat": 40.644638,
+    "lon": -3.839217,
+    "eventDate": "2024-11-17T13:26:02",
+    "uncertainty_m": 32.0
+  },
+  {
+    "gbifID": "4945529978",
+    "species": "Boletus aereus",
+    "lat": 40.840687,
+    "lon": -3.691655,
+    "eventDate": "2023-06-25T16:27",
+    "uncertainty_m": 12.0
+  },
+  {
+    "gbifID": "4945529982",
+    "species": "Boletus aereus",
+    "lat": 41.088724,
+    "lon": -3.491837,
+    "eventDate": "2023-06-26T13:48",
+    "uncertainty_m": 12.0
+  },
+  {
+    "gbifID": "4945599724",
+    "species": "Boletus aereus",
+    "lat": 40.840323,
+    "lon": -3.691202,
+    "eventDate": "2023-06-25T16:28",
+    "uncertainty_m": 12.0
+  },
+  {
+    "gbifID": "4507592227",
+    "species": "Boletus aereus",
+    "lat": 40.867455,
+    "lon": -4.027875,
+    "eventDate": "2023-09-30T15:21:59",
+    "uncertainty_m": 12.0
+  },
+  {
+    "gbifID": "4436280721",
+    "species": "Boletus aereus",
+    "lat": 40.698744,
+    "lon": -4.041313,
+    "eventDate": "2014-10-20T17:37",
+    "uncertainty_m": 31.0
+  },
+  {
+    "gbifID": "6321186335",
+    "species": "Boletus reticulatus",
+    "lat": 40.88767,
+    "lon": -4.002457,
+    "eventDate": "2026-05-16T17:30:56",
+    "uncertainty_m": 77.0
+  },
+  {
+    "gbifID": "6334153324",
+    "species": "Boletus reticulatus",
+    "lat": 41.109072,
+    "lon": -3.124492,
+    "eventDate": "2026-05-24T10:49:04",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "6334666772",
+    "species": "Boletus reticulatus",
+    "lat": 41.1106,
+    "lon": -3.126058,
+    "eventDate": "2026-05-24T11:05:59",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "6334983867",
+    "species": "Boletus reticulatus",
+    "lat": 41.109614,
+    "lon": -3.124856,
+    "eventDate": "2026-05-24T10:52:41",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "6353053865",
+    "species": "Boletus reticulatus",
+    "lat": 40.98734,
+    "lon": -3.434669,
+    "eventDate": "2026-05-28T22:20:58",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "6399892486",
+    "species": "Boletus reticulatus",
+    "lat": 41.127818,
+    "lon": -3.116972,
+    "eventDate": "2026-06-06T11:40:51",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "6907544702",
+    "species": "Boletus reticulatus",
+    "lat": 41.108222,
+    "lon": -3.498069,
+    "eventDate": "2026-07-01T10:24:17",
+    "uncertainty_m": 9.0
+  },
+  {
+    "gbifID": "5198317037",
+    "species": "Boletus reticulatus",
+    "lat": 41.103479,
+    "lon": -3.48965,
+    "eventDate": "2025-06-12T16:33:10",
+    "uncertainty_m": 188.0
+  },
+  {
+    "gbifID": "5238003496",
+    "species": "Boletus reticulatus",
+    "lat": 41.106243,
+    "lon": -3.489858,
+    "eventDate": "2025-06-14T15:39:55",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "5238095491",
+    "species": "Boletus reticulatus",
+    "lat": 41.106176,
+    "lon": -3.492133,
+    "eventDate": "2025-06-14T15:40:19",
+    "uncertainty_m": 32.0
+  },
+  {
+    "gbifID": "5761051346",
+    "species": "Boletus reticulatus",
+    "lat": 41.071994,
+    "lon": -3.49397,
+    "eventDate": "2025-06-06T20:09:30",
+    "uncertainty_m": 132.0
+  },
+  {
+    "gbifID": "6906838303",
+    "species": "Boletus reticulatus",
+    "lat": 41.103479,
+    "lon": -3.48965,
+    "eventDate": "2025-06-14T16:49:05",
+    "uncertainty_m": 188.0
+  },
+  {
+    "gbifID": "5760015943",
+    "species": "Boletus reticulatus",
+    "lat": 41.105206,
+    "lon": -3.489772,
+    "eventDate": "2025-07-01T14:06",
+    "uncertainty_m": 31.0
+  },
+  {
+    "gbifID": "4138143433",
+    "species": "Boletus reticulatus",
+    "lat": 41.017841,
+    "lon": -3.442015,
+    "eventDate": "2023-06-20T12:38:52",
+    "uncertainty_m": 103.0
+  },
+  {
+    "gbifID": "4138265978",
+    "species": "Boletus reticulatus",
+    "lat": 41.020423,
+    "lon": -3.443932,
+    "eventDate": "2023-06-20T11:19",
+    "uncertainty_m": 4.0
+  },
+  {
+    "gbifID": "4138676271",
+    "species": "Boletus reticulatus",
+    "lat": 41.124187,
+    "lon": -3.579472,
+    "eventDate": "2023-06-24T11:58:17",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "4945797148",
+    "species": "Boletus reticulatus",
+    "lat": 41.086754,
+    "lon": -3.491018,
+    "eventDate": "2023-06-26T12:27",
+    "uncertainty_m": 24.0
+  },
+  {
+    "gbifID": "4945899942",
+    "species": "Boletus reticulatus",
+    "lat": 40.842135,
+    "lon": -3.69356,
+    "eventDate": "2023-06-25T16:12",
+    "uncertainty_m": 25.0
+  },
+  {
+    "gbifID": "4946554332",
+    "species": "Boletus reticulatus",
+    "lat": 40.758558,
+    "lon": -4.042499,
+    "eventDate": "2023-06-21T17:50:31",
+    "uncertainty_m": 25.0
+  },
+  {
+    "gbifID": "5108074772",
+    "species": "Boletus reticulatus",
+    "lat": 41.103479,
+    "lon": -3.48965,
+    "eventDate": "2023-06-14T15:45:01",
+    "uncertainty_m": 187.0
+  },
+  {
+    "gbifID": "4145327084",
+    "species": "Boletus reticulatus",
+    "lat": 41.103479,
+    "lon": -3.48965,
+    "eventDate": "2023-07-01T18:32",
+    "uncertainty_m": 187.0
+  },
+  {
+    "gbifID": "3325680084",
+    "species": "Boletus reticulatus",
+    "lat": 41.106815,
+    "lon": -3.492877,
+    "eventDate": "2021-06-15T13:55",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "4162193350",
+    "species": "Boletus reticulatus",
+    "lat": 41.10878,
+    "lon": -3.493602,
+    "eventDate": "2021-06-23T16:46",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "3384981330",
+    "species": "Boletus reticulatus",
+    "lat": 41.102683,
+    "lon": -3.490111,
+    "eventDate": "2021-09-09T17:10:49",
+    "uncertainty_m": 39.0
+  },
+  {
+    "gbifID": "6907749784",
+    "species": "Boletus reticulatus",
+    "lat": 41.103184,
+    "lon": -3.489513,
+    "eventDate": "2021-09-16T11:15:04",
+    "uncertainty_m": 40.0
+  },
+  {
+    "gbifID": "2634550310",
+    "species": "Boletus reticulatus",
+    "lat": 40.954498,
+    "lon": -3.693897,
+    "eventDate": "2020-06-04T13:06",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "2802710114",
+    "species": "Boletus reticulatus",
+    "lat": 41.081455,
+    "lon": -3.522492,
+    "eventDate": "2020-06-15T11:29",
+    "uncertainty_m": null
+  },
+  {
+    "gbifID": "2826364703",
+    "species": "Boletus reticulatus",
+    "lat": 41.076427,
+    "lon": -3.487255,
+    "eventDate": "2020-06-22T12:04",
+    "uncertainty_m": 61.0
+  },
+  {
+    "gbifID": "2850936723",
+    "species": "Boletus reticulatus",
+    "lat": 41.103587,
+    "lon": -3.489505,
+    "eventDate": "2020-07-04T12:38",
+    "uncertainty_m": 186.0
+  },
+  {
+    "gbifID": "2850967624",
+    "species": "Boletus reticulatus",
+    "lat": 41.113425,
+    "lon": -3.501242,
+    "eventDate": "2017-06-14T12:14",
+    "uncertainty_m": 209.0
+  },
+  {
+    "gbifID": "4162184335",
+    "species": "Boletus reticulatus",
+    "lat": 40.73785,
+    "lon": -4.071188,
+    "eventDate": "2011-01-15",
+    "uncertainty_m": 189.0
+  }
+]

@@ -1,0 +1,624 @@
+"""Local persistent JSON store for Boletaria Studio user accounts and avatars."""
+
+from datetime import date, datetime, timezone
+import json
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+from uuid import uuid4
+
+from ..config import DATA_DIR
+
+PLATFORM_VERSION = "Beta v0"
+ENGINE_NAME = "Boletáculo®"
+ENGINE_VERSION = "v0.4"
+DEFAULT_PLAN = "Beta · Recolector+"
+
+VALID_ZONES = (
+    "guadarrama_lozoya",
+    "alto_guadarrama",
+    "sierra_rincon",
+    "sierra_oeste",
+)
+VALID_SPECIES = (
+    "edulis",
+    "pinophilus",
+    "aereus",
+    "reticulatus",
+)
+
+AVATAR_CATALOG: List[Dict[str, str]] = [
+    {
+        "id": "avatar_01_explorador",
+        "filename": "avatar_01_explorador.png",
+        "url": "/static/images/avatars/avatar_01_explorador.png",
+        "label": "Explorador de Sierra",
+        "tagline": "Brújula, mapa topográfico y pinares de altura",
+    },
+    {
+        "id": "avatar_02_micologo",
+        "filename": "avatar_02_micologo.png",
+        "url": "/static/images/avatars/avatar_02_micologo.png",
+        "label": "Micólogo de Campo",
+        "tagline": "Lupa botánica y taxonomía de precisión",
+    },
+    {
+        "id": "avatar_03_montanero",
+        "filename": "avatar_03_montanero.png",
+        "url": "/static/images/avatars/avatar_03_montanero.png",
+        "label": "Montañero Invernal",
+        "tagline": "Cumbres frescas, niebla y cotas altas",
+    },
+    {
+        "id": "avatar_04_fotografo",
+        "filename": "avatar_04_fotografo.png",
+        "url": "/static/images/avatars/avatar_04_fotografo.png",
+        "label": "Fotógrafo Naturalista",
+        "tagline": "Luz rasante de otoño en el sotobosque",
+    },
+    {
+        "id": "avatar_05_chef",
+        "filename": "avatar_05_chef.png",
+        "url": "/static/images/avatars/avatar_05_chef.png",
+        "label": "Chef Micológico",
+        "tagline": "Cocina de temporada y respeto al producto",
+    },
+    {
+        "id": "avatar_06_botanico",
+        "filename": "avatar_06_botanico.png",
+        "url": "/static/images/avatars/avatar_06_botanico.png",
+        "label": "Botánico del Bosque",
+        "tagline": "Robles, hayas, pinos y simbiosis micorrícica",
+    },
+    {
+        "id": "avatar_07_guardabosques",
+        "filename": "avatar_07_guardabosques.png",
+        "url": "/static/images/avatars/avatar_07_guardabosques.png",
+        "label": "Guardabosques",
+        "tagline": "Custodia forestal y recolección sostenible",
+    },
+    {
+        "id": "avatar_08_meteorologo",
+        "filename": "avatar_08_meteorologo.png",
+        "url": "/static/images/avatars/avatar_08_meteorologo.png",
+        "label": "Meteorólogo de Montaña",
+        "tagline": "Lluvias acumuladas, humedad y choque térmico",
+    },
+    {
+        "id": "avatar_09_cartografo",
+        "filename": "avatar_09_cartografo.png",
+        "url": "/static/images/avatars/avatar_09_cartografo.png",
+        "label": "Cartógrafo 3D",
+        "tagline": "Curvas de nivel, TWI y relieve digital",
+    },
+    {
+        "id": "avatar_10_artesano",
+        "filename": "avatar_10_artesano.png",
+        "url": "/static/images/avatars/avatar_10_artesano.png",
+        "label": "Cestero Tradicional",
+        "tagline": "Cesta de mimbre, navaja limpia y paso ligero",
+    },
+]
+
+AVATAR_BY_ID: Dict[str, Dict[str, str]] = {item["id"]: item for item in AVATAR_CATALOG}
+DEFAULT_AVATAR_ID = AVATAR_CATALOG[0]["id"]
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _demo_permits(now: str) -> List[Dict[str, Any]]:
+    return [
+        {
+            "id": "demo-rascafria",
+            "coto_name": "Coto Micológico de Rascafría – Valle del Lozoya",
+            "municipality": "Rascafría (Madrid)",
+            "holder_name": "Explorador Beta",
+            "code": "CM-LOZ-2026-0418",
+            "valid_from": "2026-10-01",
+            "valid_to": "2026-12-31",
+            "daily_quota_kg": 5.0,
+            "notes": "Permiso de demostración para recolección recreativa responsable",
+            "is_demo": True,
+            "created_at": now,
+        },
+        {
+            "id": "demo-micocyl",
+            "coto_name": "Micocyl · Sierra de Guadarrama",
+            "municipality": "El Espinar / Navafría",
+            "holder_name": "Explorador Beta",
+            "code": "MICOCYL-2026-8821",
+            "valid_from": "2026-10-01",
+            "valid_to": "2026-12-31",
+            "daily_quota_kg": 5.0,
+            "notes": "Certificado digital de muestra para cotos regulados",
+            "is_demo": True,
+            "created_at": now,
+        },
+    ]
+
+
+def _infer_name_from_email(email: str) -> str:
+    local = email.split("@", 1)[0].strip()
+    parts = [p for p in local.replace(".", " ").replace("_", " ").replace("-", " ").split() if p]
+    if not parts:
+        return "Explorador Beta"
+    return " ".join(p.capitalize() for p in parts[:3])
+
+
+def build_private_model_summary(findings: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Compute private Bayesian personal layer stats from the user's local findings."""
+    items = list(findings or [])
+    total_pins = len(items)
+    found_count = sum(1 for item in items if bool(item.get("found")))
+    empty_count = total_pins - found_count
+
+    species_counts: Dict[str, int] = {sp: 0 for sp in VALID_SPECIES}
+    for item in items:
+        sp = str(item.get("species") or "edulis")
+        species_counts[sp] = species_counts.get(sp, 0) + 1
+
+    pin_word = "chincheta" if total_pins == 1 else "chinchetas"
+    model_version = f"{ENGINE_NAME} {ENGINE_VERSION} + capa privada ({total_pins} {pin_word})"
+
+    if total_pins == 0:
+        calibration_status = "Base (sin chinchetas privadas)"
+    elif total_pins < 3:
+        calibration_status = "Calibrando con tus hallazgos"
+    else:
+        calibration_status = "Modelo privado activo"
+
+    return {
+        "base_engine": f"{ENGINE_NAME} {ENGINE_VERSION}",
+        "model_version": model_version,
+        "calibration_status": calibration_status,
+        "privacy_mode": "Aislado en tu cuenta · Zero-leak",
+        "total_pins": total_pins,
+        "found_count": found_count,
+        "empty_count": empty_count,
+        "species_counts": species_counts,
+        "radius_m": 180,
+        "active_niche_days": 12,
+        "recent_pins": items[:12],
+    }
+
+
+class AccountStore:
+    """Lightweight persistent JSON store for the local Boletaria Studio account."""
+
+    def __init__(self, account_path: Optional[Path] = None, reports_dir: Optional[Path] = None):
+        self.account_path = Path(account_path) if account_path is not None else (DATA_DIR / "user_account.json")
+        self.account_path.parent.mkdir(parents=True, exist_ok=True)
+        self.reports_dir = Path(reports_dir) if reports_dir is not None else (self.account_path.parent / "user_reports")
+        if not self.account_path.exists():
+            self._write_raw(self._default_state())
+
+    @staticmethod
+    def _default_state() -> Dict[str, Any]:
+        now = _utc_now_iso()
+        return {
+            "signed_in": False,
+            "name": "",
+            "email": "",
+            "avatar_id": DEFAULT_AVATAR_ID,
+            "favorite_zone": VALID_ZONES[0],
+            "favorite_species": VALID_SPECIES[0],
+            "plan": DEFAULT_PLAN,
+            "recolector_waitlist": False,
+            "permits": _demo_permits(now),
+            "reports": [],
+            "harvests": [],
+            "created_at": now,
+            "updated_at": now,
+        }
+
+    def _read_raw(self) -> Dict[str, Any]:
+        default = self._default_state()
+        if not self.account_path.exists():
+            return default
+        try:
+            data = json.loads(self.account_path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                return default
+        except (OSError, ValueError):
+            return default
+
+        merged = dict(default)
+        merged.update(data)
+        if "permits" not in data:
+            merged["permits"] = _demo_permits(str(merged.get("created_at") or _utc_now_iso()))
+        elif not isinstance(data.get("permits"), list):
+            merged["permits"] = []
+        else:
+            merged["permits"] = [dict(p) for p in data["permits"] if isinstance(p, dict)]
+        if not isinstance(merged.get("reports"), list):
+            merged["reports"] = []
+        else:
+            merged["reports"] = [dict(r) for r in merged["reports"] if isinstance(r, dict)]
+        if not isinstance(merged.get("harvests"), list):
+            merged["harvests"] = []
+        else:
+            merged["harvests"] = [dict(h) for h in merged["harvests"] if isinstance(h, dict)]
+        merged["recolector_waitlist"] = bool(merged.get("recolector_waitlist", False))
+        if merged.get("avatar_id") not in AVATAR_BY_ID:
+            merged["avatar_id"] = DEFAULT_AVATAR_ID
+        if merged.get("favorite_zone") not in VALID_ZONES:
+            merged["favorite_zone"] = VALID_ZONES[0]
+        if merged.get("favorite_species") not in VALID_SPECIES:
+            merged["favorite_species"] = VALID_SPECIES[0]
+        if not merged.get("plan"):
+            merged["plan"] = DEFAULT_PLAN
+        merged["signed_in"] = bool(merged.get("signed_in", False))
+        return merged
+
+    def _write_raw(self, data: Dict[str, Any]) -> None:
+        self.account_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp_path = self.account_path.with_suffix(self.account_path.suffix + ".tmp")
+        tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp_path.replace(self.account_path)
+
+    @staticmethod
+    def _enrich(raw: Dict[str, Any]) -> Dict[str, Any]:
+        avatar = AVATAR_BY_ID.get(raw.get("avatar_id", DEFAULT_AVATAR_ID), AVATAR_CATALOG[0])
+        out = dict(raw)
+        out["avatar_id"] = avatar["id"]
+        out["avatar_url"] = avatar["url"]
+        out["avatar_label"] = avatar["label"]
+        return out
+
+    @staticmethod
+    def _validate_avatar_id(avatar_id: Optional[str]) -> Optional[str]:
+        if avatar_id is None or avatar_id == "":
+            return None
+        clean = str(avatar_id).strip()
+        if clean not in AVATAR_BY_ID:
+            raise ValueError(f"Unknown avatar_id '{clean}'.")
+        return clean
+
+    @staticmethod
+    def _validate_email(email: Optional[str]) -> str:
+        clean = str(email or "").strip().lower()
+        if not clean or "@" not in clean or "." not in clean.split("@", 1)[-1]:
+            raise ValueError("Introduce un correo electrónico válido.")
+        return clean
+
+    def get_user(self) -> Dict[str, Any]:
+        return self._enrich(self._read_raw())
+
+    def login(
+        self,
+        email: str,
+        name: Optional[str] = None,
+        avatar_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        clean_email = self._validate_email(email)
+        clean_avatar = self._validate_avatar_id(avatar_id)
+        data = self._read_raw()
+
+        clean_name = str(name or "").strip()
+        if clean_name:
+            data["name"] = clean_name
+        elif not data.get("name") or data.get("email") != clean_email:
+            data["name"] = _infer_name_from_email(clean_email)
+
+        data["email"] = clean_email
+        if clean_avatar:
+            data["avatar_id"] = clean_avatar
+        data["signed_in"] = True
+        data["plan"] = data.get("plan") or DEFAULT_PLAN
+        if not data.get("created_at"):
+            data["created_at"] = _utc_now_iso()
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return self._enrich(data)
+
+    def register(
+        self,
+        name: str,
+        email: str,
+        avatar_id: Optional[str] = None,
+        favorite_zone: Optional[str] = None,
+        favorite_species: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        clean_name = str(name or "").strip()
+        if not clean_name:
+            raise ValueError("Introduce tu nombre o alias para crear tu cuenta Beta.")
+        clean_email = self._validate_email(email)
+        clean_avatar = self._validate_avatar_id(avatar_id)
+
+        data = self._read_raw()
+        data["name"] = clean_name
+        data["email"] = clean_email
+        if clean_avatar:
+            data["avatar_id"] = clean_avatar
+        if favorite_zone in VALID_ZONES:
+            data["favorite_zone"] = favorite_zone
+        if favorite_species in VALID_SPECIES:
+            data["favorite_species"] = favorite_species
+        data["plan"] = DEFAULT_PLAN
+        data["signed_in"] = True
+        data["created_at"] = data.get("created_at") or _utc_now_iso()
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return self._enrich(data)
+
+    def update_profile(
+        self,
+        name: Optional[str] = None,
+        email: Optional[str] = None,
+        avatar_id: Optional[str] = None,
+        favorite_zone: Optional[str] = None,
+        favorite_species: Optional[str] = None,
+        recolector_waitlist: Optional[bool] = None,
+    ) -> Dict[str, Any]:
+        clean_avatar = self._validate_avatar_id(avatar_id)
+        data = self._read_raw()
+
+        if recolector_waitlist is not None:
+            data["recolector_waitlist"] = bool(recolector_waitlist)
+        if name is not None:
+            clean_name = str(name).strip()
+            if clean_name:
+                data["name"] = clean_name
+        if email is not None and str(email).strip():
+            data["email"] = self._validate_email(email)
+        if clean_avatar:
+            data["avatar_id"] = clean_avatar
+        if favorite_zone is not None:
+            if favorite_zone not in VALID_ZONES:
+                raise ValueError(f"Unknown favorite_zone '{favorite_zone}'.")
+            data["favorite_zone"] = favorite_zone
+        if favorite_species is not None:
+            if favorite_species not in VALID_SPECIES:
+                raise ValueError(f"Unknown favorite_species '{favorite_species}'.")
+            data["favorite_species"] = favorite_species
+
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return self._enrich(data)
+
+    def logout(self) -> Dict[str, Any]:
+        data = self._read_raw()
+        data["signed_in"] = False
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return self._enrich(data)
+
+    # ------------------------------------------------------------------ permits
+    def add_permit(
+        self,
+        coto_name: str,
+        municipality: str = "",
+        holder_name: str = "",
+        code: str = "",
+        valid_from: str = "",
+        valid_to: str = "",
+        daily_quota_kg: float = 5.0,
+        notes: str = "",
+    ) -> Dict[str, Any]:
+        clean_coto = str(coto_name or "").strip()
+        clean_code = str(code or "").strip()
+        if not clean_coto:
+            raise ValueError("Indica el nombre del coto o aprovechamiento.")
+        if not clean_code:
+            raise ValueError("Indica el código o número del permiso.")
+        try:
+            quota = float(daily_quota_kg) if daily_quota_kg not in (None, "") else 5.0
+        except (TypeError, ValueError):
+            raise ValueError("El cupo diario debe ser un número (kg).")
+        if quota < 0:
+            raise ValueError("El cupo diario no puede ser negativo.")
+        data = self._read_raw()
+        existing_ids = {str(p.get("id")) for p in data["permits"]}
+        permit_id = f"perm-{uuid4().hex[:8]}"
+        while permit_id in existing_ids:
+            permit_id = f"perm-{uuid4().hex[:8]}"
+        permit = {
+            "id": permit_id,
+            "coto_name": clean_coto,
+            "municipality": str(municipality or "").strip(),
+            "holder_name": str(holder_name or "").strip(),
+            "code": clean_code,
+            "valid_from": str(valid_from or "").strip()[:10],
+            "valid_to": str(valid_to or "").strip()[:10],
+            "daily_quota_kg": round(quota, 2),
+            "notes": str(notes or "").strip(),
+            "is_demo": False,
+            "created_at": _utc_now_iso(),
+        }
+        data["permits"].insert(0, permit)
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return dict(permit)
+
+    def delete_permit(self, permit_id: str) -> bool:
+        data = self._read_raw()
+        kept = [p for p in data["permits"] if str(p.get("id")) != str(permit_id)]
+        if len(kept) == len(data["permits"]):
+            return False
+        data["permits"] = kept
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return True
+
+    # ------------------------------------------------------------------ reports
+    @staticmethod
+    def _summarize_audit(audit_data: Dict[str, Any]) -> Dict[str, Any]:
+        summary = audit_data.get("summary") or {}
+        points = audit_data.get("points") or []
+        avg = summary.get("mean_autumn_150m_pct")
+        if avg is None:
+            avg = summary.get("mean_current_pct", 0.0)
+        avg = float(avg or 0.0)
+        if summary.get("n_in_bounds", 0) == 0:
+            verdict = "FUERA"
+        elif avg >= 65.0:
+            verdict = "ALTA"
+        elif avg >= 35.0:
+            verdict = "MEDIA"
+        else:
+            verdict = "BAJA"
+        zones: List[str] = []
+        for z in audit_data.get("zones_meta") or []:
+            name = z.get("zone_name") or z.get("short_zone") if isinstance(z, dict) else None
+            if name and name not in zones:
+                zones.append(str(name))
+        if not zones:
+            for pt in points:
+                name = pt.get("zone_name")
+                if name and name not in zones:
+                    zones.append(str(name))
+        return {
+            "species": audit_data.get("species", ""),
+            "species_name": audit_data.get("species_name", ""),
+            "points_count": int(summary.get("n_total", len(points))),
+            "avg_score_pct": round(avg, 1),
+            "verdict": verdict,
+            "zones": zones,
+        }
+
+    def save_report(self, audit_data: Dict[str, Any], pdf_bytes: bytes) -> Dict[str, Any]:
+        report_id = f"rep-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:6]}"
+        self.reports_dir.mkdir(parents=True, exist_ok=True)
+        (self.reports_dir / f"{report_id}.pdf").write_bytes(pdf_bytes)
+        meta = {
+            "id": report_id,
+            "filename": f"Boletaria_Auditoria_Setales_{report_id}.pdf",
+            "created_at": _utc_now_iso(),
+            **self._summarize_audit(audit_data or {}),
+        }
+        data = self._read_raw()
+        reports = [meta] + data["reports"]
+        for old in reports[50:]:
+            try:
+                (self.reports_dir / f"{old.get('id')}.pdf").unlink()
+            except OSError:
+                pass
+        data["reports"] = reports[:50]
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return dict(meta)
+
+    def get_report_pdf(self, report_id: str) -> Optional[Tuple[Dict[str, Any], bytes]]:
+        rid = str(report_id or "")
+        if not rid or "/" in rid or "\\" in rid or ".." in rid:
+            return None
+        for meta in self._read_raw()["reports"]:
+            if str(meta.get("id")) == rid:
+                path = self.reports_dir / f"{rid}.pdf"
+                if not path.exists():
+                    return None
+                return dict(meta), path.read_bytes()
+        return None
+
+    def delete_report(self, report_id: str) -> bool:
+        rid = str(report_id or "")
+        data = self._read_raw()
+        kept = [r for r in data["reports"] if str(r.get("id")) != rid]
+        if len(kept) == len(data["reports"]):
+            return False
+        data["reports"] = kept
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        if rid and "/" not in rid and "\\" not in rid and ".." not in rid:
+            try:
+                (self.reports_dir / f"{rid}.pdf").unlink()
+            except OSError:
+                pass
+        return True
+
+    # ------------------------------------------------------------------ harvests
+    def add_harvest(
+        self,
+        harvest_date: str,
+        species: str,
+        kg: float,
+        zone: Optional[str] = None,
+        notes: str = "",
+        lon: Optional[float] = None,
+        lat: Optional[float] = None,
+        location_label: str = "",
+        finding_id: Optional[int] = None,
+    ) -> Dict[str, Any]:
+        clean_date = str(harvest_date or "").strip()[:10]
+        try:
+            date.fromisoformat(clean_date)
+        except ValueError:
+            raise ValueError("Introduce una fecha válida (YYYY-MM-DD).")
+        clean_sp = str(species or "edulis").strip()
+        if clean_sp not in VALID_SPECIES:
+            raise ValueError(f"Unknown species '{clean_sp}'.")
+        try:
+            clean_kg = float(kg)
+        except (TypeError, ValueError):
+            raise ValueError("Indica una cantidad válida en kilogramos.")
+        if clean_kg <= 0.0 or clean_kg > 50.0:
+            raise ValueError("Los kilos recolectados deben estar entre 0,1 y 50,0 kg.")
+
+        clean_lon: Optional[float] = None
+        clean_lat: Optional[float] = None
+        if lon is not None and lat is not None:
+            try:
+                f_lon = float(lon)
+                f_lat = float(lat)
+            except (TypeError, ValueError):
+                raise ValueError("Coordenadas de ubicación inválidas.")
+            if not (-180.0 <= f_lon <= 180.0 and -90.0 <= f_lat <= 90.0):
+                raise ValueError("Coordenadas de ubicación fuera de rango.")
+            clean_lon = round(f_lon, 5)
+            clean_lat = round(f_lat, 5)
+
+        data = self._read_raw()
+        clean_zone = str(zone or data.get("favorite_zone") or VALID_ZONES[0]).strip()
+        if clean_zone not in VALID_ZONES:
+            clean_zone = VALID_ZONES[0]
+
+        existing_ids = {str(h.get("id")) for h in data["harvests"]}
+        harv_id = f"harv-{uuid4().hex[:8]}"
+        while harv_id in existing_ids:
+            harv_id = f"harv-{uuid4().hex[:8]}"
+
+        rec = {
+            "id": harv_id,
+            "date": clean_date,
+            "zone": clean_zone,
+            "species": clean_sp,
+            "kg": round(clean_kg, 2),
+            "notes": str(notes or "").strip(),
+            "lon": clean_lon,
+            "lat": clean_lat,
+            "location_label": str(location_label or "").strip(),
+            "finding_id": int(finding_id) if finding_id is not None else None,
+            "created_at": _utc_now_iso(),
+        }
+        harvests = [rec] + list(data["harvests"])
+        harvests.sort(key=lambda item: (str(item.get("date", "")), str(item.get("created_at", ""))), reverse=True)
+        data["harvests"] = harvests[:200]
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return dict(rec)
+
+    def delete_harvest(self, harvest_id: str) -> bool:
+        data = self._read_raw()
+        kept = [h for h in data["harvests"] if str(h.get("id")) != str(harvest_id)]
+        if len(kept) == len(data["harvests"]):
+            return False
+        data["harvests"] = kept
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return True
+
+    def build_payload(self, findings: List[Dict[str, Any]]) -> Dict[str, Any]:
+        user = self.get_user()
+        return {
+            "platform_version": PLATFORM_VERSION,
+            "engine_name": ENGINE_NAME,
+            "engine_version": ENGINE_VERSION,
+            "user": user,
+            "avatars": [dict(a) for a in AVATAR_CATALOG],
+            "private_model": build_private_model_summary(findings),
+            "permits": list(user.get("permits") or []),
+            "reports": list(user.get("reports") or []),
+            "harvests": list(user.get("harvests") or []),
+            "recolector_waitlist": bool(user.get("recolector_waitlist", False)),
+        }

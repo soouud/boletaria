@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tutoriales de Boletaria Studio — Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
+  <script src="/static/header_auth.js?v=1" defer></script>
+  <script src="/static/toc_scrollspy.js?v=1" defer></script>
+  <style>
+    .tut-steps {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin: 18px 0 22px;
+    }
+    .tut-step {
+      display: grid;
+      grid-template-columns: 40px minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 16px rgba(25, 25, 24, 0.03);
+    }
+    .tut-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--moss);
+      color: #FAF9F5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .tut-step h3 {
+      margin: 0 0 4px 0;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .tut-step p {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+    .tut-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 18px 0 8px;
+    }
+    .tut-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(201, 100, 66, 0.12);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Centro de Tutoriales · Boletaria Studio Beta v0</div>
+    <h1>Guías paso a paso para dominar Boletaria Studio</h1>
+    <p>Aprende en minutos cómo generar informes técnicos en PDF de tus antiguos setales, leer la curva de predicción a +10 días, entrenar tu <strong>Boletáculo®</strong> privado y aprovechar el calendario, tu cartera de permisos QR y el registro de colectas.</p>
+  </div>
+
+  <div class="layout">
+    <nav class="toc">
+      <h2>Tutoriales</h2>
+      <a href="#tutorial-informe">1. Cómo generar un informe PDF</a>
+      <a href="#tutorial-prediccion">2. Predicción +10d e Inspector</a>
+      <a href="#tutorial-chinchetas">3. Entrenar Boletáculo® privado</a>
+      <a href="#tutorial-calendario-permisos">4. Calendario, cestas y permisos QR</a>
+    </nav>
+
+    <main>
+      <section id="tutorial-informe">
+        <span class="tut-badge">Tutorial principal · 2 minutos</span>
+        <h2>1. Cómo generar un informe técnico de auditoría (PDF)</h2>
+        <p>El generador de informes de <strong>Boletaria Studio</strong> reconstruye las condiciones biofísicas y la climatología histórica AEMET de los puntos donde encontraste boletus en temporadas pasadas, entregándote un dosier A4 listo para guardar o compartir sin exponer tus coordenadas.</p>
+
+        <div class="tut-steps">
+          <div class="tut-step">
+            <div class="tut-num">1</div>
+            <div>
+              <h3>Entra en Boletaria Studio e inicia sesión</h3>
+              <p>Pulsa <strong>Boletaria Studio</strong> en la barra superior. Si estás en modo invitado verás los paneles laterales protegidos: inicia sesión o crea tu cuenta Beta en un clic para desbloquear el panel izquierdo y tu archivo personal de informes.</p>
+            </div>
+          </div>
+
+          <div class="tut-step">
+            <div class="tut-num">2</div>
+            <div>
+              <h3>Cambia a la pestaña «Informe» en el panel izquierdo</h3>
+              <p>En la parte superior del panel izquierdo, alterna de <em>Exploración</em> a <strong>Informe</strong>. Elige la especie auditada (<em>B. edulis</em>, <em>B. pinophilus</em>, <em>B. aereus</em> o <em>B. reticulatus</em>), el mes estimado por defecto y la franja horaria de recolección (<em>Mañana</em>, <em>Mediodía</em>, <em>Tarde</em> o <em>Noche</em>).</p>
+            </div>
+          </div>
+
+          <div class="tut-step">
+            <div class="tut-num">3</div>
+            <div>
+              <h3>Marca tus setales pasados o importa tus chinchetas</h3>
+              <p>Pulsa <strong>Seleccionar setales pasados</strong> y haz clic sobre el mapa 3D en hasta 25 ubicaciones, o pulsa <strong>Usar chinchetas</strong> para importar automáticamente tus hallazgos positivos guardados. Puedes ajustar el mes y la hora de cada punto de forma individual.</p>
+            </div>
+          </div>
+
+          <div class="tut-step">
+            <div class="tut-num">4</div>
+            <div>
+              <h3>Pulsa «Generar informe PDF»</h3>
+              <p>Nuestro motor calcula el hábitat en el punto exacto y en un radio de <strong>150 m</strong> (absorbiendo el error habitual del GPS bajo arbolado), infiere la climatología media histórica de cada mes y genera un PDF con ortofoto, relieve y dictamen técnico.</p>
+            </div>
+          </div>
+
+          <div class="tut-step">
+            <div class="tut-num">5</div>
+            <div>
+              <h3>Consulta o descarga tus informes cuando quieras</h3>
+              <p>Cada PDF generado queda archivado automáticamente en tu cuenta bajo la pestaña <strong>Mis informes</strong> (<a class="ext-link" href="/cuenta#informes">/cuenta#informes</a>), donde puedes revisar la puntuación media, descargarlo de nuevo o eliminarlo.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tut-cta-row">
+          <a class="btn-primary" href="/studio#informe">Abrir Boletaria Studio en pestaña Informe &rarr;</a>
+          <a class="btn-secondary" href="/cuenta#informes">Ir a Mis informes guardados</a>
+        </div>
+      </section>
+
+      <section id="tutorial-prediccion">
+        <h2>2. Cómo leer la predicción +10 días y el Inspector Microclimático</h2>
+        <p><strong>Boletáculo®</strong> separa el potencial permanente del bosque (<strong>Hábitat H</strong>) de la activación meteorológica reciente (<strong>Clima F</strong>) para explicar no solo cuánto potencial hay hoy, sino <em>por qué</em> sube o baja en los próximos 10 días.</p>
+        <ul>
+          <li><strong>Barra de proyección (Hoy +0d .. +10d):</strong> desliza la barra bajo la gráfica para ver en tiempo real cómo evolucionan tanto el mapa térmico 3D como el porcentaje exacto del lugar marcado y de la media comarcal. Al volver a <code>+0d</code> se restauran al instante las cifras de hoy.</li>
+          <li><strong>Inspector Microclimático (panel derecho):</strong> al hacer clic dentro de las 4 comarcas verás la puntuación total, el <strong>Factor limitante principal</strong> (por ejemplo <em>Humedad edáfica</em> o <em>Temperatura suelo</em>) y tres desplegables con relieve 3D, árbol huésped y lluvia API-25.</li>
+          <li><strong>Cotas y cotos:</strong> activa las curvas de nivel cada 100 m y las líneas discontinuas de cotos y Parques Nacionales para planificar recorridos legales y de pendiente cómoda.</li>
+        </ul>
+      </section>
+
+      <section id="tutorial-chinchetas">
+        <h2>3. Cómo entrenar tu Boletáculo® privado con chinchetas GPS</h2>
+        <p>Cada usuario dispone de una capa bayesiana aislada que mejora exclusivamente dentro de su cuenta sin revelar jamás setales a terceros:</p>
+        <ul>
+          <li>Haz clic en cualquier ladera o usa <strong>Localizar mi posición GPS</strong> y pulsa <strong>Registrar hallazgo aquí</strong> (o <strong>Sin éxito</strong> si saliste sin brote).</li>
+          <li>Cada hallazgo refuerza un núcleo local de <code>180 m</code> y un nicho ecológico gemelo (mismo árbol huésped, orientación y altitud) durante los siguientes <code>12 días</code>.</li>
+          <li>Desde tu avatar en la cabecera de Studio puedes abrir <strong>Mi Boletáculo® Privado</strong> para ver cuántas chinchetas calibran tu modelo personal y volar directamente a cualquiera de ellas.</li>
+        </ul>
+      </section>
+
+      <section id="tutorial-calendario-permisos">
+        <h2>4. Calendario óptimo, registro de colectas y permisos QR</h2>
+        <p>Desde tu espacio de usuario (botón superior derecho con tu avatar tras iniciar sesión) tienes tres herramientas pensadas para antes y después de salir al monte:</p>
+        <ul>
+          <li><strong>Calendario óptimo vinculado a Studio:</strong> muestra los porcentajes reales diarios para tu comarca y especie favoritas resaltando el día de <strong>Hoy</strong>. Al pulsar cualquier día del mes, Boletaria Studio se abre directamente centrado en el sector más favorable asociado a ese porcentaje.</li>
+          <li><strong>Diario de colectas (kilos y especie):</strong> pulsa <strong>+kg</strong> en cualquier fecha del calendario para anotar cuántos kilos y de qué tipo de <em>Boletus</em> recolectaste, manteniendo control del tope sostenible de autoconsumo.</li>
+          <li><strong>Verificación automática de permisos QR:</strong> añade tus permisos o certificados en <strong>Permisos y códigos QR</strong>. Cuando inspecciones un coto en Boletaria Studio en una fecha cubierta por un permiso propio vigente, verás directamente la insignia verde de permiso verificado en lugar del aviso genérico.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Plataforma</h3>
+          <a href="/studio">Boletaria Studio</a>
+          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/qa">Preguntas frecuentes</a>
+          <a href="/negocio">Inversores</a>
+        </div>
+        <div class="footer-col">
+          <h3>Campo y Ética</h3>
+          <a href="/compromiso">Nuestro compromiso</a>
+          <a href="/explorador">Guía del Explorador</a>
+          <a href="/tutoriales">Tutoriales Studio</a>
+          <a href="/ayuda">Recorrido por Boletaria Studio</a>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+      </div>
+      <div class="footer-bottom">
+        <span>Boletaria · Cartografía Micológica 3D · EPSG:25830</span>
+        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

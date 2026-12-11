@@ -1,0 +1,424 @@
+from datetime import date
+import io
+from urllib.parse import parse_qs, urlparse
+from PIL import Image
+
+from boletus_madrid.account import AVATAR_CATALOG, AccountStore
+from boletus_madrid.api.server import create_app
+from boletus_madrid.config import load_pilot_config
+from boletus_madrid.geo.io import save_raster_stack
+from boletus_madrid.geo.pilot_data import build_pilot_static_layers
+from boletus_madrid.model.engine import BoletusEngine
+from boletus_madrid.model.findings import FindingsStore
+
+
+EXPECTED_AVATAR_URLS = [
+    "/static/images/avatars/avatar_01_explorador.png",
+    "/static/images/avatars/avatar_02_micologo.png",
+    "/static/images/avatars/avatar_03_montanero.png",
+    "/static/images/avatars/avatar_04_fotografo.png",
+    "/static/images/avatars/avatar_05_chef.png",
+    "/static/images/avatars/avatar_06_botanico.png",
+    "/static/images/avatars/avatar_07_guardabosques.png",
+    "/static/images/avatars/avatar_08_meteorologo.png",
+    "/static/images/avatars/avatar_09_cartografo.png",
+    "/static/images/avatars/avatar_10_artesano.png",
+]
+
+
+def _make_test_client(tmp_path):
+    cfg = load_pilot_config()
+    cfg.resolution_m = 150.0
+    pilot_dir = tmp_path / "pilot"
+    grid, layers = build_pilot_static_layers(cfg)
+    save_raster_stack(pilot_dir, grid, layers)
+
+    findings_store = FindingsStore(db_path=tmp_path / "findings.db")
+    engine = BoletusEngine(pilot_dir=pilot_dir, cfg=cfg, findings_store=findings_store)
+    account_store = AccountStore(account_path=tmp_path / "user_account.json")
+    app = create_app(engine=engine, findings_store=findings_store, account_store=account_store)
+    return app.test_client(), account_store, findings_store
+
+
+def test_account_lifecycle_and_private_model(tmp_path):
+    client, account_store, _ = _make_test_client(tmp_path)
+
+    # 1. Initial state is signed out with empty private model and 10 avatars
+    r_init = client.get("/api/account")
+    assert r_init.status_code == 200
+    data = r_init.get_json()
+    assert data["platform_version"] == "Beta v0"
+    assert data["engine_name"] == "Boletáculo®"
+    assert data["engine_version"] == "v0.4"
+    assert data["user"]["signed_in"] is False
+    assert data["user"]["plan"] == "Beta · Recolector+"
+    assert len(data["avatars"]) == 10
+    assert [a["url"] for a in data["avatars"]] == EXPECTED_AVATAR_URLS
+    assert data["private_model"]["total_pins"] == 0
+    assert data["private_model"]["calibration_status"] == "Base (sin chinchetas privadas)"
+    assert data["private_model"]["privacy_mode"] == "Aislado en tu cuenta · Zero-leak"
+    assert data["private_model"]["radius_m"] == 180
+    assert data["private_model"]["active_niche_days"] == 12
+
+    # 2. Register creates profile and signs user in
+    r_reg = client.post(
+        "/api/account/register",
+        json={
+            "name": "Elena Sierra",
+            "email": "elena@boletaria.es",
+            "avatar_id": "avatar_04_fotografo",
+            "favorite_zone": "sierra_rincon",
+            "favorite_species": "pinophilus",
+        },
+    )
+    assert r_reg.status_code == 201
+    reg = r_reg.get_json()
+    assert reg["user"]["signed_in"] is True
+    assert reg["user"]["name"] == "Elena Sierra"
+    assert reg["user"]["email"] == "elena@boletaria.es"
+    assert reg["user"]["avatar_id"] == "avatar_04_fotografo"
+    assert reg["user"]["avatar_url"] == "/static/images/avatars/avatar_04_fotografo.png"
+    assert reg["user"]["favorite_zone"] == "sierra_rincon"
+    assert reg["user"]["favorite_species"] == "pinophilus"
+
+    # Persistence check across store reload
+    reloaded = AccountStore(account_path=account_store.account_path)
+    assert reloaded.get_user()["signed_in"] is True
+    assert reloaded.get_user()["avatar_id"] == "avatar_04_fotografo"
+
+    # 3. Profile update changes avatar and preferences
+    r_prof = client.post(
+        "/api/account/profile",
+        json={
+            "name": "Elena Montaña",
+            "avatar_id": "avatar_09_cartografo",
+            "favorite_zone": "alto_guadarrama",
+            "favorite_species": "edulis",
+        },
+    )
+    assert r_prof.status_code == 200
+    prof = r_prof.get_json()
+    assert prof["user"]["name"] == "Elena Montaña"
+    assert prof["user"]["avatar_id"] == "avatar_09_cartografo"
+    assert prof["user"]["avatar_url"] == "/static/images/avatars/avatar_09_cartografo.png"
+    assert prof["user"]["favorite_zone"] == "alto_guadarrama"
+    assert prof["user"]["favorite_species"] == "edulis"
+
+    # Invalid avatar rejected cleanly
+    r_bad_av = client.post("/api/account/profile", json={"avatar_id": "avatar_99_invalido"})
+    assert r_bad_av.status_code == 400
+
+    # 4. Logout sets signed_in=False while retaining profile info
+    r_out = client.post("/api/account/logout")
+    assert r_out.status_code == 200
+    assert r_out.get_json()["user"]["signed_in"] is False
+    assert r_out.get_json()["user"]["avatar_id"] == "avatar_09_cartografo"
+
+    # 5. Login signs user back in and rejects invalid email
+    r_bad_login = client.post("/api/account/login", json={"email": "not-an-email"})
+    assert r_bad_login.status_code == 400
+
+    r_in = client.post(
+        "/api/account/login",
+        json={"email": "elena@boletaria.es", "avatar_id": "avatar_02_micologo"},
+    )
+    assert r_in.status_code == 200
+    in_user = r_in.get_json()["user"]
+    assert in_user["signed_in"] is True
+    assert in_user["avatar_id"] == "avatar_02_micologo"
+
+    # 6. Private model dynamically reflects added & deleted findings
+    f1 = client.post(
+        "/api/findings",
+        json={"species": "edulis", "lon": -3.83, "lat": 40.86, "date": "2026-10-18", "found": True},
+    )
+    assert f1.status_code == 201
+    fid1 = f1.get_json()["id"]
+
+    pm1 = client.get("/api/account").get_json()["private_model"]
+    assert pm1["total_pins"] == 1
+    assert pm1["found_count"] == 1
+    assert pm1["empty_count"] == 0
+    assert pm1["species_counts"]["edulis"] == 1
+    assert pm1["calibration_status"] == "Calibrando con tus hallazgos"
+    assert "1 chincheta" in pm1["model_version"]
+
+    f2 = client.post(
+        "/api/findings",
+        json={"species": "pinophilus", "lon": -3.82, "lat": 40.87, "date": "2026-10-19", "found": True},
+    )
+    assert f2.status_code == 201
+    f3 = client.post(
+        "/api/findings",
+        json={"species": "aereus", "lon": -3.81, "lat": 40.85, "date": "2026-10-20", "found": False},
+    )
+    assert f3.status_code == 201
+
+    pm3 = client.get("/api/account").get_json()["private_model"]
+    assert pm3["total_pins"] == 3
+    assert pm3["found_count"] == 2
+    assert pm3["empty_count"] == 1
+    assert pm3["species_counts"]["pinophilus"] == 1
+    assert pm3["species_counts"]["aereus"] == 1
+    assert pm3["calibration_status"] == "Modelo privado activo"
+    assert "3 chinchetas" in pm3["model_version"]
+    assert len(pm3["recent_pins"]) == 3
+
+    # Delete one finding and verify private model updates immediately
+    r_del = client.delete(f"/api/findings/{fid1}")
+    assert r_del.status_code == 200
+    pm2 = client.get("/api/account").get_json()["private_model"]
+    assert pm2["total_pins"] == 2
+    assert pm2["found_count"] == 1
+    assert pm2["empty_count"] == 1
+    assert pm2["calibration_status"] == "Calibrando con tus hallazgos"
+
+    # 7. Permits & QR wallet (2 pre-seeded demo permits + add + delete)
+    acc_before_perm = client.get("/api/account").get_json()
+    assert len(acc_before_perm["permits"]) == 2
+    r_add_perm = client.post(
+        "/api/account/permits",
+        json={
+            "coto_name": "Coto Micológico Montejo",
+            "municipality": "Montejo de la Sierra",
+            "holder_name": "Elena Montaña",
+            "code": "CM-MON-2026-9910",
+            "valid_from": "2026-10-01",
+            "valid_to": "2026-12-31",
+            "daily_quota_kg": 4.0,
+            "notes": "Pase de temporada otoño",
+        },
+    )
+    assert r_add_perm.status_code == 201
+    perm_json = r_add_perm.get_json()
+    created_id = perm_json["permit"]["id"]
+    assert len(perm_json["permits"]) == 3
+    r_del_perm = client.delete(f"/api/account/permits/{created_id}")
+    assert r_del_perm.status_code == 200
+    assert len(r_del_perm.get_json()["permits"]) == 2
+
+    # 8. Audit PDF reports auto-saved into Mis informes, downloadable & deletable
+    r_pdf_gen = client.post(
+        "/api/audit-report",
+        json={
+            "species": "edulis",
+            "month": 10,
+            "time_slot": "manana",
+            "points": [{"lon": -3.83, "lat": 40.86, "label": "Robledal Lozoya"}],
+        },
+    )
+    assert r_pdf_gen.status_code == 200
+    assert r_pdf_gen.data[:4] == b"%PDF"
+    rep_id = r_pdf_gen.headers.get("X-Boletaria-Report-Id")
+    assert rep_id
+
+    r_reps = client.get("/api/account/reports")
+    assert r_reps.status_code == 200
+    reps_list = r_reps.get_json()["reports"]
+    assert any(r["id"] == rep_id for r in reps_list)
+
+    r_rep_pdf = client.get(f"/api/account/reports/{rep_id}/pdf")
+    assert r_rep_pdf.status_code == 200
+    assert r_rep_pdf.data[:4] == b"%PDF"
+
+    r_rep_del = client.delete(f"/api/account/reports/{rep_id}")
+    assert r_rep_del.status_code == 200
+    assert all(r["id"] != rep_id for r in r_rep_del.get_json()["reports"])
+
+    # 9. Optimal calendar endpoint for favorite zone/species (+ Studio deep-links, location & Studio weight sync)
+    r_harv_add = client.post(
+        "/api/account/harvests",
+        json={
+            "date": "2026-10-14",
+            "species": "edulis",
+            "kg": 2.4,
+            "zone": "guadarrama_lozoya",
+            "lon": -3.835,
+            "lat": 40.865,
+            "notes": "Cesta responsable en pinar alto",
+        },
+    )
+    assert r_harv_add.status_code == 201
+    harv_json = r_harv_add.get_json()
+    harv_id = harv_json["harvest"]["id"]
+    assert len(harv_json["harvests"]) == 1
+    assert harv_json["harvests"][0]["kg"] == 2.4
+    assert harv_json["harvests"][0]["lon"] == -3.835
+    assert harv_json["harvests"][0]["lat"] == 40.865
+
+    # Weighted harvest with coordinates must sync a positive pin into /api/findings
+    findings_after_harv = client.get("/api/findings").get_json()["items"]
+    assert any(
+        f["date"] == "2026-10-14" and f["kg"] == 2.4 and f["lon"] == -3.835 and f["lat"] == 40.865
+        for f in findings_after_harv
+    )
+
+    # Weighted Studio positive pin must sync into /api/account harvests
+    r_pin_kg = client.post(
+        "/api/findings",
+        json={
+            "species": "edulis",
+            "zone": "guadarrama_lozoya",
+            "lon": -3.831,
+            "lat": 40.861,
+            "date": "2026-10-16",
+            "found": True,
+            "kg": 1.8,
+        },
+    )
+    assert r_pin_kg.status_code == 201
+    pin_kg_json = r_pin_kg.get_json()
+    assert pin_kg_json["kg"] == 1.8
+    acc_after_pin = client.get("/api/account").get_json()
+    assert any(
+        h["date"] == "2026-10-16" and h["kg"] == 1.8 and h["lon"] == -3.831 and h["lat"] == 40.861
+        for h in acc_after_pin["harvests"]
+    )
+
+    r_cal = client.get("/api/account/calendar?zone=guadarrama_lozoya&species=edulis&year=2026&month=10")
+    assert r_cal.status_code == 200
+    cal_json = r_cal.get_json()
+    assert cal_json["month"] == 10
+    assert abs(cal_json["total_month_kg"] - 4.2) < 0.01
+    assert "metric_description" in cal_json
+    assert len(cal_json["days"]) == 31
+    assert len(cal_json["best_days"]) >= 1
+    assert isinstance(cal_json["recommendation"], str) and len(cal_json["recommendation"]) > 10
+    assert all(d["rating"] in ("optimo", "favorable", "bajo") for d in cal_json["days"])
+    assert all("studio_url" in d and "target_lon" in d and "target_lat" in d and "scenario" in d and "has_find" in d for d in cal_json["days"])
+    day14 = next(d for d in cal_json["days"] if d["day"] == 14)
+    day16 = next(d for d in cal_json["days"] if d["day"] == 16)
+    day12 = next(d for d in cal_json["days"] if d["day"] == 12)
+    assert day14["harvests_kg"] == 2.4
+    assert day14["has_find"] is True
+    assert day16["has_find"] is True
+    assert day12["has_find"] is False
+
+    # Climatology day studio_url -> /api/inspect must match exact calendar suitability_pct
+    qs_clim = parse_qs(urlparse(day14["studio_url"]).query)
+    assert qs_clim["scenario"][0] == "climatology"
+    r_insp_clim = client.get(
+        f"/api/inspect?zone={qs_clim['zone'][0]}&species={qs_clim['species'][0]}"
+        f"&date={qs_clim['date'][0]}&lon={qs_clim['lon'][0]}&lat={qs_clim['lat'][0]}"
+        f"&scenario={qs_clim['scenario'][0]}&live=false"
+    )
+    assert r_insp_clim.status_code == 200
+    insp_clim = r_insp_clim.get_json()
+    assert abs(insp_clim["scores"]["final_suitability_pct"] - day14["suitability_pct"]) < 0.05
+
+    # Forecast day studio_url -> /api/inspect with base_date=today must also match calendar suitability_pct
+    today_dt = date.today()
+    r_cal_now = client.get(
+        f"/api/account/calendar?zone=guadarrama_lozoya&species=edulis&year={today_dt.year}&month={today_dt.month}"
+    )
+    assert r_cal_now.status_code == 200
+    cal_now_json = r_cal_now.get_json()
+    fc_day = next(d for d in cal_now_json["days"] if d["is_forecast"])
+    qs_fc = parse_qs(urlparse(fc_day["studio_url"]).query)
+    r_insp_fc = client.get(
+        f"/api/inspect?zone={qs_fc['zone'][0]}&species={qs_fc['species'][0]}"
+        f"&date={qs_fc['date'][0]}&lon={qs_fc['lon'][0]}&lat={qs_fc['lat'][0]}"
+        f"&scenario={qs_fc['scenario'][0]}&base_date={today_dt.isoformat()}&live=false"
+    )
+    assert r_insp_fc.status_code == 200
+    insp_fc = r_insp_fc.get_json()
+    assert abs(insp_fc["scores"]["final_suitability_pct"] - fc_day["suitability_pct"]) < 0.05
+
+    r_harv_del = client.delete(f"/api/account/harvests/{harv_id}")
+    assert r_harv_del.status_code == 200
+    assert len(r_harv_del.get_json()["harvests"]) == 1
+
+    # 10. Recolector+ waitlist toggle persists in profile & payload
+    r_wl = client.post("/api/account/profile", json={"recolector_waitlist": True})
+    assert r_wl.status_code == 200
+    wl_json = r_wl.get_json()
+    assert wl_json["recolector_waitlist"] is True
+    assert wl_json["user"]["recolector_waitlist"] is True
+
+
+def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
+    client, _, _ = _make_test_client(tmp_path)
+
+    # Editorial /cuenta page
+    r_cuenta = client.get("/cuenta")
+    assert r_cuenta.status_code == 200
+    body_c = r_cuenta.data
+    assert b"Beta v0" in body_c
+    assert b"Bolet\xc3\xa1culo" in body_c
+    assert b"Espacio Personal" in body_c
+    assert b"OpenFold" not in body_c
+    assert b"Melloddy" not in body_c
+    assert b"GitHub" not in body_c
+
+    # Header & footer rules on /cuenta + 5 tabs
+    nav_s = body_c.index(b'<nav class="nav-links">')
+    nav_e = body_c.index(b"</nav>", nav_s)
+    nav_block = body_c[nav_s:nav_e]
+    assert b"/ayuda/modelo" in nav_block
+    assert b"/qa" in nav_block
+    assert b"/compromiso" in nav_block
+    assert b"/negocio" in nav_block
+    assert b"Tecnolog\xc3\xada" in nav_block
+    assert b"Preguntas frecuentes" in nav_block
+    assert b"Nuestro compromiso" in nav_block
+    assert b"Inversores" in nav_block
+    assert b"/explorador" not in nav_block
+
+    for tab_key in (b"perfil", b"calendario", b"permisos", b"informes", b"recolector"):
+        assert (b'data-cuenta-tab="' + tab_key + b'"') in body_c
+    assert b"Recolector+" in body_c
+    assert b"cal-found-icon" in body_c
+    assert b"harvestMiniMap" in body_c
+    assert b"harvestPinPick" in body_c
+
+    ftr_s = body_c.index(b'<footer class="site-footer">')
+    ftr_block = body_c[ftr_s:]
+    assert b"/compromiso" in ftr_block
+    assert b"/explorador" in ftr_block
+    assert b"Gu\xc3\xada del Explorador" in ftr_block
+    assert b"Mi Espacio Personal" not in ftr_block
+    assert b"Aviso legal y seguridad micol" in ftr_block
+    assert b"FungiTastic" not in body_c
+
+    # Studio page (/studio and /mapa)
+    for studio_route in ("/mapa", "/studio"):
+        r_studio = client.get(studio_route)
+        assert r_studio.status_code == 200
+        body_s = r_studio.data
+        assert b"Beta v0" in body_s
+        assert b"Bolet\xc3\xa1culo" in body_s
+        assert b"studioBrandSplash" in body_s
+        assert b"splashDotTarget" in body_s
+        assert b"splashDotWiggle" in body_s
+        assert b"climatology" in body_s
+        assert b"studioAuthGate" in body_s
+        assert b"closeAuthGateBtn" in body_s
+        assert b"guest-panel-veil" in body_s
+        assert b"studio-guest-locked" in body_s
+        assert b"headerStudioBtn" in body_s
+        assert b"accountChipBtn" in body_s
+        assert b"accountModal" in body_s
+        assert b"app.js?v=44" in body_s
+        assert b"FungiTastic" not in body_s
+        assert b"OpenFold" not in body_s
+        assert b"Melloddy" not in body_s
+        assert b"GitHub" not in body_s
+        for av_url in EXPECTED_AVATAR_URLS:
+            assert av_url.encode("utf-8") in body_s
+            assert av_url.encode("utf-8") in body_c
+
+    # Verify app.js contains permit verification before disclaimer & weight field
+    r_appjs = client.get("/static/app.js")
+    assert r_appjs.status_code == 200
+    assert b"findMatchingActivePermit" in r_appjs.data
+    assert b"permit-verified" in r_appjs.data
+    assert b"pinWeightKg" in r_appjs.data
+
+    # Verify all 10 avatar PNG assets exist and serve valid PNG images
+    assert len(AVATAR_CATALOG) == 10
+    for av in AVATAR_CATALOG:
+        r_img = client.get(av["url"])
+        assert r_img.status_code == 200, f"Missing avatar {av['url']}"
+        assert r_img.data[:4] == b"\x89PNG"
+        pil = Image.open(io.BytesIO(r_img.data))
+        assert pil.width >= 256 and pil.height >= 256

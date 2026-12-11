@@ -1,0 +1,1950 @@
+"""Unified prediction engine, point diagnostics, and WebMercator 3D/layer tile renderer."""
+
+from collections import OrderedDict
+from datetime import date, timedelta
+import io
+from pathlib import Path
+import threading
+from typing import Any, Dict, List, Optional, Tuple
+import numpy as np
+from PIL import Image
+from scipy.ndimage import (
+    binary_closing,
+    binary_erosion,
+    binary_opening,
+    distance_transform_edt,
+    gaussian_filter,
+    label as nd_label,
+)
+
+from ..config import DATA_DIR, PilotConfig, ZoneConfig, load_pilot_config, load_species_profiles, load_zones_config
+from ..geo.crs import tile_bounds_wgs84, tile_pixel_lonlat, utm30n_to_wgs84, wgs84_to_utm30n
+from ..geo.io import GridSpec, load_raster_stack, sample_bilinear
+from ..geo.pilot_data import HOST_LABELS_ES, LEGAL_LABELS_ES
+from ..geo.solar import compute_instant_illumination
+from ..weather.aemet import (
+    AEMETClient,
+    fetch_aemet_daily_summary,
+    fetch_aemet_forecast_7d,
+    fuse_aemet_with_open_meteo,
+    get_aemet_key_expiry,
+)
+from ..weather.downscale import downscale_microclimate
+from ..weather.open_meteo import (
+    DailyWeatherSeries,
+    build_monthly_climatology_series,
+    build_scenario_series,
+    fetch_open_meteo_series,
+)
+from .findings import FindingsStore
+from .suitability import compute_dynamic_fruiting, compute_static_habitat
+
+
+def _resolve_permit_info(zone_id: str, lon: float, lat: float, legal_id: int) -> Dict[str, Any]:
+    """Return official municipal permit portal & note for regulated coto points."""
+    if legal_id == 0:
+        if zone_id == "sierra_rincon":
+            return {
+                "municipality": "Montejo de la Sierra (Hayedo)",
+                "permit_url": "https://www.sierradelrincon.org",
+                "permit_label": "Consultar normativa Reserva Sierra del Rincón",
+                "permit_note": "Recolección totalmente prohibida en el Hayedo de Montejo.",
+            }
+        return {
+            "municipality": "Parque Nacional Sierra de Guadarrama",
+            "permit_url": "https://www.parquenacionalsierraguadarrama.es",
+            "permit_label": "Consultar normativa Parque Nacional",
+            "permit_note": "Zona de Reserva / Uso Restringido: recolección prohibida.",
+        }
+
+    if legal_id != 1:
+        return {}
+
+    if zone_id == "guadarrama_lozoya":
+        if lat < 40.85:
+            return {
+                "municipality": "Miraflores de la Sierra",
+                "permit_url": "https://www.mirafloresdelasierra.es",
+                "permit_label": "Web Ayto. Miraflores de la Sierra",
+                "permit_note": "Foráneos: 5 €/día (hasta 10 kg). Busca 'Aprovechamiento micológico' en la web, o presencial con tarjeta en Oficina de Recaudación / Punto de Información Turística (fines de semana).",
+            }
+        if lon >= -3.80 and lat < 40.91:
+            return {
+                "municipality": "Canencia",
+                "permit_url": "https://canencia.sedelectronica.es/",
+                "permit_label": "Sede Electrónica de Canencia",
+                "permit_note": "No tiene compra rápida: requiere instancia en Sede Electrónica (certificado digital) + tasa, o consultar el tablón/bandos de temporada en canencia.es.",
+            }
+        if lon >= -3.82 and lat >= 40.91:
+            return {
+                "municipality": "Lozoya",
+                "permit_url": "https://www.lozoya.es",
+                "permit_label": "Web Ayto. de Lozoya (Coto Micológico)",
+                "permit_note": "Sin compra online para visitantes: el permiso diario se saca presencialmente en puntos autorizados del municipio. Consulta la sección 'Coto Micológico'.",
+            }
+        return {
+            "municipality": "Rascafría",
+            "permit_url": "https://www.rascafria.org/informacion-micologica/",
+            "permit_label": "Información y permiso diario — Ayto. de Rascafría",
+            "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+        }
+
+    if zone_id == "alto_guadarrama":
+        return {
+            "municipality": "Cercedilla / Entorno Guadarrama",
+            "permit_url": "https://setaspedrizasanblas.es",
+            "permit_label": "Consultar permisos cotos Sierra de Guadarrama",
+            "permit_note": "Verifica el coto municipal exacto (Cercedilla / La Pedriza–Hoya de San Blas) antes de salir.",
+        }
+
+    if zone_id == "sierra_rincon":
+        return {
+            "municipality": "Sierra del Rincón",
+            "permit_url": "https://www.sierradelrincon.org",
+            "permit_label": "Consultar normativa — Reserva Sierra del Rincón",
+            "permit_note": "Confirma la ordenanza municipal vigente (Puebla / Montejo / La Hiruela).",
+        }
+
+    if zone_id == "sierra_oeste":
+        return {
+            "municipality": "Rozas de Puerto Real",
+            "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+            "permit_label": "Consultar normativa forestal — Comunidad de Madrid",
+            "permit_note": "Verifica posibles bandos municipales en el Castañar de Rozas de Puerto Real.",
+        }
+
+    return {}
+
+
+def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
+    d = date.fromisoformat(target_date)
+    doy = d.timetuple().tm_yday
+    if 130 <= doy <= 210:
+        return doy, "solar_spring_late"
+    if 211 <= doy <= 269:
+        return doy, "solar_early_autumn"
+    if 270 <= doy <= 304:
+        return doy, "solar_mid_autumn"
+    return doy, "solar_late_autumn"
+
+
+def _colorize_lut(norm: np.ndarray, stops: List[Tuple[float, Tuple[int, int, int, int]]]) -> np.ndarray:
+    """Vectorized RGBA color ramp interpolation for values in [0, 1]."""
+    v = np.clip(norm, 0.0, 1.0)
+    rgba = np.zeros((*v.shape, 4), dtype=np.uint8)
+    for idx in range(len(stops) - 1):
+        v0, c0 = stops[idx]
+        v1, c1 = stops[idx + 1]
+        mask = (v >= v0) & (v <= v1 if idx == len(stops) - 2 else v < v1)
+        if not np.any(mask):
+            continue
+        t = (v[mask] - v0) / max(v1 - v0, 1e-6)
+        for ch in range(4):
+            rgba[mask, ch] = np.clip(c0[ch] + t * (c1[ch] - c0[ch]), 0, 255).astype(np.uint8)
+    return rgba
+
+
+_SUITABILITY_STOPS = [
+    (0.00, (0, 0, 0, 0)),
+    (0.12, (56, 72, 92, 55)),
+    (0.32, (217, 155, 38, 145)),
+    (0.55, (234, 88, 12, 185)),
+    (0.75, (16, 185, 129, 210)),
+    (1.00, (5, 245, 175, 235)),
+]
+
+_MOISTURE_STOPS = [
+    (0.00, (180, 83, 9, 170)),
+    (0.35, (234, 179, 8, 170)),
+    (0.60, (34, 197, 94, 185)),
+    (0.82, (14, 165, 233, 200)),
+    (1.00, (37, 99, 235, 220)),
+]
+
+_TEMP_STOPS = [
+    (0.00, (59, 130, 246, 185)),
+    (0.35, (16, 185, 129, 175)),
+    (0.65, (245, 158, 11, 185)),
+    (1.00, (220, 38, 38, 205)),
+]
+
+_SOLAR_STOPS = [
+    (0.00, (15, 23, 42, 200)),
+    (0.40, (71, 85, 105, 150)),
+    (0.70, (250, 204, 21, 170)),
+    (1.00, (249, 115, 22, 205)),
+]
+
+
+class BoletusEngine:
+    """High-level geospatial suitability engine with caching and tile rendering."""
+
+    def __init__(
+        self,
+        pilot_dir: Optional[Path] = None,
+        cfg: Optional[PilotConfig] = None,
+        findings_store: Optional[FindingsStore] = None,
+    ):
+        self.cfg = cfg or load_pilot_config()
+        self.profiles = load_species_profiles()
+        self.pilot_dir = pilot_dir or (DATA_DIR / "pilot_guadarrama")
+        self.grid, self.static = load_raster_stack(self.pilot_dir)
+        self.findings_store = findings_store
+
+        self._cache_lock = threading.Lock()
+        self._weather_cache: Dict[str, DailyWeatherSeries] = {}
+        self._static_cache: Dict[Tuple[str, str], Dict[str, np.ndarray]] = {}
+        self._result_cache: "OrderedDict[Tuple[Any, ...], Dict[str, np.ndarray]]" = OrderedDict()
+        self._sun_cache: Dict[Tuple[int, float], Tuple[np.ndarray, float, float]] = {}
+        self._terrain_tile_cache: "OrderedDict[Tuple[int, int, int], bytes]" = OrderedDict()
+        self._layer_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
+        self._forecast_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
+        self._improving_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
+        self._cotos_geojson_cache: Optional[Dict[str, Any]] = None
+        self._contours_geojson_cache: Dict[int, Dict[str, Any]] = {}
+
+    def invalidate_cache(self) -> None:
+        with self._cache_lock:
+            self._result_cache.clear()
+            self._layer_tile_cache.clear()
+            self._forecast_cache.clear()
+            self._improving_cache.clear()
+
+    @staticmethod
+    def _encode_png(arr: np.ndarray, mode: str) -> bytes:
+        buf = io.BytesIO()
+        Image.fromarray(arr, mode=mode).save(buf, format="PNG", compress_level=1)
+        return buf.getvalue()
+
+    def _apply_findings_update(
+        self,
+        species: str,
+        target_date: str,
+        static_hab: np.ndarray,
+        dyn_fruiting: np.ndarray,
+    ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+        """Apply two-level Bayesian update from recorded user GPS findings.
+
+        1) Perennial local mycelium memory (180 m Gaussian around confirmed findings).
+        2) Active-bloom niche signal (last 12 days): reinforces ecologically twin slopes
+           (same host tree, similar elevation & orientation) or gently dampens on absences.
+        """
+        base_final = np.clip(static_hab * dyn_fruiting, 0.0, 1.0).astype(np.float32)
+        if self.findings_store is None:
+            return static_hab, dyn_fruiting, base_final, np.zeros_like(base_final)
+
+        records = self.findings_store.list_findings(species=species)
+        if not records:
+            return static_hab, dyn_fruiting, base_final, np.zeros_like(base_final)
+
+        x_grid, y_grid = self.grid.meshgrid_xy()
+        dem = self.static["dem"].astype(np.float64)
+        northness = self.static["northness"].astype(np.float64)
+        host_id = np.rint(self.static["host_id"]).astype(np.int16)
+        t_cur = date.fromisoformat(target_date)
+
+        local_mycelium = np.zeros_like(dem, dtype=np.float64)
+        niche_pos = np.zeros_like(dem, dtype=np.float64)
+        niche_neg = np.zeros_like(dem, dtype=np.float64)
+        any_applied = False
+
+        for rec in records:
+            ux, uy = wgs84_to_utm30n(rec["lon"], rec["lat"])
+            rf, cf = self.grid.xy_to_rowcol(float(ux), float(uy))
+            ri, ci = int(np.rint(rf)), int(np.rint(cf))
+            if not (0 <= ri < self.grid.height and 0 <= ci < self.grid.width):
+                continue
+
+            any_applied = True
+            dist2 = (x_grid - float(ux)) ** 2 + (y_grid - float(uy)) ** 2
+            local_k = np.exp(-dist2 / (2.0 * (180.0 ** 2)))
+
+            if rec["found"]:
+                local_mycelium = np.maximum(local_mycelium, local_k)
+
+            # Temporal proximity check (0..12 days before target_date)
+            try:
+                d_rec = date.fromisoformat(rec["date"][:10])
+                age_days = (t_cur - d_rec).days
+            except ValueError:
+                age_days = 999
+
+            if 0 <= age_days <= 12:
+                w_time = float(np.exp(-age_days / 7.0))
+                rec_host = int(host_id[ri, ci])
+                rec_elev = float(dem[ri, ci])
+                rec_north = float(northness[ri, ci])
+
+                same_host = (host_id == rec_host) & (rec_host != 0)
+                elev_sim = np.exp(-((dem - rec_elev) ** 2) / (2.0 * (140.0 ** 2)))
+                asp_sim = np.exp(-((northness - rec_north) ** 2) / (2.0 * (0.55 ** 2)))
+                niche_k = np.where(same_host, w_time * elev_sim * asp_sim, 0.0)
+                # Blend strong local signal with niche similarity
+                signal = np.maximum(w_time * local_k, 0.65 * niche_k)
+                if rec["found"]:
+                    niche_pos = np.maximum(niche_pos, signal)
+                else:
+                    niche_neg = np.maximum(niche_neg, signal)
+
+        if not any_applied:
+            return static_hab, dyn_fruiting, base_final, np.zeros_like(base_final)
+
+        st_adj = static_hab.astype(np.float64) + (1.0 - static_hab.astype(np.float64)) * (0.45 * local_mycelium)
+        st_adj = np.where(static_hab > 0.01, np.clip(st_adj, 0.0, 1.0), np.where(local_mycelium > 0.3, 0.35 * local_mycelium, 0.0))
+
+        dyn_adj = dyn_fruiting.astype(np.float64)
+        # Positive Bayesian uplift on confirmed active bloom niche; gentle dampening on recent absences
+        dyn_adj = dyn_adj + (1.0 - dyn_adj) * (0.28 * niche_pos)
+        dyn_adj = dyn_adj * (1.0 - 0.14 * niche_neg)
+        dyn_adj = np.clip(dyn_adj, 0.0, 1.0)
+
+        final_adj = np.clip(st_adj * dyn_adj, 0.0, 1.0)
+        delta_pct = (final_adj - base_final) * 100.0
+        return (
+            st_adj.astype(np.float32),
+            dyn_adj.astype(np.float32),
+            final_adj.astype(np.float32),
+            delta_pct.astype(np.float32),
+        )
+
+    def get_weather(
+        self,
+        target_date: str,
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        forecast_days: int = 0,
+    ) -> DailyWeatherSeries:
+        target_iso = target_date[:10]
+        fc_n = max(int(forecast_days), 0)
+        key = f"{'live' if use_live_weather else scenario}:{target_iso}:+{fc_n}"
+        with self._cache_lock:
+            if key in self._weather_cache:
+                return self._weather_cache[key]
+
+        if use_live_weather:
+            lat_c = 0.5 * (self.cfg.bbox_wgs84.min_lat + self.cfg.bbox_wgs84.max_lat)
+            lon_c = 0.5 * (self.cfg.bbox_wgs84.min_lon + self.cfg.bbox_wgs84.max_lon)
+            try:
+                series = fetch_open_meteo_series(lat_c, lon_c, target_iso, forecast_days=fc_n)
+                ref_station = getattr(self.cfg, "ref_station", None)
+                if not ref_station:
+                    stations = self.cfg.data_sources.get("aemet_stations", [])
+                    ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else None)
+                if ref_station and AEMETClient().is_configured:
+                    aemet_merged = dict(fetch_aemet_daily_summary(ref_station["idema"], target_iso))
+                    ine_code = ref_station.get("ine_code")
+                    end_dt = date.fromisoformat(target_iso) + timedelta(days=fc_n)
+                    if fc_n > 0 and ine_code and end_dt >= date.today() - timedelta(days=1):
+                        aemet_fc = fetch_aemet_forecast_7d(ine_code)
+                        # Preserve actual observed station measurements; only fill missing/future dates from forecast
+                        for d_fc, rec_fc in aemet_fc.items():
+                            if d_fc not in aemet_merged:
+                                aemet_merged[d_fc] = rec_fc
+                    series = fuse_aemet_with_open_meteo(
+                        series,
+                        aemet_merged,
+                        station_elev_m=float(ref_station.get("elev_m", 1159.0)),
+                    )
+                with self._cache_lock:
+                    self._weather_cache[key] = series
+                return series
+            except Exception:
+                pass
+
+        if scenario == "climatology":
+            ref_station = getattr(self.cfg, "ref_station", None)
+            if not ref_station:
+                stations = self.cfg.data_sources.get("aemet_stations", [])
+                ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else {})
+            m = date.fromisoformat(target_iso).month
+            series = build_monthly_climatology_series(
+                month=m,
+                target_date=target_iso,
+                station_idema=ref_station.get("idema") if isinstance(ref_station, dict) else None,
+                ref_elevation_m=float((ref_station or {}).get("elev_m", 1350.0)),
+                forecast_days=fc_n,
+            )
+            with self._cache_lock:
+                self._weather_cache[key] = series
+            return series
+
+        series = build_scenario_series(scenario=scenario, target_date=target_iso, forecast_days=fc_n)
+        with self._cache_lock:
+            self._weather_cache[key] = series
+        return series
+
+    @staticmethod
+    def _slice_weather_window(
+        full_series: DailyWeatherSeries,
+        end_idx: int,
+        lookback_days: int = 28,
+    ) -> DailyWeatherSeries:
+        end_i = min(max(int(end_idx), 0), len(full_series.dates) - 1)
+        start_i = max(0, end_i - lookback_days)
+        return DailyWeatherSeries(
+            dates=full_series.dates[start_i : end_i + 1],
+            precip_mm=full_series.precip_mm[start_i : end_i + 1],
+            temp_2m_c=full_series.temp_2m_c[start_i : end_i + 1],
+            soil_temp_c=full_series.soil_temp_c[start_i : end_i + 1],
+            soil_moisture=full_series.soil_moisture[start_i : end_i + 1],
+            wind_kmh=full_series.wind_kmh[start_i : end_i + 1],
+            et0_mm=full_series.et0_mm[start_i : end_i + 1],
+            ref_elevation_m=full_series.ref_elevation_m,
+            source=full_series.source,
+        )
+
+    @staticmethod
+    def _resolve_effective_base_date(
+        target_date: str,
+        use_live_weather: bool = False,
+        base_date: Optional[str] = None,
+    ) -> Optional[str]:
+        """Return the forecast anchor date when target_date belongs to a forward forecast window.
+
+        - If `base_date` is provided and `0 <= (target_date - base_date) <= 14`, anchor to `base_date`.
+        - Otherwise, if `use_live_weather=True` and `0 <= (target_date - today) <= 14`, automatically
+          anchor to `today` so single-day queries and the +10d forecast curve always slice the exact
+          same unified live series (Open-Meteo + AEMET 7d forecast).
+        """
+        target_iso = target_date[:10]
+        try:
+            t_dt = date.fromisoformat(target_iso)
+        except ValueError:
+            return None
+
+        if base_date:
+            base_iso = base_date[:10]
+            try:
+                b_dt = date.fromisoformat(base_iso)
+            except ValueError:
+                b_dt = None
+            if b_dt is not None:
+                off = (t_dt - b_dt).days
+                if 0 <= off <= 14:
+                    return base_iso
+
+        if use_live_weather:
+            today_dt = date.today()
+            off = (t_dt - today_dt).days
+            if 0 <= off <= 14:
+                return today_dt.isoformat()
+
+        return None
+
+    def _get_weather_for_date(
+        self,
+        target_date: str,
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        base_date: Optional[str] = None,
+    ) -> DailyWeatherSeries:
+        """Fetch the 29-day weather window ending on target_date, sliced from base_date's forecast when anchored."""
+        target_iso = target_date[:10]
+        effective_base = self._resolve_effective_base_date(
+            target_iso,
+            use_live_weather=use_live_weather,
+            base_date=base_date,
+        )
+        if effective_base is None:
+            return self.get_weather(target_iso, scenario=scenario, use_live_weather=use_live_weather, forecast_days=0)
+
+        offset = (date.fromisoformat(target_iso) - date.fromisoformat(effective_base)).days
+        fc_days = max(10, offset)
+        full_series = self.get_weather(
+            effective_base,
+            scenario=scenario,
+            use_live_weather=use_live_weather,
+            forecast_days=fc_days,
+        )
+        if target_iso in full_series.dates:
+            end_idx = full_series.dates.index(target_iso)
+        elif effective_base in full_series.dates:
+            end_idx = min(full_series.dates.index(effective_base) + offset, len(full_series.dates) - 1)
+        else:
+            base_idx = max(0, len(full_series.dates) - 1 - fc_days)
+            end_idx = min(base_idx + offset, len(full_series.dates) - 1)
+        return self._slice_weather_window(full_series, end_idx)
+
+    def _get_static_habitat(self, species: str, solar_key: str) -> Dict[str, np.ndarray]:
+        skey = (species, solar_key)
+        with self._cache_lock:
+            if skey in self._static_cache:
+                return self._static_cache[skey]
+        res = compute_static_habitat(self.static, self.profiles[species], season_solar_key=solar_key)
+        with self._cache_lock:
+            self._static_cache[skey] = res
+        return res
+
+    def forecast_evolution(
+        self,
+        species: str = "edulis",
+        base_date: str = "2026-10-18",
+        days: int = 10,
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        lon: Optional[float] = None,
+        lat: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        """Project day-by-day Boletus suitability evolution over the next `days` (default 10)."""
+        if species not in self.profiles:
+            raise ValueError(f"Unknown species '{species}'.")
+
+        days = max(1, min(int(days), 14))
+        base_iso = base_date[:10]
+        fc_key = (
+            species,
+            base_iso,
+            days,
+            "live" if use_live_weather else scenario,
+            round(float(lon), 5) if lon is not None else None,
+            round(float(lat), 5) if lat is not None else None,
+        )
+        with self._cache_lock:
+            if fc_key in self._forecast_cache:
+                self._forecast_cache.move_to_end(fc_key)
+                return self._forecast_cache[fc_key]
+
+        fc_days = max(10, days)
+        full_series = self.get_weather(base_iso, scenario=scenario, use_live_weather=use_live_weather, forecast_days=fc_days)
+        profile = self.profiles[species]
+        legal = np.rint(self.static["legal_zone"]).astype(np.int16)
+        pixel_ha = (self.grid.resolution_m ** 2) / 10000.0
+
+        # Locate optional inspected point
+        pt_rc = None
+        if lon is not None and lat is not None:
+            ux, uy = wgs84_to_utm30n(lon, lat)
+            rf, cf = self.grid.xy_to_rowcol(float(ux), float(uy))
+            ri, ci = int(np.rint(rf)), int(np.rint(cf))
+            if 0 <= ri < self.grid.height and 0 <= ci < self.grid.width:
+                pt_rc = (ri, ci)
+
+        # Find index of base_iso inside full_series.dates
+        if base_iso in full_series.dates:
+            base_idx = full_series.dates.index(base_iso)
+        else:
+            base_idx = max(0, len(full_series.dates) - 1 - days)
+
+        timeline: List[Dict[str, Any]] = []
+        for offset in range(days + 1):
+            end_idx = base_idx + offset
+            if end_idx >= len(full_series.dates):
+                break
+            sub_series = self._slice_weather_window(full_series, end_idx)
+            d_str = sub_series.dates[-1]
+            res = self.evaluate(
+                species=species,
+                target_date=d_str,
+                scenario=scenario,
+                use_live_weather=use_live_weather,
+                base_date=base_iso,
+            )
+            suit = res["final_suitability"]
+            opt_ha = float(np.sum((suit >= 0.55) & (legal != 0))) * pixel_ha
+
+            item: Dict[str, Any] = {
+                "day_offset": offset,
+                "date": d_str,
+                "precip_mm": round(float(sub_series.precip_mm[-1]), 1),
+                "soil_temp_c": round(float(np.mean(res["soil_temp_c"])), 1),
+                "soil_moisture": round(float(np.mean(res["soil_moisture"])), 3),
+                "mean_suitability_pct": round(float(np.mean(suit)) * 100.0, 1),
+                "max_suitability_pct": round(float(np.max(suit)) * 100.0, 1),
+                "optimal_harvestable_ha": round(opt_ha, 1),
+            }
+            if pt_rc is not None:
+                item["point_suitability_pct"] = round(float(suit[pt_rc[0], pt_rc[1]]) * 100.0, 1)
+            timeline.append(item)
+
+        delta = timeline[-1]["mean_suitability_pct"] - timeline[0]["mean_suitability_pct"] if len(timeline) >= 2 else 0.0
+        if delta >= 3.0:
+            trend = f"En ascenso (+{delta:.1f} pts en {len(timeline) - 1} días)"
+        elif delta <= -3.0:
+            trend = f"En descenso ({delta:.1f} pts en {len(timeline) - 1} días)"
+        else:
+            trend = f"Estable ({delta:+.1f} pts)"
+
+        peak = max(timeline, key=lambda x: x["mean_suitability_pct"]) if timeline else None
+        out = {
+            "zone_name": self.cfg.name,
+            "species": species,
+            "species_name": profile["scientific_name"],
+            "base_date": base_iso,
+            "weather_source": full_series.source,
+            "aemet_active": full_series.source.startswith("aemet+"),
+            "trend_label": trend,
+            "peak_day": peak,
+            "days": timeline,
+        }
+        with self._cache_lock:
+            self._forecast_cache[fc_key] = out
+            if len(self._forecast_cache) > 128:
+                self._forecast_cache.popitem(last=False)
+        return out
+
+    def find_improving_sectors(
+        self,
+        species: str = "edulis",
+        base_date: str = "2026-10-18",
+        days: int = 10,
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        top_n: int = 5,
+    ) -> Dict[str, Any]:
+        """Identify harvestable 500m sectors with strongest positive improvement over the next `days`."""
+        days = max(1, min(int(days), 14))
+        base_iso = base_date[:10]
+        imp_key = (species, base_iso, days, "live" if use_live_weather else scenario, top_n)
+        with self._cache_lock:
+            if imp_key in self._improving_cache:
+                self._improving_cache.move_to_end(imp_key)
+                return self._improving_cache[imp_key]
+
+        full_series = self.get_weather(base_iso, scenario=scenario, use_live_weather=use_live_weather, forecast_days=max(10, days))
+        legal = np.rint(self.static["legal_zone"]).astype(np.int16)
+
+        if base_iso in full_series.dates:
+            base_idx = full_series.dates.index(base_iso)
+        else:
+            base_idx = max(0, len(full_series.dates) - 1 - days)
+
+        # Evaluate today (+0d) and future checkpoints (+3d, +6d, +10d) using unified evaluate()
+        offsets = sorted(set([0, min(3, days), min(6, days), days]))
+        grids: Dict[int, Tuple[str, np.ndarray]] = {}
+        for off in offsets:
+            end_idx = min(base_idx + off, len(full_series.dates) - 1)
+            d_str = full_series.dates[end_idx]
+            suit = self.evaluate(
+                species=species,
+                target_date=d_str,
+                scenario=scenario,
+                use_live_weather=use_live_weather,
+                base_date=base_iso,
+            )["final_suitability"]
+            grids[off] = (d_str, suit)
+
+        today_suit = grids[0][1]
+        future_offs = [o for o in offsets if o > 0]
+        step = max(1, int(round(600.0 / self.grid.resolution_m)))
+
+        candidates: List[Dict[str, Any]] = []
+        for r0 in range(0, self.grid.height - step, step):
+            for c0 in range(0, self.grid.width - step, step):
+                blk_l = legal[r0 : r0 + step, c0 : c0 + step]
+                valid = blk_l != 0
+                if not np.any(valid):
+                    continue
+                t0_val = float(np.mean(today_suit[r0 : r0 + step, c0 : c0 + step][valid])) * 100.0
+                best_val = t0_val
+                best_off = 0
+                best_date = grids[0][0]
+                for off in future_offs:
+                    d_str, f_grid = grids[off]
+                    fv = float(np.mean(f_grid[r0 : r0 + step, c0 : c0 + step][valid])) * 100.0
+                    if fv > best_val:
+                        best_val = fv
+                        best_off = off
+                        best_date = d_str
+                delta = best_val - t0_val
+                if best_val < 5.0 and delta < 1.0:
+                    continue
+                rc = r0 + step // 2
+                cc = c0 + step // 2
+                ux, uy = self.grid.rowcol_to_xy(np.array([rc]), np.array([cc]))
+                lon, lat = utm30n_to_wgs84(ux[0], uy[0])
+                candidates.append({
+                    "zone_name": self.cfg.name,
+                    "short_name": getattr(self.cfg, "short_name", self.cfg.name),
+                    "lon": round(float(lon), 4),
+                    "lat": round(float(lat), 4),
+                    "elev_m": round(float(self.static["dem"][rc, cc]), 0),
+                    "today_pct": round(t0_val, 1),
+                    "future_peak_pct": round(best_val, 1),
+                    "delta_pct": round(delta, 1),
+                    "peak_day_offset": best_off,
+                    "peak_date": best_date,
+                })
+
+        # Sort primarily by positive improvement (delta_pct), secondarily by future peak potential
+        improving = [c for c in candidates if c["delta_pct"] >= 1.5]
+        if improving:
+            improving.sort(key=lambda x: (x["delta_pct"], x["future_peak_pct"]), reverse=True)
+            chosen = improving[:top_n]
+            mode = "improving"
+        else:
+            candidates.sort(key=lambda x: x["future_peak_pct"], reverse=True)
+            chosen = candidates[:top_n]
+            mode = "best_resilient"
+
+        out_imp = {
+            "mode": mode,
+            "weather_source": full_series.source,
+            "sectors": chosen,
+        }
+        with self._cache_lock:
+            self._improving_cache[imp_key] = out_imp
+            if len(self._improving_cache) > 64:
+                self._improving_cache.popitem(last=False)
+        return out_imp
+
+    def get_weather_status(self) -> Dict[str, Any]:
+        """Return configuration status of live weather connectors (AEMET & Open-Meteo)."""
+        exp_info = get_aemet_key_expiry()
+        return {
+            "aemet_configured": AEMETClient().is_configured,
+            "aemet_key_present": exp_info["configured"],
+            "aemet_expires_on": exp_info["expires_on"],
+            "aemet_days_remaining": exp_info["days_remaining"],
+            "aemet_is_expired": exp_info["is_expired"],
+            "aemet_expiring_soon": exp_info["expiring_soon"],
+            "aemet_stations": self.cfg.data_sources.get("aemet_stations", []),
+            "open_meteo_available": True,
+        }
+
+    def evaluate(
+        self,
+        species: str = "edulis",
+        target_date: str = "2026-10-18",
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        base_date: Optional[str] = None,
+    ) -> Dict[str, np.ndarray]:
+        if species not in self.profiles:
+            raise ValueError(f"Unknown species '{species}'. Available: {list(self.profiles.keys())}")
+
+        target_iso = target_date[:10]
+        effective_base = self._resolve_effective_base_date(
+            target_iso,
+            use_live_weather=use_live_weather,
+            base_date=base_date,
+        )
+        cache_key = (species, target_iso, "live" if use_live_weather else scenario, effective_base)
+        with self._cache_lock:
+            if cache_key in self._result_cache:
+                self._result_cache.move_to_end(cache_key)
+                return self._result_cache[cache_key]
+
+        _, solar_key = _doy_to_solar_key(target_iso)
+        profile = self.profiles[species]
+        weather = self._get_weather_for_date(
+            target_iso,
+            scenario=scenario,
+            use_live_weather=use_live_weather,
+            base_date=effective_base,
+        )
+
+        static_res = self._get_static_habitat(species, solar_key)
+        micro = downscale_microclimate(self.static, weather, solar_key=solar_key)
+        dyn_res = compute_dynamic_fruiting(static_res["static_habitat"], micro, profile)
+
+        st_adj, dyn_adj, final_adj, boost_pct = self._apply_findings_update(
+            species,
+            target_iso,
+            static_res["static_habitat"],
+            dyn_res["dynamic_fruiting"],
+        )
+
+        bundle = {
+            **static_res,
+            **micro,
+            **dyn_res,
+            "static_habitat": st_adj,
+            "dynamic_fruiting": dyn_adj,
+            "final_suitability": final_adj,
+            "findings_boost_pct": boost_pct,
+            "solar_active": self.static[solar_key],
+        }
+        with self._cache_lock:
+            self._result_cache[cache_key] = bundle
+            if len(self._result_cache) > 64:
+                self._result_cache.popitem(last=False)
+        return bundle
+
+    def get_instant_sun(self, target_date: str, hour_solar: float) -> Tuple[np.ndarray, float, float]:
+        doy, _ = _doy_to_solar_key(target_date)
+        hr_q = round(hour_solar * 2.0) / 2.0
+        key = (doy, hr_q)
+        if key not in self._sun_cache:
+            lat_c = 0.5 * (self.cfg.bbox_wgs84.min_lat + self.cfg.bbox_wgs84.max_lat)
+            illum, elev, az = compute_instant_illumination(
+                self.static["dem"],
+                self.static["slope_rad"],
+                self.static["aspect_rad"],
+                self.grid.resolution_m,
+                doy=doy,
+                hour_solar=hr_q,
+                lat_deg=lat_c,
+            )
+            self._sun_cache[key] = (illum, elev, az)
+        return self._sun_cache[key]
+
+    def inspect_point(
+        self,
+        lon: float,
+        lat: float,
+        species: str = "edulis",
+        target_date: str = "2026-10-18",
+        scenario: str = "autumn_bloom",
+        hour_solar: float = 13.0,
+        use_live_weather: bool = False,
+        base_date: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        x, y = wgs84_to_utm30n(lon, lat)
+        row_f, col_f = self.grid.xy_to_rowcol(float(x), float(y))
+        r = int(np.rint(row_f))
+        c = int(np.rint(col_f))
+
+        if not (0 <= r < self.grid.height and 0 <= c < self.grid.width):
+            dx = max(self.grid.min_x - float(x), 0.0, float(x) - self.grid.max_x)
+            dy = max(self.grid.min_y - float(y), 0.0, float(y) - self.grid.max_y)
+            dist_km = float(np.hypot(dx, dy)) / 1000.0
+            b = self.cfg.bbox_wgs84
+            return {
+                "in_bounds": False,
+                "lon": round(lon, 5),
+                "lat": round(lat, 5),
+                "nearest_zone": self.cfg.name,
+                "distance_km": round(dist_km, 2),
+                "pilot_center": [
+                    round(0.5 * (b.min_lon + b.max_lon), 5),
+                    round(0.5 * (b.min_lat + b.max_lat), 5),
+                ],
+                "message": "Análisis restringido a zonas modeladas. Haz clic dentro del polígono piloto verde o vuelve a la zona activa.",
+            }
+
+        res = self.evaluate(species, target_date, scenario, use_live_weather, base_date=base_date)
+        illum, sun_elev, sun_az = self.get_instant_sun(target_date, hour_solar)
+        weather = self._get_weather_for_date(
+            target_date,
+            scenario=scenario,
+            use_live_weather=use_live_weather,
+            base_date=base_date,
+        )
+
+        host_id = int(np.rint(self.static["host_id"][r, c]))
+        legal_id = int(np.rint(self.static["legal_zone"][r, c]))
+
+        factors = {
+            "Huésped vegetal": float(res["host_score"][r, c]),
+            "Altitud": float(res["elev_score"][r, c]),
+            "Cobertura dosel (FCC)": float(res["fcc_score"][r, c]),
+            "pH suelo": float(res["ph_score"][r, c]),
+            "Humedad edáfica": float(res["moisture_score"][r, c]),
+            "Temperatura suelo": float(res["temp_score"][r, c]),
+            "Lluvia antecedente (API)": float(res["api_score"][r, c]),
+            "Choque térmico": float(res["shock_score"][r, c]),
+        }
+        limiting_factor = min(factors, key=factors.get)
+
+        zone_key = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
+        permit_info = _resolve_permit_info(zone_key, lon, lat, legal_id)
+
+        return {
+            "in_bounds": True,
+            "lon": round(lon, 5),
+            "lat": round(lat, 5),
+            "utm_x": round(float(x), 1),
+            "utm_y": round(float(y), 1),
+            "species": species,
+            "species_name": self.profiles[species]["scientific_name"],
+            "date": target_date,
+            "weather_source": weather.source,
+            "terrain": {
+                "elevation_m": round(float(self.static["dem"][r, c]), 1),
+                "slope_deg": round(float(self.static["slope_deg"][r, c]), 1),
+                "aspect_deg": round(float(self.static["aspect_deg"][r, c]), 0),
+                "twi": round(float(self.static["twi"][r, c]), 2),
+                "solar_daily_kwh": round(float(res["solar_active"][r, c]), 2),
+                "instant_sun_illum": round(float(illum[r, c]), 2),
+                "sun_elev_deg": round(sun_elev, 1),
+                "sun_az_deg": round(sun_az, 1),
+            },
+            "ecology": {
+                "host_id": host_id,
+                "host_label": HOST_LABELS_ES.get(host_id, "Desconocido"),
+                "fcc_pct": round(float(self.static["fcc_pct"][r, c]), 1),
+                "soil_ph": round(float(self.static["soil_ph"][r, c]), 2),
+                "soil_sand_pct": round(float(self.static["soil_sand_pct"][r, c]), 1),
+            },
+            "microclimate": {
+                "soil_temp_c": round(float(res["soil_temp_c"][r, c]), 1),
+                "api_mm": round(float(res["api_mm"][r, c]), 1),
+                "rain_pulse_10_20d_mm": round(float(res["rain_pulse_10_20d_mm"][r, c]), 1),
+                "soil_moisture_m3m3": round(float(res["soil_moisture"][r, c]), 3),
+                "effective_wind_kmh": round(float(res["effective_wind_kmh"][r, c]), 1),
+            },
+            "scores": {
+                "static_habitat_pct": round(float(res["static_habitat"][r, c]) * 100.0, 1),
+                "dynamic_fruiting_pct": round(float(res["dynamic_fruiting"][r, c]) * 100.0, 1),
+                "final_suitability_pct": round(float(res["final_suitability"][r, c]) * 100.0, 1),
+                "findings_boost_pct": round(float(res["findings_boost_pct"][r, c]), 1),
+                "limiting_factor": limiting_factor,
+                "breakdown_pct": {k: round(v * 100.0, 1) for k, v in factors.items()},
+            },
+            "legal": {
+                "zone_id": legal_id,
+                "label": LEGAL_LABELS_ES.get(legal_id, "Desconocido"),
+                "harvest_allowed": legal_id != 0,
+                **permit_info,
+            },
+        }
+
+    def get_summary(
+        self,
+        species: str = "edulis",
+        target_date: str = "2026-10-18",
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        base_date: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        res = self.evaluate(species, target_date, scenario, use_live_weather, base_date=base_date)
+        weather = self._get_weather_for_date(
+            target_date,
+            scenario=scenario,
+            use_live_weather=use_live_weather,
+            base_date=base_date,
+        )
+
+        suit = res["final_suitability"]
+        legal = np.rint(self.static["legal_zone"]).astype(np.int16)
+        harvestable_high = (suit >= 0.55) & (legal != 0)
+        pixel_ha = (self.grid.resolution_m ** 2) / 10000.0
+
+        # Aggregate top sectors on ~500m coarse blocks to prevent exposing exact micro-spots
+        step = max(1, int(round(500.0 / self.grid.resolution_m)))
+        sectors = []
+        for r0 in range(0, self.grid.height - step, step):
+            for c0 in range(0, self.grid.width - step, step):
+                block_s = suit[r0 : r0 + step, c0 : c0 + step]
+                block_l = legal[r0 : r0 + step, c0 : c0 + step]
+                valid = block_l != 0
+                if not np.any(valid):
+                    continue
+                score = float(np.mean(block_s[valid]))
+                if score > 0.35:
+                    rc = r0 + step // 2
+                    cc = c0 + step // 2
+                    x, y = self.grid.rowcol_to_xy(np.array([rc]), np.array([cc]))
+                    lon, lat = utm30n_to_wgs84(x[0], y[0])
+                    sectors.append({
+                        "lon": round(float(lon), 4),
+                        "lat": round(float(lat), 4),
+                        "mean_suitability_pct": round(score * 100.0, 1),
+                        "elev_m": round(float(self.static["dem"][rc, cc]), 0),
+                    })
+        sectors.sort(key=lambda s: s["mean_suitability_pct"], reverse=True)
+
+        return {
+            "pilot_name": self.cfg.name,
+            "bbox": {
+                "min_lon": self.cfg.bbox_wgs84.min_lon,
+                "max_lon": self.cfg.bbox_wgs84.max_lon,
+                "min_lat": self.cfg.bbox_wgs84.min_lat,
+                "max_lat": self.cfg.bbox_wgs84.max_lat,
+            },
+            "species": species,
+            "species_name": self.profiles[species]["scientific_name"],
+            "date": target_date,
+            "weather_source": weather.source,
+            "mean_precip_25d_mm": round(float(np.sum(weather.precip_mm[-25:])), 1),
+            "ref_soil_temp_c": round(float(weather.soil_temp_c[-1]), 1),
+            "stats": {
+                "max_suitability_pct": round(float(np.max(suit)) * 100.0, 1),
+                "mean_suitability_pct": round(float(np.mean(suit)) * 100.0, 1),
+                "optimal_harvestable_ha": round(float(np.sum(harvestable_high)) * pixel_ha, 1),
+                "mean_soil_temp_c": round(float(np.mean(res["soil_temp_c"])), 1),
+                "mean_soil_moisture": round(float(np.mean(res["soil_moisture"])), 3),
+            },
+            "top_sectors": sectors[:6],
+        }
+
+    def get_zones_geojson(self) -> Dict[str, Any]:
+        """Return GeoJSON FeatureCollection of active and planned Madrid study zones."""
+        b = self.cfg.bbox_wgs84
+
+        def _rect_coords(min_lon: float, min_lat: float, max_lon: float, max_lat: float):
+            return [[
+                [min_lon, min_lat],
+                [max_lon, min_lat],
+                [max_lon, max_lat],
+                [min_lon, max_lat],
+                [min_lon, min_lat],
+            ]]
+
+        features = [
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": "guadarrama_lozoya",
+                    "name": self.cfg.name,
+                    "status": "active",
+                    "resolution_m": self.cfg.resolution_m,
+                    "description": "Zona piloto activa con relieve 3D, radiación solar, TWI y downscaling microclimático.",
+                    "center_lon": round(0.5 * (b.min_lon + b.max_lon), 5),
+                    "center_lat": round(0.5 * (b.min_lat + b.max_lat), 5),
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": _rect_coords(b.min_lon, b.min_lat, b.max_lon, b.max_lat),
+                },
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": "alto_guadarrama",
+                    "name": "Alto Guadarrama (Navacerrada - Fuenfría)",
+                    "status": "planned",
+                    "description": "Próxima expansión: pinares montanos y vertiente sur de Siete Picos.",
+                    "center_lon": -4.03,
+                    "center_lat": 40.775,
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": _rect_coords(-4.12, 40.73, -3.94, 40.82),
+                },
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": "sierra_rincon",
+                    "name": "Sierra del Rincón (Montejo - Puebla)",
+                    "status": "planned",
+                    "description": "Próxima expansión: hayedos, rebollares y castañares húmedos (B. reticulatus / edulis).",
+                    "center_lon": -3.48,
+                    "center_lat": 41.06,
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": _rect_coords(-3.58, 40.99, -3.38, 41.13),
+                },
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": "sierra_oeste",
+                    "name": "Sierra Oeste (Cenicientos - Cadalso)",
+                    "status": "planned",
+                    "description": "Próxima expansión: encinares, castañares y jarales silíceos (B. aereus).",
+                    "center_lon": -4.375,
+                    "center_lat": 40.30,
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": _rect_coords(-4.50, 40.23, -4.25, 40.37),
+                },
+            },
+        ]
+        return {"type": "FeatureCollection", "features": features}
+
+    @staticmethod
+    def _rdp_simplify(pts: np.ndarray, eps: float) -> np.ndarray:
+        """Simplify a 2D polyline using Ramer-Douglas-Peucker in pixel coordinates."""
+        if len(pts) < 3:
+            return pts
+        start, end = pts[0], pts[-1]
+        vec = end - start
+        norm = float(np.hypot(vec[0], vec[1]))
+        if norm < 1e-12:
+            dists = np.hypot(pts[:, 0] - start[0], pts[:, 1] - start[1])
+        else:
+            dists = np.abs(vec[0] * (start[1] - pts[:, 1]) - (start[0] - pts[:, 0]) * vec[1]) / norm
+        idx = int(np.argmax(dists))
+        if float(dists[idx]) > eps:
+            left = BoletusEngine._rdp_simplify(pts[: idx + 1], eps)
+            right = BoletusEngine._rdp_simplify(pts[idx:], eps)
+            return np.vstack([left[:-1], right])
+        return np.vstack([start, end])
+
+    def _mask_to_geojson_geometry(
+        self,
+        mask: np.ndarray,
+        min_area_px: float = 40.0,
+        rdp_eps: float = 1.0,
+    ) -> Optional[Dict[str, Any]]:
+        """Extract smooth, simplified WGS84 Polygon/MultiPolygon GeoJSON geometry from a boolean raster mask."""
+        if not np.any(mask):
+            return None
+
+        from matplotlib._contour import QuadContourGenerator
+        from matplotlib.path import Path as MplPath
+
+        m = np.pad(mask.astype(bool), 1, mode="constant", constant_values=False)
+        m = binary_opening(m, structure=np.ones((3, 3), dtype=bool))
+        m = binary_closing(m, structure=np.ones((5, 5), dtype=bool))
+        if not np.any(m):
+            return None
+
+        z = gaussian_filter(m.astype(np.float64), sigma=0.85, mode="constant", cval=0.0)
+        h, w = z.shape
+        xs, ys = np.meshgrid(
+            np.arange(w, dtype=np.float64) - 1.0,
+            np.arange(h, dtype=np.float64) - 1.0,
+        )
+        qcg = QuadContourGenerator(xs, ys, z, None, True, 0)
+        raw_contours = qcg.create_contour(0.5)
+        if isinstance(raw_contours, tuple) and len(raw_contours) == 2 and isinstance(raw_contours[0], list):
+            raw_contours = raw_contours[0]
+
+        rings_px: List[Tuple[float, np.ndarray]] = []
+        for item in raw_contours:
+            if not (isinstance(item, np.ndarray) and item.ndim == 2 and item.shape[0] >= 4 and item.shape[1] == 2):
+                continue
+            x_px, y_px = item[:, 0], item[:, 1]
+            area = 0.5 * float(np.abs(np.sum(x_px[:-1] * y_px[1:] - x_px[1:] * y_px[:-1])))
+            if area < min_area_px:
+                continue
+            simp = self._rdp_simplify(item, rdp_eps)
+            if len(simp) < 4:
+                continue
+            if not np.allclose(simp[0], simp[-1]):
+                simp = np.vstack([simp, simp[0]])
+            simp[:, 0] = np.clip(simp[:, 0], 0.0, float(self.grid.width - 1))
+            simp[:, 1] = np.clip(simp[:, 1], 0.0, float(self.grid.height - 1))
+            rings_px.append((area, simp))
+
+        if not rings_px:
+            return None
+
+        rings_px.sort(key=lambda t: t[0], reverse=True)
+        paths = [MplPath(r) for _, r in rings_px]
+        parent_idx: List[Optional[int]] = [None] * len(rings_px)
+        depth: List[int] = [0] * len(rings_px)
+
+        for i in range(len(rings_px)):
+            test_pt = rings_px[i][1][0]
+            containing = []
+            for j in range(i):
+                if paths[j].contains_point(test_pt):
+                    containing.append(j)
+            depth[i] = len(containing)
+            if containing:
+                parent_idx[i] = containing[-1]
+
+        def _ring_to_lonlat(ring_px: np.ndarray, ccw: bool) -> List[List[float]]:
+            ux, uy = self.grid.rowcol_to_xy(ring_px[:, 1], ring_px[:, 0])
+            lon_arr, lat_arr = utm30n_to_wgs84(ux, uy)
+            coords = [[round(float(lo), 5), round(float(la), 5)] for lo, la in zip(lon_arr, lat_arr)]
+            if coords[0] != coords[-1]:
+                coords.append(coords[0])
+            signed_area = sum(
+                coords[k][0] * coords[k + 1][1] - coords[k + 1][0] * coords[k][1]
+                for k in range(len(coords) - 1)
+            )
+            if (ccw and signed_area < 0) or ((not ccw) and signed_area > 0):
+                coords.reverse()
+            return coords
+
+        polygons: List[List[List[List[float]]]] = []
+        outer_map: Dict[int, int] = {}
+        for i, (_, ring) in enumerate(rings_px):
+            if depth[i] % 2 == 0:
+                outer_map[i] = len(polygons)
+                polygons.append([_ring_to_lonlat(ring, ccw=True)])
+            else:
+                p_idx = parent_idx[i]
+                if p_idx is not None and p_idx in outer_map:
+                    polygons[outer_map[p_idx]].append(_ring_to_lonlat(ring, ccw=False))
+
+        if not polygons:
+            return None
+        if len(polygons) == 1:
+            return {"type": "Polygon", "coordinates": polygons[0]}
+        return {"type": "MultiPolygon", "coordinates": polygons}
+
+    def _mask_label_lonlat(self, mask: np.ndarray) -> Optional[Tuple[float, float]]:
+        """Find a clean interior label coordinate (pole of inaccessibility of largest component)."""
+        if not np.any(mask):
+            return None
+        labeled, n_comp = nd_label(mask)
+        if n_comp <= 0:
+            return None
+        counts = np.bincount(labeled.ravel())
+        counts[0] = 0
+        largest_id = int(np.argmax(counts))
+        comp = labeled == largest_id
+        dist = distance_transform_edt(comp)
+        r_idx, c_idx = np.unravel_index(int(np.argmax(dist)), dist.shape)
+        ux, uy = self.grid.rowcol_to_xy(np.array([float(r_idx)]), np.array([float(c_idx)]))
+        lon, lat = utm30n_to_wgs84(ux[0], uy[0])
+        return round(float(lon), 5), round(float(lat), 5)
+
+    def get_cotos_geojson(self) -> Dict[str, Any]:
+        """Return GeoJSON FeatureCollection of regulated coto and prohibited reserve contours."""
+        if self._cotos_geojson_cache is not None:
+            return self._cotos_geojson_cache
+
+        zone_id = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
+        lz = np.rint(self.static["legal_zone"]).astype(np.int16)
+        features: List[Dict[str, Any]] = []
+
+        def _add_feature(name: str, short_name: str, kind: str, permit_url: str, mask: np.ndarray) -> None:
+            geom = self._mask_to_geojson_geometry(mask)
+            if geom is None:
+                return
+            label_pt = self._mask_label_lonlat(mask)
+            props: Dict[str, Any] = {
+                "name": name,
+                "short_name": short_name,
+                "kind": kind,
+                "zone_id": zone_id,
+                "permit_url": permit_url,
+            }
+            if label_pt is not None:
+                props["label_lon"] = label_pt[0]
+                props["label_lat"] = label_pt[1]
+            features.append({
+                "type": "Feature",
+                "properties": props,
+                "geometry": geom,
+            })
+
+        # Prohibited reserves (legal_zone == 0)
+        prohibited_mask = lz == 0
+        if np.any(prohibited_mask):
+            if zone_id == "sierra_rincon":
+                _add_feature(
+                    name="Hayedo de Montejo (Prohibido)",
+                    short_name="Hayedo de Montejo (Prohibido)",
+                    kind="prohibited",
+                    permit_url="https://www.sierradelrincon.org",
+                    mask=prohibited_mask,
+                )
+            else:
+                _add_feature(
+                    name="Parque Nacional Sierra de Guadarrama (Prohibido)",
+                    short_name="P.N. Guadarrama (Prohibido)",
+                    kind="prohibited",
+                    permit_url="https://www.parquenacionalsierraguadarrama.es",
+                    mask=prohibited_mask,
+                )
+
+        # Regulated cotos (legal_zone == 1)
+        coto_mask = lz == 1
+        if np.any(coto_mask):
+            if zone_id == "guadarrama_lozoya":
+                x_grid, y_grid = self.grid.meshgrid_xy()
+                lon_grid, lat_grid = utm30n_to_wgs84(x_grid, y_grid)
+                m_miraflores = coto_mask & (lat_grid < 40.85)
+                m_canencia = coto_mask & (~m_miraflores) & (lon_grid >= -3.80) & (lat_grid < 40.91)
+                m_lozoya = coto_mask & (~m_miraflores) & (~m_canencia) & (lon_grid >= -3.82) & (lat_grid >= 40.91)
+                m_rascafria = coto_mask & (~m_miraflores) & (~m_canencia) & (~m_lozoya)
+
+                _add_feature(
+                    name="Coto Miraflores de la Sierra",
+                    short_name="Coto Miraflores",
+                    kind="coto",
+                    permit_url="https://www.mirafloresdelasierra.es",
+                    mask=m_miraflores,
+                )
+                _add_feature(
+                    name="Coto Canencia",
+                    short_name="Coto Canencia",
+                    kind="coto",
+                    permit_url="https://canencia.sedelectronica.es/",
+                    mask=m_canencia,
+                )
+                _add_feature(
+                    name="Coto Lozoya",
+                    short_name="Coto Lozoya",
+                    kind="coto",
+                    permit_url="https://www.lozoya.es",
+                    mask=m_lozoya,
+                )
+                _add_feature(
+                    name="Coto Rascafría",
+                    short_name="Coto Rascafría",
+                    kind="coto",
+                    permit_url="https://www.rascafria.org/informacion-micologica/",
+                    mask=m_rascafria,
+                )
+            elif zone_id == "alto_guadarrama":
+                _add_feature(
+                    name="Cotos Alto Guadarrama (Cercedilla / Navacerrada)",
+                    short_name="Cotos Alto Guadarrama",
+                    kind="coto",
+                    permit_url="https://setaspedrizasanblas.es",
+                    mask=coto_mask,
+                )
+            elif zone_id == "sierra_rincon":
+                _add_feature(
+                    name="Cotos Reserva Sierra del Rincón",
+                    short_name="Cotos Sierra del Rincón",
+                    kind="coto",
+                    permit_url="https://www.sierradelrincon.org",
+                    mask=coto_mask,
+                )
+            elif zone_id == "sierra_oeste":
+                _add_feature(
+                    name="Coto Castañar de Rozas de Puerto Real",
+                    short_name="Coto Rozas de Pto. Real",
+                    kind="coto",
+                    permit_url="https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+                    mask=coto_mask,
+                )
+            else:
+                _add_feature(
+                    name=f"Coto Regulado ({self.cfg.name})",
+                    short_name=f"Coto {self.cfg.name}",
+                    kind="coto",
+                    permit_url="",
+                    mask=coto_mask,
+                )
+
+        self._cotos_geojson_cache = {"type": "FeatureCollection", "features": features}
+        return self._cotos_geojson_cache
+
+    def get_contours_geojson(self, step_m: int = 100) -> Dict[str, Any]:
+        """Extract real elevation contour lines (IGN MDT05) and 200 m elevation labels as GeoJSON."""
+        step_m = max(25, int(step_m))
+        if step_m in self._contours_geojson_cache:
+            return self._contours_geojson_cache[step_m]
+
+        from matplotlib._contour import QuadContourGenerator
+
+        zone_id = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
+        elev_raw = self.static.get("elevation", self.static["dem"]).astype(np.float64)
+        elev = gaussian_filter(elev_raw, sigma=1.1, mode="nearest")
+        h, w = elev.shape
+        xs, ys = np.meshgrid(
+            np.arange(w, dtype=np.float64),
+            np.arange(h, dtype=np.float64),
+        )
+        qcg = QuadContourGenerator(xs, ys, elev, None, True, 0)
+
+        min_e = int(np.ceil(float(np.nanmin(elev)) / step_m) * step_m)
+        max_e = int(np.floor(float(np.nanmax(elev)) / step_m) * step_m)
+        major_step = step_m * 2
+
+        features: List[Dict[str, Any]] = []
+        placed_labels: List[Tuple[float, float]] = []
+
+        for elev_m in range(min_e, max_e + 1, step_m):
+            is_major = (elev_m % major_step == 0)
+            raw_contours = qcg.create_contour(float(elev_m))
+            if isinstance(raw_contours, tuple) and len(raw_contours) == 2 and isinstance(raw_contours[0], list):
+                raw_contours = raw_contours[0]
+
+            min_len = 8.0 if is_major else 12.0
+            rdp_eps = 1.15 if is_major else 1.45
+
+            for seg in raw_contours:
+                if not (isinstance(seg, np.ndarray) and seg.ndim == 2 and seg.shape[0] >= 4 and seg.shape[1] == 2):
+                    continue
+                diffs = np.diff(seg, axis=0)
+                seg_lens = np.hypot(diffs[:, 0], diffs[:, 1])
+                total_len = float(np.sum(seg_lens))
+                if total_len < min_len:
+                    continue
+
+                simp = self._rdp_simplify(seg, rdp_eps)
+                if len(simp) < 2:
+                    continue
+                simp[:, 0] = np.clip(simp[:, 0], 0.0, float(w - 1))
+                simp[:, 1] = np.clip(simp[:, 1], 0.0, float(h - 1))
+
+                ux, uy = self.grid.rowcol_to_xy(simp[:, 1], simp[:, 0])
+                lon_arr, lat_arr = utm30n_to_wgs84(ux, uy)
+                coords = [[round(float(lo), 5), round(float(la), 5)] for lo, la in zip(lon_arr, lat_arr)]
+                if len(coords) < 2:
+                    continue
+
+                features.append({
+                    "type": "Feature",
+                    "properties": {
+                        "elev_m": int(elev_m),
+                        "major": bool(is_major),
+                        "zone_id": zone_id,
+                    },
+                    "geometry": {
+                        "type": "LineString",
+                        "coordinates": coords,
+                    },
+                })
+
+                # Add elevation label Point features on long major contours (every 200 m)
+                if is_major and total_len >= 40.0:
+                    cum = np.concatenate([[0.0], np.cumsum(seg_lens)])
+                    fracs = [0.5] if total_len < 160.0 else [0.28, 0.72]
+                    for frac in fracs:
+                        target_d = frac * total_len
+                        idx = int(np.searchsorted(cum, target_d))
+                        idx = min(max(idx, 0), len(seg) - 1)
+                        px = float(np.clip(seg[idx, 0], 0.0, float(w - 1)))
+                        py = float(np.clip(seg[idx, 1], 0.0, float(h - 1)))
+                        if px < 10.0 or px > (w - 11.0) or py < 10.0 or py > (h - 11.0):
+                            continue
+                        too_close = any((px - ox) ** 2 + (py - oy) ** 2 < (28.0 ** 2) for ox, oy in placed_labels)
+                        if too_close:
+                            continue
+                        placed_labels.append((px, py))
+                        lux, luy = self.grid.rowcol_to_xy(np.array([py]), np.array([px]))
+                        llo, lla = utm30n_to_wgs84(lux[0], luy[0])
+                        features.append({
+                            "type": "Feature",
+                            "properties": {
+                                "kind": "label",
+                                "elev_m": int(elev_m),
+                                "major": True,
+                                "zone_id": zone_id,
+                                "label": f"{int(elev_m)} m",
+                            },
+                            "geometry": {
+                                "type": "Point",
+                                "coordinates": [round(float(llo), 5), round(float(lla), 5)],
+                            },
+                        })
+
+        fc = {"type": "FeatureCollection", "features": features}
+        self._contours_geojson_cache[step_m] = fc
+        return fc
+
+    def _tile_overlap_mask(
+        self, z: int, x: int, y: int, pad_deg: float = 0.0
+    ) -> Tuple[bool, Optional[np.ndarray], Optional[np.ndarray]]:
+        min_lon, min_lat, max_lon, max_lat = tile_bounds_wgs84(z, x, y)
+        b = self.cfg.bbox_wgs84
+        if (
+            max_lon < b.min_lon - pad_deg
+            or min_lon > b.max_lon + pad_deg
+            or max_lat < b.min_lat - pad_deg
+            or min_lat > b.max_lat + pad_deg
+        ):
+            return False, None, None
+        lon_g, lat_g = tile_pixel_lonlat(z, x, y, size=256)
+        ux, uy = wgs84_to_utm30n(lon_g, lat_g)
+        row_g, col_g = self.grid.xy_to_rowcol(ux, uy)
+        return True, row_g, col_g
+
+    def _zone_terrain_contrib(self, z: int, x: int, y: int, base_elev: float = 400.0) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+        """Compute raised-cosine tapered weight and relative elevation for one zone tile (C1 smooth)."""
+        overlaps, row_g, col_g = self._tile_overlap_mask(z, x, y, pad_deg=0.075)
+        if not overlaps:
+            return None
+        h, w = self.static["dem"].shape
+        row_c = np.clip(row_g, 0.0, h - 1.0)
+        col_c = np.clip(col_g, 0.0, w - 1.0)
+        edge_elev = sample_bilinear(self.static["dem"], row_c, col_c, fill=base_elev)
+
+        dr_out = np.maximum(0.0, np.maximum(-row_g, row_g - (h - 1.0)))
+        dc_out = np.maximum(0.0, np.maximum(-col_g, col_g - (w - 1.0)))
+        dist_m = np.hypot(dr_out, dc_out) * self.grid.resolution_m
+        taper_radius_m = 3500.0
+        u = np.clip(dist_m / taper_radius_m, 0.0, 1.0)
+        taper = np.where(dist_m >= taper_radius_m, 0.0, 0.5 * (1.0 + np.cos(np.pi * u)))
+        return taper, edge_elev
+
+    def render_terrain_rgb_tile(self, z: int, x: int, y: int) -> bytes:
+        """Render a 256x256 Mapbox Terrain-RGB PNG tile with C1 smooth regional tapering."""
+        tkey = (z, x, y)
+        with self._cache_lock:
+            if tkey in self._terrain_tile_cache:
+                self._terrain_tile_cache.move_to_end(tkey)
+                return self._terrain_tile_cache[tkey]
+
+        base_elev = 400.0
+        contrib = self._zone_terrain_contrib(z, x, y, base_elev=base_elev)
+        if contrib is None:
+            elev = np.full((256, 256), base_elev, dtype=np.float64)
+        else:
+            taper, edge_elev = contrib
+            elev = base_elev + (edge_elev - base_elev) * taper
+
+        # Terrain-RGB encoding: height = -10000 + ((R*256*256 + G*256 + B) * 0.1)
+        encoded = np.clip(np.rint((elev + 10000.0) * 10.0), 0, 16777215).astype(np.uint32)
+        r = ((encoded >> 16) & 0xFF).astype(np.uint8)
+        g = ((encoded >> 8) & 0xFF).astype(np.uint8)
+        b = (encoded & 0xFF).astype(np.uint8)
+        png_bytes = self._encode_png(np.stack([r, g, b], axis=-1), "RGB")
+
+        with self._cache_lock:
+            self._terrain_tile_cache[tkey] = png_bytes
+            if len(self._terrain_tile_cache) > 512:
+                self._terrain_tile_cache.popitem(last=False)
+        return png_bytes
+
+    def _render_layer_rgba(
+        self,
+        layer: str,
+        z: int,
+        x: int,
+        y: int,
+        species: str = "edulis",
+        target_date: str = "2026-10-18",
+        scenario: str = "autumn_bloom",
+        hour_solar: float = 13.0,
+        use_live_weather: bool = False,
+        hide_prohibited: bool = False,
+        base_date: Optional[str] = None,
+    ) -> Optional[np.ndarray]:
+        """Render 256x256 RGBA array for one tile, or None if outside zone bounds."""
+        overlaps, row_g, col_g = self._tile_overlap_mask(z, x, y)
+        if not overlaps:
+            return None
+
+        res = self.evaluate(species, target_date, scenario, use_live_weather, base_date=base_date)
+
+        if layer == "suitability":
+            src = res["final_suitability"]
+            if hide_prohibited:
+                src = np.where(np.rint(self.static["legal_zone"]) == 0, 0.0, src)
+            vals = sample_bilinear(src, row_g, col_g, fill=np.nan)
+            rgba = _colorize_lut(np.nan_to_num(vals, nan=0.0), _SUITABILITY_STOPS)
+        elif layer == "static_habitat":
+            vals = sample_bilinear(res["static_habitat"], row_g, col_g, fill=np.nan)
+            rgba = _colorize_lut(np.nan_to_num(vals, nan=0.0), _SUITABILITY_STOPS)
+        elif layer == "twi":
+            vals = sample_bilinear(self.static["twi"], row_g, col_g, fill=np.nan)
+            norm = np.clip((vals - 4.0) / 7.5, 0.0, 1.0)
+            rgba = _colorize_lut(np.nan_to_num(norm, nan=0.0), _MOISTURE_STOPS)
+        elif layer == "soil_moisture":
+            vals = sample_bilinear(res["soil_moisture"], row_g, col_g, fill=np.nan)
+            norm = np.clip((vals - 0.10) / 0.32, 0.0, 1.0)
+            rgba = _colorize_lut(np.nan_to_num(norm, nan=0.0), _MOISTURE_STOPS)
+        elif layer == "soil_temp":
+            vals = sample_bilinear(res["soil_temp_c"], row_g, col_g, fill=np.nan)
+            norm = np.clip((vals - 2.0) / 22.0, 0.0, 1.0)
+            rgba = _colorize_lut(np.nan_to_num(norm, nan=0.0), _TEMP_STOPS)
+        elif layer == "solar":
+            vals = sample_bilinear(res["solar_active"], row_g, col_g, fill=np.nan)
+            norm = np.clip((vals - 1.5) / 5.5, 0.0, 1.0)
+            rgba = _colorize_lut(np.nan_to_num(norm, nan=0.0), _SOLAR_STOPS)
+        elif layer == "sun_instant":
+            illum, _, _ = self.get_instant_sun(target_date, hour_solar)
+            vals = sample_bilinear(illum, row_g, col_g, fill=np.nan)
+            rgba = np.zeros((256, 256, 4), dtype=np.uint8)
+            valid = ~np.isnan(vals)
+            shadow = np.clip(1.0 - vals[valid], 0.0, 1.0)
+            rgba[valid, 0] = np.where(vals[valid] > 0.45, 253, 15).astype(np.uint8)
+            rgba[valid, 1] = np.where(vals[valid] > 0.45, 224, 23).astype(np.uint8)
+            rgba[valid, 2] = np.where(vals[valid] > 0.45, 71, 42).astype(np.uint8)
+            rgba[valid, 3] = np.where(
+                vals[valid] > 0.45,
+                np.clip((vals[valid] - 0.45) * 180.0, 0, 120),
+                np.clip(shadow * 185.0, 35, 185),
+            ).astype(np.uint8)
+        elif layer == "legal":
+            r_idx = np.clip(np.rint(row_g).astype(np.int64), 0, self.grid.height - 1)
+            c_idx = np.clip(np.rint(col_g).astype(np.int64), 0, self.grid.width - 1)
+            inside = (row_g >= 0) & (row_g <= self.grid.height - 1) & (col_g >= 0) & (col_g <= self.grid.width - 1)
+            lz = np.rint(self.static["legal_zone"][r_idx, c_idx]).astype(np.int16)
+            rgba = np.zeros((256, 256, 4), dtype=np.uint8)
+            struct = np.ones((5, 5), dtype=bool)
+            yy, xx = np.mgrid[0:256, 0:256]
+            for val, color in (
+                (2, [34, 197, 94, 155]),
+                (1, [245, 158, 11, 235]),
+                (0, [239, 68, 68, 240]),
+            ):
+                mask = inside & (lz == val)
+                if not np.any(mask):
+                    continue
+                edge = mask ^ binary_erosion(mask, structure=struct, border_value=1)
+                if not np.any(edge):
+                    continue
+                mf = mask.astype(np.int16)
+                gy = np.abs(np.roll(mf, 1, axis=0) - np.roll(mf, -1, axis=0))
+                gx = np.abs(np.roll(mf, 1, axis=1) - np.roll(mf, -1, axis=1))
+                dash = np.where(gy >= gx, (xx % 10) < 6, (yy % 10) < 6)
+                rgba[edge & dash] = color
+        else:
+            raise ValueError(f"Unsupported layer: {layer}")
+
+        if layer not in ("legal", "sun_instant"):
+            outside = np.isnan(vals)
+            rgba[outside, 3] = 0
+        return rgba
+
+    def render_layer_tile(
+        self,
+        layer: str,
+        z: int,
+        x: int,
+        y: int,
+        species: str = "edulis",
+        target_date: str = "2026-10-18",
+        scenario: str = "autumn_bloom",
+        hour_solar: float = 13.0,
+        use_live_weather: bool = False,
+        hide_prohibited: bool = False,
+        base_date: Optional[str] = None,
+    ) -> bytes:
+        """Render a 256x256 RGBA PNG overlay tile for MapLibre GL JS (LRU cached)."""
+        effective_base = self._resolve_effective_base_date(
+            target_date,
+            use_live_weather=use_live_weather,
+            base_date=base_date,
+        )
+        lkey = (
+            layer, z, x, y, species, target_date[:10],
+            "live" if use_live_weather else scenario,
+            round(float(hour_solar), 1) if layer == "sun_instant" else None,
+            bool(hide_prohibited) if layer == "suitability" else False,
+            effective_base,
+        )
+        with self._cache_lock:
+            if lkey in self._layer_tile_cache:
+                self._layer_tile_cache.move_to_end(lkey)
+                return self._layer_tile_cache[lkey]
+
+        rgba = self._render_layer_rgba(
+            layer=layer, z=z, x=x, y=y, species=species,
+            target_date=target_date, scenario=scenario,
+            hour_solar=hour_solar, use_live_weather=use_live_weather,
+            hide_prohibited=hide_prohibited,
+            base_date=base_date,
+        )
+        if rgba is None:
+            rgba = np.zeros((256, 256, 4), dtype=np.uint8)
+        png_bytes = self._encode_png(rgba, "RGBA")
+
+        with self._cache_lock:
+            self._layer_tile_cache[lkey] = png_bytes
+            if len(self._layer_tile_cache) > 512:
+                self._layer_tile_cache.popitem(last=False)
+        return png_bytes
+
+
+class MultiZoneEngine:
+    """Manages multiple active BoletusEngine zones across Comunidad de Madrid."""
+
+    def __init__(
+        self,
+        zones_root: Optional[Path] = None,
+        zones_cfg: Optional[Dict[str, ZoneConfig]] = None,
+        findings_store: Optional[FindingsStore] = None,
+    ):
+        self.zones_cfg = zones_cfg or load_zones_config()
+        self.zones_root = zones_root or (DATA_DIR / "zones")
+        self.profiles = load_species_profiles()
+        self.findings_store = findings_store or FindingsStore()
+        self.engines: Dict[str, BoletusEngine] = {}
+
+        for zid, zcfg in self.zones_cfg.items():
+            zdir = self.zones_root / zid
+            if not (zdir / "layers.npz").exists() and zid == "guadarrama_lozoya":
+                # Fallback to legacy pilot directory
+                legacy_dir = DATA_DIR / "pilot_guadarrama"
+                if (legacy_dir / "layers.npz").exists():
+                    zdir = legacy_dir
+            if (zdir / "layers.npz").exists():
+                self.engines[zid] = BoletusEngine(
+                    pilot_dir=zdir,
+                    cfg=zcfg,
+                    findings_store=self.findings_store,
+                )
+
+        if not self.engines:
+            raise RuntimeError(f"No built zones found under {self.zones_root}. Run scripts/build_pilot_layers.py --all-zones.")
+
+        self._cache_lock = threading.Lock()
+        self._terrain_tile_cache: "OrderedDict[Tuple[int, int, int], bytes]" = OrderedDict()
+        self._layer_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
+        self._improving_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
+        self._cotos_geojson_cache: Optional[Dict[str, Any]] = None
+        self._contours_geojson_cache: Dict[int, Dict[str, Any]] = {}
+        self.default_zone_id = "guadarrama_lozoya" if "guadarrama_lozoya" in self.engines else next(iter(self.engines))
+        self.cfg = self.engines[self.default_zone_id].cfg
+        self.grid = self.engines[self.default_zone_id].grid
+
+    def invalidate_cache(self) -> None:
+        with self._cache_lock:
+            self._layer_tile_cache.clear()
+            self._improving_cache.clear()
+        for eng in self.engines.values():
+            eng.invalidate_cache()
+
+    def get_weather_status(self) -> Dict[str, Any]:
+        return self.engines[self.default_zone_id].get_weather_status()
+
+    def get_zones_geojson(self) -> Dict[str, Any]:
+        features = []
+        for zid, zcfg in self.zones_cfg.items():
+            b = zcfg.bbox_wgs84
+            is_active = zid in self.engines
+            features.append({
+                "type": "Feature",
+                "properties": {
+                    "id": zid,
+                    "name": zcfg.name,
+                    "short_name": zcfg.short_name,
+                    "region": zcfg.region,
+                    "status": "active" if is_active else "planned",
+                    "resolution_m": zcfg.resolution_m,
+                    "description": zcfg.description,
+                    "center_lon": round(0.5 * (b.min_lon + b.max_lon), 5),
+                    "center_lat": round(0.5 * (b.min_lat + b.max_lat), 5),
+                    "camera": zcfg.camera,
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": [[
+                        [b.min_lon, b.min_lat],
+                        [b.max_lon, b.min_lat],
+                        [b.max_lon, b.max_lat],
+                        [b.min_lon, b.max_lat],
+                        [b.min_lon, b.min_lat],
+                    ]],
+                },
+            })
+        return {"type": "FeatureCollection", "features": features}
+
+    def get_cotos_geojson(self) -> Dict[str, Any]:
+        """Aggregate regulated coto and prohibited reserve contours across all active zones."""
+        if self._cotos_geojson_cache is not None:
+            return self._cotos_geojson_cache
+        all_features: List[Dict[str, Any]] = []
+        for eng in self.engines.values():
+            fc = eng.get_cotos_geojson()
+            all_features.extend(fc.get("features", []))
+        self._cotos_geojson_cache = {"type": "FeatureCollection", "features": all_features}
+        return self._cotos_geojson_cache
+
+    def get_contours_geojson(self, step_m: int = 100) -> Dict[str, Any]:
+        """Aggregate real elevation contours and elevation labels across all active zones."""
+        step_m = max(25, int(step_m))
+        if step_m in self._contours_geojson_cache:
+            return self._contours_geojson_cache[step_m]
+        all_features: List[Dict[str, Any]] = []
+        for eng in self.engines.values():
+            fc = eng.get_contours_geojson(step_m=step_m)
+            all_features.extend(fc.get("features", []))
+        fc_out = {"type": "FeatureCollection", "features": all_features}
+        self._contours_geojson_cache[step_m] = fc_out
+        return fc_out
+
+    def inspect_point(
+        self,
+        lon: float,
+        lat: float,
+        species: str = "edulis",
+        target_date: str = "2026-10-18",
+        scenario: str = "autumn_bloom",
+        hour_solar: float = 13.0,
+        use_live_weather: bool = False,
+        base_date: Optional[str] = None,
+        zone_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        if zone_id and zone_id in self.engines:
+            pref_eng = self.engines[zone_id]
+            pref_res = pref_eng.inspect_point(
+                lon, lat, species, target_date, scenario, hour_solar, use_live_weather, base_date=base_date
+            )
+            if pref_res.get("in_bounds"):
+                pref_res["zone_id"] = zone_id
+                pref_res["zone_name"] = pref_eng.cfg.name
+                return pref_res
+
+        best_out: Optional[Dict[str, Any]] = None
+        for zid, eng in self.engines.items():
+            res = eng.inspect_point(
+                lon, lat, species, target_date, scenario, hour_solar, use_live_weather, base_date=base_date
+            )
+            if res.get("in_bounds"):
+                res["zone_id"] = zid
+                res["zone_name"] = eng.cfg.name
+                return res
+            if best_out is None or res.get("distance_km", 1e9) < best_out.get("distance_km", 1e9):
+                res["nearest_zone_id"] = zid
+                best_out = res
+        return best_out or {"in_bounds": False, "lon": lon, "lat": lat}
+
+    def get_summary(
+        self,
+        species: str = "edulis",
+        target_date: str = "2026-10-18",
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        zone_id: Optional[str] = None,
+        base_date: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        zid = zone_id if (zone_id and zone_id in self.engines) else self.default_zone_id
+        data = self.engines[zid].get_summary(
+            species, target_date, scenario, use_live_weather, base_date=base_date
+        )
+        data["zone_id"] = zid
+        data["active_zones"] = list(self.engines.keys())
+        return data
+
+    def forecast_evolution(
+        self,
+        species: str = "edulis",
+        base_date: str = "2026-10-18",
+        days: int = 10,
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        zone_id: Optional[str] = None,
+        lon: Optional[float] = None,
+        lat: Optional[float] = None,
+    ) -> Dict[str, Any]:
+        zid = zone_id if (zone_id and zone_id in self.engines) else self.default_zone_id
+        # Auto-select the zone containing (lon, lat) when a point is provided
+        if lon is not None and lat is not None:
+            ux, uy = wgs84_to_utm30n(lon, lat)
+            for cand_id, cand_eng in self.engines.items():
+                rf, cf = cand_eng.grid.xy_to_rowcol(float(ux), float(uy))
+                if 0 <= int(np.rint(rf)) < cand_eng.grid.height and 0 <= int(np.rint(cf)) < cand_eng.grid.width:
+                    zid = cand_id
+                    break
+        data = self.engines[zid].forecast_evolution(
+            species=species,
+            base_date=base_date,
+            days=days,
+            scenario=scenario,
+            use_live_weather=use_live_weather,
+            lon=lon,
+            lat=lat,
+        )
+        data["zone_id"] = zid
+        return data
+
+    def find_improving_sectors(
+        self,
+        species: str = "edulis",
+        base_date: str = "2026-10-18",
+        days: int = 10,
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        top_n: int = 6,
+    ) -> Dict[str, Any]:
+        """Scan ALL active Madrid zones to find sectors improving most over the next `days`."""
+        imp_key = (species, base_date, int(days), "live" if use_live_weather else scenario, int(top_n))
+        with self._cache_lock:
+            if imp_key in self._improving_cache:
+                self._improving_cache.move_to_end(imp_key)
+                return self._improving_cache[imp_key]
+
+        all_sectors: List[Dict[str, Any]] = []
+        weather_source = ""
+        for zid, eng in self.engines.items():
+            res = eng.find_improving_sectors(
+                species=species,
+                base_date=base_date,
+                days=days,
+                scenario=scenario,
+                use_live_weather=use_live_weather,
+                top_n=top_n,
+            )
+            weather_source = res["weather_source"]
+            for sec in res["sectors"]:
+                sec["zone_id"] = zid
+                all_sectors.append(sec)
+
+        improving = [s for s in all_sectors if s["delta_pct"] >= 1.5]
+        if improving:
+            improving.sort(key=lambda x: (x["delta_pct"], x["future_peak_pct"]), reverse=True)
+            chosen = improving[:top_n]
+            mode = "improving"
+        else:
+            all_sectors.sort(key=lambda x: x["future_peak_pct"], reverse=True)
+            chosen = all_sectors[:top_n]
+            mode = "best_resilient"
+
+        out_mz = {
+            "species": species,
+            "base_date": base_date,
+            "days": days,
+            "mode": mode,
+            "weather_source": weather_source,
+            "sectors": chosen,
+        }
+        with self._cache_lock:
+            self._improving_cache[imp_key] = out_mz
+            if len(self._improving_cache) > 64:
+                self._improving_cache.popitem(last=False)
+        return out_mz
+
+    def render_terrain_rgb_tile(self, z: int, x: int, y: int) -> bytes:
+        tkey = (z, x, y)
+        with self._cache_lock:
+            if tkey in self._terrain_tile_cache:
+                self._terrain_tile_cache.move_to_end(tkey)
+                return self._terrain_tile_cache[tkey]
+
+        base_elev = 400.0
+        w_sum = np.zeros((256, 256), dtype=np.float64)
+        delta_sum = np.zeros((256, 256), dtype=np.float64)
+        any_overlap = False
+
+        for eng in self.engines.values():
+            contrib = eng._zone_terrain_contrib(z, x, y, base_elev=base_elev)
+            if contrib is None:
+                continue
+            any_overlap = True
+            taper, edge_elev = contrib
+            w_sum += taper
+            delta_sum += taper * (edge_elev - base_elev)
+
+        if not any_overlap:
+            elev = np.full((256, 256), base_elev, dtype=np.float64)
+        else:
+            elev = base_elev + delta_sum / np.maximum(w_sum, 1.0)
+
+        encoded = np.clip(np.rint((elev + 10000.0) * 10.0), 0, 16777215).astype(np.uint32)
+        r = ((encoded >> 16) & 0xFF).astype(np.uint8)
+        g = ((encoded >> 8) & 0xFF).astype(np.uint8)
+        b = (encoded & 0xFF).astype(np.uint8)
+        png_bytes = BoletusEngine._encode_png(np.stack([r, g, b], axis=-1), "RGB")
+
+        with self._cache_lock:
+            self._terrain_tile_cache[tkey] = png_bytes
+            if len(self._terrain_tile_cache) > 512:
+                self._terrain_tile_cache.popitem(last=False)
+        return png_bytes
+
+    def render_layer_tile(
+        self,
+        layer: str,
+        z: int,
+        x: int,
+        y: int,
+        species: str = "edulis",
+        target_date: str = "2026-10-18",
+        scenario: str = "autumn_bloom",
+        hour_solar: float = 13.0,
+        use_live_weather: bool = False,
+        hide_prohibited: bool = False,
+        base_date: Optional[str] = None,
+    ) -> bytes:
+        effective_base = BoletusEngine._resolve_effective_base_date(
+            target_date,
+            use_live_weather=use_live_weather,
+            base_date=base_date,
+        )
+        lkey = (
+            layer, z, x, y, species, target_date[:10],
+            "live" if use_live_weather else scenario,
+            round(float(hour_solar), 1) if layer == "sun_instant" else None,
+            bool(hide_prohibited) if layer == "suitability" else False,
+            effective_base,
+        )
+        with self._cache_lock:
+            if lkey in self._layer_tile_cache:
+                self._layer_tile_cache.move_to_end(lkey)
+                return self._layer_tile_cache[lkey]
+
+        canvas = np.zeros((256, 256, 4), dtype=np.uint8)
+        any_hit = False
+        for eng in self.engines.values():
+            arr = eng._render_layer_rgba(
+                layer=layer, z=z, x=x, y=y, species=species,
+                target_date=target_date, scenario=scenario,
+                hour_solar=hour_solar, use_live_weather=use_live_weather,
+                hide_prohibited=hide_prohibited,
+                base_date=base_date,
+            )
+            if arr is None:
+                continue
+            any_hit = True
+            mask = arr[:, :, 3] > canvas[:, :, 3]
+            canvas[mask] = arr[mask]
+
+        if not any_hit:
+            png_bytes = BoletusEngine._encode_png(canvas, "RGBA")
+        else:
+            png_bytes = BoletusEngine._encode_png(canvas, "RGBA")
+
+        with self._cache_lock:
+            self._layer_tile_cache[lkey] = png_bytes
+            if len(self._layer_tile_cache) > 512:
+                self._layer_tile_cache.popitem(last=False)
+        return png_bytes

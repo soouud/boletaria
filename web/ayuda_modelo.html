@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestra Tecnología — Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
+  <script src="/static/header_auth.js?v=1" defer></script>
+  <script src="/static/toc_scrollspy.js?v=1" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo" class="active">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-split">
+      <div class="hero-split-copy">
+        <div class="hero-eyebrow">Nuestra Tecnología · Boletáculo&reg; y validación</div>
+        <h1>Cómo funciona Boletáculo&reg; y qué precisión alcanza en datos reales</h1>
+        <p><strong>Boletáculo&reg;</strong> es nuestro motor basado en IA evaluado frente a hallazgos reales en montaña y 16 años de meteorología medida. Aquí resumimos qué predice, sus cifras clave y su evolución continua; todo el detalle técnico y las fuentes oficiales viven en los papers de <strong>Boletaria research group (2026)</strong>.</p>
+      </div>
+      <figure class="hero-split-media">
+        <img src="/static/images/boletus_cientifico.png?v=2" alt="Ilustración editorial de Boletus científico analizando un mapa topográfico" />
+      </figure>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc">
+      <h2>Contenido</h2>
+      <a href="#que-predice-resultados">1. Qué predice y resultados</a>
+      <a href="#evolucion-boletaculo">2. Evolución de Boletáculo&reg;</a>
+      <a href="#tecnologia-datos">3. Tecnología y datos abiertos</a>
+    </nav>
+
+    <main>
+      <section id="que-predice-resultados">
+        <h2>1. Qué predice Boletáculo&reg; y resultados clave</h2>
+        <p>Una buena salida al monte exige acertar dos preguntas al mismo tiempo: <strong>en qué rodal exacto puede vivir el micelio</strong> y <strong>en qué semana exacta el clima dispara la brotación</strong>. <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, resuelve ambas capas y las acopla al metro sobre cartografía 3D y lluvia real de montaña:</p>
+
+        <div class="predict-trio">
+          <div class="predict-pill">
+            <span class="predict-kicker">01 · Ubicación del hábitat</span>
+            <strong>Dónde puede vivir el micelio</strong>
+            <p>Estima la idoneidad espacial a escala de 5–50 m según sustrato geológico, árboles huésped, relieve 3D, humedad topográfica y sombras solares.</p>
+          </div>
+          <div class="predict-pill">
+            <span class="predict-kicker">02 · Probabilidad temporal</span>
+            <strong>Cuándo se activa la brotación</strong>
+            <p>Mide la lluvia real acumulada en pluviómetros de sierra, el choque térmico y la humedad del suelo para anticipar cada ventana fértil.</p>
+          </div>
+          <div class="predict-pill coupled">
+            <span class="predict-kicker">03 · Ambas acopladas al metro</span>
+            <strong>Dónde y cuándo a la vez</strong>
+            <p>Combina hábitat y clima en un índice conjunto al metro, junto con la afluencia estimada (predice fructificación biológica, no una cesta garantizada si otro pasó antes).</p>
+          </div>
+        </div>
+
+        <div class="headline-grid">
+          <div class="headline-card">
+            <div class="headline-num moss">8 <small>de cada 10</small></div>
+            <div class="headline-title">Acierta cuándo brotan en sierra</div>
+            <p class="headline-sub">ROC-AUC anual <strong>0,792</strong> fuera de muestra (validación a 16 años sobre <strong>12.766 días</strong> de lluvia AEMET) y falsos negativos reducidos del <strong>54,9 % al 22,0 %</strong>.</p>
+          </div>
+          <div class="headline-card">
+            <div class="headline-num accent">0,691 <small>&rarr;</small> 0,734</div>
+            <div class="headline-title">Aprendizaje federado privado</div>
+            <p class="headline-sub">Cada dispositivo comparte solo <strong>20 bytes/ronda</strong> anónimos con privacidad diferencial (<code>&epsilon; = 8,0</code>, <strong>0 bytes GPS</strong>), mejorando el modelo común sin revelar setales.</p>
+          </div>
+          <div class="headline-card">
+            <div class="headline-num blue">100 % <small>descarte</small></div>
+            <div class="headline-title">Visión computacional con IA</div>
+            <p class="headline-sub">Rescata <em>Boletus aereus</em> de <code>0 %</code> a <code>50,0 %</code> (Macro-F1 <code>57,9 %</code> en 7 especies ibéricas) y logra un <strong>100 %</strong> de descarte de especies tóxicas y amargas.</p>
+          </div>
+          <div class="headline-card">
+            <div class="headline-num">0,715 <small>&rarr;</small> 0,751</div>
+            <div class="headline-title">Tu memoria privada y previsión de sierra</div>
+            <p class="headline-sub">Tu capa bayesiana local afina citas inéditas (<code>17,8 %</code> FN) y la sensibilidad con AEMET y WeatherNext 3 mantiene la precisión en <strong>0,785–0,794</strong>.</p>
+          </div>
+        </div>
+
+        <div class="papers-dual">
+          <div class="paper-card">
+            <div>
+              <span class="paper-badge">Dosier ejecutivo corto · 11 páginas · Boletaria research group · 2026</span>
+              <h3>Dosier ejecutivo corto (sin ecuaciones)</h3>
+              <p>Lectura visual y directa sin fórmulas algebraicas: qué predice Boletáculo&reg; (nuestro motor basado en IA), línea evolutiva continua, resultados verificados sobre datos reales, fuentes oficiales, aprendizaje federado privado, visión computacional y hoja de ruta en Active Learning y recuerdos de campo.</p>
+            </div>
+            <div class="paper-actions">
+              <a class="btn-primary" href="/static/docs/boletaria_paper_short.pdf" target="_blank" rel="noopener">Leer dosier corto</a>
+              <a href="/static/docs/boletaria_paper_short.pdf" download="Boletaria_Paper_Short.pdf" style="text-decoration:none;font-size:13px;font-weight:500;color:var(--accent)">Descargar PDF</a>
+            </div>
+          </div>
+
+          <div class="paper-card">
+            <div>
+              <span class="paper-badge">Paper científico completo · 29 páginas · Boletaria research group · 2026</span>
+              <h3>Paper científico completo</h3>
+              <p>Las <strong>fuentes oficiales completas</strong>, la comparativa multi-modelo y toda la metodología detallada se consultan aquí: formulación de Boletáculo&reg; (<code>v0.0–v1.0</code>), validación a 16 años, ablación de variables, sensibilidad climática (AEMET, ERA5 y WeatherNext 3), sensibilidad posicional GNSS del móvil, aprendizaje federado privado, Transfer Learning, cuantificación de incertidumbre (Active Learning) e integración controlada de recuerdos humanos.</p>
+            </div>
+            <div class="paper-actions">
+              <a class="btn-primary" href="/static/docs/boletaria_paper_long.pdf" target="_blank" rel="noopener">Leer paper científico</a>
+              <a href="/static/docs/boletaria_paper_long.pdf" download="Boletaria_Paper_Long.pdf" style="text-decoration:none;font-size:13px;font-weight:500;color:var(--accent)">Descargar PDF</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="evolucion-boletaculo">
+        <h2>2. Evolución continua de Boletáculo&reg;</h2>
+        <p><strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, crece por capas acumulativas: cada versión conserva el conocimiento físico anterior y suma nuevas fuentes de señal, privacidad o percepción. No es un modelo cerrado, sino un sistema en aprendizaje permanente.</p>
+
+        <div class="evo-timeline" aria-label="Línea evolutiva continua de Boletáculo&reg; desde v0.0 hasta infinito">
+          <div class="evo-track">
+            <article class="evo-step">
+              <div class="evo-rail">
+                <span class="evo-dot" aria-hidden="true"></span>
+                <span class="evo-badge">v0.0</span>
+                <span class="evo-line" aria-hidden="true"></span>
+              </div>
+              <div class="evo-card">
+                <div class="evo-illus">
+                  <img src="/static/images/boletaculo_v00.png" alt="Boletáculo&reg; v0.0 explorador con mapa y brújula" loading="lazy" />
+                </div>
+                <h3>Base biofísica</h3>
+                <p>Primeros pasos del modelo: sustrato geológico, árboles huésped y clima global de partida para delimitar el hábitat base.</p>
+                <div class="evo-metric">Sustrato, arbolado y clima base</div>
+              </div>
+            </article>
+
+            <article class="evo-step">
+              <div class="evo-rail">
+                <span class="evo-dot" aria-hidden="true"></span>
+                <span class="evo-badge">v0.1</span>
+                <span class="evo-line" aria-hidden="true"></span>
+              </div>
+              <div class="evo-card">
+                <div class="evo-illus">
+                  <img src="/static/images/boletaculo_v01.png" alt="Boletáculo&reg; v0.1 estudiando un relieve 3D con lupa bajo el sol" loading="lazy" />
+                </div>
+                <h3>Relieve 3D y microclima</h3>
+                <p>Incorpora topografía 3D de alta resolución, sombras solares hora a hora e índice de humedad topográfica (TWI).</p>
+                <div class="evo-metric">Relieve 5–50 m · AUC 0,691</div>
+              </div>
+            </article>
+
+            <article class="evo-step">
+              <div class="evo-rail">
+                <span class="evo-dot" aria-hidden="true"></span>
+                <span class="evo-badge">v0.2</span>
+                <span class="evo-line" aria-hidden="true"></span>
+              </div>
+              <div class="evo-card">
+                <div class="evo-illus">
+                  <img src="/static/images/boletaculo_v02.png" alt="Boletáculo&reg; v0.2 midiendo lluvia real de montaña con probeta y termómetro" loading="lazy" />
+                </div>
+                <h3>Lluvia real de montaña</h3>
+                <p>Fusión con 12.766 días de pluviómetros AEMET en sierra y validación estricta a 16 años frente a hallazgos reales.</p>
+                <div class="evo-metric">ROC-AUC 0,792 · FN 54,9 % &rarr; 22,0 %</div>
+              </div>
+            </article>
+
+            <article class="evo-step">
+              <div class="evo-rail">
+                <span class="evo-dot" aria-hidden="true"></span>
+                <span class="evo-badge">v0.3</span>
+                <span class="evo-line" aria-hidden="true"></span>
+              </div>
+              <div class="evo-card">
+                <div class="evo-illus">
+                  <img src="/static/images/boletaculo_v03.png" alt="Boletáculo&reg; v0.3 guardando un mapa enrollado con candado dorado y farol" loading="lazy" />
+                </div>
+                <h3>Memoria privada por GPS</h3>
+                <p>Tu capa bayesiana local aprende en dispositivo sin revelar setales a nadie, sumando estimación de afluencia por accesos.</p>
+                <div class="evo-metric">AUC 0,715 &rarr; 0,751 · 0 bytes GPS</div>
+              </div>
+            </article>
+
+            <article class="evo-step is-current">
+              <div class="evo-rail">
+                <span class="evo-dot" aria-hidden="true"></span>
+                <span class="evo-badge">v0.4 · Actual</span>
+                <span class="evo-line" aria-hidden="true"></span>
+              </div>
+              <div class="evo-card">
+                <div class="evo-illus">
+                  <img src="/static/images/boletaculo_v04.png" alt="Boletáculo&reg; v0.4 científico con objetivo fotográfico y constelación de aprendizaje federado" loading="lazy" />
+                </div>
+                <h3>Federado privado y visión CV</h3>
+                <p>Aprendizaje federado anónimo, módulo de visión computacional con 100 % de descarte de tóxicas y sensibilidad WeatherNext 3.</p>
+                <div class="evo-metric">0,691 &rarr; 0,734 · 100 % descarte tóxicas</div>
+              </div>
+            </article>
+
+            <article class="evo-step is-next">
+              <div class="evo-rail">
+                <span class="evo-dot" aria-hidden="true"></span>
+                <span class="evo-badge">v1.0 · Hoja de ruta</span>
+                <span class="evo-line" aria-hidden="true"></span>
+              </div>
+              <div class="evo-card">
+                <div class="evo-illus">
+                  <img src="/static/images/boletaculo_v10.png" alt="Boletáculo&reg; v1.0 maestro de bosque con capa verde, cuaderno botánico y astrolabio" loading="lazy" />
+                </div>
+                <h3>Despliegue nacional</h3>
+                <p>Salto a toda España con cartografía LiDAR a 2–5 m, redes de cuenca en montaña, asistente <code>Recolector+</code> y app móvil.</p>
+                <div class="evo-metric">LiDAR 2–5 m · App y Recolector+</div>
+              </div>
+            </article>
+          </div>
+
+          <div class="evo-infinity" role="note" aria-label="Aprendizaje continuo hacia infinito">
+            <div class="evo-infinity-copy">
+              <span class="evo-infinity-badge">v1.x &rarr; &infin; · Aprendizaje continuo</span>
+              <h3>Una evolución continua, temporada tras temporada</h3>
+              <p>Esta línea temporal no es finita: <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, sigue aprendiendo cada campaña con nuevas observaciones de campo, sensores de montaña más densos, cartografía renovada y los próximos modelos climáticos, explorando próximas líneas de investigación como la <strong>cuantificación de incertidumbre (Active Learning)</strong> y la <strong>integración controlada de recuerdos de campo</strong>, siempre preservando la privacidad absoluta de cada recolector.</p>
+            </div>
+            <div class="evo-infinity-visual" aria-hidden="true">
+              <svg viewBox="0 0 220 68" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="evoFadeDash" x1="0" y1="34" x2="216" y2="34" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#3B5B46" stop-opacity="0.72" />
+                    <stop offset="48%" stop-color="#C96442" stop-opacity="0.92" />
+                    <stop offset="78%" stop-color="#C96442" stop-opacity="0.42" />
+                    <stop offset="100%" stop-color="#C96442" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+                <line x1="6" y1="34" x2="86" y2="34" stroke="#3B5B46" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round" />
+                <line x1="138" y1="34" x2="216" y2="34" stroke="url(#evoFadeDash)" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round" />
+                <circle cx="112" cy="34" r="24" fill="#FFFFFF" stroke="#C96442" stroke-width="1.6" stroke-dasharray="3 2.5" />
+                <circle cx="112" cy="34" r="19" fill="#FFFDF9" stroke="rgba(201,100,66,0.22)" stroke-width="1" />
+                <text x="112" y="34" text-anchor="middle" dominant-baseline="central" font-family="Newsreader, Georgia, serif" font-size="28" font-weight="500" fill="#C96442">&infin;</text>
+                <circle cx="170" cy="34" r="2.2" fill="#C96442" fill-opacity="0.45" />
+                <circle cx="186" cy="34" r="1.8" fill="#C96442" fill-opacity="0.28" />
+                <circle cx="201" cy="34" r="1.4" fill="#C96442" fill-opacity="0.14" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tecnologia-datos">
+        <h2>3. Tecnología propietaria, fuentes oficiales y datos abiertos</h2>
+        <p>Toda la cartografía base y las series meteorológicas sobre las que se entrena y valida <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, proceden de organismos públicos oficiales. Para mantener esta página ágil y fácil de leer, el <strong>catálogo completo de fuentes oficiales, los experimentos de validación, la comparativa entre modelos y las referencias bibliográficas</strong> se publican íntegramente en los dos documentos firmados por <strong>Boletaria research group (2026)</strong>.</p>
+
+        <div class="disclaimer-box">
+          <strong>Tecnología propietaria y contribución científica:</strong> Boletáculo&reg; es tecnología propietaria de Boletaria; al mismo tiempo, liberaremos periódicamente informes, métricas y conjuntos de datos abiertos agregados para contribuir con la comunidad científica y micológica, protegiendo siempre la privacidad absoluta de los setales.
+        </div>
+
+        <div class="page-nav-cards">
+          <a class="page-nav-card" href="/qa">
+            <small>Dudas frecuentes</small>
+            <strong>Preguntas frecuentes (Q&amp;A)</strong>
+            <span>Privacidad absoluta, aprendizaje federado privado, Recolector+, clima de montaña y dosieres PDF.</span>
+          </a>
+          <a class="page-nav-card" href="/negocio">
+            <small>Documento estratégico</small>
+            <strong>Plan de Negocio</strong>
+            <span>Boletáculo&reg; (nuestro motor basado en IA) privado y federado, Recolector+ con visión computacional, catálogo de cotos y precios.</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Plataforma</h3>
+          <a href="/studio">Boletaria Studio</a>
+          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/qa">Preguntas frecuentes</a>
+          <a href="/negocio">Inversores</a>
+        </div>
+        <div class="footer-col">
+          <h3>Campo y Ética</h3>
+          <a href="/compromiso">Nuestro compromiso</a>
+          <a href="/explorador">Guía del Explorador</a>
+          <a href="/tutoriales">Tutoriales Studio</a>
+          <a href="/ayuda">Recorrido por Boletaria Studio</a>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+      </div>
+      <div class="footer-bottom">
+        <span>Boletaria · Cartografía Micológica 3D · EPSG:25830</span>
+        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

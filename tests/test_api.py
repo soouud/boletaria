@@ -1,0 +1,391 @@
+import io
+from PIL import Image
+
+from boletus_madrid.api.server import create_app
+from boletus_madrid.config import load_pilot_config
+from boletus_madrid.geo.io import save_raster_stack
+from boletus_madrid.geo.pilot_data import build_pilot_static_layers
+from boletus_madrid.model.engine import BoletusEngine
+
+
+def test_flask_api_and_tiles(tmp_path):
+    cfg = load_pilot_config()
+    cfg.resolution_m = 150.0
+    pilot_dir = tmp_path / "pilot"
+    grid, layers = build_pilot_static_layers(cfg)
+    save_raster_stack(pilot_dir, grid, layers)
+
+    engine = BoletusEngine(pilot_dir=pilot_dir, cfg=cfg)
+    app = create_app(engine=engine, account_path=tmp_path / "account.json")
+    client = app.test_client()
+
+    def _assert_header_and_footer(resp_bytes: bytes):
+        nav_start = resp_bytes.index(b'<nav class="nav-links">')
+        nav_end = resp_bytes.index(b"</nav>", nav_start)
+        nav_block = resp_bytes[nav_start:nav_end]
+        assert b"/ayuda/modelo" in nav_block
+        assert b"/qa" in nav_block
+        assert b"/compromiso" in nav_block
+        assert b"/negocio" in nav_block
+        assert b"Tecnolog\xc3\xada" in nav_block
+        assert b"Preguntas frecuentes" in nav_block
+        assert b"Nuestro compromiso" in nav_block
+        assert b"Inversores" in nav_block
+        assert b"/ayuda/especies" not in nav_block
+        assert b"/explorador" not in nav_block
+        assert b">Recorrido 3D<" not in nav_block
+
+        hdr_end = resp_bytes.index(b"</header>", nav_end)
+        hdr_right = resp_bytes[nav_end:hdr_end]
+        assert b"headerAccountBtn" in hdr_right
+        assert b"Boletaria Studio" in hdr_right
+
+        ftr_start = resp_bytes.index(b'<footer class="site-footer">')
+        ftr_block = resp_bytes[ftr_start:]
+        assert b"/compromiso" in ftr_block
+        assert b"/explorador" in ftr_block
+        assert b"Gu\xc3\xada del Explorador" in ftr_block
+        assert b"Mi Espacio Personal" not in ftr_block
+        assert b"Aviso legal y seguridad micol" in ftr_block
+        assert b"FungiTastic" not in resp_bytes
+        assert b"ConvNeXt" not in resp_bytes
+
+    r_root = client.get("/")
+    assert r_root.status_code == 200
+    assert b"Boletar" in r_root.data
+    assert b"Boletaria Studio" in r_root.data
+    assert b"CazaBoletus" not in r_root.data
+    assert b"boletus_familia_montana.png" in r_root.data
+    _assert_header_and_footer(r_root.data)
+
+    r_studio = client.get("/studio")
+    assert r_studio.status_code == 200
+    assert b"Boletaria Studio" in r_studio.data
+
+    r_mapa = client.get("/mapa")
+    assert r_mapa.status_code == 200
+    assert b"Boletaria Studio" in r_mapa.data
+    assert b"Rascafr" in r_mapa.data
+    assert b"showContours" in r_mapa.data
+    nav_m_s = r_mapa.data.index(b'<nav class="nav-links">')
+    nav_m_e = r_mapa.data.index(b"</nav>", nav_m_s)
+    nav_m_block = r_mapa.data[nav_m_s:nav_m_e]
+    assert b"Tecnolog\xc3\xada" in nav_m_block
+    assert b"Preguntas frecuentes" in nav_m_block
+    assert b"Nuestro compromiso" in nav_m_block
+    assert b"Inversores" in nav_m_block
+    assert b"/ayuda/especies" not in nav_m_block
+    assert b"/explorador" not in nav_m_block
+    assert b"/explorador" in r_mapa.data
+    assert b"/compromiso" in r_mapa.data
+    assert b"maplibre-gl" in r_mapa.data
+    assert b"Vista Global" not in r_mapa.data
+    assert b"tourDontShowCheck" in r_mapa.data
+    assert b"boletus_profesor.png" in r_mapa.data
+    assert b"showCotos" in r_mapa.data
+    assert b"focusZonesOnly" in r_mapa.data
+    assert b"pnoa_clean" in r_mapa.data
+    assert b"panelTabs" in r_mapa.data
+    assert b"exploreTabPane" in r_mapa.data
+    assert b"reportTabPane" in r_mapa.data
+    assert b"auditScenario" not in r_mapa.data
+    assert b"auditMonth" in r_mapa.data
+    assert b"auditTimeSlot" in r_mapa.data
+    assert b"auditSection" in r_mapa.data
+    assert b"toggleAuditBtn" in r_mapa.data
+    assert b"generateAuditPdfBtn" in r_mapa.data
+
+    r_cotos = client.get("/api/cotos")
+    assert r_cotos.status_code == 200
+    cotos_json = r_cotos.get_json()
+    assert cotos_json["type"] == "FeatureCollection"
+    coto_kinds = {f["properties"]["kind"] for f in cotos_json["features"]}
+    assert "coto" in coto_kinds and "prohibited" in coto_kinds
+
+    r_contours = client.get("/api/contours")
+    assert r_contours.status_code == 200
+    contours_json = r_contours.get_json()
+    assert contours_json["type"] == "FeatureCollection"
+    assert len(contours_json["features"]) > 0
+    contour_types = {f["geometry"]["type"] for f in contours_json["features"]}
+    assert "LineString" in contour_types
+
+    r_health = client.get("/api/health")
+    assert r_health.status_code == 200
+    assert r_health.get_json()["status"] == "ok"
+
+    r_help = client.get("/ayuda")
+    assert r_help.status_code == 200
+    assert b"Boletaria Studio" in r_help.data
+    assert b"Rascafr" in r_help.data
+    assert b"idoneidad-vs-probabilidad" in r_help.data
+    assert b"84 % de potencial" in r_help.data
+    _assert_header_and_footer(r_help.data)
+
+    for explorer_path in ("/explorador", "/ayuda/especies", "/ayuda/hospedadores"):
+        r_exp = client.get(explorer_path)
+        assert r_exp.status_code == 200
+        assert b"Gu\xc3\xada del Explorador" in r_exp.data
+        assert b"explorer-tabs" in r_exp.data
+        assert b"Boletus pinophilus" in r_exp.data
+        assert b"boletus_montana.png" in r_exp.data
+        _assert_header_and_footer(r_exp.data)
+        assert b"100,0 %" in r_exp.data
+        assert b"75,0 %" in r_exp.data
+        assert b"Rubroboletus satanas" in r_exp.data
+        for host_id in (
+            b'id="pino-silvestre"',
+            b'id="roble-melojo"',
+            b'id="haya"',
+            b'id="castano"',
+            b'id="encina"',
+            b'id="jara-pringosa"',
+            b'id="matriz-hospedadores"',
+        ):
+            assert host_id in r_exp.data
+        for binomial in (
+            b"Pinus sylvestris",
+            b"Quercus pyrenaica",
+            b"Fagus sylvatica",
+            b"Castanea sativa",
+            b"Quercus ilex",
+            b"Cistus ladanifer",
+        ):
+            assert binomial in r_exp.data
+
+    r_css = client.get("/static/help_editorial.css")
+    assert r_css.status_code == 200
+    assert b"font-size: 32px;" in r_css.data
+
+    r_spy = client.get("/static/toc_scrollspy.js")
+    assert r_spy.status_code == 200
+    assert b"aria-current" in r_spy.data
+
+    r_comp = client.get("/compromiso")
+    assert r_comp.status_code == 200
+    _assert_header_and_footer(r_comp.data)
+    assert b"boletus_compromiso.png" in r_comp.data
+    assert b"boletaria_compromiso_sostenibilidad.pdf" in r_comp.data
+    assert b"Egli" in r_comp.data
+    assert b"Mart\xc3\xadnez-Pe\xc3\xb1a" in r_comp.data
+    assert b"Decreto 31/2017" in r_comp.data
+    assert b"recolecci\xc3\xb3n masiva" in r_comp.data
+    assert b"zero-leak" in r_comp.data
+    assert b"gamificaci" in r_comp.data
+    assert b"OpenFold" not in r_comp.data
+    assert b"compromiso_sim.js" in r_comp.data
+    assert b"simChartSvg" in r_comp.data
+
+    r_sim_js = client.get("/static/compromiso_sim.js")
+    assert r_sim_js.status_code == 200
+    assert b"simulateScenario" in r_sim_js.data
+
+    r_tut = client.get("/tutoriales")
+    assert r_tut.status_code == 200
+    assert b"tutorial-informe" in r_tut.data
+    assert b"Boletaria Studio" in r_tut.data
+    _assert_header_and_footer(r_tut.data)
+
+    r_mod_help = client.get("/ayuda/modelo")
+    assert r_mod_help.status_code == 200
+    assert b"preguntas-frecuentes" not in r_mod_help.data
+    _assert_header_and_footer(r_mod_help.data)
+    assert b"boletus_cientifico.png" in r_mod_help.data
+    assert b"Validaci\xc3\xb3n cient\xc3\xadfica LOYO y ablaci\xc3\xb3n variable por variable" not in r_mod_help.data
+    assert b"0,792" in r_mod_help.data
+    assert b"Bolet\xc3\xa1culo&reg;" in r_mod_help.data
+    assert b"Boletaria Studio" in r_mod_help.data
+    assert b"Boletaria research group" in r_mod_help.data
+    assert b"evo-timeline" in r_mod_help.data
+    assert b"boletaculo_v00.png" in r_mod_help.data
+    assert b"boletaculo_v10.png" in r_mod_help.data
+    assert b"<table" not in r_mod_help.data
+    assert b"benchmark-modelos" not in r_mod_help.data
+    assert b"Random Forest" not in r_mod_help.data
+    assert b"OpenFold" not in r_mod_help.data
+    assert b"Melloddy" not in r_mod_help.data
+    assert b"GitHub" not in r_mod_help.data
+    assert b"open-core" not in r_mod_help.data.lower()
+    assert b"FungiTastic" not in r_mod_help.data
+    assert b"WeatherNext 3" in r_mod_help.data
+    assert b"formula-box" not in r_mod_help.data
+    assert b"Google Maps" not in r_mod_help.data
+    assert b"envenenamiento" not in r_mod_help.data
+    assert b"Laboratorio 1" not in r_mod_help.data
+    assert b"boletaria_paper_short.pdf" in r_mod_help.data
+    assert b"boletaria_paper_long.pdf" in r_mod_help.data
+
+    r_qa = client.get("/qa")
+    assert r_qa.status_code == 200
+    assert b"preguntas-frecuentes" in r_qa.data
+    _assert_header_and_footer(r_qa.data)
+    assert b"Cartograf\xc3\xada micol\xc3\xb3gica de precisi\xc3\xb3n en monta\xc3\xb1a" not in r_qa.data
+    assert b"Por qu\xc3\xa9 se llama" in r_qa.data
+    assert b"Ra\xc3\xadz latina" in r_qa.data
+    assert b"boletaria_cesta_qa.png" in r_qa.data
+    assert b'<details class="qa-item" open' not in r_qa.data
+    assert b"Instrucciones de uso" in r_qa.data
+    assert b"envenenamiento" not in r_qa.data
+    assert b"corromper" in r_qa.data
+    assert b"cuarentena" in r_qa.data
+    assert b"WeatherNext 3" in r_qa.data
+    assert b"Sporas.io" not in r_qa.data
+    assert b"Random Forest" not in r_qa.data
+    assert b"OpenFold" not in r_qa.data
+    assert b"Melloddy" not in r_qa.data
+    assert b"GitHub" not in r_qa.data
+    assert b"federad" in r_qa.data
+    assert b"Bolet\xc3\xa1culo&reg;" in r_qa.data
+    assert b"Recolector+" in r_qa.data
+
+    for img_url in (
+        "/static/images/boletus_cientifico.png",
+        "/static/images/boletus_montana.png",
+        "/static/images/boletaria_cesta_qa.png",
+        "/static/images/boletus_familia_montana.png",
+        "/static/images/boletus_compromiso.png",
+        "/static/images/boletus_profesor.png",
+        "/static/images/boletaculo_v00.png",
+        "/static/images/boletaculo_v01.png",
+        "/static/images/boletaculo_v02.png",
+        "/static/images/boletaculo_v03.png",
+        "/static/images/boletaculo_v04.png",
+        "/static/images/boletaculo_v10.png",
+    ):
+        r_img = client.get(img_url)
+        assert r_img.status_code == 200
+        assert r_img.data[:4] == b"\x89PNG"
+        pil_img = Image.open(io.BytesIO(r_img.data))
+        assert pil_img.mode == "RGBA"
+        assert pil_img.getpixel((0, 0))[3] == 0
+
+    r_neg = client.get("/negocio")
+    assert r_neg.status_code == 200
+    _assert_header_and_footer(r_neg.data)
+    assert r_neg.data.count(b"boletaria_plan_negocio.pdf") == 1
+    assert b"boletaria_app_renders.png" in r_neg.data
+    assert b"Bolet\xc3\xa1culo&reg;" in r_neg.data
+    assert b"Boletaria Studio" in r_neg.data
+    assert b"v0.0" not in r_neg.data
+    assert b"v0.4" not in r_neg.data
+    assert b"v1.0" not in r_neg.data
+    assert b"OpenFold" not in r_neg.data
+    assert b"Melloddy" not in r_neg.data
+    assert b"GitHub" not in r_neg.data
+    assert b"federad" in r_neg.data
+    assert b"+2 d" in r_neg.data
+    assert b"envenenamiento" not in r_neg.data
+    assert b"Recolector+" in r_neg.data
+    assert b"Chat LLM" not in r_neg.data
+    assert b"Asistente LLM" not in r_neg.data
+
+    r_mockup = client.get("/static/images/mockups/boletaria_app_renders.png")
+    assert r_mockup.status_code == 200
+    assert r_mockup.data[:4] == b"\x89PNG"
+
+    for pdf_url in (
+        "/static/docs/boletaria_paper_short.pdf",
+        "/static/docs/boletaria_paper_long.pdf",
+        "/static/docs/boletaria_plan_negocio.pdf",
+        "/static/docs/boletaria_compromiso_sostenibilidad.pdf",
+    ):
+        r_pdf = client.get(pdf_url)
+        assert r_pdf.status_code == 200
+        assert r_pdf.data[:4] == b"%PDF"
+
+    r_sum = client.get("/api/summary?species=pinophilus&scenario=autumn_bloom")
+    assert r_sum.status_code == 200
+    sum_json = r_sum.get_json()
+    assert sum_json["species"] == "pinophilus"
+    assert sum_json["stats"]["max_suitability_pct"] > 0.0
+
+    r_insp = client.get("/api/inspect?lon=-3.83&lat=40.86&species=edulis&hour=14.0")
+    assert r_insp.status_code == 200
+    insp = r_insp.get_json()
+    assert insp["in_bounds"] is True
+    assert "limiting_factor" in insp["scores"]
+    assert "terrain" in insp and "microclimate" in insp and "legal" in insp
+    if insp["legal"]["zone_id"] in (0, 1):
+        assert insp["legal"]["permit_url"].startswith("https://")
+
+    # Out-of-bounds click (e.g. Madrid Centro) must return distance to active pilot zone
+    r_out = client.get("/api/inspect?lon=-3.7038&lat=40.4168&species=edulis")
+    assert r_out.status_code == 200
+    out_json = r_out.get_json()
+    assert out_json["in_bounds"] is False
+    assert out_json["distance_km"] > 35.0
+    assert "nearest_zone" in out_json
+
+    # Zones GeoJSON endpoint
+    r_zones = client.get("/api/zones")
+    assert r_zones.status_code == 200
+    zones_json = r_zones.get_json()
+    assert zones_json["type"] == "FeatureCollection"
+    statuses = [f["properties"]["status"] for f in zones_json["features"]]
+    assert "active" in statuses and "planned" in statuses
+
+    r_ws = client.get("/api/weather_status")
+    assert r_ws.status_code == 200
+    ws_json = r_ws.get_json()
+    assert "aemet_configured" in ws_json
+    assert ws_json["open_meteo_available"] is True
+
+    r_fc = client.get("/api/forecast?species=edulis&scenario=autumn_bloom&days=10&lon=-3.83&lat=40.86")
+    assert r_fc.status_code == 200
+    fc_json = r_fc.get_json()
+    assert len(fc_json["days"]) == 11
+    assert fc_json["days"][0]["day_offset"] == 0
+    assert fc_json["days"][-1]["day_offset"] == 10
+    assert "point_suitability_pct" in fc_json["days"][0]
+    assert fc_json["peak_day"] is not None
+    assert isinstance(fc_json["trend_label"], str)
+
+    r_imp = client.get("/api/improving_sectors?species=edulis&scenario=dry_windy&days=10")
+    assert r_imp.status_code == 200
+    imp_json = r_imp.get_json()
+    assert imp_json["mode"] in ("improving", "best_resilient")
+    assert isinstance(imp_json["sectors"], list)
+
+    # Verify Terrain-RGB 3D tile and suitability RGBA tile render valid 256x256 PNGs
+    r_dem = client.get("/tiles/terrain/11/1002/770.png")
+    assert r_dem.status_code == 200
+    img_dem = Image.open(io.BytesIO(r_dem.data))
+    assert img_dem.size == (256, 256)
+    assert img_dem.mode == "RGB"
+
+    r_suit = client.get("/tiles/layer/suitability/11/1002/770.png?species=edulis")
+    assert r_suit.status_code == 200
+    img_suit = Image.open(io.BytesIO(r_suit.data))
+    assert img_suit.size == (256, 256)
+    assert img_suit.mode == "RGBA"
+
+    # Cached repeat request must return exact same PNG bytes cleanly
+    r_dem_cached = client.get("/tiles/terrain/11/1002/770.png")
+    assert r_dem_cached.status_code == 200
+    assert r_dem_cached.data == r_dem.data
+    r_suit_cached = client.get("/tiles/layer/suitability/11/1002/770.png?species=edulis")
+    assert r_suit_cached.status_code == 200
+    assert r_suit_cached.data == r_suit.data
+
+    # Audit report API accepts global + per-point month and time_slot
+    r_audit = client.post(
+        "/api/audit-report?format=json",
+        json={
+            "species": "edulis",
+            "month": 10,
+            "time_slot": "manana",
+            "points": [
+                {"lon": -3.83, "lat": 40.86, "label": "Setal Día"},
+                {"lon": -3.82, "lat": 40.85, "label": "Setal Noche", "month": 11, "time_slot": "noche"},
+            ],
+        },
+    )
+    assert r_audit.status_code == 200
+    audit_json = r_audit.get_json()
+    assert audit_json["scenario"] == "climatology"
+    assert audit_json["default_month"] == 10
+    assert audit_json["default_time_slot"] == "manana"
+    assert len(audit_json["points"]) == 2
+    assert audit_json["points"][0]["time_slot"] == "manana"
+    assert audit_json["points"][1]["month"] == 11
+    assert audit_json["points"][1]["time_slot"] == "noche"

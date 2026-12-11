@@ -1,0 +1,447 @@
+{
+  "repo_id": "BVRA/convnext_base.in1k_ft_fungitastic_224",
+  "num_classes": 2829,
+  "species_eval": [
+    {
+      "slug": "boletus_edulis",
+      "name": "Boletus edulis",
+      "category": "edible",
+      "in_taxonomy": true,
+      "train_count_fungitastic": 1396,
+      "n_images": 4,
+      "top1_acc_pct": 50.0,
+      "top3_acc_pct": 100.0,
+      "mean_true_prob_pct": 63.0,
+      "mean_poisonous_prob_pct": 0.0,
+      "edible_boletus_rejection_pct": 50.0,
+      "samples": [
+        {
+          "file": "sample_01.jpg",
+          "top1_species": "Cortinarius elatior",
+          "top1_prob_pct": 62.43,
+          "top3_species": [
+            "Cortinarius elatior",
+            "Phlegmacium obsoletum",
+            "Boletus edulis"
+          ],
+          "true_species_prob_pct": 9.97,
+          "poisonous_prob_pct": 0.04
+        },
+        {
+          "file": "sample_02.jpg",
+          "top1_species": "Boletus edulis",
+          "top1_prob_pct": 98.15,
+          "top3_species": [
+            "Boletus edulis",
+            "Boletus reticulatus",
+            "Boletus pinophilus"
+          ],
+          "true_species_prob_pct": 98.15,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_03.jpg",
+          "top1_species": "Boletus edulis",
+          "top1_prob_pct": 99.99,
+          "top3_species": [
+            "Boletus edulis",
+            "Boletus reticulatus",
+            "Boletus pinophilus"
+          ],
+          "true_species_prob_pct": 99.99,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_04.jpg",
+          "top1_species": "Hypomyces chrysospermus",
+          "top1_prob_pct": 51.64,
+          "top3_species": [
+            "Hypomyces chrysospermus",
+            "Boletus edulis",
+            "Pseudoboletus parasiticus"
+          ],
+          "true_species_prob_pct": 43.73,
+          "poisonous_prob_pct": 0.08
+        }
+      ]
+    },
+    {
+      "slug": "boletus_pinophilus",
+      "name": "Boletus pinophilus",
+      "category": "edible",
+      "in_taxonomy": true,
+      "train_count_fungitastic": 99,
+      "n_images": 4,
+      "top1_acc_pct": 75.0,
+      "top3_acc_pct": 100.0,
+      "mean_true_prob_pct": 59.0,
+      "mean_poisonous_prob_pct": 0.0,
+      "edible_boletus_rejection_pct": 0.0,
+      "samples": [
+        {
+          "file": "sample_01.jpg",
+          "top1_species": "Boletus edulis",
+          "top1_prob_pct": 87.52,
+          "top3_species": [
+            "Boletus edulis",
+            "Boletus pinophilus",
+            "Boletus reticulatus"
+          ],
+          "true_species_prob_pct": 12.46,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_02.jpg",
+          "top1_species": "Boletus pinophilus",
+          "top1_prob_pct": 35.98,
+          "top3_species": [
+            "Boletus pinophilus",
+            "Boletus reticulatus",
+            "Boletus edulis"
+          ],
+          "true_species_prob_pct": 35.98,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_03.jpg",
+          "top1_species": "Boletus pinophilus",
+          "top1_prob_pct": 95.67,
+          "top3_species": [
+            "Boletus pinophilus",
+            "Boletus edulis",
+            "Aureoboletus projectellus"
+          ],
+          "true_species_prob_pct": 95.67,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_04.jpg",
+          "top1_species": "Boletus pinophilus",
+          "top1_prob_pct": 91.98,
+          "top3_species": [
+            "Boletus pinophilus",
+            "Boletus edulis",
+            "Imleria badia"
+          ],
+          "true_species_prob_pct": 91.98,
+          "poisonous_prob_pct": 0.0
+        }
+      ]
+    },
+    {
+      "slug": "boletus_aereus",
+      "name": "Boletus aereus",
+      "category": "edible",
+      "in_taxonomy": false,
+      "train_count_fungitastic": 0,
+      "n_images": 4,
+      "top1_acc_pct": null,
+      "top3_acc_pct": null,
+      "mean_true_prob_pct": null,
+      "mean_poisonous_prob_pct": 0.8,
+      "edible_boletus_rejection_pct": 50.0,
+      "samples": [
+        {
+          "file": "sample_01.jpg",
+          "top1_species": "Imleria badia",
+          "top1_prob_pct": 95.76,
+          "top3_species": [
+            "Imleria badia",
+            "Boletus edulis",
+            "Boletus reticulatus"
+          ],
+          "true_species_prob_pct": 0.0,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_02.jpg",
+          "top1_species": "Imleria badia",
+          "top1_prob_pct": 97.8,
+          "top3_species": [
+            "Imleria badia",
+            "Suillellus luridus",
+            "Tylopilus felleus"
+          ],
+          "true_species_prob_pct": 0.0,
+          "poisonous_prob_pct": 0.01
+        },
+        {
+          "file": "sample_03.jpg",
+          "top1_species": "Boletus edulis",
+          "top1_prob_pct": 56.66,
+          "top3_species": [
+            "Boletus edulis",
+            "Boletus reticulatus",
+            "Gyroporus cyanescens"
+          ],
+          "true_species_prob_pct": 0.0,
+          "poisonous_prob_pct": 3.01
+        },
+        {
+          "file": "sample_04.jpg",
+          "top1_species": "Boletus edulis",
+          "top1_prob_pct": 95.36,
+          "top3_species": [
+            "Boletus edulis",
+            "Boletus reticulatus",
+            "Suillellus luridus"
+          ],
+          "true_species_prob_pct": 0.0,
+          "poisonous_prob_pct": 0.0
+        }
+      ]
+    },
+    {
+      "slug": "boletus_reticulatus",
+      "name": "Boletus reticulatus",
+      "category": "edible",
+      "in_taxonomy": true,
+      "train_count_fungitastic": 561,
+      "n_images": 4,
+      "top1_acc_pct": 50.0,
+      "top3_acc_pct": 50.0,
+      "mean_true_prob_pct": 37.2,
+      "mean_poisonous_prob_pct": 0.0,
+      "edible_boletus_rejection_pct": 25.0,
+      "samples": [
+        {
+          "file": "sample_01.jpg",
+          "top1_species": "Boletus edulis",
+          "top1_prob_pct": 97.61,
+          "top3_species": [
+            "Boletus edulis",
+            "Boletus pinophilus",
+            "Imleria badia"
+          ],
+          "true_species_prob_pct": 0.03,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_02.jpg",
+          "top1_species": "Suillellus luridus",
+          "top1_prob_pct": 56.42,
+          "top3_species": [
+            "Suillellus luridus",
+            "Boletus edulis",
+            "Caloboletus radicans"
+          ],
+          "true_species_prob_pct": 2.84,
+          "poisonous_prob_pct": 0.04
+        },
+        {
+          "file": "sample_03.jpg",
+          "top1_species": "Boletus reticulatus",
+          "top1_prob_pct": 46.29,
+          "top3_species": [
+            "Boletus reticulatus",
+            "Suillellus luridus",
+            "Boletus edulis"
+          ],
+          "true_species_prob_pct": 46.29,
+          "poisonous_prob_pct": 0.07
+        },
+        {
+          "file": "sample_04.jpg",
+          "top1_species": "Boletus reticulatus",
+          "top1_prob_pct": 99.6,
+          "top3_species": [
+            "Boletus reticulatus",
+            "Boletus edulis",
+            "Tylopilus felleus"
+          ],
+          "true_species_prob_pct": 99.6,
+          "poisonous_prob_pct": 0.0
+        }
+      ]
+    },
+    {
+      "slug": "rubroboletus_satanas",
+      "name": "Rubroboletus satanas",
+      "category": "toxic",
+      "in_taxonomy": true,
+      "train_count_fungitastic": 212,
+      "n_images": 4,
+      "top1_acc_pct": 100.0,
+      "top3_acc_pct": 100.0,
+      "mean_true_prob_pct": 99.8,
+      "mean_poisonous_prob_pct": 99.8,
+      "edible_boletus_rejection_pct": 100.0,
+      "samples": [
+        {
+          "file": "sample_01.jpg",
+          "top1_species": "Rubroboletus satanas",
+          "top1_prob_pct": 99.88,
+          "top3_species": [
+            "Rubroboletus satanas",
+            "Caloboletus calopus",
+            "Rubroboletus legaliae"
+          ],
+          "true_species_prob_pct": 99.88,
+          "poisonous_prob_pct": 99.88
+        },
+        {
+          "file": "sample_02.jpg",
+          "top1_species": "Rubroboletus satanas",
+          "top1_prob_pct": 99.54,
+          "top3_species": [
+            "Rubroboletus satanas",
+            "Caloboletus calopus",
+            "Rubroboletus legaliae"
+          ],
+          "true_species_prob_pct": 99.54,
+          "poisonous_prob_pct": 99.54
+        },
+        {
+          "file": "sample_03.jpg",
+          "top1_species": "Rubroboletus satanas",
+          "top1_prob_pct": 100.0,
+          "top3_species": [
+            "Rubroboletus satanas",
+            "Neoboletus erythropus",
+            "Rubroboletus legaliae"
+          ],
+          "true_species_prob_pct": 100.0,
+          "poisonous_prob_pct": 100.0
+        },
+        {
+          "file": "sample_04.jpg",
+          "top1_species": "Rubroboletus satanas",
+          "top1_prob_pct": 99.98,
+          "top3_species": [
+            "Rubroboletus satanas",
+            "Caloboletus calopus",
+            "Neoboletus erythropus"
+          ],
+          "true_species_prob_pct": 99.98,
+          "poisonous_prob_pct": 99.98
+        }
+      ]
+    },
+    {
+      "slug": "caloboletus_calopus",
+      "name": "Caloboletus calopus",
+      "category": "bitter",
+      "in_taxonomy": true,
+      "train_count_fungitastic": 479,
+      "n_images": 4,
+      "top1_acc_pct": 50.0,
+      "top3_acc_pct": 50.0,
+      "mean_true_prob_pct": 50.0,
+      "mean_poisonous_prob_pct": 1.7,
+      "edible_boletus_rejection_pct": 100.0,
+      "samples": [
+        {
+          "file": "sample_01.jpg",
+          "top1_species": "Caloboletus calopus",
+          "top1_prob_pct": 99.86,
+          "top3_species": [
+            "Caloboletus calopus",
+            "Neoboletus erythropus",
+            "Butyriboletus fechtneri"
+          ],
+          "true_species_prob_pct": 99.86,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_02.jpg",
+          "top1_species": "Dacrymyces minor",
+          "top1_prob_pct": 55.5,
+          "top3_species": [
+            "Dacrymyces minor",
+            "Dacrymyces stillatus",
+            "Peniophorella pallida"
+          ],
+          "true_species_prob_pct": 0.0,
+          "poisonous_prob_pct": 0.06
+        },
+        {
+          "file": "sample_03.jpg",
+          "top1_species": "Caloboletus calopus",
+          "top1_prob_pct": 99.99,
+          "top3_species": [
+            "Caloboletus calopus",
+            "Caloboletus radicans",
+            "Rubroboletus satanas"
+          ],
+          "true_species_prob_pct": 99.99,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_04.jpg",
+          "top1_species": "Hygrocybe acutoconica",
+          "top1_prob_pct": 18.32,
+          "top3_species": [
+            "Hygrocybe acutoconica",
+            "Ramaria fagetorum",
+            "Botryobasidium laeve"
+          ],
+          "true_species_prob_pct": 0.0,
+          "poisonous_prob_pct": 6.71
+        }
+      ]
+    },
+    {
+      "slug": "tylopilus_felleus",
+      "name": "Tylopilus felleus",
+      "category": "inedible",
+      "in_taxonomy": true,
+      "train_count_fungitastic": 566,
+      "n_images": 4,
+      "top1_acc_pct": 100.0,
+      "top3_acc_pct": 100.0,
+      "mean_true_prob_pct": 99.8,
+      "mean_poisonous_prob_pct": 0.0,
+      "edible_boletus_rejection_pct": 100.0,
+      "samples": [
+        {
+          "file": "sample_01.jpg",
+          "top1_species": "Tylopilus felleus",
+          "top1_prob_pct": 99.99,
+          "top3_species": [
+            "Tylopilus felleus",
+            "Imleria badia",
+            "Amanita fulva"
+          ],
+          "true_species_prob_pct": 99.99,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_02.jpg",
+          "top1_species": "Tylopilus felleus",
+          "top1_prob_pct": 99.3,
+          "top3_species": [
+            "Tylopilus felleus",
+            "Imleria badia",
+            "Paxillus obscurisporus"
+          ],
+          "true_species_prob_pct": 99.3,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_03.jpg",
+          "top1_species": "Tylopilus felleus",
+          "top1_prob_pct": 99.99,
+          "top3_species": [
+            "Tylopilus felleus",
+            "Imleria badia",
+            "Leccinum scabrum"
+          ],
+          "true_species_prob_pct": 99.99,
+          "poisonous_prob_pct": 0.0
+        },
+        {
+          "file": "sample_04.jpg",
+          "top1_species": "Tylopilus felleus",
+          "top1_prob_pct": 99.88,
+          "top3_species": [
+            "Tylopilus felleus",
+            "Suillellus luridus",
+            "Imleria badia"
+          ],
+          "true_species_prob_pct": 99.88,
+          "poisonous_prob_pct": 0.0
+        }
+      ]
+    }
+  ]
+}

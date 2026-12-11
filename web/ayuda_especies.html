@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía del Explorador — Boletus y Hospedadores Ibéricos · Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
+  <script src="/static/header_auth.js?v=1" defer></script>
+  <script src="/static/toc_scrollspy.js?v=1" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-split">
+      <div class="hero-split-copy">
+        <div class="hero-eyebrow">Guía del Explorador · Setas y Hospedadores Ibéricos</div>
+        <h1>Guía del Explorador: <em>Boletus</em>, especies tóxicas y sus hospedadores ibéricos clave</h1>
+        <p>Reconocer el árbol o arbusto simbionte es la mitad del éxito en el monte. Reúne en un único cuaderno de campo las láminas anatómicas de los cuatro boletus nobles y sus confusiones tóxicas junto con la guía ilustrada y fotográfica de los <strong>seis hospedadores ibéricos esenciales</strong> (pino silvestre, roble melojo, haya, castaño, encina y jara pringosa).</p>
+      </div>
+      <figure class="hero-split-media">
+        <img src="/static/images/boletus_montana.png?v=2" alt="Ilustración editorial de Boletus explorador en bosque de montaña" />
+      </figure>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc">
+      <h2>I. Boletus y seguridad</h2>
+      <a href="#edulis">1. Boletus edulis</a>
+      <a href="#pinophilus">2. Boletus pinophilus</a>
+      <a href="#aereus">3. Boletus aereus</a>
+      <a href="#reticulatus">4. Boletus reticulatus</a>
+      <a href="#comparativa">5. Tabla comparativa</a>
+      <a href="#confusiones">6. Confusiones y seguridad</a>
+      <h2 style="margin-top:18px">II. Hospedadores ibéricos</h2>
+      <a href="#pino-silvestre">7. Pino silvestre</a>
+      <a href="#roble-melojo">8. Roble melojo</a>
+      <a href="#haya">9. Haya</a>
+      <a href="#castano">10. Castaño</a>
+      <a href="#encina">11. Encina</a>
+      <a href="#jara-pringosa">12. Jara pringosa</a>
+      <a href="#matriz-hospedadores">13. Matriz hospedador &times; Boletus</a>
+    </nav>
+
+    <main>
+      <div class="explorer-tabs" role="tablist" aria-label="Filtrar secciones de la Guía del Explorador">
+        <button type="button" class="explorer-tab active" data-explorer-filter="all" role="tab" aria-selected="true">Toda la guía</button>
+        <button type="button" class="explorer-tab" data-explorer-filter="boletus" role="tab" aria-selected="false">I. Setas: Boletus y tóxicas (4 + 3)</button>
+        <button type="button" class="explorer-tab" data-explorer-filter="hospedadores" role="tab" aria-selected="false">II. Hospedadores ibéricos (6)</button>
+      </div>
+
+      <div data-explorer-group="boletus">
+      <div class="part-banner">
+        <div class="part-banner-kicker">Parte I · Micología de campo y visión computacional</div>
+        <h2>Boletus comestibles y señales de descarte</h2>
+        <p>Rasgos anatómicos a tinta, fotografías de campo y rendimiento empírico de nuestro módulo de visión computacional junto a Boletáculo&reg;, nuestro motor basado en IA.</p>
+      </div>
+
+      <div class="callout" style="margin-top:0;margin-bottom:28px">
+        <strong>Asistencia visual con IA en campo (<em>Recolector+</em>):</strong> aunque no distingas a simple vista estas especies en el monte, nuestro clasificador visual basado en redes neuronales profundas (entrenado sobre 2.829 especies), integrado junto a <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, estima la especie probable y calcula la probabilidad de toxicidad antes de cortar o recoger la seta. En nuestra evaluación local sobre muestras de campo, descartó el <strong>100 %</strong> de las especies tóxicas, amargas o incomestibles frente a los boletus comestibles.
+      </div>
+
+      <!-- 1. BOLETUS EDULIS -->
+      <section id="edulis">
+        <h2>1. <em>Boletus edulis</em> — Hongo blanco / Calabaza</h2>
+        <p>El boleto otoñal por excelencia en la Sierra de Guadarrama y Sierra Norte. Muy versátil en rebollares (<em>Quercus pyrenaica</em>) y ecotonos con pinar silvestre.</p>
+
+        <div class="species-plate">
+          <div class="plate-grid">
+            <div class="sketch-wrap">
+              <svg viewBox="0 0 395 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Watercolor washes -->
+                <path d="M54 102 C56 54 90 32 126 32 C162 32 194 54 196 100 C166 112 82 112 54 102 Z" fill="#9E6A43" opacity="0.34"/>
+                <path d="M98 106 C95 132 84 160 96 180 C108 192 142 192 154 180 C166 160 155 132 152 106 Z" fill="#E8DBC3" opacity="0.55"/>
+                <!-- White cap margin highlight -->
+                <path d="M56 101 C84 111 164 111 194 99" stroke="#FAF9F5" stroke-width="4" stroke-linecap="round"/>
+                <!-- Ink outline cap -->
+                <path d="M52 100 C54 50 88 30 125 30 C162 30 196 50 198 100 C166 113 84 113 52 100 Z" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <!-- Pores under cap -->
+                <path d="M68 106 C92 120 158 120 182 106" stroke="#191918" stroke-width="1.4" stroke-linecap="round"/>
+                <!-- Stem outline -->
+                <path d="M98 112 C94 136 82 162 95 181 C108 194 142 194 155 181 C168 162 156 136 152 112" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <!-- Fine upper-third reticulation -->
+                <path d="M104 118 L118 128 M116 116 L132 128 M130 116 L146 127 M118 116 L104 127 M132 116 L118 129 M145 117 L132 129" stroke="#7A766E" stroke-width="0.9" opacity="0.8"/>
+                <!-- Botanical callout lines -->
+                <line x1="168" y1="52" x2="220" y2="38" stroke="#C96442" stroke-width="1"/>
+                <circle cx="168" cy="52" r="2.5" fill="#C96442"/>
+                <text x="225" y="36" font-size="10.5" font-weight="600" fill="#191918">Cutícula pardo-avellana</text>
+                <text x="225" y="49" font-size="9.5" fill="#7A766E">algo viscosa en húmedo</text>
+
+                <line x1="186" y1="98" x2="220" y2="82" stroke="#C96442" stroke-width="1"/>
+                <circle cx="186" cy="98" r="2.5" fill="#C96442"/>
+                <text x="225" y="80" font-size="10.5" font-weight="600" fill="#191918">Margen blanquecino</text>
+                <text x="225" y="93" font-size="9.5" fill="#7A766E">borde fino claro típico</text>
+
+                <line x1="142" y1="123" x2="220" y2="128" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="142" cy="123" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="126" font-size="10.5" font-weight="600" fill="#191918">Retículo fino superior</text>
+                <text x="225" y="139" font-size="9.5" fill="#7A766E">malla blanca delicada</text>
+
+                <line x1="150" y1="165" x2="220" y2="174" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="150" cy="165" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="172" font-size="10.5" font-weight="600" fill="#191918">Pie abombado crema</text>
+                <text x="225" y="185" font-size="9.5" fill="#7A766E">carne blanca inmutable</text>
+              </svg>
+            </div>
+            <div>
+              <div class="photo-strip">
+                <a href="https://commons.wikimedia.org/wiki/File:Boletus_edulis_IT.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_edulis_IT.jpg?width=360" alt="Boletus edulis en bosque" referrerpolicy="no-referrer" loading="lazy"/>
+                  Ejemplar típico en bosque
+                </a>
+                <a href="https://commons.wikimedia.org/wiki/File:Boletus_edulis_details.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_edulis_details.jpg?width=360" alt="Detalles anatómicos Boletus edulis" referrerpolicy="no-referrer" loading="lazy"/>
+                  Sombrero, retículo y corte
+                </a>
+              </div>
+              <p style="margin-top:12px"><strong>Claves de campo:</strong> poros blancos de joven que pasan a amarillo verdoso con la edad; olor suave agradable y sabor dulce a avellana. En septiembre-octubre prioriza umbrías; en noviembre, solanas resguardadas.</p>
+              <div class="sp-params">
+                <span class="sp-tag">1.050–1.650 m</span>
+                <span class="sp-tag">Suelo 11,5–19,5 °C</span>
+                <span class="sp-tag">pH 4,7–5,9</span>
+                <span class="sp-tag">Q. pyrenaica · P. sylvestris</span>
+                <span class="sp-tag">CV: 100 % Top-3 · 50 % Top-1 (1.396 imgs)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. BOLETUS PINOPHILUS -->
+      <section id="pinophilus">
+        <h2>2. <em>Boletus pinophilus</em> — Hongo rojo / Pinícola</h2>
+        <p>El habitante de los pinares montanos altos de <em>Pinus sylvestris</em> en Fuenfría, Morcuera, Rascafría y Canencia. Más resistente al frío que el <em>edulis</em>.</p>
+
+        <div class="species-plate">
+          <div class="plate-grid">
+            <div class="sketch-wrap">
+              <svg viewBox="0 0 395 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Deep mahogany cap wash -->
+                <path d="M52 104 C54 50 86 28 125 28 C164 28 196 50 198 104 C168 114 82 114 52 104 Z" fill="#8C362C" opacity="0.46"/>
+                <!-- Subtle reddish line under cuticle -->
+                <path d="M62 96 C92 104 158 104 188 96" stroke="#A63F34" stroke-width="2.5" stroke-dasharray="3,2" opacity="0.8"/>
+                <!-- Stout reddish-ochre stem -->
+                <path d="M90 108 C84 136 78 166 92 186 C108 198 142 198 158 186 C172 166 166 136 160 108 Z" fill="#D5A689" opacity="0.45"/>
+                <path d="M52 102 C54 48 88 28 125 28 C162 28 196 48 198 102 C166 114 84 114 52 102 Z" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <path d="M68 108 C92 120 158 120 182 108" stroke="#191918" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M92 113 C86 138 78 166 92 185 C108 197 142 197 158 185 C172 166 164 138 158 113" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <!-- Coarse reddish reticulation -->
+                <path d="M96 122 L116 138 M112 119 L136 139 M130 119 L152 138 M116 119 L95 138 M136 119 L114 139 M152 121 L132 140 M100 144 L120 158 M122 144 L144 158 M120 144 L100 158 M144 144 L122 158" stroke="#8C362C" stroke-width="1" opacity="0.72"/>
+                <!-- Callouts -->
+                <line x1="168" y1="50" x2="220" y2="38" stroke="#C96442" stroke-width="1"/>
+                <circle cx="168" cy="50" r="2.5" fill="#C96442"/>
+                <text x="225" y="36" font-size="10.5" font-weight="600" fill="#191918">Sombrero rojo caoba</text>
+                <text x="225" y="49" font-size="9.5" fill="#7A766E">borgoña seco o rugoso</text>
+
+                <line x1="184" y1="95" x2="220" y2="82" stroke="#C96442" stroke-width="1"/>
+                <circle cx="184" cy="95" r="2.5" fill="#C96442"/>
+                <text x="225" y="80" font-size="10.5" font-weight="600" fill="#191918">Línea vinosa subcuticular</text>
+                <text x="225" y="93" font-size="9.5" fill="#7A766E">visible al raspar la piel</text>
+
+                <line x1="150" y1="136" x2="220" y2="128" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="150" cy="136" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="126" font-size="10.5" font-weight="600" fill="#191918">Retículo rojizo marcado</text>
+                <text x="225" y="139" font-size="9.5" fill="#7A766E">sobre pie ocre-rosado</text>
+
+                <line x1="158" y1="172" x2="220" y2="174" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="158" cy="172" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="172" font-size="10.5" font-weight="600" fill="#191918">Pie muy obeso y macizo</text>
+                <text x="225" y="185" font-size="9.5" fill="#7A766E">a menudo semienterrado</text>
+              </svg>
+            </div>
+            <div>
+              <div class="photo-strip">
+                <a href="https://commons.wikimedia.org/wiki/File:Boletus_pinophilus_15.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_pinophilus_15.jpg?width=360" alt="Boletus pinophilus sombrero rojo" referrerpolicy="no-referrer" loading="lazy"/>
+                  Tono caoba bajo pinar
+                </a>
+                <a href="https://commons.wikimedia.org/wiki/File:Boletus_pinophilus.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_pinophilus.jpg?width=360" alt="Boletus pinophilus perfil completo" referrerpolicy="no-referrer" loading="lazy"/>
+                  Porte robusto y pie grueso
+                </a>
+              </div>
+              <p style="margin-top:12px"><strong>Claves de campo:</strong> suele empujar el colchón de pinocha y musgo formando pequeños montículos antes de asomar. Puede aparecer tanto en mayo-junio como en otoño avanzado.</p>
+              <div class="sp-params">
+                <span class="sp-tag">1.350–1.900 m</span>
+                <span class="sp-tag">Suelo 9,5–17,5 °C</span>
+                <span class="sp-tag">pH 4,5–5,7</span>
+                <span class="sp-tag">Pinus sylvestris</span>
+                <span class="sp-tag">CV: 100 % Top-3 · 75 % Top-1 (99 imgs)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BOLETUS AEREUS -->
+      <section id="aereus">
+        <h2>3. <em>Boletus aereus</em> — Hongo negro / Suro</h2>
+        <p>El boleto más termófilo y aromático. Característico de encinares, castañares (Rozas de Puerto Real), melojares bajos y jarales silíceos de la Sierra Oeste y estribaciones cálidas.</p>
+
+        <div class="species-plate">
+          <div class="plate-grid">
+            <div class="sketch-wrap">
+              <svg viewBox="0 0 395 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Very dark bronze cap wash -->
+                <path d="M56 102 C58 54 90 34 125 34 C160 34 192 54 194 102 C164 112 86 112 56 102 Z" fill="#3B2A22" opacity="0.62"/>
+                <path d="M98 106 C94 134 86 160 98 180 C110 192 140 192 152 180 C164 160 156 134 152 106 Z" fill="#C9A276" opacity="0.45"/>
+                <path d="M56 102 C58 54 90 34 125 34 C160 34 192 54 194 102 C164 112 86 112 56 102 Z" stroke="#191918" stroke-width="2.1" stroke-linecap="round"/>
+                <!-- Tight white pores -->
+                <path d="M70 107 C94 118 156 118 180 107" stroke="#191918" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M98 112 C94 136 86 160 98 180 C110 192 140 192 152 180 C164 160 156 136 152 112" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <!-- Subtle ochre net -->
+                <path d="M104 122 L120 135 M120 120 L138 135 M134 121 L148 134 M120 120 L104 135 M138 120 L120 135 M148 122 L134 135" stroke="#5A4231" stroke-width="0.9" opacity="0.7"/>
+                <!-- Callouts -->
+                <line x1="166" y1="54" x2="220" y2="38" stroke="#C96442" stroke-width="1"/>
+                <circle cx="166" cy="54" r="2.5" fill="#C96442"/>
+                <text x="225" y="36" font-size="10.5" font-weight="600" fill="#191918">Cutícula bronce oscura</text>
+                <text x="225" y="49" font-size="9.5" fill="#7A766E">seca, mate y aterciopelada</text>
+
+                <line x1="176" y1="106" x2="220" y2="86" stroke="#C96442" stroke-width="1"/>
+                <circle cx="176" cy="106" r="2.5" fill="#C96442"/>
+                <text x="225" y="84" font-size="10.5" font-weight="600" fill="#191918">Poros muy cerrados</text>
+                <text x="225" y="97" font-size="9.5" fill="#7A766E">blanco puro de joven</text>
+
+                <line x1="146" y1="132" x2="220" y2="132" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="146" cy="132" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="130" font-size="10.5" font-weight="600" fill="#191918">Pie pardo-ocre firme</text>
+                <text x="225" y="143" font-size="9.5" fill="#7A766E">retículo fino claro</text>
+
+                <line x1="146" y1="170" x2="220" y2="176" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="146" cy="170" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="174" font-size="10.5" font-weight="600" fill="#191918">Carne densa y seca</text>
+                <text x="225" y="187" font-size="9.5" fill="#7A766E">blanca e inmutable</text>
+              </svg>
+            </div>
+            <div>
+              <div class="photo-strip">
+                <a href="https://commons.wikimedia.org/wiki/File:Boletus_aereus_Italy.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_aereus_Italy.jpg?width=360" alt="Boletus aereus sombrero oscuro" referrerpolicy="no-referrer" loading="lazy"/>
+                  Sombrero bronce-negro típico
+                </a>
+                <a href="https://commons.wikimedia.org/wiki/File:Boletus_aereus_85021773.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_aereus_85021773.jpg?width=360" alt="Boletus aereus en hojarasca" referrerpolicy="no-referrer" loading="lazy"/>
+                  Ejemplar sobre hojarasca seca
+                </a>
+              </div>
+              <p style="margin-top:12px"><strong>Claves de campo:</strong> exige calor en el suelo (&gt; 15 °C). Busca en solanas y claros tras tormentas de agosto-septiembre; desaparece en cuanto llegan los primeros fríos otoñales.</p>
+              <div class="sp-params">
+                <span class="sp-tag">650–1.200 m</span>
+                <span class="sp-tag">Suelo 15,5–23,5 °C</span>
+                <span class="sp-tag">pH 5,0–6,3</span>
+                <span class="sp-tag">Q. ilex · Castanea · Cistus</span>
+                <span class="sp-tag">CV: 50,0 % tras Transfer Learning (0 % base)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. BOLETUS RETICULATUS -->
+      <section id="reticulatus">
+        <h2>4. <em>Boletus reticulatus</em> (<em>aestivalis</em>) — Hongo de verano</h2>
+        <p>El boleto más temprano de la temporada: brota desde finales de primavera y durante el verano en bosques frescos de frondosas de la Sierra del Rincón y valles húmedos.</p>
+
+        <div class="species-plate">
+          <div class="plate-grid">
+            <div class="sketch-wrap">
+              <svg viewBox="0 0 395 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Light ochre dry cap wash -->
+                <path d="M52 100 C54 54 88 34 125 34 C162 34 196 54 198 100 C166 110 84 110 52 100 Z" fill="#C9A36B" opacity="0.40"/>
+                <!-- Dry tessellated cap cracks -->
+                <path d="M92 52 L106 60 L100 74 M106 60 L124 58 L134 72 M124 58 L142 50 M134 72 L152 68" stroke="#6E5233" stroke-width="1" stroke-linecap="round" opacity="0.7"/>
+                <!-- Slender stem wash -->
+                <path d="M104 106 C102 134 98 164 106 184 C114 192 136 192 144 184 C152 164 148 134 146 106 Z" fill="#DFC9A4" opacity="0.50"/>
+                <path d="M52 100 C54 54 88 34 125 34 C162 34 196 54 198 100 C166 110 84 110 52 100 Z" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <path d="M68 105 C94 117 156 117 182 105" stroke="#191918" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M104 110 C102 136 98 164 106 184 C114 192 136 192 144 184 C152 164 148 136 146 110" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <!-- Prominent FULL-STEM white reticulation -->
+                <path d="M105 116 L145 138 M104 134 L146 156 M104 152 L144 174 M145 116 L104 138 M146 134 L104 156 M145 152 L106 175" stroke="#FFFFFF" stroke-width="1.5" opacity="0.9"/>
+                <path d="M105 116 L145 138 M104 134 L146 156 M104 152 L144 174 M145 116 L104 138 M146 134 L104 156 M145 152 L106 175" stroke="#5C4A36" stroke-width="0.6" opacity="0.7"/>
+                <!-- Callouts -->
+                <line x1="142" y1="54" x2="220" y2="38" stroke="#C96442" stroke-width="1"/>
+                <circle cx="142" cy="54" r="2.5" fill="#C96442"/>
+                <text x="225" y="36" font-size="10.5" font-weight="600" fill="#191918">Sombrero seco cuarteado</text>
+                <text x="225" y="49" font-size="9.5" fill="#7A766E">pardo claro mate, sin brillo</text>
+
+                <line x1="176" y1="104" x2="220" y2="86" stroke="#C96442" stroke-width="1"/>
+                <circle cx="176" cy="104" r="2.5" fill="#C96442"/>
+                <text x="225" y="84" font-size="10.5" font-weight="600" fill="#191918">Poros pronto amarillos</text>
+                <text x="225" y="97" font-size="9.5" fill="#7A766E">esponja blanda al madurar</text>
+
+                <line x1="146" y1="146" x2="220" y2="142" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="146" cy="146" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="140" font-size="10.5" font-weight="600" fill="#191918">Retículo en TODO el pie</text>
+                <text x="225" y="153" font-size="9.5" fill="#7A766E">red blanca muy marcada</text>
+              </svg>
+            </div>
+            <div>
+              <div class="photo-strip">
+                <a href="https://commons.wikimedia.org/wiki/File:Boletus_reticulatus_2016_G1.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_reticulatus_2016_G1.jpg?width=360" alt="Boletus reticulatus en bosque" referrerpolicy="no-referrer" loading="lazy"/>
+                  Sombrero ocre seco aterciopelado
+                </a>
+                <a href="https://commons.wikimedia.org/wiki/File:Boletus_reticulatus_JPG2.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_reticulatus_JPG2.jpg?width=360" alt="Boletus reticulatus retículo del pie" referrerpolicy="no-referrer" loading="lazy"/>
+                  Retículo marcado a lo largo del pie
+                </a>
+              </div>
+              <p style="margin-top:12px"><strong>Claves de campo:</strong> recuerda que en el Hayedo de Montejo la recolección está estrictamente prohibida; busca en robledales y castañares autorizados fuera de reserva integral.</p>
+              <div class="sp-params">
+                <span class="sp-tag">850–1.450 m</span>
+                <span class="sp-tag">Suelo 14,5–22,5 °C</span>
+                <span class="sp-tag">pH 4,8–6,0</span>
+                <span class="sp-tag">Fagus · Castanea · Q. pyrenaica</span>
+                <span class="sp-tag">CV: 50 % Top-1/Top-3 (561 imgs)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. TABLA COMPARATIVA -->
+      <section id="comparativa">
+        <h2>5. Tabla comparativa de parámetros ecológicos y precisión CV</h2>
+        <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Especie</th>
+              <th>Altitud óptima</th>
+              <th>Temp. suelo óptima</th>
+              <th>Choque térmico</th>
+              <th>Huésped principal</th>
+              <th>Precisión CV (IA)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><em>B. edulis</em></strong></td>
+              <td>1.050–1.650 m</td>
+              <td>11,5–19,5 °C</td>
+              <td>10–20 días</td>
+              <td>Rebollo y pino silvestre</td>
+              <td><strong>50,0 %</strong> Top-1 · <strong>100 %</strong> Top-3 (63,0 % prob. media)</td>
+            </tr>
+            <tr>
+              <td><strong><em>B. pinophilus</em></strong></td>
+              <td>1.350–1.900 m</td>
+              <td>9,5–17,5 °C</td>
+              <td>11–22 días</td>
+              <td>Pino silvestre de alta montaña</td>
+              <td><strong>75,0 %</strong> Top-1 · <strong>100 %</strong> Top-3 (59,0 % prob. media)</td>
+            </tr>
+            <tr>
+              <td><strong><em>B. aereus</em></strong></td>
+              <td>650–1.200 m</td>
+              <td>15,5–23,5 °C</td>
+              <td>8–16 días</td>
+              <td>Encina, castaño, rebollo bajo y jara</td>
+              <td><strong>50,0 % tras Transfer Learning</strong> (rescatado desde 0 % base; 100 % descarte tóxicas)</td>
+            </tr>
+            <tr>
+              <td><strong><em>B. reticulatus</em></strong></td>
+              <td>850–1.450 m</td>
+              <td>14,5–22,5 °C</td>
+              <td>8–16 días</td>
+              <td>Haya, castaño y rebollo fresco</td>
+              <td><strong>50,0 %</strong> Top-1 · <strong>50,0 %</strong> Top-3 (561 muestras base)</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </section>
+
+      <!-- 6. CONFUSIONES Y SEGURIDAD -->
+      <section id="confusiones">
+        <h2>6. Confusiones frecuentes y señales de descarte</h2>
+        <p>Antes de meter cualquier boletus en la cesta, comprueba siempre tres cosas: <strong>color de los poros</strong>, <strong>color del pie</strong> y <strong>reacción al corte</strong>. Ninguna de las 4 especies nobles de esta guía tiene poros rojos, ninguna azulea intensamente al corte y ninguna es amarga.</p>
+
+        <div class="sketch-wrap" style="margin:18px 0">
+          <svg viewBox="0 0 740 198" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- 1. Rubroboletus satanas -->
+            <g transform="translate(43, 10)">
+              <path d="M22 68 C24 34 52 18 82 18 C112 18 140 34 142 68 C118 76 46 76 22 68 Z" fill="#DEDBD2" stroke="#191918" stroke-width="1.8"/>
+              <path d="M36 72 C56 82 108 82 128 72" fill="#B44332" stroke="#B44332" stroke-width="4" stroke-linecap="round"/>
+              <path d="M62 78 C54 102 52 124 68 134 C78 140 88 140 98 134 C114 124 110 102 102 78" fill="#C94A38" opacity="0.45" stroke="#191918" stroke-width="1.8"/>
+              <text x="82" y="158" text-anchor="middle" font-size="11.5" font-weight="600" fill="#B44332">Rubroboletus satanas (Tóxico)</text>
+              <text x="82" y="174" text-anchor="middle" font-size="10" fill="#7A766E">Sombrero blanco-gris · poros rojos · azulea</text>
+            </g>
+            <!-- 2. Caloboletus calopus -->
+            <g transform="translate(288, 10)">
+              <path d="M26 68 C28 36 54 20 82 20 C110 20 136 36 138 68 C116 75 48 75 26 68 Z" fill="#B5AD99" stroke="#191918" stroke-width="1.8"/>
+              <path d="M38 72 C58 80 106 80 126 72" stroke="#D4B83F" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M66 77 C64 102 62 124 72 134 C78 139 86 139 92 134 C102 124 100 102 98 77" fill="#C94A38" opacity="0.55" stroke="#191918" stroke-width="1.8"/>
+              <text x="82" y="158" text-anchor="middle" font-size="11.5" font-weight="600" fill="#B44332">Caloboletus calopus (Amargo)</text>
+              <text x="82" y="174" text-anchor="middle" font-size="10" fill="#7A766E">Pie rojo carmín intenso · azulea · amargo</text>
+            </g>
+            <!-- 3. Tylopilus felleus -->
+            <g transform="translate(533, 10)">
+              <path d="M26 68 C28 36 54 20 82 20 C110 20 136 36 138 68 C116 75 48 75 26 68 Z" fill="#A6825A" opacity="0.65" stroke="#191918" stroke-width="1.8"/>
+              <path d="M38 72 C58 81 106 81 126 72" stroke="#D99BA8" stroke-width="4" stroke-linecap="round"/>
+              <path d="M68 77 C66 102 64 124 74 134 C80 138 86 138 92 134 C100 124 98 102 96 77" fill="#D5C2A5" stroke="#191918" stroke-width="1.8"/>
+              <path d="M70 86 L94 106 M70 104 L94 124 M94 86 L70 106 M94 104 L70 124" stroke="#3B2A22" stroke-width="1.2"/>
+              <text x="82" y="158" text-anchor="middle" font-size="11.5" font-weight="600" fill="#B44332">Tylopilus felleus (Incomestible)</text>
+              <text x="82" y="174" text-anchor="middle" font-size="10" fill="#7A766E">Poros rosados · red oscura · sabor hiel</text>
+            </g>
+          </svg>
+        </div>
+
+        <h3 style="margin-top:22px">Detección automática de especies peligrosas e incomestibles (Visión IA)</h3>
+        <p>Evaluamos localmente nuestro clasificador visual con IA sobre fotografías reales de estas tres especies no comestibles para medir tanto el acierto exacto como la <strong>tasa de descarte</strong> (porcentaje de fotos que nunca confunde con ningún boletus comestible):</p>
+        <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Especie de riesgo / descarte</th>
+              <th>Riesgo</th>
+              <th>Precisión Top-1 / Top-3</th>
+              <th>Confianza / Señal de alerta</th>
+              <th>Descarte frente a boletus comestibles</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><em>Rubroboletus satanas</em></strong></td>
+              <td>Tóxico</td>
+              <td><strong>100,0 %</strong> Top-1 · <strong>100 %</strong> Top-3</td>
+              <td><strong>99,8 %</strong> prob. media de especie y bandera tóxica</td>
+              <td><strong>100,0 % descartado</strong> (212 fotos base)</td>
+            </tr>
+            <tr>
+              <td><strong><em>Caloboletus calopus</em></strong></td>
+              <td>Amargo</td>
+              <td><strong>50,0 %</strong> Top-1 · <strong>50 %</strong> Top-3</td>
+              <td>Hasta 99,9–100 % en ejemplares claros (sin etiqueta tóxica en base)</td>
+              <td><strong>100,0 % descartado</strong> (479 fotos base)</td>
+            </tr>
+            <tr>
+              <td><strong><em>Tylopilus felleus</em></strong></td>
+              <td>Incomestible</td>
+              <td><strong>100,0 %</strong> Top-1 · <strong>100 %</strong> Top-3</td>
+              <td><strong>99,8 %</strong> prob. media de especie amarga</td>
+              <td><strong>100,0 % descartado</strong> (566 fotos base)</td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+
+        <div class="callout-danger">
+          <strong>Advertencia de seguridad:</strong> ninguna aplicación ni guía sustituye el criterio de un micólogo experto. Nunca consumas un ejemplar si no estás 100 % seguro de su especie.
+        </div>
+      </section>
+      </div><!-- /boletus group -->
+
+      <!-- ================================================================== -->
+      <!-- PARTE II: HOSPEDADORES IBÉRICOS CLAVE                              -->
+      <!-- ================================================================== -->
+      <div id="hospedadores" data-explorer-group="hospedadores">
+      <div class="part-banner hosts" style="margin-top:34px">
+        <div class="part-banner-kicker">Parte II · Botánica forestal y simbiosis ectomicorrícica</div>
+        <h2>Los seis hospedadores ibéricos clave de <em>Boletus</em></h2>
+        <p>Los boletus son hongos <strong>ectomicorrícicos obligados</strong>: no viven aislados en el suelo, sino unidos a las raíces vivas de árboles y arbustos específicos que les ceden azúcares a cambio de agua y minerales. Identificar correctamente estos seis hospedadores te permite leer el monte en segundos y entender por qué <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, marca unas laderas y descarta otras.</p>
+      </div>
+
+      <!-- 7. PINO SILVESTRE -->
+      <section id="pino-silvestre">
+        <h2>7. Pino silvestre — <em>Pinus sylvestris</em> (pino albar / de Valsaín)</h2>
+        <p>El gran protagonista de la alta montaña ibérica (Guadarrama, Soria, Gredos, Pirineos). Forma masas frescas y ácidas donde prosperan <em>Boletus pinophilus</em> y <em>Boletus edulis</em> bajo colchones de pinocha y musgo.</p>
+
+        <div class="species-plate">
+          <div class="plate-grid">
+            <div class="sketch-wrap">
+              <svg viewBox="0 0 395 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Tree silhouette: tall straight trunk + flat-topped umbrella crown -->
+                <!-- Upper salmon-orange bark wash -->
+                <path d="M89 66 L96 66 L98 122 L87 122 Z" fill="#C96442" opacity="0.58"/>
+                <!-- Lower dark fissured bark wash -->
+                <path d="M87 122 L98 122 L102 192 L83 192 Z" fill="#5A4638" opacity="0.52"/>
+                <!-- Umbrella pine foliage washes -->
+                <path d="M40 76 C36 52 58 34 92 32 C126 32 148 48 144 74 C132 86 112 84 92 84 C70 84 48 88 40 76 Z" fill="#3B5B46" opacity="0.44"/>
+                <path d="M56 54 C64 36 86 24 108 30 C128 36 138 52 128 66 C108 72 74 72 56 54 Z" fill="#3B5B46" opacity="0.34"/>
+                <!-- Ink outlines -->
+                <path d="M83 192 L88 122 L89 72 M102 192 L97 122 L96 72" stroke="#191918" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M90 104 L68 82 M95 96 L118 78 M92 82 L78 66 M94 82 L110 66" stroke="#191918" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M39 76 C34 52 57 32 92 30 C126 30 149 48 145 73 C134 86 114 85 93 84 C71 84 48 88 39 76 Z" stroke="#191918" stroke-width="1.9" stroke-linecap="round"/>
+                <!-- Lower bark plates texture -->
+                <path d="M88 134 L88 156 M94 140 L95 168 M91 162 L90 185 M97 156 L98 182" stroke="#2D241E" stroke-width="1" opacity="0.7"/>
+                <!-- Inset: paired twisted needles + small cone -->
+                <circle cx="164" cy="148" r="32" fill="#FAF9F5" stroke="#E5E1D6" stroke-width="1.3"/>
+                <path d="M150 166 L156 154 M156 154 L144 130 M156 154 L161 128 M156 154 L174 134 M156 154 L181 144" stroke="#3B5B46" stroke-width="1.6" stroke-linecap="round"/>
+                <ellipse cx="174" cy="158" rx="7" ry="10" transform="rotate(24 174 158)" fill="#9E6A43" opacity="0.55" stroke="#191918" stroke-width="1.4"/>
+                <path d="M170 153 L178 156 M169 158 L177 162" stroke="#5A4231" stroke-width="0.9"/>
+                <!-- Ground shadow -->
+                <path d="M62 194 Q92 190 124 194" stroke="#7A766E" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+                <!-- Botanical callouts -->
+                <line x1="138" y1="54" x2="220" y2="38" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="138" cy="54" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="36" font-size="10.5" font-weight="600" fill="#191918">Copa azulada irregular</text>
+                <text x="225" y="49" font-size="9.5" fill="#7A766E">abierta en ejemplares maduros</text>
+
+                <line x1="97" y1="92" x2="220" y2="82" stroke="#C96442" stroke-width="1"/>
+                <circle cx="97" cy="92" r="2.5" fill="#C96442"/>
+                <text x="225" y="80" font-size="10.5" font-weight="600" fill="#191918">Corteza asalmonada alta</text>
+                <text x="225" y="93" font-size="9.5" fill="#7A766E">laminada en tercio superior</text>
+
+                <line x1="176" y1="136" x2="220" y2="128" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="176" cy="136" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="126" font-size="10.5" font-weight="600" fill="#191918">Acículas cortas en pares</text>
+                <text x="225" y="139" font-size="9.5" fill="#7A766E">3–7 cm, retorcidas, verde-azul</text>
+
+                <line x1="181" y1="162" x2="220" y2="174" stroke="#C96442" stroke-width="1"/>
+                <circle cx="181" cy="162" r="2.5" fill="#C96442"/>
+                <text x="225" y="172" font-size="10.5" font-weight="600" fill="#191918">Piñas pequeñas (3–6 cm)</text>
+                <text x="225" y="185" font-size="9.5" fill="#7A766E">tronco pardo agrietado en base</text>
+              </svg>
+            </div>
+            <div>
+              <div class="photo-strip">
+                <a href="https://commons.wikimedia.org/wiki/File:Pinus_sylvestris_bark.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pinus_sylvestris_bark.jpg?width=360" alt="Corteza asalmonada superior de Pinus sylvestris" referrerpolicy="no-referrer" loading="lazy"/>
+                  Corteza asalmonada en altura
+                </a>
+                <a href="https://commons.wikimedia.org/wiki/File:Pinus_sylvestris_2026_G1.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Pinus_sylvestris_2026_G1.jpg?width=360" alt="Acículas en pares y piña de pino silvestre" referrerpolicy="no-referrer" loading="lazy"/>
+                  Acículas cortas en pares y piña
+                </a>
+              </div>
+              <ul class="host-id-list">
+                <li><strong>Rasgo inconfundible:</strong> levanta la vista; la parte alta del tronco y ramas gruesas se descaman en finas láminas <strong>naranja-asalmonado</strong>, rasgo único entre los pinos ibéricos de montaña.</li>
+                <li><strong>Hoja y piña:</strong> acículas agrupadas de <strong>2 en 2</strong>, cortas (3–7 cm), algo retorcidas y de tono verde glauco; piñas pequeñas y ovoides (3–6 cm), nunca enormes como las del pino resinero (<em>P. pinaster</em>).</li>
+                <li><strong>Dónde buscar bajo él:</strong> laderas norte/noroeste con musgo, helecho o pinocha aireada y claros soleados al final del otoño.</li>
+              </ul>
+              <div class="sp-params">
+                <span class="sp-tag">1.100–2.000 m</span>
+                <span class="sp-tag">Suelos silíceos ácidos</span>
+                <span class="sp-tag">Perennifolio · Conífera</span>
+                <span class="sp-tag boletus-link">Boletus pinophilus · B. edulis</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. ROBLE MELOJO -->
+      <section id="roble-melojo">
+        <h2>8. Roble melojo / rebollo — <em>Quercus pyrenaica</em></h2>
+        <p>El gran bosque caducifolio de la media montaña silícea del Sistema Central y la mitad oeste peninsular. Sus rebollares frescos y ecotonos con pinar son cuna predilecta de <em>Boletus edulis</em> y <em>B. reticulatus</em>.</p>
+
+        <div class="species-plate">
+          <div class="plate-grid">
+            <div class="sketch-wrap">
+              <svg viewBox="0 0 395 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Broad gnarled oak silhouette -->
+                <path d="M78 192 C82 160 82 136 80 112 L97 112 C95 138 97 162 103 192 Z" fill="#6E5A49" opacity="0.52"/>
+                <path d="M32 96 C26 68 46 42 74 36 C90 26 118 28 132 44 C150 56 154 84 138 102 C122 114 104 114 88 112 C64 116 40 112 32 96 Z" fill="#6D7A48" opacity="0.38"/>
+                <path d="M48 84 C52 58 76 44 106 46 C128 50 138 72 126 92 C106 102 68 100 48 84 Z" fill="#9E7342" opacity="0.22"/>
+                <!-- Trunk & gnarled branches -->
+                <path d="M78 192 C82 162 82 134 80 108 M103 192 C97 162 96 134 97 108" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <path d="M84 114 L56 88 M94 112 L120 86 M88 104 L88 74" stroke="#191918" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M32 96 C26 68 46 42 74 36 C90 26 118 28 132 44 C150 56 154 84 138 102 C122 114 104 114 88 112 C64 116 40 112 32 96 Z" stroke="#191918" stroke-width="1.9" stroke-linecap="round"/>
+                <!-- Inset: deeply lobed velvety melojo leaf + acorn -->
+                <circle cx="164" cy="148" r="32" fill="#FAF9F5" stroke="#E5E1D6" stroke-width="1.3"/>
+                <path d="M158 172 L158 164 C146 162 142 154 148 148 C139 144 140 134 150 134 C146 125 154 120 158 124 C162 120 170 125 166 134 C176 134 177 144 168 148 C174 154 170 162 158 164 Z" fill="#6D7A48" opacity="0.45" stroke="#191918" stroke-width="1.5" stroke-linejoin="round"/>
+                <path d="M158 166 L158 127 M158 152 L149 149 M158 142 L148 136 M158 152 L167 149 M158 142 L168 136" stroke="#3B5B46" stroke-width="0.9"/>
+                <!-- Tiny acorn -->
+                <path d="M174 156 C174 150 184 150 184 156 Z" fill="#7A6550" stroke="#191918" stroke-width="1.1"/>
+                <path d="M175 156 C175 164 178 167 179 167 C180 167 183 164 183 156 Z" fill="#C9A276" stroke="#191918" stroke-width="1.1"/>
+                <path d="M62 194 Q90 190 122 194" stroke="#7A766E" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+                <!-- Callouts -->
+                <line x1="138" y1="54" x2="220" y2="38" stroke="#C96442" stroke-width="1"/>
+                <circle cx="138" cy="54" r="2.5" fill="#C96442"/>
+                <text x="225" y="36" font-size="10.5" font-weight="600" fill="#191918">Follaje marcescente</text>
+                <text x="225" y="49" font-size="9.5" fill="#7A766E">retiene hojas secas en invierno</text>
+
+                <line x1="98" y1="142" x2="220" y2="82" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="98" cy="142" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="80" font-size="10.5" font-weight="600" fill="#191918">Tronco gris pardusco</text>
+                <text x="225" y="93" font-size="9.5" fill="#7A766E">agrietado y con rebrotes</text>
+
+                <line x1="170" y1="134" x2="220" y2="128" stroke="#C96442" stroke-width="1"/>
+                <circle cx="170" cy="134" r="2.5" fill="#C96442"/>
+                <text x="225" y="126" font-size="10.5" font-weight="600" fill="#191918">Hojas muy lobuladas</text>
+                <text x="225" y="139" font-size="9.5" fill="#7A766E">senos profundos casi al nervio</text>
+
+                <line x1="176" y1="160" x2="220" y2="174" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="176" cy="160" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="172" font-size="10.5" font-weight="600" fill="#191918">Envés aterciopelado</text>
+                <text x="225" y="185" font-size="9.5" fill="#7A766E">pelitos estrellados blanquecinos</text>
+              </svg>
+            </div>
+            <div>
+              <div class="photo-strip">
+                <a href="https://commons.wikimedia.org/wiki/File:Quercus_pyrenaica_20190708a.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Quercus_pyrenaica_20190708a.jpg?width=360" alt="Porte y copa de Quercus pyrenaica" referrerpolicy="no-referrer" loading="lazy"/>
+                  Porte de rebollo en media montaña
+                </a>
+                <a href="https://commons.wikimedia.org/wiki/File:Quercus_Pyrenaica_AcornandLeaves2_SierraMadrona.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Quercus_Pyrenaica_AcornandLeaves2_SierraMadrona.jpg?width=360" alt="Hojas lobuladas y bellotas de Quercus pyrenaica" referrerpolicy="no-referrer" loading="lazy"/>
+                  Hojas profundamente hendidas y bellotas
+                </a>
+              </div>
+              <ul class="host-id-list">
+                <li><strong>Prueba al tacto (clave):</strong> da la vuelta a la hoja; el envés es <strong>suave, grisáceo y aterciopelado</strong> por una densa pilosidad, a diferencia del roble albar (<em>Q. petraea</em>) o el quejigo (<em>Q. faginea</em>).</li>
+                <li><strong>Silueta de hoja:</strong> grandes lóbulos muy profundos e irregulares que casi alcanzan el nervio central; en otoño se tornan pardo-cobrizas y muchas permanecen colgadas en las ramas hasta primavera (marcescencia).</li>
+                <li><strong>Dónde buscar bajo él:</strong> vaguadas frescas con hojarasca esponjosa y bordes donde el rebollar se mezcla con pino silvestre.</li>
+              </ul>
+              <div class="sp-params">
+                <span class="sp-tag">800–1.550 m</span>
+                <span class="sp-tag">Granitos, gneis y pizarras</span>
+                <span class="sp-tag">Marcescente · Fagácea</span>
+                <span class="sp-tag boletus-link">B. edulis · B. reticulatus · B. aereus</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. HAYA -->
+      <section id="haya">
+        <h2>9. Haya — <em>Fagus sylvatica</em></h2>
+        <p>Árbol majestuoso de umbrías húmedas y nieblas frecuentes (Cordillera Cantábrica, Navarra, Rioja, Pirineos y relictos del Sistema Central). Su dosel denso mantiene una humedad constante muy apreciada por <em>B. edulis</em> y <em>B. reticulatus</em>.</p>
+
+        <div class="species-plate">
+          <div class="plate-grid">
+            <div class="sketch-wrap">
+              <svg viewBox="0 0 395 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Smooth columnar silver-grey beech trunk + wide layered dome -->
+                <path d="M84 192 L86 98 L98 98 L100 192 Z" fill="#A6A39B" opacity="0.58"/>
+                <path d="M26 104 C26 62 52 28 92 26 C132 26 156 58 156 102 C136 116 114 114 92 114 C68 114 44 116 26 104 Z" fill="#4C6B49" opacity="0.38"/>
+                <path d="M40 84 C48 52 72 36 104 38 C132 42 146 68 136 92 C112 100 66 100 40 84 Z" fill="#C97B3A" opacity="0.18"/>
+                <!-- Smooth trunk & horizontal lenticels -->
+                <path d="M83 192 L86 102 M101 192 L98 102" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <path d="M87 132 L96 132 M87 154 L97 154 M86 174 L95 174" stroke="#6E6B64" stroke-width="1" opacity="0.75"/>
+                <path d="M88 106 L64 82 M96 106 L120 82" stroke="#191918" stroke-width="1.5" stroke-linecap="round"/>
+                <path d="M26 104 C26 62 52 28 92 26 C132 26 156 58 156 102 C136 116 114 114 92 114 C68 114 44 116 26 104 Z" stroke="#191918" stroke-width="1.9" stroke-linecap="round"/>
+                <!-- Inset: wavy oval beech leaf with parallel veins + beechnut cupule -->
+                <circle cx="164" cy="148" r="32" fill="#FAF9F5" stroke="#E5E1D6" stroke-width="1.3"/>
+                <path d="M158 171 L158 164 C146 158 144 142 151 132 C154 127 158 124 158 124 C158 124 162 127 165 132 C172 142 170 158 158 164 Z" fill="#4C6B49" opacity="0.45" stroke="#191918" stroke-width="1.5"/>
+                <path d="M158 164 L158 126 M158 156 L149 149 M158 148 L148 141 M158 140 L151 134 M158 156 L167 149 M158 148 L168 141 M158 140 L165 134" stroke="#2D442B" stroke-width="0.9"/>
+                <!-- Spiny hayuco cupule -->
+                <path d="M173 160 C172 152 184 152 183 160 C181 165 175 165 173 160 Z" fill="#9E6A43" opacity="0.6" stroke="#191918" stroke-width="1.2"/>
+                <path d="M172 156 L169 154 M175 153 L174 149 M181 153 L183 149 M184 157 L187 155" stroke="#5A4231" stroke-width="0.9"/>
+                <path d="M62 194 Q92 190 124 194" stroke="#7A766E" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+                <!-- Callouts -->
+                <line x1="142" y1="54" x2="220" y2="38" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="142" cy="54" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="36" font-size="10.5" font-weight="600" fill="#191918">Copa densa y sombría</text>
+                <text x="225" y="49" font-size="9.5" fill="#7A766E">suelo limpio con alfombra cobriza</text>
+
+                <line x1="99" y1="142" x2="220" y2="82" stroke="#C96442" stroke-width="1"/>
+                <circle cx="99" cy="142" r="2.5" fill="#C96442"/>
+                <text x="225" y="80" font-size="10.5" font-weight="600" fill="#191918">Tronco liso gris plateado</text>
+                <text x="225" y="93" font-size="9.5" fill="#7A766E">corteza sin grietas («piel de elefante»)</text>
+
+                <line x1="168" y1="136" x2="220" y2="128" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="168" cy="136" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="126" font-size="10.5" font-weight="600" fill="#191918">Hoja ovalada ondulada</text>
+                <text x="225" y="139" font-size="9.5" fill="#7A766E">nervios paralelos y borde ciliado</text>
+
+                <line x1="181" y1="160" x2="220" y2="174" stroke="#C96442" stroke-width="1"/>
+                <circle cx="181" cy="160" r="2.5" fill="#C96442"/>
+                <text x="225" y="172" font-size="10.5" font-weight="600" fill="#191918">Hayucos en cúpula blanda</text>
+                <text x="225" y="185" font-size="9.5" fill="#7A766E">yemas largas y puntiagudas</text>
+              </svg>
+            </div>
+            <div>
+              <div class="photo-strip">
+                <a href="https://commons.wikimedia.org/wiki/File:Fagus_sylvatica_bark.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Fagus_sylvatica_bark.jpg?width=360" alt="Corteza lisa gris plateada de Fagus sylvatica" referrerpolicy="no-referrer" loading="lazy"/>
+                  Tronco liso gris plateado típico
+                </a>
+                <a href="https://commons.wikimedia.org/wiki/File:Fagus_sylvatica_leaf_001.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Fagus_sylvatica_leaf_001.jpg?width=360" alt="Hoja ovalada ondulada de haya" referrerpolicy="no-referrer" loading="lazy"/>
+                  Hoja ovalada de nervios paralelos
+                </a>
+              </div>
+              <ul class="host-id-list">
+                <li><strong>Rasgo en 2 segundos:</strong> es el árbol de <strong>tronco más liso y gris ceniza</strong> del bosque ibérico, incluso en ejemplares centenarios; jamás forma cortezas gruesas y agrietadas como el roble o el castaño.</li>
+                <li><strong>Hoja y yemas:</strong> hoja elíptica de <strong>borde levemente ondulado</strong> (no aserrado agresivo) con 5–8 pares de nervios muy rectos y paralelos; yemas invernales largas, finas y en forma de huso.</li>
+                <li><strong>Aviso legal importante:</strong> en Madrid (Hayedo de Montejo) la recolección está <strong>estrictamente prohibida</strong>; disfruta los hayedos autorizados y cotos regulados del norte peninsular.</li>
+              </ul>
+              <div class="sp-params">
+                <span class="sp-tag">800–1.700 m</span>
+                <span class="sp-tag">Umbrías frescas y húmedas</span>
+                <span class="sp-tag">Caducifolio · Fagácea</span>
+                <span class="sp-tag boletus-link">B. edulis · B. reticulatus</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10. CASTAÑO -->
+      <section id="castano">
+        <h2>10. Castaño — <em>Castanea sativa</em></h2>
+        <p>Árbol vigoroso de suelos silíceos profundos y frescos (Rozas de Puerto Real, Valle del Tiétar, Bierzo, Galicia, Sierra de Aracena). Sus castañares dan excelentes brotes de <em>B. aereus</em>, <em>B. reticulatus</em> y <em>B. edulis</em>.</p>
+
+        <div class="species-plate">
+          <div class="plate-grid">
+            <div class="sketch-wrap">
+              <svg viewBox="0 0 395 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Broad stately chestnut tree with thick spirally fissured trunk -->
+                <path d="M74 192 C79 162 80 134 79 108 L102 108 C100 134 102 162 108 192 Z" fill="#6B5340" opacity="0.54"/>
+                <path d="M24 98 C20 62 46 30 90 28 C134 28 160 58 156 96 C144 114 118 116 92 114 C64 116 34 114 24 98 Z" fill="#3B5B46" opacity="0.40"/>
+                <!-- Spiral bark grooves -->
+                <path d="M74 192 C79 162 80 134 79 108 M108 192 C102 162 100 134 102 108" stroke="#191918" stroke-width="2.1" stroke-linecap="round"/>
+                <path d="M84 118 C88 142 93 166 98 188 M81 142 C85 162 89 178 92 190 M94 116 C97 136 100 156 104 176" stroke="#3B2A22" stroke-width="1.1" opacity="0.72"/>
+                <path d="M84 112 L54 84 M98 110 L126 84" stroke="#191918" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M24 98 C20 62 46 30 90 28 C134 28 160 58 156 96 C144 114 118 116 92 114 C64 116 34 114 24 98 Z" stroke="#191918" stroke-width="1.9" stroke-linecap="round"/>
+                <!-- Inset: long lanceolate serrated leaf + spiny bur -->
+                <circle cx="164" cy="148" r="32" fill="#FAF9F5" stroke="#E5E1D6" stroke-width="1.3"/>
+                <path d="M140 166 L146 160 L147 154 L152 152 L152 146 L158 144 L158 138 L164 136 L166 130 L174 126 L171 134 L175 138 L168 142 L171 147 L164 150 L166 155 L158 157 L157 162 L146 160 Z" fill="#4C6B49" opacity="0.48" stroke="#191918" stroke-width="1.3" stroke-linejoin="round"/>
+                <path d="M141 165 L172 128" stroke="#2D442B" stroke-width="1"/>
+                <!-- Spiny bur -->
+                <circle cx="176" cy="161" r="8" fill="#8C7A3E" opacity="0.55" stroke="#191918" stroke-width="1.2"/>
+                <path d="M176 150 L176 153 M176 169 L176 172 M165 161 L168 161 M184 161 L187 161 M169 154 L171 156 M181 166 L183 168 M183 154 L181 156 M171 166 L169 168" stroke="#3B2A22" stroke-width="1"/>
+                <path d="M58 194 Q90 190 124 194" stroke="#7A766E" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+                <!-- Callouts -->
+                <line x1="142" y1="54" x2="220" y2="38" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="142" cy="54" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="36" font-size="10.5" font-weight="600" fill="#191918">Copa amplia y luminosa</text>
+                <text x="225" y="49" font-size="9.5" fill="#7A766E">hojas grandes colgantes</text>
+
+                <line x1="101" y1="142" x2="220" y2="82" stroke="#C96442" stroke-width="1"/>
+                <circle cx="101" cy="142" r="2.5" fill="#C96442"/>
+                <text x="225" y="80" font-size="10.5" font-weight="600" fill="#191918">Surcos en espiral</text>
+                <text x="225" y="93" font-size="9.5" fill="#7A766E">corteza gruesa pardo-grisácea</text>
+
+                <line x1="172" y1="130" x2="220" y2="128" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="172" cy="130" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="126" font-size="10.5" font-weight="600" fill="#191918">Hoja larga aserrada</text>
+                <text x="225" y="139" font-size="9.5" fill="#7A766E">12–25 cm con dientes en aguja</text>
+
+                <line x1="184" y1="162" x2="220" y2="174" stroke="#C96442" stroke-width="1"/>
+                <circle cx="184" cy="162" r="2.5" fill="#C96442"/>
+                <text x="225" y="172" font-size="10.5" font-weight="600" fill="#191918">Erizos muy espinosos</text>
+                <text x="225" y="185" font-size="9.5" fill="#7A766E">alfombra de cáscaras en otoño</text>
+              </svg>
+            </div>
+            <div>
+              <div class="photo-strip">
+                <a href="https://commons.wikimedia.org/wiki/File:Castanea_sativa_or_sweet_chestnut.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Castanea_sativa_or_sweet_chestnut.jpg?width=360" alt="Castaño Castanea sativa con frutos" referrerpolicy="no-referrer" loading="lazy"/>
+                  Follaje denso y erizos de castaña
+                </a>
+                <a href="https://commons.wikimedia.org/wiki/File:Leaf_of_Castanea_sativa.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Leaf_of_Castanea_sativa.jpg?width=360" alt="Hoja lanceolada aserrada de Castanea sativa" referrerpolicy="no-referrer" loading="lazy"/>
+                  Hoja larga con dientes regulares
+                </a>
+              </div>
+              <ul class="host-id-list">
+                <li><strong>Hoja inconfundible:</strong> muy grande (12–25 cm), alargada en punta de lanza, brillante y con <strong>dientes de sierra muy regulares rematados en fina punta</strong> (a diferencia de los lóbulos redondeados del roble).</li>
+                <li><strong>Corteza y suelo:</strong> troncos robustos con <strong>grietas profundas que giran en espiral</strong>; en otoño el suelo aparece salpicado de erizos punzantes abiertos.</li>
+                <li><strong>Dónde buscar bajo él:</strong> laderas frescas pero templadas de suelos silíceos (nunca calizos), revisando taludes y ribazos despejados donde despunta <em>Boletus aereus</em>.</li>
+              </ul>
+              <div class="sp-params">
+                <span class="sp-tag">500–1.300 m</span>
+                <span class="sp-tag">Silíceo profundo y fresco</span>
+                <span class="sp-tag">Caducifolio · Fagácea</span>
+                <span class="sp-tag boletus-link">B. aereus · B. reticulatus · B. edulis</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11. ENCINA -->
+      <section id="encina">
+        <h2>11. Encina — <em>Quercus ilex</em> subsp. <em>ballota</em> (carrasca)</h2>
+        <p>El emblema del bosque mediterráneo ibérico (Sierra Oeste, Montes de Toledo, Extremadura, dehesas silíceas). En encinares sobre suelos ácidos o arenosos tras tormentas templadas fructifica el apreciado <em>Boletus aereus</em>.</p>
+
+        <div class="species-plate">
+          <div class="plate-grid">
+            <div class="sketch-wrap">
+              <svg viewBox="0 0 395 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Dense rounded evergreen Mediterranean holm oak -->
+                <path d="M81 192 C84 166 85 144 83 122 L99 122 C97 144 98 166 102 192 Z" fill="#544940" opacity="0.60"/>
+                <path d="M28 112 C24 78 46 46 90 42 C134 42 158 72 154 110 C142 126 116 126 91 126 C64 126 38 126 28 112 Z" fill="#2F4938" opacity="0.50"/>
+                <path d="M46 96 C50 68 74 56 104 58 C128 62 138 82 130 104 C108 112 68 112 46 96 Z" fill="#3B5B46" opacity="0.35"/>
+                <path d="M81 192 C84 166 85 144 83 122 M102 192 C98 166 97 144 99 122" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <!-- Checkered dark bark -->
+                <path d="M86 134 L86 184 M93 130 L93 186 M84 146 L98 146 M84 164 L99 164" stroke="#2D241E" stroke-width="0.9" opacity="0.65"/>
+                <path d="M28 112 C24 78 46 46 90 42 C134 42 158 72 154 110 C142 126 116 126 91 126 C64 126 38 126 28 112 Z" stroke="#191918" stroke-width="2" stroke-linecap="round"/>
+                <!-- Inset: small leathery dark/pale-underside holm oak leaves + acorn -->
+                <circle cx="164" cy="148" r="32" fill="#FAF9F5" stroke="#E5E1D6" stroke-width="1.3"/>
+                <!-- Dark upper leaf -->
+                <path d="M150 164 C144 156 144 140 152 132 C158 138 161 154 150 164 Z" fill="#2F4938" opacity="0.68" stroke="#191918" stroke-width="1.4"/>
+                <!-- Pale grey-white underside leaf -->
+                <path d="M161 158 C162 146 169 135 177 134 C178 145 172 156 161 158 Z" fill="#D5D8D0" stroke="#191918" stroke-width="1.4"/>
+                <!-- Acorn with tight scaly cup -->
+                <path d="M169 163 C169 156 181 156 181 163 Z" fill="#6E5F4E" stroke="#191918" stroke-width="1.2"/>
+                <path d="M170 163 C170 171 174 175 175 175 C176 175 180 171 180 163 Z" fill="#9E6A43" opacity="0.75" stroke="#191918" stroke-width="1.2"/>
+                <path d="M62 194 Q91 190 124 194" stroke="#7A766E" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+                <!-- Callouts -->
+                <line x1="142" y1="62" x2="220" y2="38" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="142" cy="62" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="36" font-size="10.5" font-weight="600" fill="#191918">Copa globosa perenne</text>
+                <text x="225" y="49" font-size="9.5" fill="#7A766E">verde oscuro todo el año</text>
+
+                <line x1="100" y1="150" x2="220" y2="82" stroke="#C96442" stroke-width="1"/>
+                <circle cx="100" cy="150" r="2.5" fill="#C96442"/>
+                <text x="225" y="80" font-size="10.5" font-weight="600" fill="#191918">Corteza oscura cuarteada</text>
+                <text x="225" y="93" font-size="9.5" fill="#7A766E">en placas pequeñas (sin corcho)</text>
+
+                <line x1="176" y1="138" x2="220" y2="128" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="176" cy="138" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="126" font-size="10.5" font-weight="600" fill="#191918">Hoja dura bicolor</text>
+                <text x="225" y="139" font-size="9.5" fill="#7A766E">haz oscuro, envés gris blanquecino</text>
+
+                <line x1="180" y1="168" x2="220" y2="174" stroke="#C96442" stroke-width="1"/>
+                <circle cx="180" cy="168" r="2.5" fill="#C96442"/>
+                <text x="225" y="172" font-size="10.5" font-weight="600" fill="#191918">Bellota de cúpula lisa</text>
+                <text x="225" y="185" font-size="9.5" fill="#7A766E">escamas muy apretadas</text>
+              </svg>
+            </div>
+            <div>
+              <div class="photo-strip">
+                <a href="https://commons.wikimedia.org/wiki/File:Quercus_ilex.002_-_Monfrague.JPG" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Quercus_ilex.002_-_Monfrague.JPG?width=360" alt="Encina ibérica Quercus ilex en Monfragüe" referrerpolicy="no-referrer" loading="lazy"/>
+                  Copa densa y perenne en dehesa
+                </a>
+                <a href="https://commons.wikimedia.org/wiki/File:Hojas_de_Quercus_ilex_subsp._ilex.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Hojas_de_Quercus_ilex_subsp._ilex.jpg?width=360" alt="Hojas coriáceas de Quercus ilex" referrerpolicy="no-referrer" loading="lazy"/>
+                  Hoja dura haz verde / envés gris
+                </a>
+              </div>
+              <ul class="host-id-list">
+                <li><strong>Hoja coriácea bicolor:</strong> pequeña (3–6 cm), dura como el cuero, <strong>verde oscuro por arriba y gris-blanquecino mate por debajo</strong>; las ramas bajas y brotes jóvenes suelen llevar espinitas en el borde.</li>
+                <li><strong>Cómo distinguirla del alcornoque:</strong> la corteza de la encina es fina, oscura y cuarteada en cuadraditos, nunca corchosa ni rojiza al descorchar (el alcornoque también micorriza bien con <em>B. aereus</em>).</li>
+                <li><strong>Clave del suelo:</strong> prioriza encinares sobre <strong>arenas graníticas o pizarras ácidas</strong> (como Sierra Oeste); en encinares calizos puros los boletus nobles escasean.</li>
+              </ul>
+              <div class="sp-params">
+                <span class="sp-tag">400–1.200 m</span>
+                <span class="sp-tag">Preferir sustrato silíceo</span>
+                <span class="sp-tag">Perennifolio · Fagácea</span>
+                <span class="sp-tag boletus-link">Boletus aereus · B. reticulatus</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 12. JARA PRINGOSA -->
+      <section id="jara-pringosa">
+        <h2>12. Jara pringosa — <em>Cistus ladanifer</em></h2>
+        <p>El gran secreto de la micología ibérica: un <strong>arbusto</strong> mediterráneo de suelos estrictamente ácidos y silíceos capaz de sostener abundantísimas brotaciones de <em>Boletus edulis</em> y <em>B. aereus</em> incluso sin árboles alrededor.</p>
+
+        <div class="species-plate">
+          <div class="plate-grid">
+            <div class="sketch-wrap">
+              <svg viewBox="0 0 395 220" width="100%" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Multi-stemmed Mediterranean cistus shrub silhouette -->
+                <path d="M36 168 C30 132 48 92 92 84 C134 86 154 124 146 168 C126 178 58 178 36 168 Z" fill="#435E45" opacity="0.34"/>
+                <!-- Woody reddish-brown multi stems -->
+                <path d="M90 192 L82 142 L64 114 M92 192 L92 132 L92 96 M94 192 L106 144 L124 116 M86 164 L54 138 M98 160 L132 142" stroke="#5A3E2E" stroke-width="2" stroke-linecap="round"/>
+                <!-- Narrow sticky lanceolate leaf clusters -->
+                <path d="M64 114 L52 104 M64 114 L74 102 M92 96 L82 82 M92 96 L102 82 M124 116 L116 102 M124 116 L136 108 M54 138 L42 130 M132 142 L144 134" stroke="#2F4938" stroke-width="2.2" stroke-linecap="round"/>
+                <!-- Iconic white 5-petal flowers with crimson spots on shrub -->
+                <g transform="translate(64,104)">
+                  <circle cx="0" cy="0" r="8.5" fill="#FFFFFF" stroke="#191918" stroke-width="1.2"/>
+                  <circle cx="0" cy="-3.2" r="1.4" fill="#8C2636"/>
+                  <circle cx="3" cy="-1" r="1.4" fill="#8C2636"/>
+                  <circle cx="1.9" cy="2.6" r="1.4" fill="#8C2636"/>
+                  <circle cx="-1.9" cy="2.6" r="1.4" fill="#8C2636"/>
+                  <circle cx="-3" cy="-1" r="1.4" fill="#8C2636"/>
+                  <circle cx="0" cy="0" r="1.8" fill="#E3B23C"/>
+                </g>
+                <g transform="translate(114,108)">
+                  <circle cx="0" cy="0" r="7" fill="#FFFFFF" stroke="#191918" stroke-width="1.1"/>
+                  <circle cx="0" cy="-2.5" r="1.1" fill="#8C2636"/>
+                  <circle cx="2.4" cy="0.5" r="1.1" fill="#8C2636"/>
+                  <circle cx="-2.4" cy="0.5" r="1.1" fill="#8C2636"/>
+                  <circle cx="0" cy="0" r="1.5" fill="#E3B23C"/>
+                </g>
+                <!-- Inset: close-up sticky narrow leaf + 5-petal spotted flower + autumn woody capsule -->
+                <circle cx="164" cy="148" r="32" fill="#FAF9F5" stroke="#E5E1D6" stroke-width="1.3"/>
+                <path d="M142 164 C146 150 154 136 163 128 C161 140 153 154 142 164 Z" fill="#3B5B46" opacity="0.62" stroke="#191918" stroke-width="1.3"/>
+                <path d="M158 144 C164 134 173 127 181 124 C177 134 169 142 158 144 Z" fill="#3B5B46" opacity="0.52" stroke="#191918" stroke-width="1.3"/>
+                <!-- Close-up spotted flower -->
+                <g transform="translate(173,157)">
+                  <circle cx="0" cy="0" r="10.5" fill="#FFFFFF" stroke="#191918" stroke-width="1.3"/>
+                  <circle cx="0" cy="-4" r="1.8" fill="#8C2636"/>
+                  <circle cx="3.8" cy="-1.2" r="1.8" fill="#8C2636"/>
+                  <circle cx="2.4" cy="3.2" r="1.8" fill="#8C2636"/>
+                  <circle cx="-2.4" cy="3.2" r="1.8" fill="#8C2636"/>
+                  <circle cx="-3.8" cy="-1.2" r="1.8" fill="#8C2636"/>
+                  <circle cx="0" cy="0" r="2.4" fill="#E3B23C"/>
+                </g>
+                <path d="M56 194 Q92 190 128 194" stroke="#7A766E" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+                <!-- Callouts -->
+                <line x1="120" y1="104" x2="220" y2="38" stroke="#C96442" stroke-width="1"/>
+                <circle cx="120" cy="104" r="2.5" fill="#C96442"/>
+                <text x="225" y="36" font-size="10.5" font-weight="600" fill="#191918">Arbusto de 1 a 2,5 m</text>
+                <text x="225" y="49" font-size="9.5" fill="#7A766E">tallos rojizos y ramas pegajosas</text>
+
+                <line x1="176" y1="127" x2="220" y2="82" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="176" cy="127" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="80" font-size="10.5" font-weight="600" fill="#191918">Hoja estrecha brillante</text>
+                <text x="225" y="93" font-size="9.5" fill="#7A766E">resina aromática (ládano)</text>
+
+                <line x1="183" y1="156" x2="220" y2="132" stroke="#C96442" stroke-width="1"/>
+                <circle cx="183" cy="156" r="2.5" fill="#C96442"/>
+                <text x="225" y="130" font-size="10.5" font-weight="600" fill="#191918">Flor blanca con 5 manchas</text>
+                <text x="225" y="143" font-size="9.5" fill="#7A766E">púrpura (cápsula seca en otoño)</text>
+
+                <line x1="94" y1="184" x2="220" y2="176" stroke="#3B5B46" stroke-width="1"/>
+                <circle cx="94" cy="184" r="2.5" fill="#3B5B46"/>
+                <text x="225" y="174" font-size="10.5" font-weight="600" fill="#191918">Indicador de suelo ácido</text>
+                <text x="225" y="187" font-size="9.5" fill="#7A766E">micorriza directo bajo la mata</text>
+              </svg>
+            </div>
+            <div>
+              <div class="photo-strip">
+                <a href="https://commons.wikimedia.org/wiki/File:Aracena_-_Cistus_ladanifer_01.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Aracena_-_Cistus_ladanifer_01.jpg?width=360" alt="Matorral de jara pringosa Cistus ladanifer en España" referrerpolicy="no-referrer" loading="lazy"/>
+                  Jaral ibérico en suelo silíceo
+                </a>
+                <a href="https://commons.wikimedia.org/wiki/File:Cistus_ladanifer_flower.jpg" target="_blank" rel="noopener">
+                  <img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cistus_ladanifer_flower.jpg?width=360" alt="Flor blanca con manchas púrpura y hojas de Cistus ladanifer" referrerpolicy="no-referrer" loading="lazy"/>
+                  Flor típica y hojas estrechas viscosas
+                </a>
+              </div>
+              <ul class="host-id-list">
+                <li><strong>Prueba del tacto y aroma:</strong> al rozar sus hojas alargadas y estrechas (5–10 cm) notarás los dedos <strong>pegajosos y con un olor balsámico dulce muy intenso</strong> (ládano), que persiste durante todo el otoño.</li>
+                <li><strong>En otoño sin flores:</strong> aunque su célebre flor blanca con 5 manchas púrpura es primaveral, en otoño la reconocerás por sus <strong>cápsulas globosas leñosas</strong> secas y sus tallos pardorrojizos viscosos.</li>
+                <li><strong>Dónde buscar bajo ella:</strong> jarales jóvenes o de media edad (5–15 años) con claros herbosos entre matas; los <em>Boletus edulis</em> de jaral (Zamora, Salamanca, Sierra Oeste) brotan pegados a la sombra de la cepa.</li>
+              </ul>
+              <div class="sp-params">
+                <span class="sp-tag">350–1.250 m</span>
+                <span class="sp-tag">Estrictamente silíceo (pH &lt; 6)</span>
+                <span class="sp-tag">Arbusto perenne · Cistácea</span>
+                <span class="sp-tag boletus-link">Boletus edulis · B. aereus</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 13. MATRIZ HOSPEDADOR x BOLETUS -->
+      <section id="matriz-hospedadores">
+        <h2>13. Matriz rápida de campo: hospedadores ibéricos &times; <em>Boletus</em></h2>
+        <p>Resumen práctico para cruzar en cinco segundos qué árbol o arbusto tienes delante, cómo confirmarlo en campo y qué especies de <em>Boletus</em> busca <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, bajo ese dosel:</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hospedador</th>
+                <th>Rasgo clave en 5 segundos</th>
+                <th>Altitud y suelo</th>
+                <th>Boletus asociados</th>
+                <th>Comarca ejemplo en Studio</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Pino silvestre</strong><br/><small><em>Pinus sylvestris</em></small></td>
+                <td>Corteza naranja-asalmonada arriba; acículas cortas en pares de 2</td>
+                <td>1.100–2.000 m · Silíceo ácido</td>
+                <td><strong><em>B. pinophilus</em></strong>, <em>B. edulis</em></td>
+                <td>Alto Guadarrama · Lozoya</td>
+              </tr>
+              <tr>
+                <td><strong>Roble melojo</strong><br/><small><em>Quercus pyrenaica</em></small></td>
+                <td>Hojas muy lobuladas con envés gris aterciopelado; secas en invierno</td>
+                <td>800–1.550 m · Granito / pizarra</td>
+                <td><strong><em>B. edulis</em></strong>, <em>B. reticulatus</em>, <em>B. aereus</em></td>
+                <td>Lozoya · Sierra del Rincón</td>
+              </tr>
+              <tr>
+                <td><strong>Haya</strong><br/><small><em>Fagus sylvatica</em></small></td>
+                <td>Tronco liso gris plateado sin grietas; hoja ovalada ondulada</td>
+                <td>800–1.700 m · Umbrías húmedas</td>
+                <td><strong><em>B. edulis</em></strong>, <strong><em>B. reticulatus</em></strong></td>
+                <td>Sierra del Rincón (<em>prohibido Montejo</em>)</td>
+              </tr>
+              <tr>
+                <td><strong>Castaño</strong><br/><small><em>Castanea sativa</em></small></td>
+                <td>Hoja muy larga con dientes de sierra regulares; erizos y tronco en espiral</td>
+                <td>500–1.300 m · Silíceo profundo</td>
+                <td><strong><em>B. aereus</em></strong>, <em>B. reticulatus</em>, <em>B. edulis</em></td>
+                <td>Sierra Oeste (Rozas) · Rincón</td>
+              </tr>
+              <tr>
+                <td><strong>Encina</strong><br/><small><em>Quercus ilex</em></small></td>
+                <td>Copa densa perenne; hoja dura verde oscuro arriba y gris abajo</td>
+                <td>400–1.200 m · Preferir silíceo</td>
+                <td><strong><em>B. aereus</em></strong>, <em>B. reticulatus</em></td>
+                <td>Sierra Oeste (Cadalso · Cenicientos)</td>
+              </tr>
+              <tr>
+                <td><strong>Jara pringosa</strong><br/><small><em>Cistus ladanifer</em></small></td>
+                <td>Arbusto pegajoso de aroma dulce balsámico y hoja estrecha brillante</td>
+                <td>350–1.250 m · Silíceo ácido</td>
+                <td><strong><em>B. edulis</em></strong>, <strong><em>B. aereus</em></strong></td>
+                <td>Sierra Oeste · Jarales silíceos</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+      </div><!-- /hospedadores group -->
+
+      <div class="page-nav-cards">
+        <a class="page-nav-card" href="/mapa">
+          <small>Explorar en 3D</small>
+          <strong>Abrir Boletaria Studio</strong>
+          <span>Cruza los bosques de hospedadores con el relieve 3D, cotas de altitud, cotos y predicción de Boletáculo&reg;.</span>
+        </a>
+        <a class="page-nav-card" href="/ayuda/modelo">
+          <small>IA y validación</small>
+          <strong>Nuestra Tecnología</strong>
+          <span>Cómo funciona Boletáculo&reg; (nuestro motor basado en IA), su evolución continua y los papers en PDF.</span>
+        </a>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const tabs = document.querySelectorAll(".explorer-tab");
+      const groups = document.querySelectorAll("[data-explorer-group]");
+      if (!tabs.length || !groups.length) return;
+
+      function applyFilter(mode) {
+        tabs.forEach((t) => {
+          const on = t.dataset.explorerFilter === mode;
+          t.classList.toggle("active", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        groups.forEach((g) => {
+          const show = mode === "all" || g.dataset.explorerGroup === mode;
+          g.classList.toggle("explorer-hidden", !show);
+        });
+      }
+
+      tabs.forEach((t) => {
+        t.addEventListener("click", () => applyFilter(t.dataset.explorerFilter));
+      });
+
+      const tocLinks = document.querySelectorAll("nav.toc a[href^='#']");
+      tocLinks.forEach((a) => {
+        a.addEventListener("click", () => {
+          const id = a.getAttribute("href").slice(1);
+          const target = document.getElementById(id);
+          if (target) {
+            const parentGroup = target.closest("[data-explorer-group]");
+            if (parentGroup && parentGroup.classList.contains("explorer-hidden")) {
+              applyFilter("all");
+            }
+          }
+        });
+      });
+
+      if (window.location.pathname === "/ayuda/hospedadores" || window.location.hash === "#hospedadores") {
+        applyFilter("hospedadores");
+      }
+    })();
+  </script>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Plataforma</h3>
+          <a href="/studio">Boletaria Studio</a>
+          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/qa">Preguntas frecuentes</a>
+          <a href="/negocio">Inversores</a>
+        </div>
+        <div class="footer-col">
+          <h3>Campo y Ética</h3>
+          <a href="/compromiso">Nuestro compromiso</a>
+          <a href="/explorador">Guía del Explorador</a>
+          <a href="/tutoriales">Tutoriales Studio</a>
+          <a href="/ayuda">Recorrido por Boletaria Studio</a>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+      </div>
+      <div class="footer-bottom">
+        <span>Boletaria · Cartografía Micológica 3D · EPSG:25830</span>
+        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

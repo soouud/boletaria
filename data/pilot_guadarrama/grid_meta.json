@@ -1,0 +1,8 @@
+{
+  "crs": "EPSG:25830",
+  "min_x": 420700.0,
+  "max_y": 4533450.0,
+  "resolution_m": 50.0,
+  "width": 408,
+  "height": 308
+}

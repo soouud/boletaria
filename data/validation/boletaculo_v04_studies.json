@@ -1,0 +1,933 @@
+{
+  "version": "Boletáculo v0.4",
+  "generated_at": "2026-12-11T09:47:14Z",
+  "climate_sensitivity": {
+    "n_sightings": 91,
+    "n_eval_rows": 2534,
+    "aemet_baseline": {
+      "temp_year_auc": 0.793,
+      "temp_aut_auc": 0.63,
+      "coupled_auc": 0.687,
+      "fn_rate_pct": 22.0
+    },
+    "era5_no_aemet_fusion": {
+      "temp_year_auc": 0.807,
+      "temp_aut_auc": 0.62,
+      "coupled_auc": 0.682,
+      "fn_rate_pct": 23.1
+    },
+    "rain_deltas_pct": [
+      -50,
+      -30,
+      -15,
+      0,
+      15,
+      30
+    ],
+    "temp_deltas_c": [
+      -2.5,
+      -1.5,
+      -0.5,
+      0.0,
+      0.5,
+      1.5,
+      2.5
+    ],
+    "rain_sweep": [
+      {
+        "rain_delta_pct": -50,
+        "temp_year_auc": 0.783,
+        "temp_aut_auc": 0.587,
+        "coupled_auc": 0.677,
+        "fn_rate_pct": 23.1
+      },
+      {
+        "rain_delta_pct": -30,
+        "temp_year_auc": 0.789,
+        "temp_aut_auc": 0.601,
+        "coupled_auc": 0.681,
+        "fn_rate_pct": 20.9
+      },
+      {
+        "rain_delta_pct": -15,
+        "temp_year_auc": 0.788,
+        "temp_aut_auc": 0.615,
+        "coupled_auc": 0.681,
+        "fn_rate_pct": 20.9
+      },
+      {
+        "rain_delta_pct": 0,
+        "temp_year_auc": 0.793,
+        "temp_aut_auc": 0.63,
+        "coupled_auc": 0.687,
+        "fn_rate_pct": 22.0
+      },
+      {
+        "rain_delta_pct": 15,
+        "temp_year_auc": 0.792,
+        "temp_aut_auc": 0.637,
+        "coupled_auc": 0.689,
+        "fn_rate_pct": 22.0
+      },
+      {
+        "rain_delta_pct": 30,
+        "temp_year_auc": 0.788,
+        "temp_aut_auc": 0.633,
+        "coupled_auc": 0.685,
+        "fn_rate_pct": 24.2
+      }
+    ],
+    "temp_sweep": [
+      {
+        "temp_delta_c": -2.5,
+        "temp_year_auc": 0.771,
+        "temp_aut_auc": 0.593,
+        "coupled_auc": 0.669,
+        "fn_rate_pct": 34.1
+      },
+      {
+        "temp_delta_c": -1.5,
+        "temp_year_auc": 0.782,
+        "temp_aut_auc": 0.606,
+        "coupled_auc": 0.675,
+        "fn_rate_pct": 30.8
+      },
+      {
+        "temp_delta_c": -0.5,
+        "temp_year_auc": 0.794,
+        "temp_aut_auc": 0.628,
+        "coupled_auc": 0.686,
+        "fn_rate_pct": 24.2
+      },
+      {
+        "temp_delta_c": 0.0,
+        "temp_year_auc": 0.793,
+        "temp_aut_auc": 0.63,
+        "coupled_auc": 0.687,
+        "fn_rate_pct": 22.0
+      },
+      {
+        "temp_delta_c": 0.5,
+        "temp_year_auc": 0.791,
+        "temp_aut_auc": 0.635,
+        "coupled_auc": 0.687,
+        "fn_rate_pct": 20.9
+      },
+      {
+        "temp_delta_c": 1.5,
+        "temp_year_auc": 0.785,
+        "temp_aut_auc": 0.637,
+        "coupled_auc": 0.684,
+        "fn_rate_pct": 22.0
+      },
+      {
+        "temp_delta_c": 2.5,
+        "temp_year_auc": 0.768,
+        "temp_aut_auc": 0.637,
+        "coupled_auc": 0.674,
+        "fn_rate_pct": 23.1
+      }
+    ],
+    "grid_2d": [
+      [
+        {
+          "rain_delta_pct": -50,
+          "temp_delta_c": -2.5,
+          "temp_year_auc": 0.766,
+          "temp_aut_auc": 0.572,
+          "coupled_auc": 0.663,
+          "fn_rate_pct": 33.0
+        },
+        {
+          "rain_delta_pct": -50,
+          "temp_delta_c": -1.5,
+          "temp_year_auc": 0.777,
+          "temp_aut_auc": 0.584,
+          "coupled_auc": 0.668,
+          "fn_rate_pct": 26.4
+        },
+        {
+          "rain_delta_pct": -50,
+          "temp_delta_c": -0.5,
+          "temp_year_auc": 0.785,
+          "temp_aut_auc": 0.591,
+          "coupled_auc": 0.678,
+          "fn_rate_pct": 23.1
+        },
+        {
+          "rain_delta_pct": -50,
+          "temp_delta_c": 0.0,
+          "temp_year_auc": 0.783,
+          "temp_aut_auc": 0.587,
+          "coupled_auc": 0.677,
+          "fn_rate_pct": 23.1
+        },
+        {
+          "rain_delta_pct": -50,
+          "temp_delta_c": 0.5,
+          "temp_year_auc": 0.78,
+          "temp_aut_auc": 0.59,
+          "coupled_auc": 0.675,
+          "fn_rate_pct": 19.8
+        },
+        {
+          "rain_delta_pct": -50,
+          "temp_delta_c": 1.5,
+          "temp_year_auc": 0.769,
+          "temp_aut_auc": 0.592,
+          "coupled_auc": 0.671,
+          "fn_rate_pct": 20.9
+        },
+        {
+          "rain_delta_pct": -50,
+          "temp_delta_c": 2.5,
+          "temp_year_auc": 0.749,
+          "temp_aut_auc": 0.59,
+          "coupled_auc": 0.663,
+          "fn_rate_pct": 22.0
+        }
+      ],
+      [
+        {
+          "rain_delta_pct": -30,
+          "temp_delta_c": -2.5,
+          "temp_year_auc": 0.769,
+          "temp_aut_auc": 0.578,
+          "coupled_auc": 0.667,
+          "fn_rate_pct": 34.1
+        },
+        {
+          "rain_delta_pct": -30,
+          "temp_delta_c": -1.5,
+          "temp_year_auc": 0.78,
+          "temp_aut_auc": 0.588,
+          "coupled_auc": 0.672,
+          "fn_rate_pct": 27.5
+        },
+        {
+          "rain_delta_pct": -30,
+          "temp_delta_c": -0.5,
+          "temp_year_auc": 0.79,
+          "temp_aut_auc": 0.599,
+          "coupled_auc": 0.682,
+          "fn_rate_pct": 23.1
+        },
+        {
+          "rain_delta_pct": -30,
+          "temp_delta_c": 0.0,
+          "temp_year_auc": 0.789,
+          "temp_aut_auc": 0.601,
+          "coupled_auc": 0.681,
+          "fn_rate_pct": 20.9
+        },
+        {
+          "rain_delta_pct": -30,
+          "temp_delta_c": 0.5,
+          "temp_year_auc": 0.787,
+          "temp_aut_auc": 0.603,
+          "coupled_auc": 0.682,
+          "fn_rate_pct": 19.8
+        },
+        {
+          "rain_delta_pct": -30,
+          "temp_delta_c": 1.5,
+          "temp_year_auc": 0.78,
+          "temp_aut_auc": 0.607,
+          "coupled_auc": 0.679,
+          "fn_rate_pct": 20.9
+        },
+        {
+          "rain_delta_pct": -30,
+          "temp_delta_c": 2.5,
+          "temp_year_auc": 0.761,
+          "temp_aut_auc": 0.606,
+          "coupled_auc": 0.669,
+          "fn_rate_pct": 22.0
+        }
+      ],
+      [
+        {
+          "rain_delta_pct": -15,
+          "temp_delta_c": -2.5,
+          "temp_year_auc": 0.768,
+          "temp_aut_auc": 0.587,
+          "coupled_auc": 0.665,
+          "fn_rate_pct": 34.1
+        },
+        {
+          "rain_delta_pct": -15,
+          "temp_delta_c": -1.5,
+          "temp_year_auc": 0.777,
+          "temp_aut_auc": 0.598,
+          "coupled_auc": 0.67,
+          "fn_rate_pct": 31.9
+        },
+        {
+          "rain_delta_pct": -15,
+          "temp_delta_c": -0.5,
+          "temp_year_auc": 0.789,
+          "temp_aut_auc": 0.611,
+          "coupled_auc": 0.681,
+          "fn_rate_pct": 23.1
+        },
+        {
+          "rain_delta_pct": -15,
+          "temp_delta_c": 0.0,
+          "temp_year_auc": 0.788,
+          "temp_aut_auc": 0.615,
+          "coupled_auc": 0.681,
+          "fn_rate_pct": 20.9
+        },
+        {
+          "rain_delta_pct": -15,
+          "temp_delta_c": 0.5,
+          "temp_year_auc": 0.785,
+          "temp_aut_auc": 0.619,
+          "coupled_auc": 0.681,
+          "fn_rate_pct": 20.9
+        },
+        {
+          "rain_delta_pct": -15,
+          "temp_delta_c": 1.5,
+          "temp_year_auc": 0.778,
+          "temp_aut_auc": 0.621,
+          "coupled_auc": 0.679,
+          "fn_rate_pct": 20.9
+        },
+        {
+          "rain_delta_pct": -15,
+          "temp_delta_c": 2.5,
+          "temp_year_auc": 0.761,
+          "temp_aut_auc": 0.62,
+          "coupled_auc": 0.668,
+          "fn_rate_pct": 22.0
+        }
+      ],
+      [
+        {
+          "rain_delta_pct": 0,
+          "temp_delta_c": -2.5,
+          "temp_year_auc": 0.771,
+          "temp_aut_auc": 0.593,
+          "coupled_auc": 0.669,
+          "fn_rate_pct": 34.1
+        },
+        {
+          "rain_delta_pct": 0,
+          "temp_delta_c": -1.5,
+          "temp_year_auc": 0.782,
+          "temp_aut_auc": 0.606,
+          "coupled_auc": 0.675,
+          "fn_rate_pct": 30.8
+        },
+        {
+          "rain_delta_pct": 0,
+          "temp_delta_c": -0.5,
+          "temp_year_auc": 0.794,
+          "temp_aut_auc": 0.628,
+          "coupled_auc": 0.686,
+          "fn_rate_pct": 24.2
+        },
+        {
+          "rain_delta_pct": 0,
+          "temp_delta_c": 0.0,
+          "temp_year_auc": 0.793,
+          "temp_aut_auc": 0.63,
+          "coupled_auc": 0.687,
+          "fn_rate_pct": 22.0
+        },
+        {
+          "rain_delta_pct": 0,
+          "temp_delta_c": 0.5,
+          "temp_year_auc": 0.791,
+          "temp_aut_auc": 0.635,
+          "coupled_auc": 0.687,
+          "fn_rate_pct": 20.9
+        },
+        {
+          "rain_delta_pct": 0,
+          "temp_delta_c": 1.5,
+          "temp_year_auc": 0.785,
+          "temp_aut_auc": 0.637,
+          "coupled_auc": 0.684,
+          "fn_rate_pct": 22.0
+        },
+        {
+          "rain_delta_pct": 0,
+          "temp_delta_c": 2.5,
+          "temp_year_auc": 0.768,
+          "temp_aut_auc": 0.637,
+          "coupled_auc": 0.674,
+          "fn_rate_pct": 23.1
+        }
+      ],
+      [
+        {
+          "rain_delta_pct": 15,
+          "temp_delta_c": -2.5,
+          "temp_year_auc": 0.769,
+          "temp_aut_auc": 0.594,
+          "coupled_auc": 0.67,
+          "fn_rate_pct": 34.1
+        },
+        {
+          "rain_delta_pct": 15,
+          "temp_delta_c": -1.5,
+          "temp_year_auc": 0.781,
+          "temp_aut_auc": 0.609,
+          "coupled_auc": 0.676,
+          "fn_rate_pct": 30.8
+        },
+        {
+          "rain_delta_pct": 15,
+          "temp_delta_c": -0.5,
+          "temp_year_auc": 0.793,
+          "temp_aut_auc": 0.634,
+          "coupled_auc": 0.689,
+          "fn_rate_pct": 26.4
+        },
+        {
+          "rain_delta_pct": 15,
+          "temp_delta_c": 0.0,
+          "temp_year_auc": 0.792,
+          "temp_aut_auc": 0.637,
+          "coupled_auc": 0.689,
+          "fn_rate_pct": 22.0
+        },
+        {
+          "rain_delta_pct": 15,
+          "temp_delta_c": 0.5,
+          "temp_year_auc": 0.791,
+          "temp_aut_auc": 0.642,
+          "coupled_auc": 0.689,
+          "fn_rate_pct": 22.0
+        },
+        {
+          "rain_delta_pct": 15,
+          "temp_delta_c": 1.5,
+          "temp_year_auc": 0.784,
+          "temp_aut_auc": 0.643,
+          "coupled_auc": 0.686,
+          "fn_rate_pct": 23.1
+        },
+        {
+          "rain_delta_pct": 15,
+          "temp_delta_c": 2.5,
+          "temp_year_auc": 0.768,
+          "temp_aut_auc": 0.645,
+          "coupled_auc": 0.676,
+          "fn_rate_pct": 24.2
+        }
+      ],
+      [
+        {
+          "rain_delta_pct": 30,
+          "temp_delta_c": -2.5,
+          "temp_year_auc": 0.762,
+          "temp_aut_auc": 0.589,
+          "coupled_auc": 0.666,
+          "fn_rate_pct": 34.1
+        },
+        {
+          "rain_delta_pct": 30,
+          "temp_delta_c": -1.5,
+          "temp_year_auc": 0.774,
+          "temp_aut_auc": 0.606,
+          "coupled_auc": 0.672,
+          "fn_rate_pct": 31.9
+        },
+        {
+          "rain_delta_pct": 30,
+          "temp_delta_c": -0.5,
+          "temp_year_auc": 0.788,
+          "temp_aut_auc": 0.629,
+          "coupled_auc": 0.685,
+          "fn_rate_pct": 27.5
+        },
+        {
+          "rain_delta_pct": 30,
+          "temp_delta_c": 0.0,
+          "temp_year_auc": 0.788,
+          "temp_aut_auc": 0.633,
+          "coupled_auc": 0.685,
+          "fn_rate_pct": 24.2
+        },
+        {
+          "rain_delta_pct": 30,
+          "temp_delta_c": 0.5,
+          "temp_year_auc": 0.786,
+          "temp_aut_auc": 0.638,
+          "coupled_auc": 0.685,
+          "fn_rate_pct": 24.2
+        },
+        {
+          "rain_delta_pct": 30,
+          "temp_delta_c": 1.5,
+          "temp_year_auc": 0.78,
+          "temp_aut_auc": 0.64,
+          "coupled_auc": 0.683,
+          "fn_rate_pct": 24.2
+        },
+        {
+          "rain_delta_pct": 30,
+          "temp_delta_c": 2.5,
+          "temp_year_auc": 0.766,
+          "temp_aut_auc": 0.646,
+          "coupled_auc": 0.675,
+          "fn_rate_pct": 26.4
+        }
+      ]
+    ],
+    "regime_envelopes": {
+      "weathernext3_station_heads_5km": {
+        "band": "Lluvia +-15 %, Tª +-0,5 °C",
+        "temp_year_auc_min": 0.785,
+        "temp_year_auc_max": 0.794,
+        "temp_aut_auc_min": 0.611,
+        "temp_aut_auc_max": 0.642,
+        "fn_rate_pct_min": 20.9,
+        "fn_rate_pct_max": 26.4
+      },
+      "era5_orographic_error_9km": {
+        "band": "Lluvia -50% a -30%, |dT| >= 1,5 °C",
+        "temp_year_auc_min": 0.749,
+        "temp_year_auc_max": 0.78,
+        "temp_aut_auc_min": 0.572,
+        "temp_aut_auc_max": 0.607,
+        "fn_rate_pct_min": 20.9,
+        "fn_rate_pct_max": 34.1
+      }
+    }
+  },
+  "federated_learning": {
+    "protocol": "DP-FedAvg (OpenFold / Melloddy paradigm) evaluated under 16-year LOYO across K=5 federated clients",
+    "n_clients": 5,
+    "sightings_per_client": [
+      19,
+      18,
+      18,
+      18,
+      18
+    ],
+    "anonymous_features": [
+      "temp_score",
+      "moisture_score",
+      "api_score",
+      "thermal_shock_score"
+    ],
+    "excluded_pii_fields": [
+      "lat",
+      "lon",
+      "utm_x",
+      "utm_y",
+      "zone_id",
+      "exact_date",
+      "user_id"
+    ],
+    "n_rounds": 6,
+    "local_steps_per_round": 5,
+    "clip_norm": 0.08,
+    "delta_dp": 0.0001,
+    "payload_floats_per_client_round": 5,
+    "payload_bytes_per_client_round": 20,
+    "spatial_180m_bytes_uploaded": 0,
+    "no_federated_prior": {
+      "temp_year_auc": 0.691,
+      "temp_aut_auc": 0.589,
+      "coupled_auc": 0.694,
+      "fn_rate_pct": 23.1
+    },
+    "dp_fedavg_results": [
+      {
+        "epsilon": "1.0",
+        "n_dp_seeds": 25,
+        "temp_year_auc": 0.666,
+        "temp_year_auc_std": 0.031,
+        "temp_aut_auc": 0.568,
+        "temp_aut_auc_std": 0.025,
+        "coupled_auc": 0.687,
+        "coupled_auc_std": 0.006,
+        "fn_rate_pct": 24.3,
+        "noise_multiplier": 10.791,
+        "server_noise_sigma": 0.1727,
+        "theta_mean": [
+          0.37,
+          0.664,
+          0.54,
+          0.132,
+          -1.194
+        ]
+      },
+      {
+        "epsilon": "3.0",
+        "n_dp_seeds": 25,
+        "temp_year_auc": 0.726,
+        "temp_year_auc_std": 0.009,
+        "temp_aut_auc": 0.595,
+        "temp_aut_auc_std": 0.013,
+        "coupled_auc": 0.696,
+        "coupled_auc_std": 0.003,
+        "fn_rate_pct": 20.6,
+        "noise_multiplier": 3.77,
+        "server_noise_sigma": 0.0603,
+        "theta_mean": [
+          0.404,
+          0.663,
+          0.48,
+          0.145,
+          -1.191
+        ]
+      },
+      {
+        "epsilon": "8.0",
+        "n_dp_seeds": 25,
+        "temp_year_auc": 0.734,
+        "temp_year_auc_std": 0.004,
+        "temp_aut_auc": 0.601,
+        "temp_aut_auc_std": 0.007,
+        "coupled_auc": 0.697,
+        "coupled_auc_std": 0.001,
+        "fn_rate_pct": 20.1,
+        "noise_multiplier": 1.555,
+        "server_noise_sigma": 0.0249,
+        "theta_mean": [
+          0.413,
+          0.664,
+          0.464,
+          0.15,
+          -1.192
+        ]
+      },
+      {
+        "epsilon": "inf",
+        "n_dp_seeds": 1,
+        "temp_year_auc": 0.735,
+        "temp_year_auc_std": 0.0,
+        "temp_aut_auc": 0.601,
+        "temp_aut_auc_std": 0.0,
+        "coupled_auc": 0.697,
+        "coupled_auc_std": 0.0,
+        "fn_rate_pct": 19.8,
+        "noise_multiplier": 0.0,
+        "server_noise_sigma": 0.0,
+        "theta_mean": [
+          0.414,
+          0.664,
+          0.459,
+          0.151,
+          -1.191
+        ]
+      }
+    ],
+    "on_device_180m_bayesian_plus_fed_eps8": [
+      {
+        "n_local_pins": 0,
+        "spatial_unseen_auc": 0.715,
+        "coupled_unseen_auc": 0.698,
+        "fn_rate_pct": 20.3
+      },
+      {
+        "n_local_pins": 20,
+        "spatial_unseen_auc": 0.726,
+        "coupled_unseen_auc": 0.701,
+        "fn_rate_pct": 21.0
+      },
+      {
+        "n_local_pins": 64,
+        "spatial_unseen_auc": 0.749,
+        "coupled_unseen_auc": 0.72,
+        "fn_rate_pct": 18.8
+      }
+    ]
+  },
+  "fungitastic_transfer_learning": {
+    "model_repo": "BVRA/convnext_base.in1k_ft_fungitastic_224",
+    "device": "CPU",
+    "embedding_dim": 1024,
+    "n_images": 28,
+    "n_species": 7,
+    "protocol": "Strict Leave-One-Out CV (27 train / 1 test x 28 images) on frozen 1024-D L2-normalized ConvNeXt-Base embeddings",
+    "timing": {
+      "model_load_cpu_s": 4.01,
+      "feature_extraction_28_imgs_cpu_s": 16.68,
+      "per_image_cpu_ms": 595.8,
+      "total_cpu_s": 21.56
+    },
+    "zero_shot_2829_classes": {
+      "overall_acc_pct": 60.7,
+      "boletus_aereus_acc_pct": 0.0,
+      "toxic_bitter_rejection_pct": 100.0,
+      "by_slug": {
+        "boletus_edulis": {
+          "in_taxonomy": true,
+          "top1_acc_pct": 50.0,
+          "edible_boletus_rejection_pct": 50.0
+        },
+        "boletus_pinophilus": {
+          "in_taxonomy": true,
+          "top1_acc_pct": 75.0,
+          "edible_boletus_rejection_pct": 0.0
+        },
+        "boletus_aereus": {
+          "in_taxonomy": false,
+          "top1_acc_pct": 0.0,
+          "edible_boletus_rejection_pct": 50.0
+        },
+        "boletus_reticulatus": {
+          "in_taxonomy": true,
+          "top1_acc_pct": 50.0,
+          "edible_boletus_rejection_pct": 25.0
+        },
+        "rubroboletus_satanas": {
+          "in_taxonomy": true,
+          "top1_acc_pct": 100.0,
+          "edible_boletus_rejection_pct": 100.0
+        },
+        "caloboletus_calopus": {
+          "in_taxonomy": true,
+          "top1_acc_pct": 50.0,
+          "edible_boletus_rejection_pct": 100.0
+        },
+        "tylopilus_felleus": {
+          "in_taxonomy": true,
+          "top1_acc_pct": 100.0,
+          "edible_boletus_rejection_pct": 100.0
+        }
+      }
+    },
+    "cosine_prototype_loocv": {
+      "overall_acc_pct": 60.7,
+      "macro_f1_pct": 55.9,
+      "boletus_aereus_acc_pct": 25.0,
+      "toxic_bitter_rejection_pct": 100.0,
+      "false_edible_on_toxic_count": 0,
+      "loocv_head_s": 0.013,
+      "per_species": [
+        {
+          "slug": "boletus_edulis",
+          "name": "Boletus edulis",
+          "category": "edible",
+          "acc_pct": 0.0,
+          "f1_pct": 0.0,
+          "non_edible_rejection_pct": null,
+          "predicted_labels": [
+            "Boletus reticulatus",
+            "Boletus reticulatus",
+            "Boletus reticulatus",
+            "Caloboletus calopus"
+          ]
+        },
+        {
+          "slug": "boletus_pinophilus",
+          "name": "Boletus pinophilus",
+          "category": "edible",
+          "acc_pct": 100.0,
+          "f1_pct": 88.9,
+          "non_edible_rejection_pct": null,
+          "predicted_labels": [
+            "Boletus pinophilus",
+            "Boletus pinophilus",
+            "Boletus pinophilus",
+            "Boletus pinophilus"
+          ]
+        },
+        {
+          "slug": "boletus_aereus",
+          "name": "Boletus aereus",
+          "category": "edible",
+          "acc_pct": 25.0,
+          "f1_pct": 28.6,
+          "non_edible_rejection_pct": null,
+          "predicted_labels": [
+            "Boletus pinophilus",
+            "Boletus reticulatus",
+            "Boletus aereus",
+            "Boletus reticulatus"
+          ]
+        },
+        {
+          "slug": "boletus_reticulatus",
+          "name": "Boletus reticulatus",
+          "category": "edible",
+          "acc_pct": 50.0,
+          "f1_pct": 36.4,
+          "non_edible_rejection_pct": null,
+          "predicted_labels": [
+            "Boletus aereus",
+            "Boletus reticulatus",
+            "Boletus reticulatus",
+            "Boletus aereus"
+          ]
+        },
+        {
+          "slug": "rubroboletus_satanas",
+          "name": "Rubroboletus satanas",
+          "category": "toxic",
+          "acc_pct": 100.0,
+          "f1_pct": 80.0,
+          "non_edible_rejection_pct": 100.0,
+          "predicted_labels": [
+            "Rubroboletus satanas",
+            "Rubroboletus satanas",
+            "Rubroboletus satanas",
+            "Rubroboletus satanas"
+          ]
+        },
+        {
+          "slug": "caloboletus_calopus",
+          "name": "Caloboletus calopus",
+          "category": "bitter",
+          "acc_pct": 50.0,
+          "f1_pct": 57.1,
+          "non_edible_rejection_pct": 100.0,
+          "predicted_labels": [
+            "Rubroboletus satanas",
+            "Caloboletus calopus",
+            "Rubroboletus satanas",
+            "Caloboletus calopus"
+          ]
+        },
+        {
+          "slug": "tylopilus_felleus",
+          "name": "Tylopilus felleus",
+          "category": "inedible",
+          "acc_pct": 100.0,
+          "f1_pct": 100.0,
+          "non_edible_rejection_pct": 100.0,
+          "predicted_labels": [
+            "Tylopilus felleus",
+            "Tylopilus felleus",
+            "Tylopilus felleus",
+            "Tylopilus felleus"
+          ]
+        }
+      ]
+    },
+    "l2_logreg_loocv": {
+      "regularization_lambda": 0.05,
+      "logit_scale": 15.0,
+      "overall_acc_pct": 60.7,
+      "macro_f1_pct": 57.9,
+      "boletus_aereus_acc_pct": 50.0,
+      "toxic_bitter_rejection_pct": 100.0,
+      "false_edible_on_toxic_count": 0,
+      "loocv_head_s": 0.838,
+      "per_species": [
+        {
+          "slug": "boletus_edulis",
+          "name": "Boletus edulis",
+          "category": "edible",
+          "acc_pct": 0.0,
+          "f1_pct": 0.0,
+          "non_edible_rejection_pct": null,
+          "predicted_labels": [
+            "Boletus reticulatus",
+            "Boletus reticulatus",
+            "Boletus reticulatus",
+            "Caloboletus calopus"
+          ]
+        },
+        {
+          "slug": "boletus_pinophilus",
+          "name": "Boletus pinophilus",
+          "category": "edible",
+          "acc_pct": 100.0,
+          "f1_pct": 88.9,
+          "non_edible_rejection_pct": null,
+          "predicted_labels": [
+            "Boletus pinophilus",
+            "Boletus pinophilus",
+            "Boletus pinophilus",
+            "Boletus pinophilus"
+          ]
+        },
+        {
+          "slug": "boletus_aereus",
+          "name": "Boletus aereus",
+          "category": "edible",
+          "acc_pct": 50.0,
+          "f1_pct": 57.1,
+          "non_edible_rejection_pct": null,
+          "predicted_labels": [
+            "Boletus pinophilus",
+            "Boletus reticulatus",
+            "Boletus aereus",
+            "Boletus aereus"
+          ]
+        },
+        {
+          "slug": "boletus_reticulatus",
+          "name": "Boletus reticulatus",
+          "category": "edible",
+          "acc_pct": 25.0,
+          "f1_pct": 22.2,
+          "non_edible_rejection_pct": null,
+          "predicted_labels": [
+            "Boletus edulis",
+            "Boletus edulis",
+            "Boletus reticulatus",
+            "Boletus aereus"
+          ]
+        },
+        {
+          "slug": "rubroboletus_satanas",
+          "name": "Rubroboletus satanas",
+          "category": "toxic",
+          "acc_pct": 100.0,
+          "f1_pct": 80.0,
+          "non_edible_rejection_pct": 100.0,
+          "predicted_labels": [
+            "Rubroboletus satanas",
+            "Rubroboletus satanas",
+            "Rubroboletus satanas",
+            "Rubroboletus satanas"
+          ]
+        },
+        {
+          "slug": "caloboletus_calopus",
+          "name": "Caloboletus calopus",
+          "category": "bitter",
+          "acc_pct": 50.0,
+          "f1_pct": 57.1,
+          "non_edible_rejection_pct": 100.0,
+          "predicted_labels": [
+            "Rubroboletus satanas",
+            "Caloboletus calopus",
+            "Rubroboletus satanas",
+            "Caloboletus calopus"
+          ]
+        },
+        {
+          "slug": "tylopilus_felleus",
+          "name": "Tylopilus felleus",
+          "category": "inedible",
+          "acc_pct": 100.0,
+          "f1_pct": 100.0,
+          "non_edible_rejection_pct": 100.0,
+          "predicted_labels": [
+            "Tylopilus felleus",
+            "Tylopilus felleus",
+            "Tylopilus felleus",
+            "Tylopilus felleus"
+          ]
+        }
+      ]
+    },
+    "sentinel2_transfer_learning": {
+      "tensor_shape": [
+        6,
+        64,
+        64
+      ],
+      "spatial_resolution_m": 10,
+      "patch_footprint_m": 640,
+      "applicability": "Útil en Fase 4 para extraer embeddings espectrales de dosel, vigor foliar (NDVI/NDMI) y detección de cortas o incendios a 10 m en España sobre parcelas inventariadas (Cesefor/Micocyl).",
+      "limits": [
+        "Preentrenado principalmente en Dinamarca (Atlas of Danish Fungi) y Chequia con paso climático ERA5 mensual.",
+        "Incapaz de sustituir en zero-shot el choque térmico diario mediterráneo (8–22 d) ni los pluviómetros AEMET en montaña.",
+        "Sin LiDAR/MDT05 ni litología 1:50k explícita, los parches [6x64x64] no resuelven por sí solos vaguadas TWI ni heladas a 50 m."
+      ]
+    }
+  },
+  "elapsed_ab_s": 53.6
+}

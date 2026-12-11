@@ -1,0 +1,2152 @@
+[
+  {
+    "gbifID": "6869347105",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.88378,
+    "lon": -3.772707,
+    "eventDate": "2026-10-10",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6870690947",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.85517,
+    "lon": -3.913787,
+    "eventDate": "2026-10-18",
+    "uncertainty_m": 43.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6902513369",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.784246,
+    "lon": -3.832362,
+    "eventDate": "2026-11-04",
+    "uncertainty_m": 36.0,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "6902559502",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.813366,
+    "lon": -3.768548,
+    "eventDate": "2026-11-08",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "6907222583",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.105428,
+    "lon": -3.490223,
+    "eventDate": "2026-11-07",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6919037845",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.106377,
+    "lon": -3.492178,
+    "eventDate": "2026-11-16",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6919127916",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.816435,
+    "lon": -4.004238,
+    "eventDate": "2026-11-13",
+    "uncertainty_m": 24.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6919382706",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.106459,
+    "lon": -3.492492,
+    "eventDate": "2026-11-16",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4976417045",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.954066,
+    "lon": -3.576374,
+    "eventDate": "2024-10-28",
+    "uncertainty_m": 7.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "5005007196",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.955386,
+    "lon": -3.792715,
+    "eventDate": "2024-11-03",
+    "uncertainty_m": 1.0,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "6520342186",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.166722,
+    "lon": -3.283365,
+    "eventDate": "2024-11-09",
+    "uncertainty_m": 187.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "5167068510",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.771063,
+    "lon": -4.068564,
+    "eventDate": "2023-09-27",
+    "uncertainty_m": 25.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6567017438",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.770942,
+    "lon": -4.067621,
+    "eventDate": "2023-09-27",
+    "uncertainty_m": 92.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4430737638",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.84547,
+    "lon": -3.847656,
+    "eventDate": "2023-10-09",
+    "uncertainty_m": 59.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4430765991",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.846061,
+    "lon": -3.85359,
+    "eventDate": "2023-10-09",
+    "uncertainty_m": 50.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4438809661",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.845379,
+    "lon": -3.846134,
+    "eventDate": "2023-10-09",
+    "uncertainty_m": 58.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4439004464",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.814214,
+    "lon": -3.935774,
+    "eventDate": "2023-10-05",
+    "uncertainty_m": 61.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4459822215",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.826663,
+    "lon": -3.954198,
+    "eventDate": "2023-10-27",
+    "uncertainty_m": 36.0,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "5759595988",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.851312,
+    "lon": -3.845495,
+    "eventDate": "2023-10-30",
+    "uncertainty_m": 4.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4459697250",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.190407,
+    "lon": -3.183344,
+    "eventDate": "2023-11-01",
+    "uncertainty_m": 18.0,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4599873142",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.887992,
+    "lon": -3.976372,
+    "eventDate": "2023-11-06",
+    "uncertainty_m": 256.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4880377808",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.633482,
+    "lon": -4.227088,
+    "eventDate": "2023-12-02",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4022164571",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.103479,
+    "lon": -3.48965,
+    "eventDate": "2022-10-13",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4946008236",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.808662,
+    "lon": -4.015433,
+    "eventDate": "2022-10-19",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "3966748994",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.105942,
+    "lon": -3.490411,
+    "eventDate": "2022-11-09",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4080526479",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.105961,
+    "lon": -3.490372,
+    "eventDate": "2022-11-09",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4460477020",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.658351,
+    "lon": -4.186102,
+    "eventDate": "2022-11-13",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461355548",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.658351,
+    "lon": -4.186102,
+    "eventDate": "2022-11-13",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462393842",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.706261,
+    "lon": -4.137657,
+    "eventDate": "2022-11-05",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462522219",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.706261,
+    "lon": -4.137657,
+    "eventDate": "2022-11-05",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4946018354",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.123788,
+    "lon": -3.573527,
+    "eventDate": "2022-11-11",
+    "uncertainty_m": 606.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4460917485",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.901538,
+    "lon": -4.073156,
+    "eventDate": "2021-09-18",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "3391387916",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.847873,
+    "lon": -3.736933,
+    "eventDate": "2021-10-10",
+    "uncertainty_m": 16.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4459992121",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.702817,
+    "lon": -4.139103,
+    "eventDate": "2021-10-23",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462233513",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.833164,
+    "lon": -3.838652,
+    "eventDate": "2021-10-02",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "6133172828",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.833372,
+    "lon": -3.950925,
+    "eventDate": "2021-10-01",
+    "uncertainty_m": 34.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6566780032",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.822108,
+    "lon": -3.807067,
+    "eventDate": "2021-10-28",
+    "uncertainty_m": 486.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "2980804573",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.904983,
+    "lon": -3.879531,
+    "eventDate": "2020-10-24",
+    "uncertainty_m": 745.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "3013917552",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.975765,
+    "lon": -3.819175,
+    "eventDate": "2020-10-12",
+    "uncertainty_m": 8.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "3039198735",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.860672,
+    "lon": -3.891506,
+    "eventDate": "2020-10-27",
+    "uncertainty_m": 4.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "3059027645",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.828545,
+    "lon": -3.832833,
+    "eventDate": "2020-10-28",
+    "uncertainty_m": 133.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4461667205",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.791778,
+    "lon": -3.848059,
+    "eventDate": "2020-10-31",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462134500",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.758307,
+    "lon": -4.035512,
+    "eventDate": "2020-10-13",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "3068074038",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.837042,
+    "lon": -3.801672,
+    "eventDate": "2020-11-11",
+    "uncertainty_m": 710.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4461310629",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.694736,
+    "lon": -4.137493,
+    "eventDate": "2020-11-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462150711",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.929804,
+    "lon": -3.903374,
+    "eventDate": "2019-09-22",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "3337672018",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.88569,
+    "lon": -3.747153,
+    "eventDate": "2019-10-11",
+    "uncertainty_m": 812.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4462561952",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.908888,
+    "lon": -3.738816,
+    "eventDate": "2019-10-13",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461693107",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.791757,
+    "lon": -3.847012,
+    "eventDate": "2018-10-21",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461236840",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.631017,
+    "lon": -4.22676,
+    "eventDate": "2018-11-11",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462348074",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.87805,
+    "lon": -4.02779,
+    "eventDate": "2017-06-04",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460571494",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.67318,
+    "lon": -4.087553,
+    "eventDate": "2017-10-15",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462269356",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.811426,
+    "lon": -3.765785,
+    "eventDate": "2016-10-02",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461208125",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.87805,
+    "lon": -4.02779,
+    "eventDate": "2016-11-19",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461666716",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.379963,
+    "lon": -4.566965,
+    "eventDate": "2016-11-19",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462291950",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.67318,
+    "lon": -4.087553,
+    "eventDate": "2016-11-09",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461087322",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.67318,
+    "lon": -4.087553,
+    "eventDate": "2016-12-09",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4910997007",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.104759,
+    "lon": -3.491028,
+    "eventDate": "2015-06-18",
+    "uncertainty_m": 338.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4459881726",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.784961,
+    "lon": -3.834314,
+    "eventDate": "2015-10-25",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460697224",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.784961,
+    "lon": -3.834314,
+    "eventDate": "2015-10-25",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461172620",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.812323,
+    "lon": -3.958719,
+    "eventDate": "2015-10-13",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462393347",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.784961,
+    "lon": -3.834314,
+    "eventDate": "2015-10-25",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462552392",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.67318,
+    "lon": -4.087553,
+    "eventDate": "2015-10-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460745429",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.67318,
+    "lon": -4.087553,
+    "eventDate": "2015-11-15",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461020181",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.67318,
+    "lon": -4.087553,
+    "eventDate": "2015-11-09",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459966558",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.875152,
+    "lon": -3.763633,
+    "eventDate": "2014-10-31",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460572423",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.875152,
+    "lon": -3.763633,
+    "eventDate": "2014-10-31",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460815900",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.875152,
+    "lon": -3.763633,
+    "eventDate": "2014-10-31",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461252764",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.87805,
+    "lon": -4.02779,
+    "eventDate": "2014-10-05",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461746102",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.875152,
+    "lon": -3.763633,
+    "eventDate": "2014-10-31",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461975698",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.74065,
+    "lon": -4.056849,
+    "eventDate": "2014-10-26",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462116522",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.875152,
+    "lon": -3.763633,
+    "eventDate": "2014-10-31",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462173794",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.123163,
+    "lon": -3.5815,
+    "eventDate": "2014-10-07",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462536624",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 41.123163,
+    "lon": -3.5815,
+    "eventDate": "2014-10-07",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462536644",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.875152,
+    "lon": -3.763633,
+    "eventDate": "2014-10-31",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462590101",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.633477,
+    "lon": -4.17695,
+    "eventDate": "2014-10-11",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459834449",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.878088,
+    "lon": -3.77861,
+    "eventDate": "2014-11-01",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459923126",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.878088,
+    "lon": -3.77861,
+    "eventDate": "2014-11-01",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462589965",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.904984,
+    "lon": -3.87953,
+    "eventDate": "2013-11-02",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460675743",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.817052,
+    "lon": -4.003029,
+    "eventDate": "2012-09-30",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460523048",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.746459,
+    "lon": -4.08445,
+    "eventDate": "2012-10-28",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460728498",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.746459,
+    "lon": -4.08445,
+    "eventDate": "2012-10-28",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461356768",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.746459,
+    "lon": -4.08445,
+    "eventDate": "2012-10-28",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462080405",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.717713,
+    "lon": -4.247441,
+    "eventDate": "2012-10-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462518722",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.879959,
+    "lon": -4.027937,
+    "eventDate": "2012-10-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459942563",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.628024,
+    "lon": -4.17532,
+    "eventDate": "2010-11-13",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462066203",
+    "species_key": "edulis",
+    "scientificName": "Boletus edulis",
+    "lat": 40.727054,
+    "lon": -3.864914,
+    "eventDate": "2010-11-07",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4863707309",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.84895,
+    "lon": -3.76617,
+    "eventDate": "2024-05-07",
+    "uncertainty_m": 11.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6399696730",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 41.166776,
+    "lon": -3.283006,
+    "eventDate": "2024-06-21",
+    "uncertainty_m": 24.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6906687918",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 41.180222,
+    "lon": -3.556657,
+    "eventDate": "2024-10-27",
+    "uncertainty_m": 264.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4145475842",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.792254,
+    "lon": -4.059878,
+    "eventDate": "2023-06-30",
+    "uncertainty_m": 220.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4416714493",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.806843,
+    "lon": -3.937932,
+    "eventDate": "2023-06-18",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4431174636",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.845907,
+    "lon": -3.845144,
+    "eventDate": "2023-10-09",
+    "uncertainty_m": 46.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4431233592",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.845865,
+    "lon": -3.84586,
+    "eventDate": "2023-10-09",
+    "uncertainty_m": 28.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4460248220",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.811587,
+    "lon": -4.00619,
+    "eventDate": "2023-10-27",
+    "uncertainty_m": 72.0,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461868704",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.858587,
+    "lon": -3.803563,
+    "eventDate": "2023-10-20",
+    "uncertainty_m": 345.0,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459575871",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 41.192314,
+    "lon": -3.182756,
+    "eventDate": "2023-11-01",
+    "uncertainty_m": 72.0,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4133868527",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.758215,
+    "lon": -4.077012,
+    "eventDate": "2022-05-15",
+    "uncertainty_m": 107.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4945481521",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.818432,
+    "lon": -3.984573,
+    "eventDate": "2022-10-19",
+    "uncertainty_m": 81.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "3985825381",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.790471,
+    "lon": -3.811333,
+    "eventDate": "2022-11-19",
+    "uncertainty_m": 8.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4460623494",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.702817,
+    "lon": -4.139103,
+    "eventDate": "2021-10-23",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460623379",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.7918,
+    "lon": -3.849066,
+    "eventDate": "2020-10-31",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "2984466017",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.761709,
+    "lon": -3.904416,
+    "eventDate": "2020-11-12",
+    "uncertainty_m": 260.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4461341695",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.683221,
+    "lon": -4.166289,
+    "eventDate": "2020-11-15",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462027654",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.683221,
+    "lon": -4.166289,
+    "eventDate": "2020-11-15",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461083761",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.791201,
+    "lon": -3.851764,
+    "eventDate": "2020-12-20",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460426861",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 41.01309,
+    "lon": -3.729182,
+    "eventDate": "2019-10-15",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460671590",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 41.181965,
+    "lon": -3.401148,
+    "eventDate": "2019-10-12",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "2898328225",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.868872,
+    "lon": -3.763762,
+    "eventDate": "2018-06-07",
+    "uncertainty_m": 200.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "3124604374",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.849583,
+    "lon": -3.765577,
+    "eventDate": "2018-06-06",
+    "uncertainty_m": 200.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4462213326",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.757303,
+    "lon": -3.99631,
+    "eventDate": "2018-06-07",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460571312",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.784961,
+    "lon": -3.834314,
+    "eventDate": "2015-10-25",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462474761",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.813549,
+    "lon": -3.958168,
+    "eventDate": "2014-06-22",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462251535",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.881333,
+    "lon": -3.771057,
+    "eventDate": "2014-10-24",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462545133",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.881333,
+    "lon": -3.771057,
+    "eventDate": "2014-10-24",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462139434",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.418462,
+    "lon": -3.74548,
+    "eventDate": "2014-11-07",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462545151",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.418462,
+    "lon": -3.74548,
+    "eventDate": "2014-11-07",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461746919",
+    "species_key": "pinophilus",
+    "scientificName": "Boletus pinophilus",
+    "lat": 40.753775,
+    "lon": -3.991669,
+    "eventDate": "2011-06-11",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "6320748442",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.31598,
+    "lon": -3.799806,
+    "eventDate": "2026-05-14",
+    "uncertainty_m": 1845.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6321231946",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.321115,
+    "lon": -3.793152,
+    "eventDate": "2026-05-15",
+    "uncertainty_m": 77.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6334458308",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 41.103178,
+    "lon": -3.131447,
+    "eventDate": "2026-05-24",
+    "uncertainty_m": 302.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6334704377",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 41.109489,
+    "lon": -3.129461,
+    "eventDate": "2026-05-24",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6907267796",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.323056,
+    "lon": -3.797702,
+    "eventDate": "2026-11-01",
+    "uncertainty_m": 189.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4982304596",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.644588,
+    "lon": -3.838595,
+    "eventDate": "2024-11-17",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4982348014",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.644638,
+    "lon": -3.838843,
+    "eventDate": "2024-11-17",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "5167633636",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.644638,
+    "lon": -3.839217,
+    "eventDate": "2024-11-17",
+    "uncertainty_m": 32.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4134169544",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 41.076717,
+    "lon": -3.520803,
+    "eventDate": "2023-06-12",
+    "uncertainty_m": 500.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4945529978",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.840687,
+    "lon": -3.691655,
+    "eventDate": "2023-06-25",
+    "uncertainty_m": 12.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4945529982",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 41.088724,
+    "lon": -3.491837,
+    "eventDate": "2023-06-26",
+    "uncertainty_m": 12.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4945599724",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.840323,
+    "lon": -3.691202,
+    "eventDate": "2023-06-25",
+    "uncertainty_m": 12.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4507592227",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.867455,
+    "lon": -4.027875,
+    "eventDate": "2023-09-30",
+    "uncertainty_m": 12.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4462030270",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 41.00755,
+    "lon": -3.722375,
+    "eventDate": "2021-09-23",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4011556435",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.871465,
+    "lon": -3.763874,
+    "eventDate": "2021-10-05",
+    "uncertainty_m": 1266.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4460072392",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 41.006978,
+    "lon": -3.720975,
+    "eventDate": "2019-10-15",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459716180",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.752329,
+    "lon": -3.999195,
+    "eventDate": "2016-06-09",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460004718",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.752329,
+    "lon": -3.999195,
+    "eventDate": "2016-06-09",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462079792",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.576988,
+    "lon": -4.150858,
+    "eventDate": "2014-07-16",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4436280721",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.698744,
+    "lon": -4.041313,
+    "eventDate": "2014-10-20",
+    "uncertainty_m": 31.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4459731682",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.62883,
+    "lon": -3.916293,
+    "eventDate": "2014-10-21",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461106044",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.62883,
+    "lon": -3.916293,
+    "eventDate": "2014-10-21",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462116519",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.62883,
+    "lon": -3.916293,
+    "eventDate": "2014-10-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461039251",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.255474,
+    "lon": -4.282029,
+    "eventDate": "2014-11-06",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461666465",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.255474,
+    "lon": -4.282029,
+    "eventDate": "2014-11-06",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462519048",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.486402,
+    "lon": -4.172225,
+    "eventDate": "2013-11-16",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459847581",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.829526,
+    "lon": -3.764896,
+    "eventDate": "2012-10-28",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462112797",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.829526,
+    "lon": -3.764896,
+    "eventDate": "2012-10-28",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460190358",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.814156,
+    "lon": -3.766496,
+    "eventDate": "2012-11-02",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459845170",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.622733,
+    "lon": -3.90712,
+    "eventDate": "2011-05-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460371049",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.622733,
+    "lon": -3.90712,
+    "eventDate": "2011-05-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460519577",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 41.018092,
+    "lon": -3.641817,
+    "eventDate": "2011-05-26",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462522770",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.252944,
+    "lon": -4.282125,
+    "eventDate": "2011-05-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460409220",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.896288,
+    "lon": -4.00583,
+    "eventDate": "2011-08-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461918248",
+    "species_key": "aereus",
+    "scientificName": "Boletus aereus",
+    "lat": 40.896288,
+    "lon": -4.00583,
+    "eventDate": "2011-08-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "6321186335",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.88767,
+    "lon": -4.002457,
+    "eventDate": "2026-05-16",
+    "uncertainty_m": 77.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6334153324",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.109072,
+    "lon": -3.124492,
+    "eventDate": "2026-05-24",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6334666772",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.1106,
+    "lon": -3.126058,
+    "eventDate": "2026-05-24",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6334868422",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.103178,
+    "lon": -3.131447,
+    "eventDate": "2026-05-24",
+    "uncertainty_m": 302.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6334983867",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.109614,
+    "lon": -3.124856,
+    "eventDate": "2026-05-24",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6353053865",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.98734,
+    "lon": -3.434669,
+    "eventDate": "2026-05-28",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6399892486",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.127818,
+    "lon": -3.116972,
+    "eventDate": "2026-06-06",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6907544702",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.108222,
+    "lon": -3.498069,
+    "eventDate": "2026-07-01",
+    "uncertainty_m": 9.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "5198317037",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.103479,
+    "lon": -3.48965,
+    "eventDate": "2025-06-12",
+    "uncertainty_m": 188.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "5238003496",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.106243,
+    "lon": -3.489858,
+    "eventDate": "2025-06-14",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "5238095491",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.106176,
+    "lon": -3.492133,
+    "eventDate": "2025-06-14",
+    "uncertainty_m": 32.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "5761051346",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.071994,
+    "lon": -3.49397,
+    "eventDate": "2025-06-06",
+    "uncertainty_m": 132.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6906838303",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.103479,
+    "lon": -3.48965,
+    "eventDate": "2025-06-14",
+    "uncertainty_m": 188.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6907372524",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.166722,
+    "lon": -3.283365,
+    "eventDate": "2025-06-14",
+    "uncertainty_m": 187.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "5760015943",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.105206,
+    "lon": -3.489772,
+    "eventDate": "2025-07-01",
+    "uncertainty_m": 31.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "6352274306",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.103178,
+    "lon": -3.131447,
+    "eventDate": "2024-07-07",
+    "uncertainty_m": 302.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4138143433",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.017841,
+    "lon": -3.442015,
+    "eventDate": "2023-06-20",
+    "uncertainty_m": 103.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4138229693",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.568168,
+    "lon": -4.152704,
+    "eventDate": "2023-06-22",
+    "uncertainty_m": 356.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4138265978",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.020423,
+    "lon": -3.443932,
+    "eventDate": "2023-06-20",
+    "uncertainty_m": 4.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4138676271",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.124187,
+    "lon": -3.579472,
+    "eventDate": "2023-06-24",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4145308790",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.904983,
+    "lon": -3.879531,
+    "eventDate": "2023-06-24",
+    "uncertainty_m": 743.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4438762778",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.075411,
+    "lon": -3.554632,
+    "eventDate": "2023-06-15",
+    "uncertainty_m": 663.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4945797148",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.086754,
+    "lon": -3.491018,
+    "eventDate": "2023-06-26",
+    "uncertainty_m": 24.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4945899942",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.842135,
+    "lon": -3.69356,
+    "eventDate": "2023-06-25",
+    "uncertainty_m": 25.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4946554332",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.758558,
+    "lon": -4.042499,
+    "eventDate": "2023-06-21",
+    "uncertainty_m": 25.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "5108074772",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.103479,
+    "lon": -3.48965,
+    "eventDate": "2023-06-14",
+    "uncertainty_m": 187.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "5167598489",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.771107,
+    "lon": -4.068751,
+    "eventDate": "2023-06-22",
+    "uncertainty_m": 500.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4145327084",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.103479,
+    "lon": -3.48965,
+    "eventDate": "2023-07-01",
+    "uncertainty_m": 187.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "3325680084",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.106815,
+    "lon": -3.492877,
+    "eventDate": "2021-06-15",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4162193350",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.10878,
+    "lon": -3.493602,
+    "eventDate": "2021-06-23",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4462159202",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.828678,
+    "lon": -3.766272,
+    "eventDate": "2021-06-18",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "3384981330",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.102683,
+    "lon": -3.490111,
+    "eventDate": "2021-09-09",
+    "uncertainty_m": 39.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4461173218",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.034339,
+    "lon": -3.683028,
+    "eventDate": "2021-09-21",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4462557217",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.007289,
+    "lon": -3.722111,
+    "eventDate": "2021-09-23",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "6907749784",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.103184,
+    "lon": -3.489513,
+    "eventDate": "2021-09-16",
+    "uncertainty_m": 40.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4460065529",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.702817,
+    "lon": -4.139103,
+    "eventDate": "2021-10-23",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "2634550310",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.954498,
+    "lon": -3.693897,
+    "eventDate": "2020-06-04",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "2641352104",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.051842,
+    "lon": -3.486745,
+    "eventDate": "2020-06-07",
+    "uncertainty_m": 510.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "2802710114",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.081455,
+    "lon": -3.522492,
+    "eventDate": "2020-06-15",
+    "uncertainty_m": null,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "2826364703",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.076427,
+    "lon": -3.487255,
+    "eventDate": "2020-06-22",
+    "uncertainty_m": 61.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "2850936723",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.103587,
+    "lon": -3.489505,
+    "eventDate": "2020-07-04",
+    "uncertainty_m": 186.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "3128712115",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.63,
+    "lon": -3.9,
+    "eventDate": "2018-05-23",
+    "uncertainty_m": 20.0,
+    "datasetName": "Fungal occurrences from the Basque Country and neighbouring areas: ARAN-Fungi"
+  },
+  {
+    "gbifID": "2850967624",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.113425,
+    "lon": -3.501242,
+    "eventDate": "2017-06-14",
+    "uncertainty_m": 209.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4462139730",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.121863,
+    "lon": -3.580475,
+    "eventDate": "2017-06-10",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459987999",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.85414,
+    "lon": -4.162254,
+    "eventDate": "2017-09-23",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460351882",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.811426,
+    "lon": -3.765785,
+    "eventDate": "2016-06-18",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460572543",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.833976,
+    "lon": -3.770413,
+    "eventDate": "2015-06-27",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459917153",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.380584,
+    "lon": -4.567716,
+    "eventDate": "2015-11-21",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459994680",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.380584,
+    "lon": -4.567716,
+    "eventDate": "2015-11-21",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460004638",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.380584,
+    "lon": -4.567716,
+    "eventDate": "2015-11-21",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460571331",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.380584,
+    "lon": -4.567716,
+    "eventDate": "2015-11-21",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4460745397",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.380584,
+    "lon": -4.567716,
+    "eventDate": "2015-11-21",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461857965",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.902123,
+    "lon": -4.00729,
+    "eventDate": "2014-05-25",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459987493",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.325268,
+    "lon": -4.570825,
+    "eventDate": "2014-11-09",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461091297",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.814041,
+    "lon": -3.766366,
+    "eventDate": "2014-11-02",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461136489",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.325268,
+    "lon": -4.570825,
+    "eventDate": "2014-11-09",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461252802",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.325268,
+    "lon": -4.570825,
+    "eventDate": "2014-11-09",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459731361",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 41.127174,
+    "lon": -3.120174,
+    "eventDate": "2012-05-26",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4459715571",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.829526,
+    "lon": -3.764896,
+    "eventDate": "2012-10-28",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4461019706",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.829526,
+    "lon": -3.764896,
+    "eventDate": "2012-10-28",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  },
+  {
+    "gbifID": "4162184335",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.73785,
+    "lon": -4.071188,
+    "eventDate": "2011-01-15",
+    "uncertainty_m": 189.0,
+    "datasetName": "iNaturalist research-grade observations"
+  },
+  {
+    "gbifID": "4461168500",
+    "species_key": "reticulatus",
+    "scientificName": "Boletus reticulatus",
+    "lat": 40.227651,
+    "lon": -4.531129,
+    "eventDate": "2011-05-14",
+    "uncertainty_m": null,
+    "datasetName": "GBIF"
+  }
+]

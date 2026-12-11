@@ -1,0 +1,166 @@
+{
+  "crowding_study": {
+    "n_sightings": 91,
+    "n_random_forest_bg": 1500,
+    "gbif_median_walk_min": 113.4,
+    "bg_median_walk_min": 175.3,
+    "gbif_median_dist_km": 3.35,
+    "bg_median_dist_km": 4.5,
+    "gbif_within_30min_pct": 15.4,
+    "bg_within_30min_pct": 2.7,
+    "gbif_within_60min_pct": 26.4,
+    "bg_within_60min_pct": 10.8,
+    "accessibility_bias_roc_auc": 0.678,
+    "walk_time_bins": [
+      {
+        "bin": "< 15 min",
+        "gbif_pct": 6.6,
+        "random_forest_pct": 0.7,
+        "sampling_enrichment": 8.99
+      },
+      {
+        "bin": "15–30 min",
+        "gbif_pct": 8.8,
+        "random_forest_pct": 1.9,
+        "sampling_enrichment": 4.55
+      },
+      {
+        "bin": "30–60 min",
+        "gbif_pct": 11.0,
+        "random_forest_pct": 8.1,
+        "sampling_enrichment": 1.35
+      },
+      {
+        "bin": "60–120 min",
+        "gbif_pct": 29.7,
+        "random_forest_pct": 20.7,
+        "sampling_enrichment": 1.44
+      },
+      {
+        "bin": "> 120 min",
+        "gbif_pct": 44.0,
+        "random_forest_pct": 68.5,
+        "sampling_enrichment": 0.64
+      }
+    ]
+  },
+  "corruption_classifier": {
+    "n_legitimate": 91,
+    "n_corrupted": 300,
+    "roc_auc": 1.0,
+    "brier_score": 0.0056,
+    "mean_prob_legitimate_pct": 10.6,
+    "mean_prob_corrupted_pct": 99.7,
+    "quarantine_rate_corrupted_pct": 100.0,
+    "flag_or_quarantine_corrupted_pct": 100.0,
+    "false_quarantine_legitimate_pct": 1.1,
+    "trusted_legitimate_pct": 78.0,
+    "illustrative_cases": [
+      {
+        "case": "Validador oficial + foto EXIF + CV 94%",
+        "corruption_prob_pct": 2.7,
+        "corruption_prob": 0.0265,
+        "decision": "confiable",
+        "calibration_weight": 0.973,
+        "top_risk_factor": "climatic_impossibility",
+        "features": {
+          "ecological_mismatch": 0.16,
+          "climatic_impossibility": 0.22,
+          "exif_inconsistency": 0.0,
+          "cv_species_mismatch": 0.06,
+          "unverified_user_risk": 0.05,
+          "consensus_divergence": 0.05,
+          "spam_burst_score": 0.0
+        },
+        "logit_contributions": {
+          "ecological_mismatch": 0.472,
+          "climatic_impossibility": 0.517,
+          "exif_inconsistency": 0.0,
+          "cv_species_mismatch": 0.144,
+          "unverified_user_risk": 0.083,
+          "consensus_divergence": 0.133,
+          "spam_burst_score": 0.0
+        }
+      },
+      {
+        "case": "Usuario habitual sin foto en buen hábitat",
+        "corruption_prob_pct": 36.3,
+        "corruption_prob": 0.3632,
+        "decision": "revision",
+        "calibration_weight": 0.131,
+        "top_risk_factor": "exif_inconsistency",
+        "features": {
+          "ecological_mismatch": 0.26,
+          "climatic_impossibility": 0.32,
+          "exif_inconsistency": 0.35,
+          "cv_species_mismatch": 0.35,
+          "unverified_user_risk": 0.4,
+          "consensus_divergence": 0.18,
+          "spam_burst_score": 0.0
+        },
+        "logit_contributions": {
+          "ecological_mismatch": 0.767,
+          "climatic_impossibility": 0.752,
+          "exif_inconsistency": 0.892,
+          "cv_species_mismatch": 0.84,
+          "unverified_user_risk": 0.66,
+          "consensus_divergence": 0.477,
+          "spam_burst_score": 0.0
+        }
+      },
+      {
+        "case": "Cuenta nueva con EXIF alterado en zona ambigua",
+        "corruption_prob_pct": 99.3,
+        "corruption_prob": 0.9926,
+        "decision": "cuarentena",
+        "calibration_weight": 0.0,
+        "top_risk_factor": "exif_inconsistency",
+        "features": {
+          "ecological_mismatch": 0.48,
+          "climatic_impossibility": 0.55,
+          "exif_inconsistency": 1.0,
+          "cv_species_mismatch": 0.45,
+          "unverified_user_risk": 0.8,
+          "consensus_divergence": 0.55,
+          "spam_burst_score": 0.25
+        },
+        "logit_contributions": {
+          "ecological_mismatch": 1.416,
+          "climatic_impossibility": 1.293,
+          "exif_inconsistency": 2.55,
+          "cv_species_mismatch": 1.08,
+          "unverified_user_risk": 1.32,
+          "consensus_divergence": 1.458,
+          "spam_burst_score": 0.738
+        }
+      },
+      {
+        "case": "Chincheta trampa fuera de huésped / en helada",
+        "corruption_prob_pct": 100.0,
+        "corruption_prob": 1.0,
+        "decision": "cuarentena",
+        "calibration_weight": 0.0,
+        "top_risk_factor": "ecological_mismatch",
+        "features": {
+          "ecological_mismatch": 0.96,
+          "climatic_impossibility": 0.92,
+          "exif_inconsistency": 1.0,
+          "cv_species_mismatch": 0.8,
+          "unverified_user_risk": 0.85,
+          "consensus_divergence": 0.88,
+          "spam_burst_score": 0.65
+        },
+        "logit_contributions": {
+          "ecological_mismatch": 2.832,
+          "climatic_impossibility": 2.162,
+          "exif_inconsistency": 2.55,
+          "cv_species_mismatch": 1.92,
+          "unverified_user_risk": 1.402,
+          "consensus_divergence": 2.332,
+          "spam_burst_score": 1.918
+        }
+      }
+    ]
+  },
+  "elapsed_s": 10.87
+}

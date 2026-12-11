@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boletaria — Cartografía Micológica 3D</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <script src="/static/header_auth.js?v=1" defer></script>
+  <style>
+    :root {
+      --bg: #FAF9F5;
+      --surface: #FFFFFF;
+      --surface-warm: #F3F0E8;
+      --border: #E5E1D6;
+      --text: #191918;
+      --text-soft: #4A4843;
+      --muted: #7A766E;
+      --accent: #C96442;
+      --moss: #3B5B46;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 249, 245, 0.90);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-title {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1;
+    }
+    .brand-ia {
+      font-weight: 700;
+      font-style: italic;
+    }
+    .brand-i {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+    }
+    .brand-dot {
+      position: absolute;
+      top: -0.02em;
+      left: 0.28em;
+      width: 0.18em;
+      height: 0.18em;
+      border-radius: 50%;
+      background: #5C3A21;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-soft);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 4px 0;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-links a.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--text);
+      color: var(--bg);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { opacity: 0.86; transform: translateY(-1px); }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .header-auth-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .header-auth-btn:hover { border-color: var(--text); background: var(--surface); }
+    .header-user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      background: var(--surface-warm);
+      color: var(--text);
+      border: 1px solid rgba(59, 91, 70, 0.32);
+      padding: 4px 14px 4px 4px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      max-width: 220px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .header-user-chip:hover { border-color: var(--moss); background: var(--surface); }
+    .header-user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1.5px solid var(--moss);
+      background: var(--surface);
+      display: block;
+    }
+    .header-user-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .btn-secondary:hover { border-color: var(--text); background: var(--surface); }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 36px;
+    }
+
+    /* Editorial Hero */
+    .hero {
+      padding: 72px 0 64px;
+      display: grid;
+      grid-template-columns: 1.02fr 0.98fr;
+      gap: 48px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .eyebrow {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.11em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(36px, 4.6vw, 56px);
+      font-weight: 400;
+      line-height: 1.09;
+      letter-spacing: -0.025em;
+      margin: 0 0 20px 0;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent);
+    }
+    .hero-lead {
+      font-size: 16.5px;
+      color: var(--text-soft);
+      max-width: 520px;
+      margin: 0 0 28px 0;
+      line-height: 1.65;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .hero-sketch {
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 0;
+      box-shadow: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hero-sketch img {
+      display: block;
+      width: 100%;
+      max-width: 500px;
+      max-height: 430px;
+      height: auto;
+      object-fit: contain;
+    }
+
+    /* Key figures strip */
+    .strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .strip-item strong {
+      display: block;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .strip-item span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* Sections */
+    section.block {
+      padding: 64px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-head {
+      max-width: 640px;
+      margin-bottom: 34px;
+    }
+    .section-head h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 400;
+      letter-spacing: -0.02em;
+      margin: 0 0 10px 0;
+      line-height: 1.2;
+    }
+    .section-head p {
+      font-size: 15px;
+      color: var(--text-soft);
+      margin: 0;
+    }
+
+    /* 3 Pillars */
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+    .pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px;
+    }
+    .pillar-icon {
+      width: 44px;
+      height: 44px;
+      margin-bottom: 14px;
+    }
+    .pillar-card h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 21px;
+      font-weight: 500;
+      margin: 0 0 8px 0;
+      color: var(--text);
+    }
+    .pillar-card p {
+      font-size: 14px;
+      color: var(--text-soft);
+      margin: 0;
+    }
+
+    /* 4 Zones Grid */
+    .zones-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .zone-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-decoration: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      color: var(--text);
+      transition: border-color 0.16s ease, transform 0.16s ease;
+    }
+    .zone-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+    .zone-region {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--moss);
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .zone-card h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 22px;
+      font-weight: 500;
+      margin: 0 0 8px 0;
+    }
+    .zone-card p {
+      font-size: 13.5px;
+      color: var(--text-soft);
+      margin: 0 0 14px 0;
+    }
+    .zone-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .zone-cta {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* 4 Knowledge Guides */
+    .guides-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .guide-card {
+      display: block;
+      text-decoration: none;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px 24px;
+      color: var(--text);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .guide-card:hover {
+      background: var(--surface);
+      border-color: var(--accent);
+    }
+    .guide-num {
+      font-family: "Newsreader", Georgia, serif;
+      font-style: italic;
+      font-size: 15px;
+      color: var(--accent);
+      margin-bottom: 8px;
+      display: block;
+    }
+    .guide-card h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 21px;
+      font-weight: 500;
+      margin: 0 0 8px 0;
+    }
+    .guide-card p {
+      font-size: 13.5px;
+      color: var(--text-soft);
+      margin: 0;
+    }
+
+    /* Global Editorial Footbar */
+    footer.site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface-warm);
+      margin-top: 28px;
+    }
+    .footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 40px 36px 28px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 32px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer-brand p {
+      font-size: 13px;
+      color: var(--text-soft);
+      line-height: 1.6;
+      margin: 10px 0 0 0;
+      max-width: 340px;
+    }
+    .footer-col h3 {
+      font-family: "Inter", sans-serif;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      font-weight: 600;
+      margin: 0 0 12px 0;
+    }
+    .footer-col a {
+      display: block;
+      text-decoration: none;
+      color: var(--text-soft);
+      font-size: 13.5px;
+      padding: 3px 0;
+      transition: color 0.15s ease;
+    }
+    .footer-col a:hover { color: var(--accent); }
+    .footer-disclaimer {
+      margin-top: 18px;
+      padding: 12px 16px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.55;
+      text-align: justify;
+      text-justify: inter-word;
+    }
+    .footer-disclaimer strong { color: var(--text); font-weight: 600; }
+    .footer-bottom {
+      margin-top: 16px;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 1100px) {
+      header { padding: 12px 20px; flex-wrap: wrap; }
+      .nav-links { order: 3; width: 100%; justify-content: center; gap: 18px; }
+    }
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .header-auth-btn { padding: 8px 14px; }
+      .header-actions .btn-primary { padding: 9px 14px; }
+      .header-user-name { display: none; }
+      .header-user-chip { padding: 4px; }
+    }
+
+    @media (max-width: 920px) {
+      header { padding: 12px 20px; flex-wrap: wrap; }
+      .brand-title { font-size: 26px; }
+      .nav-links { order: 3; width: 100%; justify-content: center; gap: 18px; }
+      .container { padding: 0 20px; }
+      .hero { grid-template-columns: 1fr; padding: 44px 0 40px; gap: 32px; }
+      .strip { grid-template-columns: 1fr 1fr; }
+      .pillars, .zones-grid, .guides-grid { grid-template-columns: 1fr; }
+      .footer-inner { padding: 32px 20px 24px; }
+      .footer-grid { grid-template-columns: 1fr; gap: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- HERO -->
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Inteligencia Artificial Micológica 3D</div>
+        <h1>Descubre dónde y cuándo <em>brotan los boletus</em>.</h1>
+        <p class="hero-lead">
+          Impulsado por <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA que combina relieve 3D, LiDAR, radiación solar, meteorología en tiempo real y aprendizaje bayesiano privado en <strong>Boletaria Studio</strong>.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="/mapa">Explorar Boletaria Studio</a>
+          <a class="btn-secondary" href="/ayuda/modelo">Cómo funciona la IA</a>
+        </div>
+      </div>
+
+      <!-- Hand-sketched editorial botanical & mountain illustration -->
+      <div class="hero-sketch">
+        <img src="/static/images/boletus_familia_montana.png" alt="Ilustración editorial de una familia de tres boletus buscando setas en la montaña" />
+      </div>
+    </div>
+
+    <!-- KEY METRICS STRIP -->
+    <div class="strip">
+      <div class="strip-item">
+        <strong>4 comarcas</strong>
+        <span>Guadarrama, Rincón y Sierra Oeste</span>
+      </div>
+      <div class="strip-item">
+        <strong>4 especies</strong>
+        <span>edulis · pinophilus · aereus · reticulatus</span>
+      </div>
+      <div class="strip-item">
+        <strong>+10 días</strong>
+        <span>Proyección diaria vinculada al punto</span>
+      </div>
+      <div class="strip-item">
+        <strong>IA bayesiana privada</strong>
+        <span>Aprende de tus chinchetas sin compartirlas</span>
+      </div>
+    </div>
+
+    <!-- 3 PILLARS -->
+    <section class="block">
+      <div class="section-head">
+        <div class="eyebrow">Cómo piensa la IA de Boletaria</div>
+        <h2>Inteligencia artificial aplicada al monte, sin ruido visual.</h2>
+        <p>En lugar de un pronóstico genérico por comarca, <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, evalúa microclima, relieve y humedad en cada ladera y vaguada.</p>
+      </div>
+      <div class="pillars">
+        <div class="pillar-card">
+          <svg class="pillar-icon" viewBox="0 0 44 44" fill="none">
+            <rect width="44" height="44" rx="10" fill="#F3F0E8"/>
+            <path d="M8 31 L17 17 L24 24 L30 14 L36 31 Z" fill="#3B5B46" opacity="0.18" stroke="#191918" stroke-width="1.6" stroke-linejoin="round"/>
+            <circle cx="31" cy="11" r="3" stroke="#C96442" stroke-width="1.4"/>
+          </svg>
+          <h3>Microclima de ladera 3D</h3>
+          <p>Modela pendiente, índice topográfico de humedad (TWI), sombras proyectadas por montañas vecinas y densidad de copas (FCC).</p>
+        </div>
+        <div class="pillar-card">
+          <svg class="pillar-icon" viewBox="0 0 44 44" fill="none">
+            <rect width="44" height="44" rx="10" fill="#F3F0E8"/>
+            <path d="M9 30 C15 28 19 20 25 18 C30 16 33 13 36 12" stroke="#C96442" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M12 33 V27 M20 33 V23 M28 33 V25 M34 33 V29" stroke="#3C6E8F" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+          </svg>
+          <h3>Evolución a +10 días</h3>
+          <p>Combina lluvia antecedente (API-25), choque térmico y la previsión de Open-Meteo y AEMET para señalar qué zonas mejoran esta semana.</p>
+        </div>
+        <div class="pillar-card">
+          <svg class="pillar-icon" viewBox="0 0 44 44" fill="none">
+            <rect width="44" height="44" rx="10" fill="#F3F0E8"/>
+            <path d="M22 34 C22 34 31 25.5 31 19 C31 14 27 10 22 10 C17 10 13 14 13 19 C13 25.5 22 34 22 34 Z" fill="#C96442" opacity="0.2" stroke="#191918" stroke-width="1.6"/>
+            <circle cx="22" cy="19" r="3" fill="#191918"/>
+          </svg>
+          <h3>Chinchetas privadas y Bayes</h3>
+          <p>Registra tus hallazgos o salidas sin éxito por GPS: el modelo refuerza la memoria local de micelio y las laderas ecológicamente gemelas.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4 MADRID ZONES -->
+    <section class="block">
+      <div class="section-head">
+        <div class="eyebrow">Ámbitos modelados</div>
+        <h2>Cuatro comarcas piloto activas</h2>
+        <p>Elige directamente una sierra para abrir Boletaria Studio centrado en ella, con ortofoto IGN PNOA y capa de normativa local.</p>
+      </div>
+      <div class="zones-grid">
+        <a class="zone-card" href="/mapa?zone=guadarrama_lozoya">
+          <div>
+            <div class="zone-region">Sierra de Guadarrama</div>
+            <h3>Valle del Lozoya – Morcuera – Canencia</h3>
+            <p>Mosaico de pinares de <em>Pinus sylvestris</em> y melojares de <em>Quercus pyrenaica</em> sobre granitos ácidos. Incluye cotos de Rascafría, Lozoya, Canencia y Miraflores.</p>
+          </div>
+          <div class="zone-foot">
+            <span>1.050–2.260 m · B. edulis y B. pinophilus</span>
+            <span class="zone-cta">Abrir en Boletaria Studio &rarr;</span>
+          </div>
+        </a>
+
+        <a class="zone-card" href="/mapa?zone=alto_guadarrama">
+          <div>
+            <div class="zone-region">Sierra de Guadarrama</div>
+            <h3>Alto Guadarrama (Navacerrada – Fuenfría)</h3>
+            <p>Pinares montanos altos y umbrías frescas entre Cercedilla, el Puerto de la Fuenfría y Siete Picos. Referencia para <em>Boletus pinophilus</em>.</p>
+          </div>
+          <div class="zone-foot">
+            <span>1.150–2.180 m · B. pinophilus y B. edulis</span>
+            <span class="zone-cta">Abrir en Boletaria Studio &rarr;</span>
+          </div>
+        </a>
+
+        <a class="zone-card" href="/mapa?zone=sierra_rincon">
+          <div>
+            <div class="zone-region">Sierra Norte</div>
+            <h3>Sierra del Rincón (Montejo – Puebla)</h3>
+            <p>Valles húmedos sobre pizarras y gneis con robledales, castañares y el Hayedo de Montejo (marcado como reserva prohibida). Ideal para brotes tempranos.</p>
+          </div>
+          <div class="zone-foot">
+            <span>1.050–1.920 m · B. reticulatus y B. edulis</span>
+            <span class="zone-cta">Abrir en Boletaria Studio &rarr;</span>
+          </div>
+        </a>
+
+        <a class="zone-card" href="/mapa?zone=sierra_oeste">
+          <div>
+            <div class="zone-region">Sierra Oeste</div>
+            <h3>Cenicientos – Cadalso – Rozas de Puerto Real</h3>
+            <p>Bosques silíceos mediterráneos más cálidos: encinares, castañar de Rozas, melojares bajos y jarales de <em>Cistus ladanifer</em>.</p>
+          </div>
+          <div class="zone-foot">
+            <span>550–1.250 m · B. aereus</span>
+            <span class="zone-cta">Abrir en Boletaria Studio &rarr;</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- 4 HELP GUIDES -->
+    <section class="block" style="border-bottom:none">
+      <div class="section-head">
+        <div class="eyebrow">Documentación y sostenibilidad</div>
+        <h2>Cuatro guías para dominar el monte y la herramienta</h2>
+        <p>Toda la documentación está separada por nivel de profundidad para que consultes exactamente lo que necesitas.</p>
+      </div>
+      <div class="guides-grid">
+        <a class="guide-card" href="/ayuda">
+          <span class="guide-num">01 · Uso práctico</span>
+          <h3>Recorrido por Boletaria Studio</h3>
+          <p>Guía visual paso a paso con capturas reales: capas temáticas, Inspector Microclimático, chinchetas GPS y enlaces oficiales de permisos.</p>
+        </a>
+        <a class="guide-card" href="/explorador">
+          <span class="guide-num">02 · Botánica y bosque</span>
+          <h3>Guía del Explorador</h3>
+          <p>Láminas esbozadas a mano y fotos reales de los 4 <em>Boletus</em>, especies tóxicas a descartar y los 6 hospedadores ibéricos clave (pino silvestre, roble melojo, haya, castaño, encina y jara pringosa).</p>
+        </a>
+        <a class="guide-card" href="/ayuda/modelo">
+          <span class="guide-num">03 · IA y validación</span>
+          <h3>Nuestra Tecnología</h3>
+          <p>Cómo funciona Boletáculo&reg;, nuestro motor basado en IA, qué predice, su línea evolutiva continua y los dosieres científicos en PDF.</p>
+        </a>
+        <a class="guide-card" href="/compromiso">
+          <span class="guide-num">04 · Ética y conservación</span>
+          <h3>Nuestro Compromiso</h3>
+          <p>Qué dice la ciencia sobre pisoteo y rastrillado, cómo evita Boletaria la recolección masiva y simulador interactivo a 10 años.</p>
+        </a>
+      </div>
+    </section>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Plataforma</h3>
+          <a href="/studio">Boletaria Studio</a>
+          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/qa">Preguntas frecuentes</a>
+          <a href="/negocio">Inversores</a>
+        </div>
+        <div class="footer-col">
+          <h3>Campo y Ética</h3>
+          <a href="/compromiso">Nuestro compromiso</a>
+          <a href="/explorador">Guía del Explorador</a>
+          <a href="/tutoriales">Tutoriales Studio</a>
+          <a href="/ayuda">Recorrido por Boletaria Studio</a>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+      </div>
+      <div class="footer-bottom">
+        <span>Boletaria · Cartografía Micológica 3D · EPSG:25830</span>
+        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

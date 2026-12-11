@@ -1,0 +1,2500 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boletaria Studio — Mapa 3D Micológico</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(15, 23, 42, 0.90);
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --nav-h: 66px;
+      --ed-bg: #FAF9F5;
+      --ed-border: #E5E1D6;
+      --ed-ink: #191918;
+      --ed-soft: #4A4843;
+      --ed-accent: #C96442;
+      --ed-moss: #3B5B46;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+    /* Unified editorial top bar matching landing & help pages */
+    header.site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-h);
+      z-index: 40;
+      background: rgba(250, 249, 245, 0.94);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--ed-border);
+      padding: 0 36px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+      color: var(--ed-ink);
+    }
+    header.site-header .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ed-ink);
+      flex-shrink: 0;
+    }
+    header.site-header .brand-title {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 32px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1;
+    }
+    header.site-header .brand-ia {
+      font-weight: 700;
+      font-style: italic;
+    }
+    header.site-header .brand-i {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+    }
+    header.site-header .brand-dot {
+      position: absolute;
+      top: -0.02em;
+      left: 0.28em;
+      width: 0.18em;
+      height: 0.18em;
+      border-radius: 50%;
+      background: #5C3A21;
+    }
+    header.site-header .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    header.site-header .nav-links a {
+      text-decoration: none;
+      color: var(--ed-soft);
+      font-size: 13.5px;
+      font-weight: 500;
+      padding: 4px 0;
+      border-bottom: 1.5px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+    }
+    header.site-header .nav-links a:hover { color: var(--ed-ink); }
+    header.site-header .header-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .studio-version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: #F3F0E8;
+      border: 1px solid var(--ed-border);
+      color: var(--ed-moss);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .studio-version-pill .v-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--ed-moss);
+      flex-shrink: 0;
+    }
+    .account-chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 12px 4px 5px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--ed-border);
+      color: var(--ed-ink);
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      max-width: 220px;
+    }
+    .account-chip-btn:hover {
+      border-color: var(--ed-moss);
+      box-shadow: 0 3px 12px rgba(59, 91, 70, 0.14);
+      background: #FAF9F5;
+    }
+    .account-chip-btn:not(.signed-in) {
+      padding: 8px 16px;
+      background: var(--ed-ink);
+      border-color: var(--ed-ink);
+      color: #FAF9F5;
+    }
+    .account-chip-btn:not(.signed-in):hover { background: var(--ed-moss); border-color: var(--ed-moss); }
+    .account-chip-btn:not(.signed-in) .account-chip-avatar,
+    .account-chip-btn:not(.signed-in) .account-chip-text small { display: none; }
+    .account-chip-btn:not(.signed-in) .account-chip-text strong { color: #FAF9F5; font-size: 13px; max-width: none; }
+    .header-studio-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: var(--ed-moss);
+      border: 1px solid var(--ed-moss);
+      color: #FAF9F5;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .header-studio-btn:hover { background: #2f4a39; box-shadow: 0 3px 12px rgba(59, 91, 70, 0.28); }
+    .account-chip-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--ed-moss);
+      background: #F3F0E8;
+      flex-shrink: 0;
+      display: block;
+    }
+    .account-chip-text {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.15;
+      min-width: 0;
+    }
+    .account-chip-text strong {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ed-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 132px;
+    }
+    .account-chip-text small {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--ed-moss);
+      letter-spacing: 0.02em;
+    }
+    .studio-sidebar-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.30);
+      color: #6ee7b7;
+      font-size: 10.5px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
+    }
+    /* User Access Gate (#studioAuthGate) */
+    .auth-gate-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: radial-gradient(circle at 25% 18%, rgba(16, 185, 129, 0.16), transparent 45%),
+                  rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(12px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .auth-gate-modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 20px;
+      padding: 26px 28px;
+      color: var(--text);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+    .auth-gate-close {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-gate-close:hover { background: rgba(51, 65, 85, 0.95); color: #fff; }
+    .auth-gate-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .auth-gate-brand {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+      color: #FAF9F5;
+      line-height: 1.05;
+    }
+    .auth-gate-sub {
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+      margin: 0 0 16px 0;
+    }
+    .gate-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 4px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .gate-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .gate-tab.active {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+    }
+    .gate-form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .gate-field { display: flex; flex-direction: column; gap: 4px; }
+    .gate-field.full { grid-column: 1 / -1; }
+    .gate-field label {
+      margin: 0;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .gate-field input,
+    .gate-field select {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.92);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .gate-field input:focus,
+    .gate-field select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .gate-avatar-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px solid var(--border);
+    }
+    .gate-avatar-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .gate-avatar-preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .gate-avatar-preview-wrap img {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      background: #0f172a;
+    }
+    .avatar-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .avatar-pick-btn {
+      appearance: none;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(148, 163, 184, 0.24);
+      border-radius: 12px;
+      padding: 7px 5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      color: #cbd5e1;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+    .avatar-pick-btn:hover {
+      border-color: #6ee7b7;
+      transform: translateY(-1px);
+    }
+    .avatar-pick-btn.selected {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.16);
+      color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25);
+    }
+    .avatar-pick-btn img {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      object-fit: cover;
+      display: block;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+    }
+    .avatar-pick-btn span {
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.2;
+      text-align: center;
+    }
+    .gate-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .gate-primary-btn {
+      flex: 1.3;
+      min-width: 210px;
+      background: var(--accent);
+      color: #022c22;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .gate-primary-btn:hover { background: #34d399; }
+    .gate-demo-btn {
+      flex: 1;
+      min-width: 190px;
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .gate-demo-btn:hover { border-color: #6ee7b7; color: #ffffff; }
+    .gate-error {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #fca5a5;
+      display: none;
+    }
+    /* Espacio Personal Modal (#accountModal) */
+    .account-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: rgba(2, 6, 23, 0.70);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .account-modal {
+      width: 100%;
+      max-width: 820px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.97);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 18px;
+      padding: 24px 26px;
+      color: var(--text);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.62);
+    }
+    .account-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+    .account-modal-user {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      min-width: 0;
+    }
+    .account-modal-avatar-lg {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2.5px solid var(--accent);
+      background: #1e293b;
+      flex-shrink: 0;
+      display: block;
+    }
+    .account-modal-close {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .account-modal-close:hover { border-color: #fff; color: #fff; }
+    .account-modal-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .account-panel-box {
+      background: rgba(30, 41, 59, 0.56);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+    }
+    .account-panel-box h3 {
+      margin: 0 0 6px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .pm-mini-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .pm-mini-kpi {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .pm-mini-kpi strong {
+      display: block;
+      font-size: 18px;
+      color: #6ee7b7;
+    }
+    .pm-mini-kpi span {
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .account-modal-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .modal-logout-btn {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.42);
+      color: #fca5a5;
+      border-radius: 999px;
+      padding: 8px 15px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-logout-btn:hover { background: rgba(239, 68, 68, 0.25); color: #fff; }
+    .modal-save-status {
+      font-size: 11.5px;
+      color: #6ee7b7;
+      margin-top: 8px;
+      min-height: 16px;
+    }
+    .map-shell {
+      position: fixed;
+      top: var(--nav-h);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      --panel-space: 330px;
+      --inspector-space: 334px;
+    }
+    .map-shell.panel-collapsed { --panel-space: 0px; }
+    .map-shell.inspector-collapsed { --inspector-space: 0px; }
+    #map {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .panel {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 316px;
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      z-index: 10;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .guest-panel-veil { display: none; }
+    #mapShell.studio-guest-locked #controlsPanel,
+    #mapShell.studio-guest-locked #inspectorPanel { overflow: hidden; }
+    #mapShell.studio-guest-locked #controlsPanel > :not(.guest-panel-veil),
+    #mapShell.studio-guest-locked #inspectorPanel > :not(.guest-panel-veil) {
+      filter: blur(7px);
+      opacity: 0.20;
+      user-select: none;
+      pointer-events: none;
+    }
+    #mapShell.studio-guest-locked .guest-panel-veil {
+      display: flex;
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      background: rgba(11, 18, 32, 0.54);
+      backdrop-filter: blur(5px);
+      cursor: pointer;
+      border-radius: 12px;
+      gap: 10px;
+    }
+    .guest-veil-badge { font-size: 30px; line-height: 1; }
+    .guest-veil-text { font-size: 13px; font-weight: 600; color: #e2e8f0; line-height: 1.45; max-width: 220px; }
+    .guest-veil-cta {
+      margin-top: 4px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: 1px solid #C96442;
+      background: #C96442;
+      color: #FAF9F5;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .guest-veil-cta:hover { filter: brightness(1.08); }
+    .account-shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .account-shortcuts a {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .account-shortcuts a:hover { border-color: var(--accent); color: #6ee7b7; }
+    .account-shortcuts .sc-badge {
+      min-width: 18px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      font-size: 10.5px;
+      text-align: center;
+    }
+    .map-shell.panel-collapsed .panel {
+      transform: translateX(calc(-100% - 20px));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .inspector {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 320px;
+      max-height: calc(100% - 24px);
+      overflow-y: auto;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      z-index: 10;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+      transition: transform 0.22s ease, opacity 0.22s ease;
+    }
+    .map-shell.inspector-collapsed .inspector {
+      transform: translateX(calc(100% + 20px));
+      opacity: 0;
+      pointer-events: none;
+    }
+    .panel-toggle-btn {
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .panel-toggle-btn:hover {
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .reopen-btn {
+      position: absolute;
+      top: 12px;
+      z-index: 15;
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+      display: none;
+    }
+    .reopen-btn:hover { border-color: var(--accent); color: #6ee7b7; }
+    #openPanelBtn { left: 12px; }
+    #openInspectorBtn { right: 12px; }
+    .map-shell.panel-collapsed #openPanelBtn { display: inline-flex; align-items: center; gap: 6px; }
+    .map-shell.inspector-collapsed #openInspectorBtn { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Keep MapLibre zoom, compass and scale completely unobstructed between panels */
+    .map-shell .maplibregl-ctrl-bottom-right {
+      right: calc(var(--inspector-space) + 12px);
+      bottom: 14px;
+      z-index: 14;
+      transition: right 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+    .map-shell .maplibregl-ctrl-bottom-left {
+      left: calc(var(--panel-space) + 12px);
+      bottom: 14px;
+      z-index: 14;
+      transition: left 0.22s ease;
+    }
+    .map-shell .maplibregl-ctrl-bottom-right .maplibregl-ctrl,
+    .map-shell .maplibregl-ctrl-bottom-left .maplibregl-ctrl {
+      margin: 0;
+    }
+    .map-shell .maplibregl-ctrl-group {
+      background: rgba(250, 249, 245, 0.96);
+      border: 1px solid #E5E1D6;
+      border-radius: 10px;
+      box-shadow: 0 8px 22px rgba(2, 6, 23, 0.42);
+      overflow: hidden;
+    }
+    .map-shell .maplibregl-ctrl-group button {
+      width: 36px;
+      height: 36px;
+    }
+    .map-shell .maplibregl-ctrl-group button:hover {
+      background-color: #EFECE3;
+    }
+    .map-shell .maplibregl-ctrl-scale {
+      background: rgba(15, 23, 42, 0.85);
+      color: #f1f5f9;
+      border-color: rgba(241, 245, 249, 0.72);
+      border-radius: 4px;
+      padding: 2px 7px;
+      font-size: 10.5px;
+    }
+    .preset-bar {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: calc(100vw - 700px);
+      background: var(--panel);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      z-index: 12;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+    .preset-btn {
+      border: 1px solid transparent;
+      background: rgba(30, 41, 59, 0.8);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      border-color: var(--accent);
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
+    }
+    h1 {
+      font-size: 16px;
+      margin: 0 0 4px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .subtitle {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .section {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+    .fc-box {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      margin-top: 6px;
+    }
+    .fc-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .fc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .fc-leg-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .sw-solid {
+      display: inline-block;
+      width: 12px;
+      height: 2px;
+      background: #10b981;
+    }
+    .sw-dashed {
+      display: inline-block;
+      width: 12px;
+      height: 0;
+      border-top: 2px dashed #94a3b8;
+    }
+    .sw-bar {
+      display: inline-block;
+      width: 7px;
+      height: 9px;
+      border-radius: 1px;
+      background: rgba(56, 189, 248, 0.55);
+    }
+    .fc-trend {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .species-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 10px 10px;
+      border-top: 1px solid var(--border);
+    }
+    .species-card img {
+      width: 100%;
+      height: 120px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+    }
+    .species-info {
+      font-size: 11.5px;
+      line-height: 1.42;
+      color: #cbd5e1;
+    }
+    .species-info strong {
+      color: var(--text);
+      font-size: 12.5px;
+      display: block;
+      margin-bottom: 3px;
+    }
+    .species-meta {
+      color: var(--muted);
+      margin-top: 5px;
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    details.species-details summary::after {
+      content: "+ Más información";
+      font-size: 11px;
+      font-weight: 500;
+      color: #93c5fd;
+    }
+    details.species-details[open] summary::after {
+      content: "- Ocultar";
+      color: var(--muted);
+    }
+    .limit-box {
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.30);
+      border-radius: 7px;
+      padding: 8px 9px;
+      margin-top: 6px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #fde68a;
+    }
+    .limit-box span {
+      display: block;
+      color: #cbd5e1;
+      margin-top: 3px;
+      font-weight: 400;
+    }
+    details.tech-details {
+      margin-top: 8px;
+      background: rgba(30, 41, 59, 0.55);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+    }
+    details.tech-details summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+    }
+    details.tech-details summary::-webkit-details-marker { display: none; }
+    details.tech-details summary::after {
+      content: "+ Ver detalle";
+      font-size: 11px;
+      font-weight: 500;
+      color: #93c5fd;
+    }
+    details.tech-details[open] summary::after {
+      content: "- Ocultar";
+      color: var(--muted);
+    }
+    details.tech-details summary:hover {
+      background: rgba(51, 65, 85, 0.55);
+    }
+    .tech-body {
+      padding: 6px 10px 9px;
+      font-size: 12px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      border-top: 1px solid var(--border);
+    }
+    label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+      margin-top: 8px;
+    }
+    select, input[type="date"], input[type="range"] {
+      width: 100%;
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 13px;
+    }
+    input[type="range"] { padding: 0; height: 22px; }
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      margin-top: 8px;
+      cursor: pointer;
+    }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .stat-card {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+    }
+    .stat-val {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .legend-bar {
+      height: 10px;
+      border-radius: 5px;
+      margin: 6px 0 4px 0;
+      background: linear-gradient(90deg, rgba(56,72,92,0.5), #d99b26, #ea580c, #10b981, #05f5af);
+    }
+    .legend-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .sector-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-top: 5px;
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .sector-btn:hover { border-color: var(--accent); }
+    .imp-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(14, 165, 233, 0.10);
+      border: 1px solid rgba(56, 189, 248, 0.30);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin-top: 5px;
+      cursor: pointer;
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .imp-btn:hover { border-color: #38bdf8; background: rgba(14, 165, 233, 0.20); }
+    .imp-delta {
+      color: #38bdf8;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pin-weight-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .pin-weight-row label {
+      margin: 0;
+      flex: 1;
+      font-size: 11px;
+      color: #cbd5e1;
+      font-weight: 500;
+    }
+    .pin-weight-row input {
+      width: 66px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f8fafc;
+      font-size: 11.5px;
+      text-align: right;
+    }
+    .pin-weight-row span {
+      font-size: 11px;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .pin-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .pin-btn-ok {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(16, 185, 129, 0.5);
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pin-btn-ok:hover { background: rgba(16, 185, 129, 0.32); }
+    .pin-btn-no {
+      flex: 1;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      background: rgba(30, 41, 59, 0.8);
+      color: #cbd5e1;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pin-btn-no:hover { border-color: #94a3b8; }
+    .boost-pill {
+      display: inline-block;
+      margin-top: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.4);
+    }
+    .finding-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      margin-top: 5px;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    .finding-row button.go-pin {
+      background: none;
+      border: none;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      padding: 0;
+      flex: 1;
+      font-size: 11.5px;
+    }
+    .finding-row button.del-pin {
+      background: none;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .audit-btn-active {
+      background: rgba(201, 100, 66, 0.28) !important;
+      border-color: #C96442 !important;
+      color: #fed7aa !important;
+    }
+    .audit-pdf-btn {
+      flex: 2;
+      padding: 7px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(201, 100, 66, 0.7);
+      background: #C96442;
+      color: #FAF9F5;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .audit-pdf-btn:hover:not(:disabled) { background: #b55433; }
+    .audit-pdf-btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .audit-banner {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 16;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(25, 25, 24, 0.94);
+      border: 1px solid #C96442;
+      color: #FAF9F5;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      white-space: nowrap;
+    }
+    .audit-banner button {
+      border-radius: 999px;
+      border: 1px solid rgba(250, 249, 245, 0.25);
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .audit-pin {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #C96442;
+      color: #FAF9F5;
+      border: 2px solid #FAF9F5;
+      font-size: 10px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+    }
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      margin-bottom: 10px;
+    }
+    .panel-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .panel-tab:hover { color: var(--text); }
+    .panel-tab.active[data-tab="explore"] {
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+    }
+    .panel-tab.active[data-tab="report"] {
+      background: rgba(201, 100, 66, 0.26);
+      color: #fed7aa;
+      box-shadow: inset 0 0 0 1px rgba(201, 100, 66, 0.55);
+    }
+    .tour-trigger-btn {
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .tour-trigger-btn:hover {
+      background: rgba(59, 130, 246, 0.26);
+      color: #dbeafe;
+    }
+    .audit-point-card {
+      padding: 6px 8px;
+      margin-top: 6px;
+      border-radius: 7px;
+      background: rgba(30, 41, 59, 0.78);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+    }
+    .audit-point-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .audit-point-head button.go-pin {
+      background: none;
+      border: none;
+      color: var(--text);
+      text-align: left;
+      cursor: pointer;
+      padding: 0;
+      flex: 1;
+      font-size: 11.5px;
+      line-height: 1.3;
+    }
+    .audit-point-head button.del-pin {
+      background: none;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .audit-point-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-top: 5px;
+    }
+    .audit-point-meta select {
+      font-size: 11px;
+      padding: 3px 5px;
+      background: rgba(15, 23, 42, 0.88);
+    }
+    .tour-backdrop {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.62);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .tour-modal {
+      width: 100%;
+      max-width: 860px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--ed-bg);
+      border: 1px solid var(--ed-border);
+      border-radius: 16px;
+      padding: 22px 24px;
+      color: var(--ed-ink);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+    .tour-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .tour-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ed-accent);
+      margin-bottom: 2px;
+    }
+    .tour-head h2 {
+      margin: 0;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--ed-ink);
+    }
+    .tour-close {
+      background: transparent;
+      border: 1px solid var(--ed-border);
+      color: var(--ed-soft);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .tour-close:hover { color: var(--ed-ink); border-color: var(--ed-ink); }
+    .tour-body {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+    .tour-illus {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+    }
+    .tour-illus img {
+      display: block;
+      width: 100%;
+      max-width: 230px;
+      max-height: 290px;
+      height: auto;
+      object-fit: contain;
+      background: transparent;
+      border: none;
+    }
+    .tour-steps {
+      display: grid;
+      gap: 9px;
+    }
+    .tour-step {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--ed-border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .tour-num {
+      flex-shrink: 0;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--ed-moss);
+      color: var(--ed-bg);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+    .tour-step strong {
+      display: block;
+      font-size: 12.5px;
+      color: var(--ed-ink);
+      margin-bottom: 2px;
+    }
+    .tour-step p {
+      margin: 0;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ed-soft);
+    }
+    .tour-step code {
+      background: rgba(25, 25, 24, 0.06);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+    .tour-step-highlight {
+      background: linear-gradient(135deg, rgba(59, 91, 70, 0.11), rgba(201, 100, 66, 0.08));
+      border: 1.5px solid rgba(59, 91, 70, 0.45);
+      box-shadow: 0 4px 14px rgba(59, 91, 70, 0.08);
+    }
+    .tour-step-highlight .tour-num {
+      background: var(--ed-accent);
+    }
+    .tour-example-box {
+      margin-top: 7px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.88);
+      border-left: 3px solid var(--ed-moss);
+      font-size: 11.2px;
+      line-height: 1.48;
+      color: var(--ed-ink);
+    }
+    .tour-example-box .ex-ok {
+      color: #166534;
+      background: rgba(22, 163, 74, 0.12);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+    .tour-example-box .ex-low {
+      color: #9a3412;
+      background: rgba(234, 88, 12, 0.12);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+    .tour-human-note {
+      margin-top: 6px;
+      font-size: 10.8px;
+      line-height: 1.4;
+      color: #57534e;
+      font-style: italic;
+    }
+    .tour-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--ed-border);
+      flex-wrap: wrap;
+    }
+    .tour-noshow-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--ed-soft);
+      cursor: pointer;
+      user-select: none;
+      margin: 0;
+    }
+    .tour-noshow-label input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      margin: 0;
+      accent-color: var(--ed-moss);
+      cursor: pointer;
+    }
+    .tour-foot-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .tour-guide-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ed-moss);
+      text-decoration: none;
+    }
+    .tour-guide-link:hover { text-decoration: underline; }
+    .tour-ok-btn {
+      background: var(--ed-moss);
+      color: var(--ed-bg);
+      border: none;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tour-ok-btn:hover { background: #2f4a38; }
+    .bar-wrap {
+      background: rgba(30, 41, 59, 0.9);
+      height: 7px;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .bar-fill {
+      height: 100%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .factor-row { position: relative; margin-top: 6px; font-size: 12px; }
+    .factor-legend {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin: 4px 0 8px 0;
+      line-height: 1.4;
+    }
+    .dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 3px;
+      vertical-align: middle;
+    }
+    .factor-name {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .info-tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(148, 163, 184, 0.55);
+      color: #93c5fd;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: help;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .info-tip:hover {
+      border-color: #93c5fd;
+      background: rgba(59, 130, 246, 0.22);
+    }
+    .info-tip::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(100% + 4px);
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: rgba(2, 6, 23, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #e2e8f0;
+      font-size: 11px;
+      font-weight: 400;
+      line-height: 1.4;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(4px);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+      z-index: 50;
+      white-space: normal;
+    }
+    .info-tip:hover::after {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+    .badge-ok { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4); }
+    .badge-warn { background: rgba(245, 158, 11, 0.2); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .badge-ban { background: rgba(239, 68, 68, 0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    .permit-card {
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #fde68a;
+    }
+    .permit-btn {
+      display: inline-block;
+      margin-top: 6px;
+      text-decoration: none;
+      background: rgba(245, 158, 11, 0.24);
+      color: #fef3c7;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .permit-btn:hover { background: rgba(245, 158, 11, 0.38); }
+    .btn-3d {
+      margin-top: 8px;
+      width: 100%;
+      padding: 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .btn-3d:hover { background: rgba(16, 185, 129, 0.28); }
+    .help-link {
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 3px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .help-link:hover { background: rgba(59, 130, 246, 0.28); }
+    .out-box {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .lm-pill {
+      background: rgba(15, 23, 42, 0.82);
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      border-radius: 999px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+    }
+    .lm-pill.peak { border-color: #f97316; color: #fed7aa; }
+    .lm-pill.pass { border-color: #facc15; color: #fef08a; }
+    .lm-pill.city { border-color: #38bdf8; color: #bae6fd; }
+    .zone-pill {
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    .zone-pill.active { border: 1px solid #10b981; color: #6ee7b7; }
+    .zone-pill.planned { border: 1px dashed #fbbf24; color: #fde68a; }
+    .coto-pill {
+      background: rgba(15, 23, 42, 0.90);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(2, 6, 23, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    .coto-pill.coto {
+      border: 1.5px solid #fbbf24;
+      color: #fef08a;
+    }
+    .coto-pill.prohibited {
+      border: 1.5px solid #ff4d4f;
+      color: #fecaca;
+      background: rgba(69, 10, 10, 0.88);
+    }
+    .contour-pill {
+      background: rgba(15, 23, 42, 0.78);
+      color: #fef3c7;
+      border: 1px solid rgba(254, 243, 199, 0.48);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      pointer-events: none;
+      white-space: nowrap;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+    #mapNotice {
+      position: absolute;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(239, 68, 68, 0.92);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      z-index: 20;
+      display: none;
+      max-width: 80vw;
+      text-align: center;
+    }
+    #mapNotice.ok {
+      background: rgba(16, 185, 129, 0.94);
+      color: #022c22;
+      font-weight: 600;
+    }
+    .human-disclaimer {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: rgba(148, 163, 184, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      font-size: 11px;
+      line-height: 1.45;
+      color: #cbd5e1;
+    }
+    .human-disclaimer a {
+      color: #93c5fd;
+      text-decoration: underline;
+    }
+    @media (max-width: 1050px) {
+      header.site-header { padding: 0 18px; }
+      header.site-header .nav-links { gap: 14px; }
+      header.site-header .nav-links a { font-size: 12.5px; }
+      .studio-version-pill { display: none; }
+      .map-shell { --panel-space: 277px; --inspector-space: 277px; }
+      .panel, .inspector { width: 265px; padding: 12px; max-height: calc(100% - 76px); }
+      .preset-bar { bottom: 12px; top: auto; max-width: 92vw; }
+      .map-shell .maplibregl-ctrl-bottom-right,
+      .map-shell .maplibregl-ctrl-bottom-left { bottom: 64px; }
+    }
+    @media (max-width: 720px) {
+      header.site-header .brand-title { font-size: 26px; }
+      header.site-header .nav-links { display: none; }
+      .account-modal-grid, .gate-form-grid { grid-template-columns: 1fr; }
+      .avatar-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tour-modal { padding: 16px; }
+      .tour-head h2 { font-size: 20px; }
+      .tour-body { grid-template-columns: 1fr; gap: 12px; }
+      .tour-illus img { max-width: 170px; max-height: 165px; margin: 0 auto; }
+    }
+    /* Studio Intro Brand Animation (B + dot -> Boletaria) */
+    #studioBrandSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #FAF9F5;
+      color: #191918;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      cursor: pointer;
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #studioBrandSplash.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-wordmark {
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-size: clamp(46px, 7vw, 72px);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: baseline;
+      position: relative;
+      white-space: nowrap;
+      will-change: transform;
+    }
+    .splash-b {
+      position: relative;
+      display: inline-block;
+    }
+    .splash-tail {
+      display: inline-block;
+      clip-path: inset(-0.45em 100% -0.35em 0);
+      will-change: clip-path;
+    }
+    .splash-ia {
+      font-weight: 700;
+      font-style: italic;
+    }
+    .splash-i {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+    }
+    .splash-dot-target {
+      position: absolute;
+      top: -0.02em;
+      left: 0.28em;
+      width: 0.18em;
+      height: 0.18em;
+      border-radius: 50%;
+      background: #5C3A21;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .splash-dot-target.wiggle {
+      animation: splashDotWiggle 0.72s cubic-bezier(0.28, 0.08, 0.2, 1) forwards;
+    }
+    @keyframes splashDotWiggle {
+      0%   { opacity: 0; transform: translate(-0.07em, 0.26em) scale(0.15); }
+      18%  { opacity: 1; transform: translate(-0.055em, 0.14em) rotate(-14deg) scale(0.82, 1.05); }
+      35%  { opacity: 1; transform: translate(0.05em, 0.05em) rotate(14deg) scale(1.06, 0.94); }
+      52%  { opacity: 1; transform: translate(-0.045em, -0.04em) rotate(-11deg) scale(0.96, 1.08); }
+      68%  { opacity: 1; transform: translate(0.03em, -0.095em) rotate(9deg) scale(1.04, 0.96); }
+      85%  { opacity: 1; transform: translate(0, 0.015em) rotate(0deg) scale(1.04, 0.96); }
+      100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+    }
+    .splash-sub {
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #4A4843;
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .splash-wordmark.expanded + .splash-sub {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-tail { clip-path: none !important; }
+      .splash-dot-target { opacity: 1 !important; }
+      .splash-dot-target.wiggle { animation: none !important; }
+      .splash-sub { opacity: 1 !important; transform: none !important; }
+    }
+    .permit-card.permit-verified {
+      background: rgba(16, 185, 129, 0.12);
+      border-color: rgba(16, 185, 129, 0.42);
+    }
+    .permit-verified-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.22);
+      color: #6ee7b7;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div id="studioBrandSplash" role="status" aria-label="Cargando Boletaria Studio">
+    <div class="splash-wordmark" id="splashWordmark" aria-hidden="true">
+      <span class="splash-b" id="splashB">B</span><span class="splash-tail" id="splashTail">oletar<em class="splash-ia"><span class="splash-i">ı<span class="splash-dot-target" id="splashDotTarget"></span></span>a</em></span>
+    </div>
+    <div class="splash-sub">Boletaria Studio &middot; Beta v0 &middot; Powered by Boletáculo&reg;</div>
+  </div>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio">Inversores</a>
+    </nav>
+    <div class="header-right">
+      <span class="studio-version-pill" title="Plataforma y motor activo">
+        <span class="v-dot" aria-hidden="true"></span>
+        Beta v0 &middot; Powered by Boletáculo&reg; v0.4
+      </span>
+      <button type="button" class="account-chip-btn" id="accountChipBtn" title="Abrir Espacio Personal y Mi Boletáculo® Privado">
+        <img id="headerAvatarImg" class="account-chip-avatar" src="/static/images/avatars/avatar_01_explorador.png" alt="Avatar de usuario" />
+        <span class="account-chip-text">
+          <strong id="headerUserName">Acceder</strong>
+          <small id="headerVersionTag">Beta v0</small>
+        </span>
+      </button>
+      <a class="header-studio-btn" id="headerStudioBtn" href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <div class="map-shell" id="mapShell">
+  <div id="map"></div>
+  <div id="mapNotice"></div>
+
+  <button class="reopen-btn" id="openPanelBtn" title="Mostrar panel de controles">Controles &raquo;</button>
+  <button class="reopen-btn" id="openInspectorBtn" title="Mostrar inspector microclimático">&laquo; Inspector</button>
+
+  <div class="preset-bar" id="presetBar">
+    <button class="preset-btn active" data-preset="guadarrama_lozoya">Lozoya–Morcuera</button>
+    <button class="preset-btn" data-preset="alto_guadarrama">Alto Guadarrama</button>
+    <button class="preset-btn" data-preset="sierra_rincon">Sierra del Rincón</button>
+    <button class="preset-btn" data-preset="sierra_oeste">Sierra Oeste</button>
+  </div>
+
+  <div class="audit-banner" id="auditBanner">
+    <span>Modo selección: <strong id="auditBannerCount">0</strong> setales · Haz clic en el mapa</span>
+    <button id="bannerGenPdfBtn" style="background:#C96442;color:#FAF9F5;border-color:#C96442">Generar PDF</button>
+    <button id="bannerStopAuditBtn" style="background:rgba(148,163,184,0.2);color:#e2e8f0">Listo</button>
+  </div>
+
+  <aside class="panel" id="controlsPanel">
+    <div class="guest-panel-veil" id="guestLeftVeil" role="button" tabindex="0">
+      <div class="guest-veil-badge" aria-hidden="true">🔒</div>
+      <div class="guest-veil-text">Paneles protegidos · Contenido exclusivo para usuarios registrados</div>
+      <button type="button" class="guest-veil-cta">Iniciar sesión / Registrarse</button>
+    </div>
+    <div class="row" style="margin-bottom:4px">
+      <h1 style="margin:0">Boletaria Studio</h1>
+      <button class="panel-toggle-btn" id="hidePanelBtn" title="Ocultar panel izquierdo">&laquo; Ocultar</button>
+    </div>
+    <div class="studio-sidebar-badge">Beta v0 &middot; Powered by Boletáculo&reg; v0.4</div>
+    <div class="row" style="margin-bottom:8px">
+      <div class="subtitle" style="margin:0">4 comarcas · Capa privada</div>
+      <button class="tour-trigger-btn" id="openTourBtn" type="button" title="Abrir guía rápida de Boletaria Studio">Recorrido Studio</button>
+    </div>
+
+    <div class="panel-tabs" id="panelTabs" role="tablist" aria-label="Modo del panel">
+      <button type="button" class="panel-tab active" data-tab="explore" role="tab" aria-selected="true">Exploración</button>
+      <button type="button" class="panel-tab" data-tab="report" role="tab" aria-selected="false">Informe</button>
+    </div>
+
+    <div id="exploreTabPane">
+    <label for="zoneSelect">Zona de estudio (estadísticas)</label>
+    <select id="zoneSelect">
+      <option value="guadarrama_lozoya" selected>Valle del Lozoya - Morcuera - Canencia</option>
+      <option value="alto_guadarrama">Alto Guadarrama (Navacerrada - Fuenfría)</option>
+      <option value="sierra_rincon">Sierra del Rincón (Montejo - Puebla)</option>
+      <option value="sierra_oeste">Sierra Oeste (Cenicientos - Cadalso - Rozas)</option>
+    </select>
+
+    <label for="species">Especie objetivo</label>
+    <select id="species">
+      <option value="edulis">Boletus edulis (Hongo blanco / Calabaza)</option>
+      <option value="pinophilus">Boletus pinophilus (Hongo rojo / Pinícola)</option>
+      <option value="aereus">Boletus aereus (Hongo negro / Suro)</option>
+      <option value="reticulatus">Boletus reticulatus (Hongo de verano)</option>
+    </select>
+    <details class="tech-details species-details" id="speciesDetails">
+      <summary>Ficha de la especie</summary>
+      <div class="species-card" id="speciesCard">
+        <img id="speciesImg" src="https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_edulis_IT.jpg?width=320" alt="Boletus edulis" referrerpolicy="no-referrer" />
+        <div class="species-info">
+          <strong id="speciesTitle">Boletus edulis (Hongo blanco / Calabaza)</strong>
+          <div id="speciesDesc">Sombrero pardo-avellana viscoso en húmedo y pie blanco-crema con fino retículo superior. Carne blanca e inmutable.</div>
+          <div class="species-meta" id="speciesMeta"></div>
+          <a class="help-link" href="/explorador" style="display:inline-block;margin-top:6px">Abrir Guía del Explorador (setas y hospedadores)</a>
+        </div>
+      </div>
+    </details>
+
+    <label for="scenario">Escenario Meteorológico</label>
+    <select id="scenario">
+      <option value="live" selected>Tiempo Real (AEMET + Open-Meteo)</option>
+      <option value="climatology">Climatología histórica (AEMET 2010–2026)</option>
+      <option value="autumn_bloom">Simulación: Otoño óptimo (Lluvias +14d)</option>
+      <option value="early_warm_storm">Simulación: Tormenta fin de verano</option>
+      <option value="dry_windy">Simulación: Sequía + Viento norte</option>
+      <option value="late_frost">Simulación: Helada tardía noviembre</option>
+    </select>
+    <div id="weatherBadge" style="font-size:11px;color:#94a3b8;margin-top:4px;">Fuente: conectando tiempo real...</div>
+
+    <div class="row">
+      <div style="flex:1">
+        <label for="targetDate">Fecha análisis</label>
+        <input type="date" id="targetDate" />
+      </div>
+      <div style="flex:1">
+        <label for="hourSolar">Hora solar: <span id="hourVal">13:00</span></label>
+        <input type="range" id="hourSolar" min="7" max="19" step="0.5" value="13" />
+      </div>
+    </div>
+
+    <div class="section">
+      <label for="basemap">Vista del Terreno / Mapa Base</label>
+      <select id="basemap">
+        <option value="pnoa_clean" selected>Ortofoto IGN PNOA (rápida, sin capas extra)</option>
+        <option value="pnoa_hybrid">Ortofoto IGN PNOA + Etiquetas España</option>
+        <option value="satellite_hybrid">Satélite Híbrido (Satélite + Pueblos/Carreteras)</option>
+        <option value="satellite">Satélite Puro (Esri World Imagery)</option>
+        <option value="opentopo">Mapa Topográfico de Montaña (Curvas y Puertos)</option>
+        <option value="ign_base">Mapa Base IGN (Cartografía Oficial)</option>
+        <option value="osm">OpenStreetMap (Carreteras y Pistas)</option>
+        <option value="hillshade">Relieve 3D Puro (Sin conexión)</option>
+      </select>
+
+      <label for="overlayLayer">Capa Temática (solo zona activa)</label>
+      <select id="overlayLayer">
+        <option value="suitability">Idoneidad Boletus (Dinámica)</option>
+        <option value="static_habitat">Hábitat Estático (Huésped + Suelo + TWI)</option>
+        <option value="soil_moisture">Humedad del Suelo (Downscaled m³/m³)</option>
+        <option value="twi">Índice Topográfico de Humedad (TWI)</option>
+        <option value="soil_temp">Temperatura del Suelo (°C)</option>
+        <option value="solar">Radiación Solar Diaria (kWh/m²)</option>
+        <option value="sun_instant">Sombras Orográficas en Vivo (Hora Solar)</option>
+        <option value="legal">Zonificación Legal (Parque Nac. / Cotos)</option>
+      </select>
+
+      <label for="opacity">Opacidad análisis: <span id="opVal">100%</span></label>
+      <input type="range" id="opacity" min="0.0" max="1.0" step="0.05" value="1.0" />
+
+      <button class="btn-3d" id="toggle3d">Alternar Vista 3D / Cenital</button>
+      <button class="btn-3d" id="useGpsBtn" style="background:rgba(59,130,246,0.16);color:#93c5fd">Localizar mi posición GPS</button>
+    </div>
+
+    <div class="section">
+      <details class="tech-details" id="findingsDetails">
+        <summary>Mis chinchetas (<span id="findingsCount">0</span>)</summary>
+        <div class="tech-body" id="findingsList">Aún no has registrado ningún hallazgo. Haz clic en el mapa o usa tu GPS para guardar un punto.</div>
+      </details>
+    </div>
+
+    <div class="section">
+      <label>Resumen de la zona seleccionada</label>
+      <div class="stat-grid" id="summaryStats">
+        <div class="stat-card"><div class="stat-val" id="statHa">--</div><div class="stat-lbl">ha óptimas legales</div></div>
+        <div class="stat-card"><div class="stat-val" id="statMax">--</div><div class="stat-lbl">potencial máximo</div></div>
+        <div class="stat-card"><div class="stat-val" id="statRain">--</div><div class="stat-lbl">lluvia 25 días</div></div>
+        <div class="stat-card"><div class="stat-val" id="statTemp">--</div><div class="stat-lbl">T suelo media</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <label id="fcTitle">Evolución prevista (+10 días)</label>
+      <div class="fc-box">
+        <div class="fc-trend" id="fcTrend">Calculando proyección +10 días...</div>
+        <div class="fc-meta">
+          <span id="fcPeak">Mejor día: --</span>
+          <span style="font-size:10px">Cada círculo = 1 día</span>
+        </div>
+        <div class="fc-legend">
+          <span class="fc-leg-item"><span class="sw-solid"></span>Lugar marcado (%)</span>
+          <span class="fc-leg-item"><span class="sw-dashed"></span>Media zona (%)</span>
+          <span class="fc-leg-item"><span class="sw-bar"></span>Lluvia (mm)</span>
+        </div>
+        <div id="fcChart"></div>
+        <label for="fcOffset" style="margin-top:6px">Día proyectado: <span id="fcDayLabel">Hoy (+0d)</span></label>
+        <input type="range" id="fcOffset" min="0" max="10" step="1" value="0" />
+      </div>
+    </div>
+
+    <div class="section">
+      <label id="impTitle">Tendencia en las 4 comarcas (próximos 10 días)</label>
+      <div style="font-size:10.5px;color:#94a3b8;margin-bottom:5px">Compara las 4 comarcas · halos azules en el mapa</div>
+      <div id="improvingSectors" style="font-size:12px;color:#94a3b8">Analizando las 4 comarcas...</div>
+    </div>
+
+    <div class="section">
+      <label>Mejores sectores hoy (zona seleccionada)</label>
+      <div style="font-size:10.5px;color:#94a3b8;margin-bottom:5px">Ranking actual en cuadrículas legales de 500 m</div>
+      <div id="topSectors">Cargando...</div>
+    </div>
+
+    <div class="section">
+      <label>Opciones de visualización</label>
+      <label class="check-row">
+        <input type="checkbox" id="focusZonesOnly" checked />
+        Mostrar solo las 4 comarcas (máxima fluidez)
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="showZones" checked />
+        Mostrar límites de zonas (activa y futuras)
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="showCotos" checked />
+        Delimitar cotos y reservas (línea discontinua y etiquetas)
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="showContours" checked />
+        Mostrar cotas y curvas de nivel (cada 100 m)
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="showLandmarks" checked />
+        Mostrar referencias geográficas y puertos
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="showImproving" checked />
+        Señalar sectores en mejora (+10d) en el mapa
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="showFindings" checked />
+        Mostrar mis chinchetas guardadas
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="hideProhibited" checked />
+        Ocultar Parque Nacional (prohibido recolectar)
+      </label>
+    </div>
+
+    <div class="section" style="display:flex;flex-wrap:wrap;gap:8px 14px;font-size:11px;color:#94a3b8;padding-top:10px">
+      <a class="help-link" href="/compromiso">Nuestro Compromiso</a>
+      <a class="help-link" href="/explorador">Guía del Explorador</a>
+      <a class="help-link" href="/tutoriales">Tutoriales</a>
+      <a class="help-link" href="/compromiso#referencias">Aviso legal</a>
+    </div>
+    </div>
+
+    <div id="reportTabPane" style="display:none">
+      <div class="section" id="auditSection" style="border-top:none;padding-top:0;margin-top:0">
+        <label style="margin-top:0">Auditoría de fiabilidad (PDF) · <span id="auditCount">0</span> ptos</label>
+        <div style="font-size:11.5px;color:#cbd5e1;line-height:1.45;margin-bottom:8px">
+          Haz clic en el mapa para marcar setales pasados (o importa tus chinchetas) y genera un informe PDF con recortes satelitales y dictamen técnico.
+        </div>
+
+        <label for="auditSpecies">Especie auditada</label>
+        <select id="auditSpecies">
+          <option value="edulis" selected>Boletus edulis (Hongo blanco / Calabaza)</option>
+          <option value="pinophilus">Boletus pinophilus (Hongo rojo / Pinícola)</option>
+          <option value="aereus">Boletus aereus (Hongo negro / Suro)</option>
+          <option value="reticulatus">Boletus reticulatus (Hongo de verano)</option>
+        </select>
+
+        <div class="row">
+          <div style="flex:1">
+            <label for="auditMonth">Mes estimado</label>
+            <select id="auditMonth">
+              <option value="1">Enero</option>
+              <option value="2">Febrero</option>
+              <option value="3">Marzo</option>
+              <option value="4">Abril</option>
+              <option value="5">Mayo</option>
+              <option value="6">Junio</option>
+              <option value="7">Julio</option>
+              <option value="8">Agosto</option>
+              <option value="9">Septiembre</option>
+              <option value="10" selected>Octubre</option>
+              <option value="11">Noviembre</option>
+              <option value="12">Diciembre</option>
+            </select>
+          </div>
+          <div style="flex:1">
+            <label for="auditTimeSlot">Franja horaria</label>
+            <select id="auditTimeSlot">
+              <option value="manana">Mañana (~09:30)</option>
+              <option value="mediodia" selected>Mediodía (~13:30)</option>
+              <option value="tarde">Tarde (~17:30)</option>
+              <option value="noche">Noche (~21:30)</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:10.5px;color:#94a3b8;line-height:1.4;margin-top:6px">
+          Climatología inferida automáticamente de históricos AEMET (2010–2026) según el mes de cada hallazgo.
+        </div>
+
+        <div class="pin-actions" style="margin-top:10px">
+          <button class="pin-btn-ok" id="toggleAuditBtn" type="button">Seleccionar setales pasados</button>
+          <button class="pin-btn-no" id="importFindingsAuditBtn" type="button" title="Cargar tus chinchetas guardadas">Usar chinchetas</button>
+        </div>
+        <div id="auditPointsList" style="font-size:11.5px;color:#94a3b8;margin-top:8px">Sin puntos seleccionados aún.</div>
+        <div class="pin-actions" style="margin-top:10px">
+          <button class="audit-pdf-btn" id="generateAuditPdfBtn" type="button" disabled>Generar informe PDF</button>
+          <button class="pin-btn-no" id="clearAuditBtn" type="button" style="flex:1">Limpiar</button>
+        </div>
+        <div style="margin-top:8px">
+          <a class="help-link" href="/tutoriales#tutorial-informe" style="display:inline-block">¿Primera vez? Ver tutorial paso a paso &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="inspector" id="inspectorPanel">
+    <div class="guest-panel-veil" id="guestRightVeil" role="button" tabindex="0">
+      <div class="guest-veil-badge" aria-hidden="true">🔒</div>
+      <div class="guest-veil-text">Paneles protegidos · Contenido exclusivo para usuarios registrados</div>
+      <button type="button" class="guest-veil-cta">Iniciar sesión / Registrarse</button>
+    </div>
+    <div class="row" style="margin-bottom:4px">
+      <h1 style="margin:0">Inspector Microclimático</h1>
+      <div style="display:flex;align-items:center;gap:6px">
+        <a class="help-link" href="/ayuda#idoneidad-vs-probabilidad" target="_blank" rel="noopener">?</a>
+        <button class="panel-toggle-btn" id="hideInspectorBtn" title="Ocultar inspector">Ocultar &raquo;</button>
+      </div>
+    </div>
+    <div class="subtitle">Haz clic dentro del perímetro verde para analizar un punto.</div>
+    <div id="inspectorBody" style="font-size:13px;color:#cbd5e1;">
+      Esperando selección de punto en el mapa...
+    </div>
+  </aside>
+  <div class="tour-backdrop" id="tourPopup" role="dialog" aria-modal="true" aria-labelledby="tourTitle" style="display:none">
+    <div class="tour-modal">
+      <div class="tour-head">
+        <div>
+          <div class="tour-eyebrow">Guía rápida · Boletaria Studio</div>
+          <h2 id="tourTitle">Recorrido por Boletaria Studio</h2>
+        </div>
+        <button type="button" class="tour-close" id="closeTourBtn" aria-label="Cerrar recorrido">&times;</button>
+      </div>
+      <div class="tour-body">
+        <div class="tour-illus">
+          <img src="/static/images/boletus_profesor.png" alt="Boletus profesor explicando el mapa topográfico" />
+        </div>
+        <div class="tour-steps">
+          <div class="tour-step">
+            <span class="tour-num">1</span>
+            <div>
+              <strong>Vuela entre comarcas en 3D con cotas y cotos</strong>
+              <p>Usa la barra superior para saltar entre las 4 comarcas. Arrastra con el botón derecho (o <code>Ctrl</code> + arrastrar) para inclinar el relieve, leer las <strong>cotas de altitud cada 100 m</strong> y ver los límites de <strong>cotos y reservas</strong>.</p>
+            </div>
+          </div>
+          <div class="tour-step tour-step-highlight">
+            <span class="tour-num">2</span>
+            <div>
+              <strong>Cómo calcula la predicción Boletáculo® (con un ejemplo real)</strong>
+              <p><strong>Boletáculo®</strong> (nuestro motor basado en IA) separa <strong>Dónde puede vivir el micelio (Hábitat H)</strong> y <strong>Cuándo el clima dispara la brotación (Clima F)</strong>, y los combina en un potencial de 0 a 100 %.</p>
+              <div class="tour-example-box">
+                <strong>Ejemplo real — Pinar de Rascafría (1.550 m, 18 de octubre):</strong> tras 42 mm de lluvia real en 15 días y bajada nocturna a 6 °C, el hábitat (<strong>H = 86 %</strong>) y el impulso climático (<strong>F = 82 %</strong>) se combinan en un <strong class="ex-ok">84 % de potencial de brotación</strong>. En la misma ladera tras 3 semanas secas con viento sur, H sigue al <strong>86 %</strong>, pero F cae al <strong>18 %</strong> y el potencial baja al <strong class="ex-low">28 %</strong> (el <em>factor limitante</em> te indica exactamente por qué).
+              </div>
+              <div class="tour-human-note">
+                <strong>Recuerda el factor humano:</strong> el potencial mide condiciones biológicas de brotación, pero no garantiza hallazgo si la zona ha sufrido alta afluencia recolectora (p. ej. fines de semana o entornos de aparcamientos).
+              </div>
+            </div>
+          </div>
+          <div class="tour-step">
+            <span class="tour-num">3</span>
+            <div>
+              <strong>Inspecciona laderas, proyección +10 días y chinchetas GPS</strong>
+              <p>Haz clic dentro de los perímetros verdes para abrir el <em>Inspector Microclimático</em>, revisar los 8 factores, comprobar permisos del coto, simular capas (Idoneidad, TWI, Sombras) y guardar tus hallazgos privados.</p>
+            </div>
+          </div>
+          <div class="tour-step">
+            <span class="tour-num">4</span>
+            <div>
+              <strong>Audita tus setales en PDF</strong>
+              <p>Cambia a la pestaña <em>Informe</em>, marca tus setales pasados con su mes estimado y franja horaria, y descarga un dosier A4 con recortes satelitales y dictamen técnico de Boletáculo®.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tour-foot">
+        <label class="tour-noshow-label"><input type="checkbox" id="tourDontShowCheck" /> No volver a mostrar</label>
+        <div class="tour-foot-actions">
+          <a class="tour-guide-link" href="/ayuda">Abrir guía ilustrada completa</a>
+          <button type="button" class="tour-ok-btn" id="dismissTourBtn">Entendido, explorar Boletaria Studio</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- User Access Gate: Boletaria Studio requires user sign-in -->
+  <div class="auth-gate-backdrop" id="studioAuthGate" role="dialog" aria-modal="true" aria-labelledby="authGateTitle">
+    <div class="auth-gate-modal">
+      <div class="auth-gate-top">
+        <div>
+          <div class="auth-gate-brand" id="authGateTitle">Boletaria Studio</div>
+          <div style="font-size:11.5px;color:#6ee7b7;font-weight:600;margin-top:2px">Beta v0 &middot; Powered by Boletáculo&reg; v0.4</div>
+        </div>
+        <span class="boost-pill" style="margin:0">Acceso privado · Zero-leak</span>
+        <button type="button" class="auth-gate-close" id="closeAuthGateBtn" aria-label="Cerrar ventana de acceso">&times;</button>
+      </div>
+      <p class="auth-gate-sub">Inicia sesión o crea tu cuenta Beta para acceder al mapa 3D, elegir tu avatar de Boletus y calibrar tu capa personal de <strong>Boletáculo&reg; v0.4</strong> con tus chinchetas privadas.</p>
+
+      <div class="gate-tabs" role="tablist">
+        <button type="button" class="gate-tab active" id="gateTabLogin" role="tab" aria-selected="true">Iniciar sesión</button>
+        <button type="button" class="gate-tab" id="gateTabRegister" role="tab" aria-selected="false">Crear cuenta Beta</button>
+      </div>
+
+      <form id="studioAuthForm">
+        <div class="gate-form-grid">
+          <div class="gate-field full" id="gateNameWrap" style="display:none">
+            <label for="gateName">Nombre o alias</label>
+            <input id="gateName" type="text" placeholder="Ej. Javier Sierra" autocomplete="name" />
+          </div>
+          <div class="gate-field full">
+            <label for="gateEmail">Correo electrónico</label>
+            <input id="gateEmail" type="email" required placeholder="tu.nombre@boletaria.es" autocomplete="email" />
+          </div>
+          <div class="gate-field" id="gateZoneWrap" style="display:none">
+            <label for="gateZone">Comarca favorita</label>
+            <select id="gateZone">
+              <option value="guadarrama_lozoya">Lozoya – Morcuera</option>
+              <option value="alto_guadarrama">Alto Guadarrama</option>
+              <option value="sierra_rincon">Sierra del Rincón</option>
+              <option value="sierra_oeste">Sierra Oeste</option>
+            </select>
+          </div>
+          <div class="gate-field" id="gateSpeciesWrap" style="display:none">
+            <label for="gateSpecies">Especie favorita</label>
+            <select id="gateSpecies">
+              <option value="edulis">Boletus edulis</option>
+              <option value="pinophilus">Boletus pinophilus</option>
+              <option value="aereus">Boletus aereus</option>
+              <option value="reticulatus">Boletus reticulatus</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="gate-avatar-box">
+          <div class="gate-avatar-head">
+            <div class="gate-avatar-preview-wrap">
+              <img id="gateSelectedAvatarImg" src="/static/images/avatars/avatar_01_explorador.png" alt="Avatar seleccionado" />
+              <div>
+                <div style="font-size:12px;font-weight:700;color:#f8fafc">Elige tu avatar Boletus</div>
+                <div style="font-size:11px;color:#6ee7b7" id="gateSelectedAvatarLabel">Explorador de Sierra</div>
+              </div>
+            </div>
+            <span style="font-size:10.5px;color:#94a3b8">10 avatares circulares</span>
+          </div>
+          <div class="avatar-picker-grid" id="gateAvatarPicker">
+            <button type="button" class="avatar-pick-btn selected" data-avatar-id="avatar_01_explorador"><img src="/static/images/avatars/avatar_01_explorador.png" alt="Explorador de Sierra" /><span>Explorador</span></button>
+            <button type="button" class="avatar-pick-btn" data-avatar-id="avatar_02_micologo"><img src="/static/images/avatars/avatar_02_micologo.png" alt="Micólogo de Campo" /><span>Micólogo</span></button>
+            <button type="button" class="avatar-pick-btn" data-avatar-id="avatar_03_montanero"><img src="/static/images/avatars/avatar_03_montanero.png" alt="Montañero Invernal" /><span>Montañero</span></button>
+            <button type="button" class="avatar-pick-btn" data-avatar-id="avatar_04_fotografo"><img src="/static/images/avatars/avatar_04_fotografo.png" alt="Fotógrafo Naturalista" /><span>Fotógrafo</span></button>
+            <button type="button" class="avatar-pick-btn" data-avatar-id="avatar_05_chef"><img src="/static/images/avatars/avatar_05_chef.png" alt="Chef Micológico" /><span>Chef</span></button>
+            <button type="button" class="avatar-pick-btn" data-avatar-id="avatar_06_botanico"><img src="/static/images/avatars/avatar_06_botanico.png" alt="Botánico del Bosque" /><span>Botánico</span></button>
+            <button type="button" class="avatar-pick-btn" data-avatar-id="avatar_07_guardabosques"><img src="/static/images/avatars/avatar_07_guardabosques.png" alt="Guardabosques" /><span>Guardabosques</span></button>
+            <button type="button" class="avatar-pick-btn" data-avatar-id="avatar_08_meteorologo"><img src="/static/images/avatars/avatar_08_meteorologo.png" alt="Meteorólogo de Montaña" /><span>Meteorólogo</span></button>
+            <button type="button" class="avatar-pick-btn" data-avatar-id="avatar_09_cartografo"><img src="/static/images/avatars/avatar_09_cartografo.png" alt="Cartógrafo 3D" /><span>Cartógrafo</span></button>
+            <button type="button" class="avatar-pick-btn" data-avatar-id="avatar_10_artesano"><img src="/static/images/avatars/avatar_10_artesano.png" alt="Cestero Tradicional" /><span>Cestero</span></button>
+          </div>
+        </div>
+
+        <div class="gate-error" id="gateError" role="alert"></div>
+
+        <div class="gate-actions">
+          <button type="submit" class="gate-primary-btn" id="gateSubmitBtn">Acceder a Boletaria Studio</button>
+          <button type="button" class="gate-demo-btn" id="gateDemoBtn">Entrar con cuenta Beta demo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Espacio Personal Modal inside Boletaria Studio -->
+  <div class="account-modal-backdrop" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountModalTitle">
+    <div class="account-modal">
+      <div class="account-modal-head">
+        <div class="account-modal-user">
+          <img id="modalAvatarPreview" class="account-modal-avatar-lg" src="/static/images/avatars/avatar_01_explorador.png" alt="Tu avatar Boletus" />
+          <div>
+            <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6ee7b7">Espacio Personal &middot; Beta v0 &middot; Powered by Boletáculo&reg; v0.4</div>
+            <h2 id="accountModalTitle" style="margin:3px 0 2px;font-family:'Newsreader',Georgia,serif;font-size:24px;color:#FAF9F5">Explorador Beta</h2>
+            <div style="font-size:12.5px;color:#94a3b8" id="modalUserEmail">beta@boletaria.es</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+              <span class="boost-pill" style="margin:0" id="modalUserPlan">Beta · Recolector+</span>
+              <span class="boost-pill" style="margin:0;background:rgba(59,130,246,0.16);color:#93c5fd;border-color:rgba(59,130,246,0.38)" id="modalAvatarLabel">Explorador de Sierra</span>
+            </div>
+          </div>
+        </div>
+        <button type="button" class="account-modal-close" id="closeAccountModalBtn" aria-label="Cerrar Espacio Personal">&times;</button>
+      </div>
+
+      <nav class="account-shortcuts" id="accountShortcuts" aria-label="Accesos rápidos a tu cuenta">
+        <a href="/cuenta#perfil">Perfil</a>
+        <a href="/cuenta#calendario">Calendario</a>
+        <a href="/cuenta#permisos">Permisos QR <span class="sc-badge" id="scPermitsCount">0</span></a>
+        <a href="/cuenta#informes">Informes <span class="sc-badge" id="scReportsCount">0</span></a>
+        <a href="/cuenta#recolector">Recolector+</a>
+      </nav>
+
+      <div class="account-panel-box" style="margin-bottom:16px">
+        <div class="row" style="margin-bottom:8px">
+          <h3 style="margin:0">Tu avatar Boletus (selector circular)</h3>
+          <span style="font-size:11px;color:#94a3b8">Cambio instantáneo</span>
+        </div>
+        <div class="avatar-picker-grid" id="modalAvatarGrid"></div>
+      </div>
+
+      <div class="account-modal-grid">
+        <div class="account-panel-box">
+          <div class="row" style="margin-bottom:4px">
+            <h3 style="margin:0">Mi Boletáculo&reg; Privado</h3>
+            <span class="boost-pill" style="margin:0;font-size:10px" id="modalPrivacyMode">Aislado en tu cuenta · Zero-leak</span>
+          </div>
+          <div style="font-size:11.5px;color:#cbd5e1;margin-bottom:6px" id="modalModelVersion">Boletáculo&reg; v0.4 + capa privada (0 chinchetas)</div>
+          <div style="font-size:11.5px;color:#fbbf24;font-weight:600" id="modalCalibrationStatus">Base (sin chinchetas privadas)</div>
+
+          <div class="pm-mini-kpis">
+            <div class="pm-mini-kpi"><strong id="modalTotalPins">0</strong><span>Chinchetas</span></div>
+            <div class="pm-mini-kpi"><strong id="modalFoundCount" style="color:#34d399">0</strong><span>Hallazgos</span></div>
+            <div class="pm-mini-kpi"><strong id="modalEmptyCount" style="color:#94a3b8">0</strong><span>Sin éxito</span></div>
+          </div>
+
+          <div style="font-size:11px;color:#94a3b8;margin-bottom:8px" id="modalSpeciesBreakdown">B. edulis: 0 · B. pinophilus: 0 · B. aereus: 0 · B. reticulatus: 0</div>
+          <div style="font-size:10.5px;color:#94a3b8;margin-bottom:8px">Radio bayesiano privado: <strong style="color:#e2e8f0" id="modalRadiusM">180 m</strong> · Memoria activa: <strong style="color:#e2e8f0" id="modalNicheDays">12 días</strong></div>
+
+          <div style="font-size:11px;font-weight:600;color:#cbd5e1;margin-bottom:4px">Chinchetas privadas (clic para volar al punto)</div>
+          <div id="modalPinsList" style="max-height:170px;overflow-y:auto;font-size:11.5px;color:#94a3b8">Aún no tienes chinchetas privadas registradas.</div>
+        </div>
+
+        <div class="account-panel-box">
+          <h3>Preferencias de cuenta</h3>
+          <form id="modalProfileForm">
+            <label for="modalProfileName">Nombre o alias</label>
+            <input id="modalProfileName" type="text" required style="width:100%;background:rgba(15,23,42,0.88);color:#f8fafc;border:1px solid var(--border);border-radius:6px;padding:7px 9px;font-size:13px" />
+
+            <label for="modalProfileZone">Comarca favorita</label>
+            <select id="modalProfileZone">
+              <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
+              <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
+              <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
+              <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+            </select>
+
+            <label for="modalProfileSpecies">Especie favorita</label>
+            <select id="modalProfileSpecies">
+              <option value="edulis">Boletus edulis (Hongo blanco)</option>
+              <option value="pinophilus">Boletus pinophilus (Hongo rojo)</option>
+              <option value="aereus">Boletus aereus (Hongo negro)</option>
+              <option value="reticulatus">Boletus reticulatus (Hongo verano)</option>
+            </select>
+
+            <button type="submit" class="btn-3d" style="margin-top:12px">Guardar preferencias</button>
+            <div class="modal-save-status" id="modalSaveStatus"></div>
+          </form>
+        </div>
+      </div>
+
+      <div class="account-modal-foot">
+        <a class="help-link" href="/cuenta" style="padding:7px 13px;font-size:12px">Abrir Espacio Personal completo (/cuenta) &rarr;</a>
+        <button type="button" class="modal-logout-btn" id="modalLogoutBtn">Cerrar sesión</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=44"></script>
+</body>
+</html>

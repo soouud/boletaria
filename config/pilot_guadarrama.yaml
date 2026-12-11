@@ -1,0 +1,43 @@
+pilot:
+  name: "Valle del Lozoya - Morcuera - Canencia"
+  crs: "EPSG:25830"
+  # Bounding box in WGS84 covering Rascafría, Lozoya, Cuerda Larga, Morcuera y Canencia
+  bbox_wgs84:
+    min_lon: -3.94
+    max_lon: -3.70
+    min_lat: 40.81
+    max_lat: 40.95
+  # Processing grid resolution in meters (EPSG:25830).
+  # 50 m is fast for interactive pilot computation (~400x310 cells); set to 10 m for production COG builds.
+  resolution_m: 50.0
+  # Reference day-of-year sets for seasonal precomputed topographic solar radiation
+  solar_reference_days:
+    spring_late: 155    # ~4 Junio
+    early_autumn: 258   # ~15 Septiembre
+    mid_autumn: 288     # ~15 Octubre
+    late_autumn: 315    # ~11 Noviembre
+
+data_sources:
+  open_meteo_archive_url: "https://archive-api.open-meteo.com/v1/archive"
+  open_meteo_forecast_url: "https://api.open-meteo.com/v1/forecast"
+  aemet_base_url: "https://opendata.aemet.es/opendata/api"
+  gbif_occurrence_url: "https://api.gbif.org/v1/occurrence/search"
+  inaturalist_dataset_key: "50c9509d-22c7-4a22-a47d-8c48425ef4a7"
+  ign_mdt_wcs_url: "https://servicios.idee.es/wcs-inspire/mdt"
+  # Representative AEMET station IDs around Sierra de Guadarrama
+  aemet_stations:
+    - idema: "2462"
+      name: "Puerto de Navacerrada"
+      lat: 40.7889
+      lon: -4.0108
+      elev_m: 1894
+    - idema: "3104Y"
+      name: "Rascafría"
+      lat: 40.9039
+      lon: -3.8806
+      elev_m: 1159
+    - idema: "3110C"
+      name: "Buitrago del Lozoya"
+      lat: 40.9922
+      lon: -3.6331
+      elev_m: 998

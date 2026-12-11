@@ -1,0 +1,192 @@
+species:
+  edulis:
+    scientific_name: "Boletus edulis"
+    common_name: "Hongo blanco / Calabaza"
+    summary: "Sombrero pardo-avellana viscoso en húmedo y pie blanco-crema con fino retículo superior. Carne blanca e inmutable."
+    season: "Otoño (sept–nov)"
+    habitat: "Rebollares (Q. pyrenaica), pinares de P. sylvestris y castañares (900–1.700 m)"
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_edulis_IT.jpg?width=320"
+    elevation_m:
+      min: 800
+      opt_low: 1050
+      opt_high: 1650
+      max: 1950
+    slope_deg:
+      opt_low: 3
+      opt_high: 18
+      max: 32
+    fcc_percent:
+      min: 15
+      opt_low: 50
+      opt_high: 82
+      max: 96
+    soil_ph:
+      min: 4.2
+      opt_low: 4.7
+      opt_high: 5.9
+      max: 6.7
+    soil_temp_c:
+      min: 5.0
+      opt_low: 11.5
+      opt_high: 19.5
+      max: 25.0
+    api_mm:
+      min: 18.0
+      opt_low: 38.0
+      opt_high: 95.0
+      max: 160.0
+    soil_moisture_opt: [0.22, 0.38]
+    preferred_hosts:
+      quercus_pyrenaica: 1.00
+      pinus_sylvestris: 0.90
+      castanea_sativa: 0.95
+      fagus_sylvatica: 0.80
+      quercus_ilex: 0.35
+      cistus_ladanifer: 0.45
+      pasture_bare: 0.00
+    aspect_preference: "cool_early_warm_late"
+    shock_lag_days: [10, 20]
+
+  pinophilus:
+    scientific_name: "Boletus pinophilus"
+    common_name: "Hongo rojo / Pinícola"
+    summary: "Sombrero rojo caoba o borgoña robusto y pie grueso con tonos rojizos y retículo marcado."
+    season: "Otoño y primavera tardía"
+    habitat: "Pinares montanos de pino silvestre (Pinus sylvestris) con brezo y musgo (1.300–1.950 m)"
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_pinophilus_15.jpg?width=320"
+    elevation_m:
+      min: 1150
+      opt_low: 1350
+      opt_high: 1900
+      max: 2150
+    slope_deg:
+      opt_low: 4
+      opt_high: 20
+      max: 34
+    fcc_percent:
+      min: 20
+      opt_low: 55
+      opt_high: 85
+      max: 96
+    soil_ph:
+      min: 4.0
+      opt_low: 4.5
+      opt_high: 5.7
+      max: 6.4
+    soil_temp_c:
+      min: 4.0
+      opt_low: 9.5
+      opt_high: 17.5
+      max: 22.5
+    api_mm:
+      min: 20.0
+      opt_low: 40.0
+      opt_high: 100.0
+      max: 170.0
+    soil_moisture_opt: [0.23, 0.40]
+    preferred_hosts:
+      pinus_sylvestris: 1.00
+      quercus_pyrenaica: 0.45
+      fagus_sylvatica: 0.40
+      castanea_sativa: 0.30
+      quercus_ilex: 0.05
+      cistus_ladanifer: 0.15
+      pasture_bare: 0.00
+    aspect_preference: "cool_moderated"
+    shock_lag_days: [11, 22]
+
+  aereus:
+    scientific_name: "Boletus aereus"
+    common_name: "Hongo negro / Suro"
+    summary: "Sombrero pardo muy oscuro o bronce aterciopelado y carne muy compacta. Especie termófila."
+    season: "Final de verano e inicio de otoño"
+    habitat: "Encinares, melojares bajos, castañares y jarales silíceos en solanas (550–1.200 m)"
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_aereus_Italy.jpg?width=320"
+    elevation_m:
+      min: 450
+      opt_low: 650
+      opt_high: 1200
+      max: 1450
+    slope_deg:
+      opt_low: 2
+      opt_high: 18
+      max: 30
+    fcc_percent:
+      min: 15
+      opt_low: 40
+      opt_high: 75
+      max: 92
+    soil_ph:
+      min: 4.4
+      opt_low: 5.0
+      opt_high: 6.3
+      max: 7.0
+    soil_temp_c:
+      min: 9.0
+      opt_low: 15.5
+      opt_high: 23.5
+      max: 28.0
+    api_mm:
+      min: 15.0
+      opt_low: 32.0
+      opt_high: 80.0
+      max: 140.0
+    soil_moisture_opt: [0.18, 0.33]
+    preferred_hosts:
+      quercus_ilex: 1.00
+      quercus_pyrenaica: 0.90
+      castanea_sativa: 0.85
+      cistus_ladanifer: 0.75
+      pinus_sylvestris: 0.15
+      fagus_sylvatica: 0.15
+      pasture_bare: 0.00
+    aspect_preference: "warm_south"
+    shock_lag_days: [8, 16]
+
+  reticulatus:
+    scientific_name: "Boletus reticulatus"
+    common_name: "Hongo de verano / Reticulado"
+    summary: "Sombrero pardo claro seco y aterciopelado (a veces cuarteado) y pie completamente cubierto por una red blanca."
+    season: "Final de primavera, verano e inicio de otoño"
+    habitat: "Hayedos, castañares y robledales frescos de montaña (800–1.500 m)"
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_reticulatus_2016_G1.jpg?width=320"
+    elevation_m:
+      min: 650
+      opt_low: 850
+      opt_high: 1450
+      max: 1700
+    slope_deg:
+      opt_low: 2
+      opt_high: 18
+      max: 30
+    fcc_percent:
+      min: 25
+      opt_low: 55
+      opt_high: 85
+      max: 96
+    soil_ph:
+      min: 4.3
+      opt_low: 4.8
+      opt_high: 6.0
+      max: 6.8
+    soil_temp_c:
+      min: 8.5
+      opt_low: 14.5
+      opt_high: 22.5
+      max: 27.0
+    api_mm:
+      min: 18.0
+      opt_low: 36.0
+      opt_high: 90.0
+      max: 150.0
+    soil_moisture_opt: [0.21, 0.37]
+    preferred_hosts:
+      fagus_sylvatica: 1.00
+      castanea_sativa: 1.00
+      quercus_pyrenaica: 0.90
+      quercus_ilex: 0.45
+      pinus_sylvestris: 0.10
+      cistus_ladanifer: 0.25
+      pasture_bare: 0.00
+    aspect_preference: "cool_humid"
+    shock_lag_days: [8, 16]

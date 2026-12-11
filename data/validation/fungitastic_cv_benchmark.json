@@ -1,0 +1,100 @@
+{
+  "repo_id": "BVRA/convnext_base.in1k_ft_fungitastic_224",
+  "image": "/Users/acorrochanon/.gemini/antigravity/scratch/boletus-madrid/web/images/mockups/boletus_field_photo.png",
+  "architecture": "x86_64",
+  "python_version": "3.11.13",
+  "torch_version": "2.2.2",
+  "timm_version": "1.0.32",
+  "device": "cpu",
+  "num_params_millions": 90.47,
+  "num_classes": 2829,
+  "labels_resolved": true,
+  "weights_size_mb": 345.2,
+  "load_time_s": 2.62,
+  "cold_inference_ms": 437.0,
+  "warm_mean_ms": 335.8,
+  "peak_rss_mb": 966.8,
+  "poisonous_total_prob_pct": 0.0,
+  "top10": [
+    {
+      "class_idx": 182,
+      "species": "Boletus edulis",
+      "scientific_name": "Boletus edulis Bull.",
+      "poisonous": false,
+      "prob_pct": 99.97
+    },
+    {
+      "class_idx": 183,
+      "species": "Boletus pinophilus",
+      "scientific_name": "Boletus pinophilus Pilát & Dermek",
+      "poisonous": false,
+      "prob_pct": 0.02
+    },
+    {
+      "class_idx": 184,
+      "species": "Boletus reticulatus",
+      "scientific_name": "Boletus reticulatus Schaeff.",
+      "poisonous": false,
+      "prob_pct": 0.01
+    },
+    {
+      "class_idx": 152,
+      "species": "Aureoboletus projectellus",
+      "scientific_name": "Aureoboletus projectellus (Murrill) Halling",
+      "poisonous": false,
+      "prob_pct": 0.0
+    },
+    {
+      "class_idx": 1458,
+      "species": "Leccinum aurantiacum",
+      "scientific_name": "Leccinum aurantiacum (Bull.) Gray",
+      "poisonous": false,
+      "prob_pct": 0.0
+    },
+    {
+      "class_idx": 1262,
+      "species": "Imleria badia",
+      "scientific_name": "Imleria badia (Fr.) Vizzini",
+      "poisonous": false,
+      "prob_pct": 0.0
+    },
+    {
+      "class_idx": 1236,
+      "species": "Hypomyces chrysospermus",
+      "scientific_name": "Hypomyces chrysospermus Tul. & C.Tul.",
+      "poisonous": false,
+      "prob_pct": 0.0
+    },
+    {
+      "class_idx": 1463,
+      "species": "Leccinum scabrum",
+      "scientific_name": "Leccinum scabrum (Bull.) Gray",
+      "poisonous": false,
+      "prob_pct": 0.0
+    },
+    {
+      "class_idx": 1796,
+      "species": "Neoboletus erythropus",
+      "scientific_name": "Neoboletus erythropus (Pers.) C.Hahn",
+      "poisonous": false,
+      "prob_pct": 0.0
+    },
+    {
+      "class_idx": 1467,
+      "species": "Leccinum vulpinum",
+      "scientific_name": "Leccinum vulpinum Watling",
+      "poisonous": false,
+      "prob_pct": 0.0
+    }
+  ],
+  "target_groups_pct": {
+    "boletus edulis": 99.9746,
+    "boletus pinophilus": 0.0158,
+    "boletus reticulatus": 0.0097,
+    "caloboletus calopus": 0.0,
+    "rubroboletus satanas": 0.0,
+    "rubroboletus legaliae": 0.0,
+    "tylopilus felleus": 0.0,
+    "amanita phalloides": 0.0
+  }
+}

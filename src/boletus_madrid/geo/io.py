@@ -1,0 +1,100 @@
+"""Raster grid representation and I/O (NPZ + JSON metadata + GeoTIFF export)."""
+
+from dataclasses import dataclass, asdict
+import json
+from pathlib import Path
+from typing import Dict, Tuple
+import numpy as np
+import tifffile
+
+
+@dataclass
+class GridSpec:
+    """Affine georeferenced raster grid in EPSG:25830 (North-up)."""
+
+    crs: str
+    min_x: float
+    max_y: float
+    resolution_m: float
+    width: int
+    height: int
+
+    @property
+    def max_x(self) -> float:
+        return self.min_x + self.width * self.resolution_m
+
+    @property
+    def min_y(self) -> float:
+        return self.max_y - self.height * self.resolution_m
+
+    def xy_to_rowcol(self, x: np.ndarray, y: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        col = (x - self.min_x) / self.resolution_m - 0.5
+        row = (self.max_y - y) / self.resolution_m - 0.5
+        return row, col
+
+    def rowcol_to_xy(self, row: np.ndarray, col: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        x = self.min_x + (col + 0.5) * self.resolution_m
+        y = self.max_y - (row + 0.5) * self.resolution_m
+        return x, y
+
+    def meshgrid_xy(self) -> Tuple[np.ndarray, np.ndarray]:
+        cols = np.arange(self.width, dtype=np.float64)
+        rows = np.arange(self.height, dtype=np.float64)
+        x = self.min_x + (cols + 0.5) * self.resolution_m
+        y = self.max_y - (rows + 0.5) * self.resolution_m
+        return np.meshgrid(x, y)
+
+
+def save_raster_stack(out_dir: Path, grid: GridSpec, layers: Dict[str, np.ndarray]) -> None:
+    """Persist multi-layer raster stack in compressed NPZ + JSON metadata + GeoTIFF preview."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / "grid_meta.json", "w", encoding="utf-8") as f:
+        json.dump(asdict(grid), f, indent=2)
+
+    np.savez_compressed(out_dir / "layers.npz", **{k: v.astype(np.float32) for k, v in layers.items()})
+
+    # Export key rasters as standard GeoTIFFs for QGIS inspection
+    geotiff_dir = out_dir / "geotiff"
+    geotiff_dir.mkdir(exist_ok=True)
+    for key in ("dem", "slope_deg", "aspect_deg", "twi", "fcc_pct", "solar_oct", "soil_ph"):
+        if key in layers:
+            tifffile.imwrite(str(geotiff_dir / f"{key}.tif"), layers[key].astype(np.float32))
+
+
+def load_raster_stack(in_dir: Path) -> Tuple[GridSpec, Dict[str, np.ndarray]]:
+    """Load persisted multi-layer raster stack."""
+    with open(in_dir / "grid_meta.json", "r", encoding="utf-8") as f:
+        meta = json.load(f)
+    grid = GridSpec(**meta)
+    npz = np.load(in_dir / "layers.npz")
+    layers = {k: npz[k] for k in npz.files}
+    return grid, layers
+
+
+def sample_bilinear(arr: np.ndarray, row: np.ndarray, col: np.ndarray, fill: float = np.nan) -> np.ndarray:
+    """Vectorized bilinear interpolation on a 2D array at fractional (row, col) coordinates."""
+    h, w = arr.shape
+    row = np.asarray(row, dtype=np.float64)
+    col = np.asarray(col, dtype=np.float64)
+
+    valid = (row >= 0.0) & (row <= h - 1.0) & (col >= 0.0) & (col <= w - 1.0)
+    r0 = np.clip(np.floor(row).astype(np.int64), 0, h - 1)
+    c0 = np.clip(np.floor(col).astype(np.int64), 0, w - 1)
+    r1 = np.clip(r0 + 1, 0, h - 1)
+    c1 = np.clip(c0 + 1, 0, w - 1)
+
+    dr = row - r0
+    dc = col - c0
+
+    v00 = arr[r0, c0]
+    v01 = arr[r0, c1]
+    v10 = arr[r1, c0]
+    v11 = arr[r1, c1]
+
+    out = (
+        v00 * (1.0 - dr) * (1.0 - dc)
+        + v01 * (1.0 - dr) * dc
+        + v10 * dr * (1.0 - dc)
+        + v11 * dr * dc
+    )
+    return np.where(valid, out, fill)

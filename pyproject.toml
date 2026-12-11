@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "boletus-madrid"
+version = "0.1.0"
+description = "3D geospatial and microclimatic suitability engine for Boletus species in Comunidad de Madrid"
+readme = "README.md"
+requires-python = ">=3.8"
+dependencies = [
+    "numpy",
+    "scipy",
+    "pillow",
+    "tifffile",
+    "flask",
+    "requests",
+    "pyyaml",
+    "pandas",
+]
+
+[project.optional-dependencies]
+gis = ["rasterio", "geopandas", "pyproj"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]

@@ -1,0 +1,82 @@
+{
+  "total_gbif_madrid_dedup": 182,
+  "evaluated_all_madrid_2010_2026": 161,
+  "evaluated_in_4_zones": 91,
+  "total_by_species": {
+    "edulis": 72,
+    "pinophilus": 28,
+    "aereus": 27,
+    "reticulatus": 55
+  },
+  "in_4_zones_by_species": {
+    "edulis": 37,
+    "pinophilus": 14,
+    "aereus": 8,
+    "reticulatus": 33
+  },
+  "metrics_in_4_zones": {
+    "spatial_habitat_exact50m_roc_auc": 0.585,
+    "spatial_habitat_150m_roc_auc": 0.701,
+    "spatial_mean_presence_exact50m_pct": 60.8,
+    "spatial_mean_presence_150m_pct": 75.5,
+    "spatial_mean_background_pct": 46.2,
+    "temporal_full_year_roc_auc": 0.766,
+    "temporal_autumn_only_roc_auc": 0.591,
+    "temporal_mean_fruiting_presence_pct": 38.6,
+    "temporal_mean_fruiting_year_ctrl_pct": 16.8,
+    "coupled_full_model_exact50m_roc_auc": 0.597,
+    "coupled_full_model_150m_roc_auc": 0.649,
+    "coupled_mean_presence_exact50m_pct": 21.7,
+    "coupled_mean_presence_150m_pct": 29.0,
+    "coupled_mean_background_pct": 18.1
+  },
+  "metrics_all_madrid_temporal": {
+    "n_sightings": 161,
+    "temporal_full_year_roc_auc": 0.744,
+    "temporal_autumn_only_roc_auc": 0.589,
+    "mean_fruiting_presence_pct": 36.2,
+    "mean_fruiting_year_ctrl_pct": 16.7,
+    "mean_fruiting_autumn_presence_pct": 33.6,
+    "mean_fruiting_autumn_ctrl_pct": 27.4
+  },
+  "per_species": {
+    "edulis": {
+      "n_in_zones": 37,
+      "n_all_madrid": 67,
+      "spatial_150m_roc_auc": 0.619,
+      "temporal_year_roc_auc": 0.716,
+      "mean_fruiting_presence_pct": 34.5,
+      "mean_fruiting_ctrl_pct": 18.6
+    },
+    "pinophilus": {
+      "n_in_zones": 14,
+      "n_all_madrid": 24,
+      "spatial_150m_roc_auc": 0.873,
+      "temporal_year_roc_auc": 0.733,
+      "mean_fruiting_presence_pct": 44.3,
+      "mean_fruiting_ctrl_pct": 23.0
+    },
+    "aereus": {
+      "n_in_zones": 8,
+      "n_all_madrid": 25,
+      "spatial_150m_roc_auc": 0.574,
+      "temporal_year_roc_auc": 0.715,
+      "mean_fruiting_presence_pct": 32.6,
+      "mean_fruiting_ctrl_pct": 12.0
+    },
+    "reticulatus": {
+      "n_in_zones": 32,
+      "n_all_madrid": 45,
+      "spatial_150m_roc_auc": 0.772,
+      "temporal_year_roc_auc": 0.801,
+      "mean_fruiting_presence_pct": 36.5,
+      "mean_fruiting_ctrl_pct": 13.2
+    }
+  },
+  "false_negative_limiting_factors": {
+    "Lluvia API-25 (ERA5)": 31,
+    "Huésped vegetal (MFE/IDEM)": 14,
+    "Choque térmico (ERA5)": 2,
+    "Altitud (MDT05)": 2
+  }
+}

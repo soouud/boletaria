@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recorrido por Boletaria Studio — Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
+  <script src="/static/header_auth.js?v=1" defer></script>
+  <script src="/static/toc_scrollspy.js?v=1" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Guía práctica de la aplicación</div>
+    <h1>Recorrido por Boletaria Studio</h1>
+    <p>Cómo moverte por las comarcas piloto activas en 3D, entender paso a paso cómo predice <strong>Boletáculo®</strong> (nuestro motor basado en IA), leer las cotas de altitud y cotos, consultar la evolución a 10 días y guardar tus setales privados con GPS.</p>
+    <div class="callout" style="margin-top:18px;margin-bottom:0">
+      <strong>Acceso rápido dentro de Boletaria Studio:</strong> este recorrido guiado también está integrado dentro de <a class="ext-link" href="/studio">Boletaria Studio</a> como pop-up rápido (botón <em>«Recorrido Studio»</em>) para consultarlo sin salir del visor 3D. Aquí conservamos la guía ilustrada completa.
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc">
+      <h2>Recorrido</h2>
+      <a href="#interfaz">1. Vista general de Boletaria Studio</a>
+      <a href="#idoneidad-vs-probabilidad">2. Cómo predice Boletáculo® (ejemplo real)</a>
+      <a href="#capas-3d">3. Capas temáticas, cotas y relieve 3D</a>
+      <a href="#proyeccion-gps">4. Proyección +10d y chinchetas GPS</a>
+      <a href="#normativa">5. Normativa, cotos y permisos</a>
+    </nav>
+
+    <main>
+      <section id="interfaz">
+        <h2>1. Vista general de Boletaria Studio</h2>
+        <p>La pantalla principal de <strong>Boletaria Studio</strong> se organiza en tres bloques pensados para planificar una salida micológica en pocos segundos:</p>
+        <ul>
+          <li><strong>Barra superior de comarcas:</strong> permite saltar en un clic entre las cuatro comarcas piloto activas en 3D: <em>Lozoya–Morcuera</em>, <em>Alto Guadarrama</em>, <em>Sierra del Rincón</em> y <em>Sierra Oeste</em>.</li>
+          <li><strong>Panel izquierdo (Controles y previsión):</strong> selecciona la especie objetivo (con ficha botánica desplegable), el escenario meteorológico (<em>Tiempo Real</em> por defecto), la capa temática, el mapa base (<em>Ortofoto IGN PNOA</em> por defecto), los interruptores de <strong>cotas de altitud cada 100 m</strong> y <strong>cotos/reservas</strong>, la gráfica de evolución a +10 días y tus chinchetas guardadas.</li>
+          <li><strong>Panel derecho (Inspector Microclimático):</strong> al hacer clic en cualquier ladera dentro de los perímetros verdes muestra el potencial de brotación calculado por <strong>Boletáculo®</strong>, el <strong>Factor limitante principal</strong>, la normativa del punto, el botón de permiso diario si aplica, 3 bloques técnicos plegables y el desglose visual de factores.</li>
+        </ul>
+        <figure>
+          <a href="/static/images/help/overview_3d.png" target="_blank" rel="noopener">
+            <img src="/static/images/help/overview_3d.png" alt="Vista general 3D de Boletaria Studio" />
+          </a>
+          <figcaption>
+            <strong>Anatomía de Boletaria Studio:</strong> puedes rotar e inclinar la montaña arrastrando con el botón derecho (o con <code>Ctrl</code> + arrastrar), hacer zoom con la rueda y alternar entre vista 3D y cenital desde el panel izquierdo.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="idoneidad-vs-probabilidad">
+        <h2>2. Cómo funciona la predicción de Boletáculo®: guía con ejemplo real</h2>
+        <p><strong>Boletáculo®</strong>, nuestro motor basado en IA, evita mezclar factores permanentes con el tiempo de cada semana. En su lugar, separa la predicción en dos preguntas claras y las combina en un <strong>potencial de brotación de 0 a 100 %</strong>:</p>
+        <ul>
+          <li><strong>1. Dónde puede vivir el micelio — Hábitat estático (H, %):</strong> mide la calidad estructural del bosque en cada parcela (árbol huésped compatible, altitud, pH y textura del suelo, pendiente, humedad topográfica TWI y cobertura de copas). No cambia de un día para otro.</li>
+          <li><strong>2. Cuándo el clima dispara la brotación — Impulso climático (F, %):</strong> mide la activación meteorológica reciente sobre esa ladera exacta (lluvia acumulada de las últimas 3–4 semanas, choque térmico de hace 10–20 días, humedad y temperatura del suelo hoy y desecación por viento).</li>
+          <li><strong>Potencial de brotación actual (0–100 %):</strong> combina <strong>H</strong> y <strong>F</strong> en un índice relativo de favorabilidad para priorizar qué laderas tienen mejores condiciones hoy frente a otras.</li>
+        </ul>
+
+        <h3>Ejemplo real paso a paso: Pinar de Rascafría (1.550 m)</h3>
+        <p>Compara qué calcula <strong>Boletáculo®</strong> sobre exactamente la misma ladera de pino silvestre (<em>Pinus sylvestris</em>) en dos situaciones meteorológicas reales opuestas:</p>
+        <div class="grid-2">
+          <div class="term-card" style="border-left:4px solid #3B5B46">
+            <strong>Escenario A · Día óptimo (18 de octubre)</strong>
+            <p>Tras <strong>42 mm de lluvia real en 15 días</strong> y una <strong>bajada nocturna a 6 °C</strong> (sin helada):</p>
+            <p style="margin-top:8px">
+              · Hábitat estático: <strong>H = 86 %</strong><br/>
+              · Impulso climático: <strong>F = 82 %</strong><br/>
+              · Resultado Boletáculo®: <strong style="color:#2d6a4f">84 % de potencial de brotación</strong>
+            </p>
+            <p style="margin-top:6px;font-size:13px">Ladera prioritaria: tanto el bosque como el pulso húmedo y térmico están alineados para brotación activa.</p>
+          </div>
+          <div class="term-card" style="border-left:4px solid #C96442">
+            <strong>Escenario B · 3 semanas secas con viento sur</strong>
+            <p>Sobre <strong>la misma ladera</strong> tras 21 días sin lluvia significativa y viento seco del sur:</p>
+            <p style="margin-top:8px">
+              · Hábitat estático: <strong>H = 86 %</strong> (el pinar no cambia)<br/>
+              · Impulso climático: <strong>F = 18 %</strong> (suelo seco)<br/>
+              · Resultado Boletáculo®: <strong style="color:#b45309">28 % de potencial de brotación</strong>
+            </p>
+            <p style="margin-top:6px;font-size:13px">El <strong>Factor limitante</strong> del Inspector señala de inmediato <em>Humedad edáfica</em> / <em>Lluvia antecedente</em>, explicándote exactamente por qué conviene esperar.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Idoneidad biológica vs. factor humano:</strong> en el <strong>Desglose de Factores</strong>, un <code>100 %</code> siempre significa «condición biológica ideal para la especie» (verde: 65–100 % óptimo; ámbar: 35–64 % límite; rojo: 0–34 % desfavorable). Pasa el cursor sobre cualquier icono <code>?</code> para ver su definición al instante. Recuerda además el <strong>factor humano</strong>: aunque Boletáculo® marque condiciones óptimas, la probabilidad real de hallazgo también depende de la afluencia recolectora reciente (especialmente en fines de semana y entornos de aparcamientos).
+        </div>
+
+        <p style="margin-top:16px">
+          <a class="btn-primary" href="/studio" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">Probar este cálculo en Boletaria Studio &rarr;</a>
+        </p>
+      </section>
+
+      <section id="capas-3d">
+        <h2>3. Capas temáticas, cotas de altitud y relieve 3D</h2>
+        <p>En <strong>Boletaria Studio</strong> dispones de curvas de nivel y cotas reales cada 100 m (extraídas del MDT05 del IGN, con etiquetas destacadas cada 200 m al acercar el zoom) y perímetros de cotos/reservas con halo de alto contraste. Además, desde <strong>Capa Temática</strong> puedes alternar el mapa de calor principal por variables físicas concretas sobre el terreno 3D:</p>
+        <div class="grid-2">
+          <div class="term-card">
+            <strong>Humedad topográfica (TWI)</strong>
+            <p>Distingue las vaguadas cóncavas donde se acumula la humedad tras la lluvia (tonos azules y verdes) frente a las lomas o crestas convexas que drenan rápido (ocres).</p>
+          </div>
+          <div class="term-card">
+            <strong>Sombras orográficas en vivo</strong>
+            <p>Desliza la <strong>Hora solar (07:00–19:00)</strong> para observar qué barrancos quedan a la sombra de las cumbres vecinas y cuáles reciben sol directo en esa fecha.</p>
+          </div>
+          <div class="term-card">
+            <strong>Temperatura y humedad del suelo</strong>
+            <p>Muestra el resultado del downscaling microclimático sobre cada ladera para detectar cotas con riesgo de helada (&lt; 4–5 °C) o zonas secas por viento.</p>
+          </div>
+          <div class="term-card">
+            <strong>Zonificación legal</strong>
+            <p>Visualiza en rojo las zonas de prohibición estricta, en ámbar los cotos micológicos municipales regulados y en verde suave el régimen general.</p>
+          </div>
+        </div>
+        <figure>
+          <a href="/static/images/help/twi_3d.png" target="_blank" rel="noopener">
+            <img src="/static/images/help/twi_3d.png" alt="Capa temática TWI sobre relieve 3D" />
+          </a>
+          <figcaption>
+            <strong>Capa TWI en 3D:</strong> ideal para localizar vaguadas húmedas y fondos frescos durante los primeros brotes de septiembre y octubre.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="proyeccion-gps">
+        <h2>4. Proyección +10 días, zonas en mejora y chinchetas GPS</h2>
+        <ul>
+          <li><strong>Gráfica de evolución (+10 días):</strong> simula día a día el potencial desde la fecha elegida hasta 10 días después. La <strong>línea verde continua</strong> corresponde al lugar que has marcado en el mapa (cada círculo es un día); la <strong>línea gris discontinua</strong> es la media de la comarca; las <strong>barras azules</strong> son la lluvia diaria prevista.</li>
+          <li><strong>Zonas con más potencial / que más mejoran:</strong> escanea automáticamente las 4 comarcas piloto (independientemente de la que estés viendo) y marca con halos azules en el mapa los sectores con mejor evolución e indicando la <strong>fecha exacta del día pico</strong>.</li>
+          <li><strong>Localizar mi GPS y Mis chinchetas privadas:</strong> pulsa <em>Localizar mi posición GPS</em> desde el monte o haz clic en un setal conocido y pulsa <strong>Registrar hallazgo aquí</strong> (o <em>Sin éxito</em>). Tu chincheta privada queda guardada localmente en SQLite (nunca se comparte con terceros) y aplica una actualización bayesiana inmediata en <strong>Boletáculo®</strong> (nuestro motor basado en IA; más detalles en <a class="ext-link" href="/qa#preguntas-frecuentes">Preguntas frecuentes (Q&amp;A)</a>).</li>
+        </ul>
+        <figure>
+          <a href="/static/images/help/vista_madrid.png" target="_blank" rel="noopener">
+            <img src="/static/images/help/vista_madrid.png" alt="Vista regional de las 4 comarcas piloto modeladas" />
+          </a>
+          <figcaption>
+            <strong>Vista general de zonas:</strong> el análisis está acotado a las cuatro zonas verdes modeladas. Si haces clic fuera de ellas, el Inspector indica la distancia en kilómetros hasta la zona más cercana y ofrece un botón para centrar la cámara.
+          </figcaption>
+        </figure>
+      </section>
+
+      <section id="normativa">
+        <h2>5. Normativa micológica y permisos locales</h2>
+        <ul>
+          <li><strong>Zonas prohibidas (Rojo):</strong> interior del <strong>Parque Nacional de la Sierra de Guadarrama</strong> (Zonas de Reserva y Uso Restringido) y espacios de protección integral como el <strong>Hayedo de Montejo</strong>.</li>
+          <li><strong>Cotos regulados (Ámbar):</strong> los permisos son <strong>municipales</strong> (válidos únicamente en su término) con cupos habituales de 5 a 10 kg por persona y día.</li>
+          <li><strong>Buenas prácticas obligatorias:</strong> cesta de mimbre o recipiente aireado (nunca bolsas de plástico), navaja sin remover el mantillo y prohibición absoluta de rastrillos.</li>
+        </ul>
+
+        <h3>Enlaces oficiales para tramitar permisos</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Municipio / Coto</th>
+              <th>Modalidad</th>
+              <th>Enlace oficial</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Rascafría</strong></td>
+              <td>Permiso diario online con QR (hasta 10 kg/día) o presencial en Oficina de Turismo</td>
+              <td><a class="ext-link" href="https://www.rascafria.org/informacion-micologica/" target="_blank" rel="noopener">rascafria.org/informacion-micologica</a></td>
+            </tr>
+            <tr>
+              <td><strong>Miraflores de la Sierra</strong></td>
+              <td>Foráneos: 5 €/día (hasta 10 kg); telemático o presencial con tarjeta</td>
+              <td><a class="ext-link" href="https://www.mirafloresdelasierra.es" target="_blank" rel="noopener">mirafloresdelasierra.es</a></td>
+            </tr>
+            <tr>
+              <td><strong>Canencia</strong></td>
+              <td>Instancia y tasas en Sede Electrónica municipal (certificado digital)</td>
+              <td><a class="ext-link" href="https://canencia.sedelectronica.es/" target="_blank" rel="noopener">canencia.sedelectronica.es</a></td>
+            </tr>
+            <tr>
+              <td><strong>Lozoya</strong></td>
+              <td>Permiso diario presencial en puntos autorizados del municipio</td>
+              <td><a class="ext-link" href="https://www.lozoya.es" target="_blank" rel="noopener">lozoya.es</a></td>
+            </tr>
+            <tr>
+              <td><strong>La Pedriza y Hoya de San Blas</strong></td>
+              <td>Compra online directa (Soto del Real / Manzanares el Real)</td>
+              <td><a class="ext-link" href="https://setaspedrizasanblas.es" target="_blank" rel="noopener">setaspedrizasanblas.es</a></td>
+            </tr>
+            <tr>
+              <td><strong>Sierra del Rincón / Hayedo de Montejo</strong></td>
+              <td>Recolección prohibida en el Hayedo; consulta normativa de la Reserva</td>
+              <td><a class="ext-link" href="https://www.sierradelrincon.org" target="_blank" rel="noopener">sierradelrincon.org</a></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <figure>
+          <a href="/static/images/help/legal_zones.png" target="_blank" rel="noopener">
+            <img src="/static/images/help/legal_zones.png" alt="Capa de zonificación legal en Guadarrama" />
+          </a>
+          <figcaption>
+            <strong>Capa de Zonificación Legal:</strong> usa la casilla <em>Ocultar Parque Nacional</em> para filtrar directamente del mapa las áreas donde está prohibida la recolección.
+          </figcaption>
+        </figure>
+
+        <div class="page-nav-cards">
+          <a class="page-nav-card" href="/explorador">
+            <small>Siguiente apartado</small>
+            <strong>Guía del Explorador</strong>
+            <span>Láminas esbozadas a mano y fotos reales de <em>Boletus</em>, especies tóxicas y los 6 hospedadores ibéricos clave.</span>
+          </a>
+          <a class="page-nav-card" href="/tutoriales">
+            <small>Paso a paso</small>
+            <strong>Tutoriales de Boletaria Studio</strong>
+            <span>Cómo generar informes PDF de tus setales, leer la curva +10d y usar el calendario y permisos QR.</span>
+          </a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Plataforma</h3>
+          <a href="/studio">Boletaria Studio</a>
+          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/qa">Preguntas frecuentes</a>
+          <a href="/negocio">Inversores</a>
+        </div>
+        <div class="footer-col">
+          <h3>Campo y Ética</h3>
+          <a href="/compromiso">Nuestro compromiso</a>
+          <a href="/explorador">Guía del Explorador</a>
+          <a href="/tutoriales">Tutoriales Studio</a>
+          <a href="/ayuda">Recorrido por Boletaria Studio</a>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+      </div>
+      <div class="footer-bottom">
+        <span>Boletaria · Cartografía Micológica 3D · EPSG:25830</span>
+        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

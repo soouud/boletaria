@@ -1,0 +1,2579 @@
+const CENTER = [-3.82, 40.88];
+let is3D = true;
+let marker = null;
+let selectedCoords = null;
+let lastForecast = null;
+let forecastBaseDate = null;
+let appliedForecastOffset = 0;
+let fcDebounceTimer = null;
+let overlayRev = 0;
+let forecastReqSeq = 0;
+let summaryReqSeq = 0;
+let inspectReqSeq = 0;
+const DEFAULT_SPECIES_INFO = {
+  edulis: {
+    scientific_name: "Boletus edulis",
+    common_name: "Hongo blanco / Calabaza",
+    summary: "Sombrero pardo-avellana viscoso en húmedo y pie blanco-crema con fino retículo superior. Carne blanca e inmutable.",
+    season: "Otoño (sept–nov)",
+    habitat: "Rebollares (Q. pyrenaica), pinares de P. sylvestris y castañares (900–1.700 m)",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_edulis_IT.jpg?width=320",
+  },
+  pinophilus: {
+    scientific_name: "Boletus pinophilus",
+    common_name: "Hongo rojo / Pinícola",
+    summary: "Sombrero rojo caoba o borgoña robusto y pie grueso con tonos rojizos y retículo marcado.",
+    season: "Otoño y primavera tardía",
+    habitat: "Pinares montanos de pino silvestre (Pinus sylvestris) con brezo y musgo (1.300–1.950 m)",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_pinophilus_15.jpg?width=320",
+  },
+  aereus: {
+    scientific_name: "Boletus aereus",
+    common_name: "Hongo negro / Suro",
+    summary: "Sombrero pardo muy oscuro o bronce aterciopelado y carne muy compacta. Especie termófila.",
+    season: "Final de verano e inicio de otoño",
+    habitat: "Encinares, melojares bajos, castañares y jarales silíceos en solanas (550–1.200 m)",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_aereus_Italy.jpg?width=320",
+  },
+  reticulatus: {
+    scientific_name: "Boletus reticulatus",
+    common_name: "Hongo de verano / Reticulado",
+    summary: "Sombrero pardo claro seco y aterciopelado (a veces cuarteado) y pie completamente cubierto por una red blanca.",
+    season: "Final de primavera, verano e inicio de otoño",
+    habitat: "Hayedos, castañares y robledales frescos de montaña (800–1.500 m)",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_reticulatus_2016_G1.jpg?width=320",
+  },
+};
+
+let speciesCatalog = { ...DEFAULT_SPECIES_INFO };
+let weatherStatusInfo = null;
+const openTechSections = new Set();
+const landmarkMarkers = [];
+const zoneMarkers = [];
+const cotoMarkers = [];
+const contourMarkers = [];
+let auditMode = false;
+const auditPoints = [];
+const auditMarkers = [];
+
+const FACTOR_EXPLANATIONS = {
+  "Huésped vegetal":
+    "Los boletus son hongos micorrícicos: necesitan asociarse a las raíces de árboles compatibles (pinos, robles, castaños, hayas o encinas). Sin árbol huésped compatible no puede formarse micelio.",
+  "Altitud":
+    "La cota del terreno queda fuera del piso bioclimático óptimo de esta especie (demasiado fría en cumbres o demasiado cálida en cotas bajas).",
+  "Cobertura dosel (FCC)":
+    "Porcentaje de suelo cubierto por las copas. Si el bosque es muy abierto, el suelo se seca rápido; si es demasiado cerrado, las copas interceptan la lluvia ligera.",
+  "pH suelo":
+    "Acidez del suelo. Los boletus prefieren sustratos silíceos ácidos (pH 4,5–6,0); suelos calizos o alcalinos limitan su micelio.",
+  "Humedad edáfica":
+    "Agua retenida en los primeros centímetros del mantillo. Sin humedad suficiente tras las lluvias, el micelio permanece en latencia.",
+  "Temperatura suelo":
+    "Temperatura superficial de la tierra. Por debajo de 5 °C el micelio se detiene por frío o helada; por encima de 24–26 °C se frena por calor.",
+  "Lluvia antecedente (API)":
+    "Precipitación acumulada ponderada de las últimas 3–4 semanas. Hacen falta lluvias previas suficientes para activar la brotación.",
+  "Choque térmico":
+    "Detonante biológico que combina un episodio de lluvia relevante hace 10–20 días con un posterior enfriamiento suave sin heladas ni viento seco.",
+};
+
+const CAMERA_PRESETS = {
+  guadarrama_lozoya: { center: [-3.82, 40.88], zoom: 11.4, pitch: 56, bearing: -18 },
+  alto_guadarrama: { center: [-4.03, 40.775], zoom: 11.8, pitch: 58, bearing: 12 },
+  sierra_rincon: { center: [-3.48, 41.06], zoom: 11.6, pitch: 56, bearing: -10 },
+  sierra_oeste: { center: [-4.375, 40.30], zoom: 11.5, pitch: 52, bearing: 8 },
+};
+
+const MADRID_LANDMARKS = {
+  type: "FeatureCollection",
+  features: [
+    { type: "Feature", properties: { name: "Madrid Centro", kind: "city" }, geometry: { type: "Point", coordinates: [-3.7038, 40.4168] } },
+    { type: "Feature", properties: { name: "Colmenar Viejo", kind: "town" }, geometry: { type: "Point", coordinates: [-3.766, 40.659] } },
+    { type: "Feature", properties: { name: "Soto del Real", kind: "town" }, geometry: { type: "Point", coordinates: [-3.786, 40.753] } },
+    { type: "Feature", properties: { name: "Miraflores de la Sierra", kind: "town" }, geometry: { type: "Point", coordinates: [-3.768, 40.813] } },
+    { type: "Feature", properties: { name: "Rascafría (1.163 m)", kind: "town" }, geometry: { type: "Point", coordinates: [-3.880, 40.904] } },
+    { type: "Feature", properties: { name: "Lozoya", kind: "town" }, geometry: { type: "Point", coordinates: [-3.791, 40.950] } },
+    { type: "Feature", properties: { name: "Pto. Morcuera (1.796 m)", kind: "pass" }, geometry: { type: "Point", coordinates: [-3.831, 40.829] } },
+    { type: "Feature", properties: { name: "Pto. Canencia (1.524 m)", kind: "pass" }, geometry: { type: "Point", coordinates: [-3.767, 40.869] } },
+    { type: "Feature", properties: { name: "Peñalara (2.428 m)", kind: "peak" }, geometry: { type: "Point", coordinates: [-3.956, 40.850] } },
+    { type: "Feature", properties: { name: "Cabezas de Hierro (2.381 m)", kind: "peak" }, geometry: { type: "Point", coordinates: [-3.932, 40.800] } },
+    { type: "Feature", properties: { name: "Montejo de la Sierra", kind: "town" }, geometry: { type: "Point", coordinates: [-3.530, 41.059] } },
+    { type: "Feature", properties: { name: "Puebla de la Sierra", kind: "town" }, geometry: { type: "Point", coordinates: [-3.445, 41.013] } },
+    { type: "Feature", properties: { name: "Cenicientos", kind: "town" }, geometry: { type: "Point", coordinates: [-4.467, 40.264] } },
+    { type: "Feature", properties: { name: "Rozas de Puerto Real", kind: "town" }, geometry: { type: "Point", coordinates: [-4.491, 40.310] } },
+  ],
+};
+
+let noticeTimer = null;
+function showNotice(msg, isOk = false) {
+  const el = document.getElementById("mapNotice");
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.toggle("ok", isOk);
+  el.style.display = "block";
+  if (noticeTimer) clearTimeout(noticeTimer);
+  noticeTimer = setTimeout(() => {
+    el.style.display = "none";
+  }, isOk ? 3000 : 6000);
+}
+
+function getTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function addDaysIso(isoStr, offsetDays) {
+  const base = isoStr || getTodayIso();
+  const [y, m, d] = base.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + offsetDays));
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
+}
+
+const dateInputInit = document.getElementById("targetDate");
+if (dateInputInit && !dateInputInit.value) {
+  dateInputInit.value = getTodayIso();
+}
+forecastBaseDate = (dateInputInit && dateInputInit.value) || getTodayIso();
+
+const initUrlParams = new URLSearchParams(window.location.search);
+const initZone = initUrlParams.get("zone");
+const initSpecies = initUrlParams.get("species");
+const initDate = initUrlParams.get("date");
+const initScenario = initUrlParams.get("scenario");
+const initLon = parseFloat(initUrlParams.get("lon"));
+const initLat = parseFloat(initUrlParams.get("lat"));
+const hasInitCoords = Number.isFinite(initLon) && Number.isFinite(initLat);
+
+if (initZone && CAMERA_PRESETS[initZone]) {
+  const zEl = document.getElementById("zoneSelect");
+  if (zEl) zEl.value = initZone;
+  document.querySelectorAll(".preset-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.preset === initZone);
+  });
+}
+if (initScenario) {
+  const scEl = document.getElementById("scenario");
+  if (scEl && Array.from(scEl.options).some((opt) => opt.value === initScenario)) {
+    scEl.value = initScenario;
+  }
+}
+if (initSpecies && DEFAULT_SPECIES_INFO[initSpecies]) {
+  const spEl = document.getElementById("species");
+  if (spEl) spEl.value = initSpecies;
+}
+if (initDate && /^\d{4}-\d{2}-\d{2}$/.test(initDate)) {
+  if (dateInputInit) dateInputInit.value = initDate;
+  const todayIso = getTodayIso();
+  const diffDays = Math.round((new Date(`${initDate}T12:00:00Z`) - new Date(`${todayIso}T12:00:00Z`)) / 86400000);
+  const fcSlider = document.getElementById("fcOffset");
+  const fcDayLbl = document.getElementById("fcDayLabel");
+  if (initScenario !== "climatology" && diffDays >= 0 && diffDays <= 10) {
+    forecastBaseDate = todayIso;
+    if (fcSlider) fcSlider.value = String(diffDays);
+    appliedForecastOffset = diffDays;
+    if (fcDayLbl) fcDayLbl.textContent = diffDays === 0 ? "Hoy (+0d)" : `+${diffDays}d (${initDate})`;
+  } else {
+    forecastBaseDate = initDate;
+    if (fcSlider) fcSlider.value = "0";
+    appliedForecastOffset = 0;
+    if (fcDayLbl) fcDayLbl.textContent = initDate;
+  }
+}
+
+function getState() {
+  const scenarioVal = document.getElementById("scenario").value;
+  return {
+    zone: document.getElementById("zoneSelect").value,
+    species: document.getElementById("species").value,
+    scenario: scenarioVal === "live" ? "autumn_bloom" : scenarioVal,
+    live: scenarioVal === "live" ? "true" : "false",
+    date: document.getElementById("targetDate").value || getTodayIso(),
+    hour: document.getElementById("hourSolar").value,
+    layer: document.getElementById("overlayLayer").value,
+    basemap: document.getElementById("basemap").value,
+    opacity: parseFloat(document.getElementById("opacity").value),
+    focusZonesOnly: document.getElementById("focusZonesOnly") ? document.getElementById("focusZonesOnly").checked : true,
+    showZones: document.getElementById("showZones").checked,
+    showCotos: document.getElementById("showCotos") ? document.getElementById("showCotos").checked : true,
+    showContours: document.getElementById("showContours") ? document.getElementById("showContours").checked : true,
+    showLandmarks: document.getElementById("showLandmarks").checked,
+    showImproving: document.getElementById("showImproving").checked,
+    showFindings: document.getElementById("showFindings").checked,
+    hideProhibited: document.getElementById("hideProhibited").checked ? "true" : "false",
+  };
+}
+
+function buildLayerTileUrl(st) {
+  const qs = new URLSearchParams({
+    species: st.species,
+    date: st.date,
+    scenario: st.scenario,
+    hour: st.hour,
+    live: st.live,
+    hide_prohibited: st.hideProhibited,
+    _v: String(overlayRev),
+  });
+  if (forecastBaseDate) {
+    qs.set("base_date", forecastBaseDate);
+  }
+  return `${window.location.origin}/tiles/layer/${st.layer}/{z}/{x}/{y}.png?${qs.toString()}`;
+}
+
+if (typeof maplibregl === "undefined") {
+  showNotice("Error: No se pudo cargar MapLibre GL JS desde CDN. Verifica tu conexión o recarga la página.");
+  throw new Error("MapLibre GL JS not loaded");
+}
+
+const STUDY_BOUNDS = [-4.58, 40.16, -3.30, 41.20];
+const STUDY_MAX_BOUNDS = [[-4.68, 40.10], [-3.20, 41.26]];
+
+const initMapPreset = (initZone && CAMERA_PRESETS[initZone]) ? CAMERA_PRESETS[initZone] : null;
+const map = new maplibregl.Map({
+  container: "map",
+  center: hasInitCoords ? [initLon, initLat] : (initMapPreset ? initMapPreset.center : CENTER),
+  zoom: hasInitCoords ? 13.2 : (initMapPreset ? initMapPreset.zoom : 11.4),
+  minZoom: 8.6,
+  maxBounds: STUDY_MAX_BOUNDS,
+  pitch: initMapPreset ? initMapPreset.pitch : 56,
+  bearing: initMapPreset ? initMapPreset.bearing : -18,
+  maxPitch: 78,
+  attributionControl: false,
+  style: {
+    version: 8,
+    sources: {
+      "local-dem": {
+        type: "raster-dem",
+        tiles: [`${window.location.origin}/tiles/terrain/{z}/{x}/{y}.png`],
+        tileSize: 256,
+        encoding: "mapbox",
+        bounds: STUDY_BOUNDS,
+        minzoom: 8,
+        maxzoom: 13,
+      },
+      "esri-sat": {
+        type: "raster",
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+        tileSize: 256,
+        bounds: STUDY_BOUNDS,
+        attribution: "Satélite © Esri, Maxar, Earthstar Geographics",
+      },
+      "esri-labels": {
+        type: "raster",
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"],
+        tileSize: 256,
+        bounds: STUDY_BOUNDS,
+        attribution: "Etiquetas © Esri",
+      },
+      "esri-roads": {
+        type: "raster",
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"],
+        tileSize: 256,
+        bounds: STUDY_BOUNDS,
+      },
+      "pnoa-ortho": {
+        type: "raster",
+        tiles: [
+          "https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
+        ],
+        tileSize: 256,
+        bounds: STUDY_BOUNDS,
+        attribution: "Ortofoto PNOA © IGN España",
+      },
+      "ign-base": {
+        type: "raster",
+        tiles: [
+          "https://www.ign.es/wmts/ign-base?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=IGNBaseTodo&Style=default&Format=image/png&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
+        ],
+        tileSize: 256,
+        bounds: STUDY_BOUNDS,
+        attribution: "Cartografía © IGN España",
+      },
+      "opentopo": {
+        type: "raster",
+        tiles: ["https://tile.opentopomap.org/{z}/{x}/{y}.png"],
+        tileSize: 256,
+        bounds: STUDY_BOUNDS,
+        attribution: "© OpenTopoMap (CC-BY-SA)",
+      },
+      "osm-base": {
+        type: "raster",
+        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+        tileSize: 256,
+        bounds: STUDY_BOUNDS,
+        attribution: "© OpenStreetMap",
+      },
+      "boletus-overlay": {
+        type: "raster",
+        tiles: [buildLayerTileUrl(getState())],
+        tileSize: 256,
+        bounds: STUDY_BOUNDS,
+        minzoom: 8,
+        maxzoom: 13,
+      },
+      "study-zones": {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      },
+      "cotos-boundaries": {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      },
+      "elevation-contours": {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      },
+      "focus-mask": {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      },
+      "madrid-landmarks": {
+        type: "geojson",
+        data: MADRID_LANDMARKS,
+      },
+      "improving-spots": {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      },
+      "user-findings": {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      },
+    },
+    layers: [
+      { id: "bg-dark", type: "background", paint: { "background-color": "#0f172a" } },
+      {
+        id: "dem-hillshade",
+        type: "hillshade",
+        source: "local-dem",
+        paint: {
+          "hillshade-shadow-color": "#020617",
+          "hillshade-highlight-color": "#e2e8f0",
+          "hillshade-accent-color": "#334155",
+          "hillshade-exaggeration": 0.65,
+        },
+      },
+      { id: "sat-layer", type: "raster", source: "esri-sat", layout: { visibility: "none" } },
+      { id: "pnoa-layer", type: "raster", source: "pnoa-ortho", layout: { visibility: "visible" } },
+      { id: "ign-base-layer", type: "raster", source: "ign-base", layout: { visibility: "none" } },
+      { id: "opentopo-layer", type: "raster", source: "opentopo", layout: { visibility: "none" } },
+      { id: "osm-layer", type: "raster", source: "osm-base", layout: { visibility: "none" } },
+      {
+        id: "boletus-layer",
+        type: "raster",
+        source: "boletus-overlay",
+        paint: { "raster-opacity": 1.0, "raster-resampling": "linear" },
+      },
+      {
+        id: "roads-layer",
+        type: "raster",
+        source: "esri-roads",
+        layout: { visibility: "none" },
+        paint: { "raster-opacity": 0.75 },
+      },
+      {
+        id: "labels-layer",
+        type: "raster",
+        source: "esri-labels",
+        layout: { visibility: "none" },
+      },
+      {
+        id: "focus-mask-fill",
+        type: "fill",
+        source: "focus-mask",
+        layout: { visibility: "visible" },
+        paint: {
+          "fill-color": "#0b1120",
+          "fill-opacity": 1.0,
+        },
+      },
+      {
+        id: "zones-planned-fill",
+        type: "fill",
+        source: "study-zones",
+        filter: ["==", ["get", "status"], "planned"],
+        paint: { "fill-color": "#f59e0b", "fill-opacity": 0.08 },
+      },
+      {
+        id: "zones-planned-line",
+        type: "line",
+        source: "study-zones",
+        filter: ["==", ["get", "status"], "planned"],
+        paint: {
+          "line-color": "#fbbf24",
+          "line-width": 2,
+          "line-dasharray": [3, 2],
+        },
+      },
+      {
+        id: "zones-active-line",
+        type: "line",
+        source: "study-zones",
+        filter: ["==", ["get", "status"], "active"],
+        paint: {
+          "line-color": "#10b981",
+          "line-width": 3,
+        },
+      },
+      {
+        id: "contours-minor-casing",
+        type: "line",
+        source: "elevation-contours",
+        filter: ["all", ["==", ["geometry-type"], "LineString"], ["!", ["get", "major"]]],
+        minzoom: 10.4,
+        paint: {
+          "line-color": "rgba(15, 23, 42, 0.45)",
+          "line-width": 2.0,
+          "line-opacity": 0.72,
+        },
+      },
+      {
+        id: "contours-minor-line",
+        type: "line",
+        source: "elevation-contours",
+        filter: ["all", ["==", ["geometry-type"], "LineString"], ["!", ["get", "major"]]],
+        minzoom: 10.4,
+        paint: {
+          "line-color": "rgba(255, 251, 235, 0.62)",
+          "line-width": 0.95,
+          "line-opacity": 0.82,
+        },
+      },
+      {
+        id: "contours-major-casing",
+        type: "line",
+        source: "elevation-contours",
+        filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "major"], true]],
+        paint: {
+          "line-color": "rgba(15, 23, 42, 0.75)",
+          "line-width": 3.4,
+          "line-opacity": 0.86,
+        },
+      },
+      {
+        id: "contours-major-line",
+        type: "line",
+        source: "elevation-contours",
+        filter: ["all", ["==", ["geometry-type"], "LineString"], ["==", ["get", "major"], true]],
+        paint: {
+          "line-color": "rgba(254, 243, 199, 0.94)",
+          "line-width": 1.65,
+          "line-opacity": 0.95,
+        },
+      },
+      {
+        id: "cotos-regulated-casing",
+        type: "line",
+        source: "cotos-boundaries",
+        filter: ["==", ["get", "kind"], "coto"],
+        paint: {
+          "line-color": "#0f172a",
+          "line-width": 5.5,
+          "line-opacity": 0.88,
+        },
+      },
+      {
+        id: "cotos-prohibited-casing",
+        type: "line",
+        source: "cotos-boundaries",
+        filter: ["==", ["get", "kind"], "prohibited"],
+        paint: {
+          "line-color": "#0f172a",
+          "line-width": 5.5,
+          "line-opacity": 0.88,
+        },
+      },
+      {
+        id: "cotos-regulated-line",
+        type: "line",
+        source: "cotos-boundaries",
+        filter: ["==", ["get", "kind"], "coto"],
+        paint: {
+          "line-color": "#fbbf24",
+          "line-width": 3.0,
+          "line-dasharray": [4, 2.5],
+          "line-opacity": 0.98,
+        },
+      },
+      {
+        id: "cotos-prohibited-line",
+        type: "line",
+        source: "cotos-boundaries",
+        filter: ["==", ["get", "kind"], "prohibited"],
+        paint: {
+          "line-color": "#ff4d4f",
+          "line-width": 3.2,
+          "line-dasharray": [4, 2.5],
+          "line-opacity": 0.98,
+        },
+      },
+      {
+        id: "landmarks-circle",
+        type: "circle",
+        source: "madrid-landmarks",
+        paint: {
+          "circle-radius": ["match", ["get", "kind"], "city", 6, "peak", 5, 4],
+          "circle-color": ["match", ["get", "kind"], "city", "#38bdf8", "peak", "#f97316", "pass", "#facc15", "#f8fafc"],
+          "circle-stroke-width": 1.5,
+          "circle-stroke-color": "#0f172a",
+        },
+      },
+      {
+        id: "improving-halo",
+        type: "circle",
+        source: "improving-spots",
+        paint: {
+          "circle-radius": 13,
+          "circle-color": "rgba(56, 189, 248, 0.25)",
+          "circle-stroke-width": 2,
+          "circle-stroke-color": "#38bdf8",
+        },
+      },
+      {
+        id: "improving-core",
+        type: "circle",
+        source: "improving-spots",
+        paint: {
+          "circle-radius": 5,
+          "circle-color": "#38bdf8",
+          "circle-stroke-width": 1.5,
+          "circle-stroke-color": "#0f172a",
+        },
+      },
+      {
+        id: "findings-halo",
+        type: "circle",
+        source: "user-findings",
+        paint: {
+          "circle-radius": ["case", ["get", "found"], 15, 10],
+          "circle-color": ["case", ["get", "found"], "rgba(250, 204, 21, 0.28)", "rgba(148, 163, 184, 0.20)"],
+          "circle-stroke-width": 2,
+          "circle-stroke-color": ["case", ["get", "found"], "#facc15", "#94a3b8"],
+        },
+      },
+      {
+        id: "findings-pins",
+        type: "circle",
+        source: "user-findings",
+        paint: {
+          "circle-radius": ["case", ["get", "found"], 7.5, 5.5],
+          "circle-color": ["case", ["get", "found"], "#facc15", "#94a3b8"],
+          "circle-stroke-width": 2,
+          "circle-stroke-color": "#0f172a",
+        },
+      },
+    ],
+    terrain: {
+      source: "local-dem",
+      exaggeration: 1.45,
+    },
+  },
+});
+
+map.on("error", (e) => {
+  // Log errors cleanly without crashing UI on individual optional external tiles
+  if (e && e.error && !e.tile) {
+    console.error("MapLibre error:", e.error);
+  }
+});
+
+map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
+map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
+
+const mapShellEl = document.getElementById("mapShell");
+let isUserSignedIn = false;
+let hashPanelTabApplied = false;
+
+function openAuthGate() {
+  const gate = document.getElementById("studioAuthGate");
+  if (gate) gate.style.display = "flex";
+}
+
+function closeAuthGate() {
+  const gate = document.getElementById("studioAuthGate");
+  if (gate) gate.style.display = "none";
+}
+
+// Guest gating: intercept (capture phase) clicks on protected controls before any other handler runs.
+// Header links, brand and .preset-btn are intentionally NOT listed so they keep working for guests.
+const GUEST_GATED_SELECTOR = ".guest-panel-veil, #openPanelBtn, #openInspectorBtn, #accountChipBtn, #openTourBtn, #auditBanner";
+document.addEventListener(
+  "click",
+  (ev) => {
+    if (isUserSignedIn) return;
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.closest(GUEST_GATED_SELECTOR)) {
+      ev.preventDefault();
+      ev.stopImmediatePropagation();
+      openAuthGate();
+    }
+  },
+  true
+);
+document.querySelectorAll(".guest-panel-veil").forEach((veil) => {
+  veil.addEventListener("keydown", (ev) => {
+    if (!isUserSignedIn && (ev.key === "Enter" || ev.key === " ")) {
+      ev.preventDefault();
+      openAuthGate();
+    }
+  });
+});
+document.getElementById("closeAuthGateBtn")?.addEventListener("click", closeAuthGate);
+document.getElementById("studioAuthGate")?.addEventListener("click", (ev) => {
+  if (ev.target && ev.target.id === "studioAuthGate") closeAuthGate();
+});
+const hidePanelBtn = document.getElementById("hidePanelBtn");
+const openPanelBtn = document.getElementById("openPanelBtn");
+const hideInspectorBtn = document.getElementById("hideInspectorBtn");
+const openInspectorBtn = document.getElementById("openInspectorBtn");
+
+if (hidePanelBtn && mapShellEl) {
+  hidePanelBtn.addEventListener("click", () => mapShellEl.classList.add("panel-collapsed"));
+}
+if (openPanelBtn && mapShellEl) {
+  openPanelBtn.addEventListener("click", () => mapShellEl.classList.remove("panel-collapsed"));
+}
+if (hideInspectorBtn && mapShellEl) {
+  hideInspectorBtn.addEventListener("click", () => mapShellEl.classList.add("inspector-collapsed"));
+}
+if (openInspectorBtn && mapShellEl) {
+  openInspectorBtn.addEventListener("click", () => mapShellEl.classList.remove("inspector-collapsed"));
+}
+
+function getGeometryFallbackCentroid(geom) {
+  if (!geom || !geom.coordinates) return null;
+  let ring = null;
+  if (geom.type === "Polygon" && geom.coordinates[0]) {
+    ring = geom.coordinates[0];
+  } else if (geom.type === "MultiPolygon" && geom.coordinates[0] && geom.coordinates[0][0]) {
+    ring = geom.coordinates[0][0];
+  }
+  if (!ring || ring.length === 0) return null;
+  let sx = 0;
+  let sy = 0;
+  ring.forEach((pt) => {
+    sx += pt[0];
+    sy += pt[1];
+  });
+  return [sx / ring.length, sy / ring.length];
+}
+
+function createHtmlLabels() {
+  MADRID_LANDMARKS.features.forEach((feat) => {
+    const el = document.createElement("div");
+    el.className = `lm-pill ${feat.properties.kind}`;
+    el.textContent = feat.properties.name;
+    const m = new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8] })
+      .setLngLat(feat.geometry.coordinates)
+      .addTo(map);
+    landmarkMarkers.push(m);
+  });
+
+  fetch("/api/zones")
+    .then((r) => r.json())
+    .then((fc) => {
+      const zSrc = map.getSource("study-zones");
+      if (zSrc) zSrc.setData(fc);
+      const holeRings = [];
+      (fc.features || []).forEach((feat) => {
+        const p = feat.properties;
+        const el = document.createElement("div");
+        el.className = `zone-pill ${p.status}`;
+        el.textContent = p.status === "active" ? (p.short_name || p.name) : `Próxima: ${p.short_name || p.name}`;
+        const m = new maplibregl.Marker({ element: el, anchor: "center" })
+          .setLngLat([p.center_lon, p.center_lat])
+          .addTo(map);
+        zoneMarkers.push(m);
+        if (feat.geometry && feat.geometry.coordinates && feat.geometry.coordinates[0]) {
+          // Reverse CCW zone bbox to CW for RFC 7946 inverted mask hole
+          holeRings.push(feat.geometry.coordinates[0].slice().reverse());
+        }
+      });
+      const maskSrc = map.getSource("focus-mask");
+      if (maskSrc && holeRings.length > 0) {
+        const outerIberia = [
+          [-12.0, 34.0],
+          [6.0, 34.0],
+          [6.0, 46.0],
+          [-12.0, 46.0],
+          [-12.0, 34.0],
+        ];
+        maskSrc.setData({
+          type: "FeatureCollection",
+          features: [
+            {
+              type: "Feature",
+              properties: {},
+              geometry: {
+                type: "Polygon",
+                coordinates: [outerIberia, ...holeRings],
+              },
+            },
+          ],
+        });
+      }
+      applyBasemapVisibility(getState());
+    })
+    .catch((err) => console.warn("Could not load zones:", err));
+
+  fetch("/api/cotos")
+    .then((r) => r.json())
+    .then((fc) => {
+      const cotoSrc = map.getSource("cotos-boundaries");
+      if (cotoSrc) cotoSrc.setData(fc);
+      while (cotoMarkers.length) cotoMarkers.pop().remove();
+      (fc.features || []).forEach((feat) => {
+        const p = feat.properties || {};
+        const coords =
+          p.label_lon !== undefined && p.label_lat !== undefined
+            ? [p.label_lon, p.label_lat]
+            : getGeometryFallbackCentroid(feat.geometry);
+        if (!coords) return;
+        const el = document.createElement("div");
+        el.className = `coto-pill ${p.kind || "coto"}`;
+        el.textContent = p.short_name || p.name || "Coto";
+        const m = new maplibregl.Marker({ element: el, anchor: "center" })
+          .setLngLat(coords)
+          .addTo(map);
+        cotoMarkers.push(m);
+      });
+      applyBasemapVisibility(getState());
+    })
+    .catch((err) => console.warn("Could not load cotos:", err));
+
+  fetch("/api/contours")
+    .then((r) => r.json())
+    .then((fc) => {
+      const contSrc = map.getSource("elevation-contours");
+      if (contSrc) contSrc.setData(fc);
+      while (contourMarkers.length) contourMarkers.pop().remove();
+      (fc.features || []).forEach((feat) => {
+        if (!feat.geometry || feat.geometry.type !== "Point") return;
+        const p = feat.properties || {};
+        const el = document.createElement("div");
+        el.className = "contour-pill";
+        el.textContent = p.label || `${p.elev_m} m`;
+        const m = new maplibregl.Marker({ element: el, anchor: "center" })
+          .setLngLat(feat.geometry.coordinates)
+          .addTo(map);
+        contourMarkers.push(m);
+      });
+      applyBasemapVisibility(getState());
+    })
+    .catch((err) => console.warn("Could not load contours:", err));
+}
+
+function flyToPreset(key) {
+  const p = CAMERA_PRESETS[key];
+  if (!p) return;
+  document.querySelectorAll(".preset-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.preset === key);
+  });
+  const zoneSel = document.getElementById("zoneSelect");
+  if (zoneSel && zoneSel.value !== key) {
+    zoneSel.value = key;
+    refreshSummary();
+    refreshForecast();
+  }
+  map.flyTo({
+    center: p.center,
+    zoom: p.zoom,
+    pitch: is3D ? p.pitch : 0,
+    bearing: is3D ? p.bearing : 0,
+    duration: 950,
+  });
+}
+
+function applyBasemapVisibility(st) {
+  const showSat = st.basemap === "satellite" || st.basemap === "satellite_hybrid";
+  const showPnoa = st.basemap === "pnoa_clean" || st.basemap === "pnoa_hybrid";
+  const showIgnBase = st.basemap === "ign_base";
+  const showTopo = st.basemap === "opentopo";
+  const showOsm = st.basemap === "osm";
+  const showLabels = st.basemap === "satellite_hybrid" || st.basemap === "pnoa_hybrid";
+
+  map.setLayoutProperty("sat-layer", "visibility", showSat ? "visible" : "none");
+  map.setLayoutProperty("pnoa-layer", "visibility", showPnoa ? "visible" : "none");
+  map.setLayoutProperty("ign-base-layer", "visibility", showIgnBase ? "visible" : "none");
+  map.setLayoutProperty("opentopo-layer", "visibility", showTopo ? "visible" : "none");
+  map.setLayoutProperty("osm-layer", "visibility", showOsm ? "visible" : "none");
+  map.setLayoutProperty("roads-layer", "visibility", showLabels ? "visible" : "none");
+  map.setLayoutProperty("labels-layer", "visibility", showLabels ? "visible" : "none");
+
+  if (map.getLayer("focus-mask-fill")) {
+    map.setLayoutProperty("focus-mask-fill", "visibility", st.focusZonesOnly ? "visible" : "none");
+  }
+  map.setMaxBounds(st.focusZonesOnly ? STUDY_MAX_BOUNDS : null);
+  map.setMinZoom(st.focusZonesOnly ? 8.6 : 4.5);
+
+  const zVis = st.showZones ? "visible" : "none";
+  ["zones-planned-fill", "zones-planned-line", "zones-active-line"].forEach((id) => {
+    map.setLayoutProperty(id, "visibility", zVis);
+  });
+  const cVis = st.showCotos ? "visible" : "none";
+  ["cotos-regulated-casing", "cotos-prohibited-casing", "cotos-regulated-line", "cotos-prohibited-line"].forEach((id) => {
+    if (map.getLayer(id)) {
+      map.setLayoutProperty(id, "visibility", cVis);
+    }
+  });
+  cotoMarkers.forEach((m) => {
+    m.getElement().style.display = st.showCotos ? "block" : "none";
+  });
+
+  const ctVis = st.showContours ? "visible" : "none";
+  ["contours-minor-casing", "contours-minor-line", "contours-major-casing", "contours-major-line"].forEach((id) => {
+    if (map.getLayer(id)) {
+      map.setLayoutProperty(id, "visibility", ctVis);
+    }
+  });
+  const showContourLabels = st.showContours && map.getZoom() >= 11.2;
+  contourMarkers.forEach((m) => {
+    m.getElement().style.display = showContourLabels ? "block" : "none";
+  });
+  const showZoneLabels = st.showZones && map.getZoom() < 10.6;
+  zoneMarkers.forEach((m) => {
+    m.getElement().style.display = showZoneLabels ? "block" : "none";
+  });
+
+  const lVis = st.showLandmarks ? "visible" : "none";
+  map.setLayoutProperty("landmarks-circle", "visibility", lVis);
+  landmarkMarkers.forEach((m) => {
+    m.getElement().style.display = st.showLandmarks ? "block" : "none";
+  });
+
+  const iVis = st.showImproving ? "visible" : "none";
+  if (map.getLayer("improving-halo")) {
+    map.setLayoutProperty("improving-halo", "visibility", iVis);
+    map.setLayoutProperty("improving-core", "visibility", iVis);
+  }
+  const fVis = st.showFindings ? "visible" : "none";
+  if (map.getLayer("findings-pins")) {
+    map.setLayoutProperty("findings-halo", "visibility", fVis);
+    map.setLayoutProperty("findings-pins", "visibility", fVis);
+  }
+}
+
+async function loadSpeciesCatalog() {
+  updateSpeciesCard();
+  try {
+    const resp = await fetch("/api/species");
+    const remote = await resp.json();
+    Object.keys(DEFAULT_SPECIES_INFO).forEach((k) => {
+      speciesCatalog[k] = {
+        ...DEFAULT_SPECIES_INFO[k],
+        ...(remote[k] || {}),
+      };
+    });
+    updateSpeciesCard();
+  } catch (err) {
+    console.warn("Could not load species catalog:", err);
+  }
+}
+
+function updateSpeciesCard() {
+  const spKey = document.getElementById("species").value;
+  const fallback = DEFAULT_SPECIES_INFO[spKey] || DEFAULT_SPECIES_INFO.edulis;
+  const info = { ...fallback, ...(speciesCatalog[spKey] || {}) };
+  const img = document.getElementById("speciesImg");
+  img.src = info.image_url || fallback.image_url;
+  img.alt = info.scientific_name;
+  document.getElementById("speciesTitle").textContent = `${info.scientific_name} (${info.common_name})`;
+  document.getElementById("speciesDesc").textContent = info.summary || fallback.summary;
+
+  const lines = [];
+  if (info.season || fallback.season) lines.push(`<strong>Época:</strong> ${info.season || fallback.season}`);
+  if (info.habitat || fallback.habitat) lines.push(`<strong>Hábitat:</strong> ${info.habitat || fallback.habitat}`);
+  if (info.elevation_m) {
+    lines.push(`<strong>Altitud óptima:</strong> ${info.elevation_m.opt_low}–${info.elevation_m.opt_high} m (rango ${info.elevation_m.min}–${info.elevation_m.max} m)`);
+  }
+  if (info.soil_temp_c) {
+    lines.push(`<strong>Temp. suelo óptima:</strong> ${info.soil_temp_c.opt_low}–${info.soil_temp_c.opt_high} °C (mín. ${info.soil_temp_c.min} °C)`);
+  }
+  document.getElementById("speciesMeta").innerHTML = lines.join("<br/>");
+}
+
+async function refreshFindings() {
+  try {
+    const resp = await fetch("/api/findings");
+    const data = await resp.json();
+    const items = data.items || [];
+    const cnt = document.getElementById("findingsCount");
+    if (cnt) cnt.textContent = String(items.length);
+
+    const src = map.getSource("user-findings");
+    if (src && data.geojson) {
+      src.setData(data.geojson);
+    }
+
+    const box = document.getElementById("findingsList");
+    if (!box) return;
+    if (items.length === 0) {
+      box.innerHTML = "Aún no has registrado ningún hallazgo. Haz clic en el mapa o usa tu GPS para guardar un punto.";
+      return;
+    }
+    box.innerHTML = "";
+    items.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "finding-row";
+      const kgTxt = (item.found && item.kg != null && Number(item.kg) > 0) ? ` · <strong>${Number(item.kg)} kg</strong>` : "";
+      const tag = item.found
+        ? "<strong style='color:#facc15'>Hallazgo</strong>"
+        : "<span style='color:#94a3b8'>Sin éxito</span>";
+      row.innerHTML = `
+        <button class="go-pin">${tag}${kgTxt} · <em>B. ${item.species}</em><br/><span style="color:#94a3b8">${item.date} (${item.lat.toFixed(3)}, ${item.lon.toFixed(3)})</span></button>
+        <button class="del-pin" title="Eliminar chincheta">×</button>
+      `;
+      row.querySelector(".go-pin").onclick = () => {
+        map.flyTo({ center: [item.lon, item.lat], zoom: 13.5, pitch: is3D ? 60 : 0, duration: 1000 });
+        inspectCoords(item.lon, item.lat);
+      };
+      row.querySelector(".del-pin").onclick = async () => {
+        await fetch(`/api/findings/${item.id}`, { method: "DELETE" });
+        await refreshFindings();
+        refreshOverlay();
+        refreshAccountState();
+      };
+      box.appendChild(row);
+    });
+  } catch (err) {
+    console.warn("Could not load findings:", err);
+  }
+}
+
+async function logFindingAt(lon, lat, found) {
+  const st = getState();
+  const payload = {
+    species: st.species,
+    zone: st.zone,
+    lon,
+    lat,
+    date: st.date,
+    found,
+  };
+  let loggedKg = null;
+  if (found) {
+    const kgInp = document.getElementById("pinWeightKg");
+    const kgRaw = (kgInp ? kgInp.value : "").trim();
+    if (kgRaw) {
+      const parsedKg = parseFloat(kgRaw.replace(",", "."));
+      if (!Number.isFinite(parsedKg) || parsedKg <= 0 || parsedKg > 50) {
+        showNotice("Indica un peso válido entre 0,1 y 50 kg.");
+        return;
+      }
+      loggedKg = Math.round(parsedKg * 100) / 100;
+      payload.kg = loggedKg;
+    }
+  }
+  try {
+    const resp = await fetch("/api/findings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!resp.ok) {
+      if (resp.status === 404) {
+        showNotice("El servidor en marcha es antiguo (falta /api/findings). Reinicia run_server.py y recarga.");
+      } else {
+        showNotice(`Error al guardar el registro (HTTP ${resp.status}).`);
+      }
+      return;
+    }
+    const kgInp = document.getElementById("pinWeightKg");
+    if (kgInp) kgInp.value = "";
+    await refreshFindings();
+    refreshOverlay();
+    refreshAccountState();
+    const okMsg = loggedKg != null
+      ? `Hallazgo guardado (${loggedKg} kg en diario) y modelo actualizado.`
+      : "Hallazgo guardado y modelo actualizado.";
+    showNotice(found ? okMsg : "Registro sin éxito guardado.", true);
+  } catch (err) {
+    showNotice("No se pudo conectar con el servidor para guardar el hallazgo.");
+  }
+}
+
+function refreshOverlay(opts = {}) {
+  const fromForecastSlider = Boolean(opts.fromForecastSlider);
+  overlayRev += 1;
+  const st = getState();
+  updateSpeciesCard();
+  const src = map.getSource("boletus-overlay");
+  if (src) {
+    src.setTiles([buildLayerTileUrl(st)]);
+  }
+  map.setPaintProperty("boletus-layer", "raster-opacity", st.opacity);
+  applyBasemapVisibility(st);
+  refreshSummary();
+  if (!fromForecastSlider) {
+    refreshImprovingSectors();
+  }
+  if (selectedCoords) {
+    inspectCoords(selectedCoords[0], selectedCoords[1], { skipForecast: fromForecastSlider });
+  } else if (!fromForecastSlider) {
+    refreshForecast();
+  }
+}
+
+function formatShortEsDate(isoStr) {
+  if (!isoStr || isoStr.length < 10) return isoStr || "";
+  const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const parts = isoStr.split("-");
+  const mIdx = parseInt(parts[1], 10) - 1;
+  const dNum = parseInt(parts[2], 10);
+  return `${dNum} ${months[mIdx] || parts[1]}`;
+}
+
+async function refreshImprovingSectors() {
+  const st = getState();
+  const anchorDate = forecastBaseDate || st.date;
+  const qs = new URLSearchParams({
+    species: st.species,
+    date: anchorDate,
+    scenario: st.scenario,
+    live: st.live,
+    days: "10",
+  });
+  try {
+    const resp = await fetch(`/api/improving_sectors?${qs.toString()}`);
+    const data = await resp.json();
+    if (data.error) return;
+
+    const titleEl = document.getElementById("impTitle");
+    const box = document.getElementById("improvingSectors");
+    const sectors = data.sectors || [];
+
+    const startD = new Date(`${anchorDate}T12:00:00`);
+    const endD = new Date(startD.getTime() + 10 * 86400000);
+    const endIso = `${endD.getFullYear()}-${String(endD.getMonth() + 1).padStart(2, "0")}-${String(endD.getDate()).padStart(2, "0")}`;
+    const rangeTxt = `${formatShortEsDate(anchorDate)} – ${formatShortEsDate(endIso)}`;
+
+    if (titleEl) {
+      titleEl.textContent =
+        data.mode === "improving"
+          ? `Zonas que más mejoran (${rangeTxt})`
+          : `Mayor potencial previsto (${rangeTxt})`;
+    }
+
+    // Update map GeoJSON circles
+    const src = map.getSource("improving-spots");
+    if (src) {
+      src.setData({
+        type: "FeatureCollection",
+        features: sectors.map((s) => ({
+          type: "Feature",
+          properties: s,
+          geometry: { type: "Point", coordinates: [s.lon, s.lat] },
+        })),
+      });
+    }
+
+    if (sectors.length === 0) {
+      box.innerHTML = "<div style='font-size:11.5px;color:#94a3b8'>Sin zonas con potencial previsto en los próximos 10 días bajo estas condiciones.</div>";
+      return;
+    }
+
+    box.innerHTML = "";
+    sectors.slice(0, 5).forEach((sec) => {
+      const btn = document.createElement("button");
+      btn.className = "imp-btn";
+      const peakDateTxt = formatShortEsDate(sec.peak_date);
+      const badge =
+        sec.delta_pct >= 1.5
+          ? `+${sec.delta_pct} pts (${peakDateTxt})`
+          : `Mejor: ${peakDateTxt}`;
+      btn.innerHTML = `
+        <span><strong>${sec.short_name}</strong> · ${sec.elev_m} m<br/><span style="color:#94a3b8">Hoy ${sec.today_pct}% → Pico ${sec.future_peak_pct}%</span></span>
+        <span class="imp-delta">${badge}</span>
+      `;
+      btn.onclick = () => {
+        if (sec.zone_id) {
+          const zSel = document.getElementById("zoneSelect");
+          if (zSel && zSel.value !== sec.zone_id) {
+            zSel.value = sec.zone_id;
+            refreshSummary();
+          }
+        }
+        map.flyTo({ center: [sec.lon, sec.lat], zoom: 13.0, pitch: is3D ? 60 : 0, duration: 1200 });
+        inspectCoords(sec.lon, sec.lat);
+      };
+      box.appendChild(btn);
+    });
+  } catch (err) {
+    console.warn("Could not fetch improving sectors:", err);
+  }
+}
+
+function updateForecastDayUI(off) {
+  const labelEl = document.getElementById("fcDayLabel");
+  const isTodayAnchor = (forecastBaseDate || getTodayIso()) === getTodayIso();
+  const d = lastForecast && lastForecast.days && lastForecast.days[off];
+  if (labelEl) {
+    if (d) {
+      const v = d.point_suitability_pct !== undefined ? d.point_suitability_pct : d.mean_suitability_pct;
+      if (off === 0 && isTodayAnchor) {
+        labelEl.textContent = `Hoy (+0d · ${v}%)`;
+      } else {
+        labelEl.textContent = `${formatShortEsDate(d.date)} (+${off}d · ${v}%)`;
+      }
+    } else if (off === 0 && isTodayAnchor) {
+      labelEl.textContent = "Hoy (+0d)";
+    } else {
+      labelEl.textContent = `${formatShortEsDate(addDaysIso(forecastBaseDate, off))} (+${off}d)`;
+    }
+  }
+  const chartEl = document.getElementById("fcChart");
+  if (chartEl) {
+    chartEl.querySelectorAll(".fc-dot").forEach((dot) => {
+      const idx = parseInt(dot.getAttribute("data-day-idx"), 10);
+      const active = idx === off;
+      dot.setAttribute("r", active ? "4.8" : "3.0");
+      dot.setAttribute("fill", active ? "#fbbf24" : "#10b981");
+      dot.setAttribute("stroke", active ? "#0f172a" : "none");
+      dot.setAttribute("stroke-width", active ? "1.4" : "0");
+    });
+    const guide = chartEl.querySelector("#fcActiveGuide");
+    const activeDot = chartEl.querySelector(`.fc-dot[data-day-idx="${off}"]`);
+    if (guide && activeDot) {
+      const cx = activeDot.getAttribute("cx");
+      guide.setAttribute("x1", cx);
+      guide.setAttribute("x2", cx);
+      guide.setAttribute("opacity", "0.75");
+    }
+  }
+}
+
+function applyForecastOffset(off) {
+  const baseDate = forecastBaseDate || getTodayIso();
+  const d = lastForecast && lastForecast.days && lastForecast.days[off];
+  const targetIso = d ? d.date : addDaysIso(baseDate, off);
+  const dateInput = document.getElementById("targetDate");
+  if (dateInput) {
+    dateInput.value = targetIso;
+  }
+  appliedForecastOffset = off;
+  updateForecastDayUI(off);
+  refreshOverlay({ fromForecastSlider: true });
+}
+
+async function refreshForecast() {
+  const reqId = ++forecastReqSeq;
+  const st = getState();
+  const baseDate = forecastBaseDate || st.date;
+  const qs = new URLSearchParams({
+    zone: st.zone,
+    species: st.species,
+    date: baseDate,
+    scenario: st.scenario,
+    live: st.live,
+    days: "10",
+  });
+  if (selectedCoords) {
+    qs.set("lon", selectedCoords[0].toFixed(5));
+    qs.set("lat", selectedCoords[1].toFixed(5));
+  }
+  try {
+    const resp = await fetch(`/api/forecast?${qs.toString()}`);
+    const data = await resp.json();
+    if (reqId !== forecastReqSeq) return;
+    if (data.error || !data.days || data.days.length === 0) return;
+    lastForecast = data;
+
+    const days = data.days;
+    const fcSlider = document.getElementById("fcOffset");
+    if (fcSlider) {
+      fcSlider.max = String(Math.max(0, days.length - 1));
+      if (parseInt(fcSlider.value, 10) >= days.length) {
+        fcSlider.value = "0";
+        appliedForecastOffset = 0;
+      }
+    }
+    const activeOff = fcSlider ? parseInt(fcSlider.value, 10) || 0 : 0;
+    const hasPoint = days[0].point_suitability_pct !== undefined;
+    const primaryVal = (d) => (hasPoint ? d.point_suitability_pct : d.mean_suitability_pct);
+
+    const titleEl = document.getElementById("fcTitle");
+    if (titleEl) {
+      titleEl.textContent = hasPoint
+        ? "Proyección +10 días en el lugar marcado"
+        : "Proyección +10 días (media de la zona)";
+    }
+
+    const delta = primaryVal(days[days.length - 1]) - primaryVal(days[0]);
+    const trendTxt =
+      delta >= 2.0
+        ? `En ascenso (+${delta.toFixed(1)} pts en ${days.length - 1} días)`
+        : delta <= -2.0
+        ? `En descenso (${delta.toFixed(1)} pts en ${days.length - 1} días)`
+        : `Estable (${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pts)`;
+    document.getElementById("fcTrend").textContent = trendTxt;
+
+    const peakDay = days.reduce((best, cur) => (primaryVal(cur) > primaryVal(best) ? cur : best), days[0]);
+    document.getElementById("fcPeak").textContent =
+      `Mejor día: +${peakDay.day_offset}d (${peakDay.date.slice(5)}) · ${primaryVal(peakDay)}%`;
+
+    const W = 264;
+    const H = 90;
+    const padL = 26;
+    const padR = 8;
+    const padT = 8;
+    const padB = 18;
+    const innerW = W - padL - padR;
+    const innerH = H - padT - padB;
+    const maxSuit = 100;
+    const maxRain = Math.max(15, ...days.map((d) => d.precip_mm));
+
+    const pts = days.map((d, i) => {
+      const x = padL + (i / Math.max(days.length - 1, 1)) * innerW;
+      const y = padT + innerH * (1 - primaryVal(d) / maxSuit);
+      return [x, y];
+    });
+    const poly = pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+
+    const zonePts = days.map((d, i) => {
+      const x = padL + (i / Math.max(days.length - 1, 1)) * innerW;
+      const y = padT + innerH * (1 - d.mean_suitability_pct / maxSuit);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    }).join(" ");
+
+    const gridLines = [0, 50, 100]
+      .map((val) => {
+        const y = padT + innerH * (1 - val / maxSuit);
+        return `
+          <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="rgba(148,163,184,0.16)" stroke-width="1" />
+          <text x="${padL - 4}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="#64748b" font-size="8.5">${val}%</text>
+        `;
+      })
+      .join("");
+
+    const bars = days
+      .map((d, i) => {
+        const x = padL + (i / Math.max(days.length - 1, 1)) * innerW - 4;
+        const bh = (d.precip_mm / maxRain) * (innerH * 0.65);
+        const y = padT + innerH - bh;
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="8" height="${bh.toFixed(1)}" rx="2" fill="rgba(56,189,248,0.48)"><title>${d.date}: lluvia prevista ${d.precip_mm} mm | lugar marcado ${primaryVal(d)}%</title></rect>`;
+      })
+      .join("");
+
+    const dots = pts
+      .map((p, i) => {
+        const d = days[i];
+        return `<circle class="fc-dot" data-day-idx="${i}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.0" fill="#10b981"><title>Día +${d.day_offset} (${d.date}): lugar marcado ${primaryVal(d)}% | media zona ${d.mean_suitability_pct}% | lluvia ${d.precip_mm} mm</title></circle>`;
+      })
+      .join("");
+
+    const xLabels = [0, 5, days.length - 1]
+      .filter((v, idx, arr) => arr.indexOf(v) === idx)
+      .map((i) => {
+        const x = padL + (i / Math.max(days.length - 1, 1)) * innerW;
+        const lbl = i === 0 ? "Hoy" : `+${days[i].day_offset}d`;
+        return `<text x="${x.toFixed(1)}" y="${H - 3}" text-anchor="middle" fill="#94a3b8" font-size="9">${lbl}</text>`;
+      })
+      .join("");
+
+    const zoneLine = hasPoint
+      ? `<polyline fill="none" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="3,2" points="${zonePts}" />`
+      : "";
+
+    const activeX = pts[activeOff] ? pts[activeOff][0].toFixed(1) : padL.toFixed(1);
+    document.getElementById("fcChart").innerHTML = `
+      <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block">
+        ${gridLines}
+        ${bars}
+        <line id="fcActiveGuide" x1="${activeX}" y1="${padT}" x2="${activeX}" y2="${(padT + innerH).toFixed(1)}" stroke="#fbbf24" stroke-width="1.1" stroke-dasharray="2,2" opacity="0.75" />
+        ${zoneLine}
+        <polyline fill="none" stroke="#10b981" stroke-width="2" points="${poly}" />
+        ${dots}
+        ${xLabels}
+      </svg>
+    `;
+    updateForecastDayUI(activeOff);
+  } catch (err) {
+    console.warn("Forecast fetch failed:", err);
+  }
+}
+
+async function refreshSummary() {
+  const reqId = ++summaryReqSeq;
+  const st = getState();
+  const qs = new URLSearchParams({
+    zone: st.zone,
+    species: st.species,
+    date: st.date,
+    scenario: st.scenario,
+    live: st.live,
+  });
+  if (forecastBaseDate) {
+    qs.set("base_date", forecastBaseDate);
+  }
+  const resp = await fetch(`/api/summary?${qs.toString()}`);
+  const data = await resp.json();
+  if (reqId !== summaryReqSeq) return;
+  if (data.error) return;
+
+  document.getElementById("statHa").textContent = `${data.stats.optimal_harvestable_ha} ha`;
+  document.getElementById("statMax").textContent = `${data.stats.max_suitability_pct}%`;
+  document.getElementById("statRain").textContent = `${data.mean_precip_25d_mm} mm`;
+  document.getElementById("statTemp").textContent = `${data.stats.mean_soil_temp_c} °C`;
+  const wb = document.getElementById("weatherBadge");
+  if (wb) {
+    let suffix = "";
+    wb.style.color = "#94a3b8";
+    if (weatherStatusInfo && st.live === "true") {
+      if (weatherStatusInfo.aemet_is_expired) {
+        suffix = ` · Clave AEMET caducada (${weatherStatusInfo.aemet_expires_on})`;
+        wb.style.color = "#f87171";
+      } else if (weatherStatusInfo.aemet_expiring_soon) {
+        suffix = ` · AEMET caduca en ${weatherStatusInfo.aemet_days_remaining} días`;
+        wb.style.color = "#fbbf24";
+      } else if (weatherStatusInfo.aemet_configured && weatherStatusInfo.aemet_expires_on) {
+        suffix = ` · AEMET OK hasta ${formatShortEsDate(weatherStatusInfo.aemet_expires_on)} ${weatherStatusInfo.aemet_expires_on.slice(0, 4)}`;
+        wb.style.color = "#6ee7b7";
+      }
+    }
+    wb.textContent = `Fuente activa: ${data.weather_source}${suffix}`;
+  }
+
+  const secDiv = document.getElementById("topSectors");
+  if (!data.top_sectors || data.top_sectors.length === 0) {
+    let hint = "Sin sectores óptimos bajo este escenario o época.";
+    if (st.zone === "sierra_oeste" && st.species !== "aereus") {
+      hint = "Sierra Oeste es hábitat cálido de encinar/castañar: cambia a <strong>Boletus aereus</strong>, capa <em>Hábitat Estático</em> o escenario <em>Otoño óptimo</em>.";
+    } else if (st.live === "true" && st.layer === "suitability") {
+      hint = "Bajo la meteorología real actual no hay brotación activa en esta comarca. Cambia a <em>Hábitat Estático</em> o <em>Simulación: Otoño óptimo</em> para explorar los rodales.";
+    }
+    secDiv.innerHTML = `<div style='font-size:11.5px;color:#fbbf24;line-height:1.45'>${hint}</div>`;
+    return;
+  }
+  secDiv.innerHTML = "";
+  data.top_sectors.forEach((sec, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "sector-btn";
+    btn.innerHTML = `<span>#${idx + 1} · ${sec.elev_m} m (${sec.lat.toFixed(3)}, ${sec.lon.toFixed(3)})</span><strong>${sec.mean_suitability_pct}%</strong>`;
+    btn.onclick = () => {
+      map.flyTo({ center: [sec.lon, sec.lat], zoom: 13.5, pitch: is3D ? 62 : 0 });
+      inspectCoords(sec.lon, sec.lat);
+    };
+    secDiv.appendChild(btn);
+  });
+}
+
+async function inspectCoords(lon, lat, opts = {}) {
+  const reqId = ++inspectReqSeq;
+  selectedCoords = [lon, lat];
+  const st = getState();
+  const qs = new URLSearchParams({
+    lon: lon.toFixed(5),
+    lat: lat.toFixed(5),
+    zone: st.zone,
+    species: st.species,
+    date: st.date,
+    scenario: st.scenario,
+    hour: st.hour,
+    live: st.live,
+  });
+  if (forecastBaseDate) {
+    qs.set("base_date", forecastBaseDate);
+  }
+
+  const resp = await fetch(`/api/inspect?${qs.toString()}`);
+  const d = await resp.json();
+  if (reqId !== inspectReqSeq) return;
+  const body = document.getElementById("inspectorBody");
+
+  if (marker) marker.remove();
+  marker = new maplibregl.Marker({ color: d.in_bounds ? "#10b981" : "#f59e0b" }).setLngLat([lon, lat]).addTo(map);
+
+  if (!d.in_bounds) {
+    selectedCoords = null;
+    refreshForecast();
+    body.innerHTML = `
+      <div class="out-box">
+        <strong style="color:#fbbf24">Ubicación fuera de zona analizada</strong><br/>
+        Coordenadas seleccionadas: <code>${d.lat}, ${d.lon}</code><br/><br/>
+        El mapa base cubre todo el territorio para orientación, pero Boletáculo® (nuestro motor basado en IA) solo evalúa las zonas piloto activas delimitadas.<br/><br/>
+        Distancia a <strong>${d.nearest_zone}</strong>: <strong>${d.distance_km} km</strong>.
+        <button class="btn-3d" id="goPilotBtn">Centrar en zona piloto activa</button>
+      </div>
+    `;
+    document.getElementById("goPilotBtn").onclick = () => {
+      flyToPreset(d.nearest_zone_id || "guadarrama_lozoya");
+      inspectCoords(d.pilot_center[0], d.pilot_center[1]);
+    };
+    return;
+  }
+
+  let legalClass = "badge-ok";
+  if (d.legal.zone_id === 0) legalClass = "badge-ban";
+  else if (d.legal.zone_id === 1) legalClass = "badge-warn";
+
+  const breakdownHtml = Object.entries(d.scores.breakdown_pct)
+    .map(([k, val]) => {
+      const tip = (FACTOR_EXPLANATIONS[k] || "").replace(/"/g, "&quot;");
+      return `
+      <div class="factor-row">
+        <div class="row">
+          <span class="factor-name">${k}<span class="info-tip" data-tip="${tip}" aria-label="${tip}">?</span></span>
+          <span>${val}%</span>
+        </div>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${val}%;background:${val < 35 ? '#ef4444' : val < 65 ? '#f59e0b' : '#10b981'}"></div></div>
+      </div>`;
+    })
+    .join("");
+
+  const limName = d.scores.limiting_factor;
+  const limDesc = FACTOR_EXPLANATIONS[limName] || "";
+
+function normalizeTextToken(str) {
+  return String(str || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
+  if (!legalInfo || legalInfo.zone_id === 0) return null;
+  const permits = (accountState && Array.isArray(accountState.permits)) ? accountState.permits : [];
+  if (!permits.length) return null;
+
+  const checkDate = (targetDateIso || getTodayIso()).slice(0, 10);
+  const haystack = normalizeTextToken(
+    [legalInfo.municipality, legalInfo.label, legalInfo.permit_note, zoneId].filter(Boolean).join(" ")
+  );
+  const tokens = [
+    "rascafria", "lozoya", "guadarrama", "miraflores", "canencia",
+    "pedriza", "rincon", "montejo", "puebla", "oeste", "cenicientos",
+    "cadalso", "rozas", "micocyl", "madrid", "navafria", "espinar"
+  ].filter((t) => haystack.includes(t));
+
+  return permits.find((p) => {
+    if (!p || p.is_demo) return false;
+    if (p.valid_from && checkDate < String(p.valid_from).slice(0, 10)) return false;
+    if (p.valid_to && checkDate > String(p.valid_to).slice(0, 10)) return false;
+    const pText = normalizeTextToken([p.coto_name, p.municipality, p.notes].filter(Boolean).join(" "));
+    if (!pText) return false;
+    if (tokens.some((t) => pText.includes(t))) return true;
+    const muniWords = normalizeTextToken(legalInfo.municipality || "").split(/[^a-z0-9]+/).filter((w) => w.length >= 4);
+    return muniWords.some((w) => pText.includes(w));
+  }) || null;
+}
+
+  const matchedPermit = isUserSignedIn ? findMatchingActivePermit(d.legal, st.date, d.zone_id || st.zone) : null;
+  let permitHtml = "";
+  if (matchedPermit) {
+    const quotaTxt = matchedPermit.daily_quota_kg ? `${matchedPermit.daily_quota_kg} kg/día` : "5 kg/día";
+    const validTxt = (matchedPermit.valid_from || matchedPermit.valid_to)
+      ? `${matchedPermit.valid_from || "—"} a ${matchedPermit.valid_to || "—"}`
+      : "Vigente";
+    permitHtml = `<div class="permit-card permit-verified">
+      <span class="permit-verified-badge">&#10003; Permiso activo verificado en tu cuenta</span><br/>
+      <strong>${matchedPermit.coto_name}</strong><br/>
+      <span>Cód. <code>${matchedPermit.code}</code> · Vigencia: ${validTxt} · Cupo: ${quotaTxt}</span><br/>
+      <a class="permit-btn" href="/cuenta#permisos" style="background:rgba(16,185,129,0.20);border-color:rgba(16,185,129,0.55);color:#6ee7b7">Ver permiso y código QR en mi cuenta</a>
+    </div>`;
+  } else if (d.legal.permit_url) {
+    permitHtml = `<div class="permit-card">
+      <strong>${d.legal.municipality || "Coto micológico"}</strong><br/>
+      <span>${d.legal.permit_note || ""}</span><br/>
+      <a class="permit-btn" href="${d.legal.permit_url}" target="_blank" rel="noopener">${d.legal.permit_label || "Adquirir / consultar permiso"}</a>
+      <div style="margin-top:6px;font-size:10.5px;color:#94a3b8">¿Ya tienes permiso? <a href="/cuenta#permisos" style="color:#93c5fd">Añádelo en tu cuenta</a> para validarlo aquí.</div>
+    </div>`;
+  }
+
+  const habTip = "Calidad estructural del bosque (árbol huésped, altitud, suelo, pendiente, TWI y cobertura). Es fija y no cambia con la meteorología diaria.";
+  const fruTip = "Activación meteorológica reciente en este punto (temperatura y humedad del suelo hoy, lluvia de los últimos 25 días y choque térmico).";
+
+  const boostVal = d.scores.findings_boost_pct || 0;
+  const boostHtml =
+    Math.abs(boostVal) >= 0.2
+      ? `<div class="boost-pill">Ajuste por tus hallazgos: ${boostVal > 0 ? "+" : ""}${boostVal}%</div>`
+      : "";
+
+  const scoreSubtitle =
+    appliedForecastOffset > 0
+      ? `potencial previsto (+${appliedForecastOffset}d · ${formatShortEsDate(st.date)})`
+      : st.date === getTodayIso()
+      ? "potencial de brotación hoy"
+      : `potencial de brotación (${formatShortEsDate(st.date)})`;
+
+  body.innerHTML = `
+    <div style="font-size:12px;color:#94a3b8">${d.species_name} · ${d.lat}, ${d.lon}</div>
+    <div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px">${d.scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${scoreSubtitle}</span></div>
+    ${boostHtml}
+    <div class="pin-weight-row">
+      <label for="pinWeightKg">Peso recogido (opcional)</label>
+      <input id="pinWeightKg" type="number" min="0.1" max="50" step="0.1" placeholder="ej. 1.2" />
+      <span>kg</span>
+    </div>
+    <div class="pin-actions">
+      <button class="pin-btn-ok" id="btnLogFound">Registrar hallazgo aquí</button>
+      <button class="pin-btn-no" id="btnLogNone">Sin éxito</button>
+    </div>
+    <div class="legend-bar" title="Escala de color del mapa de potencial de brotación"></div>
+    <div class="legend-labels" style="margin-bottom:8px">
+      <span>0% Nula</span>
+      <span>35% Media</span>
+      <span>65% Alta</span>
+      <span>100% Óptima</span>
+    </div>
+    <div class="factor-row" style="margin-top:2px;font-size:12px;line-height:1.6">
+      <span class="factor-name">Hábitat estático<span class="info-tip" data-tip="${habTip}" aria-label="${habTip}">?</span>: <strong>${d.scores.static_habitat_pct}%</strong></span>
+      <br/>
+      <span class="factor-name">Fructificación dinámica<span class="info-tip" data-tip="${fruTip}" aria-label="${fruTip}">?</span>: <strong>${d.scores.dynamic_fruiting_pct}%</strong></span>
+    </div>
+    <div class="limit-box">
+      <strong>Factor limitante principal: ${limName}</strong>
+      <span>${limDesc}</span>
+    </div>
+    <div class="badge ${legalClass}">${d.legal.label}</div>
+    ${permitHtml}
+
+    <details class="tech-details" data-tech="terrain" ${openTechSections.has("terrain") ? "open" : ""}>
+      <summary>Relieve y Sol 3D</summary>
+      <div class="tech-body">
+        Altitud: <strong>${d.terrain.elevation_m} m</strong> · Pendiente: <strong>${d.terrain.slope_deg}°</strong> · Orientación: <strong>${d.terrain.aspect_deg}°</strong><br/>
+        TWI (humedad topográfica): <strong>${d.terrain.twi}</strong> · Sol diario: <strong>${d.terrain.solar_daily_kwh} kWh/m²</strong><br/>
+        Iluminación a las ${st.hour}h: <strong>${Math.round(d.terrain.instant_sun_illum * 100)}%</strong> (Sol elev. ${d.terrain.sun_elev_deg}°)
+      </div>
+    </details>
+
+    <details class="tech-details" data-tech="ecology" ${openTechSections.has("ecology") ? "open" : ""}>
+      <summary>Ecología y Suelo</summary>
+      <div class="tech-body">
+        Vegetación: <strong>${d.ecology.host_label}</strong><br/>
+        Cobertura copas (FCC): <strong>${d.ecology.fcc_pct}%</strong> · pH: <strong>${d.ecology.soil_ph}</strong> · Arena: <strong>${d.ecology.soil_sand_pct}%</strong>
+      </div>
+    </details>
+
+    <details class="tech-details" data-tech="microclimate" ${openTechSections.has("microclimate") ? "open" : ""}>
+      <summary>Microclima Downscaled (${d.weather_source})</summary>
+      <div class="tech-body">
+        Temp. suelo: <strong>${d.microclimate.soil_temp_c} °C</strong> · Humedad suelo: <strong>${d.microclimate.soil_moisture_m3m3} m³/m³</strong><br/>
+        Índice lluvia (API-25): <strong>${d.microclimate.api_mm} mm</strong> · Pulso +10..20d: <strong>${d.microclimate.rain_pulse_10_20d_mm} mm</strong><br/>
+        Viento efectivo sotobosque: <strong>${d.microclimate.effective_wind_kmh} km/h</strong>
+      </div>
+    </details>
+
+    <div class="section">
+      <strong>Desglose de Factores</strong>
+      <div class="factor-legend">
+        Cercanía al óptimo de la especie (100% = ideal):<br/>
+        <span class="dot" style="background:#10b981"></span>65–100% Óptimo ·
+        <span class="dot" style="background:#f59e0b"></span>35–64% Límite ·
+        <span class="dot" style="background:#ef4444"></span>0–34% Desfavorable
+      </div>
+      ${breakdownHtml}
+    </div>
+
+    <div class="human-disclaimer">
+      <strong>Factor humano:</strong> este índice estima condiciones favorables de brotación según Boletáculo® (nuestro motor basado en IA), pero no garantiza hallazgo si la zona ha tenido alta afluencia recolectora reciente (p. ej. fines de semana o entornos de aparcamientos). <a href="/qa#preguntas-frecuentes" target="_blank" rel="noopener">Más en Q&amp;A</a>
+    </div>
+  `;
+  body.querySelectorAll("details.tech-details").forEach((det) => {
+    det.addEventListener("toggle", () => {
+      const key = det.dataset.tech;
+      if (det.open) openTechSections.add(key);
+      else openTechSections.delete(key);
+    });
+  });
+  const btnFound = document.getElementById("btnLogFound");
+  if (btnFound) btnFound.onclick = () => logFindingAt(lon, lat, true);
+  const btnNone = document.getElementById("btnLogNone");
+  if (btnNone) btnNone.onclick = () => logFindingAt(lon, lat, false);
+  if (!opts.skipForecast) {
+    refreshForecast();
+  }
+}
+
+map.on("load", () => {
+  loadSpeciesCatalog();
+  updateSpeciesCard();
+  fetch("/api/weather_status")
+    .then((r) => r.json())
+    .then((ws) => {
+      weatherStatusInfo = ws;
+      refreshSummary();
+    })
+    .catch(() => {});
+  createHtmlLabels();
+  applyBasemapVisibility(getState());
+  refreshFindings();
+
+  if (hasInitCoords) {
+    selectedCoords = [initLon, initLat];
+    refreshSummary();
+    refreshImprovingSectors();
+    inspectCoords(initLon, initLat);
+  } else if (initZone && CAMERA_PRESETS[initZone]) {
+    const c = CAMERA_PRESETS[initZone].center;
+    selectedCoords = [c[0], c[1]];
+    refreshSummary();
+    refreshImprovingSectors();
+    inspectCoords(c[0], c[1]);
+  } else {
+    selectedCoords = [CENTER[0], CENTER[1]];
+    refreshSummary();
+    refreshImprovingSectors();
+    inspectCoords(CENTER[0], CENTER[1]);
+  }
+});
+
+map.on("click", (e) => {
+  if (!isUserSignedIn) {
+    openAuthGate();
+    return;
+  }
+  if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
+    mapShellEl.classList.remove("inspector-collapsed");
+  }
+  if (auditMode) {
+    addAuditPoint(e.lngLat.lng, e.lngLat.lat);
+  }
+  inspectCoords(e.lngLat.lng, e.lngLat.lat);
+});
+
+map.on("zoom", () => {
+  const st = getState();
+  const z = map.getZoom();
+  const showZoneLabels = st.showZones && z < 10.6;
+  zoneMarkers.forEach((m) => {
+    m.getElement().style.display = showZoneLabels ? "block" : "none";
+  });
+  const showContourLabels = st.showContours && z >= 11.2;
+  contourMarkers.forEach((m) => {
+    m.getElement().style.display = showContourLabels ? "block" : "none";
+  });
+});
+
+document.querySelectorAll(".preset-btn").forEach((btn) => {
+  btn.addEventListener("click", () => flyToPreset(btn.dataset.preset));
+});
+
+document.getElementById("fcOffset").addEventListener("input", (e) => {
+  const off = parseInt(e.target.value, 10) || 0;
+  updateForecastDayUI(off);
+  if (fcDebounceTimer) clearTimeout(fcDebounceTimer);
+  fcDebounceTimer = setTimeout(() => {
+    fcDebounceTimer = null;
+    applyForecastOffset(off);
+  }, 140);
+});
+document.getElementById("fcOffset").addEventListener("change", (e) => {
+  const off = parseInt(e.target.value, 10) || 0;
+  if (fcDebounceTimer) {
+    clearTimeout(fcDebounceTimer);
+    fcDebounceTimer = null;
+  }
+  applyForecastOffset(off);
+});
+
+document.getElementById("zoneSelect").addEventListener("change", (e) => {
+  flyToPreset(e.target.value);
+});
+
+const targetDateEl = document.getElementById("targetDate");
+if (targetDateEl) {
+  targetDateEl.addEventListener("change", () => {
+    forecastBaseDate = targetDateEl.value || getTodayIso();
+    const fcSlider = document.getElementById("fcOffset");
+    if (fcSlider) fcSlider.value = "0";
+    appliedForecastOffset = 0;
+    refreshOverlay({ fromForecastSlider: false });
+  });
+}
+
+["species", "scenario", "overlayLayer", "hideProhibited"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("change", () => refreshOverlay({ fromForecastSlider: false }));
+});
+
+["basemap", "showZones", "showCotos", "showContours", "showLandmarks", "showImproving", "showFindings", "focusZonesOnly"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("change", () => applyBasemapVisibility(getState()));
+});
+
+document.getElementById("useGpsBtn").addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    showNotice("Tu navegador no soporta geolocalización GPS.");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const lon = pos.coords.longitude;
+      const lat = pos.coords.latitude;
+      map.flyTo({ center: [lon, lat], zoom: 13.5, pitch: is3D ? 58 : 0, duration: 1200 });
+      inspectCoords(lon, lat);
+    },
+    (err) => {
+      showNotice(`No se pudo obtener el GPS: ${err.message}`);
+    },
+    { enableHighAccuracy: true, timeout: 10000 }
+  );
+});
+
+document.getElementById("opacity").addEventListener("input", (e) => {
+  document.getElementById("opVal").textContent = `${Math.round(parseFloat(e.target.value) * 100)}%`;
+  map.setPaintProperty("boletus-layer", "raster-opacity", parseFloat(e.target.value));
+});
+
+document.getElementById("hourSolar").addEventListener("input", (e) => {
+  const hr = parseFloat(e.target.value);
+  const hh = Math.floor(hr);
+  const mm = hr % 1 === 0 ? "00" : "30";
+  document.getElementById("hourVal").textContent = `${hh}:${mm}`;
+});
+document.getElementById("hourSolar").addEventListener("change", () => {
+  if (getState().layer === "sun_instant") {
+    refreshOverlay();
+  }
+  if (marker) {
+    const ll = marker.getLngLat();
+    inspectCoords(ll.lng, ll.lat);
+  }
+});
+
+document.getElementById("toggle3d").addEventListener("click", () => {
+  is3D = !is3D;
+  try {
+    if (is3D) {
+      map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
+      map.easeTo({ pitch: 58, bearing: -18 });
+    } else {
+      map.setTerrain(null);
+      map.easeTo({ pitch: 0, bearing: 0 });
+    }
+  } catch (err) {
+    console.warn("Terrain toggle fallback:", err);
+  }
+});
+
+const TOUR_STORAGE_KEY = "boletaria_tour_dont_show_v3";
+const AUDIT_MONTH_LABELS = [
+  "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+  "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+];
+const AUDIT_SLOT_CONFIG = {
+  manana: { label: "Mañana (~09:30)", hour: 9.5 },
+  mediodia: { label: "Mediodía (~13:30)", hour: 13.5 },
+  tarde: { label: "Tarde (~17:30)", hour: 17.5 },
+  noche: { label: "Noche (~21:30)", hour: 21.5 },
+};
+
+function openTourPopup() {
+  const pop = document.getElementById("tourPopup");
+  const chk = document.getElementById("tourDontShowCheck");
+  if (chk) {
+    try {
+      chk.checked = localStorage.getItem(TOUR_STORAGE_KEY) === "1";
+    } catch (_) {
+      chk.checked = false;
+    }
+  }
+  if (pop) pop.style.display = "flex";
+}
+
+function closeTourPopup() {
+  const pop = document.getElementById("tourPopup");
+  if (pop) pop.style.display = "none";
+  const chk = document.getElementById("tourDontShowCheck");
+  try {
+    if (chk && chk.checked) {
+      localStorage.setItem(TOUR_STORAGE_KEY, "1");
+    } else {
+      localStorage.removeItem(TOUR_STORAGE_KEY);
+    }
+  } catch (_) {}
+}
+
+function maybeAutoOpenTour() {
+  try {
+    if (localStorage.getItem(TOUR_STORAGE_KEY) !== "1") {
+      openTourPopup();
+    }
+  } catch (_) {
+    openTourPopup();
+  }
+}
+
+document.getElementById("openTourBtn")?.addEventListener("click", openTourPopup);
+document.getElementById("closeTourBtn")?.addEventListener("click", () => closeTourPopup());
+document.getElementById("dismissTourBtn")?.addEventListener("click", () => closeTourPopup());
+document.getElementById("tourPopup")?.addEventListener("click", (ev) => {
+  if (ev.target && ev.target.id === "tourPopup") {
+    closeTourPopup();
+  }
+});
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") {
+    const authGate = document.getElementById("studioAuthGate");
+    if (!isUserSignedIn && authGate && authGate.style.display === "flex") closeAuthGate();
+    const pop = document.getElementById("tourPopup");
+    if (pop && pop.style.display !== "none") closeTourPopup();
+    const accModal = document.getElementById("accountModal");
+    if (accModal && accModal.style.display !== "none") closeAccountModal();
+  }
+});
+
+function setActivePanelTab(tabName) {
+  setPanelTab(tabName);
+}
+
+function setPanelTab(tabName) {
+  const isReport = tabName === "report";
+  document.querySelectorAll("#panelTabs .panel-tab").forEach((btn) => {
+    const active = btn.dataset.tab === tabName;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-selected", active ? "true" : "false");
+  });
+  const expPane = document.getElementById("exploreTabPane");
+  const repPane = document.getElementById("reportTabPane");
+  if (expPane) expPane.style.display = isReport ? "none" : "block";
+  if (repPane) repPane.style.display = isReport ? "block" : "none";
+  setAuditMode(isReport);
+}
+
+document.querySelectorAll("#panelTabs .panel-tab").forEach((btn) => {
+  btn.addEventListener("click", () => setPanelTab(btn.dataset.tab));
+});
+
+function getAuditDefaults() {
+  const st = getState();
+  const spEl = document.getElementById("auditSpecies");
+  const moEl = document.getElementById("auditMonth");
+  const slEl = document.getElementById("auditTimeSlot");
+  const month = moEl ? parseInt(moEl.value, 10) || 10 : 10;
+  const timeSlot = slEl && AUDIT_SLOT_CONFIG[slEl.value] ? slEl.value : "mediodia";
+  const dateStr = `2026-${String(month).padStart(2, "0")}-15`;
+  return {
+    species: spEl ? spEl.value : st.species,
+    date: dateStr,
+    month,
+    time_slot: timeSlot,
+    hour: AUDIT_SLOT_CONFIG[timeSlot].hour,
+  };
+}
+
+function renderAuditUI() {
+  const cntEl = document.getElementById("auditCount");
+  const bannerCntEl = document.getElementById("auditBannerCount");
+  const listEl = document.getElementById("auditPointsList");
+  const genBtn = document.getElementById("generateAuditPdfBtn");
+  const bannerGenBtn = document.getElementById("bannerGenPdfBtn");
+
+  if (cntEl) cntEl.textContent = String(auditPoints.length);
+  if (bannerCntEl) bannerCntEl.textContent = String(auditPoints.length);
+  if (genBtn) genBtn.disabled = auditPoints.length === 0;
+  if (bannerGenBtn) bannerGenBtn.disabled = auditPoints.length === 0;
+
+  while (auditMarkers.length) {
+    auditMarkers.pop().remove();
+  }
+  auditPoints.forEach((pt, idx) => {
+    const el = document.createElement("div");
+    el.className = "audit-pin";
+    el.textContent = `P${idx + 1}`;
+    const moName = AUDIT_MONTH_LABELS[(pt.month || 10) - 1] || "Octubre";
+    const slName = (AUDIT_SLOT_CONFIG[pt.time_slot] || AUDIT_SLOT_CONFIG.mediodia).label;
+    el.title = `${pt.label} · ${moName} · ${slName} (${pt.lat.toFixed(4)}, ${pt.lon.toFixed(4)})`;
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      inspectCoords(pt.lon, pt.lat);
+    });
+    const m = new maplibregl.Marker({ element: el, anchor: "center" })
+      .setLngLat([pt.lon, pt.lat])
+      .addTo(map);
+    auditMarkers.push(m);
+  });
+
+  if (!listEl) return;
+  if (auditPoints.length === 0) {
+    listEl.innerHTML = "Sin puntos seleccionados aún.";
+    return;
+  }
+  listEl.innerHTML = "";
+  auditPoints.forEach((pt, idx) => {
+    const row = document.createElement("div");
+    row.className = "audit-point-card";
+    const monthOpts = AUDIT_MONTH_LABELS.map(
+      (name, mIdx) => `<option value="${mIdx + 1}" ${pt.month === mIdx + 1 ? "selected" : ""}>${name}</option>`
+    ).join("");
+    const slotOpts = Object.entries(AUDIT_SLOT_CONFIG)
+      .map(([k, cfg]) => `<option value="${k}" ${pt.time_slot === k ? "selected" : ""}>${cfg.label}</option>`)
+      .join("");
+    row.innerHTML = `
+      <div class="audit-point-head">
+        <button class="go-pin" type="button"><strong style="color:#fb923c">P${idx + 1}</strong> · ${pt.lat.toFixed(4)}, ${pt.lon.toFixed(4)}</button>
+        <button class="del-pin" type="button" title="Quitar punto">×</button>
+      </div>
+      <div class="audit-point-meta">
+        <select class="audit-row-month" aria-label="Mes del punto P${idx + 1}">${monthOpts}</select>
+        <select class="audit-row-slot" aria-label="Franja horaria del punto P${idx + 1}">${slotOpts}</select>
+      </div>
+    `;
+    row.querySelector(".go-pin").onclick = () => {
+      map.flyTo({ center: [pt.lon, pt.lat], zoom: 13.0, pitch: is3D ? 58 : 0, duration: 900 });
+      inspectCoords(pt.lon, pt.lat);
+    };
+    row.querySelector(".del-pin").onclick = () => {
+      auditPoints.splice(idx, 1);
+      renderAuditUI();
+    };
+    row.querySelector(".audit-row-month").addEventListener("change", (ev) => {
+      pt.month = parseInt(ev.target.value, 10) || 10;
+      renderAuditUI();
+    });
+    row.querySelector(".audit-row-slot").addEventListener("change", (ev) => {
+      pt.time_slot = AUDIT_SLOT_CONFIG[ev.target.value] ? ev.target.value : "mediodia";
+      renderAuditUI();
+    });
+    listEl.appendChild(row);
+  });
+}
+
+function setAuditMode(active) {
+  auditMode = Boolean(active);
+  const toggleBtn = document.getElementById("toggleAuditBtn");
+  const banner = document.getElementById("auditBanner");
+  if (toggleBtn) {
+    toggleBtn.textContent = auditMode ? "Finalizar selección (Listo)" : "Seleccionar setales pasados";
+    toggleBtn.classList.toggle("audit-btn-active", auditMode);
+  }
+  if (banner) {
+    banner.style.display = auditMode ? "flex" : "none";
+  }
+  map.getCanvas().style.cursor = auditMode ? "crosshair" : "";
+}
+
+function addAuditPoint(lon, lat, label = null, month = null, timeSlot = null) {
+  if (auditPoints.length >= 25) {
+    showNotice("Máximo 25 setales por informe PDF.");
+    return;
+  }
+  const defs = getAuditDefaults();
+  const idx = auditPoints.length + 1;
+  auditPoints.push({
+    lon: parseFloat(lon.toFixed(5)),
+    lat: parseFloat(lat.toFixed(5)),
+    label: label || `Setal P${idx}`,
+    month: month !== null ? month : defs.month,
+    time_slot: timeSlot && AUDIT_SLOT_CONFIG[timeSlot] ? timeSlot : defs.time_slot,
+  });
+  renderAuditUI();
+}
+
+async function generateAuditPdf() {
+  if (auditPoints.length === 0) {
+    showNotice("Selecciona al menos 1 setal en el mapa antes de generar el informe.");
+    return;
+  }
+  const genBtn = document.getElementById("generateAuditPdfBtn");
+  const bannerBtn = document.getElementById("bannerGenPdfBtn");
+  const prevTxt = genBtn ? genBtn.textContent : "";
+  if (genBtn) {
+    genBtn.disabled = true;
+    genBtn.textContent = "Generando PDF...";
+  }
+  if (bannerBtn) bannerBtn.disabled = true;
+
+  const defs = getAuditDefaults();
+  try {
+    const resp = await fetch("/api/audit-report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        species: defs.species,
+        date: defs.date,
+        month: defs.month,
+        time_slot: defs.time_slot,
+        hour: defs.hour,
+        points: auditPoints.map((pt) => ({
+          lon: pt.lon,
+          lat: pt.lat,
+          label: pt.label,
+          month: pt.month,
+          time_slot: pt.time_slot,
+        })),
+      }),
+    });
+    if (!resp.ok) {
+      let msg = `Error al generar PDF (HTTP ${resp.status}).`;
+      try {
+        const err = await resp.json();
+        if (err && err.error) msg = err.error;
+      } catch (_) {}
+      showNotice(msg);
+      return;
+    }
+    const blob = await resp.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `Boletaria_Auditoria_${defs.species}_${auditPoints.length}pts.pdf`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setAuditMode(false);
+    showNotice(`Informe PDF generado (${auditPoints.length} setales auditados).`, true);
+  } catch (err) {
+    showNotice("No se pudo conectar con el servidor para generar el informe PDF.");
+  } finally {
+    if (genBtn) {
+      genBtn.textContent = prevTxt || "Generar informe PDF";
+      genBtn.disabled = auditPoints.length === 0;
+    }
+    if (bannerBtn) bannerBtn.disabled = auditPoints.length === 0;
+  }
+}
+
+document.getElementById("toggleAuditBtn")?.addEventListener("click", () => setAuditMode(!auditMode));
+document.getElementById("bannerStopAuditBtn")?.addEventListener("click", () => setAuditMode(false));
+document.getElementById("generateAuditPdfBtn")?.addEventListener("click", generateAuditPdf);
+document.getElementById("bannerGenPdfBtn")?.addEventListener("click", generateAuditPdf);
+document.getElementById("clearAuditBtn")?.addEventListener("click", () => {
+  auditPoints.length = 0;
+  renderAuditUI();
+});
+document.getElementById("importFindingsAuditBtn")?.addEventListener("click", async () => {
+  try {
+    const resp = await fetch("/api/findings");
+    const data = await resp.json();
+    const foundItems = (data.items || []).filter((it) => it.found);
+    if (foundItems.length === 0) {
+      showNotice("No tienes chinchetas positivas guardadas; haz clic en el mapa para seleccionar setales.");
+      return;
+    }
+    const defs = getAuditDefaults();
+    foundItems.forEach((it) => {
+      if (auditPoints.length < 25) {
+        let mo = defs.month;
+        if (it.date && it.date.length >= 7) {
+          const parsedMo = parseInt(it.date.slice(5, 7), 10);
+          if (parsedMo >= 1 && parsedMo <= 12) mo = parsedMo;
+        }
+        addAuditPoint(it.lon, it.lat, `Chincheta #${it.id} (${it.date})`, mo, defs.time_slot);
+      }
+    });
+    showNotice(`Importadas ${Math.min(foundItems.length, 25)} chinchetas a la auditoría.`, true);
+  } catch (_) {
+    showNotice("No se pudieron cargar las chinchetas guardadas.");
+  }
+});
+
+/* ===== Boletaria Studio User Account Gate & Espacio Personal ===== */
+const ACCOUNT_LS_KEY = "boletaria_studio_account_v1";
+const DEFAULT_AVATARS = [
+  { id: "avatar_01_explorador", url: "/static/images/avatars/avatar_01_explorador.png", label: "Explorador de Sierra" },
+  { id: "avatar_02_micologo", url: "/static/images/avatars/avatar_02_micologo.png", label: "Micólogo de Campo" },
+  { id: "avatar_03_montanero", url: "/static/images/avatars/avatar_03_montanero.png", label: "Montañero Invernal" },
+  { id: "avatar_04_fotografo", url: "/static/images/avatars/avatar_04_fotografo.png", label: "Fotógrafo Naturalista" },
+  { id: "avatar_05_chef", url: "/static/images/avatars/avatar_05_chef.png", label: "Chef Micológico" },
+  { id: "avatar_06_botanico", url: "/static/images/avatars/avatar_06_botanico.png", label: "Botánico del Bosque" },
+  { id: "avatar_07_guardabosques", url: "/static/images/avatars/avatar_07_guardabosques.png", label: "Guardabosques" },
+  { id: "avatar_08_meteorologo", url: "/static/images/avatars/avatar_08_meteorologo.png", label: "Meteorólogo de Montaña" },
+  { id: "avatar_09_cartografo", url: "/static/images/avatars/avatar_09_cartografo.png", label: "Cartógrafo 3D" },
+  { id: "avatar_10_artesano", url: "/static/images/avatars/avatar_10_artesano.png", label: "Cestero Tradicional" },
+];
+
+let accountState = null;
+let gateAuthMode = "login";
+let gateSelectedAvatarId = "avatar_01_explorador";
+let tourPromptedAfterSignIn = false;
+
+function getAvatarCatalog() {
+  return (accountState && Array.isArray(accountState.avatars) && accountState.avatars.length > 0)
+    ? accountState.avatars
+    : DEFAULT_AVATARS;
+}
+
+function getAvatarById(id) {
+  const list = getAvatarCatalog();
+  return list.find((a) => a.id === id) || list[0];
+}
+
+function setGateAuthMode(mode) {
+  gateAuthMode = mode === "register" ? "register" : "login";
+  const tabLogin = document.getElementById("gateTabLogin");
+  const tabReg = document.getElementById("gateTabRegister");
+  if (tabLogin) {
+    tabLogin.classList.toggle("active", gateAuthMode === "login");
+    tabLogin.setAttribute("aria-selected", gateAuthMode === "login" ? "true" : "false");
+  }
+  if (tabReg) {
+    tabReg.classList.toggle("active", gateAuthMode === "register");
+    tabReg.setAttribute("aria-selected", gateAuthMode === "register" ? "true" : "false");
+  }
+  const showReg = gateAuthMode === "register";
+  const nameWrap = document.getElementById("gateNameWrap");
+  const zoneWrap = document.getElementById("gateZoneWrap");
+  const spWrap = document.getElementById("gateSpeciesWrap");
+  const submitBtn = document.getElementById("gateSubmitBtn");
+  if (nameWrap) nameWrap.style.display = showReg ? "flex" : "none";
+  if (zoneWrap) zoneWrap.style.display = showReg ? "flex" : "none";
+  if (spWrap) spWrap.style.display = showReg ? "flex" : "none";
+  if (submitBtn) {
+    submitBtn.textContent = showReg ? "Crear cuenta Beta y acceder" : "Acceder a Boletaria Studio";
+  }
+}
+
+function setGateError(msg) {
+  const el = document.getElementById("gateError");
+  if (!el) return;
+  if (!msg) {
+    el.style.display = "none";
+    el.textContent = "";
+  } else {
+    el.textContent = msg;
+    el.style.display = "block";
+  }
+}
+
+function updateGateAvatarSelection(avatarId) {
+  const av = getAvatarById(avatarId);
+  gateSelectedAvatarId = av.id;
+  const img = document.getElementById("gateSelectedAvatarImg");
+  const lbl = document.getElementById("gateSelectedAvatarLabel");
+  if (img) {
+    img.src = av.url;
+    img.alt = av.label;
+  }
+  if (lbl) lbl.textContent = av.label;
+  document.querySelectorAll("#gateAvatarPicker .avatar-pick-btn").forEach((btn) => {
+    btn.classList.toggle("selected", btn.dataset.avatarId === av.id);
+  });
+}
+
+function renderGateAvatarPicker() {
+  const picker = document.getElementById("gateAvatarPicker");
+  if (!picker) return;
+  const avatars = getAvatarCatalog();
+  picker.innerHTML = "";
+  avatars.forEach((av) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "avatar-pick-btn" + (av.id === gateSelectedAvatarId ? " selected" : "");
+    btn.dataset.avatarId = av.id;
+    const shortLbl = av.label.split(" ")[0];
+    btn.title = av.label;
+    btn.innerHTML = `<img src="${av.url}" alt="${av.label}" /><span>${shortLbl}</span>`;
+    btn.addEventListener("click", () => updateGateAvatarSelection(av.id));
+    picker.appendChild(btn);
+  });
+  updateGateAvatarSelection(gateSelectedAvatarId);
+}
+
+function renderModalAvatarGrid(currentAvatarId) {
+  const grid = document.getElementById("modalAvatarGrid");
+  if (!grid) return;
+  const avatars = getAvatarCatalog();
+  grid.innerHTML = "";
+  avatars.forEach((av) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "avatar-pick-btn" + (av.id === currentAvatarId ? " selected" : "");
+    btn.dataset.avatarId = av.id;
+    const shortLbl = av.label.split(" ")[0];
+    btn.title = av.label;
+    btn.innerHTML = `<img src="${av.url}" alt="${av.label}" /><span>${shortLbl}</span>`;
+    btn.addEventListener("click", async () => {
+      await updateUserAvatarLive(av.id);
+    });
+    grid.appendChild(btn);
+  });
+}
+
+async function updateUserAvatarLive(avatarId) {
+  const av = getAvatarById(avatarId);
+  const headerImg = document.getElementById("headerAvatarImg");
+  const modalImg = document.getElementById("modalAvatarPreview");
+  const modalLbl = document.getElementById("modalAvatarLabel");
+  if (headerImg) headerImg.src = av.url;
+  if (modalImg) modalImg.src = av.url;
+  if (modalLbl) modalLbl.textContent = av.label;
+  document.querySelectorAll("#modalAvatarGrid .avatar-pick-btn").forEach((btn) => {
+    btn.classList.toggle("selected", btn.dataset.avatarId === av.id);
+  });
+  try {
+    const resp = await fetch("/api/account/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ avatar_id: av.id }),
+    });
+    const data = await resp.json();
+    if (resp.ok) {
+      applyAccountState(data, { triggerTourIfReady: false });
+      const stEl = document.getElementById("modalSaveStatus");
+      if (stEl) stEl.textContent = `Avatar actualizado a ${av.label}.`;
+    }
+  } catch (err) {
+    console.warn("Could not save avatar:", err);
+  }
+}
+
+function openAccountModal() {
+  if (!accountState || !accountState.user || !accountState.user.signed_in) {
+    openAuthGate();
+    return;
+  }
+  const modal = document.getElementById("accountModal");
+  if (modal) modal.style.display = "flex";
+  refreshAccountState({ triggerTourIfReady: false });
+}
+
+function closeAccountModal() {
+  const modal = document.getElementById("accountModal");
+  if (modal) modal.style.display = "none";
+}
+
+function applyAccountState(data, opts = {}) {
+  accountState = data;
+  const user = (data && data.user) || {};
+  const pm = (data && data.private_model) || {};
+  const signedIn = Boolean(user.signed_in);
+  const av = getAvatarById(user.avatar_id || "avatar_01_explorador");
+  gateSelectedAvatarId = av.id;
+  isUserSignedIn = signedIn;
+
+  try {
+    localStorage.setItem(
+      ACCOUNT_LS_KEY,
+      JSON.stringify({
+        signed_in: signedIn,
+        email: user.email || "",
+        name: user.name || "",
+        avatar_id: av.id,
+      })
+    );
+  } catch (_) {}
+
+  // Update Studio header circular avatar chip
+  const headerImg = document.getElementById("headerAvatarImg");
+  const headerName = document.getElementById("headerUserName");
+  const headerVer = document.getElementById("headerVersionTag");
+  const chipBtn = document.getElementById("accountChipBtn");
+  if (chipBtn) chipBtn.classList.toggle("signed-in", signedIn);
+  if (mapShellEl) mapShellEl.classList.toggle("studio-guest-locked", !signedIn);
+  if (headerImg) {
+    headerImg.src = av.url;
+    headerImg.alt = av.label;
+  }
+  if (headerName) {
+    headerName.textContent = signedIn ? (user.name || "Explorador Beta") : "Iniciar sesión";
+  }
+  if (headerVer) {
+    headerVer.textContent = data.platform_version || "Beta v0";
+  }
+
+  // Render pickers
+  renderGateAvatarPicker();
+  renderModalAvatarGrid(av.id);
+
+  // Access gate visibility
+  const gate = document.getElementById("studioAuthGate");
+  if (gate && signedIn) {
+    gate.style.display = "none";
+  }
+  if (!signedIn) {
+    hashPanelTabApplied = false;
+    closeAccountModal();
+    const tourPop = document.getElementById("tourPopup");
+    if (tourPop) tourPop.style.display = "none";
+    const emailInp = document.getElementById("gateEmail");
+    const nameInp = document.getElementById("gateName");
+    if (emailInp && !emailInp.value && user.email) emailInp.value = user.email;
+    if (nameInp && !nameInp.value && user.name) nameInp.value = user.name;
+  }
+
+  // Quick-link badge counts (permits / reports)
+  const countOf = (v) => (Array.isArray(v) ? v.length : Number(v) || 0);
+  const scPermits = document.getElementById("scPermitsCount");
+  const scReports = document.getElementById("scReportsCount");
+  if (scPermits) scPermits.textContent = String(countOf(data && data.permits));
+  if (scReports) scReports.textContent = String(countOf(data && data.reports));
+
+  if (signedIn && !hashPanelTabApplied) {
+    hashPanelTabApplied = true;
+    if (window.location.hash === "#informe") setActivePanelTab("report");
+  }
+
+  // Update Espacio Personal modal
+  const modalImg = document.getElementById("modalAvatarPreview");
+  const modalTitle = document.getElementById("accountModalTitle");
+  const modalEmail = document.getElementById("modalUserEmail");
+  const modalPlan = document.getElementById("modalUserPlan");
+  const modalAvLbl = document.getElementById("modalAvatarLabel");
+  if (modalImg) {
+    modalImg.src = av.url;
+    modalImg.alt = av.label;
+  }
+  if (modalTitle) modalTitle.textContent = user.name || "Explorador Beta";
+  if (modalEmail) modalEmail.textContent = user.email || "";
+  if (modalPlan) modalPlan.textContent = user.plan || "Beta · Recolector+";
+  if (modalAvLbl) modalAvLbl.textContent = av.label;
+
+  const pName = document.getElementById("modalProfileName");
+  const pZone = document.getElementById("modalProfileZone");
+  const pSp = document.getElementById("modalProfileSpecies");
+  if (pName) pName.value = user.name || "";
+  if (pZone && user.favorite_zone) pZone.value = user.favorite_zone;
+  if (pSp && user.favorite_species) pSp.value = user.favorite_species;
+
+  // Private Boletáculo® model section
+  const elModelVer = document.getElementById("modalModelVersion");
+  const elCalStatus = document.getElementById("modalCalibrationStatus");
+  const elPriv = document.getElementById("modalPrivacyMode");
+  const elTot = document.getElementById("modalTotalPins");
+  const elFound = document.getElementById("modalFoundCount");
+  const elEmpty = document.getElementById("modalEmptyCount");
+  const elRad = document.getElementById("modalRadiusM");
+  const elDays = document.getElementById("modalNicheDays");
+  const elSpBreak = document.getElementById("modalSpeciesBreakdown");
+  const elPins = document.getElementById("modalPinsList");
+
+  if (elModelVer) elModelVer.textContent = pm.model_version || "Boletáculo® v0.4 + capa privada (0 chinchetas)";
+  if (elCalStatus) elCalStatus.textContent = pm.calibration_status || "Base (sin chinchetas privadas)";
+  if (elPriv) elPriv.textContent = pm.privacy_mode || "Aislado en tu cuenta · Zero-leak";
+  if (elTot) elTot.textContent = String(pm.total_pins || 0);
+  if (elFound) elFound.textContent = String(pm.found_count || 0);
+  if (elEmpty) elEmpty.textContent = String(pm.empty_count || 0);
+  if (elRad) elRad.textContent = `${pm.radius_m || 180} m`;
+  if (elDays) elDays.textContent = `${pm.active_niche_days || 12} días`;
+
+  if (elSpBreak) {
+    const spc = pm.species_counts || {};
+    elSpBreak.innerHTML = ["edulis", "pinophilus", "aereus", "reticulatus"]
+      .map((sp) => `<em>B. ${sp}</em>: <strong>${spc[sp] || 0}</strong>`)
+      .join(" &middot; ");
+  }
+
+  if (elPins) {
+    const pins = pm.recent_pins || [];
+    if (pins.length === 0) {
+      elPins.innerHTML = "Aún no tienes chinchetas privadas registradas. Haz clic en el mapa para añadir tu primer hallazgo.";
+    } else {
+      elPins.innerHTML = "";
+      pins.forEach((pin) => {
+        const row = document.createElement("div");
+        row.className = "finding-row";
+        const kgTxt = (pin.found && pin.kg != null && Number(pin.kg) > 0) ? ` · <strong>${Number(pin.kg)} kg</strong>` : "";
+        const tag = pin.found
+          ? "<strong style='color:#facc15'>Hallazgo</strong>"
+          : "<span style='color:#94a3b8'>Sin éxito</span>";
+        row.innerHTML = `
+          <button type="button" class="go-pin">${tag}${kgTxt} · <em>B. ${pin.species}</em><br/><span style="color:#94a3b8">${pin.date} (${Number(pin.lat).toFixed(3)}, ${Number(pin.lon).toFixed(3)})</span></button>
+          <button type="button" class="del-pin" title="Eliminar chincheta">×</button>
+        `;
+        row.querySelector(".go-pin").addEventListener("click", () => {
+          closeAccountModal();
+          if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
+            mapShellEl.classList.remove("inspector-collapsed");
+          }
+          map.flyTo({ center: [pin.lon, pin.lat], zoom: 13.5, pitch: is3D ? 60 : 0, duration: 950 });
+          inspectCoords(pin.lon, pin.lat);
+        });
+        row.querySelector(".del-pin").addEventListener("click", async () => {
+          await fetch(`/api/findings/${pin.id}`, { method: "DELETE" });
+          await refreshFindings();
+          refreshOverlay();
+          await refreshAccountState({ triggerTourIfReady: false });
+          showNotice("Chincheta eliminada y Boletáculo® privado recalculado.", true);
+        });
+        elPins.appendChild(row);
+      });
+    }
+  }
+
+  // Delay auto-opening tutorial modal until AFTER user is signed in
+  if (signedIn && opts.triggerTourIfReady !== false && !tourPromptedAfterSignIn) {
+    tourPromptedAfterSignIn = true;
+    maybeAutoOpenTour();
+  }
+  if (signedIn && selectedCoords) {
+    inspectCoords(selectedCoords[0], selectedCoords[1], { skipForecast: true });
+  }
+}
+
+async function refreshAccountState(opts = {}) {
+  try {
+    const resp = await fetch("/api/account");
+    if (!resp.ok) return;
+    const data = await resp.json();
+    applyAccountState(data, opts);
+  } catch (err) {
+    console.warn("Could not load /api/account:", err);
+  }
+}
+
+document.getElementById("accountChipBtn")?.addEventListener("click", openAccountModal);
+document.getElementById("closeAccountModalBtn")?.addEventListener("click", closeAccountModal);
+document.getElementById("accountModal")?.addEventListener("click", (ev) => {
+  if (ev.target && ev.target.id === "accountModal") closeAccountModal();
+});
+document.getElementById("gateTabLogin")?.addEventListener("click", () => setGateAuthMode("login"));
+document.getElementById("gateTabRegister")?.addEventListener("click", () => setGateAuthMode("register"));
+
+document.getElementById("studioAuthForm")?.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  setGateError("");
+  const email = (document.getElementById("gateEmail")?.value || "").trim();
+  const name = (document.getElementById("gateName")?.value || "").trim();
+  const favorite_zone = document.getElementById("gateZone")?.value || "guadarrama_lozoya";
+  const favorite_species = document.getElementById("gateSpecies")?.value || "edulis";
+  const endpoint = gateAuthMode === "register" ? "/api/account/register" : "/api/account/login";
+  const payload = gateAuthMode === "register"
+    ? { name, email, avatar_id: gateSelectedAvatarId, favorite_zone, favorite_species }
+    : { email, name: name || undefined, avatar_id: gateSelectedAvatarId };
+
+  try {
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      setGateError(data.error || "No se pudo iniciar sesión. Revisa tus datos.");
+      return;
+    }
+    applyAccountState(data, { triggerTourIfReady: true });
+    showNotice(`Bienvenido a Boletaria Studio Beta v0, ${data.user.name}.`, true);
+  } catch (_) {
+    setGateError("No se pudo conectar con el servidor de Boletaria Studio.");
+  }
+});
+
+document.getElementById("gateDemoBtn")?.addEventListener("click", async () => {
+  setGateError("");
+  try {
+    const resp = await fetch("/api/account/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        email: "beta@boletaria.es",
+        name: "Explorador Beta",
+        avatar_id: gateSelectedAvatarId,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      setGateError(data.error || "No se pudo activar la cuenta Beta demo.");
+      return;
+    }
+    applyAccountState(data, { triggerTourIfReady: true });
+    showNotice("Acceso activado con cuenta Beta demo.", true);
+  } catch (_) {
+    setGateError("No se pudo conectar con el servidor.");
+  }
+});
+
+document.getElementById("modalProfileForm")?.addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const stEl = document.getElementById("modalSaveStatus");
+  if (stEl) stEl.textContent = "Guardando...";
+  try {
+    const resp = await fetch("/api/account/profile", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: (document.getElementById("modalProfileName")?.value || "").trim(),
+        favorite_zone: document.getElementById("modalProfileZone")?.value,
+        favorite_species: document.getElementById("modalProfileSpecies")?.value,
+      }),
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      if (stEl) stEl.textContent = data.error || "Error al guardar.";
+      return;
+    }
+    applyAccountState(data, { triggerTourIfReady: false });
+    if (stEl) stEl.textContent = "Preferencias guardadas en tu Espacio Personal.";
+  } catch (_) {
+    if (stEl) stEl.textContent = "Error de conexión al guardar.";
+  }
+});
+
+document.getElementById("modalLogoutBtn")?.addEventListener("click", async () => {
+  try {
+    const resp = await fetch("/api/account/logout", { method: "POST" });
+    const data = await resp.json();
+    if (resp.ok) {
+      tourPromptedAfterSignIn = false;
+      closeAccountModal();
+      applyAccountState(data, { triggerTourIfReady: false });
+      showNotice("Sesión cerrada. Inicia sesión para continuar en Boletaria Studio.");
+    }
+  } catch (_) {
+    showNotice("No se pudo cerrar sesión.");
+  }
+});
+
+// Initialize gate, splash & header state immediately on load
+let splashDismissed = false;
+function dismissBrandSplash() {
+  if (splashDismissed) return;
+  splashDismissed = true;
+  const sp = document.getElementById("studioBrandSplash");
+  if (sp) sp.classList.add("done");
+}
+
+function runBrandSplash() {
+  const sp = document.getElementById("studioBrandSplash");
+  const wm = document.getElementById("splashWordmark");
+  const tail = document.getElementById("splashTail");
+  const target = document.getElementById("splashDotTarget");
+  if (!sp || !wm || !tail || !target) {
+    setTimeout(dismissBrandSplash, 1750);
+    return;
+  }
+  sp.addEventListener("click", dismissBrandSplash);
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    wm.classList.add("expanded");
+    setTimeout(dismissBrandSplash, 1100);
+    return;
+  }
+
+  const fontsReady = (document.fonts && document.fonts.ready)
+    ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 220))])
+    : Promise.resolve();
+
+  fontsReady.then(() => {
+    if (splashDismissed) return;
+    const tailRect = tail.getBoundingClientRect();
+    const startShiftX = Math.round(tailRect.width * 0.5);
+
+    wm.style.transition = "none";
+    tail.style.transition = "none";
+    wm.style.transform = `translateX(${startShiftX}px)`;
+    tail.style.clipPath = "inset(-0.45em 100% -0.35em 0)";
+    target.classList.remove("wiggle");
+    target.style.opacity = "0";
+
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        if (splashDismissed) return;
+        const ease = "0.82s cubic-bezier(0.22, 1, 0.36, 1)";
+        wm.style.transition = `transform ${ease}`;
+        tail.style.transition = `clip-path ${ease}`;
+        wm.style.transform = "translateX(0px)";
+        tail.style.clipPath = "inset(-0.45em 0% -0.35em 0)";
+
+        setTimeout(() => {
+          wm.classList.add("expanded");
+        }, 360);
+        setTimeout(() => {
+          if (splashDismissed) return;
+          target.classList.add("wiggle");
+          setTimeout(dismissBrandSplash, 720 + 1000);
+        }, 840);
+      }, 280);
+    });
+  });
+
+  setTimeout(dismissBrandSplash, 3500);
+}
+
+runBrandSplash();
+
+renderGateAvatarPicker();
+refreshAccountState({ triggerTourIfReady: true });
