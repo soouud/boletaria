@@ -325,6 +325,11 @@ def main() -> None:
         )
 
     print(f"      train={len(y_tr)} | val={len(y_val)} | test={len(y_te)} | retention={l_ret.shape[0]}")
+    if len(y_tr) == 0 or len(y_val) == 0 or len(y_te) == 0:
+        raise RuntimeError(
+            f"Split vacío detectado (train={len(y_tr)}, val={len(y_val)}, test={len(y_te)}). "
+            "Revisa que existan las imágenes en --data-dir."
+        )
     baseline_test = _eval_zero_shot_baseline(l_te, y_te, args.labels, IBERIAN_CLASSES)
     print(f"      Baseline Zero-Shot Test -> Top1: {baseline_test['top1_acc_pct']}% | "
           f"Macro-F1: {baseline_test['macro_f1_pct']}% | B. aereus: {baseline_test['boletus_aereus_top1_pct']}%")
@@ -408,7 +413,8 @@ def main() -> None:
             p.requires_grad = True
         init_stage3 = {k: v.detach().clone() for k, v in base_model.stages[-1].named_parameters()}
 
-        ds_s2 = _ImgSplitDataset(splits["train"], l_tr[: len(splits["train"])], transform_aug)
+        train_existing = [r for r in splits["train"] if (args.data_dir / r["path"]).exists()]
+        ds_s2 = _ImgSplitDataset(train_existing, l_tr[: len(train_existing)], transform_aug)
         dl_s2 = DataLoader(ds_s2, batch_size=args.batch_size, shuffle=True)
         opt_s2 = torch.optim.AdamW([
             {"params": base_model.stages[-1].parameters(), "lr": args.lr_stage3},
@@ -473,6 +479,11 @@ def main() -> None:
         torch.onnx.export(head_cpu, dummy, str(onnx_path), input_names=["features"], output_names=["logits"])
         print(f"      ONNX adapter exportado a {onnx_path}")
 
+    try:
+        ckpt_rel = str(args.ckpt_out.resolve().relative_to(PROJECT_ROOT.resolve()))
+    except ValueError:
+        ckpt_rel = str(args.ckpt_out)
+
     report = {
         "model_name": "Boletáculo Vision v1.0",
         "base_repo": args.repo,
@@ -487,7 +498,7 @@ def main() -> None:
         "baseline_zero_shot_test": baseline_test,
         "boletaculo_vision_v1_test": test_metrics,
         "forgetting_audit": forgetting_audit,
-        "checkpoint_path": str(args.ckpt_out.relative_to(PROJECT_ROOT)),
+        "checkpoint_path": ckpt_rel,
     }
     args.report_out.parent.mkdir(parents=True, exist_ok=True)
     args.report_out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
