@@ -95,6 +95,15 @@ CHECKPOINT_SPECS: List[Dict[str, str]] = [
         "artifact": "validation/fungitastic_cv_benchmark.json",
         "notes": "Backbone 2829 clases + cabeza MC Dropout (T=50, p=0.3) 100% rechazo tóxico.",
     },
+    {
+        "id": "boletaculo-vision-v1",
+        "name": "Boletáculo® Vision v1.0 (Ibérico 11 clases)",
+        "family": "ConvNeXt-Base + IberianAdapterHead (MC Dropout + L2-SP/KD)",
+        "stage": "staging",
+        "status": "listo_para_entrenar",
+        "artifact": "validation/boletaculo_vision_v1_report.json",
+        "notes": "Fine-tuning ibérico anti-olvido (incluye B. aereus); ejecuta scripts/download_iberian_boletus_dataset.py + train_boletaculo_vision_v1.py.",
+    },
 ]
 
 
@@ -314,6 +323,9 @@ def build_overview(data_dir: Path) -> Dict[str, Any]:
     v05 = _load_json_safe(val_dir / "boletaculo_v05_uncertainty.json", {})
     cv_bench = _load_json_safe(val_dir / "fungitastic_cv_benchmark.json", {})
     exp_rep = _load_json_safe(val_dir / "experimental_metrics_report.json", {})
+    bv1_rep = _load_json_safe(val_dir / "boletaculo_vision_v1_report.json", {})
+    bv1_test = bv1_rep.get("boletaculo_vision_v1_test") or {}
+    bv1_forg = bv1_rep.get("forgetting_audit") or {}
 
     bm_by_id = {
         str(m.get("id")): m
@@ -405,14 +417,26 @@ def build_overview(data_dir: Path) -> Dict[str, Any]:
             "mc_dropout_loocv_acc_pct": (v05_comp_d.get("loocv_classification") or {}).get("overall_acc_pct"),
             "toxic_rejection_pct": (v05_comp_d.get("loocv_classification") or {}).get("toxic_bitter_rejection_pct"),
         }),
+        "boletaculo-vision-v1": _clean_metrics({
+            "top1_acc_pct": bv1_test.get("top1_acc_pct"),
+            "macro_f1_pct": bv1_test.get("macro_f1_pct"),
+            "boletus_aereus_top1_pct": bv1_test.get("boletus_aereus_top1_pct"),
+            "toxic_rejection_pct": bv1_test.get("toxic_rejection_pct"),
+            "forgetting_delta_pct": bv1_forg.get("forgetting_delta_pct"),
+            "mode": bv1_rep.get("mode"),
+        }),
     }
 
     checkpoints: List[Dict[str, Any]] = []
     for spec in CHECKPOINT_SPECS:
         cp_metrics = metrics_by_id.get(spec["id"], {})
         artifact_exists = (d_dir / spec["artifact"]).exists()
+        cp_status = spec["status"]
+        if spec["id"] == "boletaculo-vision-v1" and artifact_exists and bv1_test:
+            cp_status = "trained" if bv1_test.get("safety_gate_passed") else "safety_review"
         checkpoints.append({
             **spec,
+            "status": cp_status,
             "metrics": cp_metrics,
             "artifact_present": artifact_exists,
         })
