@@ -765,16 +765,31 @@ function createHtmlLabels() {
     .catch((err) => console.warn("Could not load contours:", err));
 }
 
+function syncActiveZone(zoneId, opts = {}) {
+  if (!zoneId || !CAMERA_PRESETS[zoneId]) return false;
+  const zoneSel = document.getElementById("zoneSelect");
+  const changed = Boolean(zoneSel && zoneSel.value !== zoneId);
+  if (zoneSel && changed) {
+    zoneSel.value = zoneId;
+  }
+  document.querySelectorAll(".preset-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.preset === zoneId);
+  });
+  if (changed && opts.refreshSummary !== false) {
+    refreshSummary();
+  }
+  if (changed && opts.showToast) {
+    const label = opts.zoneName || (zoneSel && zoneSel.options[zoneSel.selectedIndex]?.text) || zoneId;
+    showNotice(`Zona activa cambiada a ${label}`, true);
+  }
+  return changed;
+}
+
 function flyToPreset(key) {
   const p = CAMERA_PRESETS[key];
   if (!p) return;
-  document.querySelectorAll(".preset-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.preset === key);
-  });
-  const zoneSel = document.getElementById("zoneSelect");
-  if (zoneSel && zoneSel.value !== key) {
-    zoneSel.value = key;
-    refreshSummary();
+  const changed = syncActiveZone(key, { refreshSummary: true });
+  if (changed) {
     refreshForecast();
   }
   map.flyTo({
@@ -1089,11 +1104,7 @@ async function refreshImprovingSectors() {
       `;
       btn.onclick = () => {
         if (sec.zone_id) {
-          const zSel = document.getElementById("zoneSelect");
-          if (zSel && zSel.value !== sec.zone_id) {
-            zSel.value = sec.zone_id;
-            refreshSummary();
-          }
+          syncActiveZone(sec.zone_id, { refreshSummary: true });
         }
         map.flyTo({ center: [sec.lon, sec.lat], zoom: 13.0, pitch: is3D ? 60 : 0, duration: 1200 });
         inspectCoords(sec.lon, sec.lat);
@@ -1294,9 +1305,28 @@ async function refreshForecast() {
   }
 }
 
+function updateTopSectorsHeading(targetDateIso) {
+  const titleEl = document.getElementById("topSectorsTitle");
+  const subEl = document.getElementById("topSectorsSubtitle");
+  const iso = targetDateIso || getTodayIso();
+  const isToday = iso === getTodayIso();
+  const dateLbl = formatShortEsDate(iso);
+  if (titleEl) {
+    titleEl.textContent = isToday
+      ? "Mejores sectores hoy (zona seleccionada)"
+      : `Mejores sectores · ${dateLbl} (zona seleccionada)`;
+  }
+  if (subEl) {
+    subEl.textContent = isToday
+      ? "Ranking para hoy en cuadrículas legales de 500 m"
+      : `Ranking previsto para el ${dateLbl} en cuadrículas legales de 500 m`;
+  }
+}
+
 async function refreshSummary() {
   const reqId = ++summaryReqSeq;
   const st = getState();
+  updateTopSectorsHeading(st.date);
   const qs = new URLSearchParams({
     zone: st.zone,
     species: st.species,
@@ -1336,12 +1366,15 @@ async function refreshSummary() {
   }
 
   const secDiv = document.getElementById("topSectors");
+  const isToday = st.date === getTodayIso();
   if (!data.top_sectors || data.top_sectors.length === 0) {
     let hint = "Sin sectores óptimos bajo este escenario o época.";
     if (st.zone === "sierra_oeste" && st.species !== "aereus") {
       hint = "Sierra Oeste es hábitat cálido de encinar/castañar: cambia a <strong>Boletus aereus</strong>, capa <em>Hábitat Estático</em> o escenario <em>Otoño óptimo</em>.";
     } else if (st.live === "true" && st.layer === "suitability") {
-      hint = "Bajo la meteorología real actual no hay brotación activa en esta comarca. Cambia a <em>Hábitat Estático</em> o <em>Simulación: Otoño óptimo</em> para explorar los rodales.";
+      hint = isToday
+        ? "Bajo la meteorología real actual no hay brotación activa en esta comarca. Cambia a <em>Hábitat Estático</em> o <em>Simulación: Otoño óptimo</em> para explorar los rodales."
+        : `Para el ${formatShortEsDate(st.date)} no hay brotación activa prevista en esta comarca. Prueba otra fecha o explora los rodales en modo Avanzado.`;
     }
     secDiv.innerHTML = `<div style='font-size:11.5px;color:#fbbf24;line-height:1.45'>${hint}</div>`;
     return;
@@ -1350,7 +1383,8 @@ async function refreshSummary() {
   data.top_sectors.forEach((sec, idx) => {
     const btn = document.createElement("button");
     btn.className = "sector-btn";
-    btn.innerHTML = `<span>#${idx + 1} · ${sec.elev_m} m (${sec.lat.toFixed(3)}, ${sec.lon.toFixed(3)})</span><strong>${sec.mean_suitability_pct}%</strong>`;
+    const pct = sec.point_suitability_pct !== undefined ? sec.point_suitability_pct : sec.mean_suitability_pct;
+    btn.innerHTML = `<span>#${idx + 1} · ${sec.elev_m} m (${sec.lat.toFixed(3)}, ${sec.lon.toFixed(3)})</span><strong>${pct}%</strong>`;
     btn.onclick = () => {
       map.flyTo({ center: [sec.lon, sec.lat], zoom: 13.5, pitch: is3D ? 62 : 0 });
       inspectCoords(sec.lon, sec.lat);
@@ -1402,6 +1436,11 @@ async function inspectCoords(lon, lat, opts = {}) {
       inspectCoords(d.pilot_center[0], d.pilot_center[1]);
     };
     return;
+  }
+
+  // Auto-switch active zone when the inspected/pinned point belongs to another study zone
+  if (d.zone_id && CAMERA_PRESETS[d.zone_id] && d.zone_id !== st.zone) {
+    syncActiveZone(d.zone_id, { showToast: true, zoneName: d.zone_name });
   }
 
   let legalClass = "badge-ok";
@@ -1497,10 +1536,50 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       ? "potencial de brotación hoy"
       : `potencial de brotación (${formatShortEsDate(st.date)})`;
 
+  const simpleLimitingMap = {
+    "Huésped vegetal": "no hay suficientes árboles compatibles (pinos, robles o castaños) en este punto",
+    "Altitud": "la altitud queda fuera de la cota habitual de esta especie",
+    "Cobertura dosel (FCC)": "el bosque es demasiado abierto o demasiado cerrado en este rodal",
+    "pH suelo": "el tipo de suelo no es el más favorable para el micelio",
+    "Humedad edáfica": "el suelo todavía está demasiado seco",
+    "Temperatura suelo": "la temperatura del suelo está fuera del rango óptimo",
+    "Lluvia antecedente (API)": "ha llovido poco durante las últimas 3 semanas",
+    "Choque térmico": "falta el contraste suave de lluvia previa y enfriamiento nocturno",
+  };
+  const simpleLimReason = simpleLimitingMap[limName] || "las condiciones meteorológicas recientes";
+  const pctVal = Number(d.scores.final_suitability_pct) || 0;
+  let simpleCardClass = "simple-guide-card studio-simple-only";
+  let simpleHeadline = "";
+  let simpleAdvice = "";
+  if (d.legal.zone_id === 0) {
+    simpleCardClass += " level-ban";
+    simpleHeadline = "Recolección prohibida en este punto";
+    simpleAdvice = "Este enclave pertenece a una zona protegida. Elige uno de los mejores sectores legales del panel izquierdo.";
+  } else if (pctVal >= 65) {
+    simpleHeadline = "Muy buenas condiciones para salir";
+    simpleAdvice = "El bosque y la humedad reciente acompañan la brotación. Comprueba el permiso de coto antes de acercarte.";
+  } else if (pctVal >= 35) {
+    simpleCardClass += " level-mid";
+    simpleHeadline = "Condiciones moderadas";
+    simpleAdvice = `Puede haber ejemplares aislados en zonas umbrías o más húmedas. Lo que más frena ahora es que ${simpleLimReason}.`;
+  } else {
+    simpleCardClass += " level-low";
+    simpleHeadline = "Probabilidad baja en esta fecha";
+    simpleAdvice = `Poco probable encontrar brotación aquí ahora mismo porque ${simpleLimReason}. Prueba otra fecha o los mejores sectores del panel.`;
+  }
+  const simpleRecHtml = `
+    <div class="${simpleCardClass}">
+      <strong>${simpleHeadline}</strong>
+      <div style="margin-top:4px">${simpleAdvice}</div>
+      <div class="simple-guide-meta">Bosque: <strong>${d.ecology.host_label}</strong> · Altitud: <strong>${Math.round(d.terrain.elevation_m)} m</strong></div>
+    </div>
+  `;
+
   body.innerHTML = `
     <div style="font-size:12px;color:#94a3b8">${d.species_name} · ${d.lat}, ${d.lon}</div>
     <div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px">${d.scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${scoreSubtitle}</span></div>
     ${boostHtml}
+    ${simpleRecHtml}
     <div class="pin-weight-row">
       <label for="pinWeightKg">Peso recogido (opcional)</label>
       <input id="pinWeightKg" type="number" min="0.1" max="50" step="0.1" placeholder="ej. 1.2" />
@@ -1517,19 +1596,19 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       <span>65% Alta</span>
       <span>100% Óptima</span>
     </div>
-    <div class="factor-row" style="margin-top:2px;font-size:12px;line-height:1.6">
+    <div class="factor-row studio-advanced-only" style="margin-top:2px;font-size:12px;line-height:1.6">
       <span class="factor-name">Hábitat estático<span class="info-tip" data-tip="${habTip}" aria-label="${habTip}">?</span>: <strong>${d.scores.static_habitat_pct}%</strong></span>
       <br/>
       <span class="factor-name">Fructificación dinámica<span class="info-tip" data-tip="${fruTip}" aria-label="${fruTip}">?</span>: <strong>${d.scores.dynamic_fruiting_pct}%</strong></span>
     </div>
-    <div class="limit-box">
+    <div class="limit-box studio-advanced-only">
       <strong>Factor limitante principal: ${limName}</strong>
       <span>${limDesc}</span>
     </div>
     <div class="badge ${legalClass}">${d.legal.label}</div>
     ${permitHtml}
 
-    <details class="tech-details" data-tech="terrain" ${openTechSections.has("terrain") ? "open" : ""}>
+    <details class="tech-details studio-advanced-only" data-tech="terrain" ${openTechSections.has("terrain") ? "open" : ""}>
       <summary>Relieve y Sol 3D</summary>
       <div class="tech-body">
         Altitud: <strong>${d.terrain.elevation_m} m</strong> · Pendiente: <strong>${d.terrain.slope_deg}°</strong> · Orientación: <strong>${d.terrain.aspect_deg}°</strong><br/>
@@ -1538,7 +1617,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       </div>
     </details>
 
-    <details class="tech-details" data-tech="ecology" ${openTechSections.has("ecology") ? "open" : ""}>
+    <details class="tech-details studio-advanced-only" data-tech="ecology" ${openTechSections.has("ecology") ? "open" : ""}>
       <summary>Ecología y Suelo</summary>
       <div class="tech-body">
         Vegetación: <strong>${d.ecology.host_label}</strong><br/>
@@ -1546,7 +1625,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       </div>
     </details>
 
-    <details class="tech-details" data-tech="microclimate" ${openTechSections.has("microclimate") ? "open" : ""}>
+    <details class="tech-details studio-advanced-only" data-tech="microclimate" ${openTechSections.has("microclimate") ? "open" : ""}>
       <summary>Microclima Downscaled (${d.weather_source})</summary>
       <div class="tech-body">
         Temp. suelo: <strong>${d.microclimate.soil_temp_c} °C</strong> · Humedad suelo: <strong>${d.microclimate.soil_moisture_m3m3} m³/m³</strong><br/>
@@ -1555,7 +1634,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       </div>
     </details>
 
-    <div class="section">
+    <div class="section studio-advanced-only">
       <strong>Desglose de Factores</strong>
       <div class="factor-legend">
         Cercanía al óptimo de la especie (100% = ideal):<br/>
@@ -1836,6 +1915,41 @@ function setPanelTab(tabName) {
 document.querySelectorAll("#panelTabs .panel-tab").forEach((btn) => {
   btn.addEventListener("click", () => setPanelTab(btn.dataset.tab));
 });
+
+const STUDIO_MODE_STORAGE_KEY = "boletaria_studio_mode_v1";
+function applyStudioMode(mode, opts = {}) {
+  const normalized = mode === "simple" ? "simple" : "advanced";
+  if (mapShellEl) {
+    mapShellEl.classList.toggle("studio-mode-simple", normalized === "simple");
+  }
+  document.querySelectorAll("#studioModeToggle .studio-mode-btn").forEach((btn) => {
+    const active = btn.dataset.studioMode === normalized;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  if (normalized === "simple") {
+    const repPane = document.getElementById("reportTabPane");
+    if (repPane && repPane.style.display !== "none") {
+      setPanelTab("explore");
+    }
+  }
+  if (opts.persist !== false) {
+    try {
+      localStorage.setItem(STUDIO_MODE_STORAGE_KEY, normalized);
+    } catch (_) {}
+  }
+}
+
+document.querySelectorAll("#studioModeToggle .studio-mode-btn").forEach((btn) => {
+  btn.addEventListener("click", () => applyStudioMode(btn.dataset.studioMode, { persist: true }));
+});
+
+try {
+  const savedStudioMode = localStorage.getItem(STUDIO_MODE_STORAGE_KEY);
+  applyStudioMode(savedStudioMode === "simple" ? "simple" : "advanced", { persist: false });
+} catch (_) {
+  applyStudioMode("advanced", { persist: false });
+}
 
 function getAuditDefaults() {
   const st = getState();

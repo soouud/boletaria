@@ -8,7 +8,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/landing_forest_scroll.css?v=1" />
   <script src="/static/header_auth.js?v=1" defer></script>
+  <script src="/static/landing_forest_scroll.js?v=1" defer></script>
   <style>
     :root {
       --bg: #FAF9F5;
@@ -574,6 +576,98 @@
         <h2>Inteligencia artificial aplicada al monte, sin ruido visual.</h2>
         <p>En lugar de un pronóstico genérico por comarca, <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, evalúa microclima, relieve y humedad en cada ladera y vaguada.</p>
       </div>
+
+      <!-- 3D SCROLLYTELLING FOREST SHOWCASE -->
+      <div class="forest-story-track" id="forestStoryTrack" aria-label="Recorrido interactivo 3D por el bosque de Boletaria">
+        <div class="forest-story-sticky">
+          <div class="forest-story-controls">
+            <div class="forest-step-pills" role="group" aria-label="Pasos del recorrido 3D">
+              <button type="button" class="forest-step-pill is-active" data-step="0" aria-pressed="true">
+                <span class="forest-pill-num">1</span>
+                <span class="forest-step-pill-label">Leer el bosque</span>
+              </button>
+              <button type="button" class="forest-step-pill" data-step="1" aria-pressed="false">
+                <span class="forest-pill-num">2</span>
+                <span class="forest-step-pill-label">Comparar dos zonas</span>
+              </button>
+              <button type="button" class="forest-step-pill" data-step="2" aria-pressed="false">
+                <span class="forest-pill-num">3</span>
+                <span class="forest-step-pill-label">El rincón con boletus</span>
+              </button>
+            </div>
+            <div class="forest-scroll-hint" aria-hidden="true">
+              <span>Desliza para explorar</span>
+              <div class="forest-progress-rail">
+                <div class="forest-progress-fill" id="forestProgressFill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="forest-stage">
+            <div class="forest-canvas-wrap">
+              <canvas class="forest-canvas" id="forestStoryCanvas" role="img" aria-label="Diorama 3D interactivo de un bosque de montaña que compara dos laderas y revela un boletus en el suelo de musgo"></canvas>
+
+              <div class="forest-stage-badge">
+                <span class="forest-stage-dot" aria-hidden="true"></span>
+                <span id="forestStageBadgeText">Vista general · Relieve y bosque 3D</span>
+              </div>
+
+              <!-- Step 3 Discovery Pill -->
+              <div class="forest-boletus-badge" id="forestBoletusBadge">
+                <div class="forest-boletus-badge-eyebrow">Zona A · Punto ganador</div>
+                <h4 class="forest-boletus-badge-title">Boletus edulis</h4>
+                <p class="forest-boletus-badge-meta">Pinar fresco · Musgo húmedo · Índice Boletáculo&reg; <strong>87/100</strong></p>
+              </div>
+            </div>
+
+            <!-- Step 2 Twin 5-Axis Star Graphs -->
+            <div class="forest-radar-panel" id="forestRadarPanel" aria-label="Comparativa de cinco factores entre dos zonas del bosque">
+              <div class="forest-radar-grid">
+                <article class="forest-spot-card forest-spot-card--win">
+                  <div class="forest-spot-head">
+                    <div>
+                      <div class="forest-spot-tag">Zona A · Pinar umbrío</div>
+                      <h4 class="forest-spot-name">Ladera Norte</h4>
+                    </div>
+                    <div class="forest-spot-score" aria-label="Puntuación Boletáculo 87 sobre 100">
+                      <strong>87</strong>
+                      <span>Boletáculo&reg;</span>
+                    </div>
+                  </div>
+                  <svg class="forest-radar-svg" id="forestRadarNorth" viewBox="0 0 200 192" role="img" aria-label="Gráfico de estrella de la Ladera Norte: Lluvia 88, Humedad 92, Temperatura 84, Orientación 90, Hábitat 86"></svg>
+                  <p class="forest-spot-verdict"><strong>Muy favorable.</strong> Suelo fresco bajo pinar y humedad estable tras la lluvia.</p>
+                </article>
+
+                <article class="forest-spot-card forest-spot-card--dry">
+                  <div class="forest-spot-head">
+                    <div>
+                      <div class="forest-spot-tag">Zona B · Solana expuesta</div>
+                      <h4 class="forest-spot-name">Ladera Sur</h4>
+                    </div>
+                    <div class="forest-spot-score" aria-label="Puntuación Boletáculo 34 sobre 100">
+                      <strong>34</strong>
+                      <span>Boletáculo&reg;</span>
+                    </div>
+                  </div>
+                  <svg class="forest-radar-svg" id="forestRadarSouth" viewBox="0 0 200 192" role="img" aria-label="Gráfico de estrella de la Ladera Sur: Lluvia 52, Humedad 28, Temperatura 36, Orientación 22, Hábitat 48"></svg>
+                  <p class="forest-spot-verdict"><strong>Poco favorable.</strong> Demasiado sol directo; el mantillo se seca rápido.</p>
+                </article>
+              </div>
+            </div>
+
+            <!-- Narrative Caption Card -->
+            <div class="forest-caption-wrap">
+              <div class="forest-caption-card">
+                <div class="forest-caption-kicker" id="forestCaptionKicker">Paso 01 · Lectura del monte</div>
+                <h3 id="forestCaptionTitle">Primero observamos el bosque entero</h3>
+                <p id="forestCaptionBody">Cada ladera recibe una cantidad distinta de sol, viento y lluvia. Nuestra inteligencia artificial analiza el relieve y el tipo de arbolado para entender cómo respira el monte en cada rincón.</p>
+                <a class="forest-caption-cta" id="forestCaptionCta" href="/mapa">Explorar Boletaria Studio &rarr;</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="pillars">
         <div class="pillar-card">
           <svg class="pillar-icon" viewBox="0 0 44 44" fill="none">

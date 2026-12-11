@@ -94,6 +94,10 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"auditSection" in r_mapa.data
     assert b"toggleAuditBtn" in r_mapa.data
     assert b"generateAuditPdfBtn" in r_mapa.data
+    assert b"studioModeToggle" in r_mapa.data
+    assert b"studio-mode-simple" in r_mapa.data
+    assert b"topSectorsTitle" in r_mapa.data
+    assert b"topSectorsSubtitle" in r_mapa.data
 
     r_cotos = client.get("/api/cotos")
     assert r_cotos.status_code == 200
@@ -293,11 +297,20 @@ def test_flask_api_and_tiles(tmp_path):
         assert r_pdf.status_code == 200
         assert r_pdf.data[:4] == b"%PDF"
 
-    r_sum = client.get("/api/summary?species=pinophilus&scenario=autumn_bloom")
+    r_sum = client.get("/api/summary?species=pinophilus&scenario=autumn_bloom&date=2026-10-18")
     assert r_sum.status_code == 200
     sum_json = r_sum.get_json()
     assert sum_json["species"] == "pinophilus"
     assert sum_json["stats"]["max_suitability_pct"] > 0.0
+    for sec in sum_json.get("top_sectors", []):
+        assert "point_suitability_pct" in sec
+        r_sec_insp = client.get(
+            f"/api/inspect?lon={sec['lon']}&lat={sec['lat']}&species=pinophilus&scenario=autumn_bloom&date=2026-10-18"
+        )
+        assert r_sec_insp.status_code == 200
+        sec_insp = r_sec_insp.get_json()
+        assert sec_insp["in_bounds"] is True
+        assert sec["point_suitability_pct"] == sec_insp["scores"]["final_suitability_pct"]
 
     r_insp = client.get("/api/inspect?lon=-3.83&lat=40.86&species=edulis&hour=14.0")
     assert r_insp.status_code == 200

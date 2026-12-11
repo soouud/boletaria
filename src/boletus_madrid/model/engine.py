@@ -922,17 +922,33 @@ class BoletusEngine:
                     continue
                 score = float(np.mean(block_s[valid]))
                 if score > 0.35:
-                    rc = r0 + step // 2
-                    cc = c0 + step // 2
+                    # Pick the legal pixel inside the 500m block whose suitability is closest
+                    # to the block mean (tie-breaking toward block center) so clicking the
+                    # sector inspects a representative legal pixel with an exact matching score.
+                    valid_idx = np.argwhere(valid)
+                    center_off = step / 2.0
+                    diffs = np.abs(block_s[valid_idx[:, 0], valid_idx[:, 1]] - score)
+                    dists = np.hypot(valid_idx[:, 0] - center_off, valid_idx[:, 1] - center_off)
+                    best_i = int(np.argmin(diffs + 1e-4 * dists))
+                    rc = int(r0 + valid_idx[best_i, 0])
+                    cc = int(c0 + valid_idx[best_i, 1])
                     x, y = self.grid.rowcol_to_xy(np.array([rc]), np.array([cc]))
-                    lon, lat = utm30n_to_wgs84(x[0], y[0])
+                    lon_raw, lat_raw = utm30n_to_wgs84(x[0], y[0])
+                    lon_out = round(float(lon_raw), 5)
+                    lat_out = round(float(lat_raw), 5)
+                    x_chk, y_chk = wgs84_to_utm30n(lon_out, lat_out)
+                    rf_chk, cf_chk = self.grid.xy_to_rowcol(float(x_chk), float(y_chk))
+                    r_chk = int(np.clip(np.rint(rf_chk), 0, self.grid.height - 1))
+                    c_chk = int(np.clip(np.rint(cf_chk), 0, self.grid.width - 1))
+                    point_pct = round(float(suit[r_chk, c_chk]) * 100.0, 1)
                     sectors.append({
-                        "lon": round(float(lon), 4),
-                        "lat": round(float(lat), 4),
+                        "lon": lon_out,
+                        "lat": lat_out,
                         "mean_suitability_pct": round(score * 100.0, 1),
-                        "elev_m": round(float(self.static["dem"][rc, cc]), 0),
+                        "point_suitability_pct": point_pct,
+                        "elev_m": round(float(self.static["dem"][r_chk, c_chk]), 0),
                     })
-        sectors.sort(key=lambda s: s["mean_suitability_pct"], reverse=True)
+        sectors.sort(key=lambda s: (s["point_suitability_pct"], s["mean_suitability_pct"]), reverse=True)
 
         return {
             "pilot_name": self.cfg.name,

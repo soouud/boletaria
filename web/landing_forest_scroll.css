@@ -1,0 +1,541 @@
+/* ==========================================================================
+   Boletaria — 3D Forest Scrollytelling Showcase
+   Matches landing.html editorial palette, Newsreader + Inter typography.
+   ========================================================================== */
+
+.forest-story-track {
+  position: relative;
+  min-height: 295vh;
+  margin: 28px 0 42px;
+}
+
+.forest-story-sticky {
+  position: sticky;
+  top: 78px;
+  height: min(78vh, 660px);
+  min-height: 500px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Top bar: step pills + subtle progress indicator */
+.forest-story-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.forest-step-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-warm);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px;
+}
+
+.forest-step-pill {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-soft);
+  font-family: "Inter", sans-serif;
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  white-space: nowrap;
+}
+
+.forest-step-pill:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.forest-step-pill.is-active {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 2px 8px rgba(25, 25, 24, 0.06);
+}
+
+.forest-pill-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(59, 91, 70, 0.12);
+  color: var(--moss);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.forest-step-pill.is-active .forest-pill-num {
+  background: var(--accent);
+  color: #FAF9F5;
+}
+
+.forest-scroll-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.forest-progress-rail {
+  width: 96px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.forest-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--moss), var(--accent));
+  transition: width 0.08s linear;
+}
+
+/* Main 3D Stage Frame */
+.forest-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, #F6F2E8 0%, #EAE4D5 55%, #DCE2D5 100%);
+  overflow: hidden;
+  box-shadow: 0 14px 36px rgba(25, 25, 24, 0.06);
+}
+
+.forest-canvas-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+.forest-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Subtle editorial corner badge */
+.forest-stage-badge {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(250, 249, 245, 0.86);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(229, 225, 214, 0.9);
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--text-soft);
+  pointer-events: none;
+}
+
+.forest-stage-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--moss);
+  box-shadow: 0 0 0 3px rgba(59, 91, 70, 0.18);
+}
+
+/* Narrative Caption Card (bottom-left on desktop) */
+.forest-caption-wrap {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  z-index: 6;
+  width: min(390px, calc(100% - 36px));
+  pointer-events: auto;
+}
+
+.forest-caption-card {
+  background: rgba(250, 249, 245, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(229, 225, 214, 0.95);
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 10px 28px rgba(25, 25, 24, 0.08);
+  transition: transform 0.28s ease, opacity 0.28s ease;
+}
+
+.forest-caption-kicker {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.forest-caption-card h3 {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+  margin: 0 0 8px 0;
+  color: var(--text);
+}
+
+.forest-caption-card p {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-soft);
+  margin: 0;
+}
+
+.forest-caption-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent);
+  text-decoration: none;
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+  transition: opacity 0.25s ease, max-height 0.25s ease;
+}
+
+.forest-caption-cta.is-visible {
+  opacity: 1;
+  max-height: 32px;
+  pointer-events: auto;
+}
+
+.forest-caption-cta:hover {
+  text-decoration: underline;
+}
+
+/* Step 2: Twin 5-Axis Star Graph Comparison Panel (right side on desktop) */
+.forest-radar-panel {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  bottom: 18px;
+  z-index: 5;
+  width: min(470px, calc(100% - 430px));
+  min-width: 390px;
+  display: flex;
+  align-items: flex-end;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(18px) scale(0.98);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.forest-radar-panel.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.forest-radar-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.forest-spot-card {
+  background: rgba(255, 255, 255, 0.93);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 12px 11px;
+  box-shadow: 0 10px 26px rgba(25, 25, 24, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.forest-spot-card--win {
+  border-color: rgba(59, 91, 70, 0.45);
+  box-shadow: 0 10px 28px rgba(59, 91, 70, 0.13);
+}
+
+.forest-spot-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.forest-spot-tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-weight: 600;
+  color: var(--moss);
+  margin-bottom: 2px;
+}
+
+.forest-spot-card--dry .forest-spot-tag {
+  color: var(--muted);
+}
+
+.forest-spot-name {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: var(--text);
+  margin: 0;
+}
+
+.forest-spot-score {
+  flex-shrink: 0;
+  text-align: right;
+  padding: 3px 8px;
+  border-radius: 9px;
+  background: rgba(59, 91, 70, 0.11);
+  color: var(--moss);
+}
+
+.forest-spot-card--dry .forest-spot-score {
+  background: rgba(122, 118, 110, 0.12);
+  color: var(--text-soft);
+}
+
+.forest-spot-score strong {
+  display: block;
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 19px;
+  line-height: 1;
+  font-weight: 600;
+}
+
+.forest-spot-score span {
+  display: block;
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  opacity: 0.85;
+  margin-top: 1px;
+}
+
+.forest-radar-svg {
+  width: 100%;
+  height: auto;
+  max-height: 158px;
+  display: block;
+  overflow: visible;
+}
+
+.forest-spot-verdict {
+  font-size: 11.5px;
+  line-height: 1.38;
+  color: var(--text-soft);
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+  margin: 0;
+}
+
+.forest-spot-verdict strong {
+  color: var(--moss);
+  font-weight: 600;
+}
+
+.forest-spot-card--dry .forest-spot-verdict strong {
+  color: var(--accent);
+}
+
+/* Step 3: Finding Pill (top-right during mushroom reveal) */
+.forest-boletus-badge {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 5;
+  background: rgba(250, 249, 245, 0.92);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(59, 91, 70, 0.38);
+  border-radius: 14px;
+  padding: 12px 15px;
+  max-width: 245px;
+  box-shadow: 0 10px 24px rgba(25, 25, 24, 0.08);
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.forest-boletus-badge.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.forest-boletus-badge-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  font-weight: 600;
+  color: var(--moss);
+  margin-bottom: 3px;
+}
+
+.forest-boletus-badge-title {
+  font-family: "Newsreader", Georgia, serif;
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 500;
+  color: var(--text);
+  margin: 0 0 4px 0;
+}
+
+.forest-boletus-badge-meta {
+  font-size: 11.5px;
+  color: var(--text-soft);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Mobile & Tablet Responsive Layout */
+@media (max-width: 980px) {
+  .forest-radar-panel {
+    width: min(420px, calc(100% - 340px));
+    min-width: 330px;
+  }
+  .forest-caption-wrap {
+    width: min(310px, calc(100% - 36px));
+  }
+}
+
+@media (max-width: 920px) {
+  .forest-story-track {
+    min-height: auto;
+    margin: 22px 0 32px;
+  }
+
+  .forest-story-sticky {
+    position: static;
+    height: auto;
+    min-height: 0;
+    gap: 12px;
+  }
+
+  .forest-scroll-hint {
+    display: none;
+  }
+
+  .forest-step-pills {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .forest-step-pill {
+    justify-content: center;
+    padding: 8px 8px;
+    font-size: 12px;
+  }
+
+  .forest-stage {
+    height: auto;
+    flex: none;
+    overflow: visible;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .forest-canvas-wrap {
+    position: relative;
+    inset: auto;
+    height: 340px;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    background: linear-gradient(180deg, #F6F2E8 0%, #EAE4D5 55%, #DCE2D5 100%);
+    overflow: hidden;
+    box-shadow: 0 10px 26px rgba(25, 25, 24, 0.06);
+  }
+
+  .forest-caption-wrap {
+    position: static;
+    width: 100%;
+    margin-top: 2px;
+  }
+
+  .forest-caption-card {
+    background: var(--surface);
+    box-shadow: none;
+    padding: 16px 18px;
+  }
+
+  .forest-radar-panel {
+    position: static;
+    width: 100%;
+    min-width: 0;
+    display: none;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .forest-radar-panel.is-visible {
+    display: block;
+  }
+
+  .forest-boletus-badge {
+    top: 12px;
+    right: 12px;
+    padding: 9px 12px;
+    max-width: 190px;
+  }
+}
+
+@media (max-width: 560px) {
+  .forest-canvas-wrap {
+    height: 280px;
+  }
+
+  .forest-step-pill-label {
+    display: none;
+  }
+
+  .forest-radar-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .forest-radar-svg {
+    max-height: 175px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .forest-caption-card,
+  .forest-radar-panel,
+  .forest-boletus-badge,
+  .forest-progress-fill {
+    transition: none !important;
+  }
+}
