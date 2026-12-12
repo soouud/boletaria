@@ -1850,7 +1850,16 @@ document.getElementById("toggle3d").addEventListener("click", () => {
   }
 });
 
-const TOUR_STORAGE_KEY = "boletaria_tour_dont_show_v3";
+const TOUR_STORAGE_PREFIX = "boletaria_tour_dont_show_v4:";
+
+function getTourStorageKey() {
+  const user = accountState && accountState.user ? accountState.user : null;
+  const uid = (user && (user.email || user.id || user.name))
+    ? String(user.email || user.id || user.name).trim().toLowerCase()
+    : "guest";
+  return `${TOUR_STORAGE_PREFIX}${uid}`;
+}
+
 const AUDIT_MONTH_LABELS = [
   "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
@@ -1867,7 +1876,7 @@ function openTourPopup() {
   const chk = document.getElementById("tourDontShowCheck");
   if (chk) {
     try {
-      chk.checked = localStorage.getItem(TOUR_STORAGE_KEY) === "1";
+      chk.checked = localStorage.getItem(getTourStorageKey()) === "1";
     } catch (_) {
       chk.checked = false;
     }
@@ -1879,18 +1888,19 @@ function closeTourPopup() {
   const pop = document.getElementById("tourPopup");
   if (pop) pop.style.display = "none";
   const chk = document.getElementById("tourDontShowCheck");
+  const key = getTourStorageKey();
   try {
     if (chk && chk.checked) {
-      localStorage.setItem(TOUR_STORAGE_KEY, "1");
+      localStorage.setItem(key, "1");
     } else {
-      localStorage.removeItem(TOUR_STORAGE_KEY);
+      localStorage.removeItem(key);
     }
   } catch (_) {}
 }
 
 function maybeAutoOpenTour() {
   try {
-    if (localStorage.getItem(TOUR_STORAGE_KEY) !== "1") {
+    if (localStorage.getItem(getTourStorageKey()) !== "1") {
       openTourPopup();
     }
   } catch (_) {
@@ -2597,6 +2607,9 @@ document.getElementById("studioAuthForm")?.addEventListener("submit", async (ev)
       setGateError(data.error || "No se pudo iniciar sesión. Revisa tus datos.");
       return;
     }
+    if (gateAuthMode === "register") {
+      tourPromptedAfterSignIn = false;
+    }
     applyAccountState(data, { triggerTourIfReady: true });
     showNotice(`Bienvenido a Boletaria Studio Beta v0, ${data.user.name}.`, true);
   } catch (_) {
@@ -2620,6 +2633,9 @@ document.getElementById("gateDemoBtn")?.addEventListener("click", async () => {
     if (!resp.ok) {
       setGateError(data.error || "No se pudo activar la cuenta Beta demo.");
       return;
+    }
+    if (gateAuthMode === "register") {
+      tourPromptedAfterSignIn = false;
     }
     applyAccountState(data, { triggerTourIfReady: true });
     showNotice("Acceso activado con cuenta Beta demo.", true);
