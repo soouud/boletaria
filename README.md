@@ -18,6 +18,8 @@ Plataforma de inteligencia artificial híbrida que combina modelización geoespa
 - `src/boletus_madrid/api/`: Servidor REST y de teselas Flask.
 - `web/`: Visor 3D interactivo basado en MapLibre GL JS.
 - `scripts/`: Herramientas CLI para construir capas piloto, descargar datos reales online y lanzar el servidor.
+- `docs/knowledge/`: Base de conocimiento persistente de Boletaria (Diseño/Figma, Cotos/Licencias, Recolector+, Móvil, IA/IP/Sentinel-2/CV y Economía). Ver [`docs/knowledge/README.md`](docs/knowledge/README.md) y [`AGENTS.md`](AGENTS.md).
+- `data/cotos_registry/`: Registro JSON estructurado y extensible de cotos y licencias micológicas de España.
 
 ## Inicio Rápido
 
