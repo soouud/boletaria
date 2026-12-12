@@ -92,6 +92,10 @@ def create_app(
     def ayuda_modelo():
         return send_from_directory(str(web_dir), "ayuda_modelo.html")
 
+    @app.route("/ayuda/boletaculo-privado", methods=["GET"])
+    def ayuda_privado():
+        return send_from_directory(str(web_dir), "ayuda_privado.html")
+
     @app.route("/negocio", methods=["GET"])
     def negocio():
         return send_from_directory(str(web_dir), "negocio.html")

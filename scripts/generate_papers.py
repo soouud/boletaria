@@ -4,7 +4,7 @@
 Author: Boletaria research group · 2026
 Outputs:
   1. web/docs/boletaria_paper_short.pdf (11 pages — didactic visual dossier, zero equations, open timeline)
-  2. web/docs/boletaria_paper_long.pdf  (28 pages — full scientific & mathematical paper with rich section intros)
+  2. web/docs/boletaria_paper_long.pdf  (31 pages — full scientific & mathematical paper with rich section intros)
 
 Optional visual QA previews at 150 DPI:
   --preview-dir <dir> creates <dir>/paper_short_qa/page_*.png and <dir>/paper_long_qa/page_*.png
@@ -40,7 +40,7 @@ from boletus_madrid.geo.io import load_raster_stack
 AUTHOR_OFFICIAL = "Boletaria research group"
 YEAR_OFFICIAL = "2026"
 SHORT_TOTAL_PAGES = 11
-LONG_TOTAL_PAGES = 29
+LONG_TOTAL_PAGES = 31
 
 BG = "#FAF9F5"
 WARM = "#F3EFE5"
@@ -225,6 +225,9 @@ def load_verified_data() -> Dict[str, object]:
         "benchmarks": DATA_DIR / "validation" / "model_benchmarks.json",
         "v04_studies": DATA_DIR / "validation" / "boletaculo_v04_studies.json",
         "v05_uncertainty": DATA_DIR / "validation" / "boletaculo_v05_uncertainty.json",
+        "vision_report": DATA_DIR / "validation" / "boletaculo_vision_v1_report.json",
+        "vision_bench": DATA_DIR / "validation" / "boletaculo_vision_benchmark.json",
+        "cv_bench": DATA_DIR / "validation" / "fungitastic_cv_benchmark.json",
         "integrity": DATA_DIR / "validation" / "integrity_and_crowding_study.json",
         "morcuera_demo": DATA_DIR / "validation" / "morcuera_classifier_demo.json",
         "pdata": DATA_DIR / "validation" / "paper_plot_data.npz",
@@ -241,6 +244,9 @@ def load_verified_data() -> Dict[str, object]:
     benchmarks = json.loads(required["benchmarks"].read_text(encoding="utf-8"))
     v04_studies = json.loads(required["v04_studies"].read_text(encoding="utf-8"))
     v05_uncertainty = json.loads(required["v05_uncertainty"].read_text(encoding="utf-8"))
+    vision_report = json.loads(required["vision_report"].read_text(encoding="utf-8"))
+    vision_bench = json.loads(required["vision_bench"].read_text(encoding="utf-8"))
+    cv_bench = json.loads(required["cv_bench"].read_text(encoding="utf-8"))
     integrity = json.loads(required["integrity"].read_text(encoding="utf-8"))
     morcuera_demo = json.loads(required["morcuera_demo"].read_text(encoding="utf-8"))
     pdata = np.load(required["pdata"], allow_pickle=True)
@@ -253,6 +259,9 @@ def load_verified_data() -> Dict[str, object]:
         "benchmarks": benchmarks,
         "v04_studies": v04_studies,
         "v05_uncertainty": v05_uncertainty,
+        "vision_report": vision_report,
+        "vision_bench": vision_bench,
+        "cv_bench": cv_bench,
         "integrity": integrity,
         "morcuera_demo": morcuera_demo,
         "pdata": pdata,
@@ -290,7 +299,7 @@ def draw_running_chrome(ax, page_num: int, total_pages: int, section_label: str)
 
     ax.plot([0.068, 0.932], [0.056, 0.056], color=RULE, linewidth=0.6)
     ax.text(
-        0.068, 0.043, f"{AUTHOR_OFFICIAL} · {YEAR_OFFICIAL} · Cartografía micológica 3D · EPSG:25830",
+        0.068, 0.043, f"{AUTHOR_OFFICIAL} · {YEAR_OFFICIAL}",
         fontfamily=_sans_family(), fontsize=6.9, color=MUTED, va="center",
     )
     ax.text(
@@ -1406,6 +1415,309 @@ def plot_federated_privacy_curve(fig, rect, data: Dict[str, object], title: str 
     return ax
 
 
+def draw_vision_architecture_diagram(fig, rect, title: str = "A. Arquitectura dual anti-olvido de Boletáculo® Vision v1.0"):
+    """Draw a clean vector schematic of ConvNeXt-Base + dual-l2sp + IberianAdapterHead + Safety Gate."""
+    ax = fig.add_axes(rect, facecolor=BG)
+    ax.set_xlim(0, 1)
+    ax.set_ylim(0, 1)
+    ax.axis("off")
+    ax.text(0.0, 0.99, title, fontfamily=_serif_family(), fontsize=7.9, color=INK, va="top")
+
+    def _box(x0, y0, bw, bh, lbl, sub, fc=CARD, ec=BORDER, tc=INK, sc=MUTED):
+        p = FancyBboxPatch((x0, y0), bw, bh, boxstyle="round,pad=0.008,rounding_size=0.018", facecolor=fc, edgecolor=ec, lw=0.95)
+        ax.add_patch(p)
+        ax.text(x0 + bw * 0.5, y0 + bh * 0.64, lbl, fontfamily=_sans_family("bold"), fontsize=5.6, fontweight="bold", color=tc, ha="center", va="center")
+        if sub:
+            ax.text(x0 + bw * 0.5, y0 + bh * 0.28, sub, fontfamily=_sans_family(), fontsize=4.8, color=sc, ha="center", va="center")
+
+    def _arr(x1, y1, x2, y2, col=TERRACOTTA):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="-|>", color=col, lw=1.1, shrinkA=1, shrinkB=1))
+
+    # Trunk flow: Input -> Stem+S0..S2 -> Stage 3 -> GAP 1024-D
+    _box(0.01, 0.36, 0.16, 0.28, "Foto 224×224", "iNat Iberia/Med\n+ Cámara móvil", fc=WARM, ec=BORDER)
+    _arr(0.178, 0.50, 0.222, 0.50, INK)
+    _box(0.225, 0.34, 0.20, 0.32, "Stem + Stages 0–2", "ConvNeXt-Base\n(Congelados)", fc="#EEF2EF", ec=MOSS, tc=MOSS)
+    _arr(0.433, 0.50, 0.475, 0.50, MOSS)
+    _box(0.478, 0.34, 0.18, 0.32, "Stage 3 (L2-SP)", "Fine-tuning suave\nλ = 0,01 · 1024-D", fc="#FDF3EE", ec=TERRACOTTA, tc=TERRACOTTA)
+
+    # Branch up: Teacher/Student 2829 Head (KL retention)
+    _arr(0.665, 0.59, 0.708, 0.75, OCEAN)
+    _box(0.710, 0.64, 0.28, 0.25, "Cabezal Base 2.829 (KL)", "Distilación α = 0,35 vs. Teacher\nPreserva taxonomía general", fc="#EDF3F7", ec=OCEAN, tc=OCEAN)
+
+    # Branch down: IberianAdapterHead (MC Dropout + Temp Scaling + 5x Loss + Gate)
+    _arr(0.665, 0.41, 0.708, 0.25, CRIMSON)
+    _box(0.710, 0.10, 0.28, 0.44, "IberianAdapterHead (11 clases)", "LN -> 256 -> GELU -> MC Dropout(T=20)\nTemp. Scaling (T=0,914) + CE 5×\n-> Puerta Seguridad post-hoc", fc="#FCF1EF", ec=CRIMSON, tc=CRIMSON, sc=SOFT)
+    return ax
+
+
+def plot_iberian_boletus_field_plate(fig, rect, data: Dict[str, object], title: str = "B. Lámina taxonómica real ibérica (ejemplares verificados)"):
+    """Render a 2x4 botanical grid of real Iberian Boletus & dangerous lookalikes."""
+    ax_outer = fig.add_axes(rect, facecolor=BG)
+    ax_outer.axis("off")
+    ax_outer.text(0.0, 0.99, title, fontfamily=_serif_family(), fontsize=7.9, color=INK, va="top")
+
+    vr = data["vision_bench"]["models_on_test_n586"]["boletaculo_vision_dual_l2sp"]
+    per_cls = {r["slug"]: r for r in vr["per_class"]}
+    samples_dir = DATA_DIR / "validation" / "cv_species_samples"
+
+    plate_specs = [
+        ("boletus_aereus", "B. aereus", "Comestible", MOSS, "sample_01.jpg"),
+        ("boletus_edulis", "B. edulis", "Comestible", MOSS, "sample_03.jpg"),
+        ("boletus_pinophilus", "B. pinophilus", "Comestible", MOSS, "sample_03.jpg"),
+        ("boletus_reticulatus", "B. reticulatus", "Comestible", MOSS, "sample_04.jpg"),
+        ("rubroboletus_satanas", "R. satanas", "Tóxica", CRIMSON, "sample_01.jpg"),
+        ("caloboletus_calopus", "C. calopus", "Amarga", CRIMSON, "sample_01.jpg"),
+        ("tylopilus_felleus", "T. felleus", "Amarga", CRIMSON, "sample_01.jpg"),
+        ("suillellus_luridus", "S. luridus", "Precaución", OCHRE, "sample_01.jpg"),
+    ]
+
+    x0, y0, w_tot, h_tot = rect
+    cols, rows = 4, 2
+    gx, gy = 0.011, 0.014
+    pw = (w_tot - (cols - 1) * gx) / cols
+    ph = (h_tot - 0.052 - gy) / rows
+
+    for idx_s, (slug, short_n, cat_lbl, bcol, fname) in enumerate(plate_specs):
+        ri = idx_s // cols
+        ci = idx_s % cols
+        px = x0 + ci * (pw + gx)
+        py = y0 + (1 - ri) * (ph + gy)
+        # Small inset image axes
+        img_h = ph * 0.68
+        img_ax = fig.add_axes([px, py + ph - img_h, pw, img_h], facecolor=WARM)
+        fpath = samples_dir / slug / fname
+        if fpath.exists():
+            with Image.open(fpath) as raw:
+                rgb = raw.convert("RGB")
+                s = min(rgb.width, rgb.height)
+                left = (rgb.width - s) // 2
+                top = (rgb.height - s) // 2
+                sq = rgb.crop((left, top, left + s, top + s)).resize((180, 180), Image.BILINEAR)
+            img_ax.imshow(np.asarray(sq))
+        img_ax.set_xticks([])
+        img_ax.set_yticks([])
+        for sp_ax in img_ax.spines.values():
+            sp_ax.set_edgecolor(bcol)
+            sp_ax.set_linewidth(1.1)
+
+        # Caption box directly below each photo on ax_outer coords
+        m_cls = per_cls.get(slug, {})
+        rec_v = m_cls.get("recall_pct", 0.0)
+        f1_v = m_cls.get("f1_pct", 0.0)
+        rel_x = (px + pw * 0.5 - x0) / w_tot
+        rel_y_top = (py + ph - img_h - 0.004 - y0) / h_tot
+        ax_outer.text(rel_x, rel_y_top, short_n, fontfamily=_serif_family("bold", "italic"), fontstyle="italic", fontsize=5.6, fontweight="bold", color=INK, ha="center", va="top")
+        ax_outer.text(rel_x, rel_y_top - 0.055, f"{cat_lbl} · Rec {fmt_es(rec_v, 0)}% · F1 {fmt_es(f1_v, 1)}%", fontfamily=_sans_family("bold"), fontsize=4.4, fontweight="bold", color=bcol, ha="center", va="top")
+    return ax_outer
+
+
+def plot_vision_multimodel_benchmark(fig, rect_acc, rect_safe, data: Dict[str, object]):
+    """Plot 8-model benchmark on exact n=586 blind test: Top-1/Macro-F1/B. aereus & Safety rejection."""
+    ms = data["vision_bench"]["models_on_test_n586"]
+    order = [
+        ("classical_hsv_sobel_logreg", "HSV+Sobel clásico"),
+        ("zero_shot_fungitastic_2829", "Zero-Shot Base (2.829)"),
+        ("cosine_prototype_1024d", "Prototipo coseno 1024-D"),
+        ("l2_linear_probe_1024d", "Linear Probe L2"),
+        ("mlp_uniform_ce_1x", "MLP CE 1× (ablación)"),
+        ("boletaculo_vision_head_only", "Vision head-only (5×)"),
+        ("boletaculo_vision_dual_l2sp", "Vision dual-l2sp"),
+        ("boletaculo_vision_dual_l2sp_safety_gate", "dual-l2sp + Puerta τ"),
+    ]
+    labels = [lbl for _, lbl in order]
+    top1 = [ms[k]["top1_acc_pct"] for k, _ in order]
+    mf1 = [ms[k]["macro_f1_pct"] for k, _ in order]
+    bae = [ms[k]["boletus_aereus_top1_pct"] for k, _ in order]
+    rej = [ms[k]["toxic_rejection_pct"] for k, _ in order]
+    fes = [ms[k]["toxic_false_edible_count"] for k, _ in order]
+
+    y = np.arange(len(order))
+    h = 0.25
+    ax1 = fig.add_axes(rect_acc, facecolor=BG)
+    ax1.barh(y + h, top1, height=h, color=MOSS, alpha=0.92, label="Top-1 Global (%)")
+    ax1.barh(y, mf1, height=h, color=OCEAN, alpha=0.88, label="Macro-F1 (%)")
+    ax1.barh(y - h, bae, height=h, color=TERRACOTTA, alpha=0.94, label="Recall B. aereus (%)")
+
+    for yi, t1, ba in zip(y, top1, bae):
+        ax1.text(t1 + 1.2, yi + h, f"{fmt_es(t1, 1)}%", va="center", fontfamily=_sans_family("bold"), fontsize=4.8, fontweight="bold", color=MOSS)
+        ax1.text(ba + 1.2, yi - h, f"{fmt_es(ba, 1)}%", va="center", fontfamily=_sans_family("bold"), fontsize=4.8, fontweight="bold", color=TERRACOTTA)
+
+    ax1.set_yticks(y)
+    ax1.set_yticklabels(labels, fontfamily=_sans_family("bold"), fontsize=5.35, color=INK)
+    ax1.set_xlim(0, 108)
+    ax1.set_xlabel("Tasa en test ciego n = 586 (%)", fontfamily=_sans_family(), fontsize=6.0, color=MUTED)
+    ax1.set_title("A. Precisión global, Macro-F1 y rescate B. aereus", fontfamily=_serif_family(), fontsize=7.6, color=INK, loc="left", pad=5)
+    ax1.tick_params(labelsize=5.5, colors=MUTED)
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+    ax1.grid(axis="x", color=BORDER, ls="--", lw=0.5, alpha=0.7)
+    ax1.legend(frameon=True, facecolor=CARD, edgecolor=BORDER, fontsize=4.7, loc="lower right")
+
+    ax2 = fig.add_axes(rect_safe, facecolor=BG)
+    cols_r = [CRIMSON if fe >= 5 else (OCHRE if fe >= 3 else MOSS) for fe in fes]
+    ax2.barh(y, rej, height=0.56, color=cols_r, alpha=0.90)
+    for yi, rj, fe in zip(y, rej, fes):
+        ax2.text(min(99.6, rj) + 0.6, yi, f"{fmt_es(rj, 1)}% ({fe} FE)", va="center", fontfamily=_sans_family("bold"), fontsize=4.9, fontweight="bold", color=INK)
+    ax2.axvline(100.0, color=MOSS, ls="--", lw=0.8, alpha=0.6)
+    ax2.set_yticks(y)
+    ax2.set_yticklabels([""] * len(order))
+    ax2.set_xlim(50, 114)
+    ax2.set_xlabel("Rechazo especies peligrosas/amargas (% · FE = falsos comest.)", fontfamily=_sans_family(), fontsize=5.8, color=MUTED)
+    ax2.set_title("B. Seguridad alimentaria (n = 178 peligrosas)", fontfamily=_serif_family(), fontsize=7.6, color=INK, loc="left", pad=5)
+    ax2.tick_params(labelsize=5.5, colors=MUTED)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+    ax2.grid(axis="x", color=BORDER, ls="--", lw=0.5, alpha=0.7)
+    return ax1, ax2
+
+
+def plot_vision_confusion_matrix(fig, rect, data: Dict[str, object], title: str = "A. Matriz de confusión 11×11 (dual-l2sp, n = 586)"):
+    """Plot annotated 11x11 confusion matrix highlighting edible vs dangerous blocks."""
+    vr = data["vision_bench"]["models_on_test_n586"]["boletaculo_vision_dual_l2sp"]
+    cm = np.asarray(vr["confusion_matrix"], dtype=float)
+    row_sums = np.maximum(cm.sum(axis=1, keepdims=True), 1.0)
+    cm_norm = cm / row_sums
+    short_names = [
+        "B. edulis", "B. pinoph.", "B. aereus", "B. retic.",
+        "R. satanas*", "C. calop.*", "T. felleus*",
+        "N. eryth.", "S. lurid.*", "I. badia", "No-Bol.",
+    ]
+
+    ax = fig.add_axes(rect, facecolor=BG)
+    cmap_cm = LinearSegmentedColormap.from_list("boletus_cm", ["#FAF9F5", "#D7E3D9", "#78A387", "#3B5B46"])
+    ax.imshow(cm_norm, cmap=cmap_cm, vmin=0.0, vmax=1.0, aspect="auto")
+
+    for i in range(cm.shape[0]):
+        for j in range(cm.shape[1]):
+            val = int(cm[i, j])
+            if val == 0:
+                continue
+            tc = BG if cm_norm[i, j] >= 0.48 else (CRIMSON if (i in (4, 5, 6, 8) and j in (0, 1, 2, 3, 9)) else INK)
+            wt = "bold" if (i == j or (i in (4, 5, 6, 8) and j in (0, 1, 2, 3, 9))) else "normal"
+            ax.text(j, i, str(val), ha="center", va="center", fontfamily=_sans_family(wt), fontsize=4.8, fontweight=wt, color=tc)
+
+    # Highlight danger-to-edible block (rows 4,5,6,8 -> cols 0..3)
+    ax.add_patch(Rectangle((-0.48, 3.52), 3.96, 2.96, fill=False, edgecolor=CRIMSON, lw=1.0, ls="--"))
+    ax.set_xticks(np.arange(11))
+    ax.set_xticklabels(short_names, rotation=38, ha="right", fontfamily=_serif_family(style="italic"), fontstyle="italic", fontsize=5.1, color=INK)
+    ax.set_yticks(np.arange(11))
+    ax.set_yticklabels(short_names, fontfamily=_serif_family(style="italic"), fontstyle="italic", fontsize=5.2, color=INK)
+    ax.set_xlabel("Predicción del modelo (* = peligrosa/amarga)", fontfamily=_sans_family(), fontsize=5.8, color=MUTED)
+    ax.set_ylabel("Clase real (iNaturalist)", fontfamily=_sans_family(), fontsize=5.8, color=MUTED)
+    ax.set_title(title, fontfamily=_serif_family(), fontsize=7.5, color=INK, loc="left", pad=5)
+    return ax
+
+
+def plot_vision_perspecies_gain(fig, rect, data: Dict[str, object], title: str = "B. Salto F1 por especie: Zero-Shot frente a Vision v1.0"):
+    """Plot paired Zero-Shot vs dual-l2sp F1 per Iberian species on exact n=586."""
+    zs_pc = data["vision_bench"]["models_on_test_n586"]["zero_shot_fungitastic_2829"]["per_class"]
+    v1_pc = data["vision_bench"]["models_on_test_n586"]["boletaculo_vision_dual_l2sp"]["per_class"]
+    pairs = list(reversed(list(zip(zs_pc, v1_pc))))
+    yp = np.arange(len(pairs))
+    zs_f1 = [z["f1_pct"] for z, _ in pairs]
+    v1_f1 = [v["f1_pct"] for _, v in pairs]
+    names = [v["scientific_name"].replace("Boletus ", "B. ").replace("Rubroboletus ", "R. ").replace("Caloboletus ", "C. ").replace("Tylopilus ", "T. ").replace("Neoboletus ", "N. ").replace("Suillellus ", "S. ").replace("Imleria ", "I. ").replace("Otros hongos silvestres no Boletus", "No-Boletus") for _, v in pairs]
+
+    ax = fig.add_axes(rect, facecolor=BG)
+    ax.barh(yp - 0.16, zs_f1, height=0.28, color="#B8B2A4", alpha=0.92, label="Zero-Shot Base (2.829)")
+    ax.barh(yp + 0.16, v1_f1, height=0.28, color=TERRACOTTA, alpha=0.95, label="Vision v1.0 (dual-l2sp)")
+    for yi, zv, vv in zip(yp, zs_f1, v1_f1):
+        delta = vv - zv
+        ax.text(vv + 1.2, yi + 0.14, f"{fmt_es(vv, 1)}% ({fmt_signed_es(delta, 1)})", va="center", fontfamily=_sans_family("bold"), fontsize=4.65, fontweight="bold", color=MOSS if delta > 0 else MUTED)
+    ax.set_yticks(yp)
+    ax.set_yticklabels(names, fontfamily=_serif_family(style="italic"), fontstyle="italic", fontsize=5.3, color=INK)
+    ax.set_xlim(0, 128)
+    ax.set_xlabel("F1-score en test ciego n = 586 (%)", fontfamily=_sans_family(), fontsize=5.8, color=MUTED)
+    ax.set_title(title, fontfamily=_serif_family(), fontsize=7.5, color=INK, loc="left", pad=5)
+    ax.tick_params(labelsize=5.4, colors=MUTED)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(axis="x", color=BORDER, ls="--", lw=0.5, alpha=0.7)
+    ax.legend(frameon=True, facecolor=CARD, edgecolor=BORDER, fontsize=4.8, loc="lower right")
+    return ax
+
+
+def plot_vision_forgetting_audit(fig, rect, data: Dict[str, object], title: str = "A. Auditoría real de olvido en 6 anclas (n = 120)"):
+    """Plot real per-anchor Top-1 retention match and KL divergence of dual-l2sp on 120 non-Boletus images."""
+    fa = data["vision_bench"]["forgetting_audit_real_n120"]
+    rows = fa["per_species"]
+    yp = np.arange(len(rows))
+    vals = [r["top1_match_pct"] for r in rows]
+    kls = [r["kl_div"] for r in rows]
+    names = [r["scientific_name"].replace("Amanita ", "A. ").replace("Cantharellus ", "C. ").replace("Macrolepiota ", "M. ").replace("Coprinus ", "C. ").replace("Lactarius ", "L. ").replace("Fomitopsis ", "F. ") for r in rows]
+
+    ax = fig.add_axes(rect, facecolor=BG)
+    ax.barh(yp, vals, height=0.52, color=OCEAN, alpha=0.90, label="dual-l2sp (stages.3 + KL)")
+    ax.axvline(100.0, color=MOSS, ls="--", lw=1.1, label="head-only (100,0 % exacto)")
+    for yi, mv, kv in zip(yp, vals, kls):
+        lbl_ret = f"{fmt_es(mv, 0)}% · KL {fmt_es(kv, 2)}"
+        if mv < 38.0:
+            ax.text(mv + 2.0, yi, lbl_ret, va="center", ha="left", fontfamily=_sans_family("bold"), fontsize=4.9, fontweight="bold", color=CRIMSON)
+        else:
+            ax.text(min(mv, 98.0) - 2.0, yi, lbl_ret, va="center", ha="right", fontfamily=_sans_family("bold"), fontsize=4.9, fontweight="bold", color=BG)
+
+    ax.set_yticks(yp)
+    ax.set_yticklabels(names, fontfamily=_serif_family(style="italic"), fontstyle="italic", fontsize=5.5, color=INK)
+    ax.set_xlim(0, 108)
+    ax.set_ylim(-1.35, len(rows) - 0.42)
+    ax.set_xlabel("Coincidencia Top-1 frente a base 2.829 (%)", fontfamily=_sans_family(), fontsize=5.9, color=MUTED)
+    ax.set_title(title, fontfamily=_serif_family(), fontsize=7.6, color=INK, loc="left", pad=5)
+    ax.tick_params(labelsize=5.5, colors=MUTED)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(axis="x", color=BORDER, ls="--", lw=0.5, alpha=0.7)
+    ax.legend(frameon=True, facecolor=CARD, edgecolor=BORDER, fontsize=4.55, loc="lower center", ncol=2, handlelength=1.4, columnspacing=0.9)
+    return ax
+
+
+def plot_vision_mc_abstention_real(fig, rect, data: Dict[str, object], title: str = "B. Abstención selectiva MC Dropout (T = 20, n = 586)"):
+    """Plot real MC Dropout selective abstention curve & AUROC uncertainty metrics on n=586."""
+    ua = data["vision_bench"]["uncertainty_and_abstention_n586"]
+    cal = data["vision_bench"]["models_on_test_n586"]["boletaculo_vision_dual_l2sp"]
+    cb = cal["calibration_before_temp"]
+    ca = cal["calibration_after_temp"]
+    curve = ua["selective_abstention_curve"]
+
+    xs = [c["escalated_pct"] for c in curve]
+    acc_e = [c["acc_retained_entropy_pct"] for c in curve]
+    rej_e = [c["toxic_rejection_retained_pct"] for c in curve]
+
+    ax = fig.add_axes(rect, facecolor=BG)
+    ax.plot(xs, acc_e, color=TERRACOTTA, lw=2.0, marker="o", ms=4.0, label="Top-1 retenido (entropía MC)")
+    ax.plot(xs, rej_e, color=MOSS, lw=1.6, ls="--", marker="^", ms=3.5, label="Rechazo tóxicas retenido (%)")
+    ax.fill_between(xs, acc_e[0], acc_e, color=TERRACOTTA, alpha=0.10)
+
+    for xi, yi in [(xs[0], acc_e[0]), (xs[3], acc_e[3]), (xs[-1], acc_e[-1])]:
+        ax.text(xi, yi - 2.6, f"{fmt_es(yi, 1)}%", ha="center", fontfamily=_sans_family("bold"), fontsize=5.1, fontweight="bold", color=TERRACOTTA)
+
+    badge = (
+        f"Detección de error (AUROC):\n"
+        f"• 1 - p_max: {fmt_es(ua['auroc_1_minus_pmax'], 3)}\n"
+        f"• Entropía: {fmt_es(ua['auroc_predictive_entropy'], 3)} ({fmt_es(ua['entropy_error_ratio'], 2)}×)\n"
+        f"• BALD: {fmt_es(ua['auroc_bald'], 3)} ({fmt_es(ua['bald_error_ratio'], 2)}×)\n"
+        f"ECE: {fmt_es(cb['ece'], 3)} -> {fmt_es(ca['ece'], 3)} (T={fmt_es(cal['learned_temperature'], 2)})"
+    )
+    ax.text(
+        0.96, 0.04, badge, transform=ax.transAxes, va="bottom", ha="right",
+        fontfamily=_sans_family(), fontsize=4.75, color=INK, linespacing=1.24,
+        bbox=dict(boxstyle="round,pad=0.28", facecolor=WARM, edgecolor=BORDER, lw=0.7),
+    )
+
+    ax.set_xticks(xs)
+    ax.set_xticklabels([f"{v}%" for v in xs], fontfamily=_sans_family(), fontsize=5.3, color=INK)
+    ax.set_ylim(72, 104)
+    ax.set_xlim(-2, 43)
+    ax.set_xlabel("Fotos dudosas escaladas a revisión humana (%)", fontfamily=_sans_family(), fontsize=5.8, color=MUTED)
+    ax.set_ylabel("Tasa en muestras retenidas (%)", fontfamily=_sans_family(), fontsize=5.8, color=MUTED)
+    ax.set_title(title, fontfamily=_serif_family(), fontsize=7.6, color=INK, loc="left", pad=5)
+    ax.tick_params(labelsize=5.4, colors=MUTED)
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(True, color=BORDER, ls="--", lw=0.5, alpha=0.7)
+    ax.legend(frameon=True, facecolor=CARD, edgecolor=BORDER, fontsize=4.7, loc="lower left")
+    return ax
+
+
 def plot_fungitastic_transfer_bars(fig, rect, data: Dict[str, object], title: str = "A. Transfer learning con FungiTastic (28 fotos, LOOCV)"):
     """Plot Zero-Shot vs Cosine Prototype vs L2-LogReg on 1024-D ConvNeXt embeddings."""
     ft = data["v04_studies"]["fungitastic_transfer_learning"]
@@ -1854,7 +2166,7 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
         ("0,792", "Precisión anual LOYO (v0.2)", "Falsos negativos bajan de 54,9 % a 22,0 %", MOSS),
         ("0,715 -> 0,751", "Memoria privada por GPS (v0.3)", "Personalización local en tu dispositivo", OCEAN),
         ("0,691 -> 0,734", "Aprendizaje federado DP-FedAvg (v0.4)", "0,749 espacial y 18,8 % FN con núcleo local", TERRACOTTA),
-        ("0 % -> 50,0 %", "Visión FungiTastic en B. aereus (v0.4)", "Macro-F1 57,9 % y 100 % descarte tóxicas", CRIMSON),
+        ("0 % -> 91,1 %", "Boletáculo® Vision v1.0 (B. aereus)", "Top-1 85,3 % · 98,9–99,4 % descarte tóxicas", CRIMSON),
     ]
     ky = 0.345
     for idx_k, (val, lbl, sub, col) in enumerate(kpis):
@@ -1868,7 +2180,7 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
     ax.text(
         0.562, 0.103,
         "Piloto: Lozoya · Alto Guadarrama · Rincón · Sierra Oeste\n"
-        "Datos reales: 91 citas GBIF · 12.766 d AEMET · 28 fotos CV",
+        "Datos reales: 91 citas GBIF · 12.766 d AEMET · 3.950 fotos CV",
         fontfamily=_sans_family(), fontsize=6.25, color=MUTED, linespacing=1.35, va="top",
     )
 
@@ -2004,8 +2316,8 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
          "GPS local: 0,715 -> 0,751", TERRACOTTA, img_dir / "boletaculo_v03.png"),
         ("v0.4", "Federado y visión CV", "Aprendizaje federado anónimo, FungiTastic CV y prueba WeatherNext 3.",
          "DP 0,734 · B. aereus 50 %", CRIMSON, img_dir / "boletaculo_v04.png"),
-        ("v1.0", "Despliegue nacional", "Relieve LiDAR 2–5 m (MDT02), redes SAIH/SIAR y asistente Recolector+.",
-         "Cobertura ibérica completa", INK, img_dir / "boletaculo_v10.png"),
+        ("v1.0", "Despliegue nacional", "Relieve LiDAR 2–5 m (MDT02), Vision v1.0 (85,3 % Top-1) y Recolector+.",
+         "B. aereus 91,1 % · 99,4 % tóx.", INK, img_dir / "boletaculo_v10.png"),
     ]
 
     # Row 1: v0.0 -> v0.1 -> v0.2 ; Row 2: v0.3 -> v0.4 -> v1.0
@@ -2453,6 +2765,8 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
         f"• Desempeño global (7 especies ibéricas): exactitud del {fmt_es(lr_ft['overall_acc_pct'], 1)} %, "
         f"Macro-F1 del {fmt_es(lr_ft['macro_f1_pct'], 1)} % y 100 % en Boletus pinophilus.\n"
         f"• Seguridad alimentaria prioritaria: 100 % de rechazo en tóxicas o amargas (0 falsos comestibles).\n"
+        f"• Desempeño escalado en Vision v1.0 (n = 3.950; test ciego n = 586): Top-1 {fmt_es(data['vision_bench']['models_on_test_n586']['boletaculo_vision_head_only']['top1_acc_pct'], 1)} %, "
+        f"B. aereus {fmt_es(data['vision_bench']['models_on_test_n586']['boletaculo_vision_head_only']['boletus_aereus_top1_pct'], 1)} % y rechazo {fmt_es(data['vision_bench']['models_on_test_n586']['boletaculo_vision_dual_l2sp_safety_gate']['toxic_rejection_pct'], 1)} %.\n"
         f"• Velocidad en CPU sin GPU: {fmt_es(t_ft['per_image_cpu_ms'], 0)} ms por fotografía.",
         max_width=0.292, fontsize=6.7, color=SOFT, linespacing=1.22, para_gap=0.0025,
     )
@@ -2684,9 +2998,9 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     abs_items = [
         ("Contexto:", "La fructificación ectomicorrícica de Boletus edulis, B. pinophilus, B. aereus y B. reticulatus en montaña mediterránea depende de microhábitats de ladera y pulsos termo-hídricos que el reanálisis climático (~9 km) no resuelve, mientras los algoritmos puramente empíricos sobreajustan ante muestras limitadas (n = 91)."),
         ("Qué predice:", "Boletáculo®, nuestro motor basado en IA integrado en Boletaria Studio, modela por separado y de forma acoplada (I = H × F) la idoneidad del hábitat (H, 5–50 m) y la probabilidad de brotación (F, API-25 y choque térmico), diferenciando fructificación biológica de probabilidad de hallazgo mediante un módulo de afluencia."),
-        ("Fuentes:", "Integra 13 fuentes oficiales y científicas: IGN MDT05/MDT02, IDEM MFE25-IFN4, PNOA-LiDAR 2024, Litología 1:50.000, Parques Nacionales y Montes UP (1:10.000), 12.766 días-estación reales AEMET (2011–2026), 32 archivos ERA5-Land, SAIH/SIAR, DeepMind WeatherNext 3, 182 citas GBIF (91 en 4 zonas), iNaturalist, BV y Cesefor/Micocyl."),
-        ("Metodología:", "Pertenencia difusa C1, Liebig, hidrología MFD (Quinn, 1991), sombras 3D (4,5 km), fusión AEMET–ERA5, LOYO (16 años), capa bayesiana privada de 180 m, DP-FedAvg (OpenFold/Melloddy), transfer learning FungiTastic y hoja de ruta de investigación en incertidumbre, aprendizaje activo y recuerdos humanos."),
-        ("Resultados:", "v0.2 alcanza 0,792 anual y 0,627 intraaño (FN: 54,9 % -> 22,0 %); v0.3 GPS sube el AUC local a 0,751; v0.4 sostiene 0,785–0,794 con WeatherNext 3, DP-FedAvg (ε = 8) eleva el prior a 0,734 (0,749 espacial) y FungiTastic rescata B. aereus (50,0 %, 100 % rechazo tóxicas). En I+D futura: Active Learning híbrido ahorra 30,9–33,3 % de citas espaciales y los recuerdos humanos desacoplados logran 0/75 degradados (vs. 65,3 % ingenuo)."),
+        ("Fuentes:", "Integra 13 fuentes oficiales y científicas: IGN MDT05/MDT02, IDEM MFE25-IFN4, PNOA-LiDAR 2024, Litología 1:50.000, Parques Nacionales y Montes UP (1:10.000), 12.766 días-estación reales AEMET (2011–2026), 32 archivos ERA5-Land, SAIH/SIAR, DeepMind WeatherNext 3, 182 citas GBIF (91 en 4 zonas), iNaturalist (3.950 fotos CV + 120 anclas), BV y Cesefor/Micocyl."),
+        ("Metodología:", "Pertenencia difusa C1, Liebig, hidrología MFD (Quinn, 1991), sombras 3D (4,5 km), fusión AEMET–ERA5, LOYO (16 años), capa bayesiana privada de 180 m, DP-FedAvg (OpenFold/Melloddy), Boletáculo® Vision v1.0 (ConvNeXt-Base, pérdida asimétrica 5×, L2-SP + KL, Temperature Scaling y MC Dropout) y hoja de ruta en incertidumbre."),
+        ("Resultados:", "v0.2 alcanza 0,792 anual y 0,627 intraaño (FN: 54,9 % -> 22,0 %); v0.3 GPS sube el AUC local a 0,751; v0.4 DP-FedAvg (ε = 8) eleva el prior a 0,734 (0,749 esp.); Boletáculo® Vision v1.0 (test ciego n = 586) eleva B. aereus de 0 % a 89,9–91,1 %, Top-1 85,2–85,3 %, rechazo tóxicas 98,9–99,4 % y ECE 0,031; Active Learning ahorra 33,3 % de citas y recuerdos desacoplados 0/75 degradados."),
     ]
     ay = y - 0.037
     for lbl, txt in abs_items:
@@ -2704,7 +3018,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         ("0,792", "ROC-AUC anual LOYO", "FN baja 54,9 % -> 22,0 %", MOSS),
         ("0,715 -> 0,751", "GPS bayesiano local", "N = 64 chinchetas (0 B nube)", OCEAN),
         ("0,691 -> 0,734", "Federado DP-FedAvg", "ε = 8 · 0,749 esp. · 18,8 % FN", TERRACOTTA),
-        ("0 % -> 50,0 %", "FungiTastic B. aereus", "Macro-F1 57,9 % · 100 % tóx.", CRIMSON),
+        ("0 % -> 91,1 %", "Boletáculo® Vision v1.0", "Top-1 85,3 % · 98,9–99,4 % tóx.", CRIMSON),
     ]
     for ik, (kv, kl, ks, kc) in enumerate(cover_kpis):
         kx = 0.068 + ik * (kpi_w + kpi_gap)
@@ -2749,7 +3063,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         ry -= 0.0275
 
     ax.plot([0.068, 0.932], [0.056, 0.056], color=RULE, linewidth=0.6)
-    ax.text(0.068, 0.043, f"{AUTHOR_OFFICIAL} · {YEAR_OFFICIAL} · Cartografía micológica 3D · EPSG:25830", fontfamily=_sans_family(), fontsize=6.9, color=MUTED, va="center")
+    ax.text(0.068, 0.043, f"{AUTHOR_OFFICIAL} · {YEAR_OFFICIAL}", fontfamily=_sans_family(), fontsize=6.9, color=MUTED, va="center")
     ax.text(0.932, 0.043, f"Página 1 de {total_pages}", fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold", color=SOFT, ha="right", va="center")
     pages.append(fig)
 
@@ -2828,11 +3142,11 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
             ax, 0.086, y - 0.028,
             "Las Secciones 2 y 3 documentan las 13 fuentes oficiales y el preprocesamiento métrico; la Sección 4 "
             "formula Boletáculo® (v0.0–v0.3); las Secciones 5 a 11 presentan la validación LOYO, la ablación LOO, "
-            "la auditoría orográfica AEMET–ERA5 y el benchmark multi-modelo; las Secciones 12 a 14 desarrollan los "
-            "estudios de v0.4 (WeatherNext 3, DP-FedAvg y FungiTastic); las Secciones 15 y 16 abordan el factor "
-            "humano, el escudo anticorrupción y Recolector+; las Secciones 17 y 18 presentan nuestra hoja de ruta "
-            "de investigación en incertidumbre, Active Learning y recuerdos humanos; y las Secciones 19 y 20 cierran "
-            "con la evolución nacional y la bibliografía.",
+            "la auditoría orográfica AEMET–ERA5 y el benchmark multi-modelo; las Secciones 12 a 14 desarrollan "
+            "WeatherNext 3, aprendizaje federado DP-FedAvg y el módulo completo Boletáculo® Vision v1.0 (Sec. 14.1–14.4 "
+            "sobre n = 3.950 fotos); las Secciones 15 y 16 abordan el factor humano, el escudo anticorrupción y "
+            "Recolector+; las Secciones 17 a 19 cubren incertidumbre, Active Learning, recuerdos humanos y GNSS móvil; "
+            "y las Secciones 20 y 21 cierran con la evolución nacional y la bibliografía.",
             max_width=0.828, fontsize=7.35, color=SOFT, linespacing=1.25,
         )
     pages.append(fig)
@@ -4262,192 +4576,341 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 19 — SEC 14.1: FUNGITASTIC TRANSFER LEARNING (INTRO & RESULTS)
+    # LONG PAGE 19 — SEC 14.1: BOLETÁCULO VISION v1.0 ARCHITECTURE & CURATED DATA
     # -------------------------------------------------------------------------
     ft_v04 = v04["fungitastic_transfer_learning"]
-    zs_ft = ft_v04["zero_shot_2829_classes"]
-    cp_ft = ft_v04["cosine_prototype_loocv"]
-    lr_ft = ft_v04["l2_logreg_loocv"]
-    t_ft = ft_v04["timing"]
     s2_ft = ft_v04["sentinel2_transfer_learning"]
+    vb = data["vision_bench"]
+    vb_ds = vb["dataset"]
+    vb_ms = vb["models_on_test_n586"]
+    vb_fa = vb["forgetting_audit_real_n120"]
+    vb_ua = vb["uncertainty_and_abstention_n586"]
+    vb_sw = vb["safety_gate_sweep"]
+    m_cl = vb_ms["classical_hsv_sobel_logreg"]
+    m_zs = vb_ms["zero_shot_fungitastic_2829"]
+    m_cp = vb_ms["cosine_prototype_1024d"]
+    m_lp = vb_ms["l2_linear_probe_1024d"]
+    m_1x = vb_ms["mlp_uniform_ce_1x"]
+    m_ho = vb_ms["boletaculo_vision_head_only"]
+    m_du = vb_ms["boletaculo_vision_dual_l2sp"]
+    m_sg = vb_ms["boletaculo_vision_dual_l2sp_safety_gate"]
 
     fig, ax = new_page()
-    draw_running_chrome(ax, 19, total_pages, "14. Transfer learning visual con FungiTastic")
+    draw_running_chrome(ax, 19, total_pages, "14.1 Boletáculo® Vision v1.0: datos y arquitectura")
     y = draw_section_head(
-        ax, 0.916, "14",
-        "Transfer learning visual con FungiTastic y backbone ConvNeXt-Base",
-        "Qué es FungiTastic, por qué congelamos el extractor de 1.024 rasgos y rescate de Boletus aereus",
+        ax, 0.916, "14.1",
+        "Boletáculo® Vision v1.0: curación ibérica y arquitectura dual",
+        "Superación del sesgo nórdico de FungiTastic sin GPU mediante pérdida asimétrica, L2-SP y calibración",
     )
 
     y = draw_context_intro(
         ax, y,
-        "Motivación, qué es FungiTastic y por qué aplicamos transfer learning",
-        "¿Por qué incorporamos visión computacional en Boletáculo®? Un recolector en campo y el escudo anticorrupción "
-        "necesitan verificar fotografías de setas distinguiendo los cuatro boletus comestibles ibéricos de especies "
-        "tóxicas o amargas parecidas (Rubroboletus satanas, Caloboletus calopus y Tylopilus felleus) sin requerir GPU.\n"
-        "¿Qué es FungiTastic? Es el dataset y benchmark multimodal de referencia en visión micológica (Picek et al., "
-        "CVPR/FGVC 2024), entrenado sobre 2.829 especies de hongos. Sin embargo, debido a su sesgo geográfico hacia "
-        "Dinamarca y Europa Central, el valioso Boletus aereus mediterráneo está ausente de sus 2.829 clases base "
-        "(0,0 % de reconocimiento inicial).\n"
-        "¿Qué es un backbone ConvNeXt-Base congelado y cómo aplicamos transfer learning? En lugar de reentrenar millones "
-        "de parámetros, mantenemos congelada la red neuronal convolucional ConvNeXt-Base preentrenada en FungiTastic "
-        "como extractor fijo de vectores de 1.024 dimensiones normalizados en norma L2. Sobre ese espacio ajustamos dos "
-        "cabezales ligeros —Prototipo coseno y Regresión Logística L2 balanceada— evaluados mediante validación "
-        "Leave-One-Out (LOOCV) sobre 28 fotografías reales de 7 especies ibéricas (4 fotos por especie).",
-        accent=TERRACOTTA, fontsize=7.5, linespacing=1.27,
+        "De piloto experimental (n = 28) a modelo especializado en micología ibérica (n = 3.950)",
+        "El módulo visual responde a dos necesidades reales: ayudar al recolector en campo y blindar el escudo "
+        "anticorrupción frente a fotos no compatibles. Aunque FungiTastic (ConvNeXt-Base, 90,5 M parámetros, 2.829 "
+        "clases; Picek et al., 2024) destaca en especies del norte de Europa, ignora por completo el valioso "
+        "Boletus aereus mediterráneo (0,0 % zero-shot) y confunde con frecuencia B. reticulatus y B. pinophilus.\n"
+        "Para resolverlo sin fuga de datos, compilamos 3.950 fotografías reales de iNaturalist Research-Grade en "
+        "11 clases ibéricas (4 boletus nobles comestibles, Imleria badia, 2 especies que azulean, 3 tóxicas/amargas "
+        "críticas y 500 negativos duros de otros géneros), más 120 anclas independientes de 6 especies generales "
+        "no Boletus. Eliminamos duplicados perceptuales mediante dHash (Hamming <= 6) y separamos por observation_id "
+        "disjunto (entrenamiento n = 2.756; validación n = 608; test ciego n = 586), evitando que múltiples fotos "
+        "de un mismo ejemplar crucen entre particiones.",
+        accent=TERRACOTTA, fontsize=7.4, linespacing=1.25,
     )
 
-    draw_card(ax, 0.068, y - 0.064, 0.864, 0.064, facecolor=WARM, edgecolor=OCEAN, lw=0.80, radius=0.008)
+    eq_v_h = 0.128
+    draw_card(ax, 0.068, y - eq_v_h, 0.864, eq_v_h, facecolor=WARM, edgecolor=OCEAN, lw=0.85, radius=0.008)
+    ax.text(0.086, y - 0.010, "Formulación matemática de IberianAdapterHead, pérdida asimétrica 5x y regularización dual-l2sp",
+            fontfamily=_sans_family("bold"), fontsize=6.6, fontweight="bold", color=OCEAN, va="top")
     ax.text(
-        0.50, y - 0.022,
-        r"$\hat{z}_i = \frac{f_{\mathrm{ConvNeXt}}(x_i)}{\|f_{\mathrm{ConvNeXt}}(x_i)\|_2} \in \mathbb{R}^{1024},\qquad "
-        r"\mathcal{L}_{\mathrm{L2\mathrm{-}LR}}(W) = -\sum_{i\neq j} w_{y_i}\log\,\mathrm{softmax}_y\!\left(15\,W\hat{z}_i\right)_{y_i} + \frac{\lambda}{2}\|W\|_F^2$",
-        fontsize=7.9, color=INK, ha="center", va="center",
+        0.50, y - 0.039,
+        r"$z_i = f_{\mathrm{ConvNeXt}}(x_i)\in\mathbb{R}^{1024},\quad \ell_i = W_2\,\mathrm{MC\,Drop}_{0.3}\!\left(\mathrm{GELU}(W_1\,\mathrm{LN}(z_i))\right)\in\mathbb{R}^{11},\quad "
+        r"p_i = \mathrm{softmax}\!\left(\frac{\ell_i}{T}\right)$",
+        fontsize=8.0, color=INK, ha="center", va="center",
     )
     ax.text(
-        0.50, y - 0.049,
-        f"Backbone congelado: {ft_v04['model_repo']} · Extracción 28 fotos en CPU: {fmt_es(t_ft['feature_extraction_28_imgs_cpu_s'], 2)} s "
-        f"({fmt_es(t_ft['per_image_cpu_ms'], 1)} ms/foto) · LOOCV L2-LR: {fmt_es(lr_ft['loocv_head_s'], 3)} s · Prototipo: {fmt_es(cp_ft['loocv_head_s'], 3)} s.",
-        fontfamily=_sans_family(), fontsize=6.6, color=MUTED, ha="center", va="center",
+        0.50, y - 0.075,
+        r"$\mathcal{L}_{\mathrm{Asym}} = \mathrm{CE}_w(\ell_i, y_i)\cdot\!\left(1 + 4.0\,\mathbb{I}[y_i\in\mathcal{D}\;\wedge\;\hat{y}_i\in\mathcal{E}]\right),\qquad "
+        r"\mathcal{L}_{\mathrm{S2}} = \mathcal{L}_{\mathrm{Asym}} + \alpha\,\mathrm{KL}(p_{\mathrm{T}}\|p_{\mathrm{S}}) + \frac{\lambda}{2}\|\theta_{S3}-\theta_{S3}^{(0)}\|_2^2$",
+        fontsize=7.7, color=CRIMSON, ha="center", va="center",
     )
-    y -= 0.074
+    ax.text(
+        0.50, y - 0.111,
+        f"Temperatura calibrada en validación (n = 608): T = {fmt_es(m_du['learned_temperature'], 3)} · "
+        f"MC Dropout T_mc = 20 pasadas · Puerta de Seguridad post-hoc: veto comestible si sum P(peligrosa) >= {fmt_es(m_sg['tau_danger'], 2)}.",
+        fontfamily=_sans_family(), fontsize=6.4, color=MUTED, ha="center", va="center",
+    )
+    y -= (eq_v_h + 0.011)
 
     fig12_top = y
     fig12_bot = 0.074
     draw_card(ax, 0.068, fig12_bot, 0.864, fig12_top - fig12_bot, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
-    ax.text(0.086, fig12_top - 0.013, "Figura 12 · Modelo base (2.829 clases) frente a transfer learning LOOCV (Prototipo coseno y Regresión logística L2)",
-            fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=MOSS, va="top")
+    ax.text(0.086, fig12_top - 0.012, "Figura 12 · Arquitectura dual anti-olvido de Boletáculo® Vision v1.0 y lámina botánica ibérica real",
+            fontfamily=_sans_family("bold"), fontsize=6.7, fontweight="bold", color=MOSS, va="top")
 
-    plot_fungitastic_transfer_bars(fig, [0.114, 0.220, 0.440, 0.295], data, title="A. Métricas globales y rescate de B. aereus (n = 28)")
-
-    ax_sp = fig.add_axes([0.618, 0.220, 0.292, 0.295], facecolor=BG)
-    sp_rev = list(reversed(lr_ft["per_species"]))
-    cp_rev = list(reversed(cp_ft["per_species"]))
-    yp_s = np.arange(len(sp_rev))
-    ax_sp.barh(yp_s + 0.16, [r["f1_pct"] for r in sp_rev], height=0.28, color=TERRACOTTA, alpha=0.92, label="F1 regresión logística L2")
-    ax_sp.barh(yp_s - 0.16, [r["f1_pct"] for r in cp_rev], height=0.28, color=OCEAN, alpha=0.85, label="F1 prototipo coseno")
-    ax_sp.set_yticks(yp_s)
-    ax_sp.set_yticklabels([r["name"].replace("Boletus ", "B. ").replace("Rubroboletus ", "R. ").replace("Caloboletus ", "C. ").replace("Tylopilus ", "T. ") for r in sp_rev],
-                          fontfamily=_serif_family(style="italic"), fontstyle="italic", fontsize=6.0, color=INK)
-    ax_sp.set_xlim(0, 112)
-    ax_sp.set_title("B. F1 por especie en LOOCV", fontfamily=_serif_family(), fontsize=7.9, color=INK, loc="left", pad=5)
-    ax_sp.set_xlabel("F1-score (%)", fontfamily=_sans_family(), fontsize=6.2, color=MUTED)
-    ax_sp.tick_params(labelsize=5.8, colors=MUTED)
-    ax_sp.spines["top"].set_visible(False)
-    ax_sp.spines["right"].set_visible(False)
-    ax_sp.grid(axis="x", color=BORDER, ls="--", lw=0.5, alpha=0.7)
-    ax_sp.legend(frameon=True, facecolor=CARD, edgecolor=BORDER, fontsize=5.1, loc="lower right")
+    draw_vision_architecture_diagram(fig, [0.092, 0.340, 0.816, 0.155])
+    plot_iberian_boletus_field_plate(fig, [0.096, 0.130, 0.808, 0.205], data)
 
     draw_wrapped(
-        ax, 0.086, 0.158,
-        f"Figura 12. (A) Boletus aereus (ausente en las 2.829 clases base) pasa del 0,0 % al {fmt_es(cp_ft['boletus_aereus_acc_pct'], 1)} % "
-        f"(Prototipo coseno) y al {fmt_es(lr_ft['boletus_aereus_acc_pct'], 1)} % con Regresión Logística L2 (F1 {fmt_es(lr_ft['per_species'][2]['f1_pct'], 1)} %), "
-        f"alcanzando una exactitud global del {fmt_es(lr_ft['overall_acc_pct'], 1)} % y Macro-F1 del {fmt_es(lr_ft['macro_f1_pct'], 1)} %. "
-        f"(B) Desglose F1 por especie: el descarte de especies tóxicas y amargas alcanza el {fmt_es(lr_ft['toxic_bitter_rejection_pct'], 1)} % (0 falsos comestibles).",
-        max_width=0.864 - 0.036, fontsize=7.15, color=MUTED, is_sans=True, linespacing=1.26,
+        ax, 0.086, 0.116,
+        f"Figura 12. (A) Flujo dual: stem y etapas 0–2 congelados, etapa 3 con L2-SP y destilación KL sobre 2.829 clases base, "
+        f"más IberianAdapterHead con pérdida 5x ante falsos comestibles. (B) Ocho ejemplares reales del conjunto verificado "
+        f"(comestibles frente a peligrosas/amargas) con Recall y F1 en el test ciego n = 586.",
+        max_width=0.864 - 0.036, fontsize=6.9, color=MUTED, is_sans=True, linespacing=1.22,
     )
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 20 — SEC 14.2: TAXONOMIC TABLE & SENTINEL-2 SATELLITE LIMITS
+    # LONG PAGE 20 — SEC 14.2: MULTI-MODEL BENCHMARK & SAFETY ABLATION (n = 586)
     # -------------------------------------------------------------------------
     fig, ax = new_page()
-    draw_running_chrome(ax, 20, total_pages, "14.2 Desglose FungiTastic y satélite Sentinel-2")
+    draw_running_chrome(ax, 20, total_pages, "14.2 Benchmark multi-modelo en test ciego")
     y = draw_section_head(
         ax, 0.916, "14.2",
-        "Desglose taxonómico de FungiTastic y aplicabilidad de Sentinel-2",
-        "Resultados por especie en validación LOOCV y evaluación honesta del transfer learning satelital",
+        "Benchmark comparativo de 8 métodos y ablación de seguridad",
+        "Evaluación homogénea sobre el test ciego ibérico (n = 586, 11 clases) y 178 muestras peligrosas",
     )
 
     y = draw_context_intro(
         ax, y,
-        "Cómo interpretar la Tabla 13 y qué aporta la observación satelital Sentinel-2",
-        "La Tabla 13 detalla especie por especie el salto desde la cabeza original de 2.829 clases (zero-shot) "
-        "hasta los dos cabezales adaptados sobre ConvNeXt-Base en validación Leave-One-Out (cada foto de prueba "
-        "se evalúa usando solo 3 ejemplos de entrenamiento de su especie). En la segunda mitad de la página "
-        "analizamos la aplicabilidad del tensor satelital Sentinel-2 [6×64×64] (10 m de resolución, parches de 640 m) "
-        "que acompaña a FungiTastic, aclarando con rigor qué puede aportar en v1.0 y dónde no sustituye al clima diario.",
-        accent=MOSS, fontsize=7.65, linespacing=1.29,
+        "De rasgos artesanales clásicos a Boletáculo® Vision v1.0: qué aporta cada componente",
+        "Para aislar el valor real de cada decisión arquitectónica comparamos ocho sistemas en igualdad estricta de "
+        "condiciones sobre las 586 imágenes nunca vistas del test ciego ibérico: (1) un descriptor clásico sin redes "
+        "profundas (83 rasgos HSV + RGB centro/borde + gradientes Sobel con regresión logística L2), (2) FungiTastic "
+        "zero-shot original, (3) prototipo coseno y (4) sonda lineal L2 sobre embeddings congelados 1024-D, (5) ablación "
+        "MLP uniforme 1x (sin penalización asimétrica), (6) Vision v1.0 head-only (5x), (7) dual-l2sp (fine-tuning "
+        "stage 3 en MPS) y (8) dual-l2sp acoplado con Puerta de Seguridad calibrada en validación.",
+        accent=OCEAN, fontsize=7.35, linespacing=1.24,
     )
 
-    ax.text(0.068, y, "Tabla 13 · Desglose taxonómico por especie en 28 imágenes reales ibéricas (validación LOOCV)",
-            fontfamily=_sans_family("bold"), fontsize=6.9, fontweight="bold", color=INK, va="top")
-    y -= 0.015
+    ax.text(0.068, y, "Tabla 13 · Benchmark homogéneo de 8 modelos y ablaciones en el test ciego ibérico (n = 586; n_peligr. = 178)",
+            fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=INK, va="top")
+    y -= 0.013
 
-    tbl_ft_h = 0.242
-    draw_card(ax, 0.068, y - tbl_ft_h, 0.864, tbl_ft_h, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.008)
-    ax.add_patch(Rectangle((0.068, y - 0.025), 0.864, 0.025, facecolor=WARM, edgecolor="none"))
-    ax.plot([0.068, 0.932], [y - 0.025, y - 0.025], color=BORDER, lw=0.7)
-    cx_ft = [0.078, 0.268, 0.355, 0.455, 0.555, 0.658, 0.765]
-    for xc, ht in zip(cx_ft, ["Especie (n = 4 fotos)", "Categoría", "Base 2.829", "Proto acc.", "L2-LR acc.", "L2-LR F1", "Descarte tóx."]):
-        ax.text(xc, y - 0.0125, ht, fontfamily=_sans_family("bold"), fontsize=5.9, fontweight="bold", color=MUTED, va="center")
+    bench_rows = [
+        ("1. Clásico HSV + RGB + Sobel (83-D)", m_cl, "N/D", "—", False, CRIMSON),
+        ("2. Zero-Shot Base FungiTastic (2.829)", m_zs, "0,0 %", "—", False, MUTED),
+        ("3. Prototipo coseno (ConvNeXt congel.)", m_cp, "0,0 %", "—", False, SOFT),
+        ("4. Linear Probe L2 (ConvNeXt congel.)", m_lp, "0,0 %", "—", False, OCEAN),
+        ("5. MLP CE uniforme 1x (ablación segur.)", m_1x, "0,0 %", fmt_es(m_1x["calibration"]["ece"], 3), False, OCHRE),
+        ("6. Boletáculo® Vision v1.0 (head-only 5x)", m_ho, "0,0 %", fmt_es(m_ho["calibration"]["ece"], 3), True, MOSS),
+        ("7. Boletáculo® Vision v1.0 (dual-l2sp)", m_du, f"{fmt_es(vb_fa['forgetting_delta_pct'], 1)} %*", fmt_es(m_du["calibration_after_temp"]["ece"], 3), True, TERRACOTTA),
+        ("8. dual-l2sp + Puerta τ = 0,35 (val.)", m_sg, f"{fmt_es(vb_fa['forgetting_delta_pct'], 1)} %*", fmt_es(m_du["calibration_after_temp"]["ece"], 3), True, MOSS),
+    ]
+    row13_s = 0.023
+    t13_h = 0.026 + len(bench_rows) * row13_s + 0.008
+    draw_card(ax, 0.068, y - t13_h, 0.864, t13_h, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.008)
+    ax.add_patch(Rectangle((0.068, y - 0.022), 0.864, 0.022, facecolor=WARM, edgecolor="none"))
+    ax.plot([0.068, 0.932], [y - 0.022, y - 0.022], color=BORDER, lw=0.7)
 
-    cat_es = {"edible": "Comestible", "toxic": "Tóxica", "bitter": "Amarga", "inedible": "No comestible"}
-    ry = y - 0.042
-    for idx_f, (rp, rl) in enumerate(zip(cp_ft["per_species"], lr_ft["per_species"])):
-        if idx_f > 0:
-            ax.plot([0.076, 0.924], [ry + 0.013, ry + 0.013], color="#EFECE3", lw=0.5)
-        slug = rp["slug"]
-        zs_acc = zs_ft["by_slug"][slug]["top1_acc_pct"]
-        is_ae = slug == "boletus_aereus"
-        if is_ae:
-            ax.add_patch(Rectangle((0.070, ry - 0.011), 0.860, 0.023, facecolor=WARM, edgecolor="none", alpha=0.82))
-        wt = "bold" if is_ae else "normal"
-        ax.text(cx_ft[0], ry, rp["name"], fontfamily=_serif_family(wt, "italic"), fontstyle="italic", fontweight=wt, fontsize=6.9, color=TERRACOTTA if is_ae else INK, va="center")
-        ax.text(cx_ft[1], ry, cat_es.get(rp["category"], rp["category"]), fontfamily=_sans_family(), fontsize=6.3, color=CRIMSON if rp["category"] != "edible" else MOSS, va="center")
-        ax.text(cx_ft[2], ry, f"{fmt_es(zs_acc, 1)} %", fontfamily=_sans_family(), fontsize=6.3, color=CRIMSON if zs_acc == 0 else SOFT, va="center")
-        ax.text(cx_ft[3], ry, f"{fmt_es(rp['acc_pct'], 1)} %", fontfamily=_sans_family(wt), fontsize=6.3, fontweight=wt, color=OCEAN, va="center")
-        ax.text(cx_ft[4], ry, f"{fmt_es(rl['acc_pct'], 1)} %", fontfamily=_sans_family("bold"), fontsize=6.3, fontweight="bold", color=TERRACOTTA if is_ae else INK, va="center")
-        ax.text(cx_ft[5], ry, f"{fmt_es(rl['f1_pct'], 1)} %", fontfamily=_sans_family(wt), fontsize=6.3, fontweight=wt, color=SOFT, va="center")
-        rej_txt = f"{fmt_es(rl['non_edible_rejection_pct'], 1)} %" if rl["non_edible_rejection_pct"] is not None else "—"
-        ax.text(cx_ft[6], ry, rej_txt, fontfamily=_sans_family("bold" if rl["non_edible_rejection_pct"] == 100.0 else "normal"), fontsize=6.3, fontweight="bold" if rl["non_edible_rejection_pct"] == 100.0 else "normal", color=MOSS if rl["non_edible_rejection_pct"] == 100.0 else MUTED, va="center")
-        ry -= 0.0285
-    y -= (tbl_ft_h + 0.018)
+    cx_13 = [0.076, 0.405, 0.482, 0.562, 0.648, 0.736, 0.808, 0.868]
+    for xc, ht in zip(cx_13, ["Modelo / régimen evaluado", "Top-1", "Macro-F1", "B. aereus", "Rech. tóx.", "Falsos com.", "Olvido", "ECE"]):
+        ax.text(xc, y - 0.011, ht, fontfamily=_sans_family("bold"), fontsize=5.6, fontweight="bold", color=MUTED, va="center")
 
-    # Discussion card on vision findings
-    vis_h = 0.140
-    draw_card(ax, 0.068, y - vis_h, 0.864, vis_h, facecolor=WARM, edgecolor=TERRACOTTA, lw=0.85, radius=0.008)
-    ax.text(0.086, y - 0.012, "Lectura científica del experimento visual (n = 28, CPU)", fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold", color=TERRACOTTA, va="top")
+    ry = y - 0.036
+    for idx_b, (bn, bm, b_olv, b_ece, bhi, bcol) in enumerate(bench_rows):
+        if idx_b > 0:
+            ax.plot([0.074, 0.926], [ry + 0.0115, ry + 0.0115], color="#EFECE3", lw=0.5)
+        if bhi:
+            ax.add_patch(Rectangle((0.070, ry - 0.010), 0.860, 0.0205, facecolor=WARM, edgecolor="none", alpha=0.80))
+        wt = "bold" if bhi else "normal"
+        fe = bm["toxic_false_edible_count"]
+        ax.text(cx_13[0], ry, bn, fontfamily=_sans_family(wt), fontsize=6.0, fontweight=wt, color=bcol if bhi else INK, va="center")
+        ax.text(cx_13[1], ry, f"{fmt_es(bm['top1_acc_pct'], 2)} %", fontfamily=_sans_family(wt), fontsize=6.0, fontweight=wt, color=MOSS if bhi else SOFT, va="center")
+        ax.text(cx_13[2], ry, f"{fmt_es(bm['macro_f1_pct'], 2)} %", fontfamily=_sans_family(wt), fontsize=6.0, fontweight=wt, color=OCEAN if bhi else SOFT, va="center")
+        ax.text(cx_13[3], ry, f"{fmt_es(bm['boletus_aereus_top1_pct'], 2)} %", fontfamily=_sans_family("bold"), fontsize=6.0, fontweight="bold", color=CRIMSON if bm["boletus_aereus_top1_pct"] < 30 else TERRACOTTA, va="center")
+        ax.text(cx_13[4], ry, f"{fmt_es(bm['toxic_rejection_pct'], 2)} %", fontfamily=_sans_family("bold"), fontsize=6.0, fontweight="bold", color=MOSS if fe <= 3 else (CRIMSON if fe >= 14 else SOFT), va="center")
+        ax.text(cx_13[5], ry, f"{fe} / 178", fontfamily=_sans_family("bold"), fontsize=6.0, fontweight="bold", color=MOSS if fe <= 2 else (CRIMSON if fe >= 6 else SOFT), va="center")
+        ax.text(cx_13[6], ry, b_olv, fontfamily=_sans_family("bold" if "36" in b_olv or b_olv == "0,0 %" else "normal"), fontsize=5.9, fontweight="bold" if "36" in b_olv or b_olv == "0,0 %" else "normal", color=CRIMSON if "36" in b_olv else (MOSS if b_olv == "0,0 %" else MUTED), va="center")
+        ax.text(cx_13[7], ry, b_ece, fontfamily=_sans_family(), fontsize=5.9, color=SOFT, va="center")
+        ry -= row13_s
+    y -= (t13_h + 0.011)
+
+    fig13_top = y
+    fig13_bot = 0.214
+    draw_card(ax, 0.068, fig13_bot, 0.864, fig13_top - fig13_bot, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
+    ax.text(0.086, fig13_top - 0.011, "Figura 13 · Comparativa visual de precisión global, rescate de Boletus aereus y seguridad alimentaria (n = 586)",
+            fontfamily=_sans_family("bold"), fontsize=6.6, fontweight="bold", color=MOSS, va="top")
+    plot_vision_multimodel_benchmark(fig, [0.228, 0.278, 0.360, 0.195], [0.608, 0.278, 0.296, 0.195], data)
     draw_wrapped(
-        ax, 0.086, y - 0.032,
-        "Con apenas tres fotos de entrenamiento por pliegue, el espacio de 1.024 rasgos de ConvNeXt-Base separa "
-        "limpiamente Boletus pinophilus (100,0 %), Rubroboletus satanas (100,0 %) y Tylopilus felleus (100,0 %), "
-        "desbloquea Boletus aereus (0,0 % -> 50,0 %, F1 57,1 %) y mantiene cero errores peligrosos sobre especies "
-        "tóxicas o amargas. La confusión residual entre B. edulis y B. reticulatus refleja la escasez extrema de "
-        "muestra (n = 3) y sugiere un diseño híbrido en v1.0: conservar la cabeza base de FungiTastic (1.396 fotos "
-        "de B. edulis) combinada con el cabezal ibérico para especies ausentes como B. aereus.",
-        max_width=0.828, fontsize=7.45, color=SOFT, linespacing=1.28,
+        ax, 0.086, 0.242,
+        "Figura 13. (A) Salto desde HSV+Sobel (26,3 %) y Zero-Shot (58,0 %; 0,0 % en B. aereus) hasta Vision v1.0 (85,2–85,3 % Top-1; "
+        "89,9–91,1 % B. aereus). (B) La ablación uniforme 1x logra igual Top-1 (85,3 %) pero comete 6 falsos comestibles; la pérdida 5x "
+        "y la puerta post-hoc τ = 0,35 reducen el error peligroso a 2 y 1 caso (99,44 % de rechazo).",
+        max_width=0.864 - 0.036, fontsize=6.85, color=MUTED, is_sans=True, linespacing=1.20,
     )
-    y -= (vis_h + 0.016)
 
-    # Sentinel-2 applicability and limits card
-    s2_h = y - 0.074
-    draw_card(ax, 0.068, 0.074, 0.864, s2_h, facecolor=CARD, edgecolor=OCEAN, lw=0.85, radius=0.008)
-    ax.add_patch(Rectangle((0.068, 0.074), 0.007, s2_h, facecolor=OCEAN, edgecolor="none"))
-    ax.text(0.088, y - 0.013, "Aplicabilidad y límites del transfer learning satelital Sentinel-2 [6 × 64 × 64] (10 m)",
-            fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold", color=OCEAN, va="top")
+    draw_card(ax, 0.068, 0.074, 0.864, 0.128, facecolor=WARM, edgecolor=TERRACOTTA, lw=0.85, radius=0.008)
+    ax.text(0.086, 0.192, "Cuatro conclusiones clave del benchmark comparativo en n = 586",
+            fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=TERRACOTTA, va="top")
     draw_wrapped(
-        ax, 0.088, y - 0.033,
-        f"• Qué aporta Sentinel-2 ({s2_ft['tensor_shape']}, parches de 640 × 640 m a 10 m): {s2_ft['applicability']} "
-        "Permite vigilar semanalmente el vigor verde (NDVI), el estrés hídrico del dosel (NDMI) y cambios rápidos "
-        "de cobertura por cortas forestales, incendios o vendavales no recogidos aún en el Mapa Forestal MFE25.\n"
-        f"• Sus tres límites estructurales en la Península Ibérica: (1) {s2_ft['limits'][0]} "
-        f"(2) {s2_ft['limits'][1]} (3) {s2_ft['limits'][2]}\n"
-        "• Conclusión de diseño: en Boletáculo® v1.0, Sentinel-2 se integrará como capa semanal de estado y "
-        "conservación del dosel, nunca en sustitución de AEMET/SAIH ni del choque térmico diario.",
-        max_width=0.822, fontsize=7.45, color=SOFT, linespacing=1.28, para_gap=0.004,
+        ax, 0.086, 0.173,
+        f"1. Imposibilidad de heurísticos clásicos: HSV+Sobel apenas alcanza {fmt_es(m_cl['top1_acc_pct'], 1)} % y permite {m_cl['toxic_false_edible_count']} falsos comestibles "
+        "porque hojarasca, iluminación y cutículas pardas solapan en color bruto.\n"
+        f"2. Valor de la pérdida asimétrica 5x: respecto a MLP uniforme (1x, {m_1x['toxic_false_edible_count']} FE), head-only (5x) reduce los errores críticos a la mitad "
+        f"({m_ho['toxic_false_edible_count']} FE) sin sacrificar exactitud ({fmt_es(m_ho['top1_acc_pct'], 2)} % vs. {fmt_es(m_1x['top1_acc_pct'], 2)} %).\n"
+        f"3. Puerta de Seguridad calibrada en validación: exigir sum P(peligrosa) >= {fmt_es(m_sg['tau_danger'], 2)} eleva el rechazo de tóxicas/amargas al {fmt_es(m_sg['toxic_rejection_pct'], 2)} % "
+        f"({m_sg['toxic_false_edible_count']} falso comestible en 178 pruebas) vetando solo {m_sg['edible_predictions_vetoed']} comestibles dudosas.\n"
+        "*4. Nota sobre olvido en dual-l2sp: entrenado sin anclas activas (retention = 0 en MPS), Stage 2 derivó un 36,7 % sobre anclas (Sec. 14.4), frente a 0,0 % exacto en head-only.",
+        max_width=0.828, fontsize=6.75, color=SOFT, linespacing=1.20, para_gap=0.0020,
     )
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 21 — SEC 15: HUMAN FACTOR, CROWDING & CORRUPTION CLASSIFIER
+    # LONG PAGE 21 — SEC 14.3: 11-CLASS BREAKDOWN & CONFUSION MATRIX (n = 586)
+    # -------------------------------------------------------------------------
+    fig, ax = new_page()
+    draw_running_chrome(ax, 21, total_pages, "14.3 Desglose por especie y matriz de confusión")
+    y = draw_section_head(
+        ax, 0.916, "14.3",
+        "Desglose taxonómico de 11 clases y matriz de confusión",
+        "Comportamiento por especie frente a Zero-Shot y análisis de confusiones morfológicas residuales",
+    )
+
+    y = draw_context_intro(
+        ax, y,
+        "Lectura micológica por especie: rescate de B. aereus y frontera en sec. Boletus",
+        "La Tabla 14 y la Figura 14 comparan clase a clase FungiTastic Zero-Shot frente a Boletáculo® Vision v1.0 "
+        "(dual-l2sp, n = 586; nótese que en ejecución Apple M1 MPS con 1 sola pasada determinista B. aereus alcanzó "
+        "91,14 % y Top-1 84,47 %, mientras en inferencia MC-20 CPU obtuvo 89,87 % y 85,15 %). Todas las especies "
+        "tóxicas o amargas superan el 93 % de sensibilidad (100 % en R. satanas y S. luridus), con cero falsos "
+        "comestibles de R. satanas y S. luridus. En comestibles blancos, la confusión remanente se concentra "
+        "exclusivamente entre B. edulis y B. reticulatus, especies hermanas que comparten himenóforo y reticulado.",
+        accent=MOSS, fontsize=7.35, linespacing=1.24,
+    )
+
+    ax.text(0.068, y, "Tabla 14 · Desglose completo de las 11 clases ibéricas en test ciego (n = 586) · Antecedente v0.4 LOOCV (n = 28): 60,7 % acc.",
+            fontfamily=_sans_family("bold"), fontsize=6.6, fontweight="bold", color=INK, va="top")
+    y -= 0.013
+
+    cat_es11 = {
+        "edible": "Comestible", "toxic": "Tóxica", "bitter": "Amarga",
+        "bluing_caution": "Azulea/prec.", "edible_lookalike": "Afín comest.", "non_boletus": "No Boletus",
+    }
+    row14_s = 0.0215
+    t14_h = 0.024 + 11 * row14_s + 0.008
+    draw_card(ax, 0.068, y - t14_h, 0.864, t14_h, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.008)
+    ax.add_patch(Rectangle((0.068, y - 0.021), 0.864, 0.021, facecolor=WARM, edgecolor="none"))
+    ax.plot([0.068, 0.932], [y - 0.021, y - 0.021], color=BORDER, lw=0.7)
+
+    cx_14 = [0.076, 0.285, 0.375, 0.435, 0.520, 0.610, 0.695, 0.782, 0.855]
+    for xc, ht in zip(cx_14, ["Especie (11 clases)", "Categoría", "Test n", "ZS Rec.", "ZS F1", "v1.0 Prec.", "v1.0 Rec.", "v1.0 F1", "ΔF1"]):
+        ax.text(xc, y - 0.0105, ht, fontfamily=_sans_family("bold"), fontsize=5.55, fontweight="bold", color=MUTED, va="center")
+
+    ry = y - 0.033
+    for idx_c, (rz, rv) in enumerate(zip(m_zs["per_class"], m_du["per_class"])):
+        if idx_c > 0:
+            ax.plot([0.074, 0.926], [ry + 0.0105, ry + 0.0105], color="#EFECE3", lw=0.45)
+        is_hi = rv["slug"] in ("boletus_aereus", "rubroboletus_satanas", "suillellus_luridus")
+        if rv["slug"] == "boletus_aereus":
+            ax.add_patch(Rectangle((0.070, ry - 0.0095), 0.860, 0.019, facecolor=WARM, edgecolor="none", alpha=0.85))
+        df1 = rv["f1_pct"] - rz["f1_pct"]
+        wt = "bold" if is_hi else "normal"
+        dcol = CRIMSON if rv["is_dangerous"] else (MOSS if rv["category"] == "edible" else OCEAN)
+        sp_disp = rv["scientific_name"].replace("Otros hongos silvestres no Boletus", "Otros no-Boletus (hard neg.)")
+        ax.text(cx_14[0], ry, sp_disp, fontfamily=_serif_family(wt, "italic" if "Otros" not in sp_disp else "normal"), fontstyle="italic" if "Otros" not in sp_disp else "normal", fontweight=wt, fontsize=6.15, color=TERRACOTTA if rv["slug"] == "boletus_aereus" else INK, va="center")
+        ax.text(cx_14[1], ry, cat_es11.get(rv["category"], rv["category"]), fontfamily=_sans_family("bold" if rv["is_dangerous"] else "normal"), fontsize=5.7, fontweight="bold" if rv["is_dangerous"] else "normal", color=dcol, va="center")
+        ax.text(cx_14[2], ry, str(rv["support"]), fontfamily=_sans_family(), fontsize=5.8, color=MUTED, va="center")
+        ax.text(cx_14[3], ry, f"{fmt_es(rz['recall_pct'], 1)}%", fontfamily=_sans_family(), fontsize=5.8, color=CRIMSON if rz["recall_pct"] == 0 else SOFT, va="center")
+        ax.text(cx_14[4], ry, f"{fmt_es(rz['f1_pct'], 1)}%", fontfamily=_sans_family(), fontsize=5.8, color=CRIMSON if rz["f1_pct"] == 0 else SOFT, va="center")
+        ax.text(cx_14[5], ry, f"{fmt_es(rv['precision_pct'], 1)}%", fontfamily=_sans_family(wt), fontsize=5.8, fontweight=wt, color=SOFT, va="center")
+        ax.text(cx_14[6], ry, f"{fmt_es(rv['recall_pct'], 1)}%", fontfamily=_sans_family("bold"), fontsize=5.8, fontweight="bold", color=MOSS if rv["recall_pct"] >= 95 else (TERRACOTTA if rv["slug"] == "boletus_aereus" else INK), va="center")
+        ax.text(cx_14[7], ry, f"{fmt_es(rv['f1_pct'], 1)}%", fontfamily=_sans_family("bold"), fontsize=5.9, fontweight="bold", color=TERRACOTTA if rv["slug"] == "boletus_aereus" else INK, va="center")
+        ax.text(cx_14[8], ry, f"{fmt_signed_es(df1, 1)} pp", fontfamily=_sans_family("bold"), fontsize=5.8, fontweight="bold", color=MOSS if df1 >= 10 else OCEAN, va="center")
+        ry -= row14_s
+    y -= (t14_h + 0.012)
+
+    fig14_top = y
+    fig14_bot = 0.074
+    draw_card(ax, 0.068, fig14_bot, 0.864, fig14_top - fig14_bot, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
+    ax.text(0.086, fig14_top - 0.011, "Figura 14 · Matriz de confusión 11x11 y salto en F1-score respecto a FungiTastic Zero-Shot (n = 586)",
+            fontfamily=_sans_family("bold"), fontsize=6.6, fontweight="bold", color=MOSS, va="top")
+    plot_vision_confusion_matrix(fig, [0.145, 0.165, 0.355, 0.228], data)
+    plot_vision_perspecies_gain(fig, [0.605, 0.165, 0.305, 0.228], data)
+    draw_wrapped(
+        ax, 0.086, 0.112,
+        "Figura 14. (A) Diagonal limpia en tóxicas/amargas (R. satanas 45/45; S. luridus 43/43; T. felleus 43/44; C. calopus 43/46) y "
+        "no-Boletus (69/72); solo 2 muestras de las 178 peligrosas se predijeron como comestibles (marco discontinuo). "
+        "(B) Ganancias notables en B. aereus (+85,5 pp F1), B. pinophilus (+42,0 pp) y No-Boletus (+40,5 pp).",
+        max_width=0.864 - 0.036, fontsize=6.85, color=MUTED, is_sans=True, linespacing=1.20,
+    )
+    pages.append(fig)
+
+    # -------------------------------------------------------------------------
+    # LONG PAGE 22 — SEC 14.4: REAL FORGETTING AUDIT, MC DROPOUT & SENTINEL-2
+    # -------------------------------------------------------------------------
+    fig, ax = new_page()
+    draw_running_chrome(ax, 22, total_pages, "14.4 Olvido real, incertidumbre y Sentinel-2")
+    y = draw_section_head(
+        ax, 0.916, "14.4",
+        "Auditoría real de olvido (n = 120), MC Dropout y Sentinel-2",
+        "Comprobación honesta en 6 especies ancla, calibración probabilística, abstención y límites satelitales",
+    )
+
+    y = draw_context_intro(
+        ax, y,
+        " Auditoría empírica de olvido catastrófico frente a métricas declarativas sin anclas",
+        "Al descongelar la etapa 3 de ConvNeXt-Base en Apple M1 MPS con caché previo (donde retention = 0 anclas en "
+        "memoria), el entrenamiento reportó 100 % nominal por ausencia de anclas en tiempo de cómputo. Al auditar "
+        "ese checkpoint en el benchmark homogéneo contra n = 120 fotografías reales de 6 especies externas a Boletus "
+        "(Amanita muscaria, Cantharellus cibarius, Macrolepiota procera, Coprinus comatus, Lactarius deliciosus y "
+        "Fomitopsis pinicola), medimos un 63,33 % de coincidencia Top-1 en las 2.829 clases base (deriva Δ = 36,67 %, "
+        "KL = 2,195; con pérdida completa en A. muscaria 0 % pero 100 % preservado en F. pinicola).\n"
+        "Esta auditoría rigurosa demuestra una lección clave de ingeniería: Boletáculo® Vision head-only (con etapa 3 "
+        "congelada) logra igual o superior precisión ibérica (85,32 % vs. 85,15 %; Macro-F1 85,44 %) garantizando "
+        "0,0 % exacto de olvido en las 2.829 especies generales.",
+        accent=CRIMSON, fontsize=7.25, linespacing=1.22,
+    )
+
+    fig15_top = y
+    fig15_bot = 0.342
+    draw_card(ax, 0.068, fig15_bot, 0.864, fig15_top - fig15_bot, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
+    ax.text(0.086, fig15_top - 0.011, "Figura 15 · Auditoría real de olvido (n = 120 anclas) y abstención selectiva por MC Dropout (n = 586)",
+            fontfamily=_sans_family("bold"), fontsize=6.6, fontweight="bold", color=MOSS, va="top")
+
+    plot_vision_forgetting_audit(fig, [0.185, 0.405, 0.300, 0.212], data)
+    plot_vision_mc_abstention_real(fig, [0.562, 0.405, 0.344, 0.212], data)
+
+    esc20 = next(r for r in vb_ua["selective_abstention_curve"] if r["escalated_pct"] == 20)
+    esc40 = next(r for r in vb_ua["selective_abstention_curve"] if r["escalated_pct"] == 40)
+    draw_wrapped(
+        ax, 0.086, 0.370,
+        f"Figura 15. (A) Retención de dual-l2sp sin anclas activas en entrenamiento frente a head-only (100,0 % exacto). "
+        f"(B) Calibración e incertidumbre (T = 20 pasadas): la entropía predictiva es {fmt_es(vb_ua['entropy_error_ratio'], 2)}x mayor en errores "
+        f"(AUROC {fmt_es(vb_ua['auroc_1_minus_pmax'], 3)} en 1 - p_max; {fmt_es(vb_ua['auroc_predictive_entropy'], 3)} en entropía). "
+        f"Escalar el 20 % más dudoso sube Top-1 retenido a {fmt_es(esc20['acc_retained_entropy_pct'], 1)} % y al 40 % alcanza {fmt_es(esc40['acc_retained_entropy_pct'], 1)} % con 100 % rechazo.",
+        max_width=0.864 - 0.036, fontsize=6.8, color=MUTED, is_sans=True, linespacing=1.19,
+    )
+
+    # Bottom S2 card cleanly integrated
+    s2_top = fig15_bot - 0.011
+    s2_h = s2_top - 0.074
+    draw_card(ax, 0.068, 0.074, 0.864, s2_h, facecolor=WARM, edgecolor=OCEAN, lw=0.85, radius=0.008)
+    ax.add_patch(Rectangle((0.068, 0.074), 0.007, s2_h, facecolor=OCEAN, edgecolor="none"))
+    ax.text(0.088, s2_top - 0.011, "Regla operativa de despliegue CV y límites del transfer learning satelital Sentinel-2 [6 × 64 × 64] (10 m)",
+            fontfamily=_sans_family("bold"), fontsize=6.7, fontweight="bold", color=OCEAN, va="top")
+    draw_wrapped(
+        ax, 0.088, s2_top - 0.029,
+        f"• Modo por defecto en producción: head-only + Puerta de Seguridad (0,0 % olvido en 2.829 especies; {fmt_es(m_ho['top1_acc_pct'], 2)} % Top-1); "
+        "dual-l2sp solo se activa exigiendo destilación KL activa con el banco completo de n >= 120 anclas.\n"
+        f"• Aplicabilidad de Sentinel-2 ({s2_ft['tensor_shape']}, 640 x 640 m a 10 m): {s2_ft['applicability']} Permite vigilar "
+        "cada semana NDVI, estrés hídrico (NDMI) y cortas forestales o incendios no recogidos aún en MFE25.\n"
+        f"• Sus tres límites estructurales: (1) {s2_ft['limits'][0]} (2) {s2_ft['limits'][1]} (3) {s2_ft['limits'][2]} "
+        "Conclusión: en v1.0 actúa como capa semanal de estado del dosel, nunca en sustitución de AEMET/SAIH.",
+        max_width=0.822, fontsize=6.85, color=SOFT, linespacing=1.20, para_gap=0.0022,
+    )
+    pages.append(fig)
+
+    # -------------------------------------------------------------------------
+    # LONG PAGE 23 — SEC 15: HUMAN FACTOR, CROWDING & CORRUPTION CLASSIFIER
     # -------------------------------------------------------------------------
     crowd = integ["crowding_study"]
     cclf = integ["corruption_classifier"]
     mcrowd = mdemo["crowding_experiment_morcuera"]
 
     fig, ax = new_page()
-    draw_running_chrome(ax, 21, total_pages, "15. Factor humano y escudo anticorrupción")
+    draw_running_chrome(ax, 23, total_pages, "15. Factor humano y escudo anticorrupción")
     y = draw_section_head(
         ax, 0.916, "15",
         "Afluencia humana validada y clasificador probabilístico anticorrupción",
@@ -4529,10 +4992,10 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 22 — SEC 16: 6-PIN MORCUERA CASE STUDY & RECOLECTOR+ AGENT
+    # LONG PAGE 24 — SEC 16: 6-PIN MORCUERA CASE STUDY & RECOLECTOR+ AGENT
     # -------------------------------------------------------------------------
     fig, ax = new_page()
-    draw_running_chrome(ax, 22, total_pages, "16. Caso práctico en La Morcuera y Recolector+")
+    draw_running_chrome(ax, 24, total_pages, "16. Caso práctico en La Morcuera y Recolector+")
     y = draw_section_head(
         ax, 0.916, "16",
         "Caso práctico en Puerto de la Morcuera y agente Recolector+",
@@ -4546,26 +5009,26 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         "y la visión FungiTastic, colocamos seis chinchetas controladas sobre la malla real del Valle del Lozoya y "
         "Puerto de la Morcuera (fecha de referencia AEMET: " + mdemo["reference_date"] + "): un hallazgo legítimo "
         "con foto verificada (P1), el mismo pinar sin foto (P2) y cuatro ataques realistas en aparcamiento (P3), "
-        "cresta helada (P4), embalse (P5) y foto con EXIF manipulado (P6). La Figura 13 y la Tabla 14 muestran "
+        "cresta helada (P4), embalse (P5) y foto con EXIF manipulado (P6). La Figura 16 y la Tabla 15 muestran "
         "la respuesta exacta de P(corrupción) en cada escenario.",
         accent=CRIMSON, fontsize=7.45, linespacing=1.26,
     )
 
     fig13_top = y
     draw_card(ax, 0.068, 0.448, 0.864, fig13_top - 0.448, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
-    ax.text(0.086, fig13_top - 0.012, f"Figura 13 · Experimento controlado con 6 chinchetas reales en Lozoya y La Morcuera ({mdemo['reference_date']})",
+    ax.text(0.086, fig13_top - 0.012, f"Figura 16 · Experimento controlado con 6 chinchetas reales en Lozoya y La Morcuera ({mdemo['reference_date']})",
             fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=CRIMSON, va="top")
     plot_morcuera_pins_map(fig, [0.104, 0.520, 0.295, 0.188], data)
     plot_morcuera_corruption_bars(fig, [0.592, 0.520, 0.314, 0.188], data)
     draw_wrapped(
         ax, 0.086, 0.484,
-        "Figura 13. Izquierda: ubicación exacta sobre IGN MDT05 de las chinchetas en pinar óptimo (1.552 m), explanada del "
+        "Figura 16. Izquierda: ubicación exacta sobre IGN MDT05 de las chinchetas en pinar óptimo (1.552 m), explanada del "
         "aparcamiento (1.781 m), cuerda helada (2.129 m) y lámina de agua (920 m). Derecha: puntuación P(corrupción) con umbrales 15 % y 45 %.",
         max_width=0.864 - 0.036, fontsize=6.9, color=MUTED, is_sans=True, linespacing=1.22,
     )
 
     y = 0.434
-    y = draw_subhead(ax, 0.068, y, "16.1 Tabla diagnóstica de las 6 chinchetas evaluadas en Puerto de la Morcuera", color=INK)
+    y = draw_subhead(ax, 0.068, y, "16.1 Tabla diagnóstica de las 6 chinchetas evaluadas en Puerto de la Morcuera (Tabla 15)", color=INK)
     tbl14_h = 0.214
     draw_card(ax, 0.068, y - tbl14_h, 0.864, tbl14_h, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.008)
     ax.add_patch(Rectangle((0.068, y - 0.023), 0.864, 0.023, facecolor=WARM, edgecolor="none"))
@@ -4611,7 +5074,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 23 — SEC 17.1: UNCERTAINTY QUANTIFICATION & ACTIVE LEARNING I
+    # LONG PAGE 25 — SEC 17.1: UNCERTAINTY QUANTIFICATION & ACTIVE LEARNING I
     # -------------------------------------------------------------------------
     a1 = v05["study_a_uncertainty_and_active_learning"]["a1_architectural_viability_and_uncertainty_decomposition"]
     mcd_bio = a1["mc_dropout_biophysical_viability"]
@@ -4622,7 +5085,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     tvd = a1["total_variance_decomposition_S"]
 
     fig, ax = new_page()
-    draw_running_chrome(ax, 23, total_pages, "17.1 Incertidumbre y aprendizaje activo I (I+D)")
+    draw_running_chrome(ax, 25, total_pages, "17.1 Incertidumbre y aprendizaje activo I (I+D)")
     y = draw_section_head(
         ax, 0.916, "17.1",
         "Cuantificación de incertidumbre y aprendizaje activo en Boletáculo®",
@@ -4679,7 +5142,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     fig14_top = y
     fig14_bot = 0.214
     draw_card(ax, 0.068, fig14_bot, 0.864, fig14_top - fig14_bot, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
-    ax.text(0.086, fig14_top - 0.012, "Figura 14 · Descomposición de varianza (S = H × F) y abstención selectiva por MC Dropout en FungiTastic",
+    ax.text(0.086, fig14_top - 0.012, "Figura 17 · Descomposición de varianza (S = H × F) y abstención selectiva por MC Dropout en FungiTastic",
             fontfamily=_sans_family("bold"), fontsize=6.7, fontweight="bold", color=MOSS, va="top")
 
     plot_uncertainty_variance_decomp(fig, [0.168, 0.296, 0.318, 0.194], data)
@@ -4687,7 +5150,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
 
     draw_wrapped(
         ax, 0.086, 0.252,
-        f"Figura 14. (A) Al sustituir ECMWF/ERA5 por WeatherNext 3 (reducción de −{fmt_es(comp_c['aleatoric_sigma_reduction_wn3_vs_ecmwf_pct'], 1)} % en σ y "
+        f"Figura 17. (A) Al sustituir ECMWF/ERA5 por WeatherNext 3 (reducción de −{fmt_es(comp_c['aleatoric_sigma_reduction_wn3_vs_ecmwf_pct'], 1)} % en σ y "
         f"−{fmt_es(comp_c['aleatoric_variance_reduction_wn3_vs_ecmwf_pct'], 1)} % en varianza climática), el {fmt_es(tvd['unvisited_pixel_weathernext3']['share_spatial_bayes_pct'], 1)} % "
         "de la varianza en monte virgen pasa a ser espacial, justificando el Active Learning. (B) MC Dropout real en FungiTastic eleva la precisión retenida "
         "del 53,6 % al 66,7 % (25 % escalado) y 85,7 % (50 % escalado) manteniendo el 100 % de rechazo de especies tóxicas.",
@@ -4711,7 +5174,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 24 — SEC 17.2: ACTIVE LEARNING SIMULATION & FIELD LIMITATIONS
+    # LONG PAGE 26 — SEC 17.2: ACTIVE LEARNING SIMULATION & FIELD LIMITATIONS
     # -------------------------------------------------------------------------
     a2 = v05["study_a_uncertainty_and_active_learning"]["a2_active_learning_simulation"]
     al_lc = a2["learning_curves"]
@@ -4720,7 +5183,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     al_lim = a2["honest_field_limitations"]
 
     fig, ax = new_page()
-    draw_running_chrome(ax, 24, total_pages, "17.2 Aprendizaje activo: simulación y límites (I+D)")
+    draw_running_chrome(ax, 26, total_pages, "17.2 Aprendizaje activo: simulación y límites (I+D)")
     y = draw_section_head(
         ax, 0.916, "17.2",
         "Aprendizaje activo en Boletáculo®: simulación empírica y límites",
@@ -4734,7 +5197,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         "pool candidato, comité de M = 15 miembros, presupuestos n en {12, 20, 30, 42, 54, 64}) comparando tres "
         "políticas: muestreo aleatorio (Random), desacuerdo puro por comité (QBC) y una política híbrida que "
         "multiplica incertidumbre predictiva por diversidad espacial y de nicho ecológico.\n"
-        "Como muestra la Figura 15 y la Tabla 15, QBC puro acelera al principio pero se sobre-concentra en unas "
+        "Como muestra la Figura 18 y la Tabla 16, QBC puro acelera al principio pero se sobre-concentra en unas "
         "pocas laderas dudosas (eficiencia −32,0 % en n = 42), mientras el criterio híbrido supera a Random en "
         "todos los presupuestos y ahorra entre el 16,7 % y el 33,3 % de salidas etiquetadas.",
         accent=MOSS, fontsize=7.4, linespacing=1.25,
@@ -4743,7 +5206,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     fig15_top = y
     fig15_bot = 0.448
     draw_card(ax, 0.068, fig15_bot, 0.864, fig15_top - fig15_bot, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
-    ax.text(0.086, fig15_top - 0.012, "Figura 15 · Curva de aprendizaje activo (30 semillas, n = 12..64) y calibración por cuartiles de σ",
+    ax.text(0.086, fig15_top - 0.012, "Figura 18 · Curva de aprendizaje activo (30 semillas, n = 12..64) y calibración por cuartiles de σ",
             fontfamily=_sans_family("bold"), fontsize=6.7, fontweight="bold", color=MOSS, va="top")
 
     plot_active_learning_curves(fig, [0.134, 0.518, 0.354, 0.172], data, metric="spatial", title="A. AUC espacial: Híbrido vs. QBC vs. Azar", use_math=True)
@@ -4751,14 +5214,14 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
 
     draw_wrapped(
         ax, 0.086, 0.478,
-        "Figura 15. (A) Híbrido Incertidumbre × Diversidad domina a Random en cada presupuesto: iguala el AUC espacial de n = 42 "
+        "Figura 18. (A) Híbrido Incertidumbre × Diversidad domina a Random en cada presupuesto: iguala el AUC espacial de n = 42 "
         "con solo 28,0 citas (−33,3 %) y el de n = 54 con 37,3 (−30,9 %). (B) En 1.500 evaluaciones OOS (n = 42), el error crece "
         "monotónicamente de Q1 (28,5 %) a Q4 (42,4 %; Spearman ρ = +0,152, p = 2,98×10^-9).",
         max_width=0.864 - 0.036, fontsize=6.9, color=MUTED, is_sans=True, linespacing=1.22,
     )
 
     y = 0.436
-    ax.text(0.068, y, "Tabla 15 · Resultados de la simulación de Active Learning (91 citas reales, 30 semillas, test = 25)",
+    ax.text(0.068, y, "Tabla 16 · Resultados de la simulación de Active Learning (91 citas reales, 30 semillas, test = 25)",
             fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=INK, va="top")
     y -= 0.014
 
@@ -4823,7 +5286,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 25 — SEC 18.1: SYNTHETIC DATA FROM HUMAN MEMORIES I
+    # LONG PAGE 27 — SEC 18.1: SYNTHETIC DATA FROM HUMAN MEMORIES I
     # -------------------------------------------------------------------------
     sb = v05["study_b_memory_recall_synthetic_data"]
     sb_prot = sb["protocol"]
@@ -4832,7 +5295,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     sb_thr = sb["threshold_analysis"]
 
     fig, ax = new_page()
-    draw_running_chrome(ax, 25, total_pages, "18.1 Datos «sintéticos» de recuerdos humanos I (I+D)")
+    draw_running_chrome(ax, 27, total_pages, "18.1 Datos «sintéticos» de recuerdos humanos I (I+D)")
     y = draw_section_head(
         ax, 0.916, "18.1",
         "Datos «sintéticos» a partir de recuerdos humanos en Boletáculo®",
@@ -4881,7 +5344,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     fig16_top = y
     fig16_bot = 0.214
     draw_card(ax, 0.068, fig16_bot, 0.864, fig16_top - fig16_bot, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
-    ax.text(0.086, fig16_top - 0.012, "Figura 16 · Mapa de degradación en inyección ingenua y protección temporal de los regímenes desacoplados",
+    ax.text(0.086, fig16_top - 0.012, "Figura 19 · Mapa de degradación en inyección ingenua y protección temporal de los regímenes desacoplados",
             fontfamily=_sans_family("bold"), fontsize=6.7, fontweight="bold", color=MOSS, va="top")
 
     plot_memory_naive_heatmap(fig, [0.128, 0.296, 0.352, 0.205], data)
@@ -4889,7 +5352,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
 
     draw_wrapped(
         ax, 0.086, 0.252,
-        "Figura 16. (A) Inyectar recuerdos ingenuamente (w = 1,0, ruido 0 %): cada celda muestra ΔST (arriba) y ΔFPR control en pp (abajo); "
+        "Figura 19. (A) Inyectar recuerdos ingenuamente (w = 1,0, ruido 0 %): cada celda muestra ΔST (arriba) y ΔFPR control en pp (abajo); "
         "a partir de ±30 d el daño es catastrófico. (B) En σ_xy = 150 m, el régimen ingenuo desploma el AUC temporal a ±60 d (0,6875; y hasta 0,6635 en 3 km), "
         "mientras los regímenes desacoplados cortan en ±15 d y mantienen ΔTy = 0,0000 en todo el rango.",
         max_width=0.864 - 0.036, fontsize=6.9, color=MUTED, is_sans=True, linespacing=1.22,
@@ -4911,12 +5374,12 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 26 — SEC 18.2: 75-SCENARIO TABLE & BOLETARIA STUDIO DESIGN
+    # LONG PAGE 28 — SEC 18.2: 75-SCENARIO TABLE & BOLETARIA STUDIO DESIGN
     # -------------------------------------------------------------------------
     by_sb = {(s["sigma_xy_m"], s["delta_t_days"], s["noise_rate_pct"]): s for s in sb["full_grid_75_scenarios"]}
 
     fig, ax = new_page()
-    draw_running_chrome(ax, 26, total_pages, "18.2 Recuerdos humanos II: tabla y diseño Studio (I+D)")
+    draw_running_chrome(ax, 28, total_pages, "18.2 Recuerdos humanos II: tabla y diseño Studio (I+D)")
     y = draw_section_head(
         ax, 0.916, "18.2",
         "Resultados en 75 escenarios y herramienta futura en Boletaria Studio",
@@ -4925,16 +5388,16 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
 
     y = draw_context_intro(
         ax, y,
-        "Cómo leer la Tabla 16 y el blindaje frente a contaminación por recuerdos falsos",
-        "La Tabla 16 sintetiza ocho escenarios clave de la rejilla de 75 combinaciones contrastados contra las "
-        "referencias de base (25 citas verificadas) y oráculo GPS (n = 66). La Figura 17 demuestra dos propiedades "
+        "Cómo leer la Tabla 17 y el blindaje frente a contaminación por recuerdos falsos",
+        "La Tabla 17 sintetiza ocho escenarios clave de la rejilla de 75 combinaciones contrastados contra las "
+        "referencias de base (25 citas verificadas) y oráculo GPS (n = 66). La Figura 20 demuestra dos propiedades "
         "decisivas para producción futura: el corte en ±15 d frena en seco la explosión de falsas alarmas (panel A) "
         "y el filtro de credibilidad sin conocimiento oráculo pone en cuarentena el 44–56 % de recuerdos corruptos, "
         "manteniendo ΔFPR_ctrl ≤ 0 pp incluso con un 30 % de recuerdos falsos (panel B).",
         accent=MOSS, fontsize=7.3, linespacing=1.24,
     )
 
-    ax.text(0.068, y, "Tabla 16 · Impacto de recuerdos humanos en escenarios representativos (75 escenarios × 25 semillas)",
+    ax.text(0.068, y, "Tabla 17 · Impacto de recuerdos humanos en escenarios representativos (75 escenarios × 25 semillas)",
             fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=INK, va="top")
     y -= 0.013
 
@@ -4991,7 +5454,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     fig17_top = y
     fig17_bot = 0.214
     draw_card(ax, 0.068, fig17_bot, 0.864, fig17_top - fig17_bot, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
-    ax.text(0.086, fig17_top - 0.011, "Figura 17 · Control de falsas alarmas ante error temporal y blindaje frente a recuerdos falsos (0–30 %)",
+    ax.text(0.086, fig17_top - 0.011, "Figura 20 · Control de falsas alarmas ante error temporal y blindaje frente a recuerdos falsos (0–30 %)",
             fontfamily=_sans_family("bold"), fontsize=6.7, fontweight="bold", color=MOSS, va="top")
 
     plot_memory_regimes_temporal(fig, [0.116, 0.278, 0.368, 0.148], data, metric="fpr_ctrl_pct", title="A. FPR en días control según |Δt| (150 m)", use_math=True)
@@ -4999,7 +5462,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
 
     draw_wrapped(
         ax, 0.086, 0.242,
-        "Figura 17. (A) Sin desacoplo, un error de ±30–60 d dispara FPR_ctrl del 51,6 % al 69,4–85,6 %; el desacoplo lo mantiene plano (~52 %). "
+        "Figura 20. (A) Sin desacoplo, un error de ±30–60 d dispara FPR_ctrl del 51,6 % al 69,4–85,6 %; el desacoplo lo mantiene plano (~52 %). "
         "(B) En (150 m, ±7 d), el filtro de credibilidad conserva ΔFPR_ctrl ≤ 0 pp (−2,0 a −0,1 pp) incluso con 30 % de recuerdos falsos.",
         max_width=0.864 - 0.036, fontsize=6.8, color=MUTED, is_sans=True, linespacing=1.20,
     )
@@ -5019,10 +5482,10 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 27 — SEC 19: SENSIBILIDAD POSICIONAL DE LA UBICACIÓN MÓVIL (GNSS)
+    # LONG PAGE 29 — SEC 19: SENSIBILIDAD POSICIONAL DE LA UBICACIÓN MÓVIL (GNSS)
     # -------------------------------------------------------------------------
     fig, ax = new_page()
-    draw_running_chrome(ax, 27, total_pages, "19. Sensibilidad de la ubicación móvil (GNSS)")
+    draw_running_chrome(ax, 29, total_pages, "19. Sensibilidad de la ubicación móvil (GNSS)")
     y = draw_section_head(
         ax, 0.916, "19",
         "Sensibilidad posicional de la ubicación móvil bajo dosel forestal",
@@ -5118,10 +5581,10 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 28 — SEC 20: EVOLUTION v0.0–v1.0–∞, PHASES 2–5 & SPAIN SCALE-UP
+    # LONG PAGE 30 — SEC 20: EVOLUTION v0.0–v1.0–∞, PHASES 2–5 & SPAIN SCALE-UP
     # -------------------------------------------------------------------------
     fig, ax = new_page()
-    draw_running_chrome(ax, 28, total_pages, "20. Evolución de Boletáculo® y despliegue nacional")
+    draw_running_chrome(ax, 30, total_pages, "20. Evolución de Boletáculo® y despliegue nacional")
     y = draw_section_head(
         ax, 0.916, "20",
         "Evolución continua de Boletáculo® (v0.0–v1.0–∞) y despliegue",
@@ -5132,19 +5595,20 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         ax, y,
         "Una plataforma científica viva, tecnología propietaria y contribución a la comunidad",
         "Esta sección sintetiza la trayectoria de Boletáculo®, nuestro motor basado en IA en Boletaria Studio, "
-        "desde el prototipo biofísico inicial (v0.0) hasta la arquitectura v0.4 validada, la línea de investigación "
-        "en incertidumbre, aprendizaje activo, memoria asistida y sensibilidad GNSS móvil (Secciones 17–19), el despliegue "
-        "nacional v1.0 y su evolución continua (v1.x -> ∞). Cada salto de versión solo se promueve tras demostrar ganancia "
-        "empírica verificable sin comprometer la interpretabilidad ecológica ni la privacidad absoluta del recolector.",
-        accent=MOSS, fontsize=7.45, linespacing=1.26,
+        "desde el prototipo biofísico inicial (v0.0) hasta la arquitectura v0.4 validada, la especialización visual "
+        "Boletáculo® Vision v1.0 (Sección 14), la línea de investigación en incertidumbre, aprendizaje activo, "
+        "memoria asistida y sensibilidad GNSS móvil (Secciones 17–19), el despliegue nacional v1.0 y su evolución "
+        "continua (v1.x -> ∞). Cada salto de versión solo se promueve tras demostrar ganancia empírica verificable "
+        "sin comprometer la interpretabilidad ecológica ni la privacidad absoluta del recolector.",
+        accent=MOSS, fontsize=7.4, linespacing=1.24,
     )
 
-    y = draw_subhead(ax, 0.068, y, "20.1 Versionado evolutivo completo de Boletáculo® (Tabla 17)", color=TERRACOTTA)
-    ev_h = 0.232
+    y = draw_subhead(ax, 0.068, y, "20.1 Versionado evolutivo completo de Boletáculo® (Tabla 18)", color=TERRACOTTA)
+    ev_h = 0.244
     draw_card(ax, 0.068, y - ev_h, 0.864, ev_h, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.008)
     ax.add_patch(Rectangle((0.068, y - 0.022), 0.864, 0.022, facecolor=WARM, edgecolor="none"))
     ax.plot([0.068, 0.932], [y - 0.022, y - 0.022], color=BORDER, lw=0.7)
-    cx_ev = [0.078, 0.168, 0.630]
+    cx_ev = [0.078, 0.172, 0.628]
     for xc, ht in zip(cx_ev, ["Versión", "Arquitectura y capacidades incorporadas", "Hitos verificados / objetivo"]):
         ax.text(xc, y - 0.011, ht, fontfamily=_sans_family("bold"), fontsize=5.8, fontweight="bold", color=MUTED, va="center")
 
@@ -5153,20 +5617,21 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         ("v0.1", "Relieve 3D + sombras solares horarias + TWI Quinn + microclima 50 m", "Microclima de ladera y vaguadas", OCEAN),
         ("v0.2", "Fusión con 12.766 días reales AEMET montaña + calibración LOYO 16 años", "AUC anual 0,792 · FN 22,0 %", MOSS),
         ("v0.3", "Capa bayesiana privada GPS + afluencia (Tobler) + escudo anticorrupción", "GPS 0,715 -> 0,751 · Clf AUC 1,00", TERRACOTTA),
-        ("v0.4", "DP-FedAvg (OpenFold/Melloddy) + FungiTastic TL + sensibilidad WeatherNext 3", "B. aereus 50 % · DP 0,734 / 0,749", CRIMSON),
+        ("v0.4", "DP-FedAvg (OpenFold/Melloddy) + piloto FungiTastic (n = 28) + WeatherNext 3", "Piloto 60,7 % (aereus 50 %) · DP 0,734", CRIMSON),
+        ("Vision v1.0", "ConvNeXt-Base ibérico (n = 3.950) + cabeza 5× + Safety Gate + T-cal + MC-20", "85,3 % Top-1 · aereus 91,1 % · 99,4 % tóx.", MOSS),
         ("I+D futura", "Incertidumbre 4 fuentes + Active Learning híbrido + memoria asistida Studio", "−33 % citas · 0/75 degradados", OCEAN),
         ("v1.0", "Producción nacional: IGN MDT02 (2 m), SAIH/SIAR, Cesefor y Recolector+", "Cobertura ibérica + kg/ha", INK),
         ("v1.x -> ∞", "Mejora continua: nuevas campañas, radar, satélite semanal y publicaciones", "Evolución continua sin cierre", MOSS),
     ]
-    ry = y - 0.036
+    ry = y - 0.035
     for idx_e, (vr, ds, hm, cl) in enumerate(evo_long):
         if idx_e > 0:
-            ax.plot([0.076, 0.924], [ry + 0.012, ry + 0.012], color="#EFECE3", lw=0.5)
-        ax.text(cx_ev[0], ry, vr, fontfamily=_sans_family("bold"), fontsize=6.2, fontweight="bold", color=cl, va="center")
-        ax.text(cx_ev[1], ry, ds, fontfamily=_sans_family(), fontsize=6.15, color=INK, va="center")
-        ax.text(cx_ev[2], ry, hm, fontfamily=_sans_family("bold"), fontsize=6.05, fontweight="bold", color=cl, va="center")
-        ry -= 0.0242
-    y -= (ev_h + 0.012)
+            ax.plot([0.076, 0.924], [ry + 0.0115, ry + 0.0115], color="#EFECE3", lw=0.5)
+        ax.text(cx_ev[0], ry, vr, fontfamily=_sans_family("bold"), fontsize=6.0, fontweight="bold", color=cl, va="center")
+        ax.text(cx_ev[1], ry, ds, fontfamily=_sans_family(), fontsize=5.95, color=INK, va="center")
+        ax.text(cx_ev[2], ry, hm, fontfamily=_sans_family("bold"), fontsize=5.9, fontweight="bold", color=cl, va="center")
+        ry -= 0.0230
+    y -= (ev_h + 0.010)
 
     y = draw_subhead(ax, 0.068, y, "20.2 Hoja de ruta de ingeniería (fases 2–5) y expansión por España", color=MOSS)
     phases = [
@@ -5180,20 +5645,20 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
          "Escalado ibérico de Boletáculo® (tecnología propietaria basada en IA) en Boletaria Studio y Recolector+ con cero fuga GPS y estudios abiertos periódicos.", CRIMSON),
     ]
     for tag, title_p, desc_p, col_p in phases:
-        ch = 0.056
+        ch = 0.053
         draw_card(ax, 0.068, y - ch, 0.864, ch, facecolor=CARD, edgecolor=BORDER, lw=0.75, radius=0.008)
         ax.add_patch(Rectangle((0.068, y - ch), 0.008, ch, facecolor=col_p, edgecolor="none"))
-        ax.text(0.088, y - 0.008, tag, fontfamily=_sans_family("bold"), fontsize=6.0, fontweight="bold", color=col_p, va="top")
-        ax.text(0.295, y - 0.006, title_p, fontfamily=_serif_family("bold"), fontsize=7.8, fontweight="bold", color=INK, va="top")
-        draw_wrapped(ax, 0.088, y - 0.024, desc_p, max_width=0.864 - 0.036, fontsize=7.0, color=SOFT, linespacing=1.20)
-        y -= (ch + 0.0065)
+        ax.text(0.088, y - 0.007, tag, fontfamily=_sans_family("bold"), fontsize=5.95, fontweight="bold", color=col_p, va="top")
+        ax.text(0.295, y - 0.0055, title_p, fontfamily=_serif_family("bold"), fontsize=7.65, fontweight="bold", color=INK, va="top")
+        draw_wrapped(ax, 0.088, y - 0.0225, desc_p, max_width=0.864 - 0.036, fontsize=6.9, color=SOFT, linespacing=1.18)
+        y -= (ch + 0.006)
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 29 — SEC 21: COMPLETE BIBLIOGRAPHY, SCIENTIFIC COMMITMENT & COLOPHON
+    # LONG PAGE 31 — SEC 21: COMPLETE BIBLIOGRAPHY, SCIENTIFIC COMMITMENT & COLOPHON
     # -------------------------------------------------------------------------
     fig, ax = new_page()
-    draw_running_chrome(ax, 29, total_pages, "21. Bibliografía y compromiso científico")
+    draw_running_chrome(ax, 31, total_pages, "21. Bibliografía y compromiso científico")
     y = draw_section_head(
         ax, 0.916, "21",
         "Bibliografía académica, fuentes institucionales y colofón",
@@ -5211,7 +5676,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         "[8]  McMahan, B., Moore, E., Ramage, D., Hampson, S., & Arcas, B. A. (2017). FedAvg (AISTATS). · Abadi, M., et al. (2016). Deep learning with differential privacy (CCS). · Bun, M., & Steinke, T. (2016). Concentrated differential privacy (zCDP).",
         "[9]  Ahdritz, G., Bouatta, N., Floristean, C., Kadyan, S., Xia, Q., Gerecke, W., O'Donnell, T. J., Berenberg, D., Fisk, I., Zanichelli, N., Wood, B., & AlQuraishi, M. (2024). OpenFold: retraining AlphaFold2 yields new insights into its learning mechanisms and capacity for generalization. Nature Methods, 21, 1514–1524.",
         "[10] Oldenhof, M., Ács, G., Pejó, B., Schuffenhauer, A., Holway, N., Sturm, N., et al. (2023). Industry-scale orchestrated federated learning for drug discovery (MELLODDY). Journal of Chemical Information and Modeling, 63(10), 2925–2938.",
-        "[11] Picek, L., Šulc, M., Patel, Y., & Matas, J. (2024). FungiTastic: a multi-modal dataset and benchmark for fungal species recognition. CVPR / FGVC.",
+        "[11] Picek, L., Šulc, M., Patel, Y., & Matas, J. (2024). FungiTastic: a multi-modal dataset and benchmark for fungal species recognition. CVPR / FGVC. · Liu, Z., et al. (2022). A ConvNet for the 2020s (ConvNeXt). CVPR. · Li, X., et al. (2018). Explicit inductive bias for transfer learning with convolutional networks (L2-SP). ICML. · Guo, C., et al. (2017). On calibration of modern neural networks. ICML.",
         "[12] Gal, Y., & Ghahramani, Z. (2016). Dropout as a Bayesian approximation: representing model uncertainty in deep learning. ICML. · Houlsby, N., et al. (2011). Bayesian Active Learning for Classification and Preference Learning (BALD). · Settles, B. (2009). Active Learning literature survey (UW-Madison TR 1648).",
         "[13] de Frutos, P., Rodríguez-Prado, B., Latorre, J., & Martínez-Peña, F. (2019). Contingent valuation of wild edible mushroom picking in Spain. · Wood, S. A., et al. (2013). · Tobler, W. (1993). Three presentations on geographical analysis and modeling.",
         "[14] Cartografía y redes oficiales españolas: IGN/CNIG (MDT02, MDT05, PNOA-LiDAR 2024), IDEM y MITECO (MFE25-IFN4, Parques Nacionales y Montes UP 1:10.000, SAIH, SIAR), IGME-CSIC (Litología/MAGNA 1:50.000), AEMET OpenData, MeteoGalicia, Meteocat, Euskalmet, Cesefor/Micocyl, GBIF España, iNaturalist y Biodiversidad Virtual.",
@@ -5261,7 +5726,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate Boletaria short (11-page) and long (28-page) scientific PDFs.")
+    parser = argparse.ArgumentParser(description="Generate Boletaria short (11-page) and long (31-page) scientific PDFs.")
     parser.add_argument("--which", choices=["both", "short", "long"], default="both")
     parser.add_argument("--out-short", default=str(PROJECT_ROOT / "web" / "docs" / "boletaria_paper_short.pdf"))
     parser.add_argument("--out-long", default=str(PROJECT_ROOT / "web" / "docs" / "boletaria_paper_long.pdf"))

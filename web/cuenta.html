@@ -853,7 +853,6 @@
         <h1 id="heroUserName">Espacio Personal Beta</h1>
         <p class="profile-hero-sub" id="heroUserEmail">Inicia sesión o crea tu cuenta Beta para sincronizar tu avatar y tu capa privada de Boletáculo&reg;.</p>
         <div class="profile-badges">
-          <span class="meta-pill active" id="heroSessionBadge">Sesión no iniciada</span>
           <span class="meta-pill accent" id="heroPlanBadge">Beta &middot; Recolector+</span>
           <span class="meta-pill" id="heroAvatarBadge">Explorador de Sierra</span>
         </div>
@@ -960,18 +959,20 @@
       </section>
 
       <section class="ed-card" id="privateModelCard">
-        <div class="privacy-shield" id="pmPrivacyMode">Aislado en tu cuenta &middot; Zero-leak</div>
         <h2>Mi Boletáculo&reg; Privado</h2>
-        <p class="ed-card-sub" id="pmModelVersion">Boletáculo&reg; v0.4 + capa privada (0 chinchetas)</p>
+        <p class="ed-card-sub" id="pmModelVersion">Boletáculo&reg; v0.4 + capa privada (0 setales)</p>
 
         <div class="callout" style="margin-top:0">
-          <strong>Estado de calibración:</strong> <span id="pmCalibrationStatus">Base (sin chinchetas privadas)</span>. Tu capa bayesiana personal aprende exclusivamente de tus chinchetas en un radio de <strong id="pmRadius">180 m</strong> con memoria climática activa de <strong id="pmNicheDays">12 días</strong>, sin compartir nunca tus coordenadas con otros usuarios.
+          <strong>Estado de calibración:</strong> <span id="pmCalibrationStatus">Base (sin setales privados)</span>. Tu capa personal aprende exclusivamente de tus setales en un radio de <strong id="pmRadius">180 m</strong> con memoria climática activa de <strong id="pmNicheDays">12 días</strong>, sin compartir nunca tus coordenadas con otros usuarios.
+          <div style="margin-top:8px">
+            <a class="ext-link" href="/ayuda/boletaculo-privado" style="font-weight:600">Cómo funciona tu Boletáculo&reg; privado (guía y ejemplos) &rarr;</a>
+          </div>
         </div>
 
         <div class="model-kpi-grid">
           <div class="model-kpi">
             <div class="model-kpi-val" id="pmTotalPins">0</div>
-            <div class="model-kpi-lbl">Chinchetas privadas</div>
+            <div class="model-kpi-lbl">Setales privados</div>
           </div>
           <div class="model-kpi">
             <div class="model-kpi-val" id="pmFoundCount" style="color:var(--moss)">0</div>
@@ -990,17 +991,17 @@
           <span class="sp-count-pill"><em>B. reticulatus</em>: 0</span>
         </div>
 
-        <strong style="display:block;font-size:13px;margin-bottom:4px">Tus últimas chinchetas privadas</strong>
+        <strong style="display:block;font-size:13px;margin-bottom:4px">Tus últimos setales privados</strong>
         <div class="pins-list" id="pmPinsList">
-          <p style="font-size:13px;color:var(--muted);margin:0">Todavía no has registrado hallazgos privados. Entra en <a class="ext-link" href="/studio">Boletaria Studio</a> y haz clic en cualquier ladera para guardar tu primera chincheta.</p>
+          <p style="font-size:13px;color:var(--muted);margin:0">Todavía no has registrado hallazgos privados. Entra en <a class="ext-link" href="/studio">Boletaria Studio</a> y haz clic en cualquier ladera para guardar tu primer setal.</p>
         </div>
       </section>
     </div>
 
-    <section class="avatar-section" aria-label="Galería de 10 avatares Boletus">
+    <section class="avatar-section" aria-label="Galería de avatares Boletus">
       <div class="avatar-section-head">
         <div>
-          <h2>Elige tu avatar Boletus (10 personajes ilustrados)</h2>
+          <h2>Elige tu avatar Boletus</h2>
           <p class="ed-card-sub" style="margin:0">Todos los avatares se encuadran en formato circular en Boletaria Studio. Haz clic en cualquiera para actualizar tu perfil al instante.</p>
         </div>
         <span class="meta-pill" id="selectedAvatarStatus">Seleccionado: Explorador de Sierra</span>
@@ -1306,7 +1307,7 @@
         <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
       </div>
       <div class="footer-bottom">
-        <span>Boletaria · Cartografía Micológica 3D · EPSG:25830</span>
+        <span>Boletaria</span>
         <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
       </div>
     </div>
@@ -1420,8 +1421,10 @@
           ? (user.email || "Cuenta local Beta")
           : "Inicia sesión o crea tu cuenta Beta para sincronizar tu avatar y tu capa privada de Boletáculo®.";
         const sessBadge = document.getElementById("heroSessionBadge");
-        sessBadge.textContent = signedIn ? "Sesión activa · Beta v0" : "Sesión no iniciada";
-        sessBadge.className = "meta-pill " + (signedIn ? "active" : "");
+        if (sessBadge) {
+          sessBadge.textContent = signedIn ? "Beta v0" : "Sesión no iniciada";
+          sessBadge.className = "meta-pill " + (signedIn ? "active" : "");
+        }
         document.getElementById("heroPlanBadge").textContent = user.plan || "Beta · Recolector+";
 
         if (signedIn) {
@@ -1439,7 +1442,8 @@
         }
 
         // Private model card
-        document.getElementById("pmPrivacyMode").textContent = pm.privacy_mode || "Aislado en tu cuenta · Zero-leak";
+        const pmPrivEl = document.getElementById("pmPrivacyMode");
+        if (pmPrivEl) pmPrivEl.textContent = pm.privacy_mode || "";
         document.getElementById("pmModelVersion").textContent = pm.model_version || "Boletáculo® v0.4 + capa privada (0 chinchetas)";
         document.getElementById("pmCalibrationStatus").textContent = pm.calibration_status || "Base (sin chinchetas privadas)";
         document.getElementById("pmRadius").textContent = (pm.radius_m || 180) + " m";

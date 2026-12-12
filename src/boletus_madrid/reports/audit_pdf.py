@@ -357,7 +357,7 @@ def _draw_running_chrome(ax, page_num: int, total_pages: int, section_label: str
     ax.plot([0.068, 0.932], [0.936, 0.936], color=RULE, linewidth=0.6)
 
     ax.plot([0.068, 0.932], [0.056, 0.056], color=RULE, linewidth=0.6)
-    ax.text(0.068, 0.043, "Boletaria · Cartografía Micológica 3D · EPSG:25830", fontfamily=_sans_family(), fontsize=6.9, color=MUTED, va="center")
+    ax.text(0.068, 0.043, "Boletaria", fontfamily=_sans_family(), fontsize=6.9, color=MUTED, va="center")
     ax.text(0.932, 0.043, f"Página {page_num} de {total_pages}", fontfamily=_sans_family("bold"), fontsize=6.9, fontweight="bold", color=SOFT, ha="right", va="center")
 
 
@@ -1424,7 +1424,7 @@ def generate_audit_report_pdf(audit_data: Dict[str, Any], preview_dir: Optional[
             )
 
             ax.plot([0.068, 0.932], [0.056, 0.056], color=RULE, linewidth=0.6)
-            ax.text(0.068, 0.043, "Boletaria · Auditoría Personal de Setales · EPSG:25830", fontfamily=_sans_family(), fontsize=6.9, color=MUTED, va="center")
+            ax.text(0.068, 0.043, "Boletaria · Auditoría Personal de Setales", fontfamily=_sans_family(), fontsize=6.9, color=MUTED, va="center")
             ax.text(0.932, 0.043, f"Página 1 de {total_pages}", fontfamily=_sans_family("bold"), fontsize=6.9, fontweight="bold", color=SOFT, ha="right", va="center")
             pages.append(fig)
 

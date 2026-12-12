@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cómo funciona tu Boletáculo® Privado — Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
+  <script src="/static/header_auth.js?v=1" defer></script>
+  <script src="/static/toc_scrollspy.js?v=1" defer></script>
+  <style>
+    .example-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin: 22px 0;
+    }
+    .example-card {
+      background: var(--surface, #fff);
+      border: 1px solid var(--border, #E5E1D6);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .example-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .example-tag.pos { background: rgba(59, 91, 70, 0.12); color: #3B5B46; }
+    .example-tag.neg { background: rgba(201, 100, 66, 0.12); color: #B45233; }
+    .example-card h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 20px;
+      margin: 0 0 8px;
+    }
+    .score-shift {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 14px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #F6F3EB;
+      border: 1px solid rgba(25, 25, 24, 0.07);
+      font-variant-numeric: tabular-nums;
+    }
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .score-box span {
+      font-size: 11px;
+      color: #6B6860;
+    }
+    .score-box strong {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 26px;
+      line-height: 1.05;
+      color: #191918;
+    }
+    .score-arrow {
+      font-size: 18px;
+      color: #9A968A;
+      font-weight: 600;
+    }
+    .score-delta {
+      margin-left: auto;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .score-delta.up { background: rgba(59, 91, 70, 0.14); color: #2E4B39; }
+    .score-delta.down { background: rgba(201, 100, 66, 0.14); color: #A64729; }
+    .trust-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 18px 0;
+      font-size: 14px;
+    }
+    .trust-table th, .trust-table td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border, #E5E1D6);
+    }
+    .trust-table th {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #6B6860;
+      background: #F6F3EB;
+    }
+    .cta-banner {
+      margin-top: 28px;
+      padding: 22px 24px;
+      border-radius: 14px;
+      background: #F3F0E8;
+      border: 1px solid #E2DDD0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 820px) {
+      .example-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-split">
+      <div class="hero-split-copy">
+        <div class="hero-eyebrow">Guía de uso · Mi Boletáculo&reg; Privado</div>
+        <h1>Tus setales no salen de tu cuenta. Pero hacen tu mapa mucho más certero.</h1>
+        <p>Sabemos mejor que nadie que un buen setal se guarda como oro. Por eso tu <strong>Boletáculo&reg; privado</strong> está diseñado para que <strong>solo tú</strong> veas tus puntos y <strong>solo tú</strong> te beneficies de lo que el modelo aprende de ellos.</p>
+      </div>
+      <figure class="hero-split-media">
+        <img src="/static/images/boletus_familia_montana.png" alt="Ilustración editorial de recolección sostenible en el monte" />
+      </figure>
+    </div>
+  </div>
+
+  <div class="layout">
+    <nav class="toc">
+      <h2>Contenido</h2>
+      <a href="#privacidad">1. Tu privacidad, en claro</a>
+      <a href="#como-aprende">2. Cómo mejora tu mapa</a>
+      <a href="#ejemplos">3. Ejemplos reales con porcentajes</a>
+      <a href="#cuando-conviene">4. Qué registrar para sacarle partido</a>
+    </nav>
+
+    <main>
+      <section id="privacidad">
+        <h2>1. Por qué tus setales siguen siendo solo tuyos</h2>
+        <p>Ningún setero con experiencia va a marcar su rincón favorito si sospecha que al fin de semana siguiente aparecerá en el mapa de otros veinte usuarios. En Boletaria esa regla es innegociable:</p>
+        <table class="trust-table">
+          <thead>
+            <tr>
+              <th>Qué ocurre cuando guardas un setal</th>
+              <th>Qué NO ocurre jamás</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Queda guardado únicamente en tu espacio personal y se dibuja solo cuando entras con tu cuenta.</td>
+              <td>Nunca aparece en el mapa ni en los «Mejores sectores» de ningún otro usuario.</td>
+            </tr>
+            <tr>
+              <td>Ajusta el porcentaje de probabilidad únicamente en <strong>tu</strong> vista de Boletaria Studio.</td>
+              <td>Nunca se venden, exportan ni agrupan tus coordenadas en rankings públicos.</td>
+            </tr>
+            <tr>
+              <td>Puedes borrar cualquier setal con un clic y su efecto desaparece al instante de tu mapa.</td>
+              <td>No guardamos copias ocultas ni mantenemos su influencia tras eliminarlo.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="como-aprende">
+        <h2>2. Qué aprende exactamente tu Boletáculo&reg; privado</h2>
+        <p>El modelo base de Boletaria lee el relieve, los árboles, las lluvias acumuladas y la temperatura del suelo de toda la sierra. Pero el monte siempre tiene matices locales que ningún satélite ve del todo: una vaguada que retiene el rocío dos días más, un sustrato más suelto o un micelio especialmente generoso.</p>
+        <p>Cuando marcas un setal (con hallazgo o sin éxito), tu capa personal aprende en <strong>dos niveles complementarios</strong>:</p>
+        <div class="predict-trio">
+          <div class="predict-pill">
+            <span class="predict-kicker">Nivel 1 · Tu propio rodal</span>
+            <strong>Memoria local (~180 m)</strong>
+            <p>Refuerza o corrige la probabilidad alrededor del punto exacto que ya conoces, suavizando el efecto a medida que te alejas de ese rodal.</p>
+          </div>
+          <div class="predict-pill">
+            <span class="predict-kicker">Nivel 2 · Laderas hermanas</span>
+            <strong>Condiciones parecidas</strong>
+            <p>Si tu setal brotó hoy con cierta altitud, humedad y sombra, tu mapa da un pequeño impulso a otros rincones de la comarca que comparten hoy ese mismo microclima.</p>
+          </div>
+          <div class="predict-pill">
+            <span class="predict-kicker">Memoria viva</span>
+            <strong>Ventana activa de 12 días</strong>
+            <p>El impulso por brote activo tiene más peso durante las semanas en que el micelio está despierto, y se atenúa cuando cambia la estación o llega una helada.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="ejemplos">
+        <h2>3. Ejemplos prácticos: cómo cambia tu porcentaje al añadir un setal</h2>
+        <p>Así es como un solo registro real transforma lo que ves en Boletaria Studio (siempre <strong>solo en tu cuenta</strong>):</p>
+
+        <div class="example-grid">
+          <article class="example-card">
+            <span class="example-tag pos">Ejemplo A · Hallazgo confirmado</span>
+            <h3>Añades un setal productivo en Lozoya</h3>
+            <p>Imagina un pinar orientado al norte a <strong>1.480 m</strong> donde tras lluvias de otoño encuentras 6 ejemplares sanos de <em>Boletus edulis</em> y marcas el punto como <strong>Hallazgo</strong>.</p>
+            <div class="score-shift">
+              <div class="score-box">
+                <span>Modelo base</span>
+                <strong>62%</strong>
+              </div>
+              <div class="score-arrow">&rarr;</div>
+              <div class="score-box">
+                <span>Tu mapa privado</span>
+                <strong>76%</strong>
+              </div>
+              <span class="score-delta up">+14%</span>
+            </div>
+            <p style="margin-bottom:0;font-size:13.5px;color:#55534C">
+              <strong>Qué ganas:</strong> ese rodal (y los 180 m alrededor) pasa a destacar con un <strong>76%</strong> cuando se repitan condiciones húmedas similares. Además, otras laderas cercanas con la misma cota, orientación y frescor suben entre <strong>+5% y +8%</strong> en tu mapa, ayudándote a descubrir setales hermanos que aún no conocías.
+            </p>
+          </article>
+
+          <article class="example-card">
+            <span class="example-tag neg">Ejemplo B · Salida sin éxito</span>
+            <h3>Descartas una ladera que parecía buena</h3>
+            <p>El modelo base marca un <strong>71%</strong> en una zona alta, caminas 40 minutos por allí y ves el suelo demasiado aireado y sin rastro de brote. Marcas el punto como <strong>Sin éxito</strong>.</p>
+            <div class="score-shift">
+              <div class="score-box">
+                <span>Modelo base</span>
+                <strong>71%</strong>
+              </div>
+              <div class="score-arrow">&rarr;</div>
+              <div class="score-box">
+                <span>Tu mapa privado</span>
+                <strong>53%</strong>
+              </div>
+              <span class="score-delta down">-18%</span>
+            </div>
+            <p style="margin-bottom:0;font-size:13.5px;color:#55534C">
+              <strong>Qué ganas:</strong> durante las siguientes salidas en ese mismo episodio climático, tu mapa rebaja automáticamente ese punto al <strong>53%</strong> para que no vuelvas a perder la mañana allí y priorices sectores más frescos.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="cuando-conviene">
+        <h2>4. Consejos rápidos para sacarle el máximo partido</h2>
+        <ul>
+          <li><strong>No hace falta marcar decenas de puntos:</strong> con 3 a 5 setales bien elegidos (incluyendo alguna salida sin éxito) tu mapa ya nota una diferencia clara.</li>
+          <li><strong>Guarda tanto aciertos como descartes:</strong> saber dónde <em>no</em> ha brotado con unas condiciones concretas es igual de valioso para afinar tus salidas.</li>
+          <li><strong>Úsalo como tu cuaderno de campo privado:</strong> cada setal guarda fecha, especie y notas propias para que recuerdes al año siguiente en qué semana exacta despertó cada monte.</li>
+        </ul>
+
+        <div class="cta-banner">
+          <div>
+            <strong style="display:block;font-size:16px;margin-bottom:4px">¿Listo para calibrar tu propio mapa?</strong>
+            <span style="font-size:13.5px;color:#55534C">Abre Boletaria Studio o revisa tus setales guardados desde tu espacio personal.</span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn-primary" href="/studio">Abrir Boletaria Studio</a>
+            <a class="btn-secondary" href="/cuenta">Volver a mi cuenta</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Plataforma</h3>
+          <a href="/studio">Boletaria Studio</a>
+          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/qa">Preguntas frecuentes</a>
+          <a href="/negocio">Inversores</a>
+        </div>
+        <div class="footer-col">
+          <h3>Guías</h3>
+          <a href="/ayuda">Recorrido por Studio</a>
+          <a href="/explorador">Guía del Explorador</a>
+          <a href="/ayuda/boletaculo-privado">Boletáculo&reg; Privado</a>
+          <a href="/compromiso">Nuestro Compromiso</a>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Boletaria</span>
+        <span>Uso recreativo y científico · Respeta siempre los cupos y permisos locales</span>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
