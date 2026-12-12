@@ -398,7 +398,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=45" in body_s
+        assert b"app.js?v=46" in body_s
         assert b"FungiTastic" not in body_s
         assert b"OpenFold" not in body_s
         assert b"Melloddy" not in body_s

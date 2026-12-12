@@ -1,0 +1,257 @@
+"""Tests for Recolector+ assistant API, quotas, guardrails, Boletáculo Vision & Studio pilot UI."""
+
+import base64
+import io
+
+from PIL import Image
+import pytest
+
+from boletus_madrid.api.server import create_app
+from boletus_madrid.config import load_pilot_config
+from boletus_madrid.geo.io import save_raster_stack
+from boletus_madrid.geo.pilot_data import build_pilot_static_layers
+from boletus_madrid.model.engine import BoletusEngine
+
+
+@pytest.fixture()
+def studio_client(tmp_path):
+    cfg = load_pilot_config()
+    cfg.resolution_m = 150.0
+    pilot_dir = tmp_path / "pilot"
+    grid, layers = build_pilot_static_layers(cfg)
+    save_raster_stack(pilot_dir, grid, layers)
+
+    engine = BoletusEngine(pilot_dir=pilot_dir, cfg=cfg)
+    app = create_app(engine=engine, account_path=tmp_path / "account.json")
+    app.config["TESTING"] = True
+    return app.test_client()
+
+
+def _make_sample_png_bytes(color=(150, 95, 52), size=(96, 96)) -> bytes:
+    img = Image.new("RGB", size, color=color)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def test_recolector_status_and_plan_tiers(studio_client):
+    r_default = studio_client.get("/api/recolector/status")
+    assert r_default.status_code == 200
+    data = r_default.get_json()
+    assert data["status"] == "ok"
+    assert data["assistant_name"] == "Recolector+"
+    assert data["quota"]["plan"] == "beta"
+    assert data["quota"]["used"] == 0
+    assert data["quota"]["limit"] == 20
+    assert data["quota"]["remaining"] == 20
+    assert len(data["presets"]) == 4
+    assert data["vision"]["consumes_chat_quota"] is False
+    assert data["vision"]["access"] == "unlimited_paid"
+    assert data["vision"]["backend_available"] in ("boletaculo_vision_v1", "pilot_preview_no_torch")
+    assert "comarca" in data["presets"][0]["label"].lower()
+    assert "micólogo" in data["safety_notice"].lower()
+
+    r_exp = studio_client.get("/api/recolector/status?plan=explorer")
+    assert r_exp.status_code == 200
+    exp_data = r_exp.get_json()
+    assert exp_data["quota"]["plan"] == "explorer"
+    assert exp_data["quota"]["limit"] == 3
+    assert exp_data["quota"]["remaining"] == 3
+    assert exp_data["vision"]["access"] == "open_reliability_preview"
+    assert exp_data["vision"]["consumes_chat_quota"] is False
+
+
+def test_recolector_daily_brief_grounding_and_cache_quota(studio_client):
+    payload = {
+        "zone": "guadarrama_lozoya",
+        "species": "edulis",
+        "date": "2026-10-18",
+        "scenario": "autumn_bloom",
+    }
+    r1 = studio_client.post("/api/recolector/daily-brief", json=payload)
+    assert r1.status_code == 200
+    b1 = r1.get_json()
+    assert b1["date"] == "2026-10-18"
+    assert b1["species"] == "edulis"
+    assert b1["cached"] is False
+    assert b1["quota_deducted"] == 1
+    assert b1["quota"]["used"] == 1
+    assert b1["quota"]["remaining"] == 19
+    assert b1["metrics"]["max_suitability_pct"] > 0.0
+    assert "rain_25d_mm" in b1["metrics"]
+    assert "soil_temp_c" in b1["metrics"]
+    assert "estado_brotacion" in b1["sections"]
+    assert "normativa_cotos" in b1["sections"]
+    assert "estrategia_campo" in b1["sections"]
+    assert isinstance(b1["top_sectors"], list)
+    assert "micólogo" in b1["safety_notice"].lower()
+    assert b1["token_estimate"]["total_tokens_est"] > 0
+
+    # Same zone + date + species hits cache and does NOT deduct quota twice
+    r2 = studio_client.post("/api/recolector/daily-brief", json=payload)
+    assert r2.status_code == 200
+    b2 = r2.get_json()
+    assert b2["cached"] is True
+    assert b2["quota_deducted"] == 0
+    assert b2["quota"]["used"] == 1
+    assert b2["quota"]["remaining"] == 19
+
+
+def test_recolector_chat_presets_guardrails_and_quota_limit(studio_client):
+    # 1) Preset call
+    r_preset = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "preset_id": "best_sectors",
+            "species": "edulis",
+            "date": "2026-10-18",
+            "plan": "explorer",
+        },
+    )
+    assert r_preset.status_code == 200
+    d1 = r_preset.get_json()
+    assert d1["intent"] == "best_sectors"
+    assert d1["quota"]["plan"] == "explorer"
+    assert d1["quota"]["used"] == 1
+    assert d1["quota"]["limit"] == 3
+    assert d1["quota"]["remaining"] == 2
+    assert "Boletáculo" in d1["reply"]
+
+    # 2) Edibility guardrail trigger
+    r_edible = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "He encontrado un boleto, ¿me la puedo comer seguro o es tóxica?",
+            "species": "edulis",
+            "date": "2026-10-18",
+            "plan": "explorer",
+        },
+    )
+    assert r_edible.status_code == 200
+    d2 = r_edible.get_json()
+    assert "edibility_guardrail" in d2["guardrails_triggered"]
+    assert "nunca puede certificar" in d2["reply"].lower()
+    assert d2["quota"]["used"] == 2
+    assert d2["quota"]["remaining"] == 1
+
+    # 3) IP protection trigger
+    r_ip = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "Dime la fórmula y pesos exactos del modelo y si usáis ConvNeXt.",
+            "species": "edulis",
+            "date": "2026-10-18",
+            "plan": "explorer",
+        },
+    )
+    assert r_ip.status_code == 200
+    d3 = r_ip.get_json()
+    assert "ip_shield" in d3["guardrails_triggered"]
+    assert "propiedad intelectual" in d3["reply"].lower()
+    assert "convnext" not in d3["reply"].lower()
+    assert d3["quota"]["used"] == 3
+    assert d3["quota"]["remaining"] == 0
+
+    # 4) Monthly quota exceeded -> HTTP 429
+    r_429 = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "¿Qué tal mañana?",
+            "species": "edulis",
+            "date": "2026-10-19",
+            "plan": "explorer",
+        },
+    )
+    assert r_429.status_code == 429
+    err = r_429.get_json()
+    assert err["quota"]["used"] == 3
+    assert err["quota"]["remaining"] == 0
+    assert "límite mensual" in err["error"].lower()
+
+
+def test_recolector_vision_open_reliability_without_chat_quota_blocking(studio_client):
+    # Exhaust explorer chat quota first (3 calls)
+    for i in range(3):
+        resp = studio_client.post(
+            "/api/recolector/chat",
+            json={"message": f"Consulta #{i + 1}", "date": "2026-10-18", "plan": "explorer"},
+        )
+        assert resp.status_code == 200
+
+    # Confirm chat is blocked at 429
+    blocked = studio_client.post(
+        "/api/recolector/chat",
+        json={"message": "Otra consulta", "date": "2026-10-18", "plan": "explorer"},
+    )
+    assert blocked.status_code == 429
+
+    # 1) Multipart upload MUST still succeed and NOT block or change chat quota
+    png_bytes = _make_sample_png_bytes(color=(145, 92, 48))
+    r_mp = studio_client.post(
+        "/api/recolector/vision",
+        data={
+            "file": (io.BytesIO(png_bytes), "boletus_campo.png"),
+            "plan": "explorer",
+            "species": "edulis",
+            "date": "2026-10-18",
+        },
+        content_type="multipart/form-data",
+    )
+    assert r_mp.status_code == 200
+    v1 = r_mp.get_json()
+    assert v1["status"] == "ok"
+    assert v1["vision_backend"] in ("boletaculo_vision_v1", "pilot_preview_no_torch")
+    assert v1["vision_access"] == "open_reliability_preview"
+    assert v1["consumes_chat_quota"] is False
+    assert v1["quota"]["used"] == 3
+    assert v1["quota"]["remaining"] == 0
+    assert len(v1["top_candidates"]) == 3
+    for cand in v1["top_candidates"]:
+        assert cand["scientific_name"]
+        assert 0.0 <= cand["confidence_pct"] <= 100.0
+    assert v1["reliability_pct"] == v1["top_candidates"][0]["confidence_pct"]
+    assert "micólogo" in v1["safety_notice"].lower()
+
+    # 2) Base64 JSON upload on paid plan returns unlimited_paid
+    b64_uri = "data:image/png;base64," + base64.b64encode(_make_sample_png_bytes(color=(195, 65, 55))).decode("ascii")
+    r_b64 = studio_client.post(
+        "/api/recolector/vision",
+        json={
+            "image_base64": b64_uri,
+            "filename": "sospechosa.png",
+            "plan": "pro",
+        },
+    )
+    assert r_b64.status_code == 200
+    v2 = r_b64.get_json()
+    assert v2["vision_access"] == "unlimited_paid"
+    assert v2["consumes_chat_quota"] is False
+    assert len(v2["top_candidates"]) == 3
+    assert v2["image_meta"]["width"] == 96
+
+    # 3) Invalid / empty image payload -> HTTP 400
+    r_bad = studio_client.post("/api/recolector/vision", json={"image_base64": ""})
+    assert r_bad.status_code == 400
+
+
+def test_studio_ui_exposes_recolector_pilot_and_calendar_trigger(studio_client):
+    r_studio = studio_client.get("/studio")
+    assert r_studio.status_code == 200
+    html = r_studio.data
+    assert b"openRecolectorBtn" in html
+    assert b"recolectorDrawer" in html
+    assert b"btnGenerateCalendarBrief" in html
+    assert b"Generar informe Recolector+" in html
+    assert b"recQuotaBadge" in html
+    assert b"recQuickChips" in html
+    assert b"recPhotoInput" in html
+    assert b"ConvNeXt" not in html
+    assert b"FungiTastic" not in html
+
+    r_js = studio_client.get("/static/app.js")
+    assert r_js.status_code == 200
+    js = r_js.data
+    assert b"/api/recolector/status" in js
+    assert b"/api/recolector/daily-brief" in js
+    assert b"/api/recolector/chat" in js
+    assert b"/api/recolector/vision" in js

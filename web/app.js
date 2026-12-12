@@ -1924,6 +1924,7 @@ document.addEventListener("keydown", (ev) => {
     if (pop && pop.style.display !== "none") closeTourPopup();
     const accModal = document.getElementById("accountModal");
     if (accModal && accModal.style.display !== "none") closeAccountModal();
+    if (typeof closeRecolectorDrawer === "function") closeRecolectorDrawer();
   }
 });
 
@@ -2754,3 +2755,409 @@ runBrandSplash();
 
 renderGateAvatarPicker();
 refreshAccountState({ triggerTourIfReady: true });
+
+/* ===== Recolector+ Pilot Drawer, Calendar Brief & Boletáculo Vision ===== */
+const REC_ZONE_LABELS = {
+  guadarrama_lozoya: "Lozoya – Morcuera",
+  alto_guadarrama: "Alto Guadarrama",
+  sierra_rincon: "Sierra del Rincón",
+  sierra_oeste: "Sierra Oeste",
+};
+let recolectorStatus = null;
+let recolectorBusy = false;
+
+function escapeRecHtml(str) {
+  return String(str == null ? "" : str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+function formatRecSimpleMd(text) {
+  const safe = escapeRecHtml(text || "");
+  return safe
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/\n/g, "<br/>");
+}
+
+function getRecolectorTargetContext() {
+  const st = getState();
+  const useFav = Boolean(document.getElementById("recUseFavoriteZone")?.checked);
+  const favZone = (accountState && accountState.user && accountState.user.favorite_zone)
+    || (recolectorStatus && recolectorStatus.favorite_zone)
+    || st.zone;
+  const zone = useFav ? favZone : st.zone;
+  const species = st.species;
+  const date = st.date || getTodayIso();
+  const scenario = st.scenario;
+  const live = st.live === "true";
+  return {
+    zone,
+    zoneLabel: REC_ZONE_LABELS[zone] || zone,
+    species,
+    speciesName: (speciesCatalog[species] && speciesCatalog[species].scientific_name) || `Boletus ${species}`,
+    date,
+    scenario,
+    live,
+    lon: selectedCoords ? selectedCoords[0] : null,
+    lat: selectedCoords ? selectedCoords[1] : null,
+    useFav,
+  };
+}
+
+function syncRecolectorContextLabels() {
+  const ctx = getRecolectorTargetContext();
+  const calMeta = document.getElementById("recCalendarBriefMeta");
+  if (calMeta) {
+    calMeta.textContent = `${ctx.date} · ${ctx.zoneLabel} · ${ctx.speciesName}`;
+  }
+  const drawerMeta = document.getElementById("recContextMeta");
+  if (drawerMeta) {
+    const tag = ctx.useFav ? "Favorita" : "Activa";
+    drawerMeta.textContent = `${tag}: ${ctx.zoneLabel} · ${ctx.date}`;
+  }
+}
+
+function renderRecolectorQuota(quota) {
+  if (!quota) return;
+  const planEl = document.getElementById("recPlanLabel");
+  const badgeEl = document.getElementById("recQuotaBadge");
+  const fillEl = document.getElementById("recQuotaBarFill");
+  const limit = Math.max(1, Number(quota.limit) || 1);
+  const remaining = Math.max(0, Number(quota.remaining) || 0);
+  const pct = Math.max(0, Math.min(100, Math.round((remaining / limit) * 100)));
+  if (planEl) planEl.textContent = quota.plan_label || "Beta · Recolector+";
+  if (badgeEl) badgeEl.textContent = `${remaining} / ${limit} consultas`;
+  if (fillEl) {
+    fillEl.style.width = `${pct}%`;
+    fillEl.style.background = remaining === 0
+      ? "#ef4444"
+      : pct <= 25
+        ? "#f59e0b"
+        : "linear-gradient(90deg, #10b981, #34d399)";
+  }
+}
+
+async function refreshRecolectorStatus() {
+  syncRecolectorContextLabels();
+  try {
+    const resp = await fetch("/api/recolector/status");
+    if (!resp.ok) return;
+    recolectorStatus = await resp.json();
+    if (recolectorStatus && recolectorStatus.quota) {
+      renderRecolectorQuota(recolectorStatus.quota);
+    }
+    syncRecolectorContextLabels();
+  } catch (err) {
+    console.warn("Could not load /api/recolector/status:", err);
+  }
+}
+
+function openRecolectorDrawer() {
+  const drawer = document.getElementById("recolectorDrawer");
+  const backdrop = document.getElementById("recolectorBackdrop");
+  if (drawer) drawer.classList.add("open");
+  if (backdrop) backdrop.classList.add("open");
+  refreshRecolectorStatus();
+}
+
+function closeRecolectorDrawer() {
+  const drawer = document.getElementById("recolectorDrawer");
+  const backdrop = document.getElementById("recolectorBackdrop");
+  if (drawer) drawer.classList.remove("open");
+  if (backdrop) backdrop.classList.remove("open");
+}
+
+function appendRecMessage(role, html) {
+  const box = document.getElementById("recMessages");
+  if (!box) return null;
+  const div = document.createElement("div");
+  div.className = `rec-msg ${role}`;
+  div.innerHTML = html;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function bindRecSectorButtons(container) {
+  if (!container) return;
+  container.querySelectorAll(".rec-sector-go").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const lon = parseFloat(btn.dataset.lon);
+      const lat = parseFloat(btn.dataset.lat);
+      if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
+      if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
+        mapShellEl.classList.remove("inspector-collapsed");
+      }
+      map.flyTo({ center: [lon, lat], zoom: 13.3, pitch: is3D ? 58 : 0, duration: 950 });
+      if (isUserSignedIn) inspectCoords(lon, lat);
+      showNotice(`Volando al sector recomendado (${lat.toFixed(4)}, ${lon.toFixed(4)}).`, true);
+    });
+  });
+}
+
+function renderSectorButtonsHtml(sectors) {
+  if (!Array.isArray(sectors) || sectors.length === 0) return "";
+  const btns = sectors.slice(0, 3).map((s, idx) => (
+    `<button type="button" class="rec-sector-go" data-lon="${s.lon}" data-lat="${s.lat}">` +
+    `Ir a Sector #${idx + 1} (${Math.round(Number(s.elev_m) || 0)} m · ${Number(s.point_suitability_pct || s.mean_suitability_pct || 0).toFixed(0)}%)` +
+    `</button>`
+  )).join("");
+  return `<div class="rec-sector-btns">${btns}</div>`;
+}
+
+async function requestRecolectorDailyBrief(opts = {}) {
+  if (recolectorBusy) return;
+  openRecolectorDrawer();
+  const ctx = getRecolectorTargetContext();
+  if (opts.forceCurrentMapZone) {
+    const st = getState();
+    ctx.zone = st.zone;
+    ctx.zoneLabel = REC_ZONE_LABELS[st.zone] || st.zone;
+  }
+  appendRecMessage("user", `Informe diario Recolector+ · ${escapeRecHtml(ctx.zoneLabel)} (${escapeRecHtml(ctx.date)})`);
+  const loader = appendRecMessage("assistant", "Calculando informe diario con datos reales de <strong>Boletáculo&reg;</strong>...");
+  recolectorBusy = true;
+  try {
+    const resp = await fetch("/api/recolector/daily-brief", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        zone: ctx.zone,
+        date: ctx.date,
+        species: ctx.species,
+        scenario: ctx.scenario,
+        live: ctx.live,
+        lon: ctx.lon,
+        lat: ctx.lat,
+      }),
+    });
+    const data = await resp.json();
+    if (data && data.quota) renderRecolectorQuota(data.quota);
+    if (!resp.ok) {
+      if (loader) {
+        loader.innerHTML = `<div class="rec-safety-box danger">${escapeRecHtml(data.error || "No se pudo generar el informe diario.")}</div>`;
+      }
+      return;
+    }
+    const m = data.metrics || {};
+    const sec = data.sections || {};
+    const cacheTag = data.cached ? "Caché · 0 cuota consumida" : "Recién generado · 1 consulta";
+    const cardHtml = `
+      <div class="rec-brief-head">
+        <div class="rec-brief-title">${escapeRecHtml(data.title || "Informe Diario Recolector+")}</div>
+        <span class="rec-verdict-pill ${escapeRecHtml(data.verdict || "moderado")}">${escapeRecHtml(data.verdict_label || "")}</span>
+      </div>
+      <div class="rec-kpi-strip">
+        <div class="rec-kpi"><strong>${Number(m.max_suitability_pct || 0).toFixed(0)}%</strong><span>Máx. legal</span></div>
+        <div class="rec-kpi"><strong>${Number(m.optimal_harvestable_ha || 0).toFixed(0)} ha</strong><span>Óptimas</span></div>
+        <div class="rec-kpi"><strong>${Number(m.rain_25d_mm || 0).toFixed(0)} mm</strong><span>Lluvia 25d</span></div>
+        <div class="rec-kpi"><strong>${Number(m.soil_temp_c || 0).toFixed(1)}°C</strong><span>Tª suelo</span></div>
+      </div>
+      <div class="rec-sec-block"><strong>Brotación:</strong> ${escapeRecHtml(sec.estado_brotacion || "")}</div>
+      <div class="rec-sec-block"><strong>Meteo y suelo:</strong> ${escapeRecHtml(sec.meteo_y_suelo || "")}</div>
+      <div class="rec-sec-block"><strong>Ventana +7d:</strong> ${escapeRecHtml(sec.ventana_dias || "")}</div>
+      <div class="rec-sec-block"><strong>Normativa:</strong> ${escapeRecHtml(sec.normativa_cotos || "")}</div>
+      <div class="rec-sec-block"><strong>Estrategia:</strong> ${escapeRecHtml(sec.estrategia_campo || "")}</div>
+      ${renderSectorButtonsHtml(data.top_sectors)}
+      <div class="rec-meta-tags">
+        <span class="rec-meta-tag">${escapeRecHtml(cacheTag)}</span>
+        <span class="rec-meta-tag">${escapeRecHtml(data.species_name || "")}</span>
+      </div>
+      <div class="rec-safety-box">${escapeRecHtml(data.safety_notice || "")}</div>
+    `;
+    if (loader) {
+      loader.innerHTML = cardHtml;
+      bindRecSectorButtons(loader);
+    }
+  } catch (_) {
+    if (loader) {
+      loader.innerHTML = `<div class="rec-safety-box danger">Error de conexión con Recolector+.</div>`;
+    }
+  } finally {
+    recolectorBusy = false;
+    const box = document.getElementById("recMessages");
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+}
+
+async function sendRecolectorChat(message, presetId = null) {
+  if (recolectorBusy) return;
+  const cleanMsg = String(message || "").trim();
+  if (!cleanMsg && !presetId) return;
+  openRecolectorDrawer();
+  const ctx = getRecolectorTargetContext();
+  appendRecMessage("user", escapeRecHtml(cleanMsg || presetId));
+  const loader = appendRecMessage("assistant", "Consultando contexto real de <strong>Boletáculo&reg;</strong>...");
+  recolectorBusy = true;
+  const sendBtn = document.getElementById("recSendBtn");
+  if (sendBtn) sendBtn.disabled = true;
+  try {
+    const resp = await fetch("/api/recolector/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: cleanMsg,
+        preset: presetId,
+        zone: ctx.zone,
+        date: ctx.date,
+        species: ctx.species,
+        scenario: ctx.scenario,
+        live: ctx.live,
+        lon: ctx.lon,
+        lat: ctx.lat,
+      }),
+    });
+    const data = await resp.json();
+    if (data && data.quota) renderRecolectorQuota(data.quota);
+    if (!resp.ok) {
+      if (loader) {
+        loader.innerHTML = `<div class="rec-safety-box danger">${escapeRecHtml(data.error || "No se pudo completar la consulta.")}</div>`;
+      }
+      return;
+    }
+    const html = `
+      <div>${formatRecSimpleMd(data.reply || "")}</div>
+      ${renderSectorButtonsHtml(data.top_sectors)}
+      <div class="rec-meta-tags">
+        <span class="rec-meta-tag">${escapeRecHtml(ctx.zoneLabel)} · ${escapeRecHtml(ctx.date)}</span>
+        <span class="rec-meta-tag">Motor: ${escapeRecHtml(data.provider || "piloto")}</span>
+      </div>
+      <div class="rec-safety-box">${escapeRecHtml(data.safety_notice || "")}</div>
+    `;
+    if (loader) {
+      loader.innerHTML = html;
+      bindRecSectorButtons(loader);
+    }
+  } catch (_) {
+    if (loader) {
+      loader.innerHTML = `<div class="rec-safety-box danger">No se pudo conectar con el servidor de Recolector+.</div>`;
+    }
+  } finally {
+    recolectorBusy = false;
+    if (sendBtn) sendBtn.disabled = false;
+    const box = document.getElementById("recMessages");
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+}
+
+async function uploadRecolectorPhoto(file) {
+  if (!file || recolectorBusy) return;
+  openRecolectorDrawer();
+  const ctx = getRecolectorTargetContext();
+  const previewUrl = URL.createObjectURL(file);
+  appendRecMessage("user", `Foto subida: ${escapeRecHtml(file.name)}`);
+  const loader = appendRecMessage("assistant", "Analizando foto con <strong>Boletáculo Vision</strong>...");
+  recolectorBusy = true;
+  try {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("zone", ctx.zone);
+    fd.append("species", ctx.species);
+    fd.append("date", ctx.date);
+    const resp = await fetch("/api/recolector/vision", {
+      method: "POST",
+      body: fd,
+    });
+    const data = await resp.json();
+    if (data && data.quota) renderRecolectorQuota(data.quota);
+    if (!resp.ok) {
+      if (loader) {
+        loader.innerHTML = `<div class="rec-safety-box danger">${escapeRecHtml(data.error || "No se pudo analizar la foto.")}</div>`;
+      }
+      return;
+    }
+    const rows = (data.top_candidates || []).map((c) => {
+      const pct = Math.max(0, Math.min(100, Number(c.confidence_pct) || 0));
+      const barCls = c.is_dangerous ? "danger" : (c.category === "bluing_caution" ? "warn" : "");
+      const warnIcon = c.is_dangerous ? "⚠️ " : "";
+      return `
+        <div class="rec-vision-row">
+          <div class="rec-vision-label">
+            <span><strong>${warnIcon}<em>${escapeRecHtml(c.scientific_name)}</em></strong> · ${escapeRecHtml(c.common_name)}</span>
+            <strong>${pct.toFixed(1)}%</strong>
+          </div>
+          <div class="rec-vision-bar"><div class="rec-vision-bar-fill ${barCls}" style="width:${pct}%"></div></div>
+        </div>
+      `;
+    }).join("");
+    const backendLabel = data.vision_backend === "boletaculo_vision_v1"
+      ? "Boletáculo Vision v1.0"
+      : "Vista previa piloto (sin runtime CV)";
+    const accessLabel = data.vision_access === "unlimited_paid"
+      ? "Visión ilimitada · 0 cuota chat"
+      : "Fiabilidad abierta · 0 cuota chat";
+    const safetyCls = data.safety_alert ? "rec-safety-box danger" : "rec-safety-box";
+    if (loader) {
+      loader.innerHTML = `
+        <img class="rec-vision-thumb" src="${previewUrl}" alt="Foto analizada por Boletáculo Vision" />
+        <div style="font-weight:700;font-size:12.5px;color:#f8fafc">Diagnóstico visual orientativo (Top-3 fiabilidad)</div>
+        ${rows}
+        <div class="rec-sec-block">${escapeRecHtml(data.expert_summary || "")}</div>
+        <div class="rec-meta-tags">
+          <span class="rec-meta-tag">${escapeRecHtml(backendLabel)}</span>
+          <span class="rec-meta-tag">${escapeRecHtml(accessLabel)}</span>
+        </div>
+        <div class="${safetyCls}">${escapeRecHtml(data.safety_notice || "")}</div>
+      `;
+    }
+  } catch (_) {
+    if (loader) {
+      loader.innerHTML = `<div class="rec-safety-box danger">Error al enviar la imagen a Boletáculo Vision.</div>`;
+    }
+  } finally {
+    recolectorBusy = false;
+    setTimeout(() => URL.revokeObjectURL(previewUrl), 15000);
+    const box = document.getElementById("recMessages");
+    if (box) box.scrollTop = box.scrollHeight;
+  }
+}
+
+document.getElementById("openRecolectorBtn")?.addEventListener("click", openRecolectorDrawer);
+document.getElementById("closeRecolectorBtn")?.addEventListener("click", closeRecolectorDrawer);
+document.getElementById("recolectorBackdrop")?.addEventListener("click", closeRecolectorDrawer);
+document.getElementById("btnGenerateCalendarBrief")?.addEventListener("click", () => {
+  requestRecolectorDailyBrief({ forceCurrentMapZone: !document.getElementById("recUseFavoriteZone")?.checked });
+});
+document.getElementById("recUseFavoriteZone")?.addEventListener("change", syncRecolectorContextLabels);
+["targetDate", "zoneSelect", "species", "fcOffset"].forEach((id) => {
+  document.getElementById(id)?.addEventListener("change", syncRecolectorContextLabels);
+});
+document.querySelectorAll(".preset-btn").forEach((btn) => {
+  btn.addEventListener("click", () => setTimeout(syncRecolectorContextLabels, 30));
+});
+document.querySelectorAll("#recQuickChips .rec-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const act = chip.dataset.recAction;
+    if (act === "daily_brief") {
+      requestRecolectorDailyBrief();
+    } else if (act === "identify_photo") {
+      document.getElementById("recPhotoInput")?.click();
+    } else if (act) {
+      sendRecolectorChat(chip.textContent.trim(), act);
+    }
+  });
+});
+document.getElementById("recChatForm")?.addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  const inp = document.getElementById("recChatInput");
+  if (!inp) return;
+  const txt = inp.value.trim();
+  if (!txt) return;
+  inp.value = "";
+  sendRecolectorChat(txt, null);
+});
+document.getElementById("recPhotoBtn")?.addEventListener("click", () => {
+  document.getElementById("recPhotoInput")?.click();
+});
+document.getElementById("recPhotoInput")?.addEventListener("change", (ev) => {
+  const file = ev.target && ev.target.files && ev.target.files[0];
+  if (file) {
+    uploadRecolectorPhoto(file);
+    ev.target.value = "";
+  }
+});
+syncRecolectorContextLabels();

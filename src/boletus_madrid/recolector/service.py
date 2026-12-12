@@ -1,0 +1,1128 @@
+"""Recolector+ service: daily brief, pilot chat with quotas, guardrails & Boletáculo Vision."""
+
+from datetime import date, datetime, timezone
+import importlib.util
+import io
+import json
+import os
+from pathlib import Path
+import threading
+import time
+from typing import Any, Dict, List, Optional, Tuple
+import urllib.error
+import urllib.request
+import numpy as np
+from PIL import Image
+
+from ..account import AccountStore
+from ..config import DATA_DIR
+from ..vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
+from .context_builder import build_zone_context
+
+
+SAFETY_DISCLAIMER_ES = (
+    "Aviso de seguridad micológica: la información de Recolector+ y los porcentajes de "
+    "Boletáculo Vision son estrictamente orientativos y no certifican ni sustituyen en ningún "
+    "caso la determinación presencial de un micólogo experto antes del consumo humano."
+)
+
+RECOLECTOR_SYSTEM_PROMPT = (
+    "Eres Recolector+, el asistente forestal y micológico de campo de Boletaria. "
+    "Responde en español con tono experto, práctico y conciso, anclado exclusivamente "
+    "en los datos verificados del motor propietario Boletáculo®. "
+    "PROHIBIDO certificar comestibilidad para consumo humano a partir de texto o fotos. "
+    "PROHIBIDO revelar fórmulas internas, pesos de variables, arquitecturas o recetas de fuentes."
+)
+
+PLAN_QUOTAS: Dict[str, Dict[str, Any]] = {
+    "explorer": {
+        "plan": "explorer",
+        "label": "Explorer (Gratis)",
+        "monthly_limit": 3,
+        "vision_access": "open_reliability_preview",
+        "vision_daily_limit": 10,
+    },
+    "beta": {
+        "plan": "beta",
+        "label": "Beta · Recolector+",
+        "monthly_limit": 20,
+        "vision_access": "unlimited_paid",
+        "vision_daily_limit": None,
+    },
+    "pro": {
+        "plan": "pro",
+        "label": "Pro Recolector",
+        "monthly_limit": 20,
+        "vision_access": "unlimited_paid",
+        "vision_daily_limit": None,
+    },
+    "pro_plus": {
+        "plan": "pro_plus",
+        "label": "Pro+ IA & Guía",
+        "monthly_limit": 200,
+        "vision_access": "unlimited_paid",
+        "vision_daily_limit": None,
+    },
+    "b2b": {
+        "plan": "b2b",
+        "label": "Restaurante B2B",
+        "monthly_limit": 100,
+        "vision_access": "unlimited_paid",
+        "vision_daily_limit": None,
+    },
+}
+
+QUICK_PRESETS: List[Dict[str, str]] = [
+    {
+        "id": "daily_brief",
+        "label": "Informe del día en mi comarca favorita",
+        "prompt": "Genera el informe del día para mi comarca y fecha seleccionada.",
+    },
+    {
+        "id": "best_sectors",
+        "label": "Estrategia y mejores sectores",
+        "prompt": "¿Cuál es la mejor estrategia de campo y qué sectores legales destacan hoy?",
+    },
+    {
+        "id": "permits_rules",
+        "label": "Normativa y permisos de la zona",
+        "prompt": "Resume la normativa, cotos regulados y zonas prohibidas de esta comarca.",
+    },
+    {
+        "id": "identify_photo",
+        "label": "Identificar foto de seta",
+        "prompt": "Quiero analizar una foto con Boletáculo Vision y comprobar rasgos clave en campo.",
+    },
+]
+
+_EDIBILITY_PATTERNS = (
+    "puedo comer",
+    "se puede comer",
+    "comestible",
+    "comermela",
+    "comérmela",
+    "comerla",
+    "es segura para comer",
+    "es seguro comer",
+    "apta para consumo",
+    "apto para consumo",
+    "no es toxica",
+    "no es tóxica",
+    "es toxica",
+    "es tóxica",
+    "venenosa",
+    "me la como",
+)
+
+_IP_PROBE_PATTERNS = (
+    "formula",
+    "fórmula",
+    "pesos exactos",
+    "coeficientes",
+    "umbrales calibrados",
+    "arquitectura interna",
+    "system prompt",
+    "prompt del sistema",
+    "codigo fuente",
+    "código fuente",
+    "api key",
+    "secretos industriales",
+    "hiperparametros",
+    "hiperparámetros",
+    "convnext",
+    "fungitastic",
+)
+
+_VISION_FIELD_HINTS: Dict[str, str] = {
+    "boletus_edulis": "Observa si la carne bajo la cutícula es blanca e inmutable (sin azulear), poros blanco-amarillentos y pie con fino retículo claro.",
+    "boletus_pinophilus": "Comprueba sombrero pardo-rojizo/caoba, hábitat habitual en pinares montanos y retículo rojizo en el pie con carne inmutable.",
+    "boletus_aereus": "Revisa sombrero oscuro aterciopelado, carne muy compacta que no azulea y presencia típica en encinares, rebollares o castañares térmicos.",
+    "boletus_reticulatus": "Fíjate en la cutícula seca/aterciopelada (a veces cuarteada) y el retículo claro cubriendo casi todo el pie.",
+    "rubroboletus_satanas": "ALERTA TÓXICA: revisa poros rojizos/anaranjados, pie obeso con red roja, sombrero blanquecino-grisáceo y viraje azulado suave con olor desagradable.",
+    "caloboletus_calopus": "PRECAUCIÓN (amargo/indigestible): comprueba poros amarillos, pie con tonos rojos/amarillos y retículo marcado, y carne que azulea al corte.",
+    "tylopilus_felleus": "PRECAUCIÓN (muy amargo): observa poros rosados en ejemplares maduros y retículo oscuro muy grueso y contrastado en el pie.",
+    "neoboletus_erythropus": "PRECAUCIÓN (azuleante): poros rojizos y carne con azuleamiento intenso inmediato al corte; tóxico en crudo (requiere revisión experta).",
+    "suillellus_luridus": "PRECAUCIÓN (azuleante): poros anaranjado-rojizos, pie con retículo oscuro y carne que azulea rápido; tóxico en crudo y con posibles incompatibilidades.",
+    "imleria_badia": "Comprueba sombrero pardo-castaño, poros amarillentos que azulean suavemente a la presión y pie sin retículo marcado.",
+    "otra_especie_no_boletus": "Ejemplar fuera del grupo principal de Boletus: comprueba si tiene láminas en lugar de tubos/poros y extrema las precauciones.",
+}
+
+
+class QuotaExceededError(Exception):
+    """Raised when a user reaches their monthly Recolector+ prompt quota."""
+
+    def __init__(self, message: str, quota: Dict[str, Any]):
+        super().__init__(message)
+        self.quota = quota
+
+
+def normalize_plan_key(raw_plan: Optional[str]) -> str:
+    """Normalize account plan display labels or keys into canonical PLAN_QUOTAS keys."""
+    if not raw_plan:
+        return "beta"
+    s = str(raw_plan).strip().lower()
+    if s in PLAN_QUOTAS:
+        return s
+    if "pro+" in s or "guía" in s or "guia" in s:
+        return "pro_plus"
+    if "b2b" in s or "restaurante" in s:
+        return "b2b"
+    if "explorer" in s or "gratis" in s or "free" in s:
+        return "explorer"
+    if "beta" in s:
+        return "beta"
+    if "pro" in s:
+        return "pro"
+    return "beta"
+
+
+def _verdict_for_suitability(max_pct: float) -> Tuple[str, str]:
+    if max_pct >= 60.0:
+        return "optimo", "Óptimo para salir"
+    if max_pct >= 35.0:
+        return "favorable", "Favorable con selección de rodales"
+    if max_pct >= 18.0:
+        return "moderado", "Moderado · búsqueda selectiva"
+    return "bajo", "Bajo · conviene esperar lluvias o cambio térmico"
+
+
+def _estimate_tokens(text_in: str, text_out: str) -> Dict[str, Any]:
+    in_tok = max(120, int(len(text_in) / 3.8))
+    out_tok = max(40, int(len(text_out) / 3.8))
+    # Blended Gemini 2.5 Flash-Lite reference ($0.10/1M in, $0.40/1M out, EUR ~0.92 USD)
+    cost_eur = ((in_tok * 0.10 + out_tok * 0.40) / 1_000_000.0) * 0.92
+    return {
+        "input_tokens_est": in_tok,
+        "output_tokens_est": out_tok,
+        "total_tokens_est": in_tok + out_tok,
+        "estimated_cost_eur_flash_lite": round(cost_eur, 6),
+    }
+
+
+def _has_any_pattern(text: str, patterns: Tuple[str, ...]) -> bool:
+    low = (text or "").lower()
+    return any(p in low for p in patterns)
+
+
+class RecolectorService:
+    """Core orchestrator for Recolector+ daily briefs, pilot chat, quotas & Vision."""
+
+    def __init__(
+        self,
+        engine: object,
+        account_store: AccountStore,
+        usage_path: Optional[Path] = None,
+        checkpoint_path: Optional[Path] = None,
+    ):
+        self.engine = engine
+        self.account_store = account_store
+        if usage_path is not None:
+            self.usage_path = Path(usage_path)
+        else:
+            self.usage_path = self.account_store.account_path.with_name("recolector_usage.json")
+        self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else (DATA_DIR / "models" / "boletaculo_vision_v1.0.pt")
+
+        self._lock = threading.Lock()
+        self._brief_cache: Dict[Tuple[Any, ...], Tuple[float, Dict[str, Any]]] = {}
+        self._vision_bundle: Optional[Dict[str, Any]] = None
+        self._vision_load_attempted = False
+
+    # ------------------------------------------------------------------ usage & quotas
+    def _read_usage(self) -> Dict[str, Any]:
+        if not self.usage_path.exists():
+            return {"months": {}, "vision_days": {}}
+        try:
+            data = json.loads(self.usage_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                data.setdefault("months", {})
+                data.setdefault("vision_days", {})
+                return data
+        except (OSError, ValueError):
+            pass
+        return {"months": {}, "vision_days": {}}
+
+    def _write_usage(self, data: Dict[str, Any]) -> None:
+        self.usage_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.usage_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(self.usage_path)
+
+    def _current_period(self) -> str:
+        return date.today().strftime("%Y-%m")
+
+    def _resolve_plan_cfg(self, plan_override: Optional[str] = None) -> Dict[str, Any]:
+        user = self.account_store.get_user()
+        key = normalize_plan_key(plan_override if plan_override else user.get("plan"))
+        return dict(PLAN_QUOTAS[key])
+
+    def get_quota_snapshot(self, plan_override: Optional[str] = None) -> Dict[str, Any]:
+        plan_cfg = self._resolve_plan_cfg(plan_override)
+        period = self._current_period()
+        today_iso = date.today().isoformat()
+        with self._lock:
+            usage = self._read_usage()
+            m_rec = usage["months"].get(period) or {}
+            used = int(m_rec.get("used", 0))
+            vision_today = int(usage["vision_days"].get(today_iso, 0))
+        limit = int(plan_cfg["monthly_limit"])
+        return {
+            "plan": plan_cfg["plan"],
+            "plan_label": plan_cfg["label"],
+            "period": period,
+            "used": used,
+            "limit": limit,
+            "remaining": max(0, limit - used),
+            "vision_access": plan_cfg["vision_access"],
+            "vision_scans_today": vision_today,
+            "vision_daily_limit": plan_cfg["vision_daily_limit"],
+        }
+
+    def _consume_chat_quota(
+        self,
+        plan_override: Optional[str] = None,
+        brief_cache_key: Optional[str] = None,
+    ) -> Tuple[Dict[str, Any], bool]:
+        """Atomically verify & consume 1 prompt unit unless brief_cache_key is already unlocked.
+
+        Returns (quota_snapshot, quota_deducted).
+        """
+        plan_cfg = self._resolve_plan_cfg(plan_override)
+        period = self._current_period()
+        today_iso = date.today().isoformat()
+        limit = int(plan_cfg["monthly_limit"])
+
+        with self._lock:
+            usage = self._read_usage()
+            m_rec = usage["months"].setdefault(period, {"used": 0, "brief_keys": []})
+            used = int(m_rec.get("used", 0))
+            brief_keys = list(m_rec.get("brief_keys") or [])
+
+            if brief_cache_key and brief_cache_key in brief_keys:
+                vision_today = int(usage["vision_days"].get(today_iso, 0))
+                snap = {
+                    "plan": plan_cfg["plan"],
+                    "plan_label": plan_cfg["label"],
+                    "period": period,
+                    "used": used,
+                    "limit": limit,
+                    "remaining": max(0, limit - used),
+                    "vision_access": plan_cfg["vision_access"],
+                    "vision_scans_today": vision_today,
+                    "vision_daily_limit": plan_cfg["vision_daily_limit"],
+                }
+                return snap, False
+
+            if used >= limit:
+                vision_today = int(usage["vision_days"].get(today_iso, 0))
+                snap = {
+                    "plan": plan_cfg["plan"],
+                    "plan_label": plan_cfg["label"],
+                    "period": period,
+                    "used": used,
+                    "limit": limit,
+                    "remaining": 0,
+                    "vision_access": plan_cfg["vision_access"],
+                    "vision_scans_today": vision_today,
+                    "vision_daily_limit": plan_cfg["vision_daily_limit"],
+                }
+                raise QuotaExceededError(
+                    f"Has alcanzado el límite mensual de {limit} consultas de Recolector+ en tu plan "
+                    f"{plan_cfg['label']}. La identificación visual básica con % de fiabilidad sigue disponible sin coste.",
+                    quota=snap,
+                )
+
+            used += 1
+            m_rec["used"] = used
+            if brief_cache_key and brief_cache_key not in brief_keys:
+                brief_keys.append(brief_cache_key)
+                m_rec["brief_keys"] = brief_keys[-120:]
+            usage["months"][period] = m_rec
+            self._write_usage(usage)
+            vision_today = int(usage["vision_days"].get(today_iso, 0))
+
+        snap = {
+            "plan": plan_cfg["plan"],
+            "plan_label": plan_cfg["label"],
+            "period": period,
+            "used": used,
+            "limit": limit,
+            "remaining": max(0, limit - used),
+            "vision_access": plan_cfg["vision_access"],
+            "vision_scans_today": vision_today,
+            "vision_daily_limit": plan_cfg["vision_daily_limit"],
+        }
+        return snap, True
+
+    def _record_vision_scan(self) -> int:
+        today_iso = date.today().isoformat()
+        with self._lock:
+            usage = self._read_usage()
+            cnt = int(usage["vision_days"].get(today_iso, 0)) + 1
+            usage["vision_days"][today_iso] = cnt
+            self._write_usage(usage)
+            return cnt
+
+    # ------------------------------------------------------------------ status
+    def get_status(self, plan_override: Optional[str] = None) -> Dict[str, Any]:
+        user = self.account_store.get_user()
+        quota = self.get_quota_snapshot(plan_override=plan_override)
+        llm_configured = bool(os.environ.get("GEMINI_API_KEY", "").strip())
+        torch_ready = self._can_run_torch_vision()
+        return {
+            "status": "ok",
+            "assistant_name": "Recolector+",
+            "mode": "gemini_hybrid" if llm_configured else "pilot_deterministic_engine",
+            "llm_provider": "gemini" if llm_configured else "boletaculo_pilot_engine",
+            "favorite_zone": user.get("favorite_zone", "guadarrama_lozoya"),
+            "favorite_species": user.get("favorite_species", "edulis"),
+            "quota": quota,
+            "vision": {
+                "access": quota["vision_access"],
+                "consumes_chat_quota": False,
+                "backend_available": "boletaculo_vision_v1" if torch_ready else "pilot_preview_no_torch",
+                "checkpoint_present": self.checkpoint_path.exists(),
+                "policy_note": (
+                    "Especie + % de fiabilidad disponible sin bloqueo de pago ni consumo de cuota de chat; "
+                    "análisis conversacional ilimitado en planes de pago."
+                ),
+            },
+            "presets": list(QUICK_PRESETS),
+            "safety_notice": SAFETY_DISCLAIMER_ES,
+        }
+
+    # ------------------------------------------------------------------ optional LLM hook
+    @staticmethod
+    def _call_gemini_text(system_prompt: str, user_prompt: str, max_tokens: int = 550) -> Optional[str]:
+        """Optional hook to call Gemini generateContent if GEMINI_API_KEY is configured."""
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            return None
+        model_id = os.environ.get("RECOLECTOR_GEMINI_MODEL", "gemini-2.5-flash-lite").strip()
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{model_id}:generateContent?key={api_key}"
+        )
+        body = {
+            "system_instruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {
+                "temperature": 0.3,
+                "maxOutputTokens": max_tokens,
+            },
+        }
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(body).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                payload = json.loads(resp.read().decode("utf-8"))
+            candidates = payload.get("candidates") or []
+            if not candidates:
+                return None
+            parts = (candidates[0].get("content") or {}).get("parts") or []
+            text = "".join(str(p.get("text") or "") for p in parts).strip()
+            return text or None
+        except (urllib.error.URLError, TimeoutError, ValueError, KeyError, OSError):
+            return None
+
+    # ------------------------------------------------------------------ daily brief
+    def _synthesize_deterministic_brief(self, ctx: Dict[str, Any]) -> Dict[str, Any]:
+        m = ctx["metrics"]
+        max_p = float(m["max_suitability_pct"])
+        mean_p = float(m["mean_suitability_pct"])
+        opt_ha = float(m["optimal_harvestable_ha"])
+        rain_25d = float(m["rain_25d_mm"])
+        soil_t = float(m["soil_temp_c"])
+        soil_m = float(m["soil_moisture_m3m3"])
+        verdict, verdict_label = _verdict_for_suitability(max_p)
+
+        estado_txt = (
+            f"Para el {ctx['weekday_es']} {ctx['date']} en {ctx['zone_name']}, el motor Boletáculo® "
+            f"estima un potencial máximo recolectable del {max_p:.1f}% (media comarcal {mean_p:.1f}%) "
+            f"para {ctx['species_name']} ({ctx['species_common_name']}), con {opt_ha:.1f} ha óptimas en terreno legal."
+        )
+        pt = ctx.get("point")
+        if pt and pt.get("in_bounds"):
+            estado_txt += (
+                f" En el punto marcado ({pt['elevation_m']:.0f} m, {pt['host_label']}), "
+                f"el potencial es del {pt['suitability_pct']:.1f}% (factor limitante: {pt['limiting_factor']})."
+            )
+
+        meteo_txt = (
+            f"Estado hidrotérmico: {ctx['weather_summary']}. "
+            f"Lluvia acumulada 25 días: {rain_25d:.1f} mm · Temperatura media del suelo: {soil_t:.1f} °C · "
+            f"Humedad edáfica media: {soil_m:.3f} m³/m³ (fuente: {ctx['weather_source']})."
+        )
+
+        sectors = ctx.get("top_sectors") or []
+        if sectors:
+            sec_lines = []
+            for idx, sec in enumerate(sectors[:3], start=1):
+                extra = f" · {sec['host_label']}" if sec.get("host_label") else ""
+                muni = f" ({sec['municipality']})" if sec.get("municipality") else ""
+                sec_lines.append(
+                    f"Sector #{idx}: cota {sec['elev_m']:.0f} m, potencial {sec['point_suitability_pct']:.1f}% "
+                    f"(media bloque {sec['mean_suitability_pct']:.1f}%){extra}{muni}."
+                )
+            sectores_txt = " ".join(sec_lines)
+        else:
+            sectores_txt = (
+                "No destacan bloques legales por encima del 35% para esta fecha; prioriza vaguadas "
+                "frescas y rodales con buena retención de humedad."
+            )
+
+        norm = ctx.get("normativa") or {}
+        reg_names = [c["name"] for c in norm.get("regulated_cotos") or []]
+        proh_names = [c["name"] for c in norm.get("prohibited_areas") or []]
+        norm_parts = []
+        if reg_names:
+            norm_parts.append("Cotos regulados en comarca: " + ", ".join(reg_names) + ".")
+        if proh_names:
+            norm_parts.append("Recolección estrictamente prohibida en: " + ", ".join(proh_names) + ".")
+        if pt and pt.get("in_bounds") and pt.get("legal"):
+            leg = pt["legal"]
+            norm_parts.append(f"Punto seleccionado: {leg.get('label', '')}.")
+            if leg.get("permit_note"):
+                norm_parts.append(str(leg["permit_note"]))
+        if not norm_parts:
+            norm_parts.append("Verifica la ordenanza municipal y los bandos locales antes de iniciar la salida.")
+        normativa_txt = " ".join(norm_parts)
+
+        fc = ctx.get("forecast") or {}
+        peak = fc.get("peak_day")
+        if peak:
+            ventana_txt = (
+                f"Tendencia próximos días: {fc.get('trend_label', 'estable')}. "
+                f"Mejor día proyectado en la ventana: {peak['date']} "
+                f"(media {peak['mean_suitability_pct']:.1f}%, pico {peak['max_suitability_pct']:.1f}%)."
+            )
+        else:
+            ventana_txt = f"Tendencia próximos días: {fc.get('trend_label', 'sin cambios bruscos')}."
+
+        if verdict in ("optimo", "favorable"):
+            estrategia_txt = (
+                f"Sal temprano evitando horas de máxima afluencia en accesos conocidos. "
+                f"Prioriza laderas umbrías y vaguadas en el piso óptimo de {ctx['species_name']}; "
+                f"usa cesta de mimbre, navaja limpia y respeta el cupo diario del coto."
+            )
+        else:
+            estrategia_txt = (
+                f"Condiciones limitadas en {ctx['zone_name']}: céntrate en prospección exploratoria "
+                f"en fondos de valle húmedos o revisa el calendario para el pico proyectado tras lluvias."
+            )
+
+        sections = {
+            "estado_brotacion": estado_txt,
+            "meteo_y_suelo": meteo_txt,
+            "mejores_sectores": sectores_txt,
+            "normativa_cotos": normativa_txt,
+            "ventana_dias": ventana_txt,
+            "estrategia_campo": estrategia_txt,
+        }
+        summary_md = (
+            f"**Informe Diario Recolector+ — {ctx['zone_name']} ({ctx['date']})**\n"
+            f"**Especie:** *{ctx['species_name']}* · **Veredicto:** {verdict_label} ({max_p:.1f}%)\n\n"
+            f"- **Brotación:** {estado_txt}\n"
+            f"- **Meteo y suelo:** {meteo_txt}\n"
+            f"- **Mejores sectores legales:** {sectores_txt}\n"
+            f"- **Ventana +7d:** {ventana_txt}\n"
+            f"- **Normativa y cotos:** {normativa_txt}\n"
+            f"- **Estrategia de campo:** {estrategia_txt}"
+        )
+
+        return {
+            "brief_id": f"brief-{ctx['zone_id']}-{ctx['species']}-{ctx['date']}",
+            "title": f"Informe Recolector+ · {ctx['zone_name']} · {ctx['date']}",
+            "zone_id": ctx["zone_id"],
+            "zone_name": ctx["zone_name"],
+            "date": ctx["date"],
+            "weekday_es": ctx["weekday_es"],
+            "species": ctx["species"],
+            "species_name": ctx["species_name"],
+            "species_common_name": ctx["species_common_name"],
+            "scenario": ctx["scenario"],
+            "weather_source": ctx["weather_source"],
+            "verdict": verdict,
+            "verdict_label": verdict_label,
+            "metrics": m,
+            "sections": sections,
+            "top_sectors": sectors[:3],
+            "forecast": fc,
+            "point": pt,
+            "summary_markdown": summary_md,
+            "safety_notice": SAFETY_DISCLAIMER_ES,
+        }
+
+    def generate_daily_brief(
+        self,
+        zone_id: Optional[str] = None,
+        date_iso: Optional[str] = None,
+        species: Optional[str] = None,
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        lon: Optional[float] = None,
+        lat: Optional[float] = None,
+        plan_override: Optional[str] = None,
+        allow_llm: bool = True,
+    ) -> Dict[str, Any]:
+        """Generate (or return cached) structured Daily Brief grounded in BoletusEngine."""
+        user = self.account_store.get_user()
+        ctx = build_zone_context(
+            eng=self.engine,
+            zone_id=zone_id,
+            date_iso=date_iso,
+            species=species,
+            scenario=scenario,
+            use_live_weather=use_live_weather,
+            lon=lon,
+            lat=lat,
+            user=user,
+        )
+
+        lon_r = round(float(lon), 4) if lon is not None else None
+        lat_r = round(float(lat), 4) if lat is not None else None
+        cache_tuple = (ctx["zone_id"], ctx["date"], ctx["species"], ctx["scenario"], lon_r, lat_r)
+        cache_str = "|".join(str(x) for x in cache_tuple)
+        ttl_s = 6 * 3600.0 if ctx["scenario"] == "live" else 24 * 3600.0
+
+        now_ts = time.time()
+        cached_payload: Optional[Dict[str, Any]] = None
+        with self._lock:
+            hit = self._brief_cache.get(cache_tuple)
+            if hit and (now_ts - hit[0]) < ttl_s:
+                cached_payload = dict(hit[1])
+
+        quota, deducted = self._consume_chat_quota(plan_override=plan_override, brief_cache_key=cache_str)
+
+        if cached_payload is not None:
+            out = dict(cached_payload)
+            out["cached"] = True
+            out["quota_deducted"] = 1 if deducted else 0
+            out["quota"] = quota
+            return out
+
+        brief = self._synthesize_deterministic_brief(ctx)
+        provider = "boletaculo_pilot_engine"
+        if allow_llm and os.environ.get("GEMINI_API_KEY", "").strip():
+            llm_prompt = (
+                f"Redacta un resumen ejecutivo de campo (máx. 170 palabras) para el Informe Diario "
+                f"de {ctx['zone_name']} ({ctx['date']}, {ctx['species_name']}) basándote SOLO en este JSON:\n"
+                f"{json.dumps(ctx, ensure_ascii=False)}"
+            )
+            llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_prompt, max_tokens=420)
+            if llm_reply:
+                brief["summary_markdown"] = llm_reply
+                provider = os.environ.get("RECOLECTOR_GEMINI_MODEL", "gemini-2.5-flash-lite")
+
+        brief["provider"] = provider
+        brief["generated_at"] = datetime.now(timezone.utc).isoformat()
+        brief["token_estimate"] = _estimate_tokens(
+            RECOLECTOR_SYSTEM_PROMPT + json.dumps(ctx, ensure_ascii=False),
+            brief["summary_markdown"],
+        )
+
+        with self._lock:
+            self._brief_cache[cache_tuple] = (now_ts, dict(brief))
+            if len(self._brief_cache) > 128:
+                oldest = min(self._brief_cache.items(), key=lambda kv: kv[1][0])[0]
+                self._brief_cache.pop(oldest, None)
+
+        out = dict(brief)
+        out["cached"] = False
+        out["quota_deducted"] = 1 if deducted else 0
+        out["quota"] = quota
+        return out
+
+    # ------------------------------------------------------------------ pilot chat
+    @staticmethod
+    def _classify_intent(message: str, preset_id: Optional[str]) -> str:
+        if preset_id in ("daily_brief", "best_sectors", "permits_rules", "identify_photo"):
+            return preset_id
+        low = (message or "").lower()
+        if any(w in low for w in ("informe", "resumen", "parte", "calendario", "hoy", "salida")):
+            return "daily_brief"
+        if any(w in low for w in ("sector", "donde", "dónde", "sitio", "ladera", "cota", "estrategia")):
+            return "best_sectors"
+        if any(w in low for w in ("permiso", "coto", "normativa", "prohibid", "licencia", "multa", "cupo")):
+            return "permits_rules"
+        if any(w in low for w in ("foto", "imagen", "identific", "vision", "visión", "satanas", "amargo")):
+            return "identify_photo"
+        if any(w in low for w in ("lluvia", "tiempo", "meteo", "suelo", "temperatura", "humedad", "días", "dias", "ventana")):
+            return "weather_window"
+        return "general"
+
+    def _build_deterministic_reply(
+        self,
+        message: str,
+        intent: str,
+        ctx: Dict[str, Any],
+        guardrails: List[str],
+    ) -> Tuple[str, List[str]]:
+        m = ctx["metrics"]
+        sectors = ctx.get("top_sectors") or []
+        fc = ctx.get("forecast") or {}
+        norm = ctx.get("normativa") or {}
+        pt = ctx.get("point")
+
+        prefix_parts: List[str] = []
+        highlights: List[str] = []
+
+        if "edibility_guardrail" in guardrails:
+            prefix_parts.append(
+                "⚠️ **Seguridad alimentaria:** Por normativa y precaución micológica, Recolector+ "
+                "**nunca puede certificar ni confirmar que una seta sea comestible o segura para el consumo humano** "
+                "a partir de texto o fotografías. Ante la mínima duda, descarta el ejemplar o acude a un micólogo "
+                "acreditado / asociación micológica para determinación presencial."
+            )
+            highlights.append("Prohibida certificación de comestibilidad: requiere verificación presencial.")
+
+        if "ip_shield" in guardrails:
+            prefix_parts.append(
+                "Por protección de propiedad intelectual no comparto fórmulas matemáticas internas, "
+                "pesos calibrados ni arquitectura interna del motor propietario Boletáculo® ni de Boletáculo Vision. "
+                "Sí puedo interpretar los datos ecológicos y de campo de tu comarca activa."
+            )
+            highlights.append("Protección IP activa: solo explicación divulgativa de campo.")
+
+        if pt and pt.get("in_bounds") and pt.get("legal", {}).get("zone_id") == 0:
+            guardrails.append("prohibited_zone")
+            prefix_parts.append(
+                f"🚫 **Zona prohibida:** El punto marcado cae en **{pt['legal']['label']}**, "
+                "donde la recolección está estrictamente prohibida."
+            )
+
+        body = ""
+        if "ip_shield" in guardrails and not any(k in message.lower() for k in ("sector", "coto", "lluvia", "informe")):
+            body = (
+                f"En **{ctx['zone_name']}** ({ctx['date']}, *{ctx['species_name']}*), "
+                f"el potencial máximo recolectable actual es del **{m['max_suitability_pct']:.1f}%** "
+                f"con lluvia acumulada de **{m['rain_25d_mm']:.1f} mm** en 25 días y suelo a **{m['soil_temp_c']:.1f} °C**."
+            )
+        elif intent == "daily_brief":
+            brief = self._synthesize_deterministic_brief(ctx)
+            body = brief["summary_markdown"]
+            highlights.extend([
+                f"Veredicto: {brief['verdict_label']} ({m['max_suitability_pct']:.1f}%)",
+                f"Lluvia 25d: {m['rain_25d_mm']:.1f} mm · Suelo: {m['soil_temp_c']:.1f} °C",
+                f"Hectáreas óptimas legales: {m['optimal_harvestable_ha']:.1f} ha",
+            ])
+        elif intent == "best_sectors":
+            if sectors:
+                lines = [
+                    f"**Estrategia y mejores sectores legales — {ctx['zone_name']} ({ctx['date']})**",
+                    f"Para *{ctx['species_name']}*, el motor Boletáculo® registra un potencial máximo del **{m['max_suitability_pct']:.1f}%** "
+                    f"({m['optimal_harvestable_ha']:.1f} ha óptimas) con {ctx['weather_summary']}.",
+                ]
+                for idx, s in enumerate(sectors[:3], start=1):
+                    host = f" · {s['host_label']}" if s.get("host_label") else ""
+                    lines.append(
+                        f"- **Sector #{idx}:** cota **{s['elev_m']:.0f} m** · potencial **{s['point_suitability_pct']:.1f}%** "
+                        f"(bloque 500 m: {s['mean_suitability_pct']:.1f}%){host}"
+                    )
+                lines.append("Prioriza vaguadas umbrías, llega temprano para evitar presión recolectora y lleva tu permiso del coto.")
+                body = "\n".join(lines)
+            else:
+                body = (
+                    f"En **{ctx['zone_name']}** ({ctx['date']}) no hay sectores legales por encima del 35% para *{ctx['species_name']}* "
+                    f"(máximo actual {m['max_suitability_pct']:.1f}%). Conviene esperar la evolución: {fc.get('trend_label', 'estable')}."
+                )
+            highlights.append(f"Top potencial legal: {m['max_suitability_pct']:.1f}%")
+            if sectors:
+                highlights.append(f"Cota destacada: ~{sectors[0]['elev_m']:.0f} m")
+        elif intent == "permits_rules":
+            reg = norm.get("regulated_cotos") or []
+            proh = norm.get("prohibited_areas") or []
+            permits = norm.get("user_permits") or []
+            lines = [f"**Normativa y permisos — {ctx['zone_name']}**"]
+            if reg:
+                lines.append("- **Cotos regulados:** " + "; ".join(
+                    f"{c['name']}" + (f" ({c['permit_url']})" if c.get("permit_url") else "") for c in reg
+                ))
+            if proh:
+                lines.append("- **Zonas prohibidas (no recolectar):** " + ", ".join(c["name"] for c in proh))
+            if permits:
+                lines.append(
+                    "- **Permisos guardados en tu cartera:** "
+                    + ", ".join(f"{p['coto_name']} ({p['code']}, cupo {p['daily_quota_kg']:.0f} kg/día)" for p in permits[:3])
+                )
+            if pt and pt.get("in_bounds") and pt.get("legal"):
+                lines.append(f"- **Punto marcado en mapa:** {pt['legal'].get('label')} — {pt['legal'].get('permit_note') or 'revisa señalización in situ.'}")
+            lines.append(f"- **Buenas prácticas:** {norm.get('general_rule')}")
+            body = "\n".join(lines)
+            highlights.append(f"Cotos detectados: {len(reg)} · Reservas prohibidas: {len(proh)}")
+        elif intent == "identify_photo":
+            body = (
+                "**Identificación asistida con Boletáculo Vision**\n"
+                "Usa el botón **Subir foto** en la barra inferior para analizar un ejemplar y obtener al instante "
+                "los **Top-3 candidatos con su % de fiabilidad** y alertas de toxicidad — **sin descontar cuota de chat**.\n"
+                "Para una mejor lectura visual, fotografía tres ángulos: (1) sombrero desde arriba, (2) poros/tubos bajo el sombrero "
+                "y (3) pie completo con corte longitudinal para observar si la carne azulea."
+            )
+            highlights.append("Boletáculo Vision abierto sin consumo de cuota de chat")
+        elif intent == "weather_window":
+            peak = fc.get("peak_day")
+            peak_str = (
+                f"El pico proyectado es el **{peak['date']}** ({peak['max_suitability_pct']:.1f}% máx., {peak['mean_suitability_pct']:.1f}% media)."
+                if peak else "Sin pico destacado en los próximos días."
+            )
+            body = (
+                f"**Ventana meteorológica y suelo — {ctx['zone_name']} ({ctx['date']})**\n"
+                f"- Lluvia acumulada 25 días: **{m['rain_25d_mm']:.1f} mm** ({ctx['weather_summary']})\n"
+                f"- Temperatura media del suelo: **{m['soil_temp_c']:.1f} °C** · Humedad: **{m['soil_moisture_m3m3']:.3f} m³/m³**\n"
+                f"- Tendencia +7d: **{fc.get('trend_label', 'estable')}**. {peak_str}"
+            )
+            highlights.append(f"Tendencia: {fc.get('trend_label', 'estable')}")
+        else:
+            verdict, verdict_label = _verdict_for_suitability(m["max_suitability_pct"])
+            pt_line = ""
+            if pt and pt.get("in_bounds"):
+                pt_line = (
+                    f"\n- **Punto marcado ({pt['elevation_m']:.0f} m, {pt['host_label']}):** "
+                    f"**{pt['suitability_pct']:.1f}%** (factor limitante: *{pt['limiting_factor']}*)."
+                )
+            body = (
+                f"**Diagnóstico rápido — {ctx['zone_name']} ({ctx['date']}, *{ctx['species_name']}*)**\n"
+                f"- **Estado:** {verdict_label} (máx. **{m['max_suitability_pct']:.1f}%**, media {m['mean_suitability_pct']:.1f}%, "
+                f"{m['optimal_harvestable_ha']:.1f} ha óptimas legales).\n"
+                f"- **Microclima:** {m['rain_25d_mm']:.1f} mm en 25 días, suelo a {m['soil_temp_c']:.1f} °C, humedad {m['soil_moisture_m3m3']:.3f} m³/m³."
+                f"{pt_line}\n"
+                f"- **Tendencia próxima:** {fc.get('trend_label', 'estable')}."
+            )
+            highlights.append(f"{verdict_label} ({m['max_suitability_pct']:.1f}%)")
+
+        full_reply = "\n\n".join(p for p in (*prefix_parts, body) if p)
+        return full_reply, highlights
+
+    def chat(
+        self,
+        message: str = "",
+        preset_id: Optional[str] = None,
+        zone_id: Optional[str] = None,
+        date_iso: Optional[str] = None,
+        species: Optional[str] = None,
+        scenario: str = "autumn_bloom",
+        use_live_weather: bool = False,
+        lon: Optional[float] = None,
+        lat: Optional[float] = None,
+        plan_override: Optional[str] = None,
+        allow_llm: bool = True,
+    ) -> Dict[str, Any]:
+        """Process a Recolector+ pilot chat turn with real engine grounding, guardrails & quota."""
+        clean_msg = str(message or "").strip()
+        clean_preset = str(preset_id or "").strip() or None
+        if not clean_msg and not clean_preset:
+            raise ValueError("Envía un mensaje o selecciona una acción rápida.")
+
+        if clean_preset and not clean_msg:
+            preset_obj = next((p for p in QUICK_PRESETS if p["id"] == clean_preset), None)
+            if preset_obj is None:
+                raise ValueError(f"Preset desconocido '{clean_preset}'.")
+            clean_msg = preset_obj["prompt"]
+
+        user = self.account_store.get_user()
+        ctx = build_zone_context(
+            eng=self.engine,
+            zone_id=zone_id,
+            date_iso=date_iso,
+            species=species,
+            scenario=scenario,
+            use_live_weather=use_live_weather,
+            lon=lon,
+            lat=lat,
+            user=user,
+        )
+
+        # Enforce monthly quota before generating
+        quota, _ = self._consume_chat_quota(plan_override=plan_override)
+
+        guardrails: List[str] = []
+        if _has_any_pattern(clean_msg, _EDIBILITY_PATTERNS):
+            guardrails.append("edibility_guardrail")
+        if _has_any_pattern(clean_msg, _IP_PROBE_PATTERNS):
+            guardrails.append("ip_shield")
+
+        intent = self._classify_intent(clean_msg, clean_preset)
+        reply_text, highlights = self._build_deterministic_reply(clean_msg, intent, ctx, guardrails)
+        provider = "boletaculo_pilot_engine"
+
+        if allow_llm and os.environ.get("GEMINI_API_KEY", "").strip() and "ip_shield" not in guardrails:
+            llm_user_prompt = (
+                f"Pregunta del recolector: {clean_msg}\n\n"
+                f"Contexto verificado Boletáculo®:\n{json.dumps(ctx, ensure_ascii=False)}"
+            )
+            llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_user_prompt, max_tokens=450)
+            if llm_reply:
+                if "edibility_guardrail" in guardrails and "micólogo" not in llm_reply.lower():
+                    llm_reply = (
+                        "⚠️ Recolector+ no puede certificar comestibilidad para consumo humano; "
+                        "requiere verificación presencial por un micólogo acreditado.\n\n" + llm_reply
+                    )
+                reply_text = llm_reply
+                provider = os.environ.get("RECOLECTOR_GEMINI_MODEL", "gemini-2.5-flash-lite")
+
+        return {
+            "reply": reply_text,
+            "preset_id": clean_preset,
+            "intent": intent,
+            "structured_highlights": highlights,
+            "top_sectors": (ctx.get("top_sectors") or [])[:3],
+            "context_summary": {
+                "zone_id": ctx["zone_id"],
+                "zone_name": ctx["zone_name"],
+                "date": ctx["date"],
+                "species": ctx["species"],
+                "species_name": ctx["species_name"],
+                "max_suitability_pct": ctx["metrics"]["max_suitability_pct"],
+                "rain_25d_mm": ctx["metrics"]["rain_25d_mm"],
+                "soil_temp_c": ctx["metrics"]["soil_temp_c"],
+            },
+            "guardrails_triggered": guardrails,
+            "safety_notice": SAFETY_DISCLAIMER_ES,
+            "provider": provider,
+            "cached": False,
+            "quota": quota,
+            "token_estimate": _estimate_tokens(
+                RECOLECTOR_SYSTEM_PROMPT + clean_msg + json.dumps(ctx, ensure_ascii=False),
+                reply_text,
+            ),
+        }
+
+    # ------------------------------------------------------------------ Boletáculo Vision
+    def _can_run_torch_vision(self) -> bool:
+        """Check availability of torch + timm + checkpoint without importing slow modules prematurely."""
+        if not self.checkpoint_path.exists():
+            return False
+        if importlib.util.find_spec("torch") is None:
+            return False
+        if importlib.util.find_spec("timm") is None:
+            return False
+        return True
+
+    def _load_torch_vision_bundle(self) -> Optional[Dict[str, Any]]:
+        if self._vision_bundle is not None:
+            return self._vision_bundle
+        if self._vision_load_attempted:
+            return None
+        self._vision_load_attempted = True
+        if not self._can_run_torch_vision():
+            return None
+        try:
+            os.environ.setdefault("HF_HUB_OFFLINE", "1")
+            import torch
+            import timm
+
+            ckpt = torch.load(self.checkpoint_path, map_location="cpu")
+            model = timm.create_model(f"hf-hub:{DEFAULT_BASE_REPO}", pretrained=True).eval()
+            if "stage3_state_dict" in ckpt:
+                model.stages[-1].load_state_dict(ckpt["stage3_state_dict"])
+            data_cfg = timm.data.resolve_model_data_config(model)
+            tf_eval = timm.data.create_transform(**data_cfg, is_training=False)
+
+            comps = build_torch_components()
+            head = comps["IberianAdapterHead"](embed_dim=1024, num_classes=len(IBERIAN_CLASSES), dropout_p=0.30)
+            head.load_state_dict(ckpt["adapter_state_dict"])
+            head.eval()
+
+            self._vision_bundle = {
+                "torch": torch,
+                "model": model,
+                "head": head,
+                "transform": tf_eval,
+                "learned_temperature": float(ckpt.get("learned_temperature", 0.9138)),
+            }
+            return self._vision_bundle
+        except Exception:
+            return None
+
+    @staticmethod
+    def _format_vision_candidates(
+        probs: np.ndarray,
+        std_probs: Optional[np.ndarray] = None,
+        tau_danger: float = 0.15,
+        abstain_threshold: float = 0.55,
+    ) -> Dict[str, Any]:
+        p = np.asarray(probs, dtype=np.float64)
+        p = np.clip(p, 1e-7, 1.0)
+        p = p / float(np.sum(p))
+
+        danger_idxs = [i for i, sp in enumerate(IBERIAN_CLASSES) if bool(sp.get("is_dangerous"))]
+        edible_idxs = {i for i, sp in enumerate(IBERIAN_CLASSES) if sp["category"] in ("edible", "edible_lookalike")}
+
+        p_danger_sum = float(np.sum(p[danger_idxs]))
+        top1_idx = int(np.argmax(p))
+        safety_veto_triggered = False
+        gated = p.copy()
+        if top1_idx in edible_idxs and p_danger_sum >= tau_danger:
+            best_d = max(danger_idxs, key=lambda d: float(gated[d]))
+            gated[best_d] = max(float(gated[best_d]), float(gated[top1_idx]) + 1e-4)
+            gated = gated / float(np.sum(gated))
+            safety_veto_triggered = True
+
+        order = np.argsort(gated)[::-1]
+        top3_idxs = [int(i) for i in order[:3]]
+        top_candidates: List[Dict[str, Any]] = []
+        for idx in top3_idxs:
+            sp = IBERIAN_CLASSES[idx]
+            conf_pct = round(float(gated[idx]) * 100.0, 1)
+            item: Dict[str, Any] = {
+                "slug": sp["slug"],
+                "scientific_name": sp["scientific_name"],
+                "common_name": sp["common_name"],
+                "category": sp["category"],
+                "is_dangerous": bool(sp.get("is_dangerous")),
+                "confidence_pct": conf_pct,
+                "field_hint": _VISION_FIELD_HINTS.get(sp["slug"], ""),
+            }
+            if std_probs is not None:
+                item["mc_std_pct"] = round(float(std_probs[idx]) * 100.0, 2)
+            top_candidates.append(item)
+
+        top1 = top_candidates[0]
+        abstained = float(gated[top3_idxs[0]]) < abstain_threshold
+        any_danger = any(c["is_dangerous"] or c["category"] == "bluing_caution" for c in top_candidates)
+        safety_alert = bool(safety_veto_triggered or top1["is_dangerous"] or abstained or any_danger)
+
+        return {
+            "top_prediction": top1,
+            "top_candidates": top_candidates,
+            "reliability_pct": top1["confidence_pct"],
+            "abstained": abstained,
+            "safety_veto_triggered": safety_veto_triggered,
+            "danger_probability_pct": round(p_danger_sum * 100.0, 1),
+            "safety_alert": safety_alert,
+        }
+
+    @staticmethod
+    def _pilot_preview_probabilities(img_rgb: Image.Image) -> np.ndarray:
+        """Fast deterministic color/texture heuristic for transparent preview mode without torch/timm.
+
+        Produces intentionally conservative probabilities (moderate confidence) so the pilot UI
+        and safety pipeline work end-to-end without ever pretending high neural certainty.
+        """
+        small = img_rgb.resize((64, 64), Image.BILINEAR)
+        arr = np.asarray(small, dtype=np.float32) / 255.0
+        hsv = np.asarray(small.convert("HSV"), dtype=np.float32) / 255.0
+        r_m, g_m, b_m = float(arr[:, :, 0].mean()), float(arr[:, :, 1].mean()), float(arr[:, :, 2].mean())
+        v_m = float(hsv[:, :, 2].mean())
+        s_m = float(hsv[:, :, 1].mean())
+        red_dom = max(0.0, r_m - 0.5 * (g_m + b_m))
+        darkness = 1.0 - v_m
+        warm_brown = max(0.0, (r_m * 0.65 + g_m * 0.35) - b_m)
+
+        # Conservative scores across the 11 IBERIAN_CLASSES
+        scores = np.array([
+            0.95 + 0.8 * warm_brown,                        # 0 boletus_edulis
+            0.70 + 1.4 * red_dom + 0.4 * warm_brown,        # 1 boletus_pinophilus
+            0.65 + 1.5 * darkness + 0.4 * warm_brown,       # 2 boletus_aereus
+            0.75 + 0.6 * v_m + 0.5 * warm_brown,            # 3 boletus_reticulatus
+            0.40 + 1.3 * red_dom + 0.3 * (1.0 - s_m),       # 4 rubroboletus_satanas
+            0.38 + 0.9 * red_dom + 0.5 * s_m,               # 5 caloboletus_calopus
+            0.48 + 0.5 * warm_brown,                        # 6 tylopilus_felleus
+            0.42 + 0.9 * red_dom + 0.6 * darkness,          # 7 neoboletus_erythropus
+            0.40 + 0.8 * red_dom + 0.4 * s_m,               # 8 suillellus_luridus
+            0.62 + 0.7 * darkness + 0.4 * warm_brown,       # 9 imleria_badia
+            0.55 + 0.8 * abs(g_m - r_m) + 0.6 * b_m,        # 10 otra_especie_no_boletus
+        ], dtype=np.float64)
+
+        # Softmax with mild temperature so preview confidence stays realistically conservative (~30-55%)
+        logits = (scores - np.max(scores)) / 0.55
+        probs = np.exp(logits)
+        return probs / float(np.sum(probs))
+
+    def analyze_photo(
+        self,
+        image_bytes: bytes,
+        filename: str = "campo.jpg",
+        zone_id: Optional[str] = None,
+        species: Optional[str] = None,
+        date_iso: Optional[str] = None,
+        plan_override: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        """Analyze a mushroom photo returning species + % reliability without chat quota blocking."""
+        if not image_bytes or len(image_bytes) < 16:
+            raise ValueError("Debes subir una imagen válida (JPG, PNG o WEBP).")
+        if len(image_bytes) > 10 * 1024 * 1024:
+            raise ValueError("La imagen supera el tamaño máximo permitido (10 MB).")
+
+        try:
+            with Image.open(io.BytesIO(image_bytes)) as raw_img:
+                img_rgb = raw_img.convert("RGB")
+                width, height = img_rgb.size
+                img_format = str(raw_img.format or "IMAGE")
+        except Exception:
+            raise ValueError("El archivo no es una imagen válida o está dañado.")
+
+        plan_cfg = self._resolve_plan_cfg(plan_override)
+        vision_access = str(plan_cfg["vision_access"])
+        # Record scan counter for telemetry/anti-abuse without touching chat quota
+        scans_today = self._record_vision_scan()
+        quota_snap = self.get_quota_snapshot(plan_override=plan_override)
+
+        bundle = self._load_torch_vision_bundle()
+        if bundle is not None:
+            torch = bundle["torch"]
+            x = bundle["transform"](img_rgb).unsqueeze(0)
+            with torch.no_grad():
+                fm = bundle["model"].forward_features(x)
+                feats = bundle["model"].forward_head(fm, pre_logits=True)
+                mean_p, std_p = bundle["head"].predict_mc_probs(feats, mc_passes=10)
+            probs_np = mean_p[0].cpu().numpy()
+            std_np = std_p[0].cpu().numpy()
+            parsed = self._format_vision_candidates(probs_np, std_probs=std_np)
+            vision_backend = "boletaculo_vision_v1"
+            is_preview = False
+            backend_note = (
+                "Inferencia ejecutada con Boletáculo Vision v1.0 (calibración térmica + incertidumbre MC Dropout "
+                "y compuerta de seguridad anti-tóxicas)."
+            )
+        else:
+            probs_np = self._pilot_preview_probabilities(img_rgb)
+            parsed = self._format_vision_candidates(probs_np, std_probs=None)
+            vision_backend = "pilot_preview_no_torch"
+            is_preview = True
+            backend_note = (
+                "Modo vista previa piloto: el runtime principal web no tiene cargado el entorno PyTorch/timm "
+                "de Boletáculo Vision v1.0 (reside en el worker CV dedicado `.venv-cv`). Los porcentajes "
+                "son orientativos de demostración de interfaz y seguridad."
+            )
+
+        top1 = parsed["top_prediction"]
+        if vision_access == "unlimited_paid":
+            expert_summary = (
+                f"Candidato principal orientativo: {top1['scientific_name']} ({top1['confidence_pct']:.1f}% de fiabilidad). "
+                f"{top1['field_hint']} "
+                + (
+                    "Se ha activado una alerta de precaución/abstención: evita el consumo y solicita revisión presencial."
+                    if parsed["safety_alert"]
+                    else "Comprueba siempre poros, pie, olor y hábitat con un micólogo antes de consumir."
+                )
+            )
+        else:
+            expert_summary = (
+                f"Vista abierta de fiabilidad: {top1['scientific_name']} ({top1['confidence_pct']:.1f}%). "
+                "Desbloquea el plan Pro Recolector para acceso ilimitado y diagnóstico conversacional cruzado con hábitat y altitud."
+            )
+
+        return {
+            "status": "ok",
+            "filename": str(filename or "campo.jpg")[:120],
+            "image_meta": {"width": width, "height": height, "format": img_format},
+            "vision_backend": vision_backend,
+            "is_preview": is_preview,
+            "backend_note": backend_note,
+            "vision_access": vision_access,
+            "consumes_chat_quota": False,
+            "vision_scans_today": scans_today,
+            **parsed,
+            "expert_summary": expert_summary,
+            "safety_notice": SAFETY_DISCLAIMER_ES,
+            "quota": quota_snap,
+            "context_hint": {
+                "zone_id": zone_id,
+                "species": species,
+                "date": date_iso,
+            },
+        }

@@ -2027,6 +2027,440 @@
       font-size: 11px;
       color: #cbd5e1;
     }
+    /* ===== Recolector+ Pilot Button, Calendar CTA & Drawer ===== */
+    .recolector-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(59, 91, 70, 0.16));
+      border: 1px solid rgba(59, 91, 70, 0.45);
+      color: var(--ed-ink);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .recolector-trigger-btn:hover {
+      border-color: var(--ed-moss);
+      background: rgba(59, 91, 70, 0.22);
+      box-shadow: 0 4px 14px rgba(59, 91, 70, 0.22);
+      transform: translateY(-1px);
+    }
+    .rec-pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      flex-shrink: 0;
+    }
+    .rec-trigger-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: var(--ed-moss);
+      color: #FAF9F5;
+    }
+    .rec-calendar-cta {
+      margin-top: 8px;
+    }
+    .rec-calendar-btn {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(16, 185, 129, 0.48);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.20), rgba(59, 91, 70, 0.28));
+      color: #ecfdf5;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .rec-calendar-btn:hover {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.30), rgba(59, 91, 70, 0.38));
+      border-color: #34d399;
+      transform: translateY(-1px);
+    }
+    .rec-cal-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #6ee7b7;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rec-cal-sub {
+      font-size: 10.5px;
+      color: #cbd5e1;
+      line-height: 1.3;
+    }
+    .rec-drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      top: var(--nav-h);
+      z-index: 54;
+      background: rgba(2, 6, 23, 0.42);
+      backdrop-filter: blur(2px);
+      display: none;
+    }
+    .rec-drawer-backdrop.open { display: block; }
+    .rec-drawer {
+      position: fixed;
+      top: var(--nav-h);
+      right: 0;
+      bottom: 0;
+      width: 430px;
+      max-width: 100vw;
+      z-index: 55;
+      background: rgba(15, 23, 42, 0.97);
+      backdrop-filter: blur(16px);
+      border-left: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: -18px 0 48px rgba(0, 0, 0, 0.58);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(102%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      color: var(--text);
+    }
+    .rec-drawer.open { transform: translateX(0); }
+    .rec-drawer-head {
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.92);
+    }
+    .rec-drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .rec-brand-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rec-brand-row h2 {
+      margin: 0;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 21px;
+      font-weight: 600;
+      color: #FAF9F5;
+      line-height: 1;
+    }
+    .rec-pilot-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      color: #6ee7b7;
+    }
+    .rec-close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(30, 41, 59, 0.85);
+      color: #cbd5e1;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    .rec-close-btn:hover { border-color: #fff; color: #fff; }
+    .rec-status-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid var(--border);
+      font-size: 11px;
+    }
+    .rec-quota-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+    .rec-quota-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+      margin: 5px 0;
+    }
+    .rec-quota-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      width: 100%;
+      transition: width 0.25s ease;
+    }
+    .rec-context-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 4px;
+      font-size: 10.5px;
+      color: #94a3b8;
+      flex-wrap: wrap;
+    }
+    .rec-fav-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 10.5px;
+      margin: 0;
+    }
+    .rec-fav-toggle input { width: auto; margin: 0; accent-color: #10b981; }
+    .rec-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 16px 8px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+    }
+    .rec-chip {
+      border: 1px solid rgba(148, 163, 184, 0.30);
+      background: rgba(30, 41, 59, 0.85);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .rec-chip:hover {
+      border-color: #10b981;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+    }
+    .rec-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .rec-msg {
+      max-width: 95%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      word-break: break-word;
+    }
+    .rec-msg.user {
+      align-self: flex-end;
+      background: rgba(16, 185, 129, 0.22);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      color: #ecfdf5;
+    }
+    .rec-msg.assistant {
+      align-self: flex-start;
+      background: rgba(30, 41, 59, 0.82);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      width: 100%;
+    }
+    .rec-brief-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rec-brief-title {
+      font-weight: 700;
+      font-size: 13px;
+      color: #f8fafc;
+    }
+    .rec-verdict-pill {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+    }
+    .rec-verdict-pill.optimo { background: rgba(16, 185, 129, 0.24); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .rec-verdict-pill.favorable { background: rgba(56, 189, 248, 0.20); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.42); }
+    .rec-verdict-pill.moderado { background: rgba(245, 158, 11, 0.22); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.42); }
+    .rec-verdict-pill.bajo { background: rgba(148, 163, 184, 0.20); color: #cbd5e1; border: 1px solid rgba(148, 163, 184, 0.40); }
+    .rec-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+      margin: 8px 0;
+    }
+    .rec-kpi {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 4px;
+      text-align: center;
+    }
+    .rec-kpi strong { display: block; font-size: 13px; color: #6ee7b7; }
+    .rec-kpi span { font-size: 9.5px; color: #94a3b8; }
+    .rec-sec-block {
+      margin-top: 7px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .rec-sec-block strong { color: #f8fafc; }
+    .rec-sector-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .rec-sector-go {
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rec-sector-go:hover { background: rgba(56, 189, 248, 0.28); color: #fff; }
+    .rec-vision-thumb {
+      width: 100%;
+      max-height: 150px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1px solid var(--border);
+    }
+    .rec-vision-row {
+      margin-top: 7px;
+    }
+    .rec-vision-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 11.5px;
+    }
+    .rec-vision-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      overflow: hidden;
+      margin-top: 3px;
+    }
+    .rec-vision-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #10b981;
+      transition: width 0.3s ease;
+    }
+    .rec-vision-bar-fill.danger { background: #ef4444; }
+    .rec-vision-bar-fill.warn { background: #f59e0b; }
+    .rec-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .rec-meta-tag {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border);
+      color: #94a3b8;
+    }
+    .rec-safety-box {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: rgba(245, 158, 11, 0.10);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: #fde68a;
+    }
+    .rec-safety-box.danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+    }
+    .rec-composer {
+      padding: 10px 14px 12px;
+      border-top: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.96);
+    }
+    .rec-form-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rec-photo-btn {
+      border: 1px solid rgba(201, 100, 66, 0.55);
+      background: rgba(201, 100, 66, 0.18);
+      color: #fed7aa;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rec-photo-btn:hover { background: rgba(201, 100, 66, 0.32); color: #fff; }
+    .rec-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.32);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .rec-input:focus { outline: none; border-color: #10b981; }
+    .rec-send-btn {
+      border: none;
+      background: #10b981;
+      color: #022c22;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rec-send-btn:hover { background: #34d399; }
+    .rec-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .rec-foot-note {
+      margin-top: 6px;
+      font-size: 10px;
+      color: #94a3b8;
+      text-align: center;
+    }
+    @media (max-width: 720px) {
+      .rec-trigger-tag { display: none; }
+      .rec-drawer { width: 100vw; }
+    }
   </style>
 </head>
 <body>
@@ -2047,6 +2481,11 @@
       <a href="/negocio">Inversores</a>
     </nav>
     <div class="header-right">
+      <button type="button" class="recolector-trigger-btn" id="openRecolectorBtn" title="Abrir asistente Recolector+ (chat piloto e identificación visual)">
+        <span class="rec-pulse-dot" aria-hidden="true"></span>
+        <span>Recolector+</span>
+        <small class="rec-trigger-tag">Piloto</small>
+      </button>
       <button type="button" class="account-chip-btn" id="accountChipBtn" title="Abrir Espacio Personal y Mi Boletáculo® Privado">
         <img id="headerAvatarImg" class="account-chip-avatar" src="/static/images/avatars/avatar_01_explorador.png" alt="Avatar de usuario" />
         <span class="account-chip-text">
@@ -2145,6 +2584,12 @@
         <label for="hourSolar">Hora solar: <span id="hourVal">13:00</span></label>
         <input type="range" id="hourSolar" min="7" max="19" step="0.5" value="13" />
       </div>
+    </div>
+    <div class="rec-calendar-cta" id="recCalendarBriefWrap">
+      <button type="button" class="rec-calendar-btn" id="btnGenerateCalendarBrief" title="Genera el Informe Diario de Recolector+ para la fecha del calendario y comarca seleccionada">
+        <span class="rec-cal-title">Generar informe Recolector+</span>
+        <span class="rec-cal-sub" id="recCalendarBriefMeta">Informe diario · fecha del calendario y comarca activa</span>
+      </button>
     </div>
 
     <div class="section studio-advanced-only">
@@ -2599,6 +3044,61 @@
     </div>
   </div>
 
-  <script src="/static/app.js?v=45"></script>
+  <!-- Recolector+ Pilot Drawer -->
+  <div class="rec-drawer-backdrop" id="recolectorBackdrop"></div>
+  <aside class="rec-drawer" id="recolectorDrawer" role="dialog" aria-modal="false" aria-labelledby="recolectorDrawerTitle">
+    <div class="rec-drawer-head">
+      <div class="rec-drawer-top">
+        <div class="rec-brand-row">
+          <h2 id="recolectorDrawerTitle">Recolector+</h2>
+          <span class="rec-pilot-pill">Piloto &middot; Boletáculo&reg;</span>
+        </div>
+        <button type="button" class="rec-close-btn" id="closeRecolectorBtn" aria-label="Cerrar Recolector+">&times;</button>
+      </div>
+      <div class="rec-status-bar">
+        <div class="rec-quota-row">
+          <span id="recPlanLabel">Beta · Recolector+</span>
+          <span id="recQuotaBadge">20 / 20 consultas</span>
+        </div>
+        <div class="rec-quota-track" aria-hidden="true">
+          <div class="rec-quota-fill" id="recQuotaBarFill"></div>
+        </div>
+        <div class="rec-context-row">
+          <span id="recContextMeta">Comarca activa · Fecha calendario</span>
+          <label class="rec-fav-toggle" title="Usar tu comarca favorita de perfil en lugar de la comarca del mapa">
+            <input type="checkbox" id="recUseFavoriteZone" />
+            Comarca favorita
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <div class="rec-chips" id="recQuickChips" aria-label="Acciones rápidas de Recolector+">
+      <button type="button" class="rec-chip" data-rec-action="daily_brief">Informe del día</button>
+      <button type="button" class="rec-chip" data-rec-action="best_sectors">Estrategia y sectores</button>
+      <button type="button" class="rec-chip" data-rec-action="permits_rules">Normativa y permisos</button>
+      <button type="button" class="rec-chip" data-rec-action="identify_photo">Identificar foto</button>
+    </div>
+
+    <div class="rec-messages" id="recMessages" aria-live="polite">
+      <div class="rec-msg assistant">
+        <strong>Bienvenido al piloto de Recolector+.</strong><br/>
+        Analizo en tiempo real los datos de <strong>Boletáculo&reg;</strong> para la fecha de tu calendario y comarca. Puedes generar un <strong>Informe Diario</strong>, consultar normativa de cotos o subir una foto con <strong>Boletáculo Vision</strong> (especie + % de fiabilidad abierto sin consumir cuota de chat).
+        <div class="rec-safety-box">Orientativo · Nunca certifica comestibilidad para consumo humano.</div>
+      </div>
+    </div>
+
+    <form class="rec-composer" id="recChatForm">
+      <input type="file" id="recPhotoInput" accept="image/*" hidden />
+      <div class="rec-form-row">
+        <button type="button" class="rec-photo-btn" id="recPhotoBtn" title="Subir foto de seta (especie + % fiabilidad sin consumir cuota de chat)">Subir foto</button>
+        <input type="text" class="rec-input" id="recChatInput" placeholder="Pregunta sobre brotación, sectores o cotos..." autocomplete="off" />
+        <button type="submit" class="rec-send-btn" id="recSendBtn">Enviar</button>
+      </div>
+      <div class="rec-foot-note">Boletáculo Vision: % de fiabilidad sin bloqueo de cuota · No sustituye a un micólogo.</div>
+    </form>
+  </aside>
+
+  <script src="/static/app.js?v=46"></script>
 </body>
 </html>

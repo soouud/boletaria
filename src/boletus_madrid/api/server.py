@@ -1,5 +1,6 @@
 """Flask REST & WebMercator 3D Terrain-RGB / Layer Tile Server."""
 
+import base64
 import calendar as _calendar
 import math
 from datetime import date, timedelta
@@ -26,6 +27,7 @@ from ..dev import (
 from ..geo.crs import utm30n_to_wgs84
 from ..model.engine import BoletusEngine, MultiZoneEngine
 from ..model.findings import FindingsStore
+from ..recolector import QuotaExceededError, RecolectorService
 from ..reports import evaluate_audit_points, generate_audit_report_pdf
 
 
@@ -50,6 +52,7 @@ def create_app(
     account_store: Optional[AccountStore] = None,
     account_path: Optional[Path] = None,
     dev_store: Optional[DevPlatformStore] = None,
+    recolector_service: Optional[RecolectorService] = None,
 ) -> Flask:
     web_dir = PROJECT_ROOT / "web"
     app = Flask(__name__, static_folder=str(web_dir), static_url_path="/static")
@@ -68,6 +71,7 @@ def create_app(
             eng = BoletusEngine(findings_store=store)
     acc_store = account_store or AccountStore(account_path=account_path)
     d_store = dev_store or DevPlatformStore()
+    rec_svc = recolector_service or RecolectorService(engine=eng, account_store=acc_store)
 
     @app.route("/", methods=["GET"])
     def index():
@@ -989,5 +993,112 @@ def create_app(
         if not d_store.delete_deepmind_snapshot(snap_id):
             return jsonify({"error": "Snapshot no encontrado."}), 404
         return jsonify({"deleted": True, "id": snap_id})
+
+    # ------------------------------------------------------------ Recolector+
+    def _parse_opt_float(raw: Any) -> Optional[float]:
+        if raw in (None, ""):
+            return None
+        val = float(raw)
+        if not math.isfinite(val):
+            raise ValueError("Coordenada numérica no válida.")
+        return val
+
+    @app.route("/api/recolector/status", methods=["GET"])
+    def recolector_status():
+        plan_override = request.args.get("plan") or None
+        return jsonify(rec_svc.get_status(plan_override=plan_override))
+
+    @app.route("/api/recolector/daily-brief", methods=["POST"])
+    def recolector_daily_brief():
+        payload = request.get_json(silent=True) or {}
+        try:
+            lon_f = _parse_opt_float(payload.get("lon"))
+            lat_f = _parse_opt_float(payload.get("lat"))
+            result = rec_svc.generate_daily_brief(
+                zone_id=payload.get("zone") or payload.get("zone_id") or None,
+                date_iso=payload.get("date") or payload.get("date_iso") or None,
+                species=payload.get("species") or None,
+                scenario=str(payload.get("scenario") or "autumn_bloom"),
+                use_live_weather=bool(payload.get("live", False)),
+                lon=lon_f,
+                lat=lat_f,
+                plan_override=payload.get("plan") or None,
+            )
+            return jsonify(result)
+        except QuotaExceededError as exc:
+            return jsonify({"error": str(exc), "quota": exc.quota}), 429
+        except (ValueError, TypeError) as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/recolector/chat", methods=["POST"])
+    def recolector_chat():
+        payload = request.get_json(silent=True) or {}
+        try:
+            lon_f = _parse_opt_float(payload.get("lon"))
+            lat_f = _parse_opt_float(payload.get("lat"))
+            result = rec_svc.chat(
+                message=str(payload.get("message") or ""),
+                preset_id=payload.get("preset") or payload.get("preset_id") or None,
+                zone_id=payload.get("zone") or payload.get("zone_id") or None,
+                date_iso=payload.get("date") or payload.get("date_iso") or None,
+                species=payload.get("species") or None,
+                scenario=str(payload.get("scenario") or "autumn_bloom"),
+                use_live_weather=bool(payload.get("live", False)),
+                lon=lon_f,
+                lat=lat_f,
+                plan_override=payload.get("plan") or None,
+            )
+            return jsonify(result)
+        except QuotaExceededError as exc:
+            return jsonify({"error": str(exc), "quota": exc.quota}), 429
+        except (ValueError, TypeError) as exc:
+            return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/recolector/vision", methods=["POST"])
+    def recolector_vision():
+        image_bytes: bytes = b""
+        filename = "campo.jpg"
+        zone_id = None
+        species = None
+        date_iso = None
+        plan_override = None
+
+        if request.files:
+            up = request.files.get("file") or request.files.get("image") or next(iter(request.files.values()), None)
+            if up is not None:
+                filename = up.filename or filename
+                image_bytes = up.read()
+            zone_id = request.form.get("zone") or request.form.get("zone_id") or None
+            species = request.form.get("species") or None
+            date_iso = request.form.get("date") or request.form.get("date_iso") or None
+            plan_override = request.form.get("plan") or None
+        else:
+            payload = request.get_json(silent=True) or {}
+            raw_b64 = str(payload.get("image_base64") or payload.get("image") or "").strip()
+            if raw_b64:
+                if "," in raw_b64 and raw_b64.lower().startswith("data:"):
+                    raw_b64 = raw_b64.split(",", 1)[1]
+                try:
+                    image_bytes = base64.b64decode(raw_b64, validate=True)
+                except Exception:
+                    return jsonify({"error": "Imagen base64 inválida."}), 400
+            filename = str(payload.get("filename") or filename)
+            zone_id = payload.get("zone") or payload.get("zone_id") or None
+            species = payload.get("species") or None
+            date_iso = payload.get("date") or payload.get("date_iso") or None
+            plan_override = payload.get("plan") or None
+
+        try:
+            result = rec_svc.analyze_photo(
+                image_bytes=image_bytes,
+                filename=filename,
+                zone_id=zone_id,
+                species=species,
+                date_iso=date_iso,
+                plan_override=plan_override,
+            )
+            return jsonify(result)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
 
     return app
