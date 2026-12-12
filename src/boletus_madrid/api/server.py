@@ -128,6 +128,19 @@ def create_app(
     def tutoriales():
         return send_from_directory(str(web_dir), "tutoriales.html")
 
+    @app.route("/manifest.webmanifest", methods=["GET"])
+    def pwa_manifest():
+        resp = send_from_directory(str(web_dir), "manifest.webmanifest", mimetype="application/manifest+json")
+        resp.headers["Cache-Control"] = "public, max-age=3600"
+        return resp
+
+    @app.route("/sw.js", methods=["GET"])
+    def pwa_service_worker():
+        resp = send_from_directory(str(web_dir), "sw.js", mimetype="application/javascript")
+        resp.headers["Service-Worker-Allowed"] = "/"
+        resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        return resp
+
     @app.route("/api/account", methods=["GET"])
     def get_account():
         return jsonify(acc_store.build_payload(store.list_findings()))

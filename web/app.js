@@ -633,13 +633,22 @@ if (hidePanelBtn && mapShellEl) {
   hidePanelBtn.addEventListener("click", () => mapShellEl.classList.add("panel-collapsed"));
 }
 if (openPanelBtn && mapShellEl) {
-  openPanelBtn.addEventListener("click", () => mapShellEl.classList.remove("panel-collapsed"));
+  openPanelBtn.addEventListener("click", () => {
+    mapShellEl.classList.remove("panel-collapsed");
+    if (window.innerWidth <= 768) mapShellEl.classList.add("inspector-collapsed");
+  });
 }
 if (hideInspectorBtn && mapShellEl) {
   hideInspectorBtn.addEventListener("click", () => mapShellEl.classList.add("inspector-collapsed"));
 }
 if (openInspectorBtn && mapShellEl) {
-  openInspectorBtn.addEventListener("click", () => mapShellEl.classList.remove("inspector-collapsed"));
+  openInspectorBtn.addEventListener("click", () => {
+    mapShellEl.classList.remove("inspector-collapsed");
+    if (window.innerWidth <= 768) mapShellEl.classList.add("panel-collapsed");
+  });
+}
+if (mapShellEl && window.innerWidth <= 768) {
+  mapShellEl.classList.add("panel-collapsed", "inspector-collapsed");
 }
 
 function getGeometryFallbackCentroid(geom) {
@@ -3161,3 +3170,9 @@ document.getElementById("recPhotoInput")?.addEventListener("change", (ev) => {
   }
 });
 syncRecolectorContextLabels();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
