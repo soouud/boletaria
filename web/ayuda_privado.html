@@ -12,75 +12,283 @@
   <script src="/static/header_auth.js?v=1" defer></script>
   <script src="/static/toc_scrollspy.js?v=1" defer></script>
   <style>
-    .example-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      margin: 22px 0;
+    .hero-split.chest-hero {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      align-items: center;
+      gap: 32px;
     }
-    .example-card {
+    .chest-hero .hero-split-media {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      overflow: visible !important;
+      display: flex;
+      justify-content: center;
+    }
+    .chest-hero .hero-split-media img {
+      width: 100%;
+      max-width: 460px;
+      height: auto;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 14px 28px rgba(25, 25, 24, 0.08));
+    }
+
+    /* Interactive Step-by-Step Simulator */
+    .sim-shell {
+      margin: 22px 0 28px;
       background: var(--surface, #fff);
       border: 1px solid var(--border, #E5E1D6);
-      border-radius: 14px;
-      padding: 20px 22px;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(25, 25, 24, 0.05);
     }
-    .example-tag {
-      display: inline-block;
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      padding: 3px 9px;
-      border-radius: 999px;
-      margin-bottom: 10px;
-    }
-    .example-tag.pos { background: rgba(59, 91, 70, 0.12); color: #3B5B46; }
-    .example-tag.neg { background: rgba(201, 100, 66, 0.12); color: #B45233; }
-    .example-card h3 {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 20px;
-      margin: 0 0 8px;
-    }
-    .score-shift {
+    .sim-steps-bar {
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin: 14px 0;
-      padding: 12px 14px;
-      border-radius: 10px;
+      gap: 6px;
+      padding: 12px 16px;
       background: #F6F3EB;
-      border: 1px solid rgba(25, 25, 24, 0.07);
-      font-variant-numeric: tabular-nums;
+      border-bottom: 1px solid var(--border, #E5E1D6);
+      flex-wrap: wrap;
     }
-    .score-box {
+    .sim-step-pill {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #6B6860;
+      font-family: "Inter", sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .sim-step-pill:hover {
+      background: rgba(255, 255, 255, 0.7);
+      color: #191918;
+    }
+    .sim-step-pill.is-active {
+      background: #fff;
+      color: #191918;
+      border-color: var(--border, #E5E1D6);
+      box-shadow: 0 2px 8px rgba(25, 25, 24, 0.06);
+    }
+    .sim-step-num {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(59, 91, 70, 0.12);
+      color: #3B5B46;
+    }
+    .sim-step-pill.is-active .sim-step-num {
+      background: #C96442;
+      color: #FAF9F5;
+    }
+
+    .sim-stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.95fr);
+      gap: 0;
+    }
+    .sim-map-panel {
+      position: relative;
+      background: linear-gradient(180deg, #F8F5EE 0%, #EFEAE0 100%);
+      border-right: 1px solid var(--border, #E5E1D6);
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      justify-content: space-between;
+      min-height: 360px;
     }
-    .score-box span {
+    .sim-map-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+    }
+    .sim-map-legend {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #5C5951;
+    }
+    .sim-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .sim-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .sim-copy-panel {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      background: #fff;
+    }
+    .sim-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #3B5B46;
+      margin-bottom: 6px;
+    }
+    .sim-title {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 24px;
+      line-height: 1.2;
+      margin: 0 0 10px;
+      color: #191918;
+    }
+    .sim-body {
+      font-size: 14px;
+      line-height: 1.6;
+      color: #4A4842;
+      margin: 0 0 14px;
+    }
+
+    .sim-metrics-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sim-metric-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #F6F3EB;
+      border: 1px solid rgba(25, 25, 24, 0.06);
+      font-size: 13px;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    .sim-metric-row.is-highlight {
+      background: rgba(59, 91, 70, 0.1);
+      border-color: rgba(59, 91, 70, 0.35);
+    }
+    .sim-metric-row.is-negative {
+      background: rgba(201, 100, 66, 0.1);
+      border-color: rgba(201, 100, 66, 0.35);
+    }
+    .sim-metric-name {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .sim-metric-name strong {
+      font-size: 13px;
+      color: #191918;
+    }
+    .sim-metric-name small {
       font-size: 11px;
       color: #6B6860;
     }
-    .score-box strong {
+    .sim-metric-val {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .sim-pct {
       font-family: "Newsreader", Georgia, serif;
-      font-size: 26px;
-      line-height: 1.05;
+      font-size: 21px;
+      font-weight: 600;
       color: #191918;
     }
-    .score-arrow {
-      font-size: 18px;
-      color: #9A968A;
+    .sim-delta {
+      font-size: 11.5px;
       font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      min-width: 44px;
+      text-align: center;
     }
-    .score-delta {
-      margin-left: auto;
+    .sim-delta.up { background: rgba(59, 91, 70, 0.16); color: #2E4B39; }
+    .sim-delta.soft-up { background: rgba(59, 91, 70, 0.1); color: #3B5B46; }
+    .sim-delta.down { background: rgba(201, 100, 66, 0.16); color: #A64729; }
+    .sim-delta.flat { background: rgba(107, 104, 96, 0.12); color: #6B6860; }
+
+    .sim-nav-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border, #E5E1D6);
+      flex-wrap: wrap;
+    }
+    .sim-btn-prev {
+      appearance: none;
+      border: 1px solid var(--border, #E5E1D6);
+      background: #FAF9F5;
+      color: #4A4842;
+      font-family: "Inter", sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sim-btn-prev:hover:not(:disabled) {
+      border-color: #191918;
+      color: #191918;
+    }
+    .sim-btn-prev:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .sim-btn-next {
+      appearance: none;
+      border: 1px solid #C96442;
+      background: #C96442;
+      color: #FAF9F5;
+      font-family: "Inter", sans-serif;
       font-size: 13px;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 9px 18px;
       border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.15s ease;
     }
-    .score-delta.up { background: rgba(59, 91, 70, 0.14); color: #2E4B39; }
-    .score-delta.down { background: rgba(201, 100, 66, 0.14); color: #A64729; }
+    .sim-btn-next:hover {
+      background: #B35434;
+      transform: translateY(-1px);
+    }
+
+    /* SVG animated transitions */
+    .svg-fade { transition: opacity 0.45s ease, transform 0.45s ease; }
+    .svg-pulse { animation: simPulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes simPulse {
+      0%, 100% { transform: scale(1); opacity: 0.42; }
+      50% { transform: scale(1.16); opacity: 0.16; }
+    }
+
     .trust-table {
       width: 100%;
       border-collapse: collapse;
@@ -111,76 +319,9 @@
       gap: 16px;
       flex-wrap: wrap;
     }
-    .studio-compare-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      margin: 22px 0 12px;
-    }
-    .studio-shot-card {
-      background: var(--surface, #fff);
-      border: 1px solid var(--border, #E5E1D6);
-      border-radius: 14px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .studio-shot-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
-      background: #F6F3EB;
-      border-bottom: 1px solid var(--border, #E5E1D6);
-    }
-    .studio-shot-head strong {
-      font-size: 13.5px;
-      color: #191918;
-    }
-    .studio-shot-pill {
-      font-size: 11.5px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-variant-numeric: tabular-nums;
-    }
-    .studio-shot-pill.base { background: rgba(107, 104, 96, 0.14); color: #4A4842; }
-    .studio-shot-pill.boost { background: rgba(59, 91, 70, 0.16); color: #2E4B39; }
-    .studio-shot-card img {
-      display: block;
-      width: 100%;
-      height: auto;
-      border-bottom: 1px solid var(--border, #E5E1D6);
-    }
-    .studio-shot-caption {
-      padding: 13px 16px;
-      font-size: 13px;
-      line-height: 1.5;
-      color: #55534C;
-    }
-    .studio-shot-notes {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin: 12px 0 24px;
-    }
-    .studio-note-box {
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: #F6F3EB;
-      border: 1px solid rgba(25, 25, 24, 0.08);
-      font-size: 13px;
-      line-height: 1.5;
-      color: #4A4842;
-    }
-    .studio-note-box strong {
-      display: block;
-      color: #191918;
-      margin-bottom: 4px;
-    }
-    @media (max-width: 820px) {
-      .example-grid, .studio-compare-grid, .studio-shot-notes { grid-template-columns: 1fr; }
+    @media (max-width: 900px) {
+      .hero-split.chest-hero, .sim-stage-grid { grid-template-columns: 1fr; }
+      .sim-map-panel { border-right: none; border-bottom: 1px solid var(--border, #E5E1D6); min-height: 290px; }
     }
   </style>
 </head>
@@ -202,14 +343,14 @@
   </header>
 
   <div class="hero">
-    <div class="hero-split">
+    <div class="hero-split chest-hero">
       <div class="hero-split-copy">
-        <div class="hero-eyebrow">Guía de uso · Mi Boletáculo&reg; Privado</div>
-        <h1>Tus setales no salen de tu cuenta. Pero hacen tu mapa mucho más certero.</h1>
-        <p>Sabemos mejor que nadie que un buen setal se guarda como oro. Por eso tu <strong>Boletáculo&reg; privado</strong> está diseñado para que <strong>solo tú</strong> veas tus puntos y <strong>solo tú</strong> te beneficies de lo que el modelo aprende de ellos.</p>
+        <div class="hero-eyebrow">Guía pública · Mi Boletáculo&reg; Privado</div>
+        <h1>Tus setales son un tesoro. No salen de tu cuenta, pero afinan todo tu mapa.</h1>
+        <p>Sabemos mejor que nadie que un buen setal se guarda bajo llave. Por eso tu <strong>Boletáculo&reg; privado</strong> está diseñado para que <strong>solo tú</strong> veas tus puntos y <strong>solo tú</strong> aproveches lo que el modelo aprende de ellos.</p>
       </div>
       <figure class="hero-split-media">
-        <img src="/static/images/boletaculo_cofre_setal.jpg" alt="Ilustración editorial de un cofre del tesoro abierto del que emerge una ladera de pinar con un boletus" />
+        <img src="/static/images/boletaculo_cofre_setal.png" alt="Ilustración de un cofre del tesoro abierto con un haz de luz dorada iluminando una ladera de pinar con un boletus" />
       </figure>
     </div>
   </div>
@@ -217,15 +358,166 @@
   <div class="layout">
     <nav class="toc">
       <h2>Contenido</h2>
-      <a href="#privacidad">1. Tu privacidad, en claro</a>
-      <a href="#como-aprende">2. Cómo mejora tu mapa</a>
-      <a href="#ejemplos">3. Ejemplos reales con porcentajes</a>
-      <a href="#cuando-conviene">4. Qué registrar para sacarle partido</a>
+      <a href="#simulador">1. Demostración interactiva</a>
+      <a href="#privacidad">2. Tu privacidad, en claro</a>
+      <a href="#como-aprende">3. Cómo mejora tu mapa</a>
+      <a href="#cuando-conviene">4. Consejos prácticos</a>
     </nav>
 
     <main>
+      <section id="simulador">
+        <h2>1. Pruébalo paso a paso: qué ocurre cuando guardas un setal</h2>
+        <p>Pulsa en los botones para ver cómo un solo hallazgo real (o una salida sin éxito) cambia tanto <strong>tu rodal exacto</strong> como otras <strong>laderas con condiciones muy similares</strong> — siempre únicamente dentro de tu mapa:</p>
+
+        <div class="sim-shell" id="privateSim">
+          <div class="sim-steps-bar" role="group" aria-label="Pasos de la demostración interactiva">
+            <button type="button" class="sim-step-pill is-active" data-sim-step="0" aria-pressed="true">
+              <span class="sim-step-num">1</span> Modelo base
+            </button>
+            <button type="button" class="sim-step-pill" data-sim-step="1" aria-pressed="false">
+              <span class="sim-step-num">2</span> Guardas tu setal
+            </button>
+            <button type="button" class="sim-step-pill" data-sim-step="2" aria-pressed="false">
+              <span class="sim-step-num">3</span> Laderas similares
+            </button>
+            <button type="button" class="sim-step-pill" data-sim-step="3" aria-pressed="false">
+              <span class="sim-step-num">4</span> Salida sin éxito
+            </button>
+          </div>
+
+          <div class="sim-stage-grid">
+            <div class="sim-map-panel">
+              <svg class="sim-map-svg" viewBox="0 0 560 360" fill="none" role="img" aria-label="Mapa topográfico interactivo mostrando cómo cambia la probabilidad en tu setal y en laderas similares">
+                <!-- Background topographic contours -->
+                <rect width="560" height="360" rx="12" fill="#F4F0E6"/>
+                <path d="M-20 82 C70 50 155 18 245 48 C335 78 420 26 580 56" stroke="#3B5B46" stroke-width="1.1" opacity="0.22"/>
+                <path d="M-20 132 C85 96 172 68 265 104 C355 138 440 82 580 112" stroke="#3B5B46" stroke-width="1.1" opacity="0.24"/>
+                <path d="M-20 192 C92 154 188 134 282 168 C372 200 452 146 580 176" stroke="#3B5B46" stroke-width="1.0" opacity="0.2"/>
+                <path d="M-20 256 C100 222 198 206 292 236 C384 266 462 218 580 246" stroke="#3B5B46" stroke-width="0.9" opacity="0.18"/>
+                <path d="M-20 316 C110 292 212 280 310 302 C404 322 478 286 580 308" stroke="#3C6E8F" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.45"/>
+                <text x="22" y="344" fill="#6B6860" font-size="10.5" font-family="Inter, sans-serif">Arroyo de montaña · Orientación Norte (arriba)</text>
+
+                <!-- Dotted resonance arcs from Tu ladera -> Laderas similares (Step 3) -->
+                <g id="simArcs" class="svg-fade" opacity="0">
+                  <path d="M168 128 Q262 72 368 118" stroke="#3B5B46" stroke-width="2.2" stroke-dasharray="6 5" fill="none"/>
+                  <path d="M168 128 Q298 164 432 192" stroke="#3B5B46" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.72" fill="none"/>
+                </g>
+
+                <!-- Zone 1: Tu ladera (Pinar Norte 1.480 m) -->
+                <g id="simZone1">
+                  <circle id="simZ1Halo" cx="168" cy="128" r="56" fill="#3B5B46" opacity="0.14" class="svg-fade"/>
+                  <circle id="simZ1Pulse" cx="168" cy="128" r="42" fill="#E2B45A" opacity="0" class="svg-fade"/>
+                  <circle id="simZ1Core" cx="168" cy="128" r="28" fill="#3B5B46" opacity="0.24" stroke="#3B5B46" stroke-width="1.5"/>
+                  <!-- Gold pin (visible in steps 2 & 3) -->
+                  <g id="simPinFound" class="svg-fade" opacity="0">
+                    <path d="M168 125 C168 125 181 112 181 102 C181 94.8 175.2 89 168 89 C160.8 89 155 94.8 155 102 C155 112 168 125 168 125 Z" fill="#C96442" stroke="#FAF9F5" stroke-width="2"/>
+                    <circle cx="168" cy="102" r="4.5" fill="#FAF9F5"/>
+                  </g>
+                  <rect x="88" y="160" width="160" height="44" rx="10" fill="#FFFFFF" stroke="#DDD7C8"/>
+                  <text x="168" y="177" text-anchor="middle" fill="#191918" font-size="11.5" font-weight="600" font-family="Inter, sans-serif">Tu setal · Pinar Norte</text>
+                  <text id="simMapPct1" x="168" y="195" text-anchor="middle" fill="#3B5B46" font-size="13" font-weight="700" font-family="Inter, sans-serif">62%</text>
+                </g>
+
+                <!-- Zone 2: Ladera hermana (same microclimate) -->
+                <g id="simZone2">
+                  <circle id="simZ2Halo" cx="368" cy="118" r="44" fill="#3B5B46" opacity="0.12" class="svg-fade"/>
+                  <circle cx="368" cy="118" r="22" fill="#3B5B46" opacity="0.2" stroke="#3B5B46" stroke-width="1.4" stroke-dasharray="3 2"/>
+                  <rect x="292" y="146" width="152" height="44" rx="10" fill="#FFFFFF" stroke="#DDD7C8"/>
+                  <text x="368" y="163" text-anchor="middle" fill="#191918" font-size="11.5" font-weight="600" font-family="Inter, sans-serif">Ladera hermana (1.460 m)</text>
+                  <text id="simMapPct2" x="368" y="181" text-anchor="middle" fill="#3B5B46" font-size="13" font-weight="700" font-family="Inter, sans-serif">58%</text>
+                </g>
+
+                <!-- Zone 3: Rodal parecido (subtle +2% change) -->
+                <g id="simZone3">
+                  <circle id="simZ3Halo" cx="446" cy="214" r="34" fill="#3B5B46" opacity="0.1" class="svg-fade"/>
+                  <circle cx="446" cy="214" r="17" fill="#3B5B46" opacity="0.16" stroke="#3B5B46" stroke-width="1.2" stroke-dasharray="3 2"/>
+                  <rect x="372" y="236" width="150" height="44" rx="10" fill="#FFFFFF" stroke="#DDD7C8"/>
+                  <text x="447" y="253" text-anchor="middle" fill="#191918" font-size="11" font-weight="600" font-family="Inter, sans-serif">Vaguada alta (1.520 m)</text>
+                  <text id="simMapPct3" x="447" y="271" text-anchor="middle" fill="#3B5B46" font-size="12.5" font-weight="700" font-family="Inter, sans-serif">54%</text>
+                </g>
+
+                <!-- Zone 4: Solana seca (different microclimate / Step 4 empty outing) -->
+                <g id="simZone4">
+                  <circle id="simZ4Halo" cx="156" cy="272" r="34" fill="#C96442" opacity="0.1" class="svg-fade"/>
+                  <circle cx="156" cy="272" r="17" fill="#C96442" opacity="0.16" stroke="#C96442" stroke-width="1.2"/>
+                  <g id="simPinEmpty" class="svg-fade" opacity="0">
+                    <circle cx="156" cy="272" r="11" fill="#C96442" stroke="#FAF9F5" stroke-width="2"/>
+                    <path d="M151.5 267.5 L160.5 276.5 M160.5 267.5 L151.5 276.5" stroke="#FAF9F5" stroke-width="2" stroke-linecap="round"/>
+                  </g>
+                  <rect x="200" y="252" width="144" height="44" rx="10" fill="#FFFFFF" stroke="#DDD7C8"/>
+                  <text id="simMapName4" x="272" y="269" text-anchor="middle" fill="#191918" font-size="11" font-weight="600" font-family="Inter, sans-serif">Solana seca (1.190 m)</text>
+                  <text id="simMapPct4" x="272" y="287" text-anchor="middle" fill="#9A614A" font-size="12.5" font-weight="700" font-family="Inter, sans-serif">31%</text>
+                </g>
+              </svg>
+
+              <div class="sim-map-legend">
+                <span class="sim-legend-item"><span class="sim-dot" style="background:#C96442"></span>Tu setal privado</span>
+                <span class="sim-legend-item"><span class="sim-dot" style="background:#3B5B46"></span>Laderas con microclima parecido</span>
+                <span class="sim-legend-item"><span class="sim-dot" style="background:#B88B4A"></span>Solo visible en tu cuenta</span>
+              </div>
+            </div>
+
+            <div class="sim-copy-panel">
+              <div>
+                <div class="sim-kicker" id="simKicker">Paso 1 de 4 · Punto de partida</div>
+                <h3 class="sim-title" id="simTitle">Así ve el monte el modelo base</h3>
+                <p class="sim-body" id="simBody">Antes de guardar tus propios setales, Boletaria calcula la probabilidad usando el relieve, el arbolado, la humedad del suelo y las lluvias reales. Es una base sólida, pero todavía no conoce los pequeños secretos de tus montes.</p>
+
+                <div class="sim-metrics-list">
+                  <div class="sim-metric-row" id="simRow1">
+                    <div class="sim-metric-name">
+                      <strong>Tu setal · Pinar Norte (1.480 m)</strong>
+                      <small>Umbría fresca con musgo</small>
+                    </div>
+                    <div class="sim-metric-val">
+                      <span class="sim-pct" id="simRowPct1">62%</span>
+                      <span class="sim-delta flat" id="simRowDelta1">Base</span>
+                    </div>
+                  </div>
+                  <div class="sim-metric-row" id="simRow2">
+                    <div class="sim-metric-name">
+                      <strong>Ladera hermana (1.460 m)</strong>
+                      <small>Misma orientación, pino y humedad</small>
+                    </div>
+                    <div class="sim-metric-val">
+                      <span class="sim-pct" id="simRowPct2">58%</span>
+                      <span class="sim-delta flat" id="simRowDelta2">Base</span>
+                    </div>
+                  </div>
+                  <div class="sim-metric-row" id="simRow3">
+                    <div class="sim-metric-name">
+                      <strong>Vaguada alta (1.520 m)</strong>
+                      <small>Condiciones parcialmente parecidas</small>
+                    </div>
+                    <div class="sim-metric-val">
+                      <span class="sim-pct" id="simRowPct3">54%</span>
+                      <span class="sim-delta flat" id="simRowDelta3">Base</span>
+                    </div>
+                  </div>
+                  <div class="sim-metric-row" id="simRow4">
+                    <div class="sim-metric-name">
+                      <strong id="simRowName4">Solana seca (1.190 m)</strong>
+                      <small id="simRowSub4">Microclima distinto (más sol y seco)</small>
+                    </div>
+                    <div class="sim-metric-val">
+                      <span class="sim-pct" id="simRowPct4">31%</span>
+                      <span class="sim-delta flat" id="simRowDelta4">Base</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="sim-nav-footer">
+                <button type="button" class="sim-btn-prev" id="simPrevBtn" disabled>&larr; Anterior</button>
+                <button type="button" class="sim-btn-next" id="simNextBtn">Marcar mi setal aquí &rarr;</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section id="privacidad">
-        <h2>1. Por qué tus setales siguen siendo solo tuyos</h2>
+        <h2>2. Por qué tus setales siguen siendo solo tuyos</h2>
         <p>Ningún setero con experiencia va a marcar su rincón favorito si sospecha que al fin de semana siguiente aparecerá en el mapa de otros veinte usuarios. En Boletaria esa regla es innegociable:</p>
         <table class="trust-table">
           <thead>
@@ -252,9 +544,8 @@
       </section>
 
       <section id="como-aprende">
-        <h2>2. Qué aprende exactamente tu Boletáculo&reg; privado</h2>
+        <h2>3. Qué aprende exactamente tu Boletáculo&reg; privado</h2>
         <p>El modelo base de Boletaria lee el relieve, los árboles, las lluvias acumuladas y la temperatura del suelo de toda la sierra. Pero el monte siempre tiene matices locales que ningún satélite ve del todo: una vaguada que retiene el rocío dos días más, un sustrato más suelto o un micelio especialmente generoso.</p>
-        <p>Cuando marcas un setal (con hallazgo o sin éxito), tu capa personal aprende en <strong>dos niveles complementarios</strong>:</p>
         <div class="predict-trio">
           <div class="predict-pill">
             <span class="predict-kicker">Nivel 1 · Tu propio rodal</span>
@@ -264,99 +555,13 @@
           <div class="predict-pill">
             <span class="predict-kicker">Nivel 2 · Laderas hermanas</span>
             <strong>Condiciones parecidas</strong>
-            <p>Si tu setal brotó hoy con cierta altitud, humedad y sombra, tu mapa da un pequeño impulso a otros rincones de la comarca que comparten hoy ese mismo microclima.</p>
+            <p>Si tu setal brotó hoy con cierta altitud, humedad y sombra, tu mapa da un ajuste proporcional (desde +2% hasta +6%) a otros rincones con ese mismo perfil, sin tocar laderas distintas.</p>
           </div>
           <div class="predict-pill">
             <span class="predict-kicker">Memoria viva</span>
             <strong>Ventana activa de 12 días</strong>
             <p>El impulso por brote activo tiene más peso durante las semanas en que el micelio está despierto, y se atenúa cuando cambia la estación o llega una helada.</p>
           </div>
-        </div>
-      </section>
-
-      <section id="ejemplos">
-        <h2>3. Ejemplos prácticos: cómo cambia tu mapa al añadir un setal</h2>
-        <p>Mira con <strong>capturas reales de Boletaria Studio</strong> qué ocurre en una ladera del Valle del Lozoya en el instante exacto en que registras un solo hallazgo privado (siempre visible <strong>únicamente en tu cuenta</strong>):</p>
-
-        <div class="studio-compare-grid">
-          <figure class="studio-shot-card" style="margin:0">
-            <div class="studio-shot-head">
-              <strong>Antes · Modelo base (0 setales)</strong>
-              <span class="studio-shot-pill base">73,9% en la ladera</span>
-            </div>
-            <img src="/static/images/studio_setal_antes.png" alt="Captura real de Boletaria Studio antes de registrar un setal privado en el Valle del Lozoya, con 73,9% de potencial" />
-            <figcaption class="studio-shot-caption">
-              Sin ningún setal guardado, el mapa muestra únicamente la estimación física base (<strong>73,9%</strong> en el punto inspeccionado). Todas las laderas de la comarca se evalúan sin memoria de tus hallazgos.
-            </figcaption>
-          </figure>
-
-          <figure class="studio-shot-card" style="margin:0">
-            <div class="studio-shot-head">
-              <strong>Después · Con 1 setal confirmado</strong>
-              <span class="studio-shot-pill boost">81,4% (+7,5%)</span>
-            </div>
-            <img src="/static/images/studio_setal_despues.png" alt="Captura real de Boletaria Studio tras registrar un setal privado: el punto sube a 81,4% (+7,5%) con halo dorado y las laderas hermanas se refuerzan" />
-            <figcaption class="studio-shot-caption">
-              Al pulsar <em>Registrar hallazgo aquí</em>, tu setal queda marcado con su halo dorado y sube al instante a <strong>81,4% (+7,5%)</strong>. Fíjate también en cómo se iluminan con más intensidad las <strong>laderas hermanas vecinas</strong> que comparten orientación, altitud y humedad.
-            </figcaption>
-          </figure>
-        </div>
-
-        <div class="studio-shot-notes">
-          <div class="studio-note-box">
-            <strong>1. Efecto directo en tu rodal (~180 m)</strong>
-            El punto exacto y su entorno inmediato reciben el mayor ajuste positivo, reflejando que ahí el micelio está activo y responde bien a estas lluvias.
-          </div>
-          <div class="studio-note-box">
-            <strong>2. Beneficio en laderas hermanas</strong>
-            Sin revelar nada a nadie, tu mapa detecta otras laderas cercanas con el mismo microclima (cota, sombra y suelo fresco) y eleva suavemente su probabilidad para ayudarte a descubrir nuevos rincones igual de prometedores.
-          </div>
-        </div>
-
-        <p style="margin-top:20px">Y el mismo mecanismo funciona en ambos sentidos, tanto cuando aciertas como cuando descartas una zona:</p>
-
-        <div class="example-grid">
-          <article class="example-card">
-            <span class="example-tag pos">Ejemplo A · Hallazgo confirmado</span>
-            <h3>Añades un setal productivo en Lozoya</h3>
-            <p>Imagina un pinar orientado al norte a <strong>1.480 m</strong> donde tras lluvias de otoño encuentras 6 ejemplares sanos de <em>Boletus edulis</em> y marcas el punto como <strong>Hallazgo</strong>.</p>
-            <div class="score-shift">
-              <div class="score-box">
-                <span>Modelo base</span>
-                <strong>62%</strong>
-              </div>
-              <div class="score-arrow">&rarr;</div>
-              <div class="score-box">
-                <span>Tu mapa privado</span>
-                <strong>76%</strong>
-              </div>
-              <span class="score-delta up">+14%</span>
-            </div>
-            <p style="margin-bottom:0;font-size:13.5px;color:#55534C">
-              <strong>Qué ganas:</strong> ese rodal (y los 180 m alrededor) pasa a destacar con un <strong>76%</strong> cuando se repitan condiciones húmedas similares. Además, otras laderas cercanas con la misma cota, orientación y frescor suben entre <strong>+5% y +8%</strong> en tu mapa, ayudándote a descubrir setales hermanos que aún no conocías.
-            </p>
-          </article>
-
-          <article class="example-card">
-            <span class="example-tag neg">Ejemplo B · Salida sin éxito</span>
-            <h3>Descartas una ladera que parecía buena</h3>
-            <p>El modelo base marca un <strong>71%</strong> en una zona alta, caminas 40 minutos por allí y ves el suelo demasiado aireado y sin rastro de brote. Marcas el punto como <strong>Sin éxito</strong>.</p>
-            <div class="score-shift">
-              <div class="score-box">
-                <span>Modelo base</span>
-                <strong>71%</strong>
-              </div>
-              <div class="score-arrow">&rarr;</div>
-              <div class="score-box">
-                <span>Tu mapa privado</span>
-                <strong>53%</strong>
-              </div>
-              <span class="score-delta down">-18%</span>
-            </div>
-            <p style="margin-bottom:0;font-size:13.5px;color:#55534C">
-              <strong>Qué ganas:</strong> durante las siguientes salidas en ese mismo episodio climático, tu mapa rebaja automáticamente ese punto al <strong>53%</strong> para que no vuelvas a perder la mañana allí y priorices sectores más frescos.
-            </p>
-          </article>
         </div>
       </section>
 
@@ -375,7 +580,7 @@
           </div>
           <div style="display:flex;gap:10px;flex-wrap:wrap">
             <a class="btn-primary" href="/studio">Abrir Boletaria Studio</a>
-            <a class="btn-secondary" href="/cuenta">Volver a mi cuenta</a>
+            <a class="btn-secondary" href="/cuenta">Ir a mi cuenta</a>
           </div>
         </div>
       </section>
@@ -410,5 +615,138 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const SIM_STEPS = [
+        {
+          kicker: "Paso 1 de 4 · Punto de partida",
+          title: "Así ve el monte el modelo base",
+          body: "Antes de guardar tus propios setales, Boletaria calcula la probabilidad usando el relieve, el arbolado, la humedad del suelo y las lluvias reales. Es una base sólida, pero todavía no conoce los pequeños secretos de tus montes.",
+          nextLabel: "Marcar mi setal aquí \u2192",
+          showFoundPin: false,
+          showArcs: false,
+          showEmptyPin: false,
+          z1HaloOp: "0.14", z2HaloOp: "0.12", z3HaloOp: "0.10", z4HaloOp: "0.10",
+          rows: [
+            { pct: "62%", delta: "Base", cls: "flat", hl: "" },
+            { pct: "58%", delta: "Base", cls: "flat", hl: "" },
+            { pct: "54%", delta: "Base", cls: "flat", hl: "" },
+            { name: "Solana seca (1.190 m)", sub: "Microclima distinto (más sol y seco)", mapName: "Solana seca (1.190 m)", pct: "31%", delta: "Base", cls: "flat", hl: "" },
+          ],
+        },
+        {
+          kicker: "Paso 2 de 4 · Guardas tu hallazgo",
+          title: "Tu setal sube al instante en tu mapa",
+          body: "Encuentras boletus en tu pinar norte (1.480 m) y lo guardas como Hallazgo. Al momento, ese rodal y su entorno de ~180 m pasan del 62% al 76% (+14%) solo en tu cuenta: el modelo recuerda que ahí el micelio responde muy bien a estas lluvias.",
+          nextLabel: "Ver efecto en laderas similares \u2192",
+          showFoundPin: true,
+          showArcs: false,
+          showEmptyPin: false,
+          z1HaloOp: "0.34", z2HaloOp: "0.12", z3HaloOp: "0.10", z4HaloOp: "0.10",
+          rows: [
+            { pct: "76%", delta: "+14%", cls: "up", hl: "is-highlight" },
+            { pct: "58%", delta: "0%", cls: "flat", hl: "" },
+            { pct: "54%", delta: "0%", cls: "flat", hl: "" },
+            { name: "Solana seca (1.190 m)", sub: "Microclima distinto (más sol y seco)", mapName: "Solana seca (1.190 m)", pct: "31%", delta: "0%", cls: "flat", hl: "" },
+          ],
+        },
+        {
+          kicker: "Paso 3 de 4 · Propagación inteligente",
+          title: "También mejoran las laderas con características parecidas",
+          body: "No solo mejora tu punto exacto: Boletáculo® detecta qué otras laderas comparten hoy la misma altitud, orientación y frescor. La ladera hermana sube un +6% (58% \u2192 64%) y una vaguada parcialmente parecida sube un +2% (54% \u2192 56%). La solana seca, al ser distinta, ni se inmuta (+0%).",
+          nextLabel: "Probar una salida sin éxito \u2192",
+          showFoundPin: true,
+          showArcs: true,
+          showEmptyPin: false,
+          z1HaloOp: "0.34", z2HaloOp: "0.28", z3HaloOp: "0.20", z4HaloOp: "0.08",
+          rows: [
+            { pct: "76%", delta: "+14%", cls: "up", hl: "is-highlight" },
+            { pct: "64%", delta: "+6%", cls: "up", hl: "is-highlight" },
+            { pct: "56%", delta: "+2%", cls: "soft-up", hl: "is-highlight" },
+            { name: "Solana seca (1.190 m)", sub: "Microclima distinto: no se altera", mapName: "Solana seca (1.190 m)", pct: "31%", delta: "0%", cls: "flat", hl: "" },
+          ],
+        },
+        {
+          kicker: "Paso 4 de 4 · Aprender de los descartes",
+          title: "Si vuelves sin éxito, también te ahorra caminatas",
+          body: "Imagina que otro día pruebas una ladera alta que prometía un 71% pero el suelo estaba seco y vuelves vacío. Al marcarla como «Sin éxito», tu mapa la rebaja al 53% (-18%) y suaviza un -3% los rodales secos gemelos para que no pierdas otra mañana allí.",
+          nextLabel: "Volver al inicio \u21ba",
+          showFoundPin: true,
+          showArcs: false,
+          showEmptyPin: true,
+          z1HaloOp: "0.24", z2HaloOp: "0.18", z3HaloOp: "0.14", z4HaloOp: "0.30",
+          rows: [
+            { pct: "76%", delta: "+14%", cls: "up", hl: "" },
+            { pct: "64%", delta: "+6%", cls: "up", hl: "" },
+            { pct: "53%", delta: "-3%", cls: "down", hl: "is-negative" },
+            { name: "Ladera visitada sin éxito", sub: "Antes 71% \u2192 ahora rebajada en tu mapa", mapName: "Visita sin éxito", pct: "53%", delta: "-18%", cls: "down", hl: "is-negative" },
+          ],
+        },
+      ];
+
+      let curStep = 0;
+      const pills = Array.from(document.querySelectorAll(".sim-step-pill"));
+      const prevBtn = document.getElementById("simPrevBtn");
+      const nextBtn = document.getElementById("simNextBtn");
+
+      function renderSim(idx) {
+        curStep = Math.max(0, Math.min(SIM_STEPS.length - 1, idx));
+        const s = SIM_STEPS[curStep];
+        document.getElementById("simKicker").textContent = s.kicker;
+        document.getElementById("simTitle").textContent = s.title;
+        document.getElementById("simBody").textContent = s.body;
+        nextBtn.textContent = s.nextLabel;
+        prevBtn.disabled = curStep === 0;
+
+        pills.forEach((p, i) => {
+          const active = i === curStep;
+          p.classList.toggle("is-active", active);
+          p.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+
+        document.getElementById("simPinFound").setAttribute("opacity", s.showFoundPin ? "1" : "0");
+        const pulse = document.getElementById("simZ1Pulse");
+        pulse.setAttribute("opacity", s.showFoundPin ? "0.38" : "0");
+        pulse.classList.toggle("svg-pulse", s.showFoundPin);
+        document.getElementById("simArcs").setAttribute("opacity", s.showArcs ? "1" : "0");
+        document.getElementById("simPinEmpty").setAttribute("opacity", s.showEmptyPin ? "1" : "0");
+
+        document.getElementById("simZ1Halo").setAttribute("opacity", s.z1HaloOp);
+        document.getElementById("simZ2Halo").setAttribute("opacity", s.z2HaloOp);
+        document.getElementById("simZ3Halo").setAttribute("opacity", s.z3HaloOp);
+        document.getElementById("simZ4Halo").setAttribute("opacity", s.z4HaloOp);
+
+        s.rows.forEach((r, i) => {
+          const n = i + 1;
+          const rowEl = document.getElementById("simRow" + n);
+          rowEl.className = "sim-metric-row" + (r.hl ? " " + r.hl : "");
+          document.getElementById("simRowPct" + n).textContent = r.pct;
+          const dEl = document.getElementById("simRowDelta" + n);
+          dEl.textContent = r.delta;
+          dEl.className = "sim-delta " + r.cls;
+          const mapPct = document.getElementById("simMapPct" + n);
+          mapPct.textContent = r.delta === "Base" || r.delta === "0%" ? r.pct : r.pct + " (" + r.delta + ")";
+          if (n === 4 && r.name) {
+            document.getElementById("simRowName4").textContent = r.name;
+            document.getElementById("simRowSub4").textContent = r.sub;
+            document.getElementById("simMapName4").textContent = r.mapName;
+          }
+        });
+      }
+
+      pills.forEach((p, i) => p.addEventListener("click", () => renderSim(i)));
+      prevBtn.addEventListener("click", () => renderSim(curStep - 1));
+      nextBtn.addEventListener("click", () => {
+        if (curStep >= SIM_STEPS.length - 1) {
+          renderSim(0);
+        } else {
+          renderSim(curStep + 1);
+        }
+      });
+
+      renderSim(0);
+    })();
+  </script>
 </body>
 </html>
