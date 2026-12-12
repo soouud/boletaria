@@ -1,0 +1,548 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://boletaria.es/schemas/cotos_registry/v1.0/schema.json",
+  "title": "Boletaria Spain Mycological Cotos & Permits Registry Schema",
+  "description": "Esquema extensible de Boletaria para modelar comarcas, cotos micológicos, zonas prohibidas, normativas autonómicas y hoja de ruta de expansión en España.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/active_region_registry" },
+    { "$ref": "#/$defs/expansion_roadmap_registry" }
+  ],
+  "$defs": {
+    "iso_date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Fecha en formato ISO-8601 YYYY-MM-DD."
+    },
+    "confidence_level": {
+      "type": "string",
+      "enum": ["alta", "media", "baja"],
+      "description": "Nivel de confianza de la verificación documental/web."
+    },
+    "bbox_wgs84": {
+      "type": "object",
+      "required": ["min_lon", "max_lon", "min_lat", "max_lat"],
+      "additionalProperties": false,
+      "properties": {
+        "min_lon": { "type": "number", "minimum": -19.0, "maximum": 5.0 },
+        "max_lon": { "type": "number", "minimum": -19.0, "maximum": 5.0 },
+        "min_lat": { "type": "number", "minimum": 27.0, "maximum": 44.5 },
+        "max_lat": { "type": "number", "minimum": 27.0, "maximum": 44.5 }
+      }
+    },
+    "official_link": {
+      "type": "object",
+      "required": ["label", "url", "url_type", "confidence", "verified_at"],
+      "additionalProperties": false,
+      "properties": {
+        "label": { "type": "string", "minLength": 2 },
+        "url": { "type": "string", "pattern": "^https?://" },
+        "url_type": {
+          "type": "string",
+          "enum": [
+            "permit_checkout",
+            "sede_electronica",
+            "municipal_info",
+            "regional_regulation",
+            "national_park_info",
+            "interactive_map",
+            "reserve_visits",
+            "partner_portal"
+          ]
+        },
+        "confidence": { "$ref": "#/$defs/confidence_level" },
+        "verified_at": { "$ref": "#/$defs/iso_date" },
+        "notes": { "type": "string" }
+      }
+    },
+    "managing_entity": {
+      "type": "object",
+      "required": ["name", "entity_type"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string", "minLength": 2 },
+        "entity_type": {
+          "type": "string",
+          "enum": [
+            "ayuntamiento",
+            "mancomunidad",
+            "oapn",
+            "comunidad_autonoma",
+            "fundacion_publica",
+            "asociacion_propietarios",
+            "diputacion_foral",
+            "junta_valle",
+            "reserva_biosfera"
+          ]
+        },
+        "contact_phone": { "type": ["string", "null"] },
+        "contact_email": { "type": ["string", "null"] },
+        "in_person_points": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "fee_schedule": {
+      "type": "object",
+      "required": ["currency"],
+      "additionalProperties": false,
+      "properties": {
+        "currency": { "type": "string", "const": "EUR" },
+        "visitor_daily": { "type": ["number", "null"], "minimum": 0 },
+        "visitor_2day": { "type": ["number", "null"], "minimum": 0 },
+        "visitor_weekly": { "type": ["number", "null"], "minimum": 0 },
+        "visitor_season": { "type": ["number", "null"], "minimum": 0 },
+        "linked_daily": { "type": ["number", "null"], "minimum": 0 },
+        "linked_2day": { "type": ["number", "null"], "minimum": 0 },
+        "linked_season": { "type": ["number", "null"], "minimum": 0 },
+        "local_season": { "type": ["number", "null"], "minimum": 0 },
+        "commercial_season": { "type": ["number", "null"], "minimum": 0 },
+        "fee_notes": { "type": "string" }
+      }
+    },
+    "quota_rule": {
+      "type": "object",
+      "required": ["recreational_kg_per_person_day"],
+      "additionalProperties": false,
+      "properties": {
+        "recreational_kg_per_person_day": { "type": ["number", "null"], "minimum": 0 },
+        "commercial_kg_per_person_day": { "type": ["number", "null"], "minimum": 0 },
+        "min_age_exempt_years": { "type": ["integer", "null"], "minimum": 0, "maximum": 18 },
+        "max_visitor_days_per_season": { "type": ["integer", "null"], "minimum": 1 },
+        "quota_notes": { "type": "string" }
+      }
+    },
+    "intermediation_capability": {
+      "type": "object",
+      "required": [
+        "api_available",
+        "api_type",
+        "b2b_partner_program",
+        "feasibility_phase",
+        "technical_barriers"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "api_available": { "type": "boolean" },
+        "api_type": {
+          "type": "string",
+          "enum": [
+            "none",
+            "closed_partner_portal",
+            "rest_b2b_under_agreement",
+            "public_rest_api"
+          ]
+        },
+        "b2b_partner_program": { "type": "boolean" },
+        "feasibility_phase": {
+          "type": "string",
+          "enum": [
+            "phase_1_link_only",
+            "phase_2_b2b_convenio",
+            "phase_3_integrated_checkout",
+            "not_applicable_free_or_prohibited"
+          ]
+        },
+        "required_user_fields": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "full_name",
+              "dni_nie_passport",
+              "email",
+              "phone",
+              "permit_date",
+              "municipality_residence",
+              "vehicle_plate",
+              "clave_digital_cert"
+            ]
+          }
+        },
+        "technical_barriers": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": { "type": "string" }
+      }
+    },
+    "season_validity": {
+      "type": "object",
+      "required": ["typical_open_months", "collection_hours"],
+      "additionalProperties": false,
+      "properties": {
+        "typical_open_months": {
+          "type": "array",
+          "items": { "type": "integer", "minimum": 1, "maximum": 12 }
+        },
+        "validity_rule": { "type": "string" },
+        "restricted_weekdays": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo"]
+          }
+        },
+        "hunting_restrictions_note": { "type": "string" },
+        "collection_hours": { "type": "string" }
+      }
+    },
+    "tools_and_rules": {
+      "type": "object",
+      "required": ["basket_required", "plastic_bags_forbidden", "rakes_forbidden"],
+      "additionalProperties": false,
+      "properties": {
+        "basket_required": { "type": "boolean" },
+        "plastic_bags_forbidden": { "type": "boolean" },
+        "max_knife_blade_cm": { "type": ["number", "null"], "minimum": 0 },
+        "rakes_forbidden": { "type": "boolean" },
+        "prohibited_subzones": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "key_rules": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "verification_meta": {
+      "type": "object",
+      "required": ["verified_at", "confidence", "next_review_before", "sources"],
+      "additionalProperties": false,
+      "properties": {
+        "verified_at": { "$ref": "#/$defs/iso_date" },
+        "confidence": { "$ref": "#/$defs/confidence_level" },
+        "next_review_before": { "$ref": "#/$defs/iso_date" },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "caveats": { "type": "string" }
+      }
+    },
+    "legal_statute": {
+      "type": "object",
+      "required": ["code", "title", "scope", "key_effect"],
+      "additionalProperties": false,
+      "properties": {
+        "code": { "type": "string" },
+        "title": { "type": "string" },
+        "scope": { "type": "string", "enum": ["estatal", "autonomico", "parque_nacional", "municipal"] },
+        "key_effect": { "type": "string" },
+        "official_url": { "type": "string", "pattern": "^https?://" }
+      }
+    },
+    "pilot_zone_summary": {
+      "type": "object",
+      "required": [
+        "zone_id",
+        "name",
+        "short_name",
+        "bbox_wgs84",
+        "dominant_regime",
+        "coto_ids",
+        "prohibited_alerts"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "zone_id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
+        "aliases": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "name": { "type": "string" },
+        "short_name": { "type": "string" },
+        "bbox_wgs84": { "$ref": "#/$defs/bbox_wgs84" },
+        "dominant_regime": { "type": "string" },
+        "coto_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "adjacent_coto_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "prohibited_alerts": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "studio_banner_copy": { "type": "string" }
+      }
+    },
+    "coto_entry": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "boletaria_zone_ids",
+        "is_adjacent_cross_border",
+        "ccaa",
+        "province",
+        "municipalities",
+        "managing_entity",
+        "regime",
+        "legal_zone_code",
+        "permit_required",
+        "channel",
+        "requires_printed_copy",
+        "official_urls",
+        "intermediation",
+        "fees_eur",
+        "quotas",
+        "season_validity",
+        "tools_and_rules",
+        "bbox_wgs84",
+        "verification"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^es-[a-z]{2}-[a-z0-9-]+$" },
+        "official_code": { "type": ["string", "null"] },
+        "name": { "type": "string", "minLength": 3 },
+        "boletaria_zone_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "is_adjacent_cross_border": { "type": "boolean" },
+        "ccaa": { "type": "string" },
+        "province": { "type": "string" },
+        "municipalities": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "mup_numbers": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "managing_entity": { "$ref": "#/$defs/managing_entity" },
+        "regime": {
+          "type": "string",
+          "enum": [
+            "coto_regulado_obligatorio",
+            "permiso_municipal_bando",
+            "libre_con_cupo_autonomico",
+            "libre_norma_general_titularidad",
+            "prohibido_total",
+            "mixto_zona_protegida_y_regulada"
+          ]
+        },
+        "legal_zone_code": {
+          "type": "integer",
+          "enum": [0, 1, 2],
+          "description": "0=Prohibido, 1=Regulado/Permiso requerido, 2=General/Sin coto específico"
+        },
+        "permit_required": { "type": "boolean" },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "online_portal",
+            "sede_electronica",
+            "presencial_fisico",
+            "hybrid_online_and_presencial",
+            "none_prohibited",
+            "not_applicable_no_coto"
+          ]
+        },
+        "requires_printed_copy": { "type": "boolean" },
+        "payment_methods": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "official_urls": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/official_link" }
+        },
+        "intermediation": { "$ref": "#/$defs/intermediation_capability" },
+        "fees_eur": { "$ref": "#/$defs/fee_schedule" },
+        "quotas": { "$ref": "#/$defs/quota_rule" },
+        "season_validity": { "$ref": "#/$defs/season_validity" },
+        "tools_and_rules": { "$ref": "#/$defs/tools_and_rules" },
+        "bbox_wgs84": { "$ref": "#/$defs/bbox_wgs84" },
+        "practical_warnings": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "verification": { "$ref": "#/$defs/verification_meta" }
+      }
+    },
+    "active_region_registry": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "registry_type",
+        "country_code",
+        "region_code",
+        "region_name",
+        "updated_at",
+        "verified_at",
+        "legal_framework",
+        "pilot_zones",
+        "entries"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "type": "string", "const": "1.0.0" },
+        "registry_type": { "type": "string", "const": "active_region" },
+        "country_code": { "type": "string", "const": "ES" },
+        "region_code": { "type": "string", "pattern": "^ES-[A-Z]{2}$" },
+        "region_name": { "type": "string" },
+        "updated_at": { "$ref": "#/$defs/iso_date" },
+        "verified_at": { "$ref": "#/$defs/iso_date" },
+        "disclaimer": { "type": "string" },
+        "legal_framework": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/legal_statute" }
+        },
+        "pilot_zones": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/pilot_zone_summary" }
+        },
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/coto_entry" }
+        }
+      }
+    },
+    "expansion_region_entry": {
+      "type": "object",
+      "required": [
+        "region_code",
+        "ccaa",
+        "provinces",
+        "priority_tier",
+        "priority_rank",
+        "target_wave",
+        "regulatory_model",
+        "primary_statute",
+        "managing_entities",
+        "official_portals",
+        "representative_cotos",
+        "intermediation_readiness",
+        "default_free_quota_kg",
+        "verification"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "region_code": { "type": "string", "pattern": "^ES-[A-Z]{2}$" },
+        "ccaa": { "type": "string" },
+        "provinces": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "priority_tier": { "type": "integer", "enum": [1, 2, 3] },
+        "priority_rank": { "type": "integer", "minimum": 1 },
+        "target_wave": {
+          "type": "string",
+          "enum": ["ola_1_corto_plazo", "ola_2_medio_plazo", "ola_3_consolidacion"]
+        },
+        "mycological_potential": { "type": "string" },
+        "target_boletus_species": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "regulatory_model": {
+          "type": "string",
+          "enum": [
+            "red_autonomica_unificada",
+            "parques_y_cotos_regulados",
+            "acotados_locales_con_decreto_marco",
+            "propiedad_privada_predominante_sin_red_unica",
+            "descentralizado_foral_y_municipal",
+            "libre_con_cupo_provincial_o_autonomico"
+          ]
+        },
+        "primary_statute": { "type": "string" },
+        "default_free_quota_kg": { "type": ["number", "null"], "minimum": 0 },
+        "special_restrictions": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "managing_entities": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string" }
+        },
+        "official_portals": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/official_link" }
+        },
+        "representative_cotos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "province", "portal_url", "fee_summary", "quota_kg"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string" },
+              "official_code": { "type": ["string", "null"] },
+              "province": { "type": "string" },
+              "portal_url": { "type": "string", "pattern": "^https?://" },
+              "fee_summary": { "type": "string" },
+              "quota_kg": { "type": ["number", "null"] },
+              "requires_printed_copy": { "type": "boolean" }
+            }
+          }
+        },
+        "intermediation_readiness": {
+          "type": "object",
+          "required": ["score_1_to_5", "recommended_phase", "partner_target", "notes"],
+          "additionalProperties": false,
+          "properties": {
+            "score_1_to_5": { "type": "integer", "minimum": 1, "maximum": 5 },
+            "recommended_phase": {
+              "type": "string",
+              "enum": [
+                "phase_1_link_only",
+                "phase_2_b2b_convenio",
+                "phase_3_integrated_checkout"
+              ]
+            },
+            "partner_target": { "type": "string" },
+            "notes": { "type": "string" }
+          }
+        },
+        "target_registry_file": { "type": "string" },
+        "verification": { "$ref": "#/$defs/verification_meta" }
+      }
+    },
+    "expansion_roadmap_registry": {
+      "type": "object",
+      "required": [
+        "schema_version",
+        "registry_type",
+        "country_code",
+        "updated_at",
+        "verified_at",
+        "prioritization_criteria",
+        "regions"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": { "type": "string", "const": "1.0.0" },
+        "registry_type": { "type": "string", "const": "expansion_roadmap" },
+        "country_code": { "type": "string", "const": "ES" },
+        "updated_at": { "$ref": "#/$defs/iso_date" },
+        "verified_at": { "$ref": "#/$defs/iso_date" },
+        "prioritization_criteria": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "regions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/expansion_region_entry" }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1811 @@
+{
+  "schema_version": "1.0.0",
+  "registry_type": "active_region",
+  "country_code": "ES",
+  "region_code": "ES-MD",
+  "region_name": "Comunidad de Madrid (4 comarcas piloto activas + cotos colindantes CyL)",
+  "updated_at": "2026-12-12",
+  "verified_at": "2026-12-12",
+  "disclaimer": "Las tarifas, cupos, bandos anuales y restricciones por monterías/vedas son aprobados cada temporada por cada Ayuntamiento u organismo gestor. Este registro refleja la verificación documental más reciente y debe revisarse antes de la campaña otoñal (septiembre de cada año).",
+  "legal_framework": [
+    {
+      "code": "Ley 43/2003",
+      "title": "Ley 43/2003, de 21 de noviembre, de Montes (estatal)",
+      "scope": "estatal",
+      "key_effect": "Reconoce los hongos como aprovechamiento forestal perteneciente al titular del monte (público o privado). Recolectar en finca privada sin permiso del propietario es ilícito aunque no esté cercada.",
+      "official_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-21339"
+    },
+    {
+      "code": "Ley 16/1995 (CM)",
+      "title": "Ley 16/1995, de 4 de mayo, Forestal y de Protección de la Naturaleza de la Comunidad de Madrid",
+      "scope": "autonomico",
+      "key_effect": "No crea un permiso autonómico único ni un cupo único regional; habilita los aprovechamientos forestales regulados y la cesión de gestión a Ayuntamientos en Montes de Utilidad Pública (MUP), bajo vigilancia del Cuerpo de Agentes Forestales.",
+      "official_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales"
+    },
+    {
+      "code": "Decreto 18/2020 (CM)",
+      "title": "Decreto 18/2020, de 11 de febrero, por el que se aprueba el PRUG del Parque Nacional de la Sierra de Guadarrama (vertiente madrileña)",
+      "scope": "parque_nacional",
+      "key_effect": "Art. 59: prohíbe tajantemente la recolección micológica en Zonas de Reserva y Zonas de Uso Restringido tipo A. En el resto del Parque Nacional solo es compatible en zonas que cuenten con Plan de Aprovechamiento Micológico aprobado y permiso municipal/gestor vigente.",
+      "official_url": "https://www.parquenacionalsierraguadarrama.es"
+    },
+    {
+      "code": "Ordenanza Hayedo de Montejo / RB Sierra del Rincón",
+      "title": "Régimen de protección del Sitio Natural de Interés Nacional Hayedo de Montejo (Patrimonio UNESCO)",
+      "scope": "autonomico",
+      "key_effect": "Prohibición absoluta de recolectar hongos, frutos, flora o minerales y obligación de circular solo en visita guiada con entrada autorizada por sendas delimitadas.",
+      "official_url": "https://www.sierradelrincon.org"
+    }
+  ],
+  "pilot_zones": [
+    {
+      "zone_id": "guadarrama_lozoya",
+      "aliases": ["lozoya", "valle_lozoya"],
+      "name": "Valle del Lozoya - Morcuera - Canencia",
+      "short_name": "Lozoya - Morcuera",
+      "bbox_wgs84": {
+        "min_lon": -3.94,
+        "max_lon": -3.70,
+        "min_lat": 40.81,
+        "max_lat": 40.95
+      },
+      "dominant_regime": "Mosaico de cotos micológicos municipales regulados (Rascafría, Lozoya, Canencia, Miraflores, Bustarviejo) con geovalla prohibida en las cotas altas/oeste del Parque Nacional (Peñalara y Cuerda Larga).",
+      "coto_ids": [
+        "es-md-pnsg-prohibido",
+        "es-md-rascafria",
+        "es-md-lozoya",
+        "es-md-canencia",
+        "es-md-miraflores",
+        "es-md-bustarviejo",
+        "es-md-alameda-pinilla"
+      ],
+      "adjacent_coto_ids": [
+        "es-md-pedriza-sanblas",
+        "es-sg-valsain",
+        "es-sg-micocyl-segovia"
+      ],
+      "prohibited_alerts": [
+        "Prohibición total en Macizo de Peñalara y Zonas de Reserva / Uso Restringido tipo A del Parque Nacional Sierra de Guadarrama.",
+        "Cada permiso municipal es exclusivo de su término: el pase de Rascafría NO sirve en Lozoya, Canencia ni Miraflores.",
+        "Comprobar calendario de batidas/monterías antes de salir en Miraflores y Canencia."
+      ],
+      "studio_banner_copy": "Zona regulada por cotos municipales independientes (5 €/día foráneos aprox.). Prohibido recolectar en Peñalara y áreas de Reserva del Parque Nacional."
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "aliases": ["guadarrama_oeste", "fuenfria_navacerrada"],
+      "name": "Alto Guadarrama (Navacerrada - Fuenfría)",
+      "short_name": "Alto Guadarrama",
+      "bbox_wgs84": {
+        "min_lon": -4.12,
+        "max_lon": -3.94,
+        "min_lat": 40.73,
+        "max_lat": 40.82
+      },
+      "dominant_regime": "Zona de máxima sensibilidad legal: gran parte del Valle de la Fuenfría, Siete Picos y Bola del Mundo pertenece al Parque Nacional sin venta pública de pases individuales en Cercedilla; a pocos metros al norte/oeste comienzan los cotos segovianos de Valsaín (OAPN) y Micocyl (El Espinar).",
+      "coto_ids": [
+        "es-md-pnsg-prohibido",
+        "es-md-cercedilla-fuenfria"
+      ],
+      "adjacent_coto_ids": [
+        "es-sg-valsain",
+        "es-sg-micocyl-segovia",
+        "es-md-pedriza-sanblas"
+      ],
+      "prohibited_alerts": [
+        "En el Valle de la Fuenfría y vertiente sur de Siete Picos NO existe permiso recreativo online de venta libre para visitantes: asumir prohibición dentro del Parque Nacional salvo jornadas oficiales guiadas.",
+        "Al cruzar el Puerto de Navacerrada o la Fuenfría hacia Segovia entras en Montes de Valsaín (OAPN, permiso obligatorio en reservasparquesnacionales.es) o Micocyl El Espinar (micocyl.es). La Umbría de Siete Picos está excluida incluso con pase de Valsaín."
+      ],
+      "studio_banner_copy": "Atención fronteriza: vertiente madrileña (Fuenfría/Navacerrada) altamente restringida por PRUG del Parque Nacional; vertiente segoviana exige pase OAPN (Valsaín) o Micocyl (El Espinar)."
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "aliases": ["hayedo_montejo", "rincon"],
+      "name": "Sierra del Rincón (Montejo - Puebla)",
+      "short_name": "Sierra del Rincón",
+      "bbox_wgs84": {
+        "min_lon": -3.58,
+        "max_lon": -3.38,
+        "min_lat": 40.99,
+        "max_lat": 41.13
+      },
+      "dominant_regime": "Doble régimen estricto: PROHIBICIÓN ABSOLUTA dentro del Hayedo de Montejo (Sitio Natural / UNESCO) y ausencia de coto unificado en los montes públicos abiertos de Puebla de la Sierra, Montejo exterior, La Hiruela, Horcajuelo y Prádena (sujetos a Ley de Montes, titularidad y bandos locales).",
+      "coto_ids": [
+        "es-md-hayedo-montejo",
+        "es-md-sierra-rincon-montes"
+      ],
+      "adjacent_coto_ids": [],
+      "prohibited_alerts": [
+        "GEOVALLA CRÍTICA: Prohibido recolectar hongos, frutos o plantas dentro del Hayedo de Montejo y prohibido salirse de las sendas en visita autorizada.",
+        "Respetar fincas privadas cercadas o señalizadas y consultar bandos municipales en Puebla de la Sierra y La Hiruela antes de cada campaña."
+      ],
+      "studio_banner_copy": "Prohibición absoluta en el Hayedo de Montejo. En montes públicos abiertos de Puebla/La Hiruela no hay coto unificado: confirma bandos locales y respeta fincas privadas."
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "aliases": ["rozas_cadalso_cenicientos"],
+      "name": "Sierra Oeste (Cenicientos - Cadalso - Rozas)",
+      "short_name": "Sierra Oeste",
+      "bbox_wgs84": {
+        "min_lon": -4.50,
+        "max_lon": -4.25,
+        "min_lat": 40.23,
+        "max_lat": 40.37
+      },
+      "dominant_regime": "Sin coto micológico online unificado en la vertiente madrileña (Rozas de Puerto Real, Cenicientos, Cadalso de los Vidrios): rige titularidad del monte (Ley 43/2003 y Ley 16/1995 CM) y posibles bandos municipales en el Castañar de Rozas. Frontera inmediata con el Castañar de El Tiemblo (Ávila, acotado Micocyl AV-50.006 obligatorio).",
+      "coto_ids": [
+        "es-md-sierra-oeste-montes"
+      ],
+      "adjacent_coto_ids": [
+        "es-av-micocyl-avila-tiemblo"
+      ],
+      "prohibited_alerts": [
+        "Gran densidad de fincas privadas y cotos de caza mayor/menor: prohibido entrar sin permiso del titular.",
+        "Al cruzar el límite provincial hacia Ávila (El Tiemblo / Casillas / Navahondilla) aplica el Decreto 31/2017 de Castilla y León y es OBLIGATORIO el permiso Micocyl AV-50.006 (5 €/día)."
+      ],
+      "studio_banner_copy": "Vertiente madrileña sin coto online unificado (confirma bando en Rozas/Cenicientos y evita fincas privadas). Si cruzas al Castañar de El Tiemblo (Ávila), requiere permiso Micocyl."
+    }
+  ],
+  "entries": [
+    {
+      "id": "es-md-pnsg-prohibido",
+      "official_code": "PNSG-PRUG-ART59",
+      "name": "Parque Nacional de la Sierra de Guadarrama — Zonas de Reserva y Uso Restringido tipo A",
+      "boletaria_zone_ids": ["guadarrama_lozoya", "alto_guadarrama"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": [
+        "Rascafría",
+        "Alameda del Valle",
+        "Pinilla del Valle",
+        "Lozoya",
+        "Cercedilla",
+        "Navacerrada",
+        "Manzanares El Real",
+        "Miraflores de la Sierra",
+        "Becerril de la Sierra",
+        "Guadarrama"
+      ],
+      "mup_numbers": [],
+      "managing_entity": {
+        "name": "Parque Nacional de la Sierra de Guadarrama (Comunidad de Madrid / Junta de CyL / OAPN)",
+        "entity_type": "comunidad_autonoma",
+        "contact_phone": "+34 91 852 08 57",
+        "contact_email": null,
+        "in_person_points": [
+          "Centro de Visitantes Peñalara (Puerto de Cotos)",
+          "Centro de Visitantes Valle de la Fuenfría (Cercedilla)",
+          "Centro de Visitantes Valle de El Paular (Rascafría)"
+        ]
+      },
+      "regime": "prohibido_total",
+      "legal_zone_code": 0,
+      "permit_required": false,
+      "channel": "none_prohibited",
+      "requires_printed_copy": false,
+      "payment_methods": [],
+      "official_urls": [
+        {
+          "label": "Portal Oficial Parque Nacional de la Sierra de Guadarrama",
+          "url": "https://www.parquenacionalsierraguadarrama.es",
+          "url_type": "national_park_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Incluye mapa interactivo de zonificación y enlace a regulación de aprovechamientos."
+        },
+        {
+          "label": "PRUG Comunidad de Madrid (Decreto 18/2020)",
+          "url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+          "url_type": "regional_regulation",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "not_applicable_free_or_prohibited",
+        "required_user_fields": [],
+        "technical_barriers": ["Actividad prohibida legalmente; no existen permisos emitibles."],
+        "notes": "Boletaria debe mostrar bloqueo visual y geovalla roja (legal_zone_code = 0)."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": null,
+        "fee_notes": "No existen permisos; recolección prohibida."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 0,
+        "commercial_kg_per_person_day": 0,
+        "min_age_exempt_years": null,
+        "quota_notes": "0 kg. Prohibición absoluta en Zona de Reserva y Zona de Uso Restringido tipo A (Art. 59 PRUG), y en cualquier área del Parque sin plan de aprovechamiento micológico aprobado."
+      },
+      "season_validity": {
+        "typical_open_months": [],
+        "validity_rule": "Prohibición permanente todo el año.",
+        "restricted_weekdays": [],
+        "collection_hours": "No permitida"
+      },
+      "tools_and_rules": {
+        "basket_required": false,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": null,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Macizo y Circo de Peñalara",
+          "Cuerda Larga / Cabezas de Hierro (cumbres y zonas de reserva)",
+          "Zonas de Uso Restringido tipo A (Art. 59 Decreto 18/2020)",
+          "Cualquier sector del Parque Nacional sin plan de aprovechamiento aprobado"
+        ],
+        "key_rules": [
+          "La recolección sin autorización en Parque Nacional conlleva decomiso y sanciones administrativas elevadas.",
+          "Los permisos municipales de cotos exteriores NO habilitan la entrada con cesta en zonas de Reserva."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -4.12,
+        "max_lon": -3.75,
+        "min_lat": 40.76,
+        "max_lat": 40.96
+      },
+      "practical_warnings": [
+        "Vigilancia activa del Cuerpo de Agentes Forestales de la Comunidad de Madrid y guardería del Parque Nacional.",
+        "Cuidado en los límites difusos entre pinares de Rascafría/Cercedilla y la cota del Parque Nacional."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "Decreto 18/2020 (PRUG PNSG, art. 59)",
+          "https://www.parquenacionalsierraguadarrama.es",
+          "https://www.comunidad.madrid"
+        ],
+        "caveats": "Los límites poligonales exactos deben cargarse desde cartografía oficial IDEM / PNSG."
+      }
+    },
+    {
+      "id": "es-md-rascafria",
+      "official_code": "MUP-RASCAFRIA",
+      "name": "Coto Micológico Municipal de Rascafría y Oteruelo del Valle",
+      "boletaria_zone_ids": ["guadarrama_lozoya"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": ["Rascafría"],
+      "mup_numbers": ["Montes de Utilidad Pública de Rascafría (fuera de áreas prohibidas PNSG)"],
+      "managing_entity": {
+        "name": "Ayuntamiento de Rascafría",
+        "entity_type": "ayuntamiento",
+        "contact_phone": "+34 91 869 11 17",
+        "contact_email": null,
+        "in_person_points": [
+          "Oficinas del Ayuntamiento de Rascafría (L-V 08:00-15:00)",
+          "Oficina de Turismo de Rascafría (fines de semana)"
+        ]
+      },
+      "regime": "coto_regulado_obligatorio",
+      "legal_zone_code": 1,
+      "permit_required": true,
+      "channel": "hybrid_online_and_presencial",
+      "requires_printed_copy": false,
+      "payment_methods": ["tarjeta_tpv_online", "presencial_oficina_turismo"],
+      "official_urls": [
+        {
+          "label": "Ayuntamiento de Rascafría — Tienda virtual y normativa micológica",
+          "url": "https://www.rascafria.org",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Acceder a la sección 'Aprovechamiento micológico' / tienda virtual para pase foráneo con código QR."
+        },
+        {
+          "label": "Información micológica — Ayto. de Rascafría",
+          "url": "https://www.rascafria.org/informacion-micologica/",
+          "url_type": "municipal_info",
+          "confidence": "media",
+          "verified_at": "2026-12-12",
+          "notes": "Ruta directa referenciada en campañas previas; si redirige o cambia en campaña, entrar por la portada www.rascafria.org."
+        },
+        {
+          "label": "Turismo Rascafría (información práctica)",
+          "url": "https://www.turismorascafria.es",
+          "url_type": "municipal_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "phase_2_b2b_convenio",
+        "required_user_fields": ["full_name", "dni_nie_passport", "email", "permit_date"],
+        "technical_barriers": [
+          "Sin API pública ni documentación de integración para terceros.",
+          "Pasarela TPV municipal estándar (Redsys/entidad local) orientada a usuario final."
+        ],
+        "notes": "Candidato nº 1 en Madrid para convenio piloto B2B (Fase 2) por disponer ya de emisión digital con QR y alto volumen de visitantes."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 5.0,
+        "visitor_2day": 10.0,
+        "visitor_weekly": null,
+        "visitor_season": null,
+        "linked_daily": null,
+        "linked_season": null,
+        "local_season": null,
+        "fee_notes": "Foráneos: 5 EUR (1 día) y 10 EUR (2 días) en modalidad recreativa. Empadronados en Rascafría o municipios AIS-PNSG tramitan tarifa bonificada presencialmente con padrón."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 10.0,
+        "commercial_kg_per_person_day": null,
+        "min_age_exempt_years": 14,
+        "quota_notes": "Hasta 10 kg/persona/día en modalidad recreativa foránea. Verificar si la ordenanza de la temporada en curso ajusta el cupo."
+      },
+      "season_validity": {
+        "typical_open_months": [9, 10, 11, 12],
+        "validity_rule": "Pases de 1 o 2 días elegidos en la tienda virtual; la temporada suele abrir según bando otoñal.",
+        "restricted_weekdays": [],
+        "hunting_restrictions_note": "Consultar avisos puntuales de monterías o trabajos selvícolas en el tablón/Bandomovil municipal.",
+        "collection_hours": "Desde el amanecer (orto) hasta la puesta del sol (ocaso); prohibida la recolección nocturna."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": 11.0,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Interior del Parque Nacional Sierra de Guadarrama (Zonas de Reserva y Uso Restringido tipo A)",
+          "Pistas forestales cerradas al tráfico motorizado (el permiso micológico NO autoriza circular con coche)"
+        ],
+        "key_rules": [
+          "Portar siempre DNI original + justificante/código QR del permiso.",
+          "Cesta rígida aireada obligatoria; prohibidas bolsas de plástico.",
+          "Corte limpio con navaja/cuchillo/tijera de hoja < 11 cm; prohibidos rastrillos o azadas.",
+          "No recolectar ejemplares inmaduros ni destruir setas no comestibles."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -3.94,
+        "max_lon": -3.82,
+        "min_lat": 40.82,
+        "max_lat": 40.94
+      },
+      "practical_warnings": [
+        "Es el coto más digitalizado de Madrid piloto (código QR online), pero la cobertura móvil en el pinar es irregular: descargar el QR/PDF offline en Boletaria antes de subir.",
+        "El pase NO autoriza circular por pistas forestales ni estacionar fuera de aparcamientos habilitados."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.rascafria.org",
+          "https://www.turismorascafria.es",
+          "Bandomovil Ayuntamiento de Rascafría"
+        ],
+        "caveats": "Confirmar URL exacta del checkout de la tienda virtual cada septiembre al abrir temporada."
+      }
+    },
+    {
+      "id": "es-md-miraflores",
+      "official_code": "MUP-13-140",
+      "name": "Coto Micológico de Miraflores de la Sierra (MUP nº 13 y 140)",
+      "boletaria_zone_ids": ["guadarrama_lozoya"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": ["Miraflores de la Sierra"],
+      "mup_numbers": ["MUP 13 (La Sierra, La Raya, Las Dehesas)", "MUP 140 (Perímetro Aguirre)"],
+      "managing_entity": {
+        "name": "Ayuntamiento de Miraflores de la Sierra",
+        "entity_type": "ayuntamiento",
+        "contact_phone": "+34 91 844 30 07",
+        "contact_email": null,
+        "in_person_points": [
+          "Oficina de Recaudación del Ayuntamiento (L-V)",
+          "Oficina de Turismo de Miraflores (sábados y domingos, pago con tarjeta)"
+        ]
+      },
+      "regime": "coto_regulado_obligatorio",
+      "legal_zone_code": 1,
+      "permit_required": true,
+      "channel": "hybrid_online_and_presencial",
+      "requires_printed_copy": false,
+      "payment_methods": ["tarjeta_tpv_online", "tarjeta_presencial"],
+      "official_urls": [
+        {
+          "label": "Ayuntamiento de Miraflores de la Sierra — Trámites y Medio Ambiente",
+          "url": "https://www.mirafloresdelasierra.es",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Buscar 'Aprovechamiento micológico' en Trámites / Medio Ambiente; incluye mapa interactivo de MUP 13 y 140 y calendario de batidas."
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "phase_2_b2b_convenio",
+        "required_user_fields": ["full_name", "dni_nie_passport", "email", "permit_date"],
+        "technical_barriers": [
+          "Plataforma municipal propia sin API documentada.",
+          "Gestión de cierres dinámicos por monterías publicada en avisos municipales."
+        ],
+        "notes": "Segundo mejor candidato en Madrid para convenio piloto B2B (Fase 2) junto a Rascafría."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 5.0,
+        "visitor_2day": null,
+        "visitor_weekly": null,
+        "visitor_season": null,
+        "linked_daily": null,
+        "linked_season": null,
+        "local_season": null,
+        "fee_notes": "Foráneos: 5 EUR por jornada (vigente desde la ordenanza de octubre de 2022). Población local y vinculada (AIS-PNSG) dispone de tarifas bonificadas específicas."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 10.0,
+        "commercial_kg_per_person_day": null,
+        "min_age_exempt_years": 14,
+        "quota_notes": "Entre 5 y 10 kg/persona/día según modalidad recreativa vigente en la ordenanza de temporada (confirmar al descargar el pase)."
+      },
+      "season_validity": {
+        "typical_open_months": [9, 10, 11, 12],
+        "validity_rule": "Permiso diario obligatorio desde 27/10/2022 en MUP 13 y 140.",
+        "restricted_weekdays": [],
+        "hunting_restrictions_note": "CRÍTICO: en días de batidas/monterías autorizadas la recolección queda prohibida o limitada hasta ciertas horas; consultar obligatoriamente el calendario de caza en mirafloresdelasierra.es.",
+        "collection_hours": "Horario diurno (orto a ocaso), sujeto a restricciones por caza."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": 11.0,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Manchas en batida de caza durante los días publicados por el Ayuntamiento",
+          "Zonas fuera de MUP 13 y MUP 140 (fincas privadas o términos colindantes)"
+        ],
+        "key_rules": [
+          "Válido exclusivamente en MUP 13 y MUP 140.",
+          "Cesta aireada, corte limpio con navaja, prohibido remover el mantillo.",
+          "Portar DNI y justificante del permiso."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -3.85,
+        "max_lon": -3.74,
+        "min_lat": 40.81,
+        "max_lat": 40.87
+      },
+      "practical_warnings": [
+        "Zona de Puerto de la Morcuera y vertiente sur de Puerto de Canencia: revisar el límite exacto entre Miraflores, Canencia y Rascafría.",
+        "Las batidas de jabalí en fin de semana otoñal son frecuentes: comprobar avisos la víspera."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.mirafloresdelasierra.es",
+          "Ordenanza de aprovechamiento micológico MUP 13 y 140 (en vigor desde oct 2022)"
+        ],
+        "caveats": "Confirmar cupo exacto (5 vs 10 kg) y calendario de monterías de la temporada activa."
+      }
+    },
+    {
+      "id": "es-md-lozoya",
+      "official_code": "MUP-LOZOYA",
+      "name": "Coto Micológico Municipal de Lozoya",
+      "boletaria_zone_ids": ["guadarrama_lozoya"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": ["Lozoya"],
+      "mup_numbers": ["Montes de Utilidad Pública de Lozoya (excl. áreas prohibidas PNSG)"],
+      "managing_entity": {
+        "name": "Ayuntamiento de Lozoya",
+        "entity_type": "ayuntamiento",
+        "contact_phone": "+34 91 869 30 37",
+        "contact_email": null,
+        "in_person_points": [
+          "Bar-Restaurante 'Los Amigos' (C/ Carlos Ruiz, nº 6, Lozoya) — expedición de permisos diarios",
+          "Dependencias del Ayuntamiento de Lozoya (permisos de temporada y diarios si el establecimiento está cerrado)"
+        ]
+      },
+      "regime": "coto_regulado_obligatorio",
+      "legal_zone_code": 1,
+      "permit_required": true,
+      "channel": "presencial_fisico",
+      "requires_printed_copy": true,
+      "payment_methods": ["efectivo_presencial", "tarjeta_presencial"],
+      "official_urls": [
+        {
+          "label": "Ayuntamiento de Lozoya — Sección Coto Micológico",
+          "url": "https://www.lozoya.es/coto-micologico",
+          "url_type": "municipal_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Publica estado de apertura del coto, tarifas vigentes y puntos físicos de expedición."
+        },
+        {
+          "label": "Portal General Ayuntamiento de Lozoya",
+          "url": "https://www.lozoya.es",
+          "url_type": "municipal_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "phase_2_b2b_convenio",
+        "required_user_fields": ["full_name", "dni_nie_passport", "permit_date"],
+        "technical_barriers": [
+          "Sin tienda online ni pasarela digital para visitantes: expedición exclusivamente presencial en punto colaborador local o Ayuntamiento."
+        ],
+        "notes": "Oportunidad estratégica B2B: ofrecer a pequeños ayuntamientos sin ecommerce una pasarela digital llave en mano o enlace con emisión QR en Fase 2/3."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 5.0,
+        "visitor_2day": null,
+        "visitor_weekly": null,
+        "visitor_season": null,
+        "linked_daily": 3.0,
+        "linked_season": 100.0,
+        "local_season": null,
+        "fee_notes": "Referencia histórica oficial: 5 EUR/día foráneo, 3 EUR/día vinculado AIS-PNSG, 100 EUR temporada vinculado. Confirmar bando anual en lozoya.es/coto-micologico."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 10.0,
+        "commercial_kg_per_person_day": null,
+        "min_age_exempt_years": 14,
+        "quota_notes": "Hasta 10 kg/persona/día en modalidad recreativa."
+      },
+      "season_validity": {
+        "typical_open_months": [9, 10, 11, 12],
+        "validity_rule": "Sujeto a apertura oficial por bando anual según condiciones climáticas de la temporada.",
+        "restricted_weekdays": [],
+        "hunting_restrictions_note": "Revisar avisos de caza en la web municipal / Bandomovil.",
+        "collection_hours": "De orto a ocaso."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": 11.0,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Sectores dentro de límites prohibidos del Parque Nacional Sierra de Guadarrama",
+          "Fincas privadas"
+        ],
+        "key_rules": [
+          "Portar resguardo físico del permiso y DNI.",
+          "Cesta rígida aireada; prohibidas bolsas de plástico y rastrillos."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -3.84,
+        "max_lon": -3.73,
+        "min_lat": 40.91,
+        "max_lat": 40.96
+      },
+      "practical_warnings": [
+        "NO tiene compra online para visitantes: planificar parada física en Lozoya (Bar-Restaurante Los Amigos o Ayuntamiento) antes de subir al Puerto de Navafría.",
+        "Al coronar el Puerto de Navafría hacia Segovia se entra en Micocyl (Navafría / SG-50.002), que requiere otro permiso distinto."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.lozoya.es/coto-micologico",
+          "https://www.lozoya.es",
+          "Bandomovil Ayuntamiento de Lozoya"
+        ],
+        "caveats": "El establecimiento colaborador puede variar cada campaña; confirmar en lozoya.es/coto-micologico."
+      }
+    },
+    {
+      "id": "es-md-canencia",
+      "official_code": "MUP-CANENCIA",
+      "name": "Coto Micológico de Canencia (Puerto de Canencia)",
+      "boletaria_zone_ids": ["guadarrama_lozoya"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": ["Canencia"],
+      "mup_numbers": ["Montes de Utilidad Pública de Canencia"],
+      "managing_entity": {
+        "name": "Ayuntamiento de Canencia",
+        "entity_type": "ayuntamiento",
+        "contact_phone": "+34 91 868 70 01",
+        "contact_email": null,
+        "in_person_points": [
+          "Registro presencial del Ayuntamiento de Canencia (previo ingreso bancario de la tasa)"
+        ]
+      },
+      "regime": "permiso_municipal_bando",
+      "legal_zone_code": 1,
+      "permit_required": true,
+      "channel": "sede_electronica",
+      "requires_printed_copy": true,
+      "payment_methods": ["transferencia_bancaria"],
+      "official_urls": [
+        {
+          "label": "Sede Electrónica Ayuntamiento de Canencia",
+          "url": "https://canencia.sedelectronica.es",
+          "url_type": "sede_electronica",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Requiere presentar solicitud/instancia + justificante de ingreso en la cuenta municipal (CaixaBank) con certificado digital o Cl@ve."
+        },
+        {
+          "label": "Web Municipal Ayuntamiento de Canencia (bandos de temporada)",
+          "url": "https://www.canencia.es",
+          "url_type": "municipal_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "phase_1_link_only",
+        "required_user_fields": [
+          "full_name",
+          "dni_nie_passport",
+          "permit_date",
+          "clave_digital_cert"
+        ],
+        "technical_barriers": [
+          "Trámite administrativo mediante Sede Electrónica (Gestiona) con Cl@ve o certificado electrónico.",
+          "Pago manual por transferencia/ingreso bancario con justificante adjunto (sin TPV ni emisión instantánea de QR).",
+          "Restricción foránea de máximo 2 días por temporada que exige control registral municipal."
+        ],
+        "notes": "Inviable automatizar sin convenio administrativo expreso; en Fase 1 ofrecer guía paso a paso + enlace directo a Sede y bando."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 5.0,
+        "visitor_2day": 10.0,
+        "visitor_weekly": null,
+        "visitor_season": null,
+        "linked_daily": 3.0,
+        "linked_2day": 7.0,
+        "linked_season": 15.0,
+        "local_season": null,
+        "fee_notes": "Foráneos: 5 EUR/día (máximo 2 días por temporada). Vinculados AIS-PNSG: 3 EUR (1 día), 7 EUR (2 días), 15 EUR (temporada completa)."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 10.0,
+        "commercial_kg_per_person_day": null,
+        "min_age_exempt_years": 14,
+        "max_visitor_days_per_season": 2,
+        "quota_notes": "Hasta 10 kg/persona/día; límite de 2 días por temporada para recolectores foráneos."
+      },
+      "season_validity": {
+        "typical_open_months": [9, 10, 11, 12],
+        "validity_rule": "Regulado por bando municipal anual; requiere tramitación previa con antelación (no sirve hacerlo a última hora el domingo en el monte).",
+        "restricted_weekdays": [],
+        "hunting_restrictions_note": "Consultar bandos de caza en canencia.es.",
+        "collection_hours": "Horario diurno (orto a ocaso)."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": 11.0,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Áreas de especial protección botánica (ej. Abedular de Canencia si señalizado restringido)",
+          "Fincas privadas"
+        ],
+        "key_rules": [
+          "Portar resguardo de instancia registrada + justificante bancario + DNI.",
+          "Cesta aireada, navaja limpia, prohibido remover el mantillo."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -3.81,
+        "max_lon": -3.70,
+        "min_lat": 40.86,
+        "max_lat": 40.92
+      },
+      "practical_warnings": [
+        "No tiene compra rápida con tarjeta ni QR instantáneo: requiere transferencia bancaria y registro en Sede Electrónica con días laborables de antelación.",
+        "Límite estricto de 2 jornadas por temporada para visitantes foráneos."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.canencia.es",
+          "https://canencia.sedelectronica.es"
+        ],
+        "caveats": "Comprobar cada septiembre el número de cuenta municipal y posibles cambios en el bando anual."
+      }
+    },
+    {
+      "id": "es-md-bustarviejo",
+      "official_code": "ORD-27-BUSTARVIEJO",
+      "name": "Montes Municipales de Bustarviejo (Ordenanza Fiscal nº 27)",
+      "boletaria_zone_ids": ["guadarrama_lozoya"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": ["Bustarviejo"],
+      "mup_numbers": ["Montes municipales de Bustarviejo (flanco SE Puerto de Canencia)"],
+      "managing_entity": {
+        "name": "Ayuntamiento de Bustarviejo",
+        "entity_type": "ayuntamiento",
+        "contact_phone": "+34 91 848 20 04",
+        "contact_email": null,
+        "in_person_points": ["Ayuntamiento de Bustarviejo"]
+      },
+      "regime": "permiso_municipal_bando",
+      "legal_zone_code": 1,
+      "permit_required": true,
+      "channel": "sede_electronica",
+      "requires_printed_copy": false,
+      "payment_methods": ["autoliquidacion_sede_electronica"],
+      "official_urls": [
+        {
+          "label": "Ayuntamiento de Bustarviejo — Carpeta tributaria / Sede electrónica",
+          "url": "https://www.bustarviejo.org",
+          "url_type": "sede_electronica",
+          "confidence": "media",
+          "verified_at": "2026-12-12",
+          "notes": "Autoliquidación de tasa regulada por Ordenanza Fiscal nº 27 de aprovechamiento micológico."
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "phase_1_link_only",
+        "required_user_fields": ["full_name", "dni_nie_passport", "permit_date"],
+        "technical_barriers": ["Autoliquidación tributaria municipal en sede electrónica sin API."],
+        "notes": "Solo enlace informativo y guía en Fase 1."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 5.0,
+        "fee_notes": "Tasa regulada mediante Ordenanza Fiscal nº 27 (consultar tarifa exacta de campaña en carpeta tributaria de bustarviejo.org)."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 5.0,
+        "commercial_kg_per_person_day": null,
+        "min_age_exempt_years": 14,
+        "quota_notes": "Autoconsumo regulado según Plan de Aprovechamiento Micológico municipal."
+      },
+      "season_validity": {
+        "typical_open_months": [9, 10, 11, 12],
+        "validity_rule": "Sujeto a vigencia anual del Plan de Aprovechamiento Micológico municipal.",
+        "restricted_weekdays": [],
+        "collection_hours": "De orto a ocaso."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": 11.0,
+        "rakes_forbidden": true,
+        "prohibited_subzones": ["Fincas privadas", "Áreas en montería"],
+        "key_rules": [
+          "Autoliquidación previa de la tasa en sede electrónica.",
+          "Cesta aireada y navaja; prohibidos rastrillos."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -3.76,
+        "max_lon": -3.69,
+        "min_lat": 40.83,
+        "max_lat": 40.88
+      },
+      "practical_warnings": [
+        "Interseca el extremo sureste de la comarca guadarrama_lozoya (bajada del Puerto de Canencia hacia Bustarviejo)."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "media",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.bustarviejo.org",
+          "Ordenanza Fiscal nº 27 de Bustarviejo"
+        ],
+        "caveats": "Confirmar vigencia activa del plan y tarifas exactas al inicio de cada otoño."
+      }
+    },
+    {
+      "id": "es-md-alameda-pinilla",
+      "official_code": null,
+      "name": "Montes de Alameda del Valle, Pinilla del Valle y Garganta de los Montes",
+      "boletaria_zone_ids": ["guadarrama_lozoya"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": ["Alameda del Valle", "Pinilla del Valle", "Garganta de los Montes"],
+      "mup_numbers": [],
+      "managing_entity": {
+        "name": "Ayuntamientos de Alameda del Valle, Pinilla del Valle y Garganta de los Montes",
+        "entity_type": "ayuntamiento",
+        "contact_phone": null,
+        "contact_email": null,
+        "in_person_points": ["Ayuntamientos respectivos"]
+      },
+      "regime": "mixto_zona_protegida_y_regulada",
+      "legal_zone_code": 2,
+      "permit_required": false,
+      "channel": "not_applicable_no_coto",
+      "requires_printed_copy": false,
+      "payment_methods": [],
+      "official_urls": [
+        {
+          "label": "Ayuntamiento de Alameda del Valle",
+          "url": "https://www.alamedadelvalle.es",
+          "url_type": "municipal_info",
+          "confidence": "media",
+          "verified_at": "2026-12-12",
+          "notes": "Consta documentación/borrador de ordenanza, pero sin coto operativo de venta online verificado actualmente."
+        },
+        {
+          "label": "Parque Nacional de la Sierra de Guadarrama (mapa de zonificación)",
+          "url": "https://www.parquenacionalsierraguadarrama.es",
+          "url_type": "interactive_map",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "not_applicable_free_or_prohibited",
+        "required_user_fields": [],
+        "technical_barriers": ["Sin coto micológico operativo de venta de permisos en la actualidad."],
+        "notes": "Monitorizar anualmente por si activan coto municipal en próximas campañas."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 0.0,
+        "fee_notes": "Sin tasa operativa de coto actualmente; en terrenos dentro del PNSG sin plan aprobado la recolección NO está permitida."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 3.0,
+        "commercial_kg_per_person_day": 0.0,
+        "min_age_exempt_years": null,
+        "quota_notes": "Sin cupo legal único en CM fuera de cotos: se recomienda máximo prudencial de autoconsumo (3 kg/día) exclusivamente en monte público abierto fuera del PNSG; 0 kg en zonas protegidas del PNSG y fincas privadas sin permiso."
+      },
+      "season_validity": {
+        "typical_open_months": [9, 10, 11, 12],
+        "validity_rule": "Sujeto a titularidad del terreno y límites estrictos del PNSG.",
+        "restricted_weekdays": [],
+        "collection_hours": "Horario diurno."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": 11.0,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Terrenos dentro del Parque Nacional de la Sierra de Guadarrama sin plan de aprovechamiento aprobado",
+          "Fincas particulares"
+        ],
+        "key_rules": [
+          "Confirmar antes de salir si el Ayuntamiento ha activado ordenanza/bando esta temporada.",
+          "Nunca recolectar dentro de límites del Parque Nacional sin plan aprobado."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -3.88,
+        "max_lon": -3.72,
+        "min_lat": 40.90,
+        "max_lat": 40.95
+      },
+      "practical_warnings": [
+        "Zona gris legal frecuente: al no haber coto activo como en Rascafría o Lozoya, muchos recolectores creen erróneamente que el pinar alto es libre, pero las cotas altas entran en el Parque Nacional donde la recolección sin plan está prohibida."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "media",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.alamedadelvalle.es",
+          "https://www.parquenacionalsierraguadarrama.es",
+          "Decreto 18/2020 PRUG PNSG"
+        ],
+        "caveats": "Alameda del Valle ha estudiado ordenanza propia; revisar publicación en BOCM cada otoño."
+      }
+    },
+    {
+      "id": "es-md-cercedilla-fuenfria",
+      "official_code": "PNSG-FUENFRIA",
+      "name": "Valle de la Fuenfría y Alto Guadarrama madrileño (Cercedilla, Navacerrada, Los Molinos, Guadarrama)",
+      "boletaria_zone_ids": ["alto_guadarrama"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": ["Cercedilla", "Navacerrada", "Los Molinos", "Guadarrama", "Becerril de la Sierra"],
+      "mup_numbers": ["MUP Valle de la Fuenfría / Pinares de Cercedilla y Navacerrada (alta superposición con PNSG)"],
+      "managing_entity": {
+        "name": "Ayuntamiento de Cercedilla / Ayuntamiento de Navacerrada / Dirección del PNSG",
+        "entity_type": "ayuntamiento",
+        "contact_phone": "+34 91 852 22 13",
+        "contact_email": null,
+        "in_person_points": [
+          "Centro de Visitantes Valle de la Fuenfría (Ctra. de Las Dehesas, km 2, Cercedilla)",
+          "Ayuntamiento de Cercedilla",
+          "Ayuntamiento de Navacerrada"
+        ]
+      },
+      "regime": "mixto_zona_protegida_y_regulada",
+      "legal_zone_code": 0,
+      "permit_required": true,
+      "channel": "none_prohibited",
+      "requires_printed_copy": false,
+      "payment_methods": [],
+      "official_urls": [
+        {
+          "label": "Ayuntamiento de Cercedilla (avisos y jornadas micológicas)",
+          "url": "https://www.cercedilla.es",
+          "url_type": "municipal_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "No vende pases recreativos individuales online para el Valle de la Fuenfría; ofrece jornadas guiadas oficiales."
+        },
+        {
+          "label": "Ayuntamiento de Navacerrada",
+          "url": "https://www.aytonavacerrada.org",
+          "url_type": "municipal_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        },
+        {
+          "label": "Parque Nacional de la Sierra de Guadarrama — Mapa de zonificación",
+          "url": "https://www.parquenacionalsierraguadarrama.es",
+          "url_type": "interactive_map",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "not_applicable_free_or_prohibited",
+        "required_user_fields": [],
+        "technical_barriers": [
+          "No existe sistema de expedición pública de permisos recreativos individuales en el Valle de la Fuenfría."
+        ],
+        "notes": "En esta comarca Boletaria debe redirigir al usuario que quiera recolectar legalmente hacia los cotos regulados colindantes (Valsaín OAPN, Micocyl El Espinar o La Pedriza–Hoya de San Blas)."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": null,
+        "fee_notes": "Sin venta pública de permisos individuales para visitantes en Fuenfría/PNSG. Solo actividades/jornadas educativas autorizadas."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 0.0,
+        "commercial_kg_per_person_day": 0.0,
+        "min_age_exempt_years": null,
+        "quota_notes": "0 kg dentro del Parque Nacional sin plan de aprovechamiento vigente (PRUG Decreto 18/2020). En montes exteriores no acotados de municipios bajos, verificar siempre titularidad y bando municipal."
+      },
+      "season_validity": {
+        "typical_open_months": [],
+        "validity_rule": "Prohibida la recolección recreativa general dentro del Parque Nacional; jornadas micológicas puntuales en otoño organizadas por Cercedilla / Centro de Visitantes.",
+        "restricted_weekdays": [],
+        "collection_hours": "No permitida salvo actividad guiada autorizada."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": null,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Valle de la Fuenfría dentro de límites del Parque Nacional",
+          "Vertiente sur de Siete Picos, Puerto de Navacerrada y Bola del Mundo (Alto de las Guarramillas)",
+          "Fincas privadas de Los Molinos y Guadarrama"
+        ],
+        "key_rules": [
+          "Los permisos de Micocyl (Segovia) o de otros pueblos de Madrid NO son válidos en el Valle de la Fuenfría.",
+          "Muy alta presión de vigilancia por Agentes Forestales en fines de semana de otoño."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -4.12,
+        "max_lon": -3.94,
+        "min_lat": 40.73,
+        "max_lat": 40.82
+      },
+      "practical_warnings": [
+        "IMPORTANTE PARA BOLETARIA STUDIO: El código actual en engine.py mostraba 'setaspedrizasanblas.es' para alto_guadarrama, pero ese portal pertenece a Manzanares El Real y Soto del Real (La Pedriza), NO a Cercedilla ni Navacerrada. Corregir en futura actualización de app.",
+        "Alternativas legales inmediatas a 10-20 min en coche: Montes de Valsaín (OAPN, reservasparquesnacionales.es) y El Espinar (Micocyl SG-50.002)."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.cercedilla.es",
+          "https://www.aytonavacerrada.org",
+          "https://www.parquenacionalsierraguadarrama.es",
+          "Decreto 18/2020 PRUG PNSG"
+        ],
+        "caveats": "Comprobar anualmente si Cercedilla o Navacerrada aprueban un plan de aprovechamiento micológico con venta de permisos."
+      }
+    },
+    {
+      "id": "es-md-pedriza-sanblas",
+      "official_code": "COTO-PEDRIZA-SANBLAS",
+      "name": "Coto Micológico La Pedriza y Hoya de San Blas (Manzanares El Real y Soto del Real)",
+      "boletaria_zone_ids": ["guadarrama_lozoya", "alto_guadarrama"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": ["Manzanares El Real", "Soto del Real"],
+      "mup_numbers": ["Montes regulados de Manzanares El Real y Soto del Real (fuera de Reserva PNSG)"],
+      "managing_entity": {
+        "name": "Ayuntamientos de Manzanares El Real y Soto del Real (gestión conjunta)",
+        "entity_type": "mancomunidad",
+        "contact_phone": null,
+        "contact_email": null,
+        "in_person_points": [
+          "Ayuntamiento de Manzanares El Real",
+          "Ayuntamiento de Soto del Real"
+        ]
+      },
+      "regime": "coto_regulado_obligatorio",
+      "legal_zone_code": 1,
+      "permit_required": true,
+      "channel": "online_portal",
+      "requires_printed_copy": false,
+      "payment_methods": ["tarjeta_tpv_online"],
+      "official_urls": [
+        {
+          "label": "Portal Oficial Coto La Pedriza y Hoya de San Blas",
+          "url": "https://setaspedrizasanblas.es",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Emisión online de permisos diarios, de 2 días y temporada para foráneos, vinculados y locales."
+        },
+        {
+          "label": "Ayuntamiento de Soto del Real",
+          "url": "https://www.ayto-sotodelreal.es",
+          "url_type": "municipal_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        },
+        {
+          "label": "Ayuntamiento de Manzanares El Real",
+          "url": "https://www.manzanareselreal.es",
+          "url_type": "municipal_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "phase_2_b2b_convenio",
+        "required_user_fields": ["full_name", "dni_nie_passport", "email", "permit_date"],
+        "technical_barriers": [
+          "Portal web específico sin API B2B pública documentada."
+        ],
+        "notes": "Coto colindante sur muy relevante para usuarios de Morcuera y Alto Guadarrama; excelente candidato para convenio Fase 2 por tener portal moderno unificado de dos municipios."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 5.0,
+        "visitor_2day": 10.0,
+        "visitor_weekly": null,
+        "visitor_season": 80.0,
+        "linked_daily": null,
+        "linked_season": null,
+        "local_season": null,
+        "fee_notes": "Foráneos: 5 EUR (1 día), 10 EUR (2 días consecutivos), 80 EUR (temporada completa hasta 31 de julio). Tarifas reducidas para locales y vinculados AIS-PNSG."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 5.0,
+        "commercial_kg_per_person_day": null,
+        "min_age_exempt_years": 14,
+        "quota_notes": "Hasta 5 kg/persona/día."
+      },
+      "season_validity": {
+        "typical_open_months": [9, 10, 11, 12, 4, 5],
+        "validity_rule": "Temporada micológica hasta el 31 de julio del año siguiente.",
+        "restricted_weekdays": [],
+        "hunting_restrictions_note": "Revisar avisos de caza y restricciones de acceso rodado en La Pedriza (Canto Cochino).",
+        "collection_hours": "Horario diurno."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": 11.0,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Zonas de Reserva y Uso Restringido tipo A de La Pedriza dentro del PNSG"
+        ],
+        "key_rules": [
+          "Cesta aireada y navaja obligatorias; máximo 5 kg/día.",
+          "Llevar permiso digital o impreso junto con DNI."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -3.93,
+        "max_lon": -3.76,
+        "min_lat": 40.73,
+        "max_lat": 40.82
+      },
+      "practical_warnings": [
+        "Coto colindante al sur de Puerto de la Morcuera (linda con Miraflores y Rascafría).",
+        "Recordar que el acceso de vehículos a Canto Cochino tiene cupo diario independiente del permiso micológico."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://setaspedrizasanblas.es",
+          "https://www.ayto-sotodelreal.es",
+          "https://www.manzanareselreal.es"
+        ]
+      }
+    },
+    {
+      "id": "es-md-hayedo-montejo",
+      "official_code": "SNIN-HAYEDO-MONTEJO",
+      "name": "Hayedo de Montejo (Sitio Natural de Interés Nacional / Patrimonio UNESCO)",
+      "boletaria_zone_ids": ["sierra_rincon"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": ["Montejo de la Sierra"],
+      "mup_numbers": ["MUP El Chaparral (Hayedo de Montejo)"],
+      "managing_entity": {
+        "name": "Comunidad de Madrid / Centro de Recursos e Información de la Reserva de la Biosfera Sierra del Rincón",
+        "entity_type": "reserva_biosfera",
+        "contact_phone": "+34 91 869 70 58",
+        "contact_email": null,
+        "in_person_points": [
+          "Centro de Recursos e Información de la Reserva de la Biosfera Sierra del Rincón (C/ Real, 64, Montejo de la Sierra)"
+        ]
+      },
+      "regime": "prohibido_total",
+      "legal_zone_code": 0,
+      "permit_required": false,
+      "channel": "none_prohibited",
+      "requires_printed_copy": false,
+      "payment_methods": [],
+      "official_urls": [
+        {
+          "label": "Portal Oficial Reserva de la Biosfera Sierra del Rincón — Hayedo de Montejo",
+          "url": "https://www.sierradelrincon.org",
+          "url_type": "reserve_visits",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Solo gestiona autorizaciones gratuitas de visita turística guiada; la recolección está terminantemente prohibida."
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "not_applicable_free_or_prohibited",
+        "required_user_fields": [],
+        "technical_barriers": ["Recolección estrictamente prohibida por ley."],
+        "notes": "Mantener geovalla roja estricta (legal_zone_code = 0) en todo el perímetro del Hayedo de Montejo."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": null,
+        "fee_notes": "No existen permisos de recolección. La entrada turística guiada es gratuita con reserva previa en sierradelrincon.org."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 0.0,
+        "commercial_kg_per_person_day": 0.0,
+        "min_age_exempt_years": null,
+        "quota_notes": "0 kg. Prohibición absoluta de recoger hongos, hojas, madera, frutos o minerales."
+      },
+      "season_validity": {
+        "typical_open_months": [],
+        "validity_rule": "Prohibición permanente de recolección todo el año.",
+        "restricted_weekdays": [],
+        "collection_hours": "No permitida."
+      },
+      "tools_and_rules": {
+        "basket_required": false,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": null,
+        "rakes_forbidden": true,
+        "prohibited_subzones": ["Todo el recinto del Hayedo de Montejo (250 ha aprox.)"],
+        "key_rules": [
+          "Terminantemente prohibido recolectar setas, plantas o minerales.",
+          "Acceso solo con entrada gratuita y guía oficial; prohibido salir de la senda."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -3.52,
+        "max_lon": -3.47,
+        "min_lat": 41.095,
+        "max_lat": 41.125
+      },
+      "practical_warnings": [
+        "El mapa de idoneidad ecológica de Boletaria puede mostrar hábitat excelente de haya/Boletus edulis aquí por razones climáticas, pero el acceso recolector está TOTALMENTE PROHIBIDO."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.sierradelrincon.org",
+          "Normativa Sitio Natural de Interés Nacional Hayedo de Montejo"
+        ]
+      }
+    },
+    {
+      "id": "es-md-sierra-rincon-montes",
+      "official_code": null,
+      "name": "Montes Públicos Abiertos de la Sierra del Rincón (Puebla de la Sierra, La Hiruela, Montejo exterior, Horcajuelo, Prádena)",
+      "boletaria_zone_ids": ["sierra_rincon"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": [
+        "Puebla de la Sierra",
+        "La Hiruela",
+        "Montejo de la Sierra",
+        "Horcajuelo de la Sierra",
+        "Prádena del Rincón"
+      ],
+      "mup_numbers": [],
+      "managing_entity": {
+        "name": "Ayuntamientos de la Reserva de la Biosfera Sierra del Rincón",
+        "entity_type": "ayuntamiento",
+        "contact_phone": "+34 91 869 70 58",
+        "contact_email": null,
+        "in_person_points": [
+          "Centro de Recursos Sierra del Rincón (Montejo)",
+          "Ayuntamientos de Puebla de la Sierra y La Hiruela"
+        ]
+      },
+      "regime": "libre_norma_general_titularidad",
+      "legal_zone_code": 2,
+      "permit_required": false,
+      "channel": "not_applicable_no_coto",
+      "requires_printed_copy": false,
+      "payment_methods": [],
+      "official_urls": [
+        {
+          "label": "Reserva de la Biosfera Sierra del Rincón",
+          "url": "https://www.sierradelrincon.org",
+          "url_type": "municipal_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        },
+        {
+          "label": "Comunidad de Madrid — Aprovechamientos forestales y recolección de setas",
+          "url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+          "url_type": "regional_regulation",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "not_applicable_free_or_prohibited",
+        "required_user_fields": [],
+        "technical_barriers": ["Sin coto micológico unificado de pago en la actualidad."],
+        "notes": "Confirmar anualmente si alguno de los 5 ayuntamientos aprueba coto local por saturación otoñal."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 0.0,
+        "fee_notes": "0 EUR en montes públicos abiertos no acotados (fuera del Hayedo de Montejo y fincas privadas)."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 3.0,
+        "commercial_kg_per_person_day": 0.0,
+        "min_age_exempt_years": null,
+        "quota_notes": "Sin cupo autonómico único; recomendación oficial de autoconsumo moderado (máx. 3 kg/persona/día) respetando titularidad y bandos locales."
+      },
+      "season_validity": {
+        "typical_open_months": [5, 6, 9, 10, 11],
+        "validity_rule": "Sin periodo de veda autonómico específico fuera de áreas protegidas, sujeto a bandos municipales y calendario de caza.",
+        "restricted_weekdays": [],
+        "hunting_restrictions_note": "Zona con abundante caza mayor (corzo/jabalí) en otoño; respetar señalización de batidas.",
+        "collection_hours": "Horario diurno."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": 11.0,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Hayedo de Montejo (prohibición absoluta)",
+          "Fincas particulares y dehesas privadas sin autorización del propietario",
+          "Al cruzar el río Jarama hacia Guadalajara (El Cardoso de la Sierra / Hayedo de Tejera Negra) rige normativa de Castilla-La Mancha"
+        ],
+        "key_rules": [
+          "Cesta aireada y navaja; prohibido rastrillar.",
+          "Consultar antes con los Ayuntamientos de Puebla de la Sierra o La Hiruela por posibles restricciones puntuales.",
+          "Cuidado con el límite provincial de Guadalajara (río Jarama)."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -3.58,
+        "max_lon": -3.38,
+        "min_lat": 40.99,
+        "max_lat": 41.13
+      },
+      "practical_warnings": [
+        "En pilot_data.py la comarca sierra_rincon marca legal_zone=1 de forma conservadora; documentalmente fuera del Hayedo no existe un coto unificado de pago, sino régimen general de titularidad + consulta municipal.",
+        "Muy poca cobertura telefónica en Puebla de la Sierra y La Hiruela."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "media",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.sierradelrincon.org",
+          "https://www.comunidad.madrid",
+          "Ley 43/2003 y Ley 16/1995 CM"
+        ],
+        "caveats": "Los pequeños municipios pueden emitir bandos estacionales en años de alta afluencia."
+      }
+    },
+    {
+      "id": "es-md-sierra-oeste-montes",
+      "official_code": null,
+      "name": "Montes de Sierra Oeste de Madrid (Rozas de Puerto Real, Cenicientos, Cadalso de los Vidrios, San Martín de Valdeiglesias)",
+      "boletaria_zone_ids": ["sierra_oeste"],
+      "is_adjacent_cross_border": false,
+      "ccaa": "Comunidad de Madrid",
+      "province": "Madrid",
+      "municipalities": [
+        "Rozas de Puerto Real",
+        "Cenicientos",
+        "Cadalso de los Vidrios",
+        "San Martín de Valdeiglesias"
+      ],
+      "mup_numbers": ["Castañar de Rozas de Puerto Real y montes públicos municipales (verificar señalización local)"],
+      "managing_entity": {
+        "name": "Ayuntamientos de Rozas de Puerto Real, Cenicientos y Cadalso de los Vidrios",
+        "entity_type": "ayuntamiento",
+        "contact_phone": "+34 91 864 86 47",
+        "contact_email": null,
+        "in_person_points": [
+          "Ayuntamiento de Rozas de Puerto Real (Tel. 91 864 86 47)",
+          "Ayuntamiento de Cenicientos",
+          "Ayuntamiento de Cadalso de los Vidrios"
+        ]
+      },
+      "regime": "libre_norma_general_titularidad",
+      "legal_zone_code": 2,
+      "permit_required": false,
+      "channel": "not_applicable_no_coto",
+      "requires_printed_copy": false,
+      "payment_methods": [],
+      "official_urls": [
+        {
+          "label": "Ayuntamiento de Rozas de Puerto Real",
+          "url": "https://www.rozasdepuertoreal.es",
+          "url_type": "municipal_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Confirmar telefónicamente o en tablón municipal si hay bando activo en el Castañar de Rozas."
+        },
+        {
+          "label": "Comunidad de Madrid — Aprovechamientos forestales",
+          "url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+          "url_type": "regional_regulation",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "not_applicable_free_or_prohibited",
+        "required_user_fields": [],
+        "technical_barriers": ["No existe coto online unificado en la vertiente madrileña de Sierra Oeste."],
+        "notes": "El valor clave en esta comarca es alertar al usuario cuando cruza la frontera hacia Ávila (Castañar de El Tiemblo / Micocyl AV-50.006)."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 0.0,
+        "fee_notes": "Sin tasa online unificada en la vertiente madrileña; confirmar posibles bandos municipales en Rozas de Puerto Real."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 3.0,
+        "commercial_kg_per_person_day": 0.0,
+        "min_age_exempt_years": null,
+        "quota_notes": "Autoconsumo prudencial (máx. 3 kg/día) únicamente en monte público abierto no prohibido; prohibido recolectar en fincas privadas sin permiso expreso del propietario."
+      },
+      "season_validity": {
+        "typical_open_months": [10, 11, 12, 5],
+        "validity_rule": "Sin veda general autonómica; especial atención a la temporada de recogida de castaña y caza mayor/menor en octubre-noviembre.",
+        "restricted_weekdays": [],
+        "hunting_restrictions_note": "Muy alta presencia de cotos privados de caza en Cenicientos y Cadalso: no entrar en fincas privadas ni en días de montería.",
+        "collection_hours": "Horario diurno."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": 11.0,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Fincas privadas y castañares particulares (muy frecuentes en Rozas y Cadalso)",
+          "Vertiente abulense (El Tiemblo / Navahondilla / Casillas) sin permiso Micocyl AV-50.006"
+        ],
+        "key_rules": [
+          "No confundir el Castañar de Rozas de Puerto Real (Madrid) con el Castañar de El Tiemblo (Ávila, acotado Micocyl).",
+          "No recoger castañas en explotaciones privadas ni acceder a terrenos cercados.",
+          "Usar cesta ventilada y navaja; prohibido remover la hojarasca de castaño con rastrillos."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -4.50,
+        "max_lon": -4.25,
+        "min_lat": 40.23,
+        "max_lat": 40.37
+      },
+      "practical_warnings": [
+        "Alto riesgo de cruzar sin darse cuenta el límite provincial Madrid–Ávila–Toledo en caminos forestales.",
+        "Gran parte de los encinares y castañares de la comarca son de propiedad privada: verificar catastro/señalización."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "media",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.rozasdepuertoreal.es",
+          "https://www.comunidad.madrid",
+          "Ley 43/2003 de Montes"
+        ],
+        "caveats": "Los ayuntamientos de Sierra Oeste no disponen de portales micológicos permanentes; verificar telefónicamente cada otoño."
+      }
+    },
+    {
+      "id": "es-sg-valsain",
+      "official_code": "OAPN-VALSAIN",
+      "name": "Montes de Valsaín — Pinar y Matas de Valsaín (OAPN, Segovia)",
+      "boletaria_zone_ids": ["alto_guadarrama", "guadarrama_lozoya"],
+      "is_adjacent_cross_border": true,
+      "ccaa": "Castilla y León",
+      "province": "Segovia",
+      "municipalities": ["Real Sitio de San Ildefonso (Valsaín)"],
+      "mup_numbers": ["Pinar de Valsaín", "Matas de Valsaín"],
+      "managing_entity": {
+        "name": "Organismo Autónomo Parques Nacionales (OAPN — MITECO) · Centro Montes de Valsaín",
+        "entity_type": "oapn",
+        "contact_phone": "+34 921 47 00 37",
+        "contact_email": null,
+        "in_person_points": [
+          "Centro Montes de Valsaín (Calle Primera, 11, Valsaín, Segovia)"
+        ]
+      },
+      "regime": "coto_regulado_obligatorio",
+      "legal_zone_code": 1,
+      "permit_required": true,
+      "channel": "online_portal",
+      "requires_printed_copy": false,
+      "payment_methods": ["tarjeta_tpv_online"],
+      "official_urls": [
+        {
+          "label": "Central de Reservas OAPN — Permiso Micológico Montes de Valsaín",
+          "url": "https://www.reservasparquesnacionales.es",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Tramitación exclusiva online seleccionando 'Reservas' -> 'Permiso para actividad micológica'."
+        },
+        {
+          "label": "Información Montes de Valsaín (MITECO / OAPN)",
+          "url": "https://www.miteco.gob.es",
+          "url_type": "national_park_info",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "none",
+        "b2b_partner_program": false,
+        "feasibility_phase": "phase_1_link_only",
+        "required_user_fields": ["full_name", "dni_nie_passport", "email", "permit_date"],
+        "technical_barriers": [
+          "Plataforma estatal OAPN (reservasparquesnacionales.es) sin API pública para intermediarios privados.",
+          "Cupos diarios estrictos y controles anti-bot."
+        ],
+        "notes": "Coto colindante crítico al norte de Navacerrada y Cotos: enlace oficial directo en Fase 1 y aviso de incompatibilidad con Micocyl."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 5.0,
+        "visitor_2day": 10.0,
+        "visitor_weekly": null,
+        "visitor_season": null,
+        "linked_daily": null,
+        "linked_season": null,
+        "local_season": null,
+        "fee_notes": "Foráneos (no empadronados en provincia de Segovia): pases de 1 o 2 días consecutivos (verificar tarifa exacta vigente en reservasparquesnacionales.es al reservar). Empadronados en Segovia disponen de pase de temporada hasta el 31 de julio."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 5.0,
+        "commercial_kg_per_person_day": 0.0,
+        "min_age_exempt_years": 14,
+        "quota_notes": "Máximo 5 kg/persona/día. Menores de 14 años exentos acompañados de adulto con permiso."
+      },
+      "season_validity": {
+        "typical_open_months": [9, 10, 11, 12, 5, 6],
+        "validity_rule": "Temporada vigente hasta 31 de julio; foráneos solo 1 o 2 días consecutivos.",
+        "restricted_weekdays": [],
+        "hunting_restrictions_note": "Respetar avisos de trabajos forestales y cierres de pistas.",
+        "collection_hours": "Horario diurno."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": null,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Umbría de Siete Picos (entre Camino Schmid, arroyo del Telégrafo y cresta de Siete Picos) — EXCLUIDA de recolección",
+          "Zonas de Reserva del Parque Nacional en vertiente segoviana"
+        ],
+        "key_rules": [
+          "EXCLUSIVO para Montes de Valsaín: NO sirve el permiso Micocyl ni viceversa.",
+          "Llevar permiso (papel o digital) y DNI."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -4.08,
+        "max_lon": -3.93,
+        "min_lat": 40.78,
+        "max_lat": 40.89
+      },
+      "practical_warnings": [
+        "Error más común de los seteros madrileños: comprar un permiso Micocyl Segovia y meterse en Valsaín (donde NO es válido y sancionan)."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.reservasparquesnacionales.es",
+          "https://www.miteco.gob.es",
+          "https://www.micocyl.es"
+        ]
+      }
+    },
+    {
+      "id": "es-sg-micocyl-segovia",
+      "official_code": "SG-50.002 / SG-50.005",
+      "name": "Micocyl Segovia — Montes de Segovia y Junta de CyL (El Espinar, Navafría, Guadarrama segoviana)",
+      "boletaria_zone_ids": ["alto_guadarrama", "guadarrama_lozoya"],
+      "is_adjacent_cross_border": true,
+      "ccaa": "Castilla y León",
+      "province": "Segovia",
+      "municipalities": ["El Espinar", "Navafría", "Torre Val de San Pedro", "Collado Hermoso", "Prádena", "Santo Tomé del Puerto"],
+      "mup_numbers": ["Acotados SG-50.002 (Montes de Segovia) y SG-50.005 (Montes de CyL en Segovia)"],
+      "managing_entity": {
+        "name": "Fundación Cesefor / Red Micocyl (Junta de Castilla y León + Entidades Propietarias)",
+        "entity_type": "fundacion_publica",
+        "contact_phone": null,
+        "contact_email": "tecnologias.informacion@cesefor.com",
+        "in_person_points": [
+          "Ayuntamientos adheridos y Puntos Privados de Expedición de Permisos (PPEP) en El Espinar y Navafría"
+        ]
+      },
+      "regime": "coto_regulado_obligatorio",
+      "legal_zone_code": 1,
+      "permit_required": true,
+      "channel": "hybrid_online_and_presencial",
+      "requires_printed_copy": false,
+      "payment_methods": ["tarjeta_tpv_online", "app_micocyl", "presencial_ppep"],
+      "official_urls": [
+        {
+          "label": "Portal Oficial Micocyl (emisión telemática de permisos)",
+          "url": "https://www.micocyl.es",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Permiso único válido por reconocimiento mutuo en SG-50.002 y SG-50.005 (NO válido en Valsaín)."
+        },
+        {
+          "label": "Portal Micología Castilla y León (Junta de CyL)",
+          "url": "https://www.micologiacyl.es",
+          "url_type": "regional_regulation",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "closed_partner_portal",
+        "b2b_partner_program": true,
+        "feasibility_phase": "phase_2_b2b_convenio",
+        "required_user_fields": ["full_name", "dni_nie_passport", "email", "permit_date", "municipality_residence"],
+        "technical_barriers": [
+          "No existe API REST abierta al público, pero Cesefor sí gestiona un programa oficial de Puntos Privados de Expedición de Permisos (PPEP) y servicios TIC bajo convenio."
+        ],
+        "notes": "Socio B2B prioritario nº 1 a escala nacional para Boletaria en Fase 2/3 (contacto técnico verificado: tecnologias.informacion@cesefor.com)."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 5.0,
+        "visitor_2day": 8.0,
+        "visitor_weekly": null,
+        "visitor_season": 40.0,
+        "linked_daily": null,
+        "linked_season": null,
+        "local_season": null,
+        "commercial_season": 250.0,
+        "fee_notes": "Tarifa general (no empadronados/vinculados): 5 EUR (1 día), 8 EUR (2 días), 40 EUR (temporada recreativa), 250 EUR (temporada comercial)."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 5.0,
+        "commercial_kg_per_person_day": 50.0,
+        "min_age_exempt_years": 14,
+        "quota_notes": "5 kg/persona/día recreativo; hasta 50 kg/día comercial autorizado (Decreto 31/2017 CyL)."
+      },
+      "season_validity": {
+        "typical_open_months": [4, 5, 6, 9, 10, 11, 12],
+        "validity_rule": "Temporada anual según Decreto 31/2017 de Castilla y León.",
+        "restricted_weekdays": [],
+        "hunting_restrictions_note": "Revisar avisos de caza en la App Micocyl y tableros municipales.",
+        "collection_hours": "De orto a ocaso (prohibida recolección nocturna)."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": null,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Montes de Valsaín (requieren permiso OAPN independiente)",
+          "Zonas de Reserva del PNSG"
+        ],
+        "key_rules": [
+          "Acuerdo de reconocimiento mutuo entre SG-50.002 y SG-50.005.",
+          "Tallas mínimas por especie según Decreto 31/2017 CyL (ej. Boletus edulis/pinophilus).",
+          "Portar permiso digital/impreso y DNI."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -4.25,
+        "max_lon": -3.55,
+        "min_lat": 40.70,
+        "max_lat": 41.20
+      },
+      "practical_warnings": [
+        "Alternativa legal inmediata para usuarios que planeaban ir a Cercedilla/Guadarrama (El Espinar está a 15 min del Alto del León) o Lozoya (Navafría está al otro lado del puerto)."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.micocyl.es",
+          "https://www.micologiacyl.es",
+          "Decreto 31/2017 de Castilla y León"
+        ]
+      }
+    },
+    {
+      "id": "es-av-micocyl-avila-tiemblo",
+      "official_code": "AV-50.006 / AV-50.003",
+      "name": "Micocyl Ávila — Castañar de El Tiemblo y Gredos Oriental (AV-50.006 y AV-50.003)",
+      "boletaria_zone_ids": ["sierra_oeste"],
+      "is_adjacent_cross_border": true,
+      "ccaa": "Castilla y León",
+      "province": "Ávila",
+      "municipalities": ["El Tiemblo", "Casillas", "Navahondilla", "Sotillo de la Adrada", "Piedralaves"],
+      "mup_numbers": ["Acotado AV-50.006 (Montes de CyL en Ávila) y AV-50.003 (Gredos)"],
+      "managing_entity": {
+        "name": "Fundación Cesefor / Red Micocyl (Junta de Castilla y León)",
+        "entity_type": "fundacion_publica",
+        "contact_phone": null,
+        "contact_email": "tecnologias.informacion@cesefor.com",
+        "in_person_points": [
+          "Ayuntamientos adheridos y puntos PPEP en El Tiemblo y Valle del Tiétar"
+        ]
+      },
+      "regime": "coto_regulado_obligatorio",
+      "legal_zone_code": 1,
+      "permit_required": true,
+      "channel": "hybrid_online_and_presencial",
+      "requires_printed_copy": false,
+      "payment_methods": ["tarjeta_tpv_online", "app_micocyl", "presencial_ppep"],
+      "official_urls": [
+        {
+          "label": "Portal Oficial Micocyl — Permisos Ávila (AV-50.006)",
+          "url": "https://www.micocyl.es",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12",
+          "notes": "Reconocimiento mutuo recreativo entre AV-50.006 y Gredos (AV-50.003) cuando ambos estén abiertos."
+        }
+      ],
+      "intermediation": {
+        "api_available": false,
+        "api_type": "closed_partner_portal",
+        "b2b_partner_program": true,
+        "feasibility_phase": "phase_2_b2b_convenio",
+        "required_user_fields": ["full_name", "dni_nie_passport", "email", "permit_date", "municipality_residence"],
+        "technical_barriers": [
+          "Requiere convenio PPEP/B2B con Cesefor (mismo acuerdo que Micocyl Segovia)."
+        ],
+        "notes": "Un solo convenio con Cesefor/Micocyl cubriría todos los cotos colindantes de Segovia y Ávila."
+      },
+      "fees_eur": {
+        "currency": "EUR",
+        "visitor_daily": 5.0,
+        "visitor_2day": null,
+        "visitor_weekly": null,
+        "visitor_season": 30.0,
+        "linked_daily": null,
+        "linked_season": null,
+        "local_season": null,
+        "commercial_season": 150.0,
+        "fee_notes": "Tarifa general AV-50.006: 5 EUR (1 día recreativo), 30 EUR (temporada recreativa), 150 EUR (temporada comercial)."
+      },
+      "quotas": {
+        "recreational_kg_per_person_day": 5.0,
+        "commercial_kg_per_person_day": 50.0,
+        "min_age_exempt_years": 14,
+        "quota_notes": "5 kg/persona/día recreativo; menores de 14 años exentos acompañados."
+      },
+      "season_validity": {
+        "typical_open_months": [10, 11, 12, 5],
+        "validity_rule": "Regulado por Decreto 31/2017 CyL; en otoño el acceso rodado al Castañar de El Tiemblo suele tener tasa de aparcamiento/regulación independiente.",
+        "restricted_weekdays": [],
+        "collection_hours": "De orto a ocaso."
+      },
+      "tools_and_rules": {
+        "basket_required": true,
+        "plastic_bags_forbidden": true,
+        "max_knife_blade_cm": null,
+        "rakes_forbidden": true,
+        "prohibited_subzones": [
+          "Reserva Natural Valle de Iruelas (consultar zonificación específica)",
+          "Fincas particulares no incluidas en el acotado"
+        ],
+        "key_rules": [
+          "El permiso Micocyl AV-50.006 NO es válido en Rozas de Puerto Real ni en San Martín de Valdeiglesias (Madrid).",
+          "Obligatorio llevar DNI y permiso."
+        ]
+      },
+      "bbox_wgs84": {
+        "min_lon": -4.65,
+        "max_lon": -4.45,
+        "min_lat": 40.28,
+        "max_lat": 40.45
+      },
+      "practical_warnings": [
+        "Colindante inmediato por el noroeste del Castañar de Rozas de Puerto Real (sierra_oeste).",
+        "En otoño el acceso de vehículos al Castañar de El Tiemblo tiene control de aforo independiente del permiso micológico."
+      ],
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.micocyl.es",
+          "Decreto 31/2017 de Castilla y León"
+        ]
+      }
+    }
+  ]
+}

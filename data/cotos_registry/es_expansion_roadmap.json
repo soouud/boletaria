@@ -1,0 +1,681 @@
+{
+  "schema_version": "1.0.0",
+  "registry_type": "expansion_roadmap",
+  "country_code": "ES",
+  "updated_at": "2026-12-12",
+  "verified_at": "2026-12-12",
+  "prioritization_criteria": [
+    "Volumen real de recolectores y permisos emitidos por temporada (demanda verificada).",
+    "Afinidad ecológica con las 4 especies objetivo de Boletaria (Boletus edulis, B. pinophilus, B. aereus, B. reticulatus).",
+    "Madurez digital del ente gestor (portal unificado, viabilidad de convenio B2B o API en Fase 2/3).",
+    "Proximidad geográfica y sinergia de viaje de fin de semana desde Madrid y grandes áreas metropolitanas."
+  ],
+  "regions": [
+    {
+      "region_code": "ES-CL",
+      "ccaa": "Castilla y León",
+      "provinces": ["Soria", "Segovia", "Ávila", "Burgos", "León", "Zamora", "Salamanca", "Palencia", "Valladolid"],
+      "priority_tier": 1,
+      "priority_rank": 1,
+      "target_wave": "ola_1_corto_plazo",
+      "mycological_potential": "Epicentro micológico de España: Pinares de Urbión (Soria-Burgos), Sierra de Guadarrama segoviana, Gredos (Ávila), Sanabria (Zamora), Sierra de Francia (Salamanca) y Montaña Leonesa/Palentina. Más de 80.000-100.000 permisos anuales agregados entre Micocyl y Montes de Soria.",
+      "target_boletus_species": ["Boletus edulis", "Boletus pinophilus", "Boletus aereus", "Boletus reticulatus"],
+      "regulatory_model": "red_autonomica_unificada",
+      "primary_statute": "Decreto 31/2017, de 5 de octubre, por el que se regula el Recurso Micológico Silvestre en Castilla y León",
+      "default_free_quota_kg": 3.0,
+      "special_restrictions": [
+        "En montes acotados (la gran mayoría de zonas productivas) es obligatorio permiso nominativo.",
+        "Tallas mínimas obligatorias por especie y prohibición de recolección nocturna.",
+        "Montes de Valsaín (Segovia) y Parque Micológico Montes de Soria usan portales propios distintos de Micocyl."
+      ],
+      "managing_entities": [
+        "Fundación Cesefor (Red Micocyl)",
+        "Asociación Parque Micológico Montes de Soria",
+        "OAPN — Centro Montes de Valsaín",
+        "Junta de Castilla y León (Consejería de Medio Ambiente)"
+      ],
+      "official_portals": [
+        {
+          "label": "Red Micocyl (portal oficial de permisos y visor)",
+          "url": "https://www.micocyl.es",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        },
+        {
+          "label": "Asociación Montes de Soria (PMSO-50.001)",
+          "url": "https://asociacionmontesdesoria.com",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        },
+        {
+          "label": "Portal institucional Micología CyL",
+          "url": "https://www.micologiacyl.es",
+          "url_type": "regional_regulation",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "representative_cotos": [
+        {
+          "name": "Parque Micológico Montes de Soria",
+          "official_code": "PMSO-50.001",
+          "province": "Soria",
+          "portal_url": "https://asociacionmontesdesoria.com",
+          "fee_summary": "10 EUR/2 días recreativo foráneo; tarifas bonificadas locales/vinculados",
+          "quota_kg": 5.0,
+          "requires_printed_copy": false
+        },
+        {
+          "name": "Montes de Segovia (El Espinar / Navafría)",
+          "official_code": "SG-50.002 / SG-50.005",
+          "province": "Segovia",
+          "portal_url": "https://www.micocyl.es",
+          "fee_summary": "5 EUR/día · 8 EUR/2 días · 40 EUR/temporada",
+          "quota_kg": 5.0,
+          "requires_printed_copy": false
+        },
+        {
+          "name": "Montes de Ávila (El Tiemblo / Gredos)",
+          "official_code": "AV-50.006 / AV-50.003",
+          "province": "Ávila",
+          "portal_url": "https://www.micocyl.es",
+          "fee_summary": "5 EUR/día · 30 EUR/temporada recreativo",
+          "quota_kg": 5.0,
+          "requires_printed_copy": false
+        }
+      ],
+      "intermediation_readiness": {
+        "score_1_to_5": 5,
+        "recommended_phase": "phase_2_b2b_convenio",
+        "partner_target": "Fundación Cesefor (tecnologias.informacion@cesefor.com) y Asociación Montes de Soria",
+        "notes": "Máxima prioridad nacional: 2 acuerdos B2B (Cesefor + Montes de Soria) cubrirían la mayoría de los pinares de Boletus más demandados de España."
+      },
+      "target_registry_file": "data/cotos_registry/es_castilla_y_leon.json",
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.micocyl.es",
+          "https://asociacionmontesdesoria.com",
+          "Decreto 31/2017 CyL"
+        ]
+      }
+    },
+    {
+      "region_code": "ES-AR",
+      "ccaa": "Aragón",
+      "provinces": ["Huesca", "Teruel", "Zaragoza"],
+      "priority_tier": 1,
+      "priority_rank": 2,
+      "target_wave": "ola_1_corto_plazo",
+      "mycological_potential": "Altísimo potencial de B. edulis y B. pinophilus en Pirineo Aragonés (Jacetania, Sobrarbe, Ribagorza), Sierra de Albarracín / Montes Universales y Moncayo.",
+      "target_boletus_species": ["Boletus edulis", "Boletus pinophilus", "Boletus reticulatus"],
+      "regulatory_model": "parques_y_cotos_regulados",
+      "primary_statute": "Decreto 179/2014, de 4 de noviembre, del Gobierno de Aragón, por el que se regula la recolección y el aprovechamiento de setas silvestres",
+      "default_free_quota_kg": 3.0,
+      "special_restrictions": [
+        "3 kg o 10 litros/persona/día en montes no acotados (episódico).",
+        "Prohibición absoluta en el Parque Nacional de Ordesa y Monte Perdido.",
+        "Control estricto de días de batidas de caza en Pirineo."
+      ],
+      "managing_entities": [
+        "Gobierno de Aragón / Red MicoAragón",
+        "Comunidad de Albarracín (Parque Micológico)",
+        "Comarcas y Ayuntamientos del Pirineo y Moncayo"
+      ],
+      "official_portals": [
+        {
+          "label": "MicoAragón — Plataforma oficial de parques micológicos de Aragón",
+          "url": "https://www.micoaragon.es",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        },
+        {
+          "label": "Parque Micológico de la Comunidad de Albarracín",
+          "url": "https://www.micologiaalbarracin.es",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "representative_cotos": [
+        {
+          "name": "Parque Micológico Comunidad de Albarracín (23 municipios)",
+          "official_code": "PM-ALBARRACIN",
+          "province": "Teruel",
+          "portal_url": "https://www.micologiaalbarracin.es",
+          "fee_summary": "5 EUR/día · 10 EUR/semana · 60 EUR/año turístico",
+          "quota_kg": 5.0,
+          "requires_printed_copy": false
+        },
+        {
+          "name": "Parques Micológicos Pirineo (Jacetania / Sobrarbe / MicoAragón)",
+          "official_code": "MICOARAGON-HU",
+          "province": "Huesca",
+          "portal_url": "https://www.micoaragon.es",
+          "fee_summary": "5-10 EUR/día · ~25 EUR/semana · ~50 EUR/año",
+          "quota_kg": 12.0,
+          "requires_printed_copy": false
+        }
+      ],
+      "intermediation_readiness": {
+        "score_1_to_5": 4,
+        "recommended_phase": "phase_2_b2b_convenio",
+        "partner_target": "Gestores de MicoAragón y Comunidad de Albarracín",
+        "notes": "Plataformas digitales modernas que emiten PDF por email sin necesidad de impresión obligatoria; excelentes candidatas para acuerdo B2B."
+      },
+      "target_registry_file": "data/cotos_registry/es_aragon.json",
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.micoaragon.es",
+          "https://www.micologiaalbarracin.es",
+          "Decreto 179/2014 de Aragón"
+        ]
+      }
+    },
+    {
+      "region_code": "ES-NC",
+      "ccaa": "Comunidad Foral de Navarra",
+      "provinces": ["Navarra"],
+      "priority_tier": 1,
+      "priority_rank": 3,
+      "target_wave": "ola_1_corto_plazo",
+      "mycological_potential": "Referente histórico en hayedos y robledales atlánticos (Ultzama, Erro-Roncesvalles, Selva de Irati, Basaburua, Quinto Real) con fortísima producción de B. edulis y B. reticulatus.",
+      "target_boletus_species": ["Boletus edulis", "Boletus reticulatus", "Boletus aereus"],
+      "regulatory_model": "parques_y_cotos_regulados",
+      "primary_statute": "Normativa foral de aprovechamientos forestales de Navarra y ordenanzas de parques micológicos",
+      "default_free_quota_kg": null,
+      "special_restrictions": [
+        "IMPORTANTE: Ultzama y Erro-Roncesvalles exigen llevar el permiso IMPRESO EN PAPEL (no es válido solo en pantalla móvil).",
+        "Cupos diarios limitados de vehículos/pases que se agotan en fines de semana pico.",
+        "Restricciones por palomeras y caza otoñal en Pirineo navarro."
+      ],
+      "managing_entities": [
+        "Parque Micológico de Ultzama",
+        "Parque Micológico Erro-Roncesvalles",
+        "Junta General del Valle de Aezkoa",
+        "Junta General del Valle de Salazar"
+      ],
+      "official_portals": [
+        {
+          "label": "Parque Micológico de Ultzama",
+          "url": "https://www.parquemicologicoultzama.com",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        },
+        {
+          "label": "Parque Micológico Erro-Roncesvalles",
+          "url": "https://www.parquemicologicoerro.com",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "representative_cotos": [
+        {
+          "name": "Parque Micológico de Ultzama",
+          "official_code": "PM-ULTZAMA",
+          "province": "Navarra",
+          "portal_url": "https://www.parquemicologicoultzama.com",
+          "fee_summary": "7 EUR/día · 12 EUR/fin de semana · 85 EUR/anual",
+          "quota_kg": 8.0,
+          "requires_printed_copy": true
+        },
+        {
+          "name": "Parque Micológico Erro-Roncesvalles",
+          "official_code": "PM-ERRO",
+          "province": "Navarra",
+          "portal_url": "https://www.parquemicologicoerro.com",
+          "fee_summary": "5 EUR/día pase general",
+          "quota_kg": 8.0,
+          "requires_printed_copy": true
+        }
+      ],
+      "intermediation_readiness": {
+        "score_1_to_5": 3,
+        "recommended_phase": "phase_2_b2b_convenio",
+        "partner_target": "Parques Micológicos de Ultzama y Erro-Roncesvalles",
+        "notes": "Cuentan con venta online propia pero el requisito de impresión en papel y los aforos diarios estrictos obligan a coordinación estrecha."
+      },
+      "target_registry_file": "data/cotos_registry/es_navarra.json",
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.parquemicologicoultzama.com",
+          "https://www.parquemicologicoerro.com"
+        ]
+      }
+    },
+    {
+      "region_code": "ES-RI",
+      "ccaa": "La Rioja",
+      "provinces": ["La Rioja"],
+      "priority_tier": 1,
+      "priority_rank": 4,
+      "target_wave": "ola_1_corto_plazo",
+      "mycological_potential": "Sistema Ibérico Riojano (Sierra Cebollera, Ezcaray/Demanda, Cameros, Moncalvillo): hayedos, pinares de pino silvestre y rebollares de altísima densidad de B. edulis.",
+      "target_boletus_species": ["Boletus edulis", "Boletus pinophilus", "Boletus reticulatus"],
+      "regulatory_model": "acotados_locales_con_decreto_marco",
+      "primary_statute": "Decreto 1/2015, de 16 de enero, por el que se regula la recolección de setas silvestres en La Rioja",
+      "default_free_quota_kg": 3.0,
+      "special_restrictions": [
+        "Prohibición autonómica de recolectar LUNES Y MARTES (salvo festivos) en montes no acotados y según regulación de acotados.",
+        "Máximo 3 kg/día en montes libres; 5-6 kg/día con permiso en acotados."
+      ],
+      "managing_entities": [
+        "Gobierno de La Rioja (Dirección General de Medio Natural)",
+        "Ayuntamiento de Villoslada de Cameros / Sierra Cebollera (MicoCebollera)",
+        "Ayuntamientos de Ezcaray, Lumbreras y Cameros"
+      ],
+      "official_portals": [
+        {
+          "label": "MicoCebollera (permisos online Sierra de Cebollera / Villoslada)",
+          "url": "https://www.micocebollera.com",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        },
+        {
+          "label": "Gobierno de La Rioja — Normativa micológica",
+          "url": "https://www.larioja.org",
+          "url_type": "regional_regulation",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "representative_cotos": [
+        {
+          "name": "Acotado Sierra de Cebollera / Villoslada de Cameros",
+          "official_code": "LR-CEBOLLERA",
+          "province": "La Rioja",
+          "portal_url": "https://www.micocebollera.com",
+          "fee_summary": "5-12 EUR/día según modalidad (pago tarjeta/PayPal)",
+          "quota_kg": 5.0,
+          "requires_printed_copy": false
+        }
+      ],
+      "intermediation_readiness": {
+        "score_1_to_5": 3,
+        "recommended_phase": "phase_2_b2b_convenio",
+        "partner_target": "MicoCebollera y cotos de Ezcaray / Cameros",
+        "notes": "Plataformas locales fragmentadas pero con alta disposición a digitalización turística."
+      },
+      "target_registry_file": "data/cotos_registry/es_la_rioja.json",
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.micocebollera.com",
+          "https://www.larioja.org",
+          "Decreto 1/2015 de La Rioja"
+        ]
+      }
+    },
+    {
+      "region_code": "ES-PV",
+      "ccaa": "País Vasco",
+      "provinces": ["Álava", "Gipuzkoa", "Bizkaia"],
+      "priority_tier": 2,
+      "priority_rank": 5,
+      "target_wave": "ola_2_medio_plazo",
+      "mycological_potential": "Cultura setera intensísima (onddoak). Hayedos y robledales de Gorbeia, Izki, Urkiola, Aizkorri-Aratz y Aralar.",
+      "target_boletus_species": ["Boletus edulis", "Boletus reticulatus", "Boletus aereus", "Boletus pinophilus"],
+      "regulatory_model": "descentralizado_foral_y_municipal",
+      "primary_statute": "Normas Forales de Montes de Álava, Gipuzkoa y Bizkaia + Ordenanzas de Parques Micológicos",
+      "default_free_quota_kg": 2.0,
+      "special_restrictions": [
+        "En montes públicos no acotados de Álava el límite práctico general es de 2 kg/persona/día.",
+        "Parque Micológico de Gorbeialdea (Zuia, Zigoitia, Urkabustaiz) exige permiso obligatorio online."
+      ],
+      "managing_entities": [
+        "Parque Micológico de Gorbeialdea",
+        "Diputación Foral de Álava (araba.eus)",
+        "Diputación Foral de Gipuzkoa",
+        "Diputación Foral de Bizkaia"
+      ],
+      "official_portals": [
+        {
+          "label": "Parque Micológico de Gorbeialdea",
+          "url": "https://www.gorbeiamikologia.eus",
+          "url_type": "permit_checkout",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        },
+        {
+          "label": "Diputación Foral de Álava — Medio Ambiente",
+          "url": "https://www.araba.eus",
+          "url_type": "regional_regulation",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "representative_cotos": [
+        {
+          "name": "Parque Micológico de Gorbeialdea (Zuia, Zigoitia, Urkabustaiz)",
+          "official_code": "PM-GORBEIALDEA",
+          "province": "Álava",
+          "portal_url": "https://www.gorbeiamikologia.eus",
+          "fee_summary": "10 EUR/día · 15 EUR/semana · 50 EUR/temporada",
+          "quota_kg": 5.0,
+          "requires_printed_copy": false
+        }
+      ],
+      "intermediation_readiness": {
+        "score_1_to_5": 3,
+        "recommended_phase": "phase_2_b2b_convenio",
+        "partner_target": "Parque Micológico de Gorbeialdea y entidades forales",
+        "notes": "Excelente plataforma en Gorbeialdea; resto del territorio descentralizado por Diputación Foral y juntas administrativas."
+      },
+      "target_registry_file": "data/cotos_registry/es_pais_vasco.json",
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.gorbeiamikologia.eus",
+          "https://www.araba.eus"
+        ]
+      }
+    },
+    {
+      "region_code": "ES-CT",
+      "ccaa": "Cataluña",
+      "provinces": ["Lleida", "Girona", "Barcelona", "Tarragona"],
+      "priority_tier": 2,
+      "priority_rank": 6,
+      "target_wave": "ola_2_medio_plazo",
+      "mycological_potential": "Enorme mercado de 'boletaires' (ceps = Boletus edulis/aereus) en Pirineo de Lleida (Val d'Aran, Pallars, Alt Urgell), Berguedà, Ripollès, Montseny y Prades.",
+      "target_boletus_species": ["Boletus edulis", "Boletus aereus", "Boletus pinophilus", "Boletus reticulatus"],
+      "regulatory_model": "propiedad_privada_predominante_sin_red_unica",
+      "primary_statute": "Llei 6/1988 Forestal de Catalunya (propiedad del titular del terreno; sin carnet autonómico obligatorio tras finalizar el piloto de Poblet en 2018)",
+      "default_free_quota_kg": null,
+      "special_restrictions": [
+        "Más del 75% de la superficie forestal catalana es privada: el propietario puede restringir o señalizar prohibición.",
+        "Prohibición absoluta en el Parque Nacional d'Aigüestortes i Estany de Sant Maurici.",
+        "El plan piloto del PNIN de Poblet finalizó en 2018 (actualmente sin carnet autonómico obligatorio, pero consultar avisos locales)."
+      ],
+      "managing_entities": [
+        "Generalitat de Catalunya (Departament d'Acció Climàtica / Gencat)",
+        "Conselh Generau d'Aran y ayuntamientos pirenaicos",
+        "Asociaciones de propietarios forestales"
+      ],
+      "official_portals": [
+        {
+          "label": "Generalitat de Catalunya — Medi Ambient / Bolets",
+          "url": "https://mediambient.gencat.cat",
+          "url_type": "regional_regulation",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "representative_cotos": [
+        {
+          "name": "PNIN de Poblet (referencia histórica — piloto finalizado)",
+          "official_code": "PNIN-POBLET",
+          "province": "Tarragona",
+          "portal_url": "https://mediambient.gencat.cat",
+          "fee_summary": "0 EUR (sin carnet obligatorio vigente desde fin de piloto 2018; verificar normas locales)",
+          "quota_kg": null,
+          "requires_printed_copy": false
+        }
+      ],
+      "intermediation_readiness": {
+        "score_1_to_5": 1,
+        "recommended_phase": "phase_1_link_only",
+        "partner_target": "Ayuntamientos pirenaicos con tasas de aparcamiento/acceso local y reservas municipales",
+        "notes": "No hay licencia autonómica que intermediar; el valor de Boletaria en Cataluña es geovallas de espacios protegidos (Aigüestortes, reservas) y avisos de cotos/tasas locales."
+      },
+      "target_registry_file": "data/cotos_registry/es_cataluna.json",
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://mediambient.gencat.cat",
+          "Llei 6/1988 Forestal de Catalunya"
+        ]
+      }
+    },
+    {
+      "region_code": "ES-GA",
+      "ccaa": "Galicia",
+      "provinces": ["Lugo", "Ourense", "A Coruña", "Pontevedra"],
+      "priority_tier": 2,
+      "priority_rank": 7,
+      "target_wave": "ola_2_medio_plazo",
+      "mycological_potential": "Castañares, carballeiras y pinares húmedos de Os Ancares, O Courel, Macizo Central Ourensán y Ribeira Sacra: gran potencial de B. edulis, B. reticulatus y B. aereus.",
+      "target_boletus_species": ["Boletus edulis", "Boletus reticulatus", "Boletus aereus", "Boletus pinophilus"],
+      "regulatory_model": "propiedad_privada_predominante_sin_red_unica",
+      "primary_statute": "Decreto 73/2020, de 24 de abril, por el que se regulan los aprovechamientos madereros y leñosos, de corcho, de pastos, micológicos y de resinas en montes o terrenos forestales de gestión privada en Galicia",
+      "default_free_quota_kg": 2.0,
+      "special_restrictions": [
+        "Autoconsumo generalmente limitado a 2 kg/persona/día; cantidades mayores o comerciales requieren autorización del propietario/comunidad de montes.",
+        "Gran peso de Montes Veciñais en Man Común (MVMC), que pueden acotar y prohibir recolección externa mediante señalización."
+      ],
+      "managing_entities": [
+        "Xunta de Galicia (Consellería do Medio Rural)",
+        "Comunidades de Montes Veciñais en Man Común (MVMC)"
+      ],
+      "official_portals": [
+        {
+          "label": "Xunta de Galicia — Consellería do Medio Rural (aproveitamentos micolóxicos)",
+          "url": "https://mediorural.xunta.gal",
+          "url_type": "regional_regulation",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "representative_cotos": [
+        {
+          "name": "Montes Veciñais acotados (O Courel / Ancares / Manzaneda)",
+          "official_code": null,
+          "province": "Lugo / Ourense",
+          "portal_url": "https://mediorural.xunta.gal",
+          "fee_summary": "Variable según Comunidad de Montes Veciñais; 0 EUR en montes sin prohibición (hasta 2 kg/día)",
+          "quota_kg": 2.0,
+          "requires_printed_copy": false
+        }
+      ],
+      "intermediation_readiness": {
+        "score_1_to_5": 2,
+        "recommended_phase": "phase_1_link_only",
+        "partner_target": "Federacións de Comunidades de Montes Veciñais (MVMC) interesadas en digitalizar permisos",
+        "notes": "Muy fragmentado por comunidades de montes; enlace normativo en Fase 1 y oportunidad B2B futura con MVMC."
+      },
+      "target_registry_file": "data/cotos_registry/es_galicia.json",
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "Decreto 73/2020 de Galicia",
+          "https://mediorural.xunta.gal"
+        ]
+      }
+    },
+    {
+      "region_code": "ES-EX",
+      "ccaa": "Extremadura",
+      "provinces": ["Cáceres", "Badajoz"],
+      "priority_tier": 2,
+      "priority_rank": 8,
+      "target_wave": "ola_2_medio_plazo",
+      "mycological_potential": "Paraíso ibérico del Boletus aereus y B. reticulatus en castañares, robledales y alcornocales/jarales del Valle del Jerte, La Vera, Valle del Ambroz, Sierra de Gata, Las Hurdes y Villuercas.",
+      "target_boletus_species": ["Boletus aereus", "Boletus reticulatus", "Boletus edulis"],
+      "regulatory_model": "libre_con_cupo_provincial_o_autonomico",
+      "primary_statute": "Ley Agraria de Extremadura y ordenanzas locales de Montes de Utilidad Pública (sin decreto único de coto autonómico)",
+      "default_free_quota_kg": 7.0,
+      "special_restrictions": [
+        "Alta proporción de dehesas y fincas privadas: prohibido entrar sin autorización del propietario.",
+        "Algunos ayuntamientos y proyectos de regulación en MUP aplican cupos recreativos orientativos en torno a 7 kg/día o permisos municipales locales."
+      ],
+      "managing_entities": [
+        "Junta de Extremadura (Consejería de Gestión Forestal y Mundo Rural)",
+        "Ayuntamientos de Valle del Jerte, La Vera, Ambroz y Sierra de Gata"
+      ],
+      "official_portals": [
+        {
+          "label": "Junta de Extremadura — Información forestal y medio natural",
+          "url": "https://www.juntaex.es",
+          "url_type": "regional_regulation",
+          "confidence": "media",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "representative_cotos": [
+        {
+          "name": "Montes de Utilidad Pública Norte de Cáceres (Ambroz / Jerte / La Vera / Gata)",
+          "official_code": null,
+          "province": "Cáceres",
+          "portal_url": "https://www.juntaex.es",
+          "fee_summary": "0 EUR en MUP no acotados; consultar ordenanza local en municipios regulados",
+          "quota_kg": 7.0,
+          "requires_printed_copy": false
+        }
+      ],
+      "intermediation_readiness": {
+        "score_1_to_5": 2,
+        "recommended_phase": "phase_1_link_only",
+        "partner_target": "Mancomunidades del norte de Cáceres (Ambroz, Jerte, Vera, Gata)",
+        "notes": "Sin pasarela autonómica única; altísima afinidad con usuarios de Madrid (viaje de 2-3h para B. aereus)."
+      },
+      "target_registry_file": "data/cotos_registry/es_extremadura.json",
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "media",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.juntaex.es",
+          "Ley 43/2003 de Montes"
+        ]
+      }
+    },
+    {
+      "region_code": "ES-AN",
+      "ccaa": "Andalucía",
+      "provinces": ["Huelva", "Cádiz", "Málaga", "Córdoba", "Jaén", "Granada", "Sevilla", "Almería"],
+      "priority_tier": 3,
+      "priority_rank": 9,
+      "target_wave": "ola_3_consolidacion",
+      "mycological_potential": "Castañares y alcornocales de Sierra de Aracena (Huelva), Los Alcornocales (Cádiz), Serranía de Ronda (Málaga), Sierra Morena y Cazorla: gran temporada tardía (noviembre-diciembre) de Boletus aereus.",
+      "target_boletus_species": ["Boletus aereus", "Boletus edulis", "Boletus reticulatus"],
+      "regulatory_model": "libre_con_cupo_provincial_o_autonomico",
+      "primary_statute": "Ley 3/2026 de Montes de Andalucía y resoluciones provinciales de recolección de setas en montes públicos",
+      "default_free_quota_kg": 5.0,
+      "special_restrictions": [
+        "Cupos de autoconsumo en montes públicos no adjudicados varían por provincia: habitualmente 3 kg/día en Málaga y 5 kg/día en Almería, Córdoba, Jaén y Granada.",
+        "En fincas privadas (muy extensas en Aracena y Alcornocales) es obligatoria autorización expresa del titular.",
+        "Prohibida recolección nocturna y rastrillos."
+      ],
+      "managing_entities": [
+        "Junta de Andalucía (Consejería de Sostenibilidad y Medio Ambiente)",
+        "Delegaciones Territoriales provinciales y Ayuntamientos titulares de montes"
+      ],
+      "official_portals": [
+        {
+          "label": "Junta de Andalucía — Portal Ambiental (Recolección de setas)",
+          "url": "https://www.juntadeandalucia.es/medioambiente/portal/home",
+          "url_type": "regional_regulation",
+          "confidence": "alta",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "representative_cotos": [
+        {
+          "name": "Montes Públicos de Sierra de Aracena, Alcornocales, Ronda y Cazorla",
+          "official_code": null,
+          "province": "Huelva / Cádiz / Málaga / Jaén",
+          "portal_url": "https://www.juntadeandalucia.es/medioambiente/portal/home",
+          "fee_summary": "0 EUR autoconsumo en montes públicos libres (salvo montes adjudicados con permiso propio)",
+          "quota_kg": 5.0,
+          "requires_printed_copy": false
+        }
+      ],
+      "intermediation_readiness": {
+        "score_1_to_5": 1,
+        "recommended_phase": "phase_1_link_only",
+        "partner_target": "Ayuntamientos de Aracena y Serranía de Ronda con montes adjudicados",
+        "notes": "Predominio de autoconsumo gratuito en monte público y fincas privadas; no hay plataforma unificada de venta de permisos."
+      },
+      "target_registry_file": "data/cotos_registry/es_andalucia.json",
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "alta",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "Ley 3/2026 de Montes de Andalucía",
+          "https://www.juntadeandalucia.es"
+        ]
+      }
+    },
+    {
+      "region_code": "ES-AS",
+      "ccaa": "Principado de Asturias",
+      "provinces": ["Asturias"],
+      "priority_tier": 3,
+      "priority_rank": 10,
+      "target_wave": "ola_3_consolidacion",
+      "mycological_potential": "Hayedos, robledales y castañares cantábricos de Somiedo, Fuentes del Narcea (Muniellos: prohibido), Redes, Ponga y Picos de Europa: gran potencial de B. edulis y B. reticulatus en verano tardío y otoño.",
+      "target_boletus_species": ["Boletus edulis", "Boletus reticulatus", "Boletus pinophilus"],
+      "regulatory_model": "descentralizado_foral_y_municipal",
+      "primary_statute": "Ley 3/2004 de Montes y Ordenación Forestal del Principado de Asturias + PRUG de Parques Naturales y ordenanzas de concejos",
+      "default_free_quota_kg": null,
+      "special_restrictions": [
+        "No existe cupo autonómico único ni licencia regional unificada.",
+        "Prohibición absoluta en Reserva Natural Integral de Muniellos y zonas de reserva de Parques Naturales / Picos de Europa.",
+        "Normativa sujeta a cada concejo y espacio natural protegido."
+      ],
+      "managing_entities": [
+        "Gobierno del Principado de Asturias (Consejería de Medio Rural y Política Agraria)",
+        "Ayuntamientos / Concejos asturianos"
+      ],
+      "official_portals": [
+        {
+          "label": "Gobierno del Principado de Asturias — Medio Rural y Espacios Naturales",
+          "url": "https://www.asturias.es",
+          "url_type": "regional_regulation",
+          "confidence": "media",
+          "verified_at": "2026-12-12"
+        }
+      ],
+      "representative_cotos": [
+        {
+          "name": "Concejos de Cordillera Cantábrica (Somiedo, Cangas del Narcea, Caso, Ponga)",
+          "official_code": null,
+          "province": "Asturias",
+          "portal_url": "https://www.asturias.es",
+          "fee_summary": "Sin tasa autonómica única; verificar ordenanza del concejo y PRUG del Parque Natural",
+          "quota_kg": null,
+          "requires_printed_copy": false
+        }
+      ],
+      "intermediation_readiness": {
+        "score_1_to_5": 1,
+        "recommended_phase": "phase_1_link_only",
+        "partner_target": "Concejos piloto del suroccidente asturiano",
+        "notes": "Fase 1 centrada en geovallas de espacios protegidos (Muniellos, Picos de Europa, Somiedo) y normativa por concejo."
+      },
+      "target_registry_file": "data/cotos_registry/es_asturias.json",
+      "verification": {
+        "verified_at": "2026-12-12",
+        "confidence": "media",
+        "next_review_before": "2027-09-01",
+        "sources": [
+          "https://www.asturias.es",
+          "Ley 3/2004 de Montes del Principado de Asturias"
+        ]
+      }
+    }
+  ]
+}
