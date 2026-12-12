@@ -141,8 +141,11 @@ const initZone = initUrlParams.get("zone");
 const initSpecies = initUrlParams.get("species");
 const initDate = initUrlParams.get("date");
 const initScenario = initUrlParams.get("scenario");
+const initLive = initUrlParams.get("live");
 const initLon = parseFloat(initUrlParams.get("lon"));
 const initLat = parseFloat(initUrlParams.get("lat"));
+const initZoom = parseFloat(initUrlParams.get("zoom"));
+const initFocus = initUrlParams.get("focus") === "1";
 const hasInitCoords = Number.isFinite(initLon) && Number.isFinite(initLat);
 
 if (initZone && CAMERA_PRESETS[initZone]) {
@@ -156,6 +159,11 @@ if (initScenario) {
   const scEl = document.getElementById("scenario");
   if (scEl && Array.from(scEl.options).some((opt) => opt.value === initScenario)) {
     scEl.value = initScenario;
+  }
+} else if (initLive === "1") {
+  const scEl = document.getElementById("scenario");
+  if (scEl && Array.from(scEl.options).some((opt) => opt.value === "live")) {
+    scEl.value = "live";
   }
 }
 if (initSpecies && DEFAULT_SPECIES_INFO[initSpecies]) {
@@ -232,7 +240,7 @@ const initMapPreset = (initZone && CAMERA_PRESETS[initZone]) ? CAMERA_PRESETS[in
 const map = new maplibregl.Map({
   container: "map",
   center: hasInitCoords ? [initLon, initLat] : (initMapPreset ? initMapPreset.center : CENTER),
-  zoom: hasInitCoords ? 13.2 : (initMapPreset ? initMapPreset.zoom : 11.4),
+  zoom: hasInitCoords ? (Number.isFinite(initZoom) ? initZoom : 13.8) : (initMapPreset ? initMapPreset.zoom : 11.4),
   minZoom: 8.6,
   maxBounds: STUDY_MAX_BOUNDS,
   pitch: initMapPreset ? initMapPreset.pitch : 56,
@@ -1700,9 +1708,16 @@ map.on("load", () => {
 
   if (hasInitCoords) {
     selectedCoords = [initLon, initLat];
+    if (initFocus && mapShellEl) {
+      mapShellEl.classList.remove("inspector-collapsed");
+      if (window.innerWidth <= 768) mapShellEl.classList.add("panel-collapsed");
+    }
     refreshSummary();
     refreshImprovingSectors();
     inspectCoords(initLon, initLat);
+    if (initFocus) {
+      showNotice(`Ubicación recomendada por Recolector+ cargada (${initLat.toFixed(4)}° N, ${initLon.toFixed(4)}° E).`, true);
+    }
   } else if (initZone && CAMERA_PRESETS[initZone]) {
     const c = CAMERA_PRESETS[initZone].center;
     selectedCoords = [c[0], c[1]];
@@ -2880,7 +2895,47 @@ function closeRecolectorDrawer() {
   if (backdrop) backdrop.classList.remove("open");
 }
 
-function appendRecMessage(role, html) {
+const REC_THREAD_STORAGE_KEY = "boletaria_recolector_thread_v1";
+
+function loadSharedRecThread() {
+  try {
+    const raw = localStorage.getItem(REC_THREAD_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (_) {
+    return [];
+  }
+}
+
+function saveSharedRecThread(items) {
+  try {
+    localStorage.setItem(REC_THREAD_STORAGE_KEY, JSON.stringify(items.slice(-40)));
+  } catch (_) {}
+}
+
+function pushSharedRecMessage(role, html) {
+  const items = loadSharedRecThread();
+  items.push({ role, html, ts: Date.now() });
+  saveSharedRecThread(items);
+}
+
+function hydrateStudioRecThread() {
+  const box = document.getElementById("recMessages");
+  if (!box) return;
+  const items = loadSharedRecThread();
+  if (items.length === 0) return;
+  box.innerHTML = "";
+  for (const it of items) {
+    const div = document.createElement("div");
+    div.className = `rec-msg ${it.role === "user" ? "user" : "assistant"}`;
+    div.innerHTML = it.html || "";
+    bindRecSectorButtons(div);
+    box.appendChild(div);
+  }
+  box.scrollTop = box.scrollHeight;
+}
+
+function appendRecMessage(role, html, persist = true) {
   const box = document.getElementById("recMessages");
   if (!box) return null;
   const div = document.createElement("div");
@@ -2888,30 +2943,75 @@ function appendRecMessage(role, html) {
   div.innerHTML = html;
   box.appendChild(div);
   box.scrollTop = box.scrollHeight;
+  if (persist) pushSharedRecMessage(role, html);
   return div;
 }
 
 function bindRecSectorButtons(container) {
   if (!container) return;
-  container.querySelectorAll(".rec-sector-go").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const lon = parseFloat(btn.dataset.lon);
-      const lat = parseFloat(btn.dataset.lat);
+  container.querySelectorAll(".rec-sector-go, .rec-spot-cta, .rec-alt-link").forEach((el) => {
+    el.addEventListener("click", (ev) => {
+      let lon = parseFloat(el.dataset.lon);
+      let lat = parseFloat(el.dataset.lat);
+      let targetZone = el.dataset.zone || "";
+      if ((!Number.isFinite(lon) || !Number.isFinite(lat)) && el.getAttribute("href")) {
+        try {
+          const u = new URL(el.getAttribute("href"), window.location.origin);
+          lon = parseFloat(u.searchParams.get("lon"));
+          lat = parseFloat(u.searchParams.get("lat"));
+          targetZone = targetZone || (u.searchParams.get("zone") || "");
+        } catch (_) {}
+      }
       if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
+      ev.preventDefault();
+      if (targetZone && CAMERA_PRESETS[targetZone]) {
+        const zEl = document.getElementById("zoneSelect");
+        if (zEl && zEl.value !== targetZone) {
+          zEl.value = targetZone;
+          document.querySelectorAll(".preset-btn").forEach((b) => {
+            b.classList.toggle("active", b.dataset.preset === targetZone);
+          });
+          if (typeof updateOverlay === "function") updateOverlay();
+          refreshSummary();
+          refreshImprovingSectors();
+        }
+      }
       if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
         mapShellEl.classList.remove("inspector-collapsed");
       }
-      map.flyTo({ center: [lon, lat], zoom: 13.3, pitch: is3D ? 58 : 0, duration: 950 });
+      if (window.innerWidth <= 768) {
+        closeRecolectorDrawer();
+        if (mapShellEl) mapShellEl.classList.add("panel-collapsed");
+      }
+      map.flyTo({ center: [lon, lat], zoom: 14.2, pitch: is3D ? 58 : 0, duration: 950 });
       if (isUserSignedIn) inspectCoords(lon, lat);
-      showNotice(`Volando al sector recomendado (${lat.toFixed(4)}, ${lon.toFixed(4)}).`, true);
+      showNotice(`Volando al punto recomendado (${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E).`, true);
     });
   });
 }
 
-function renderSectorButtonsHtml(sectors) {
+function renderSectorButtonsHtml(sectors, recommendedSpot = null, mapActions = null) {
+  const actions = Array.isArray(mapActions) && mapActions.length > 0 ? mapActions : null;
+  const primary = recommendedSpot || (actions ? actions[0] : null);
+  if (primary && primary.studio_url) {
+    const alts = (actions || []).slice(1, 3).map((a) => (
+      `<a class="rec-alt-link" href="${escapeRecHtml(a.studio_url)}" data-zone="${escapeRecHtml(a.zone_id || "")}" data-lon="${a.lon}" data-lat="${a.lat}" target="boletaria_studio">` +
+      `Opción #${a.rank}: ${escapeRecHtml(a.zone_name || "")} (${a.elev_m} m · ${Number(a.suitability_pct || 0).toFixed(0)}%) &#8599;</a>`
+    )).join("");
+    const hostTxt = primary.host_label ? ` · ${escapeRecHtml(primary.host_label)}` : "";
+    return `
+      <div class="rec-spot-card">
+        <span class="rec-spot-kicker">Punto recomendado en Studio 3D</span>
+        <span class="rec-spot-title">${escapeRecHtml(primary.zone_name || "")} · ${primary.elev_m} m (${Number(primary.suitability_pct || 0).toFixed(0)}%)</span>
+        <span class="rec-spot-meta">${Number(primary.lat).toFixed(4)}° N, ${Number(primary.lon).toFixed(4)}° E${hostTxt}</span>
+        <a class="rec-spot-cta" href="${escapeRecHtml(primary.studio_url)}" data-zone="${escapeRecHtml(primary.zone_id || "")}" data-lon="${primary.lon}" data-lat="${primary.lat}" target="boletaria_studio">Abrir punto en Studio 3D &#8599;</a>
+      </div>
+      ${alts ? `<div class="rec-alt-links">${alts}</div>` : ""}
+    `;
+  }
   if (!Array.isArray(sectors) || sectors.length === 0) return "";
   const btns = sectors.slice(0, 3).map((s, idx) => (
-    `<button type="button" class="rec-sector-go" data-lon="${s.lon}" data-lat="${s.lat}">` +
+    `<button type="button" class="rec-sector-go" data-zone="${escapeRecHtml(s.zone_id || "")}" data-lon="${s.lon}" data-lat="${s.lat}">` +
     `Ir a Sector #${idx + 1} (${Math.round(Number(s.elev_m) || 0)} m · ${Number(s.point_suitability_pct || s.mean_suitability_pct || 0).toFixed(0)}%)` +
     `</button>`
   )).join("");
@@ -2927,8 +3027,8 @@ async function requestRecolectorDailyBrief(opts = {}) {
     ctx.zone = st.zone;
     ctx.zoneLabel = REC_ZONE_LABELS[st.zone] || st.zone;
   }
-  appendRecMessage("user", `Informe diario Recolector+ · ${escapeRecHtml(ctx.zoneLabel)} (${escapeRecHtml(ctx.date)})`);
-  const loader = appendRecMessage("assistant", "Calculando informe diario con datos reales de <strong>Boletáculo&reg;</strong>...");
+  appendRecMessage("user", `Informe diario Recolector+ · ${escapeRecHtml(ctx.zoneLabel)} (${escapeRecHtml(ctx.date)})`, true);
+  const loader = appendRecMessage("assistant", "Calculando informe diario con datos reales de <strong>Boletáculo&reg;</strong>...", false);
   recolectorBusy = true;
   try {
     const resp = await fetch("/api/recolector/daily-brief", {
@@ -2971,7 +3071,7 @@ async function requestRecolectorDailyBrief(opts = {}) {
       <div class="rec-sec-block"><strong>Ventana +7d:</strong> ${escapeRecHtml(sec.ventana_dias || "")}</div>
       <div class="rec-sec-block"><strong>Normativa:</strong> ${escapeRecHtml(sec.normativa_cotos || "")}</div>
       <div class="rec-sec-block"><strong>Estrategia:</strong> ${escapeRecHtml(sec.estrategia_campo || "")}</div>
-      ${renderSectorButtonsHtml(data.top_sectors)}
+      ${renderSectorButtonsHtml(data.top_sectors, data.recommended_spot, data.map_actions)}
       <div class="rec-meta-tags">
         <span class="rec-meta-tag">${escapeRecHtml(cacheTag)}</span>
         <span class="rec-meta-tag">${escapeRecHtml(data.species_name || "")}</span>
@@ -2981,6 +3081,7 @@ async function requestRecolectorDailyBrief(opts = {}) {
     if (loader) {
       loader.innerHTML = cardHtml;
       bindRecSectorButtons(loader);
+      pushSharedRecMessage("assistant", cardHtml);
     }
   } catch (_) {
     if (loader) {
@@ -2999,8 +3100,8 @@ async function sendRecolectorChat(message, presetId = null) {
   if (!cleanMsg && !presetId) return;
   openRecolectorDrawer();
   const ctx = getRecolectorTargetContext();
-  appendRecMessage("user", escapeRecHtml(cleanMsg || presetId));
-  const loader = appendRecMessage("assistant", "Consultando contexto real de <strong>Boletáculo&reg;</strong>...");
+  appendRecMessage("user", escapeRecHtml(cleanMsg || presetId), true);
+  const loader = appendRecMessage("assistant", "Consultando contexto real de <strong>Boletáculo&reg;</strong>...", false);
   recolectorBusy = true;
   const sendBtn = document.getElementById("recSendBtn");
   if (sendBtn) sendBtn.disabled = true;
@@ -3011,7 +3112,7 @@ async function sendRecolectorChat(message, presetId = null) {
       body: JSON.stringify({
         message: cleanMsg,
         preset: presetId,
-        zone: ctx.zone,
+        zone: presetId === "best_location" ? null : ctx.zone,
         date: ctx.date,
         species: ctx.species,
         scenario: ctx.scenario,
@@ -3028,11 +3129,12 @@ async function sendRecolectorChat(message, presetId = null) {
       }
       return;
     }
+    const cs = data.context_summary || {};
     const html = `
       <div>${formatRecSimpleMd(data.reply || "")}</div>
-      ${renderSectorButtonsHtml(data.top_sectors)}
+      ${renderSectorButtonsHtml(data.top_sectors, data.recommended_spot, data.map_actions)}
       <div class="rec-meta-tags">
-        <span class="rec-meta-tag">${escapeRecHtml(ctx.zoneLabel)} · ${escapeRecHtml(ctx.date)}</span>
+        <span class="rec-meta-tag">${escapeRecHtml(cs.zone_name || ctx.zoneLabel)} · ${escapeRecHtml(cs.date || ctx.date)}</span>
         <span class="rec-meta-tag">Motor: ${escapeRecHtml(data.provider || "piloto")}</span>
       </div>
       <div class="rec-safety-box">${escapeRecHtml(data.safety_notice || "")}</div>
@@ -3040,6 +3142,7 @@ async function sendRecolectorChat(message, presetId = null) {
     if (loader) {
       loader.innerHTML = html;
       bindRecSectorButtons(loader);
+      pushSharedRecMessage("assistant", html);
     }
   } catch (_) {
     if (loader) {
@@ -3058,8 +3161,8 @@ async function uploadRecolectorPhoto(file) {
   openRecolectorDrawer();
   const ctx = getRecolectorTargetContext();
   const previewUrl = URL.createObjectURL(file);
-  appendRecMessage("user", `Foto subida: ${escapeRecHtml(file.name)}`);
-  const loader = appendRecMessage("assistant", "Analizando foto con <strong>Boletáculo Vision</strong>...");
+  appendRecMessage("user", `Foto subida: ${escapeRecHtml(file.name)}`, true);
+  const loader = appendRecMessage("assistant", "Analizando foto con <strong>Boletáculo Vision</strong>...", false);
   recolectorBusy = true;
   try {
     const fd = new FormData();
@@ -3101,8 +3204,7 @@ async function uploadRecolectorPhoto(file) {
       : "Fiabilidad abierta · 0 cuota chat";
     const safetyCls = data.safety_alert ? "rec-safety-box danger" : "rec-safety-box";
     if (loader) {
-      loader.innerHTML = `
-        <img class="rec-vision-thumb" src="${previewUrl}" alt="Foto analizada por Boletáculo Vision" />
+      const visionHtml = `
         <div style="font-weight:700;font-size:12.5px;color:#f8fafc">Diagnóstico visual orientativo (Top-3 fiabilidad)</div>
         ${rows}
         <div class="rec-sec-block">${escapeRecHtml(data.expert_summary || "")}</div>
@@ -3112,6 +3214,8 @@ async function uploadRecolectorPhoto(file) {
         </div>
         <div class="${safetyCls}">${escapeRecHtml(data.safety_notice || "")}</div>
       `;
+      loader.innerHTML = `<img class="rec-vision-thumb" src="${previewUrl}" alt="Foto analizada por Boletáculo Vision" />` + visionHtml;
+      pushSharedRecMessage("assistant", visionHtml);
     }
   } catch (_) {
     if (loader) {
@@ -3125,7 +3229,25 @@ async function uploadRecolectorPhoto(file) {
   }
 }
 
-document.getElementById("openRecolectorBtn")?.addEventListener("click", openRecolectorDrawer);
+document.getElementById("openRecolectorBtn")?.addEventListener("click", () => {
+  hydrateStudioRecThread();
+  openRecolectorDrawer();
+});
+document.getElementById("openRecolectorTabBtn")?.addEventListener("click", () => {
+  const ctx = getRecolectorTargetContext();
+  const useFav = document.getElementById("recUseFavoriteZone")?.checked ? "1" : "0";
+  const qs = new URLSearchParams({
+    zone: ctx.zone,
+    date: ctx.date,
+    species: ctx.species,
+    scenario: ctx.scenario,
+    favorite: useFav,
+  });
+  window.open(`/recolector?${qs.toString()}`, "boletaria_recolector_tab");
+});
+window.addEventListener("storage", (ev) => {
+  if (ev.key === REC_THREAD_STORAGE_KEY) hydrateStudioRecThread();
+});
 document.getElementById("closeRecolectorBtn")?.addEventListener("click", closeRecolectorDrawer);
 document.getElementById("recolectorBackdrop")?.addEventListener("click", closeRecolectorDrawer);
 document.getElementById("btnGenerateCalendarBrief")?.addEventListener("click", () => {

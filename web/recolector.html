@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF9F5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Boletaria" />
+  <title>Recolector+ — Asistente Micológico IA · Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/icons/apple-touch-icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
+  <script src="/static/header_auth.js?v=1" defer></script>
+  <style>
+    :root {
+      --rec-bg: #FAF9F5;
+      --rec-card: #FFFFFF;
+      --rec-warm: #F3EFE5;
+      --rec-border: #E5E1D6;
+      --rec-ink: #191918;
+      --rec-soft: #4A4843;
+      --rec-muted: #706B61;
+      --rec-moss: #3B5B46;
+      --rec-moss-soft: #EBF2ED;
+      --rec-terra: #C96442;
+      --rec-danger: #B91C1C;
+    }
+    body {
+      background: var(--rec-bg);
+      color: var(--rec-ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .rec-page-shell {
+      width: 100%;
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 28px 36px;
+      display: grid;
+      grid-template-columns: 310px minmax(0, 1fr);
+      gap: 22px;
+      flex: 1;
+      align-items: start;
+    }
+    .rec-sidebar {
+      background: var(--rec-card);
+      border: 1px solid var(--rec-border);
+      border-radius: 16px;
+      padding: 18px;
+      position: sticky;
+      top: 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 6px 22px rgba(25, 25, 24, 0.04);
+    }
+    .rec-side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .rec-side-head h1 {
+      margin: 0;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--rec-ink);
+    }
+    .rec-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--rec-moss-soft);
+      color: var(--rec-moss);
+      border: 1px solid rgba(59, 91, 70, 0.24);
+    }
+    .rec-quota-card {
+      background: var(--rec-warm);
+      border: 1px solid var(--rec-border);
+      border-radius: 12px;
+      padding: 11px 12px;
+    }
+    .rec-quota-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--rec-ink);
+      margin-bottom: 6px;
+    }
+    .rec-quota-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #E2DDD0;
+      overflow: hidden;
+    }
+    .rec-quota-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--rec-moss), #588668);
+      transition: width 0.25s ease;
+    }
+    .rec-quota-sub {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--rec-muted);
+    }
+    .rec-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .rec-field label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--rec-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .rec-field select,
+    .rec-field input[type="date"] {
+      width: 100%;
+      border: 1px solid var(--rec-border);
+      border-radius: 10px;
+      background: var(--rec-bg);
+      color: var(--rec-ink);
+      padding: 9px 11px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    .rec-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--rec-soft);
+      cursor: pointer;
+    }
+    .rec-primary-btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      background: var(--rec-moss);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 11px 14px;
+      cursor: pointer;
+      transition: background 0.16s ease;
+    }
+    .rec-primary-btn:hover { background: #2E4A38; }
+    .rec-secondary-link {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      text-decoration: none;
+      border: 1px solid var(--rec-border);
+      border-radius: 11px;
+      background: var(--rec-bg);
+      color: var(--rec-ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 9px 12px;
+    }
+    .rec-secondary-link:hover {
+      border-color: var(--rec-moss);
+      color: var(--rec-moss);
+    }
+
+    /* Main chat column */
+    .rec-chat-card {
+      background: var(--rec-card);
+      border: 1px solid var(--rec-border);
+      border-radius: 18px;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 134px);
+      max-height: calc(100vh - 120px);
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(25, 25, 24, 0.05);
+    }
+    .rec-chat-topbar {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--rec-border);
+      background: rgba(250, 249, 245, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .rec-chat-context-pill {
+      font-size: 12.5px;
+      color: var(--rec-soft);
+      font-weight: 500;
+    }
+    .rec-chat-context-pill strong { color: var(--rec-ink); }
+    .rec-clear-btn {
+      border: 1px solid var(--rec-border);
+      background: #FFFFFF;
+      color: var(--rec-soft);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rec-clear-btn:hover { border-color: var(--rec-terra); color: var(--rec-terra); }
+    .rec-chips-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--rec-border);
+      background: #FCFBF8;
+    }
+    .rec-chip-btn {
+      border: 1px solid var(--rec-border);
+      background: #FFFFFF;
+      color: var(--rec-ink);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rec-chip-btn:hover {
+      border-color: var(--rec-moss);
+      background: var(--rec-moss-soft);
+      color: var(--rec-moss);
+    }
+    .rec-chip-btn.accent {
+      border-color: rgba(201, 100, 66, 0.42);
+      background: rgba(201, 100, 66, 0.08);
+      color: #9A4123;
+    }
+    .rec-chip-btn.accent:hover {
+      background: rgba(201, 100, 66, 0.16);
+    }
+    .rec-thread {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .rec-bubble {
+      max-width: 88%;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-size: 14px;
+      line-height: 1.56;
+    }
+    .rec-bubble.user {
+      align-self: flex-end;
+      background: var(--rec-moss);
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+    .rec-bubble.assistant {
+      align-self: flex-start;
+      background: var(--rec-bg);
+      border: 1px solid var(--rec-border);
+      color: var(--rec-ink);
+      border-bottom-left-radius: 4px;
+      width: min(100%, 720px);
+    }
+    .rec-brief-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .rec-brief-title {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--rec-ink);
+    }
+    .rec-verdict-pill {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--rec-moss-soft);
+      color: var(--rec-moss);
+    }
+    .rec-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+    .rec-kpi {
+      background: #FFFFFF;
+      border: 1px solid var(--rec-border);
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }
+    .rec-kpi strong { display: block; font-size: 16px; color: var(--rec-moss); }
+    .rec-kpi span { font-size: 11px; color: var(--rec-muted); }
+    .rec-sec-block { margin-top: 7px; font-size: 13.5px; color: var(--rec-soft); }
+    .rec-sec-block strong { color: var(--rec-ink); }
+
+    /* Highlighted Studio 3D redirect card */
+    .rec-spot-card {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 1px solid rgba(59, 91, 70, 0.34);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .rec-spot-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .rec-spot-kicker {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--rec-moss);
+    }
+    .rec-spot-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--rec-ink);
+    }
+    .rec-spot-meta {
+      font-size: 12px;
+      color: var(--rec-muted);
+    }
+    .rec-spot-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: var(--rec-moss);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 12.5px;
+      padding: 9px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .rec-spot-cta:hover { background: #2D4736; }
+    .rec-alt-links {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .rec-alt-link {
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--rec-moss);
+      background: var(--rec-moss-soft);
+      border: 1px solid rgba(59, 91, 70, 0.22);
+      border-radius: 999px;
+      padding: 5px 11px;
+    }
+    .rec-alt-link:hover { background: #DCE9E0; }
+
+    /* Vision bars */
+    .rec-vision-thumb {
+      width: 100%;
+      max-height: 190px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--rec-border);
+      margin-bottom: 10px;
+    }
+    .rec-vision-row { margin-top: 7px; }
+    .rec-vision-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      margin-bottom: 3px;
+    }
+    .rec-vision-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: #E5E1D6;
+      overflow: hidden;
+    }
+    .rec-vision-bar-fill {
+      height: 100%;
+      background: var(--rec-moss);
+    }
+    .rec-vision-bar-fill.warn { background: #D97706; }
+    .rec-vision-bar-fill.danger { background: #DC2626; }
+    .rec-meta-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .rec-meta-tag {
+      font-size: 11px;
+      color: var(--rec-muted);
+      background: var(--rec-warm);
+      border: 1px solid var(--rec-border);
+      border-radius: 999px;
+      padding: 2px 9px;
+    }
+    .rec-safety-box {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: #F6F3EA;
+      border: 1px solid var(--rec-border);
+      font-size: 11.5px;
+      color: var(--rec-soft);
+    }
+    .rec-safety-box.danger {
+      background: #FEF2F2;
+      border-color: #FECACA;
+      color: #991B1B;
+    }
+    .rec-composer {
+      padding: 14px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--rec-border);
+      background: #FFFFFF;
+    }
+    .rec-composer-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .rec-photo-btn {
+      border: 1px solid var(--rec-border);
+      background: var(--rec-warm);
+      color: var(--rec-ink);
+      border-radius: 10px;
+      padding: 10px 13px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .rec-photo-btn:hover { border-color: var(--rec-moss); color: var(--rec-moss); }
+    .rec-input {
+      flex: 1;
+      border: 1px solid var(--rec-border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-family: inherit;
+      background: var(--rec-bg);
+      color: var(--rec-ink);
+    }
+    .rec-input:focus { outline: 2px solid rgba(59, 91, 70, 0.28); border-color: var(--rec-moss); }
+    .rec-send-btn {
+      border: none;
+      border-radius: 10px;
+      background: var(--rec-moss);
+      color: #FFFFFF;
+      font-weight: 600;
+      font-size: 13.5px;
+      padding: 10px 18px;
+      cursor: pointer;
+    }
+    .rec-send-btn:hover { background: #2D4736; }
+    .rec-send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .rec-foot-note {
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--rec-muted);
+      text-align: center;
+    }
+    @media (max-width: 900px) {
+      .rec-page-shell {
+        grid-template-columns: 1fr;
+        padding: 14px 12px 24px;
+        gap: 14px;
+      }
+      .rec-sidebar { position: static; }
+      .rec-chat-card { min-height: 70vh; max-height: none; }
+      .rec-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .rec-composer-row { flex-wrap: wrap; }
+      .rec-input { min-width: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio">Inversores</a>
+    </nav>
+    <div class="header-right">
+      <a class="account-btn" id="headerAccountBtn" href="/cuenta">Cuenta</a>
+      <a class="studio-btn" href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <main class="rec-page-shell">
+    <aside class="rec-sidebar" aria-label="Contexto de Recolector+">
+      <div class="rec-side-head">
+        <h1>Recolector+</h1>
+        <span class="rec-badge">Piloto IA</span>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--rec-soft);line-height:1.5">
+        Conversa con tu guía forestal sin abrir el mapa 3D. Cuando preguntes por la mejor ubicación o un sector, te abriré el punto exacto en <strong>Boletaria Studio</strong>.
+      </p>
+
+      <div class="rec-quota-card">
+        <div class="rec-quota-top">
+          <span id="rpPlanLabel">Beta · Recolector+</span>
+          <span id="rpQuotaBadge">20 / 20</span>
+        </div>
+        <div class="rec-quota-track"><div class="rec-quota-fill" id="rpQuotaFill"></div></div>
+        <div class="rec-quota-sub" id="rpVisionNote">Boletáculo Vision: especie y % de fiabilidad sin descontar cuota de chat.</div>
+      </div>
+
+      <div class="rec-field">
+        <label for="rpZone">Comarca de referencia</label>
+        <select id="rpZone">
+          <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
+          <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
+          <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
+          <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+        </select>
+      </div>
+
+      <label class="rec-check-row">
+        <input type="checkbox" id="rpUseFavorite" />
+        Priorizar siempre mi comarca favorita
+      </label>
+
+      <div class="rec-field">
+        <label for="rpSpecies">Especie objetivo</label>
+        <select id="rpSpecies">
+          <option value="edulis">Boletus edulis (Hongo blanco)</option>
+          <option value="pinophilus">Boletus pinophilus (Hongo rojo)</option>
+          <option value="aereus">Boletus aereus (Hongo negro)</option>
+          <option value="reticulatus">Boletus reticulatus (Hongo de verano)</option>
+        </select>
+      </div>
+
+      <div class="rec-field">
+        <label for="rpDate">Fecha de salida (calendario)</label>
+        <input type="date" id="rpDate" />
+      </div>
+
+      <div class="rec-field">
+        <label for="rpScenario">Condiciones</label>
+        <select id="rpScenario">
+          <option value="live">Tiempo real (condiciones actuales)</option>
+          <option value="autumn_bloom">Escenario otoñal de referencia</option>
+          <option value="climatology">Climatología histórica del mes</option>
+        </select>
+      </div>
+
+      <button type="button" class="rec-primary-btn" id="rpDailyBriefBtn">Generar informe del día</button>
+      <a class="rec-secondary-link" id="rpOpenStudioContextLink" href="/studio" target="boletaria_studio">Abrir esta comarca en Studio 3D &#8599;</a>
+    </aside>
+
+    <section class="rec-chat-card" aria-label="Conversación con Recolector+">
+      <div class="rec-chat-topbar">
+        <div class="rec-chat-context-pill" id="rpContextSummary">Conectado al motor <strong>Boletáculo&reg;</strong></div>
+        <button type="button" class="rec-clear-btn" id="rpClearThreadBtn">Nueva conversación</button>
+      </div>
+
+      <div class="rec-chips-row" id="rpQuickChips">
+        <button type="button" class="rec-chip-btn accent" data-action="best_location">¿Cuál es la mejor ubicación hoy?</button>
+        <button type="button" class="rec-chip-btn" data-action="daily_brief">Informe del día</button>
+        <button type="button" class="rec-chip-btn" data-action="best_sectors">Estrategia y sectores</button>
+        <button type="button" class="rec-chip-btn" data-action="permits_rules">Normativa y permisos</button>
+        <button type="button" class="rec-chip-btn" data-action="identify_photo">Identificar foto</button>
+      </div>
+
+      <div class="rec-thread" id="rpMessages" aria-live="polite"></div>
+
+      <form class="rec-composer" id="rpChatForm">
+        <input type="file" id="rpPhotoInput" accept="image/*" capture="environment" hidden />
+        <div class="rec-composer-row">
+          <button type="button" class="rec-photo-btn" id="rpPhotoBtn">Subir foto</button>
+          <input type="text" class="rec-input" id="rpChatInput" placeholder="Ej.: ¿Cuál es la mejor ubicación hoy según las condiciones actuales?" autocomplete="off" />
+          <button type="submit" class="rec-send-btn" id="rpSendBtn">Enviar</button>
+        </div>
+        <div class="rec-foot-note">Conversación sincronizada con Boletaria Studio · Orientativo, nunca sustituye a un micólogo acreditado.</div>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada para la planificación responsable en el monte.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Plataforma</h3>
+          <a href="/studio">Boletaria Studio</a>
+          <a href="/recolector">Recolector+ IA</a>
+          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/qa">Preguntas frecuentes</a>
+        </div>
+        <div class="footer-col">
+          <h3>Campo y Ética</h3>
+          <a href="/compromiso">Nuestro compromiso</a>
+          <a href="/explorador">Guía del Explorador</a>
+          <a href="/ayuda/boletaculo-privado">Boletáculo&reg; Privado</a>
+          <a href="/ayuda">Recorrido por Boletaria Studio</a>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+      </div>
+      <div class="footer-bottom">
+        <span>Boletaria</span>
+        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const THREAD_KEY = "boletaria_recolector_thread_v1";
+      const ZONE_LABELS = {
+        guadarrama_lozoya: "Valle del Lozoya – Morcuera",
+        alto_guadarrama: "Alto Guadarrama (Navacerrada)",
+        sierra_rincon: "Sierra del Rincón (Montejo)",
+        sierra_oeste: "Sierra Oeste (Cenicientos)",
+      };
+
+      const elZone = document.getElementById("rpZone");
+      const elFav = document.getElementById("rpUseFavorite");
+      const elSpecies = document.getElementById("rpSpecies");
+      const elDate = document.getElementById("rpDate");
+      const elScenario = document.getElementById("rpScenario");
+      const elMessages = document.getElementById("rpMessages");
+      const elContextSummary = document.getElementById("rpContextSummary");
+      const elStudioLink = document.getElementById("rpOpenStudioContextLink");
+
+      let statusData = null;
+      let busy = false;
+
+      function esc(s) {
+        return String(s || "").replace(/[&<>"']/g, (c) => ({
+          "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+        }[c]));
+      }
+
+      function formatMd(text) {
+        return esc(text)
+          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+          .replace(/\n/g, "<br/>");
+      }
+
+      function todayIso() {
+        const d = new Date();
+        return d.toISOString().slice(0, 10);
+      }
+
+      function loadThread() {
+        try {
+          const raw = localStorage.getItem(THREAD_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveThread(items) {
+        try {
+          localStorage.setItem(THREAD_KEY, JSON.stringify(items.slice(-40)));
+        } catch (_) {}
+      }
+
+      function getWelcomeHtml() {
+        return `
+          <strong>Bienvenido a Recolector+ (pestaña independiente).</strong><br/>
+          Puedes preguntarme por <strong>la mejor ubicación según las condiciones actuales</strong>, generar tu <strong>Informe Diario</strong> para cualquier día del calendario o subir una foto a <strong>Boletáculo Vision</strong> (especie y % de fiabilidad sin descontar cuota de chat). Cuando recomiende un punto concreto, te daré un enlace directo para abrirlo en <strong>Boletaria Studio 3D</strong>.
+          <div class="rec-safety-box">Orientativo · Nunca certifica comestibilidad para consumo humano.</div>
+        `;
+      }
+
+      function renderThreadFromStorage() {
+        const items = loadThread();
+        elMessages.innerHTML = "";
+        if (items.length === 0) {
+          const welcome = document.createElement("div");
+          welcome.className = "rec-bubble assistant";
+          welcome.innerHTML = getWelcomeHtml();
+          elMessages.appendChild(welcome);
+        } else {
+          for (const it of items) {
+            const div = document.createElement("div");
+            div.className = `rec-bubble ${it.role === "user" ? "user" : "assistant"}`;
+            div.innerHTML = it.html || esc(it.text || "");
+            elMessages.appendChild(div);
+          }
+        }
+        elMessages.scrollTop = elMessages.scrollHeight;
+      }
+
+      function appendMessage(role, html, persist = true) {
+        const items = loadThread();
+        if (items.length === 0 && elMessages.children.length === 1 && !persist) {
+          // keep welcome
+        }
+        const div = document.createElement("div");
+        div.className = `rec-bubble ${role}`;
+        div.innerHTML = html;
+        elMessages.appendChild(div);
+        elMessages.scrollTop = elMessages.scrollHeight;
+        if (persist) {
+          items.push({ role, html, ts: Date.now() });
+          saveThread(items);
+        }
+        return div;
+      }
+
+      function replaceMessage(div, role, html) {
+        if (!div) return;
+        div.innerHTML = html;
+        const items = loadThread();
+        items.push({ role, html, ts: Date.now() });
+        saveThread(items);
+        elMessages.scrollTop = elMessages.scrollHeight;
+      }
+
+      function getCtx() {
+        const favZone = statusData && statusData.favorite_zone ? statusData.favorite_zone : elZone.value;
+        const zone = elFav.checked ? favZone : elZone.value;
+        const scenario = elScenario.value || "live";
+        return {
+          zone,
+          zoneLabel: ZONE_LABELS[zone] || zone,
+          species: elSpecies.value || "edulis",
+          date: elDate.value || todayIso(),
+          scenario,
+          live: scenario === "live",
+        };
+      }
+
+      function syncContextUi() {
+        const ctx = getCtx();
+        elContextSummary.innerHTML = `Contexto activo: <strong>${esc(ctx.zoneLabel)}</strong> · ${esc(ctx.date)} · <em>Boletus ${esc(ctx.species)}</em>`;
+        const qs = new URLSearchParams({
+          zone: ctx.zone,
+          date: ctx.date,
+          species: ctx.species,
+          scenario: ctx.scenario,
+          live: ctx.live ? "1" : "0",
+        });
+        elStudioLink.href = `/studio?${qs.toString()}`;
+      }
+
+      function renderQuota(q) {
+        if (!q) return;
+        const used = Number(q.used || 0);
+        const limit = Math.max(1, Number(q.limit || 20));
+        const rem = Math.max(0, Number(q.remaining ?? (limit - used)));
+        document.getElementById("rpPlanLabel").textContent = q.plan_label || q.plan || "Recolector+";
+        document.getElementById("rpQuotaBadge").textContent = `${rem} / ${limit} consultas`;
+        document.getElementById("rpQuotaFill").style.width = `${Math.max(4, Math.round((rem / limit) * 100))}%`;
+      }
+
+      function renderMapActionsHtml(recommendedSpot, mapActions) {
+        const list = Array.isArray(mapActions) ? mapActions : [];
+        const primary = recommendedSpot || list[0];
+        if (!primary || !primary.studio_url) return "";
+        const alts = list.slice(1, 3).map((a) => (
+          `<a class="rec-alt-link" href="${esc(a.studio_url)}" target="boletaria_studio">Alternativa #${a.rank}: ${esc(a.zone_name)} (${a.elev_m} m · ${Number(a.suitability_pct || 0).toFixed(0)}%) &#8599;</a>`
+        )).join("");
+        const hostTxt = primary.host_label ? ` · ${esc(primary.host_label)}` : "";
+        return `
+          <div class="rec-spot-card">
+            <div class="rec-spot-info">
+              <span class="rec-spot-kicker">Ubicación recomendada en Boletaria Studio 3D</span>
+              <span class="rec-spot-title">${esc(primary.zone_name)} · ${primary.elev_m} m (${Number(primary.suitability_pct || 0).toFixed(0)}% potencial)</span>
+              <span class="rec-spot-meta">${Number(primary.lat).toFixed(4)}° N, ${Number(primary.lon).toFixed(4)}° E${hostTxt} · ${esc(primary.date)}</span>
+            </div>
+            <a class="rec-spot-cta" href="${esc(primary.studio_url)}" target="boletaria_studio">Abrir punto en Studio 3D &#8599;</a>
+          </div>
+          ${alts ? `<div class="rec-alt-links">${alts}</div>` : ""}
+        `;
+      }
+
+      async function loadStatus() {
+        try {
+          const r = await fetch("/api/recolector/status");
+          if (!r.ok) return;
+          statusData = await r.json();
+          if (statusData.quota) renderQuota(statusData.quota);
+          const params = new URLSearchParams(window.location.search);
+          if (!params.get("zone") && statusData.favorite_zone && ZONE_LABELS[statusData.favorite_zone]) {
+            elZone.value = statusData.favorite_zone;
+          }
+          if (!params.get("species") && statusData.favorite_species) {
+            elSpecies.value = statusData.favorite_species;
+          }
+          syncContextUi();
+        } catch (_) {}
+      }
+
+      async function requestDailyBrief() {
+        if (busy) return;
+        const ctx = getCtx();
+        appendMessage("user", `Informe diario Recolector+ · ${esc(ctx.zoneLabel)} (${esc(ctx.date)})`);
+        const loader = appendMessage("assistant", "Calculando informe diario con datos reales de <strong>Boletáculo&reg;</strong>...", false);
+        busy = true;
+        try {
+          const resp = await fetch("/api/recolector/daily-brief", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(ctx),
+          });
+          const data = await resp.json();
+          if (data.quota) renderQuota(data.quota);
+          if (!resp.ok) {
+            replaceMessage(loader, "assistant", `<div class="rec-safety-box danger">${esc(data.error || "No se pudo generar el informe.")}</div>`);
+            return;
+          }
+          const m = data.metrics || {};
+          const sec = data.sections || {};
+          const cacheTag = data.cached ? "Caché · 0 cuota consumida" : "Recién generado · 1 consulta";
+          const html = `
+            <div class="rec-brief-head">
+              <div class="rec-brief-title">${esc(data.title || "Informe Diario Recolector+")}</div>
+              <span class="rec-verdict-pill">${esc(data.verdict_label || "")}</span>
+            </div>
+            <div class="rec-kpi-strip">
+              <div class="rec-kpi"><strong>${Number(m.max_suitability_pct || 0).toFixed(0)}%</strong><span>Máx. legal</span></div>
+              <div class="rec-kpi"><strong>${Number(m.optimal_harvestable_ha || 0).toFixed(0)} ha</strong><span>Óptimas</span></div>
+              <div class="rec-kpi"><strong>${Number(m.rain_25d_mm || 0).toFixed(0)} mm</strong><span>Lluvia 25d</span></div>
+              <div class="rec-kpi"><strong>${Number(m.soil_temp_c || 0).toFixed(1)}°C</strong><span>Tª suelo</span></div>
+            </div>
+            <div class="rec-sec-block"><strong>Brotación:</strong> ${esc(sec.estado_brotacion || "")}</div>
+            <div class="rec-sec-block"><strong>Meteo y suelo:</strong> ${esc(sec.meteo_y_suelo || "")}</div>
+            <div class="rec-sec-block"><strong>Ventana +7d:</strong> ${esc(sec.ventana_dias || "")}</div>
+            <div class="rec-sec-block"><strong>Normativa:</strong> ${esc(sec.normativa_cotos || "")}</div>
+            <div class="rec-sec-block"><strong>Estrategia:</strong> ${esc(sec.estrategia_campo || "")}</div>
+            ${renderMapActionsHtml(data.recommended_spot, data.map_actions)}
+            <div class="rec-meta-tags">
+              <span class="rec-meta-tag">${esc(cacheTag)}</span>
+              <span class="rec-meta-tag">${esc(data.species_name || "")}</span>
+            </div>
+            <div class="rec-safety-box">${esc(data.safety_notice || "")}</div>
+          `;
+          replaceMessage(loader, "assistant", html);
+        } catch (_) {
+          replaceMessage(loader, "assistant", `<div class="rec-safety-box danger">Error de conexión con Recolector+.</div>`);
+        } finally {
+          busy = false;
+        }
+      }
+
+      async function sendChat(message, presetId = null) {
+        if (busy) return;
+        const cleanMsg = String(message || "").trim();
+        if (!cleanMsg && !presetId) return;
+        const ctx = getCtx();
+        appendMessage("user", esc(cleanMsg || presetId));
+        const loader = appendMessage("assistant", "Analizando condiciones actuales en <strong>Boletáculo&reg;</strong>...", false);
+        busy = true;
+        document.getElementById("rpSendBtn").disabled = true;
+        try {
+          const resp = await fetch("/api/recolector/chat", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: cleanMsg,
+              preset: presetId,
+              zone: presetId === "best_location" ? null : ctx.zone,
+              date: ctx.date,
+              species: ctx.species,
+              scenario: ctx.scenario,
+              live: ctx.live,
+            }),
+          });
+          const data = await resp.json();
+          if (data.quota) renderQuota(data.quota);
+          if (!resp.ok) {
+            replaceMessage(loader, "assistant", `<div class="rec-safety-box danger">${esc(data.error || "No se pudo completar la consulta.")}</div>`);
+            return;
+          }
+          const cs = data.context_summary || {};
+          const html = `
+            <div>${formatMd(data.reply || "")}</div>
+            ${renderMapActionsHtml(data.recommended_spot, data.map_actions)}
+            <div class="rec-meta-tags">
+              <span class="rec-meta-tag">${esc(cs.zone_name || ctx.zoneLabel)} · ${esc(cs.date || ctx.date)}</span>
+              <span class="rec-meta-tag">Motor: ${esc(data.provider || "piloto")}</span>
+            </div>
+            <div class="rec-safety-box">${esc(data.safety_notice || "")}</div>
+          `;
+          replaceMessage(loader, "assistant", html);
+        } catch (_) {
+          replaceMessage(loader, "assistant", `<div class="rec-safety-box danger">No se pudo conectar con Recolector+.</div>`);
+        } finally {
+          busy = false;
+          document.getElementById("rpSendBtn").disabled = false;
+        }
+      }
+
+      async function uploadPhoto(file) {
+        if (!file || busy) return;
+        const ctx = getCtx();
+        const previewUrl = URL.createObjectURL(file);
+        appendMessage("user", `Foto subida: ${esc(file.name)}`);
+        const loader = appendMessage("assistant", "Analizando ejemplar con <strong>Boletáculo Vision</strong>...", false);
+        busy = true;
+        try {
+          const fd = new FormData();
+          fd.append("file", file);
+          fd.append("zone", ctx.zone);
+          fd.append("species", ctx.species);
+          fd.append("date", ctx.date);
+          const resp = await fetch("/api/recolector/vision", { method: "POST", body: fd });
+          const data = await resp.json();
+          if (data.quota) renderQuota(data.quota);
+          if (!resp.ok) {
+            replaceMessage(loader, "assistant", `<div class="rec-safety-box danger">${esc(data.error || "No se pudo analizar la foto.")}</div>`);
+            return;
+          }
+          const rows = (data.top_candidates || []).map((c) => {
+            const pct = Math.max(0, Math.min(100, Number(c.confidence_pct) || 0));
+            const cls = c.is_dangerous ? "danger" : (c.category === "bluing_caution" ? "warn" : "");
+            return `
+              <div class="rec-vision-row">
+                <div class="rec-vision-label">
+                  <span><strong>${c.is_dangerous ? "⚠️ " : ""}<em>${esc(c.scientific_name)}</em></strong> · ${esc(c.common_name)}</span>
+                  <strong>${pct.toFixed(1)}%</strong>
+                </div>
+                <div class="rec-vision-bar"><div class="rec-vision-bar-fill ${cls}" style="width:${pct}%"></div></div>
+              </div>
+            `;
+          }).join("");
+          const safetyCls = data.safety_alert ? "rec-safety-box danger" : "rec-safety-box";
+          const html = `
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">Diagnóstico visual orientativo (Top-3 fiabilidad)</div>
+            ${rows}
+            <div class="rec-sec-block">${esc(data.expert_summary || "")}</div>
+            <div class="rec-meta-tags">
+              <span class="rec-meta-tag">${data.vision_backend === "boletaculo_vision_v1" ? "Boletáculo Vision v1.0" : "Vista previa piloto"}</span>
+              <span class="rec-meta-tag">0 cuota chat consumida</span>
+            </div>
+            <div class="${safetyCls}">${esc(data.safety_notice || "")}</div>
+          `;
+          replaceMessage(loader, "assistant", html);
+          const img = document.createElement("img");
+          img.className = "rec-vision-thumb";
+          img.src = previewUrl;
+          img.alt = "Foto analizada por Boletáculo Vision";
+          loader.prepend(img);
+        } catch (_) {
+          replaceMessage(loader, "assistant", `<div class="rec-safety-box danger">Error al analizar la imagen.</div>`);
+        } finally {
+          busy = false;
+        }
+      }
+
+      // Hydrate initial params from URL (e.g. opened from Studio drawer)
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("zone") && ZONE_LABELS[params.get("zone")]) elZone.value = params.get("zone");
+      if (params.get("species")) elSpecies.value = params.get("species");
+      elDate.value = params.get("date") || todayIso();
+      if (params.get("scenario")) elScenario.value = params.get("scenario");
+      if (params.get("favorite") === "1") elFav.checked = true;
+
+      [elZone, elFav, elSpecies, elDate, elScenario].forEach((el) => {
+        el.addEventListener("change", syncContextUi);
+      });
+
+      document.getElementById("rpDailyBriefBtn").addEventListener("click", requestDailyBrief);
+      document.getElementById("rpClearThreadBtn").addEventListener("click", () => {
+        saveThread([]);
+        renderThreadFromStorage();
+      });
+      document.querySelectorAll("#rpQuickChips .rec-chip-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const act = btn.dataset.action;
+          if (act === "daily_brief") {
+            requestDailyBrief();
+          } else if (act === "identify_photo") {
+            document.getElementById("rpPhotoInput").click();
+          } else if (act) {
+            sendChat(btn.textContent.trim(), act);
+          }
+        });
+      });
+      document.getElementById("rpChatForm").addEventListener("submit", (ev) => {
+        ev.preventDefault();
+        const inp = document.getElementById("rpChatInput");
+        const txt = inp.value.trim();
+        if (!txt) return;
+        inp.value = "";
+        sendChat(txt, null);
+      });
+      document.getElementById("rpPhotoBtn").addEventListener("click", () => {
+        document.getElementById("rpPhotoInput").click();
+      });
+      document.getElementById("rpPhotoInput").addEventListener("change", (ev) => {
+        const f = ev.target && ev.target.files && ev.target.files[0];
+        if (f) {
+          uploadPhoto(f);
+          ev.target.value = "";
+        }
+      });
+
+      window.addEventListener("storage", (ev) => {
+        if (ev.key === THREAD_KEY) renderThreadFromStorage();
+      });
+
+      syncContextUi();
+      renderThreadFromStorage();
+      loadStatus();
+
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("/sw.js").catch(() => {});
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

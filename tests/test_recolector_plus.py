@@ -44,7 +44,8 @@ def test_recolector_status_and_plan_tiers(studio_client):
     assert data["quota"]["used"] == 0
     assert data["quota"]["limit"] == 20
     assert data["quota"]["remaining"] == 20
-    assert len(data["presets"]) == 4
+    assert len(data["presets"]) == 5
+    assert any(p["id"] == "best_location" for p in data["presets"])
     assert data["vision"]["consumes_chat_quota"] is False
     assert data["vision"]["access"] == "unlimited_paid"
     assert data["vision"]["backend_available"] in ("boletaculo_vision_v1", "pilot_preview_no_torch")
@@ -239,6 +240,7 @@ def test_studio_ui_exposes_recolector_pilot_and_calendar_trigger(studio_client):
     assert r_studio.status_code == 200
     html = r_studio.data
     assert b"openRecolectorBtn" in html
+    assert b"openRecolectorTabBtn" in html
     assert b"recolectorDrawer" in html
     assert b"btnGenerateCalendarBrief" in html
     assert b"Generar informe Recolector+" in html
@@ -255,3 +257,34 @@ def test_studio_ui_exposes_recolector_pilot_and_calendar_trigger(studio_client):
     assert b"/api/recolector/daily-brief" in js
     assert b"/api/recolector/chat" in js
     assert b"/api/recolector/vision" in js
+
+
+def test_recolector_standalone_page_and_best_location_studio_deep_link(studio_client):
+    r_page = studio_client.get("/recolector")
+    assert r_page.status_code == 200
+    page_html = r_page.data
+    assert b"Recolector+" in page_html
+    assert b"boletaria_recolector_thread_v1" in page_html
+    assert b"Abrir punto en Studio 3D" in page_html
+    assert b"Aviso legal y seguridad micol" in page_html
+
+    r_chat = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "¿Cuál es la mejor ubicación según las condiciones actuales?",
+            "date": "2026-10-18",
+            "species": "edulis",
+            "plan": "pro",
+        },
+    )
+    assert r_chat.status_code == 200
+    data = r_chat.get_json()
+    assert data["intent"] == "best_location"
+    assert isinstance(data.get("map_actions"), list)
+    if data["recommended_spot"]:
+        spot = data["recommended_spot"]
+        assert spot["studio_url"].startswith("/studio?")
+        assert "lat=" in spot["studio_url"]
+        assert "lon=" in spot["studio_url"]
+        assert "focus=1" in spot["studio_url"]
+        assert "zone=" in spot["studio_url"]

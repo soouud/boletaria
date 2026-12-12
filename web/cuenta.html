@@ -1117,7 +1117,10 @@
           <h2>Mejores días recomendados</h2>
           <p class="ed-card-sub" id="calRecommendation">Selecciona comarca y especie para ver la recomendación.</p>
           <div class="best-days" id="calBestDays"></div>
-          <a class="btn-moss" id="calStudioLink" href="/studio">Ver sector óptimo en Boletaria Studio</a>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <a class="btn-moss" id="calStudioLink" href="/studio">Ver sector óptimo en Boletaria Studio</a>
+            <a class="btn-secondary" id="calRecolectorLink" href="/recolector" target="_blank" rel="noopener">Abrir en Recolector+ &#8599;</a>
+          </div>
         </section>
       </div>
 
@@ -1282,7 +1285,8 @@
           <div class="rec-card"><span class="rec-icon" aria-hidden="true">🌡️</span><h3>Alertas de choque térmico</h3><p>Aviso cuando la combinación de lluvia y bajada de temperatura dispara la fructificación en tu comarca.</p></div>
         </div>
         <div class="form-actions">
-          <button type="button" class="btn-moss" id="waitlistBtn">Apuntarme al acceso anticipado</button>
+          <a class="btn-moss" href="/recolector" target="_blank" rel="noopener">Abrir piloto de Recolector+ &#8599;</a>
+          <button type="button" class="btn-secondary" id="waitlistBtn">Apuntarme al acceso anticipado</button>
           <span class="meta-pill" id="waitlistStatus">Aún no estás en la lista</span>
         </div>
         <div class="signin-note" id="waitlistSigninNote" style="margin-top:14px" hidden>Inicia sesión desde la pestaña <a data-goto-tab="perfil">Perfil</a> para apuntarte al acceso anticipado.</div>

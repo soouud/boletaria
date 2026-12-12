@@ -2457,6 +2457,89 @@
     }
     .rec-send-btn:hover { background: #34d399; }
     .rec-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .rec-drawer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rec-open-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      background: rgba(16, 185, 129, 0.14);
+      color: #a7f3d0;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .rec-open-tab-btn:hover {
+      background: rgba(16, 185, 129, 0.28);
+      color: #ecfdf5;
+    }
+    .rec-spot-card {
+      margin-top: 8px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rec-spot-kicker {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+    }
+    .rec-spot-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .rec-spot-meta {
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+    .rec-spot-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      text-decoration: none;
+      background: #10b981;
+      color: #06281c;
+      font-weight: 700;
+      font-size: 11.5px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+      align-self: flex-start;
+    }
+    .rec-spot-cta:hover { background: #34d399; }
+    .rec-alt-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .rec-alt-link {
+      font-size: 10.5px;
+      color: #a7f3d0;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 999px;
+      padding: 3px 8px;
+      text-decoration: none;
+    }
+    .rec-alt-link:hover { background: rgba(16, 185, 129, 0.22); }
     .rec-foot-note {
       margin-top: 6px;
       font-size: 10px;
@@ -3105,7 +3188,10 @@
           <h2 id="recolectorDrawerTitle">Recolector+</h2>
           <span class="rec-pilot-pill">Piloto &middot; Boletáculo&reg;</span>
         </div>
-        <button type="button" class="rec-close-btn" id="closeRecolectorBtn" aria-label="Cerrar Recolector+">&times;</button>
+        <div class="rec-drawer-actions">
+          <button type="button" class="rec-open-tab-btn" id="openRecolectorTabBtn" title="Seguir esta conversación en una pestaña independiente">Abrir en pestaña &#8599;</button>
+          <button type="button" class="rec-close-btn" id="closeRecolectorBtn" aria-label="Cerrar Recolector+">&times;</button>
+        </div>
       </div>
       <div class="rec-status-bar">
         <div class="rec-quota-row">
@@ -3126,6 +3212,7 @@
     </div>
 
     <div class="rec-chips" id="recQuickChips" aria-label="Acciones rápidas de Recolector+">
+      <button type="button" class="rec-chip" data-rec-action="best_location">Mejor ubicación hoy</button>
       <button type="button" class="rec-chip" data-rec-action="daily_brief">Informe del día</button>
       <button type="button" class="rec-chip" data-rec-action="best_sectors">Estrategia y sectores</button>
       <button type="button" class="rec-chip" data-rec-action="permits_rules">Normativa y permisos</button>
@@ -3151,6 +3238,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=47"></script>
+  <script src="/static/app.js?v=48"></script>
 </body>
 </html>

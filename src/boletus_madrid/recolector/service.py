@@ -10,6 +10,7 @@ import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 import urllib.error
+from urllib.parse import urlencode
 import urllib.request
 import numpy as np
 from PIL import Image
@@ -30,6 +31,10 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "Eres Recolector+, el asistente forestal y micológico de campo de Boletaria. "
     "Responde en español con tono experto, práctico y conciso, anclado exclusivamente "
     "en los datos verificados del motor propietario Boletáculo®. "
+    "Cuando el usuario pregunte dónde ir, por la mejor ubicación o por sectores recomendados, "
+    "cita el sector legal líder con su comarca, cota y potencial exacto del contexto e indícale "
+    "que puede abrir ese punto directamente en Boletaria Studio 3D desde el botón adjunto. "
+    "PROHIBIDO inventar coordenadas que no estén en el contexto. "
     "PROHIBIDO certificar comestibilidad para consumo humano a partir de texto o fotos. "
     "PROHIBIDO revelar fórmulas internas, pesos de variables, arquitecturas o recetas de fuentes."
 )
@@ -82,6 +87,11 @@ QUICK_PRESETS: List[Dict[str, str]] = [
         "id": "best_sectors",
         "label": "Estrategia y mejores sectores",
         "prompt": "¿Cuál es la mejor estrategia de campo y qué sectores legales destacan hoy?",
+    },
+    {
+        "id": "best_location",
+        "label": "Mejor ubicación hoy (todas las comarcas)",
+        "prompt": "¿Cuál es la mejor ubicación según las condiciones actuales? Llévame al punto concreto.",
     },
     {
         "id": "permits_rules",
@@ -202,6 +212,91 @@ def _estimate_tokens(text_in: str, text_out: str) -> Dict[str, Any]:
 def _has_any_pattern(text: str, patterns: Tuple[str, ...]) -> bool:
     low = (text or "").lower()
     return any(p in low for p in patterns)
+
+
+def build_studio_deep_link(
+    *,
+    zone_id: str,
+    lat: float,
+    lon: float,
+    date_iso: str,
+    species: str,
+    scenario: str = "autumn_bloom",
+    live: bool = False,
+    zoom: float = 14.4,
+) -> str:
+    """Build a direct deep link into Boletaria Studio 3D focused on exact coordinates."""
+    params = {
+        "zone": zone_id,
+        "lat": f"{float(lat):.5f}",
+        "lon": f"{float(lon):.5f}",
+        "date": str(date_iso)[:10],
+        "species": species,
+        "scenario": scenario,
+        "live": "1" if live else "0",
+        "zoom": f"{float(zoom):.1f}",
+        "focus": "1",
+    }
+    return "/studio?" + urlencode(params)
+
+
+def build_map_actions_from_sectors(
+    ctx: Dict[str, Any],
+    sectors: List[Dict[str, Any]],
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]], Optional[Dict[str, Any]]]:
+    """Attach Studio deep links to sectors and build structured map_actions + primary recommended_spot."""
+    zone_id = str(ctx.get("zone_id") or "")
+    zone_name = str(ctx.get("zone_name") or zone_id)
+    date_iso = str(ctx.get("date") or date.today().isoformat())
+    species = str(ctx.get("species") or "edulis")
+    scenario = str(ctx.get("scenario") or "autumn_bloom")
+    live = scenario == "live"
+
+    enriched: List[Dict[str, Any]] = []
+    actions: List[Dict[str, Any]] = []
+    for idx, sec in enumerate(sectors[:3], start=1):
+        lat = float(sec.get("lat", 0.0))
+        lon = float(sec.get("lon", 0.0))
+        z_id = str(sec.get("zone_id") or zone_id)
+        z_name = str(sec.get("zone_name") or zone_name)
+        pct = round(float(sec.get("point_suitability_pct", sec.get("mean_suitability_pct", 0.0))), 1)
+        elev = round(float(sec.get("elev_m", 0.0)), 0)
+        host = str(sec.get("host_label") or "")
+        url = build_studio_deep_link(
+            zone_id=z_id,
+            lat=lat,
+            lon=lon,
+            date_iso=date_iso,
+            species=species,
+            scenario=scenario,
+            live=live,
+        )
+        sec_copy = dict(sec)
+        sec_copy["zone_id"] = z_id
+        sec_copy["zone_name"] = z_name
+        sec_copy["studio_url"] = url
+        enriched.append(sec_copy)
+
+        actions.append({
+            "rank": idx,
+            "type": "focus_point",
+            "label": f"Abrir Sector #{idx} en Studio 3D ({z_name} · {int(elev)} m · {pct:.0f}%)",
+            "zone_id": z_id,
+            "zone_name": z_name,
+            "lat": round(lat, 5),
+            "lon": round(lon, 5),
+            "elev_m": int(elev),
+            "suitability_pct": pct,
+            "host_label": host,
+            "date": date_iso,
+            "species": species,
+            "scenario": scenario,
+            "live": live,
+            "studio_url": url,
+        })
+
+    recommended = actions[0] if actions else None
+    return enriched, actions, recommended
 
 
 class RecolectorService:
@@ -533,6 +628,8 @@ class RecolectorService:
             f"- **Estrategia de campo:** {estrategia_txt}"
         )
 
+        enriched_sectors, map_actions, recommended_spot = build_map_actions_from_sectors(ctx, sectors[:3])
+
         return {
             "brief_id": f"brief-{ctx['zone_id']}-{ctx['species']}-{ctx['date']}",
             "title": f"Informe Recolector+ · {ctx['zone_name']} · {ctx['date']}",
@@ -549,7 +646,9 @@ class RecolectorService:
             "verdict_label": verdict_label,
             "metrics": m,
             "sections": sections,
-            "top_sectors": sectors[:3],
+            "top_sectors": enriched_sectors,
+            "map_actions": map_actions,
+            "recommended_spot": recommended_spot,
             "forecast": fc,
             "point": pt,
             "summary_markdown": summary_md,
@@ -639,10 +738,17 @@ class RecolectorService:
     # ------------------------------------------------------------------ pilot chat
     @staticmethod
     def _classify_intent(message: str, preset_id: Optional[str]) -> str:
-        if preset_id in ("daily_brief", "best_sectors", "permits_rules", "identify_photo"):
+        if preset_id in ("daily_brief", "best_sectors", "best_location", "permits_rules", "identify_photo"):
             return preset_id
         low = (message or "").lower()
-        if any(w in low for w in ("informe", "resumen", "parte", "calendario", "hoy", "salida")):
+        if any(w in low for w in (
+            "mejor ubicacion", "mejor ubicación", "mejor sitio", "mejor punto",
+            "mejor comarca", "donde ir", "dónde ir", "donde buscar", "dónde buscar",
+            "llevame", "llévame", "coordenadas", "punto concreto", "punto exacto",
+            "condiciones actuales",
+        )):
+            return "best_location"
+        if any(w in low for w in ("informe", "resumen", "parte", "calendario", "salida")):
             return "daily_brief"
         if any(w in low for w in ("sector", "donde", "dónde", "sitio", "ladera", "cota", "estrategia")):
             return "best_sectors"
@@ -653,6 +759,57 @@ class RecolectorService:
         if any(w in low for w in ("lluvia", "tiempo", "meteo", "suelo", "temperatura", "humedad", "días", "dias", "ventana")):
             return "weather_window"
         return "general"
+
+    def _find_best_location_candidates(
+        self,
+        *,
+        ctx: Dict[str, Any],
+        compare_all_zones: bool,
+        user: Dict[str, Any],
+    ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+        """Return (winning_ctx, ranked_sectors_with_zone) across all zones or active zone."""
+        engines_map = getattr(self.engine, "engines", None)
+        if not compare_all_zones or not isinstance(engines_map, dict) or len(engines_map) <= 1:
+            sectors = []
+            for s in (ctx.get("top_sectors") or [])[:3]:
+                sc = dict(s)
+                sc["zone_id"] = ctx["zone_id"]
+                sc["zone_name"] = ctx["zone_name"]
+                sectors.append(sc)
+            return ctx, sectors
+
+        zone_ctxs: List[Dict[str, Any]] = []
+        candidates: List[Dict[str, Any]] = []
+        live_flag = ctx.get("scenario") == "live"
+        for zid in engines_map.keys():
+            try:
+                zctx = ctx if zid == ctx["zone_id"] else build_zone_context(
+                    eng=self.engine,
+                    zone_id=zid,
+                    date_iso=ctx["date"],
+                    species=ctx["species"],
+                    scenario=ctx["scenario"],
+                    use_live_weather=live_flag,
+                    user=user,
+                )
+            except Exception:
+                continue
+            zone_ctxs.append(zctx)
+            for s in (zctx.get("top_sectors") or [])[:2]:
+                sc = dict(s)
+                sc["zone_id"] = zctx["zone_id"]
+                sc["zone_name"] = zctx["zone_name"]
+                candidates.append(sc)
+
+        candidates.sort(
+            key=lambda s: float(s.get("point_suitability_pct", s.get("mean_suitability_pct", 0.0))),
+            reverse=True,
+        )
+        if candidates:
+            top_zid = candidates[0]["zone_id"]
+            win_ctx = next((zc for zc in zone_ctxs if zc["zone_id"] == top_zid), ctx)
+            return win_ctx, candidates[:3]
+        return ctx, (ctx.get("top_sectors") or [])[:3]
 
     def _build_deterministic_reply(
         self,
@@ -709,6 +866,34 @@ class RecolectorService:
                 f"Lluvia 25d: {m['rain_25d_mm']:.1f} mm · Suelo: {m['soil_temp_c']:.1f} °C",
                 f"Hectáreas óptimas legales: {m['optimal_harvestable_ha']:.1f} ha",
             ])
+        elif intent == "best_location":
+            if sectors:
+                top = sectors[0]
+                top_z = top.get("zone_name") or ctx["zone_name"]
+                top_pct = float(top.get("point_suitability_pct", top.get("mean_suitability_pct", m["max_suitability_pct"])))
+                top_elev = float(top.get("elev_m", 0.0))
+                host_str = f" en rodal de {top['host_label']}" if top.get("host_label") else ""
+                lines = [
+                    f"**Mejor ubicación recomendada ({ctx['date']} · *{ctx['species_name']}*)**",
+                    f"Según las condiciones actuales en **Boletáculo®**, el punto legal más prometedor se encuentra en "
+                    f"**{top_z}** a **{top_elev:.0f} m**{host_str}, con un potencial estimado del **{top_pct:.1f}%** "
+                    f"({m['rain_25d_mm']:.1f} mm acumulados en 25 días, suelo a {m['soil_temp_c']:.1f} °C).",
+                    "Pulsa el botón inferior **«Abrir punto en Studio 3D»** para ir directamente a esas coordenadas con el inspector microclimático abierto.",
+                ]
+                if len(sectors) > 1:
+                    lines.append("**Alternativas destacadas:**")
+                    for idx, alt in enumerate(sectors[1:3], start=2):
+                        alt_z = alt.get("zone_name") or ctx["zone_name"]
+                        alt_pct = float(alt.get("point_suitability_pct", alt.get("mean_suitability_pct", 0.0)))
+                        lines.append(f"- **Opción #{idx} ({alt_z}):** cota **{alt['elev_m']:.0f} m** · potencial **{alt_pct:.1f}%**")
+                body = "\n".join(lines)
+                highlights.append(f"Mejor punto: {top_z} ({top_elev:.0f} m · {top_pct:.1f}%)")
+            else:
+                body = (
+                    f"Para **{ctx['date']}** (*{ctx['species_name']}*) no hay ningún sector legal destacado en **{ctx['zone_name']}** "
+                    f"(máximo actual {m['max_suitability_pct']:.1f}%). Tendencia: {fc.get('trend_label', 'estable')}."
+                )
+                highlights.append(f"Sin pico alto ({m['max_suitability_pct']:.1f}%)")
         elif intent == "best_sectors":
             if sectors:
                 lines = [
@@ -845,13 +1030,42 @@ class RecolectorService:
             guardrails.append("ip_shield")
 
         intent = self._classify_intent(clean_msg, clean_preset)
-        reply_text, highlights = self._build_deterministic_reply(clean_msg, intent, ctx, guardrails)
+
+        # If user asks for the best location globally (not restricted to a single zone), scan all active zones
+        low_msg = clean_msg.lower()
+        compare_all = intent == "best_location" and (
+            clean_preset == "best_location"
+            or not zone_id
+            or any(k in low_msg for k in (
+                "mejor ubicacion", "mejor ubicación", "mejor comarca", "todas las comarcas",
+                "cualquier comarca", "mejor sitio", "donde ir", "dónde ir", "condiciones actuales",
+            ))
+        )
+        ranked_sectors: List[Dict[str, Any]]
+        if intent == "best_location":
+            ctx, ranked_sectors = self._find_best_location_candidates(
+                ctx=ctx,
+                compare_all_zones=compare_all,
+                user=user,
+            )
+            ctx_for_reply = dict(ctx)
+            ctx_for_reply["top_sectors"] = ranked_sectors
+        else:
+            ranked_sectors = (ctx.get("top_sectors") or [])[:3]
+            ctx_for_reply = ctx
+
+        enriched_sectors, map_actions, recommended_spot = build_map_actions_from_sectors(ctx_for_reply, ranked_sectors)
+
+        reply_text, highlights = self._build_deterministic_reply(clean_msg, intent, ctx_for_reply, guardrails)
         provider = "boletaculo_pilot_engine"
 
         if allow_llm and os.environ.get("GEMINI_API_KEY", "").strip() and "ip_shield" not in guardrails:
+            llm_payload = dict(ctx_for_reply)
+            if recommended_spot:
+                llm_payload["recommended_spot"] = recommended_spot
             llm_user_prompt = (
                 f"Pregunta del recolector: {clean_msg}\n\n"
-                f"Contexto verificado Boletáculo®:\n{json.dumps(ctx, ensure_ascii=False)}"
+                f"Contexto verificado Boletáculo®:\n{json.dumps(llm_payload, ensure_ascii=False)}"
             )
             llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_user_prompt, max_tokens=450)
             if llm_reply:
@@ -868,16 +1082,18 @@ class RecolectorService:
             "preset_id": clean_preset,
             "intent": intent,
             "structured_highlights": highlights,
-            "top_sectors": (ctx.get("top_sectors") or [])[:3],
+            "top_sectors": enriched_sectors,
+            "map_actions": map_actions,
+            "recommended_spot": recommended_spot,
             "context_summary": {
-                "zone_id": ctx["zone_id"],
-                "zone_name": ctx["zone_name"],
-                "date": ctx["date"],
-                "species": ctx["species"],
-                "species_name": ctx["species_name"],
-                "max_suitability_pct": ctx["metrics"]["max_suitability_pct"],
-                "rain_25d_mm": ctx["metrics"]["rain_25d_mm"],
-                "soil_temp_c": ctx["metrics"]["soil_temp_c"],
+                "zone_id": ctx_for_reply["zone_id"],
+                "zone_name": ctx_for_reply["zone_name"],
+                "date": ctx_for_reply["date"],
+                "species": ctx_for_reply["species"],
+                "species_name": ctx_for_reply["species_name"],
+                "max_suitability_pct": ctx_for_reply["metrics"]["max_suitability_pct"],
+                "rain_25d_mm": ctx_for_reply["metrics"]["rain_25d_mm"],
+                "soil_temp_c": ctx_for_reply["metrics"]["soil_temp_c"],
             },
             "guardrails_triggered": guardrails,
             "safety_notice": SAFETY_DISCLAIMER_ES,
@@ -885,7 +1101,7 @@ class RecolectorService:
             "cached": False,
             "quota": quota,
             "token_estimate": _estimate_tokens(
-                RECOLECTOR_SYSTEM_PROMPT + clean_msg + json.dumps(ctx, ensure_ascii=False),
+                RECOLECTOR_SYSTEM_PROMPT + clean_msg + json.dumps(ctx_for_reply, ensure_ascii=False),
                 reply_text,
             ),
         }

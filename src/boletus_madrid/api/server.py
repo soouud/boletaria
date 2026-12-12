@@ -124,6 +124,10 @@ def create_app(
     def cuenta():
         return send_from_directory(str(web_dir), "cuenta.html")
 
+    @app.route("/recolector", methods=["GET"])
+    def recolector_page():
+        return send_from_directory(str(web_dir), "recolector.html")
+
     @app.route("/tutoriales", methods=["GET"])
     def tutoriales():
         return send_from_directory(str(web_dir), "tutoriales.html")

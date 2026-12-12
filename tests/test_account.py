@@ -398,7 +398,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=47" in body_s
+        assert b"app.js?v=48" in body_s
         assert b"/manifest.webmanifest" in body_s
         assert b"apple-touch-icon-180.png" in body_s
         assert b"FungiTastic" not in body_s
