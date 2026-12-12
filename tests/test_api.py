@@ -194,7 +194,17 @@ def test_flask_api_and_tiles(tmp_path):
     assert r_mod_help.status_code == 200
     assert b"preguntas-frecuentes" not in r_mod_help.data
     _assert_header_and_footer(r_mod_help.data)
-    assert b"boletus_cientifico.png" in r_mod_help.data
+    assert b"boletus_brujula_tecnologia.png" in r_mod_help.data
+
+    for guide_path, marker in (
+        ("/ayuda/boletaculo-privado", b"sim-metrics-strip"),
+        ("/ayuda/microclima-3d", b"footer-grid"),
+        ("/ayuda/evolucion-10-dias", b"footer-grid"),
+    ):
+        r_guide = client.get(guide_path)
+        assert r_guide.status_code == 200
+        assert marker in r_guide.data
+        _assert_header_and_footer(r_guide.data)
     assert b"Validaci\xc3\xb3n cient\xc3\xadfica LOYO y ablaci\xc3\xb3n variable por variable" not in r_mod_help.data
     assert b"0,792" in r_mod_help.data
     assert b"Bolet\xc3\xa1culo&reg;" in r_mod_help.data
