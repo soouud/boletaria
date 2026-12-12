@@ -11,3 +11,8 @@ data/user_account.json
 data/user_reports/
 data/dev_*.json
 data/raw/
+data/models/*.pt
+data/models/*.pth
+data/models/*.ckpt
+data/models/*.safetensors
+data/models/*.onnx
