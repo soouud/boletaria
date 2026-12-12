@@ -186,7 +186,7 @@ function getState() {
   return {
     zone: document.getElementById("zoneSelect").value,
     species: document.getElementById("species").value,
-    scenario: scenarioVal === "live" ? "autumn_bloom" : scenarioVal,
+    scenario: scenarioVal === "live" ? "climatology" : scenarioVal,
     live: scenarioVal === "live" ? "true" : "false",
     date: document.getElementById("targetDate").value || getTodayIso(),
     hour: document.getElementById("hourSolar").value,
@@ -1762,10 +1762,23 @@ if (targetDateEl) {
   });
 }
 
+function syncSolarHourVisibility() {
+  const grp = document.getElementById("hourSolarGroup");
+  const layerEl = document.getElementById("overlayLayer");
+  if (!grp || !layerEl) return;
+  grp.style.display = layerEl.value === "sun_instant" ? "" : "none";
+}
+
 ["species", "scenario", "overlayLayer", "hideProhibited"].forEach((id) => {
   const el = document.getElementById(id);
-  if (el) el.addEventListener("change", () => refreshOverlay({ fromForecastSlider: false }));
+  if (el) {
+    el.addEventListener("change", () => {
+      if (id === "overlayLayer") syncSolarHourVisibility();
+      refreshOverlay({ fromForecastSlider: false });
+    });
+  }
 });
+syncSolarHourVisibility();
 
 ["basemap", "showZones", "showCotos", "showContours", "showLandmarks", "showImproving", "showFindings", "focusZonesOnly"].forEach((id) => {
   const el = document.getElementById(id);

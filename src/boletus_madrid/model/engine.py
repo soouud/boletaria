@@ -349,7 +349,9 @@ class BoletusEngine:
                     self._weather_cache[key] = series
                 return series
             except Exception:
-                pass
+                # Never fall back from live weather to a synthetic optimal scenario (e.g. autumn_bloom);
+                # degrade gracefully to historical monthly climatology for the requested month.
+                scenario = "climatology"
 
         if scenario == "climatology":
             ref_station = getattr(self.cfg, "ref_station", None)
