@@ -13,7 +13,7 @@
 | **1. Diseño y Figma** | `docs/knowledge/design/` | `DESIGN_SYSTEM.md`, `figma_tokens.json`, `FIGMA_HANDOFF.md`, `IMAGE_GENERATION_GUIDE.md` | Activo (v0.9 → v1.0) |
 | **2. Cotos y Licencias** | `docs/knowledge/cotos/` + `data/cotos_registry/` | `ACTIVE_ZONES_LICENSES.md`, `INTERMEDIATION_FEASIBILITY.md`, `SPAIN_REGISTRY_ARCHITECTURE.md`, `schema.json`, `es_madrid.json`, `es_expansion_roadmap.json` | Activo (Madrid verificado + 10 CCAA) |
 | **3. Recolector+ & Vision** | `docs/knowledge/recolector-plus/` + `src/boletus_madrid/recolector/` | `ARCHITECTURE.md`, `SYSTEM_PROMPTS.md`, `QUOTAS_AND_VISION_TIERING.md` + Piloto funcional en Studio | Piloto operativo en `dev` |
-| **4. App Móvil (Beta)** | `docs/knowledge/mobile/` | `INFRASTRUCTURE_STUDY.md`, `BETA_ON_PHONE_PLAYBOOK.md`, `OFFLINE_AND_CV_SPEC.md` | Listo para Fase 0 (PWA) |
+| **4. App Móvil (Beta)** | `docs/knowledge/mobile/` | `INFRASTRUCTURE_STUDY.md`, `BETA_ON_PHONE_PLAYBOOK.md`, `OFFLINE_AND_CV_SPEC.md` | Fase 0 PWA implementada en `dev` |
 | **5. IA, IP, Sentinel-2 & CV** | `docs/knowledge/ai-ip/` | `IP_AUDIT_AND_PROTECTION.md`, `SENTINEL2_INTEGRATION_PLAN.md`, `CV_MODEL_EVALUATION.md` | Perímetro web/PDF blindado |
 | **6. Economía y Mercado** | `docs/knowledge/economics/` | `MARKET_AND_VIABILITY.md`, `SEASONALITY_AND_UNIT_ECONOMICS.md`, `unit_economics_model.py`, `scenarios_summary.json` | Modelo 36m reproducible |
 
@@ -41,8 +41,11 @@
 - Incluye botón **Recolector+** en Studio, CTA **"Generar informe Recolector+"** ligado al selector de fecha del calendario (`#targetDate`), caché sin doble descuento de cuota, guardrails de comestibilidad e IP, hook opcional a `GEMINI_API_KEY` y subida de foto a `/api/recolector/vision`.
 
 ### 5. Versión Móvil — Camino más rápido a Beta en tu teléfono
-- **Fase 0 (Día 1–2, 0 €):** PWA instalable (`manifest.webmanifest`, iconos PNG, bottom-sheet responsive `<720px`, `sw.js`, túnel HTTPS `cloudflared` o `tailscale serve`) → GPS y cámara funcionando en tu iPhone/Android esta misma semana.
+- **Fase 0 (IMPLEMENTADA en `dev`):** PWA instalable (`/manifest.webmanifest`, `/sw.js`, iconos PNG 180/192/512 en `web/images/icons/`, bottom-sheets responsive `<720px`, safe-area iOS y `capture="environment"` para cámara en Boletáculo Vision). Lista para abrir en el móvil por túnel HTTPS (`cloudflared` o `tailscale serve`).
 - **Fase 1 (Semana 1–2):** Wrapper **Capacitor** (`mobile/`) aprovechando >85 % del visor 3D actual + instalación USB 7 días (0 €) o TestFlight (99 $/año) + paquetes offline `PMTiles` (~38,8 MB por comarca; ~132 MB las 4 comarcas de Madrid) + SQLCipher.
+
+### 7. Dosieres PDF Exportados (`docs/knowledge/pdfs/`)
+- Regenerables en cualquier momento con `python3 scripts/generate_knowledge_pdfs.py` (6 PDFs editoriales completos con 0 advertencias de glifos).
 
 ### 6. Cotos y Licencias — Registro España e Intermediación
 - **Bug de ingeniería detectado para próximo sprint:** en `src/boletus_madrid/model/engine.py`, `_resolve_permit_info` enlaza `alto_guadarrama` a `setaspedrizasanblas.es` (Manzanares/Soto), cuando Fuenfría/Cercedilla (PNSG) no vende pases individuales y las alternativas legales cercanas son Valsaín (`reservasparquesnacionales.es`) y El Espinar (`micocyl.es`).
