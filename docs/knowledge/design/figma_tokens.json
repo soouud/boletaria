@@ -1,0 +1,639 @@
+{
+  "$metadata": {
+    "tokenSetOrder": [
+      "global",
+      "editorial",
+      "studio",
+      "mapScales"
+    ],
+    "version": "0.4.0-to-1.0",
+    "project": "Boletaria",
+    "format": "W3C Design Tokens / Tokens Studio for Figma",
+    "sourceFiles": [
+      "web/help_editorial.css",
+      "web/landing.html",
+      "web/landing_forest_scroll.css",
+      "web/index.html",
+      "web/cuenta.html",
+      "web/dev.html",
+      "web/images/favicon.svg",
+      "src/boletus_madrid/model/engine.py",
+      "src/boletus_madrid/reports/audit_pdf.py"
+    ]
+  },
+  "color": {
+    "editorial": {
+      "bg": {
+        "$value": "#FAF9F5",
+        "$type": "color",
+        "$description": "Fondo papel crema editorial (--bg, --ed-bg)"
+      },
+      "surface": {
+        "$value": "#FFFFFF",
+        "$type": "color",
+        "$description": "Superficie de tarjetas principales (--surface)"
+      },
+      "surfaceWarm": {
+        "$value": "#F3F0E8",
+        "$type": "color",
+        "$description": "Superficie cálida: footer, callouts, paper-cards, tabs (--surface-warm)"
+      },
+      "surfaceFeatured": {
+        "$value": "#FFFDF9",
+        "$type": "color",
+        "$description": "Fondo destacado en plan Pro Recolector y paso actual de evolución"
+      },
+      "surfaceSimulatorBar": {
+        "$value": "#F6F3EB",
+        "$type": "color",
+        "$description": "Cabecera de controles y explicaciones en simuladores interactivos"
+      },
+      "surfaceCanvas": {
+        "$value": "#FAF8F2",
+        "$type": "color",
+        "$description": "Fondo de gráficos SVG y strip de métricas en simuladores"
+      },
+      "surfaceMossTint": {
+        "$value": "#F4F8F5",
+        "$type": "color",
+        "$description": "Fondo sutil verde musgo para tarjeta seleccionada o píldora acoplada"
+      },
+      "border": {
+        "$value": "#E5E1D6",
+        "$type": "color",
+        "$description": "Borde y divisor editorial base (--border, --ed-border)"
+      },
+      "borderPdf": {
+        "$value": "#DDD6C7",
+        "$type": "color",
+        "$description": "Borde editorial en dosieres PDF y renders móviles"
+      },
+      "text": {
+        "$value": "#191918",
+        "$type": "color",
+        "$description": "Tinta primaria y fondo de botones primarios (--text, --ed-ink)"
+      },
+      "textSoft": {
+        "$value": "#4A4843",
+        "$type": "color",
+        "$description": "Tinta secundaria para lectura larga y nav inactivo (--text-soft, --ed-soft)"
+      },
+      "muted": {
+        "$value": "#7A766E",
+        "$type": "color",
+        "$description": "Tinta atenuada para metadatos y pies de foto (--muted)"
+      },
+      "mutedAccessible": {
+        "$value": "#6B6860",
+        "$type": "color",
+        "$description": "Variante atenuada con contraste AA (5.29:1) usada en simuladores y recomendada para v1.0"
+      },
+      "headerGlass": {
+        "$value": "rgba(250, 249, 245, 0.90)",
+        "$type": "color",
+        "$description": "Cabecera sticky editorial con backdrop-filter blur(14px)"
+      }
+    },
+    "brand": {
+      "terracotta": {
+        "$value": "#C96442",
+        "$type": "color",
+        "$description": "Acento principal editorial: eyebrows, CTAs secundarios, enlaces activos (--accent)"
+      },
+      "terracottaHover": {
+        "$value": "#B35434",
+        "$type": "color",
+        "$description": "Estado hover de botones terracota y variante AA texto pequeño (4.68:1)"
+      },
+      "boletusBrown": {
+        "$value": "#5C3A21",
+        "$type": "color",
+        "$description": "Marrón sombrero Boletus: punto del wordmark (.brand-dot), favicon y disclaimer (--boletus-brown)"
+      },
+      "moss": {
+        "$value": "#3B5B46",
+        "$type": "color",
+        "$description": "Verde musgo forestal: botones .btn-moss, privacidad, estado óptimo (--moss)"
+      },
+      "mossHover": {
+        "$value": "#2F4A39",
+        "$type": "color",
+        "$description": "Estado hover del botón Studio y botones musgo"
+      },
+      "ocean": {
+        "$value": "#3C6E8F",
+        "$type": "color",
+        "$description": "Azul hidrología/lluvia y métricas de visión computacional (--blue)"
+      },
+      "ochre": {
+        "$value": "#C48A34",
+        "$type": "color",
+        "$description": "Ocre cálido de apoyo editorial y dosieres PDF"
+      }
+    },
+    "semantic": {
+      "danger": {
+        "$value": "#B44332",
+        "$type": "color",
+        "$description": "Alerta crítica / toxicidad / acción destructiva (--danger)"
+      },
+      "dangerBg": {
+        "$value": "#FBF3F1",
+        "$type": "color",
+        "$description": "Fondo de callout de peligro micológico (.callout-danger)"
+      },
+      "dangerText": {
+        "$value": "#5E2219",
+        "$type": "color",
+        "$description": "Texto de alto contraste sobre dangerBg"
+      },
+      "calendarOptimoBg": {
+        "$value": "#3B5B46",
+        "$type": "color",
+        "$description": "Día óptimo >= 60% en calendario de cuenta"
+      },
+      "calendarFavorableBg": {
+        "$value": "#F6E4B4",
+        "$type": "color",
+        "$description": "Día favorable 35-59% en calendario de cuenta"
+      },
+      "calendarFavorableBorder": {
+        "$value": "#E4B95A",
+        "$type": "color",
+        "$description": "Borde día favorable en calendario"
+      },
+      "calendarFavorableText": {
+        "$value": "#4A3A12",
+        "$type": "color",
+        "$description": "Texto día favorable en calendario"
+      },
+      "calendarBajoBg": {
+        "$value": "#F0EDE4",
+        "$type": "color",
+        "$description": "Día bajo < 35% en calendario de cuenta"
+      }
+    },
+    "mapScales": {
+      "suitability": {
+        "stop00": { "$value": "rgba(0, 0, 0, 0)", "$type": "color", "$description": "0% - Transparente" },
+        "stop12": { "$value": "rgba(56, 72, 92, 0.22)", "$type": "color", "$description": "12% - Muy bajo (#38485C α55)" },
+        "stop32": { "$value": "rgba(217, 155, 38, 0.57)", "$type": "color", "$description": "32% - Moderado (#D99B26 α145)" },
+        "stop55": { "$value": "rgba(234, 88, 12, 0.73)", "$type": "color", "$description": "55% - Activo (#EA580C α185)" },
+        "stop75": { "$value": "rgba(16, 185, 129, 0.82)", "$type": "color", "$description": "75% - Óptimo (#10B981 α210)" },
+        "stop100": { "$value": "rgba(5, 245, 175, 0.92)", "$type": "color", "$description": "100% - Máximo (#05F5AF α235)" }
+      },
+      "moistureTwi": {
+        "dry": { "$value": "rgba(180, 83, 9, 0.67)", "$type": "color", "$description": "0.00 - Muy seco (#B45309)" },
+        "low": { "$value": "rgba(234, 179, 8, 0.67)", "$type": "color", "$description": "0.35 - Moderado (#EAB308)" },
+        "balanced": { "$value": "rgba(34, 197, 94, 0.73)", "$type": "color", "$description": "0.60 - Equilibrado (#22C55E)" },
+        "wet": { "$value": "rgba(14, 165, 233, 0.78)", "$type": "color", "$description": "0.82 - Húmedo (#0EA5E9)" },
+        "saturated": { "$value": "rgba(37, 99, 235, 0.86)", "$type": "color", "$description": "1.00 - Saturado (#2563EB)" }
+      },
+      "soilTemp": {
+        "cold": { "$value": "rgba(59, 130, 246, 0.73)", "$type": "color", "$description": "2°C - Frío (#3B82F6)" },
+        "optimal": { "$value": "rgba(16, 185, 129, 0.69)", "$type": "color", "$description": "10°C - Óptimo (#10B981)" },
+        "warm": { "$value": "rgba(245, 158, 11, 0.73)", "$type": "color", "$description": "16°C - Templado (#F59E0B)" },
+        "hot": { "$value": "rgba(220, 38, 38, 0.80)", "$type": "color", "$description": "24°C - Estrés térmico (#DC2626)" }
+      },
+      "solar": {
+        "shade": { "$value": "rgba(15, 23, 42, 0.78)", "$type": "color", "$description": "Sombra profunda (#0F172A)" },
+        "filtered": { "$value": "rgba(71, 85, 105, 0.59)", "$type": "color", "$description": "Luz filtrada (#475569)" },
+        "bright": { "$value": "rgba(250, 204, 21, 0.67)", "$type": "color", "$description": "Sol alto (#FACC15)" },
+        "intense": { "$value": "rgba(249, 115, 22, 0.80)", "$type": "color", "$description": "Insolación extrema (#F97316)" }
+      },
+      "legal": {
+        "free": { "$value": "rgba(34, 197, 94, 0.61)", "$type": "color", "$description": "Libre con cupo (#22C55E)" },
+        "regulated": { "$value": "rgba(245, 158, 11, 0.92)", "$type": "color", "$description": "Coto regulado (#F59E0B)" },
+        "prohibited": { "$value": "rgba(239, 68, 68, 0.94)", "$type": "color", "$description": "Parque Nacional / Prohibido (#EF4444)" }
+      }
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "serif": {
+        "$value": "Newsreader, Georgia, 'Times New Roman', serif",
+        "$type": "fontFamily",
+        "$description": "Tipografía editorial de marca, wordmark, titulares y KPIs"
+      },
+      "sans": {
+        "$value": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        "$type": "fontFamily",
+        "$description": "Tipografía de interfaz, cuerpo de lectura y Studio"
+      },
+      "mono": {
+        "$value": "'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
+        "$type": "fontFamily",
+        "$description": "Códigos QR, coordenadas, badges de versión y métricas técnicas"
+      }
+    },
+    "fontWeight": {
+      "regular": { "$value": "400", "$type": "fontWeight" },
+      "medium": { "$value": "500", "$type": "fontWeight" },
+      "semibold": { "$value": "600", "$type": "fontWeight" },
+      "bold": { "$value": "700", "$type": "fontWeight" }
+    },
+    "styles": {
+      "wordmark": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.serif}",
+          "fontWeight": "500",
+          "fontSize": "32px",
+          "lineHeight": "1.0",
+          "letterSpacing": "-0.025em"
+        },
+        "$description": "Wordmark Boletaria en cabecera; sufijo 'ıa' en 700 italic + punto #5C3A21"
+      },
+      "heroLandingH1": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.serif}",
+          "fontWeight": "400",
+          "fontSize": "56px",
+          "lineHeight": "1.09",
+          "letterSpacing": "-0.025em"
+        }
+      },
+      "heroEditorialH1": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.serif}",
+          "fontWeight": "400",
+          "fontSize": "44px",
+          "lineHeight": "1.14",
+          "letterSpacing": "-0.02em"
+        }
+      },
+      "headlineKpi": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.serif}",
+          "fontWeight": "500",
+          "fontSize": "46px",
+          "lineHeight": "1.0",
+          "letterSpacing": "-0.02em"
+        }
+      },
+      "sectionH2": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.serif}",
+          "fontWeight": "500",
+          "fontSize": "28px",
+          "lineHeight": "1.24",
+          "letterSpacing": "-0.015em"
+        }
+      },
+      "cardH3": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.serif}",
+          "fontWeight": "500",
+          "fontSize": "21px",
+          "lineHeight": "1.25",
+          "letterSpacing": "-0.01em"
+        }
+      },
+      "cardH4": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.serif}",
+          "fontWeight": "500",
+          "fontSize": "17px",
+          "lineHeight": "1.25",
+          "letterSpacing": "0em"
+        }
+      },
+      "lead": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontWeight": "400",
+          "fontSize": "16.5px",
+          "lineHeight": "1.65",
+          "letterSpacing": "0em"
+        }
+      },
+      "bodyEditorial": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontWeight": "400",
+          "fontSize": "14.5px",
+          "lineHeight": "1.72",
+          "letterSpacing": "0em"
+        }
+      },
+      "bodyUi": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontWeight": "500",
+          "fontSize": "13.5px",
+          "lineHeight": "1.55",
+          "letterSpacing": "0em"
+        }
+      },
+      "studioPanelTitle": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontWeight": "700",
+          "fontSize": "16px",
+          "lineHeight": "1.25",
+          "letterSpacing": "0em"
+        }
+      },
+      "studioBody": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontWeight": "400",
+          "fontSize": "12px",
+          "lineHeight": "1.48",
+          "letterSpacing": "0em"
+        }
+      },
+      "eyebrow": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.sans}",
+          "fontWeight": "600",
+          "fontSize": "11px",
+          "lineHeight": "1.2",
+          "letterSpacing": "0.10em",
+          "textCase": "uppercase"
+        }
+      },
+      "monoLabel": {
+        "$type": "typography",
+        "$value": {
+          "fontFamily": "{typography.fontFamily.mono}",
+          "fontWeight": "500",
+          "fontSize": "12px",
+          "lineHeight": "1.4",
+          "letterSpacing": "0em"
+        }
+      }
+    }
+  },
+  "spacing": {
+    "1": { "$value": "4px", "$type": "spacing" },
+    "2": { "$value": "8px", "$type": "spacing" },
+    "3": { "$value": "12px", "$type": "spacing" },
+    "4": { "$value": "16px", "$type": "spacing" },
+    "5": { "$value": "20px", "$type": "spacing" },
+    "6": { "$value": "24px", "$type": "spacing" },
+    "7": { "$value": "28px", "$type": "spacing" },
+    "8": { "$value": "32px", "$type": "spacing" },
+    "9": { "$value": "36px", "$type": "spacing" },
+    "10": { "$value": "40px", "$type": "spacing" },
+    "12": { "$value": "48px", "$type": "spacing" },
+    "14": { "$value": "56px", "$type": "spacing" },
+    "16": { "$value": "64px", "$type": "spacing" },
+    "layout": {
+      "navHeight": { "$value": "66px", "$type": "dimension" },
+      "containerEditorialMax": { "$value": "1080px", "$type": "dimension" },
+      "containerLandingMax": { "$value": "1120px", "$type": "dimension" },
+      "tocWidth": { "$value": "205px", "$type": "dimension" },
+      "studioControlsWidth": { "$value": "316px", "$type": "dimension" },
+      "studioInspectorWidth": { "$value": "320px", "$type": "dimension" }
+    }
+  },
+  "borderRadius": {
+    "xs": { "$value": "4px", "$type": "borderRadius" },
+    "sm": { "$value": "6px", "$type": "borderRadius" },
+    "base": { "$value": "8px", "$type": "borderRadius" },
+    "md": { "$value": "10px", "$type": "borderRadius" },
+    "card": { "$value": "12px", "$type": "borderRadius" },
+    "editorial": { "$value": "14px", "$type": "borderRadius" },
+    "lg": { "$value": "16px", "$type": "borderRadius" },
+    "xl": { "$value": "18px", "$type": "borderRadius" },
+    "modal": { "$value": "20px", "$type": "borderRadius" },
+    "pill": { "$value": "999px", "$type": "borderRadius" },
+    "full": { "$value": "50%", "$type": "borderRadius" }
+  },
+  "boxShadow": {
+    "editorialTab": {
+      "$value": {
+        "x": "0",
+        "y": "2",
+        "blur": "8",
+        "spread": "0",
+        "color": "rgba(25, 25, 24, 0.06)",
+        "type": "dropShadow"
+      },
+      "$type": "boxShadow"
+    },
+    "editorialCard": {
+      "$value": {
+        "x": "0",
+        "y": "10",
+        "blur": "30",
+        "spread": "0",
+        "color": "rgba(25, 25, 24, 0.05)",
+        "type": "dropShadow"
+      },
+      "$type": "boxShadow"
+    },
+    "editorialStage": {
+      "$value": {
+        "x": "0",
+        "y": "14",
+        "blur": "36",
+        "spread": "0",
+        "color": "rgba(25, 25, 24, 0.06)",
+        "type": "dropShadow"
+      },
+      "$type": "boxShadow"
+    },
+    "featuredTerracotta": {
+      "$value": {
+        "x": "0",
+        "y": "8",
+        "blur": "24",
+        "spread": "0",
+        "color": "rgba(201, 100, 66, 0.08)",
+        "type": "dropShadow"
+      },
+      "$type": "boxShadow"
+    },
+    "featuredMoss": {
+      "$value": {
+        "x": "0",
+        "y": "8",
+        "blur": "22",
+        "spread": "0",
+        "color": "rgba(59, 91, 70, 0.16)",
+        "type": "dropShadow"
+      },
+      "$type": "boxShadow"
+    },
+    "studioPanel": {
+      "$value": {
+        "x": "0",
+        "y": "12",
+        "blur": "32",
+        "spread": "0",
+        "color": "rgba(0, 0, 0, 0.45)",
+        "type": "dropShadow"
+      },
+      "$type": "boxShadow"
+    },
+    "studioFloatingBar": {
+      "$value": {
+        "x": "0",
+        "y": "8",
+        "blur": "24",
+        "spread": "0",
+        "color": "rgba(0, 0, 0, 0.40)",
+        "type": "dropShadow"
+      },
+      "$type": "boxShadow"
+    },
+    "studioModal": {
+      "$value": {
+        "x": "0",
+        "y": "28",
+        "blur": "80",
+        "spread": "0",
+        "color": "rgba(0, 0, 0, 0.65)",
+        "type": "dropShadow"
+      },
+      "$type": "boxShadow"
+    }
+  },
+  "studio": {
+    "bg": {
+      "$value": "#0F172A",
+      "$type": "color",
+      "$description": "Fondo lienzo 3D de Boletaria Studio (--bg en index.html)"
+    },
+    "bgDeep": {
+      "$value": "#0B1220",
+      "$type": "color",
+      "$description": "Fondo profundo consola técnica (--bg en dev.html)"
+    },
+    "panelGlass": {
+      "$value": "rgba(15, 23, 42, 0.90)",
+      "$type": "color",
+      "$description": "Fondo glass de .panel, .inspector, .preset-bar y .studio-mode-bar (blur 12px)"
+    },
+    "surfaceCard": {
+      "$value": "#1E293B",
+      "$type": "color",
+      "$description": "Sub-superficie sólida de inputs, tarjetas KPI y controles"
+    },
+    "surfaceCardGlass": {
+      "$value": "rgba(30, 41, 59, 0.80)",
+      "$type": "color",
+      "$description": "Fondo de botones .preset-btn, .studio-mode-btn y selects"
+    },
+    "border": {
+      "$value": "rgba(148, 163, 184, 0.22)",
+      "$type": "color",
+      "$description": "Borde estándar de paneles Studio"
+    },
+    "borderStrong": {
+      "$value": "rgba(148, 163, 184, 0.35)",
+      "$type": "color",
+      "$description": "Borde reforzado para controles secundarios y botones cierre"
+    },
+    "text": {
+      "$value": "#F1F5F9",
+      "$type": "color",
+      "$description": "Texto primario sobre paneles oscuros"
+    },
+    "textSecondary": {
+      "$value": "#CBD5E1",
+      "$type": "color",
+      "$description": "Texto descriptivo del inspector y detalles técnicos"
+    },
+    "muted": {
+      "$value": "#94A3B8",
+      "$type": "color",
+      "$description": "Etiquetas uppercase, subtítulos y leyendas"
+    },
+    "emerald": {
+      "$value": "#10B981",
+      "$type": "color",
+      "$description": "Acento principal Studio: óptimo, activo, perímetro comarca"
+    },
+    "emeraldText": {
+      "$value": "#6EE7B7",
+      "$type": "color",
+      "$description": "Texto esmeralda de alto contraste sobre fondos oscuros"
+    },
+    "emeraldSoftBg": {
+      "$value": "rgba(16, 185, 129, 0.20)",
+      "$type": "color",
+      "$description": "Fondo pill activo (.preset-btn.active, .studio-mode-btn.active)"
+    },
+    "emeraldCtaText": {
+      "$value": "#022C22",
+      "$type": "color",
+      "$description": "Texto oscuro sobre botón CTA esmeralda"
+    },
+    "warn": {
+      "$value": "#F59E0B",
+      "$type": "color",
+      "$description": "Ámbar advertencia / coto regulado"
+    },
+    "warnBorder": {
+      "$value": "#FBBF24",
+      "$type": "color",
+      "$description": "Borde coto regulado y zonas futuras"
+    },
+    "warnText": {
+      "$value": "#FDE68A",
+      "$type": "color",
+      "$description": "Texto legible sobre cajas de aviso ámbar"
+    },
+    "danger": {
+      "$value": "#EF4444",
+      "$type": "color",
+      "$description": "Prohibido / Parque Nacional / error"
+    },
+    "dangerBorder": {
+      "$value": "#FF4D4F",
+      "$type": "color",
+      "$description": "Contorno de reserva/Parque Nacional prohibido en mapa"
+    },
+    "dangerText": {
+      "$value": "#FCA5A5",
+      "$type": "color",
+      "$description": "Texto error / prohibido de alto contraste"
+    },
+    "sky": {
+      "$value": "#38BDF8",
+      "$type": "color",
+      "$description": "Sectores en mejora +10d, lluvia y ciudades"
+    },
+    "skyText": {
+      "$value": "#93C5FD",
+      "$type": "color",
+      "$description": "Enlaces de ayuda, botón GPS y tooltips ?"
+    },
+    "findingGold": {
+      "$value": "#FACC15",
+      "$type": "color",
+      "$description": "Chincheta de hallazgo confirmado en mapa 3D"
+    },
+    "peakOrange": {
+      "$value": "#F97316",
+      "$type": "color",
+      "$description": "Etiquetas y marcadores de cumbres en mapa"
+    },
+    "contourCream": {
+      "$value": "#FEF3C7",
+      "$type": "color",
+      "$description": "Curvas de nivel cada 100 m y etiquetas de cota"
+    },
+    "modeBar": {
+      "height": { "$value": "38px", "$type": "dimension" },
+      "bottomOffsetDesktop": { "$value": "14px", "$type": "dimension" },
+      "bottomOffsetMobile": { "$value": "58px", "$type": "dimension" },
+      "backdropBlur": { "$value": "12px", "$type": "dimension" }
+    }
+  }
+}
