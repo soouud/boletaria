@@ -111,8 +111,76 @@
       gap: 16px;
       flex-wrap: wrap;
     }
+    .studio-compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin: 22px 0 12px;
+    }
+    .studio-shot-card {
+      background: var(--surface, #fff);
+      border: 1px solid var(--border, #E5E1D6);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .studio-shot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: #F6F3EB;
+      border-bottom: 1px solid var(--border, #E5E1D6);
+    }
+    .studio-shot-head strong {
+      font-size: 13.5px;
+      color: #191918;
+    }
+    .studio-shot-pill {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+    .studio-shot-pill.base { background: rgba(107, 104, 96, 0.14); color: #4A4842; }
+    .studio-shot-pill.boost { background: rgba(59, 91, 70, 0.16); color: #2E4B39; }
+    .studio-shot-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-bottom: 1px solid var(--border, #E5E1D6);
+    }
+    .studio-shot-caption {
+      padding: 13px 16px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #55534C;
+    }
+    .studio-shot-notes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 12px 0 24px;
+    }
+    .studio-note-box {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: #F6F3EB;
+      border: 1px solid rgba(25, 25, 24, 0.08);
+      font-size: 13px;
+      line-height: 1.5;
+      color: #4A4842;
+    }
+    .studio-note-box strong {
+      display: block;
+      color: #191918;
+      margin-bottom: 4px;
+    }
     @media (max-width: 820px) {
-      .example-grid { grid-template-columns: 1fr; }
+      .example-grid, .studio-compare-grid, .studio-shot-notes { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -141,7 +209,7 @@
         <p>Sabemos mejor que nadie que un buen setal se guarda como oro. Por eso tu <strong>Boletáculo&reg; privado</strong> está diseñado para que <strong>solo tú</strong> veas tus puntos y <strong>solo tú</strong> te beneficies de lo que el modelo aprende de ellos.</p>
       </div>
       <figure class="hero-split-media">
-        <img src="/static/images/boletus_familia_montana.png" alt="Ilustración editorial de recolección sostenible en el monte" />
+        <img src="/static/images/boletaculo_cofre_setal.jpg" alt="Ilustración editorial de un cofre del tesoro abierto del que emerge una ladera de pinar con un boletus" />
       </figure>
     </div>
   </div>
@@ -207,8 +275,45 @@
       </section>
 
       <section id="ejemplos">
-        <h2>3. Ejemplos prácticos: cómo cambia tu porcentaje al añadir un setal</h2>
-        <p>Así es como un solo registro real transforma lo que ves en Boletaria Studio (siempre <strong>solo en tu cuenta</strong>):</p>
+        <h2>3. Ejemplos prácticos: cómo cambia tu mapa al añadir un setal</h2>
+        <p>Mira con <strong>capturas reales de Boletaria Studio</strong> qué ocurre en una ladera del Valle del Lozoya en el instante exacto en que registras un solo hallazgo privado (siempre visible <strong>únicamente en tu cuenta</strong>):</p>
+
+        <div class="studio-compare-grid">
+          <figure class="studio-shot-card" style="margin:0">
+            <div class="studio-shot-head">
+              <strong>Antes · Modelo base (0 setales)</strong>
+              <span class="studio-shot-pill base">73,9% en la ladera</span>
+            </div>
+            <img src="/static/images/studio_setal_antes.png" alt="Captura real de Boletaria Studio antes de registrar un setal privado en el Valle del Lozoya, con 73,9% de potencial" />
+            <figcaption class="studio-shot-caption">
+              Sin ningún setal guardado, el mapa muestra únicamente la estimación física base (<strong>73,9%</strong> en el punto inspeccionado). Todas las laderas de la comarca se evalúan sin memoria de tus hallazgos.
+            </figcaption>
+          </figure>
+
+          <figure class="studio-shot-card" style="margin:0">
+            <div class="studio-shot-head">
+              <strong>Después · Con 1 setal confirmado</strong>
+              <span class="studio-shot-pill boost">81,4% (+7,5%)</span>
+            </div>
+            <img src="/static/images/studio_setal_despues.png" alt="Captura real de Boletaria Studio tras registrar un setal privado: el punto sube a 81,4% (+7,5%) con halo dorado y las laderas hermanas se refuerzan" />
+            <figcaption class="studio-shot-caption">
+              Al pulsar <em>Registrar hallazgo aquí</em>, tu setal queda marcado con su halo dorado y sube al instante a <strong>81,4% (+7,5%)</strong>. Fíjate también en cómo se iluminan con más intensidad las <strong>laderas hermanas vecinas</strong> que comparten orientación, altitud y humedad.
+            </figcaption>
+          </figure>
+        </div>
+
+        <div class="studio-shot-notes">
+          <div class="studio-note-box">
+            <strong>1. Efecto directo en tu rodal (~180 m)</strong>
+            El punto exacto y su entorno inmediato reciben el mayor ajuste positivo, reflejando que ahí el micelio está activo y responde bien a estas lluvias.
+          </div>
+          <div class="studio-note-box">
+            <strong>2. Beneficio en laderas hermanas</strong>
+            Sin revelar nada a nadie, tu mapa detecta otras laderas cercanas con el mismo microclima (cota, sombra y suelo fresco) y eleva suavemente su probabilidad para ayudarte a descubrir nuevos rincones igual de prometedores.
+          </div>
+        </div>
+
+        <p style="margin-top:20px">Y el mismo mecanismo funciona en ambos sentidos, tanto cuando aciertas como cuando descartas una zona:</p>
 
         <div class="example-grid">
           <article class="example-card">
