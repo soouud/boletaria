@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Microclima de ladera 3D — Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
+  <script src="/static/header_auth.js?v=1" defer></script>
+  <style>
+    .micro-shell {
+      margin: 22px 0 32px;
+      background: #fff;
+      border: 1px solid var(--border, #E5E1D6);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(25, 25, 24, 0.05);
+    }
+    .micro-presets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 16px;
+      background: #F6F3EB;
+      border-bottom: 1px solid var(--border, #E5E1D6);
+      flex-wrap: wrap;
+    }
+    .micro-pill {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #6B6860;
+      font-family: "Inter", sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .micro-pill:hover { background: rgba(255,255,255,0.7); color: #191918; }
+    .micro-pill.is-active {
+      background: #fff;
+      color: #191918;
+      border-color: var(--border, #E5E1D6);
+      box-shadow: 0 2px 8px rgba(25,25,24,0.06);
+    }
+    .micro-pill-num {
+      width: 20px; height: 20px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600;
+      background: rgba(59,91,70,0.12); color: #3B5B46;
+    }
+    .micro-pill.is-active .micro-pill-num { background: #C96442; color: #FAF9F5; }
+
+    .micro-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.98fr);
+    }
+    .micro-canvas-col {
+      background: linear-gradient(180deg, #F8F5EE 0%, #EFEAE0 100%);
+      border-right: 1px solid var(--border, #E5E1D6);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .micro-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 12px;
+    }
+    .micro-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .micro-kpi {
+      background: rgba(255,255,255,0.88);
+      border: 1px solid rgba(25,25,24,0.08);
+      border-radius: 10px;
+      padding: 10px 10px;
+      text-align: center;
+    }
+    .micro-kpi span {
+      display: block;
+      font-size: 10.5px;
+      color: #6B6860;
+      margin-bottom: 3px;
+    }
+    .micro-kpi strong {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 20px;
+      color: #191918;
+      font-variant-numeric: tabular-nums;
+    }
+    .micro-kpi.score strong { color: #3B5B46; }
+
+    .micro-controls-col {
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .ctrl-group {
+      margin-bottom: 14px;
+    }
+    .ctrl-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #191918;
+      margin-bottom: 6px;
+    }
+    .ctrl-label span { color: #3B5B46; font-weight: 600; }
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .seg-btn {
+      appearance: none;
+      border: 1px solid var(--border, #E5E1D6);
+      background: #FAF9F5;
+      color: #4A4842;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 7px 8px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg-btn:hover { border-color: #3B5B46; color: #191918; }
+    .seg-btn.is-active {
+      background: rgba(59, 91, 70, 0.14);
+      border-color: #3B5B46;
+      color: #243D2D;
+      font-weight: 600;
+    }
+    .micro-explain {
+      padding: 13px 15px;
+      border-radius: 12px;
+      background: #F6F3EB;
+      border: 1px solid rgba(25,25,24,0.07);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #4A4842;
+    }
+    .micro-explain strong { color: #191918; }
+    .micro-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border, #E5E1D6);
+    }
+    .btn-ghost {
+      appearance: none; border: 1px solid var(--border, #E5E1D6); background: #FAF9F5;
+      color: #4A4842; font-family: "Inter", sans-serif; font-size: 13px; font-weight: 500;
+      padding: 8px 14px; border-radius: 999px; cursor: pointer;
+    }
+    .btn-ghost:disabled { opacity: 0.35; cursor: not-allowed; }
+    .btn-terracotta {
+      appearance: none; border: 1px solid #C96442; background: #C96442; color: #FAF9F5;
+      font-family: "Inter", sans-serif; font-size: 13px; font-weight: 600;
+      padding: 8px 16px; border-radius: 999px; cursor: pointer;
+    }
+    .btn-terracotta:hover { background: #B35434; }
+    .svg-smooth { transition: all 0.4s ease; }
+
+    @media (max-width: 900px) {
+      .micro-grid { grid-template-columns: 1fr; }
+      .micro-canvas-col { border-right: none; border-bottom: 1px solid var(--border, #E5E1D6); }
+      .micro-kpis { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <div class="hero">
+    <div class="hero-eyebrow">Guía interactiva · Relieve y bosque</div>
+    <h1>Microclima de ladera 3D: por qué dos laderas vecinas son mundos opuestos</h1>
+    <p>Aunque haya llovido exactamente lo mismo en toda la sierra, el agua no se reparte igual. Prueba el simulador para ver cómo la <strong>orientación</strong>, la <strong>forma del relieve</strong> y la <strong>sombra del bosque</strong> deciden dónde brota el boletus.</p>
+  </div>
+
+  <div class="layout" style="grid-template-columns:minmax(0,1fr);max-width:1060px">
+    <main>
+      <div class="micro-shell">
+        <div class="micro-presets" role="group" aria-label="Escenarios de microclima">
+          <button type="button" class="micro-pill is-active" data-preset="0"><span class="micro-pill-num">1</span> Umbría de pinar</button>
+          <button type="button" class="micro-pill" data-preset="1"><span class="micro-pill-num">2</span> Vaguada húmeda</button>
+          <button type="button" class="micro-pill" data-preset="2"><span class="micro-pill-num">3</span> Solana abierta</button>
+          <button type="button" class="micro-pill" data-preset="3"><span class="micro-pill-num">4</span> Cresta ventosa</button>
+        </div>
+
+        <div class="micro-grid">
+          <div class="micro-canvas-col">
+            <svg class="micro-svg" viewBox="0 0 560 320" fill="none" role="img" aria-label="Corte 3D interactivo de una ladera mostrando sol, sombra, árboles, humedad del suelo y boletus">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#F6F2E8"/>
+                  <stop offset="100%" stop-color="#EAE4D5"/>
+                </linearGradient>
+                <linearGradient id="soilMoist" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#3C6E8F" stop-opacity="0.34"/>
+                  <stop offset="100%" stop-color="#3B5B46" stop-opacity="0.08"/>
+                </linearGradient>
+              </defs>
+              <rect width="560" height="320" rx="12" fill="url(#skyGrad)"/>
+
+              <!-- Sun & rays -->
+              <g id="mcSun" class="svg-smooth" transform="translate(105, 58)">
+                <circle cx="0" cy="0" r="22" fill="#E6B85C" opacity="0.24"/>
+                <circle cx="0" cy="0" r="13" fill="#E2A944"/>
+                <line x1="0" y1="20" x2="42" y2="88" stroke="#E2A944" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.55"/>
+                <line x1="16" y1="14" x2="88" y2="76" stroke="#E2A944" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.4"/>
+              </g>
+
+              <!-- Background mountain silhouette -->
+              <path d="M0 195 L120 112 L228 158 L355 96 L480 148 L560 128 L560 320 L0 320 Z" fill="#3B5B46" opacity="0.1"/>
+
+              <!-- Active hillside profile -->
+              <path id="mcHill" class="svg-smooth" d="M0 245 Q175 182 325 196 T560 220 L560 320 L0 320 Z" fill="#D9D1BE"/>
+              <path id="mcSoilBand" class="svg-smooth" d="M0 245 Q175 182 325 196 T560 220 L560 264 Q325 236 175 224 Q85 245 0 282 Z" fill="url(#soilMoist)" opacity="0.75"/>
+              <path id="mcHillLine" class="svg-smooth" d="M0 245 Q175 182 325 196 T560 220" stroke="#3B5B46" stroke-width="2.4" fill="none"/>
+
+              <!-- Shadow wedge (stronger in north / dense canopy) -->
+              <path id="mcShadow" class="svg-smooth" d="M120 198 L455 198 L455 248 L120 248 Z" fill="#23372A" opacity="0.16"/>
+
+              <!-- Stylized Pines (count/opacity responds to canopy FCC) -->
+              <g id="mcTrees" class="svg-smooth">
+                <g class="mc-tree" transform="translate(155, 198)">
+                  <rect x="-3" y="-12" width="6" height="16" fill="#6E4E37"/>
+                  <polygon points="0,-62 -20,-12 20,-12" fill="#3B5B46"/>
+                  <polygon points="0,-78 -15,-34 15,-34" fill="#476B53"/>
+                </g>
+                <g class="mc-tree" transform="translate(225, 192)">
+                  <rect x="-3.5" y="-14" width="7" height="18" fill="#6E4E37"/>
+                  <polygon points="0,-72 -23,-14 23,-14" fill="#324F3C"/>
+                  <polygon points="0,-90 -17,-40 17,-40" fill="#3B5B46"/>
+                </g>
+                <g id="mcTreeMid" class="mc-tree svg-smooth" transform="translate(305, 195)">
+                  <rect x="-3" y="-12" width="6" height="16" fill="#6E4E37"/>
+                  <polygon points="0,-66 -21,-12 21,-12" fill="#3B5B46"/>
+                  <polygon points="0,-82 -16,-36 16,-36" fill="#4A7057"/>
+                </g>
+                <g id="mcTreeExtra1" class="mc-tree svg-smooth" transform="translate(375, 200)">
+                  <rect x="-3" y="-12" width="6" height="16" fill="#6E4E37"/>
+                  <polygon points="0,-60 -19,-12 19,-12" fill="#324F3C"/>
+                </g>
+                <g id="mcTreeExtra2" class="mc-tree svg-smooth" transform="translate(430, 205)">
+                  <rect x="-2.5" y="-10" width="5" height="14" fill="#6E4E37"/>
+                  <polygon points="0,-52 -16,-10 16,-10" fill="#3B5B46"/>
+                </g>
+              </g>
+
+              <!-- Stylized Boletus (scales with probability!) -->
+              <g id="mcBoletus" class="svg-smooth" transform="translate(274, 214) scale(1)">
+                <ellipse cx="0" cy="4" rx="18" ry="4.5" fill="#191918" opacity="0.16"/>
+                <path d="M-8 3 C-9 -8 -6 -16 0 -16 C6 -16 9 -8 8 3 Z" fill="#EFE7D6" stroke="#191918" stroke-width="1.3"/>
+                <path d="M-19 -14 C-18 -29 -9 -35 0 -35 C9 -35 18 -29 19 -14 C12 -10 -12 -10 -19 -14 Z" fill="#9E5536" stroke="#191918" stroke-width="1.4"/>
+              </g>
+
+              <!-- Soil moisture label -->
+              <rect x="16" y="274" width="234" height="30" rx="8" fill="#FAF9F5" opacity="0.92" stroke="#DDD7C8"/>
+              <text id="mcTag" x="28" y="293" fill="#3B5B46" font-size="11.5" font-weight="600" font-family="Inter, sans-serif">Suelo fresco y protegido del sol directo</text>
+            </svg>
+
+            <div class="micro-kpis">
+              <div class="micro-kpi"><span>Humedad suelo</span><strong id="kpiMoist">86%</strong></div>
+              <div class="micro-kpi"><span>Temp. suelo</span><strong id="kpiTemp">11,4 °C</strong></div>
+              <div class="micro-kpi"><span>Sol directo</span><strong id="kpiSun">2,8 h</strong></div>
+              <div class="micro-kpi score"><span>Potencial brote</span><strong id="kpiScore">84%</strong></div>
+            </div>
+          </div>
+
+          <div class="micro-controls-col">
+            <div>
+              <div class="ctrl-group">
+                <div class="ctrl-label">Orientación de la ladera <span id="lblAspect">Norte (Umbría)</span></div>
+                <div class="seg-row" data-ctrl="aspect">
+                  <button type="button" class="seg-btn is-active" data-val="north">Norte</button>
+                  <button type="button" class="seg-btn" data-val="east">Este / Oeste</button>
+                  <button type="button" class="seg-btn" data-val="south">Sur (Solana)</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-label">Forma del relieve (TWI) <span id="lblRelief">Ladera media</span></div>
+                <div class="seg-row" data-ctrl="relief">
+                  <button type="button" class="seg-btn" data-val="valley">Vaguada</button>
+                  <button type="button" class="seg-btn is-active" data-val="mid">Ladera media</button>
+                  <button type="button" class="seg-btn" data-val="ridge">Cresta</button>
+                </div>
+              </div>
+
+              <div class="ctrl-group">
+                <div class="ctrl-label">Densidad de copas (FCC) <span id="lblCanopy">Bosque equilibrado (65%)</span></div>
+                <div class="seg-row" data-ctrl="canopy">
+                  <button type="button" class="seg-btn" data-val="open">Claro (20%)</button>
+                  <button type="button" class="seg-btn is-active" data-val="balanced">Óptimo (65%)</button>
+                  <button type="button" class="seg-btn" data-val="dense">Cerrado (90%)</button>
+                </div>
+              </div>
+
+              <div class="micro-explain" id="mcExplain">
+                <strong>Umbría de pinar equilibrada:</strong> la orientación norte frena la evaporación, el suelo mantiene frescor tras las lluvias y la cobertura de copas deja pasar justo la luz filtrada que necesita el boletus.
+              </div>
+            </div>
+
+            <div class="micro-nav">
+              <button type="button" class="btn-ghost" id="mcPrevBtn" disabled>&larr; Anterior</button>
+              <button type="button" class="btn-terracotta" id="mcNextBtn">Siguiente escenario &rarr;</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="predict-trio">
+        <div class="predict-pill">
+          <span class="predict-kicker">Relieve 3D · TWI</span>
+          <strong>Dónde se queda el agua</strong>
+          <p>El índice topográfico de humedad (TWI) mide cómo escurre la lluvia desde las crestas y se acumula de forma natural en vaguadas y pequeñas hondonadas.</p>
+        </div>
+        <div class="predict-pill">
+          <span class="predict-kicker">Radiación y sombras</span>
+          <strong>Por qué la sombra importa</strong>
+          <p>En otoño y finales de verano, una ladera orientada al sur puede secarse dos días antes que una umbría a 150 metros de distancia.</p>
+        </div>
+        <div class="predict-pill">
+          <span class="predict-kicker">LiDAR · FCC</span>
+          <strong>El papel de las copas</strong>
+          <p>Un bosque demasiado abierto se reseca con el viento; uno excesivamente tupido impide que el suelo se temple. El equilibrio (50–75%) suele ser el ideal.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-bottom">
+        <span>Boletaria</span>
+        <span><a href="/studio" style="color:inherit">Abrir Boletaria Studio &rarr;</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const PRESETS = [
+        { aspect: "north", relief: "mid", canopy: "balanced" },
+        { aspect: "north", relief: "valley", canopy: "balanced" },
+        { aspect: "south", relief: "mid", canopy: "open" },
+        { aspect: "east", relief: "ridge", canopy: "open" },
+      ];
+      let state = { ...PRESETS[0] };
+      let presetIdx = 0;
+
+      const LABELS = {
+        aspect: { north: "Norte (Umbría)", east: "Este / Oeste", south: "Sur (Solana)" },
+        relief: { valley: "Vaguada (acumula agua)", mid: "Ladera media", ridge: "Cresta (drena rápido)" },
+        canopy: { open: "Claro abierto (20%)", balanced: "Bosque óptimo (65%)", dense: "Muy cerrado (90%)" },
+      };
+
+      function render() {
+        const aspectScore = state.aspect === "north" ? 90 : state.aspect === "east" ? 72 : 34;
+        const reliefScore = state.relief === "valley" ? 92 : state.relief === "mid" ? 80 : 38;
+        const canopyScore = state.canopy === "balanced" ? 90 : state.canopy === "dense" ? 68 : 40;
+
+        const moist = Math.round(0.45 * reliefScore + 0.35 * aspectScore + 0.20 * canopyScore);
+        const sunH = state.aspect === "south" ? (state.canopy === "open" ? 8.4 : 5.8) : state.aspect === "east" ? (state.canopy === "open" ? 6.1 : 4.2) : (state.canopy === "dense" ? 1.6 : 2.8);
+        const temp = (state.aspect === "south" ? 14.6 : state.aspect === "east" ? 12.6 : 11.2) + (state.canopy === "open" ? 1.4 : state.canopy === "dense" ? -0.9 : 0);
+        const score = Math.round(Math.min(95, Math.max(12, 0.42 * moist + 0.34 * canopyScore + 0.24 * aspectScore)));
+
+        document.getElementById("kpiMoist").textContent = moist + "%";
+        document.getElementById("kpiTemp").textContent = temp.toFixed(1).replace(".", ",") + " °C";
+        document.getElementById("kpiSun").textContent = sunH.toFixed(1).replace(".", ",") + " h";
+        document.getElementById("kpiScore").textContent = score + "%";
+
+        document.getElementById("lblAspect").textContent = LABELS.aspect[state.aspect];
+        document.getElementById("lblRelief").textContent = LABELS.relief[state.relief];
+        document.getElementById("lblCanopy").textContent = LABELS.canopy[state.canopy];
+
+        // Update SVG sun position & shadow
+        const sunPos = state.aspect === "south" ? "translate(445, 52)" : state.aspect === "east" ? "translate(280, 56)" : "translate(95, 68)";
+        document.getElementById("mcSun").setAttribute("transform", sunPos);
+        document.getElementById("mcShadow").setAttribute("opacity", state.aspect === "north" ? "0.22" : state.aspect === "east" ? "0.12" : "0.04");
+        document.getElementById("mcSoilBand").setAttribute("opacity", (0.2 + (moist / 100) * 0.75).toFixed(2));
+
+        // Hill shape by relief
+        const hillD = state.relief === "valley"
+          ? "M0 198 Q180 238 285 228 T560 195"
+          : state.relief === "ridge"
+          ? "M0 258 Q185 170 285 162 T560 245"
+          : "M0 245 Q175 182 325 196 T560 220";
+        document.getElementById("mcHill").setAttribute("d", hillD + " L560 320 L0 320 Z");
+        document.getElementById("mcHillLine").setAttribute("d", hillD);
+
+        // Canopy trees visibility
+        document.getElementById("mcTreeMid").setAttribute("opacity", state.canopy === "open" ? "0.18" : "1");
+        document.getElementById("mcTreeExtra1").setAttribute("opacity", state.canopy === "open" ? "0.1" : "1");
+        document.getElementById("mcTreeExtra2").setAttribute("opacity", state.canopy === "dense" ? "1" : "0.22");
+
+        // Boletus scale
+        const bScale = score >= 75 ? 1.15 : score >= 55 ? 0.85 : 0.42;
+        const bY = state.relief === "valley" ? 228 : state.relief === "ridge" ? 174 : 210;
+        document.getElementById("mcBoletus").setAttribute("transform", `translate(274, ${bY}) scale(${bScale})`);
+        document.getElementById("mcBoletus").setAttribute("opacity", score >= 45 ? "1" : "0.35");
+
+        const tag = score >= 75 ? "Condiciones muy favorables para brotación" : score >= 55 ? "Potencial moderado: busca rincones más frescos" : "Suelo demasiado expuesto o seco para brotar";
+        document.getElementById("mcTag").textContent = tag;
+
+        let exp = "";
+        if (score >= 78) {
+          exp = "<strong>Escenario óptimo:</strong> el relieve retiene la humedad tras las lluvias, la sombra limita la evaporación y la cobertura de bosque protege el micelio sin enfriar en exceso el suelo.";
+        } else if (score >= 55) {
+          exp = "<strong>Escenario intermedio:</strong> hay hábitat suficiente para encontrar ejemplares aislados, pero conviene desplazarse unos metros hacia una umbría o vaguada más resguardada.";
+        } else {
+          exp = "<strong>Escenario desfavorable:</strong> la combinación de exposición solar, drenaje rápido en cresta o falta de copa reseca el mantillo antes de que el boletus pueda fructificar.";
+        }
+        document.getElementById("mcExplain").innerHTML = exp;
+
+        document.querySelectorAll(".seg-row").forEach((row) => {
+          const k = row.dataset.ctrl;
+          row.querySelectorAll(".seg-btn").forEach((b) => {
+            b.classList.toggle("is-active", b.dataset.val === state[k]);
+          });
+        });
+        document.querySelectorAll(".micro-pill").forEach((p, idx) => {
+          p.classList.toggle("is-active", idx === presetIdx);
+        });
+        document.getElementById("mcPrevBtn").disabled = presetIdx <= 0;
+        document.getElementById("mcNextBtn").textContent = presetIdx >= PRESETS.length - 1 ? "Volver al paso 1 \u21ba" : "Siguiente escenario \u2192";
+      }
+
+      document.querySelectorAll(".seg-row").forEach((row) => {
+        const k = row.dataset.ctrl;
+        row.querySelectorAll(".seg-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            state[k] = b.dataset.val;
+            presetIdx = -1;
+            render();
+          });
+        });
+      });
+      document.querySelectorAll(".micro-pill").forEach((p, idx) => {
+        p.addEventListener("click", () => {
+          presetIdx = idx;
+          state = { ...PRESETS[idx] };
+          render();
+        });
+      });
+      document.getElementById("mcPrevBtn").addEventListener("click", () => {
+        presetIdx = Math.max(0, presetIdx - 1);
+        state = { ...PRESETS[presetIdx] };
+        render();
+      });
+      document.getElementById("mcNextBtn").addEventListener("click", () => {
+        presetIdx = presetIdx >= PRESETS.length - 1 ? 0 : presetIdx + 1;
+        state = { ...PRESETS[presetIdx] };
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

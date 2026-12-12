@@ -96,6 +96,14 @@ def create_app(
     def ayuda_privado():
         return send_from_directory(str(web_dir), "ayuda_privado.html")
 
+    @app.route("/ayuda/microclima-3d", methods=["GET"])
+    def ayuda_microclima():
+        return send_from_directory(str(web_dir), "ayuda_microclima.html")
+
+    @app.route("/ayuda/evolucion-10-dias", methods=["GET"])
+    def ayuda_evolucion():
+        return send_from_directory(str(web_dir), "ayuda_evolucion.html")
+
     @app.route("/negocio", methods=["GET"])
     def negocio():
         return send_from_directory(str(web_dir), "negocio.html")
