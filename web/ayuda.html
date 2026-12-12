@@ -54,7 +54,7 @@
         <p>La pantalla principal de <strong>Boletaria Studio</strong> se organiza en tres bloques pensados para planificar una salida micológica en pocos segundos:</p>
         <ul>
           <li><strong>Barra superior de comarcas:</strong> permite saltar en un clic entre las cuatro comarcas piloto activas en 3D: <em>Lozoya–Morcuera</em>, <em>Alto Guadarrama</em>, <em>Sierra del Rincón</em> y <em>Sierra Oeste</em>.</li>
-          <li><strong>Panel izquierdo (Controles y previsión):</strong> selecciona la especie objetivo (con ficha botánica desplegable), el escenario meteorológico (<em>Tiempo Real</em> por defecto), la capa temática, el mapa base (<em>Ortofoto IGN PNOA</em> por defecto), los interruptores de <strong>cotas de altitud cada 100 m</strong> y <strong>cotos/reservas</strong>, la gráfica de evolución a +10 días y tus chinchetas guardadas.</li>
+          <li><strong>Panel izquierdo (Controles y previsión):</strong> selecciona la especie objetivo (con ficha botánica desplegable), el escenario meteorológico (<em>Tiempo Real</em> por defecto), la capa temática, el mapa base (<em>Ortofoto aérea oficial</em> por defecto), los interruptores de <strong>cotas de altitud cada 100 m</strong> y <strong>cotos/reservas</strong>, la gráfica de evolución a +10 días y tus chinchetas guardadas.</li>
           <li><strong>Panel derecho (Inspector Microclimático):</strong> al hacer clic en cualquier ladera dentro de los perímetros verdes muestra el potencial de brotación calculado por <strong>Boletáculo®</strong>, el <strong>Factor limitante principal</strong>, la normativa del punto, el botón de permiso diario si aplica, 3 bloques técnicos plegables y el desglose visual de factores.</li>
         </ul>
         <figure>
@@ -71,7 +71,7 @@
         <h2>2. Cómo funciona la predicción de Boletáculo®: guía con ejemplo real</h2>
         <p><strong>Boletáculo®</strong>, nuestro motor basado en IA, evita mezclar factores permanentes con el tiempo de cada semana. En su lugar, separa la predicción en dos preguntas claras y las combina en un <strong>potencial de brotación de 0 a 100 %</strong>:</p>
         <ul>
-          <li><strong>1. Dónde puede vivir el micelio — Hábitat estático (H, %):</strong> mide la calidad estructural del bosque en cada parcela (árbol huésped compatible, altitud, pH y textura del suelo, pendiente, humedad topográfica TWI y cobertura de copas). No cambia de un día para otro.</li>
+          <li><strong>1. Dónde puede vivir el micelio — Hábitat estático (H, %):</strong> mide la calidad estructural del bosque en cada parcela (árbol huésped compatible, altitud, pH y textura del suelo, pendiente, humedad topográfica y cobertura de copas). No cambia de un día para otro.</li>
           <li><strong>2. Cuándo el clima dispara la brotación — Impulso climático (F, %):</strong> mide la activación meteorológica reciente sobre esa ladera exacta (lluvia acumulada de las últimas 3–4 semanas, choque térmico de hace 10–20 días, humedad y temperatura del suelo hoy y desecación por viento).</li>
           <li><strong>Potencial de brotación actual (0–100 %):</strong> combina <strong>H</strong> y <strong>F</strong> en un índice relativo de favorabilidad para priorizar qué laderas tienen mejores condiciones hoy frente a otras.</li>
         </ul>
@@ -112,10 +112,10 @@
 
       <section id="capas-3d">
         <h2>3. Capas temáticas, cotas de altitud y relieve 3D</h2>
-        <p>En <strong>Boletaria Studio</strong> dispones de curvas de nivel y cotas reales cada 100 m (extraídas del MDT05 del IGN, con etiquetas destacadas cada 200 m al acercar el zoom) y perímetros de cotos/reservas con halo de alto contraste. Además, desde <strong>Capa Temática</strong> puedes alternar el mapa de calor principal por variables físicas concretas sobre el terreno 3D:</p>
+        <p>En <strong>Boletaria Studio</strong> dispones de curvas de nivel y cotas reales cada 100 m (extraídas de cartografía topográfica oficial de alta resolución, con etiquetas destacadas cada 200 m al acercar el zoom) y perímetros de cotos/reservas con halo de alto contraste. Además, desde <strong>Capa Temática</strong> puedes alternar el mapa de calor principal por variables físicas concretas sobre el terreno 3D:</p>
         <div class="grid-2">
           <div class="term-card">
-            <strong>Humedad topográfica (TWI)</strong>
+            <strong>Humedad topográfica</strong>
             <p>Distingue las vaguadas cóncavas donde se acumula la humedad tras la lluvia (tonos azules y verdes) frente a las lomas o crestas convexas que drenan rápido (ocres).</p>
           </div>
           <div class="term-card">
@@ -133,10 +133,10 @@
         </div>
         <figure>
           <a href="/static/images/help/twi_3d.png" target="_blank" rel="noopener">
-            <img src="/static/images/help/twi_3d.png" alt="Capa temática TWI sobre relieve 3D" />
+            <img src="/static/images/help/twi_3d.png" alt="Capa temática de humedad topográfica sobre relieve 3D" />
           </a>
           <figcaption>
-            <strong>Capa TWI en 3D:</strong> ideal para localizar vaguadas húmedas y fondos frescos durante los primeros brotes de septiembre y octubre.
+            <strong>Capa de humedad topográfica en 3D:</strong> ideal para localizar vaguadas húmedas y fondos frescos durante los primeros brotes de septiembre y octubre.
           </figcaption>
         </figure>
       </section>
@@ -146,7 +146,7 @@
         <ul>
           <li><strong>Gráfica de evolución (+10 días):</strong> simula día a día el potencial desde la fecha elegida hasta 10 días después. La <strong>línea verde continua</strong> corresponde al lugar que has marcado en el mapa (cada círculo es un día); la <strong>línea gris discontinua</strong> es la media de la comarca; las <strong>barras azules</strong> son la lluvia diaria prevista.</li>
           <li><strong>Zonas con más potencial / que más mejoran:</strong> escanea automáticamente las 4 comarcas piloto (independientemente de la que estés viendo) y marca con halos azules en el mapa los sectores con mejor evolución e indicando la <strong>fecha exacta del día pico</strong>.</li>
-          <li><strong>Localizar mi GPS y Mis chinchetas privadas:</strong> pulsa <em>Localizar mi posición GPS</em> desde el monte o haz clic en un setal conocido y pulsa <strong>Registrar hallazgo aquí</strong> (o <em>Sin éxito</em>). Tu chincheta privada queda guardada localmente en SQLite (nunca se comparte con terceros) y aplica una actualización bayesiana inmediata en <strong>Boletáculo®</strong> (nuestro motor basado en IA; más detalles en <a class="ext-link" href="/qa#preguntas-frecuentes">Preguntas frecuentes (Q&amp;A)</a>).</li>
+          <li><strong>Localizar mi GPS y Mis chinchetas privadas:</strong> pulsa <em>Localizar mi posición GPS</em> desde el monte o haz clic en un setal conocido y pulsa <strong>Registrar hallazgo aquí</strong> (o <em>Sin éxito</em>). Tu chincheta privada queda guardada de forma aislada en tu cuenta (nunca se comparte con terceros) y aplica una actualización bayesiana inmediata en <strong>Boletáculo®</strong> (nuestro motor basado en IA; más detalles en <a class="ext-link" href="/qa#preguntas-frecuentes">Preguntas frecuentes (Q&amp;A)</a>).</li>
         </ul>
         <figure>
           <a href="/static/images/help/vista_madrid.png" target="_blank" rel="noopener">

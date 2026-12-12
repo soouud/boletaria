@@ -221,7 +221,11 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"GitHub" not in r_mod_help.data
     assert b"open-core" not in r_mod_help.data.lower()
     assert b"FungiTastic" not in r_mod_help.data
-    assert b"WeatherNext 3" in r_mod_help.data
+    assert b"WeatherNext 3" not in r_mod_help.data
+    assert b"AEMET" not in r_mod_help.data
+    assert b"ERA5" not in r_mod_help.data
+    assert b"LiDAR" not in r_mod_help.data
+    assert b"previsi\xc3\xb3n meteorol\xc3\xb3gica avanzada" in r_mod_help.data
     assert b"formula-box" not in r_mod_help.data
     assert b"Google Maps" not in r_mod_help.data
     assert b"envenenamiento" not in r_mod_help.data
@@ -242,7 +246,13 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"envenenamiento" not in r_qa.data
     assert b"corromper" in r_qa.data
     assert b"cuarentena" in r_qa.data
-    assert b"WeatherNext 3" in r_qa.data
+    assert b"WeatherNext 3" not in r_qa.data
+    assert b"AEMET" not in r_qa.data
+    assert b"MDT05" not in r_qa.data
+    assert b"MFE25" not in r_qa.data
+    assert b"SAIH" not in r_qa.data
+    assert b"DP-FedAvg" not in r_qa.data
+    assert b"modelos meteorol\xc3\xb3gicos probabil\xc3\xadsticos de nueva generaci\xc3\xb3n" in r_qa.data.lower()
     assert b"Sporas.io" not in r_qa.data
     assert b"Random Forest" not in r_qa.data
     assert b"OpenFold" not in r_qa.data

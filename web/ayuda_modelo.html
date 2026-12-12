@@ -77,22 +77,22 @@
           <div class="headline-card">
             <div class="headline-num moss">8 <small>de cada 10</small></div>
             <div class="headline-title">Acierta cuándo brotan en sierra</div>
-            <p class="headline-sub">ROC-AUC anual <strong>0,792</strong> fuera de muestra (validación a 16 años sobre <strong>12.766 días</strong> de lluvia AEMET) y falsos negativos reducidos del <strong>54,9 % al 22,0 %</strong>.</p>
+            <p class="headline-sub">ROC-AUC anual <strong>0,792</strong> fuera de muestra (validación histórica a 16 años sobre redes meteorológicas oficiales de sierra) y falsos negativos reducidos del <strong>54,9 % al 22,0 %</strong>.</p>
           </div>
           <div class="headline-card">
             <div class="headline-num accent">0,691 <small>&rarr;</small> 0,734</div>
             <div class="headline-title">Aprendizaje federado privado</div>
-            <p class="headline-sub">Cada dispositivo comparte solo <strong>20 bytes/ronda</strong> anónimos con privacidad diferencial (<code>&epsilon; = 8,0</code>, <strong>0 bytes GPS</strong>), mejorando el modelo común sin revelar setales.</p>
+            <p class="headline-sub">Cada dispositivo comparte solo <strong>pequeños paquetes anónimos</strong> con privacidad diferencial certificada (<strong>0 bytes GPS</strong>), mejorando el modelo común sin revelar setales.</p>
           </div>
           <div class="headline-card">
             <div class="headline-num blue">100 % <small>descarte</small></div>
             <div class="headline-title">Visión computacional con IA</div>
-            <p class="headline-sub">Rescata <em>Boletus aereus</em> de <code>0 %</code> a <code>50,0 %</code> (Macro-F1 <code>57,9 %</code> en 7 especies ibéricas) y logra un <strong>100 %</strong> de descarte de especies tóxicas y amargas.</p>
+            <p class="headline-sub">Módulo visual propietario adaptado a especies ibéricas (incluyendo <em>Boletus aereus</em>) con descarte prioritario de especies tóxicas y amargas en nuestras pruebas ciegas.</p>
           </div>
           <div class="headline-card">
             <div class="headline-num">0,715 <small>&rarr;</small> 0,751</div>
             <div class="headline-title">Tu memoria privada y previsión de sierra</div>
-            <p class="headline-sub">Tu capa bayesiana local afina citas inéditas (<code>17,8 %</code> FN) y la sensibilidad con AEMET y WeatherNext 3 mantiene la precisión en <strong>0,785–0,794</strong>.</p>
+            <p class="headline-sub">Tu capa bayesiana local afina citas inéditas (<code>17,8 %</code> FN) y la integración con redes de montaña y previsión meteorológica avanzada mantiene la precisión en <strong>0,785–0,794</strong>.</p>
           </div>
         </div>
 
@@ -111,9 +111,9 @@
 
           <div class="paper-card">
             <div>
-              <span class="paper-badge">Paper científico completo · 29 páginas · Boletaria research group · 2026</span>
-              <h3>Paper científico completo</h3>
-              <p>Las <strong>fuentes oficiales completas</strong>, la comparativa multi-modelo y toda la metodología detallada se consultan aquí: formulación de Boletáculo&reg; (<code>v0.0–v1.0</code>), validación a 16 años, ablación de variables, sensibilidad climática (AEMET, ERA5 y WeatherNext 3), sensibilidad posicional GNSS del móvil, aprendizaje federado privado, Transfer Learning, cuantificación de incertidumbre (Active Learning) e integración controlada de recuerdos humanos.</p>
+              <span class="paper-badge">Resumen técnico público · Boletaria research group · 2026</span>
+              <h3>Documento técnico divulgativo</h3>
+              <p>Edición pública con la visión de conjunto, validación histórica a 16 años, sensibilidad climática sobre redes meteorológicas oficiales y modelos probabilísticos avanzados, aprendizaje federado privado, visión computacional y hoja de ruta de investigación de <strong>Boletáculo&reg;</strong> (<code>v0.0–v1.0</code>). Los anexos matemáticos completos y el detalle de fuentes primarias se facilitan exclusivamente bajo acuerdo de confidencialidad (NDA).</p>
             </div>
             <div class="paper-actions">
               <a class="btn-primary" href="/static/docs/boletaria_paper_long.pdf" target="_blank" rel="noopener">Leer paper científico</a>
@@ -156,7 +156,7 @@
                   <img src="/static/images/boletaculo_v01.png" alt="Boletáculo&reg; v0.1 estudiando un relieve 3D con lupa bajo el sol" loading="lazy" />
                 </div>
                 <h3>Relieve 3D y microclima</h3>
-                <p>Incorpora topografía 3D de alta resolución, sombras solares hora a hora e índice de humedad topográfica (TWI).</p>
+                <p>Incorpora topografía 3D de alta resolución, sombras solares hora a hora y acumulación natural de humedad en el relieve.</p>
                 <div class="evo-metric">Relieve 5–50 m · AUC 0,691</div>
               </div>
             </article>
@@ -172,7 +172,7 @@
                   <img src="/static/images/boletaculo_v02.png" alt="Boletáculo&reg; v0.2 midiendo lluvia real de montaña con probeta y termómetro" loading="lazy" />
                 </div>
                 <h3>Lluvia real de montaña</h3>
-                <p>Fusión con 12.766 días de pluviómetros AEMET en sierra y validación estricta a 16 años frente a hallazgos reales.</p>
+                <p>Fusión con series históricas de pluviómetros oficiales en sierra y validación estricta a 16 años frente a hallazgos reales.</p>
                 <div class="evo-metric">ROC-AUC 0,792 · FN 54,9 % &rarr; 22,0 %</div>
               </div>
             </article>
@@ -204,7 +204,7 @@
                   <img src="/static/images/boletaculo_v04.png" alt="Boletáculo&reg; v0.4 científico con objetivo fotográfico y constelación de aprendizaje federado" loading="lazy" />
                 </div>
                 <h3>Federado privado y visión CV</h3>
-                <p>Aprendizaje federado anónimo, módulo de visión computacional con 100 % de descarte de tóxicas y sensibilidad WeatherNext 3.</p>
+                <p>Aprendizaje federado anónimo, módulo propietario de visión computacional con descarte prioritario de tóxicas y modelos meteorológicos de nueva generación.</p>
                 <div class="evo-metric">0,691 &rarr; 0,734 · 100 % descarte tóxicas</div>
               </div>
             </article>
@@ -220,8 +220,8 @@
                   <img src="/static/images/boletaculo_v10.png" alt="Boletáculo&reg; v1.0 maestro de bosque con capa verde, cuaderno botánico y astrolabio" loading="lazy" />
                 </div>
                 <h3>Despliegue nacional</h3>
-                <p>Salto a toda España con cartografía LiDAR a 2–5 m, redes de cuenca en montaña, asistente <code>Recolector+</code> y app móvil.</p>
-                <div class="evo-metric">LiDAR 2–5 m · App y Recolector+</div>
+                <p>Salto a toda España con cartografía forestal 3D de ultra-alta resolución, redes de cuenca en montaña, asistente <code>Recolector+</code> y app móvil.</p>
+                <div class="evo-metric">Cartografía 3D ultra-alta · App y Recolector+</div>
               </div>
             </article>
           </div>

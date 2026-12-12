@@ -13,6 +13,7 @@ Optional visual QA previews at 150 DPI:
 import argparse
 import json
 from pathlib import Path
+import re
 import sys
 import warnings
 from typing import Dict, List, Optional, Tuple
@@ -41,6 +42,142 @@ AUTHOR_OFFICIAL = "Boletaria research group"
 YEAR_OFFICIAL = "2026"
 SHORT_TOTAL_PAGES = 11
 LONG_TOTAL_PAGES = 31
+ACTIVE_EDITION = "public"
+
+# Ordered sanitization rules for public edition (strips exact primary sources,
+# proprietary model/architecture names, and calibrated internal constants).
+_PUBLIC_TEXT_RULES: List[Tuple[re.Pattern, str]] = [
+    (re.compile(r"Google\s+DeepMind\s+WeatherNext\s*3", re.I), "modelos meteorológicos probabilísticos avanzados"),
+    (re.compile(r"DeepMind\s+WeatherNext\s*3", re.I), "modelos meteorológicos probabilísticos avanzados"),
+    (re.compile(r"WeatherNext\s*3", re.I), "previsión probabilística avanzada"),
+    (re.compile(r"Google\s+DeepMind|DeepMind", re.I), "modelos atmosféricos de nueva generación"),
+    (re.compile(r"Google\s+Earth\s+Engine|Earth\s+Engine", re.I), "plataforma satelital geoespacial"),
+    (re.compile(r"AEMET\s+OpenData", re.I), "redes meteorológicas oficiales de sierra"),
+    (re.compile(r"AEMET[–—-]ERA5(?:-Land)?", re.I), "observación oficial y reanálisis climático"),
+    (re.compile(r"ERA5-Land|ECMWF\s+ERA5(?:-Land)?|ECMWF|ERA5", re.I), "reanálisis climático global"),
+    (re.compile(r"\bAEMET\b", re.I), "estaciones meteorológicas oficiales"),
+    (re.compile(r"Open-Meteo", re.I), "modelos meteorológicos de previsión"),
+    (re.compile(r"Redes\s+SAIH|SAIH\s*/\s*SIAR|SAIH\s+y\s+SIAR|\bSAIH\b", re.I), "redes hidrológicas de cuenca"),
+    (re.compile(r"Red\s+SIAR|\bSIAR\b", re.I), "redes agroclimáticas oficiales"),
+    (re.compile(r"IGN/CNIG|IGN\s+MDT0[25]\s*/\s*MDT0[25]|IGN\s+MDT0[25]\s+y\s+MDT0[25]|IGN\s+MDT0[25]", re.I), "cartografía topográfica oficial de alta resolución"),
+    (re.compile(r"MDT02/05|MDT05/MDT02|MDT05|MDT02", re.I), "modelo digital oficial de elevaciones"),
+    (re.compile(r"\bIGN\b", re.I), "organismo cartográfico oficial"),
+    (re.compile(r"IDEM/MITECO|IDEM\s+MFE25-IFN4|IDEM\s+MFE25|MITECO\s+MFE25|MFE25-IFN4|MFE25|IFN4|\bIDEM\b|\bMITECO\b", re.I), "inventario forestal oficial"),
+    (re.compile(r"PNOA-LiDAR\s*2024|PNOA-LiDAR|PNOA", re.I), "teledetección forestal 3D oficial"),
+    (re.compile(r"IGME-CSIC|IGME\s+MAGNA\s*50\.000|IGME|MAGNA", re.I), "cartografía litológica oficial"),
+    (re.compile(r"Copernicus\s+Sentinel-2|Sentinel-2|Copernicus", re.I), "teledetección satelital multiespectral"),
+    (re.compile(r"Cesefor\s*/\s*Micocyl|Cesefor|Micocyl", re.I), "parcelas micológicas científicas de referencia"),
+    (re.compile(r"GBIF\s+España|GBIF\s*/\s*iNaturalist(?:\s*/\s*Biodiversidad\s+Virtual)?|GBIF,\s*iNaturalist\s+y\s+BV|\bGBIF\b", re.I), "registros micológicos científicos verificados"),
+    (re.compile(r"iNaturalist\s+Research-Grade|iNaturalist\s+y\s+BV|iNaturalist|Biodiversidad\s+Virtual", re.I), "ciencia ciudadana micológica verificada"),
+    (re.compile(r"BVRA/convnext_base\.in1k_ft_fungitastic_224", re.I), "arquitectura visual base propietaria"),
+    (re.compile(r"ConvNeXt-Base|ConvNeXt", re.I), "red convolucional profunda base"),
+    (re.compile(r"FungiTastic", re.I), "modelo visual micológico base"),
+    (re.compile(r"Atlas\s+of\s+Danish\s+Fungi", re.I), "atlas micológico nórdico de referencia"),
+    (re.compile(r"IberianAdapterHead", re.I), "cabeza adaptadora ibérica propietaria"),
+    (re.compile(r"dual-l2sp|L2-SP", re.I), "adaptación regularizada anti-olvido"),
+    (re.compile(r"DP-FedAvg|FedAvg", re.I), "aprendizaje federado con privacidad diferencial"),
+    (re.compile(r"OpenFold\s*/\s*Melloddy|OpenFold|MELLODDY|Melloddy", re.I), "literatura de aprendizaje federado científico"),
+    (re.compile(r"SatWeave|IMERG/PARDIG|IMERG|PARDIG|station\s+heads", re.I), "asimilación atmosférica de alta resolución"),
+    (re.compile(r"Tobler\s*\(1993\)|Tobler", re.I), "modelo propietario de accesibilidad peatonal"),
+    (re.compile(r"Quinn\s*\(1991\)|Quinn\s+TWI|Quinn", re.I), "hidrología topográfica multidireccional"),
+    (re.compile(r"\bSQLite\b", re.I), "almacenamiento privado aislado"),
+    (re.compile(r"\bLiDAR\b", re.I), "teledetección 3D"),
+    (re.compile(r"\bAPI-25\b|\bAPI25\b", re.I), "lluvia acumulada ponderada"),
+    (re.compile(r"\bTWI\b", re.I), "humedad topográfica"),
+    (re.compile(r"\bFCC\b", re.I), "cobertura de copas"),
+    (re.compile(r"\bDGT\b", re.I), "tráfico de accesos"),
+    (re.compile(r"\b12\.766\s*d(?:ías(?:-estación)?)?", re.I), "series históricas de 16 años"),
+    (re.compile(r"(?<!\d\.)(?<!\d)180\s*m\b", re.I), "entorno local del rodal"),
+    (re.compile(r"(?<!\d\.)(?<!\d)150\s*m\b", re.I), "ventana local"),
+    (re.compile(r"\b4,5\s*km\b", re.I), "horizonte orográfico"),
+    (re.compile(r"\b20\s*bytes(?:/ronda)?\b", re.I), "pequeño paquete anónimo"),
+    (re.compile(r"ε\s*=\s*8(?:,0|\.0)?|eps\s*=\s*8(?:,0|\.0)?", re.I), "presupuesto de privacidad certificado"),
+    (re.compile(r"τ(?:_danger)?\s*=\s*0[,.]35", re.I), "umbral calibrado de seguridad"),
+    (re.compile(r"T\s*=\s*0[,.]91[0-9]*", re.I), "temperatura calibrada"),
+    (re.compile(r"15[–-]45\s*%"), "banda de revisión"),
+    (re.compile(r"(?<!\d)45\s*%"), "umbral de cuarentena"),
+    (re.compile(r"dHash\s*\(Hamming\s*<=?\s*[46]\)|dHash", re.I), "deduplicación perceptual de imágenes"),
+    (re.compile(r"data/validation/\*\.json", re.I), "registros internos de validación auditados"),
+    (re.compile(r"Picek\s+et\s+al\.,?\s*2024", re.I), "literatura de referencia en visión micológica"),
+]
+
+
+def _sanitize_public_text(text: str) -> str:
+    """Apply public-edition IP sanitization to any string."""
+    if not text or ACTIVE_EDITION != "public":
+        return text
+    out = text
+    for pat, repl in _PUBLIC_TEXT_RULES:
+        out = pat.sub(repl, out)
+    return out
+
+
+def _sanitize_figure_for_public(fig) -> None:
+    """Defense-in-depth pass over every Matplotlib Text artist on a figure in public edition."""
+    if ACTIVE_EDITION != "public":
+        return
+    for txt in list(fig.texts):
+        s = txt.get_text()
+        if s:
+            txt.set_text(_sanitize_public_text(s))
+    for ax in fig.axes:
+        if ax.get_title():
+            ax.set_title(_sanitize_public_text(ax.get_title()))
+        if ax.get_xlabel():
+            ax.set_xlabel(_sanitize_public_text(ax.get_xlabel()))
+        if ax.get_ylabel():
+            ax.set_ylabel(_sanitize_public_text(ax.get_ylabel()))
+        for txt in list(ax.texts):
+            s = txt.get_text()
+            if not s:
+                continue
+            if "$" in s and any(tok in s for tok in ("0.30", "0.34", "0.0065", "0.60", "180", "140", "0.65", "0.28", "0.14", "350", "0.45", "ConvNeXt", "Asym", "Tobler", "API", "FCC", "TWI", "AEMET", "ERA5", "0.015", "0.030")):
+                txt.set_text("[Formulación matemática propietaria reservada — Anexo Técnico bajo NDA]")
+                txt.set_fontsize(min(txt.get_fontsize(), 7.4))
+                txt.set_color(MUTED)
+            else:
+                txt.set_text(_sanitize_public_text(s))
+        leg = ax.get_legend()
+        if leg is not None:
+            for ltxt in leg.get_texts():
+                s = ltxt.get_text()
+                if s:
+                    ltxt.set_text(_sanitize_public_text(s))
+        # Sanitize categorical (non-numeric) tick labels without touching numeric formatters
+        for get_labels, set_labels in (
+            (ax.get_xticklabels, ax.set_xticklabels),
+            (ax.get_yticklabels, ax.set_yticklabels),
+        ):
+            labels = get_labels()
+            raw_strs = [t.get_text() for t in labels]
+            if any(re.search(r"[A-Za-zÁÉÍÓÚáéíóú]", r) for r in raw_strs):
+                changed = False
+                new_strs = []
+                for r in raw_strs:
+                    nr = _sanitize_public_text(r)
+                    if nr != r:
+                        changed = True
+                    new_strs.append(nr)
+                if changed:
+                    for t, nr in zip(labels, new_strs):
+                        t.set_text(nr)
+
+
+def _draw_nda_formula_placeholder(ax, y: float, h: float, title: str, summary: str, border_color: Optional[str] = None):
+    """Draw a clean public-edition conceptual card replacing exact proprietary equations."""
+    edge = border_color or BORDER
+    draw_card(ax, 0.068, y - h, 0.864, h, facecolor=WARM, edgecolor=edge, lw=0.85, radius=0.010)
+    ax.text(0.086, y - 0.011, title, fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=TERRACOTTA, va="top")
+    draw_wrapped(
+        ax, 0.086, y - 0.034,
+        summary,
+        max_width=0.828, fontsize=7.25, color=SOFT, linespacing=1.28,
+    )
+    ax.text(
+        0.50, y - h + 0.016,
+        "Propiedad intelectual de Boletaria · Ecuaciones exactas, pesos calibrados e hiperparámetros disponibles exclusivamente bajo NDA.",
+        fontfamily=_sans_family("bold"), fontsize=6.35, fontweight="bold", color=MOSS, ha="center", va="center",
+    )
 
 BG = "#FAF9F5"
 WARM = "#F3EFE5"
@@ -290,8 +427,14 @@ def draw_running_chrome(ax, page_num: int, total_pages: int, section_label: str)
         fontfamily=_sans_family("bold"), fontsize=7.1, fontweight="bold",
         color=INK, va="center",
     )
+    if ACTIVE_EDITION == "internal":
+        ax.text(
+            0.50, 0.948, "CONFIDENCIAL · EDICIÓN INTERNA BAJO NDA",
+            fontfamily=_sans_family("bold"), fontsize=6.3, fontweight="bold",
+            color=CRIMSON, ha="center", va="center",
+        )
     ax.text(
-        0.932, 0.948, section_label,
+        0.932, 0.948, _sanitize_public_text(section_label),
         fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold",
         color=TERRACOTTA, ha="right", va="center",
     )
@@ -302,6 +445,11 @@ def draw_running_chrome(ax, page_num: int, total_pages: int, section_label: str)
         0.068, 0.043, f"{AUTHOR_OFFICIAL} · {YEAR_OFFICIAL}",
         fontfamily=_sans_family(), fontsize=6.9, color=MUTED, va="center",
     )
+    if ACTIVE_EDITION == "public":
+        ax.text(
+            0.50, 0.043, "Edición pública divulgativa · IP protegida",
+            fontfamily=_sans_family(), fontsize=6.2, color=MUTED, ha="center", va="center",
+        )
     ax.text(
         0.932, 0.043, f"Página {page_num} de {total_pages}",
         fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold",
@@ -654,9 +802,40 @@ OFFICIAL_SOURCES_COMPACT = [
 ]
 
 
+PUBLIC_SOURCES_FULL = [
+    ("Cartografía topográfica oficial", "Relieve digital", "Alta resolución 3D", "Altitud, pendiente, orientación, humedad topográfica y sombras 3D"),
+    ("Inventario forestal oficial", "Mapa forestal", "Escala comarcal", "Árboles huésped ectomicorrícicos y clases funcionales de bosque"),
+    ("Teledetección forestal 3D", "Estructura forestal", "Malla de detalle", "Cobertura del dosel arbóreo y estructura vertical del bosque"),
+    ("Cartografía litológica oficial", "Suelo y geología", "Escala regional", "Tipo de sustrato (silíceo frente a calizo) y acidez edáfica"),
+    ("Cartografía ambiental y cotos", "Normativa legal", "Alta precisión", "Delimitación de Parques Nacionales, reservas y cotos regulados"),
+    ("Redes meteorológicas de sierra", "Clima observado", "Series 16 años", "Lluvia real de montaña, temperatura y viento en cumbres"),
+    ("Reanálisis climático global", "Base climática", "Serie continua", "Temperatura y humedad base del suelo en serie histórica"),
+    ("Redes hidrológicas de cuenca", "Pluviometría cuenca", "Tiempo real (v1.0)", "Precipitación observada en cabeceras de montaña"),
+    ("Redes agroclimáticas oficiales", "Sensores de suelo", "Escala nacional (v1.0)", "Temperatura edáfica, radiación y demanda evaporativa"),
+    ("Modelos probabilísticos avanzados", "Previsión clima", "Horizonte +1..+15 d", "Previsión meteorológica de alta resolución en terreno complejo"),
+    ("Registros micológicos científicos", "Citas verificadas", "Histórico 16 años", "Validación independiente fuera de muestra año a año"),
+    ("Ciencia ciudadana verificada", "Observación campo", "Control fotográfico", "Ampliación fenológica y validación visual de especies"),
+    ("Parcelas científicas de campo", "Productividad", "Escala nacional (v1.0)", "Calibración de productividad micológica y seguimiento ecológico"),
+]
+
+PUBLIC_SOURCES_COMPACT = [
+    ("Cartografía topográfica 3D oficial", "Alta resolución", "Relieve 3D, pendiente, orientación, vaguadas húmedas y sombras solares"),
+    ("Inventario y teledetección forestal", "Detalle de ladera", "Árboles huésped simbiontes y cobertura real del dosel arbóreo"),
+    ("Cartografía litológica y normativa", "Oficial actualizada", "Acidez del suelo (silíceo/calizo) y zonas protegidas o reguladas"),
+    ("Redes meteorológicas de montaña", "Series de 16 años", "Lluvia real en sierra y serie continua de humedad y temperatura edáfica"),
+    ("Redes hidrológicas y agroclimáticas", "Tiempo real (v1.0)", "Pluviometría de cabeceras y sensores directos de suelo a escala nacional"),
+    ("Modelos probabilísticos avanzados", "Previsión +1..+15 d", "Previsión atmosférica de nueva generación adaptada a relieve de sierra"),
+    ("Registros micológicos verificados", "Histórico depurado", "Observaciones reales deduplicadas para validar precisión fuera de muestra"),
+    ("Parcelas científicas de referencia", "Seguimiento anual", "Referencia española de productividad micológica para el salto a v1.0"),
+]
+
+
 def draw_official_sources_table(ax, y_top: float, compact: bool = False) -> float:
     """Draw structured table of official geospatial, climatic and mycological data sources."""
-    rows = OFFICIAL_SOURCES_COMPACT if compact else OFFICIAL_SOURCES_FULL
+    if ACTIVE_EDITION == "public":
+        rows = PUBLIC_SOURCES_COMPACT if compact else PUBLIC_SOURCES_FULL
+    else:
+        rows = OFFICIAL_SOURCES_COMPACT if compact else OFFICIAL_SOURCES_FULL
     row_step = 0.0255 if compact else 0.0265
     tbl_h = 0.028 + len(rows) * row_step + 0.008
     draw_card(ax, 0.068, y_top - tbl_h, 0.864, tbl_h, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.008)
@@ -2079,8 +2258,10 @@ def plot_memory_noise_sweep(fig, rect, data: Dict[str, object], title: str = "B.
 # =============================================================================
 # PAPER 1: SHORT DIDACTIC VISUAL DOSSIER (11 PAGES, ZERO EQUATIONS)
 # =============================================================================
-def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optional[Path] = None):
+def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optional[Path] = None, edition: str = "public"):
     """Build the 11-page visual didactic dossier with zero equations and open Boletáculo® timeline."""
+    global ACTIVE_EDITION
+    ACTIVE_EDITION = edition
     total_pages = SHORT_TOTAL_PAGES
     pages = []
     v04 = data["v04_studies"]
@@ -2101,8 +2282,11 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
         fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold", color=TERRACOTTA, va="center",
     )
     ax.text(
-        0.932, 0.948, f"Edición divulgativa ({total_pages} págs.) · EPSG:25830",
-        fontfamily=_sans_family(), fontsize=6.9, color=MUTED, ha="right", va="center",
+        0.932, 0.948,
+        f"Edición pública divulgativa ({total_pages} págs.)" if edition == "public" else f"CONFIDENCIAL NDA · Interna ({total_pages} págs.) · EPSG:25830",
+        fontfamily=_sans_family("bold" if edition == "internal" else "normal"),
+        fontweight="bold" if edition == "internal" else "normal",
+        fontsize=6.9, color=CRIMSON if edition == "internal" else MUTED, ha="right", va="center",
     )
     ax.plot([0.068, 0.932], [0.936, 0.936], color=INK, linewidth=1.1)
     ax.plot([0.068, 0.932], [0.931, 0.931], color=BORDER, linewidth=0.5)
@@ -2930,23 +3114,31 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     with PdfPages(str(pdf_path)) as pdf:
         meta = pdf.infodict()
-        meta["Title"] = f"Boletáculo®, nuestro motor basado en IA — Dosier divulgativo ({total_pages} págs.)"
-        meta["Author"] = AUTHOR_OFFICIAL
-        meta["Subject"] = "Boletáculo® v0.0–v1.0–∞ en Boletaria Studio: qué predice, fuentes oficiales, WeatherNext 3, DP-FedAvg, FungiTastic, Active Learning y recuerdos humanos"
+        if edition == "public":
+            meta["Title"] = f"Boletáculo®, nuestro motor basado en IA — Dosier público divulgativo ({total_pages} págs.)"
+            meta["Author"] = AUTHOR_OFFICIAL
+            meta["Subject"] = "Boletáculo® en Boletaria Studio: visión divulgativa, validación histórica, aprendizaje federado privado y visión computacional"
+        else:
+            meta["Title"] = f"Boletáculo®, nuestro motor basado en IA — Dosier interno NDA ({total_pages} págs.)"
+            meta["Author"] = AUTHOR_OFFICIAL
+            meta["Subject"] = "CONFIDENCIAL NDA · Boletáculo® v0.0–v1.0–∞: fuentes oficiales, WeatherNext 3, DP-FedAvg, FungiTastic y hoja de ruta"
         for i, fig_p in enumerate(pages, start=1):
+            _sanitize_figure_for_public(fig_p)
             pdf.savefig(fig_p, facecolor=BG)
             if preview_dir is not None:
                 preview_dir.mkdir(parents=True, exist_ok=True)
                 fig_p.savefig(preview_dir / f"page_{i}.png", dpi=150, facecolor=BG)
             plt.close(fig_p)
-    print(f"Short PDF generated ({len(pages)} pages, {pdf_path.stat().st_size // 1024} KB): {pdf_path}")
+    print(f"Short PDF generated [{edition}] ({len(pages)} pages, {pdf_path.stat().st_size // 1024} KB): {pdf_path}")
 
 
 # =============================================================================
-# PAPER 2: FULL SCIENTIFIC & MATHEMATICAL PAPER (28 PAGES)
+# PAPER 2: FULL SCIENTIFIC & MATHEMATICAL PAPER (31 PAGES)
 # =============================================================================
-def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optional[Path] = None):
-    """Build the 28-page complete scientific paper with rich contextual intros for every section."""
+def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optional[Path] = None, edition: str = "public"):
+    """Build the 31-page scientific paper (public redacted edition or full internal NDA edition)."""
+    global ACTIVE_EDITION
+    ACTIVE_EDITION = edition
     total_pages = LONG_TOTAL_PAGES
     pages = []
     report = data["report"]
@@ -2968,8 +3160,18 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     # LONG PAGE 1 — TITLE PAGE, AUTHORSHIP, STRUCTURED ABSTRACT & EXEC TABLE
     # -------------------------------------------------------------------------
     fig, ax = new_page()
-    ax.text(0.068, 0.948, f"{AUTHOR_OFFICIAL} · {YEAR_OFFICIAL} · Paper científico completo", fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold", color=TERRACOTTA, va="center")
-    ax.text(0.932, 0.948, f"Edición técnica ({total_pages} págs.) · EPSG:25830", fontfamily=_sans_family(), fontsize=6.9, color=MUTED, ha="right", va="center")
+    ax.text(
+        0.068, 0.948,
+        f"{AUTHOR_OFFICIAL} · {YEAR_OFFICIAL} · " + ("Documento técnico divulgativo" if edition == "public" else "Paper científico completo (NDA)"),
+        fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold", color=TERRACOTTA, va="center",
+    )
+    ax.text(
+        0.932, 0.948,
+        f"Edición pública ({total_pages} págs.) · IP protegida" if edition == "public" else f"CONFIDENCIAL NDA · Interna ({total_pages} págs.) · EPSG:25830",
+        fontfamily=_sans_family("bold" if edition == "internal" else "normal"),
+        fontweight="bold" if edition == "internal" else "normal",
+        fontsize=6.9, color=CRIMSON if edition == "internal" else MUTED, ha="right", va="center",
+    )
     ax.plot([0.068, 0.932], [0.936, 0.936], color=INK, linewidth=1.1)
     ax.plot([0.068, 0.932], [0.931, 0.931], color=BORDER, linewidth=0.5)
 
@@ -3324,25 +3526,35 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         y -= 0.0065
 
     eq_h = 0.122
-    draw_card(ax, 0.068, y - eq_h, 0.864, eq_h, facecolor=WARM, edgecolor=BORDER, lw=0.85, radius=0.010)
-    ax.text(0.086, y - 0.011, "Ecuaciones de fusión altimétrica AEMET–ERA5 (módulo climático)",
-            fontfamily=_sans_family("bold"), fontsize=6.9, fontweight="bold", color=TERRACOTTA, va="top")
-    ax.text(
-        0.50, y - 0.041,
-        r"$\Delta T_{\mathrm{lapse}} = -0.0065\,(z_{\mathrm{est}} - z_{\mathrm{ref}}),\qquad "
-        r"T_{2\mathrm{m}}(t) = T_{\mathrm{AEMET}}(t)\;\;(\mathrm{o}\;\;T_{\mathrm{ERA5}}(t)+\Delta T_{\mathrm{lapse}})$",
-        fontsize=8.9, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.077,
-        r"$T_{\mathrm{suelo}}(t) = T_{\mathrm{suelo,ERA5}}(t) + \Delta T_{\mathrm{lapse}} + 0.60\,\left[T_{\mathrm{AEMET}}(t) - \left(T_{2\mathrm{m,ERA5}}(t)+\Delta T_{\mathrm{lapse}}\right)\right]$",
-        fontsize=8.7, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.106,
-        "La lluvia diaria y el viento observados por AEMET sustituyen a ERA5-Land; z_ref queda anclada a z_est (cobertura 85/91 = 93,4 %).",
-        fontfamily=_sans_family(), fontsize=6.9, color=MUTED, ha="center", va="center",
-    )
+    if edition == "public":
+        _draw_nda_formula_placeholder(
+            ax, y, eq_h,
+            "Fusión climática altimétrica (arquitectura propietaria)",
+            "El módulo climático acopla las series de lluvia y viento medidas por estaciones oficiales de montaña con "
+            "campos continuos de reanálisis normalizados a la cota real de cada ladera mediante corrección adiabática "
+            "y transferencia térmica edáfica, evitando sesgos altitudinales en alta montaña.",
+            border_color=BORDER,
+        )
+    else:
+        draw_card(ax, 0.068, y - eq_h, 0.864, eq_h, facecolor=WARM, edgecolor=BORDER, lw=0.85, radius=0.010)
+        ax.text(0.086, y - 0.011, "Ecuaciones de fusión altimétrica AEMET–ERA5 (módulo climático)",
+                fontfamily=_sans_family("bold"), fontsize=6.9, fontweight="bold", color=TERRACOTTA, va="top")
+        ax.text(
+            0.50, y - 0.041,
+            r"$\Delta T_{\mathrm{lapse}} = -0.0065\,(z_{\mathrm{est}} - z_{\mathrm{ref}}),\qquad "
+            r"T_{2\mathrm{m}}(t) = T_{\mathrm{AEMET}}(t)\;\;(\mathrm{o}\;\;T_{\mathrm{ERA5}}(t)+\Delta T_{\mathrm{lapse}})$",
+            fontsize=8.9, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.077,
+            r"$T_{\mathrm{suelo}}(t) = T_{\mathrm{suelo,ERA5}}(t) + \Delta T_{\mathrm{lapse}} + 0.60\,\left[T_{\mathrm{AEMET}}(t) - \left(T_{2\mathrm{m,ERA5}}(t)+\Delta T_{\mathrm{lapse}}\right)\right]$",
+            fontsize=8.7, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.106,
+            "La lluvia diaria y el viento observados por AEMET sustituyen a ERA5-Land; z_ref queda anclada a z_est (cobertura 85/91 = 93,4 %).",
+            fontfamily=_sans_family(), fontsize=6.9, color=MUTED, ha="center", va="center",
+        )
     pages.append(fig)
 
     # -------------------------------------------------------------------------
@@ -3368,26 +3580,36 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         accent=MOSS, fontsize=7.65, linespacing=1.28,
     )
 
-    draw_card(ax, 0.068, y - 0.130, 0.864, 0.130, facecolor=WARM, edgecolor=BORDER, lw=0.85, radius=0.010)
-    ax.text(0.086, y - 0.010, "Ecuaciones del prior estructural de hábitat H_est (hidrología 3D y sustrato)",
-            fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=TERRACOTTA, va="top")
-    ax.text(
-        0.50, y - 0.039,
-        r"$I(x,y,t) = H_{\mathrm{est}}(x,y)\times F_{\mathrm{din}}(x,y,t),\qquad "
-        r"\mu(x;a,b,c,d)=\frac{1}{2}\left[1-\cos\!\left(\pi\frac{x-a}{b-a}\right)\right]\;\;(x\in[a,b])$",
-        fontsize=8.6, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.073,
-        r"$H_{\mathrm{est}} = \mu_{\mathrm{host}}^{0.30}\,\mu_{\mathrm{elev}}^{0.16}\,\mu_{\mathrm{fcc}}^{0.16}\,\mu_{\mathrm{pH}}^{0.14}\,\mu_{\mathrm{twi}}^{0.10}\,\mu_{\mathrm{pend}}^{0.08}\,\mu_{\mathrm{asp}}^{0.06},\qquad "
-        r"\mathrm{TWI}=\ln\!\left(\frac{A / w_c}{\max(\tan\beta,\,0.015)}\right)$",
-        fontsize=8.4, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.107,
-        r"$\mathrm{Compuerta\;fisiológica:}\;\;H_{\mathrm{est}} = 0\;\;\mathrm{si}\;\;\min(\mu_{\mathrm{host}},\,\mu_{\mathrm{elev}},\,\mu_{\mathrm{pend}},\,\mu_{\mathrm{pH}})\leq 0.01$",
-        fontsize=8.3, color=MOSS, ha="center", va="center",
-    )
+    if edition == "public":
+        _draw_nda_formula_placeholder(
+            ax, y, 0.130,
+            "Prior estructural de hábitat H_est (arquitectura propietaria)",
+            "El índice de idoneidad acopla el hábitat permanente del micelio (H_est) con la activación meteorológica (F_din). "
+            "H_est combina siete factores biofísicos mediante curvas continuas suaves y una compuerta fisiológica basada en "
+            "la Ley del Mínimo de Liebig, garantizando que la ausencia de un requisito esencial (como el árbol simbionte) anule la idoneidad.",
+            border_color=BORDER,
+        )
+    else:
+        draw_card(ax, 0.068, y - 0.130, 0.864, 0.130, facecolor=WARM, edgecolor=BORDER, lw=0.85, radius=0.010)
+        ax.text(0.086, y - 0.010, "Ecuaciones del prior estructural de hábitat H_est (hidrología 3D y sustrato)",
+                fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=TERRACOTTA, va="top")
+        ax.text(
+            0.50, y - 0.039,
+            r"$I(x,y,t) = H_{\mathrm{est}}(x,y)\times F_{\mathrm{din}}(x,y,t),\qquad "
+            r"\mu(x;a,b,c,d)=\frac{1}{2}\left[1-\cos\!\left(\pi\frac{x-a}{b-a}\right)\right]\;\;(x\in[a,b])$",
+            fontsize=8.6, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.073,
+            r"$H_{\mathrm{est}} = \mu_{\mathrm{host}}^{0.30}\,\mu_{\mathrm{elev}}^{0.16}\,\mu_{\mathrm{fcc}}^{0.16}\,\mu_{\mathrm{pH}}^{0.14}\,\mu_{\mathrm{twi}}^{0.10}\,\mu_{\mathrm{pend}}^{0.08}\,\mu_{\mathrm{asp}}^{0.06},\qquad "
+            r"\mathrm{TWI}=\ln\!\left(\frac{A / w_c}{\max(\tan\beta,\,0.015)}\right)$",
+            fontsize=8.4, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.107,
+            r"$\mathrm{Compuerta\;fisiológica:}\;\;H_{\mathrm{est}} = 0\;\;\mathrm{si}\;\;\min(\mu_{\mathrm{host}},\,\mu_{\mathrm{elev}},\,\mu_{\mathrm{pend}},\,\mu_{\mathrm{pH}})\leq 0.01$",
+            fontsize=8.3, color=MOSS, ha="center", va="center",
+        )
     y -= 0.140
 
     rationale_1 = [
@@ -3459,61 +3681,81 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     )
 
     eq1_h = 0.156
-    draw_card(ax, 0.068, y - eq1_h, 0.864, eq1_h, facecolor=WARM, edgecolor=BORDER, lw=0.85, radius=0.010)
-    ax.text(0.086, y - 0.010, "Downscaling a 50 m, memoria hídrica API-25 y choque térmico",
-            fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=OCEAN, va="top")
-    ax.text(
-        0.50, y - 0.038,
-        r"$T_{\mathrm{suelo}} = \overline{T}_{5\mathrm{d}} - 0.0065\,\Delta z + 1.45\,\hat{R}_{\mathrm{sol}}(1 - 0.65\,\mathrm{FCC}),\qquad "
-        r"\mathrm{API}_{25} = \sum_{k=0}^{25} \max\!\left(P_k (1 + 0.00035\,\Delta z) - 1.2\,\mathrm{FCC}^{1.3},\,0\right) e^{-0.030 k}$",
-        fontsize=7.9, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.075,
-        r"$S_{\mathrm{shock}} = \mathrm{clip}\!\left(\frac{P_{8\mathrm{-}22\mathrm{d}} - 4}{20}\right)\cdot\mathrm{clip}\!\left(\frac{T_{\min,5\mathrm{d}} - 2.5}{3.5}\right)\cdot\mathrm{clip}\!\left(1 - \frac{\max(V_{\mathrm{ef}}-18,\,0)}{18},\,0.15,\,1\right)$",
-        fontsize=8.1, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.110,
-        r"$F_{\mathrm{din}} = \mu_{T}^{0.34}\,\mu_{\theta}^{0.26}\,\max(\mu_{\mathrm{API}},\,0.12)^{0.18}\,\left(0.15+0.85\,S_{\mathrm{shock}}\right)^{0.22}$",
-        fontsize=8.6, color=TERRACOTTA, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.139,
-        "Intuición: un dosel denso (FCC) intercepta hasta 1,2 mm/día de lluvia ligera, pero protege el suelo de la evaporación estival.",
-        fontfamily=_sans_family(), fontsize=6.8, color=MUTED, ha="center", va="center",
-    )
+    if edition == "public":
+        _draw_nda_formula_placeholder(
+            ax, y, eq1_h,
+            "Downscaling microclimático, memoria hídrica y choque térmico (F_din)",
+            "El motor dinámico proyecta la meteorología de montaña a cada parcela combinando gradiente altitudinal, "
+            "insolación 3D amortiguada por la cobertura del bosque, intercepción foliar, memoria de lluvia acumulada "
+            "con decaimiento temporal y un disparador fenológico de choque térmico moderado por viento y heladas.",
+            border_color=BORDER,
+        )
+    else:
+        draw_card(ax, 0.068, y - eq1_h, 0.864, eq1_h, facecolor=WARM, edgecolor=BORDER, lw=0.85, radius=0.010)
+        ax.text(0.086, y - 0.010, "Downscaling a 50 m, memoria hídrica API-25 y choque térmico",
+                fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=OCEAN, va="top")
+        ax.text(
+            0.50, y - 0.038,
+            r"$T_{\mathrm{suelo}} = \overline{T}_{5\mathrm{d}} - 0.0065\,\Delta z + 1.45\,\hat{R}_{\mathrm{sol}}(1 - 0.65\,\mathrm{FCC}),\qquad "
+            r"\mathrm{API}_{25} = \sum_{k=0}^{25} \max\!\left(P_k (1 + 0.00035\,\Delta z) - 1.2\,\mathrm{FCC}^{1.3},\,0\right) e^{-0.030 k}$",
+            fontsize=7.9, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.075,
+            r"$S_{\mathrm{shock}} = \mathrm{clip}\!\left(\frac{P_{8\mathrm{-}22\mathrm{d}} - 4}{20}\right)\cdot\mathrm{clip}\!\left(\frac{T_{\min,5\mathrm{d}} - 2.5}{3.5}\right)\cdot\mathrm{clip}\!\left(1 - \frac{\max(V_{\mathrm{ef}}-18,\,0)}{18},\,0.15,\,1\right)$",
+            fontsize=8.1, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.110,
+            r"$F_{\mathrm{din}} = \mu_{T}^{0.34}\,\mu_{\theta}^{0.26}\,\max(\mu_{\mathrm{API}},\,0.12)^{0.18}\,\left(0.15+0.85\,S_{\mathrm{shock}}\right)^{0.22}$",
+            fontsize=8.6, color=TERRACOTTA, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.139,
+            "Intuición: un dosel denso (FCC) intercepta hasta 1,2 mm/día de lluvia ligera, pero protege el suelo de la evaporación estival.",
+            fontfamily=_sans_family(), fontsize=6.8, color=MUTED, ha="center", va="center",
+        )
     y -= (eq1_h + 0.010)
 
     eq2_h = 0.178
-    draw_card(ax, 0.068, y - eq2_h, 0.864, eq2_h, facecolor=CARD, edgecolor=MOSS, lw=0.85, radius=0.010)
-    ax.text(0.086, y - 0.010, "Motor bayesiano privado en dos niveles con aislamiento estricto por usuario",
-            fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=MOSS, va="top")
-    ax.text(
-        0.50, y - 0.038,
-        r"$\mathbf{Nivel\;1\;(Micelio\;perenne,\;\sigma=180\;\mathrm{m}):}\quad "
-        r"K_{\mathrm{loc}}(d) = \max_{i:\,found_i=1}\exp\!\left(-\frac{d_i^2}{2\cdot 180^2}\right),\qquad "
-        r"H_{\mathrm{post}} = H_{\mathrm{est}} + (1 - H_{\mathrm{est}})\,0.45\,K_{\mathrm{loc}}$",
-        fontsize=8.0, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.075,
-        r"$\mathbf{Nivel\;2\;(Nichos\;gemelos,\;0\leq\Delta t\leq 12\;\mathrm{d}):}\quad "
-        r"S_{\mathrm{niche}} = \mathbb{I}(h=h_i)\,e^{-\Delta t/7}\exp\!\left(-\frac{(z-z_i)^2}{2\cdot 140^2}\right)\exp\!\left(-\frac{(N-N_i)^2}{2\cdot 0.55^2}\right)$",
-        fontsize=7.9, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.110,
-        r"$S = \max\!\left(e^{-\Delta t/7}K_{\mathrm{loc}},\,0.65\,S_{\mathrm{niche}}\right),\qquad "
-        r"F_{\mathrm{post}} = \left[F_{\mathrm{din}} + (1 - F_{\mathrm{din}})\,0.28\,S^{+}\right]\left(1 - 0.14\,S^{-}\right)$",
-        fontsize=8.0, color=MOSS, ha="center", va="center",
-    )
-    draw_wrapped(
-        ax, 0.086, y - 0.132,
-        "Aislamiento de inquilino: cada usuario almacena sus chinchetas únicamente en su base local SQLite; "
-        "las actualizaciones se calculan en memoria por sesión y jamás modifican el modelo público de otros usuarios.",
-        max_width=0.864 - 0.036, fontsize=7.25, color=SOFT, linespacing=1.25,
-    )
+    if edition == "public":
+        _draw_nda_formula_placeholder(
+            ax, y, eq2_h,
+            "Motor bayesiano privado en dos niveles con aislamiento estricto por usuario",
+            "Nivel 1 (micelio local): refuerza la idoneidad alrededor del rodal conocido mediante un núcleo espacial suave.\n"
+            "Nivel 2 (nichos gemelos): transfiere evidencia temporal a laderas con árbol huésped, altitud y orientación "
+            "equivalentes durante la ventana activa de brotación. Cada cuenta opera en aislamiento estricto sin afectar al mapa público.",
+            border_color=MOSS,
+        )
+    else:
+        draw_card(ax, 0.068, y - eq2_h, 0.864, eq2_h, facecolor=CARD, edgecolor=MOSS, lw=0.85, radius=0.010)
+        ax.text(0.086, y - 0.010, "Motor bayesiano privado en dos niveles con aislamiento estricto por usuario",
+                fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=MOSS, va="top")
+        ax.text(
+            0.50, y - 0.038,
+            r"$\mathbf{Nivel\;1\;(Micelio\;perenne,\;\sigma=180\;\mathrm{m}):}\quad "
+            r"K_{\mathrm{loc}}(d) = \max_{i:\,found_i=1}\exp\!\left(-\frac{d_i^2}{2\cdot 180^2}\right),\qquad "
+            r"H_{\mathrm{post}} = H_{\mathrm{est}} + (1 - H_{\mathrm{est}})\,0.45\,K_{\mathrm{loc}}$",
+            fontsize=8.0, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.075,
+            r"$\mathbf{Nivel\;2\;(Nichos\;gemelos,\;0\leq\Delta t\leq 12\;\mathrm{d}):}\quad "
+            r"S_{\mathrm{niche}} = \mathbb{I}(h=h_i)\,e^{-\Delta t/7}\exp\!\left(-\frac{(z-z_i)^2}{2\cdot 140^2}\right)\exp\!\left(-\frac{(N-N_i)^2}{2\cdot 0.55^2}\right)$",
+            fontsize=7.9, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.110,
+            r"$S = \max\!\left(e^{-\Delta t/7}K_{\mathrm{loc}},\,0.65\,S_{\mathrm{niche}}\right),\qquad "
+            r"F_{\mathrm{post}} = \left[F_{\mathrm{din}} + (1 - F_{\mathrm{din}})\,0.28\,S^{+}\right]\left(1 - 0.14\,S^{-}\right)$",
+            fontsize=8.0, color=MOSS, ha="center", va="center",
+        )
+        draw_wrapped(
+            ax, 0.086, y - 0.132,
+            "Aislamiento de inquilino: cada usuario almacena sus chinchetas únicamente en su base local SQLite; "
+            "las actualizaciones se calculan en memoria por sesión y jamás modifican el modelo público de otros usuarios.",
+            max_width=0.864 - 0.036, fontsize=7.25, color=SOFT, linespacing=1.25,
+        )
     y -= (eq2_h + 0.011)
 
     draw_card(ax, 0.068, 0.074, 0.864, y - 0.074, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
@@ -4412,27 +4654,37 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     )
 
     eqf_h = 0.145
-    draw_card(ax, 0.068, y - eqf_h, 0.864, eqf_h, facecolor=WARM, edgecolor=MOSS, lw=0.85, radius=0.008)
-    ax.text(0.086, y - 0.011, "Formulación matemática DP-FedAvg con privacidad diferencial centralizada (zCDP -> (ε, δ))",
-            fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=MOSS, va="top")
-    ax.text(
-        0.50, y - 0.044,
-        r"$\Delta_k^{(r)} = \mathrm{clip}_C\!\left(\theta_k^{(r,E)} - \theta^{(r)}\right),\qquad "
-        r"\theta^{(r+1)} = \theta^{(r)} + \frac{1}{K}\sum_{k=1}^{K}\Delta_k^{(r)} + \mathcal{N}\!\left(0,\,\sigma_{\mathrm{srv}}^2 I_5\right)$",
-        fontsize=8.5, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.085,
-        r"$\phi_i = [\mu_T,\,\mu_\theta,\,\mu_{\mathrm{API}},\,S_{\mathrm{shock}}]^\top \in \mathbb{R}^4\;\;(\mathrm{sin\;lat/lon/comarca/fecha}),\qquad "
-        r"\varepsilon = \rho + 2\sqrt{\rho\,\ln(1/\delta)},\;\;\rho = \frac{R}{2\,\sigma_{\mathrm{mult}}^2}$",
-        fontsize=8.1, color=OCEAN, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.123,
-        f"K = {fl_v04['n_clients']} clientes (citas {fl_v04['sightings_per_client']}) · R = {fl_v04['n_rounds']} rondas · "
-        f"C = {fmt_es(fl_v04['clip_norm'], 2)} · δ = 10^-4 · Envío = {fl_v04['payload_bytes_per_client_round']} bytes/ronda · Núcleo 180 m = 0 bytes subidos.",
-        fontfamily=_sans_family(), fontsize=6.8, color=MUTED, ha="center", va="center",
-    )
+    if edition == "public":
+        _draw_nda_formula_placeholder(
+            ax, y, eqf_h,
+            "Aprendizaje federado privado con privacidad diferencial (arquitectura two-world)",
+            "Cada dispositivo entrena localmente pequeños ajustes sobre los parámetros climáticos generales sin transmitir "
+            "nunca coordenadas GPS, comarcas ni fechas. Las actualizaciones se acotan y agregan con ruido calibrado de "
+            "privacidad diferencial certificada, logrando mejora colectiva con cero filtración de ubicaciones.",
+            border_color=MOSS,
+        )
+    else:
+        draw_card(ax, 0.068, y - eqf_h, 0.864, eqf_h, facecolor=WARM, edgecolor=MOSS, lw=0.85, radius=0.008)
+        ax.text(0.086, y - 0.011, "Formulación matemática DP-FedAvg con privacidad diferencial centralizada (zCDP -> (ε, δ))",
+                fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=MOSS, va="top")
+        ax.text(
+            0.50, y - 0.044,
+            r"$\Delta_k^{(r)} = \mathrm{clip}_C\!\left(\theta_k^{(r,E)} - \theta^{(r)}\right),\qquad "
+            r"\theta^{(r+1)} = \theta^{(r)} + \frac{1}{K}\sum_{k=1}^{K}\Delta_k^{(r)} + \mathcal{N}\!\left(0,\,\sigma_{\mathrm{srv}}^2 I_5\right)$",
+            fontsize=8.5, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.085,
+            r"$\phi_i = [\mu_T,\,\mu_\theta,\,\mu_{\mathrm{API}},\,S_{\mathrm{shock}}]^\top \in \mathbb{R}^4\;\;(\mathrm{sin\;lat/lon/comarca/fecha}),\qquad "
+            r"\varepsilon = \rho + 2\sqrt{\rho\,\ln(1/\delta)},\;\;\rho = \frac{R}{2\,\sigma_{\mathrm{mult}}^2}$",
+            fontsize=8.1, color=OCEAN, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.123,
+            f"K = {fl_v04['n_clients']} clientes (citas {fl_v04['sightings_per_client']}) · R = {fl_v04['n_rounds']} rondas · "
+            f"C = {fmt_es(fl_v04['clip_norm'], 2)} · δ = 10^-4 · Envío = {fl_v04['payload_bytes_per_client_round']} bytes/ronda · Núcleo 180 m = 0 bytes subidos.",
+            fontfamily=_sans_family(), fontsize=6.8, color=MUTED, ha="center", va="center",
+        )
     y -= (eqf_h + 0.016)
 
     # Architectural schematic of two-world zero-leak federated learning
@@ -4620,27 +4872,37 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     )
 
     eq_v_h = 0.128
-    draw_card(ax, 0.068, y - eq_v_h, 0.864, eq_v_h, facecolor=WARM, edgecolor=OCEAN, lw=0.85, radius=0.008)
-    ax.text(0.086, y - 0.010, "Formulación matemática de IberianAdapterHead, pérdida asimétrica 5x y regularización dual-l2sp",
-            fontfamily=_sans_family("bold"), fontsize=6.6, fontweight="bold", color=OCEAN, va="top")
-    ax.text(
-        0.50, y - 0.039,
-        r"$z_i = f_{\mathrm{ConvNeXt}}(x_i)\in\mathbb{R}^{1024},\quad \ell_i = W_2\,\mathrm{MC\,Drop}_{0.3}\!\left(\mathrm{GELU}(W_1\,\mathrm{LN}(z_i))\right)\in\mathbb{R}^{11},\quad "
-        r"p_i = \mathrm{softmax}\!\left(\frac{\ell_i}{T}\right)$",
-        fontsize=8.0, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.075,
-        r"$\mathcal{L}_{\mathrm{Asym}} = \mathrm{CE}_w(\ell_i, y_i)\cdot\!\left(1 + 4.0\,\mathbb{I}[y_i\in\mathcal{D}\;\wedge\;\hat{y}_i\in\mathcal{E}]\right),\qquad "
-        r"\mathcal{L}_{\mathrm{S2}} = \mathcal{L}_{\mathrm{Asym}} + \alpha\,\mathrm{KL}(p_{\mathrm{T}}\|p_{\mathrm{S}}) + \frac{\lambda}{2}\|\theta_{S3}-\theta_{S3}^{(0)}\|_2^2$",
-        fontsize=7.7, color=CRIMSON, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.111,
-        f"Temperatura calibrada en validación (n = 608): T = {fmt_es(m_du['learned_temperature'], 3)} · "
-        f"MC Dropout T_mc = 20 pasadas · Puerta de Seguridad post-hoc: veto comestible si sum P(peligrosa) >= {fmt_es(m_sg['tau_danger'], 2)}.",
-        fontfamily=_sans_family(), fontsize=6.4, color=MUTED, ha="center", va="center",
-    )
+    if edition == "public":
+        _draw_nda_formula_placeholder(
+            ax, y, eq_v_h,
+            "Arquitectura propietaria Boletáculo® Vision v1.0, pérdida asimétrica y Puerta de Seguridad",
+            "Sistema de reconocimiento fotográfico especializado en micología ibérica con adaptación regularizada anti-olvido, "
+            "penalización asimétrica severa ante falsos comestibles, calibración probabilística en validación, "
+            "estimación de incertidumbre y puerta de seguridad post-hoc de veto prioritario sobre especies peligrosas.",
+            border_color=OCEAN,
+        )
+    else:
+        draw_card(ax, 0.068, y - eq_v_h, 0.864, eq_v_h, facecolor=WARM, edgecolor=OCEAN, lw=0.85, radius=0.008)
+        ax.text(0.086, y - 0.010, "Formulación matemática de IberianAdapterHead, pérdida asimétrica 5x y regularización dual-l2sp",
+                fontfamily=_sans_family("bold"), fontsize=6.6, fontweight="bold", color=OCEAN, va="top")
+        ax.text(
+            0.50, y - 0.039,
+            r"$z_i = f_{\mathrm{ConvNeXt}}(x_i)\in\mathbb{R}^{1024},\quad \ell_i = W_2\,\mathrm{MC\,Drop}_{0.3}\!\left(\mathrm{GELU}(W_1\,\mathrm{LN}(z_i))\right)\in\mathbb{R}^{11},\quad "
+            r"p_i = \mathrm{softmax}\!\left(\frac{\ell_i}{T}\right)$",
+            fontsize=8.0, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.075,
+            r"$\mathcal{L}_{\mathrm{Asym}} = \mathrm{CE}_w(\ell_i, y_i)\cdot\!\left(1 + 4.0\,\mathbb{I}[y_i\in\mathcal{D}\;\wedge\;\hat{y}_i\in\mathcal{E}]\right),\qquad "
+            r"\mathcal{L}_{\mathrm{S2}} = \mathcal{L}_{\mathrm{Asym}} + \alpha\,\mathrm{KL}(p_{\mathrm{T}}\|p_{\mathrm{S}}) + \frac{\lambda}{2}\|\theta_{S3}-\theta_{S3}^{(0)}\|_2^2$",
+            fontsize=7.7, color=CRIMSON, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.111,
+            f"Temperatura calibrada en validación (n = 608): T = {fmt_es(m_du['learned_temperature'], 3)} · "
+            f"MC Dropout T_mc = 20 pasadas · Puerta de Seguridad post-hoc: veto comestible si sum P(peligrosa) >= {fmt_es(m_sg['tau_danger'], 2)}.",
+            fontfamily=_sans_family(), fontsize=6.4, color=MUTED, ha="center", va="center",
+        )
     y -= (eq_v_h + 0.011)
 
     fig12_top = y
@@ -4930,18 +5192,26 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     )
 
     y = draw_subhead(ax, 0.068, y, "15.1 Modelo validado de afluencia recolectora y contraste empírico en La Morcuera", color=OCEAN)
-    draw_card(ax, 0.068, y - 0.058, 0.864, 0.058, facecolor=WARM, edgecolor=BORDER, lw=0.75, radius=0.008)
-    ax.text(
-        0.50, y - 0.020,
-        r"$P(\mathrm{hallazgo}) = P(\mathrm{brotación}) \cdot \exp\!\left(-\kappa\,A_{\mathrm{hum}}(x,y,t)\right),\qquad "
-        r"v_{\mathrm{Tobler}}(s) = 6\,\exp\!\left(-3.5\,|\tan s + 0.05|\right)\;\mathrm{km/h}$",
-        fontsize=8.2, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.044,
-        r"$A_{\mathrm{hum}} = \mathrm{clip}\!\left(0.65\,\exp(-t_{\mathrm{walk}}/45)\,\frac{\mathrm{mult}_{\mathrm{cal}}}{2.6} + 0.18\,\mathrm{DGT} + 0.17\,\mathrm{Occ}_{\mathrm{val}},\,0,\,1\right)$",
-        fontsize=7.6, color=MOSS, ha="center", va="center",
-    )
+    if edition == "public":
+        _draw_nda_formula_placeholder(
+            ax, y, 0.058,
+            "Acoplamiento entre fructificación biológica y presión recolectora humana",
+            "Modula la probabilidad de hallazgo combinando accesibilidad peatonal, calendario y ocupación de accesos (ecuaciones bajo NDA).",
+            border_color=BORDER,
+        )
+    else:
+        draw_card(ax, 0.068, y - 0.058, 0.864, 0.058, facecolor=WARM, edgecolor=BORDER, lw=0.75, radius=0.008)
+        ax.text(
+            0.50, y - 0.020,
+            r"$P(\mathrm{hallazgo}) = P(\mathrm{brotación}) \cdot \exp\!\left(-\kappa\,A_{\mathrm{hum}}(x,y,t)\right),\qquad "
+            r"v_{\mathrm{Tobler}}(s) = 6\,\exp\!\left(-3.5\,|\tan s + 0.05|\right)\;\mathrm{km/h}$",
+            fontsize=8.2, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.044,
+            r"$A_{\mathrm{hum}} = \mathrm{clip}\!\left(0.65\,\exp(-t_{\mathrm{walk}}/45)\,\frac{\mathrm{mult}_{\mathrm{cal}}}{2.6} + 0.18\,\mathrm{DGT} + 0.17\,\mathrm{Occ}_{\mathrm{val}},\,0,\,1\right)$",
+            fontsize=7.6, color=MOSS, ha="center", va="center",
+        )
     y -= 0.066
 
     slope_a, slope_b = mcrowd[0], mcrowd[1]
@@ -5116,27 +5386,37 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     )
 
     eq_u_h = 0.132
-    draw_card(ax, 0.068, y - eq_u_h, 0.864, eq_u_h, facecolor=WARM, edgecolor=OCEAN, lw=0.85, radius=0.008)
-    ax.text(0.086, y - 0.010, "Descomposición acoplada de incertidumbre en S = H × F y MC Dropout visual (FungiTastic)",
-            fontfamily=_sans_family("bold"), fontsize=6.7, fontweight="bold", color=OCEAN, va="top")
-    ax.text(
-        0.50, y - 0.041,
-        r"$\mathrm{Var}(S) \approx \hat{F}^2\,\sigma^2_{\mathrm{esp,Bayes}}(H) + \hat{H}^2\!\left[\sigma^2_{\mathrm{epist,boot}}(F) + \sigma^2_{\mathrm{aleat,clima}}(F)\right],\qquad "
-        r"\sigma_{\mathrm{esp,Bayes}}(H) = \sqrt{\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}}$",
-        fontsize=8.0, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.081,
-        r"$\mathbb{H}[\bar{p}(y\mid x)] = -\sum_c \bar{p}_c\ln\bar{p}_c,\qquad "
-        r"\mathrm{BALD}(x) = \mathbb{H}[\bar{p}(y\mid x)] - \frac{1}{T}\sum_{t=1}^{T}\mathbb{H}[p^{(t)}(y\mid x)],\quad T=50,\;p=0.3$",
-        fontsize=8.0, color=TERRACOTTA, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.114,
-        f"Cabeza visual ConvNeXt-Base 1024-D -> Dropout(0,3)->128->ReLU->Dropout(0,3)->7 · Latencia CPU (50 pasadas): "
-        f"{fmt_es(comp_d['timing']['mc50_head_inference_per_image_ms'], 3)} ms/foto · LOOCV n = 28.",
-        fontfamily=_sans_family(), fontsize=6.5, color=MUTED, ha="center", va="center",
-    )
+    if edition == "public":
+        _draw_nda_formula_placeholder(
+            ax, y, eq_u_h,
+            "Cuantificación de incertidumbre acoplada y abstención selectiva visual",
+            "Boletáculo® separa la incertidumbre espacial del hábitat, la epistémica del clima y la aleatoriedad "
+            "meteorológica, acoplándola con métricas probabilísticas de entropía y desacuerdo visual para priorizar "
+            "citas informativas (Active Learning) y abstenerse en fotografías ambiguas.",
+            border_color=OCEAN,
+        )
+    else:
+        draw_card(ax, 0.068, y - eq_u_h, 0.864, eq_u_h, facecolor=WARM, edgecolor=OCEAN, lw=0.85, radius=0.008)
+        ax.text(0.086, y - 0.010, "Descomposición acoplada de incertidumbre en S = H × F y MC Dropout visual (FungiTastic)",
+                fontfamily=_sans_family("bold"), fontsize=6.7, fontweight="bold", color=OCEAN, va="top")
+        ax.text(
+            0.50, y - 0.041,
+            r"$\mathrm{Var}(S) \approx \hat{F}^2\,\sigma^2_{\mathrm{esp,Bayes}}(H) + \hat{H}^2\!\left[\sigma^2_{\mathrm{epist,boot}}(F) + \sigma^2_{\mathrm{aleat,clima}}(F)\right],\qquad "
+            r"\sigma_{\mathrm{esp,Bayes}}(H) = \sqrt{\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}}$",
+            fontsize=8.0, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.081,
+            r"$\mathbb{H}[\bar{p}(y\mid x)] = -\sum_c \bar{p}_c\ln\bar{p}_c,\qquad "
+            r"\mathrm{BALD}(x) = \mathbb{H}[\bar{p}(y\mid x)] - \frac{1}{T}\sum_{t=1}^{T}\mathbb{H}[p^{(t)}(y\mid x)],\quad T=50,\;p=0.3$",
+            fontsize=8.0, color=TERRACOTTA, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.114,
+            f"Cabeza visual ConvNeXt-Base 1024-D -> Dropout(0,3)->128->ReLU->Dropout(0,3)->7 · Latencia CPU (50 pasadas): "
+            f"{fmt_es(comp_d['timing']['mc50_head_inference_per_image_ms'], 3)} ms/foto · LOOCV n = 28.",
+            fontfamily=_sans_family(), fontsize=6.5, color=MUTED, ha="center", va="center",
+        )
     y -= (eq_u_h + 0.011)
 
     fig14_top = y
@@ -5318,27 +5598,37 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     )
 
     eq_m_h = 0.126
-    draw_card(ax, 0.068, y - eq_m_h, 0.864, eq_m_h, facecolor=WARM, edgecolor=TERRACOTTA, lw=0.85, radius=0.008)
-    ax.text(0.086, y - 0.010, "Formulación de los tres regímenes evaluados sobre la rejilla de 75 escenarios",
-            fontfamily=_sans_family("bold"), fontsize=6.7, fontweight="bold", color=TERRACOTTA, va="top")
-    ax.text(
-        0.50, y - 0.041,
-        r"$\mathbf{(i)\;Ingenuo:}\;w_{\mathrm{esp}}=w_{\mathrm{temp}}=1.0\qquad "
-        r"\mathbf{(ii)\;Desacoplado:}\;w_{\mathrm{temp}}=0\;\;\mathrm{si}\;\;|\Delta t|>15\;\mathrm{d}$",
-        fontsize=8.3, color=INK, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.079,
-        r"$\sigma_{\mathrm{eff}} = \sqrt{350^2 + \sigma_{xy}^2}\;\;(\mathrm{solo\;actualiza\;}H\;\mathrm{si}\;\sigma_{xy}\leq 500\;\mathrm{m}),\qquad "
-        r"\mathbf{(iii)\;Credibilidad:}\;w_i \leftarrow w_i\cdot\mathbb{I}\!\left(P_{\mathrm{corrupt}}(i)<0.45\right)$",
-        fontsize=8.0, color=MOSS, ha="center", va="center",
-    )
-    ax.text(
-        0.50, y - 0.110,
-        f"Referencias (25 semillas): solo 25 verificadas (ST = {fmt_es(sb_base['spatiotemporal_auc'], 4)}; Ty = {fmt_es(sb_base['temp_year_auc'], 4)}; FPR = {fmt_es(sb_base['fpr_ctrl_pct'], 1)} %) "
-        f"vs. oráculo GPS n = 66 (ST = {fmt_es(sb_orac['spatiotemporal_auc'], 4)}; Sp = {fmt_es(sb_orac['spatial_auc'], 4)}).",
-        fontfamily=_sans_family(), fontsize=6.4, color=MUTED, ha="center", va="center",
-    )
+    if edition == "public":
+        _draw_nda_formula_placeholder(
+            ax, y, eq_m_h,
+            "Regímenes de integración controlada de recuerdos humanos (evaluación en 75 escenarios)",
+            "Se comparan tres estrategias: (i) inyección ingenua sin filtro, (ii) desacoplamiento espacial y temporal "
+            "que impide contaminar la rama climática cuando la fecha es aproximada, y (iii) filtrado automático de "
+            "credibilidad con cuarentena preventiva ante incoherencias ecológicas o metadatos anómalos.",
+            border_color=TERRACOTTA,
+        )
+    else:
+        draw_card(ax, 0.068, y - eq_m_h, 0.864, eq_m_h, facecolor=WARM, edgecolor=TERRACOTTA, lw=0.85, radius=0.008)
+        ax.text(0.086, y - 0.010, "Formulación de los tres regímenes evaluados sobre la rejilla de 75 escenarios",
+                fontfamily=_sans_family("bold"), fontsize=6.7, fontweight="bold", color=TERRACOTTA, va="top")
+        ax.text(
+            0.50, y - 0.041,
+            r"$\mathbf{(i)\;Ingenuo:}\;w_{\mathrm{esp}}=w_{\mathrm{temp}}=1.0\qquad "
+            r"\mathbf{(ii)\;Desacoplado:}\;w_{\mathrm{temp}}=0\;\;\mathrm{si}\;\;|\Delta t|>15\;\mathrm{d}$",
+            fontsize=8.3, color=INK, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.079,
+            r"$\sigma_{\mathrm{eff}} = \sqrt{350^2 + \sigma_{xy}^2}\;\;(\mathrm{solo\;actualiza\;}H\;\mathrm{si}\;\sigma_{xy}\leq 500\;\mathrm{m}),\qquad "
+            r"\mathbf{(iii)\;Credibilidad:}\;w_i \leftarrow w_i\cdot\mathbb{I}\!\left(P_{\mathrm{corrupt}}(i)<0.45\right)$",
+            fontsize=8.0, color=MOSS, ha="center", va="center",
+        )
+        ax.text(
+            0.50, y - 0.110,
+            f"Referencias (25 semillas): solo 25 verificadas (ST = {fmt_es(sb_base['spatiotemporal_auc'], 4)}; Ty = {fmt_es(sb_base['temp_year_auc'], 4)}; FPR = {fmt_es(sb_base['fpr_ctrl_pct'], 1)} %) "
+            f"vs. oráculo GPS n = 66 (ST = {fmt_es(sb_orac['spatiotemporal_auc'], 4)}; Sp = {fmt_es(sb_orac['spatial_auc'], 4)}).",
+            fontfamily=_sans_family(), fontsize=6.4, color=MUTED, ha="center", va="center",
+        )
     y -= (eq_m_h + 0.011)
 
     fig16_top = y
@@ -5713,27 +6003,49 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pdf_path.parent.mkdir(parents=True, exist_ok=True)
     with PdfPages(str(pdf_path)) as pdf:
         meta = pdf.infodict()
-        meta["Title"] = f"Boletáculo®, nuestro motor basado en IA — Paper científico completo ({total_pages} págs.)"
-        meta["Author"] = AUTHOR_OFFICIAL
-        meta["Subject"] = "Boletáculo® v0.0–v1.0–∞ en Boletaria Studio: qué predice, fuentes oficiales, LOYO, ablación, WeatherNext 3, DP-FedAvg, FungiTastic, Active Learning y recuerdos humanos"
+        if edition == "public":
+            meta["Title"] = f"Boletáculo®, nuestro motor basado en IA — Documento técnico divulgativo ({total_pages} págs.)"
+            meta["Author"] = AUTHOR_OFFICIAL
+            meta["Subject"] = "Boletáculo® en Boletaria Studio: resumen técnico público de validación, sensibilidad climática, aprendizaje federado privado y visión computacional"
+        else:
+            meta["Title"] = f"Boletáculo®, nuestro motor basado en IA — Paper científico completo NDA ({total_pages} págs.)"
+            meta["Author"] = AUTHOR_OFFICIAL
+            meta["Subject"] = "CONFIDENCIAL NDA · Boletáculo® v0.0–v1.0–∞: formulación completa, fuentes oficiales, LOYO, WeatherNext 3, DP-FedAvg, FungiTastic y Active Learning"
         for i, fig_p in enumerate(pages, start=1):
+            _sanitize_figure_for_public(fig_p)
             pdf.savefig(fig_p, facecolor=BG)
             if preview_dir is not None:
                 preview_dir.mkdir(parents=True, exist_ok=True)
                 fig_p.savefig(preview_dir / f"page_{i}.png", dpi=150, facecolor=BG)
             plt.close(fig_p)
-    print(f"Long PDF generated ({len(pages)} pages, {pdf_path.stat().st_size // 1024} KB): {pdf_path}")
+    print(f"Long PDF generated [{edition}] ({len(pages)} pages, {pdf_path.stat().st_size // 1024} KB): {pdf_path}")
 
 
 def main():
     parser = argparse.ArgumentParser(description="Generate Boletaria short (11-page) and long (31-page) scientific PDFs.")
     parser.add_argument("--which", choices=["both", "short", "long"], default="both")
-    parser.add_argument("--out-short", default=str(PROJECT_ROOT / "web" / "docs" / "boletaria_paper_short.pdf"))
-    parser.add_argument("--out-long", default=str(PROJECT_ROOT / "web" / "docs" / "boletaria_paper_long.pdf"))
+    parser.add_argument(
+        "--edition",
+        choices=["public", "internal"],
+        default="public",
+        help="public (default): divulgative IP-safe edition without exact formulas/weights/primary sources; internal: full NDA edition.",
+    )
+    parser.add_argument("--out-short", default=None)
+    parser.add_argument("--out-long", default=None)
     parser.add_argument("--preview-dir", default=None, help="Base dir for paper_short_qa and paper_long_qa PNG previews.")
     parser.add_argument("--preview-short-dir", default=None)
     parser.add_argument("--preview-long-dir", default=None)
     args = parser.parse_args()
+
+    if args.edition == "public":
+        default_short = PROJECT_ROOT / "web" / "docs" / "boletaria_paper_short.pdf"
+        default_long = PROJECT_ROOT / "web" / "docs" / "boletaria_paper_long.pdf"
+    else:
+        default_short = PROJECT_ROOT / "web" / "docs" / "internal" / "boletaria_paper_short_internal.pdf"
+        default_long = PROJECT_ROOT / "web" / "docs" / "internal" / "boletaria_paper_long_internal.pdf"
+
+    out_short = Path(args.out_short) if args.out_short else default_short
+    out_long = Path(args.out_long) if args.out_long else default_long
 
     data = load_verified_data()
 
@@ -5744,16 +6056,16 @@ def main():
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         if args.which in ("both", "short"):
-            build_short_paper(data, Path(args.out_short), short_prev)
+            build_short_paper(data, out_short, short_prev, edition=args.edition)
         if args.which in ("both", "long"):
-            build_long_paper(data, Path(args.out_long), long_prev)
+            build_long_paper(data, out_long, long_prev, edition=args.edition)
 
         glyph_warns = [str(w.message) for w in caught if "Glyph" in str(w.message) or "missing" in str(w.message).lower()]
         if glyph_warns:
             for gw in glyph_warns:
                 print(f"GLYPH WARNING: {gw}", file=sys.stderr)
             raise SystemExit(f"Found {len(glyph_warns)} glyph warning(s)!")
-        print("Glyph check passed: 0 missing-glyph warnings.")
+        print(f"Glyph check passed ({args.edition} edition): 0 missing-glyph warnings.")
 
 
 if __name__ == "__main__":

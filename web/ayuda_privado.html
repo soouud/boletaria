@@ -530,17 +530,17 @@
         <div class="predict-trio">
           <div class="predict-pill">
             <span class="predict-kicker">Nivel 1 · Tu propio rodal</span>
-            <strong>Memoria local (~180 m)</strong>
+            <strong>Memoria local del rodal</strong>
             <p>Refuerza o corrige la probabilidad alrededor del punto exacto que conoces, suavizando el efecto a medida que te alejas de ese rodal.</p>
           </div>
           <div class="predict-pill">
             <span class="predict-kicker">Nivel 2 · Laderas hermanas</span>
             <strong>Condiciones parecidas</strong>
-            <p>Si tu setal brotó hoy con cierta altitud, humedad y sombra, tu mapa aplica un ajuste proporcional (desde +2% hasta +6%) en rincones con ese mismo perfil, sin alterar laderas distintas.</p>
+            <p>Si tu setal brotó hoy con cierta altitud, humedad y sombra, tu mapa aplica un ajuste proporcional y contenido en rincones con ese mismo perfil, sin alterar laderas distintas.</p>
           </div>
           <div class="predict-pill">
             <span class="predict-kicker">Memoria viva</span>
-            <strong>Ventana activa de 12 días</strong>
+            <strong>Ventana de brotación activa</strong>
             <p>El impulso por brote activo pesa más durante las semanas en que el micelio está despierto, y se atenúa cuando cambia la estación o llega una helada.</p>
           </div>
         </div>
@@ -647,7 +647,7 @@
         {
           kicker: "Paso 2 de 4 · Guardas tu hallazgo",
           title: "Tu setal sube al instante en tu mapa",
-          body: "Encuentras boletus en tu pinar norte (1.480 m) y lo guardas como Hallazgo. Al momento, ese rodal y su entorno de ~180 m pasan del 62% al 76% (+14%) solo en tu cuenta: el modelo recuerda que ahí el micelio responde muy bien a estas lluvias.",
+          body: "Ejemplo ilustrativo: encuentras boletus en tu pinar norte (1.480 m) y lo guardas como Hallazgo. Al momento, ese rodal y su entorno cercano suben de forma clara solo en tu cuenta: el motor propietario recuerda que ahí el micelio responde muy bien a estas lluvias.",
           nextLabel: "Ver efecto en laderas similares \u2192",
           showFoundPin: true,
           showArcs: false,
@@ -663,7 +663,7 @@
         {
           kicker: "Paso 3 de 4 · Propagación inteligente",
           title: "También mejoran las laderas con características parecidas",
-          body: "No solo mejora tu punto exacto: Boletáculo® detecta qué otras laderas comparten hoy la misma altitud, orientación y frescor. La ladera hermana sube un +6% (58% \u2192 64%) y una vaguada parcialmente parecida sube un +2% (54% \u2192 56%). La solana seca, al ser distinta, ni se inmuta (+0%).",
+          body: "No solo mejora tu punto exacto: Boletáculo® detecta qué otras laderas comparten hoy la misma altitud, orientación y frescor, reforzando de forma gradual las laderas hermanas. La solana seca, al ser distinta, ni se inmuta.",
           nextLabel: "Probar una salida sin éxito \u2192",
           showFoundPin: true,
           showArcs: true,
@@ -679,7 +679,7 @@
         {
           kicker: "Paso 4 de 4 · Aprender de los descartes",
           title: "Si vuelves sin éxito, también te ahorra caminatas",
-          body: "Imagina que otro día pruebas una ladera alta que prometía un 71% pero el suelo estaba seco y vuelves vacío. Al marcarla como «Sin éxito», tu mapa la rebaja al 53% (-18%) y suaviza un -3% los rodales secos gemelos para que no pierdas otra mañana allí.",
+          body: "Ejemplo ilustrativo: otro día pruebas una ladera alta prometedora pero el suelo estaba seco y vuelves vacío. Al marcarla como «Sin éxito», tu mapa rebaja la previsión de esa ladera y atenúa ligeramente los rodales secos gemelos para que no pierdas otra mañana allí.",
           nextLabel: "Volver al inicio \u21ba",
           showFoundPin: true,
           showArcs: false,

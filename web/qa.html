@@ -34,7 +34,7 @@
       <div class="hero-split-copy">
         <div class="hero-eyebrow">Preguntas frecuentes · Metodología, Privacidad y Campo</div>
         <h1>Todo lo que necesitas saber sobre Boletaria</h1>
-        <p>Respuestas claras y transparentes sobre cómo funciona <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, las fuentes meteorológicas de montaña (AEMET, SAIH y WeatherNext 3), el aprendizaje federado privado, <code>Recolector+</code>, la auditoría en PDF y el factor humano.</p>
+        <p>Respuestas claras y transparentes sobre cómo funciona <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, las redes meteorológicas de montaña y modelos predictivos avanzados, el aprendizaje federado privado, <code>Recolector+</code>, la auditoría en PDF y el factor humano.</p>
       </div>
       <figure class="hero-split-media">
         <img src="/static/images/boletaria_cesta_qa.png?v=2" alt="Ilustración editorial de cesta de mimbre con manual Boletaria · Instrucciones de uso, iPhone con mapa topográfico y navaja micológica" />
@@ -67,18 +67,18 @@
           <details class="qa-item">
             <summary>¿Cómo funciona Boletáculo&reg; y por qué se distingue de una app meteorológica convencional?</summary>
             <div class="qa-body">
-              <p>Las apps meteorológicas dan un único pronóstico general por comarca o municipio. <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, cruza a resolución de metros la topografía 3D (IGN MDT05), la vegetación y el dosel forestal medidos con LiDAR, la geología del suelo, la radiación solar con sombras de montaña, series de lluvia real AEMET y una capa de aprendizaje bayesiano privado.</p>
-              <p>Si quieres una lectura divulgativa sin ecuaciones tienes el <a class="ext-link" href="/static/docs/boletaria_paper_short.pdf" target="_blank" rel="noopener">Dosier ejecutivo corto (PDF)</a>, y si prefieres todo el desarrollo matemático, el benchmark multi-modelo y los experimentos completos, puedes consultar el <a class="ext-link" href="/static/docs/boletaria_paper_long.pdf" target="_blank" rel="noopener">Paper técnico completo (PDF)</a>.</p>
+              <p>Las apps meteorológicas dan un único pronóstico general por comarca o municipio. <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, cruza a resolución de metros la cartografía topográfica 3D de alta resolución, la estructura forestal, la litología del suelo, la radiación solar con sombras de montaña, series de lluvia real en sierra y una capa de aprendizaje bayesiano privado.</p>
+              <p>Si quieres una lectura divulgativa sin ecuaciones tienes el <a class="ext-link" href="/static/docs/boletaria_paper_short.pdf" target="_blank" rel="noopener">Dosier ejecutivo corto (PDF)</a>, y si prefieres consultar el resumen técnico de validación y arquitectura pública, puedes descargar el <a class="ext-link" href="/static/docs/boletaria_paper_long.pdf" target="_blank" rel="noopener">Documento técnico divulgativo (PDF)</a> (los anexos matemáticos completos se facilitan exclusivamente bajo NDA).</p>
             </div>
           </details>
 
           <details class="qa-item">
-            <summary>¿Qué diferencia hay entre Google DeepMind WeatherNext 3 y las redes AEMET / SAIH?</summary>
+            <summary>¿Cómo combina Boletáculo&reg; las estaciones meteorológicas de montaña con los modelos predictivos avanzados?</summary>
             <div class="qa-body">
               <p>Cumplen papeles complementarios en momentos distintos del cálculo:</p>
               <ul>
-                <li><strong>AEMET OpenData + SAIH (Confederaciones Hidrográficas) y SIAR:</strong> son <em>verdad terreno medida por pluviómetros reales en sierra</em> durante los últimos 0–25 días. Resultan insustituibles para calcular sin sesgo orográfico la lluvia acumulada (API-25) y el choque térmico que ya ha disparado el micelio (donde los reanálisis satelitales globales infraestiman la lluvia de montaña hasta un 79 %).</li>
-                <li><strong>Google DeepMind WeatherNext 3:</strong> es el modelo meteorológico probabilístico de nueva generación con resolución multibanda (<code>0,1°</code> en superficie y <code>0,05°</code> ~5 km mediante <em>station heads</em> topográficos para temperatura a 2 m y humedad), paso horario con ingesta geoestacionaria <em>SatWeave</em> y precipitación calibrada con IMERG/PARDIG. Aporta una ventaja clara frente a ERA5/ECMWF estándar en la <strong>previsión horaria a +1..+15 días</strong> en laderas de montaña, anticipando ventanas de choque térmico y desecación por viento sin degradar la precisión (ROC-AUC estable en <code>0,785–0,794</code>).</li>
+                <li><strong>Redes meteorológicas oficiales de montaña:</strong> aportan <em>verdad terreno medida por pluviómetros reales en sierra</em> durante las semanas previas. Resultan insustituibles para captar sin sesgo orográfico la lluvia acumulada y el enfriamiento real que despiertan el micelio (donde los reanálisis globales suelen infravalorar la lluvia de montaña).</li>
+                <li><strong>Modelos meteorológicos probabilísticos de nueva generación:</strong> combinan asimilación atmosférica de alta resolución y downscaling topográfico para la <strong>previsión a medio plazo (+1..+15 días)</strong> en laderas de sierra, anticipando ventanas de choque térmico y desecación por viento con alta estabilidad predictiva (ROC-AUC en <code>0,785–0,794</code>).</li>
               </ul>
             </div>
           </details>
@@ -87,7 +87,7 @@
             <summary>¿Compartís información o datos abiertos con la comunidad?</summary>
             <div class="qa-body">
               <p><strong>Boletáculo&reg; es tecnología propietaria de Boletaria; al mismo tiempo, liberaremos periódicamente informes, métricas y conjuntos de datos abiertos agregados para contribuir con la comunidad científica y micológica, protegiendo siempre la privacidad absoluta de los setales.</strong></p>
-              <p>Nos apoyamos en fuentes oficiales públicas (IGN MDT02/05, MITECO MFE25 / IDEM, IGME MAGNA 50.000, AEMET OpenData, SAIH, SIAR, Copernicus Sentinel-2, ERA5-Land y GBIF/iNaturalist) y publicamos periódicamente estudios, métricas y documentación de validación en nuestros dosieres en PDF.</p>
+              <p>Nos apoyamos en cartografía topográfica, forestal y litológica oficial de alta resolución, redes meteorológicas de montaña, teledetección satelital y registros micológicos científicos verificados, y publicamos periódicamente estudios, métricas y documentación de validación en nuestros dosieres en PDF.</p>
             </div>
           </details>
         </div>
@@ -104,7 +104,7 @@
               <p>Dentro de <a class="ext-link" href="/mapa">Boletaria Studio</a>, la pestaña <strong>Informe</strong> te permite marcar hasta 25 coordenadas históricas (o importar tus chinchetas guardadas) y descargar un informe técnico completo en PDF:</p>
               <ul>
                 <li><strong>Mes estimado y franja horaria por punto:</strong> puedes indicar el mes aproximado de cada hallazgo (Enero–Diciembre) y su franja horaria (<em>Mañana ~09:30</em>, <em>Mediodía ~13:30</em>, <em>Tarde ~17:30</em> o <em>Noche ~21:30</em>, donde la insolación directa figura como <code>0 % · Noche (sin sol directo)</code>).</li>
-                <li><strong>Tolerancia GPS de 150 m y análisis multifuente:</strong> evalúa tanto el punto exacto como una ventana de 150 m (para absorber el error habitual del GPS bajo dosel) en otoño óptimo y en la fecha/escenario elegido, generando recortes cartográficos por comarca con tus chinchetas <code>P1..PN</code> y una leyenda explicativa de las 8 métricas clave.</li>
+                <li><strong>Tolerancia GPS de entorno local y análisis multifuente:</strong> evalúa tanto el punto exacto como su entorno microclimático inmediato (para absorber el error habitual del GPS bajo dosel forestal) en otoño óptimo y en la fecha/escenario elegido, generando recortes cartográficos por comarca con tus chinchetas <code>P1..PN</code> y una leyenda explicativa de las métricas clave.</li>
               </ul>
             </div>
           </details>
@@ -127,10 +127,10 @@
           <details class="qa-item">
             <summary>¿Cómo mejora Boletáculo&reg; para todos sin revelar jamás mis setales privados? (Aprendizaje federado privado)</summary>
             <div class="qa-body">
-              <p><strong>Dos mundos separados y cero filtración de ubicaciones:</strong> en micología nadie quiere que sus setales secretos aparezcan en el mapa de otro recolector. Por eso <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, separa de forma estricta tu <strong>memoria espacial privada</strong> (un ajuste bayesiano de 180–350 m que vive únicamente en tu dispositivo o cuenta y nunca se envía a terceros) del <strong>aprendizaje federado privado</strong>, un sistema colaborativo que afina las reglas generales del clima y el bosque sin recopilar jamás los puntos de nadie.</p>
+              <p><strong>Dos mundos separados y cero filtración de ubicaciones:</strong> en micología nadie quiere que sus setales secretos aparezcan en el mapa de otro recolector. Por eso <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, separa de forma estricta tu <strong>memoria espacial privada</strong> (un ajuste bayesiano de entorno local que vive únicamente en tu dispositivo o cuenta y nunca se envía a terceros) del <strong>aprendizaje federado privado</strong>, un sistema colaborativo que afina las reglas generales del clima y el bosque sin recopilar jamás los puntos de nadie.</p>
               <ul>
-                <li><strong>Qué sale de tu dispositivo (20 bytes anónimos):</strong> si activas la mejora colaborativa, tu dispositivo solo comparte pequeños ajustes climáticos anónimos sobre reglas ecológicas generales (por ejemplo, cuánto peso tienen la lluvia acumulada o el frío otoñal), protegidos además con ruido matemático de <strong>Privacidad Diferencial</strong> (<code>DP-FedAvg</code>).</li>
-                <li><strong>Qué no sale jamás (0 bytes):</strong> nunca se envían coordenadas GPS, comarcas, fechas concretas ni mapas de calor. Así, el motor global mejora su precisión para toda la comunidad (ROC-AUC de <code>0,691</code> a <code>0,734</code> con <code>&epsilon; = 8,0</code>, llegando a <code>0,749</code> espacial y <code>18,8 %</code> de falsos negativos con tu capa local) sin que nadie pueda deducir jamás dónde encontraste tus setas.</li>
+                <li><strong>Qué sale de tu dispositivo (solo ajustes anónimos):</strong> si activas la mejora colaborativa, tu dispositivo comparte únicamente pequeños ajustes climáticos agregados sobre reglas ecológicas generales (por ejemplo, la sensibilidad a la lluvia acumulada o al frío otoñal), protegidos además con ruido matemático de <strong>Privacidad Diferencial</strong>.</li>
+                <li><strong>Qué no sale jamás (0 bytes):</strong> nunca se envían coordenadas GPS, comarcas, fechas concretas ni mapas de calor. Así, el motor global mejora su precisión para toda la comunidad (ROC-AUC de <code>0,691</code> a <code>0,734</code>, llegando a <code>0,749</code> espacial y <code>18,8 %</code> de falsos negativos con tu capa local) sin que nadie pueda deducir jamás dónde encontraste tus setas.</li>
               </ul>
             </div>
           </details>
@@ -138,8 +138,8 @@
           <details class="qa-item">
             <summary>¿Qué es el asistente Recolector+ y qué privacidad ofrece con mis fotos y consultas?</summary>
             <div class="qa-body">
-              <p><strong><code>Recolector+</code> es tu copiloto de campo y análisis visual:</strong> combina la lectura del terreno de Boletáculo&reg; (nuestro motor basado en IA) con nuestro módulo de reconocimiento fotográfico por visión computacional para ayudarte a distinguir especies ibéricas como <em>Boletus edulis</em>, <em>B. pinophilus</em>, <em>B. reticulatus</em> y <em>B. aereus</em> (rescatado del <code>0 %</code> al <code>50,0 %</code> de acierto tras adaptar el modelo) y descartar con el <strong>100 %</strong> de eficacia en nuestras pruebas las especies tóxicas o amargas más peligrosas (<em>Rubroboletus satanas</em>, <em>Caloboletus calopus</em> y <em>Tylopilus felleus</em>).</p>
-              <p><strong>Privacidad y seguridad:</strong> tus fotografías y consultas se procesan de forma aislada dentro de tu sesión sin publicarse ni revelarse a otros usuarios, sobre una arquitectura modular compatible con distintos LLMs privados o modelos propios. <em>Importante:</em> ni <code>Recolector+</code> ni la visión computacional sustituyen nunca la determinación presencial de un micólogo experto antes del consumo.</p>
+              <p><strong><code>Recolector+</code> es tu copiloto de campo y análisis visual:</strong> combina la lectura del terreno de Boletáculo&reg; (nuestro motor basado en IA) con nuestro módulo propietario de reconocimiento fotográfico por visión computacional para ayudarte a distinguir especies ibéricas como <em>Boletus edulis</em>, <em>B. pinophilus</em>, <em>B. reticulatus</em> y <em>B. aereus</em> y filtrar de forma prioritaria las especies tóxicas o amargas más peligrosas (<em>Rubroboletus satanas</em>, <em>Caloboletus calopus</em> y <em>Tylopilus felleus</em>).</p>
+              <p><strong>Privacidad y seguridad:</strong> tus fotografías y consultas se procesan de forma aislada dentro de tu sesión sin publicarse ni revelarse a otros usuarios, sobre una arquitectura modular privada. <em>Importante:</em> ni <code>Recolector+</code> ni la visión computacional sustituyen nunca la determinación presencial de un micólogo experto antes del consumo.</p>
             </div>
           </details>
 
@@ -151,7 +151,7 @@
                 <li><strong>Aislamiento por defecto:</strong> los puntos que guarda un usuario estándar solo afectan a su propio mapa privado; nunca entran directamente en el modelo público.</li>
                 <li><strong>Validadores oficiales verificados:</strong> solo sociedades micológicas, guardas forestales y guías acreditados pueden aportar citas verificadas al conjunto de referencia regional.</li>
                 <li><strong>Comprobación fotográfica (EXIF + visión computacional):</strong> cualquier observación candidata requiere fotografía original coherente y confirmación visual de la especie.</li>
-                <li><strong>Filtro automático de credibilidad (0–100 %):</strong> revisa si el terreno, la lluvia previa, los metadatos de la foto y la especie encajan; si el riesgo supera el <code>45 %</code>, la cita entra en cuarentena automática con peso cero.</li>
+                <li><strong>Filtro automático de credibilidad:</strong> revisa si el terreno, la lluvia previa, los metadatos de la foto y la especie encajan; si supera nuestro umbral interno de anomalía, la cita entra en cuarentena automática con peso cero.</li>
               </ul>
             </div>
           </details>
@@ -161,7 +161,7 @@
           <a class="page-nav-card" href="/ayuda/modelo">
             <small>IA y validación</small>
             <strong>Nuestra Tecnología</strong>
-            <span>Evolución de Boletáculo&reg; (nuestro motor basado en IA), métricas reales, WeatherNext 3, Dosier ejecutivo corto y Paper técnico completo.</span>
+            <span>Evolución de Boletáculo&reg; (nuestro motor basado en IA), métricas reales, previsión meteorológica avanzada, Dosier ejecutivo corto y Documento técnico divulgativo.</span>
           </a>
           <a class="page-nav-card" href="/negocio">
             <small>Documento estratégico</small>
