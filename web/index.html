@@ -2047,10 +2047,6 @@
       <a href="/negocio">Inversores</a>
     </nav>
     <div class="header-right">
-      <span class="studio-version-pill" title="Plataforma y motor activo">
-        <span class="v-dot" aria-hidden="true"></span>
-        Beta v0 &middot; Powered by Boletáculo&reg; v0.4
-      </span>
       <button type="button" class="account-chip-btn" id="accountChipBtn" title="Abrir Espacio Personal y Mi Boletáculo® Privado">
         <img id="headerAvatarImg" class="account-chip-avatar" src="/static/images/avatars/avatar_01_explorador.png" alt="Avatar de usuario" />
         <span class="account-chip-text">
@@ -2127,19 +2123,6 @@
       <option value="aereus">Boletus aereus (Hongo negro / Suro)</option>
       <option value="reticulatus">Boletus reticulatus (Hongo de verano)</option>
     </select>
-    <details class="tech-details species-details" id="speciesDetails">
-      <summary>Ficha de la especie</summary>
-      <div class="species-card" id="speciesCard">
-        <img id="speciesImg" src="https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_edulis_IT.jpg?width=320" alt="Boletus edulis" referrerpolicy="no-referrer" />
-        <div class="species-info">
-          <strong id="speciesTitle">Boletus edulis (Hongo blanco / Calabaza)</strong>
-          <div id="speciesDesc">Sombrero pardo-avellana viscoso en húmedo y pie blanco-crema con fino retículo superior. Carne blanca e inmutable.</div>
-          <div class="species-meta" id="speciesMeta"></div>
-          <a class="help-link" href="/explorador" style="display:inline-block;margin-top:6px">Abrir Guía del Explorador (setas y hospedadores)</a>
-        </div>
-      </div>
-    </details>
-
     <div class="studio-advanced-only">
     <label for="scenario">Escenario Meteorológico</label>
     <select id="scenario">
@@ -2150,8 +2133,8 @@
       <option value="dry_windy">Simulación: Sequía + Viento norte</option>
       <option value="late_frost">Simulación: Helada tardía noviembre</option>
     </select>
-    <div id="weatherBadge" style="font-size:11px;color:#94a3b8;margin-top:4px;">Fuente: conectando tiempo real...</div>
     </div>
+    <div id="weatherBadge" style="font-size:11px;color:#94a3b8;margin-top:6px;">Tiempo real · Comprobando conexión AEMET...</div>
 
     <div class="row">
       <div style="flex:1">

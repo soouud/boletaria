@@ -888,13 +888,15 @@ async function loadSpeciesCatalog() {
 }
 
 function updateSpeciesCard() {
+  const img = document.getElementById("speciesImg");
+  const titleEl = document.getElementById("speciesTitle");
+  if (!img || !titleEl) return;
   const spKey = document.getElementById("species").value;
   const fallback = DEFAULT_SPECIES_INFO[spKey] || DEFAULT_SPECIES_INFO.edulis;
   const info = { ...fallback, ...(speciesCatalog[spKey] || {}) };
-  const img = document.getElementById("speciesImg");
   img.src = info.image_url || fallback.image_url;
   img.alt = info.scientific_name;
-  document.getElementById("speciesTitle").textContent = `${info.scientific_name} (${info.common_name})`;
+  titleEl.textContent = `${info.scientific_name} (${info.common_name})`;
   document.getElementById("speciesDesc").textContent = info.summary || fallback.summary;
 
   const lines = [];
@@ -1348,21 +1350,29 @@ async function refreshSummary() {
   document.getElementById("statTemp").textContent = `${data.stats.mean_soil_temp_c} °C`;
   const wb = document.getElementById("weatherBadge");
   if (wb) {
-    let suffix = "";
+    const src = String(data.weather_source || "");
+    const srcLower = src.toLowerCase();
     wb.style.color = "#94a3b8";
-    if (weatherStatusInfo && st.live === "true") {
-      if (weatherStatusInfo.aemet_is_expired) {
-        suffix = ` · Clave AEMET caducada (${weatherStatusInfo.aemet_expires_on})`;
+    if (st.live === "true") {
+      const aemetActive = srcLower.includes("aemet") && !srcLower.includes("climatology");
+      if (aemetActive) {
+        if (weatherStatusInfo && weatherStatusInfo.aemet_expiring_soon) {
+          wb.textContent = `● Tiempo real · AEMET activa (caduca en ${weatherStatusInfo.aemet_days_remaining} d)`;
+          wb.style.color = "#fbbf24";
+        } else {
+          wb.textContent = "● Tiempo real · AEMET activa";
+          wb.style.color = "#6ee7b7";
+        }
+      } else if (weatherStatusInfo && weatherStatusInfo.aemet_is_expired) {
+        wb.textContent = `● Tiempo real · AEMET inactiva (clave caducada)`;
         wb.style.color = "#f87171";
-      } else if (weatherStatusInfo.aemet_expiring_soon) {
-        suffix = ` · AEMET caduca en ${weatherStatusInfo.aemet_days_remaining} días`;
+      } else {
+        wb.textContent = `● Tiempo real · AEMET inactiva (${src || "respaldo"})`;
         wb.style.color = "#fbbf24";
-      } else if (weatherStatusInfo.aemet_configured && weatherStatusInfo.aemet_expires_on) {
-        suffix = ` · AEMET OK hasta ${formatShortEsDate(weatherStatusInfo.aemet_expires_on)} ${weatherStatusInfo.aemet_expires_on.slice(0, 4)}`;
-        wb.style.color = "#6ee7b7";
       }
+    } else {
+      wb.textContent = `Fuente activa: ${src}`;
     }
-    wb.textContent = `Fuente activa: ${data.weather_source}${suffix}`;
   }
 
   const secDiv = document.getElementById("topSectors");
@@ -1930,8 +1940,27 @@ document.querySelectorAll("#panelTabs .panel-tab").forEach((btn) => {
 });
 
 const STUDIO_MODE_STORAGE_KEY = "boletaria_studio_mode_v1";
+let currentStudioMode = "advanced";
+let advancedMapPrefs = { basemap: "pnoa_clean", showContours: true };
+
 function applyStudioMode(mode, opts = {}) {
   const normalized = mode === "simple" ? "simple" : "advanced";
+  const basemapEl = document.getElementById("basemap");
+  const contoursEl = document.getElementById("showContours");
+
+  if (normalized === "simple") {
+    if (currentStudioMode !== "simple" && opts.fromUser !== false) {
+      if (basemapEl) advancedMapPrefs.basemap = basemapEl.value;
+      if (contoursEl) advancedMapPrefs.showContours = contoursEl.checked;
+    }
+    if (basemapEl) basemapEl.value = "pnoa_hybrid";
+    if (contoursEl) contoursEl.checked = false;
+  } else if (currentStudioMode === "simple" || opts.fromUser) {
+    if (basemapEl) basemapEl.value = advancedMapPrefs.basemap || "pnoa_clean";
+    if (contoursEl) contoursEl.checked = advancedMapPrefs.showContours !== false;
+  }
+
+  currentStudioMode = normalized;
   if (mapShellEl) {
     mapShellEl.classList.toggle("studio-mode-simple", normalized === "simple");
   }
@@ -1946,6 +1975,11 @@ function applyStudioMode(mode, opts = {}) {
       setPanelTab("explore");
     }
   }
+  if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+    const stNow = getState();
+    applyBasemapVisibility(stNow);
+    applyVectorVisibility();
+  }
   if (opts.persist !== false) {
     try {
       localStorage.setItem(STUDIO_MODE_STORAGE_KEY, normalized);
@@ -1954,14 +1988,14 @@ function applyStudioMode(mode, opts = {}) {
 }
 
 document.querySelectorAll("#studioModeToggle .studio-mode-btn").forEach((btn) => {
-  btn.addEventListener("click", () => applyStudioMode(btn.dataset.studioMode, { persist: true }));
+  btn.addEventListener("click", () => applyStudioMode(btn.dataset.studioMode, { persist: true, fromUser: true }));
 });
 
 try {
   const savedStudioMode = localStorage.getItem(STUDIO_MODE_STORAGE_KEY);
-  applyStudioMode(savedStudioMode === "simple" ? "simple" : "advanced", { persist: false });
+  applyStudioMode(savedStudioMode === "simple" ? "simple" : "advanced", { persist: false, fromUser: false });
 } catch (_) {
-  applyStudioMode("advanced", { persist: false });
+  applyStudioMode("advanced", { persist: false, fromUser: false });
 }
 
 function getAuditDefaults() {

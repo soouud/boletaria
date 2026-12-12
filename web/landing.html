@@ -347,6 +347,33 @@
       border-color: var(--accent);
       transform: translateY(-2px);
     }
+    .zone-relief {
+      position: relative;
+      height: 112px;
+      margin: -4px 0 14px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #F6F3EB 0%, #EFEAE0 100%);
+      border: 1px solid rgba(25, 25, 24, 0.07);
+      overflow: hidden;
+    }
+    .zone-relief svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    .zone-relief-tag {
+      position: absolute;
+      right: 10px;
+      bottom: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      color: var(--moss);
+      background: rgba(250, 249, 245, 0.86);
+      border: 1px solid rgba(59, 91, 70, 0.16);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
     .zone-region {
       font-size: 11px;
       text-transform: uppercase;
@@ -719,6 +746,20 @@
       <div class="zones-grid">
         <a class="zone-card" href="/mapa?zone=guadarrama_lozoya">
           <div>
+            <div class="zone-relief" aria-hidden="true">
+              <svg viewBox="0 0 360 112" fill="none" preserveAspectRatio="xMidYMid slice">
+                <path d="M-10 92 C48 80 96 42 152 46 C206 50 248 28 310 38 C338 42 356 50 370 54 L370 118 L-10 118 Z" fill="#3B5B46" opacity="0.09"/>
+                <path d="M-10 74 C40 60 88 26 146 32 C202 38 250 18 312 28 C340 33 358 40 370 44" stroke="#3B5B46" stroke-width="1.2" opacity="0.45"/>
+                <path d="M-10 86 C45 72 95 44 150 48 C205 52 252 34 314 44 C342 48 358 54 370 58" stroke="#3B5B46" stroke-width="1.0" opacity="0.34"/>
+                <path d="M-10 98 C52 86 104 62 162 66 C216 70 264 54 322 62 C346 65 360 70 370 73" stroke="#3B5B46" stroke-width="0.9" opacity="0.24"/>
+                <path d="M-10 106 C64 96 118 82 178 86 C234 90 282 78 370 84" stroke="#3C6E8F" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.55"/>
+                <ellipse cx="144" cy="34" rx="34" ry="12" stroke="#C96442" stroke-width="0.9" opacity="0.55"/>
+                <ellipse cx="288" cy="28" rx="40" ry="11" stroke="#3B5B46" stroke-width="0.85" opacity="0.4"/>
+                <circle cx="144" cy="34" r="3" fill="#C96442"/>
+                <path d="M138 24 L144 17 L150 24" stroke="#191918" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
+              </svg>
+              <span class="zone-relief-tag">Morcuera · 1.796 m</span>
+            </div>
             <div class="zone-region">Sierra de Guadarrama</div>
             <h3>Valle del Lozoya – Morcuera – Canencia</h3>
             <p>Mosaico de pinares de <em>Pinus sylvestris</em> y melojares de <em>Quercus pyrenaica</em> sobre granitos ácidos. Incluye cotos de Rascafría, Lozoya, Canencia y Miraflores.</p>
@@ -731,6 +772,18 @@
 
         <a class="zone-card" href="/mapa?zone=alto_guadarrama">
           <div>
+            <div class="zone-relief" aria-hidden="true">
+              <svg viewBox="0 0 360 112" fill="none" preserveAspectRatio="xMidYMid slice">
+                <path d="M-10 96 L48 56 L92 64 L138 26 L176 42 L214 22 L256 46 L306 34 L370 68 L370 118 L-10 118 Z" fill="#3B5B46" opacity="0.1"/>
+                <path d="M-10 82 L46 46 L92 54 L138 18 L176 34 L214 14 L258 38 L308 26 L370 58" stroke="#3B5B46" stroke-width="1.25" stroke-linejoin="round" opacity="0.5"/>
+                <path d="M-10 94 C54 74 102 58 148 42 C192 52 230 38 274 54 C312 48 342 60 370 72" stroke="#3B5B46" stroke-width="1.0" opacity="0.34"/>
+                <path d="M-10 104 C66 88 122 76 176 68 C230 74 286 68 370 86" stroke="#3B5B46" stroke-width="0.9" opacity="0.22"/>
+                <path d="M138 18 L134 30 M138 18 L143 32 M214 14 L208 28 M214 14 L220 27" stroke="#191918" stroke-width="0.8" opacity="0.28"/>
+                <circle cx="214" cy="14" r="3" fill="#C96442"/>
+                <circle cx="138" cy="18" r="2.2" fill="#3B5B46" opacity="0.7"/>
+              </svg>
+              <span class="zone-relief-tag">Siete Picos · 2.138 m</span>
+            </div>
             <div class="zone-region">Sierra de Guadarrama</div>
             <h3>Alto Guadarrama (Navacerrada – Fuenfría)</h3>
             <p>Pinares montanos altos y umbrías frescas entre Cercedilla, el Puerto de la Fuenfría y Siete Picos. Referencia para <em>Boletus pinophilus</em>.</p>
@@ -743,6 +796,18 @@
 
         <a class="zone-card" href="/mapa?zone=sierra_rincon">
           <div>
+            <div class="zone-relief" aria-hidden="true">
+              <svg viewBox="0 0 360 112" fill="none" preserveAspectRatio="xMidYMid slice">
+                <path d="M-10 64 C36 40 76 74 128 48 C178 24 222 68 276 36 C318 16 346 38 370 46 L370 118 L-10 118 Z" fill="#3B5B46" opacity="0.09"/>
+                <path d="M-10 56 C38 32 78 66 128 40 C178 16 224 60 276 28 C318 10 346 30 370 38" stroke="#3B5B46" stroke-width="1.2" opacity="0.48"/>
+                <path d="M-10 70 C40 48 80 80 132 54 C182 32 226 74 280 44 C320 26 348 44 370 52" stroke="#3B5B46" stroke-width="1.0" opacity="0.36"/>
+                <path d="M-10 84 C44 64 86 92 138 68 C188 48 232 86 286 58 C324 42 350 58 370 66" stroke="#3B5B46" stroke-width="0.9" opacity="0.26"/>
+                <path d="M-10 98 C50 82 96 104 148 84 C198 68 244 98 296 74 C330 60 354 72 370 80" stroke="#3B5B46" stroke-width="0.85" opacity="0.2"/>
+                <ellipse cx="276" cy="30" rx="28" ry="10" stroke="#C96442" stroke-width="0.9" opacity="0.55"/>
+                <circle cx="276" cy="30" r="3" fill="#C96442"/>
+              </svg>
+              <span class="zone-relief-tag">Puebla · 1.839 m</span>
+            </div>
             <div class="zone-region">Sierra Norte</div>
             <h3>Sierra del Rincón (Montejo – Puebla)</h3>
             <p>Valles húmedos sobre pizarras y gneis con robledales, castañares y el Hayedo de Montejo (marcado como reserva prohibida). Ideal para brotes tempranos.</p>
@@ -755,6 +820,18 @@
 
         <a class="zone-card" href="/mapa?zone=sierra_oeste">
           <div>
+            <div class="zone-relief" aria-hidden="true">
+              <svg viewBox="0 0 360 112" fill="none" preserveAspectRatio="xMidYMid slice">
+                <path d="M-10 82 C62 66 118 44 186 48 C252 52 302 36 370 50 L370 118 L-10 118 Z" fill="#C96442" opacity="0.08"/>
+                <path d="M-10 74 C60 58 118 36 186 40 C254 44 304 28 370 42" stroke="#C96442" stroke-width="1.2" opacity="0.48"/>
+                <path d="M-10 86 C64 72 122 54 190 56 C256 58 308 46 370 58" stroke="#3B5B46" stroke-width="1.0" opacity="0.34"/>
+                <path d="M-10 98 C68 86 128 72 196 74 C262 76 314 66 370 76" stroke="#3B5B46" stroke-width="0.9" opacity="0.24"/>
+                <ellipse cx="182" cy="42" rx="54" ry="12" stroke="#C96442" stroke-width="0.9" opacity="0.45"/>
+                <ellipse cx="182" cy="42" rx="28" ry="6.5" stroke="#C96442" stroke-width="0.9" opacity="0.6"/>
+                <circle cx="182" cy="42" r="3" fill="#C96442"/>
+              </svg>
+              <span class="zone-relief-tag">Peña Cenicientos · 1.252 m</span>
+            </div>
             <div class="zone-region">Sierra Oeste</div>
             <h3>Cenicientos – Cadalso – Rozas de Puerto Real</h3>
             <p>Bosques silíceos mediterráneos más cálidos: encinares, castañar de Rozas, melojares bajos y jarales de <em>Cistus ladanifer</em>.</p>
