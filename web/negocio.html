@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Plan de Negocio — Boletaria</title>
+  <title>Inversores y Modelo de Negocio — Boletaria</title>
   <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -11,6 +11,46 @@
   <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
   <script src="/static/header_auth.js?v=1" defer></script>
   <script src="/static/toc_scrollspy.js?v=1" defer></script>
+  <style>
+    .pricing-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(201, 100, 66, 0.12);
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .econ-svg-wrap {
+      padding: 18px 20px 10px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+    .econ-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .metric-note {
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+    .beta-note {
+      background: rgba(59, 91, 70, 0.08);
+      border: 1px solid rgba(59, 91, 70, 0.24);
+      border-radius: 10px;
+      padding: 12px 16px;
+      margin: 0 0 18px 0;
+      font-size: 13.5px;
+      color: var(--text-soft);
+      line-height: 1.55;
+    }
+    .beta-note strong { color: var(--moss); }
+  </style>
 </head>
 <body>
   <header>
@@ -30,88 +70,299 @@
   </header>
 
   <div class="hero">
-    <div class="hero-eyebrow">Estrategia · Boletáculo&reg;, App Móvil y Unit Economics</div>
-    <h1>Plan de negocio: IA privada al metro, App móvil y Marketplace micológico</h1>
-    <p>Unimos <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA con aprendizaje federado privado —donde tu dispositivo solo comparte ajustes climáticos anónimos y jamás coordenadas ni tu comarca—, el asistente de campo <strong>Recolector+</strong>, licencias municipales QR en 1 clic y un marketplace trazable.</p>
+    <div class="hero-eyebrow">Inversores · Modelo SaaS, Mercado y Unit Economics</div>
+    <h1>Modelo de negocio: IA privada de precisión y plataforma SaaS micológica</h1>
+    <p>Unimos <strong>Boletáculo&reg;</strong>, nuestro motor propietario basado en IA con aprendizaje federado privado —donde tus setales permanecen aislados y jamás revelan coordenadas ni comarca—, <strong>Boletaria Studio</strong> en 3D y vista Cenital, el agente de campo <strong>Recolector+</strong>, identificación visual orientativa con <strong>Boletáculo Vision</strong> y cartera digital de permisos con código QR.</p>
   </div>
 
   <div class="layout">
     <nav class="toc">
-      <h2>Plan de Negocio</h2>
-      <a href="#resumen-pdf">1. Visión y dossier PDF</a>
-      <a href="#pilares-negocio">2. Pilares de producto</a>
-      <a href="#precios-planes">3. Planes y floradas</a>
+      <h2>Inversores</h2>
+      <a href="#resumen-economico">1. Visión y métricas clave</a>
+      <a href="#pilares-producto">2. Pilares del lanzamiento</a>
+      <a href="#mercado-ingresos">3. Mercado e ingresos SaaS</a>
+      <a href="#unit-economics">4. Estacionalidad y márgenes</a>
+      <a href="#precios-planes">5. Planes y precios</a>
     </nav>
 
     <main>
-      <section id="resumen-pdf">
-        <h2>1. Visión ejecutiva, dossier PDF y renders de la app</h2>
-        <p>Todo recolector experimentado conoce las sierras productivas; la diferencia real ocurre <strong>al metro</strong> dentro del monte y protegiendo tus hallazgos. <strong>Boletaria</strong> resuelve ambos retos a la vez sin comprometer la privacidad de ningún setal.</p>
-
-        <div class="paper-cta" style="margin:18px 0 22px">
-          <p><strong>Dossier completo del Plan de Negocio (PDF · 13 páginas)</strong>Recoge la arquitectura propietaria y de aprendizaje federado privado de <b>Boletáculo&reg;</b>, nuestro motor basado en IA, los renders móviles con <b>Recolector+</b>, la tecnología de geolocalización móvil bajo bosque e identificación de campo, la comparativa de mercado completa, el catálogo estructurado de cotos en España, las fuentes hidrometeorológicas (SAIH y SIAR), la estructura de costes AWS y la hoja de ruta financiera a 24 meses.</p>
-          <a class="btn-primary" href="/static/docs/boletaria_plan_negocio.pdf" target="_blank" rel="noopener">Leer Plan de Negocio (PDF · 13 págs.)</a>
-        </div>
-
-        <figure style="margin:20px 0 24px">
-          <a href="/static/images/mockups/boletaria_app_renders.png" target="_blank" rel="noopener">
-            <img src="/static/images/mockups/boletaria_app_renders.png" alt="Renders de la aplicación móvil Boletaria: Boletaria Studio, Recolector+ con identificación visual IA y Licencias + Marketplace" />
-          </a>
-          <figcaption>
-            <strong>Experiencia móvil integrada (iOS / Android):</strong> (1) <strong>Boletaria Studio</strong> impulsado por <em>Boletáculo&reg;</em>, nuestro motor basado en IA, con capa de afluencia humana y setales privados; (2) <strong>Recolector+</strong>, agente de campo conectado al relieve IGN, GPS multibanda, AEMET y visión computacional propia; (3) Licencia municipal QR offline en 1 clic y Marketplace B2B/B2C trazable.
-          </figcaption>
-        </figure>
+      <section id="resumen-economico">
+        <h2>1. Visión ejecutiva y métricas auditadas</h2>
+        <p>Todo recolector experimentado conoce las grandes sierras productivas; la diferencia real ocurre <strong>a escala de ladera y vaguada</strong> dentro del monte, respetando siempre la normativa de cada coto y protegiendo la privacidad de los hallazgos. <strong>Boletaria</strong> lanza un modelo <strong>100 % SaaS</strong> —centrado en suscripciones para recolectores y licencias institucionales para cotos y turismo rural— con altos márgenes brutos, cobro anual anticipado e infraestructura elástica adaptada a la estacionalidad ibérica.</p>
 
         <div class="headline-grid">
           <div class="headline-card">
-            <div class="headline-num moss">100 %</div>
+            <div class="headline-num moss">&gt; 93 %</div>
+            <div class="headline-title">Margen bruto unitario B2C</div>
+            <p class="headline-sub">93,6 % en Pro Anual incluso con 50 consultas/mes de Recolector+ y análisis ilimitados de Boletáculo Vision; 91,5 % consolidado en Año 3 con arquitectura elástica.</p>
+          </div>
+          <div class="headline-card">
+            <div class="headline-num accent">6,24x</div>
+            <div class="headline-title">Ratio LTV / CAC B2C (Base)</div>
+            <p class="headline-sub">ARPU anualizado neto de 36,63 &euro; tras IVA y comisiones de pasarela, con recuperación inmediata en caja en el Mes 0 al priorizar el pase anual.</p>
+          </div>
+          <div class="headline-card">
+            <div class="headline-num blue">453 k &euro;</div>
+            <div class="headline-title">ARR salida Año 3 (100 % SaaS)</div>
+            <p class="headline-sub">8.680 suscriptores B2C activos y 145 entidades B2B (cotos y turismo rural) en España, alcanzando flujo de caja operativo positivo en Año 3 (+16,7 k &euro;).</p>
+          </div>
+          <div class="headline-card">
+            <div class="headline-num">100 %</div>
             <div class="headline-title">Privacidad y aprendizaje federado</div>
-            <p class="headline-sub">Tus setales GPS jamás salen de tu cuenta ni revelan tu comarca; tu dispositivo solo comparte ajustes climáticos anónimos con privacidad diferencial (<code>DP-FedAvg</code>).</p>
+            <p class="headline-sub">Tus chinchetas GPS y tu diario de colectas nunca salen de tu cuenta ni exponen tu comarca; el motor aprende de forma global mediante ajustes climáticos anónimos.</p>
           </div>
-          <div class="headline-card">
-            <div class="headline-num accent">50 m <small>&rarr;</small> 2 m</div>
-            <div class="headline-title">Precisión métrica en campo</div>
-            <p class="headline-sub">De pronósticos genéricos de comarca a la vaguada exacta con LiDAR PNOA/MDT02, humedad TWI y choque térmico local.</p>
+        </div>
+
+        <figure style="margin:22px 0 22px">
+          <div class="econ-svg-wrap">
+            <svg viewBox="0 0 760 278" role="img" aria-label="Gráfico de estacionalidad de la demanda micológica en España frente a la resiliencia del modelo SaaS de Boletaria">
+              <rect x="0" y="0" width="760" height="278" fill="#FFFFFF" />
+              <text x="16" y="22" font-family="Newsreader, Georgia, serif" font-size="16" font-weight="500" fill="#191918">Estacionalidad real de la demanda en España y disciplina de caja anual</text>
+              <text x="16" y="40" font-family="Inter, sans-serif" font-size="11.5" fill="#7A766E">Peso mensual de nuevas altas (%) · Oct + Nov concentran el 49,0 % (Sep–Nov = 60,5 %)</text>
+
+              <!-- Legend -->
+              <rect x="498" y="14" width="10" height="10" rx="2" fill="#3B5B46" />
+              <text x="513" y="23" font-family="Inter, sans-serif" font-size="10.5" fill="#4A4843">Pico otoño (Sep–Nov)</text>
+              <rect x="634" y="14" width="10" height="10" rx="2" fill="#C96442" />
+              <text x="649" y="23" font-family="Inter, sans-serif" font-size="10.5" fill="#4A4843">Primavera (May–Jun)</text>
+
+              <!-- Horizontal grid lines (0%, 10%, 20%, 30%) -->
+              <line x1="46" y1="222" x2="738" y2="222" stroke="#E5E1D6" stroke-width="1" />
+              <line x1="46" y1="169" x2="738" y2="169" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="46" y1="116" x2="738" y2="116" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="46" y1="63" x2="738" y2="63" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+
+              <text x="38" y="226" text-anchor="end" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">0 %</text>
+              <text x="38" y="173" text-anchor="end" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">10 %</text>
+              <text x="38" y="120" text-anchor="end" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">20 %</text>
+              <text x="38" y="67" text-anchor="end" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">30 %</text>
+
+              <!-- Bars: scale 1% = 5.3px from y=222 -->
+              <!-- Ene 1.8% -> 9.5px -->
+              <rect x="58" y="212.5" width="38" height="9.5" rx="3" fill="#D9D3C4" />
+              <text x="77" y="207" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">1,8</text>
+              <text x="77" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#4A4843">Ene</text>
+
+              <!-- Feb 1.5% -> 8px -->
+              <rect x="115" y="214" width="38" height="8" rx="3" fill="#D9D3C4" />
+              <text x="134" y="208" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">1,5</text>
+              <text x="134" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#4A4843">Feb</text>
+
+              <!-- Mar 2.2% -> 11.7px -->
+              <rect x="172" y="210.3" width="38" height="11.7" rx="3" fill="#D9D3C4" />
+              <text x="191" y="205" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">2,2</text>
+              <text x="191" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#4A4843">Mar</text>
+
+              <!-- Abr 4.8% -> 25.4px -->
+              <rect x="229" y="196.6" width="38" height="25.4" rx="3" fill="#E3B39D" />
+              <text x="248" y="191" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#5C3A21">4,8</text>
+              <text x="248" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#4A4843">Abr</text>
+
+              <!-- May 8.5% -> 45.1px -->
+              <rect x="286" y="176.9" width="38" height="45.1" rx="3" fill="#C96442" />
+              <text x="305" y="171" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#C96442">8,5</text>
+              <text x="305" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">May</text>
+
+              <!-- Jun 7.7% -> 40.8px -->
+              <rect x="343" y="181.2" width="38" height="40.8" rx="3" fill="#C96442" />
+              <text x="362" y="175" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#C96442">7,7</text>
+              <text x="362" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Jun</text>
+
+              <!-- Jul 2.5% -> 13.3px -->
+              <rect x="400" y="208.7" width="38" height="13.3" rx="3" fill="#D9D3C4" />
+              <text x="419" y="203" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">2,5</text>
+              <text x="419" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#4A4843">Jul</text>
+
+              <!-- Ago 3.0% -> 15.9px -->
+              <rect x="457" y="206.1" width="38" height="15.9" rx="3" fill="#D9D3C4" />
+              <text x="476" y="200" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">3,0</text>
+              <text x="476" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#4A4843">Ago</text>
+
+              <!-- Sep 11.5% -> 61.0px -->
+              <rect x="514" y="161" width="38" height="61" rx="3" fill="#5D8468" />
+              <text x="533" y="155" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#3B5B46">11,5</text>
+              <text x="533" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Sep</text>
+
+              <!-- Oct 27.5% -> 145.8px -->
+              <rect x="571" y="76.2" width="38" height="145.8" rx="3" fill="#3B5B46" />
+              <text x="590" y="70" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#3B5B46">27,5 %</text>
+              <text x="590" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#191918">Oct</text>
+
+              <!-- Nov 21.5% -> 114.0px -->
+              <rect x="628" y="108" width="38" height="114" rx="3" fill="#3B5B46" />
+              <text x="647" y="102" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#3B5B46">21,5 %</text>
+              <text x="647" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#191918">Nov</text>
+
+              <!-- Dic 7.5% -> 39.8px -->
+              <rect x="685" y="182.2" width="38" height="39.8" rx="3" fill="#8EA795" />
+              <text x="704" y="176" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" fill="#3B5B46">7,5</text>
+              <text x="704" y="238" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" fill="#4A4843">Dic</text>
+
+              <!-- Annotation strip -->
+              <rect x="46" y="250" width="692" height="22" rx="6" fill="#FAF9F5" stroke="#E5E1D6" />
+              <text x="392" y="264.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.8" fill="#4A4843">Pase anual (84 % del mix) + infraestructura elástica: 50.000 activos en un fin de semana pico de octubre cuestan solo 372 &euro; (0,0074 &euro;/usuario)</text>
+            </svg>
           </div>
-          <div class="headline-card">
-            <div class="headline-num blue">13.600</div>
-            <div class="headline-title">Suscriptores Año 3 (SOM)</div>
-            <p class="headline-sub">Meta conservadora en España (+280 restaurantes B2B) dentro de un mercado digital de 350.000–500.000 recolectores.</p>
+          <figcaption>
+            <strong>Diseño financiero adaptado al ciclo real del bosque:</strong> en lugar de asumir crecimiento lineal, Boletaria ancla la conversión en pases anuales anticipados (protegiendo la tesorería entre enero y agosto) y despliega una infraestructura 100 % elástica que reduce el coste anual de servidores un 83 % frente a capacidad fija.
+          </figcaption>
+        </figure>
+
+        <div class="paper-cta" style="margin:18px 0 8px">
+          <p><strong>Dossier de referencia (PDF · 13 páginas)</strong>Documento fundacional con el contexto micológico en España, el análisis territorial de cotos y la visión de producto. Las tarifas, métricas unitarias y el alcance 100 % SaaS de esta página incorporan la auditoría económica actualizada para el lanzamiento inicial.</p>
+          <a class="btn-primary" href="/static/docs/boletaria_plan_negocio.pdf" target="_blank" rel="noopener">Abrir dossier de referencia (PDF)</a>
+        </div>
+      </section>
+
+      <section id="pilares-producto">
+        <h2>2. Cuatro pilares del lanzamiento inicial</h2>
+        <p>El lanzamiento comercial concentra la ingeniería en las funcionalidades ya operativas y de mayor valor percibido para el recolector y los gestores forestales, evitando fricciones regulatorias innecesarias:</p>
+
+        <div class="grid-2">
+          <div class="term-card">
+            <strong>Boletaria Studio 3D/Cenital y Boletáculo&reg; privado</strong>
+            <p>Visor cartográfico interactivo en relieve 3D y vista Cenital con <strong>Vista Básica</strong> (directa y visual) y <strong>Vista Avanzada</strong> (análisis microclimático detallado), ranking Top 5 de sectores legales, zonas que más mejoran por comarca y áreas prohibidas bloqueadas. Tu <strong>capa privada Boletáculo&reg;</strong> calibra tus propios hallazgos manteniendo tus coordenadas cifradas y aisladas, mientras el aprendizaje federado privado mejora el motor global solo con ajustes climáticos anónimos.</p>
           </div>
-          <div class="headline-card">
-            <div class="headline-num">&gt; 82 %</div>
-            <div class="headline-title">Margen bruto SaaS</div>
-            <p class="headline-sub">Break-even de infraestructura AWS desde ~100 suscriptores Pro (330 &euro;/mes a 1.000 MAU).</p>
+          <div class="term-card">
+            <strong>Calendario predictivo +10 días y diario de colectas</strong>
+            <p>Calendario visual con gradiente de potencial por fecha que distingue días pasados observados, <strong>previsión meteorológica a +10 días</strong> y <strong>serie histórica</strong> de referencia para planificar campañas. Incluye registro privado de salidas y colectas que construye un histórico personal interanual y refuerza la retención de temporada en temporada.</p>
+          </div>
+          <div class="term-card">
+            <strong>Recolector+ y Boletáculo Vision</strong>
+            <p><strong>Recolector+</strong> es nuestro agente de campo especializado: genera informes diarios por comarca y fecha, recomienda el mejor punto legal con salto directo a Boletaria Studio 3D y verifica automáticamente si dispones de permiso vigente para el coto. Se integra con <strong>Boletáculo Vision</strong> para análisis fotográfico orientativo, alerta de especies tóxicas y galería privada en Imágenes (sin certificar jamás comestibilidad).</p>
+          </div>
+          <div class="term-card">
+            <strong>Cartera de permisos QR y licencias institucionales</strong>
+            <p>Permite guardar licencias municipales con <strong>código QR</strong> y adjuntar el justificante en <strong>PDF o fotografía</strong> dentro del espacio personal, consultar la normativa vigente de cada coto y evitar sanciones en Parques Nacionales y reservas. Sobre esta base se articula la capa SaaS B2B para cotos regulados, ayuntamientos y turismo rural.</p>
           </div>
         </div>
       </section>
 
-      <section id="pilares-negocio">
-        <h2>2. Resumen ejecutivo: cuatro pilares de producto</h2>
-        <div class="grid-2">
-          <div class="term-card">
-            <strong>IA propietaria y aprendizaje federado en Boletáculo&reg;</strong>
-            <p>Resuelve el dilema entre privacidad y mejora colectiva: tus chinchetas GPS permanecen aisladas y cifradas sin revelar jamás tu comarca, mientras <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, mejora globalmente recibiendo únicamente ajustes climáticos anónimos con privacidad diferencial (<code>DP-FedAvg</code>) sobre reglas ambientales generales, sin ver nunca coordenadas ni ubicaciones. Boletáculo&reg; es tecnología propietaria de Boletaria; al mismo tiempo, liberaremos periódicamente informes, métricas y conjuntos de datos abiertos agregados para contribuir con la comunidad científica y micológica, protegiendo siempre la privacidad absoluta de los setales.</p>
-          </div>
-          <div class="term-card">
-            <strong>Recolector+ con backend LLM flexible y CV</strong>
-            <p>Nuestro agente de campo lee el relieve IGN, clima AEMET/SAIH, afluencia humana y permisos de coto, y ejecuta nuestro módulo propio de visión computacional sobre fotos reales para identificar especies y descartar tóxicas. Su capa de lenguaje admite indistintamente APIs privadas (Gemini, Claude, OpenAI) o modelos propios en infraestructura dedicada.</p>
-          </div>
-          <div class="term-card">
-            <strong>Licencias en 1 clic con QR offline</strong>
-            <p>Detecta al instante si pisas un Parque Nacional prohibido o un coto regulado, tramita el permiso diario sin fricción y guarda el <strong>código QR offline</strong> en el móvil para evitar multas (100–3.000 &euro;) mientras actúa como canal orgánico de captación.</p>
-          </div>
-          <div class="term-card">
-            <strong>Marketplace trazable B2B y B2C</strong>
-            <p>Conecta a recolectores con permiso comercial activo y restaurantes o particulares: ofrece alertas tempranas de oferta a 7–10 días, pasaporte de trazabilidad (coto + comarca + validación CV), pago en escrow y factura unificada (comisión del 9 % y suscripción B2B de 59 &euro;/mes).</p>
-          </div>
+      <section id="mercado-ingresos">
+        <h2>3. Mercado direccionable (TAM / SAM / SOM) y fuentes de ingresos</h2>
+        <p>Dimensionamos el mercado de abajo arriba (<em>bottom-up</em>) a partir de estudios empíricos de hogares recolectores en Europa, datos oficiales de Cataluña y Castilla y León (donde los permisos micológicos oscilan entre 35.000 y 80.000 por temporada según climatología y el micoturismo mueve más de 25 M &euro;/año) y precios reales contrastados en España.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nivel</th>
+                <th>Ámbito y universo</th>
+                <th>Volumen estimado</th>
+                <th>Valor anual (SaaS neto)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>TAM Europa</strong></td>
+                <td>UE-27 + Reino Unido + Suiza (~26 % hogares recolectores de productos forestales)</td>
+                <td>18–24 M recolectores de setas; ~45.000 entidades B2B potenciales (cotos, alojamientos y guías)</td>
+                <td><strong>180 – 260 M &euro;/año</strong></td>
+              </tr>
+              <tr>
+                <td><strong>SAM España</strong></td>
+                <td>Recolectores digitales recurrentes (&ge; 3 salidas/año) + cotos regulados y turismo rural</td>
+                <td>350.000–480.000 recolectores digitales; ~350 cotos/ayuntamientos y ~4.500 alojamientos/guías</td>
+                <td><strong>16 – 22 M &euro;/año</strong></td>
+              </tr>
+              <tr>
+                <td><strong>SOM Año 3 (Base SaaS)</strong></td>
+                <td>Expansión nacional progresiva (Madrid, CyL, Cataluña, Aragón, Norte y La Rioja)</td>
+                <td>155.000 registrados; <strong>8.680 suscriptores B2C de pago</strong> (~2 % del SAM) + <strong>145 entidades B2B</strong></td>
+                <td><strong>453 k &euro; ARR salida</strong><br><span style="font-size:12px;color:var(--muted)">(415 k &euro; caja cobrada A3)</span></td>
+              </tr>
+              <tr>
+                <td><strong>SOM Año 3 (Optimista)</strong></td>
+                <td>España + arranque piloto en Italia y Francia en el tercer año</td>
+                <td>290.000 registrados; ~20.300 suscriptores B2C + 280 entidades B2B institucionales y turísticas</td>
+                <td><strong>&gt; 1,0 M &euro; ARR salida</strong></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
+
+        <h3>Dos motores de ingresos 100 % SaaS</h3>
+        <ul>
+          <li><strong>Suscripciones B2C (motor principal, &gt; 80 % en modalidad anual):</strong> modelo <em>freemium</em> con entrada gratuita en <strong>Explorer</strong> para captación orgánica, conversión contextual hacia <strong>Pro Recolector (44,90 &euro;/año)</strong> al planificar salidas a +10 días, usar Recolector+ o guardar setales ilimitados, y nivel <strong>Pro+ Guía &amp; Avanzado (99,00 &euro;/año)</strong> para guías y usuarios intensivos.</li>
+          <li><strong>Licencias SaaS B2B Institucional y Micoturismo:</strong> acuerdos anuales estables con <strong>cotos y ayuntamientos (1.800 &euro;/año ex-IVA)</strong> para gestión de perímetros verificados, normativa oficial y analítica agregada anónima de presión recolectora, junto a <strong>alojamientos rurales y guías (390 &euro;/año ex-IVA)</strong> mediante widget de previsión comarcal y pases Pro para visitantes.</li>
+        </ul>
+      </section>
+
+      <section id="unit-economics">
+        <h2>4. Estacionalidad, unit economics y proyección a 36 meses</h2>
+        <p>Toda cifra financiera se modela sobre <strong>ingreso neto real</strong> (descontando IVA del 21 % en España y una comisión media combinada de tiendas móviles y pasarela web del 11,25 %). Priorizar el pase anual a <strong>44,90 &euro;/año</strong> (32,93 &euro; netos/año) frente al mensual estacional evita la fuga de bajas en diciembre y multiplica el valor de vida del cliente (<strong>LTV/CAC de 6,24x</strong> frente a 1,14x en suscripción puramente mensual).</p>
+
+        <div class="callout">
+          <strong>Verificación económica de 50 consultas/mes de Recolector+ y Boletáculo Vision ilimitado en Pro Recolector:</strong> con enrutamiento inteligente de modelos e inferencia elástica bajo demanda, el coste medio variable en uso estacional real (60 consultas/año + 72 análisis visuales/año + infraestructura y mapas) es de solo <strong>2,10 &euro;/año</strong>, manteniendo un <strong>margen bruto unitario del 93,6 %</strong> sobre los 32,93 &euro; netos del plan anual (90,0 % incluso en usuarios intensivos de 200 consultas y 150 fotos/año, y <strong>89,8 %</strong> en el techo mensual extremo de 50 consultas + 100 fotos en Pro Mensual).
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Escenario Base (100 % SaaS · Pricing v1)</th>
+                <th>Año 1</th>
+                <th>Año 2</th>
+                <th>Año 3</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Usuarios registrados acumulados</strong></td>
+                <td>15.000</td>
+                <td>60.000</td>
+                <td><strong>155.000</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Suscriptores B2C de pago activos (Dic)</strong></td>
+                <td>856</td>
+                <td>3.420</td>
+                <td><strong>8.680</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Entidades B2B activas (cotos y turismo rural)</strong></td>
+                <td>12</td>
+                <td>55</td>
+                <td><strong>145</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Ingresos devengados / Caja cobrada</strong></td>
+                <td>17,5 k &euro; / 38,4 k &euro;</td>
+                <td>96,8 k &euro; / 160,1 k &euro;</td>
+                <td><strong>284,8 k &euro; / 415,1 k &euro;</strong></td>
+              </tr>
+              <tr>
+                <td><strong>ARR de salida (diciembre)</strong></td>
+                <td>43,6 k &euro;</td>
+                <td>178,6 k &euro;</td>
+                <td><strong>453,4 k &euro;</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Margen bruto consolidado</strong></td>
+                <td>74,4 %</td>
+                <td>89,3 %</td>
+                <td><strong>91,5 %</strong></td>
+              </tr>
+              <tr>
+                <td><strong>Flujo de caja operativo anual (OCF)</strong></td>
+                <td>&minus;81,7 k &euro;</td>
+                <td>&minus;80,9 k &euro;</td>
+                <td><strong>+16,7 k &euro;</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="metric-note"><strong>Hitos de equilibrio y capitalización:</strong> el break-even de infraestructura elástica se alcanza desde <strong>~87 suscriptores B2C equivalentes (Mes 3)</strong>. Debido a que el 56 % de la caja anual entra entre septiembre y noviembre, el valle mínimo de tesorería se sitúa en agosto del Año 3 (&minus;238 k &euro;), por lo que la ronda <strong>Pre-Seed / Seed recomendada con un 25 % de colchón estacional es de 298.000 &euro;</strong>.</p>
       </section>
 
       <section id="precios-planes">
-        <h2>3. Planes de suscripción y alertas de floradas</h2>
-        <div class="disclaimer-box" style="margin-bottom:18px">
-          <strong>¿Qué es una «alerta de pico de brotación (florada)»?</strong> Es un aviso automático anticipado que cruza lluvias reales (API-25) y el disparo del <strong>choque térmico (8–22 días sin helada letal)</strong> en tus comarcas favoritas. Cuando <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, detecta más del <strong>70 %</strong> de potencial con tendencia positiva a +5/+10 días, notifica el inicio de la oleada con días de margen.
+        <h2>5. Planes de suscripción y alertas de floradas</h2>
+        <div class="disclaimer-box" style="margin-bottom:14px">
+          <strong>¿Qué es una «alerta de pico de brotación (florada)»?</strong> Es un aviso anticipado automático que cruza las lluvias acumuladas recientes, la humedad del suelo y el disparo del <strong>choque térmico (ventana de 8–22 días sin helada letal)</strong> en tus comarcas favoritas. Cuando <strong>Boletáculo&reg;</strong> detecta potencial superior al <strong>70 %</strong> con tendencia positiva a +5/+10 días, notifica el inicio de la oleada con margen para planificar la salida.
+        </div>
+
+        <div class="beta-note">
+          <strong>Fase Beta abierta actual:</strong> mientras completamos las pruebas de campo en la Comunidad de Madrid, los usuarios registrados disfrutan temporalmente del acceso piloto <strong>Beta · Recolector+</strong> sin coste. Las tarifas siguientes corresponden al lanzamiento comercial oficial.
         </div>
 
         <div class="pricing-grid">
@@ -119,70 +370,74 @@
             <div>
               <div class="pricing-tier">Explorer (Gratis)</div>
               <div class="pricing-price">0 &euro;</div>
-              <div class="pricing-sub">Entrada y prueba</div>
+              <div class="pricing-sub">Entrada y exploración</div>
               <ul>
-                <li><strong>Boletaria Studio</strong> y capas de hábitat base</li>
-                <li><strong>Previsión meteorológica a +2 días posteriores</strong></li>
-                <li>Guía botánica completa + normativa básica</li>
-                <li>Hasta 5 chinchetas privadas</li>
-                <li>Enlaces directos a cotos oficiales</li>
+                <li><strong>Boletaria Studio</strong> (Vista Básica y Avanzada, 3D y Cenital) con hábitat base y zonas prohibidas</li>
+                <li>Calendario con previsión a <strong>+2 días</strong> y consulta de serie histórica</li>
+                <li><strong>3 consultas/mes</strong> de <strong>Recolector+</strong> (informes y permisos)</li>
+                <li><strong>Boletáculo Vision básico</strong> orientativo (uso de prueba limitado con alerta de tóxicas; 5 análisis/mes en lanzamiento general)</li>
+                <li>Hasta <strong>5 chinchetas privadas</strong> y enlaces a cotos oficiales</li>
               </ul>
             </div>
           </div>
 
           <div class="pricing-card featured">
             <div>
+              <div class="pricing-badge">Recomendado · Mejor valor</div>
               <div class="pricing-tier">Pro Recolector</div>
-              <div class="pricing-price">7,99 &euro; <small>/ mes</small></div>
-              <div class="pricing-sub">o 39 &euro; / año (pase temporada)</div>
+              <div class="pricing-price">44,90 &euro; <small>/ año</small></div>
+              <div class="pricing-sub">o 8,99 &euro; / mes &middot; Early-Bird ago–sep: 39 &euro; / año</div>
               <ul>
-                <li><strong>IA bayesiana privada ilimitada</strong> (Boletáculo&reg;)</li>
-                <li>Previsión completa a <strong>+10 días</strong> y mapas offline</li>
-                <li><strong>Alertas de pico de brotación (floradas)</strong></li>
-                <li><strong>20 consultas/mes</strong> de <strong>Recolector+</strong> (3D + CV)</li>
-                <li>Gestión de licencias con QR en cartera</li>
+                <li><strong>Boletaria Studio completo</strong> (3D/Cenital, Vista Básica y Avanzada, Top 5 sectores y zonas que más mejoran)</li>
+                <li>Calendario completo con previsión a <strong>+10 días</strong>, serie histórica y registro privado de colectas</li>
+                <li><strong>Capa privada Boletáculo&reg; ilimitada</strong> (chinchetas y calibración personal sin compartir coordenadas)</li>
+                <li><strong>50 consultas/mes</strong> de <strong>Recolector+</strong> con salto a Studio 3D y verificación automática de permisos</li>
+                <li><strong>Análisis de imágenes ilimitados</strong> con <strong>Boletáculo Vision</strong> (uso razonable) y galería privada</li>
+                <li><strong>Cartera de permisos y códigos QR</strong> con adjunto PDF/foto y alertas de floradas</li>
               </ul>
             </div>
           </div>
 
           <div class="pricing-card">
             <div>
-              <div class="pricing-tier">Pro+ IA &amp; Guía</div>
-              <div class="pricing-price">14,99 &euro; <small>/ mes</small></div>
-              <div class="pricing-sub">o 89 &euro; / año</div>
+              <div class="pricing-tier">Pro+ Guía &amp; Avanzado</div>
+              <div class="pricing-price">99,00 &euro; <small>/ año</small></div>
+              <div class="pricing-sub">o 16,99 &euro; / mes &middot; Guías y uso intensivo</div>
               <ul>
-                <li>Malla de ultra-detalle <strong>LiDAR / MDT02 (2–5 m)</strong></li>
-                <li><strong>Recolector+ ampliado (200/mes)</strong> con diagnóstico CV</li>
-                <li><strong>Capa de afluencia humana</strong> (Tobler + DGT + parkings)</li>
-                <li>Exportación GPX/KML y acceso vendedor</li>
+                <li>Todo lo incluido en <strong>Pro Recolector</strong></li>
+                <li><strong>200 consultas/mes</strong> de <strong>Recolector+</strong> y <strong>Boletáculo Vision ilimitado</strong></li>
+                <li>Detalle topográfico ampliado y planificación avanzada por cota, orientación y microclima</li>
+                <li>Alertas prioritarias de florada y soporte preferente para guías y clubes</li>
+                <li>Incluye futuros mapas offline descargables y exportación GPX/KML al desplegar la app móvil</li>
               </ul>
             </div>
           </div>
 
           <div class="pricing-card">
             <div>
-              <div class="pricing-tier">Restaurante B2B</div>
-              <div class="pricing-price">59 &euro; <small>/ mes</small></div>
-              <div class="pricing-sub">+ 9 % comisión pedidos</div>
+              <div class="pricing-tier">Institucional B2B</div>
+              <div class="pricing-price">390 &euro; <small>/ año</small></div>
+              <div class="pricing-sub">Turismo rural y guías &middot; Cotos: 1.800 &euro; / año (ex-IVA)</div>
               <ul>
-                <li><strong>Alertas tempranas de oferta</strong> (+7–10 días)</li>
-                <li>Compra directa a vendedores con coto activo</li>
-                <li><strong>Pasaporte de trazabilidad</strong> (coto + comarca + CV)</li>
-                <li>Pago escrow y factura mensual automática</li>
+                <li><strong>Cotos y ayuntamientos (1.800 &euro;/año):</strong> integración oficial de perímetros legales y enlaces de permisos QR</li>
+                <li>Analítica agregada y anónima de presión recolectora para gestión sostenible del monte</li>
+                <li><strong>Turismo rural y guías (390 &euro;/año):</strong> widget de estado micológico comarcal para su web</li>
+                <li>Pases Pro para huéspedes o grupos y ficha informativa verificada</li>
               </ul>
             </div>
           </div>
         </div>
+
         <div class="page-nav-cards">
           <a class="page-nav-card" href="/ayuda/modelo">
-            <small>IA, validación y ablación</small>
+            <small>IA privada y capacidades de campo</small>
             <strong>Nuestra Tecnología</strong>
-            <span>Evolución de Boletáculo&reg; (nuestro motor basado en IA), dosier ejecutivo corto y paper técnico completo.</span>
+            <span>Cómo funciona Boletáculo&reg;, Recolector+, la predicción de especies ibéricas y nuestra arquitectura de privacidad.</span>
           </a>
           <a class="page-nav-card" href="/qa">
             <small>Dudas frecuentes</small>
             <strong>Preguntas frecuentes (Q&amp;A)</strong>
-            <span>Aprendizaje federado privado, WeatherNext 3, Recolector+, afluencia y auditoría PDF.</span>
+            <span>Cobertura actual, uso de Boletaria Studio, Calendario, Recolector+, permisos QR, privacidad y planes.</span>
           </a>
         </div>
       </section>

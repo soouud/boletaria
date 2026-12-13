@@ -68,20 +68,20 @@ PLAN_QUOTAS: Dict[str, Dict[str, Any]] = {
     "pro": {
         "plan": "pro",
         "label": "Pro Recolector",
-        "monthly_limit": 20,
+        "monthly_limit": 50,
         "vision_access": "unlimited_paid",
         "vision_daily_limit": None,
     },
     "pro_plus": {
         "plan": "pro_plus",
-        "label": "Pro+ IA & Guía",
+        "label": "Pro+ Guía & Avanzado",
         "monthly_limit": 200,
         "vision_access": "unlimited_paid",
         "vision_daily_limit": None,
     },
     "b2b": {
         "plan": "b2b",
-        "label": "Restaurante B2B",
+        "label": "Institucional B2B (Cotos y Turismo Rural)",
         "monthly_limit": 100,
         "vision_access": "unlimited_paid",
         "vision_daily_limit": None,
@@ -186,7 +186,7 @@ def normalize_plan_key(raw_plan: Optional[str]) -> str:
         return s
     if "pro+" in s or "guía" in s or "guia" in s:
         return "pro_plus"
-    if "b2b" in s or "restaurante" in s:
+    if "b2b" in s or "coto" in s or "turismo" in s or "institucional" in s or "restaurante" in s:
         return "b2b"
     if "explorer" in s or "gratis" in s or "free" in s:
         return "explorer"

@@ -32,141 +32,336 @@
   <div class="hero">
     <div class="hero-split">
       <div class="hero-split-copy">
-        <div class="hero-eyebrow">Preguntas frecuentes · Metodología, Privacidad y Campo</div>
+        <div class="hero-eyebrow">Preguntas frecuentes · Plataforma, Campo y Privacidad</div>
         <h1>Todo lo que necesitas saber sobre Boletaria</h1>
-        <p>Respuestas claras y transparentes sobre cómo funciona <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, las redes meteorológicas de montaña y modelos predictivos avanzados, el aprendizaje federado privado, <code>Recolector+</code>, la auditoría en PDF y el factor humano.</p>
+        <p>Respuestas claras y transparentes sobre la cobertura actual, el uso de <strong>Boletaria Studio</strong>, el <strong>Calendario</strong>, el asistente <strong>Recolector+</strong> y <strong>Boletáculo Vision</strong>, la cartera de permisos, tu privacidad, los planes y las buenas prácticas en el monte.</p>
       </div>
       <figure class="hero-split-media">
-        <img src="/static/images/boletaria_cesta_qa.png?v=2" alt="Ilustración editorial de cesta de mimbre con manual Boletaria · Instrucciones de uso, iPhone con mapa topográfico y navaja micológica" />
+        <img src="/static/images/boletaria_cesta_qa.png?v=2" alt="Ilustración editorial de cesta de mimbre con manual Boletaria · Instrucciones de uso, teléfono con mapa topográfico y navaja micológica" />
       </figure>
     </div>
   </div>
 
   <div class="layout">
-    <nav class="toc">
+    <nav class="toc" aria-label="Índice de preguntas frecuentes">
       <h2>Temas Q&amp;A</h2>
-      <a href="#preguntas-frecuentes">1. Boletáculo&reg; y clima</a>
-      <a href="#qa-auditoria-campo">2. Auditoría PDF y uso en campo</a>
-      <a href="#qa-privacidad-ecosistema">3. Privacidad federada y Recolector+</a>
+      <a href="#preguntas-frecuentes">1. Cobertura y Boletáculo&reg;</a>
+      <a href="#boletaria-studio">2. Boletaria Studio</a>
+      <a href="#calendario-colectas">3. Calendario y colectas</a>
+      <a href="#recolector-vision">4. Recolector+ y Vision</a>
+      <a href="#permisos-privacidad">5. Permisos y privacidad</a>
+      <a href="#planes-precios">6. Planes y precios</a>
+      <a href="#campo-sostenibilidad">7. Campo y sostenibilidad</a>
     </nav>
 
     <main>
       <section id="preguntas-frecuentes">
-        <h2>1. Boletáculo&reg;, origen y meteorología</h2>
-        <p>Cómo combina <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, física del terreno 3D, lluvia medida en montaña y previsión probabilística de última generación.</p>
+        <h2>1. Cobertura, especies y Boletáculo&reg;</h2>
+        <p>Qué territorios y especies abarca hoy la plataforma, cómo evoluciona la expansión ibérica y cómo estima <strong>Boletáculo&reg;</strong> el potencial de brotación.</p>
 
         <div class="qa-list">
           <details class="qa-item">
             <summary>¿Por qué se llama «Boletaria»?</summary>
             <div class="qa-body">
-              <p><strong>Raíz latina:</strong> el nombre une <em>boletus</em> (el término latino con el que los autores clásicos como Plinio el Viejo y Marcial ya designaban a los hongos más apreciados) con el sufijo locativo y colectivo latino <em>-aria</em> («lugar donde abunda algo» o «repertorio y atlas dedicado a», como en <em>herbaria</em>, <em>pinetaria</em> o <em>silvaria</em>). Literalmente significa <strong>«el territorio o atlas de los boletus»</strong>.</p>
-              <p><strong>El guiño visual a la IA (Boletar<em>ia</em>):</strong> las dos últimas letras en negrita cursiva, rematadas con el punto marrón del sombrero del <em>Boletus</em>, condensan la misión de la plataforma: unir la tradición micológica de campo con <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA geoespacial (relieve 3D, meteorología de montaña, visión computacional e inferencia bayesiana privada), para saber con precisión métrica <em>dónde y cuándo</em> brotan.</p>
+              <p><strong>Raíz latina:</strong> el nombre une <em>boletus</em> (el término latino con el que los autores clásicos ya designaban a los hongos más apreciados) con el sufijo locativo y colectivo <em>-aria</em> («lugar donde abunda algo» o «repertorio y atlas dedicado a», como en <em>herbaria</em> o <em>silvaria</em>). Literalmente significa <strong>«el territorio o atlas de los boletus»</strong>.</p>
+              <p><strong>El guiño visual a la IA (Boletar<em>ia</em>):</strong> las dos últimas letras en negrita cursiva, rematadas con el punto marrón del sombrero del <em>Boletus</em>, resumen nuestra misión: unir el conocimiento micológico de campo con <strong>Boletáculo&reg;</strong>, nuestro motor de inteligencia artificial geoespacial, para planificar salidas con rigor y respeto al monte.</p>
             </div>
           </details>
 
           <details class="qa-item">
-            <summary>¿Cómo funciona Boletáculo&reg; y por qué se distingue de una app meteorológica convencional?</summary>
+            <summary>¿Qué comarcas y especies cubre actualmente Boletaria y cuál es la expansión prevista?</summary>
             <div class="qa-body">
-              <p>Las apps meteorológicas dan un único pronóstico general por comarca o municipio. <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, cruza a resolución de metros la cartografía topográfica 3D de alta resolución, la estructura forestal, la litología del suelo, la radiación solar con sombras de montaña, series de lluvia real en sierra y una capa de aprendizaje bayesiano privado.</p>
-              <p>Si quieres una lectura divulgativa sin ecuaciones tienes el <a class="ext-link" href="/static/docs/boletaria_paper_short.pdf" target="_blank" rel="noopener">Dosier ejecutivo corto (PDF)</a>, y si prefieres consultar el resumen técnico de validación y arquitectura pública, puedes descargar el <a class="ext-link" href="/static/docs/boletaria_paper_long.pdf" target="_blank" rel="noopener">Documento técnico divulgativo (PDF)</a> (los anexos matemáticos completos se facilitan exclusivamente bajo NDA).</p>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Cómo combina Boletáculo&reg; las estaciones meteorológicas de montaña con los modelos predictivos avanzados?</summary>
-            <div class="qa-body">
-              <p>Cumplen papeles complementarios en momentos distintos del cálculo:</p>
+              <p>En la versión actual, Boletaria ofrece cartografía de alta resolución y seguimiento meteorológico diario en <strong>4 comarcas activas de la Comunidad de Madrid</strong>:</p>
               <ul>
-                <li><strong>Redes meteorológicas oficiales de montaña:</strong> aportan <em>verdad terreno medida por pluviómetros reales en sierra</em> durante las semanas previas. Resultan insustituibles para captar sin sesgo orográfico la lluvia acumulada y el enfriamiento real que despiertan el micelio (donde los reanálisis globales suelen infravalorar la lluvia de montaña).</li>
-                <li><strong>Modelos meteorológicos probabilísticos de nueva generación:</strong> combinan asimilación atmosférica de alta resolución y downscaling topográfico para la <strong>previsión a medio plazo (+1..+15 días)</strong> en laderas de sierra, anticipando ventanas de choque térmico y desecación por viento con alta estabilidad predictiva (ROC-AUC en <code>0,785–0,794</code>).</li>
+                <li><strong>Valle del Lozoya – Morcuera – Canencia</strong> (Sierra de Guadarrama): pinares de pino silvestre, melojares y cotos regulados de Rascafría, Lozoya y Canencia.</li>
+                <li><strong>Alto Guadarrama (Navacerrada – Fuenfría):</strong> pinares montanos de alta cota en el entorno de Fuenfría y vertientes autorizadas fuera del Parque Nacional.</li>
+                <li><strong>Sierra del Rincón (Montejo – Puebla):</strong> rebollares, castañares húmedos y entornos serranos sobre pizarras y gneis (excluyendo estrictamente la reserva prohibida del Hayedo de Montejo).</li>
+                <li><strong>Sierra Oeste (Cenicientos – Cadalso – Rozas):</strong> castañares, encinares, melojares bajos y jarales silíceos.</li>
               </ul>
+              <p>La plataforma modela las <strong>4 especies principales de <em>Boletus</em> ibéricos</strong>: <em>Boletus edulis</em> (hongo blanco o calabaza), <em>Boletus pinophilus</em> (hongo rojo o pinícola), <em>Boletus aereus</em> (hongo negro o suro) y <em>Boletus reticulatus</em> (hongo de verano).</p>
+              <p><strong>Expansión futura:</strong> la arquitectura cartográfica y climática está diseñada para escalar progresivamente a otras grandes comarcas micológicas de la península ibérica —como las sierras de Castilla y León (Soria, Ávila, Segovia, Burgos), el Sistema Ibérico, la Cordillera Cantábrica y los Pirineos— manteniendo la misma resolución y el control estricto de cotos y reservas. Si quieres sugerir una nueva comarca prioritaria, puedes escribirnos desde <a class="ext-link" href="/contacto">Contáctanos</a>.</p>
             </div>
           </details>
 
           <details class="qa-item">
-            <summary>¿Compartís información o datos abiertos con la comunidad?</summary>
+            <summary>¿Cómo funciona Boletáculo&reg; y en qué se diferencia de una app del tiempo convencional?</summary>
             <div class="qa-body">
-              <p><strong>Boletáculo&reg; es tecnología propietaria de Boletaria; al mismo tiempo, liberaremos periódicamente informes, métricas y conjuntos de datos abiertos agregados para contribuir con la comunidad científica y micológica, protegiendo siempre la privacidad absoluta de los setales.</strong></p>
-              <p>Nos apoyamos en cartografía topográfica, forestal y litológica oficial de alta resolución, redes meteorológicas de montaña, teledetección satelital y registros micológicos científicos verificados, y publicamos periódicamente estudios, métricas y documentación de validación en nuestros dosieres en PDF.</p>
+              <p>Una aplicación meteorológica convencional ofrece un pronóstico general por municipio, pero dentro de un mismo valle una ladera sombría a 1.500 m puede estar en plena brotación mientras otra expuesta al sur y al viento permanece seca.</p>
+              <p><strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, combina cartografía topográfica 3D de alta resolución, vegetación hospedadora, características del suelo, radiación solar con sombras de montaña, lluvias medidas en estaciones oficiales de sierra y modelos meteorológicos probabilísticos de nueva generación. Así distingue entre <strong>dónde</strong> existe hábitat adecuado para el micelio y <strong>cuándo</strong> la humedad y el enfriamiento del suelo activan la brotación en cada ladera.</p>
+              <p>Puedes conocer más detalles divulgativos en nuestra página de <a class="ext-link" href="/ayuda/modelo">Tecnología</a>.</p>
             </div>
           </details>
         </div>
       </section>
 
-      <section id="qa-auditoria-campo">
-        <h2>2. Auditoría PDF de setales pasados y uso en campo</h2>
-        <p>Cómo comprobar la fiabilidad histórica de tus antiguos hallazgos y entender el papel del factor humano en el monte.</p>
+      <section id="boletaria-studio">
+        <h2>2. Uso de Boletaria Studio</h2>
+        <p>Cómo sacar el máximo partido al mapa interactivo de <a class="ext-link" href="/studio">Boletaria Studio</a>: modos de vista, relieve, sectores destacados y respeto estricto a las zonas prohibidas.</p>
 
         <div class="qa-list">
           <details class="qa-item">
-            <summary>¿Cómo funciona la auditoría en PDF de setales pasados con mes y franja horaria?</summary>
+            <summary>¿Qué diferencia hay entre la Vista Básica y la Vista Avanzada en Boletaria Studio?</summary>
             <div class="qa-body">
-              <p>Dentro de <a class="ext-link" href="/mapa">Boletaria Studio</a>, la pestaña <strong>Informe</strong> te permite marcar hasta 25 coordenadas históricas (o importar tus chinchetas guardadas) y descargar un informe técnico completo en PDF:</p>
+              <p>En la barra inferior flotante de Boletaria Studio puedes cambiar al instante entre dos modos pensados para distintos niveles de detalle:</p>
               <ul>
-                <li><strong>Mes estimado y franja horaria por punto:</strong> puedes indicar el mes aproximado de cada hallazgo (Enero–Diciembre) y su franja horaria (<em>Mañana ~09:30</em>, <em>Mediodía ~13:30</em>, <em>Tarde ~17:30</em> o <em>Noche ~21:30</em>, donde la insolación directa figura como <code>0 % · Noche (sin sol directo)</code>).</li>
-                <li><strong>Tolerancia GPS de entorno local y análisis multifuente:</strong> evalúa tanto el punto exacto como su entorno microclimático inmediato (para absorber el error habitual del GPS bajo dosel forestal) en otoño óptimo y en la fecha/escenario elegido, generando recortes cartográficos por comarca con tus chinchetas <code>P1..PN</code> y una leyenda explicativa de las métricas clave.</li>
+                <li><strong>Vista Básica:</strong> diseñada para consultar rápido y sin distracciones. Muestra el mapa con una leyenda sencilla de colores (las zonas verdes indican mayor probabilidad de brotación), selector de comarca, especie y fecha, acceso directo al informe de Recolector+, tus chinchetas privadas y el <strong>Top 5 de mejores sectores</strong> de la comarca. Al pulsar cualquier ladera ofrece una recomendación clara en lenguaje directo.</li>
+                <li><strong>Vista Avanzada:</strong> despliega el conjunto completo de herramientas de análisis. Añade escenarios meteorológicos (tiempo real, climatología histórica y simulaciones), cambio de mapa base (ortofoto IGN PNOA, satélite, topográfico de montaña, mapa oficial IGN, OpenStreetMap o relieve puro), capas temáticas (Idoneidad, Hábitat estático, Humedad del suelo, Índice Topográfico de Humedad, Temperatura del suelo, Radiación solar, Sombras orográficas en vivo y Zonificación legal), resumen cuantitativo de la comarca, curva de evolución a +10 días, zonas que más mejoran y el menú de opciones de visualización.</li>
               </ul>
             </div>
           </details>
 
+          <details class="qa-item">
+            <summary>¿Cuándo conviene usar la vista 3D y cuándo la vista Cenital?</summary>
+            <div class="qa-body">
+              <p>Junto al selector de Vista en la barra inferior de Studio tienes el conmutador de <strong>Relieve (3D / Cenital)</strong>:</p>
+              <ul>
+                <li><strong>Vista 3D:</strong> inclina el terreno para percibir de un vistazo pendientes, vaguadas, collados, umbrías y cambios de cota. Es ideal para preparar el recorrido de una ladera y entender cómo caen las sombras de la sierra.</li>
+                <li><strong>Vista Cenital:</strong> coloca la cámara completamente plana desde arriba. Resulta muy práctica para orientarte con rapidez, leer las curvas de nivel cada 100 m, verificar límites exactos de cotos y reservas o ubicar tu posición con el botón flotante de GPS.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>¿Cómo funcionan los mejores sectores (Top 5) y las zonas que más mejoran por comarca?</summary>
+            <div class="qa-body">
+              <p>Para evitar que tengas que recorrer el mapa a ciegas, Boletaria Studio calcula automáticamente dos listas para la comarca y la especie que tengas seleccionadas:</p>
+              <ul>
+                <li><strong>Mejores sectores hoy (Top 5):</strong> identifica las 5 cuadrículas legales de 500 m con mayor potencial de brotación en la fecha seleccionada dentro de tu comarca activa, excluyendo siempre cualquier zona prohibida. Al pulsar un sector, la cámara vuela directamente hasta él.</li>
+                <li><strong>Zonas que más mejoran en los próximos 10 días (Vista Avanzada):</strong> compara el potencial actual con la evolución prevista en los próximos 10 días para señalar los 5 sectores de la comarca con mayor repunte (marcados con halos azules en el mapa), ayudándote a anticipar dónde arrancará la siguiente florada.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>¿Por qué las zonas prohibidas aparecen opacas y con datos ocultos? ¿Cómo aviso si hay un error de delimitación?</summary>
+            <div class="qa-body">
+              <p>En Parques Nacionales y reservas integrales donde la recolección de setas está terminantemente prohibida —como el Parque Nacional de la Sierra de Guadarrama o el Hayedo de Montejo— <strong>Boletaria oculta por completo el potencial sobre el mapa mediante una capa opaca de zona prohibida</strong>. Si haces clic dentro de una de estas áreas, el Inspector Microclimático mantiene el porcentaje pixelado, omite el desglose de factores y bloquea la curva de previsión, porque nuestra plataforma nunca incentiva ni facilita entradas en terreno protegido.</p>
+              <p><strong>¿Detectas un posible error de límite o un bando actualizado?</strong> Dentro de la propia tarjeta del Inspector de cualquier zona prohibida encontrarás el botón <strong>«Notificar error / Contáctanos»</strong>. Al pulsarlo se abre el formulario de <a class="ext-link" href="/contacto">Contáctanos</a> con la comarca, el enclave, las coordenadas exactas, la especie y la fecha ya precargados. Nuestro equipo contrasta cada aviso con los bandos y boletines oficiales vigentes y corrige la geovalla en caso necesario.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="calendario-colectas">
+        <h2>3. Calendario y diario de colectas</h2>
+        <p>Cómo interpretar el <a class="ext-link" href="/cuenta#calendario">Calendario de tu Espacio Personal</a> para elegir el mejor día de salida y llevar el registro privado de tus cestas.</p>
+
+        <div class="qa-list">
+          <details class="qa-item">
+            <summary>¿Cómo se leen el gradiente de colores y los bordes del Calendario?</summary>
+            <div class="qa-body">
+              <p>Cada casilla del calendario muestra el <strong>porcentaje máximo de idoneidad en zona legal recolectable</strong> para tu comarca y especie elegidas. Combina dos señales visuales muy claras:</p>
+              <ul>
+                <li><strong>Color de fondo (gradiente en 10 escalones de 0 % a 100 %):</strong> recorre diez tramos de 10 en 10 puntos porcentuales, desde tonos piedra y crema suaves en días de potencial muy bajo, pasando por tonos ocres y verdes claros en días moderados o favorables, hasta verde bosque intenso entre el 70 % y el 100 % (ventana óptima).</li>
+                <li><strong>Tipo de borde (fuente del dato):</strong>
+                  <ul>
+                    <li><strong>Borde continuo:</strong> datos meteorológicos observados en montaña (días pasados y día actual, resaltado además con el distintivo «Hoy»).</li>
+                    <li><strong>Borde discontinuo naranja:</strong> previsión meteorológica a corto y medio plazo (<strong>+1 a +10 días</strong> en los planes Pro, o +2 días en Explorer).</li>
+                    <li><strong>Borde doble azul:</strong> <strong>serie histórica</strong> (más allá de +10 días), calculada sobre el comportamiento climático histórico de las estaciones de montaña para orientar tu planificación mensual o estacional.</li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>¿Por qué los días pasados del Calendario son fijos?</summary>
+            <div class="qa-body">
+              <p>Una vez que un día ha transcurrido, Boletaria conserva sus <strong>mediciones meteorológicas observadas</strong> y fija definitivamente su puntuación en el calendario. De ese modo, los días pasados no se alteran cuando entran nuevas previsiones y te permiten consultar un histórico fiable para comparar qué condiciones reales coincidieron con tus mejores salidas.</p>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>¿Cómo registro mis colectas y cómo se conectan con Boletaria Studio?</summary>
+            <div class="qa-body">
+              <p>En la pestaña <a class="ext-link" href="/cuenta#calendario">Calendario</a> puedes hacer dos acciones directamente sobre cualquier fecha:</p>
+              <ul>
+                <li><strong>Saltar a Boletaria Studio:</strong> haz clic en cualquier casilla del calendario (o en la lista de mejores días recomendados) para abrir Boletaria Studio centrado en el sector legal más prometedor para esa fecha y especie.</li>
+                <li><strong>Anotar tu colecta:</strong> pulsa el botón <strong>+</strong> de la casilla para rellenar fecha, kilos recolectados, especie, comarca y notas de campo. De forma opcional, puedes marcar la ubicación exacta en el minimapa o usar el GPS para sincronizarla como chincheta privada en Studio. Los días con colecta o hallazgo registrado muestran un discreto icono de seta y actualizan automáticamente tu <strong>Diario de cestas</strong> (kilos del mes, acumulado total y salidas registradas), ayudándote a mantener la trazabilidad de autoconsumo.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="recolector-vision">
+        <h2>4. Recolector+ y Boletáculo Vision</h2>
+        <p>Qué ofrece el asistente micológico <a class="ext-link" href="/recolector">Recolector+</a>, cómo verifica tus permisos y cómo funciona el reconocimiento fotográfico orientativo de <strong>Boletáculo Vision</strong>.</p>
+
+        <div class="qa-list">
+          <details class="qa-item">
+            <summary>¿Qué puede hacer Recolector+ por mí antes y durante una salida?</summary>
+            <div class="qa-body">
+              <p><strong>Recolector+</strong> está disponible tanto en su propia página (<a class="ext-link" href="/recolector">/recolector</a>) como en el panel lateral integrado dentro de Boletaria Studio, con conversaciones sincronizadas e historial guardado. Sus funciones principales son:</p>
+              <ul>
+                <li><strong>Informes diarios por comarca y fecha:</strong> genera un parte estructurado con el estado de brotación, lluvia acumulada, temperatura del suelo, hectáreas óptimas legales, ventana de los próximos días, normativa de cotos y estrategia de campo.</li>
+                <li><strong>Mejor ubicación con salto directo a Studio 3D:</strong> al preguntarle cuál es el mejor sitio hoy (en tu comarca favorita o comparando las 4 comarcas de Madrid), devuelve el punto legal más favorable y dos alternativas con enlace directo para abrir la cámara en Boletaria Studio 3D sobre esas coordenadas exactas.</li>
+                <li><strong>Verificación automática de permisos:</strong> cruza el sector recomendado con tu cartera digital de permisos en <a class="ext-link" href="/cuenta#permisos">Espacio Personal</a> para indicarte al instante si ya dispones de licencia vigente para ese coto, si necesitas tramitarla o si es zona prohibida, e incluye acceso directo para adjuntar tu documento si aún no lo has guardado.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>¿Cómo funciona Boletáculo Vision y dónde puedo ver mis fotografías analizadas?</summary>
+            <div class="qa-body">
+              <p><strong>Boletáculo Vision</strong> analiza fotografías de setas que subas desde el chat de Recolector+, desde el panel lateral de Studio o directamente desde la pestaña <a class="ext-link" href="/cuenta#imagenes">Imágenes</a> de tu Espacio Personal (seleccionando un archivo, arrastrándolo al recuadro o pegándolo desde el portapapeles).</p>
+              <p>En pocos segundos devuelve un <strong>Top-3 de especies candidatas</strong> con su porcentaje de fiabilidad orientativo, destaca las especies de <em>Boletus</em> ibéricos y activa alertas prioritarias si detecta similitud con especies tóxicas o amargas de riesgo (como <em>Rubroboletus satanas</em>, <em>Caloboletus calopus</em> o <em>Tylopilus felleus</em>). Cada foto analizada se guarda en tu <strong>galería privada de Imágenes</strong> con su fecha y ficha completa de resultados, y puedes eliminar cualquier imagen cuando desees.</p>
+              <p>Además, los análisis de Boletáculo Vision <strong>no descuentan cuota de consultas de chat</strong> de Recolector+.</p>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>¿Certifica Boletáculo Vision que una seta sea comestible?</summary>
+            <div class="qa-body">
+              <div class="callout-danger">
+                <strong>No. Nunca consumas una seta basándote únicamente en una fotografía o en un resultado de IA.</strong> Tanto Boletáculo Vision como Recolector+ son herramientas estrictamente orientativas de apoyo divulgativo y de campo; factores como la luz, el ángulo, la madurez del ejemplar o la falta de visión de poros y corte pueden inducir a error. <strong>Ningún diagnóstico digital garantiza comestibilidad ni sustituye la determinación presencial de un micólogo experto acreditado antes del consumo.</strong>
+              </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="permisos-privacidad">
+        <h2>5. Permisos, códigos QR y privacidad</h2>
+        <p>Cómo gestionar tus licencias de coto en el móvil y cómo blindamos la privacidad absoluta de tus setales, fotos y registros.</p>
+
+        <div class="qa-list">
+          <details class="qa-item">
+            <summary>¿Cómo funciona la cartera de permisos y códigos QR? ¿Puedo adjuntar mi licencia en PDF o foto?</summary>
+            <div class="qa-body">
+              <p>En la pestaña <a class="ext-link" href="/cuenta#permisos">Permisos y códigos QR</a> de tu Espacio Personal puedes centralizar todas tus licencias de cotos regulados y certificados micológicos:</p>
+              <ul>
+                <li><strong>Adjunto de documento oficial (PDF o foto):</strong> al añadir un permiso (o sobre uno ya guardado) puedes adjuntar el archivo PDF descargado del Ayuntamiento o del portal del coto, o una fotografía de la licencia, para previsualizarlo o abrirlo al instante desde tu perfil.</li>
+                <li><strong>Código QR y vigencia automática:</strong> cada permiso genera un código visual único en tu navegador y muestra de un vistazo si está vigente o caducado, junto al municipio, titular y cupo diario en kilos. Recolector+ consulta esta cartera para verificar tu acceso a los cotos recomendados.</li>
+                <li><strong>Cartera preparada para futuro OCR:</strong> la subida de documentos ya está estructurada para que, en próximas actualizaciones, nuestro motor OCR lea automáticamente tu PDF o foto y rellene por ti los campos de coto, código y fechas de vigencia.</li>
+                <li><strong>Consulta de normativa:</strong> tanto el Inspector de Boletaria Studio como Recolector+ te muestran los enlaces oficiales y reglas de cada coto. Recuerda que la tarjeta QR de la cartera es una herramienta de organización personal y <strong>no sustituye al documento oficial</strong> cuando te lo requiera la guardería forestal.</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>¿Quién puede ver mis chinchetas, mi diario de colectas o mi capa privada de Boletáculo&reg;?</summary>
+            <div class="qa-body">
+              <p><strong>Solo tú.</strong> En micología nadie quiere que sus setales aparezcan en el mapa de otro recolector. Por eso tus chinchetas de hallazgos o salidas sin éxito, tu diario de colectas, tus permisos y tus fotografías de Boletáculo Vision son <strong>100 % privados</strong> y viven aislados en tu cuenta.</p>
+              <p>Tu capa personal de <strong>Boletáculo&reg; Privado</strong> calibra las predicciones exclusivamente para ti (ajustando un radio local de 180 m con memoria climática activa de 12 días a partir de tus propios registros) sin publicar ni compartir jamás tus coordenadas con ningún otro usuario. Tampoco creamos mapas de calor comunitarios ni listas públicas de zonas con hallazgos. Puedes consultar la explicación paso a paso en la <a class="ext-link" href="/ayuda/boletaculo-privado">guía de Boletáculo&reg; Privado</a>.</p>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>¿Cómo mejora el motor global sin revelar mis setales ni dejarse corromper por citas falsas?</summary>
+            <div class="qa-body">
+              <p>Boletaria separa estrictamente tu capa privada del modelo general y aplica salvaguardas frente a filtraciones o intentos de corromper los datos:</p>
+              <ul>
+                <li><strong>Cero envío de ubicaciones privadas:</strong> las chinchetas que guardas solo afectan a tu propio mapa. En las mejoras colaborativas mediante aprendizaje federado privado nunca salen coordenadas GPS, comarcas, fechas concretas ni mapas de calor, sino únicamente ajustes climáticos agregados y protegidos con privacidad diferencial.</li>
+                <li><strong>Protección contra «setales trampa»:</strong> ningún usuario estándar puede inyectar coordenadas directamente en el modelo público. Las referencias regionales proceden de datos oficiales, observaciones científicas contrastadas y validadores acreditados, sujetas a filtros automáticos de coherencia ecológica y climática que ponen en cuarentena automática con peso cero cualquier cita anómala.</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="planes-precios">
+        <h2>6. Planes, precios y acceso Beta</h2>
+        <p>Estructura transparente de planes 100 % SaaS para recolectores, guías y gestores territoriales, junto con las condiciones del programa piloto actual.</p>
+
+        <div class="qa-list">
+          <details class="qa-item">
+            <summary>¿Qué planes y precios ofrece Boletaria y qué incluye cada uno?</summary>
+            <div class="qa-body">
+              <p>Boletaria funciona mediante suscripción SaaS transparente adaptada a cada perfil de uso:</p>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Plan</th>
+                      <th>Precio</th>
+                      <th>Prestaciones principales</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Explorer</strong><br />Gratis</td>
+                      <td><strong>0 &euro;</strong></td>
+                      <td>Boletaria Studio (Vista Básica y Avanzada, 3D y Cenital) con hábitat base, Top 5 sectores legales y zonas prohibidas; Calendario con previsión a <strong>+2 días</strong> y serie histórica; <strong>3 consultas/mes</strong> de Recolector+; Boletáculo Vision orientativo básico (5 análisis/mes en lanzamiento general, sin consumir cuota de Recolector+); hasta <strong>5 chinchetas privadas</strong> y normativa básica con enlaces a cotos oficiales.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pro Recolector</strong><br />Recomendado</td>
+                      <td><strong>44,90 &euro;/año</strong><br />(u 8,99 &euro;/mes; Early-Bird pretemporada ago–sep: <strong>39,00 &euro;/año</strong>)</td>
+                      <td>Boletaria Studio completo (3D/Cenital, Vista Básica y Avanzada, Top 5 sectores legales y zonas que más mejoran por comarca); Calendario completo con previsión a <strong>+10 días</strong>, serie histórica y registro privado de colectas; capa privada Boletáculo&reg; con <strong>chinchetas ilimitadas</strong>; <strong>50 consultas/mes</strong> de Recolector+ (informes diarios, mejor punto legal con salto a Studio 3D y verificación automática de permisos); <strong>análisis de imágenes ilimitados</strong> con Boletáculo Vision (sujeto a uso razonable) y galería privada en Imágenes; cartera de permisos y códigos QR con adjunto PDF o foto y alertas de floradas.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Pro+ Guía &amp; Avanzado</strong></td>
+                      <td><strong>99,00 &euro;/año</strong><br />(o 16,99 &euro;/mes)</td>
+                      <td>Todo lo de Pro Recolector más <strong>200 consultas/mes</strong> de Recolector+, Boletáculo Vision ilimitado, detalle topográfico ampliado, planificación avanzada por cota, orientación y microclima, alertas prioritarias de florada y futuros mapas offline y exportación GPX/KML al desplegar la app móvil.</td>
+                    </tr>
+                    <tr>
+                      <td><strong>Institucional B2B</strong><br />Turismo Rural, Guías, Cotos y Ayuntamientos</td>
+                      <td><strong>390 &euro;/año</strong> (Turismo Rural y Guías)<br /><strong>1.800 &euro;/año</strong> (Cotos y Ayuntamientos)<br />(precios sin IVA)</td>
+                      <td>Solución SaaS de gestión territorial y micoturismo: perímetros legales verificados, enlaces QR oficiales a permisos, analítica agregada anónima de presión forestal, widget comarcal y pases Pro.</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <p style="margin-top:12px">Puedes consultar el desglose estratégico completo en nuestra página de <a class="ext-link" href="/negocio">Inversores y Plan de Negocio</a>.</p>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>¿Qué incluye la fase Beta actual y cómo se contabilizan las cuotas?</summary>
+            <div class="qa-body">
+              <p>Durante la <strong>fase Beta actual</strong>, las cuentas piloto operan bajo la modalidad <strong>Beta · Recolector+</strong> con acceso abierto para pruebas de campo, permitiendo explorar Boletaria Studio, el Calendario, la cartera de permisos, Recolector+ y Boletáculo Vision para ayudarnos a afinar la experiencia antes del lanzamiento general.</p>
+              <p>En los planes comerciales, la cuota mensual de <strong>Recolector+</strong> (3 consultas/mes en Explorer, 50 consultas/mes en Pro Recolector y 200 consultas/mes en Pro+ Guía &amp; Avanzado) se aplica a las consultas conversacionales e informes recién generados (los informes diarios en caché para la misma comarca y fecha no consumen cuota adicional). Por su parte, los análisis fotográficos de <strong>Boletáculo Vision</strong> no descuentan nunca cuota de chat y son ilimitados en los planes Pro (sujetos a uso razonable).</p>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>¿Cómo puedo acceder desde el móvil y sincronizar mi Espacio Personal?</summary>
+            <div class="qa-body">
+              <p>Boletaria funciona directamente desde el navegador de tu teléfono y puede añadirse a la pantalla de inicio como aplicación web progresiva (PWA), con paneles adaptados a pantalla móvil y captura directa con la cámara para <strong>Boletáculo Vision</strong>.</p>
+              <p>Al iniciar sesión en tu <a class="ext-link" href="/cuenta">Espacio Personal</a>, tus preferencias (comarca y especie favoritas, avatar), tu cartera de permisos QR, tu diario de colectas, tu galería de imágenes analizadas y tus chinchetas privadas quedan sincronizados entre el ordenador y el móvil.</p>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="campo-sostenibilidad">
+        <h2>7. Factor humano y buenas prácticas micológicas</h2>
+        <p>Qué esperar sobre el terreno cuando el potencial es alto y cómo protegemos juntos la salud del micelio a largo plazo.</p>
+
+        <div class="qa-list">
           <details class="qa-item">
             <summary>¿Por qué un potencial del 80 % no garantiza encontrar boletus? (Factor humano)</summary>
             <div class="qa-body">
-              <p><strong>Disclaimer operativo:</strong> Boletáculo&reg;, nuestro motor basado en IA, calcula la favorabilidad ambiental para que el hongo fructifique, pero no puede ver si otro recolector ya ha pasado antes por esa ladera.</p>
-              <p>La probabilidad real en campo se ve reducida por la <strong>presión recolectora humana</strong>, especialmente en fines de semana, festivos y entornos cercanos a pistas o aparcamientos de puertos muy concurridos. Por ello modelamos parámetros de afluencia (accesibilidad desde aparcamientos, calendario festivo, ocupación de accesos de sierra y avisos de validadores) para contextualizar mejor cada zona.</p>
+              <p><strong>Boletáculo&reg; mide las condiciones ecológicas y climáticas de brotación, pero no puede ver si otro recolector ya ha recorrido esa misma ladera unas horas antes.</strong></p>
+              <p>La probabilidad real en campo depende también de la <strong>presión recolectora humana</strong>, especialmente en fines de semana, festivos y sectores muy cercanos a puertos de montaña, aparcamientos o pistas principales. Por ello integramos factores de accesibilidad y afluencia para contextualizar mejor las zonas con mayor tránsito y ayudarte a repartir tus salidas hacia sectores amplios con menor presión.</p>
             </div>
           </details>
-        </div>
-      </section>
 
-      <section id="qa-privacidad-ecosistema">
-        <h2>3. Privacidad, aprendizaje federado privado y Recolector+</h2>
-        <p>Cómo protege Boletaria tus setales privados, cómo mejora el modelo global sin ver tus coordenadas y cómo funciona el asistente <code>Recolector+</code>.</p>
-
-        <div class="qa-list">
           <details class="qa-item">
-            <summary>¿Cómo mejora Boletáculo&reg; para todos sin revelar jamás mis setales privados? (Aprendizaje federado privado)</summary>
+            <summary>¿Qué buenas prácticas micológicas promueve Boletaria en cada salida?</summary>
             <div class="qa-body">
-              <p><strong>Dos mundos separados y cero filtración de ubicaciones:</strong> en micología nadie quiere que sus setales secretos aparezcan en el mapa de otro recolector. Por eso <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, separa de forma estricta tu <strong>memoria espacial privada</strong> (un ajuste bayesiano de entorno local que vive únicamente en tu dispositivo o cuenta y nunca se envía a terceros) del <strong>aprendizaje federado privado</strong>, un sistema colaborativo que afina las reglas generales del clima y el bosque sin recopilar jamás los puntos de nadie.</p>
+              <p>La evidencia forestal demuestra que el pisoteo intensivo y el rastrillado del mantillo dañan gravemente la producción futura de los pinares. En <a class="ext-link" href="/compromiso">Nuestro Compromiso</a> resumimos cuatro reglas esenciales para cada salida:</p>
               <ul>
-                <li><strong>Qué sale de tu dispositivo (solo ajustes anónimos):</strong> si activas la mejora colaborativa, tu dispositivo comparte únicamente pequeños ajustes climáticos agregados sobre reglas ecológicas generales (por ejemplo, la sensibilidad a la lluvia acumulada o al frío otoñal), protegidos además con ruido matemático de <strong>Privacidad Diferencial</strong>.</li>
-                <li><strong>Qué no sale jamás (0 bytes):</strong> nunca se envían coordenadas GPS, comarcas, fechas concretas ni mapas de calor. Así, el motor global mejora su precisión para toda la comunidad (ROC-AUC de <code>0,691</code> a <code>0,734</code>, llegando a <code>0,749</code> espacial y <code>18,8 %</code> de falsos negativos con tu capa local) sin que nadie pueda deducir jamás dónde encontraste tus setas.</li>
+                <li><strong>Autoconsumo prudente y cupo legal:</strong> respeta siempre el tope legal de cada coto y muévete en un objetivo responsable de 2 a 4 kg por persona y día.</li>
+                <li><strong>Talla mínima y banco de esporas:</strong> no recojas botones inmaduros menores de 4 cm y deja entre un 20 % y un 30 % de ejemplares maduros en el monte para asegurar la esporulación.</li>
+                <li><strong>Cesta rígida transpirable y navaja limpia:</strong> utiliza siempre cesta de mimbre o recipiente aireado (nunca bolsas de plástico cerradas) para permitir la dispersión de esporas mientras caminas.</li>
+                <li><strong>Cero rastrillado del mantillo:</strong> nunca remuevas la pinocha ni el humus; corta o extrae con limpieza y vuelve a cubrir suavemente el hueco con pinocha para proteger el micelio.</li>
               </ul>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Qué es el asistente Recolector+ y qué privacidad ofrece con mis fotos y consultas?</summary>
-            <div class="qa-body">
-              <p><strong><code>Recolector+</code> es tu copiloto de campo y análisis visual:</strong> combina la lectura del terreno de Boletáculo&reg; (nuestro motor basado en IA) con nuestro módulo propietario de reconocimiento fotográfico por visión computacional para ayudarte a distinguir especies ibéricas como <em>Boletus edulis</em>, <em>B. pinophilus</em>, <em>B. reticulatus</em> y <em>B. aereus</em> y filtrar de forma prioritaria las especies tóxicas o amargas más peligrosas (<em>Rubroboletus satanas</em>, <em>Caloboletus calopus</em> y <em>Tylopilus felleus</em>).</p>
-              <p><strong>Privacidad y seguridad:</strong> tus fotografías y consultas se procesan de forma aislada dentro de tu sesión sin publicarse ni revelarse a otros usuarios, sobre una arquitectura modular privada. <em>Importante:</em> ni <code>Recolector+</code> ni la visión computacional sustituyen nunca la determinación presencial de un micólogo experto antes del consumo.</p>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Cómo evitamos que usuarios envíen ubicaciones falsas para engañar o corromper el modelo?</summary>
-            <div class="qa-body">
-              <p>Para impedir registros inventados o «setales trampa», aplicamos cuatro barreras automáticas comprensibles y auditables:</p>
-              <ul>
-                <li><strong>Aislamiento por defecto:</strong> los puntos que guarda un usuario estándar solo afectan a su propio mapa privado; nunca entran directamente en el modelo público.</li>
-                <li><strong>Validadores oficiales verificados:</strong> solo sociedades micológicas, guardas forestales y guías acreditados pueden aportar citas verificadas al conjunto de referencia regional.</li>
-                <li><strong>Comprobación fotográfica (EXIF + visión computacional):</strong> cualquier observación candidata requiere fotografía original coherente y confirmación visual de la especie.</li>
-                <li><strong>Filtro automático de credibilidad:</strong> revisa si el terreno, la lluvia previa, los metadatos de la foto y la especie encajan; si supera nuestro umbral interno de anomalía, la cita entra en cuarentena automática con peso cero.</li>
-              </ul>
+              <p>Además, Boletaria rechaza de forma permanente cualquier gamificación extractiva: jamás publicaremos rankings de kilos recolectados ni retos de capturas.</p>
             </div>
           </details>
         </div>
 
         <div class="page-nav-cards">
           <a class="page-nav-card" href="/ayuda/modelo">
-            <small>IA y validación</small>
+            <small>IA y ciencia forestal</small>
             <strong>Nuestra Tecnología</strong>
-            <span>Evolución de Boletáculo&reg; (nuestro motor basado en IA), métricas reales, previsión meteorológica avanzada, Dosier ejecutivo corto y Documento técnico divulgativo.</span>
+            <span>Cómo funciona Boletáculo&reg;, el asistente Recolector+ y la predicción de especies ibéricas sobre relieve 3D.</span>
           </a>
           <a class="page-nav-card" href="/negocio">
-            <small>Documento estratégico</small>
-            <strong>Plan de Negocio</strong>
-            <span>Aprendizaje federado privado, asistente Recolector+, catálogo de cotos y precios.</span>
+            <small>Modelo SaaS</small>
+            <strong>Planes y Plan de Negocio</strong>
+            <span>Detalle de suscripciones Explorer, Pro Recolector, Pro+ Guía y soluciones B2B para cotos y turismo rural.</span>
           </a>
         </div>
       </section>

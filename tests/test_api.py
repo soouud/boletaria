@@ -232,6 +232,9 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"Laboratorio 1" not in r_mod_help.data
     assert b"boletaria_paper_short.pdf" in r_mod_help.data
     assert b"boletaria_paper_long.pdf" in r_mod_help.data
+    assert b"Recolector+" in r_mod_help.data
+    assert b"<code>Recolector+</code>" not in r_mod_help.data
+    assert b"uso interno" in r_mod_help.data.lower()
 
     r_qa = client.get("/qa")
     assert r_qa.status_code == 200
@@ -261,6 +264,13 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"federad" in r_qa.data
     assert b"Bolet\xc3\xa1culo&reg;" in r_qa.data
     assert b"Recolector+" in r_qa.data
+    assert b"<code>Recolector+</code>" not in r_qa.data
+    assert b"boletaria_paper_short.pdf" not in r_qa.data
+    assert b"boletaria_paper_long.pdf" not in r_qa.data
+    assert b"auditor" not in r_qa.data.lower()
+    assert b"marketplace" not in r_qa.data.lower()
+    assert b"restaurante" not in r_qa.data.lower()
+    assert b"50 consultas" in r_qa.data
 
     for img_url in (
         "/static/images/boletus_cientifico.png",
@@ -287,7 +297,13 @@ def test_flask_api_and_tiles(tmp_path):
     assert r_neg.status_code == 200
     _assert_header_and_footer(r_neg.data)
     assert r_neg.data.count(b"boletaria_plan_negocio.pdf") == 1
-    assert b"boletaria_app_renders.png" in r_neg.data
+    assert b"boletaria_app_renders.png" not in r_neg.data
+    assert b"marketplace" not in r_neg.data.lower()
+    assert b"restaurante" not in r_neg.data.lower()
+    assert b"50 consultas" in r_neg.data
+    assert b"44,90" in r_neg.data
+    assert b"ilimitad" in r_neg.data.lower()
+    assert b"<code>Recolector+</code>" not in r_neg.data
     assert b"Bolet\xc3\xa1culo&reg;" in r_neg.data
     assert b"Boletaria Studio" in r_neg.data
     assert b"v0.0" not in r_neg.data

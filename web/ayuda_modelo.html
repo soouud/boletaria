@@ -11,6 +11,426 @@
   <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
   <script src="/static/header_auth.js?v=1" defer></script>
   <script src="/static/toc_scrollspy.js?v=1" defer></script>
+  <style>
+    /* Editorial modules scoped to Tecnologia (/ayuda/modelo) */
+    .iberian-chart-figure {
+      margin: 22px 0 18px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .iberian-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-warm);
+    }
+    .iberian-chart-kicker {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      font-weight: 600;
+      color: var(--moss);
+    }
+    .iberian-chart-title {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--text);
+      margin: 2px 0 0 0;
+    }
+    .iberian-chart-wrap {
+      padding: 16px 18px 12px;
+      background: var(--surface);
+    }
+    .iberian-chart-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .species-niche-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 18px 0;
+    }
+    .species-niche-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--moss);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .species-niche-card.pinophilus { border-top-color: var(--blue); }
+    .species-niche-card.reticulatus { border-top-color: var(--accent); }
+    .species-niche-card.aereus { border-top-color: var(--boletus-brown); }
+    .species-niche-meta {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .species-niche-card h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 19px;
+      font-weight: 500;
+      margin: 0;
+      color: var(--text);
+    }
+    .species-niche-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.56;
+      color: var(--text-soft);
+    }
+    .species-niche-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    /* Recolector+ capabilities & editorial showcase */
+    .rec-usecases-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 22px 0;
+    }
+    .rec-usecase-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 18px 16px;
+    }
+    .rec-usecase-num {
+      display: inline-block;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      font-weight: 600;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .rec-usecase-card h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 18.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      margin: 0 0 6px 0;
+      color: var(--text);
+    }
+    .rec-usecase-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--text-soft);
+    }
+    .rec-showcase {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin: 22px 0 18px 0;
+    }
+    .rec-showcase-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .rec-showcase-top h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 20px;
+      font-weight: 500;
+      margin: 0;
+      color: var(--text);
+    }
+    .rec-showcase-sub {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .rec-mock-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    .rec-mock-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .rec-mock-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .rec-mock-bar strong {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .rec-mock-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .rec-msg-user {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.48;
+    }
+    .rec-msg-agent {
+      background: #FCFBF8;
+      border: 1px solid rgba(59, 91, 70, 0.24);
+      border-left: 3px solid var(--moss);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-soft);
+      line-height: 1.54;
+    }
+    .rec-msg-agent ul {
+      margin: 8px 0 0 0;
+      padding-left: 16px;
+    }
+    .rec-msg-agent li {
+      font-size: 12.8px;
+      margin-bottom: 5px;
+    }
+    .rec-permit-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: #F4F7F3;
+      border: 1px solid rgba(59, 91, 70, 0.28);
+      font-size: 12px;
+      color: var(--moss);
+      font-weight: 500;
+    }
+    .rec-studio-jump {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--text);
+      color: var(--bg);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: auto;
+      align-self: flex-start;
+      transition: opacity 0.15s ease;
+    }
+    .rec-studio-jump:hover { opacity: 0.86; }
+    .rec-vision-photo-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface-warm);
+    }
+    .rec-vision-photo-wrap img {
+      display: block;
+      width: 100%;
+      height: 168px;
+      object-fit: cover;
+      border: none;
+    }
+    .rec-vision-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .rec-vbar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .rec-vbar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .rec-vbar-label span:last-child {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--moss);
+    }
+    .rec-vbar-label.muted span:last-child {
+      color: var(--muted);
+    }
+    .rec-vbar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .rec-vbar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--moss);
+    }
+    .rec-vbar-fill.soft {
+      background: #9E988C;
+    }
+    .rec-safety-gate {
+      padding: 9px 11px;
+      border-radius: 8px;
+      background: #F4F7F3;
+      border: 1px solid rgba(59, 91, 70, 0.28);
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--text-soft);
+    }
+    .rec-safety-gate strong {
+      color: var(--moss);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .rec-vision-note {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.48;
+      margin-top: auto;
+    }
+
+    /* Modular placeholder for future mobile app prototype captures */
+    .mobile-slot {
+      margin-top: 26px;
+      padding: 22px 24px;
+      border-radius: 14px;
+      background: #FCFBF7;
+      border: 1px dashed rgba(92, 58, 33, 0.36);
+    }
+    .mobile-slot-kicker {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      font-weight: 600;
+      color: var(--boletus-brown);
+      margin-bottom: 5px;
+    }
+    .mobile-slot h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 20px;
+      font-weight: 500;
+      margin: 0 0 6px 0;
+      color: var(--text);
+    }
+    .mobile-slot > p {
+      font-size: 13.5px;
+      color: var(--text-soft);
+      margin: 0 0 16px 0;
+    }
+    .mobile-slot-frames {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .mobile-frame-card {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .mobile-frame-tag {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .mobile-frame-card strong {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .mobile-frame-card p {
+      margin: 0;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--muted);
+    }
+    .mobile-slot-caption {
+      margin: 14px 0 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    /* Internal reference documentation block */
+    .internal-docs-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--boletus-brown);
+      border-radius: 14px;
+      padding: 20px 22px 22px;
+      margin-top: 16px;
+    }
+    .internal-docs-label {
+      display: inline-block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--boletus-brown);
+      margin-bottom: 6px;
+    }
+    .internal-docs-box > p {
+      font-size: 13.5px;
+      color: var(--text-soft);
+      margin: 0 0 14px 0;
+    }
+
+    @media (max-width: 780px) {
+      .species-niche-grid,
+      .rec-usecases-grid,
+      .rec-mock-grid,
+      .mobile-slot-frames {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
   <header>
@@ -32,9 +452,9 @@
   <div class="hero">
     <div class="hero-split">
       <div class="hero-split-copy">
-        <div class="hero-eyebrow">Nuestra Tecnología · Boletáculo&reg; y validación</div>
-        <h1>Cómo funciona Boletáculo&reg; y qué precisión alcanza en datos reales</h1>
-        <p><strong>Boletáculo&reg;</strong> es nuestro motor basado en IA evaluado frente a hallazgos reales en montaña y 16 años de meteorología medida. Aquí resumimos qué predice, sus cifras clave y su evolución continua; todo el detalle técnico y las fuentes oficiales viven en los papers de <strong>Boletaria research group (2026)</strong>.</p>
+        <div class="hero-eyebrow">Nuestra Tecnología · Boletáculo&reg; y Recolector+</div>
+        <h1>Ciencia forestal e inteligencia artificial diseñadas para el monte ibérico</h1>
+        <p><strong>Boletáculo&reg;</strong>, nuestro motor propietario de IA validado frente a 16 años de meteorología medida en montaña y observaciones reales de campo, trabaja junto a <strong>Recolector+</strong> y <strong>Boletáculo Vision</strong> para anticipar dónde y cuándo brotan las especies ibéricas, respetando la normativa local y la privacidad absoluta de cada setal.</p>
       </div>
       <figure class="hero-split-media" style="background:transparent;border:none;box-shadow:none;padding:0">
         <img src="/static/images/boletus_brujula_tecnologia.png" alt="Ilustración editorial de un Boletus sosteniendo la brújula del Boletáculo" style="background:transparent;border:none;box-shadow:none;max-width:340px;margin:0 auto;filter:drop-shadow(0 10px 20px rgba(25,25,24,0.08))" />
@@ -45,31 +465,34 @@
   <div class="layout">
     <nav class="toc">
       <h2>Contenido</h2>
-      <a href="#que-predice-resultados">1. Qué predice y resultados</a>
-      <a href="#evolucion-boletaculo">2. Evolución de Boletáculo&reg;</a>
-      <a href="#tecnologia-datos">3. Tecnología y datos abiertos</a>
+      <a href="#motor-boletaculo">1. Qué predice Boletáculo&reg;</a>
+      <a href="#especies-ibericas">2. Especies ibéricas</a>
+      <a href="#recolector-plus">3. Agente Recolector+</a>
+      <a href="#evolucion-boletaculo">4. Evolución y app móvil</a>
+      <a href="#privacidad-datos">5. Privacidad y propiedad intelectual</a>
+      <a href="#documentacion-referencia">6. Documentación de referencia</a>
     </nav>
 
     <main>
-      <section id="que-predice-resultados">
-        <h2>1. Qué predice Boletáculo&reg; y resultados clave</h2>
-        <p>Una buena salida al monte exige acertar dos preguntas al mismo tiempo: <strong>en qué rodal exacto puede vivir el micelio</strong> y <strong>en qué semana exacta el clima dispara la brotación</strong>. <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, resuelve ambas capas y las acopla al metro sobre cartografía 3D y lluvia real de montaña:</p>
+      <section id="motor-boletaculo">
+        <h2>1. Qué predice Boletáculo&reg; y qué precisión alcanza</h2>
+        <p>Una salida al monte con criterio exige responder dos preguntas a la vez: <strong>en qué rodal concreto puede vivir el micelio</strong> y <strong>en qué ventana exacta el clima de montaña activa la brotación</strong>. Las previsiones meteorológicas generales por municipio no distinguen una umbría húmeda de una solana seca a cien metros de distancia. <strong>Boletáculo&reg;</strong> resuelve ambas dimensiones a escala de rodal sobre cartografía forestal 3D y lluvia real de sierra:</p>
 
         <div class="predict-trio">
           <div class="predict-pill">
-            <span class="predict-kicker">01 · Ubicación del hábitat</span>
+            <span class="predict-kicker">01 · Idoneidad del hábitat</span>
             <strong>Dónde puede vivir el micelio</strong>
-            <p>Estima la idoneidad espacial a escala de 5–50 m según sustrato geológico, árboles huésped, relieve 3D, humedad topográfica y sombras solares.</p>
+            <p>Evalúa a escala de ladera la afinidad del sustrato, el arbolado hospedador, la geometría del relieve 3D, la acumulación natural de humedad y el sombreado real del terreno.</p>
           </div>
           <div class="predict-pill">
-            <span class="predict-kicker">02 · Probabilidad temporal</span>
-            <strong>Cuándo se activa la brotación</strong>
-            <p>Mide la lluvia real acumulada en pluviómetros de sierra, el choque térmico y la humedad del suelo para anticipar cada ventana fértil.</p>
+            <span class="predict-kicker">02 · Activación climática</span>
+            <strong>Cuándo se dispara la brotación</strong>
+            <p>Sigue la lluvia real acumulada en estaciones oficiales de sierra, la humedad del suelo y el enfriamiento estacional para anticipar cada pulso fértil con días de margen.</p>
           </div>
           <div class="predict-pill coupled">
-            <span class="predict-kicker">03 · Ambas acopladas al metro</span>
+            <span class="predict-kicker">03 · Lectura acoplada en campo</span>
             <strong>Dónde y cuándo a la vez</strong>
-            <p>Combina hábitat y clima en un índice conjunto al metro, junto con la afluencia estimada (predice fructificación biológica, no una cesta garantizada si otro pasó antes).</p>
+            <p>Integra hábitat y clima en un índice unificado en Boletaria Studio, contextualizado con normativa de cotos y presión recolectora estimada (mide potencial biológico, no garantiza cesta si otro pasó antes).</p>
           </div>
         </div>
 
@@ -77,55 +500,311 @@
           <div class="headline-card">
             <div class="headline-num moss">8 <small>de cada 10</small></div>
             <div class="headline-title">Acierta cuándo brotan en sierra</div>
-            <p class="headline-sub">ROC-AUC anual <strong>0,792</strong> fuera de muestra (validación histórica a 16 años sobre redes meteorológicas oficiales de sierra) y falsos negativos reducidos del <strong>54,9 % al 22,0 %</strong>.</p>
+            <p class="headline-sub">Capacidad predictiva anual de <strong>0,792</strong> (ROC-AUC fuera de muestra en validación histórica a 16 años sobre redes meteorológicas oficiales de montaña), recortando los falsos negativos del <strong>54,9 % al 22,0 %</strong>.</p>
           </div>
           <div class="headline-card">
             <div class="headline-num accent">0,691 <small>&rarr;</small> 0,734</div>
             <div class="headline-title">Aprendizaje federado privado</div>
-            <p class="headline-sub">Cada dispositivo comparte solo <strong>pequeños paquetes anónimos</strong> con privacidad diferencial certificada (<strong>0 bytes GPS</strong>), mejorando el modelo común sin revelar setales.</p>
+            <p class="headline-sub">El motor mejora campaña tras campaña mediante señales agregadas y anónimas protegidas con privacidad diferencial, manteniendo <strong>0 bytes GPS</strong> compartidos y los setales intactos.</p>
           </div>
           <div class="headline-card">
-            <div class="headline-num blue">100 % <small>descarte</small></div>
-            <div class="headline-title">Visión computacional con IA</div>
-            <p class="headline-sub">Módulo visual propietario adaptado a especies ibéricas (incluyendo <em>Boletus aereus</em>) con descarte prioritario de especies tóxicas y amargas en nuestras pruebas ciegas.</p>
+            <div class="headline-num blue">100 % <small>prioridad</small></div>
+            <div class="headline-title">Visión computacional orientada a seguridad</div>
+            <p class="headline-sub"><strong>Boletáculo Vision</strong> está entrenado sobre especies ibéricas (incluido <em>Boletus aereus</em>) con filtros conservadores dedicados al descarte prioritario de especies tóxicas y amargas.</p>
           </div>
           <div class="headline-card">
             <div class="headline-num">0,715 <small>&rarr;</small> 0,751</div>
-            <div class="headline-title">Tu memoria privada y previsión de sierra</div>
-            <p class="headline-sub">Tu capa bayesiana local afina citas inéditas (<code>17,8 %</code> FN) y la integración con redes de montaña y previsión meteorológica avanzada mantiene la precisión en <strong>0,785–0,794</strong>.</p>
-          </div>
-        </div>
-
-        <div class="papers-dual">
-          <div class="paper-card">
-            <div>
-              <span class="paper-badge">Dosier ejecutivo corto · 11 páginas · Boletaria research group · 2026</span>
-              <h3>Dosier ejecutivo corto (sin ecuaciones)</h3>
-              <p>Lectura visual y directa sin fórmulas algebraicas: qué predice Boletáculo&reg; (nuestro motor basado en IA), línea evolutiva continua, resultados verificados sobre datos reales, fuentes oficiales, aprendizaje federado privado, visión computacional y hoja de ruta en Active Learning y recuerdos de campo.</p>
-            </div>
-            <div class="paper-actions">
-              <a class="btn-primary" href="/static/docs/boletaria_paper_short.pdf" target="_blank" rel="noopener">Leer dosier corto</a>
-              <a href="/static/docs/boletaria_paper_short.pdf" download="Boletaria_Paper_Short.pdf" style="text-decoration:none;font-size:13px;font-weight:500;color:var(--accent)">Descargar PDF</a>
-            </div>
-          </div>
-
-          <div class="paper-card">
-            <div>
-              <span class="paper-badge">Resumen técnico público · Boletaria research group · 2026</span>
-              <h3>Documento técnico divulgativo</h3>
-              <p>Edición pública con la visión de conjunto, validación histórica a 16 años, sensibilidad climática sobre redes meteorológicas oficiales y modelos probabilísticos avanzados, aprendizaje federado privado, visión computacional y hoja de ruta de investigación de <strong>Boletáculo&reg;</strong> (<code>v0.0–v1.0</code>). Los anexos matemáticos completos y el detalle de fuentes primarias se facilitan exclusivamente bajo acuerdo de confidencialidad (NDA).</p>
-            </div>
-            <div class="paper-actions">
-              <a class="btn-primary" href="/static/docs/boletaria_paper_long.pdf" target="_blank" rel="noopener">Leer paper científico</a>
-              <a href="/static/docs/boletaria_paper_long.pdf" download="Boletaria_Paper_Long.pdf" style="text-decoration:none;font-size:13px;font-weight:500;color:var(--accent)">Descargar PDF</a>
-            </div>
+            <div class="headline-title">Memoria personal y previsión a medio plazo</div>
+            <p class="headline-sub">Tu capa privada afina el potencial según tus citas propias sin revelar ubicaciones, y la combinación con previsión meteorológica avanzada mantiene la estabilidad predictiva en el rango <strong>0,785–0,794</strong>.</p>
           </div>
         </div>
       </section>
 
+      <section id="especies-ibericas">
+        <h2>2. Predicción especializada para especies de la península ibérica</h2>
+        <p>La micología ibérica es singular en Europa: en pocos kilómetros de desnivel conviven encinares mediterráneos cálidos, castañares y rebollares de media montaña, hayedos frescos y pinares silvestres de alta sierra sometidos a fuertes contrastes térmicos y estiajes prolongados. Por eso <strong>Boletáculo&reg;</strong> no usa una única curva genérica, sino perfiles ecológicos diferenciados para los <strong>cuatro boletus nobles ibéricos</strong>.</p>
+
+        <figure class="iberian-chart-figure">
+          <div class="iberian-chart-head">
+            <div>
+              <div class="iberian-chart-kicker">Nicho ecológico ibérico · Relieve y calendario</div>
+              <div class="iberian-chart-title">Franja altitudinal óptima y ventana estacional de los cuatro <em>Boletus</em> modelados</div>
+            </div>
+            <span class="rec-showcase-sub">Referencia biofísica en sistemas montañosos ibéricos</span>
+          </div>
+          <div class="iberian-chart-wrap">
+            <svg viewBox="0 0 760 342" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfico editorial del perfil altitudinal y ventana estacional en la península ibérica para Boletus pinophilus, Boletus edulis, Boletus reticulatus y Boletus aereus">
+              <!-- Column headers -->
+              <text x="16" y="24" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#7A766E">ESPECIE Y HOSPEDADOR</text>
+              <text x="218" y="24" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#7A766E">ALTITUD ÓPTIMA (M S.N.M.)</text>
+              <text x="506" y="24" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#7A766E">VENTANA ESTACIONAL IBÉRICA</text>
+
+              <!-- Header divider -->
+              <line x1="16" y1="36" x2="744" y2="36" stroke="#E5E1D6" stroke-width="1" />
+
+              <!-- Altitude vertical gridlines: 500m..2000m across x=218..468 (250px = 1500m => 50px per 300m) -->
+              <line x1="218" y1="48" x2="218" y2="296" stroke="#EFECE3" stroke-width="1" />
+              <line x1="268" y1="48" x2="268" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="318" y1="48" x2="318" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="368" y1="48" x2="368" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="418" y1="48" x2="418" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="468" y1="48" x2="468" y2="296" stroke="#EFECE3" stroke-width="1" />
+
+              <!-- Season vertical gridlines: May..Nov across x=506..744 (238px / 7 months = 34px per month) -->
+              <line x1="506" y1="48" x2="506" y2="296" stroke="#EFECE3" stroke-width="1" />
+              <line x1="540" y1="48" x2="540" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="574" y1="48" x2="574" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="608" y1="48" x2="608" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="642" y1="48" x2="642" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="676" y1="48" x2="676" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="710" y1="48" x2="710" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="744" y1="48" x2="744" y2="296" stroke="#EFECE3" stroke-width="1" />
+
+              <!-- Subtle row dividers -->
+              <line x1="16" y1="112" x2="744" y2="112" stroke="#F1EDE4" stroke-width="1" />
+              <line x1="16" y1="174" x2="744" y2="174" stroke="#F1EDE4" stroke-width="1" />
+              <line x1="16" y1="236" x2="744" y2="236" stroke="#F1EDE4" stroke-width="1" />
+
+              <!-- ROW 1: Boletus pinophilus (1350-1900m) -->
+              <text x="16" y="76" font-family="Newsreader, Georgia, serif" font-size="16" font-style="italic" font-weight="500" fill="#191918">Boletus pinophilus</text>
+              <text x="16" y="94" font-family="Inter, sans-serif" font-size="11.5" fill="#7A766E">Pinar silvestre de alta montaña</text>
+              <!-- Altitude track & bar (1350m -> x=359.7, 1900m -> x=451.3) -->
+              <rect x="218" y="72" width="250" height="12" rx="6" fill="#F3F0E8" />
+              <rect x="360" y="72" width="91" height="12" rx="6" fill="#3C6E8F" />
+              <text x="405" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#3C6E8F">1.350 – 1.900 m</text>
+              <!-- Season bars: spring pulse (mid May - late Jun) + autumn cold peak (late Sep - late Nov) -->
+              <rect x="506" y="72" width="238" height="12" rx="6" fill="#F3F0E8" />
+              <rect x="518" y="72" width="48" height="12" rx="6" fill="#3C6E8F" fill-opacity="0.48" />
+              <rect x="658" y="72" width="78" height="12" rx="6" fill="#3C6E8F" />
+              <text x="697" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="500" fill="#4A4843">Prim. / Otoño frío</text>
+
+              <!-- ROW 2: Boletus edulis (1050-1650m) -->
+              <text x="16" y="138" font-family="Newsreader, Georgia, serif" font-size="16" font-style="italic" font-weight="500" fill="#191918">Boletus edulis</text>
+              <text x="16" y="156" font-family="Inter, sans-serif" font-size="11.5" fill="#7A766E">Rebollar, pinar silvestre y haya</text>
+              <!-- Altitude bar (1050m -> x=309.7, 1650m -> x=409.7) -->
+              <rect x="218" y="134" width="250" height="12" rx="6" fill="#F3F0E8" />
+              <rect x="310" y="134" width="100" height="12" rx="6" fill="#3B5B46" />
+              <text x="360" y="126" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#3B5B46">1.050 – 1.650 m</text>
+              <!-- Season bar: Sep - mid Nov -->
+              <rect x="506" y="134" width="238" height="12" rx="6" fill="#F3F0E8" />
+              <rect x="642" y="134" width="84" height="12" rx="6" fill="#3B5B46" />
+              <text x="684" y="126" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="500" fill="#4A4843">Pico otoñal principal</text>
+
+              <!-- ROW 3: Boletus reticulatus (850-1450m) -->
+              <text x="16" y="200" font-family="Newsreader, Georgia, serif" font-size="16" font-style="italic" font-weight="500" fill="#191918">Boletus reticulatus</text>
+              <text x="16" y="218" font-family="Inter, sans-serif" font-size="11.5" fill="#7A766E">Haya, castaño y melojo fresco</text>
+              <!-- Altitude bar (850m -> x=276.3, 1450m -> x=376.3) -->
+              <rect x="218" y="196" width="250" height="12" rx="6" fill="#F3F0E8" />
+              <rect x="276" y="196" width="100" height="12" rx="6" fill="#C96442" />
+              <text x="326" y="188" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#C96442">850 – 1.450 m</text>
+              <!-- Season bars: late May - early Jul + Sep - mid Oct -->
+              <rect x="506" y="196" width="238" height="12" rx="6" fill="#F3F0E8" />
+              <rect x="520" y="196" width="60" height="12" rx="6" fill="#C96442" />
+              <rect x="638" y="196" width="56" height="12" rx="6" fill="#C96442" fill-opacity="0.72" />
+              <text x="588" y="188" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="500" fill="#4A4843">Primavera-verano y otoño temprano</text>
+
+              <!-- ROW 4: Boletus aereus (650-1200m) -->
+              <text x="16" y="262" font-family="Newsreader, Georgia, serif" font-size="16" font-style="italic" font-weight="500" fill="#191918">Boletus aereus</text>
+              <text x="16" y="280" font-family="Inter, sans-serif" font-size="11.5" fill="#7A766E">Encina, castaño, rebollo y jara</text>
+              <!-- Altitude bar (650m -> x=243, 1200m -> x=334.7) -->
+              <rect x="218" y="258" width="250" height="12" rx="6" fill="#F3F0E8" />
+              <rect x="243" y="258" width="92" height="12" rx="6" fill="#5C3A21" />
+              <text x="289" y="250" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#5C3A21">650 – 1.200 m</text>
+              <!-- Season bars: subtle late spring + late Aug - Oct -->
+              <rect x="506" y="258" width="238" height="12" rx="6" fill="#F3F0E8" />
+              <rect x="524" y="258" width="38" height="12" rx="6" fill="#5C3A21" fill-opacity="0.42" />
+              <rect x="618" y="258" width="84" height="12" rx="6" fill="#5C3A21" />
+              <text x="660" y="250" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="500" fill="#4A4843">Final verano / Otoño templado</text>
+
+              <!-- Bottom Axis Labels -->
+              <line x1="218" y1="296" x2="468" y2="296" stroke="#D8D2C5" stroke-width="1" />
+              <text x="218" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">500 m</text>
+              <text x="268" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">800 m</text>
+              <text x="318" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">1.100 m</text>
+              <text x="368" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">1.400 m</text>
+              <text x="418" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">1.700 m</text>
+              <text x="468" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">2.000 m</text>
+
+              <line x1="506" y1="296" x2="744" y2="296" stroke="#D8D2C5" stroke-width="1" />
+              <text x="523" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">May</text>
+              <text x="557" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Jun</text>
+              <text x="591" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Jul</text>
+              <text x="625" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Ago</text>
+              <text x="659" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Sep</text>
+              <text x="693" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Oct</text>
+              <text x="727" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Nov</text>
+
+              <!-- Legend row -->
+              <rect x="506" y="327" width="14" height="7" rx="3.5" fill="#3B5B46" />
+              <text x="525" y="334" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">Ventana principal</text>
+              <rect x="628" y="327" width="14" height="7" rx="3.5" fill="#3C6E8F" fill-opacity="0.45" />
+              <text x="647" y="334" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">Brote secundario</text>
+            </svg>
+          </div>
+          <figcaption>Cada especie responde de forma distinta a la altitud, el árbol simbionte y el enfriamiento estacional del suelo. Boletáculo&reg; evalúa cada perfil por separado para evitar mezclar señales de pinares de cota alta con encinares o castañares templados.</figcaption>
+        </figure>
+
+        <div class="species-niche-grid">
+          <div class="species-niche-card">
+            <span class="species-niche-meta">Especie de referencia otoñal</span>
+            <h3><em>Boletus edulis</em></h3>
+            <p>Versátil en rebollares, pinares silvestres y hayedos de media y alta sierra. El modelo detecta con alta sensibilidad sus ventanas tras lluvias sostenidas y descensos térmicos claros del otoño.</p>
+            <div class="species-niche-tags">
+              <span class="sp-tag">1.050–1.650 m</span>
+              <span class="sp-tag">Rebollo, pino y haya</span>
+            </div>
+          </div>
+
+          <div class="species-niche-card pinophilus">
+            <span class="species-niche-meta">Especialista de cota fría</span>
+            <h3><em>Boletus pinophilus</em></h3>
+            <p>Adaptado a pinares silvestres de mayor altitud y suelos frescos. Capaz de brotar tanto en primaveras húmedas como al final del otoño cuando otras especies ya detienen su actividad por frío.</p>
+            <div class="species-niche-tags">
+              <span class="sp-tag">1.350–1.900 m</span>
+              <span class="sp-tag">Pinar de alta sierra</span>
+            </div>
+          </div>
+
+          <div class="species-niche-card aereus">
+            <span class="species-niche-meta">Joya mediterránea ibérica</span>
+            <h3><em>Boletus aereus</em></h3>
+            <p>Termófilo propio de encinares, castañares, melojares bajos y jarales ibéricos. Históricamente infrarrepresentado en herramientas centroeuropeas, cuenta en Boletaria con modelado ecológico y reconocimiento visual dedicados.</p>
+            <div class="species-niche-tags">
+              <span class="sp-tag">650–1.200 m</span>
+              <span class="sp-tag">Encina, castaño y jara</span>
+            </div>
+          </div>
+
+          <div class="species-niche-card reticulatus">
+            <span class="species-niche-meta">Frondosas y brotes tempranos</span>
+            <h3><em>Boletus reticulatus</em></h3>
+            <p>Asociado a frondosas frescas (haya, castaño y roble melojo) con preferencias térmicas algo más templadas, adelantándose habitualmente a las grandes oleadas otoñales en primaveras y finales de verano favorables.</p>
+            <div class="species-niche-tags">
+              <span class="sp-tag">850–1.450 m</span>
+              <span class="sp-tag">Haya, castaño y melojo</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout">
+          <strong>Escalabilidad a todos los hábitats ibéricos:</strong> la arquitectura biofísica de <strong>Boletáculo&reg;</strong> se apoya en variables físicas universales del bosque, el relieve y la meteorología de sierra. Esto permite extender el motor desde nuestras comarcas piloto del Sistema Central hacia el resto de grandes cuencas micológicas de la península ibérica —Sistema Ibérico, Pirineos, Cordillera Cantábrica, Montes de Toledo y dehesas del suroeste— e incorporar progresivamente nuevas especies emblemáticas ibéricas sin perder rigor local. Puedes consultar las fichas botánicas y de hospedadores en la <a class="ext-link" href="/explorador">Guía del Explorador</a>.
+        </div>
+      </section>
+
+      <section id="recolector-plus">
+        <h2>3. Recolector+: nuestro agente de campo especializado en IA</h2>
+        <p><strong>Recolector+</strong> convierte la cartografía 3D, las previsiones de <strong>Boletáculo&reg;</strong>, la normativa vigente de cotos y el análisis fotográfico de <strong>Boletáculo Vision</strong> en un asistente conversacional enfocado a decisiones concretas en el monte. No improvisa respuestas genéricas: consulta en directo el estado real de la comarca, la fecha seleccionada y tus permisos guardados.</p>
+
+        <div class="rec-usecases-grid">
+          <div class="rec-usecase-card">
+            <span class="rec-usecase-num">Caso de uso 01 · Planificación</span>
+            <h3>Informe Diario por comarca y fecha</h3>
+            <p>Resume en segundos el momento biológico de cualquier fecha observada o prevista en el calendario: qué cota y orientación conviene priorizar, cómo han actuado las lluvias recientes y si el terreno está en fase ascendente o de enfriamiento.</p>
+          </div>
+
+          <div class="rec-usecase-card">
+            <span class="rec-usecase-num">Caso de uso 02 · Acción en el mapa</span>
+            <h3>Mejor punto legal con salto a Studio 3D</h3>
+            <p>Propone los sectores con mejor equilibrio entre potencial micológico, accesibilidad y baja saturación dentro de áreas permitidas, con un acceso directo para volar exactamente a esa ladera en Boletaria Studio 3D.</p>
+          </div>
+
+          <div class="rec-usecase-card">
+            <span class="rec-usecase-num">Caso de uso 03 · Seguridad legal</span>
+            <h3>Verificación automática de permisos de coto</h3>
+            <p>Cruza la zona consultada con el catálogo regulado de cotos y tu cartera de licencias personales, indicando si necesitas pase diario, cuál es el cupo autorizado o si te aproximas a un Parque Nacional o reserva donde la recolección está prohibida.</p>
+          </div>
+
+          <div class="rec-usecase-card">
+            <span class="rec-usecase-num">Caso de uso 04 · Apoyo visual</span>
+            <h3>Identificación orientativa con Boletáculo Vision</h3>
+            <p>Analiza fotografías de campo desde el propio chat, ofrece las especies más probables con su grado de fiabilidad e incorpora un filtro prioritario frente a especies tóxicas o amargas, recomendando tomas adicionales si la foto es ambigua.</p>
+          </div>
+        </div>
+
+        <div class="rec-showcase" aria-label="Maqueta editorial de Recolector+ en acción">
+          <div class="rec-showcase-top">
+            <h3>Cómo trabaja Recolector+ en una salida real</h3>
+            <span class="rec-showcase-sub">Ejemplo ilustrativo · Contexto conectado a Boletáculo&reg; y Boletáculo Vision</span>
+          </div>
+
+          <div class="rec-mock-grid">
+            <div class="rec-mock-panel">
+              <div class="rec-mock-bar">
+                <strong>Informe Diario · Recolector+</strong>
+                <span class="rec-mock-meta">Valle del Lozoya · 18 oct · <em>B. edulis</em></span>
+              </div>
+
+              <div class="rec-msg-user">
+                ¿Cómo está hoy la comarca para <em>Boletus edulis</em> y qué sector legal me recomiendas priorizar?
+              </div>
+
+              <div class="rec-msg-agent">
+                <strong>Lectura de campaña: ventana favorable en cota media-alta.</strong> Las lluvias acumuladas de las últimas semanas y el descenso térmico nocturno activan las umbrías frescas entre 1.250 y 1.580 m.
+                <ul>
+                  <li><strong>Sector legal prioritario:</strong> ladera norte de pinar mixto con rebollo en zona de afluencia moderada.</li>
+                  <li><strong>Qué evitar hoy:</strong> solanas bajas expuestas al viento seco y entornos inmediatos a puertos muy concurridos.</li>
+                </ul>
+              </div>
+
+              <div class="rec-permit-strip">
+                <span>Coto municipal regulado · Permiso activo verificado en tu cartera</span>
+                <span>Fuera de Parque Nacional</span>
+              </div>
+
+              <a class="rec-studio-jump" href="/studio">Abrir sector en Boletaria Studio 3D</a>
+            </div>
+
+            <div class="rec-mock-panel">
+              <div class="rec-mock-bar">
+                <strong>Boletáculo Vision</strong>
+                <span class="rec-mock-meta">Lectura orientativa de campo</span>
+              </div>
+
+              <div class="rec-vision-photo-wrap">
+                <img src="/static/images/mockups/boletus_field_photo.png" alt="Fotografía de campo de un Boletus edulis sobre musgo y pinocha analizada por Boletáculo Vision" loading="lazy" />
+              </div>
+
+              <div class="rec-vision-bars" aria-label="Distribución orientativa de especies">
+                <div class="rec-vbar-row">
+                  <div class="rec-vbar-label">
+                    <span><em>Boletus edulis</em></span>
+                    <span>91 %</span>
+                  </div>
+                  <div class="rec-vbar-track">
+                    <div class="rec-vbar-fill" style="width:91%"></div>
+                  </div>
+                </div>
+                <div class="rec-vbar-row">
+                  <div class="rec-vbar-label muted">
+                    <span><em>Boletus reticulatus</em></span>
+                    <span>6 %</span>
+                  </div>
+                  <div class="rec-vbar-track">
+                    <div class="rec-vbar-fill soft" style="width:6%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="rec-safety-gate">
+                <strong>Filtro de especies tóxicas y amargas</strong>
+                Sin indicios de especies tóxicas en esta fotografía. Si el pie o los poros no se ven con claridad, Recolector+ solicitará una toma lateral y otra del himenio.
+              </div>
+
+              <div class="rec-vision-note">
+                Diagnóstico orientativo de apoyo. Nunca certifica comestibilidad ni sustituye la verificación presencial de un micólogo experto.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="callout-danger">
+          <strong>Compromiso estricto de seguridad micológica:</strong> Recolector+ y Boletáculo Vision están programados para rechazar cualquier solicitud de certificación de consumo. Ante una fotografía dudosa, desenfocada o incompleta, el sistema prioriza la prudencia y recuerda siempre verificar cada ejemplar con un especialista antes de su consumo.
+        </div>
+      </section>
+
       <section id="evolucion-boletaculo">
-        <h2>2. Evolución continua de Boletáculo&reg;</h2>
-        <p><strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, crece por capas acumulativas: cada versión conserva el conocimiento físico anterior y suma nuevas fuentes de señal, privacidad o percepción. No es un modelo cerrado, sino un sistema en aprendizaje permanente.</p>
+        <h2>4. Evolución continua de Boletáculo&reg; y app móvil</h2>
+        <p><strong>Boletáculo&reg;</strong> crece por capas acumulativas: cada generación conserva el conocimiento ecológico validado de la anterior y añade nuevas fuentes de observación, mejor privacidad o mayor capacidad de asistencia en campo.</p>
 
         <div class="evo-timeline" aria-label="Línea evolutiva continua de Boletáculo&reg; desde v0.0 hasta infinito">
           <div class="evo-track">
@@ -140,7 +819,7 @@
                   <img src="/static/images/boletaculo_v00.png" alt="Boletáculo&reg; v0.0 explorador con mapa y brújula" loading="lazy" />
                 </div>
                 <h3>Base biofísica</h3>
-                <p>Primeros pasos del modelo: sustrato geológico, árboles huésped y clima global de partida para delimitar el hábitat base.</p>
+                <p>Primera capa del motor: sustrato geológico, arbolado hospedador y climatología base para delimitar el hábitat micológico potencial.</p>
                 <div class="evo-metric">Sustrato, arbolado y clima base</div>
               </div>
             </article>
@@ -156,8 +835,8 @@
                   <img src="/static/images/boletaculo_v01.png" alt="Boletáculo&reg; v0.1 estudiando un relieve 3D con lupa bajo el sol" loading="lazy" />
                 </div>
                 <h3>Relieve 3D y microclima</h3>
-                <p>Incorpora topografía 3D de alta resolución, sombras solares hora a hora y acumulación natural de humedad en el relieve.</p>
-                <div class="evo-metric">Relieve 5–50 m · AUC 0,691</div>
+                <p>Incorpora topografía 3D de alta resolución, sombras solares a lo largo del día y acumulación natural de humedad en laderas y vaguadas.</p>
+                <div class="evo-metric">Relieve de precisión · AUC 0,691</div>
               </div>
             </article>
 
@@ -172,7 +851,7 @@
                   <img src="/static/images/boletaculo_v02.png" alt="Boletáculo&reg; v0.2 midiendo lluvia real de montaña con probeta y termómetro" loading="lazy" />
                 </div>
                 <h3>Lluvia real de montaña</h3>
-                <p>Fusión con series históricas de pluviómetros oficiales en sierra y validación estricta a 16 años frente a hallazgos reales.</p>
+                <p>Integración de series históricas de estaciones oficiales de sierra y validación estricta a 16 años frente a hallazgos reales.</p>
                 <div class="evo-metric">ROC-AUC 0,792 · FN 54,9 % &rarr; 22,0 %</div>
               </div>
             </article>
@@ -188,7 +867,7 @@
                   <img src="/static/images/boletaculo_v03.png" alt="Boletáculo&reg; v0.3 guardando un mapa enrollado con candado dorado y farol" loading="lazy" />
                 </div>
                 <h3>Memoria privada por GPS</h3>
-                <p>Tu capa bayesiana local aprende en dispositivo sin revelar setales a nadie, sumando estimación de afluencia por accesos.</p>
+                <p>Capa privada que aprende en tu cuenta sin revelar setales a terceros, incorporando estimación de afluencia por accesos y calendario.</p>
                 <div class="evo-metric">AUC 0,715 &rarr; 0,751 · 0 bytes GPS</div>
               </div>
             </article>
@@ -203,9 +882,9 @@
                 <div class="evo-illus">
                   <img src="/static/images/boletaculo_v04.png" alt="Boletáculo&reg; v0.4 científico con objetivo fotográfico y constelación de aprendizaje federado" loading="lazy" />
                 </div>
-                <h3>Federado privado y visión CV</h3>
-                <p>Aprendizaje federado anónimo, módulo propietario de visión computacional con descarte prioritario de tóxicas y modelos meteorológicos de nueva generación.</p>
-                <div class="evo-metric">0,691 &rarr; 0,734 · 100 % descarte tóxicas</div>
+                <h3>Federado privado, Visión y Recolector+</h3>
+                <p>Aprendizaje federado anónimo, módulo Boletáculo Vision con descarte prioritario de tóxicas, previsión meteorológica avanzada y agente Recolector+.</p>
+                <div class="evo-metric">0,691 &rarr; 0,734 · Seguridad visual</div>
               </div>
             </article>
 
@@ -219,9 +898,9 @@
                 <div class="evo-illus">
                   <img src="/static/images/boletaculo_v10.png" alt="Boletáculo&reg; v1.0 maestro de bosque con capa verde, cuaderno botánico y astrolabio" loading="lazy" />
                 </div>
-                <h3>Despliegue nacional</h3>
-                <p>Salto a toda España con cartografía forestal 3D de ultra-alta resolución, redes de cuenca en montaña, asistente <code>Recolector+</code> y app móvil.</p>
-                <div class="evo-metric">Cartografía 3D ultra-alta · App y Recolector+</div>
+                <h3>Despliegue ibérico y app móvil</h3>
+                <p>Extensión progresiva a las principales comarcas micológicas de España con cartografía forestal 3D actualizada, seguimiento de cambios en el bosque y app móvil para campo.</p>
+                <div class="evo-metric">Cobertura ibérica · App móvil y Recolector+</div>
               </div>
             </article>
           </div>
@@ -230,7 +909,7 @@
             <div class="evo-infinity-copy">
               <span class="evo-infinity-badge">v1.x &rarr; &infin; · Aprendizaje continuo</span>
               <h3>Una evolución continua, temporada tras temporada</h3>
-              <p>Esta línea temporal no es finita: <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, sigue aprendiendo cada campaña con nuevas observaciones de campo, sensores de montaña más densos, cartografía renovada y los próximos modelos climáticos, explorando próximas líneas de investigación como la <strong>cuantificación de incertidumbre (Active Learning)</strong> y la <strong>integración controlada de recuerdos de campo</strong>, siempre preservando la privacidad absoluta de cada recolector.</p>
+              <p><strong>Boletáculo&reg;</strong> es un sistema vivo que incorpora cada campaña nuevas observaciones verificadas, vigilancia satelital del estado del monte y modelos climáticos más precisos, explorando líneas avanzadas como el aprendizaje activo orientado a la incertidumbre — siempre protegiendo la privacidad absoluta de cada recolector.</p>
             </div>
             <div class="evo-infinity-visual" aria-hidden="true">
               <svg viewBox="0 0 220 68" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -253,27 +932,97 @@
               </svg>
             </div>
           </div>
+
+          <div class="mobile-slot" id="app-movil-preview" aria-label="Espacio modular reservado para el prototipo de la app móvil">
+            <div class="mobile-slot-kicker">Próxima fase · Prototipo móvil de campo</div>
+            <h3>App móvil de Boletaria (iOS y Android)</h3>
+            <p>Estamos diseñando la aplicación nativa pensada específicamente para trabajar bajo dosel forestal y sin cobertura móvil, conectada con tu cuenta de Boletaria Studio y tus permisos vigentes.</p>
+            <div class="mobile-slot-frames">
+              <div class="mobile-frame-card">
+                <span class="mobile-frame-tag">Vista 01 · En diseño</span>
+                <strong>Mapa 3D sin cobertura</strong>
+                <p>Descarga previa de tu comarca, posición GPS privada, límites de cotos y registro de hallazgos con un toque.</p>
+              </div>
+              <div class="mobile-frame-card">
+                <span class="mobile-frame-tag">Vista 02 · En diseño</span>
+                <strong>Recolector+ y cámara</strong>
+                <p>Asistente de bolsillo y captura guiada multi-ángulo para Boletáculo Vision directamente en el bosque.</p>
+              </div>
+              <div class="mobile-frame-card">
+                <span class="mobile-frame-tag">Vista 03 · En diseño</span>
+                <strong>Cartera de permisos QR</strong>
+                <p>Consulta offline de licencias municipales, avisos de cupos vigentes y alertas de proximidad a zonas protegidas.</p>
+              </div>
+            </div>
+            <p class="mobile-slot-caption">Espacio modular preparado para incorporar las capturas oficiales de la app móvil en cuanto quede cerrado su prototipo visual.</p>
+          </div>
         </div>
       </section>
 
-      <section id="tecnologia-datos">
-        <h2>3. Tecnología propietaria, fuentes oficiales y datos abiertos</h2>
-        <p>Toda la cartografía base y las series meteorológicas sobre las que se entrena y valida <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, proceden de organismos públicos oficiales. Para mantener esta página ágil y fácil de leer, el <strong>catálogo completo de fuentes oficiales, los experimentos de validación, la comparativa entre modelos y las referencias bibliográficas</strong> se publican íntegramente en los dos documentos firmados por <strong>Boletaria research group (2026)</strong>.</p>
+      <section id="privacidad-datos">
+        <h2>5. Privacidad de setales, datos oficiales y propiedad intelectual</h2>
+        <p>Toda la base cartográfica y las series climáticas sobre las que trabaja <strong>Boletáculo&reg;</strong> proceden de organismos públicos oficiales de cartografía topográfica, inventario forestal, geología, meteorología de montaña y observación satelital. Sobre esa base pública construimos nuestra capa propietaria de modelado ecológico, visión computacional y asistencia de campo.</p>
+
+        <div class="grid-2">
+          <div class="term-card">
+            <strong>Privacidad blindada por arquitectura</strong>
+            <p>Tus hallazgos, chinchetas y capa personal de aprendizaje viven aislados en tu cuenta privada. Ningún otro recolector puede ver tus ubicaciones y el aprendizaje federado nunca transmite coordenadas ni trayectos GPS.</p>
+          </div>
+          <div class="term-card">
+            <strong>Protección de propiedad intelectual</strong>
+            <p><strong>Boletáculo&reg;</strong>, <strong>Boletáculo Vision</strong> y <strong>Recolector+</strong> son tecnología propietaria de <strong>Boletaria research group</strong>. Por confidencialidad industrial, las formulaciones matemáticas, calibraciones internas y arquitectura detallada de nuestros modelos no son públicas y solo se comparten bajo acuerdo de confidencialidad (NDA).</p>
+          </div>
+        </div>
 
         <div class="disclaimer-box">
-          <strong>Tecnología propietaria y contribución científica:</strong> Boletáculo&reg; es tecnología propietaria de Boletaria; al mismo tiempo, liberaremos periódicamente informes, métricas y conjuntos de datos abiertos agregados para contribuir con la comunidad científica y micológica, protegiendo siempre la privacidad absoluta de los setales.
+          <strong>Rigor abierto con receta protegida:</strong> publicamos abiertamente nuestras métricas agregadas de validación, nuestros criterios de seguridad alimentaria y nuestras guías de recolección responsable para aportar transparencia a la comunidad micológica, manteniendo protegidos los componentes internos que conforman nuestra ventaja tecnológica.
+        </div>
+      </section>
+
+      <section id="documentacion-referencia">
+        <h2>6. Documentación técnica de referencia</h2>
+
+        <div class="internal-docs-box">
+          <span class="internal-docs-label">Documentación técnica de referencia (uso interno — disponible temporalmente para descarga)</span>
+          <p>Los siguientes dosieres elaborados por <strong>Boletaria research group (2026)</strong> ofrecen una lectura ampliada de la visión científica, la validación histórica y la hoja de ruta de <strong>Boletáculo&reg;</strong>. Se mantienen accesibles de forma temporal para consulta técnica de referencia; los anexos metodológicos completos se facilitan exclusivamente bajo acuerdo de confidencialidad (NDA).</p>
+
+          <div class="papers-dual">
+            <div class="paper-card">
+              <div>
+                <span class="paper-badge">Dosier ejecutivo corto · 11 páginas · Boletaria research group · 2026</span>
+                <h3>Dosier ejecutivo corto</h3>
+                <p>Resumen visual y divulgativo sobre qué predice <strong>Boletáculo&reg;</strong>, su evolución continua, resultados verificados sobre datos reales de montaña, privacidad federada, visión computacional y líneas de trabajo futuras.</p>
+              </div>
+              <div class="paper-actions">
+                <a class="btn-primary" href="/static/docs/boletaria_paper_short.pdf" target="_blank" rel="noopener">Leer dosier corto</a>
+                <a href="/static/docs/boletaria_paper_short.pdf" download="Boletaria_Paper_Short.pdf" style="text-decoration:none;font-size:13px;font-weight:500;color:var(--accent)">Descargar PDF</a>
+              </div>
+            </div>
+
+            <div class="paper-card">
+              <div>
+                <span class="paper-badge">Resumen técnico divulgativo · Boletaria research group · 2026</span>
+                <h3>Documento técnico divulgativo</h3>
+                <p>Edición de referencia con la visión de conjunto, validación histórica a 16 años, sensibilidad climática, aprendizaje federado privado, visión computacional y hoja de ruta de investigación de <strong>Boletáculo&reg;</strong>.</p>
+              </div>
+              <div class="paper-actions">
+                <a class="btn-primary" href="/static/docs/boletaria_paper_long.pdf" target="_blank" rel="noopener">Leer documento técnico</a>
+                <a href="/static/docs/boletaria_paper_long.pdf" download="Boletaria_Paper_Long.pdf" style="text-decoration:none;font-size:13px;font-weight:500;color:var(--accent)">Descargar PDF</a>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div class="page-nav-cards">
           <a class="page-nav-card" href="/qa">
             <small>Dudas frecuentes</small>
             <strong>Preguntas frecuentes (Q&amp;A)</strong>
-            <span>Privacidad absoluta, aprendizaje federado privado, Recolector+, clima de montaña y dosieres PDF.</span>
+            <span>Cómo usar Boletaria Studio, calendario, Recolector+, Boletáculo Vision, permisos QR y privacidad de setales.</span>
           </a>
           <a class="page-nav-card" href="/negocio">
-            <small>Documento estratégico</small>
-            <strong>Plan de Negocio</strong>
-            <span>Boletáculo&reg; (nuestro motor basado en IA) privado y federado, Recolector+ con visión computacional, catálogo de cotos y precios.</span>
+            <small>Visión y planes</small>
+            <strong>Inversores y Planes</strong>
+            <span>Propuesta de valor, planes de acceso a Boletaria Studio y Recolector+, y hoja de ruta de expansión ibérica.</span>
           </a>
         </div>
       </section>
