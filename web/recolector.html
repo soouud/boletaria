@@ -490,6 +490,32 @@
       font-size: 12px;
       color: var(--rec-muted);
     }
+    .rec-permit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      width: fit-content;
+    }
+    .rec-permit-pill.ok {
+      background: #E8F5EC;
+      color: #215A36;
+      border: 1px solid rgba(33, 90, 54, 0.25);
+    }
+    .rec-permit-pill.warn {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid rgba(146, 64, 14, 0.28);
+    }
+    .rec-permit-pill.danger {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid rgba(153, 27, 27, 0.28);
+    }
     .rec-spot-cta {
       display: inline-flex;
       align-items: center;
@@ -844,8 +870,8 @@
 
       function formatMd(text) {
         return esc(text)
-          .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-          .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+          .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+          .replace(/\*([^*]+?)\*/g, "<em>$1</em>")
           .replace(/\n/g, "<br/>");
       }
 
@@ -1160,12 +1186,20 @@
           `<a class="rec-alt-link" href="${esc(a.studio_url)}" target="boletaria_studio">Alternativa #${a.rank}: ${esc(a.zone_name)} (${a.elev_m} m · ${Number(a.suitability_pct || 0).toFixed(0)}%) &#8599;</a>`
         )).join("");
         const hostTxt = primary.host_label ? ` · ${esc(primary.host_label)}` : "";
+        const pa = primary.permit_access;
+        let permitBadge = "";
+        if (pa && pa.label_es) {
+          const pCls = pa.status === "prohibited" ? "danger" : (pa.can_access ? "ok" : "warn");
+          const pIcon = pa.status === "prohibited" ? "🚫" : (pa.can_access ? "✅" : "⚠️");
+          permitBadge = `<span class="rec-permit-pill ${pCls}" title="${esc(pa.detail_es || "")}">${pIcon} ${esc(pa.label_es)}</span>`;
+        }
         return `
           <div class="rec-spot-card">
             <div class="rec-spot-info">
               <span class="rec-spot-kicker">Ubicación recomendada en Boletaria Studio 3D</span>
               <span class="rec-spot-title">${esc(primary.zone_name)} · ${primary.elev_m} m (${Number(primary.suitability_pct || 0).toFixed(0)}% potencial)</span>
               <span class="rec-spot-meta">${Number(primary.lat).toFixed(4)}° N, ${Number(primary.lon).toFixed(4)}° E${hostTxt} · ${esc(primary.date)}</span>
+              ${permitBadge}
             </div>
             <a class="rec-spot-cta" href="${esc(primary.studio_url)}" target="boletaria_studio">Abrir punto en Studio 3D &#8599;</a>
           </div>

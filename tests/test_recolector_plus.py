@@ -328,3 +328,174 @@ def test_recolector_standalone_page_and_best_location_studio_deep_link(studio_cl
         assert "zone=" in spot["studio_url"]
         if sum_data["top_sectors"]:
             assert spot["suitability_pct"] == sum_data["top_sectors"][0]["point_suitability_pct"]
+
+
+def test_recolector_verifies_user_permits_for_suggested_coto(studio_client):
+    from boletus_madrid.recolector.context_builder import evaluate_permit_access
+
+    # 1) Direct unit verification of authorized / expired / missing / free / prohibited
+    legal_reg = {
+        "zone_id": 1,
+        "label": "Coto Regulado",
+        "municipality": "Rascafría",
+        "permit_url": "https://www.rascafria.org/informacion-micologica/",
+    }
+    valid_permits = [
+        {
+            "id": "p1",
+            "coto_name": "Coto Micológico Rascafría",
+            "municipality": "Rascafría",
+            "code": "CM-RAS-2026-8888",
+            "valid_from": "2026-10-01",
+            "valid_to": "2026-11-30",
+            "daily_quota_kg": 5.0,
+        }
+    ]
+    res_ok = evaluate_permit_access(
+        legal_reg,
+        zone_id="guadarrama_lozoya",
+        zone_name="Lozoya – Morcuera",
+        target_date_iso="2026-10-18",
+        user_permits=valid_permits,
+    )
+    assert res_ok["status"] == "authorized"
+    assert res_ok["can_access"] is True
+    assert res_ok["matching_permit"]["code"] == "CM-RAS-2026-8888"
+
+    res_exp = evaluate_permit_access(
+        legal_reg,
+        zone_id="guadarrama_lozoya",
+        zone_name="Lozoya – Morcuera",
+        target_date_iso="2027-01-15",
+        user_permits=valid_permits,
+    )
+    assert res_exp["status"] == "permit_expired"
+    assert res_exp["can_access"] is False
+
+    res_missing = evaluate_permit_access(
+        legal_reg,
+        zone_id="guadarrama_lozoya",
+        zone_name="Lozoya – Morcuera",
+        target_date_iso="2026-10-18",
+        user_permits=[],
+    )
+    assert res_missing["status"] == "permit_required_missing"
+    assert res_missing["can_access"] is False
+
+    res_free = evaluate_permit_access(
+        {"zone_id": 2, "label": "Monte Libre"},
+        zone_id="guadarrama_lozoya",
+        zone_name="Lozoya",
+        target_date_iso="2026-10-18",
+        user_permits=[],
+    )
+    assert res_free["status"] == "free_access"
+    assert res_free["can_access"] is True
+
+    # 2) End-to-end API: add permit covering Lozoya / Miraflores / Canencia / Rascafría and query Recolector+
+    r_add = studio_client.post(
+        "/api/account/permits",
+        json={
+            "coto_name": "Pase Integral Lozoya Miraflores Canencia Rascafría",
+            "municipality": "Rascafría / Lozoya / Miraflores / Canencia",
+            "holder_name": "Recolector Test",
+            "code": "CM-LOZ-2026-7777",
+            "valid_from": "2026-09-01",
+            "valid_to": "2026-12-31",
+            "daily_quota_kg": 5.0,
+        },
+    )
+    assert r_add.status_code == 201
+
+    r_best = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "¿Cuál es la mejor ubicación hoy y puedo acceder con mis permisos?",
+            "zone": "guadarrama_lozoya",
+            "date": "2026-10-18",
+            "species": "edulis",
+            "scenario": "autumn_bloom",
+            "plan": "pro",
+        },
+    )
+    assert r_best.status_code == 200
+    d_best = r_best.get_json()
+    assert d_best["recommended_spot"] is not None
+    pa = d_best["recommended_spot"].get("permit_access")
+    assert pa is not None
+    assert pa["can_access"] is True
+    assert pa["status"] in ("authorized", "free_access")
+
+    r_perm = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "¿Puedo acceder al coto con los permisos de mi cartera?",
+            "zone": "guadarrama_lozoya",
+            "date": "2026-10-18",
+            "species": "edulis",
+            "scenario": "autumn_bloom",
+            "plan": "pro",
+        },
+    )
+    assert r_perm.status_code == 200
+    d_perm = r_perm.get_json()
+    assert d_perm["intent"] == "permits_rules"
+    assert "CM-LOZ-2026-7777" in d_perm["reply"]
+
+
+def test_uniform_horizontal_row_layout_geometry_and_api(tmp_path):
+    from boletus_madrid.config import load_zones_config
+    from boletus_madrid.model.engine import (
+        ROW_CENTER_LAT,
+        ROW_GAP_LON,
+        ZONE_ROW_ORDER,
+        MultiZoneEngine,
+        compute_row_layout,
+    )
+
+    zones_cfg = load_zones_config()
+    layout = compute_row_layout(zones_cfg)
+    assert list(layout.keys()) == list(ZONE_ROW_ORDER)
+
+    # Every zone shares the exact same display center latitude and identical horizontal gap
+    for i, zid in enumerate(ZONE_ROW_ORDER):
+        assert abs(layout[zid]["disp_center_lat"] - ROW_CENTER_LAT) < 1e-6
+        if i > 0:
+            prev = layout[ZONE_ROW_ORDER[i - 1]]
+            gap = layout[zid]["disp_min_lon"] - prev["disp_max_lon"]
+            assert abs(gap - ROW_GAP_LON) < 1e-6
+
+    # Build lightweight MultiZoneEngine with 2 zones and verify ?layout=row endpoints
+    subset_cfg = {}
+    zones_dir = tmp_path / "zones"
+    for zid in ("guadarrama_lozoya", "sierra_oeste"):
+        zc = zones_cfg[zid]
+        zc.resolution_m = 400.0
+        grid, layers = build_pilot_static_layers(zc)
+        save_raster_stack(zones_dir / zid, grid, layers)
+        subset_cfg[zid] = zc
+
+    mz = MultiZoneEngine(zones_root=zones_dir, zones_cfg=subset_cfg)
+    app = create_app(engine=mz, account_path=tmp_path / "acc_mz.json")
+    client = app.test_client()
+
+    r_zones_row = client.get("/api/zones?layout=row")
+    assert r_zones_row.status_code == 200
+    feats = r_zones_row.get_json()["features"]
+    assert len(feats) == 2
+    # Both zones aligned on ROW_CENTER_LAT with equal gap
+    assert abs(feats[0]["properties"]["center_lat"] - ROW_CENTER_LAT) < 1e-4
+    assert abs(feats[1]["properties"]["center_lat"] - ROW_CENTER_LAT) < 1e-4
+
+    r_cotos_row = client.get("/api/cotos?layout=row")
+    assert r_cotos_row.status_code == 200
+    assert r_cotos_row.get_json()["type"] == "FeatureCollection"
+
+    r_terrain = client.get("/tiles/terrain/10/501/385.png?layout=row")
+    assert r_terrain.status_code == 200
+    assert r_terrain.data[:4] == b"\x89PNG"
+
+    r_layer = client.get("/tiles/layer/suitability/10/501/385.png?layout=row&species=edulis&date=2026-10-18&scenario=autumn_bloom")
+    assert r_layer.status_code == 200
+    assert r_layer.data[:4] == b"\x89PNG"
+

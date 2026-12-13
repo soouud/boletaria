@@ -2234,6 +2234,32 @@
       margin: 0;
     }
     .rec-fav-toggle input { width: auto; margin: 0; accent-color: #10b981; }
+    .rec-permit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      width: fit-content;
+    }
+    .rec-permit-pill.ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+    .rec-permit-pill.warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+    }
+    .rec-permit-pill.danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.42);
+    }
     .rec-chips-wrap {
       padding: 9px 16px 9px;
       border-bottom: 1px solid var(--border);
@@ -2650,6 +2676,7 @@
   <button class="reopen-btn" id="openInspectorBtn" title="Mostrar inspector microclimático">&laquo; Inspector</button>
 
   <div class="preset-bar" id="presetBar">
+    <button class="preset-btn" data-preset="all_row" title="Ver las 4 comarcas alineadas en horizontal">4 Comarcas</button>
     <button class="preset-btn active" data-preset="guadarrama_lozoya">Lozoya–Morcuera</button>
     <button class="preset-btn" data-preset="alto_guadarrama">Alto Guadarrama</button>
     <button class="preset-btn" data-preset="sierra_rincon">Sierra del Rincón</button>
@@ -3244,6 +3271,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=49"></script>
+  <script src="/static/app.js?v=50"></script>
 </body>
 </html>

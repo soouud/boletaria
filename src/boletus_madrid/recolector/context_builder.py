@@ -1,11 +1,212 @@
 """Context Builder: extracts real, grounded geospatial, microclimate & legal data from BoletusEngine."""
 
 from datetime import date
-from typing import Any, Dict, List, Optional, Tuple
 import math
+import re
+from typing import Any, Dict, List, Optional, Tuple
+import unicodedata
 
 from ..account.store import VALID_SPECIES, VALID_ZONES
 from ..model.engine import BoletusEngine, MultiZoneEngine
+
+
+def _norm_text(s: str) -> str:
+    txt = unicodedata.normalize("NFKD", str(s or "").lower())
+    txt = "".join(ch for ch in txt if not unicodedata.combining(ch))
+    return re.sub(r"[^a-z0-9]+", " ", txt).strip()
+
+
+def _is_permit_valid_on_date(permit: Dict[str, Any], target_date_iso: str) -> Tuple[bool, str]:
+    """Return (is_valid, reason_es) checking permit valid_from / valid_to against target_date."""
+    try:
+        target_dt = date.fromisoformat(str(target_date_iso)[:10])
+    except ValueError:
+        return True, "fecha no verificable"
+
+    vf_raw = str(permit.get("valid_from") or "").strip()[:10]
+    vt_raw = str(permit.get("valid_to") or "").strip()[:10]
+    try:
+        if vf_raw:
+            vf = date.fromisoformat(vf_raw)
+            if target_dt < vf:
+                return False, f"entra en vigor el {vf_raw}"
+    except ValueError:
+        pass
+    try:
+        if vt_raw:
+            vt = date.fromisoformat(vt_raw)
+            if target_dt > vt:
+                return False, f"caducó el {vt_raw}"
+    except ValueError:
+        pass
+    return True, f"vigente hasta {vt_raw}" if vt_raw else "vigente"
+
+
+def _permit_matches_coto(
+    permit: Dict[str, Any],
+    municipality: str,
+    zone_id: str,
+    zone_name: str,
+) -> bool:
+    """Match a user's saved permit against a specific coto municipality/zone."""
+    haystack = _norm_text(
+        f"{permit.get('coto_name', '')} {permit.get('municipality', '')} {permit.get('notes', '')}"
+    )
+    if not haystack:
+        return False
+
+    muni_norm = _norm_text(municipality)
+    # Exact key tokens per regulated coto / municipality
+    key_groups: List[Tuple[str, Tuple[str, ...]]] = [
+        ("rascafria", ("rascafria", "valle del lozoya", "coto micologico de rascafria")),
+        ("lozoya", ("lozoya", "valle del lozoya")),
+        ("miraflores", ("miraflores",)),
+        ("canencia", ("canencia",)),
+        ("cercedilla", ("cercedilla", "guadarrama", "pedriza", "san blas", "fuenfria", "micocyl")),
+        ("guadarrama", ("guadarrama", "cercedilla", "pedriza", "san blas", "navacerrada", "micocyl")),
+        ("rincon", ("sierra del rincon", "montejo", "puebla de la sierra", "hiruela")),
+        ("rozas", ("rozas de puerto real", "castanar", "sierra oeste", "cenicientos", "cadalso")),
+    ]
+    for marker, aliases in key_groups:
+        if marker in muni_norm:
+            if any(alias in haystack for alias in aliases):
+                return True
+            return False
+
+    # Fallback: match significant words (>3 chars) from municipality or zone_name
+    stop = {"sierra", "madrid", "valle", "coto", "entorno", "comunidad", "reserva", "zona"}
+    tokens = [t for t in muni_norm.split() if len(t) > 3 and t not in stop]
+    if tokens and any(t in haystack for t in tokens):
+        return True
+    zone_tokens = [t for t in _norm_text(zone_name).split() if len(t) > 4 and t not in stop]
+    if zone_tokens and any(t in haystack for t in zone_tokens):
+        return True
+    return False
+
+
+def evaluate_permit_access(
+    legal_info: Optional[Dict[str, Any]],
+    *,
+    zone_id: str,
+    zone_name: str,
+    target_date_iso: str,
+    user_permits: List[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """Evaluate whether the user's saved permits authorize access to a specific terrain point."""
+    leg = legal_info or {}
+    legal_id = int(leg.get("zone_id", 2))
+    municipality = str(leg.get("municipality") or "").strip()
+    permit_url = str(leg.get("permit_url") or "").strip()
+    permit_note = str(leg.get("permit_note") or "").strip()
+
+    if legal_id == 0:
+        area = municipality or str(leg.get("label") or "Zona de Reserva")
+        return {
+            "status": "prohibited",
+            "can_access": False,
+            "requires_permit": False,
+            "municipality": area,
+            "permit_url": permit_url,
+            "label_es": "Recolección prohibida",
+            "detail_es": f"Zona estrictamente prohibida ({area}): no se permite recolectar ni siquiera con permiso municipal.",
+            "matching_permit": None,
+        }
+
+    if legal_id != 1:
+        return {
+            "status": "free_access",
+            "can_access": True,
+            "requires_permit": False,
+            "municipality": municipality,
+            "permit_url": permit_url,
+            "label_es": "Acceso libre (sin coto regulado)",
+            "detail_es": "Terreno fuera de coto regulado de pago; respeta la normativa forestal general y posibles bandos municipales.",
+            "matching_permit": None,
+        }
+
+    # Regulated coto (legal_id == 1): cross-check user's saved permits
+    matched_active: Optional[Dict[str, Any]] = None
+    matched_expired: Optional[Tuple[Dict[str, Any], str]] = None
+    for p in user_permits or []:
+        if not isinstance(p, dict):
+            continue
+        if not _permit_matches_coto(p, municipality, zone_id, zone_name):
+            continue
+        ok_date, reason = _is_permit_valid_on_date(p, target_date_iso)
+        if ok_date:
+            matched_active = p
+            break
+        if matched_expired is None:
+            matched_expired = (p, reason)
+
+    coto_label = municipality or f"coto regulado de {zone_name}"
+    if matched_active is not None:
+        code = str(matched_active.get("code") or "sin código")
+        vt = str(matched_active.get("valid_to") or "")
+        quota = float(matched_active.get("daily_quota_kg") or 5.0)
+        demo_suffix = " (permiso de demostración)" if matched_active.get("is_demo") else ""
+        vt_txt = f", válido hasta {vt}" if vt else ""
+        return {
+            "status": "authorized",
+            "can_access": True,
+            "requires_permit": True,
+            "municipality": coto_label,
+            "permit_url": permit_url,
+            "label_es": "Permiso vigente en tu cartera",
+            "detail_es": (
+                f"Tienes permiso vigente para {coto_label}: «{matched_active.get('coto_name', coto_label)}» "
+                f"(código {code}{vt_txt}, cupo {quota:.0f} kg/día){demo_suffix}."
+            ),
+            "matching_permit": {
+                "coto_name": str(matched_active.get("coto_name") or ""),
+                "municipality": str(matched_active.get("municipality") or ""),
+                "code": code,
+                "valid_from": str(matched_active.get("valid_from") or ""),
+                "valid_to": vt,
+                "daily_quota_kg": quota,
+                "is_demo": bool(matched_active.get("is_demo")),
+            },
+        }
+
+    if matched_expired is not None:
+        exp_p, reason = matched_expired
+        code = str(exp_p.get("code") or "sin código")
+        url_txt = f" Puedes tramitarlo en {permit_url}." if permit_url else ""
+        return {
+            "status": "permit_expired",
+            "can_access": False,
+            "requires_permit": True,
+            "municipality": coto_label,
+            "permit_url": permit_url,
+            "label_es": "Permiso fuera de vigencia",
+            "detail_es": (
+                f"Tu permiso de «{exp_p.get('coto_name', coto_label)}» ({code}) no cubre el {target_date_iso} "
+                f"({reason}). Necesitas un permiso vigente para acceder a {coto_label}.{url_txt}"
+            ),
+            "matching_permit": {
+                "coto_name": str(exp_p.get("coto_name") or ""),
+                "code": code,
+                "valid_from": str(exp_p.get("valid_from") or ""),
+                "valid_to": str(exp_p.get("valid_to") or ""),
+                "reason": reason,
+            },
+        }
+
+    note_txt = f" {permit_note}" if permit_note else ""
+    url_txt = f" Portal oficial: {permit_url}" if permit_url else ""
+    return {
+        "status": "permit_required_missing",
+        "can_access": False,
+        "requires_permit": True,
+        "municipality": coto_label,
+        "permit_url": permit_url,
+        "label_es": "Requiere permiso de coto (no consta en tu cartera)",
+        "detail_es": (
+            f"Este punto pertenece al coto regulado de {coto_label} y no consta ningún permiso vigente en tu cartera "
+            f"para el {target_date_iso}.{note_txt}{url_txt}"
+        ),
+        "matching_permit": None,
+    }
 
 
 WEEKDAYS_ES = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
@@ -33,7 +234,11 @@ def _resolve_zone_engine(eng: object, zone_id: Optional[str]) -> Tuple[str, str,
     return zid, z_name, eng  # type: ignore[return-value]
 
 
-def _extract_zone_cotos(zone_eng: BoletusEngine, user: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+def _extract_zone_cotos(
+    zone_eng: BoletusEngine,
+    user: Optional[Dict[str, Any]] = None,
+    target_date_iso: Optional[str] = None,
+) -> Dict[str, Any]:
     """Summarize regulated cotos, prohibited reserves, and matching user permits for the zone."""
     fc = zone_eng.get_cotos_geojson()
     regulated: List[Dict[str, str]] = []
@@ -57,10 +262,12 @@ def _extract_zone_cotos(zone_eng: BoletusEngine, user: Optional[Dict[str, Any]] 
                 seen_reg.add(name)
                 regulated.append({"name": name, "permit_url": url})
 
+    check_date = target_date_iso or date.today().isoformat()
     user_permits: List[Dict[str, Any]] = []
     if user and isinstance(user.get("permits"), list):
-        for p in user["permits"][:6]:
+        for p in user["permits"][:25]:
             if isinstance(p, dict):
+                ok_date, status_reason = _is_permit_valid_on_date(p, check_date)
                 user_permits.append({
                     "coto_name": str(p.get("coto_name") or ""),
                     "municipality": str(p.get("municipality") or ""),
@@ -68,6 +275,9 @@ def _extract_zone_cotos(zone_eng: BoletusEngine, user: Optional[Dict[str, Any]] 
                     "valid_from": str(p.get("valid_from") or ""),
                     "valid_to": str(p.get("valid_to") or ""),
                     "daily_quota_kg": float(p.get("daily_quota_kg") or 5.0),
+                    "is_demo": bool(p.get("is_demo")),
+                    "valid_on_target_date": ok_date,
+                    "validity_note": status_reason,
                 })
 
     return {
@@ -170,6 +380,9 @@ def build_zone_context(
         **fc_kw,
     )
 
+    normativa = _extract_zone_cotos(zone_eng, user=user, target_date_iso=clean_date)
+    raw_user_permits = normativa["user_permits"]
+
     # 3. Optional point inspection
     point_ctx: Optional[Dict[str, Any]] = None
     if has_point:
@@ -201,6 +414,13 @@ def build_zone_context(
                 "soil_moisture_m3m3": insp["microclimate"]["soil_moisture_m3m3"],
                 "api_mm": insp["microclimate"]["api_mm"],
                 "legal": insp["legal"],
+                "permit_access": evaluate_permit_access(
+                    insp.get("legal"),
+                    zone_id=zid,
+                    zone_name=insp.get("zone_name") or zone_name,
+                    target_date_iso=clean_date,
+                    user_permits=raw_user_permits,
+                ),
             }
         else:
             point_ctx = {
@@ -221,25 +441,36 @@ def build_zone_context(
 
     profile = eng.profiles[resolved_species]  # type: ignore[attr-defined]
     top_sectors = list(summary.get("top_sectors") or [])[:5]
-    # Enrich top sector #1 with host/legal context if available
-    if top_sectors:
-        s0 = top_sectors[0]
+    # Enrich top 3 sectors with host, legal coto and user permit access verification
+    for s_idx in range(min(3, len(top_sectors))):
+        sec = top_sectors[s_idx]
         try:
-            s0_insp = zone_eng.inspect_point(
-                lon=float(s0["lon"]),
-                lat=float(s0["lat"]),
+            s_insp = zone_eng.inspect_point(
+                lon=float(sec["lon"]),
+                lat=float(sec["lat"]),
                 species=resolved_species,
                 target_date=clean_date,
                 scenario=clean_scenario,
                 use_live_weather=live_flag,
             )
-            if s0_insp.get("in_bounds"):
-                s0 = dict(s0)
-                s0["host_label"] = s0_insp["ecology"]["host_label"]
-                s0["legal_label"] = s0_insp["legal"]["label"]
-                if s0_insp["legal"].get("municipality"):
-                    s0["municipality"] = s0_insp["legal"]["municipality"]
-                top_sectors[0] = s0
+            if s_insp.get("in_bounds"):
+                sec_copy = dict(sec)
+                leg = s_insp.get("legal") or {}
+                sec_copy["host_label"] = s_insp["ecology"]["host_label"]
+                sec_copy["legal_zone_id"] = int(leg.get("zone_id", 2))
+                sec_copy["legal_label"] = leg.get("label", "")
+                if leg.get("municipality"):
+                    sec_copy["municipality"] = leg["municipality"]
+                if leg.get("permit_url"):
+                    sec_copy["permit_url"] = leg["permit_url"]
+                sec_copy["permit_access"] = evaluate_permit_access(
+                    leg,
+                    zone_id=zid,
+                    zone_name=zone_name,
+                    target_date_iso=clean_date,
+                    user_permits=raw_user_permits,
+                )
+                top_sectors[s_idx] = sec_copy
         except Exception:
             pass
 
@@ -285,5 +516,5 @@ def build_zone_context(
             "days": window_days,
         },
         "point": point_ctx,
-        "normativa": _extract_zone_cotos(zone_eng, user=user),
+        "normativa": normativa,
     }

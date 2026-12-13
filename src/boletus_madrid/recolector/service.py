@@ -38,6 +38,10 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "Cuando el usuario pregunte dónde ir, por la mejor ubicación o por sectores recomendados, "
     "cita el sector legal líder con su comarca, cota y potencial exacto del contexto e indícale "
     "que puede abrir ese punto directamente en Boletaria Studio 3D desde el botón adjunto. "
+    "Tienes acceso a los permisos guardados en la cartera del usuario (normativa.user_permits) y al estado "
+    "verificado de acceso de cada sector (permit_access en recommended_spot y top_sectors): indica siempre de forma "
+    "clara si el usuario YA dispone de un permiso vigente para acceder al coto sugerido (citando código, vigencia "
+    "y cupo) o si necesita tramitar uno nuevo (indicando el portal oficial), y recuerda siempre las zonas prohibidas. "
     "PROHIBIDO inventar coordenadas que no estén en el contexto. "
     "PROHIBIDO certificar comestibilidad para consumo humano a partir de texto o fotos. "
     "PROHIBIDO revelar fórmulas internas, pesos de variables, arquitecturas o recetas de fuentes."
@@ -292,6 +296,9 @@ def build_map_actions_from_sectors(
             "elev_m": int(elev),
             "suitability_pct": pct,
             "host_label": host,
+            "municipality": str(sec.get("municipality") or ""),
+            "legal_label": str(sec.get("legal_label") or ""),
+            "permit_access": sec.get("permit_access"),
             "date": date_iso,
             "species": species,
             "scenario": scenario,
@@ -581,6 +588,9 @@ class RecolectorService:
         reg_names = [c["name"] for c in norm.get("regulated_cotos") or []]
         proh_names = [c["name"] for c in norm.get("prohibited_areas") or []]
         norm_parts = []
+        if sectors and isinstance(sectors[0].get("permit_access"), dict):
+            pa0 = sectors[0]["permit_access"]
+            norm_parts.append(f"Acceso en Sector #1: {pa0.get('detail_es', pa0.get('label_es', ''))}")
         if reg_names:
             norm_parts.append("Cotos regulados en comarca: " + ", ".join(reg_names) + ".")
         if proh_names:
@@ -588,11 +598,13 @@ class RecolectorService:
         if pt and pt.get("in_bounds") and pt.get("legal"):
             leg = pt["legal"]
             norm_parts.append(f"Punto seleccionado: {leg.get('label', '')}.")
-            if leg.get("permit_note"):
+            if isinstance(pt.get("permit_access"), dict):
+                norm_parts.append(str(pt["permit_access"].get("detail_es") or ""))
+            elif leg.get("permit_note"):
                 norm_parts.append(str(leg["permit_note"]))
         if not norm_parts:
             norm_parts.append("Verifica la ordenanza municipal y los bandos locales antes de iniciar la salida.")
-        normativa_txt = " ".join(norm_parts)
+        normativa_txt = " ".join(p for p in norm_parts if p)
 
         fc = ctx.get("forecast") or {}
         peak = fc.get("peak_day")
@@ -788,7 +800,7 @@ class RecolectorService:
             return "daily_brief"
         if any(w in low for w in ("sector", "donde", "dónde", "sitio", "ladera", "cota", "estrategia")):
             return "best_sectors"
-        if any(w in low for w in ("permiso", "coto", "normativa", "prohibid", "licencia", "multa", "cupo")):
+        if any(w in low for w in ("permiso", "coto", "normativa", "prohibid", "licencia", "multa", "cupo", "acceder", "acceso", "cartera")):
             return "permits_rules"
         if any(w in low for w in ("foto", "imagen", "identific", "vision", "visión", "satanas", "amargo")):
             return "identify_photo"
@@ -928,21 +940,32 @@ class RecolectorService:
                 top_pct = float(top.get("point_suitability_pct", top.get("mean_suitability_pct", m["max_suitability_pct"])))
                 top_elev = float(top.get("elev_m", 0.0))
                 host_str = f" en rodal de {top['host_label']}" if top.get("host_label") else ""
+                pa = top.get("permit_access") if isinstance(top.get("permit_access"), dict) else None
+                permit_line = ""
+                if pa:
+                    icon = "✅" if pa.get("can_access") else "⚠️"
+                    permit_line = f"{icon} **Permiso y acceso:** {pa.get('detail_es', pa.get('label_es', ''))}"
                 lines = [
-                    f"**Mejor ubicación recomendada ({ctx['date']} · *{ctx['species_name']}*)**",
+                    f"**Mejor ubicación recomendada** ({ctx['date']} · *{ctx['species_name']}*)",
                     f"Según las condiciones actuales en **Boletáculo®**, el punto legal más prometedor se encuentra en "
                     f"**{top_z}** a **{top_elev:.0f} m**{host_str}, con un potencial estimado del **{top_pct:.1f}%** "
                     f"({m['rain_25d_mm']:.1f} mm acumulados en 25 días, suelo a {m['soil_temp_c']:.1f} °C).",
-                    "Pulsa el botón inferior **«Abrir punto en Studio 3D»** para ir directamente a esas coordenadas con el inspector microclimático abierto.",
                 ]
+                if permit_line:
+                    lines.append(permit_line)
+                lines.append("Pulsa el botón inferior **«Abrir punto en Studio 3D»** para ir directamente a esas coordenadas con el inspector microclimático abierto.")
                 if len(sectors) > 1:
                     lines.append("**Alternativas destacadas:**")
                     for idx, alt in enumerate(sectors[1:3], start=2):
                         alt_z = alt.get("zone_name") or ctx["zone_name"]
                         alt_pct = float(alt.get("point_suitability_pct", alt.get("mean_suitability_pct", 0.0)))
-                        lines.append(f"- **Opción #{idx} ({alt_z}):** cota **{alt['elev_m']:.0f} m** · potencial **{alt_pct:.1f}%**")
+                        alt_pa = alt.get("permit_access") if isinstance(alt.get("permit_access"), dict) else None
+                        alt_perm_tag = f" · {alt_pa['label_es']}" if alt_pa and alt_pa.get("label_es") else ""
+                        lines.append(f"- **Opción #{idx} ({alt_z}):** cota **{alt['elev_m']:.0f} m** · potencial **{alt_pct:.1f}%**{alt_perm_tag}")
                 body = "\n".join(lines)
                 highlights.append(f"Mejor punto: {top_z} ({top_elev:.0f} m · {top_pct:.1f}%)")
+                if pa and pa.get("label_es"):
+                    highlights.append(f"Acceso: {pa['label_es']}")
             else:
                 body = (
                     f"Para **{ctx['date']}** (*{ctx['species_name']}*) no hay ningún sector legal destacado en **{ctx['zone_name']}** "
@@ -958,10 +981,16 @@ class RecolectorService:
                 ]
                 for idx, s in enumerate(sectors[:3], start=1):
                     host = f" · {s['host_label']}" if s.get("host_label") else ""
+                    s_pa = s.get("permit_access") if isinstance(s.get("permit_access"), dict) else None
+                    perm_note = f" · _{s_pa['label_es']}_" if s_pa and s_pa.get("label_es") else ""
                     lines.append(
                         f"- **Sector #{idx}:** cota **{s['elev_m']:.0f} m** · potencial **{s['point_suitability_pct']:.1f}%** "
-                        f"(bloque 500 m: {s['mean_suitability_pct']:.1f}%){host}"
+                        f"(bloque 500 m: {s['mean_suitability_pct']:.1f}%){host}{perm_note}"
                     )
+                if isinstance(sectors[0].get("permit_access"), dict):
+                    pa0 = sectors[0]["permit_access"]
+                    icon = "✅" if pa0.get("can_access") else "⚠️"
+                    lines.append(f"{icon} **Verificación de permisos (Sector #1):** {pa0.get('detail_es', '')}")
                 lines.append("Prioriza vaguadas umbrías, llega temprano para evitar presión recolectora y lleva tu permiso del coto.")
                 body = "\n".join(lines)
             else:
@@ -976,23 +1005,35 @@ class RecolectorService:
             reg = norm.get("regulated_cotos") or []
             proh = norm.get("prohibited_areas") or []
             permits = norm.get("user_permits") or []
-            lines = [f"**Normativa y permisos — {ctx['zone_name']}**"]
+            lines = [f"**Normativa y verificación de tus permisos — {ctx['zone_name']} ({ctx['date']})**"]
+            if pt and pt.get("in_bounds") and isinstance(pt.get("permit_access"), dict):
+                pa_pt = pt["permit_access"]
+                icon = "✅" if pa_pt.get("can_access") else "⚠️"
+                lines.append(f"- {icon} **Acceso en el punto marcado:** {pa_pt.get('detail_es', '')}")
+            elif sectors and isinstance(sectors[0].get("permit_access"), dict):
+                pa_s0 = sectors[0]["permit_access"]
+                icon = "✅" if pa_s0.get("can_access") else "⚠️"
+                lines.append(
+                    f"- {icon} **Acceso en el sector líder ({sectors[0]['elev_m']:.0f} m · {sectors[0]['point_suitability_pct']:.1f}%):** "
+                    f"{pa_s0.get('detail_es', '')}"
+                )
+            if permits:
+                p_items = []
+                for p in permits[:5]:
+                    st_lbl = "vigente" if p.get("valid_on_target_date", True) else f"no vigente ({p.get('validity_note', '')})"
+                    p_items.append(f"{p['coto_name']} ({p['code']}, {st_lbl}, cupo {p['daily_quota_kg']:.0f} kg/día)")
+                lines.append("- **Permisos en tu cartera:** " + "; ".join(p_items))
+            else:
+                lines.append("- **Permisos en tu cartera:** No tienes permisos guardados actualmente. Puedes añadirlos en tu Espacio Personal (`/cuenta#permisos`).")
             if reg:
-                lines.append("- **Cotos regulados:** " + "; ".join(
+                lines.append("- **Cotos regulados en comarca:** " + "; ".join(
                     f"{c['name']}" + (f" ({c['permit_url']})" if c.get("permit_url") else "") for c in reg
                 ))
             if proh:
                 lines.append("- **Zonas prohibidas (no recolectar):** " + ", ".join(c["name"] for c in proh))
-            if permits:
-                lines.append(
-                    "- **Permisos guardados en tu cartera:** "
-                    + ", ".join(f"{p['coto_name']} ({p['code']}, cupo {p['daily_quota_kg']:.0f} kg/día)" for p in permits[:3])
-                )
-            if pt and pt.get("in_bounds") and pt.get("legal"):
-                lines.append(f"- **Punto marcado en mapa:** {pt['legal'].get('label')} — {pt['legal'].get('permit_note') or 'revisa señalización in situ.'}")
             lines.append(f"- **Buenas prácticas:** {norm.get('general_rule')}")
             body = "\n".join(lines)
-            highlights.append(f"Cotos detectados: {len(reg)} · Reservas prohibidas: {len(proh)}")
+            highlights.append(f"Cotos: {len(reg)} · Permisos cartera: {len(permits)}")
         elif intent == "identify_photo":
             body = (
                 "**Identificación asistida con Boletáculo Vision**\n"
