@@ -514,12 +514,14 @@ class BoletusEngine:
 
         # Locate optional inspected point
         pt_rc = None
+        point_prohibited = False
         if lon is not None and lat is not None:
             ux, uy = wgs84_to_utm30n(lon, lat)
             rf, cf = self.grid.xy_to_rowcol(float(ux), float(uy))
             ri, ci = int(np.rint(rf)), int(np.rint(cf))
             if 0 <= ri < self.grid.height and 0 <= ci < self.grid.width:
                 pt_rc = (ri, ci)
+                point_prohibited = bool(int(legal[ri, ci]) == 0)
 
         # Find index of base_iso inside full_series.dates
         if base_iso in full_series.dates:
@@ -554,7 +556,7 @@ class BoletusEngine:
                 "max_suitability_pct": round(float(np.max(suit)) * 100.0, 1),
                 "optimal_harvestable_ha": round(opt_ha, 1),
             }
-            if pt_rc is not None:
+            if pt_rc is not None and not point_prohibited:
                 item["point_suitability_pct"] = round(float(suit[pt_rc[0], pt_rc[1]]) * 100.0, 1)
             timeline.append(item)
 
@@ -573,6 +575,7 @@ class BoletusEngine:
             "species_name": profile["scientific_name"],
             "base_date": base_iso,
             "weather_source": full_series.source,
+            "point_prohibited": point_prohibited,
             "aemet_active": full_series.source.startswith("aemet+"),
             "trend_label": trend,
             "peak_day": peak,
@@ -679,6 +682,7 @@ class BoletusEngine:
             mode = "best_resilient"
 
         out_imp = {
+            "zone_name": self.cfg.name,
             "mode": mode,
             "weather_source": full_series.source,
             "sectors": chosen,
@@ -981,7 +985,7 @@ class BoletusEngine:
                 "mean_soil_temp_c": round(float(np.mean(res["soil_temp_c"])), 1),
                 "mean_soil_moisture": round(float(np.mean(res["soil_moisture"])), 3),
             },
-            "top_sectors": sectors[:6],
+            "top_sectors": sectors[:5],
         }
 
     def get_zones_geojson(self) -> Dict[str, Any]:
@@ -1842,18 +1846,26 @@ class MultiZoneEngine:
         days: int = 10,
         scenario: str = "autumn_bloom",
         use_live_weather: bool = False,
-        top_n: int = 6,
+        top_n: int = 5,
+        zone_id: Optional[str] = None,
     ) -> Dict[str, Any]:
-        """Scan ALL active Madrid zones to find sectors improving most over the next `days`."""
-        imp_key = (species, base_date, int(days), "live" if use_live_weather else scenario, int(top_n))
+        """Find top improving sectors over the next `days`, scoped to `zone_id` when given."""
+        zid_norm = zone_id if (zone_id and zone_id in self.engines) else None
+        imp_key = (zid_norm, species, base_date, int(days), "live" if use_live_weather else scenario, int(top_n))
         with self._cache_lock:
             if imp_key in self._improving_cache:
                 self._improving_cache.move_to_end(imp_key)
                 return self._improving_cache[imp_key]
 
+        if zid_norm is not None:
+            target_engines = [(zid_norm, self.engines[zid_norm])]
+        else:
+            target_engines = list(self.engines.items())
+
         all_sectors: List[Dict[str, Any]] = []
         weather_source = ""
-        for zid, eng in self.engines.items():
+        zone_name = ""
+        for zid, eng in target_engines:
             res = eng.find_improving_sectors(
                 species=species,
                 base_date=base_date,
@@ -1863,9 +1875,12 @@ class MultiZoneEngine:
                 top_n=top_n,
             )
             weather_source = res["weather_source"]
+            if zid_norm is not None:
+                zone_name = res.get("zone_name") or eng.cfg.name
             for sec in res["sectors"]:
-                sec["zone_id"] = zid
-                all_sectors.append(sec)
+                sec_copy = dict(sec)
+                sec_copy["zone_id"] = zid
+                all_sectors.append(sec_copy)
 
         improving = [s for s in all_sectors if s["delta_pct"] >= 1.5]
         if improving:
@@ -1878,6 +1893,8 @@ class MultiZoneEngine:
             mode = "best_resilient"
 
         out_mz = {
+            "zone_id": zid_norm,
+            "zone_name": zone_name,
             "species": species,
             "base_date": base_date,
             "days": days,

@@ -39,7 +39,7 @@ WEEKDAYS_ES = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", 
 
 
 def _calendar_rating(pct: float) -> str:
-    if pct >= 60.0:
+    if pct >= 70.0:
         return "optimo"
     if pct >= 35.0:
         return "favorable"
@@ -720,14 +720,28 @@ def create_app(
         days = int(request.args.get("days", "10"))
         scenario = request.args.get("scenario", "autumn_bloom")
         live = request.args.get("live", "false").lower() == "true"
+        zone_id = request.args.get("zone") or None
+        top_n = max(1, min(int(request.args.get("top_n", "5")), 10))
         try:
-            data = eng.find_improving_sectors(
-                species=species,
-                base_date=base_date,
-                days=days,
-                scenario=scenario,
-                use_live_weather=live,
-            )
+            if isinstance(eng, MultiZoneEngine):
+                data = eng.find_improving_sectors(
+                    species=species,
+                    base_date=base_date,
+                    days=days,
+                    scenario=scenario,
+                    use_live_weather=live,
+                    top_n=top_n,
+                    zone_id=zone_id,
+                )
+            else:
+                data = eng.find_improving_sectors(
+                    species=species,
+                    base_date=base_date,
+                    days=days,
+                    scenario=scenario,
+                    use_live_weather=live,
+                    top_n=top_n,
+                )
             return jsonify(data)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400

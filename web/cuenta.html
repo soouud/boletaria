@@ -1213,7 +1213,7 @@
 
     <div class="cuenta-tabs" id="cuentaTabs" role="tablist" aria-label="Secciones de tu Espacio Personal">
       <button type="button" class="cuenta-tab active" role="tab" data-cuenta-tab="perfil" aria-selected="true">Perfil y Mi Boletáculo®</button>
-      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="calendario" aria-selected="false">Calendario óptimo</button>
+      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="calendario" aria-selected="false">Calendario</button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="permisos" aria-selected="false">Permisos y códigos QR <span class="tab-count" id="tabPermitsCount">0</span></button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="informes" aria-selected="false">Mis informes <span class="tab-count" id="tabReportsCount">0</span></button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="imagenes" aria-selected="false">Imágenes <span class="tab-count" id="tabImagesCount">0</span></button>
@@ -1415,10 +1415,10 @@
     </section>
     </div>
 
-    <!-- Tab 2: Calendario óptimo -->
+    <!-- Tab 2: Calendario -->
     <div class="cuenta-panel" id="panelCalendario" data-cuenta-panel="calendario" role="tabpanel" hidden>
       <div class="panel-head">
-        <h2>Calendario óptimo y diario de colectas</h2>
+        <h2>Calendario y diario de colectas</h2>
         <p>Cada porcentaje refleja la <strong>idoneidad máxima en zona recolectable</strong> de la comarca para esa especie y fecha según Boletáculo&reg; (tiempo real AEMET + Open-Meteo en los próximos 10 días y climatología histórica AEMET en el resto). Pulsa un día para abrir Boletaria Studio en ese sector exacto, o usa <strong>+</strong> para anotar tu colecta (con un icono de seta en los días con hallazgo).</p>
       </div>
       <div class="cuenta-select-row">
@@ -1450,12 +1450,6 @@
           </div>
           <div class="cal-legend-box" aria-label="Leyenda del calendario">
             <div class="cal-legend-row">
-              <strong class="cal-legend-title">Probabilidad:</strong>
-              <span><i class="lg-dot lg-optimo"></i>Óptimo ≥60%</span>
-              <span><i class="lg-dot lg-favorable"></i>Favorable 35–59%</span>
-              <span><i class="lg-dot lg-bajo"></i>Bajo &lt;35%</span>
-            </div>
-            <div class="cal-legend-row">
               <strong class="cal-legend-title">Borde (fuente):</strong>
               <span><i class="lg-dot lg-real"></i>Borde continuo: datos observados / hoy</span>
               <span><i class="lg-dot lg-forecast"></i>Borde discontinuo naranja: previsión +1 a +10d</span>
@@ -1463,7 +1457,6 @@
             </div>
           </div>
           <div class="cal-grid" id="calGrid" aria-live="polite"></div>
-          <p class="cal-note" id="calNote">Cargando calendario…</p>
         </section>
         <section class="ed-card">
           <h2>Mejores días recomendados</h2>
@@ -2823,9 +2816,11 @@
 
       async function loadCalendar() {
         updateCalStudioLink();
-        const note = document.getElementById("calNote");
+        const grid = document.getElementById("calGrid");
         const reqId = ++calRequestId;
-        note.textContent = "Cargando calendario…";
+        if (grid && !calLoadedOnce) {
+          grid.innerHTML = '<div style="grid-column:1 / -1;font-size:13px;color:var(--muted);padding:12px 0">Cargando calendario…</div>';
+        }
         const qs = "zone=" + encodeURIComponent(calZone()) + "&species=" + encodeURIComponent(calSpecies()) +
           "&year=" + calYear + "&month=" + calMonth + "&live=true";
         try {
@@ -2833,18 +2828,19 @@
           const data = await resp.json();
           if (reqId !== calRequestId) return;
           if (!resp.ok) {
-            note.textContent = data.error || "No se pudo cargar el calendario.";
-            document.getElementById("calGrid").innerHTML = "";
+            if (grid) {
+              grid.innerHTML = '<div style="grid-column:1 / -1;font-size:13px;color:var(--danger);padding:12px 0">' + esc(data.error || "No se pudo cargar el calendario.") + "</div>";
+            }
             return;
           }
           calLoadedOnce = true;
           renderCalendarGrid(data);
           renderBestDays(data);
-          note.textContent = (data.zone_name || "") + (data.species_name ? " · " + data.species_name : "") +
-            " · Porcentaje = potencial máximo en zona legal · borde discontinuo terracota: previsión en vivo (+10d) · borde punteado azul: serie histórica AEMET (>+10d).";
         } catch (_) {
           if (reqId !== calRequestId) return;
-          note.textContent = "Error de conexión al cargar el calendario.";
+          if (grid) {
+            grid.innerHTML = '<div style="grid-column:1 / -1;font-size:13px;color:var(--danger);padding:12px 0">Error de conexión al cargar el calendario.</div>';
+          }
         }
       }
 

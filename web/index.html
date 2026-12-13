@@ -1701,9 +1701,114 @@
     }
     .permit-btn:hover { background: rgba(245, 158, 11, 0.38); }
     .prohibited-score-dim {
-      opacity: 0.34 !important;
-      color: #94a3b8 !important;
-      filter: grayscale(0.5);
+      user-select: none;
+    }
+    .prohibited-score-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+      margin: 6px 0 4px;
+    }
+    .prohibited-score-pixel {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 78px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(248, 113, 113, 0.42);
+      background-color: #1e293b;
+      background-image:
+        repeating-conic-gradient(rgba(148, 163, 184, 0.34) 0% 25%, rgba(15, 23, 42, 0.92) 0% 50%);
+      background-size: 8px 8px;
+      box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.55);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .prohibited-score-pixel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.55), rgba(30, 41, 59, 0.72));
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+    .prohibited-pixel-noise {
+      position: relative;
+      z-index: 0;
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: rgba(148, 163, 184, 0.55);
+      filter: blur(6px);
+      opacity: 0.55;
+    }
+    .prohibited-inline-pixel {
+      display: inline-block;
+      min-width: 34px;
+      text-align: center;
+      padding: 0 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      color: transparent;
+      text-shadow: 0 0 6px rgba(148, 163, 184, 0.75);
+      background-color: #1e293b;
+      background-image:
+        repeating-conic-gradient(rgba(148, 163, 184, 0.35) 0% 25%, rgba(15, 23, 42, 0.92) 0% 50%);
+      background-size: 6px 6px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      user-select: none;
+    }
+    .fc-prohibited-blank {
+      min-height: 86px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 12px 10px;
+      border-radius: 7px;
+      border: 1px dashed rgba(248, 113, 113, 0.4);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(15, 23, 42, 0.82),
+          rgba(15, 23, 42, 0.82) 8px,
+          rgba(30, 41, 59, 0.82) 8px,
+          rgba(30, 41, 59, 0.82) 16px
+        );
+      color: #fca5a5;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    details.viz-dropdown {
+      margin-top: 2px;
+    }
+    details.viz-dropdown summary {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #e2e8f0;
+      padding: 8px 10px;
+    }
+    details.viz-dropdown summary::after {
+      content: "▾";
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    details.viz-dropdown[open] summary::after {
+      content: "▴";
+      color: #e2e8f0;
+    }
+    .viz-dropdown-body {
+      padding-top: 4px;
+    }
+    .viz-dropdown-body .check-row:first-child {
+      margin-top: 2px;
     }
     .prohibited-report-card {
       margin-top: 8px;
@@ -2838,7 +2943,7 @@
     <div class="studio-mode-bar" id="studioModeBar">
       <span class="studio-mode-label">Vista</span>
       <div class="studio-mode-switch" id="studioModeToggle" role="group" aria-label="Modo de vista del Studio">
-        <button type="button" class="studio-mode-btn" data-studio-mode="simple" aria-pressed="false">Simple</button>
+        <button type="button" class="studio-mode-btn" data-studio-mode="simple" aria-pressed="false">Básica</button>
         <button type="button" class="studio-mode-btn active" data-studio-mode="advanced" aria-pressed="true">Avanzado</button>
       </div>
     </div>
@@ -2973,8 +3078,8 @@
         <div class="legend-labels" id="simpleLegendLabels">
           <span>0% Nula</span>
           <span>35% Media</span>
-          <span>65% Alta</span>
-          <span>100% Óptima</span>
+          <span>70% Óptima</span>
+          <span>100%</span>
         </div>
       </div>
     </div>
@@ -3016,51 +3121,55 @@
     </div>
 
     <div class="section studio-advanced-only">
-      <label id="impTitle">Tendencia en las 4 comarcas (próximos 10 días)</label>
-      <div style="font-size:10.5px;color:#94a3b8;margin-bottom:5px">Compara las 4 comarcas · halos azules en el mapa</div>
-      <div id="improvingSectors" style="font-size:12px;color:#94a3b8">Analizando las 4 comarcas...</div>
+      <label id="impTitle">Zonas que más mejoran (próximos 10 días)</label>
+      <div id="impSubtitle" style="font-size:10.5px;color:#94a3b8;margin-bottom:5px">Top 5 en la comarca seleccionada · halos azules en el mapa</div>
+      <div id="improvingSectors" style="font-size:12px;color:#94a3b8">Analizando comarca...</div>
     </div>
 
     <div class="section" id="topSectorsSection">
       <label id="topSectorsTitle">Mejores sectores hoy (zona seleccionada)</label>
-      <div id="topSectorsSubtitle" style="font-size:10.5px;color:#94a3b8;margin-bottom:5px">Ranking para hoy en cuadrículas legales de 500 m</div>
+      <div id="topSectorsSubtitle" style="font-size:10.5px;color:#94a3b8;margin-bottom:5px">Top 5 hoy en cuadrículas legales de 500 m</div>
       <div id="topSectors">Cargando...</div>
     </div>
 
     <div class="section studio-advanced-only">
-      <label>Opciones de visualización</label>
-      <label class="check-row">
-        <input type="checkbox" id="focusZonesOnly" checked />
-        Mostrar solo las 4 comarcas (máxima fluidez)
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="showZones" checked />
-        Mostrar límites de zonas (activa y futuras)
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="showCotos" checked />
-        Delimitar cotos y reservas (línea discontinua y etiquetas)
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="showContours" checked />
-        Mostrar cotas y curvas de nivel (cada 100 m)
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="showLandmarks" checked />
-        Mostrar referencias geográficas y puertos
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="showImproving" checked />
-        Señalar sectores en mejora (+10d) en el mapa
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="showFindings" checked />
-        Mostrar mis chinchetas guardadas
-      </label>
-      <label class="check-row">
-        <input type="checkbox" id="hideProhibited" checked />
-        Ocultar Parque Nacional (prohibido recolectar)
-      </label>
+      <details class="tech-details viz-dropdown" id="vizOptionsDropdown">
+        <summary>Opciones de visualización</summary>
+        <div class="tech-body viz-dropdown-body">
+          <label class="check-row">
+            <input type="checkbox" id="focusZonesOnly" checked />
+            Mostrar solo las 4 comarcas (máxima fluidez)
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="showZones" checked />
+            Mostrar límites de zonas (activa y futuras)
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="showCotos" checked />
+            Delimitar cotos y reservas (línea discontinua y etiquetas)
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="showContours" checked />
+            Mostrar cotas y curvas de nivel (cada 100 m)
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="showLandmarks" checked />
+            Mostrar referencias geográficas y puertos
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="showImproving" checked />
+            Señalar sectores en mejora (+10d) en el mapa
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="showFindings" checked />
+            Mostrar mis chinchetas guardadas
+          </label>
+          <label class="check-row">
+            <input type="checkbox" id="hideProhibited" checked />
+            Ocultar Parque Nacional (prohibido recolectar)
+          </label>
+        </div>
+      </details>
     </div>
 
     <div class="section" style="display:flex;flex-wrap:wrap;gap:8px 14px;font-size:11px;color:#94a3b8;padding-top:10px">
@@ -3450,6 +3559,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=54"></script>
+  <script src="/static/app.js?v=55"></script>
 </body>
 </html>

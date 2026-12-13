@@ -373,6 +373,9 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     assert b"Volver al mapa 3D" not in body_c
     assert b"lg-historical" in body_c
     assert b"cal-legend-box" in body_c
+    assert b"Probabilidad:" not in body_c
+    assert b"Calendario \xc3\xb3ptimo" not in body_c
+    assert b'id="calNote"' not in body_c
     assert b"cuentaVisionUploadBtn" in body_c
     assert b"cuentaVisionProgress" in body_c
     assert b"permitDocPickBtn" in body_c
@@ -408,7 +411,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=54" in body_s
+        assert b"app.js?v=55" in body_s
         assert b'data-preset="all_row"' not in body_s
         assert b"simpleLegendBar" in body_s
         assert b"auditValidationError" in body_s
@@ -417,6 +420,11 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"view3dModeBar" in body_s
         assert b"map-gps-btn" in body_s
         assert b"prohibited-score-dim" in body_s
+        assert b"prohibited-score-pixel" in body_s
+        assert b"fc-prohibited-blank" in body_s
+        assert b'id="vizOptionsDropdown"' in body_s
+        assert b">B\xc3\xa1sica</button>" in body_s
+        assert b">Simple</button>" not in body_s
         assert b"/contacto" in body_s
         assert b"/manifest.webmanifest" in body_s
         assert b"apple-touch-icon-180.png" in body_s
@@ -435,6 +443,9 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     assert b"permit-verified" in r_appjs.data
     assert b"pinWeightKg" in r_appjs.data
     assert b"cotos-prohibited-fill" in r_appjs.data
+    assert b"prohibited-score-pixel" in r_appjs.data
+    assert b"fc-prohibited-blank" in r_appjs.data
+    assert b"#${idx + 1}" not in r_appjs.data
     assert b"Pe\xc3\xb1alara" not in r_appjs.data
     assert b"Madrid Centro" not in r_appjs.data
 
@@ -525,13 +536,44 @@ def test_contact_page_readonly_email_historical_calendar_and_images(tmp_path):
     assert u_after["name"] == "Laura M."
     assert u_after["email"] == "laura.montes@gmail.com"
 
-    # 3) Calendar marks days > +10d with is_historical = True
+    # 3) Calendar marks days > +10d with is_historical = True & uses >=70% threshold for optimo
+    from boletus_madrid.api.server import _calendar_rating
+    assert _calendar_rating(69.9) == "favorable"
+    assert _calendar_rating(70.0) == "optimo"
+    assert _calendar_rating(34.9) == "bajo"
+
     r_cal = client.get("/api/account/calendar?zone=guadarrama_lozoya&species=edulis&year=2027&month=10")
     assert r_cal.status_code == 200
     cal_data = r_cal.get_json()
     assert len(cal_data["days"]) == 31
     assert all(d["is_historical"] is True for d in cal_data["days"])
+    for d in cal_data["days"]:
+        if d["suitability_pct"] >= 70.0:
+            assert d["rating"] == "optimo"
+        elif d["suitability_pct"] >= 35.0:
+            assert d["rating"] == "favorable"
+        else:
+            assert d["rating"] == "bajo"
     assert "serie hist" in cal_data["recommendation"].lower() or "hist" in cal_data["recommendation"].lower()
+
+    # 3b) Top 5 summary sectors & Top 5 per-comarca improving sectors
+    r_sum = client.get("/api/summary?zone=guadarrama_lozoya&species=edulis&date=2026-10-18&scenario=autumn_bloom")
+    assert r_sum.status_code == 200
+    assert len(r_sum.get_json()["top_sectors"]) <= 5
+
+    r_imp = client.get("/api/improving_sectors?zone=guadarrama_lozoya&species=edulis&date=2026-10-18&scenario=autumn_bloom&days=10&top_n=5")
+    assert r_imp.status_code == 200
+    imp_data = r_imp.get_json()
+    assert len(imp_data["sectors"]) <= 5
+
+    # 3c) Forecast hides point_suitability_pct on prohibited point (Parque Nacional)
+    r_fc_prohib = client.get(
+        "/api/forecast?zone=guadarrama_lozoya&species=edulis&date=2026-10-18&scenario=autumn_bloom&days=5&lon=-3.915&lat=40.845"
+    )
+    assert r_fc_prohib.status_code == 200
+    fc_p = r_fc_prohib.get_json()
+    if fc_p.get("point_prohibited"):
+        assert all("point_suitability_pct" not in d for d in fc_p["days"])
 
     # 4) Vision upload persists image into account gallery + serves file + supports delete
     buf = io.BytesIO()

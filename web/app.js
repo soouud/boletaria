@@ -10,6 +10,8 @@ let overlayRev = 0;
 let forecastReqSeq = 0;
 let summaryReqSeq = 0;
 let inspectReqSeq = 0;
+let improvingReqSeq = 0;
+let selectedPointProhibited = false;
 const DEFAULT_SPECIES_INFO = {
   edulis: {
     scientific_name: "Boletus edulis",
@@ -841,6 +843,9 @@ function syncActiveZone(zoneId, opts = {}) {
   if (changed && opts.refreshSummary !== false) {
     refreshSummary();
   }
+  if (changed && opts.refreshImproving !== false) {
+    refreshImprovingSectors();
+  }
   if (changed && opts.showToast) {
     const label = opts.zoneName || (zoneSel && zoneSel.options[zoneSel.selectedIndex]?.text) || zoneId;
     showNotice(`Zona activa cambiada a ${label}`, true);
@@ -1111,23 +1116,28 @@ function formatShortEsDate(isoStr) {
 }
 
 async function refreshImprovingSectors() {
+  const reqId = ++improvingReqSeq;
   const st = getState();
   const anchorDate = forecastBaseDate || st.date;
   const qs = new URLSearchParams({
+    zone: st.zone,
     species: st.species,
     date: anchorDate,
     scenario: st.scenario,
     live: st.live,
     days: "10",
+    top_n: "5",
   });
   try {
     const resp = await fetch(`/api/improving_sectors?${qs.toString()}`);
     const data = await resp.json();
+    if (reqId !== improvingReqSeq) return;
     if (data.error) return;
 
     const titleEl = document.getElementById("impTitle");
+    const subEl = document.getElementById("impSubtitle");
     const box = document.getElementById("improvingSectors");
-    const sectors = data.sectors || [];
+    const sectors = (data.sectors || []).slice(0, 5);
 
     const startD = new Date(`${anchorDate}T12:00:00`);
     const endD = new Date(startD.getTime() + 10 * 86400000);
@@ -1139,6 +1149,9 @@ async function refreshImprovingSectors() {
         data.mode === "improving"
           ? `Zonas que más mejoran (${rangeTxt})`
           : `Mayor potencial previsto (${rangeTxt})`;
+    }
+    if (subEl) {
+      subEl.textContent = "Top 5 en la comarca seleccionada · halos azules en el mapa";
     }
 
     // Update map GeoJSON circles
@@ -1155,12 +1168,12 @@ async function refreshImprovingSectors() {
     }
 
     if (sectors.length === 0) {
-      box.innerHTML = "<div style='font-size:11.5px;color:#94a3b8'>Sin zonas con potencial previsto en los próximos 10 días bajo estas condiciones.</div>";
+      box.innerHTML = "<div style='font-size:11.5px;color:#94a3b8'>Sin zonas con potencial previsto en los próximos 10 días en esta comarca.</div>";
       return;
     }
 
     box.innerHTML = "";
-    sectors.slice(0, 5).forEach((sec) => {
+    sectors.forEach((sec, idx) => {
       const btn = document.createElement("button");
       btn.className = "imp-btn";
       const peakDateTxt = formatShortEsDate(sec.peak_date);
@@ -1169,12 +1182,12 @@ async function refreshImprovingSectors() {
           ? `+${sec.delta_pct} pts (${peakDateTxt})`
           : `Mejor: ${peakDateTxt}`;
       btn.innerHTML = `
-        <span><strong>${sec.short_name}</strong> · ${sec.elev_m} m<br/><span style="color:#94a3b8">Hoy ${sec.today_pct}% → Pico ${sec.future_peak_pct}%</span></span>
+        <span><strong>${idx + 1}. ${sec.elev_m} m</strong> <span style="color:#94a3b8">(${sec.lat.toFixed(3)}, ${sec.lon.toFixed(3)})</span><br/><span style="color:#94a3b8">Hoy ${sec.today_pct}% → Pico ${sec.future_peak_pct}%</span></span>
         <span class="imp-delta">${badge}</span>
       `;
       btn.onclick = () => {
         if (sec.zone_id) {
-          syncActiveZone(sec.zone_id, { refreshSummary: true });
+          syncActiveZone(sec.zone_id, { refreshSummary: true, refreshImproving: false });
         }
         map.flyTo({ center: [sec.lon, sec.lat], zoom: 13.0, pitch: is3D ? 60 : 0, duration: 1200 });
         inspectCoords(sec.lon, sec.lat);
@@ -1188,6 +1201,10 @@ async function refreshImprovingSectors() {
 
 function updateForecastDayUI(off) {
   const labelEl = document.getElementById("fcDayLabel");
+  if (selectedPointProhibited || (lastForecast && lastForecast.point_prohibited)) {
+    if (labelEl) labelEl.textContent = "No disponible (zona prohibida)";
+    return;
+  }
   const isTodayAnchor = (forecastBaseDate || getTodayIso()) === getTodayIso();
   const d = lastForecast && lastForecast.days && lastForecast.days[off];
   if (labelEl) {
@@ -1263,7 +1280,23 @@ async function refreshForecast() {
 
     const days = data.days;
     const fcSlider = document.getElementById("fcOffset");
+    if (selectedPointProhibited || data.point_prohibited) {
+      const titleEl = document.getElementById("fcTitle");
+      if (titleEl) titleEl.textContent = "Proyección +10 días (zona prohibida)";
+      const trendEl = document.getElementById("fcTrend");
+      if (trendEl) trendEl.textContent = "Sin predicción disponible";
+      const peakEl = document.getElementById("fcPeak");
+      if (peakEl) peakEl.textContent = "Recolección prohibida en este punto";
+      const chartEl = document.getElementById("fcChart");
+      if (chartEl) {
+        chartEl.innerHTML = `<div class="fc-prohibited-blank"><span>🚫 Zona prohibida · Sin datos de predicción</span></div>`;
+      }
+      if (fcSlider) fcSlider.disabled = true;
+      updateForecastDayUI(0);
+      return;
+    }
     if (fcSlider) {
+      fcSlider.disabled = false;
       fcSlider.max = String(Math.max(0, days.length - 1));
       if (parseInt(fcSlider.value, 10) >= days.length) {
         fcSlider.value = "0";
@@ -1388,8 +1421,8 @@ function updateTopSectorsHeading(targetDateIso) {
   }
   if (subEl) {
     subEl.textContent = isToday
-      ? "Ranking para hoy en cuadrículas legales de 500 m"
-      : `Ranking previsto para el ${dateLbl} en cuadrículas legales de 500 m`;
+      ? "Top 5 hoy en cuadrículas legales de 500 m"
+      : `Top 5 previsto para el ${dateLbl} en cuadrículas legales de 500 m`;
   }
 }
 
@@ -1458,11 +1491,11 @@ async function refreshSummary() {
     return;
   }
   secDiv.innerHTML = "";
-  data.top_sectors.forEach((sec, idx) => {
+  data.top_sectors.slice(0, 5).forEach((sec, idx) => {
     const btn = document.createElement("button");
     btn.className = "sector-btn";
     const pct = sec.point_suitability_pct !== undefined ? sec.point_suitability_pct : sec.mean_suitability_pct;
-    btn.innerHTML = `<span>#${idx + 1} · ${sec.elev_m} m (${sec.lat.toFixed(3)}, ${sec.lon.toFixed(3)})</span><strong>${pct}%</strong>`;
+    btn.innerHTML = `<span>${idx + 1}. ${sec.elev_m} m (${sec.lat.toFixed(3)}, ${sec.lon.toFixed(3)})</span><strong>${pct}%</strong>`;
     btn.onclick = () => {
       map.flyTo({ center: [sec.lon, sec.lat], zoom: 13.5, pitch: is3D ? 62 : 0 });
       inspectCoords(sec.lon, sec.lat);
@@ -1499,6 +1532,7 @@ async function inspectCoords(lon, lat, opts = {}) {
 
   if (!d.in_bounds) {
     selectedCoords = null;
+    selectedPointProhibited = false;
     refreshForecast();
     body.innerHTML = `
       <div class="out-box">
@@ -1534,7 +1568,7 @@ async function inspectCoords(lon, lat, opts = {}) {
           <span class="factor-name">${k}<span class="info-tip" data-tip="${tip}" aria-label="${tip}">?</span></span>
           <span>${val}%</span>
         </div>
-        <div class="bar-wrap"><div class="bar-fill" style="width:${val}%;background:${val < 35 ? '#ef4444' : val < 65 ? '#f59e0b' : '#10b981'}"></div></div>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${val}%;background:${val < 35 ? '#ef4444' : val < 70 ? '#f59e0b' : '#10b981'}"></div></div>
       </div>`;
     })
     .join("");
@@ -1641,7 +1675,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     simpleCardClass += " level-ban";
     simpleHeadline = "Recolección prohibida en este punto";
     simpleAdvice = "Este enclave pertenece a una zona protegida. Elige uno de los mejores sectores legales del panel izquierdo.";
-  } else if (pctVal >= 65) {
+  } else if (pctVal >= 70) {
     simpleHeadline = "Muy buenas condiciones para salir";
     simpleAdvice = "El bosque y la humedad reciente acompañan la brotación. Comprueba el permiso de coto antes de acercarte.";
   } else if (pctVal >= 35) {
@@ -1662,6 +1696,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   `;
 
   const isProhibitedZone = d.legal.zone_id === 0;
+  selectedPointProhibited = isProhibitedZone;
   let prohibitedReportHtml = "";
   if (isProhibitedZone) {
     const contactParams = new URLSearchParams({
@@ -1678,16 +1713,27 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     prohibitedReportHtml = `
       <div class="prohibited-report-card">
         <strong>Zona marcada como prohibida</strong>
-        <div style="margin-top:3px">El porcentaje aparece atenuado porque la recolección no está permitida aquí. ¿Crees que este límite o coto está mal catalogado?</div>
+        <div style="margin-top:3px">El porcentaje y la gráfica de previsión permanecen ocultos porque la recolección está prohibida aquí. ¿Crees que este límite o coto está mal catalogado?</div>
         <a class="prohibited-report-link" href="/contacto?${contactParams.toString()}" target="_blank" rel="noopener">Notificar error / Contáctanos &rarr;</a>
       </div>
     `;
   }
 
+  const mainScoreHtml = isProhibitedZone
+    ? `<div class="prohibited-score-dim prohibited-score-wrap" aria-label="Porcentaje oculto en zona prohibida"><span class="prohibited-score-pixel" title="Oculto en zona prohibida"><span class="prohibited-pixel-noise" aria-hidden="true">••%</span></span> <span style="font-size:12px;font-weight:600;color:#fca5a5">prohibido recolectar</span></div>`
+    : `<div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px">${d.scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${scoreSubtitle}</span></div>`;
+
+  const staticHabScoreTxt = isProhibitedZone
+    ? `<span class="prohibited-inline-pixel" aria-label="Oculto">••%</span>`
+    : `<strong>${d.scores.static_habitat_pct}%</strong>`;
+  const dynamicFruScoreTxt = isProhibitedZone
+    ? `<span class="prohibited-inline-pixel" aria-label="Oculto">••%</span>`
+    : `<strong>${d.scores.dynamic_fruiting_pct}%</strong>`;
+
   body.innerHTML = `
     <div style="font-size:12px;color:#94a3b8">${d.species_name} · ${d.lat}, ${d.lon}</div>
-    <div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px" class="${isProhibitedZone ? 'prohibited-score-dim' : ''}">${d.scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${isProhibitedZone ? 'prohibido recolectar' : scoreSubtitle}</span></div>
-    ${boostHtml}
+    ${mainScoreHtml}
+    ${isProhibitedZone ? "" : boostHtml}
     ${simpleRecHtml}
     <div class="pin-weight-row">
       <label for="pinWeightKg">Peso recogido (opcional)</label>
@@ -1702,13 +1748,13 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     <div class="legend-labels studio-advanced-only" style="margin-bottom:8px">
       <span>0% Nula</span>
       <span>35% Media</span>
-      <span>65% Alta</span>
-      <span>100% Óptima</span>
+      <span>70% Óptima</span>
+      <span>100%</span>
     </div>
     <div class="factor-row studio-advanced-only" style="margin-top:2px;font-size:12px;line-height:1.6">
-      <span class="factor-name">Hábitat estático<span class="info-tip" data-tip="${habTip}" aria-label="${habTip}">?</span>: <strong>${d.scores.static_habitat_pct}%</strong></span>
+      <span class="factor-name">Hábitat estático<span class="info-tip" data-tip="${habTip}" aria-label="${habTip}">?</span>: ${staticHabScoreTxt}</span>
       <br/>
-      <span class="factor-name">Fructificación dinámica<span class="info-tip" data-tip="${fruTip}" aria-label="${fruTip}">?</span>: <strong>${d.scores.dynamic_fruiting_pct}%</strong></span>
+      <span class="factor-name">Fructificación dinámica<span class="info-tip" data-tip="${fruTip}" aria-label="${fruTip}">?</span>: ${dynamicFruScoreTxt}</span>
     </div>
     <div class="limit-box studio-advanced-only">
       <strong>Factor limitante principal: ${limName}</strong>
@@ -1748,8 +1794,8 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       <strong>Desglose de Factores</strong>
       <div class="factor-legend">
         Cercanía al óptimo de la especie (100% = ideal):<br/>
-        <span class="dot" style="background:#10b981"></span>65–100% Óptimo ·
-        <span class="dot" style="background:#f59e0b"></span>35–64% Límite ·
+        <span class="dot" style="background:#10b981"></span>70–100% Óptimo ·
+        <span class="dot" style="background:#f59e0b"></span>35–69% Límite ·
         <span class="dot" style="background:#ef4444"></span>0–34% Desfavorable
       </div>
       ${breakdownHtml}
@@ -3318,7 +3364,7 @@ function renderSectorButtonsHtml(sectors, recommendedSpot = null, mapActions = n
   if (!Array.isArray(sectors) || sectors.length === 0) return "";
   const btns = sectors.slice(0, 3).map((s, idx) => (
     `<button type="button" class="rec-sector-go" data-zone="${escapeRecHtml(s.zone_id || "")}" data-lon="${s.lon}" data-lat="${s.lat}">` +
-    `Ir a Sector #${idx + 1} (${Math.round(Number(s.elev_m) || 0)} m · ${Number(s.point_suitability_pct || s.mean_suitability_pct || 0).toFixed(0)}%)` +
+    `Ir a Sector ${idx + 1} (${Math.round(Number(s.elev_m) || 0)} m · ${Number(s.point_suitability_pct || s.mean_suitability_pct || 0).toFixed(0)}%)` +
     `</button>`
   )).join("");
   return `<div class="rec-sector-btns">${btns}</div>`;
