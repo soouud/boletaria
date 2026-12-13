@@ -378,8 +378,11 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     assert b'id="calNote"' not in body_c
     assert b"cuentaVisionUploadBtn" in body_c
     assert b"cuentaVisionProgress" in body_c
+    assert b"closeImageDetailFootBtn" in body_c
     assert b"permitDocPickBtn" in body_c
     assert b"Dataset de mejora" not in body_c
+    for emo in (b"\xf0\x9f\x93\xb7", b"\xf0\x9f\x93\x8e", b"\xf0\x9f\x93\x84", b"\xf0\x9f\x9a\xab"):
+        assert emo not in body_c
     assert b"readonly-email-box" in body_c
     assert b"imageDetailModal" in body_c
     assert b"/contacto" in body_c
@@ -411,7 +414,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=55" in body_s
+        assert b"app.js?v=56" in body_s
         assert b'data-preset="all_row"' not in body_s
         assert b"simpleLegendBar" in body_s
         assert b"auditValidationError" in body_s
@@ -445,6 +448,9 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     assert b"cotos-prohibited-fill" in r_appjs.data
     assert b"prohibited-score-pixel" in r_appjs.data
     assert b"fc-prohibited-blank" in r_appjs.data
+    assert b"${isProhibitedZone ? \"\" : `" in r_appjs.data
+    for emo in (b"\xf0\x9f\x9a\xab", b"\xf0\x9f\x93\x84", b"\xe2\x9a\xa0"):
+        assert emo not in r_appjs.data
     assert b"#${idx + 1}" not in r_appjs.data
     assert b"Pe\xc3\xb1alara" not in r_appjs.data
     assert b"Madrid Centro" not in r_appjs.data

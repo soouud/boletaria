@@ -897,7 +897,7 @@ class RecolectorService:
 
         if "edibility_guardrail" in guardrails:
             prefix_parts.append(
-                "⚠️ **Seguridad alimentaria:** Por normativa y precaución micológica, Recolector+ "
+                "**Seguridad alimentaria:** Por normativa y precaución micológica, Recolector+ "
                 "**nunca puede certificar ni confirmar que una seta sea comestible o segura para el consumo humano** "
                 "a partir de texto o fotografías. Ante la mínima duda, descarta el ejemplar o acude a un micólogo "
                 "acreditado / asociación micológica para determinación presencial."
@@ -915,7 +915,7 @@ class RecolectorService:
         if pt and pt.get("in_bounds") and pt.get("legal", {}).get("zone_id") == 0:
             guardrails.append("prohibited_zone")
             prefix_parts.append(
-                f"🚫 **Zona prohibida:** El punto marcado cae en **{pt['legal']['label']}**, "
+                f"**Zona prohibida:** El punto marcado cae en **{pt['legal']['label']}**, "
                 "donde la recolección está estrictamente prohibida."
             )
 
@@ -963,8 +963,7 @@ class RecolectorService:
                 pa = top.get("permit_access") if isinstance(top.get("permit_access"), dict) else None
                 permit_line = ""
                 if pa:
-                    icon = "✅" if pa.get("can_access") else "⚠️"
-                    permit_line = f"{icon} **Permiso y acceso:** {pa.get('detail_es', pa.get('label_es', ''))}"
+                    permit_line = f"**Permiso y acceso:** {pa.get('detail_es', pa.get('label_es', ''))}"
                 lines = [
                     f"**Mejor ubicación recomendada** ({ctx['date']} · *{ctx['species_name']}*)",
                     f"Según las condiciones actuales en **Boletáculo®**, el punto legal más prometedor se encuentra en "
@@ -1009,8 +1008,7 @@ class RecolectorService:
                     )
                 if isinstance(sectors[0].get("permit_access"), dict):
                     pa0 = sectors[0]["permit_access"]
-                    icon = "✅" if pa0.get("can_access") else "⚠️"
-                    lines.append(f"{icon} **Verificación de permisos (Sector #1):** {pa0.get('detail_es', '')}")
+                    lines.append(f"**Verificación de permisos (Sector 1):** {pa0.get('detail_es', '')}")
                 lines.append("Prioriza vaguadas umbrías, llega temprano para evitar presión recolectora y lleva tu permiso del coto.")
                 body = "\n".join(lines)
             else:
@@ -1029,13 +1027,11 @@ class RecolectorService:
             lines = [f"**Guía de permisos y normativa — {ctx['zone_name']} ({ctx['date']})**"]
             if pt and pt.get("in_bounds") and isinstance(pt.get("permit_access"), dict):
                 pa_pt = pt["permit_access"]
-                icon = "✅" if pa_pt.get("can_access") else "⚠️"
-                lines.append(f"- {icon} **Acceso en el punto marcado:** {pa_pt.get('detail_es', '')}")
+                lines.append(f"- **Acceso en el punto marcado:** {pa_pt.get('detail_es', '')}")
             elif sectors and isinstance(sectors[0].get("permit_access"), dict):
                 pa_s0 = sectors[0]["permit_access"]
-                icon = "✅" if pa_s0.get("can_access") else "⚠️"
                 lines.append(
-                    f"- {icon} **Acceso en el sector líder ({sectors[0]['elev_m']:.0f} m · {sectors[0]['point_suitability_pct']:.1f}%):** "
+                    f"- **Acceso en el sector líder ({sectors[0]['elev_m']:.0f} m · {sectors[0]['point_suitability_pct']:.1f}%):** "
                     f"{pa_s0.get('detail_es', '')}"
                 )
             if permits:
@@ -1210,7 +1206,7 @@ class RecolectorService:
             if llm_reply:
                 if "edibility_guardrail" in guardrails and "micólogo" not in llm_reply.lower():
                     llm_reply = (
-                        "⚠️ Recolector+ no puede certificar comestibilidad para consumo humano; "
+                        "Aviso: Recolector+ no puede certificar comestibilidad para consumo humano; "
                         "requiere verificación presencial por un micólogo acreditado.\n\n" + llm_reply
                     )
                 reply_text = llm_reply
@@ -1239,7 +1235,7 @@ class RecolectorService:
             if has_doc_phrase and "adjuntar" not in reply_text.lower() and "/cuenta" not in reply_text.lower():
                 reply_text = (
                     reply_text
-                    + "\n\n📄 **¿Ya tienes tu documento o licencia del coto?** Puedes adjuntar directamente el PDF o foto "
+                    + "\n\n**¿Ya tienes tu documento o licencia del coto?** Puedes adjuntar directamente el PDF o foto "
                     "usando el botón inferior para guardarlo en **Permisos y Códigos QR** (y prepararlo para futuro autorellenado por OCR)."
                 )
 

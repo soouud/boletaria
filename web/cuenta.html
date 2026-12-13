@@ -843,6 +843,11 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .vision-upload-bar.drag-over {
+      border-color: var(--moss);
+      background: #F1F6F2;
     }
     .vision-upload-top {
       display: flex;
@@ -1040,34 +1045,53 @@
     .vision-modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 90;
+      z-index: 9999;
       background: rgba(25, 25, 24, 0.62);
       backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: 16px;
     }
     .vision-modal-backdrop.open { display: flex; }
     .vision-modal {
       width: 100%;
       max-width: 780px;
-      max-height: 90vh;
-      overflow-y: auto;
+      max-height: calc(100dvh - 32px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       background: var(--bg);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 22px 24px;
+      padding: 0;
       box-shadow: 0 28px 64px rgba(0, 0, 0, 0.34);
     }
     .vision-modal-head {
+      flex-shrink: 0;
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
       gap: 12px;
-      padding-bottom: 12px;
+      padding: 16px 22px 12px;
       border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
+    }
+    .vision-modal-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 16px 22px;
+    }
+    .vision-modal-foot {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 22px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
     }
     .vision-modal-head h3 {
       margin: 0;
@@ -1096,7 +1120,7 @@
     }
     .vision-modal-photo {
       width: 100%;
-      max-height: 360px;
+      max-height: 260px;
       object-fit: cover;
       border-radius: 12px;
       border: 1px solid var(--border);
@@ -1567,7 +1591,7 @@
               </div>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
                 <input type="file" id="permitDocFile" accept="application/pdf,image/*" hidden />
-                <button type="button" class="btn-secondary" id="permitDocPickBtn">📎 Adjuntar documento (PDF / foto)</button>
+                <button type="button" class="btn-secondary" id="permitDocPickBtn">Adjuntar documento (PDF / foto)</button>
                 <button type="button" class="pin-del-btn" id="permitDocClearBtn" hidden>Quitar</button>
               </div>
             </div>
@@ -1639,11 +1663,11 @@
         <div class="vision-upload-top">
           <div class="vision-upload-copy">
             <strong>Analizar nueva fotografía con Boletáculo Vision</strong>
-            <span>Sube una foto desde tu dispositivo para obtener el Top-3 de especies y su % de fiabilidad orientativo.</span>
+            <span>Selecciona una foto, arrástrala sobre este recuadro o pégala desde el portapapeles para obtener el Top-3 de especies y su % de fiabilidad orientativo.</span>
           </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <input type="file" id="cuentaVisionInput" accept="image/*" capture="environment" hidden />
-            <button type="button" class="btn-moss" id="cuentaVisionUploadBtn">📷 Analizar imagen</button>
+            <input type="file" id="cuentaVisionInput" accept="image/*" hidden />
+            <button type="button" class="btn-moss" id="cuentaVisionUploadBtn">Analizar imagen</button>
             <a class="btn-secondary" href="/recolector" target="_blank" rel="noopener">Abrir en Recolector+ &#8599;</a>
           </div>
         </div>
@@ -1673,19 +1697,24 @@
           </div>
           <button type="button" class="vision-modal-close" id="closeImageDetailBtn" aria-label="Cerrar detalle">&times;</button>
         </div>
-        <div class="vision-modal-grid">
-          <div>
-            <img id="imageDetailPhoto" class="vision-modal-photo" src="" alt="Fotografía analizada" />
-            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-              <span class="meta-pill" id="imageDetailDate">—</span>
-              <button type="button" class="pin-del-btn" id="imageDetailDeleteBtn">Eliminar imagen</button>
+        <div class="vision-modal-body">
+          <div class="vision-modal-grid">
+            <div>
+              <img id="imageDetailPhoto" class="vision-modal-photo" src="" alt="Fotografía analizada" />
+              <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                <span class="meta-pill" id="imageDetailDate">—</span>
+              </div>
+            </div>
+            <div>
+              <strong style="font-size:13px;display:block;margin-bottom:4px">Top-3 predicciones devueltas</strong>
+              <div class="vision-top3-list" id="imageDetailTop3"></div>
+              <div class="vision-model-box" id="imageDetailModelBox"></div>
             </div>
           </div>
-          <div>
-            <strong style="font-size:13px;display:block;margin-bottom:4px">Top-3 predicciones devueltas</strong>
-            <div class="vision-top3-list" id="imageDetailTop3"></div>
-            <div class="vision-model-box" id="imageDetailModelBox"></div>
-          </div>
+        </div>
+        <div class="vision-modal-foot">
+          <button type="button" class="pin-del-btn" id="imageDetailDeleteBtn">Eliminar imagen</button>
+          <button type="button" class="btn-moss" id="closeImageDetailFootBtn">Cerrar</button>
         </div>
       </div>
     </div>
@@ -1697,11 +1726,11 @@
         <h2>Recolector+</h2>
         <p class="ed-card-sub">El compañero de campo de Boletaria. Estas son las funciones que estamos construyendo para llevar Boletáculo® al monte.</p>
         <div class="rec-grid">
-          <div class="rec-card"><span class="rec-icon" aria-hidden="true">🧭</span><h3>Copiloto IA de campo</h3><p>Te orienta sobre el terreno con la idoneidad de cada ladera y el momento óptimo de tu salida.</p></div>
-          <div class="rec-card"><span class="rec-icon" aria-hidden="true">📷</span><h3>Identificación visual con IA</h3><p>Reconocimiento por foto con 100 % de descarte de especies tóxicas en nuestras pruebas de validación.</p></div>
-          <div class="rec-card"><span class="rec-icon" aria-hidden="true">🗺️</span><h3>Cartografía offline</h3><p>Descarga tu comarca y consulta mapas y capas sin cobertura móvil.</p></div>
-          <div class="rec-card"><span class="rec-icon" aria-hidden="true">🧺</span><h3>Modo recuerdo sintético</h3><p>Reconstruye hallazgos pasados en tu Boletáculo® privado, filtrando recuerdos poco fiables.</p></div>
-          <div class="rec-card"><span class="rec-icon" aria-hidden="true">🌡️</span><h3>Alertas de choque térmico</h3><p>Aviso cuando la combinación de lluvia y bajada de temperatura dispara la fructificación en tu comarca.</p></div>
+          <div class="rec-card"><h3>Copiloto IA de campo</h3><p>Te orienta sobre el terreno con la idoneidad de cada ladera y el momento óptimo de tu salida.</p></div>
+          <div class="rec-card"><h3>Identificación visual con IA</h3><p>Reconocimiento por foto con 100 % de descarte de especies tóxicas en nuestras pruebas de validación.</p></div>
+          <div class="rec-card"><h3>Cartografía offline</h3><p>Descarga tu comarca y consulta mapas y capas sin cobertura móvil.</p></div>
+          <div class="rec-card"><h3>Modo recuerdo sintético</h3><p>Reconstruye hallazgos pasados en tu Boletáculo® privado, filtrando recuerdos poco fiables.</p></div>
+          <div class="rec-card"><h3>Alertas de choque térmico</h3><p>Aviso cuando la combinación de lluvia y bajada de temperatura dispara la fructificación en tu comarca.</p></div>
         </div>
         <div class="form-actions">
           <a class="btn-moss" href="/recolector" target="_blank" rel="noopener">Abrir piloto de Recolector+ &#8599;</a>
@@ -2076,7 +2105,7 @@
           const isPdf = String(p.document_mime || "").toLowerCase() === "application/pdf";
           const docBlock = hasDoc
             ? '<div class="permit-doc-box">' +
-                '<div><strong>' + (isPdf ? "📄 Documento PDF adjunto" : "🖼️ Licencia adjunta") + '</strong> · <span style="font-size:11.5px">Listo para futuro OCR</span></div>' +
+                '<div><strong>' + (isPdf ? "Documento PDF adjunto" : "Licencia adjunta") + '</strong> · <span style="font-size:11.5px">Listo para futuro OCR</span></div>' +
                 '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
                   '<button type="button" class="btn-secondary" style="padding:5px 11px;font-size:12px" data-toggle-doc-preview="' + esc(p.id) + '">Vista previa</button>' +
                   '<a class="btn-secondary" style="padding:5px 11px;font-size:12px" href="' + esc(p.document_url) + '" target="_blank" rel="noopener">Abrir ' + (isPdf ? "PDF" : "documento") + ' &#8599;</a>' +
@@ -2089,7 +2118,7 @@
               '</div>'
             : "";
           const attachExistingBtn = !p.is_demo
-            ? '<button type="button" class="btn-secondary" style="padding:5px 11px;font-size:12px" data-attach-permit="' + esc(p.id) + '">' + (hasDoc ? "Cambiar PDF" : "📎 Adjuntar PDF") + '</button>'
+            ? '<button type="button" class="btn-secondary" style="padding:5px 11px;font-size:12px" data-attach-permit="' + esc(p.id) + '">' + (hasDoc ? "Cambiar PDF" : "Adjuntar PDF") + '</button>'
             : "";
           return '<article class="permit-card" data-permit-id="' + esc(p.id) + '">' +
             "<div>" +
@@ -2159,7 +2188,7 @@
         const f = inp && inp.files && inp.files[0];
         if (f) {
           const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
-          if (statusEl) statusEl.innerHTML = '<strong>✓ ' + (isPdf ? "Documento PDF adjunto listo para guardar" : "Imagen de licencia lista para guardar") + '</strong> · Puedes completar los campos ahora o guardarlo directamente (preparado para futuro OCR).';
+          if (statusEl) statusEl.innerHTML = '<strong>' + (isPdf ? "Documento PDF adjunto listo para guardar" : "Imagen de licencia lista para guardar") + '</strong> · Puedes completar los campos ahora o guardarlo directamente (preparado para futuro OCR).';
           if (clearBtn) clearBtn.hidden = false;
           if (cotoEl) cotoEl.required = false;
           if (codeEl) codeEl.required = false;
@@ -2293,7 +2322,7 @@
             const danger = Boolean(c.is_dangerous);
             return '<div class="vision-top3-item">' +
               '<div class="vision-top3-head">' +
-                '<span><strong>#' + (idx + 1) + '</strong> <em>' + esc(c.scientific_name || "Desconocida") + '</em>' +
+                '<span><strong>' + (idx + 1) + '.</strong> <em>' + esc(c.scientific_name || "Desconocida") + '</em>' +
                 (c.common_name ? ' <span style="color:var(--muted);font-size:12px">(' + esc(c.common_name) + ')</span>' : '') +
                 (danger ? ' <span class="permit-badge caducado" style="margin-left:4px">Precaución</span>' : '') +
                 '</span>' +
@@ -2449,7 +2478,7 @@
         const pill = document.getElementById("waitlistStatus");
         if (!btn || !pill) return;
         btn.classList.toggle("on", Boolean(on));
-        btn.textContent = on ? "✓ Estás en la lista · Salir" : "Apuntarme al acceso anticipado";
+        btn.textContent = on ? "En la lista · Salir" : "Apuntarme al acceso anticipado";
         pill.textContent = on ? "Acceso anticipado reservado" : "Aún no estás en la lista";
         pill.className = "meta-pill" + (on ? " active" : "");
       }
@@ -3019,6 +3048,46 @@
           ev.target.value = "";
         }
       });
+      const visionDropBar = document.getElementById("cuentaVisionUploadBar");
+      if (visionDropBar) {
+        ["dragenter", "dragover"].forEach((evtName) => {
+          visionDropBar.addEventListener(evtName, (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            visionDropBar.classList.add("drag-over");
+          });
+        });
+        ["dragleave", "drop"].forEach((evtName) => {
+          visionDropBar.addEventListener(evtName, (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            visionDropBar.classList.remove("drag-over");
+          });
+        });
+        visionDropBar.addEventListener("drop", (ev) => {
+          const dt = ev.dataTransfer;
+          const f = dt && dt.files && dt.files[0];
+          if (f && /^image\//i.test(f.type || "")) {
+            analyzeCuentaVisionPhoto(f);
+          } else if (f) {
+            toastIn("imagesToast", "Sube un archivo de imagen (JPG, PNG o WebP).", true);
+          }
+        });
+      }
+      document.addEventListener("paste", (ev) => {
+        if (activeTab !== "imagenes") return;
+        const items = ev.clipboardData && ev.clipboardData.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i++) {
+          if (/^image\//i.test(items[i].type || "")) {
+            const f = items[i].getAsFile();
+            if (f) {
+              analyzeCuentaVisionPhoto(f);
+              break;
+            }
+          }
+        }
+      });
       document.getElementById("harvestForm").addEventListener("submit", submitHarvest);
       document.getElementById("harvestKg").addEventListener("input", updateHarvestQuotaHint);
       document.getElementById("harvestPinPick").addEventListener("change", (ev) => {
@@ -3084,8 +3153,15 @@
       }
       document.getElementById("waitlistBtn").addEventListener("click", toggleWaitlist);
       document.getElementById("closeImageDetailBtn").addEventListener("click", closeImageDetailModal);
+      const closeImageDetailFootBtn = document.getElementById("closeImageDetailFootBtn");
+      if (closeImageDetailFootBtn) closeImageDetailFootBtn.addEventListener("click", closeImageDetailModal);
       document.getElementById("imageDetailModal").addEventListener("click", (ev) => {
         if (ev.target && ev.target.id === "imageDetailModal") closeImageDetailModal();
+      });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && document.getElementById("imageDetailModal").classList.contains("open")) {
+          closeImageDetailModal();
+        }
       });
       document.getElementById("imageDetailDeleteBtn").addEventListener("click", () => {
         if (currentDetailImageId) deleteVisionImage(currentDetailImageId);

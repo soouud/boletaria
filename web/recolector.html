@@ -837,7 +837,7 @@
       <div class="rec-thread" id="rpMessages" aria-live="polite"></div>
 
       <form class="rec-composer" id="rpChatForm">
-        <input type="file" id="rpPhotoInput" accept="image/*" capture="environment" hidden />
+        <input type="file" id="rpPhotoInput" accept="image/*" hidden />
         <div class="rec-composer-row">
           <button type="button" class="rec-photo-btn" id="rpPhotoBtn">Subir foto</button>
           <textarea rows="3" class="rec-input" id="rpChatInput" placeholder="Ej.: ¿Cuál es la mejor ubicación hoy según las condiciones actuales? (Enter para enviar · Shift+Enter para nueva línea)" autocomplete="off"></textarea>
@@ -1256,8 +1256,7 @@
         let permitBadge = "";
         if (pa && pa.label_es) {
           const pCls = pa.status === "prohibited" ? "danger" : (pa.can_access ? "ok" : "warn");
-          const pIcon = pa.status === "prohibited" ? "🚫" : (pa.can_access ? "✅" : "⚠️");
-          permitBadge = `<span class="rec-permit-pill ${pCls}" title="${esc(pa.detail_es || "")}">${pIcon} ${esc(pa.label_es)}</span>`;
+          permitBadge = `<span class="rec-permit-pill ${pCls}" title="${esc(pa.detail_es || "")}">${esc(pa.label_es)}</span>`;
         }
         return `
           <div class="rec-spot-card">
@@ -1392,7 +1391,7 @@
                   <span class="rec-spot-title">¿Tienes la licencia o documento del coto?</span>
                   <span class="rec-spot-meta">${esc(attachAction.note || "")}</span>
                 </div>
-                <a class="rec-spot-cta" href="${esc(attachAction.url)}" target="_blank" rel="noopener">📄 ${esc(attachAction.label || "Adjuntar documento")} &#8599;</a>
+                <a class="rec-spot-cta" href="${esc(attachAction.url)}" target="_blank" rel="noopener">${esc(attachAction.label || "Adjuntar documento")} &#8599;</a>
               </div>`
             : "";
           const html = `
@@ -1493,7 +1492,7 @@
             return `
               <div class="rec-vision-row">
                 <div class="rec-vision-label">
-                  <span><strong>${c.is_dangerous ? "⚠️ " : ""}<em>${esc(c.scientific_name)}</em></strong> · ${esc(c.common_name)}</span>
+                  <span><strong>${c.is_dangerous ? "Precaución · " : ""}<em>${esc(c.scientific_name)}</em></strong> · ${esc(c.common_name)}</span>
                   <strong>${pct.toFixed(1)}%</strong>
                 </div>
                 <div class="rec-vision-bar"><div class="rec-vision-bar-fill ${cls}" style="width:${pct}%"></div></div>

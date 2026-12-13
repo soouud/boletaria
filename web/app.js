@@ -1289,7 +1289,7 @@ async function refreshForecast() {
       if (peakEl) peakEl.textContent = "Recolección prohibida en este punto";
       const chartEl = document.getElementById("fcChart");
       if (chartEl) {
-        chartEl.innerHTML = `<div class="fc-prohibited-blank"><span>🚫 Zona prohibida · Sin datos de predicción</span></div>`;
+        chartEl.innerHTML = `<div class="fc-prohibited-blank"><span>Zona prohibida · Sin datos de predicción</span></div>`;
       }
       if (fcSlider) fcSlider.disabled = true;
       updateForecastDayUI(0);
@@ -1618,7 +1618,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       ? `${matchedPermit.valid_from || "—"} a ${matchedPermit.valid_to || "—"}`
       : "Vigente";
     const docLinkHtml = matchedPermit.has_document && matchedPermit.document_url
-      ? ` <a class="permit-btn" href="${matchedPermit.document_url}" target="_blank" rel="noopener" style="margin-top:6px;background:rgba(59,130,246,0.18);border-color:rgba(96,165,250,0.45);color:#bfdbfe">📄 Ver PDF adjunto &#8599;</a>`
+      ? ` <a class="permit-btn" href="${matchedPermit.document_url}" target="_blank" rel="noopener" style="margin-top:6px;background:rgba(59,130,246,0.18);border-color:rgba(96,165,250,0.45);color:#bfdbfe">Ver PDF adjunto &#8599;</a>`
       : "";
     permitHtml = `<div class="permit-card permit-verified">
       <span class="permit-verified-badge">&#10003; Permiso activo verificado en tu cuenta</span><br/>
@@ -1636,7 +1636,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       <strong>${d.legal.municipality || "Coto micológico"}</strong><br/>
       <span>${d.legal.permit_note || ""}</span><br/>
       <a class="permit-btn" href="${d.legal.permit_url}" target="_blank" rel="noopener">${d.legal.permit_label || "Adquirir / consultar permiso"}</a>
-      <a class="permit-btn" href="/cuenta?${attachQs.toString()}#permisos" style="margin-top:6px;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#a7f3d0">📄 Ya tengo licencia · Adjuntar documento</a>
+      <a class="permit-btn" href="/cuenta?${attachQs.toString()}#permisos" style="margin-top:6px;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#a7f3d0">Ya tengo licencia · Adjuntar documento</a>
     </div>`;
   }
 
@@ -1790,6 +1790,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       </div>
     </details>
 
+    ${isProhibitedZone ? "" : `
     <div class="section studio-advanced-only">
       <strong>Desglose de Factores</strong>
       <div class="factor-legend">
@@ -1800,6 +1801,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       </div>
       ${breakdownHtml}
     </div>
+    `}
 
     <div class="human-disclaimer">
       <strong>Factor humano:</strong> este índice estima condiciones favorables de brotación según Boletáculo® (nuestro motor basado en IA), pero no garantiza hallazgo si la zona ha tenido alta afluencia recolectora reciente (p. ej. fines de semana o entornos de aparcamientos). <a href="/qa#preguntas-frecuentes" target="_blank" rel="noopener">Más en Q&amp;A</a>
@@ -3497,7 +3499,7 @@ async function sendRecolectorChat(message, presetId = null) {
       ? `<div class="rec-spot-card" style="margin-top:8px">
           <span class="rec-spot-kicker">Cartera digital · Preparado para OCR</span>
           <span class="rec-spot-meta">${escapeRecHtml(attachAction.note || "")}</span>
-          <a class="rec-spot-cta" href="${escapeRecHtml(attachAction.url)}" target="_blank" rel="noopener">📄 ${escapeRecHtml(attachAction.label || "Adjuntar documento")} &#8599;</a>
+          <a class="rec-spot-cta" href="${escapeRecHtml(attachAction.url)}" target="_blank" rel="noopener">${escapeRecHtml(attachAction.label || "Adjuntar documento")} &#8599;</a>
         </div>`
       : "";
     const html = `
@@ -3611,7 +3613,7 @@ async function uploadRecolectorPhoto(file) {
     const rows = (data.top_candidates || []).map((c) => {
       const pct = Math.max(0, Math.min(100, Number(c.confidence_pct) || 0));
       const barCls = c.is_dangerous ? "danger" : (c.category === "bluing_caution" ? "warn" : "");
-      const warnIcon = c.is_dangerous ? "⚠️ " : "";
+      const warnIcon = c.is_dangerous ? "Precaución · " : "";
       return `
         <div class="rec-vision-row">
           <div class="rec-vision-label">
