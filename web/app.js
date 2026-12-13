@@ -3277,11 +3277,24 @@ function pushSharedRecMessage(role, html) {
   saveSharedRecThread(items);
 }
 
+function clearDrawerWelcomeHero() {
+  const hero = document.getElementById("recDrawerWelcome");
+  if (hero) hero.remove();
+  const drawer = document.getElementById("recolectorDrawer");
+  if (drawer) drawer.classList.remove("is-empty");
+}
+
 function hydrateStudioRecThread() {
   const box = document.getElementById("recMessages");
   if (!box) return;
   const items = loadSharedRecThread();
+  const gEl = document.getElementById("recDrawerGreeting");
+  if (gEl && typeof accountState !== "undefined" && accountState && accountState.user && accountState.user.name) {
+    const first = String(accountState.user.name).trim().split(/\s+/)[0];
+    if (first) gEl.textContent = `Hola, ${first}`;
+  }
   if (items.length === 0) return;
+  clearDrawerWelcomeHero();
   box.innerHTML = "";
   for (const it of items) {
     const div = document.createElement("div");
@@ -3296,6 +3309,7 @@ function hydrateStudioRecThread() {
 function appendRecMessage(role, html, persist = true) {
   const box = document.getElementById("recMessages");
   if (!box) return null;
+  clearDrawerWelcomeHero();
   const div = document.createElement("div");
   div.className = `rec-msg ${role}`;
   div.innerHTML = html;
@@ -3698,7 +3712,7 @@ document.getElementById("recUseFavoriteZone")?.addEventListener("change", syncRe
 document.querySelectorAll(".preset-btn").forEach((btn) => {
   btn.addEventListener("click", () => setTimeout(syncRecolectorContextLabels, 30));
 });
-document.querySelectorAll("#recQuickChips .rec-chip").forEach((chip) => {
+document.querySelectorAll("#recQuickChips .rec-chip, #recDrawerWelcome [data-rec-action]").forEach((chip) => {
   chip.addEventListener("click", () => {
     const act = chip.dataset.recAction;
     if (act === "daily_brief") {
@@ -3706,7 +3720,7 @@ document.querySelectorAll("#recQuickChips .rec-chip").forEach((chip) => {
     } else if (act === "identify_photo") {
       document.getElementById("recPhotoInput")?.click();
     } else if (act) {
-      sendRecolectorChat(chip.textContent.trim(), act);
+      sendRecolectorChat(chip.dataset.recPrompt || chip.textContent.trim(), act);
     }
   });
 });

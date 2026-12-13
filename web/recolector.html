@@ -398,6 +398,192 @@
       flex-direction: column;
       gap: 13px;
     }
+    .rec-chat-card.is-empty .rec-suggestions-box {
+      display: none;
+    }
+    .rec-chat-card.is-empty .rec-thread {
+      justify-content: center;
+      align-items: center;
+      padding: 36px 28px 28px;
+      background:
+        radial-gradient(640px 260px at 50% 0%, rgba(59, 91, 70, 0.065), transparent 72%),
+        radial-gradient(480px 220px at 78% 12%, rgba(201, 100, 66, 0.055), transparent 70%);
+    }
+    .rec-hero-welcome {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 18px;
+      animation: recHeroFadeIn 0.28s ease-out;
+    }
+    @keyframes recHeroFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .rec-hero-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px 5px 7px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--rec-border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--rec-moss);
+      box-shadow: 0 2px 8px rgba(25, 25, 24, 0.04);
+    }
+    .rec-hero-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #2F513C 0%, #588668 58%, #C96442 100%);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rec-hero-heading {
+      margin: 0;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(28px, 3.2vw, 38px);
+      font-weight: 500;
+      line-height: 1.14;
+      letter-spacing: -0.024em;
+      color: var(--rec-ink);
+    }
+    .rec-hero-greeting {
+      display: block;
+      background: linear-gradient(108deg, #274734 0%, #3B5B46 46%, #C96442 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 600;
+    }
+    .rec-hero-sub {
+      display: block;
+      color: #5C584F;
+      font-weight: 400;
+      margin-top: 2px;
+    }
+    .rec-hero-ctx-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 12.5px;
+      color: var(--rec-soft);
+    }
+    .rec-hero-ctx-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--rec-warm);
+      border: 1px solid var(--rec-border);
+      color: var(--rec-ink);
+      font-weight: 500;
+    }
+    .rec-hero-ctx-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--rec-moss);
+    }
+    .rec-hero-ctx-btn {
+      border: none;
+      background: transparent;
+      color: var(--rec-moss);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .rec-hero-ctx-btn:hover { color: var(--rec-terra); }
+    .rec-hero-cards {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+      margin-top: 4px;
+    }
+    .rec-hero-card {
+      text-align: left;
+      font-family: inherit;
+      background: #FFFFFF;
+      border: 1px solid var(--rec-border);
+      border-radius: 14px;
+      padding: 14px 15px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+      box-shadow: 0 2px 8px rgba(25, 25, 24, 0.03);
+    }
+    .rec-hero-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(59, 91, 70, 0.45);
+      box-shadow: 0 8px 20px rgba(25, 25, 24, 0.07);
+      background: #FFFEFC;
+    }
+    .rec-hero-card.featured {
+      background: linear-gradient(180deg, #F6FAF7 0%, #FFFFFF 100%);
+      border-color: rgba(59, 91, 70, 0.28);
+    }
+    .rec-hero-card.featured:hover {
+      border-color: var(--rec-moss);
+    }
+    .rec-hero-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--rec-moss-soft);
+      color: var(--rec-moss);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rec-hero-card.terra .rec-hero-icon {
+      background: rgba(201, 100, 66, 0.11);
+      color: #A84A2A;
+    }
+    .rec-hero-card-body {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .rec-hero-card-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--rec-ink);
+      line-height: 1.3;
+    }
+    .rec-hero-card-desc {
+      font-size: 12px;
+      color: var(--rec-muted);
+      line-height: 1.45;
+    }
+    .rec-hero-safety {
+      font-size: 11.5px;
+      color: var(--rec-muted);
+      padding-top: 2px;
+    }
+    @media (max-width: 680px) {
+      .rec-hero-cards { grid-template-columns: 1fr; }
+      .rec-chat-card.is-empty .rec-thread { padding: 22px 16px; }
+    }
     .rec-bubble {
       max-width: 96%;
       border-radius: 13px;
@@ -817,7 +1003,7 @@
       </div>
     </aside>
 
-    <section class="rec-chat-card" aria-label="Conversación con Recolector+">
+    <section class="rec-chat-card" id="rpChatCard" aria-label="Conversación con Recolector+">
       <div class="rec-chat-topbar">
         <div class="rec-chat-context-pill" id="rpContextSummary">Conectado al motor <strong>Boletáculo&reg;</strong></div>
         <button type="button" class="rec-clear-btn" id="rpClearThreadBtn">+ Nueva conversación</button>
@@ -900,12 +1086,14 @@
       const elDate = document.getElementById("rpDate");
       const elScenario = document.getElementById("rpScenario");
       const elMessages = document.getElementById("rpMessages");
+      const elChatCard = document.getElementById("rpChatCard");
       const elContextSummary = document.getElementById("rpContextSummary");
       const elStudioLink = document.getElementById("rpOpenStudioContextLink");
       const elHistoryList = document.getElementById("rpHistoryList");
       const elHistoryCount = document.getElementById("rpHistoryCount");
 
       let statusData = null;
+      let userFirstName = "";
       let busy = false;
       let activeSessionId = null;
 
@@ -1140,12 +1328,108 @@
         document.getElementById("sidePanelContext").hidden = isHistory;
       }
 
-      function getWelcomeHtml() {
+      function getGreetingLine() {
+        const clean = String(userFirstName || "").trim();
+        return clean ? `Hola, ${esc(clean)}` : "Hola";
+      }
+
+      function getWelcomeHeroHtml() {
+        const ctx = getCtx();
         return `
-          <strong>Bienvenido a Recolector+.</strong><br/>
-          Puedes preguntarme por <strong>la mejor ubicación hoy</strong> en tu comarca favorita, generar tu <strong>Informe Diario</strong> para cualquier día del calendario o subir una foto a <strong>Boletáculo Vision</strong> (especie y % de fiabilidad sin descontar cuota de chat). Cuando recomiende un punto concreto, te daré un enlace directo para abrirlo en <strong>Boletaria Studio 3D</strong>.
-          <div class="rec-safety-box">Orientativo · Nunca certifica comestibilidad para consumo humano.</div>
+          <div class="rec-hero-welcome" id="rpWelcomeHero">
+            <div class="rec-hero-kicker">
+              <span class="rec-hero-mark" aria-hidden="true">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              </span>
+              Recolector+ · Motor Boletáculo&reg;
+            </div>
+
+            <h2 class="rec-hero-heading">
+              <span class="rec-hero-greeting" id="rpHeroGreeting">${getGreetingLine()}</span>
+              <span class="rec-hero-sub">¿Qué salida preparamos hoy?</span>
+            </h2>
+
+            <div class="rec-hero-ctx-row">
+              <span class="rec-hero-ctx-pill">
+                <span class="rec-hero-ctx-dot" aria-hidden="true"></span>
+                <span id="rpHeroCtxText">${esc(ctx.zoneLabel)} · ${esc(ctx.date)} · <em>Boletus ${esc(ctx.species)}</em></span>
+              </span>
+              <button type="button" class="rec-hero-ctx-btn" id="rpHeroEditCtxBtn">Ajustar contexto</button>
+            </div>
+
+            <div class="rec-hero-cards">
+              <button type="button" class="rec-hero-card featured" data-hero-action="best_location" data-hero-prompt="¿Cuál es la mejor ubicación hoy?">
+                <span class="rec-hero-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                </span>
+                <span class="rec-hero-card-body">
+                  <span class="rec-hero-card-title">Mejor ubicación hoy</span>
+                  <span class="rec-hero-card-desc">Sector legal con mayor potencial y menor afluencia, listo para abrir en Studio 3D.</span>
+                </span>
+              </button>
+
+              <button type="button" class="rec-hero-card" data-hero-action="daily_brief">
+                <span class="rec-hero-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+                <span class="rec-hero-card-body">
+                  <span class="rec-hero-card-title">Informe diario de comarca</span>
+                  <span class="rec-hero-card-desc">Estado de brotación, lluvias recientes, temperatura del suelo y ventana a 7 días.</span>
+                </span>
+              </button>
+
+              <button type="button" class="rec-hero-card" data-hero-action="permits_rules" data-hero-prompt="Normativa y permisos">
+                <span class="rec-hero-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                </span>
+                <span class="rec-hero-card-body">
+                  <span class="rec-hero-card-title">Permisos y normativa de cotos</span>
+                  <span class="rec-hero-card-desc">Cómo conseguir el pase municipal, cupos vigentes y zonas prohibidas.</span>
+                </span>
+              </button>
+
+              <button type="button" class="rec-hero-card terra" data-hero-action="identify_photo">
+                <span class="rec-hero-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                </span>
+                <span class="rec-hero-card-body">
+                  <span class="rec-hero-card-title">Analizar foto con Vision</span>
+                  <span class="rec-hero-card-desc">Sube una imagen de campo para obtener el Top-3 orientativo y filtro de seguridad.</span>
+                </span>
+              </button>
+            </div>
+
+            <div class="rec-hero-safety">Orientativo · Nunca certifica comestibilidad para consumo humano.</div>
+          </div>
         `;
+      }
+
+      function bindWelcomeHeroActions() {
+        const editBtn = document.getElementById("rpHeroEditCtxBtn");
+        if (editBtn) {
+          editBtn.addEventListener("click", () => {
+            switchSidebarTab("context");
+            if (elZone) elZone.focus();
+          });
+        }
+        elMessages.querySelectorAll("[data-hero-action]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const act = btn.dataset.heroAction;
+            if (act === "daily_brief") {
+              requestDailyBrief();
+            } else if (act === "identify_photo") {
+              document.getElementById("rpPhotoInput").click();
+            } else if (act) {
+              sendChat(btn.dataset.heroPrompt || btn.textContent.trim(), act);
+            }
+          });
+        });
+      }
+
+      function clearWelcomeHero() {
+        const hero = document.getElementById("rpWelcomeHero");
+        if (hero) hero.remove();
+        if (elChatCard) elChatCard.classList.remove("is-empty");
       }
 
       function scrollThreadToLatest(smooth = false) {
@@ -1159,26 +1443,24 @@
         const items = loadThread();
         elMessages.innerHTML = "";
         if (items.length === 0) {
-          const welcome = document.createElement("div");
-          welcome.className = "rec-bubble assistant";
-          welcome.innerHTML = getWelcomeHtml();
-          elMessages.appendChild(welcome);
+          if (elChatCard) elChatCard.classList.add("is-empty");
+          elMessages.innerHTML = getWelcomeHeroHtml();
+          bindWelcomeHeroActions();
         } else {
+          if (elChatCard) elChatCard.classList.remove("is-empty");
           for (const it of items) {
             const div = document.createElement("div");
             div.className = `rec-bubble ${it.role === "user" ? "user" : "assistant"}`;
             div.innerHTML = it.html || esc(it.text || "");
             elMessages.appendChild(div);
           }
+          scrollThreadToLatest(false);
         }
-        scrollThreadToLatest(false);
       }
 
       function appendMessage(role, html, persist = true) {
+        clearWelcomeHero();
         const items = loadThread();
-        if (items.length === 0 && elMessages.children.length === 1 && !persist) {
-          // keep welcome
-        }
         const div = document.createElement("div");
         div.className = `rec-bubble ${role}`;
         div.innerHTML = html;
@@ -1218,6 +1500,10 @@
         const ctx = getCtx();
         const studioZone = ctx.zone === "all" ? (statusData && statusData.favorite_zone ? statusData.favorite_zone : "guadarrama_lozoya") : ctx.zone;
         elContextSummary.innerHTML = `Contexto activo: <strong>${esc(ctx.zoneLabel)}</strong> · ${esc(ctx.date)} · <em>Boletus ${esc(ctx.species)}</em>`;
+        const heroCtx = document.getElementById("rpHeroCtxText");
+        if (heroCtx) {
+          heroCtx.innerHTML = `${esc(ctx.zoneLabel)} · ${esc(ctx.date)} · <em>Boletus ${esc(ctx.species)}</em>`;
+        }
         const qs = new URLSearchParams({
           zone: studioZone,
           date: ctx.date,
@@ -1272,11 +1558,25 @@
         `;
       }
 
+      function applyUserGreetingName(rawName) {
+        const parts = String(rawName || "").trim().split(/\s+/).filter(Boolean);
+        userFirstName = parts[0] || "";
+        const gEl = document.getElementById("rpHeroGreeting");
+        if (gEl) gEl.textContent = userFirstName ? `Hola, ${userFirstName}` : "Hola";
+      }
+
       async function loadStatus() {
         try {
           const r = await fetch("/api/recolector/status");
           if (!r.ok) return;
           statusData = await r.json();
+          if (statusData.user_name) {
+            applyUserGreetingName(statusData.user_name);
+          } else {
+            fetch("/api/account").then((ar) => (ar.ok ? ar.json() : null)).then((acc) => {
+              if (acc && acc.user && acc.user.name) applyUserGreetingName(acc.user.name);
+            }).catch(() => {});
+          }
           if (statusData.quota) renderQuota(statusData.quota);
           const params = new URLSearchParams(window.location.search);
           if (!params.get("zone") && statusData.favorite_zone && ZONE_LABELS[statusData.favorite_zone]) {

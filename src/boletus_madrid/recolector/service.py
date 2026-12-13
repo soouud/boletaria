@@ -492,6 +492,7 @@ class RecolectorService:
         return {
             "status": "ok",
             "assistant_name": "Recolector+",
+            "user_name": user.get("name", ""),
             "mode": "gemini_hybrid" if llm_configured else "pilot_deterministic_engine",
             "llm_provider": "gemini" if llm_configured else "boletaculo_pilot_engine",
             "favorite_zone": user.get("favorite_zone", "guadarrama_lozoya"),
