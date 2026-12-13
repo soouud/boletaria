@@ -364,12 +364,17 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     assert b"Inversores" in nav_block
     assert b"/explorador" not in nav_block
 
-    for tab_key in (b"perfil", b"calendario", b"permisos", b"informes", b"recolector"):
+    for tab_key in (b"perfil", b"calendario", b"permisos", b"informes", b"imagenes", b"recolector"):
         assert (b'data-cuenta-tab="' + tab_key + b'"') in body_c
     assert b"Recolector+" in body_c
     assert b"cal-found-icon" in body_c
     assert b"harvestMiniMap" in body_c
     assert b"harvestPinPick" in body_c
+    assert b"Volver al mapa 3D" not in body_c
+    assert b"lg-historical" in body_c
+    assert b"readonly-email-box" in body_c
+    assert b"imageDetailModal" in body_c
+    assert b"/contacto" in body_c
 
     ftr_s = body_c.index(b'<footer class="site-footer">')
     ftr_block = body_c[ftr_s:]
@@ -398,12 +403,16 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=51" in body_s
+        assert b"app.js?v=52" in body_s
         assert b'data-preset="all_row"' not in body_s
         assert b"simpleLegendBar" in body_s
         assert b"auditValidationError" in body_s
         assert b"report-mode-active" in body_s
         assert b"modalAvatarGrid" not in body_s
+        assert b"view3dModeBar" in body_s
+        assert b"map-gps-btn" in body_s
+        assert b"prohibited-score-dim" in body_s
+        assert b"/contacto" in body_s
         assert b"/manifest.webmanifest" in body_s
         assert b"apple-touch-icon-180.png" in body_s
         assert b"FungiTastic" not in body_s
@@ -429,3 +438,89 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert r_img.data[:4] == b"\x89PNG"
         pil = Image.open(io.BytesIO(r_img.data))
         assert pil.width >= 256 and pil.height >= 256
+
+
+def test_contact_page_readonly_email_historical_calendar_and_images(tmp_path):
+    client, _, _ = _make_test_client(tmp_path)
+
+    # 1) Contact page & POST /api/contact persistence
+    r_page = client.get("/contacto")
+    assert r_page.status_code == 200
+    assert b"Cont\xc3\xa1ctanos" in r_page.data
+    assert b"contactForm" in r_page.data
+    assert b"ConvNeXt" not in r_page.data
+
+    r_post = client.post(
+        "/api/contact",
+        json={
+            "name": "Laura Montes",
+            "email": "laura.montes@gmail.com",
+            "topic": "coto_prohibido",
+            "subject": "Error de delimitación en Parque Nacional",
+            "message": "Esta parcela corresponde a monte libre municipal y aparece bloqueada.",
+            "metadata": {"zona": "Lozoya–Morcuera", "lat": "40.89120", "lon": "-3.86110"},
+        },
+    )
+    assert r_post.status_code == 201
+    c_data = r_post.get_json()
+    assert c_data["status"] == "ok"
+    assert c_data["ticket_id"].startswith("cnt-")
+
+    # 2) Email immutability after registration
+    r_reg = client.post(
+        "/api/account/register",
+        json={"name": "Laura", "email": "laura.montes@gmail.com"},
+    )
+    assert r_reg.status_code == 201
+    r_upd = client.post(
+        "/api/account/profile",
+        json={"name": "Laura M.", "email": "otro.correo@gmail.com"},
+    )
+    assert r_upd.status_code == 200
+    u_after = r_upd.get_json()["user"]
+    assert u_after["name"] == "Laura M."
+    assert u_after["email"] == "laura.montes@gmail.com"
+
+    # 3) Calendar marks days > +10d with is_historical = True
+    r_cal = client.get("/api/account/calendar?zone=guadarrama_lozoya&species=edulis&year=2027&month=10")
+    assert r_cal.status_code == 200
+    cal_data = r_cal.get_json()
+    assert len(cal_data["days"]) == 31
+    assert all(d["is_historical"] is True for d in cal_data["days"])
+    assert "serie hist" in cal_data["recommendation"].lower() or "hist" in cal_data["recommendation"].lower()
+
+    # 4) Vision upload persists image into account gallery + serves file + supports delete
+    buf = io.BytesIO()
+    Image.new("RGB", (96, 96), color=(135, 92, 54)).save(buf, format="JPEG")
+    r_vis = client.post(
+        "/api/recolector/vision",
+        data={
+            "file": (io.BytesIO(buf.getvalue()), "boletus_prueba.jpg"),
+            "zone": "guadarrama_lozoya",
+            "species": "edulis",
+        },
+        content_type="multipart/form-data",
+    )
+    assert r_vis.status_code == 200
+    vis = r_vis.get_json()
+    assert vis["saved_image_id"].startswith("img-")
+    assert vis["model_name"]
+    assert vis["model_version"]
+    assert vis["training_pool"] is True
+
+    r_imgs = client.get("/api/account/images")
+    assert r_imgs.status_code == 200
+    imgs = r_imgs.get_json()["vision_images"]
+    assert len(imgs) == 1
+    assert imgs[0]["id"] == vis["saved_image_id"]
+    assert len(imgs[0]["top_candidates"]) == 3
+    assert imgs[0]["training_pool"] is True
+
+    r_file = client.get(imgs[0]["image_url"])
+    assert r_file.status_code == 200
+    assert r_file.mimetype == "image/jpeg"
+    assert len(r_file.data) > 100
+
+    r_del = client.delete(f"/api/account/images/{imgs[0]['id']}")
+    assert r_del.status_code == 200
+    assert r_del.get_json()["vision_images"] == []

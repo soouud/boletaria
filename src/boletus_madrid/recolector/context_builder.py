@@ -216,6 +216,262 @@ MONTH_NAMES_ES = [
 ]
 
 
+# Verified practical permit guide for the 4 active Madrid comarcas (sourced from
+# docs/knowledge/cotos/ACTIVE_ZONES_LICENSES.md & data/cotos_registry/es_madrid.json).
+PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
+    "guadarrama_lozoya": {
+        "zone_name": "Valle del Lozoya y Canencia",
+        "summary": (
+            "Comarca con cotos municipales regulados independientes (NO interoperables entre municipios) "
+            "y el límite del Parque Nacional en las cumbres occidentales."
+        ),
+        "cotos": [
+            {
+                "id": "rascafria",
+                "name": "Coto Micológico de Rascafría (MUP nº 115, 116 y 117)",
+                "aliases": ("rascafria", "puerto de cotos", "el paular", "valle del lozoya"),
+                "channel": "Online inmediato (código QR / PDF) o presencial en Ayuntamiento / Oficina de Turismo (Pl. de la Villa, 1).",
+                "fees": "5 € (1 día) · 10 € (2 días) · residentes locales con tarifa reducida/gratuita.",
+                "quota": "Máx. 10 kg/día por persona (uso recreativo).",
+                "portal": "https://www.rascafria.org",
+                "steps": (
+                    "1) Entra en rascafria.org (sección Coto Micológico) o acude al Ayuntamiento / Turismo; "
+                    "2) Elige fecha(s) y abona la tasa con tarjeta (5 €/1 día, 10 €/2 días); "
+                    "3) Descarga el justificante con QR y llévalo junto a tu DNI."
+                ),
+                "caveat": "El pase de Rascafría NO sirve en Lozoya, Canencia, Miraflores ni dentro del Parque Nacional.",
+            },
+            {
+                "id": "miraflores",
+                "name": "Coto de Miraflores de la Sierra (Pinar de la Morcuera)",
+                "aliases": ("miraflores", "morcuera", "pinar de la morcuera"),
+                "channel": "Online con tarjeta bancaria o presencial en Oficina de Turismo (Pl. de España).",
+                "fees": "5 €/día (pase recreativo foráneo).",
+                "quota": "5 a 10 kg/día según bando vigente de campaña.",
+                "portal": "https://www.mirafloresdelasierra.es",
+                "steps": (
+                    "1) Accede a mirafloresdelasierra.es (Trámites / Permiso Micológico) o pasa por Turismo; "
+                    "2) Selecciona el día de salida y realiza el pago online; "
+                    "3) Guarda el comprobante nominal junto al DNI."
+                ),
+                "caveat": "Válido solo en los montes municipales de Miraflores; no cubre Rascafría ni Canencia.",
+            },
+            {
+                "id": "lozoya",
+                "name": "Coto Micológico de Lozoya (Montes de Lozoya)",
+                "aliases": ("lozoya", "bar los amigos", "puerto de navafria"),
+                "channel": "SOLO PRESENCIAL (sin venta online): Ayuntamiento de Lozoya o punto colaborador Bar Los Amigos.",
+                "fees": "5 €/día.",
+                "quota": "Máx. 10 kg/día.",
+                "portal": "https://www.lozoya.es/coto-micologico/",
+                "steps": (
+                    "1) Consulta horarios y apertura de campaña en lozoya.es/coto-micologico/; "
+                    "2) Saca el pase presencialmente antes de subir al monte en el Ayuntamiento (L-V) o en Bar Los Amigos (fines de semana); "
+                    "3) Lleva el ticket físico junto con tu DNI."
+                ),
+                "caveat": "No existe pasarela online: si subes muy temprano en fin de semana, revisa la hora de apertura del bar colaborador.",
+            },
+            {
+                "id": "canencia",
+                "name": "Coto Micológico de Canencia (Puerto de Canencia)",
+                "aliases": ("canencia", "puerto de canencia", "abedular"),
+                "channel": "Sede Electrónica (requiere Cl@ve / Certificado digital + justificante de transferencia previa) o presencial en Ayuntamiento.",
+                "fees": "5 €/día (límite habitual de 2 días por temporada para no empadronados).",
+                "quota": "Máx. 10 kg/día.",
+                "portal": "https://canencia.sedelectronica.es",
+                "steps": (
+                    "1) Verifica la apertura de temporada y el número de cuenta municipal en canencia.sedelectronica.es; "
+                    "2) Realiza la transferencia previa de 5 €; "
+                    "3) Registra la solicitud con Cl@ve/certificado (o en el Ayuntamiento) adjuntando el resguardo bancario."
+                ),
+                "caveat": "No se puede sacar al instante con tarjeta en el monte: tramítalo con al menos 24–48 h laborables de antelación.",
+            },
+            {
+                "id": "bustarviejo",
+                "name": "Coto de Bustarviejo (Ordenanza Fiscal nº 27)",
+                "aliases": ("bustarviejo",),
+                "channel": "Sede electrónica municipal o Ayuntamiento de Bustarviejo.",
+                "fees": "Según Ordenanza nº 27 (consultar tasa vigente de temporada).",
+                "quota": "Según bando anual municipal.",
+                "portal": "https://www.bustarviejo.org",
+                "steps": (
+                    "1) Consulta la apertura de campaña en bustarviejo.org; "
+                    "2) Solicita el permiso por sede electrónica o en las oficinas municipales antes de salir."
+                ),
+                "caveat": "Verifica si el monte concreto tiene coto activo esa temporada.",
+            },
+        ],
+        "prohibited": "Parque Nacional de la Sierra de Guadarrama (cumbres occidentales / vertiente alta Peñalara): prohibición estricta (0 kg).",
+    },
+    "alto_guadarrama": {
+        "zone_name": "Alto Guadarrama · Navacerrada y Fuenfría",
+        "summary": (
+            "Zona de máxima atención legal: confluyen 3 jurisdicciones distintas NO interoperables "
+            "(PNSG/PRUG en Madrid, Montes de Valsaín en Segovia y Micocyl El Espinar)."
+        ),
+        "cotos": [
+            {
+                "id": "fuenfria_pnsg",
+                "name": "Vertiente Madrid (Valle de la Fuenfría, Navacerrada, Siete Picos — PNSG / PRUG)",
+                "aliases": ("fuenfria", "cercedilla", "navacerrada", "siete picos", "parque nacional", "pnsg"),
+                "channel": "NO existe pase libre individual recreativo en el Parque Nacional (Decreto 18/2020 PRUG).",
+                "fees": "No aplica (recolección libre prohibida; solo jornadas micológicas guiadas/autorizadas puntuales).",
+                "quota": "0 kg en modalidad libre.",
+                "portal": "https://www.parquenacionalsierraguadarrama.es",
+                "steps": (
+                    "1) En el Parque Nacional NO se puede recolectar con permiso libre; "
+                    "2) Para recoger legalmente a menos de 15 min, cruza a la vertiente segoviana: Montes de Valsaín "
+                    "o coto Micocyl de El Espinar (SG-50.002/005), o consulta jornadas guiadas en Cercedilla."
+                ),
+                "caveat": "Sanciones graves por recolectar dentro del perímetro PNSG sin autorización expresa.",
+            },
+            {
+                "id": "valsain",
+                "name": "Montes de Valsaín (vertiente Segovia — OAPN)",
+                "aliases": ("valsain", "boca del asno", "la granja", "segovia"),
+                "channel": "Online inmediato en la Central de Reservas de Parques Nacionales (OAPN).",
+                "fees": "Aprox. 5 €/día (foráneos; consultar tarifa de campaña al reservar).",
+                "quota": "Máx. 5 kg/día (uso recreativo).",
+                "portal": "https://www.reservasparquesnacionales.es",
+                "steps": (
+                    "1) Entra en reservasparquesnacionales.es y selecciona Montes de Valsaín → Aprovechamiento micológico; "
+                    "2) Elige fecha, introduce DNI y paga online; "
+                    "3) Descarga el permiso nominal en PDF."
+                ),
+                "caveat": "EXCLUYE la Umbría de Siete Picos (que es Parque Nacional, prohibido) y NO sirve para Micocyl ni Madrid.",
+            },
+            {
+                "id": "micocyl_espinar",
+                "name": "Micocyl Segovia — El Espinar / San Rafael (SG-50.002 / SG-50.005)",
+                "aliases": ("micocyl", "el espinar", "san rafael", "guadarrama segovia", "puerto de los leones"),
+                "channel": "Online inmediato 24/7 con tarjeta en micocyl.es (descarga PDF/SMS al instante).",
+                "fees": "5 € (1 día) · 8 € (2 días) · 40 € (temporada recreativa foráneo).",
+                "quota": "Máx. 5 kg/día (recreativo).",
+                "portal": "https://www.micocyl.es",
+                "steps": (
+                    "1) Entra en micocyl.es → Expedición de permisos; "
+                    "2) Selecciona el Parque Micológico de Montes de Segovia (El Espinar); "
+                    "3) Introduce tus datos, paga con tarjeta y guarda el PDF/código en tu móvil (y añádelo a tu cartera en /cuenta#permisos)."
+                ),
+                "caveat": "Válido solo en montes adheridos a Micocyl Segovia; NO válido en Valsaín ni en la vertiente de Madrid.",
+            },
+        ],
+        "prohibited": "Parque Nacional de la Sierra de Guadarrama y Umbría de Siete Picos: prohibición absoluta.",
+    },
+    "sierra_rincon": {
+        "zone_name": "Sierra del Rincón · Montejo y Puebla",
+        "summary": (
+            "Reserva de la Biosfera sin coto online unificado en los montes públicos exteriores, "
+            "pero con prohibición total e innegociable en el Hayedo de Montejo."
+        ),
+        "cotos": [
+            {
+                "id": "hayedo_montejo",
+                "name": "Hayedo de Montejo (Sitio Natural de Interés Nacional)",
+                "aliases": ("hayedo", "hayedo de montejo", "montejo"),
+                "channel": "PROHIBICIÓN ABSOLUTA de recolección micológica (solo visitas guiadas de interpretación ambiental).",
+                "fees": "No existe permiso de recolección.",
+                "quota": "0 kg.",
+                "portal": "https://www.sierradelrincon.org",
+                "steps": (
+                    "La recogida de setas está completamente prohibida dentro del Hayedo de Montejo y su zona núcleo. "
+                    "Para dudas sobre el límite exacto llama al Centro de Recursos de la Sierra del Rincón (91 869 70 58)."
+                ),
+                "caveat": "Acceso estrictamente controlado y vigilado por guardería forestal.",
+            },
+            {
+                "id": "rincon_exterior",
+                "name": "Montes Públicos Exteriores (Puebla de la Sierra, La Hiruela, Horcajuelo, Prádena)",
+                "aliases": ("puebla", "puebla de la sierra", "hiruela", "horcajuelo", "pradena", "sierra del rincon"),
+                "channel": "Sin coto online unificado (0 € en MUP público no acotado); verificar siempre bandos locales y cartelería.",
+                "fees": "0 € en montes de utilidad pública sin acotamiento local activo.",
+                "quota": "Tope prudencial 3 kg/día (uso propio, sin comercialización).",
+                "portal": "https://www.sierradelrincon.org",
+                "steps": (
+                    "1) Comprueba antes de salir que tu rodal está FUERA del Hayedo de Montejo y de fincas privadas valladas; "
+                    "2) Confirma en el ayuntamiento local o en el Centro de Recursos (91 869 70 58) si hay bando de temporada; "
+                    "3) No cruces el límite provincial hacia Guadalajara (El Cardoso / Castilla-La Mancha tiene regulación propia)."
+                ),
+                "caveat": "Trampa fronteriza: al este el límite con Guadalajara cambia de normativa autonómica.",
+            },
+        ],
+        "prohibited": "Hayedo de Montejo y fincas particulares cerradas: prohibición absoluta.",
+    },
+    "sierra_oeste": {
+        "zone_name": "Sierra Oeste · Castañar de Rozas",
+        "summary": (
+            "Vertiente madrileña sin coto online unificado (con fuerte presencia de fincas privadas prohibidas) "
+            "y frontera directa con Ávila (Castañar de El Tiemblo, que SÍ exige Micocyl)."
+        ),
+        "cotos": [
+            {
+                "id": "rozas_madrid",
+                "name": "Vertiente Madrid (Rozas de Puerto Real, Cenicientos, Cadalso de los Vidrios)",
+                "aliases": ("rozas", "rozas de puerto real", "cenicientos", "cadalso", "sierra oeste"),
+                "channel": "Sin coto online unificado en MUP público; consultar siempre en el Ayuntamiento de Rozas (91 864 86 47).",
+                "fees": "0 € en monte de utilidad pública no acotado (atención: gran parte del castañar es propiedad privada).",
+                "quota": "Tope prudencial 3 kg/día (autoconsumo).",
+                "portal": "https://www.rozasdepuertoreal.es",
+                "steps": (
+                    "1) Llama o consulta el tablón del Ayuntamiento de Rozas de Puerto Real (91 864 86 47) para verificar zonas públicas abiertas; "
+                    "2) Respeta estrictamente cercados y carteles de «Finca Privada / Prohibida la recolección de castañas y setas»; "
+                    "3) No cruces a la provincia de Ávila sin permiso Micocyl."
+                ),
+                "caveat": "Muchas parcelas del castañar son privadas y requieren permiso expreso del propietario.",
+            },
+            {
+                "id": "el_tiemblo_micocyl",
+                "name": "Castañar de El Tiemblo — Ávila (colindante · Micocyl AV-50.006)",
+                "aliases": ("tiemblo", "el tiemblo", "avila", "castanar de el tiemblo"),
+                "channel": "Online inmediato 24/7 en micocyl.es (Permiso Acotado AV-50.006).",
+                "fees": "5 € (1 día) · 30 € (temporada recreativa foráneo).",
+                "quota": "Máx. 5 kg/día.",
+                "portal": "https://www.micocyl.es",
+                "steps": (
+                    "1) Entra en micocyl.es → Expedición de permisos; "
+                    "2) Selecciona el coto de El Tiemblo (AV-50.006, Ávila); "
+                    "3) Paga online con tarjeta, descarga el PDF y llévalo con tu DNI (y ojo con el control de acceso de vehículos en otoño)."
+                ),
+                "caveat": "Aunque esté a pocos kilómetros de Rozas, pertenece a Castilla y León y exige permiso Micocyl obligatorio.",
+            },
+        ],
+        "prohibited": "Fincas particulares no autorizadas y cruce a Ávila sin permiso Micocyl AV-50.006.",
+    },
+}
+
+
+def find_matching_permit_guides(message: str, active_zone_id: str) -> List[Dict[str, Any]]:
+    """Find specific coto permit guides mentioned in a user query, falling back to active zone."""
+    norm_q = _norm_text(message)
+    matched: List[Dict[str, Any]] = []
+    seen_ids = set()
+
+    if norm_q:
+        for zid, zinfo in PERMIT_GUIDE_BY_ZONE.items():
+            for coto in zinfo.get("cotos") or []:
+                aliases = coto.get("aliases") or ()
+                if any(a in norm_q for a in aliases):
+                    cid = coto["id"]
+                    if cid not in seen_ids:
+                        seen_ids.add(cid)
+                        item = dict(coto)
+                        item["zone_id"] = zid
+                        item["zone_name"] = zinfo["zone_name"]
+                        matched.append(item)
+
+    if matched:
+        return matched
+
+    zinfo = PERMIT_GUIDE_BY_ZONE.get(active_zone_id) or PERMIT_GUIDE_BY_ZONE["guadarrama_lozoya"]
+    out: List[Dict[str, Any]] = []
+    for coto in zinfo.get("cotos") or []:
+        item = dict(coto)
+        item["zone_id"] = active_zone_id
+        item["zone_name"] = zinfo["zone_name"]
+        out.append(item)
+    return out
+
+
 def _resolve_zone_engine(eng: object, zone_id: Optional[str]) -> Tuple[str, str, BoletusEngine]:
     """Return (resolved_zone_id, zone_name, BoletusEngine) for single or multi-zone engines."""
     if isinstance(eng, MultiZoneEngine):
@@ -238,6 +494,7 @@ def _extract_zone_cotos(
     zone_eng: BoletusEngine,
     user: Optional[Dict[str, Any]] = None,
     target_date_iso: Optional[str] = None,
+    zone_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Summarize regulated cotos, prohibited reserves, and matching user permits for the zone."""
     fc = zone_eng.get_cotos_geojson()
@@ -280,13 +537,32 @@ def _extract_zone_cotos(
                     "validity_note": status_reason,
                 })
 
+    zid_key = zone_id or getattr(zone_eng.cfg, "zone_id", None) or VALID_ZONES[0]
+    guide = PERMIT_GUIDE_BY_ZONE.get(zid_key) or PERMIT_GUIDE_BY_ZONE[VALID_ZONES[0]]
     return {
         "regulated_cotos": regulated,
         "prohibited_areas": prohibited,
         "user_permits": user_permits,
+        "permit_guide": {
+            "summary": guide["summary"],
+            "prohibited": guide["prohibited"],
+            "cotos": [
+                {
+                    "id": c["id"],
+                    "name": c["name"],
+                    "channel": c["channel"],
+                    "fees": c["fees"],
+                    "quota": c["quota"],
+                    "portal": c["portal"],
+                    "steps": c["steps"],
+                    "caveat": c["caveat"],
+                }
+                for c in guide.get("cotos") or []
+            ],
+        },
         "general_rule": (
-            "Lleva cesta de mimbre aireada, navaja limpia sin remover el mantillo, "
-            "respeta el cupo diario en kg del coto y evita por completo Parques Nacionales y reservas prohibidas."
+            "Lleva cesta de mimbre aireada (nunca bolsa de plástico), navaja <11 cm sin rastrillar el mantillo, "
+            "DNI + justificante de permiso, recolecta solo de día y respeta los cupos y Parques Nacionales."
         ),
     }
 
@@ -380,7 +656,7 @@ def build_zone_context(
         **fc_kw,
     )
 
-    normativa = _extract_zone_cotos(zone_eng, user=user, target_date_iso=clean_date)
+    normativa = _extract_zone_cotos(zone_eng, user=user, target_date_iso=clean_date, zone_id=zid)
     raw_user_permits = normativa["user_permits"]
 
     # 3. Optional point inspection

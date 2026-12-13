@@ -553,6 +553,7 @@
     .lg-favorable { background: #E4B95A; }
     .lg-bajo { background: #E7E2D6; border-color: #D3CDBD; }
     .lg-forecast { background: transparent; border: 1.5px dashed var(--accent); }
+    .lg-historical { background: transparent; border: 1.5px dotted #4B6A88; }
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -674,6 +675,8 @@
     .cal-cell.r-favorable { background: #F6E4B4; color: #4A3A12; border-color: #E4B95A; }
     .cal-cell.r-bajo { background: #F0EDE4; color: var(--muted); border-color: #E2DDCF; }
     .cal-cell.is-forecast { border-style: dashed; border-color: var(--accent); }
+    .cal-cell.is-historical { border: 1.5px dotted #4B6A88; }
+    .cal-cell.r-optimo.is-historical { border-color: #CBD9E6; }
     .cal-cell.is-today {
       box-shadow: 0 0 0 2.5px var(--accent), 0 4px 12px rgba(201, 100, 66, 0.24);
       border-color: var(--accent);
@@ -804,6 +807,203 @@
     .rec-card p { margin: 0; font-size: 13.5px; color: var(--text-soft); }
     .rec-card .rec-icon { font-size: 22px; display: block; margin-bottom: 6px; }
     .btn-moss.on { background: var(--surface); color: var(--moss); }
+    /* Read-only registered email text */
+    .readonly-email-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-warm, #F5F2EA);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      user-select: text;
+    }
+    .readonly-email-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    /* Vision Images Gallery & Detail Modal */
+    .images-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .images-grid .empty-state { grid-column: 1 / -1; }
+    .vision-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      padding: 0;
+      color: inherit;
+      font-family: inherit;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+    .vision-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--moss);
+      box-shadow: 0 10px 24px rgba(25, 25, 24, 0.09);
+    }
+    .vision-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #E7E2D6;
+      overflow: hidden;
+    }
+    .vision-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .vision-conf-pill {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      background: rgba(25, 25, 24, 0.84);
+      color: #FAF9F5;
+      backdrop-filter: blur(4px);
+    }
+    .vision-conf-pill.danger { background: rgba(180, 67, 50, 0.92); }
+    .vision-card-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .vision-card-species {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 17px;
+      font-weight: 500;
+      font-style: italic;
+      color: var(--text);
+      line-height: 1.2;
+    }
+    .vision-card-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .vision-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(25, 25, 24, 0.62);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .vision-modal-backdrop.open { display: flex; }
+    .vision-modal {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.34);
+    }
+    .vision-modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+    .vision-modal-head h3 {
+      margin: 0;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 24px;
+      font-weight: 500;
+    }
+    .vision-modal-close {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .vision-modal-close:hover { border-color: var(--text); color: var(--text); }
+    .vision-modal-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .vision-modal-photo {
+      width: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #E7E2D6;
+      display: block;
+    }
+    .vision-top3-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 10px 0 14px;
+    }
+    .vision-top3-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .vision-top3-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13.5px;
+    }
+    .vision-top3-bar {
+      height: 7px;
+      border-radius: 999px;
+      background: #EAE6DC;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    .vision-top3-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--moss);
+    }
+    .vision-top3-fill.danger { background: var(--danger); }
+    .vision-model-box {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-warm, #F5F2EA);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-soft);
+      line-height: 1.5;
+    }
+    @media (max-width: 720px) {
+      .vision-modal-grid { grid-template-columns: 1fr; }
+    }
     @media (max-width: 960px) {
       .cal-layout, .permit-list, .rec-grid { grid-template-columns: 1fr; }
     }
@@ -873,7 +1073,8 @@
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="calendario" aria-selected="false">Calendario óptimo</button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="permisos" aria-selected="false">Permisos y códigos QR <span class="tab-count" id="tabPermitsCount">0</span></button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="informes" aria-selected="false">Mis informes <span class="tab-count" id="tabReportsCount">0</span></button>
-      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="recolector" aria-selected="false">Recolector+ <span class="tab-soon">Pronto</span></button>
+      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="imagenes" aria-selected="false">Imágenes <span class="tab-count" id="tabImagesCount">0</span></button>
+      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="recolector" aria-selected="false">Recolector+ <span class="tab-soon">Piloto</span></button>
     </div>
 
     <div class="cuenta-panel" id="panelPerfil" data-cuenta-panel="perfil" role="tabpanel">
@@ -894,7 +1095,7 @@
               </div>
               <div class="form-field full">
                 <label for="cuentaAuthEmail">Correo electrónico</label>
-                <input id="cuentaAuthEmail" type="email" required placeholder="tu.nombre@boletaria.es" autocomplete="email" />
+                <input id="cuentaAuthEmail" type="email" required placeholder="tu.correo@gmail.com" autocomplete="email" />
               </div>
               <div class="form-field" id="cuentaZoneWrap" style="display:none">
                 <label for="cuentaAuthZone">Comarca favorita</label>
@@ -932,8 +1133,9 @@
                 <input id="profileName" type="text" required />
               </div>
               <div class="form-field full">
-                <label for="profileEmail">Correo electrónico</label>
-                <input id="profileEmail" type="email" required />
+                <label>Correo electrónico</label>
+                <div id="profileEmail" class="readonly-email-box" aria-readonly="true">—</div>
+                <div class="readonly-email-hint">Correo vinculado a tu cuenta de registro (no modificable).</div>
               </div>
               <div class="form-field">
                 <label for="profileZone">Comarca favorita</label>
@@ -956,7 +1158,6 @@
             </div>
             <div class="form-actions">
               <button type="submit" class="btn-moss">Guardar preferencias</button>
-              <a class="btn-secondary" href="/studio">Volver al mapa 3D</a>
             </div>
           </form>
         </div>
@@ -1109,6 +1310,7 @@
             <span><i class="lg-dot lg-favorable"></i>Favorable 35–59%</span>
             <span><i class="lg-dot lg-bajo"></i>Bajo &lt;35%</span>
             <span><i class="lg-dot lg-forecast"></i>Previsión +10d</span>
+            <span><i class="lg-dot lg-historical"></i>Serie histórica (&gt;+10d)</span>
           </div>
           <div class="cal-grid" id="calGrid" aria-live="polite"></div>
           <p class="cal-note" id="calNote">Cargando calendario…</p>
@@ -1271,7 +1473,48 @@
       <div id="reportToast" class="status-toast" role="status"></div>
     </div>
 
-    <!-- Tab 5: Recolector+ -->
+    <!-- Tab 5: Imágenes (Boletáculo Vision) -->
+    <div class="cuenta-panel" id="panelImagenes" data-cuenta-panel="imagenes" role="tabpanel" hidden>
+      <div class="panel-head">
+        <h2>Imágenes analizadas</h2>
+        <p>Todas las fotografías que subes a <strong>Boletáculo Vision</strong> (desde Studio o Recolector+) se guardan aquí junto con sus <strong>Top-3 predicciones</strong> y la versión del modelo utilizada. Al conservarlas también ayudas a mejorar los futuros reentrenamientos de reconocimiento micológico.</p>
+      </div>
+      <div class="signin-note" id="imagesSigninNote" hidden>Inicia sesión desde la pestaña <a data-goto-tab="perfil">Perfil</a> para mantener tu historial de imágenes asociado a tu cuenta.</div>
+      <div class="images-grid" id="imagesGrid"></div>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+        <a class="btn-moss" href="/recolector" target="_blank" rel="noopener">Subir nueva foto en Recolector+ &#8599;</a>
+      </div>
+      <div id="imagesToast" class="status-toast" role="status"></div>
+    </div>
+
+    <!-- Modal detalle de imagen -->
+    <div class="vision-modal-backdrop" id="imageDetailModal" role="dialog" aria-modal="true" aria-labelledby="imageDetailTitle">
+      <div class="vision-modal">
+        <div class="vision-modal-head">
+          <div>
+            <div style="font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--moss)">Boletáculo Vision · Detalle de predicción</div>
+            <h3 id="imageDetailTitle">Predicción</h3>
+          </div>
+          <button type="button" class="vision-modal-close" id="closeImageDetailBtn" aria-label="Cerrar detalle">&times;</button>
+        </div>
+        <div class="vision-modal-grid">
+          <div>
+            <img id="imageDetailPhoto" class="vision-modal-photo" src="" alt="Fotografía analizada" />
+            <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="meta-pill" id="imageDetailDate">—</span>
+              <button type="button" class="pin-del-btn" id="imageDetailDeleteBtn">Eliminar imagen</button>
+            </div>
+          </div>
+          <div>
+            <strong style="font-size:13px;display:block;margin-bottom:4px">Top-3 predicciones devueltas</strong>
+            <div class="vision-top3-list" id="imageDetailTop3"></div>
+            <div class="vision-model-box" id="imageDetailModelBox"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 6: Recolector+ -->
     <div class="cuenta-panel" id="panelRecolector" data-cuenta-panel="recolector" role="tabpanel" hidden>
       <section class="ed-card">
         <div class="privacy-shield">Próximamente · En desarrollo activo</div>
@@ -1315,6 +1558,7 @@
           <a href="/explorador">Guía del Explorador</a>
           <a href="/tutoriales">Tutoriales Studio</a>
           <a href="/ayuda">Recorrido por Boletaria Studio</a>
+          <a href="/contacto">Contáctanos</a>
         </div>
       </div>
       <div class="footer-disclaimer">
@@ -1443,7 +1687,7 @@
 
         if (signedIn) {
           document.getElementById("profileName").value = user.name || "";
-          document.getElementById("profileEmail").value = user.email || "";
+          document.getElementById("profileEmail").textContent = user.email || "—";
           document.getElementById("profileZone").value = user.favorite_zone || "guadarrama_lozoya";
           document.getElementById("profileSpecies").value = user.favorite_species || "edulis";
         } else {
@@ -1509,7 +1753,7 @@
       // ---------------------------------------------------------------
       // Editorial tabs, calendar, permits, reports and Recolector+
       // ---------------------------------------------------------------
-      const TAB_IDS = ["perfil", "calendario", "permisos", "informes", "recolector"];
+      const TAB_IDS = ["perfil", "calendario", "permisos", "informes", "imagenes", "recolector"];
       const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
       const DOW_ES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
       let activeTab = "perfil";
@@ -1759,6 +2003,106 @@
         }
       }
 
+      // ----- Vision Images Gallery & Detail Modal -----
+      let currentDetailImageId = null;
+
+      function openImageDetailModal(imgObj) {
+        if (!imgObj) return;
+        currentDetailImageId = imgObj.id;
+        const top1 = (imgObj.top_candidates && imgObj.top_candidates[0]) || {};
+        document.getElementById("imageDetailTitle").textContent = top1.scientific_name || imgObj.filename || "Imagen analizada";
+        const photo = document.getElementById("imageDetailPhoto");
+        photo.src = imgObj.image_url || ("/api/account/images/" + encodeURIComponent(imgObj.id) + "/file");
+        photo.alt = top1.scientific_name || "Fotografía micológica";
+        const when = imgObj.uploaded_at ? String(imgObj.uploaded_at).replace("T", " ").slice(0, 16) + " UTC" : "—";
+        document.getElementById("imageDetailDate").textContent = when;
+
+        const cands = Array.isArray(imgObj.top_candidates) ? imgObj.top_candidates.slice(0, 3) : [];
+        const top3El = document.getElementById("imageDetailTop3");
+        if (!cands.length) {
+          top3El.innerHTML = '<div style="font-size:13px;color:var(--muted)">Sin candidatos registrados.</div>';
+        } else {
+          top3El.innerHTML = cands.map((c, idx) => {
+            const pct = Number(c.confidence_pct || 0);
+            const danger = Boolean(c.is_dangerous);
+            return '<div class="vision-top3-item">' +
+              '<div class="vision-top3-head">' +
+                '<span><strong>#' + (idx + 1) + '</strong> <em>' + esc(c.scientific_name || "Desconocida") + '</em>' +
+                (c.common_name ? ' <span style="color:var(--muted);font-size:12px">(' + esc(c.common_name) + ')</span>' : '') +
+                (danger ? ' <span class="permit-badge caducado" style="margin-left:4px">Precaución</span>' : '') +
+                '</span>' +
+                '<strong>' + pct.toFixed(1) + '%</strong>' +
+              '</div>' +
+              '<div class="vision-top3-bar"><div class="vision-top3-fill' + (danger ? ' danger' : '') + '" style="width:' + Math.max(2, Math.min(100, pct)) + '%"></div></div>' +
+            '</div>';
+          }).join("");
+        }
+
+        const modelName = imgObj.model_name || "Boletáculo Vision";
+        const modelVer = imgObj.model_version || "v1.0";
+        const zoneTxt = imgObj.zone ? " · Comarca: " + esc(imgObj.zone) : "";
+        document.getElementById("imageDetailModelBox").innerHTML =
+          '<div><strong>Modelo utilizado:</strong> ' + esc(modelName) + ' · <strong>Versión:</strong> <code>' + esc(modelVer) + '</code></div>' +
+          '<div style="margin-top:4px"><strong>Archivo:</strong> ' + esc(imgObj.filename || imgObj.id) + zoneTxt + '</div>' +
+          '<div style="margin-top:6px;font-size:11.5px;color:var(--moss)"><strong>Dataset de mejora:</strong> almacenada para futuros reentrenamientos de Boletáculo Vision (orientativo; nunca certifica comestibilidad).</div>';
+
+        document.getElementById("imageDetailModal").classList.add("open");
+      }
+
+      function closeImageDetailModal() {
+        currentDetailImageId = null;
+        document.getElementById("imageDetailModal").classList.remove("open");
+      }
+
+      function renderVisionImages(images) {
+        const grid = document.getElementById("imagesGrid");
+        const countEl = document.getElementById("tabImagesCount");
+        const items = Array.isArray(images) ? images : [];
+        if (countEl) countEl.textContent = String(items.length);
+        if (!grid) return;
+        if (!items.length) {
+          grid.innerHTML = '<div class="empty-state"><strong>Todavía no has subido ninguna imagen</strong>Sube una fotografía en Recolector+ (o desde Studio) para analizarla con Boletáculo Vision y consultarla aquí con su Top-3 y versión de modelo.</div>';
+          return;
+        }
+        grid.innerHTML = items.map((im) => {
+          const top1 = (im.top_candidates && im.top_candidates[0]) || {};
+          const spName = top1.scientific_name || "Ejemplar analizado";
+          const pct = Number(im.reliability_pct != null ? im.reliability_pct : (top1.confidence_pct || 0));
+          const when = im.uploaded_at ? fmtDate(String(im.uploaded_at).slice(0, 10)) : "—";
+          const ver = im.model_version || "v1.0";
+          const src = im.image_url || ("/api/account/images/" + encodeURIComponent(im.id) + "/file");
+          return '<button type="button" class="vision-card" data-img-id="' + esc(im.id) + '">' +
+            '<div class="vision-thumb-wrap">' +
+              '<img src="' + esc(src) + '" alt="' + esc(spName) + '" loading="lazy" />' +
+              '<span class="vision-conf-pill' + (im.safety_alert ? ' danger' : '') + '">' + pct.toFixed(0) + '%</span>' +
+            '</div>' +
+            '<div class="vision-card-body">' +
+              '<span class="vision-card-species">' + esc(spName) + '</span>' +
+              '<span class="vision-card-meta">' + esc(when) + ' &middot; ' + esc(im.model_name || "Boletáculo Vision") + ' ' + esc(ver) + '</span>' +
+            '</div>' +
+          '</button>';
+        }).join("");
+        const byId = {};
+        items.forEach((im) => { byId[im.id] = im; });
+        grid.querySelectorAll("[data-img-id]").forEach((card) => {
+          card.addEventListener("click", () => openImageDetailModal(byId[card.dataset.imgId]));
+        });
+      }
+
+      async function deleteVisionImage(id) {
+        if (!id) return;
+        try {
+          const resp = await fetch("/api/account/images/" + encodeURIComponent(id), { method: "DELETE" });
+          const data = await resp.json();
+          if (!resp.ok) { toastIn("imagesToast", data.error || "No se pudo eliminar la imagen.", true); return; }
+          closeImageDetailModal();
+          applyAccountState(data);
+          toastIn("imagesToast", "Imagen eliminada de tu historial.", false);
+        } catch (_) {
+          toastIn("imagesToast", "Error de conexión al eliminar la imagen.", true);
+        }
+      }
+
       // ----- Recolector+ waitlist -----
       function renderWaitlist(on) {
         const btn = document.getElementById("waitlistBtn");
@@ -1818,11 +2162,13 @@
           const pct = Number(day.suitability_pct);
           const cls = ["cal-cell", "r-" + (day.rating || "bajo")];
           if (day.is_forecast) cls.push("is-forecast");
+          else if (day.is_historical) cls.push("is-historical");
           if (day.is_today) cls.push("is-today");
           const studioUrl = day.studio_url || ("/studio?zone=" + encodeURIComponent(data.zone_id || calZone()) + "&species=" + encodeURIComponent(data.species || calSpecies()) + "&date=" + encodeURIComponent(day.date));
           const kg = Number(day.harvests_kg || 0);
           const hasFind = Boolean(day.has_find || kg > 0);
-          const tip = day.date + " · " + (isNaN(pct) ? "" : pct.toFixed(0) + " %") +
+          const srcTag = day.is_forecast ? " · previsión +10d" : (day.is_historical ? " · serie histórica AEMET (>+10d)" : "");
+          const tip = day.date + " · " + (isNaN(pct) ? "" : pct.toFixed(0) + " %") + srcTag +
             (day.target_lat && day.target_lon ? " · sector " + Number(day.target_lat).toFixed(3) + ", " + Number(day.target_lon).toFixed(3) : "") +
             (day.precip_mm != null ? " · " + day.precip_mm + " mm" : "") +
             (hasFind ? " · hallazgo registrado" + (kg > 0 ? " (" + kg.toLocaleString("es-ES") + " kg)" : "") : "") +
@@ -1869,7 +2215,7 @@
           const iso = typeof b === "string" ? b : (b.date || "");
           const dObj = dayMap[iso] || (typeof b === "object" ? b : {});
           const pct = dObj.suitability_pct;
-          const extra = dObj.is_forecast ? " · previsión" : "";
+          const extra = dObj.is_forecast ? " · previsión +10d" : (dObj.is_historical ? " · serie histórica" : "");
           const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
           let label = iso;
           if (m) {
@@ -2148,7 +2494,7 @@
           renderCalendarGrid(data);
           renderBestDays(data);
           note.textContent = (data.zone_name || "") + (data.species_name ? " · " + data.species_name : "") +
-            " · Porcentaje = potencial máximo en zona legal; bordes discontinuos: previsión en vivo (+10d); resto: climatología AEMET.";
+            " · Porcentaje = potencial máximo en zona legal · borde discontinuo terracota: previsión en vivo (+10d) · borde punteado azul: serie histórica AEMET (>+10d).";
         } catch (_) {
           if (reqId !== calRequestId) return;
           note.textContent = "Error de conexión al cargar el calendario.";
@@ -2175,10 +2521,14 @@
         }
         renderPermits(data.permits || []);
         renderReports(data.reports || []);
+        renderVisionImages(data.vision_images || []);
         renderHarvests(data.harvests || []);
         populateHarvestPinOptions(data.private_model || {});
         renderWaitlist(Boolean(data.recolector_waitlist));
-        ["permitsSigninNote", "reportsSigninNote"].forEach((id) => { document.getElementById(id).hidden = signedIn; });
+        ["permitsSigninNote", "reportsSigninNote", "imagesSigninNote"].forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.hidden = signedIn;
+        });
         document.getElementById("waitlistSigninNote").hidden = signedIn;
         const holder = document.getElementById("permitHolder");
         if (signedIn && holder && !holder.value) holder.value = user.name || "";
@@ -2231,7 +2581,7 @@
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              email: "beta@boletaria.es",
+              email: "explorador.beta@gmail.com",
               name: "Explorador Beta",
               avatar_id: selectedAvatarId,
             }),
@@ -2254,7 +2604,6 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               name: document.getElementById("profileName").value.trim(),
-              email: document.getElementById("profileEmail").value.trim(),
               avatar_id: selectedAvatarId,
               favorite_zone: document.getElementById("profileZone").value,
               favorite_species: document.getElementById("profileSpecies").value,
@@ -2364,6 +2713,13 @@
         document.getElementById("harvestDate").value = new Date().toISOString().slice(0, 10);
       }
       document.getElementById("waitlistBtn").addEventListener("click", toggleWaitlist);
+      document.getElementById("closeImageDetailBtn").addEventListener("click", closeImageDetailModal);
+      document.getElementById("imageDetailModal").addEventListener("click", (ev) => {
+        if (ev.target && ev.target.id === "imageDetailModal") closeImageDetailModal();
+      });
+      document.getElementById("imageDetailDeleteBtn").addEventListener("click", () => {
+        if (currentDetailImageId) deleteVisionImage(currentDetailImageId);
+      });
 
       activateTab(tabFromHash() || "perfil", false);
       loadAccount();

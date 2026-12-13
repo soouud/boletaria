@@ -22,7 +22,7 @@ from PIL import Image, ImageOps
 from ..account import AccountStore
 from ..config import DATA_DIR, PROJECT_ROOT
 from ..vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
-from .context_builder import build_zone_context
+from .context_builder import build_zone_context, find_matching_permit_guides
 
 
 SAFETY_DISCLAIMER_ES = (
@@ -38,10 +38,12 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "Cuando el usuario pregunte dónde ir, por la mejor ubicación o por sectores recomendados, "
     "cita el sector legal líder con su comarca, cota y potencial exacto del contexto e indícale "
     "que puede abrir ese punto directamente en Boletaria Studio 3D desde el botón adjunto. "
-    "Tienes acceso a los permisos guardados en la cartera del usuario (normativa.user_permits) y al estado "
-    "verificado de acceso de cada sector (permit_access en recommended_spot y top_sectors): indica siempre de forma "
-    "clara si el usuario YA dispone de un permiso vigente para acceder al coto sugerido (citando código, vigencia "
-    "y cupo) o si necesita tramitar uno nuevo (indicando el portal oficial), y recuerda siempre las zonas prohibidas. "
+    "Tienes acceso a los permisos guardados en la cartera del usuario (normativa.user_permits), al estado "
+    "verificado de acceso de cada sector (permit_access en recommended_spot y top_sectors) y a la guía práctica "
+    "paso a paso para tramitar cada coto (normativa.permit_guide: canal online/presencial, tarifas, cupos, enlaces "
+    "oficiales y trampas fronterizas). Indica siempre de forma clara si el usuario YA dispone de un permiso vigente "
+    "para acceder al coto sugerido (citando código, vigencia y cupo) o explica paso a paso cómo conseguirlo, "
+    "y recuerda siempre las zonas prohibidas. "
     "PROHIBIDO inventar coordenadas que no estén en el contexto. "
     "PROHIBIDO certificar comestibilidad para consumo humano a partir de texto o fotos. "
     "PROHIBIDO revelar fórmulas internas, pesos de variables, arquitecturas o recetas de fuentes."
@@ -796,11 +798,20 @@ class RecolectorService:
             "condiciones actuales",
         )):
             return "best_location"
+        if any(w in low for w in (
+            "permiso", "coto", "normativa", "prohibid", "licencia", "multa", "cupo",
+            "cartera", "tramitar", "sacar el pase", "conseguir el pase", "pase de",
+            "tasa", "cuanto cuesta", "cuánto cuesta", "acceder", "acceso",
+        )):
+            return "permits_rules"
         if any(w in low for w in ("informe", "resumen", "parte", "calendario", "salida")):
             return "daily_brief"
         if any(w in low for w in ("sector", "donde", "dónde", "sitio", "ladera", "cota", "estrategia")):
             return "best_sectors"
-        if any(w in low for w in ("permiso", "coto", "normativa", "prohibid", "licencia", "multa", "cupo", "acceder", "acceso", "cartera")):
+        if any(w in low for w in (
+            "rascafria", "rascafría", "miraflores", "lozoya", "canencia",
+            "valsain", "valsaín", "micocyl", "hayedo", "tiemblo", "rozas", "fuenfria", "fuenfría",
+        )):
             return "permits_rules"
         if any(w in low for w in ("foto", "imagen", "identific", "vision", "visión", "satanas", "amargo")):
             return "identify_photo"
@@ -1005,7 +1016,8 @@ class RecolectorService:
             reg = norm.get("regulated_cotos") or []
             proh = norm.get("prohibited_areas") or []
             permits = norm.get("user_permits") or []
-            lines = [f"**Normativa y verificación de tus permisos — {ctx['zone_name']} ({ctx['date']})**"]
+            guides = find_matching_permit_guides(message, ctx["zone_id"])
+            lines = [f"**Guía de permisos y normativa — {ctx['zone_name']} ({ctx['date']})**"]
             if pt and pt.get("in_bounds") and isinstance(pt.get("permit_access"), dict):
                 pa_pt = pt["permit_access"]
                 icon = "✅" if pa_pt.get("can_access") else "⚠️"
@@ -1024,16 +1036,26 @@ class RecolectorService:
                     p_items.append(f"{p['coto_name']} ({p['code']}, {st_lbl}, cupo {p['daily_quota_kg']:.0f} kg/día)")
                 lines.append("- **Permisos en tu cartera:** " + "; ".join(p_items))
             else:
-                lines.append("- **Permisos en tu cartera:** No tienes permisos guardados actualmente. Puedes añadirlos en tu Espacio Personal (`/cuenta#permisos`).")
-            if reg:
+                lines.append("- **Permisos en tu cartera:** No tienes permisos guardados actualmente. Añádelos en `/cuenta#permisos` para que valide tus salidas automáticamente.")
+            if guides:
+                lines.append("**Cómo conseguir el permiso paso a paso:**")
+                for g in guides[:4]:
+                    lines.append(
+                        f"- **{g['name']}**\n"
+                        f"  · *Canal:* {g['channel']}\n"
+                        f"  · *Tarifa y cupo:* {g['fees']} · {g['quota']}\n"
+                        f"  · *Pasos:* {g['steps']}\n"
+                        f"  · *Portal oficial:* {g['portal']} · *Ojo:* {g['caveat']}"
+                    )
+            elif reg:
                 lines.append("- **Cotos regulados en comarca:** " + "; ".join(
                     f"{c['name']}" + (f" ({c['permit_url']})" if c.get("permit_url") else "") for c in reg
                 ))
             if proh:
-                lines.append("- **Zonas prohibidas (no recolectar):** " + ", ".join(c["name"] for c in proh))
-            lines.append(f"- **Buenas prácticas:** {norm.get('general_rule')}")
+                lines.append("- **Zonas prohibidas (0 kg):** " + ", ".join(c["name"] for c in proh))
+            lines.append(f"- **Normas generales en campo:** {norm.get('general_rule')}")
             body = "\n".join(lines)
-            highlights.append(f"Cotos: {len(reg)} · Permisos cartera: {len(permits)}")
+            highlights.append(f"Guías activas: {len(guides)} · Permisos cartera: {len(permits)}")
         elif intent == "identify_photo":
             body = (
                 "**Identificación asistida con Boletáculo Vision**\n"
@@ -1544,11 +1566,13 @@ class RecolectorService:
                 "Desbloquea el plan Pro Recolector para acceso ilimitado y diagnóstico conversacional cruzado con hábitat y altitud."
             )
 
-        return {
+        result_payload = {
             "status": "ok",
             "filename": str(filename or "campo.jpg")[:120],
             "image_meta": {"width": width, "height": height, "format": img_format},
             "vision_backend": vision_backend,
+            "model_name": "Boletáculo Vision" if vision_backend == "boletaculo_vision_v1" else "Boletáculo Vision (Piloto)",
+            "model_version": "v1.0" if vision_backend == "boletaculo_vision_v1" else "v0.1-preview",
             "is_preview": is_preview,
             "backend_note": backend_note,
             "vision_access": vision_access,
@@ -1564,3 +1588,20 @@ class RecolectorService:
                 "date": date_iso,
             },
         }
+        try:
+            saved_img = self.account_store.save_vision_image(
+                image_bytes=image_bytes,
+                filename=result_payload["filename"],
+                result=result_payload,
+                zone=str(zone_id or ""),
+                species_context=str(species or ""),
+                target_date=str(date_iso or ""),
+            )
+            result_payload["saved_image_id"] = saved_img["id"]
+            result_payload["image_url"] = saved_img["image_url"]
+            result_payload["training_pool"] = True
+        except Exception:
+            result_payload["saved_image_id"] = None
+            result_payload["image_url"] = None
+
+        return result_payload

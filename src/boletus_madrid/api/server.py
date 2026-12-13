@@ -132,6 +132,31 @@ def create_app(
     def tutoriales():
         return send_from_directory(str(web_dir), "tutoriales.html")
 
+    @app.route("/contacto", methods=["GET"])
+    def contacto():
+        return send_from_directory(str(web_dir), "contacto.html")
+
+    @app.route("/api/contact", methods=["POST"])
+    def api_contact():
+        payload = request.get_json(silent=True) or {}
+        try:
+            saved = acc_store.save_contact_message(
+                name=payload.get("name", ""),
+                email=payload.get("email", ""),
+                topic=payload.get("topic", "general"),
+                subject=payload.get("subject", "Consulta Boletaria"),
+                message=payload.get("message", ""),
+                metadata=payload.get("metadata") if isinstance(payload.get("metadata"), dict) else {},
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({
+            "status": "ok",
+            "ticket_id": saved["id"],
+            "created_at": saved["created_at"],
+            "message": "Mensaje registrado correctamente. Nuestro equipo revisará tu consulta.",
+        }), 201
+
     @app.route("/manifest.webmanifest", methods=["GET"])
     def pwa_manifest():
         resp = send_from_directory(str(web_dir), "manifest.webmanifest", mimetype="application/manifest+json")
@@ -241,6 +266,29 @@ def create_app(
     def account_delete_report(report_id: str):
         if not acc_store.delete_report(report_id):
             return jsonify({"error": "Informe no encontrado."}), 404
+        return jsonify(acc_store.build_payload(store.list_findings()))
+
+    @app.route("/api/account/images", methods=["GET"])
+    def account_images():
+        return jsonify({"vision_images": acc_store.build_payload(store.list_findings())["vision_images"]})
+
+    @app.route("/api/account/images/<image_id>/file", methods=["GET"])
+    def account_image_file(image_id: str):
+        found = acc_store.get_vision_image_file(image_id)
+        if found is None:
+            return jsonify({"error": "Imagen no encontrada."}), 404
+        meta, img_bytes = found
+        mime = str(meta.get("mime") or "image/jpeg")
+        return Response(
+            img_bytes,
+            mimetype=mime,
+            headers={"Cache-Control": "private, max-age=3600"},
+        )
+
+    @app.route("/api/account/images/<image_id>", methods=["DELETE"])
+    def account_delete_image(image_id: str):
+        if not acc_store.delete_vision_image(image_id):
+            return jsonify({"error": "Imagen no encontrada."}), 404
         return jsonify(acc_store.build_payload(store.list_findings()))
 
     @app.route("/api/account/harvests", methods=["POST"])
@@ -436,6 +484,7 @@ def create_app(
                 "precip_mm": round(precip, 1),
                 "scenario": day_scenario,
                 "is_forecast": is_fc,
+                "is_historical": bool(d > fc_end),
                 "is_today": d == today,
                 "target_lon": t_lon,
                 "target_lat": t_lat,
@@ -457,14 +506,22 @@ def create_app(
         month_name = MONTH_NAMES_ES[month]
         if best_days:
             best = ranked[0]
+            if best["is_forecast"]:
+                basis_note = "según la previsión meteorológica activa (+10 días)"
+            elif best["is_historical"]:
+                basis_note = "estimada con serie histórica climática AEMET (> +10 días; se afinará al entrar en la ventana de 10 días)"
+            else:
+                basis_note = "según referencia climática de temporada"
             recommendation = (
                 f"Mejor ventana en {month_name} de {year}: {best['weekday']} {best['day']} "
-                f"({best['suitability_pct']:.0f}% de idoneidad máxima recolectable para {species_name} en {zone_name})."
+                f"({best['suitability_pct']:.0f}% de idoneidad máxima recolectable para {species_name} en {zone_name}, {basis_note})."
             )
         else:
+            has_hist_only = all(d["is_historical"] for d in days)
+            hist_suffix = " (estimación de serie histórica AEMET > +10 días)" if has_hist_only else ""
             recommendation = (
                 f"{month_name.capitalize()} de {year} no muestra días claramente favorables para "
-                f"{species_name} en {zone_name}; conviene esperar a lluvias y bajada térmica."
+                f"{species_name} en {zone_name}{hist_suffix}; conviene esperar a lluvias y bajada térmica."
             )
         return jsonify({
             "zone_id": zone,

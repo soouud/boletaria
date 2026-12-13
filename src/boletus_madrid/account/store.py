@@ -186,10 +186,17 @@ def build_private_model_summary(findings: List[Dict[str, Any]]) -> Dict[str, Any
 class AccountStore:
     """Lightweight persistent JSON store for the local Boletaria Studio account."""
 
-    def __init__(self, account_path: Optional[Path] = None, reports_dir: Optional[Path] = None):
+    def __init__(
+        self,
+        account_path: Optional[Path] = None,
+        reports_dir: Optional[Path] = None,
+        images_dir: Optional[Path] = None,
+    ):
         self.account_path = Path(account_path) if account_path is not None else (DATA_DIR / "user_account.json")
         self.account_path.parent.mkdir(parents=True, exist_ok=True)
         self.reports_dir = Path(reports_dir) if reports_dir is not None else (self.account_path.parent / "user_reports")
+        self.images_dir = Path(images_dir) if images_dir is not None else (self.account_path.parent / "vision_images")
+        self.contacts_path = self.account_path.parent / "contact_messages.json"
         if not self.account_path.exists():
             self._write_raw(self._default_state())
 
@@ -208,6 +215,7 @@ class AccountStore:
             "permits": _demo_permits(now),
             "reports": [],
             "harvests": [],
+            "vision_images": [],
             "created_at": now,
             "updated_at": now,
         }
@@ -239,6 +247,10 @@ class AccountStore:
             merged["harvests"] = []
         else:
             merged["harvests"] = [dict(h) for h in merged["harvests"] if isinstance(h, dict)]
+        if not isinstance(merged.get("vision_images"), list):
+            merged["vision_images"] = []
+        else:
+            merged["vision_images"] = [dict(im) for im in merged["vision_images"] if isinstance(im, dict)]
         merged["recolector_waitlist"] = bool(merged.get("recolector_waitlist", False))
         if merged.get("avatar_id") not in AVATAR_BY_ID:
             merged["avatar_id"] = DEFAULT_AVATAR_ID
@@ -361,7 +373,9 @@ class AccountStore:
             if clean_name:
                 data["name"] = clean_name
         if email is not None and str(email).strip():
-            data["email"] = self._validate_email(email)
+            # Email is immutable once registered on the account
+            if not str(data.get("email") or "").strip():
+                data["email"] = self._validate_email(email)
         if clean_avatar:
             data["avatar_id"] = clean_avatar
         if favorite_zone is not None:
@@ -608,6 +622,171 @@ class AccountStore:
         self._write_raw(data)
         return True
 
+    # ------------------------------------------------------------------ vision images (training pool)
+    def save_vision_image(
+        self,
+        image_bytes: bytes,
+        filename: str,
+        result: Dict[str, Any],
+        *,
+        zone: str = "",
+        species_context: str = "",
+        target_date: str = "",
+    ) -> Dict[str, Any]:
+        """Persist uploaded photo & Top-3 prediction metadata for user gallery and future CV training."""
+        if not image_bytes:
+            raise ValueError("La imagen está vacía.")
+        img_id = f"img-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:6]}"
+        raw_ext = Path(str(filename or "foto.jpg")).suffix.lower().lstrip(".")
+        if raw_ext in ("jpg", "jpeg"):
+            ext, mime = "jpg", "image/jpeg"
+        elif raw_ext == "png":
+            ext, mime = "png", "image/png"
+        elif raw_ext == "webp":
+            ext, mime = "webp", "image/webp"
+        else:
+            # Inspect magic bytes
+            if image_bytes[:8] == b"\x89PNG\r\n\x1a\n":
+                ext, mime = "png", "image/png"
+            elif image_bytes[:4] == b"RIFF" and image_bytes[8:12] == b"WEBP":
+                ext, mime = "webp", "image/webp"
+            else:
+                ext, mime = "jpg", "image/jpeg"
+
+        self.images_dir.mkdir(parents=True, exist_ok=True)
+        out_path = self.images_dir / f"{img_id}.{ext}"
+        out_path.write_bytes(image_bytes)
+
+        backend = str(result.get("vision_backend") or "pilot_preview_no_torch")
+        if backend == "boletaculo_vision_v1":
+            model_name = "Boletáculo Vision"
+            model_version = "v1.0"
+        else:
+            model_name = "Boletáculo Vision (Piloto)"
+            model_version = "v0.1-preview"
+
+        top_cands = []
+        for cand in (result.get("top_candidates") or [])[:3]:
+            if isinstance(cand, dict):
+                top_cands.append({
+                    "scientific_name": str(cand.get("scientific_name") or ""),
+                    "common_name": str(cand.get("common_name") or ""),
+                    "confidence_pct": round(float(cand.get("confidence_pct") or 0.0), 1),
+                    "category": str(cand.get("category") or ""),
+                    "is_dangerous": bool(cand.get("is_dangerous", False)),
+                })
+
+        meta = {
+            "id": img_id,
+            "filename": Path(str(filename or f"{img_id}.{ext}")).name[:120],
+            "ext": ext,
+            "mime": mime,
+            "image_url": f"/api/account/images/{img_id}/file",
+            "uploaded_at": _utc_now_iso(),
+            "zone": str(zone or ""),
+            "species_context": str(species_context or ""),
+            "target_date": str(target_date or "")[:10],
+            "model_name": model_name,
+            "model_version": model_version,
+            "vision_backend": backend,
+            "reliability_pct": round(float(result.get("reliability_pct") or (top_cands[0]["confidence_pct"] if top_cands else 0.0)), 1),
+            "top_candidates": top_cands,
+            "expert_summary": str(result.get("expert_summary") or ""),
+            "safety_alert": bool(result.get("safety_alert", False)),
+            "training_pool": True,
+        }
+
+        data = self._read_raw()
+        imgs = [meta] + list(data.get("vision_images") or [])
+        for old in imgs[200:]:
+            old_id = str(old.get("id") or "")
+            old_ext = str(old.get("ext") or "jpg")
+            if old_id and "/" not in old_id and ".." not in old_id:
+                try:
+                    (self.images_dir / f"{old_id}.{old_ext}").unlink()
+                except OSError:
+                    pass
+        data["vision_images"] = imgs[:200]
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return dict(meta)
+
+    def get_vision_image_file(self, image_id: str) -> Optional[Tuple[Dict[str, Any], bytes]]:
+        iid = str(image_id or "")
+        if not iid or "/" in iid or "\\" in iid or ".." in iid:
+            return None
+        for meta in self._read_raw().get("vision_images") or []:
+            if str(meta.get("id")) == iid:
+                ext = str(meta.get("ext") or "jpg")
+                path = self.images_dir / f"{iid}.{ext}"
+                if not path.exists():
+                    return None
+                return dict(meta), path.read_bytes()
+        return None
+
+    def delete_vision_image(self, image_id: str) -> bool:
+        iid = str(image_id or "")
+        data = self._read_raw()
+        target = None
+        kept = []
+        for im in data.get("vision_images") or []:
+            if str(im.get("id")) == iid:
+                target = im
+            else:
+                kept.append(im)
+        if target is None:
+            return False
+        data["vision_images"] = kept
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        if iid and "/" not in iid and "\\" not in iid and ".." not in iid:
+            ext = str(target.get("ext") or "jpg")
+            try:
+                (self.images_dir / f"{iid}.{ext}").unlink()
+            except OSError:
+                pass
+        return True
+
+    # ------------------------------------------------------------------ contact & coto error reports
+    def save_contact_message(
+        self,
+        *,
+        name: str,
+        email: str,
+        topic: str,
+        subject: str,
+        message: str,
+        metadata: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        clean_email = self._validate_email(email)
+        clean_msg = str(message or "").strip()
+        if len(clean_msg) < 5:
+            raise ValueError("Escribe un mensaje un poco más detallado (mínimo 5 caracteres).")
+        ticket_id = f"cnt-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:6]}"
+        record = {
+            "id": ticket_id,
+            "created_at": _utc_now_iso(),
+            "name": str(name or "").strip()[:120],
+            "email": clean_email,
+            "topic": str(topic or "general").strip()[:60],
+            "subject": str(subject or "Consulta Boletaria").strip()[:180],
+            "message": clean_msg[:4000],
+            "metadata": dict(metadata or {}),
+        }
+        existing: List[Dict[str, Any]] = []
+        if self.contacts_path.exists():
+            try:
+                loaded = json.loads(self.contacts_path.read_text(encoding="utf-8"))
+                if isinstance(loaded, list):
+                    existing = loaded
+            except (OSError, ValueError):
+                existing = []
+        existing.insert(0, record)
+        tmp = self.contacts_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(existing[:500], ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(self.contacts_path)
+        return record
+
     def build_payload(self, findings: List[Dict[str, Any]]) -> Dict[str, Any]:
         user = self.get_user()
         return {
@@ -620,5 +799,6 @@ class AccountStore:
             "permits": list(user.get("permits") or []),
             "reports": list(user.get("reports") or []),
             "harvests": list(user.get("harvests") or []),
+            "vision_images": list(user.get("vision_images") or []),
             "recolector_waitlist": bool(user.get("recolector_waitlist", False)),
         }

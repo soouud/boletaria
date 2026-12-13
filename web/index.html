@@ -1700,6 +1700,75 @@
       font-weight: 600;
     }
     .permit-btn:hover { background: rgba(245, 158, 11, 0.38); }
+    .prohibited-score-dim {
+      opacity: 0.34 !important;
+      color: #94a3b8 !important;
+      filter: grayscale(0.5);
+    }
+    .prohibited-report-card {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.10);
+      border: 1px solid rgba(239, 68, 68, 0.32);
+      font-size: 11px;
+      line-height: 1.45;
+      color: #fecaca;
+    }
+    .prohibited-report-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 6px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(239, 68, 68, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.48);
+      color: #fee2e2;
+      font-size: 11px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .prohibited-report-link:hover {
+      background: rgba(239, 68, 68, 0.36);
+      color: #ffffff;
+    }
+    /* Floating bottom-right GPS locate button (Google Maps style above zoom controls) */
+    .map-gps-btn {
+      position: absolute;
+      right: calc(var(--inspector-space) + 12px);
+      bottom: 132px;
+      z-index: 15;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid #E5E1D6;
+      background: rgba(250, 249, 245, 0.96);
+      color: #191918;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 8px 22px rgba(2, 6, 23, 0.42);
+      transition: right 0.22s ease, background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .map-gps-btn:hover {
+      background: #ffffff;
+      color: #2563eb;
+      transform: translateY(-1px);
+    }
+    .map-gps-btn:active {
+      transform: scale(0.96);
+    }
+    .map-gps-btn.locating {
+      color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28), 0 8px 22px rgba(2, 6, 23, 0.42);
+    }
+    .map-gps-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
     .btn-3d {
       margin-top: 8px;
       width: 100%;
@@ -1835,9 +1904,10 @@
       .map-shell { --panel-space: 277px; --inspector-space: 277px; }
       .panel, .inspector { width: 265px; padding: 12px; max-height: calc(100% - 76px); }
       .preset-bar { bottom: 12px; top: auto; max-width: 92vw; }
-      .studio-mode-bar { bottom: 58px; max-width: 92vw; }
+      .studio-bottom-dock { bottom: 58px; max-width: 92vw; }
       .map-shell .maplibregl-ctrl-bottom-right,
       .map-shell .maplibregl-ctrl-bottom-left { bottom: 108px; }
+      .map-gps-btn { bottom: 226px; }
     }
     @media (max-width: 720px) {
       header.site-header .brand-title { font-size: 26px; }
@@ -1959,12 +2029,24 @@
       font-weight: 700;
       margin-bottom: 5px;
     }
-    /* Studio Simple / Avanzado floating bottom pill bar (matches .preset-bar) */
-    .studio-mode-bar {
+    /* Studio bottom floating dock: Simple/Avanzado + 3D/Cenital pills side by side */
+    .studio-bottom-dock {
       position: absolute;
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 12;
+      pointer-events: none;
+    }
+    .studio-mode-bar {
+      position: static;
+      transform: none;
+      pointer-events: auto;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -1973,7 +2055,6 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 6px 10px;
-      z-index: 12;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
     }
     .studio-mode-label {
@@ -2645,10 +2726,15 @@
         padding: 4px;
       }
       .preset-btn { min-height: 36px; padding: 6px 10px; font-size: 11px; }
-      .studio-mode-bar {
+      .studio-bottom-dock {
         bottom: calc(10px + env(safe-area-inset-bottom, 0px));
         left: 50%;
         transform: translateX(-50%);
+        max-width: 96vw;
+      }
+      .map-gps-btn {
+        right: 12px;
+        bottom: calc(224px + env(safe-area-inset-bottom, 0px));
       }
       .rec-trigger-tag { display: none; }
       .rec-drawer {
@@ -2707,13 +2793,34 @@
     <button class="preset-btn" data-preset="sierra_oeste">Sierra Oeste</button>
   </div>
 
-  <div class="studio-mode-bar" id="studioModeBar">
-    <span class="studio-mode-label">Vista</span>
-    <div class="studio-mode-switch" id="studioModeToggle" role="group" aria-label="Modo de vista del Studio">
-      <button type="button" class="studio-mode-btn" data-studio-mode="simple" aria-pressed="false">Simple</button>
-      <button type="button" class="studio-mode-btn active" data-studio-mode="advanced" aria-pressed="true">Avanzado</button>
+  <div class="studio-bottom-dock" id="studioBottomDock">
+    <div class="studio-mode-bar" id="studioModeBar">
+      <span class="studio-mode-label">Vista</span>
+      <div class="studio-mode-switch" id="studioModeToggle" role="group" aria-label="Modo de vista del Studio">
+        <button type="button" class="studio-mode-btn" data-studio-mode="simple" aria-pressed="false">Simple</button>
+        <button type="button" class="studio-mode-btn active" data-studio-mode="advanced" aria-pressed="true">Avanzado</button>
+      </div>
+    </div>
+
+    <div class="studio-mode-bar" id="view3dModeBar">
+      <span class="studio-mode-label">Relieve</span>
+      <div class="studio-mode-switch" id="view3dModeToggle" role="group" aria-label="Alternar vista 3D o Cenital">
+        <button type="button" class="studio-mode-btn active" id="toggle3d" data-view-3d="true" aria-pressed="true" title="Vista 3D inclinada con relieve">3D</button>
+        <button type="button" class="studio-mode-btn" id="toggleCenital" data-view-3d="false" aria-pressed="false" title="Vista cenital plana desde arriba">Cenital</button>
+      </div>
     </div>
   </div>
+
+  <button type="button" class="map-gps-btn" id="useGpsBtn" title="Localizar mi posición GPS" aria-label="Localizar mi posición GPS">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"></circle>
+      <circle cx="12" cy="12" r="7"></circle>
+      <line x1="12" y1="2" x2="12" y2="5"></line>
+      <line x1="12" y1="19" x2="12" y2="22"></line>
+      <line x1="2" y1="12" x2="5" y2="12"></line>
+      <line x1="19" y1="12" x2="22" y2="12"></line>
+    </svg>
+  </button>
 
   <div class="audit-banner" id="auditBanner">
     <span>Modo selección: <strong id="auditBannerCount">0</strong> setales · Haz clic en el mapa</span>
@@ -2815,12 +2922,6 @@
 
       <label for="opacity">Opacidad análisis: <span id="opVal">100%</span></label>
       <input type="range" id="opacity" min="0.0" max="1.0" step="0.05" value="1.0" />
-
-      <button class="btn-3d" id="toggle3d">Alternar Vista 3D / Cenital</button>
-    </div>
-
-    <div style="margin-top:8px">
-      <button class="btn-3d" id="useGpsBtn" style="margin-top:0;background:rgba(59,130,246,0.16);color:#93c5fd">Localizar mi posición GPS</button>
     </div>
 
     <div class="section studio-simple-only">
@@ -2925,6 +3026,7 @@
       <a class="help-link" href="/compromiso">Nuestro Compromiso</a>
       <a class="help-link" href="/explorador">Guía del Explorador</a>
       <a class="help-link" href="/tutoriales">Tutoriales</a>
+      <a class="help-link" href="/contacto">Contáctanos</a>
       <a class="help-link" href="/compromiso#referencias">Aviso legal</a>
     </div>
     </div>
@@ -3100,7 +3202,7 @@
           </div>
           <div class="gate-field full">
             <label for="gateEmail">Correo electrónico</label>
-            <input id="gateEmail" type="email" required placeholder="tu.nombre@boletaria.es" autocomplete="email" />
+            <input id="gateEmail" type="email" required placeholder="tu.correo@gmail.com" autocomplete="email" />
           </div>
           <div class="gate-field" id="gateZoneWrap" style="display:none">
             <label for="gateZone">Comarca favorita</label>
@@ -3166,7 +3268,7 @@
           <div>
             <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6ee7b7">Espacio Personal &middot; Beta v0 &middot; Powered by Boletáculo&reg; v0.4</div>
             <h2 id="accountModalTitle" style="margin:3px 0 2px;font-family:'Newsreader',Georgia,serif;font-size:24px;color:#FAF9F5">Explorador Beta</h2>
-            <div style="font-size:12.5px;color:#94a3b8" id="modalUserEmail">beta@boletaria.es</div>
+            <div style="font-size:12.5px;color:#94a3b8" id="modalUserEmail">tu.correo@gmail.com</div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">
               <span class="boost-pill" style="margin:0" id="modalUserPlan">Beta · Recolector+</span>
               <span class="boost-pill" style="margin:0;background:rgba(59,130,246,0.16);color:#93c5fd;border-color:rgba(59,130,246,0.38)" id="modalAvatarLabel">Explorador de Sierra</span>
@@ -3182,6 +3284,7 @@
         <a href="/cuenta#calendario">Calendario</a>
         <a href="/cuenta#permisos">Permisos QR <span class="sc-badge" id="scPermitsCount">0</span></a>
         <a href="/cuenta#informes">Informes <span class="sc-badge" id="scReportsCount">0</span></a>
+        <a href="/cuenta#imagenes">Imágenes <span class="sc-badge" id="scImagesCount">0</span></a>
         <a href="/cuenta#recolector">Recolector+</a>
       </nav>
 
@@ -3306,6 +3409,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=51"></script>
+  <script src="/static/app.js?v=52"></script>
 </body>
 </html>

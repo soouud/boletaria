@@ -441,4 +441,37 @@ def test_recolector_verifies_user_permits_for_suggested_coto(studio_client):
     d_perm = r_perm.get_json()
     assert d_perm["intent"] == "permits_rules"
     assert "CM-LOZ-2026-7777" in d_perm["reply"]
+    assert "rascafria.org" in d_perm["reply"].lower()
+
+    # Specific municipality how-to queries (e.g. Lozoya presencial / Valsaín online)
+    r_loz = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "¿Dónde saco el permiso de Lozoya y cuánto cuesta?",
+            "zone": "guadarrama_lozoya",
+            "date": "2026-10-18",
+            "species": "edulis",
+            "plan": "pro",
+        },
+    )
+    assert r_loz.status_code == 200
+    d_loz = r_loz.get_json()
+    assert d_loz["intent"] == "permits_rules"
+    assert "presencial" in d_loz["reply"].lower()
+    assert "bar los amigos" in d_loz["reply"].lower()
+
+    r_val = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "¿Cómo consigo el permiso de Valsaín?",
+            "zone": "alto_guadarrama",
+            "date": "2026-10-18",
+            "species": "edulis",
+            "plan": "pro",
+        },
+    )
+    assert r_val.status_code == 200
+    d_val = r_val.get_json()
+    assert d_val["intent"] == "permits_rules"
+    assert "reservasparquesnacionales.es" in d_val["reply"].lower()
 

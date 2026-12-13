@@ -1602,9 +1602,32 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     </div>
   `;
 
+  const isProhibitedZone = d.legal.zone_id === 0;
+  let prohibitedReportHtml = "";
+  if (isProhibitedZone) {
+    const contactParams = new URLSearchParams({
+      motivo: "coto_prohibido",
+      zona: String(d.zone_name || st.zone || ""),
+      zona_id: String(d.zone_id || st.zone || ""),
+      coto: String(d.legal.municipality || d.legal.label || "Zona protegida"),
+      lat: String(d.lat),
+      lon: String(d.lon),
+      especie: String(d.species_name || st.species || ""),
+      fecha: String(st.date || ""),
+      legal: String(d.legal.label || ""),
+    });
+    prohibitedReportHtml = `
+      <div class="prohibited-report-card">
+        <strong>Zona marcada como prohibida</strong>
+        <div style="margin-top:3px">El porcentaje aparece atenuado porque la recolección no está permitida aquí. ¿Crees que este límite o coto está mal catalogado?</div>
+        <a class="prohibited-report-link" href="/contacto?${contactParams.toString()}" target="_blank" rel="noopener">Notificar error / Contáctanos &rarr;</a>
+      </div>
+    `;
+  }
+
   body.innerHTML = `
     <div style="font-size:12px;color:#94a3b8">${d.species_name} · ${d.lat}, ${d.lon}</div>
-    <div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px">${d.scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${scoreSubtitle}</span></div>
+    <div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px" class="${isProhibitedZone ? 'prohibited-score-dim' : ''}">${d.scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${isProhibitedZone ? 'prohibido recolectar' : scoreSubtitle}</span></div>
     ${boostHtml}
     ${simpleRecHtml}
     <div class="pin-weight-row">
@@ -1633,6 +1656,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       <span>${limDesc}</span>
     </div>
     <div class="badge ${legalClass}">${d.legal.label}</div>
+    ${prohibitedReportHtml}
     ${permitHtml}
 
     <details class="tech-details studio-advanced-only" data-tech="terrain" ${openTechSections.has("terrain") ? "open" : ""}>
@@ -1834,24 +1858,30 @@ syncSolarHourVisibility();
   if (el) el.addEventListener("change", () => applyBasemapVisibility(getState()));
 });
 
-document.getElementById("useGpsBtn").addEventListener("click", () => {
-  if (!navigator.geolocation) {
-    showNotice("Tu navegador no soporta geolocalización GPS.");
-    return;
-  }
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const lon = pos.coords.longitude;
-      const lat = pos.coords.latitude;
-      map.flyTo({ center: [lon, lat], zoom: 13.5, pitch: is3D ? 58 : 0, duration: 1200 });
-      inspectCoords(lon, lat);
-    },
-    (err) => {
-      showNotice(`No se pudo obtener el GPS: ${err.message}`);
-    },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-});
+const gpsBtnEl = document.getElementById("useGpsBtn");
+if (gpsBtnEl) {
+  gpsBtnEl.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      showNotice("Tu navegador no soporta geolocalización GPS.");
+      return;
+    }
+    gpsBtnEl.classList.add("locating");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        gpsBtnEl.classList.remove("locating");
+        const lon = pos.coords.longitude;
+        const lat = pos.coords.latitude;
+        map.flyTo({ center: [lon, lat], zoom: 13.5, pitch: is3D ? 58 : 0, duration: 1200 });
+        inspectCoords(lon, lat);
+      },
+      (err) => {
+        gpsBtnEl.classList.remove("locating");
+        showNotice(`No se pudo obtener el GPS: ${err.message}`);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+}
 
 document.getElementById("opacity").addEventListener("input", (e) => {
   document.getElementById("opVal").textContent = `${Math.round(parseFloat(e.target.value) * 100)}%`;
@@ -1874,20 +1904,54 @@ document.getElementById("hourSolar").addEventListener("change", () => {
   }
 });
 
-document.getElementById("toggle3d").addEventListener("click", () => {
-  is3D = !is3D;
+function sync3dViewButtons() {
+  const btn3d = document.getElementById("toggle3d");
+  const btnCen = document.getElementById("toggleCenital");
+  if (btn3d) {
+    btn3d.classList.toggle("active", Boolean(is3D));
+    btn3d.setAttribute("aria-pressed", is3D ? "true" : "false");
+  }
+  if (btnCen) {
+    btnCen.classList.toggle("active", !is3D);
+    btnCen.setAttribute("aria-pressed", !is3D ? "true" : "false");
+  }
+}
+
+function set3dViewMode(enable3d, opts = {}) {
+  is3D = Boolean(enable3d);
+  sync3dViewButtons();
   try {
-    if (is3D) {
-      map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
-      map.easeTo({ pitch: 58, bearing: -18 });
-    } else {
-      map.setTerrain(null);
-      map.easeTo({ pitch: 0, bearing: 0 });
+    if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+      if (is3D) {
+        map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
+        map.easeTo({
+          pitch: typeof opts.pitch === "number" ? opts.pitch : 58,
+          bearing: typeof opts.bearing === "number" ? opts.bearing : -18,
+          duration: typeof opts.duration === "number" ? opts.duration : 550,
+        });
+      } else {
+        map.setTerrain(null);
+        map.easeTo({
+          pitch: 0,
+          bearing: 0,
+          duration: typeof opts.duration === "number" ? opts.duration : 550,
+        });
+      }
     }
   } catch (err) {
     console.warn("Terrain toggle fallback:", err);
   }
-});
+}
+
+const toggle3dEl = document.getElementById("toggle3d");
+if (toggle3dEl) {
+  toggle3dEl.addEventListener("click", () => set3dViewMode(true));
+}
+const toggleCenitalEl = document.getElementById("toggleCenital");
+if (toggleCenitalEl) {
+  toggleCenitalEl.addEventListener("click", () => set3dViewMode(false));
+}
+sync3dViewButtons();
 
 const TOUR_STORAGE_PREFIX = "boletaria_tour_dont_show_v4:";
 
@@ -2061,10 +2125,12 @@ function setPanelTab(tabName) {
   }
 
   const basemapEl = document.getElementById("basemap");
+  const contoursEl = document.getElementById("showContours");
   if (isReport) {
     if (!reportPrevViewState) {
       reportPrevViewState = {
         basemap: basemapEl ? basemapEl.value : "pnoa_clean",
+        showContours: contoursEl ? contoursEl.checked : true,
         was3D: is3D,
         pitch: typeof map !== "undefined" && map ? map.getPitch() : 56,
         bearing: typeof map !== "undefined" && map ? map.getBearing() : -18,
@@ -2073,12 +2139,11 @@ function setPanelTab(tabName) {
     if (basemapEl) {
       basemapEl.value = "satellite_hybrid";
     }
-    is3D = false;
+    if (contoursEl) {
+      contoursEl.checked = false;
+    }
+    set3dViewMode(false, { duration: 550 });
     if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
-      try {
-        map.setTerrain(null);
-        map.easeTo({ pitch: 0, bearing: 0, duration: 550 });
-      } catch (_) {}
       applyBasemapVisibility(getState());
     }
     clearAuditValidationUI();
@@ -2088,17 +2153,15 @@ function setPanelTab(tabName) {
     if (basemapEl && prev.basemap) {
       basemapEl.value = prev.basemap;
     }
-    is3D = Boolean(prev.was3D);
+    if (contoursEl && typeof prev.showContours === "boolean") {
+      contoursEl.checked = prev.showContours;
+    }
+    set3dViewMode(Boolean(prev.was3D), {
+      pitch: prev.pitch || 56,
+      bearing: prev.bearing || 0,
+      duration: 550,
+    });
     if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
-      try {
-        if (is3D) {
-          map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
-          map.easeTo({ pitch: prev.pitch || 56, bearing: prev.bearing || 0, duration: 550 });
-        } else {
-          map.setTerrain(null);
-          map.easeTo({ pitch: 0, bearing: 0, duration: 550 });
-        }
-      } catch (_) {}
       applyBasemapVisibility(getState());
     }
   }
@@ -2649,12 +2712,14 @@ function applyAccountState(data, opts = {}) {
     if (nameInp && !nameInp.value && user.name) nameInp.value = user.name;
   }
 
-  // Quick-link badge counts (permits / reports)
+  // Quick-link badge counts (permits / reports / images)
   const countOf = (v) => (Array.isArray(v) ? v.length : Number(v) || 0);
   const scPermits = document.getElementById("scPermitsCount");
   const scReports = document.getElementById("scReportsCount");
+  const scImages = document.getElementById("scImagesCount");
   if (scPermits) scPermits.textContent = String(countOf(data && data.permits));
   if (scReports) scReports.textContent = String(countOf(data && data.reports));
+  if (scImages) scImages.textContent = String(countOf(data && data.vision_images));
 
   if (signedIn && !hashPanelTabApplied) {
     hashPanelTabApplied = true;
@@ -2817,7 +2882,7 @@ document.getElementById("gateDemoBtn")?.addEventListener("click", async () => {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        email: "beta@boletaria.es",
+        email: "explorador.beta@gmail.com",
         name: "Explorador Beta",
         avatar_id: gateSelectedAvatarId,
       }),
