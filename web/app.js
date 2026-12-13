@@ -76,331 +76,11 @@ const FACTOR_EXPLANATIONS = {
 };
 
 const CAMERA_PRESETS = {
-  all_row: { center: [-3.82, 40.88], zoom: 9.05, pitch: 40, bearing: 0, isOverview: true },
   guadarrama_lozoya: { center: [-3.82, 40.88], zoom: 11.4, pitch: 56, bearing: -18 },
   alto_guadarrama: { center: [-4.03, 40.775], zoom: 11.8, pitch: 58, bearing: 12 },
   sierra_rincon: { center: [-3.48, 41.06], zoom: 11.6, pitch: 56, bearing: -10 },
   sierra_oeste: { center: [-4.375, 40.30], zoom: 11.5, pitch: 52, bearing: 8 },
 };
-const ROW_OVERVIEW_BOUNDS = [[-4.40, 40.79], [-3.24, 40.97]];
-
-/* ===== Uniform Horizontal Row Layout (matches engine.py compute_row_layout) ===== */
-const ZONE_ROW_ORDER = ["guadarrama_lozoya", "alto_guadarrama", "sierra_rincon", "sierra_oeste"];
-const ZONE_REAL_BBOXES = {
-  guadarrama_lozoya: { minLon: -3.94, minLat: 40.81, maxLon: -3.70, maxLat: 40.95 },
-  alto_guadarrama:   { minLon: -4.12, minLat: 40.73, maxLon: -3.94, maxLat: 40.82 },
-  sierra_rincon:     { minLon: -3.58, minLat: 40.99, maxLon: -3.38, maxLat: 41.13 },
-  sierra_oeste:      { minLon: -4.50, minLat: 40.23, maxLon: -4.25, maxLat: 40.37 },
-};
-const ROW_CENTER_LAT = 40.88;
-const ROW_CENTER_LON = -3.82;
-const ROW_GAP_LON = 0.08;
-
-function lonToMx(lon) {
-  return (Number(lon) + 180.0) / 360.0;
-}
-function mxToLon(mx) {
-  return Number(mx) * 360.0 - 180.0;
-}
-function latToMy(lat) {
-  const rad = (Number(lat) * Math.PI) / 180.0;
-  return (1.0 - Math.log(Math.tan(rad) + 1.0 / Math.cos(rad)) / Math.PI) / 2.0;
-}
-function myToLat(my) {
-  return (Math.atan(Math.sinh(Math.PI * (1.0 - 2.0 * Number(my)))) * 180.0) / Math.PI;
-}
-
-const ROW_LAYOUT = (() => {
-  const gapMx = ROW_GAP_LON / 360.0;
-  const widthsMx = ZONE_ROW_ORDER.map((zid) => {
-    const b = ZONE_REAL_BBOXES[zid];
-    return lonToMx(b.maxLon) - lonToMx(b.minLon);
-  });
-  const totalMx = widthsMx.reduce((a, b) => a + b, 0) + gapMx * Math.max(0, ZONE_ROW_ORDER.length - 1);
-  let curMx = lonToMx(ROW_CENTER_LON) - 0.5 * totalMx;
-  const centerMy = latToMy(ROW_CENTER_LAT);
-  const out = {};
-  ZONE_ROW_ORDER.forEach((zid, i) => {
-    const b = ZONE_REAL_BBOXES[zid];
-    const wMx = widthsMx[i];
-    const realMinMx = lonToMx(b.minLon);
-    const realTopMy = latToMy(b.maxLat);
-    const realBotMy = latToMy(b.minLat);
-    const realCenterMy = 0.5 * (realTopMy + realBotMy);
-    const hMy = realBotMy - realTopMy;
-    const dmx = curMx - realMinMx;
-    const dmy = centerMy - realCenterMy;
-    const dispMinMx = curMx;
-    const dispMaxMx = curMx + wMx;
-    const dispTopMy = centerMy - 0.5 * hMy;
-    const dispBotMy = centerMy + 0.5 * hMy;
-    const dispMinLon = mxToLon(dispMinMx);
-    const dispMaxLon = mxToLon(dispMaxMx);
-    const dispMinLat = myToLat(dispBotMy);
-    const dispMaxLat = myToLat(dispTopMy);
-    out[zid] = {
-      dmx,
-      dmy,
-      dispMinMx,
-      dispMaxMx,
-      dispTopMy,
-      dispBotMy,
-      dispMinLon,
-      dispMaxLon,
-      dispMinLat,
-      dispMaxLat,
-      dispCenterLon: 0.5 * (dispMinLon + dispMaxLon),
-      dispCenterLat: myToLat(centerMy),
-    };
-    curMx += wMx + gapMx;
-  });
-  return out;
-})();
-
-function isRowLayout() {
-  const el = document.getElementById("focusZonesOnly");
-  return el ? Boolean(el.checked) : true;
-}
-
-function getActiveLayout() {
-  return isRowLayout() ? "row" : "geo";
-}
-
-function findRealZoneForPoint(lon, lat, padDeg = 0.015) {
-  let bestZid = null;
-  let bestDist = Infinity;
-  for (const zid of ZONE_ROW_ORDER) {
-    const b = ZONE_REAL_BBOXES[zid];
-    if (lon >= b.minLon && lon <= b.maxLon && lat >= b.minLat && lat <= b.maxLat) {
-      return zid;
-    }
-    const dx = lon < b.minLon ? b.minLon - lon : (lon > b.maxLon ? lon - b.maxLon : 0);
-    const dy = lat < b.minLat ? b.minLat - lat : (lat > b.maxLat ? lat - b.maxLat : 0);
-    const d = Math.hypot(dx, dy);
-    if (d <= padDeg && d < bestDist) {
-      bestDist = d;
-      bestZid = zid;
-    }
-  }
-  return bestZid;
-}
-
-function realToDisplay(lon, lat, zoneHint = null) {
-  if (!isRowLayout()) return [lon, lat];
-  let zid = (zoneHint && ROW_LAYOUT[zoneHint]) ? zoneHint : findRealZoneForPoint(lon, lat, 0.03);
-  if (!zid) {
-    // Fallback to nearest zone so markers outside still map predictably
-    let bestD = Infinity;
-    for (const cand of ZONE_ROW_ORDER) {
-      const b = ZONE_REAL_BBOXES[cand];
-      const cx = 0.5 * (b.minLon + b.maxLon);
-      const cy = 0.5 * (b.minLat + b.maxLat);
-      const d = Math.hypot(lon - cx, lat - cy);
-      if (d < bestD) {
-        bestD = d;
-        zid = cand;
-      }
-    }
-  }
-  const rl = ROW_LAYOUT[zid];
-  if (!rl) return [lon, lat];
-  return [
-    mxToLon(lonToMx(lon) + rl.dmx),
-    myToLat(latToMy(lat) + rl.dmy),
-  ];
-}
-
-function displayToReal(dispLon, dispLat) {
-  if (!isRowLayout()) return [dispLon, dispLat];
-  let zid = null;
-  let bestD = Infinity;
-  for (const cand of ZONE_ROW_ORDER) {
-    const rl = ROW_LAYOUT[cand];
-    if (
-      dispLon >= rl.dispMinLon && dispLon <= rl.dispMaxLon &&
-      dispLat >= rl.dispMinLat && dispLat <= rl.dispMaxLat
-    ) {
-      zid = cand;
-      break;
-    }
-    const dx = dispLon < rl.dispMinLon ? rl.dispMinLon - dispLon : (dispLon > rl.dispMaxLon ? dispLon - rl.dispMaxLon : 0);
-    const dy = dispLat < rl.dispMinLat ? rl.dispMinLat - dispLat : (dispLat > rl.dispMaxLat ? dispLat - rl.dispMaxLat : 0);
-    const d = Math.hypot(dx, dy);
-    if (d < bestD) {
-      bestD = d;
-      zid = cand;
-    }
-  }
-  const rl = ROW_LAYOUT[zid];
-  if (!rl) return [dispLon, dispLat];
-  return [
-    mxToLon(lonToMx(dispLon) - rl.dmx),
-    myToLat(latToMy(dispLat) - rl.dmy),
-  ];
-}
-
-function shiftCoordsToDisplay(coords, zoneHint = null) {
-  if (Array.isArray(coords) && coords.length >= 2 && typeof coords[0] === "number") {
-    return realToDisplay(coords[0], coords[1], zoneHint);
-  }
-  if (Array.isArray(coords)) {
-    return coords.map((c) => shiftCoordsToDisplay(c, zoneHint));
-  }
-  return coords;
-}
-
-function shiftGeoJSONToDisplay(fc) {
-  if (!isRowLayout() || !fc || !Array.isArray(fc.features)) return fc;
-  return {
-    ...fc,
-    features: fc.features.map((feat) => {
-      const zHint = feat.properties && (feat.properties.zone_id || feat.properties.zone);
-      return {
-        ...feat,
-        geometry: feat.geometry
-          ? { ...feat.geometry, coordinates: shiftCoordsToDisplay(feat.geometry.coordinates, zHint) }
-          : feat.geometry,
-      };
-    }),
-  };
-}
-
-const BASEMAP_TEMPLATES = {
-  "esri-sat": "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-  "esri-labels": "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
-  "esri-roads": "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}",
-  "pnoa-ortho": "https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
-  "ign-base": "https://www.ign.es/wmts/ign-base?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=IGNBaseTodo&Style=default&Format=image/png&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
-  "opentopo": "https://tile.opentopomap.org/{z}/{x}/{y}.png",
-  "osm-base": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-};
-
-function getBasemapTileUrl(providerKey, layout = getActiveLayout()) {
-  if (layout === "row") {
-    return `rowtile://${providerKey}/{z}/{x}/{y}`;
-  }
-  return BASEMAP_TEMPLATES[providerKey];
-}
-
-// 1x1 transparent PNG bytes for empty tiles outside the 4 horizontal zone islands
-const EMPTY_TILE_PNG = Uint8Array.from(
-  atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGNgYGBgAAAABQABpfZFQAAAAABJRU5ErkJggg=="),
-  (c) => c.charCodeAt(0)
-);
-const _rowTileSrcCache = new Map();
-function fetchSourceTileBitmap(provider, z, sx, sy, directUrl) {
-  const key = `${provider}/${z}/${sx}/${sy}`;
-  if (_rowTileSrcCache.has(key)) {
-    const p = _rowTileSrcCache.get(key);
-    _rowTileSrcCache.delete(key);
-    _rowTileSrcCache.set(key, p);
-    return p;
-  }
-  const proxyUrl = `${window.location.origin}/tiles/basemap/${provider}/${z}/${sx}/${sy}`;
-  const loadBlob = (u, mode) =>
-    fetch(u, mode ? { mode } : undefined)
-      .then((r) => (r.ok ? r.blob() : null))
-      .then((b) => (b ? createImageBitmap(b) : null))
-      .catch(() => null);
-
-  const p = loadBlob(directUrl, "cors").then((bmp) => bmp || loadBlob(proxyUrl));
-  _rowTileSrcCache.set(key, p);
-  if (_rowTileSrcCache.size > 260) {
-    const oldest = _rowTileSrcCache.keys().next().value;
-    _rowTileSrcCache.delete(oldest);
-  }
-  return p;
-}
-
-if (typeof maplibregl !== "undefined" && typeof maplibregl.addProtocol === "function") {
-  maplibregl.addProtocol("rowtile", async (params) => {
-    const m = /^rowtile:\/\/([^/]+)\/(\d+)\/(\d+)\/(\d+)/.exec(params.url || "");
-    if (!m) return { data: EMPTY_TILE_PNG.buffer.slice(0) };
-    const provider = m[1];
-    const z = parseInt(m[2], 10);
-    const x = parseInt(m[3], 10);
-    const y = parseInt(m[4], 10);
-    const tmpl = BASEMAP_TEMPLATES[provider];
-    if (!tmpl) return { data: EMPTY_TILE_PNG.buffer.slice(0) };
-
-    const worldPx = 256 * Math.pow(2, z);
-    const tileLeft = x * 256;
-    const tileRight = tileLeft + 256;
-    const tileTop = y * 256;
-    const tileBot = tileTop + 256;
-
-    const hits = [];
-    for (const zid of ZONE_ROW_ORDER) {
-      const rl = ROW_LAYOUT[zid];
-      const pad = 2;
-      const zLeft = rl.dispMinMx * worldPx - pad;
-      const zRight = rl.dispMaxMx * worldPx + pad;
-      const zTop = rl.dispTopMy * worldPx - pad;
-      const zBot = rl.dispBotMy * worldPx + pad;
-      const cLeft = Math.max(tileLeft, zLeft);
-      const cRight = Math.min(tileRight, zRight);
-      const cTop = Math.max(tileTop, zTop);
-      const cBot = Math.min(tileBot, zBot);
-      if (cRight > cLeft && cBot > cTop) {
-        hits.push({ rl, cLeft, cRight, cTop, cBot });
-      }
-    }
-    if (hits.length === 0) {
-      return { data: EMPTY_TILE_PNG.buffer.slice(0) };
-    }
-
-    const nTiles = Math.pow(2, z);
-    const canvas = document.createElement("canvas");
-    canvas.width = 256;
-    canvas.height = 256;
-    const ctx = canvas.getContext("2d");
-
-    for (const h of hits) {
-      const dxPx = h.rl.dmx * worldPx;
-      const dyPx = h.rl.dmy * worldPx;
-      const sx0 = Math.max(0, Math.floor((h.cLeft - dxPx) / 256));
-      const sx1 = Math.min(nTiles - 1, Math.floor((h.cRight - 1e-6 - dxPx) / 256));
-      const sy0 = Math.max(0, Math.floor((h.cTop - dyPx) / 256));
-      const sy1 = Math.min(nTiles - 1, Math.floor((h.cBot - 1e-6 - dyPx) / 256));
-
-      const jobs = [];
-      for (let sx = sx0; sx <= sx1; sx++) {
-        for (let sy = sy0; sy <= sy1; sy++) {
-          const srcUrl = tmpl
-            .replace("{z}", String(z))
-            .replace("{x}", String(sx))
-            .replace("{y}", String(sy));
-          jobs.push(fetchSourceTileBitmap(provider, z, sx, sy, srcUrl).then((bmp) => ({ bmp, sx, sy })));
-        }
-      }
-      const tiles = await Promise.all(jobs);
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(h.cLeft - tileLeft, h.cTop - tileTop, h.cRight - h.cLeft, h.cBot - h.cTop);
-      ctx.clip();
-      for (const t of tiles) {
-        if (t.bmp) {
-          ctx.drawImage(t.bmp, t.sx * 256 + dxPx - tileLeft, t.sy * 256 + dyPx - tileTop, 256, 256);
-        }
-      }
-      ctx.restore();
-    }
-
-    const buf = await new Promise((resolve) => {
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) {
-            resolve(EMPTY_TILE_PNG.buffer.slice(0));
-            return;
-          }
-          blob.arrayBuffer().then(resolve).catch(() => resolve(EMPTY_TILE_PNG.buffer.slice(0)));
-        },
-        "image/png"
-      );
-    });
-    return { data: buf };
-  });
-}
 
 const MADRID_LANDMARKS = {
   type: "FeatureCollection",
@@ -540,7 +220,6 @@ function buildLayerTileUrl(st) {
     hour: st.hour,
     live: st.live,
     hide_prohibited: st.hideProhibited,
-    layout: getActiveLayout(),
     _v: String(overlayRev),
   });
   if (forecastBaseDate) {
@@ -554,39 +233,18 @@ if (typeof maplibregl === "undefined") {
   throw new Error("MapLibre GL JS not loaded");
 }
 
-const STUDY_BOUNDS = [-4.62, 40.14, -3.12, 41.22];
+const STUDY_BOUNDS = [-4.58, 40.16, -3.30, 41.20];
 const STUDY_MAX_BOUNDS = [[-4.68, 40.10], [-3.20, 41.26]];
-const ROW_STUDY_MAX_BOUNDS = [[-4.58, 40.60], [-3.06, 41.16]];
-let currentMapLayout = getActiveLayout();
 
-const initMapPreset = (initZone && CAMERA_PRESETS[initZone] && !CAMERA_PRESETS[initZone].isOverview)
-  ? CAMERA_PRESETS[initZone]
-  : null;
-const initDisplayCenter = hasInitCoords
-  ? realToDisplay(initLon, initLat, initZone)
-  : (initMapPreset
-    ? realToDisplay(initMapPreset.center[0], initMapPreset.center[1], initZone)
-    : (isRowLayout() ? CAMERA_PRESETS.all_row.center : CENTER));
-const initDisplayZoom = hasInitCoords
-  ? (Number.isFinite(initZoom) ? initZoom : 13.8)
-  : (initMapPreset ? initMapPreset.zoom : (isRowLayout() ? CAMERA_PRESETS.all_row.zoom : 11.4));
-const initDisplayPitch = initMapPreset ? initMapPreset.pitch : (isRowLayout() ? CAMERA_PRESETS.all_row.pitch : 56);
-const initDisplayBearing = initMapPreset ? initMapPreset.bearing : (isRowLayout() ? 0 : -18);
-
-if (!hasInitCoords && !initMapPreset && isRowLayout()) {
-  document.querySelectorAll(".preset-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.preset === "all_row");
-  });
-}
-
+const initMapPreset = (initZone && CAMERA_PRESETS[initZone]) ? CAMERA_PRESETS[initZone] : null;
 const map = new maplibregl.Map({
   container: "map",
-  center: initDisplayCenter,
-  zoom: initDisplayZoom,
-  minZoom: isRowLayout() ? 8.4 : 4.5,
-  maxBounds: isRowLayout() ? ROW_STUDY_MAX_BOUNDS : STUDY_MAX_BOUNDS,
-  pitch: initDisplayPitch,
-  bearing: initDisplayBearing,
+  center: hasInitCoords ? [initLon, initLat] : (initMapPreset ? initMapPreset.center : CENTER),
+  zoom: hasInitCoords ? (Number.isFinite(initZoom) ? initZoom : 13.8) : (initMapPreset ? initMapPreset.zoom : 11.4),
+  minZoom: 8.6,
+  maxBounds: STUDY_MAX_BOUNDS,
+  pitch: initMapPreset ? initMapPreset.pitch : 56,
+  bearing: initMapPreset ? initMapPreset.bearing : -18,
   maxPitch: 78,
   attributionControl: false,
   style: {
@@ -594,7 +252,7 @@ const map = new maplibregl.Map({
     sources: {
       "local-dem": {
         type: "raster-dem",
-        tiles: [`${window.location.origin}/tiles/terrain/{z}/{x}/{y}.png?layout=${currentMapLayout}`],
+        tiles: [`${window.location.origin}/tiles/terrain/{z}/{x}/{y}.png`],
         tileSize: 256,
         encoding: "mapbox",
         bounds: STUDY_BOUNDS,
@@ -603,48 +261,52 @@ const map = new maplibregl.Map({
       },
       "esri-sat": {
         type: "raster",
-        tiles: [getBasemapTileUrl("esri-sat", currentMapLayout)],
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         tileSize: 256,
         bounds: STUDY_BOUNDS,
         attribution: "Satélite © Esri, Maxar, Earthstar Geographics",
       },
       "esri-labels": {
         type: "raster",
-        tiles: [getBasemapTileUrl("esri-labels", currentMapLayout)],
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"],
         tileSize: 256,
         bounds: STUDY_BOUNDS,
         attribution: "Etiquetas © Esri",
       },
       "esri-roads": {
         type: "raster",
-        tiles: [getBasemapTileUrl("esri-roads", currentMapLayout)],
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"],
         tileSize: 256,
         bounds: STUDY_BOUNDS,
       },
       "pnoa-ortho": {
         type: "raster",
-        tiles: [getBasemapTileUrl("pnoa-ortho", currentMapLayout)],
+        tiles: [
+          "https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
+        ],
         tileSize: 256,
         bounds: STUDY_BOUNDS,
         attribution: "Ortofoto PNOA © IGN España",
       },
       "ign-base": {
         type: "raster",
-        tiles: [getBasemapTileUrl("ign-base", currentMapLayout)],
+        tiles: [
+          "https://www.ign.es/wmts/ign-base?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=IGNBaseTodo&Style=default&Format=image/png&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
+        ],
         tileSize: 256,
         bounds: STUDY_BOUNDS,
         attribution: "Cartografía © IGN España",
       },
       "opentopo": {
         type: "raster",
-        tiles: [getBasemapTileUrl("opentopo", currentMapLayout)],
+        tiles: ["https://tile.opentopomap.org/{z}/{x}/{y}.png"],
         tileSize: 256,
         bounds: STUDY_BOUNDS,
         attribution: "© OpenTopoMap (CC-BY-SA)",
       },
       "osm-base": {
         type: "raster",
-        tiles: [getBasemapTileUrl("osm-base", currentMapLayout)],
+        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
         tileSize: 256,
         bounds: STUDY_BOUNDS,
         attribution: "© OpenStreetMap",
@@ -1016,55 +678,21 @@ function getGeometryFallbackCentroid(geom) {
 }
 
 function createHtmlLabels() {
-  const layout = getActiveLayout();
-  const rowMode = layout === "row";
-
-  while (landmarkMarkers.length) landmarkMarkers.pop().remove();
-  while (zoneMarkers.length) zoneMarkers.pop().remove();
-  while (cotoMarkers.length) cotoMarkers.pop().remove();
-  while (contourMarkers.length) contourMarkers.pop().remove();
-
-  const lmFeatures = [];
   MADRID_LANDMARKS.features.forEach((feat) => {
-    const [rlon, rlat] = feat.geometry.coordinates;
-    if (rowMode) {
-      const zid = findRealZoneForPoint(rlon, rlat, 0.015);
-      if (!zid) return;
-      const dcoords = realToDisplay(rlon, rlat, zid);
-      lmFeatures.push({
-        ...feat,
-        geometry: { type: "Point", coordinates: dcoords },
-      });
-      const el = document.createElement("div");
-      el.className = `lm-pill ${feat.properties.kind}`;
-      el.textContent = feat.properties.name;
-      const m = new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8] })
-        .setLngLat(dcoords)
-        .addTo(map);
-      landmarkMarkers.push(m);
-    } else {
-      lmFeatures.push(feat);
-      const el = document.createElement("div");
-      el.className = `lm-pill ${feat.properties.kind}`;
-      el.textContent = feat.properties.name;
-      const m = new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8] })
-        .setLngLat([rlon, rlat])
-        .addTo(map);
-      landmarkMarkers.push(m);
-    }
+    const el = document.createElement("div");
+    el.className = `lm-pill ${feat.properties.kind}`;
+    el.textContent = feat.properties.name;
+    const m = new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8] })
+      .setLngLat(feat.geometry.coordinates)
+      .addTo(map);
+    landmarkMarkers.push(m);
   });
-  const lmSrc = map.getSource("madrid-landmarks");
-  if (lmSrc) {
-    lmSrc.setData({ type: "FeatureCollection", features: lmFeatures });
-  }
 
-  fetch(`/api/zones?layout=${layout}`)
+  fetch("/api/zones")
     .then((r) => r.json())
     .then((fc) => {
-      if (layout !== getActiveLayout()) return;
       const zSrc = map.getSource("study-zones");
       if (zSrc) zSrc.setData(fc);
-      while (zoneMarkers.length) zoneMarkers.pop().remove();
       const holeRings = [];
       (fc.features || []).forEach((feat) => {
         const p = feat.properties;
@@ -1107,10 +735,9 @@ function createHtmlLabels() {
     })
     .catch((err) => console.warn("Could not load zones:", err));
 
-  fetch(`/api/cotos?layout=${layout}`)
+  fetch("/api/cotos")
     .then((r) => r.json())
     .then((fc) => {
-      if (layout !== getActiveLayout()) return;
       const cotoSrc = map.getSource("cotos-boundaries");
       if (cotoSrc) cotoSrc.setData(fc);
       while (cotoMarkers.length) cotoMarkers.pop().remove();
@@ -1133,10 +760,9 @@ function createHtmlLabels() {
     })
     .catch((err) => console.warn("Could not load cotos:", err));
 
-  fetch(`/api/contours?layout=${layout}`)
+  fetch("/api/contours")
     .then((r) => r.json())
     .then((fc) => {
-      if (layout !== getActiveLayout()) return;
       const contSrc = map.getSource("elevation-contours");
       if (contSrc) contSrc.setData(fc);
       while (contourMarkers.length) contourMarkers.pop().remove();
@@ -1156,53 +782,8 @@ function createHtmlLabels() {
     .catch((err) => console.warn("Could not load contours:", err));
 }
 
-function switchMapLayout(newLayout) {
-  if (newLayout === currentMapLayout) return;
-  currentMapLayout = newLayout;
-  const st = getState();
-
-  const demSrc = map.getSource("local-dem");
-  if (demSrc && typeof demSrc.setTiles === "function") {
-    demSrc.setTiles([`${window.location.origin}/tiles/terrain/{z}/{x}/{y}.png?layout=${currentMapLayout}`]);
-  }
-  Object.keys(BASEMAP_TEMPLATES).forEach((key) => {
-    const src = map.getSource(key);
-    if (src && typeof src.setTiles === "function") {
-      src.setTiles([getBasemapTileUrl(key, currentMapLayout)]);
-    }
-  });
-  overlayRev += 1;
-  const ovSrc = map.getSource("boletus-overlay");
-  if (ovSrc && typeof ovSrc.setTiles === "function") {
-    ovSrc.setTiles([buildLayerTileUrl(st)]);
-  }
-
-  createHtmlLabels();
-  refreshFindings();
-  refreshImprovingSectors();
-  renderAuditUI();
-
-  if (marker && selectedCoords) {
-    marker.setLngLat(realToDisplay(selectedCoords[0], selectedCoords[1], st.zone));
-  }
-  applyBasemapVisibility(st);
-
-  if (currentMapLayout === "row") {
-    const activePreset = document.querySelector(".preset-btn.active")?.dataset?.preset;
-    if (activePreset === "all_row") {
-      flyToPreset("all_row");
-    } else if (CAMERA_PRESETS[st.zone]) {
-      flyToPreset(st.zone);
-    } else {
-      flyToPreset("all_row");
-    }
-  } else if (CAMERA_PRESETS[st.zone]) {
-    flyToPreset(st.zone);
-  }
-}
-
 function syncActiveZone(zoneId, opts = {}) {
-  if (!zoneId || !CAMERA_PRESETS[zoneId] || CAMERA_PRESETS[zoneId].isOverview) return false;
+  if (!zoneId || !CAMERA_PRESETS[zoneId]) return false;
   const zoneSel = document.getElementById("zoneSelect");
   const changed = Boolean(zoneSel && zoneSel.value !== zoneId);
   if (zoneSel && changed) {
@@ -1224,35 +805,12 @@ function syncActiveZone(zoneId, opts = {}) {
 function flyToPreset(key) {
   const p = CAMERA_PRESETS[key];
   if (!p) return;
-  if (p.isOverview) {
-    document.querySelectorAll(".preset-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.preset === key);
-    });
-    if (isRowLayout()) {
-      map.fitBounds(ROW_OVERVIEW_BOUNDS, {
-        padding: { top: 88, bottom: 72, left: 42, right: 42 },
-        pitch: is3D ? p.pitch : 0,
-        bearing: 0,
-        duration: 950,
-      });
-    } else {
-      map.flyTo({
-        center: [-3.92, 40.70],
-        zoom: 9.1,
-        pitch: is3D ? p.pitch : 0,
-        bearing: 0,
-        duration: 950,
-      });
-    }
-    return;
-  }
   const changed = syncActiveZone(key, { refreshSummary: true });
   if (changed) {
     refreshForecast();
   }
-  const dispCenter = realToDisplay(p.center[0], p.center[1], key);
   map.flyTo({
-    center: dispCenter,
+    center: p.center,
     zoom: p.zoom,
     pitch: is3D ? p.pitch : 0,
     bearing: is3D ? p.bearing : 0,
@@ -1279,16 +837,13 @@ function applyBasemapVisibility(st) {
   if (map.getLayer("focus-mask-fill")) {
     map.setLayoutProperty("focus-mask-fill", "visibility", st.focusZonesOnly ? "visible" : "none");
   }
-  map.setMaxBounds(st.focusZonesOnly ? ROW_STUDY_MAX_BOUNDS : null);
-  map.setMinZoom(st.focusZonesOnly ? 8.4 : 4.5);
+  map.setMaxBounds(st.focusZonesOnly ? STUDY_MAX_BOUNDS : null);
+  map.setMinZoom(st.focusZonesOnly ? 8.6 : 4.5);
 
   const zVis = st.showZones ? "visible" : "none";
   ["zones-planned-fill", "zones-planned-line", "zones-active-line"].forEach((id) => {
     map.setLayoutProperty(id, "visibility", zVis);
   });
-  const zoomNow = map.getZoom();
-  const hideDetailPills = isRowLayout() && zoomNow < 10.3;
-
   const cVis = st.showCotos ? "visible" : "none";
   ["cotos-regulated-casing", "cotos-prohibited-casing", "cotos-regulated-line", "cotos-prohibited-line"].forEach((id) => {
     if (map.getLayer(id)) {
@@ -1296,7 +851,7 @@ function applyBasemapVisibility(st) {
     }
   });
   cotoMarkers.forEach((m) => {
-    m.getElement().style.display = (st.showCotos && !hideDetailPills) ? "block" : "none";
+    m.getElement().style.display = st.showCotos ? "block" : "none";
   });
 
   const ctVis = st.showContours ? "visible" : "none";
@@ -1305,19 +860,19 @@ function applyBasemapVisibility(st) {
       map.setLayoutProperty(id, "visibility", ctVis);
     }
   });
-  const showContourLabels = st.showContours && zoomNow >= 11.2;
+  const showContourLabels = st.showContours && map.getZoom() >= 11.2;
   contourMarkers.forEach((m) => {
     m.getElement().style.display = showContourLabels ? "block" : "none";
   });
-  const showZoneLabels = st.showZones && zoomNow < 10.6;
+  const showZoneLabels = st.showZones && map.getZoom() < 10.6;
   zoneMarkers.forEach((m) => {
     m.getElement().style.display = showZoneLabels ? "block" : "none";
   });
 
-  const lVis = st.showLandmarks && !hideDetailPills ? "visible" : "none";
+  const lVis = st.showLandmarks ? "visible" : "none";
   map.setLayoutProperty("landmarks-circle", "visibility", lVis);
   landmarkMarkers.forEach((m) => {
-    m.getElement().style.display = (st.showLandmarks && !hideDetailPills) ? "block" : "none";
+    m.getElement().style.display = st.showLandmarks ? "block" : "none";
   });
 
   const iVis = st.showImproving ? "visible" : "none";
@@ -1383,7 +938,7 @@ async function refreshFindings() {
 
     const src = map.getSource("user-findings");
     if (src && data.geojson) {
-      src.setData(shiftGeoJSONToDisplay(data.geojson));
+      src.setData(data.geojson);
     }
 
     const box = document.getElementById("findingsList");
@@ -1405,7 +960,7 @@ async function refreshFindings() {
         <button class="del-pin" title="Eliminar chincheta">×</button>
       `;
       row.querySelector(".go-pin").onclick = () => {
-        map.flyTo({ center: realToDisplay(item.lon, item.lat, item.zone), zoom: 13.5, pitch: is3D ? 60 : 0, duration: 1000 });
+        map.flyTo({ center: [item.lon, item.lat], zoom: 13.5, pitch: is3D ? 60 : 0, duration: 1000 });
         inspectCoords(item.lon, item.lat);
       };
       row.querySelector(".del-pin").onclick = async () => {
@@ -1543,7 +1098,7 @@ async function refreshImprovingSectors() {
         features: sectors.map((s) => ({
           type: "Feature",
           properties: s,
-          geometry: { type: "Point", coordinates: realToDisplay(s.lon, s.lat, s.zone_id) },
+          geometry: { type: "Point", coordinates: [s.lon, s.lat] },
         })),
       });
     }
@@ -1570,7 +1125,7 @@ async function refreshImprovingSectors() {
         if (sec.zone_id) {
           syncActiveZone(sec.zone_id, { refreshSummary: true });
         }
-        map.flyTo({ center: realToDisplay(sec.lon, sec.lat, sec.zone_id), zoom: 13.0, pitch: is3D ? 60 : 0, duration: 1200 });
+        map.flyTo({ center: [sec.lon, sec.lat], zoom: 13.0, pitch: is3D ? 60 : 0, duration: 1200 });
         inspectCoords(sec.lon, sec.lat);
       };
       box.appendChild(btn);
@@ -1858,7 +1413,7 @@ async function refreshSummary() {
     const pct = sec.point_suitability_pct !== undefined ? sec.point_suitability_pct : sec.mean_suitability_pct;
     btn.innerHTML = `<span>#${idx + 1} · ${sec.elev_m} m (${sec.lat.toFixed(3)}, ${sec.lon.toFixed(3)})</span><strong>${pct}%</strong>`;
     btn.onclick = () => {
-      map.flyTo({ center: realToDisplay(sec.lon, sec.lat, st.zone), zoom: 13.5, pitch: is3D ? 62 : 0 });
+      map.flyTo({ center: [sec.lon, sec.lat], zoom: 13.5, pitch: is3D ? 62 : 0 });
       inspectCoords(sec.lon, sec.lat);
     };
     secDiv.appendChild(btn);
@@ -1889,9 +1444,7 @@ async function inspectCoords(lon, lat, opts = {}) {
   const body = document.getElementById("inspectorBody");
 
   if (marker) marker.remove();
-  marker = new maplibregl.Marker({ color: d.in_bounds ? "#10b981" : "#f59e0b" })
-    .setLngLat(realToDisplay(lon, lat, d.zone_id || st.zone))
-    .addTo(map);
+  marker = new maplibregl.Marker({ color: d.in_bounds ? "#10b981" : "#f59e0b" }).setLngLat([lon, lat]).addTo(map);
 
   if (!d.in_bounds) {
     selectedCoords = null;
@@ -2063,8 +1616,8 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       <button class="pin-btn-ok" id="btnLogFound">Registrar hallazgo aquí</button>
       <button class="pin-btn-no" id="btnLogNone">Sin éxito</button>
     </div>
-    <div class="legend-bar" title="Escala de color del mapa de potencial de brotación"></div>
-    <div class="legend-labels" style="margin-bottom:8px">
+    <div class="legend-bar studio-advanced-only" title="Escala de color del mapa de potencial de brotación"></div>
+    <div class="legend-labels studio-advanced-only" style="margin-bottom:8px">
       <span>0% Nula</span>
       <span>35% Media</span>
       <span>65% Alta</span>
@@ -2140,16 +1693,14 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
 }
 
 map.on("load", () => {
-  if (!hasInitCoords && !initMapPreset && isRowLayout()) {
-    map.fitBounds(ROW_OVERVIEW_BOUNDS, {
-      padding: { top: 88, bottom: 72, left: 42, right: 42 },
-      pitch: is3D ? CAMERA_PRESETS.all_row.pitch : 0,
-      bearing: 0,
-      duration: 0,
-    });
-  }
   loadSpeciesCatalog();
   updateSpeciesCard();
+  if (mapShellEl && mapShellEl.classList.contains("report-mode-active")) {
+    try {
+      map.setTerrain(null);
+      map.jumpTo({ pitch: 0, bearing: 0 });
+    } catch (_) {}
+  }
   fetch("/api/weather_status")
     .then((r) => r.json())
     .then((ws) => {
@@ -2192,20 +1743,27 @@ map.on("click", (e) => {
     openAuthGate();
     return;
   }
+  const inReportTab = Boolean(mapShellEl && mapShellEl.classList.contains("report-mode-active"));
+  if (auditMode) {
+    const check = validateAuditFields({ focusFirst: true });
+    if (!check.ok) {
+      return;
+    }
+    addAuditPoint(e.lngLat.lng, e.lngLat.lat);
+    return;
+  }
+  if (inReportTab) {
+    return;
+  }
   if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
     mapShellEl.classList.remove("inspector-collapsed");
   }
-  const [realLon, realLat] = displayToReal(e.lngLat.lng, e.lngLat.lat);
-  if (auditMode) {
-    addAuditPoint(realLon, realLat);
-  }
-  inspectCoords(realLon, realLat);
+  inspectCoords(e.lngLat.lng, e.lngLat.lat);
 });
 
 map.on("zoom", () => {
   const st = getState();
   const z = map.getZoom();
-  const hideDetailPills = isRowLayout() && z < 10.3;
   const showZoneLabels = st.showZones && z < 10.6;
   zoneMarkers.forEach((m) => {
     m.getElement().style.display = showZoneLabels ? "block" : "none";
@@ -2214,15 +1772,6 @@ map.on("zoom", () => {
   contourMarkers.forEach((m) => {
     m.getElement().style.display = showContourLabels ? "block" : "none";
   });
-  cotoMarkers.forEach((m) => {
-    m.getElement().style.display = (st.showCotos && !hideDetailPills) ? "block" : "none";
-  });
-  landmarkMarkers.forEach((m) => {
-    m.getElement().style.display = (st.showLandmarks && !hideDetailPills) ? "block" : "none";
-  });
-  if (map.getLayer("landmarks-circle")) {
-    map.setLayoutProperty("landmarks-circle", "visibility", (st.showLandmarks && !hideDetailPills) ? "visible" : "none");
-  }
 });
 
 document.querySelectorAll(".preset-btn").forEach((btn) => {
@@ -2280,12 +1829,9 @@ function syncSolarHourVisibility() {
 });
 syncSolarHourVisibility();
 
-["basemap", "showZones", "showCotos", "showContours", "showLandmarks", "showImproving", "showFindings"].forEach((id) => {
+["basemap", "showZones", "showCotos", "showContours", "showLandmarks", "showImproving", "showFindings", "focusZonesOnly"].forEach((id) => {
   const el = document.getElementById(id);
   if (el) el.addEventListener("change", () => applyBasemapVisibility(getState()));
-});
-document.getElementById("focusZonesOnly")?.addEventListener("change", () => {
-  switchMapLayout(getActiveLayout());
 });
 
 document.getElementById("useGpsBtn").addEventListener("click", () => {
@@ -2297,7 +1843,7 @@ document.getElementById("useGpsBtn").addEventListener("click", () => {
     (pos) => {
       const lon = pos.coords.longitude;
       const lat = pos.coords.latitude;
-      map.flyTo({ center: realToDisplay(lon, lat), zoom: 13.5, pitch: is3D ? 58 : 0, duration: 1200 });
+      map.flyTo({ center: [lon, lat], zoom: 13.5, pitch: is3D ? 58 : 0, duration: 1200 });
       inspectCoords(lon, lat);
     },
     (err) => {
@@ -2322,8 +1868,9 @@ document.getElementById("hourSolar").addEventListener("change", () => {
   if (getState().layer === "sun_instant") {
     refreshOverlay();
   }
-  if (selectedCoords) {
-    inspectCoords(selectedCoords[0], selectedCoords[1]);
+  if (marker) {
+    const ll = marker.getLngLat();
+    inspectCoords(ll.lng, ll.lat);
   }
 });
 
@@ -2424,6 +1971,80 @@ function setActivePanelTab(tabName) {
   setPanelTab(tabName);
 }
 
+let reportPrevViewState = null;
+
+function clearAuditValidationUI() {
+  ["auditSpecies", "auditMonth", "auditTimeSlot"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove("audit-field-invalid");
+    const lbl = document.querySelector(`label[for="${id}"]`);
+    if (lbl) lbl.classList.remove("audit-field-label-invalid");
+  });
+  const errEl = document.getElementById("auditValidationError");
+  if (errEl) {
+    errEl.style.display = "none";
+    errEl.textContent = "";
+  }
+}
+
+function validateAuditFields(opts = {}) {
+  const fields = [
+    { id: "auditSpecies", label: "Especie auditada" },
+    { id: "auditMonth", label: "Mes estimado" },
+    { id: "auditTimeSlot", label: "Franja horaria" },
+  ];
+  const missing = [];
+  let firstInvalidEl = null;
+
+  fields.forEach((f) => {
+    const el = document.getElementById(f.id);
+    const lbl = document.querySelector(`label[for="${f.id}"]`);
+    const val = el ? String(el.value || "").trim() : "";
+    const isValid =
+      f.id === "auditMonth"
+        ? (val !== "" && Number.isInteger(Number(val)) && Number(val) >= 1 && Number(val) <= 12)
+        : f.id === "auditTimeSlot"
+        ? Boolean(val && AUDIT_SLOT_CONFIG[val])
+        : val !== "";
+    if (!isValid) {
+      missing.push(f.label);
+      if (el) {
+        el.classList.add("audit-field-invalid");
+        if (!firstInvalidEl) firstInvalidEl = el;
+      }
+      if (lbl) lbl.classList.add("audit-field-label-invalid");
+    } else {
+      if (el) el.classList.remove("audit-field-invalid");
+      if (lbl) lbl.classList.remove("audit-field-label-invalid");
+    }
+  });
+
+  const errEl = document.getElementById("auditValidationError");
+  if (missing.length > 0) {
+    const msg = `Faltan campos obligatorios por rellenar: ${missing.join(", ")}.`;
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.style.display = "block";
+    }
+    if (opts.silent !== true) {
+      showNotice(`No se puede colocar la chincheta: faltan campos obligatorios (${missing.join(", ")}).`);
+    }
+    if (opts.focusFirst && firstInvalidEl) {
+      try {
+        firstInvalidEl.focus({ preventScroll: false });
+        firstInvalidEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      } catch (_) {}
+    }
+    return { ok: false, missing };
+  }
+
+  if (errEl) {
+    errEl.style.display = "none";
+    errEl.textContent = "";
+  }
+  return { ok: true, missing: [] };
+}
+
 function setPanelTab(tabName) {
   const isReport = tabName === "report";
   document.querySelectorAll("#panelTabs .panel-tab").forEach((btn) => {
@@ -2435,6 +2056,52 @@ function setPanelTab(tabName) {
   const repPane = document.getElementById("reportTabPane");
   if (expPane) expPane.style.display = isReport ? "none" : "block";
   if (repPane) repPane.style.display = isReport ? "block" : "none";
+  if (mapShellEl) {
+    mapShellEl.classList.toggle("report-mode-active", isReport);
+  }
+
+  const basemapEl = document.getElementById("basemap");
+  if (isReport) {
+    if (!reportPrevViewState) {
+      reportPrevViewState = {
+        basemap: basemapEl ? basemapEl.value : "pnoa_clean",
+        was3D: is3D,
+        pitch: typeof map !== "undefined" && map ? map.getPitch() : 56,
+        bearing: typeof map !== "undefined" && map ? map.getBearing() : -18,
+      };
+    }
+    if (basemapEl) {
+      basemapEl.value = "satellite_hybrid";
+    }
+    is3D = false;
+    if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+      try {
+        map.setTerrain(null);
+        map.easeTo({ pitch: 0, bearing: 0, duration: 550 });
+      } catch (_) {}
+      applyBasemapVisibility(getState());
+    }
+    clearAuditValidationUI();
+  } else if (reportPrevViewState) {
+    const prev = reportPrevViewState;
+    reportPrevViewState = null;
+    if (basemapEl && prev.basemap) {
+      basemapEl.value = prev.basemap;
+    }
+    is3D = Boolean(prev.was3D);
+    if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+      try {
+        if (is3D) {
+          map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
+          map.easeTo({ pitch: prev.pitch || 56, bearing: prev.bearing || 0, duration: 550 });
+        } else {
+          map.setTerrain(null);
+          map.easeTo({ pitch: 0, bearing: 0, duration: 550 });
+        }
+      } catch (_) {}
+      applyBasemapVisibility(getState());
+    }
+  }
   setAuditMode(isReport);
 }
 
@@ -2481,7 +2148,6 @@ function applyStudioMode(mode, opts = {}) {
   if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
     const stNow = getState();
     applyBasemapVisibility(stNow);
-    applyVectorVisibility();
   }
   if (opts.persist !== false) {
     try {
@@ -2502,19 +2168,21 @@ try {
 }
 
 function getAuditDefaults() {
-  const st = getState();
   const spEl = document.getElementById("auditSpecies");
   const moEl = document.getElementById("auditMonth");
   const slEl = document.getElementById("auditTimeSlot");
-  const month = moEl ? parseInt(moEl.value, 10) || 10 : 10;
-  const timeSlot = slEl && AUDIT_SLOT_CONFIG[slEl.value] ? slEl.value : "mediodia";
-  const dateStr = `2026-${String(month).padStart(2, "0")}-15`;
+  const species = spEl ? String(spEl.value || "").trim() : "";
+  const monthRaw = moEl ? String(moEl.value || "").trim() : "";
+  const month = monthRaw ? parseInt(monthRaw, 10) : null;
+  const timeSlotRaw = slEl ? String(slEl.value || "").trim() : "";
+  const timeSlot = timeSlotRaw && AUDIT_SLOT_CONFIG[timeSlotRaw] ? timeSlotRaw : "";
+  const dateStr = month ? `2026-${String(month).padStart(2, "0")}-15` : "";
   return {
-    species: spEl ? spEl.value : st.species,
+    species,
     date: dateStr,
     month,
     time_slot: timeSlot,
-    hour: AUDIT_SLOT_CONFIG[timeSlot].hour,
+    hour: timeSlot ? AUDIT_SLOT_CONFIG[timeSlot].hour : null,
   };
 }
 
@@ -2542,10 +2210,10 @@ function renderAuditUI() {
     el.title = `${pt.label} · ${moName} · ${slName} (${pt.lat.toFixed(4)}, ${pt.lon.toFixed(4)})`;
     el.addEventListener("click", (ev) => {
       ev.stopPropagation();
-      inspectCoords(pt.lon, pt.lat);
+      map.flyTo({ center: [pt.lon, pt.lat], zoom: Math.max(map.getZoom(), 13.0), pitch: 0, bearing: 0, duration: 700 });
     });
     const m = new maplibregl.Marker({ element: el, anchor: "center" })
-      .setLngLat(realToDisplay(pt.lon, pt.lat))
+      .setLngLat([pt.lon, pt.lat])
       .addTo(map);
     auditMarkers.push(m);
   });
@@ -2576,8 +2244,7 @@ function renderAuditUI() {
       </div>
     `;
     row.querySelector(".go-pin").onclick = () => {
-      map.flyTo({ center: realToDisplay(pt.lon, pt.lat), zoom: 13.0, pitch: is3D ? 58 : 0, duration: 900 });
-      inspectCoords(pt.lon, pt.lat);
+      map.flyTo({ center: [pt.lon, pt.lat], zoom: 13.0, pitch: 0, bearing: 0, duration: 900 });
     };
     row.querySelector(".del-pin").onclick = () => {
       auditPoints.splice(idx, 1);
@@ -2615,18 +2282,28 @@ function addAuditPoint(lon, lat, label = null, month = null, timeSlot = null) {
     return;
   }
   const defs = getAuditDefaults();
+  const useMonth = month !== null ? month : defs.month;
+  const useSlot = timeSlot && AUDIT_SLOT_CONFIG[timeSlot] ? timeSlot : defs.time_slot;
+  if (!defs.species || !useMonth || !useSlot) {
+    validateAuditFields({ focusFirst: true });
+    return;
+  }
   const idx = auditPoints.length + 1;
   auditPoints.push({
     lon: parseFloat(lon.toFixed(5)),
     lat: parseFloat(lat.toFixed(5)),
     label: label || `Setal P${idx}`,
-    month: month !== null ? month : defs.month,
-    time_slot: timeSlot && AUDIT_SLOT_CONFIG[timeSlot] ? timeSlot : defs.time_slot,
+    month: useMonth,
+    time_slot: useSlot,
   });
   renderAuditUI();
 }
 
 async function generateAuditPdf() {
+  const check = validateAuditFields({ focusFirst: true });
+  if (!check.ok) {
+    return;
+  }
   if (auditPoints.length === 0) {
     showNotice("Selecciona al menos 1 setal en el mapa antes de generar el informe.");
     return;
@@ -2691,7 +2368,28 @@ async function generateAuditPdf() {
   }
 }
 
-document.getElementById("toggleAuditBtn")?.addEventListener("click", () => setAuditMode(!auditMode));
+["auditSpecies", "auditMonth", "auditTimeSlot"].forEach((id) => {
+  document.getElementById(id)?.addEventListener("change", () => {
+    const el = document.getElementById(id);
+    const lbl = document.querySelector(`label[for="${id}"]`);
+    if (el && String(el.value || "").trim() !== "") {
+      el.classList.remove("audit-field-invalid");
+      if (lbl) lbl.classList.remove("audit-field-label-invalid");
+    }
+    const errEl = document.getElementById("auditValidationError");
+    if (errEl && errEl.style.display === "block") {
+      validateAuditFields({ silent: true, focusFirst: false });
+    }
+  });
+});
+
+document.getElementById("toggleAuditBtn")?.addEventListener("click", () => {
+  if (!auditMode) {
+    const check = validateAuditFields({ focusFirst: true });
+    if (!check.ok) return;
+  }
+  setAuditMode(!auditMode);
+});
 document.getElementById("bannerStopAuditBtn")?.addEventListener("click", () => setAuditMode(false));
 document.getElementById("generateAuditPdfBtn")?.addEventListener("click", generateAuditPdf);
 document.getElementById("bannerGenPdfBtn")?.addEventListener("click", generateAuditPdf);
@@ -2700,6 +2398,8 @@ document.getElementById("clearAuditBtn")?.addEventListener("click", () => {
   renderAuditUI();
 });
 document.getElementById("importFindingsAuditBtn")?.addEventListener("click", async () => {
+  const check = validateAuditFields({ focusFirst: true });
+  if (!check.ok) return;
   try {
     const resp = await fetch("/api/findings");
     const data = await resp.json();
@@ -3033,7 +2733,7 @@ function applyAccountState(data, opts = {}) {
           if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
             mapShellEl.classList.remove("inspector-collapsed");
           }
-          map.flyTo({ center: realToDisplay(pin.lon, pin.lat, pin.zone), zoom: 13.5, pitch: is3D ? 60 : 0, duration: 950 });
+          map.flyTo({ center: [pin.lon, pin.lat], zoom: 13.5, pitch: is3D ? 60 : 0, duration: 950 });
           inspectCoords(pin.lon, pin.lat);
         });
         row.querySelector(".del-pin").addEventListener("click", async () => {
@@ -3451,7 +3151,7 @@ function bindRecSectorButtons(container) {
         closeRecolectorDrawer();
         if (mapShellEl) mapShellEl.classList.add("panel-collapsed");
       }
-      map.flyTo({ center: realToDisplay(lon, lat, targetZone), zoom: 14.2, pitch: is3D ? 58 : 0, duration: 950 });
+      map.flyTo({ center: [lon, lat], zoom: 14.2, pitch: is3D ? 58 : 0, duration: 950 });
       if (isUserSignedIn) inspectCoords(lon, lat);
       showNotice(`Volando al punto recomendado (${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E).`, true);
     });

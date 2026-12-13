@@ -398,8 +398,11 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=50" in body_s
-        assert b'data-preset="all_row"' in body_s
+        assert b"app.js?v=51" in body_s
+        assert b'data-preset="all_row"' not in body_s
+        assert b"simpleLegendBar" in body_s
+        assert b"auditValidationError" in body_s
+        assert b"report-mode-active" in body_s
         assert b"modalAvatarGrid" not in body_s
         assert b"/manifest.webmanifest" in body_s
         assert b"apple-touch-icon-180.png" in body_s

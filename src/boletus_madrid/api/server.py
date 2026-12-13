@@ -2,12 +2,10 @@
 
 import base64
 import calendar as _calendar
-from collections import OrderedDict
 import math
 from datetime import date, timedelta
 from pathlib import Path
 from typing import Any, Dict, List, Optional
-import urllib.request
 import numpy as np
 from flask import Flask, Response, jsonify, request, send_from_directory
 
@@ -505,16 +503,10 @@ def create_app(
 
     @app.route("/api/zones", methods=["GET"])
     def zones():
-        layout = request.args.get("layout", "geo")
-        if isinstance(eng, MultiZoneEngine):
-            return jsonify(eng.get_zones_geojson(layout=layout))
         return jsonify(eng.get_zones_geojson())
 
     @app.route("/api/cotos", methods=["GET"])
     def cotos():
-        layout = request.args.get("layout", "geo")
-        if isinstance(eng, MultiZoneEngine):
-            return jsonify(eng.get_cotos_geojson(layout=layout))
         return jsonify(eng.get_cotos_geojson())
 
     @app.route("/api/contours", methods=["GET"])
@@ -524,9 +516,6 @@ def create_app(
         except ValueError:
             step_m = 100
         step_m = max(25, min(step_m, 500))
-        layout = request.args.get("layout", "geo")
-        if isinstance(eng, MultiZoneEngine):
-            return jsonify(eng.get_contours_geojson(step_m=step_m, layout=layout))
         return jsonify(eng.get_contours_geojson(step_m=step_m))
 
     @app.route("/api/weather_status", methods=["GET"])
@@ -757,50 +746,8 @@ def create_app(
 
     @app.route("/tiles/terrain/<int:z>/<int:x>/<int:y>.png", methods=["GET"])
     def terrain_tile(z: int, x: int, y: int):
-        layout = request.args.get("layout", "geo")
-        if isinstance(eng, MultiZoneEngine):
-            png_bytes = eng.render_terrain_rgb_tile(z, x, y, layout=layout)
-        else:
-            png_bytes = eng.render_terrain_rgb_tile(z, x, y)
+        png_bytes = eng.render_terrain_rgb_tile(z, x, y)
         return Response(png_bytes, mimetype="image/png", headers={"Cache-Control": "public, max-age=86400"})
-
-    _basemap_templates = {
-        "esri-sat": ("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", "image/jpeg"),
-        "esri-labels": ("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", "image/png"),
-        "esri-roads": ("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", "image/png"),
-        "pnoa-ortho": ("https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}", "image/jpeg"),
-        "ign-base": ("https://www.ign.es/wmts/ign-base?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=IGNBaseTodo&Style=default&Format=image/png&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}", "image/png"),
-        "opentopo": ("https://tile.opentopomap.org/{z}/{x}/{y}.png", "image/png"),
-        "osm-base": ("https://tile.openstreetmap.org/{z}/{x}/{y}.png", "image/png"),
-    }
-    _basemap_cache: "OrderedDict[tuple, tuple]" = OrderedDict()
-
-    @app.route("/tiles/basemap/<string:provider>/<int:z>/<int:x>/<int:y>", methods=["GET"])
-    def basemap_tile_proxy(provider: str, z: int, x: int, y: int):
-        spec = _basemap_templates.get(provider)
-        if spec is None or z < 0 or z > 18:
-            return Response(status=404)
-        n_tiles = 1 << z
-        if x < 0 or x >= n_tiles or y < 0 or y >= n_tiles:
-            return Response(status=404)
-        ckey = (provider, z, x, y)
-        cached = _basemap_cache.get(ckey)
-        if cached is not None:
-            _basemap_cache.move_to_end(ckey)
-            return Response(cached[0], mimetype=cached[1], headers={"Cache-Control": "public, max-age=86400"})
-        tmpl, default_mime = spec
-        url = tmpl.format(z=z, x=x, y=y)
-        try:
-            req = urllib.request.Request(url, headers={"User-Agent": "BoletariaStudio/1.0"})
-            with urllib.request.urlopen(req, timeout=8) as resp:
-                body = resp.read()
-                mime = resp.headers.get_content_type() or default_mime
-            _basemap_cache[ckey] = (body, mime)
-            if len(_basemap_cache) > 512:
-                _basemap_cache.popitem(last=False)
-            return Response(body, mimetype=mime, headers={"Cache-Control": "public, max-age=86400"})
-        except Exception:
-            return Response(status=502)
 
     @app.route("/tiles/layer/<string:layer>/<int:z>/<int:x>/<int:y>.png", methods=["GET"])
     def layer_tile(layer: str, z: int, x: int, y: int):
@@ -811,10 +758,8 @@ def create_app(
         hour_solar = float(request.args.get("hour", "13.0"))
         live = request.args.get("live", "false").lower() == "true"
         hide_prohibited = request.args.get("hide_prohibited", "false").lower() == "true"
-        layout = request.args.get("layout", "geo")
 
         try:
-            extra_kw = {"layout": layout} if isinstance(eng, MultiZoneEngine) else {}
             png_bytes = eng.render_layer_tile(
                 layer=layer,
                 z=z,
@@ -827,7 +772,6 @@ def create_app(
                 use_live_weather=live,
                 hide_prohibited=hide_prohibited,
                 base_date=base_date,
-                **extra_kw,
             )
             return Response(png_bytes, mimetype="image/png", headers={"Cache-Control": "no-store"})
         except ValueError as exc:

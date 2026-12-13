@@ -3,7 +3,6 @@
 from collections import OrderedDict
 from datetime import date, timedelta
 import io
-import math
 from pathlib import Path
 import threading
 from typing import Any, Dict, List, Optional, Tuple
@@ -39,126 +38,6 @@ from ..weather.open_meteo import (
 )
 from .findings import FindingsStore
 from .suitability import compute_dynamic_fruiting, compute_static_habitat
-
-
-ZONE_ROW_ORDER: Tuple[str, ...] = (
-    "guadarrama_lozoya",
-    "alto_guadarrama",
-    "sierra_rincon",
-    "sierra_oeste",
-)
-ROW_CENTER_LAT = 40.88
-ROW_CENTER_LON = -3.82
-ROW_GAP_LON = 0.08
-
-
-def _lon_to_mx(lon: float) -> float:
-    return (float(lon) + 180.0) / 360.0
-
-
-def _mx_to_lon(mx: float) -> float:
-    return float(mx) * 360.0 - 180.0
-
-
-def _lat_to_my(lat: float) -> float:
-    rad = math.radians(float(lat))
-    return (1.0 - math.log(math.tan(rad) + 1.0 / math.cos(rad)) / math.pi) / 2.0
-
-
-def _my_to_lat(my: float) -> float:
-    return math.degrees(math.atan(math.sinh(math.pi * (1.0 - 2.0 * float(my)))))
-
-
-def compute_row_layout(zones_cfg: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
-    """Compute exact WebMercator translations placing all zones in one uniform horizontal row."""
-    ordered = [zid for zid in ZONE_ROW_ORDER if zid in zones_cfg]
-    for zid in zones_cfg:
-        if zid not in ordered:
-            ordered.append(zid)
-
-    gap_mx = ROW_GAP_LON / 360.0
-    widths_mx = []
-    for zid in ordered:
-        b = zones_cfg[zid].bbox_wgs84
-        widths_mx.append(_lon_to_mx(b.max_lon) - _lon_to_mx(b.min_lon))
-
-    total_mx = sum(widths_mx) + gap_mx * max(0, len(ordered) - 1)
-    cur_mx = _lon_to_mx(ROW_CENTER_LON) - 0.5 * total_mx
-    center_my = _lat_to_my(ROW_CENTER_LAT)
-
-    out: Dict[str, Dict[str, Any]] = {}
-    for zid, w_mx in zip(ordered, widths_mx):
-        b = zones_cfg[zid].bbox_wgs84
-        real_min_mx = _lon_to_mx(b.min_lon)
-        real_top_my = _lat_to_my(b.max_lat)
-        real_bot_my = _lat_to_my(b.min_lat)
-        real_center_my = 0.5 * (real_top_my + real_bot_my)
-        h_my = real_bot_my - real_top_my
-
-        dmx = cur_mx - real_min_mx
-        dmy = center_my - real_center_my
-        disp_min_mx = cur_mx
-        disp_max_mx = cur_mx + w_mx
-        disp_top_my = center_my - 0.5 * h_my
-        disp_bot_my = center_my + 0.5 * h_my
-
-        disp_min_lon = _mx_to_lon(disp_min_mx)
-        disp_max_lon = _mx_to_lon(disp_max_mx)
-        disp_min_lat = _my_to_lat(disp_bot_my)
-        disp_max_lat = _my_to_lat(disp_top_my)
-
-        out[zid] = {
-            "dmx": dmx,
-            "dmy": dmy,
-            "dlon": disp_min_lon - b.min_lon,
-            "disp_min_lon": disp_min_lon,
-            "disp_max_lon": disp_max_lon,
-            "disp_min_lat": disp_min_lat,
-            "disp_max_lat": disp_max_lat,
-            "disp_center_lon": 0.5 * (disp_min_lon + disp_max_lon),
-            "disp_center_lat": _my_to_lat(center_my),
-        }
-        cur_mx += w_mx + gap_mx
-    return out
-
-
-def _shift_point_mercator(lon: float, lat: float, dmx: float, dmy: float) -> List[float]:
-    return [
-        round(_mx_to_lon(_lon_to_mx(lon) + dmx), 6),
-        round(_my_to_lat(_lat_to_my(lat) + dmy), 6),
-    ]
-
-
-def _shift_coords_recursive(coords: Any, dmx: float, dmy: float) -> Any:
-    if isinstance(coords, (list, tuple)) and len(coords) >= 2 and isinstance(coords[0], (int, float)):
-        return _shift_point_mercator(float(coords[0]), float(coords[1]), dmx, dmy)
-    if isinstance(coords, (list, tuple)):
-        return [_shift_coords_recursive(c, dmx, dmy) for c in coords]
-    return coords
-
-
-def _shift_feature_collection(fc: Dict[str, Any], dmx: float, dmy: float) -> Dict[str, Any]:
-    out_feats = []
-    for feat in fc.get("features") or []:
-        f_copy = dict(feat)
-        geom = feat.get("geometry")
-        if isinstance(geom, dict) and "coordinates" in geom:
-            f_copy["geometry"] = {
-                **geom,
-                "coordinates": _shift_coords_recursive(geom["coordinates"], dmx, dmy),
-            }
-        props = dict(feat.get("properties") or {})
-        if "label_lon" in props and "label_lat" in props:
-            slon, slat = _shift_point_mercator(float(props["label_lon"]), float(props["label_lat"]), dmx, dmy)
-            props["label_lon"] = slon
-            props["label_lat"] = slat
-        if "center_lon" in props and "center_lat" in props:
-            slon, slat = _shift_point_mercator(float(props["center_lon"]), float(props["center_lat"]), dmx, dmy)
-            props["center_lon"] = slon
-            props["center_lat"] = slat
-        f_copy["properties"] = props
-        out_feats.append(f_copy)
-    return {"type": "FeatureCollection", "features": out_feats}
 
 
 def _resolve_permit_info(zone_id: str, lon: float, lat: float, legal_id: int) -> Dict[str, Any]:
@@ -1546,62 +1425,25 @@ class BoletusEngine:
         return fc
 
     def _tile_overlap_mask(
-        self,
-        z: int,
-        x: int,
-        y: int,
-        pad_deg: float = 0.0,
-        dmx: float = 0.0,
-        dmy: float = 0.0,
+        self, z: int, x: int, y: int, pad_deg: float = 0.0
     ) -> Tuple[bool, Optional[np.ndarray], Optional[np.ndarray]]:
-        if dmx == 0.0 and dmy == 0.0:
-            min_lon, min_lat, max_lon, max_lat = tile_bounds_wgs84(z, x, y)
-            b = self.cfg.bbox_wgs84
-            if (
-                max_lon < b.min_lon - pad_deg
-                or min_lon > b.max_lon + pad_deg
-                or max_lat < b.min_lat - pad_deg
-                or min_lat > b.max_lat + pad_deg
-            ):
-                return False, None, None
-            lon_g, lat_g = tile_pixel_lonlat(z, x, y, size=256)
-        else:
-            n = 2.0 ** z
-            src_min_lon = _mx_to_lon(x / n - dmx)
-            src_max_lon = _mx_to_lon((x + 1) / n - dmx)
-            src_max_lat = _my_to_lat(y / n - dmy)
-            src_min_lat = _my_to_lat((y + 1) / n - dmy)
-            b = self.cfg.bbox_wgs84
-            if (
-                src_max_lon < b.min_lon - pad_deg
-                or src_min_lon > b.max_lon + pad_deg
-                or src_max_lat < b.min_lat - pad_deg
-                or src_min_lat > b.max_lat + pad_deg
-            ):
-                return False, None, None
-            px = np.arange(256, dtype=np.float64) + 0.5
-            py = np.arange(256, dtype=np.float64) + 0.5
-            mx = (x + px / 256.0) / n - dmx
-            my = (y + py / 256.0) / n - dmy
-            lons = mx * 360.0 - 180.0
-            lats = np.rad2deg(np.arctan(np.sinh(np.pi * (1.0 - 2.0 * my))))
-            lon_g, lat_g = np.meshgrid(lons, lats)
-
+        min_lon, min_lat, max_lon, max_lat = tile_bounds_wgs84(z, x, y)
+        b = self.cfg.bbox_wgs84
+        if (
+            max_lon < b.min_lon - pad_deg
+            or min_lon > b.max_lon + pad_deg
+            or max_lat < b.min_lat - pad_deg
+            or min_lat > b.max_lat + pad_deg
+        ):
+            return False, None, None
+        lon_g, lat_g = tile_pixel_lonlat(z, x, y, size=256)
         ux, uy = wgs84_to_utm30n(lon_g, lat_g)
         row_g, col_g = self.grid.xy_to_rowcol(ux, uy)
         return True, row_g, col_g
 
-    def _zone_terrain_contrib(
-        self,
-        z: int,
-        x: int,
-        y: int,
-        base_elev: float = 400.0,
-        dmx: float = 0.0,
-        dmy: float = 0.0,
-    ) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+    def _zone_terrain_contrib(self, z: int, x: int, y: int, base_elev: float = 400.0) -> Optional[Tuple[np.ndarray, np.ndarray]]:
         """Compute raised-cosine tapered weight and relative elevation for one zone tile (C1 smooth)."""
-        overlaps, row_g, col_g = self._tile_overlap_mask(z, x, y, pad_deg=0.075, dmx=dmx, dmy=dmy)
+        overlaps, row_g, col_g = self._tile_overlap_mask(z, x, y, pad_deg=0.075)
         if not overlaps:
             return None
         h, w = self.static["dem"].shape
@@ -1659,11 +1501,9 @@ class BoletusEngine:
         use_live_weather: bool = False,
         hide_prohibited: bool = False,
         base_date: Optional[str] = None,
-        dmx: float = 0.0,
-        dmy: float = 0.0,
     ) -> Optional[np.ndarray]:
         """Render 256x256 RGBA array for one tile, or None if outside zone bounds."""
-        overlaps, row_g, col_g = self._tile_overlap_mask(z, x, y, dmx=dmx, dmy=dmy)
+        overlaps, row_g, col_g = self._tile_overlap_mask(z, x, y)
         if not overlaps:
             return None
 
@@ -1823,12 +1663,11 @@ class MultiZoneEngine:
             raise RuntimeError(f"No built zones found under {self.zones_root}. Run scripts/build_pilot_layers.py --all-zones.")
 
         self._cache_lock = threading.Lock()
-        self._terrain_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
+        self._terrain_tile_cache: "OrderedDict[Tuple[int, int, int], bytes]" = OrderedDict()
         self._layer_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
         self._improving_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
-        self._cotos_geojson_cache: Dict[str, Dict[str, Any]] = {}
-        self._contours_geojson_cache: Dict[Tuple[int, str], Dict[str, Any]] = {}
-        self.row_layout: Dict[str, Dict[str, Any]] = compute_row_layout(self.zones_cfg)
+        self._cotos_geojson_cache: Optional[Dict[str, Any]] = None
+        self._contours_geojson_cache: Dict[int, Dict[str, Any]] = {}
         self.default_zone_id = "guadarrama_lozoya" if "guadarrama_lozoya" in self.engines else next(iter(self.engines))
         self.cfg = self.engines[self.default_zone_id].cfg
         self.grid = self.engines[self.default_zone_id].grid
@@ -1843,32 +1682,11 @@ class MultiZoneEngine:
     def get_weather_status(self) -> Dict[str, Any]:
         return self.engines[self.default_zone_id].get_weather_status()
 
-    def get_zones_geojson(self, layout: str = "geo") -> Dict[str, Any]:
-        use_row = str(layout or "geo").lower() == "row"
+    def get_zones_geojson(self) -> Dict[str, Any]:
         features = []
-        ordered_ids = [zid for zid in ZONE_ROW_ORDER if zid in self.zones_cfg] + [
-            zid for zid in self.zones_cfg if zid not in ZONE_ROW_ORDER
-        ]
-        for zid in ordered_ids:
-            zcfg = self.zones_cfg[zid]
+        for zid, zcfg in self.zones_cfg.items():
             b = zcfg.bbox_wgs84
             is_active = zid in self.engines
-            rl = self.row_layout.get(zid)
-            if use_row and rl:
-                min_lon = rl["disp_min_lon"]
-                max_lon = rl["disp_max_lon"]
-                min_lat = rl["disp_min_lat"]
-                max_lat = rl["disp_max_lat"]
-                c_lon = rl["disp_center_lon"]
-                c_lat = rl["disp_center_lat"]
-                cam = dict(zcfg.camera or {})
-                cam["center"] = [round(c_lon, 5), round(c_lat, 5)]
-            else:
-                min_lon, max_lon = b.min_lon, b.max_lon
-                min_lat, max_lat = b.min_lat, b.max_lat
-                c_lon = 0.5 * (b.min_lon + b.max_lon)
-                c_lat = 0.5 * (b.min_lat + b.max_lat)
-                cam = zcfg.camera
             features.append({
                 "type": "Feature",
                 "properties": {
@@ -1879,57 +1697,45 @@ class MultiZoneEngine:
                     "status": "active" if is_active else "planned",
                     "resolution_m": zcfg.resolution_m,
                     "description": zcfg.description,
-                    "center_lon": round(c_lon, 5),
-                    "center_lat": round(c_lat, 5),
-                    "camera": cam,
-                    "real_bbox": [b.min_lon, b.min_lat, b.max_lon, b.max_lat],
-                    "row_layout": rl,
+                    "center_lon": round(0.5 * (b.min_lon + b.max_lon), 5),
+                    "center_lat": round(0.5 * (b.min_lat + b.max_lat), 5),
+                    "camera": zcfg.camera,
                 },
                 "geometry": {
                     "type": "Polygon",
                     "coordinates": [[
-                        [min_lon, min_lat],
-                        [max_lon, min_lat],
-                        [max_lon, max_lat],
-                        [min_lon, max_lat],
-                        [min_lon, min_lat],
+                        [b.min_lon, b.min_lat],
+                        [b.max_lon, b.min_lat],
+                        [b.max_lon, b.max_lat],
+                        [b.min_lon, b.max_lat],
+                        [b.min_lon, b.min_lat],
                     ]],
                 },
             })
         return {"type": "FeatureCollection", "features": features}
 
-    def get_cotos_geojson(self, layout: str = "geo") -> Dict[str, Any]:
+    def get_cotos_geojson(self) -> Dict[str, Any]:
         """Aggregate regulated coto and prohibited reserve contours across all active zones."""
-        lk = "row" if str(layout or "geo").lower() == "row" else "geo"
-        if lk in self._cotos_geojson_cache:
-            return self._cotos_geojson_cache[lk]
+        if self._cotos_geojson_cache is not None:
+            return self._cotos_geojson_cache
         all_features: List[Dict[str, Any]] = []
-        for zid, eng in self.engines.items():
+        for eng in self.engines.values():
             fc = eng.get_cotos_geojson()
-            if lk == "row" and zid in self.row_layout:
-                rl = self.row_layout[zid]
-                fc = _shift_feature_collection(fc, rl["dmx"], rl["dmy"])
             all_features.extend(fc.get("features", []))
-        out = {"type": "FeatureCollection", "features": all_features}
-        self._cotos_geojson_cache[lk] = out
-        return out
+        self._cotos_geojson_cache = {"type": "FeatureCollection", "features": all_features}
+        return self._cotos_geojson_cache
 
-    def get_contours_geojson(self, step_m: int = 100, layout: str = "geo") -> Dict[str, Any]:
+    def get_contours_geojson(self, step_m: int = 100) -> Dict[str, Any]:
         """Aggregate real elevation contours and elevation labels across all active zones."""
         step_m = max(25, int(step_m))
-        lk = "row" if str(layout or "geo").lower() == "row" else "geo"
-        ckey = (step_m, lk)
-        if ckey in self._contours_geojson_cache:
-            return self._contours_geojson_cache[ckey]
+        if step_m in self._contours_geojson_cache:
+            return self._contours_geojson_cache[step_m]
         all_features: List[Dict[str, Any]] = []
-        for zid, eng in self.engines.items():
+        for eng in self.engines.values():
             fc = eng.get_contours_geojson(step_m=step_m)
-            if lk == "row" and zid in self.row_layout:
-                rl = self.row_layout[zid]
-                fc = _shift_feature_collection(fc, rl["dmx"], rl["dmy"])
             all_features.extend(fc.get("features", []))
         fc_out = {"type": "FeatureCollection", "features": all_features}
-        self._contours_geojson_cache[ckey] = fc_out
+        self._contours_geojson_cache[step_m] = fc_out
         return fc_out
 
     def inspect_point(
@@ -2073,9 +1879,8 @@ class MultiZoneEngine:
                 self._improving_cache.popitem(last=False)
         return out_mz
 
-    def render_terrain_rgb_tile(self, z: int, x: int, y: int, layout: str = "geo") -> bytes:
-        lk = "row" if str(layout or "geo").lower() == "row" else "geo"
-        tkey = (lk, z, x, y)
+    def render_terrain_rgb_tile(self, z: int, x: int, y: int) -> bytes:
+        tkey = (z, x, y)
         with self._cache_lock:
             if tkey in self._terrain_tile_cache:
                 self._terrain_tile_cache.move_to_end(tkey)
@@ -2086,11 +1891,8 @@ class MultiZoneEngine:
         delta_sum = np.zeros((256, 256), dtype=np.float64)
         any_overlap = False
 
-        for zid, eng in self.engines.items():
-            rl = self.row_layout.get(zid) if lk == "row" else None
-            dmx = rl["dmx"] if rl else 0.0
-            dmy = rl["dmy"] if rl else 0.0
-            contrib = eng._zone_terrain_contrib(z, x, y, base_elev=base_elev, dmx=dmx, dmy=dmy)
+        for eng in self.engines.values():
+            contrib = eng._zone_terrain_contrib(z, x, y, base_elev=base_elev)
             if contrib is None:
                 continue
             any_overlap = True
@@ -2128,16 +1930,14 @@ class MultiZoneEngine:
         use_live_weather: bool = False,
         hide_prohibited: bool = False,
         base_date: Optional[str] = None,
-        layout: str = "geo",
     ) -> bytes:
-        lk = "row" if str(layout or "geo").lower() == "row" else "geo"
         effective_base = BoletusEngine._resolve_effective_base_date(
             target_date,
             use_live_weather=use_live_weather,
             base_date=base_date,
         )
         lkey = (
-            lk, layer, z, x, y, species, target_date[:10],
+            layer, z, x, y, species, target_date[:10],
             "live" if use_live_weather else scenario,
             round(float(hour_solar), 1) if layer == "sun_instant" else None,
             bool(hide_prohibited) if layer == "suitability" else False,
@@ -2150,18 +1950,13 @@ class MultiZoneEngine:
 
         canvas = np.zeros((256, 256, 4), dtype=np.uint8)
         any_hit = False
-        for zid, eng in self.engines.items():
-            rl = self.row_layout.get(zid) if lk == "row" else None
-            dmx = rl["dmx"] if rl else 0.0
-            dmy = rl["dmy"] if rl else 0.0
+        for eng in self.engines.values():
             arr = eng._render_layer_rgba(
                 layer=layer, z=z, x=x, y=y, species=species,
                 target_date=target_date, scenario=scenario,
                 hour_solar=hour_solar, use_live_weather=use_live_weather,
                 hide_prohibited=hide_prohibited,
                 base_date=base_date,
-                dmx=dmx,
-                dmy=dmy,
             )
             if arr is None:
                 continue

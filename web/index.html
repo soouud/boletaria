@@ -590,6 +590,31 @@
     }
     .map-shell.panel-collapsed { --panel-space: 0px; }
     .map-shell.inspector-collapsed { --inspector-space: 0px; }
+    .map-shell.report-mode-active { --inspector-space: 0px; }
+    .map-shell.report-mode-active #inspectorPanel,
+    .map-shell.report-mode-active #openInspectorBtn {
+      display: none !important;
+    }
+    .audit-field-invalid {
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.34) !important;
+      background: rgba(127, 29, 29, 0.28) !important;
+    }
+    .audit-field-label-invalid {
+      color: #fca5a5 !important;
+    }
+    .audit-validation-error {
+      display: none;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.52);
+      color: #fecaca;
+      font-size: 11.5px;
+      line-height: 1.4;
+      font-weight: 600;
+    }
     #map {
       position: absolute;
       inset: 0;
@@ -2676,7 +2701,6 @@
   <button class="reopen-btn" id="openInspectorBtn" title="Mostrar inspector microclimático">&laquo; Inspector</button>
 
   <div class="preset-bar" id="presetBar">
-    <button class="preset-btn" data-preset="all_row" title="Ver las 4 comarcas alineadas en horizontal">4 Comarcas</button>
     <button class="preset-btn active" data-preset="guadarrama_lozoya">Lozoya–Morcuera</button>
     <button class="preset-btn" data-preset="alto_guadarrama">Alto Guadarrama</button>
     <button class="preset-btn" data-preset="sierra_rincon">Sierra del Rincón</button>
@@ -2803,6 +2827,13 @@
       <div class="simple-guide-card" style="margin:0">
         <strong>Cómo usar el mapa</strong>
         <div style="margin-top:4px;color:#cbd5e1">Las zonas <strong style="color:#6ee7b7">verdes</strong> muestran mayor probabilidad de brotación. Haz clic en cualquier punto del mapa para ver la recomendación o guardar una chincheta.</div>
+        <div class="legend-bar" id="simpleLegendBar" style="margin-top:9px" title="Escala de color del mapa de potencial de brotación"></div>
+        <div class="legend-labels" id="simpleLegendLabels">
+          <span>0% Nula</span>
+          <span>35% Media</span>
+          <span>65% Alta</span>
+          <span>100% Óptima</span>
+        </div>
       </div>
     </div>
 
@@ -2905,9 +2936,10 @@
           Haz clic en el mapa para marcar setales pasados (o importa tus chinchetas) y genera un informe PDF con recortes satelitales y dictamen técnico.
         </div>
 
-        <label for="auditSpecies">Especie auditada</label>
-        <select id="auditSpecies">
-          <option value="edulis" selected>Boletus edulis (Hongo blanco / Calabaza)</option>
+        <label for="auditSpecies">Especie auditada <span style="color:#f87171">*</span></label>
+        <select id="auditSpecies" required>
+          <option value="" selected disabled>— Selecciona especie —</option>
+          <option value="edulis">Boletus edulis (Hongo blanco / Calabaza)</option>
           <option value="pinophilus">Boletus pinophilus (Hongo rojo / Pinícola)</option>
           <option value="aereus">Boletus aereus (Hongo negro / Suro)</option>
           <option value="reticulatus">Boletus reticulatus (Hongo de verano)</option>
@@ -2915,8 +2947,9 @@
 
         <div class="row">
           <div style="flex:1">
-            <label for="auditMonth">Mes estimado</label>
-            <select id="auditMonth">
+            <label for="auditMonth">Mes estimado <span style="color:#f87171">*</span></label>
+            <select id="auditMonth" required>
+              <option value="" selected disabled>— Selecciona mes —</option>
               <option value="1">Enero</option>
               <option value="2">Febrero</option>
               <option value="3">Marzo</option>
@@ -2926,21 +2959,23 @@
               <option value="7">Julio</option>
               <option value="8">Agosto</option>
               <option value="9">Septiembre</option>
-              <option value="10" selected>Octubre</option>
+              <option value="10">Octubre</option>
               <option value="11">Noviembre</option>
               <option value="12">Diciembre</option>
             </select>
           </div>
           <div style="flex:1">
-            <label for="auditTimeSlot">Franja horaria</label>
-            <select id="auditTimeSlot">
+            <label for="auditTimeSlot">Franja horaria <span style="color:#f87171">*</span></label>
+            <select id="auditTimeSlot" required>
+              <option value="" selected disabled>— Selecciona franja —</option>
               <option value="manana">Mañana (~09:30)</option>
-              <option value="mediodia" selected>Mediodía (~13:30)</option>
+              <option value="mediodia">Mediodía (~13:30)</option>
               <option value="tarde">Tarde (~17:30)</option>
               <option value="noche">Noche (~21:30)</option>
             </select>
           </div>
         </div>
+        <div id="auditValidationError" class="audit-validation-error" role="alert"></div>
         <div style="font-size:10.5px;color:#94a3b8;line-height:1.4;margin-top:6px">
           Climatología inferida automáticamente de históricos AEMET (2010–2026) según el mes de cada hallazgo.
         </div>
@@ -3271,6 +3306,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=50"></script>
+  <script src="/static/app.js?v=51"></script>
 </body>
 </html>
