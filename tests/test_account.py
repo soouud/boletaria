@@ -372,6 +372,11 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     assert b"harvestPinPick" in body_c
     assert b"Volver al mapa 3D" not in body_c
     assert b"lg-historical" in body_c
+    assert b"cal-legend-box" in body_c
+    assert b"cuentaVisionUploadBtn" in body_c
+    assert b"cuentaVisionProgress" in body_c
+    assert b"permitDocPickBtn" in body_c
+    assert b"Dataset de mejora" not in body_c
     assert b"readonly-email-box" in body_c
     assert b"imageDetailModal" in body_c
     assert b"/contacto" in body_c
@@ -403,7 +408,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=53" in body_s
+        assert b"app.js?v=54" in body_s
         assert b'data-preset="all_row"' not in body_s
         assert b"simpleLegendBar" in body_s
         assert b"auditValidationError" in body_s
@@ -429,6 +434,9 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     assert b"findMatchingActivePermit" in r_appjs.data
     assert b"permit-verified" in r_appjs.data
     assert b"pinWeightKg" in r_appjs.data
+    assert b"cotos-prohibited-fill" in r_appjs.data
+    assert b"Pe\xc3\xb1alara" not in r_appjs.data
+    assert b"Madrid Centro" not in r_appjs.data
 
     # Verify all 10 avatar PNG assets exist and serve valid PNG images
     assert len(AVATAR_CATALOG) == 10
@@ -458,6 +466,33 @@ def test_contact_page_readonly_email_historical_calendar_and_images(tmp_path):
     assert r_rec.status_code == 200
     assert b'<textarea rows="3" class="rec-input" id="rpChatInput"' in r_rec.data
     assert b"max-height: none;" in r_rec.data
+    assert b"startRpVisionProgress" in r_rec.data
+
+    # 1c) Permit PDF attachment & retrieval
+    fake_pdf = b"%PDF-1.4\n1 0 obj <<>> endobj\ntrailer <<>>\n%%EOF\n"
+    r_perm_pdf = client.post(
+        "/api/account/permits",
+        data={
+            "coto_name": "Coto Rascafría PDF",
+            "municipality": "Rascafría",
+            "code": "CM-RAS-2026-9999",
+            "document": (io.BytesIO(fake_pdf), "licencia_rascafria.pdf"),
+        },
+        content_type="multipart/form-data",
+    )
+    assert r_perm_pdf.status_code == 201
+    perm_obj = r_perm_pdf.get_json()["permit"]
+    assert perm_obj["has_document"] is True
+    assert perm_obj["document_mime"] == "application/pdf"
+    assert perm_obj["ocr_status"] == "pending_ocr"
+    r_doc = client.get(perm_obj["document_url"])
+    assert r_doc.status_code == 200
+    assert r_doc.mimetype == "application/pdf"
+    assert r_doc.data == fake_pdf
+    # Cleanup deletes PDF cleanly
+    r_del_p = client.delete(f"/api/account/permits/{perm_obj['id']}")
+    assert r_del_p.status_code == 200
+    assert client.get(perm_obj["document_url"]).status_code == 404
 
     r_post = client.post(
         "/api/contact",

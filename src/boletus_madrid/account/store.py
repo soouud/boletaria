@@ -196,6 +196,7 @@ class AccountStore:
         self.account_path.parent.mkdir(parents=True, exist_ok=True)
         self.reports_dir = Path(reports_dir) if reports_dir is not None else (self.account_path.parent / "user_reports")
         self.images_dir = Path(images_dir) if images_dir is not None else (self.account_path.parent / "vision_images")
+        self.permit_docs_dir = self.account_path.parent / "permit_documents"
         self.contacts_path = self.account_path.parent / "contact_messages.json"
         if not self.account_path.exists():
             self._write_raw(self._default_state())
@@ -399,6 +400,21 @@ class AccountStore:
         return self._enrich(data)
 
     # ------------------------------------------------------------------ permits
+    @staticmethod
+    def _normalize_permit_doc_meta(filename: str, mime: str) -> Tuple[str, str]:
+        raw_name = str(filename or "").strip()
+        low_name = raw_name.lower()
+        low_mime = str(mime or "").strip().lower()
+        if low_name.endswith(".pdf") or low_mime == "application/pdf":
+            return ".pdf", "application/pdf"
+        if low_name.endswith(".png") or low_mime == "image/png":
+            return ".png", "image/png"
+        if low_name.endswith(".webp") or low_mime == "image/webp":
+            return ".webp", "image/webp"
+        if low_name.endswith((".jpg", ".jpeg")) or low_mime in ("image/jpeg", "image/jpg"):
+            return ".jpg", "image/jpeg"
+        raise ValueError("Formato no soportado. Adjunta un archivo PDF o una imagen (PNG, JPG, WebP).")
+
     def add_permit(
         self,
         coto_name: str,
@@ -409,24 +425,59 @@ class AccountStore:
         valid_to: str = "",
         daily_quota_kg: float = 5.0,
         notes: str = "",
+        document_bytes: Optional[bytes] = None,
+        document_filename: str = "",
+        document_mime: str = "",
     ) -> Dict[str, Any]:
         clean_coto = str(coto_name or "").strip()
         clean_code = str(code or "").strip()
+        has_doc = bool(document_bytes and len(document_bytes) > 0)
         if not clean_coto:
-            raise ValueError("Indica el nombre del coto o aprovechamiento.")
+            if has_doc:
+                clean_coto = "Licencia micológica adjunta (pendiente OCR)"
+            else:
+                raise ValueError("Indica el nombre del coto o aprovechamiento.")
         if not clean_code:
-            raise ValueError("Indica el código o número del permiso.")
+            if has_doc:
+                clean_code = f"DOC-{datetime.now(timezone.utc).strftime('%Y')}-{uuid4().hex[:4].upper()}"
+            else:
+                raise ValueError("Indica el código o número del permiso.")
         try:
             quota = float(daily_quota_kg) if daily_quota_kg not in (None, "") else 5.0
         except (TypeError, ValueError):
             raise ValueError("El cupo diario debe ser un número (kg).")
         if quota < 0:
             raise ValueError("El cupo diario no puede ser negativo.")
+        if has_doc and document_bytes is not None and len(document_bytes) > 15 * 1024 * 1024:
+            raise ValueError("El documento adjunto supera el límite de 15 MB.")
+
         data = self._read_raw()
         existing_ids = {str(p.get("id")) for p in data["permits"]}
         permit_id = f"perm-{uuid4().hex[:8]}"
         while permit_id in existing_ids:
             permit_id = f"perm-{uuid4().hex[:8]}"
+
+        doc_meta: Dict[str, Any] = {
+            "has_document": False,
+            "document_url": "",
+            "document_mime": "",
+            "document_ext": "",
+            "document_filename": "",
+            "ocr_status": "",
+        }
+        if has_doc and document_bytes is not None:
+            ext, clean_mime = self._normalize_permit_doc_meta(document_filename, document_mime)
+            self.permit_docs_dir.mkdir(parents=True, exist_ok=True)
+            (self.permit_docs_dir / f"{permit_id}{ext}").write_bytes(document_bytes)
+            doc_meta = {
+                "has_document": True,
+                "document_url": f"/api/account/permits/{permit_id}/document",
+                "document_mime": clean_mime,
+                "document_ext": ext,
+                "document_filename": Path(str(document_filename or f"{permit_id}{ext}")).name,
+                "ocr_status": "pending_ocr",
+            }
+
         permit = {
             "id": permit_id,
             "coto_name": clean_coto,
@@ -439,20 +490,87 @@ class AccountStore:
             "notes": str(notes or "").strip(),
             "is_demo": False,
             "created_at": _utc_now_iso(),
+            **doc_meta,
         }
         data["permits"].insert(0, permit)
         data["updated_at"] = _utc_now_iso()
         self._write_raw(data)
         return dict(permit)
 
-    def delete_permit(self, permit_id: str) -> bool:
+    def attach_permit_document(
+        self,
+        permit_id: str,
+        document_bytes: bytes,
+        document_filename: str = "",
+        document_mime: str = "",
+    ) -> Optional[Dict[str, Any]]:
+        pid = str(permit_id or "")
+        if not pid or "/" in pid or "\\" in pid or ".." in pid:
+            return None
+        if not document_bytes:
+            raise ValueError("Adjunta un archivo PDF o imagen válido.")
+        if len(document_bytes) > 15 * 1024 * 1024:
+            raise ValueError("El documento adjunto supera el límite de 15 MB.")
+        ext, clean_mime = self._normalize_permit_doc_meta(document_filename, document_mime)
         data = self._read_raw()
-        kept = [p for p in data["permits"] if str(p.get("id")) != str(permit_id)]
+        target = None
+        for p in data["permits"]:
+            if str(p.get("id")) == pid:
+                target = p
+                break
+        if target is None:
+            return None
+        old_ext = str(target.get("document_ext") or "")
+        if old_ext and old_ext != ext:
+            try:
+                (self.permit_docs_dir / f"{pid}{old_ext}").unlink()
+            except OSError:
+                pass
+        self.permit_docs_dir.mkdir(parents=True, exist_ok=True)
+        (self.permit_docs_dir / f"{pid}{ext}").write_bytes(document_bytes)
+        target["has_document"] = True
+        target["document_url"] = f"/api/account/permits/{pid}/document"
+        target["document_mime"] = clean_mime
+        target["document_ext"] = ext
+        target["document_filename"] = Path(str(document_filename or f"{pid}{ext}")).name
+        target["ocr_status"] = "pending_ocr"
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return dict(target)
+
+    def get_permit_document(self, permit_id: str) -> Optional[Tuple[Dict[str, Any], bytes]]:
+        pid = str(permit_id or "")
+        if not pid or "/" in pid or "\\" in pid or ".." in pid:
+            return None
+        for p in self._read_raw()["permits"]:
+            if str(p.get("id")) == pid:
+                ext = str(p.get("document_ext") or "")
+                if not ext:
+                    return None
+                path = self.permit_docs_dir / f"{pid}{ext}"
+                if not path.exists():
+                    return None
+                return dict(p), path.read_bytes()
+        return None
+
+    def delete_permit(self, permit_id: str) -> bool:
+        pid = str(permit_id or "")
+        data = self._read_raw()
+        removed = [p for p in data["permits"] if str(p.get("id")) == pid]
+        kept = [p for p in data["permits"] if str(p.get("id")) != pid]
         if len(kept) == len(data["permits"]):
             return False
         data["permits"] = kept
         data["updated_at"] = _utc_now_iso()
         self._write_raw(data)
+        if pid and "/" not in pid and "\\" not in pid and ".." not in pid:
+            for item in removed:
+                ext = str(item.get("document_ext") or "")
+                if ext:
+                    try:
+                        (self.permit_docs_dir / f"{pid}{ext}").unlink()
+                    except OSError:
+                        pass
         return True
 
     # ------------------------------------------------------------------ reports

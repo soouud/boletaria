@@ -42,8 +42,9 @@ def test_recolector_status_and_plan_tiers(studio_client):
     assert data["assistant_name"] == "Recolector+"
     assert data["quota"]["plan"] == "beta"
     assert data["quota"]["used"] == 0
-    assert data["quota"]["limit"] == 20
-    assert data["quota"]["remaining"] == 20
+    assert data["quota"]["unlimited"] is True
+    assert data["quota"]["limit"] is None
+    assert data["quota"]["remaining"] is None
     assert len(data["presets"]) == 5
     assert any(p["id"] == "best_location" for p in data["presets"])
     assert data["vision"]["consumes_chat_quota"] is False
@@ -77,7 +78,8 @@ def test_recolector_daily_brief_grounding_and_cache_quota(studio_client):
     assert b1["cached"] is False
     assert b1["quota_deducted"] == 1
     assert b1["quota"]["used"] == 1
-    assert b1["quota"]["remaining"] == 19
+    assert b1["quota"]["unlimited"] is True
+    assert b1["quota"]["remaining"] is None
     assert b1["metrics"]["max_suitability_pct"] > 0.0
     assert "rain_25d_mm" in b1["metrics"]
     assert "soil_temp_c" in b1["metrics"]
@@ -95,7 +97,8 @@ def test_recolector_daily_brief_grounding_and_cache_quota(studio_client):
     assert b2["cached"] is True
     assert b2["quota_deducted"] == 0
     assert b2["quota"]["used"] == 1
-    assert b2["quota"]["remaining"] == 19
+    assert b2["quota"]["unlimited"] is True
+    assert b2["quota"]["remaining"] is None
 
 
 def test_recolector_chat_presets_guardrails_and_quota_limit(studio_client):

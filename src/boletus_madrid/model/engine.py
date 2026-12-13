@@ -1499,7 +1499,7 @@ class BoletusEngine:
         scenario: str = "autumn_bloom",
         hour_solar: float = 13.0,
         use_live_weather: bool = False,
-        hide_prohibited: bool = False,
+        hide_prohibited: bool = True,
         base_date: Optional[str] = None,
     ) -> Optional[np.ndarray]:
         """Render 256x256 RGBA array for one tile, or None if outside zone bounds."""
@@ -1510,14 +1510,26 @@ class BoletusEngine:
         res = self.evaluate(species, target_date, scenario, use_live_weather, base_date=base_date)
 
         if layer == "suitability":
-            src = res["final_suitability"]
-            if hide_prohibited:
-                src = np.where(np.rint(self.static["legal_zone"]) == 0, 0.0, src)
+            lz_grid = np.rint(self.static["legal_zone"])
+            src = np.where(lz_grid == 0, 0.0, res["final_suitability"])
             vals = sample_bilinear(src, row_g, col_g, fill=np.nan)
             rgba = _colorize_lut(np.nan_to_num(vals, nan=0.0), _SUITABILITY_STOPS)
+            # Hard-zero exact prohibited pixels so zero probability color ever bleeds into forbidden zones
+            r_idx = np.clip(np.rint(row_g).astype(np.int64), 0, self.grid.height - 1)
+            c_idx = np.clip(np.rint(col_g).astype(np.int64), 0, self.grid.width - 1)
+            inside = (row_g >= 0) & (row_g <= self.grid.height - 1) & (col_g >= 0) & (col_g <= self.grid.width - 1)
+            prohibited_px = inside & (lz_grid[r_idx, c_idx] == 0)
+            rgba[prohibited_px, :] = 0
         elif layer == "static_habitat":
-            vals = sample_bilinear(res["static_habitat"], row_g, col_g, fill=np.nan)
+            lz_grid = np.rint(self.static["legal_zone"])
+            src = np.where(lz_grid == 0, 0.0, res["static_habitat"])
+            vals = sample_bilinear(src, row_g, col_g, fill=np.nan)
             rgba = _colorize_lut(np.nan_to_num(vals, nan=0.0), _SUITABILITY_STOPS)
+            r_idx = np.clip(np.rint(row_g).astype(np.int64), 0, self.grid.height - 1)
+            c_idx = np.clip(np.rint(col_g).astype(np.int64), 0, self.grid.width - 1)
+            inside = (row_g >= 0) & (row_g <= self.grid.height - 1) & (col_g >= 0) & (col_g <= self.grid.width - 1)
+            prohibited_px = inside & (lz_grid[r_idx, c_idx] == 0)
+            rgba[prohibited_px, :] = 0
         elif layer == "twi":
             vals = sample_bilinear(self.static["twi"], row_g, col_g, fill=np.nan)
             norm = np.clip((vals - 4.0) / 7.5, 0.0, 1.0)
@@ -1591,7 +1603,7 @@ class BoletusEngine:
         scenario: str = "autumn_bloom",
         hour_solar: float = 13.0,
         use_live_weather: bool = False,
-        hide_prohibited: bool = False,
+        hide_prohibited: bool = True,
         base_date: Optional[str] = None,
     ) -> bytes:
         """Render a 256x256 RGBA PNG overlay tile for MapLibre GL JS (LRU cached)."""
@@ -1928,7 +1940,7 @@ class MultiZoneEngine:
         scenario: str = "autumn_bloom",
         hour_solar: float = 13.0,
         use_live_weather: bool = False,
-        hide_prohibited: bool = False,
+        hide_prohibited: bool = True,
         base_date: Optional[str] = None,
     ) -> bytes:
         effective_base = BoletusEngine._resolve_effective_base_date(

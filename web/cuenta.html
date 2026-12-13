@@ -539,21 +539,40 @@
       text-align: center;
       flex: 1;
     }
-    .cal-legend {
+    .cal-legend-box {
+      background: var(--surface-warm, #F5F2EA);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .cal-legend-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 14px;
-      margin-bottom: 14px;
+      align-items: center;
+      gap: 8px 16px;
       font-size: 12px;
       color: var(--text-soft);
     }
-    .cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
-    .lg-dot { width: 12px; height: 12px; border-radius: 4px; display: inline-block; border: 1px solid transparent; }
+    .cal-legend-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      min-width: 112px;
+    }
+    .cal-legend-row span { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
+    .lg-dot { width: 15px; height: 15px; border-radius: 5px; display: inline-block; border: 1.5px solid transparent; flex-shrink: 0; }
     .lg-optimo { background: #3B5B46; }
-    .lg-favorable { background: #E4B95A; }
-    .lg-bajo { background: #E7E2D6; border-color: #D3CDBD; }
-    .lg-forecast { background: transparent; border: 1.5px dashed var(--accent); }
-    .lg-historical { background: transparent; border: 1.5px dotted #4B6A88; }
+    .lg-favorable { background: #F6E4B4; border-color: #E4B95A; }
+    .lg-bajo { background: #ECE8DD; border-color: #CFC8B7; }
+    .lg-real { width: 18px; height: 18px; background: #FFFFFF; border: 2px solid #9A9386; }
+    .lg-forecast { width: 18px; height: 18px; background: #FFF7F4; border: 2.5px dashed #C96442; }
+    .lg-historical { width: 18px; height: 18px; background: #EFF6FF; border: 3px double #2563EB; box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.22); }
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -671,15 +690,28 @@
       text-decoration: none;
     }
     .harvest-pin-link:hover { text-decoration: underline; }
-    .cal-cell.r-optimo { background: #3B5B46; color: #FAF9F5; border-color: #3B5B46; }
-    .cal-cell.r-favorable { background: #F6E4B4; color: #4A3A12; border-color: #E4B95A; }
-    .cal-cell.r-bajo { background: #F0EDE4; color: var(--muted); border-color: #E2DDCF; }
-    .cal-cell.is-forecast { border-style: dashed; border-color: var(--accent); }
-    .cal-cell.is-historical { border: 1.5px dotted #4B6A88; }
-    .cal-cell.r-optimo.is-historical { border-color: #CBD9E6; }
+    .cal-cell.r-optimo { background: #3B5B46; color: #FAF9F5; border: 2px solid #2F4938; }
+    .cal-cell.r-favorable { background: #F6E4B4; color: #4A3A12; border: 2px solid #DFB24E; }
+    .cal-cell.r-bajo { background: #F0EDE4; color: var(--muted); border: 2px solid #DDD7C7; }
+    .cal-cell.is-forecast {
+      border: 2.5px dashed #C96442;
+      box-shadow: inset 0 0 0 1px rgba(201, 100, 66, 0.14);
+    }
+    .cal-cell.r-optimo.is-forecast {
+      border-color: #F59E0B;
+      box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
+    }
+    .cal-cell.is-historical {
+      border: 3px double #2563EB;
+      box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.22);
+    }
+    .cal-cell.r-optimo.is-historical {
+      border-color: #93C5FD;
+      box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.35);
+    }
     .cal-cell.is-today {
-      box-shadow: 0 0 0 2.5px var(--accent), 0 4px 12px rgba(201, 100, 66, 0.24);
-      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent), 0 4px 12px rgba(201, 100, 66, 0.28);
+      border: 2px solid var(--accent);
     }
     .harvest-section { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start; }
     .harvest-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
@@ -746,7 +778,118 @@
       border-radius: 10px;
     }
     .permit-qr svg { width: 100%; height: 100%; display: block; }
-    .permit-actions { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px dashed var(--border); padding-top: 12px; }
+    .permit-actions { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-top: 1px dashed var(--border); padding-top: 12px; }
+    .permit-doc-box {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #F4F8F5;
+      border: 1px solid rgba(59, 91, 70, 0.25);
+      font-size: 12.5px;
+      color: var(--text-soft);
+    }
+    .permit-doc-box strong { color: var(--moss); }
+    .permit-doc-preview {
+      grid-column: 1 / -1;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: #FAF9F5;
+    }
+    .permit-doc-preview iframe {
+      width: 100%;
+      height: 360px;
+      border: none;
+      display: block;
+    }
+    .permit-doc-preview img {
+      width: 100%;
+      max-height: 320px;
+      object-fit: contain;
+      display: block;
+      background: #F3EFE5;
+    }
+    .permit-attach-zone {
+      grid-column: 1 / -1;
+      padding: 14px 16px;
+      border-radius: 13px;
+      border: 1.5px dashed rgba(59, 91, 70, 0.42);
+      background: #F5F8F5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+    .permit-attach-zone.highlight {
+      border-color: var(--accent);
+      background: #FFF7F3;
+      box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.16);
+    }
+    .permit-attach-copy strong { display: block; font-size: 13.5px; color: var(--text); margin-bottom: 2px; }
+    .permit-attach-copy span { display: block; font-size: 12px; color: var(--text-soft); line-height: 1.45; }
+    .vision-upload-bar {
+      background: var(--surface);
+      border: 1.5px dashed rgba(59, 91, 70, 0.4);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vision-upload-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .vision-upload-copy strong { display: block; font-size: 15px; color: var(--text); }
+    .vision-upload-copy span { display: block; font-size: 13px; color: var(--text-soft); }
+    .vision-progress-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--surface-warm, #F5F2EA);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .vision-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text);
+    }
+    .vision-progress-track {
+      height: 9px;
+      border-radius: 999px;
+      background: #E2DDD0;
+      overflow: hidden;
+    }
+    .vision-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--moss), #588668);
+      transition: width 0.16s ease-out;
+    }
+    .vision-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-soft);
+    }
     .permit-badge {
       display: inline-flex;
       padding: 3px 10px;
@@ -1305,12 +1448,19 @@
             <div class="cal-title" id="calTitle">Mes</div>
             <button type="button" class="btn-secondary" id="calNextBtn">Siguiente ›</button>
           </div>
-          <div class="cal-legend">
-            <span><i class="lg-dot lg-optimo"></i>Óptimo ≥60%</span>
-            <span><i class="lg-dot lg-favorable"></i>Favorable 35–59%</span>
-            <span><i class="lg-dot lg-bajo"></i>Bajo &lt;35%</span>
-            <span><i class="lg-dot lg-forecast"></i>Previsión +10d</span>
-            <span><i class="lg-dot lg-historical"></i>Serie histórica (&gt;+10d)</span>
+          <div class="cal-legend-box" aria-label="Leyenda del calendario">
+            <div class="cal-legend-row">
+              <strong class="cal-legend-title">Probabilidad:</strong>
+              <span><i class="lg-dot lg-optimo"></i>Óptimo ≥60%</span>
+              <span><i class="lg-dot lg-favorable"></i>Favorable 35–59%</span>
+              <span><i class="lg-dot lg-bajo"></i>Bajo &lt;35%</span>
+            </div>
+            <div class="cal-legend-row">
+              <strong class="cal-legend-title">Borde (fuente):</strong>
+              <span><i class="lg-dot lg-real"></i>Borde continuo: datos observados / hoy</span>
+              <span><i class="lg-dot lg-forecast"></i>Borde discontinuo naranja: previsión +1 a +10d</span>
+              <span><i class="lg-dot lg-historical"></i>Borde doble azul: serie histórica (&gt;+10d)</span>
+            </div>
           </div>
           <div class="cal-grid" id="calGrid" aria-live="polite"></div>
           <p class="cal-note" id="calNote">Cargando calendario…</p>
@@ -1411,18 +1561,30 @@
       </div>
       <div class="signin-note" id="permitsSigninNote" hidden>Inicia sesión desde la pestaña <a data-goto-tab="perfil">Perfil</a> para guardar tus permisos en tu cuenta.</div>
       <div class="permit-list" id="permitList"></div>
+      <input type="file" id="permitExistingDocInput" accept="application/pdf,image/*" hidden />
       <section class="ed-card" id="permitFormCard">
         <h2>Añadir permiso o certificado</h2>
-        <p class="ed-card-sub">Registra el coto, el titular y la vigencia. Tus datos permanecen aislados en tu cuenta.</p>
+        <p class="ed-card-sub">Registra el coto, el titular y la vigencia, o adjunta directamente tu documento PDF / licencia para tenerlo disponible junto a tu código QR.</p>
         <form id="permitForm">
           <div class="form-grid">
+            <div class="permit-attach-zone" id="permitAttachZone">
+              <div class="permit-attach-copy">
+                <strong>¿Tienes el PDF o documento de licencia del coto?</strong>
+                <span id="permitDocStatusText">Adjunta el PDF o foto del permiso para guardarlo en tu cartera. En próximas versiones nuestro motor OCR rellenará automáticamente estos campos.</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <input type="file" id="permitDocFile" accept="application/pdf,image/*" hidden />
+                <button type="button" class="btn-secondary" id="permitDocPickBtn">📎 Adjuntar documento (PDF / foto)</button>
+                <button type="button" class="pin-del-btn" id="permitDocClearBtn" hidden>Quitar</button>
+              </div>
+            </div>
             <div class="form-field full">
               <label for="permitCoto">Coto o certificado</label>
-              <input id="permitCoto" type="text" required placeholder="Ej. Coto Micológico de Navafría" />
+              <input id="permitCoto" type="text" required placeholder="Ej. Coto Micológico de Rascafría" />
             </div>
             <div class="form-field">
               <label for="permitMunicipality">Municipio</label>
-              <input id="permitMunicipality" type="text" placeholder="Ej. Navafría (Segovia)" />
+              <input id="permitMunicipality" type="text" placeholder="Ej. Rascafría (Madrid)" />
             </div>
             <div class="form-field">
               <label for="permitHolder">Titular</label>
@@ -1430,7 +1592,7 @@
             </div>
             <div class="form-field">
               <label for="permitCode">Código del permiso</label>
-              <input id="permitCode" type="text" required placeholder="Ej. CM-NAV-2026-0123" />
+              <input id="permitCode" type="text" required placeholder="Ej. CM-RAS-2026-0123" />
             </div>
             <div class="form-field">
               <label for="permitQuota">Cupo diario (kg)</label>
@@ -1477,13 +1639,34 @@
     <div class="cuenta-panel" id="panelImagenes" data-cuenta-panel="imagenes" role="tabpanel" hidden>
       <div class="panel-head">
         <h2>Imágenes analizadas</h2>
-        <p>Todas las fotografías que subes a <strong>Boletáculo Vision</strong> (desde Studio o Recolector+) se guardan aquí junto con sus <strong>Top-3 predicciones</strong> y la versión del modelo utilizada. Al conservarlas también ayudas a mejorar los futuros reentrenamientos de reconocimiento micológico.</p>
+        <p>Analiza nuevas fotografías directamente aquí o consulta las que hayas subido desde Studio o Recolector+, junto con sus <strong>Top-3 predicciones</strong> y la versión del modelo utilizada.</p>
       </div>
       <div class="signin-note" id="imagesSigninNote" hidden>Inicia sesión desde la pestaña <a data-goto-tab="perfil">Perfil</a> para mantener tu historial de imágenes asociado a tu cuenta.</div>
-      <div class="images-grid" id="imagesGrid"></div>
-      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-        <a class="btn-moss" href="/recolector" target="_blank" rel="noopener">Subir nueva foto en Recolector+ &#8599;</a>
+      <div class="vision-upload-bar" id="cuentaVisionUploadBar">
+        <div class="vision-upload-top">
+          <div class="vision-upload-copy">
+            <strong>Analizar nueva fotografía con Boletáculo Vision</strong>
+            <span>Sube una foto desde tu dispositivo para obtener el Top-3 de especies y su % de fiabilidad orientativo.</span>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <input type="file" id="cuentaVisionInput" accept="image/*" capture="environment" hidden />
+            <button type="button" class="btn-moss" id="cuentaVisionUploadBtn">📷 Analizar imagen</button>
+            <a class="btn-secondary" href="/recolector" target="_blank" rel="noopener">Abrir en Recolector+ &#8599;</a>
+          </div>
+        </div>
+        <div class="vision-progress-box" id="cuentaVisionProgress" hidden>
+          <div class="vision-progress-head">
+            <span>Analizando con <strong>Boletáculo Vision</strong></span>
+            <strong id="cuentaVpPct">0%</strong>
+          </div>
+          <div class="vision-progress-track"><div class="vision-progress-fill" id="cuentaVpFill"></div></div>
+          <div class="vision-progress-meta">
+            <span id="cuentaVpStage">Preparando imagen...</span>
+            <span id="cuentaVpEta">Calculando tiempo estimado...</span>
+          </div>
+        </div>
       </div>
+      <div class="images-grid" id="imagesGrid"></div>
       <div id="imagesToast" class="status-toast" role="status"></div>
     </div>
 
@@ -1882,18 +2065,39 @@
         return { cls: "vigente", label: "Vigente" };
       }
 
+      let pendingAttachPermitId = null;
+
       function renderPermits(permits) {
         const list = document.getElementById("permitList");
         if (!list) return;
         document.getElementById("tabPermitsCount").textContent = String((permits || []).length);
         if (!permits || !permits.length) {
-          list.innerHTML = '<div class="empty-state"><strong>Tu cartera está vacía</strong>Añade tu primer permiso o certificado con el formulario de abajo.</div>';
+          list.innerHTML = '<div class="empty-state"><strong>Tu cartera está vacía</strong>Añade tu primer permiso o certificado (o adjunta el PDF de tu licencia) con el formulario de abajo.</div>';
           return;
         }
         list.innerHTML = permits.map((p) => {
           const st = permitStatus(p);
           const qrText = [p.code, p.coto_name, p.holder_name, p.valid_from, p.valid_to].join("|");
           const quota = p.daily_quota_kg != null && p.daily_quota_kg !== "" ? Number(p.daily_quota_kg).toLocaleString("es-ES") + " kg/día" : "—";
+          const hasDoc = Boolean(p.has_document && p.document_url);
+          const isPdf = String(p.document_mime || "").toLowerCase() === "application/pdf";
+          const docBlock = hasDoc
+            ? '<div class="permit-doc-box">' +
+                '<div><strong>' + (isPdf ? "📄 Documento PDF adjunto" : "🖼️ Licencia adjunta") + '</strong> · <span style="font-size:11.5px">Listo para futuro OCR</span></div>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                  '<button type="button" class="btn-secondary" style="padding:5px 11px;font-size:12px" data-toggle-doc-preview="' + esc(p.id) + '">Vista previa</button>' +
+                  '<a class="btn-secondary" style="padding:5px 11px;font-size:12px" href="' + esc(p.document_url) + '" target="_blank" rel="noopener">Abrir ' + (isPdf ? "PDF" : "documento") + ' &#8599;</a>' +
+                '</div>' +
+              '</div>' +
+              '<div class="permit-doc-preview" id="permitDocPrev-' + esc(p.id) + '" hidden>' +
+                (isPdf
+                  ? '<iframe src="' + esc(p.document_url) + '" title="Vista previa PDF de la licencia"></iframe>'
+                  : '<img src="' + esc(p.document_url) + '" alt="Licencia adjunta" />') +
+              '</div>'
+            : "";
+          const attachExistingBtn = !p.is_demo
+            ? '<button type="button" class="btn-secondary" style="padding:5px 11px;font-size:12px" data-attach-permit="' + esc(p.id) + '">' + (hasDoc ? "Cambiar PDF" : "📎 Adjuntar PDF") + '</button>'
+            : "";
           return '<article class="permit-card" data-permit-id="' + esc(p.id) + '">' +
             "<div>" +
               '<span class="permit-badge ' + st.cls + '">' + st.label + "</span>" +
@@ -1908,13 +2112,70 @@
               '<div class="permit-code">' + esc(p.code) + "</div>" +
             "</div>" +
             '<div class="permit-qr">' + buildQrSvg(qrText) + "</div>" +
+            docBlock +
             '<div class="permit-actions"><span class="meta-pill">' + (p.is_demo ? "Permiso de demostración" : "Permiso propio") + "</span>" +
-            '<button type="button" class="pin-del-btn" data-del-permit="' + esc(p.id) + '">Eliminar</button></div>' +
+            '<div style="display:flex;gap:8px;align-items:center">' + attachExistingBtn +
+            '<button type="button" class="pin-del-btn" data-del-permit="' + esc(p.id) + '">Eliminar</button></div></div>' +
             "</article>";
         }).join("");
         list.querySelectorAll("[data-del-permit]").forEach((btn) => {
           btn.addEventListener("click", () => deletePermit(btn.dataset.delPermit));
         });
+        list.querySelectorAll("[data-toggle-doc-preview]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const prev = document.getElementById("permitDocPrev-" + btn.dataset.toggleDocPreview);
+            if (!prev) return;
+            const willOpen = prev.hidden;
+            prev.hidden = !willOpen;
+            btn.textContent = willOpen ? "Ocultar vista previa" : "Vista previa";
+          });
+        });
+        list.querySelectorAll("[data-attach-permit]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            pendingAttachPermitId = btn.dataset.attachPermit;
+            const inp = document.getElementById("permitExistingDocInput");
+            if (inp) inp.click();
+          });
+        });
+      }
+
+      async function uploadDocumentForExistingPermit(permitId, file) {
+        if (!permitId || !file) return;
+        const fd = new FormData();
+        fd.append("document", file);
+        try {
+          const resp = await fetch("/api/account/permits/" + encodeURIComponent(permitId) + "/document", {
+            method: "POST",
+            body: fd,
+          });
+          const data = await resp.json();
+          if (!resp.ok) { toastIn("permitToast", data.error || "No se pudo adjuntar el documento.", true); return; }
+          applyAccountState(data);
+          toastIn("permitToast", "Documento adjuntado al permiso correctamente.", false);
+        } catch (_) {
+          toastIn("permitToast", "Error de conexión al subir el documento.", true);
+        }
+      }
+
+      function syncPermitDocSelectionUi() {
+        const inp = document.getElementById("permitDocFile");
+        const statusEl = document.getElementById("permitDocStatusText");
+        const clearBtn = document.getElementById("permitDocClearBtn");
+        const cotoEl = document.getElementById("permitCoto");
+        const codeEl = document.getElementById("permitCode");
+        const f = inp && inp.files && inp.files[0];
+        if (f) {
+          const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
+          if (statusEl) statusEl.innerHTML = '<strong>✓ ' + (isPdf ? "Documento PDF adjunto listo para guardar" : "Imagen de licencia lista para guardar") + '</strong> · Puedes completar los campos ahora o guardarlo directamente (preparado para futuro OCR).';
+          if (clearBtn) clearBtn.hidden = false;
+          if (cotoEl) cotoEl.required = false;
+          if (codeEl) codeEl.required = false;
+        } else {
+          if (statusEl) statusEl.textContent = "Adjunta el PDF o foto del permiso para guardarlo en tu cartera. En próximas versiones nuestro motor OCR rellenará automáticamente estos campos.";
+          if (clearBtn) clearBtn.hidden = true;
+          if (cotoEl) cotoEl.required = true;
+          if (codeEl) codeEl.required = true;
+        }
       }
 
       async function deletePermit(id) {
@@ -1931,7 +2192,9 @@
 
       async function submitPermit(ev) {
         ev.preventDefault();
-        const body = {
+        const docInput = document.getElementById("permitDocFile");
+        const docFile = docInput && docInput.files && docInput.files[0];
+        const fields = {
           coto_name: document.getElementById("permitCoto").value.trim(),
           municipality: document.getElementById("permitMunicipality").value.trim(),
           holder_name: document.getElementById("permitHolder").value.trim(),
@@ -1942,17 +2205,27 @@
           notes: document.getElementById("permitNotes").value.trim(),
         };
         try {
-          const resp = await fetch("/api/account/permits", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-          });
+          let resp;
+          if (docFile) {
+            const fd = new FormData();
+            Object.entries(fields).forEach(([k, v]) => fd.append(k, String(v)));
+            fd.append("document", docFile);
+            resp = await fetch("/api/account/permits", { method: "POST", body: fd });
+          } else {
+            resp = await fetch("/api/account/permits", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(fields),
+            });
+          }
           const data = await resp.json();
           if (!resp.ok) { toastIn("permitToast", data.error || "Revisa los datos del permiso.", true); return; }
           document.getElementById("permitForm").reset();
           document.getElementById("permitQuota").value = "5";
+          if (docInput) docInput.value = "";
+          syncPermitDocSelectionUi();
           applyAccountState(data);
-          toastIn("permitToast", "Permiso añadido a tu cartera.", false);
+          toastIn("permitToast", docFile ? "Permiso y documento guardados en tu cartera." : "Permiso añadido a tu cartera.", false);
         } catch (_) {
           toastIn("permitToast", "Error de conexión al guardar el permiso.", true);
         }
@@ -2010,7 +2283,7 @@
         if (!imgObj) return;
         currentDetailImageId = imgObj.id;
         const top1 = (imgObj.top_candidates && imgObj.top_candidates[0]) || {};
-        document.getElementById("imageDetailTitle").textContent = top1.scientific_name || imgObj.filename || "Imagen analizada";
+        document.getElementById("imageDetailTitle").textContent = top1.scientific_name || "Imagen analizada";
         const photo = document.getElementById("imageDetailPhoto");
         photo.src = imgObj.image_url || ("/api/account/images/" + encodeURIComponent(imgObj.id) + "/file");
         photo.alt = top1.scientific_name || "Fotografía micológica";
@@ -2040,13 +2313,87 @@
 
         const modelName = imgObj.model_name || "Boletáculo Vision";
         const modelVer = imgObj.model_version || "v1.0";
-        const zoneTxt = imgObj.zone ? " · Comarca: " + esc(imgObj.zone) : "";
+        const zoneTxt = imgObj.zone ? '<div style="margin-top:4px"><strong>Comarca:</strong> ' + esc(imgObj.zone) + '</div>' : "";
         document.getElementById("imageDetailModelBox").innerHTML =
           '<div><strong>Modelo utilizado:</strong> ' + esc(modelName) + ' · <strong>Versión:</strong> <code>' + esc(modelVer) + '</code></div>' +
-          '<div style="margin-top:4px"><strong>Archivo:</strong> ' + esc(imgObj.filename || imgObj.id) + zoneTxt + '</div>' +
-          '<div style="margin-top:6px;font-size:11.5px;color:var(--moss)"><strong>Dataset de mejora:</strong> almacenada para futuros reentrenamientos de Boletáculo Vision (orientativo; nunca certifica comestibilidad).</div>';
+          zoneTxt;
 
         document.getElementById("imageDetailModal").classList.add("open");
+      }
+
+      let cuentaVisionBusy = false;
+      async function analyzeCuentaVisionPhoto(file) {
+        if (!file || cuentaVisionBusy) return;
+        cuentaVisionBusy = true;
+        const btn = document.getElementById("cuentaVisionUploadBtn");
+        const box = document.getElementById("cuentaVisionProgress");
+        const fillEl = document.getElementById("cuentaVpFill");
+        const pctEl = document.getElementById("cuentaVpPct");
+        const stageEl = document.getElementById("cuentaVpStage");
+        const etaEl = document.getElementById("cuentaVpEta");
+        if (btn) btn.disabled = true;
+        if (box) box.hidden = false;
+
+        const estMs = Math.max(2500, Math.min(14000, Number(localStorage.getItem("boletaria_vision_avg_ms")) || 5500));
+        const startedAt = performance.now();
+        if (fillEl) fillEl.style.width = "4%";
+        if (pctEl) pctEl.textContent = "4%";
+        if (stageEl) stageEl.textContent = "Preparando y normalizando imagen...";
+        if (etaEl) etaEl.textContent = "~" + Math.max(1, Math.ceil(estMs / 1000)) + " s restantes";
+
+        const timer = setInterval(() => {
+          const elapsed = performance.now() - startedAt;
+          const ratio = elapsed / estMs;
+          const pct = ratio < 0.85 ? Math.round(4 + ratio * 88) : Math.min(95, Math.round(79 + (1 - Math.exp(-(ratio - 0.85) * 1.4)) * 16));
+          const remSec = Math.max(0, Math.ceil((estMs - elapsed) / 1000));
+          let stage = "Preparando y normalizando imagen...";
+          if (pct >= 80) stage = "Calculando Top-3 y nivel de fiabilidad...";
+          else if (pct >= 50) stage = "Evaluando especies ibéricas y posibles tóxicas...";
+          else if (pct >= 22) stage = "Extrayendo rasgos morfológicos (sombrero, poros y pie)...";
+          if (fillEl) fillEl.style.width = pct + "%";
+          if (pctEl) pctEl.textContent = pct + "%";
+          if (stageEl) stageEl.textContent = stage;
+          if (etaEl) etaEl.textContent = remSec > 0 ? ("~" + remSec + " s restantes") : "Finalizando predicción...";
+        }, 120);
+
+        try {
+          const fd = new FormData();
+          fd.append("file", file);
+          fd.append("zone", (accountData && accountData.favorite_zone) || "guadarrama_lozoya");
+          fd.append("species", (accountData && accountData.favorite_species) || "edulis");
+          fd.append("date", new Date().toISOString().slice(0, 10));
+          const resp = await fetch("/api/recolector/vision", { method: "POST", body: fd });
+          const data = await resp.json();
+          clearInterval(timer);
+          if (!resp.ok) {
+            toastIn("imagesToast", data.error || "No se pudo analizar la imagen.", true);
+            return;
+          }
+          const dur = Math.max(1200, Math.min(20000, performance.now() - startedAt));
+          const prev = Number(localStorage.getItem("boletaria_vision_avg_ms")) || estMs;
+          try { localStorage.setItem("boletaria_vision_avg_ms", String(Math.round(prev * 0.6 + dur * 0.4))); } catch (_) {}
+          if (fillEl) fillEl.style.width = "100%";
+          if (pctEl) pctEl.textContent = "100%";
+          if (stageEl) stageEl.textContent = "Análisis completado.";
+          if (etaEl) etaEl.textContent = "Listo";
+
+          const accResp = await fetch("/api/account");
+          if (accResp.ok) {
+            const accJson = await accResp.json();
+            applyAccountState(accJson);
+            const imgs = (accJson && accJson.vision_images) || [];
+            const targetImg = (data.saved_image && imgs.find((x) => x.id === data.saved_image.id)) || imgs[0];
+            if (targetImg) openImageDetailModal(targetImg);
+          }
+          toastIn("imagesToast", "Imagen analizada y guardada en tu galería.", false);
+        } catch (_) {
+          clearInterval(timer);
+          toastIn("imagesToast", "Error de conexión al analizar la imagen.", true);
+        } finally {
+          cuentaVisionBusy = false;
+          if (btn) btn.disabled = false;
+          setTimeout(() => { if (box) box.hidden = true; }, 700);
+        }
       }
 
       function closeImageDetailModal() {
@@ -2649,6 +2996,33 @@
       document.getElementById("calZone").addEventListener("change", loadCalendar);
       document.getElementById("calSpecies").addEventListener("change", loadCalendar);
       document.getElementById("permitForm").addEventListener("submit", submitPermit);
+      document.getElementById("permitDocPickBtn").addEventListener("click", () => {
+        document.getElementById("permitDocFile").click();
+      });
+      document.getElementById("permitDocFile").addEventListener("change", syncPermitDocSelectionUi);
+      document.getElementById("permitDocClearBtn").addEventListener("click", () => {
+        const inp = document.getElementById("permitDocFile");
+        if (inp) inp.value = "";
+        syncPermitDocSelectionUi();
+      });
+      document.getElementById("permitExistingDocInput").addEventListener("change", (ev) => {
+        const f = ev.target && ev.target.files && ev.target.files[0];
+        if (f && pendingAttachPermitId) {
+          uploadDocumentForExistingPermit(pendingAttachPermitId, f);
+        }
+        pendingAttachPermitId = null;
+        ev.target.value = "";
+      });
+      document.getElementById("cuentaVisionUploadBtn").addEventListener("click", () => {
+        document.getElementById("cuentaVisionInput").click();
+      });
+      document.getElementById("cuentaVisionInput").addEventListener("change", (ev) => {
+        const f = ev.target && ev.target.files && ev.target.files[0];
+        if (f) {
+          analyzeCuentaVisionPhoto(f);
+          ev.target.value = "";
+        }
+      });
       document.getElementById("harvestForm").addEventListener("submit", submitHarvest);
       document.getElementById("harvestKg").addEventListener("input", updateHarvestQuotaHint);
       document.getElementById("harvestPinPick").addEventListener("change", (ev) => {
@@ -2721,7 +3095,19 @@
         if (currentDetailImageId) deleteVisionImage(currentDetailImageId);
       });
 
-      activateTab(tabFromHash() || "perfil", false);
+      const pageQs = new URLSearchParams(window.location.search);
+      if (pageQs.get("adjuntar") === "1" || pageQs.get("coto")) {
+        if (pageQs.get("coto")) document.getElementById("permitCoto").value = pageQs.get("coto");
+        if (pageQs.get("municipio")) document.getElementById("permitMunicipality").value = pageQs.get("municipio");
+        activateTab("permisos", false);
+        const zoneEl = document.getElementById("permitAttachZone");
+        if (zoneEl) {
+          zoneEl.classList.add("highlight");
+          setTimeout(() => zoneEl.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+        }
+      } else {
+        activateTab(tabFromHash() || "perfil", false);
+      }
       loadAccount();
     })();
   </script>

@@ -68,7 +68,7 @@
     .rec-side-head h1 {
       margin: 0;
       font-family: "Newsreader", Georgia, serif;
-      font-size: 26px;
+      font-size: 22px;
       font-weight: 600;
       letter-spacing: -0.02em;
       color: var(--rec-ink);
@@ -370,8 +370,8 @@
       background: #FFFFFF;
       color: var(--rec-ink);
       border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
+      padding: 5px 11px;
+      font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.15s ease;
@@ -393,17 +393,17 @@
       flex: 1;
       min-height: 500px;
       overflow-y: visible;
-      padding: 22px 24px;
+      padding: 18px 22px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 13px;
     }
     .rec-bubble {
       max-width: 96%;
-      border-radius: 14px;
-      padding: 14px 18px;
-      font-size: 14.5px;
-      line-height: 1.62;
+      border-radius: 13px;
+      padding: 11px 15px;
+      font-size: 13px;
+      line-height: 1.52;
     }
     .rec-bubble.user {
       align-self: flex-end;
@@ -431,7 +431,7 @@
     }
     .rec-brief-title {
       font-family: "Newsreader", Georgia, serif;
-      font-size: 18px;
+      font-size: 15.5px;
       font-weight: 600;
       color: var(--rec-ink);
     }
@@ -456,9 +456,9 @@
       padding: 8px;
       text-align: center;
     }
-    .rec-kpi strong { display: block; font-size: 16px; color: var(--rec-moss); }
-    .rec-kpi span { font-size: 11px; color: var(--rec-muted); }
-    .rec-sec-block { margin-top: 7px; font-size: 13.5px; color: var(--rec-soft); }
+    .rec-kpi strong { display: block; font-size: 14.5px; color: var(--rec-moss); }
+    .rec-kpi span { font-size: 10.5px; color: var(--rec-muted); }
+    .rec-sec-block { margin-top: 6px; font-size: 12.5px; color: var(--rec-soft); }
     .rec-sec-block strong { color: var(--rec-ink); }
 
     /* Highlighted Studio 3D redirect card */
@@ -487,12 +487,12 @@
       color: var(--rec-moss);
     }
     .rec-spot-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--rec-ink);
     }
     .rec-spot-meta {
-      font-size: 12px;
+      font-size: 11.5px;
       color: var(--rec-muted);
     }
     .rec-permit-pill {
@@ -581,6 +581,40 @@
     }
     .rec-vision-bar-fill.warn { background: #D97706; }
     .rec-vision-bar-fill.danger { background: #DC2626; }
+    .rp-vision-progress {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 4px 2px;
+    }
+    .rp-vp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--rec-ink);
+    }
+    .rp-vp-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #E2DDD0;
+      overflow: hidden;
+    }
+    .rp-vp-fill {
+      height: 100%;
+      width: 4%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--rec-moss), #588668);
+      transition: width 0.16s ease-out;
+    }
+    .rp-vp-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      color: var(--rec-muted);
+    }
     .rec-meta-tags {
       display: flex;
       gap: 6px;
@@ -642,13 +676,13 @@
       flex: 1;
       border: 1px solid var(--rec-border);
       border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 14.5px;
-      line-height: 1.5;
+      padding: 10px 13px;
+      font-size: 13px;
+      line-height: 1.45;
       font-family: inherit;
       background: var(--rec-bg);
       color: var(--rec-ink);
-      min-height: 76px;
+      min-height: 70px;
       max-height: 220px;
       resize: vertical;
       overflow-y: auto;
@@ -726,7 +760,7 @@
         <div class="rec-quota-card">
           <div class="rec-quota-top">
             <span id="rpPlanLabel">Beta · Recolector+</span>
-            <span id="rpQuotaBadge">20 / 20</span>
+            <span id="rpQuotaBadge">Ilimitadas</span>
           </div>
           <div class="rec-quota-track"><div class="rec-quota-fill" id="rpQuotaFill"></div></div>
           <div class="rec-quota-sub" id="rpVisionNote">Boletáculo Vision: especie y % de fiabilidad sin descontar cuota de chat.</div>
@@ -1196,10 +1230,16 @@
 
       function renderQuota(q) {
         if (!q) return;
+        const isUnlimited = Boolean(q.unlimited) || q.limit == null;
+        document.getElementById("rpPlanLabel").textContent = q.plan_label || q.plan || "Recolector+";
+        if (isUnlimited) {
+          document.getElementById("rpQuotaBadge").textContent = "Ilimitadas (pruebas)";
+          document.getElementById("rpQuotaFill").style.width = "100%";
+          return;
+        }
         const used = Number(q.used || 0);
         const limit = Math.max(1, Number(q.limit || 20));
         const rem = Math.max(0, Number(q.remaining ?? (limit - used)));
-        document.getElementById("rpPlanLabel").textContent = q.plan_label || q.plan || "Recolector+";
         document.getElementById("rpQuotaBadge").textContent = `${rem} / ${limit} consultas`;
         document.getElementById("rpQuotaFill").style.width = `${Math.max(4, Math.round((rem / limit) * 100))}%`;
       }
@@ -1344,9 +1384,21 @@
             </div>
             <div class="rec-safety-box">${esc(data.safety_notice || "")}</div>
           `;
+          const attachAction = data.permit_upload_action;
+          const attachHtml = attachAction && attachAction.url
+            ? `<div class="rec-spot-card">
+                <div class="rec-spot-info">
+                  <span class="rec-spot-kicker">Cartera digital · Preparado para OCR</span>
+                  <span class="rec-spot-title">¿Tienes la licencia o documento del coto?</span>
+                  <span class="rec-spot-meta">${esc(attachAction.note || "")}</span>
+                </div>
+                <a class="rec-spot-cta" href="${esc(attachAction.url)}" target="_blank" rel="noopener">📄 ${esc(attachAction.label || "Adjuntar documento")} &#8599;</a>
+              </div>`
+            : "";
           const html = `
             <div>${formatMd(data.reply || "")}</div>
             ${isGreeting ? "" : renderMapActionsHtml(data.recommended_spot, data.map_actions)}
+            ${attachHtml}
             ${metaHtml}
           `;
           replaceMessage(loader, "assistant", html);
@@ -1358,12 +1410,67 @@
         }
       }
 
+      function startRpVisionProgress(container) {
+        const estMs = Math.max(2500, Math.min(14000, Number(localStorage.getItem("boletaria_vision_avg_ms")) || 5500));
+        const startedAt = performance.now();
+        if (container) {
+          container.innerHTML = `
+            <div class="rp-vision-progress">
+              <div class="rp-vp-head">
+                <span>Analizando con <strong>Boletáculo Vision</strong></span>
+                <strong class="rp-vp-pct">4%</strong>
+              </div>
+              <div class="rp-vp-track"><div class="rp-vp-fill" style="width:4%"></div></div>
+              <div class="rp-vp-meta">
+                <span class="rp-vp-stage">Preparando y normalizando imagen...</span>
+                <span class="rp-vp-eta">~${Math.max(1, Math.ceil(estMs / 1000))} s restantes</span>
+              </div>
+            </div>
+          `;
+        }
+        const timer = setInterval(() => {
+          if (!container) return;
+          const elapsed = performance.now() - startedAt;
+          const ratio = elapsed / estMs;
+          const pct = ratio < 0.85 ? Math.round(4 + ratio * 88) : Math.min(95, Math.round(79 + (1 - Math.exp(-(ratio - 0.85) * 1.4)) * 16));
+          const remSec = Math.max(0, Math.ceil((estMs - elapsed) / 1000));
+          let stage = "Preparando y normalizando imagen...";
+          if (pct >= 80) stage = "Calculando Top-3 y nivel de fiabilidad...";
+          else if (pct >= 50) stage = "Evaluando especies ibéricas y posibles tóxicas...";
+          else if (pct >= 22) stage = "Extrayendo rasgos morfológicos (sombrero, poros y pie)...";
+          const fillEl = container.querySelector(".rp-vp-fill");
+          const pctEl = container.querySelector(".rp-vp-pct");
+          const stEl = container.querySelector(".rp-vp-stage");
+          const etaEl = container.querySelector(".rp-vp-eta");
+          if (fillEl) fillEl.style.width = `${pct}%`;
+          if (pctEl) pctEl.textContent = `${pct}%`;
+          if (stEl) stEl.textContent = stage;
+          if (etaEl) etaEl.textContent = remSec > 0 ? `~${remSec} s restantes` : "Finalizando predicción...";
+        }, 120);
+        return {
+          finish() {
+            clearInterval(timer);
+            const dur = Math.max(1200, Math.min(20000, performance.now() - startedAt));
+            const prev = Number(localStorage.getItem("boletaria_vision_avg_ms")) || estMs;
+            try { localStorage.setItem("boletaria_vision_avg_ms", String(Math.round(prev * 0.6 + dur * 0.4))); } catch (_) {}
+            if (container) {
+              const fillEl = container.querySelector(".rp-vp-fill");
+              const pctEl = container.querySelector(".rp-vp-pct");
+              if (fillEl) fillEl.style.width = "100%";
+              if (pctEl) pctEl.textContent = "100%";
+            }
+          },
+          abort() { clearInterval(timer); },
+        };
+      }
+
       async function uploadPhoto(file) {
         if (!file || busy) return;
         const ctx = getCtx();
         const previewUrl = URL.createObjectURL(file);
-        appendMessage("user", `Foto subida: ${esc(file.name)}`);
-        const loader = appendMessage("assistant", "Analizando ejemplar con <strong>Boletáculo Vision</strong>...", false);
+        appendMessage("user", "Foto enviada a Boletáculo Vision");
+        const loader = appendMessage("assistant", "", false);
+        const progress = startRpVisionProgress(loader);
         busy = true;
         try {
           const fd = new FormData();
@@ -1375,9 +1482,11 @@
           const data = await resp.json();
           if (data.quota) renderQuota(data.quota);
           if (!resp.ok) {
+            progress.abort();
             replaceMessage(loader, "assistant", `<div class="rec-safety-box danger">${esc(data.error || "No se pudo analizar la foto.")}</div>`);
             return;
           }
+          progress.finish();
           const rows = (data.top_candidates || []).map((c) => {
             const pct = Math.max(0, Math.min(100, Number(c.confidence_pct) || 0));
             const cls = c.is_dangerous ? "danger" : (c.category === "bluing_caution" ? "warn" : "");
@@ -1409,6 +1518,7 @@
           img.alt = "Foto analizada por Boletáculo Vision";
           loader.prepend(img);
         } catch (_) {
+          progress.abort();
           replaceMessage(loader, "assistant", `<div class="rec-safety-box danger">Error al analizar la imagen.</div>`);
         } finally {
           busy = false;

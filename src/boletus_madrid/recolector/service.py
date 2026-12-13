@@ -60,7 +60,8 @@ PLAN_QUOTAS: Dict[str, Dict[str, Any]] = {
     "beta": {
         "plan": "beta",
         "label": "Beta · Recolector+",
-        "monthly_limit": 20,
+        "monthly_limit": None,
+        "unlimited": True,
         "vision_access": "unlimited_paid",
         "vision_daily_limit": None,
     },
@@ -376,14 +377,17 @@ class RecolectorService:
             m_rec = usage["months"].get(period) or {}
             used = int(m_rec.get("used", 0))
             vision_today = int(usage["vision_days"].get(today_iso, 0))
-        limit = int(plan_cfg["monthly_limit"])
+        raw_limit = plan_cfg.get("monthly_limit")
+        unlimited = bool(plan_cfg.get("unlimited")) or raw_limit is None
+        limit = None if unlimited else int(raw_limit)
         return {
             "plan": plan_cfg["plan"],
             "plan_label": plan_cfg["label"],
             "period": period,
             "used": used,
             "limit": limit,
-            "remaining": max(0, limit - used),
+            "remaining": None if unlimited else max(0, limit - used),
+            "unlimited": unlimited,
             "vision_access": plan_cfg["vision_access"],
             "vision_scans_today": vision_today,
             "vision_daily_limit": plan_cfg["vision_daily_limit"],
@@ -401,7 +405,9 @@ class RecolectorService:
         plan_cfg = self._resolve_plan_cfg(plan_override)
         period = self._current_period()
         today_iso = date.today().isoformat()
-        limit = int(plan_cfg["monthly_limit"])
+        raw_limit = plan_cfg.get("monthly_limit")
+        unlimited = bool(plan_cfg.get("unlimited")) or raw_limit is None
+        limit = None if unlimited else int(raw_limit)
 
         with self._lock:
             usage = self._read_usage()
@@ -417,14 +423,15 @@ class RecolectorService:
                     "period": period,
                     "used": used,
                     "limit": limit,
-                    "remaining": max(0, limit - used),
+                    "remaining": None if unlimited else max(0, limit - used),
+                    "unlimited": unlimited,
                     "vision_access": plan_cfg["vision_access"],
                     "vision_scans_today": vision_today,
                     "vision_daily_limit": plan_cfg["vision_daily_limit"],
                 }
                 return snap, False
 
-            if used >= limit:
+            if (not unlimited) and limit is not None and used >= limit:
                 vision_today = int(usage["vision_days"].get(today_iso, 0))
                 snap = {
                     "plan": plan_cfg["plan"],
@@ -433,6 +440,7 @@ class RecolectorService:
                     "used": used,
                     "limit": limit,
                     "remaining": 0,
+                    "unlimited": False,
                     "vision_access": plan_cfg["vision_access"],
                     "vision_scans_today": vision_today,
                     "vision_daily_limit": plan_cfg["vision_daily_limit"],
@@ -458,7 +466,8 @@ class RecolectorService:
             "period": period,
             "used": used,
             "limit": limit,
-            "remaining": max(0, limit - used),
+            "remaining": None if unlimited else max(0, limit - used),
+            "unlimited": unlimited,
             "vision_access": plan_cfg["vision_access"],
             "vision_scans_today": vision_today,
             "vision_daily_limit": plan_cfg["vision_daily_limit"],
@@ -1207,6 +1216,33 @@ class RecolectorService:
                 reply_text = llm_reply
                 provider = os.environ.get("RECOLECTOR_GEMINI_MODEL", "gemini-2.5-flash-lite")
 
+        has_doc_phrase = any(k in low_msg for k in (
+            "tengo permiso", "tengo licencia", "tengo el permiso", "tengo la licencia",
+            "tengo documento", "tengo un documento", "tengo el pdf", "adjuntar",
+            "subir permiso", "subir licencia", "ya tengo", "certificado", "carnet",
+        ))
+        permit_upload_action: Optional[Dict[str, str]] = None
+        if has_doc_phrase or intent == "permits_rules":
+            coto_hint = ""
+            reg_list = (ctx_for_reply.get("normativa") or {}).get("regulated_cotos") or []
+            if reg_list:
+                coto_hint = str(reg_list[0].get("name") or "")
+            q_params = {"adjuntar": "1"}
+            if coto_hint:
+                q_params["coto"] = coto_hint
+            permit_upload_action = {
+                "type": "attach_permit_document",
+                "label": "Adjuntar licencia / PDF en Permisos y QR",
+                "url": "/cuenta?" + urlencode(q_params) + "#permisos",
+                "note": "Guarda tu PDF o foto de la licencia en tu cartera digital (preparado para futuro autorellenado OCR).",
+            }
+            if has_doc_phrase and "adjuntar" not in reply_text.lower() and "/cuenta" not in reply_text.lower():
+                reply_text = (
+                    reply_text
+                    + "\n\n📄 **¿Ya tienes tu documento o licencia del coto?** Puedes adjuntar directamente el PDF o foto "
+                    "usando el botón inferior para guardarlo en **Permisos y Códigos QR** (y prepararlo para futuro autorellenado por OCR)."
+                )
+
         return {
             "reply": reply_text,
             "preset_id": clean_preset,
@@ -1215,6 +1251,7 @@ class RecolectorService:
             "top_sectors": enriched_sectors,
             "map_actions": map_actions,
             "recommended_spot": recommended_spot,
+            "permit_upload_action": permit_upload_action,
             "context_summary": {
                 "zone_id": ctx_for_reply["zone_id"],
                 "zone_name": ctx_for_reply["zone_name"],

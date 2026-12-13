@@ -85,20 +85,22 @@ const CAMERA_PRESETS = {
 const MADRID_LANDMARKS = {
   type: "FeatureCollection",
   features: [
-    { type: "Feature", properties: { name: "Madrid Centro", kind: "city" }, geometry: { type: "Point", coordinates: [-3.7038, 40.4168] } },
-    { type: "Feature", properties: { name: "Colmenar Viejo", kind: "town" }, geometry: { type: "Point", coordinates: [-3.766, 40.659] } },
-    { type: "Feature", properties: { name: "Soto del Real", kind: "town" }, geometry: { type: "Point", coordinates: [-3.786, 40.753] } },
-    { type: "Feature", properties: { name: "Miraflores de la Sierra", kind: "town" }, geometry: { type: "Point", coordinates: [-3.768, 40.813] } },
-    { type: "Feature", properties: { name: "Rascafría (1.163 m)", kind: "town" }, geometry: { type: "Point", coordinates: [-3.880, 40.904] } },
-    { type: "Feature", properties: { name: "Lozoya", kind: "town" }, geometry: { type: "Point", coordinates: [-3.791, 40.950] } },
-    { type: "Feature", properties: { name: "Pto. Morcuera (1.796 m)", kind: "pass" }, geometry: { type: "Point", coordinates: [-3.831, 40.829] } },
-    { type: "Feature", properties: { name: "Pto. Canencia (1.524 m)", kind: "pass" }, geometry: { type: "Point", coordinates: [-3.767, 40.869] } },
-    { type: "Feature", properties: { name: "Peñalara (2.428 m)", kind: "peak" }, geometry: { type: "Point", coordinates: [-3.956, 40.850] } },
-    { type: "Feature", properties: { name: "Cabezas de Hierro (2.381 m)", kind: "peak" }, geometry: { type: "Point", coordinates: [-3.932, 40.800] } },
-    { type: "Feature", properties: { name: "Montejo de la Sierra", kind: "town" }, geometry: { type: "Point", coordinates: [-3.530, 41.059] } },
-    { type: "Feature", properties: { name: "Puebla de la Sierra", kind: "town" }, geometry: { type: "Point", coordinates: [-3.445, 41.013] } },
-    { type: "Feature", properties: { name: "Cenicientos", kind: "town" }, geometry: { type: "Point", coordinates: [-4.467, 40.264] } },
-    { type: "Feature", properties: { name: "Rozas de Puerto Real", kind: "town" }, geometry: { type: "Point", coordinates: [-4.491, 40.310] } },
+    // Valle del Lozoya - Morcuera - Canencia (lon -3.94..-3.70, lat 40.81..40.95)
+    { type: "Feature", properties: { name: "Miraflores de la Sierra", kind: "town", zone_id: "guadarrama_lozoya" }, geometry: { type: "Point", coordinates: [-3.768, 40.813] } },
+    { type: "Feature", properties: { name: "Rascafría (1.163 m)", kind: "town", zone_id: "guadarrama_lozoya" }, geometry: { type: "Point", coordinates: [-3.880, 40.904] } },
+    { type: "Feature", properties: { name: "Lozoya", kind: "town", zone_id: "guadarrama_lozoya" }, geometry: { type: "Point", coordinates: [-3.791, 40.948] } },
+    { type: "Feature", properties: { name: "Pto. Morcuera (1.796 m)", kind: "pass", zone_id: "guadarrama_lozoya" }, geometry: { type: "Point", coordinates: [-3.831, 40.829] } },
+    { type: "Feature", properties: { name: "Pto. Canencia (1.524 m)", kind: "pass", zone_id: "guadarrama_lozoya" }, geometry: { type: "Point", coordinates: [-3.767, 40.869] } },
+    // Alto Guadarrama (lon -4.12..-3.94, lat 40.73..40.82)
+    { type: "Feature", properties: { name: "Cercedilla", kind: "town", zone_id: "alto_guadarrama" }, geometry: { type: "Point", coordinates: [-4.056, 40.741] } },
+    { type: "Feature", properties: { name: "Pto. Navacerrada (1.858 m)", kind: "pass", zone_id: "alto_guadarrama" }, geometry: { type: "Point", coordinates: [-4.003, 40.789] } },
+    { type: "Feature", properties: { name: "Pto. Fuenfría (1.796 m)", kind: "pass", zone_id: "alto_guadarrama" }, geometry: { type: "Point", coordinates: [-4.060, 40.797] } },
+    // Sierra del Rincón (lon -3.58..-3.38, lat 40.99..41.13)
+    { type: "Feature", properties: { name: "Montejo de la Sierra", kind: "town", zone_id: "sierra_rincon" }, geometry: { type: "Point", coordinates: [-3.530, 41.059] } },
+    { type: "Feature", properties: { name: "Puebla de la Sierra", kind: "town", zone_id: "sierra_rincon" }, geometry: { type: "Point", coordinates: [-3.445, 41.013] } },
+    // Sierra Oeste (lon -4.50..-4.25, lat 40.23..40.37)
+    { type: "Feature", properties: { name: "Cenicientos", kind: "town", zone_id: "sierra_oeste" }, geometry: { type: "Point", coordinates: [-4.467, 40.264] } },
+    { type: "Feature", properties: { name: "Rozas de Puerto Real", kind: "town", zone_id: "sierra_oeste" }, geometry: { type: "Point", coordinates: [-4.491, 40.310] } },
   ],
 };
 
@@ -470,6 +472,16 @@ const map = new maplibregl.Map({
         },
       },
       {
+        id: "cotos-prohibited-fill",
+        type: "fill",
+        source: "cotos-boundaries",
+        filter: ["==", ["get", "kind"], "prohibited"],
+        paint: {
+          "fill-color": "#0f172a",
+          "fill-opacity": 0.68,
+        },
+      },
+      {
         id: "cotos-regulated-casing",
         type: "line",
         source: "cotos-boundaries",
@@ -678,6 +690,40 @@ function getGeometryFallbackCentroid(geom) {
 }
 
 function createHtmlLabels() {
+  if (!map.hasImage("prohibited-hatch")) {
+    const c = document.createElement("canvas");
+    c.width = 16;
+    c.height = 16;
+    const ctx = c.getContext("2d");
+    if (ctx) {
+      ctx.clearRect(0, 0, 16, 16);
+      ctx.strokeStyle = "rgba(248, 113, 113, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-4, 16);
+      ctx.lineTo(16, -4);
+      ctx.moveTo(4, 20);
+      ctx.lineTo(20, 4);
+      ctx.stroke();
+      const imgData = ctx.getImageData(0, 0, 16, 16);
+      map.addImage("prohibited-hatch", { width: 16, height: 16, data: imgData.data });
+      if (!map.getLayer("cotos-prohibited-hatch") && map.getLayer("cotos-regulated-casing")) {
+        map.addLayer(
+          {
+            id: "cotos-prohibited-hatch",
+            type: "fill",
+            source: "cotos-boundaries",
+            filter: ["==", ["get", "kind"], "prohibited"],
+            paint: {
+              "fill-pattern": "prohibited-hatch",
+              "fill-opacity": 0.45,
+            },
+          },
+          "cotos-regulated-casing"
+        );
+      }
+    }
+  }
   MADRID_LANDMARKS.features.forEach((feat) => {
     const el = document.createElement("div");
     el.className = `lm-pill ${feat.properties.kind}`;
@@ -848,6 +894,11 @@ function applyBasemapVisibility(st) {
   ["cotos-regulated-casing", "cotos-prohibited-casing", "cotos-regulated-line", "cotos-prohibited-line"].forEach((id) => {
     if (map.getLayer(id)) {
       map.setLayoutProperty(id, "visibility", cVis);
+    }
+  });
+  ["cotos-prohibited-fill", "cotos-prohibited-hatch"].forEach((id) => {
+    if (map.getLayer(id)) {
+      map.setLayoutProperty(id, "visibility", (st.showCotos || st.hideProhibited === "true") ? "visible" : "none");
     }
   });
   cotoMarkers.forEach((m) => {
@@ -1532,18 +1583,26 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     const validTxt = (matchedPermit.valid_from || matchedPermit.valid_to)
       ? `${matchedPermit.valid_from || "—"} a ${matchedPermit.valid_to || "—"}`
       : "Vigente";
+    const docLinkHtml = matchedPermit.has_document && matchedPermit.document_url
+      ? ` <a class="permit-btn" href="${matchedPermit.document_url}" target="_blank" rel="noopener" style="margin-top:6px;background:rgba(59,130,246,0.18);border-color:rgba(96,165,250,0.45);color:#bfdbfe">📄 Ver PDF adjunto &#8599;</a>`
+      : "";
     permitHtml = `<div class="permit-card permit-verified">
       <span class="permit-verified-badge">&#10003; Permiso activo verificado en tu cuenta</span><br/>
       <strong>${matchedPermit.coto_name}</strong><br/>
       <span>Cód. <code>${matchedPermit.code}</code> · Vigencia: ${validTxt} · Cupo: ${quotaTxt}</span><br/>
-      <a class="permit-btn" href="/cuenta#permisos" style="background:rgba(16,185,129,0.20);border-color:rgba(16,185,129,0.55);color:#6ee7b7">Ver permiso y código QR en mi cuenta</a>
+      <a class="permit-btn" href="/cuenta#permisos" style="background:rgba(16,185,129,0.20);border-color:rgba(16,185,129,0.55);color:#6ee7b7">Ver permiso y código QR en mi cuenta</a>${docLinkHtml}
     </div>`;
   } else if (d.legal.permit_url) {
+    const attachQs = new URLSearchParams({
+      adjuntar: "1",
+      coto: String(d.legal.municipality || d.legal.label || "Coto micológico"),
+      municipio: String(d.legal.municipality || ""),
+    });
     permitHtml = `<div class="permit-card">
       <strong>${d.legal.municipality || "Coto micológico"}</strong><br/>
       <span>${d.legal.permit_note || ""}</span><br/>
       <a class="permit-btn" href="${d.legal.permit_url}" target="_blank" rel="noopener">${d.legal.permit_label || "Adquirir / consultar permiso"}</a>
-      <div style="margin-top:6px;font-size:10.5px;color:#94a3b8">¿Ya tienes permiso? <a href="/cuenta#permisos" style="color:#93c5fd">Añádelo en tu cuenta</a> para validarlo aquí.</div>
+      <a class="permit-btn" href="/cuenta?${attachQs.toString()}#permisos" style="margin-top:6px;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#a7f3d0">📄 Ya tengo licencia · Adjuntar documento</a>
     </div>`;
   }
 
@@ -3083,10 +3142,19 @@ function renderRecolectorQuota(quota) {
   const planEl = document.getElementById("recPlanLabel");
   const badgeEl = document.getElementById("recQuotaBadge");
   const fillEl = document.getElementById("recQuotaBarFill");
+  const isUnlimited = Boolean(quota.unlimited) || quota.limit == null;
+  if (planEl) planEl.textContent = quota.plan_label || "Beta · Recolector+";
+  if (isUnlimited) {
+    if (badgeEl) badgeEl.textContent = "Consultas ilimitadas (pruebas)";
+    if (fillEl) {
+      fillEl.style.width = "100%";
+      fillEl.style.background = "linear-gradient(90deg, #10b981, #34d399)";
+    }
+    return;
+  }
   const limit = Math.max(1, Number(quota.limit) || 1);
   const remaining = Math.max(0, Number(quota.remaining) || 0);
   const pct = Math.max(0, Math.min(100, Math.round((remaining / limit) * 100)));
-  if (planEl) planEl.textContent = quota.plan_label || "Beta · Recolector+";
   if (badgeEl) badgeEl.textContent = `${remaining} / ${limit} consultas`;
   if (fillEl) {
     fillEl.style.width = `${pct}%`;
@@ -3378,9 +3446,18 @@ async function sendRecolectorChat(message, presetId = null) {
       </div>
       <div class="rec-safety-box">${escapeRecHtml(data.safety_notice || "")}</div>
     `;
+    const attachAction = data.permit_upload_action;
+    const attachHtml = attachAction && attachAction.url
+      ? `<div class="rec-spot-card" style="margin-top:8px">
+          <span class="rec-spot-kicker">Cartera digital · Preparado para OCR</span>
+          <span class="rec-spot-meta">${escapeRecHtml(attachAction.note || "")}</span>
+          <a class="rec-spot-cta" href="${escapeRecHtml(attachAction.url)}" target="_blank" rel="noopener">📄 ${escapeRecHtml(attachAction.label || "Adjuntar documento")} &#8599;</a>
+        </div>`
+      : "";
     const html = `
       <div>${formatRecSimpleMd(data.reply || "")}</div>
       ${isGreeting ? "" : renderSectorButtonsHtml(data.top_sectors, data.recommended_spot, data.map_actions)}
+      ${attachHtml}
       ${metaHtml}
     `;
     if (loader) {
@@ -3400,13 +3477,70 @@ async function sendRecolectorChat(message, presetId = null) {
   }
 }
 
+function startVisionProgressWidget(container) {
+  const estMs = Math.max(2500, Math.min(14000, Number(localStorage.getItem("boletaria_vision_avg_ms")) || 5500));
+  const startedAt = performance.now();
+  if (container) {
+    container.innerHTML = `
+      <div class="vision-progress-card">
+        <div class="vision-progress-head">
+          <span>Analizando con <strong>Boletáculo Vision</strong></span>
+          <strong class="vp-pct">4%</strong>
+        </div>
+        <div class="vision-progress-track"><div class="vision-progress-fill" style="width:4%"></div></div>
+        <div class="vision-progress-meta">
+          <span class="vp-stage">Preparando imagen...</span>
+          <span class="vp-eta">~${Math.max(1, Math.ceil(estMs / 1000))} s restantes</span>
+        </div>
+      </div>
+    `;
+  }
+  const timer = setInterval(() => {
+    if (!container) return;
+    const elapsed = performance.now() - startedAt;
+    const ratio = elapsed / estMs;
+    const pct = ratio < 0.85 ? Math.round(4 + ratio * 88) : Math.min(95, Math.round(79 + (1 - Math.exp(-(ratio - 0.85) * 1.4)) * 16));
+    const remSec = Math.max(0, Math.ceil((estMs - elapsed) / 1000));
+    let stage = "Preparando y normalizando imagen...";
+    if (pct >= 80) stage = "Calculando Top-3 y nivel de fiabilidad...";
+    else if (pct >= 50) stage = "Evaluando especies ibéricas y posibles tóxicas...";
+    else if (pct >= 22) stage = "Extrayendo rasgos morfológicos (sombrero, poros y pie)...";
+    const fillEl = container.querySelector(".vision-progress-fill");
+    const pctEl = container.querySelector(".vp-pct");
+    const stEl = container.querySelector(".vp-stage");
+    const etaEl = container.querySelector(".vp-eta");
+    if (fillEl) fillEl.style.width = `${pct}%`;
+    if (pctEl) pctEl.textContent = `${pct}%`;
+    if (stEl) stEl.textContent = stage;
+    if (etaEl) etaEl.textContent = remSec > 0 ? `~${remSec} s restantes` : "Finalizando predicción...";
+  }, 120);
+  return {
+    finish() {
+      clearInterval(timer);
+      const dur = Math.max(1200, Math.min(20000, performance.now() - startedAt));
+      const prev = Number(localStorage.getItem("boletaria_vision_avg_ms")) || estMs;
+      try { localStorage.setItem("boletaria_vision_avg_ms", String(Math.round(prev * 0.6 + dur * 0.4))); } catch (_) {}
+      if (container) {
+        const fillEl = container.querySelector(".vision-progress-fill");
+        const pctEl = container.querySelector(".vp-pct");
+        if (fillEl) fillEl.style.width = "100%";
+        if (pctEl) pctEl.textContent = "100%";
+      }
+    },
+    abort() {
+      clearInterval(timer);
+    },
+  };
+}
+
 async function uploadRecolectorPhoto(file) {
   if (!file || recolectorBusy) return;
   openRecolectorDrawer();
   const ctx = getRecolectorTargetContext();
   const previewUrl = URL.createObjectURL(file);
-  appendRecMessage("user", `Foto subida: ${escapeRecHtml(file.name)}`, true);
-  const loader = appendRecMessage("assistant", "Analizando foto con <strong>Boletáculo Vision</strong>...", false);
+  appendRecMessage("user", "Foto enviada a Boletáculo Vision", true);
+  const loader = appendRecMessage("assistant", "", false);
+  const progress = startVisionProgressWidget(loader);
   recolectorBusy = true;
   try {
     const fd = new FormData();
@@ -3421,11 +3555,13 @@ async function uploadRecolectorPhoto(file) {
     const data = await resp.json();
     if (data && data.quota) renderRecolectorQuota(data.quota);
     if (!resp.ok) {
+      progress.abort();
       if (loader) {
         loader.innerHTML = `<div class="rec-safety-box danger">${escapeRecHtml(data.error || "No se pudo analizar la foto.")}</div>`;
       }
       return;
     }
+    progress.finish();
     const rows = (data.top_candidates || []).map((c) => {
       const pct = Math.max(0, Math.min(100, Number(c.confidence_pct) || 0));
       const barCls = c.is_dangerous ? "danger" : (c.category === "bluing_caution" ? "warn" : "");
@@ -3462,6 +3598,7 @@ async function uploadRecolectorPhoto(file) {
       pushSharedRecMessage("assistant", visionHtml);
     }
   } catch (_) {
+    progress.abort();
     if (loader) {
       loader.innerHTML = `<div class="rec-safety-box danger">Error al enviar la imagen a Boletáculo Vision.</div>`;
     }

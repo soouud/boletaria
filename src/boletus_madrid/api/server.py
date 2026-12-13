@@ -220,7 +220,18 @@ def create_app(
 
     @app.route("/api/account/permits", methods=["POST"])
     def account_add_permit():
-        payload = request.get_json(silent=True) or {}
+        doc_bytes: Optional[bytes] = None
+        doc_filename = ""
+        doc_mime = ""
+        if request.files or (request.content_type and "multipart/form-data" in request.content_type.lower()):
+            payload = request.form
+            up = request.files.get("document") or request.files.get("file") or next(iter(request.files.values()), None)
+            if up is not None and up.filename:
+                doc_filename = up.filename
+                doc_mime = up.mimetype or ""
+                doc_bytes = up.read()
+        else:
+            payload = request.get_json(silent=True) or {}
         try:
             created = acc_store.add_permit(
                 coto_name=payload.get("coto_name", ""),
@@ -231,10 +242,49 @@ def create_app(
                 valid_to=payload.get("valid_to", ""),
                 daily_quota_kg=payload.get("daily_quota_kg", 5.0),
                 notes=payload.get("notes", ""),
+                document_bytes=doc_bytes,
+                document_filename=doc_filename,
+                document_mime=doc_mime,
             )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
         return jsonify({**acc_store.build_payload(store.list_findings()), "permit": created}), 201
+
+    @app.route("/api/account/permits/<permit_id>/document", methods=["POST"])
+    def account_upload_permit_document(permit_id: str):
+        up = request.files.get("document") or request.files.get("file") or next(iter(request.files.values()), None)
+        if up is None:
+            return jsonify({"error": "Adjunta un archivo PDF o imagen."}), 400
+        try:
+            updated = acc_store.attach_permit_document(
+                permit_id=permit_id,
+                document_bytes=up.read(),
+                document_filename=up.filename or "",
+                document_mime=up.mimetype or "",
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        if updated is None:
+            return jsonify({"error": "Permiso no encontrado."}), 404
+        return jsonify({**acc_store.build_payload(store.list_findings()), "permit": updated})
+
+    @app.route("/api/account/permits/<permit_id>/document", methods=["GET"])
+    def account_get_permit_document(permit_id: str):
+        found = acc_store.get_permit_document(permit_id)
+        if found is None:
+            return jsonify({"error": "Documento no encontrado."}), 404
+        meta, doc_bytes = found
+        mime = str(meta.get("document_mime") or "application/pdf")
+        ext = str(meta.get("document_ext") or ".pdf")
+        safe_name = f"licencia_{permit_id}{ext}"
+        return Response(
+            doc_bytes,
+            mimetype=mime,
+            headers={
+                "Content-Disposition": f'inline; filename="{safe_name}"',
+                "Cache-Control": "private, max-age=3600",
+            },
+        )
 
     @app.route("/api/account/permits/<permit_id>", methods=["DELETE"])
     def account_delete_permit(permit_id: str):
@@ -814,7 +864,7 @@ def create_app(
         scenario = request.args.get("scenario", "autumn_bloom")
         hour_solar = float(request.args.get("hour", "13.0"))
         live = request.args.get("live", "false").lower() == "true"
-        hide_prohibited = request.args.get("hide_prohibited", "false").lower() == "true"
+        hide_prohibited = request.args.get("hide_prohibited", "true").lower() == "true"
 
         try:
             png_bytes = eng.render_layer_tile(

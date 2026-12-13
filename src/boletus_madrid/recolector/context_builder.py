@@ -301,7 +301,7 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "caveat": "Verifica si el monte concreto tiene coto activo esa temporada.",
             },
         ],
-        "prohibited": "Parque Nacional de la Sierra de Guadarrama (cumbres occidentales / vertiente alta Peñalara): prohibición estricta (0 kg).",
+        "prohibited": "Parque Nacional de la Sierra de Guadarrama (cumbres occidentales): prohibición estricta (0 kg).",
     },
     "alto_guadarrama": {
         "zone_name": "Alto Guadarrama · Navacerrada y Fuenfría",

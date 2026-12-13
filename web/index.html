@@ -2524,6 +2524,40 @@
     }
     .rec-vision-bar-fill.danger { background: #ef4444; }
     .rec-vision-bar-fill.warn { background: #f59e0b; }
+    .vision-progress-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 4px 2px;
+    }
+    .vision-progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #e2e8f0;
+    }
+    .vision-progress-track {
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.22);
+      overflow: hidden;
+    }
+    .vision-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #34d399, #10b981);
+      background-size: 200% 100%;
+      transition: width 0.16s ease-out;
+    }
+    .vision-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: #94a3b8;
+    }
     .rec-meta-tags {
       display: flex;
       flex-wrap: wrap;
@@ -3371,7 +3405,7 @@
       <div class="rec-status-bar">
         <div class="rec-quota-row">
           <span id="recPlanLabel">Beta · Recolector+</span>
-          <span id="recQuotaBadge">20 / 20 consultas</span>
+          <span id="recQuotaBadge">Consultas ilimitadas</span>
         </div>
         <div class="rec-quota-track" aria-hidden="true">
           <div class="rec-quota-fill" id="recQuotaBarFill"></div>
@@ -3416,6 +3450,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=53"></script>
+  <script src="/static/app.js?v=54"></script>
 </body>
 </html>
