@@ -187,6 +187,8 @@
       font-size: 13.5px;
       color: var(--text-soft);
       margin: 0 0 18px 0;
+      max-width: none;
+      width: 100%;
     }
     .form-grid {
       display: grid;
@@ -500,7 +502,7 @@
       font-weight: 500;
       margin: 0 0 4px 0;
     }
-    .panel-head p { margin: 0; font-size: 14px; color: var(--text-soft); max-width: 720px; }
+    .panel-head p { margin: 0; font-size: 14px; color: var(--text-soft); max-width: none; width: 100%; }
     .signin-note {
       margin: 0 0 18px;
       padding: 11px 15px;
@@ -628,7 +630,10 @@
       flex-shrink: 0;
       color: #5C3A21;
     }
-    .cal-cell.r-optimo .cal-found-icon { color: #FAF9F5; }
+    .cal-cell.r-optimo .cal-found-icon,
+    .cal-cell.p-70 .cal-found-icon,
+    .cal-cell.p-80 .cal-found-icon,
+    .cal-cell.p-90 .cal-found-icon { color: #FAF9F5; }
     .cal-add-kg {
       appearance: none;
       border: 1px solid rgba(25, 25, 24, 0.18);
@@ -647,7 +652,10 @@
       cursor: pointer;
       line-height: 1;
     }
-    .cal-cell.r-optimo .cal-add-kg { background: rgba(250, 249, 245, 0.18); color: #FAF9F5; border-color: rgba(250, 249, 245, 0.35); }
+    .cal-cell.r-optimo .cal-add-kg,
+    .cal-cell.p-70 .cal-add-kg,
+    .cal-cell.p-80 .cal-add-kg,
+    .cal-cell.p-90 .cal-add-kg { background: rgba(250, 249, 245, 0.20); color: #FAF9F5; border-color: rgba(250, 249, 245, 0.42); }
     .cal-add-kg:hover { background: var(--accent); color: #FAF9F5; border-color: var(--accent); }
     .harvest-loc-box {
       margin-top: 6px;
@@ -690,14 +698,28 @@
       text-decoration: none;
     }
     .harvest-pin-link:hover { text-decoration: underline; }
-    .cal-cell.r-optimo { background: #3B5B46; color: #FAF9F5; border: 2px solid #2F4938; }
-    .cal-cell.r-favorable { background: #F6E4B4; color: #4A3A12; border: 2px solid #DFB24E; }
-    .cal-cell.r-bajo { background: #F0EDE4; color: var(--muted); border: 2px solid #DDD7C7; }
+    /* 10-step gradient palette (0–100% in ranges of 10) */
+    .cal-cell.r-optimo { background: #41764C; color: #FAF9F5; border: 2px solid #325F3B; }
+    .cal-cell.r-favorable { background: #E9DDB6; color: #493F26; border: 2px solid #D0BC86; }
+    .cal-cell.r-bajo { background: #F4EFE0; color: var(--muted); border: 2px solid #DFD7C2; }
+    .cal-cell.p-0  { background: #F7F5EE; color: #6B6961; border: 2px solid #E4DFD2; }
+    .cal-cell.p-10 { background: #F4EFE0; color: #5D594E; border: 2px solid #DFD7C2; }
+    .cal-cell.p-20 { background: #EFE6CC; color: #534B37; border: 2px solid #D9C9A3; }
+    .cal-cell.p-30 { background: #E9DDB6; color: #493F26; border: 2px solid #D0BC86; }
+    .cal-cell.p-40 { background: #DCE3BE; color: #313E24; border: 2px solid #BFC998; }
+    .cal-cell.p-50 { background: #C4D8AE; color: #223922; border: 2px solid #9FBA88; }
+    .cal-cell.p-60 { background: #9BC191; color: #16301B; border: 2px solid #79A771; }
+    .cal-cell.p-70 { background: #679A6D; color: #FAF9F5; border: 2px solid #528358; }
+    .cal-cell.p-80 { background: #41764C; color: #FAF9F5; border: 2px solid #325F3B; }
+    .cal-cell.p-90 { background: #235233; color: #FAF9F5; border: 2px solid #183E25; }
     .cal-cell.is-forecast {
       border: 2.5px dashed #C96442;
       box-shadow: inset 0 0 0 1px rgba(201, 100, 66, 0.14);
     }
-    .cal-cell.r-optimo.is-forecast {
+    .cal-cell.r-optimo.is-forecast,
+    .cal-cell.p-70.is-forecast,
+    .cal-cell.p-80.is-forecast,
+    .cal-cell.p-90.is-forecast {
       border-color: #F59E0B;
       box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.35);
     }
@@ -705,7 +727,10 @@
       border: 3px double #2563EB;
       box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.22);
     }
-    .cal-cell.r-optimo.is-historical {
+    .cal-cell.r-optimo.is-historical,
+    .cal-cell.p-70.is-historical,
+    .cal-cell.p-80.is-historical,
+    .cal-cell.p-90.is-historical {
       border-color: #93C5FD;
       box-shadow: inset 0 0 0 1px rgba(147, 197, 253, 0.35);
     }
@@ -1443,7 +1468,7 @@
     <div class="cuenta-panel" id="panelCalendario" data-cuenta-panel="calendario" role="tabpanel" hidden>
       <div class="panel-head">
         <h2>Calendario y diario de colectas</h2>
-        <p>Cada porcentaje refleja la <strong>idoneidad máxima en zona recolectable</strong> de la comarca para esa especie y fecha según Boletáculo&reg; (tiempo real AEMET + Open-Meteo en los próximos 10 días y climatología histórica AEMET en el resto). Pulsa un día para abrir Boletaria Studio en ese sector exacto, o usa <strong>+</strong> para anotar tu colecta (con un icono de seta en los días con hallazgo).</p>
+        <p>Cada porcentaje refleja la <strong>idoneidad máxima en zona recolectable</strong> de la comarca para esa especie y fecha según Boletáculo&reg;. Pulsa un día para abrir Boletaria Studio en ese sector exacto, o usa <strong>+</strong> para anotar tu colecta (con un icono de seta en los días con hallazgo).</p>
       </div>
       <div class="cuenta-select-row">
         <div class="form-field">
@@ -1656,7 +1681,7 @@
     <div class="cuenta-panel" id="panelImagenes" data-cuenta-panel="imagenes" role="tabpanel" hidden>
       <div class="panel-head">
         <h2>Imágenes analizadas</h2>
-        <p>Analiza nuevas fotografías directamente aquí o consulta las que hayas subido desde Studio o Recolector+, junto con sus <strong>Top-3 predicciones</strong> y la versión del modelo utilizada.</p>
+        <p>Analiza nuevas fotografías directamente aquí o consulta las que hayas subido desde Studio o Recolector+.</p>
       </div>
       <div class="signin-note" id="imagesSigninNote" hidden>Inicia sesión desde la pestaña <a data-goto-tab="perfil">Perfil</a> para mantener tu historial de imágenes asociado a tu cuenta.</div>
       <div class="vision-upload-bar" id="cuentaVisionUploadBar">
@@ -2529,7 +2554,9 @@
         for (let i = 0; i < offset; i++) html += '<div class="cal-cell empty"></div>';
         (data.days || []).forEach((day) => {
           const pct = Number(day.suitability_pct);
-          const cls = ["cal-cell", "r-" + (day.rating || "bajo")];
+          const pctClamped = isNaN(pct) ? 0 : Math.max(0, Math.min(100, pct));
+          const decile = pctClamped >= 90 ? 90 : Math.floor(pctClamped / 10) * 10;
+          const cls = ["cal-cell", "r-" + (day.rating || "bajo"), "p-" + decile];
           if (day.is_forecast) cls.push("is-forecast");
           else if (day.is_historical) cls.push("is-historical");
           if (day.is_today) cls.push("is-today");

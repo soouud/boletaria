@@ -376,6 +376,10 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     assert b"Probabilidad:" not in body_c
     assert b"Calendario \xc3\xb3ptimo" not in body_c
     assert b'id="calNote"' not in body_c
+    assert b".cal-cell.p-0" in body_c
+    assert b".cal-cell.p-90" in body_c
+    assert b"tiempo real AEMET + Open-Meteo en los pr" not in body_c
+    assert b"junto con sus <strong>Top-3 predicciones</strong>" not in body_c
     assert b"cuentaVisionUploadBtn" in body_c
     assert b"cuentaVisionProgress" in body_c
     assert b"closeImageDetailFootBtn" in body_c
