@@ -174,7 +174,7 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"Mart\xc3\xadnez-Pe\xc3\xb1a" in r_comp.data
     assert b"Decreto 31/2017" in r_comp.data
     assert b"recolecci\xc3\xb3n masiva" in r_comp.data
-    assert b"zero-leak" in r_comp.data
+    assert b"/ayuda/boletaculo-privado" in r_comp.data
     assert b"gamificaci" in r_comp.data
     assert b"OpenFold" not in r_comp.data
     assert b"compromiso_sim.js" in r_comp.data
@@ -206,13 +206,13 @@ def test_flask_api_and_tiles(tmp_path):
         assert marker in r_guide.data
         _assert_header_and_footer(r_guide.data)
     assert b"Validaci\xc3\xb3n cient\xc3\xadfica LOYO y ablaci\xc3\xb3n variable por variable" not in r_mod_help.data
-    assert b"0,792" in r_mod_help.data
+    assert b"0,792" not in r_mod_help.data
+    assert b"ROC-AUC" not in r_mod_help.data
+    assert b"evo-timeline" not in r_mod_help.data
+    assert b"/ayuda/boletaculo-privado" in r_mod_help.data
     assert b"Bolet\xc3\xa1culo&reg;" in r_mod_help.data
     assert b"Boletaria Studio" in r_mod_help.data
     assert b"Boletaria research group" in r_mod_help.data
-    assert b"evo-timeline" in r_mod_help.data
-    assert b"boletaculo_v00.png" in r_mod_help.data
-    assert b"boletaculo_v10.png" in r_mod_help.data
     assert b"<table" not in r_mod_help.data
     assert b"benchmark-modelos" not in r_mod_help.data
     assert b"Random Forest" not in r_mod_help.data
@@ -225,7 +225,6 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"AEMET" not in r_mod_help.data
     assert b"ERA5" not in r_mod_help.data
     assert b"LiDAR" not in r_mod_help.data
-    assert b"previsi\xc3\xb3n meteorol\xc3\xb3gica avanzada" in r_mod_help.data
     assert b"formula-box" not in r_mod_help.data
     assert b"Google Maps" not in r_mod_help.data
     assert b"envenenamiento" not in r_mod_help.data

@@ -2036,7 +2036,7 @@ function set3dViewMode(enable3d, opts = {}) {
   is3D = Boolean(enable3d);
   sync3dViewButtons();
   try {
-    if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+    if (typeof map !== "undefined" && map && map.getSource && map.getSource("local-dem")) {
       if (is3D) {
         map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
         map.easeTo({
@@ -2241,6 +2241,7 @@ function setPanelTab(tabName) {
 
   const basemapEl = document.getElementById("basemap");
   const contoursEl = document.getElementById("showContours");
+  const hasMapLayers = typeof map !== "undefined" && map && map.getLayer && map.getLayer("sat-layer");
   if (isReport) {
     if (!reportPrevViewState) {
       reportPrevViewState = {
@@ -2257,10 +2258,10 @@ function setPanelTab(tabName) {
     if (contoursEl) {
       contoursEl.checked = false;
     }
-    set3dViewMode(false, { duration: 550 });
-    if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+    if (hasMapLayers) {
       applyBasemapVisibility(getState());
     }
+    set3dViewMode(false, { duration: 550 });
     clearAuditValidationUI();
   } else if (reportPrevViewState) {
     const prev = reportPrevViewState;
@@ -2271,14 +2272,14 @@ function setPanelTab(tabName) {
     if (contoursEl && typeof prev.showContours === "boolean") {
       contoursEl.checked = prev.showContours;
     }
+    if (hasMapLayers) {
+      applyBasemapVisibility(getState());
+    }
     set3dViewMode(Boolean(prev.was3D), {
       pitch: prev.pitch || 56,
       bearing: prev.bearing || 0,
       duration: 550,
     });
-    if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
-      applyBasemapVisibility(getState());
-    }
   }
   setAuditMode(isReport);
 }
@@ -2323,7 +2324,7 @@ function applyStudioMode(mode, opts = {}) {
       setPanelTab("explore");
     }
   }
-  if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+  if (typeof map !== "undefined" && map && map.getLayer && map.getLayer("sat-layer")) {
     const stNow = getState();
     applyBasemapVisibility(stNow);
   }
