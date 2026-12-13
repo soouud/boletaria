@@ -912,26 +912,32 @@ class BoletusEngine:
         harvestable_high = (suit >= 0.55) & (legal != 0)
         pixel_ha = (self.grid.resolution_m ** 2) / 10000.0
 
-        # Aggregate top sectors on ~500m coarse blocks to prevent exposing exact micro-spots
+        # Aggregate top sectors on ~500m coarse blocks, selecting the true legal peak pixel
+        # inside each block so recommendations always point to the highest-suitability legal terrain.
         step = max(1, int(round(500.0 / self.grid.resolution_m)))
         sectors = []
-        for r0 in range(0, self.grid.height - step, step):
-            for c0 in range(0, self.grid.width - step, step):
-                block_s = suit[r0 : r0 + step, c0 : c0 + step]
-                block_l = legal[r0 : r0 + step, c0 : c0 + step]
+        for r0 in range(0, self.grid.height, step):
+            r1 = min(self.grid.height, r0 + step)
+            for c0 in range(0, self.grid.width, step):
+                c1 = min(self.grid.width, c0 + step)
+                block_s = suit[r0:r1, c0:c1]
+                block_l = legal[r0:r1, c0:c1]
                 valid = block_l != 0
                 if not np.any(valid):
                     continue
-                score = float(np.mean(block_s[valid]))
-                if score > 0.35:
-                    # Pick the legal pixel inside the 500m block whose suitability is closest
-                    # to the block mean (tie-breaking toward block center) so clicking the
-                    # sector inspects a representative legal pixel with an exact matching score.
+                valid_vals = block_s[valid]
+                mean_score = float(np.mean(valid_vals))
+                peak_score = float(np.max(valid_vals))
+                if peak_score > 0.35:
+                    # Pick the highest-suitability legal pixel inside the 500m block
+                    # (tie-breaking toward block center) so clicking the sector or following
+                    # Recolector+ lands on the true legal optimum of the slope.
                     valid_idx = np.argwhere(valid)
-                    center_off = step / 2.0
-                    diffs = np.abs(block_s[valid_idx[:, 0], valid_idx[:, 1]] - score)
-                    dists = np.hypot(valid_idx[:, 0] - center_off, valid_idx[:, 1] - center_off)
-                    best_i = int(np.argmin(diffs + 1e-4 * dists))
+                    center_r = (r1 - r0) / 2.0
+                    center_c = (c1 - c0) / 2.0
+                    vals = block_s[valid_idx[:, 0], valid_idx[:, 1]]
+                    dists = np.hypot(valid_idx[:, 0] - center_r, valid_idx[:, 1] - center_c)
+                    best_i = int(np.argmax(vals - 1e-5 * dists))
                     rc = int(r0 + valid_idx[best_i, 0])
                     cc = int(c0 + valid_idx[best_i, 1])
                     x, y = self.grid.rowcol_to_xy(np.array([rc]), np.array([cc]))
@@ -942,11 +948,13 @@ class BoletusEngine:
                     rf_chk, cf_chk = self.grid.xy_to_rowcol(float(x_chk), float(y_chk))
                     r_chk = int(np.clip(np.rint(rf_chk), 0, self.grid.height - 1))
                     c_chk = int(np.clip(np.rint(cf_chk), 0, self.grid.width - 1))
+                    if int(legal[r_chk, c_chk]) == 0:
+                        r_chk, c_chk = rc, cc
                     point_pct = round(float(suit[r_chk, c_chk]) * 100.0, 1)
                     sectors.append({
                         "lon": lon_out,
                         "lat": lat_out,
-                        "mean_suitability_pct": round(score * 100.0, 1),
+                        "mean_suitability_pct": round(mean_score * 100.0, 1),
                         "point_suitability_pct": point_pct,
                         "elev_m": round(float(self.static["dem"][r_chk, c_chk]), 0),
                     })

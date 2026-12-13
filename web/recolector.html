@@ -218,13 +218,150 @@
       cursor: pointer;
     }
     .rec-clear-btn:hover { border-color: var(--rec-terra); color: var(--rec-terra); }
+    .rec-side-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 11px;
+      background: var(--rec-warm);
+      border: 1px solid var(--rec-border);
+    }
+    .rec-side-tab {
+      border: none;
+      background: transparent;
+      color: var(--rec-soft);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .rec-side-tab.active {
+      background: #FFFFFF;
+      color: var(--rec-ink);
+      box-shadow: 0 2px 6px rgba(25, 25, 24, 0.08);
+    }
+    .rec-side-count {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--rec-moss-soft);
+      color: var(--rec-moss);
+    }
+    .rec-side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .rec-side-panel[hidden] {
+      display: none !important;
+    }
+    .rec-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .rec-history-empty {
+      font-size: 12.5px;
+      color: var(--rec-muted);
+      background: var(--rec-bg);
+      border: 1px dashed var(--rec-border);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      line-height: 1.5;
+    }
+    .rec-history-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--rec-border);
+      border-radius: 11px;
+      background: var(--rec-bg);
+      padding: 8px 9px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .rec-history-item:hover {
+      border-color: rgba(59, 91, 70, 0.45);
+      background: #FFFFFF;
+    }
+    .rec-history-item.active {
+      border-color: var(--rec-moss);
+      background: var(--rec-moss-soft);
+    }
+    .rec-history-main {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .rec-history-title {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--rec-ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rec-history-meta {
+      display: block;
+      font-size: 11px;
+      color: var(--rec-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rec-history-del {
+      border: none;
+      background: transparent;
+      color: var(--rec-muted);
+      font-size: 15px;
+      line-height: 1;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .rec-history-del:hover {
+      background: rgba(185, 28, 28, 0.1);
+      color: var(--rec-danger);
+    }
+    .rec-suggestions-box {
+      padding: 10px 20px 12px;
+      border-bottom: 1px solid var(--rec-border);
+      background: #FCFBF8;
+    }
+    .rec-suggestions-head {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--rec-muted);
+      margin-bottom: 8px;
+    }
     .rec-chips-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      padding: 12px 20px;
-      border-bottom: 1px solid var(--rec-border);
-      background: #FCFBF8;
     }
     .rec-chip-btn {
       border: 1px solid var(--rec-border);
@@ -507,7 +644,7 @@
   </style>
 </head>
 <body>
-  <header class="site-header">
+  <header>
     <a class="brand" href="/">
       <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
     </a>
@@ -517,86 +654,106 @@
       <a href="/compromiso">Nuestro compromiso</a>
       <a href="/negocio">Inversores</a>
     </nav>
-    <div class="header-right">
-      <a class="account-btn" id="headerAccountBtn" href="/cuenta">Cuenta</a>
-      <a class="studio-btn" href="/studio">Boletaria Studio</a>
+    <div class="header-actions">
+      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
     </div>
   </header>
 
   <main class="rec-page-shell">
-    <aside class="rec-sidebar" aria-label="Contexto de Recolector+">
+    <aside class="rec-sidebar" aria-label="Panel lateral de Recolector+">
       <div class="rec-side-head">
         <h1>Recolector+</h1>
         <span class="rec-badge">Piloto IA</span>
       </div>
-      <p style="margin:0;font-size:13px;color:var(--rec-soft);line-height:1.5">
-        Conversa con tu guía forestal sin abrir el mapa 3D. Cuando preguntes por la mejor ubicación o un sector, te abriré el punto exacto en <strong>Boletaria Studio</strong>.
-      </p>
 
-      <div class="rec-quota-card">
-        <div class="rec-quota-top">
-          <span id="rpPlanLabel">Beta · Recolector+</span>
-          <span id="rpQuotaBadge">20 / 20</span>
+      <div class="rec-side-tabs" role="tablist" aria-label="Navegación de Recolector+">
+        <button type="button" class="rec-side-tab active" id="tabHistoryBtn" role="tab" aria-selected="true" data-side-tab="history">
+          Conversaciones <span class="rec-side-count" id="rpHistoryCount">0</span>
+        </button>
+        <button type="button" class="rec-side-tab" id="tabContextBtn" role="tab" aria-selected="false" data-side-tab="context">
+          Contexto
+        </button>
+      </div>
+
+      <div class="rec-side-panel" id="sidePanelHistory" role="tabpanel">
+        <button type="button" class="rec-primary-btn" id="rpNewChatSidebarBtn">+ Nueva conversación</button>
+        <div class="rec-history-list" id="rpHistoryList" aria-label="Conversaciones pasadas"></div>
+        <div class="rec-quota-card">
+          <div class="rec-quota-top">
+            <span id="rpPlanLabel">Beta · Recolector+</span>
+            <span id="rpQuotaBadge">20 / 20</span>
+          </div>
+          <div class="rec-quota-track"><div class="rec-quota-fill" id="rpQuotaFill"></div></div>
+          <div class="rec-quota-sub" id="rpVisionNote">Boletáculo Vision: especie y % de fiabilidad sin descontar cuota de chat.</div>
         </div>
-        <div class="rec-quota-track"><div class="rec-quota-fill" id="rpQuotaFill"></div></div>
-        <div class="rec-quota-sub" id="rpVisionNote">Boletáculo Vision: especie y % de fiabilidad sin descontar cuota de chat.</div>
       </div>
 
-      <div class="rec-field">
-        <label for="rpZone">Comarca de referencia</label>
-        <select id="rpZone">
-          <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
-          <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
-          <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
-          <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
-        </select>
+      <div class="rec-side-panel" id="sidePanelContext" role="tabpanel" hidden>
+        <p style="margin:0;font-size:12.5px;color:var(--rec-soft);line-height:1.5">
+          Ajusta tu comarca, especie y fecha de salida. Cuando preguntes por la mejor ubicación, te llevaré al punto exacto en <strong>Boletaria Studio</strong>.
+        </p>
+
+        <div class="rec-field">
+          <label for="rpZone">Comarca de referencia</label>
+          <select id="rpZone">
+            <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
+            <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
+            <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
+            <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+            <option value="all">Todas las comarcas (comparar Madrid)</option>
+          </select>
+        </div>
+
+        <label class="rec-check-row">
+          <input type="checkbox" id="rpUseFavorite" checked />
+          Priorizar siempre mi comarca favorita
+        </label>
+
+        <div class="rec-field">
+          <label for="rpSpecies">Especie objetivo</label>
+          <select id="rpSpecies">
+            <option value="edulis">Boletus edulis (Hongo blanco)</option>
+            <option value="pinophilus">Boletus pinophilus (Hongo rojo)</option>
+            <option value="aereus">Boletus aereus (Hongo negro)</option>
+            <option value="reticulatus">Boletus reticulatus (Hongo de verano)</option>
+          </select>
+        </div>
+
+        <div class="rec-field">
+          <label for="rpDate">Fecha de salida (calendario)</label>
+          <input type="date" id="rpDate" />
+        </div>
+
+        <div class="rec-field">
+          <label for="rpScenario">Condiciones</label>
+          <select id="rpScenario">
+            <option value="live">Tiempo real (condiciones actuales)</option>
+            <option value="autumn_bloom">Escenario otoñal de referencia</option>
+            <option value="climatology">Climatología histórica del mes</option>
+          </select>
+        </div>
+
+        <button type="button" class="rec-primary-btn" id="rpDailyBriefBtn">Generar informe del día</button>
+        <a class="rec-secondary-link" id="rpOpenStudioContextLink" href="/studio" target="boletaria_studio">Abrir esta comarca en Studio 3D &#8599;</a>
       </div>
-
-      <label class="rec-check-row">
-        <input type="checkbox" id="rpUseFavorite" />
-        Priorizar siempre mi comarca favorita
-      </label>
-
-      <div class="rec-field">
-        <label for="rpSpecies">Especie objetivo</label>
-        <select id="rpSpecies">
-          <option value="edulis">Boletus edulis (Hongo blanco)</option>
-          <option value="pinophilus">Boletus pinophilus (Hongo rojo)</option>
-          <option value="aereus">Boletus aereus (Hongo negro)</option>
-          <option value="reticulatus">Boletus reticulatus (Hongo de verano)</option>
-        </select>
-      </div>
-
-      <div class="rec-field">
-        <label for="rpDate">Fecha de salida (calendario)</label>
-        <input type="date" id="rpDate" />
-      </div>
-
-      <div class="rec-field">
-        <label for="rpScenario">Condiciones</label>
-        <select id="rpScenario">
-          <option value="live">Tiempo real (condiciones actuales)</option>
-          <option value="autumn_bloom">Escenario otoñal de referencia</option>
-          <option value="climatology">Climatología histórica del mes</option>
-        </select>
-      </div>
-
-      <button type="button" class="rec-primary-btn" id="rpDailyBriefBtn">Generar informe del día</button>
-      <a class="rec-secondary-link" id="rpOpenStudioContextLink" href="/studio" target="boletaria_studio">Abrir esta comarca en Studio 3D &#8599;</a>
     </aside>
 
     <section class="rec-chat-card" aria-label="Conversación con Recolector+">
       <div class="rec-chat-topbar">
         <div class="rec-chat-context-pill" id="rpContextSummary">Conectado al motor <strong>Boletáculo&reg;</strong></div>
-        <button type="button" class="rec-clear-btn" id="rpClearThreadBtn">Nueva conversación</button>
+        <button type="button" class="rec-clear-btn" id="rpClearThreadBtn">+ Nueva conversación</button>
       </div>
 
-      <div class="rec-chips-row" id="rpQuickChips">
-        <button type="button" class="rec-chip-btn accent" data-action="best_location">¿Cuál es la mejor ubicación hoy?</button>
-        <button type="button" class="rec-chip-btn" data-action="daily_brief">Informe del día</button>
-        <button type="button" class="rec-chip-btn" data-action="best_sectors">Estrategia y sectores</button>
-        <button type="button" class="rec-chip-btn" data-action="permits_rules">Normativa y permisos</button>
-        <button type="button" class="rec-chip-btn" data-action="identify_photo">Identificar foto</button>
+      <div class="rec-suggestions-box" aria-label="Sugerencias de Recolector+">
+        <div class="rec-suggestions-head">Sugerencias</div>
+        <div class="rec-chips-row" id="rpQuickChips">
+          <button type="button" class="rec-chip-btn accent" data-action="best_location">¿Cuál es la mejor ubicación hoy?</button>
+          <button type="button" class="rec-chip-btn" data-action="daily_brief">Informe del día</button>
+          <button type="button" class="rec-chip-btn" data-action="best_sectors">Estrategia y sectores</button>
+          <button type="button" class="rec-chip-btn" data-action="permits_rules">Normativa y permisos</button>
+          <button type="button" class="rec-chip-btn" data-action="identify_photo">Identificar foto</button>
+        </div>
       </div>
 
       <div class="rec-thread" id="rpMessages" aria-live="polite"></div>
@@ -648,11 +805,14 @@
   <script>
     (function () {
       const THREAD_KEY = "boletaria_recolector_thread_v1";
+      const SESSIONS_KEY = "boletaria_recolector_sessions_v1";
+      const ACTIVE_SESSION_KEY = "boletaria_recolector_active_session_v1";
       const ZONE_LABELS = {
         guadarrama_lozoya: "Valle del Lozoya – Morcuera",
         alto_guadarrama: "Alto Guadarrama (Navacerrada)",
         sierra_rincon: "Sierra del Rincón (Montejo)",
         sierra_oeste: "Sierra Oeste (Cenicientos)",
+        all: "Todas las comarcas (Madrid)",
       };
 
       const elZone = document.getElementById("rpZone");
@@ -663,14 +823,23 @@
       const elMessages = document.getElementById("rpMessages");
       const elContextSummary = document.getElementById("rpContextSummary");
       const elStudioLink = document.getElementById("rpOpenStudioContextLink");
+      const elHistoryList = document.getElementById("rpHistoryList");
+      const elHistoryCount = document.getElementById("rpHistoryCount");
 
       let statusData = null;
       let busy = false;
+      let activeSessionId = null;
 
       function esc(s) {
         return String(s || "").replace(/[&<>"']/g, (c) => ({
           "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
         }[c]));
+      }
+
+      function stripHtml(html) {
+        const tmp = document.createElement("div");
+        tmp.innerHTML = String(html || "");
+        return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
       }
 
       function formatMd(text) {
@@ -685,6 +854,42 @@
         return d.toISOString().slice(0, 10);
       }
 
+      function formatShortTime(ts) {
+        try {
+          const d = new Date(ts || Date.now());
+          return d.toLocaleString("es-ES", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+        } catch (_) {
+          return "";
+        }
+      }
+
+      function makeSessionId() {
+        return "rec-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function deriveSessionTitle(messages) {
+        const firstUser = (messages || []).find((m) => m.role === "user");
+        const txt = firstUser ? stripHtml(firstUser.html || firstUser.text || "") : "";
+        if (!txt) return "Nueva conversación";
+        return txt.length > 48 ? txt.slice(0, 47) + "…" : txt;
+      }
+
+      function loadSessions() {
+        try {
+          const raw = localStorage.getItem(SESSIONS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveSessions(list) {
+        try {
+          localStorage.setItem(SESSIONS_KEY, JSON.stringify((list || []).slice(0, 30)));
+        } catch (_) {}
+      }
+
       function loadThread() {
         try {
           const raw = localStorage.getItem(THREAD_KEY);
@@ -696,15 +901,170 @@
       }
 
       function saveThread(items) {
+        const trimmed = (items || []).slice(-40);
         try {
-          localStorage.setItem(THREAD_KEY, JSON.stringify(items.slice(-40)));
+          localStorage.setItem(THREAD_KEY, JSON.stringify(trimmed));
         } catch (_) {}
+        syncActiveSessionWithThread(trimmed);
+      }
+
+      function ensureInitialSessions() {
+        const sessions = loadSessions();
+        const savedActive = localStorage.getItem(ACTIVE_SESSION_KEY);
+        const legacyThread = loadThread();
+
+        if (sessions.length === 0 && legacyThread.length > 0) {
+          const migrated = {
+            id: makeSessionId(),
+            title: deriveSessionTitle(legacyThread),
+            updatedAt: (legacyThread[legacyThread.length - 1] && legacyThread[legacyThread.length - 1].ts) || Date.now(),
+            zoneLabel: getCtx().zoneLabel,
+            messages: legacyThread,
+          };
+          sessions.unshift(migrated);
+          saveSessions(sessions);
+          activeSessionId = migrated.id;
+          localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+          return;
+        }
+
+        if (savedActive && sessions.some((s) => s.id === savedActive)) {
+          activeSessionId = savedActive;
+          const activeObj = sessions.find((s) => s.id === savedActive);
+          // If Studio drawer wrote newer messages to THREAD_KEY, adopt them
+          if (legacyThread.length > (activeObj.messages || []).length) {
+            activeObj.messages = legacyThread;
+            activeObj.title = deriveSessionTitle(legacyThread);
+            activeObj.updatedAt = Date.now();
+            saveSessions(sessions);
+          }
+        } else if (sessions.length > 0 && legacyThread.length > 0) {
+          activeSessionId = sessions[0].id;
+          localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+        } else {
+          activeSessionId = makeSessionId();
+          localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+        }
+      }
+
+      function syncActiveSessionWithThread(items) {
+        if (!activeSessionId) activeSessionId = makeSessionId();
+        const sessions = loadSessions();
+        const idx = sessions.findIndex((s) => s.id === activeSessionId);
+        if (!items || items.length === 0) {
+          renderHistoryList();
+          return;
+        }
+        const ctx = getCtx();
+        const rec = {
+          id: activeSessionId,
+          title: deriveSessionTitle(items),
+          updatedAt: Date.now(),
+          zoneLabel: ctx.zoneLabel,
+          messages: items,
+        };
+        if (idx >= 0) {
+          sessions.splice(idx, 1);
+        }
+        sessions.unshift(rec);
+        saveSessions(sessions);
+        localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+        renderHistoryList();
+      }
+
+      function startNewConversation() {
+        const currentItems = loadThread();
+        if (currentItems.length > 0) {
+          syncActiveSessionWithThread(currentItems);
+        }
+        activeSessionId = makeSessionId();
+        localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+        try {
+          localStorage.setItem(THREAD_KEY, JSON.stringify([]));
+        } catch (_) {}
+        renderThreadFromStorage();
+        renderHistoryList();
+        const inp = document.getElementById("rpChatInput");
+        if (inp) inp.focus();
+      }
+
+      function selectConversation(sessionId) {
+        const sessions = loadSessions();
+        const found = sessions.find((s) => s.id === sessionId);
+        if (!found) return;
+        activeSessionId = found.id;
+        localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+        try {
+          localStorage.setItem(THREAD_KEY, JSON.stringify(found.messages || []));
+        } catch (_) {}
+        renderThreadFromStorage();
+        renderHistoryList();
+      }
+
+      function deleteConversation(sessionId) {
+        const sessions = loadSessions().filter((s) => s.id !== sessionId);
+        saveSessions(sessions);
+        if (activeSessionId === sessionId) {
+          if (sessions.length > 0) {
+            selectConversation(sessions[0].id);
+          } else {
+            activeSessionId = makeSessionId();
+            localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+            try { localStorage.setItem(THREAD_KEY, JSON.stringify([])); } catch (_) {}
+            renderThreadFromStorage();
+            renderHistoryList();
+          }
+        } else {
+          renderHistoryList();
+        }
+      }
+
+      function renderHistoryList() {
+        const sessions = loadSessions().filter((s) => Array.isArray(s.messages) && s.messages.length > 0);
+        if (elHistoryCount) elHistoryCount.textContent = String(sessions.length);
+        if (!elHistoryList) return;
+        if (sessions.length === 0) {
+          elHistoryList.innerHTML = `<div class="rec-history-empty">Aún no tienes conversaciones guardadas.<br/>Escribe un mensaje o elige una sugerencia para empezar.</div>`;
+          return;
+        }
+        elHistoryList.innerHTML = sessions.map((s) => {
+          const isAct = s.id === activeSessionId;
+          const count = (s.messages || []).length;
+          return `
+            <div class="rec-history-item ${isAct ? "active" : ""}" data-session-id="${esc(s.id)}">
+              <button type="button" class="rec-history-main" data-open-session="${esc(s.id)}" title="${esc(s.title)}">
+                <span class="rec-history-title">${esc(s.title || "Conversación")}</span>
+                <span class="rec-history-meta">${esc(s.zoneLabel || "")} · ${esc(formatShortTime(s.updatedAt))} (${count})</span>
+              </button>
+              <button type="button" class="rec-history-del" data-del-session="${esc(s.id)}" title="Eliminar conversación" aria-label="Eliminar conversación">&times;</button>
+            </div>
+          `;
+        }).join("");
+        elHistoryList.querySelectorAll("[data-open-session]").forEach((btn) => {
+          btn.addEventListener("click", () => selectConversation(btn.dataset.openSession));
+        });
+        elHistoryList.querySelectorAll("[data-del-session]").forEach((btn) => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            deleteConversation(btn.dataset.delSession);
+          });
+        });
+      }
+
+      function switchSidebarTab(tabName) {
+        const isHistory = tabName === "history";
+        document.getElementById("tabHistoryBtn").classList.toggle("active", isHistory);
+        document.getElementById("tabHistoryBtn").setAttribute("aria-selected", String(isHistory));
+        document.getElementById("tabContextBtn").classList.toggle("active", !isHistory);
+        document.getElementById("tabContextBtn").setAttribute("aria-selected", String(!isHistory));
+        document.getElementById("sidePanelHistory").hidden = !isHistory;
+        document.getElementById("sidePanelContext").hidden = isHistory;
       }
 
       function getWelcomeHtml() {
         return `
-          <strong>Bienvenido a Recolector+ (pestaña independiente).</strong><br/>
-          Puedes preguntarme por <strong>la mejor ubicación según las condiciones actuales</strong>, generar tu <strong>Informe Diario</strong> para cualquier día del calendario o subir una foto a <strong>Boletáculo Vision</strong> (especie y % de fiabilidad sin descontar cuota de chat). Cuando recomiende un punto concreto, te daré un enlace directo para abrirlo en <strong>Boletaria Studio 3D</strong>.
+          <strong>Bienvenido a Recolector+.</strong><br/>
+          Puedes preguntarme por <strong>la mejor ubicación hoy</strong> en tu comarca favorita, generar tu <strong>Informe Diario</strong> para cualquier día del calendario o subir una foto a <strong>Boletáculo Vision</strong> (especie y % de fiabilidad sin descontar cuota de chat). Cuando recomiende un punto concreto, te daré un enlace directo para abrirlo en <strong>Boletaria Studio 3D</strong>.
           <div class="rec-safety-box">Orientativo · Nunca certifica comestibilidad para consumo humano.</div>
         `;
       }
@@ -770,9 +1130,10 @@
 
       function syncContextUi() {
         const ctx = getCtx();
+        const studioZone = ctx.zone === "all" ? (statusData && statusData.favorite_zone ? statusData.favorite_zone : "guadarrama_lozoya") : ctx.zone;
         elContextSummary.innerHTML = `Contexto activo: <strong>${esc(ctx.zoneLabel)}</strong> · ${esc(ctx.date)} · <em>Boletus ${esc(ctx.species)}</em>`;
         const qs = new URLSearchParams({
-          zone: ctx.zone,
+          zone: studioZone,
           date: ctx.date,
           species: ctx.species,
           scenario: ctx.scenario,
@@ -832,14 +1193,16 @@
       async function requestDailyBrief() {
         if (busy) return;
         const ctx = getCtx();
-        appendMessage("user", `Informe diario Recolector+ · ${esc(ctx.zoneLabel)} (${esc(ctx.date)})`);
+        const briefZone = ctx.zone === "all" ? (statusData && statusData.favorite_zone ? statusData.favorite_zone : "guadarrama_lozoya") : ctx.zone;
+        const briefCtx = { ...ctx, zone: briefZone, zoneLabel: ZONE_LABELS[briefZone] || briefZone };
+        appendMessage("user", `Informe diario Recolector+ · ${esc(briefCtx.zoneLabel)} (${esc(briefCtx.date)})`);
         const loader = appendMessage("assistant", "Calculando informe diario con datos reales de <strong>Boletáculo&reg;</strong>...", false);
         busy = true;
         try {
           const resp = await fetch("/api/recolector/daily-brief", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(ctx),
+            body: JSON.stringify(briefCtx),
           });
           const data = await resp.json();
           if (data.quota) renderQuota(data.quota);
@@ -897,7 +1260,7 @@
             body: JSON.stringify({
               message: cleanMsg,
               preset: presetId,
-              zone: presetId === "best_location" ? null : ctx.zone,
+              zone: ctx.zone,
               date: ctx.date,
               species: ctx.species,
               scenario: ctx.scenario,
@@ -911,14 +1274,20 @@
             return;
           }
           const cs = data.context_summary || {};
-          const html = `
-            <div>${formatMd(data.reply || "")}</div>
-            ${renderMapActionsHtml(data.recommended_spot, data.map_actions)}
+          const isGreeting = data.intent === "greeting";
+          const metaHtml = isGreeting
+            ? ""
+            : `
             <div class="rec-meta-tags">
               <span class="rec-meta-tag">${esc(cs.zone_name || ctx.zoneLabel)} · ${esc(cs.date || ctx.date)}</span>
               <span class="rec-meta-tag">Motor: ${esc(data.provider || "piloto")}</span>
             </div>
             <div class="rec-safety-box">${esc(data.safety_notice || "")}</div>
+          `;
+          const html = `
+            <div>${formatMd(data.reply || "")}</div>
+            ${isGreeting ? "" : renderMapActionsHtml(data.recommended_spot, data.map_actions)}
+            ${metaHtml}
           `;
           replaceMessage(loader, "assistant", html);
         } catch (_) {
@@ -939,7 +1308,7 @@
         try {
           const fd = new FormData();
           fd.append("file", file);
-          fd.append("zone", ctx.zone);
+          fd.append("zone", ctx.zone === "all" ? "guadarrama_lozoya" : ctx.zone);
           fd.append("species", ctx.species);
           fd.append("date", ctx.date);
           const resp = await fetch("/api/recolector/vision", { method: "POST", body: fd });
@@ -988,21 +1357,29 @@
 
       // Hydrate initial params from URL (e.g. opened from Studio drawer)
       const params = new URLSearchParams(window.location.search);
-      if (params.get("zone") && ZONE_LABELS[params.get("zone")]) elZone.value = params.get("zone");
+      if (params.get("zone") && ZONE_LABELS[params.get("zone")]) {
+        elZone.value = params.get("zone");
+        if (params.get("favorite") !== "1") elFav.checked = false;
+      }
       if (params.get("species")) elSpecies.value = params.get("species");
       elDate.value = params.get("date") || todayIso();
       if (params.get("scenario")) elScenario.value = params.get("scenario");
       if (params.get("favorite") === "1") elFav.checked = true;
 
-      [elZone, elFav, elSpecies, elDate, elScenario].forEach((el) => {
+      elZone.addEventListener("change", () => {
+        if (elFav.checked) elFav.checked = false;
+        syncContextUi();
+      });
+      [elFav, elSpecies, elDate, elScenario].forEach((el) => {
         el.addEventListener("change", syncContextUi);
       });
 
-      document.getElementById("rpDailyBriefBtn").addEventListener("click", requestDailyBrief);
-      document.getElementById("rpClearThreadBtn").addEventListener("click", () => {
-        saveThread([]);
-        renderThreadFromStorage();
+      document.querySelectorAll("[data-side-tab]").forEach((btn) => {
+        btn.addEventListener("click", () => switchSidebarTab(btn.dataset.sideTab));
       });
+      document.getElementById("rpDailyBriefBtn").addEventListener("click", requestDailyBrief);
+      document.getElementById("rpClearThreadBtn").addEventListener("click", startNewConversation);
+      document.getElementById("rpNewChatSidebarBtn").addEventListener("click", startNewConversation);
       document.querySelectorAll("#rpQuickChips .rec-chip-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const act = btn.dataset.action;
@@ -1035,11 +1412,16 @@
       });
 
       window.addEventListener("storage", (ev) => {
-        if (ev.key === THREAD_KEY) renderThreadFromStorage();
+        if (ev.key === THREAD_KEY || ev.key === SESSIONS_KEY) {
+          renderThreadFromStorage();
+          renderHistoryList();
+        }
       });
 
       syncContextUi();
+      ensureInitialSessions();
       renderThreadFromStorage();
+      renderHistoryList();
       loadStatus();
 
       if ("serviceWorker" in navigator) {

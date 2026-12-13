@@ -265,13 +265,50 @@ def test_recolector_standalone_page_and_best_location_studio_deep_link(studio_cl
     page_html = r_page.data
     assert b"Recolector+" in page_html
     assert b"boletaria_recolector_thread_v1" in page_html
+    assert b"boletaria_recolector_sessions_v1" in page_html
+    assert b"rpHistoryList" in page_html
+    assert b"Conversaciones" in page_html
+    assert b"Sugerencias" in page_html
+    assert b'class="header-actions"' in page_html
+    assert b'class="btn-primary" href="/studio"' in page_html
     assert b"Abrir punto en Studio 3D" in page_html
     assert b"Aviso legal y seguridad micol" in page_html
+
+    # Studio page also labels quick actions as "Sugerencias" and hides modalAvatarGrid
+    r_studio = studio_client.get("/studio")
+    assert r_studio.status_code == 200
+    assert b"Sugerencias" in r_studio.data
+    assert b"modalAvatarGrid" not in r_studio.data
+
+    # Greeting / smalltalk should NOT dump a concrete location or map action
+    r_hi = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "hola qué tal",
+            "zone": "guadarrama_lozoya",
+            "date": "2026-10-18",
+            "species": "edulis",
+            "plan": "pro",
+        },
+    )
+    assert r_hi.status_code == 200
+    hi_data = r_hi.get_json()
+    assert hi_data["intent"] == "greeting"
+    assert hi_data["recommended_spot"] is None
+    assert hi_data["map_actions"] == []
+    assert hi_data["top_sectors"] == []
+    assert "hola" in hi_data["reply"].lower()
+
+    # Best location respects zone and matches true peak legal suitability
+    r_sum = studio_client.get("/api/summary?species=edulis&date=2026-10-18&scenario=autumn_bloom")
+    assert r_sum.status_code == 200
+    sum_data = r_sum.get_json()
 
     r_chat = studio_client.post(
         "/api/recolector/chat",
         json={
             "message": "¿Cuál es la mejor ubicación según las condiciones actuales?",
+            "zone": "guadarrama_lozoya",
             "date": "2026-10-18",
             "species": "edulis",
             "plan": "pro",
@@ -283,8 +320,11 @@ def test_recolector_standalone_page_and_best_location_studio_deep_link(studio_cl
     assert isinstance(data.get("map_actions"), list)
     if data["recommended_spot"]:
         spot = data["recommended_spot"]
+        assert spot["zone_id"] == "guadarrama_lozoya"
         assert spot["studio_url"].startswith("/studio?")
         assert "lat=" in spot["studio_url"]
         assert "lon=" in spot["studio_url"]
         assert "focus=1" in spot["studio_url"]
         assert "zone=" in spot["studio_url"]
+        if sum_data["top_sectors"]:
+            assert spot["suitability_pct"] == sum_data["top_sectors"][0]["point_suitability_pct"]

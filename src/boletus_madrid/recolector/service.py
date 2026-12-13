@@ -1,11 +1,15 @@
 """Recolector+ service: daily brief, pilot chat with quotas, guardrails & Boletáculo Vision."""
 
+import atexit
+import base64
 from datetime import date, datetime, timezone
 import importlib.util
 import io
 import json
 import os
 from pathlib import Path
+import re
+import subprocess
 import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -13,10 +17,10 @@ import urllib.error
 from urllib.parse import urlencode
 import urllib.request
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageOps
 
 from ..account import AccountStore
-from ..config import DATA_DIR
+from ..config import DATA_DIR, PROJECT_ROOT
 from ..vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
 from .context_builder import build_zone_context
 
@@ -90,7 +94,7 @@ QUICK_PRESETS: List[Dict[str, str]] = [
     },
     {
         "id": "best_location",
-        "label": "Mejor ubicación hoy (todas las comarcas)",
+        "label": "Mejor ubicación hoy",
         "prompt": "¿Cuál es la mejor ubicación según las condiciones actuales? Llévame al punto concreto.",
     },
     {
@@ -318,9 +322,13 @@ class RecolectorService:
         self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else (DATA_DIR / "models" / "boletaculo_vision_v1.0.pt")
 
         self._lock = threading.Lock()
+        self._vision_lock = threading.Lock()
         self._brief_cache: Dict[Tuple[Any, ...], Tuple[float, Dict[str, Any]]] = {}
         self._vision_bundle: Optional[Dict[str, Any]] = None
         self._vision_load_attempted = False
+        self._vision_proc: Optional[subprocess.Popen] = None
+        self._vision_worker_failed = False
+        atexit.register(self._shutdown_vision_worker)
 
     # ------------------------------------------------------------------ usage & quotas
     def _read_usage(self) -> Dict[str, Any]:
@@ -462,7 +470,7 @@ class RecolectorService:
         user = self.account_store.get_user()
         quota = self.get_quota_snapshot(plan_override=plan_override)
         llm_configured = bool(os.environ.get("GEMINI_API_KEY", "").strip())
-        torch_ready = self._can_run_torch_vision()
+        torch_ready = self._can_run_torch_vision() or self._can_run_venv_vision_worker()
         return {
             "status": "ok",
             "assistant_name": "Recolector+",
@@ -740,7 +748,35 @@ class RecolectorService:
     def _classify_intent(message: str, preset_id: Optional[str]) -> str:
         if preset_id in ("daily_brief", "best_sectors", "best_location", "permits_rules", "identify_photo"):
             return preset_id
-        low = (message or "").lower()
+        low = (message or "").lower().strip()
+        norm = re.sub(r"[¡!¿?.,;:\-]+", " ", low).strip()
+        norm = re.sub(r"\s+", " ", norm)
+
+        field_keywords = (
+            "ubicacion", "ubicación", "sitio", "punto", "sector", "ladera", "cota",
+            "comarca", "donde", "dónde", "informe", "resumen", "parte", "calendario",
+            "salida", "permiso", "coto", "normativa", "prohibid", "licencia", "multa",
+            "cupo", "foto", "imagen", "identific", "vision", "visión", "satanas",
+            "satanás", "amargo", "lluvia", "tiempo", "meteo", "suelo", "temperatura",
+            "humedad", "ventana", "brotaci", "boletus", "edulis", "pinophilus",
+            "aereus", "reticulatus", "seta", "hongo", "setal", "mañana", "manana",
+            "hoy", "fórmula", "formula", "pesos", "convnext", "comer", "tóxica", "toxica",
+        )
+        greeting_phrases = (
+            "hola", "buenas", "buenos dias", "buenos días", "buenas tardes",
+            "buenas noches", "que tal", "qué tal", "como estas", "cómo estás",
+            "hey", "ey", "saludos", "gracias", "muchas gracias", "genial gracias",
+            "adios", "adiós", "hasta luego", "chao", "quien eres", "quién eres",
+            "que puedes hacer", "qué puedes hacer", "como funcionas", "cómo funcionas",
+            "ayuda",
+        )
+        if norm and not any(k in norm for k in field_keywords):
+            if norm in greeting_phrases or any(
+                norm == gp or norm.startswith(gp + " ") or norm.endswith(" " + gp)
+                for gp in greeting_phrases
+            ):
+                return "greeting"
+
         if any(w in low for w in (
             "mejor ubicacion", "mejor ubicación", "mejor sitio", "mejor punto",
             "mejor comarca", "donde ir", "dónde ir", "donde buscar", "dónde buscar",
@@ -858,6 +894,25 @@ class RecolectorService:
                 f"el potencial máximo recolectable actual es del **{m['max_suitability_pct']:.1f}%** "
                 f"con lluvia acumulada de **{m['rain_25d_mm']:.1f} mm** en 25 días y suelo a **{m['soil_temp_c']:.1f} °C**."
             )
+        elif intent == "greeting":
+            low_m = (message or "").lower()
+            if any(w in low_m for w in ("gracias", "genial")):
+                body = (
+                    "¡Un placer! Cuando quieras planificar una salida, revisar la normativa de un coto "
+                    "o analizar una foto con **Boletáculo Vision**, aquí estoy."
+                )
+            elif any(w in low_m for w in ("adios", "adiós", "hasta luego", "chao")):
+                body = "¡Hasta pronto y buena cesta! Recuerda llevar navaja limpia, cesta de mimbre y respetar el monte."
+            else:
+                body = (
+                    f"¡Hola! Soy **Recolector+**, tu asistente de campo en Boletaria.\n"
+                    f"Ahora mismo tengo lista tu comarca de referencia (**{ctx['zone_name']}**, *{ctx['species_name']}*), "
+                    f"pero dime en qué te ayudo hoy:\n"
+                    f"- Pregúntame por la **mejor ubicación hoy** en tu comarca favorita (o comparando todas las comarcas).\n"
+                    f"- Pídeme un **Informe del día** para cualquier fecha del calendario.\n"
+                    f"- Consúltame **normativa y permisos de cotos** o sube una **foto de una seta** para analizarla con Boletáculo Vision."
+                )
+            highlights.append("Modo conversacional activo")
         elif intent == "daily_brief":
             brief = self._synthesize_deterministic_brief(ctx)
             body = brief["summary_markdown"]
@@ -1008,9 +1063,13 @@ class RecolectorService:
             clean_msg = preset_obj["prompt"]
 
         user = self.account_store.get_user()
+        raw_zone_arg = str(zone_id).strip() if zone_id is not None else ""
+        explicit_all_zones = raw_zone_arg.lower() in ("all", "todas", "*")
+        effective_zone_arg = None if (not raw_zone_arg or explicit_all_zones) else raw_zone_arg
+
         ctx = build_zone_context(
             eng=self.engine,
-            zone_id=zone_id,
+            zone_id=effective_zone_arg,
             date_iso=date_iso,
             species=species,
             scenario=scenario,
@@ -1031,15 +1090,17 @@ class RecolectorService:
 
         intent = self._classify_intent(clean_msg, clean_preset)
 
-        # If user asks for the best location globally (not restricted to a single zone), scan all active zones
+        # Respect the user's selected/favorite zone by default; scan all active zones only when
+        # no specific zone was chosen (zone=None / "all") or the user explicitly asks across comarcas.
         low_msg = clean_msg.lower()
+        explicit_multi_phrase = any(k in low_msg for k in (
+            "todas las comarcas", "cualquier comarca", "mejor comarca",
+            "qué comarca", "que comarca", "en todo madrid", "de madrid",
+        ))
         compare_all = intent == "best_location" and (
-            clean_preset == "best_location"
-            or not zone_id
-            or any(k in low_msg for k in (
-                "mejor ubicacion", "mejor ubicación", "mejor comarca", "todas las comarcas",
-                "cualquier comarca", "mejor sitio", "donde ir", "dónde ir", "condiciones actuales",
-            ))
+            explicit_all_zones
+            or effective_zone_arg is None
+            or explicit_multi_phrase
         )
         ranked_sectors: List[Dict[str, Any]]
         if intent == "best_location":
@@ -1050,16 +1111,22 @@ class RecolectorService:
             )
             ctx_for_reply = dict(ctx)
             ctx_for_reply["top_sectors"] = ranked_sectors
-        else:
+        elif intent in ("best_sectors", "daily_brief"):
             ranked_sectors = (ctx.get("top_sectors") or [])[:3]
             ctx_for_reply = ctx
+        else:
+            ranked_sectors = []
+            ctx_for_reply = ctx
 
-        enriched_sectors, map_actions, recommended_spot = build_map_actions_from_sectors(ctx_for_reply, ranked_sectors)
+        if intent in ("best_location", "best_sectors", "daily_brief"):
+            enriched_sectors, map_actions, recommended_spot = build_map_actions_from_sectors(ctx_for_reply, ranked_sectors)
+        else:
+            enriched_sectors, map_actions, recommended_spot = [], [], None
 
         reply_text, highlights = self._build_deterministic_reply(clean_msg, intent, ctx_for_reply, guardrails)
         provider = "boletaculo_pilot_engine"
 
-        if allow_llm and os.environ.get("GEMINI_API_KEY", "").strip() and "ip_shield" not in guardrails:
+        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and "ip_shield" not in guardrails:
             llm_payload = dict(ctx_for_reply)
             if recommended_spot:
                 llm_payload["recommended_spot"] = recommended_spot
@@ -1107,6 +1174,110 @@ class RecolectorService:
         }
 
     # ------------------------------------------------------------------ Boletáculo Vision
+    def _venv_vision_python(self) -> Optional[Path]:
+        if os.environ.get("BOLETARIA_DISABLE_VENV_VISION", "").strip() in ("1", "true", "yes"):
+            return None
+        override = os.environ.get("BOLETARIA_VISION_PYTHON", "").strip()
+        if override:
+            p = Path(override)
+            return p if p.exists() else None
+        candidate = PROJECT_ROOT / ".venv-cv" / "bin" / "python"
+        return candidate if candidate.exists() else None
+
+    def _can_run_venv_vision_worker(self) -> bool:
+        return bool(self.checkpoint_path.exists() and self._venv_vision_python() is not None)
+
+    def _shutdown_vision_worker(self) -> None:
+        proc = self._vision_proc
+        self._vision_proc = None
+        if proc is not None and proc.poll() is None:
+            try:
+                if proc.stdin:
+                    proc.stdin.write(json.dumps({"cmd": "quit"}) + "\n")
+                    proc.stdin.flush()
+                proc.wait(timeout=2.0)
+            except Exception:
+                try:
+                    proc.terminate()
+                except Exception:
+                    pass
+
+    def _ensure_venv_vision_worker(self) -> Optional[subprocess.Popen]:
+        if self._vision_worker_failed or not self._can_run_venv_vision_worker():
+            return None
+        if self._vision_proc is not None and self._vision_proc.poll() is None:
+            return self._vision_proc
+        py_bin = self._venv_vision_python()
+        if py_bin is None:
+            return None
+        env = dict(os.environ)
+        env["HF_HUB_OFFLINE"] = "1"
+        env["TRANSFORMERS_OFFLINE"] = "1"
+        src_path = str(PROJECT_ROOT / "src")
+        env["PYTHONPATH"] = f"{src_path}:{env['PYTHONPATH']}" if env.get("PYTHONPATH") else src_path
+        worker_script = Path(__file__).with_name("vision_worker.py")
+        try:
+            proc = subprocess.Popen(
+                [str(py_bin), "-u", str(worker_script), str(self.checkpoint_path)],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL,
+                text=True,
+                bufsize=1,
+                env=env,
+            )
+            ready_line = proc.stdout.readline() if proc.stdout else ""
+            if not ready_line:
+                proc.terminate()
+                self._vision_worker_failed = True
+                return None
+            ready = json.loads(ready_line)
+            if ready.get("status") != "ready":
+                proc.terminate()
+                self._vision_worker_failed = True
+                return None
+            self._vision_proc = proc
+            return proc
+        except Exception:
+            self._vision_worker_failed = True
+            return None
+
+    def _predict_via_venv_worker(
+        self,
+        image_bytes: bytes,
+        mc_passes: int = 10,
+    ) -> Optional[Tuple[np.ndarray, np.ndarray]]:
+        with self._vision_lock:
+            for attempt in range(2):
+                proc = self._ensure_venv_vision_worker()
+                if proc is None or proc.stdin is None or proc.stdout is None:
+                    return None
+                try:
+                    req = json.dumps({
+                        "image_b64": base64.b64encode(image_bytes).decode("ascii"),
+                        "mc_passes": mc_passes,
+                    })
+                    proc.stdin.write(req + "\n")
+                    proc.stdin.flush()
+                    resp_line = proc.stdout.readline()
+                    if not resp_line:
+                        self._shutdown_vision_worker()
+                        if attempt == 0:
+                            continue
+                        return None
+                    resp = json.loads(resp_line)
+                    if resp.get("status") == "ok" and isinstance(resp.get("probs"), list):
+                        probs = np.asarray(resp["probs"], dtype=np.float64)
+                        std_p = np.asarray(resp.get("std_probs") or np.zeros_like(probs), dtype=np.float64)
+                        return probs, std_p
+                    return None
+                except Exception:
+                    self._shutdown_vision_worker()
+                    if attempt == 0:
+                        continue
+                    return None
+        return None
+
     def _can_run_torch_vision(self) -> bool:
         """Check availability of torch + timm + checkpoint without importing slow modules prematurely."""
         if not self.checkpoint_path.exists():
@@ -1265,7 +1436,7 @@ class RecolectorService:
 
         try:
             with Image.open(io.BytesIO(image_bytes)) as raw_img:
-                img_rgb = raw_img.convert("RGB")
+                img_rgb = ImageOps.exif_transpose(raw_img).convert("RGB")
                 width, height = img_rgb.size
                 img_format = str(raw_img.format or "IMAGE")
         except Exception:
@@ -1295,15 +1466,25 @@ class RecolectorService:
                 "y compuerta de seguridad anti-tóxicas)."
             )
         else:
-            probs_np = self._pilot_preview_probabilities(img_rgb)
-            parsed = self._format_vision_candidates(probs_np, std_probs=None)
-            vision_backend = "pilot_preview_no_torch"
-            is_preview = True
-            backend_note = (
-                "Modo vista previa piloto: el runtime principal web no tiene cargado el entorno PyTorch/timm "
-                "de Boletáculo Vision v1.0 (reside en el worker CV dedicado `.venv-cv`). Los porcentajes "
-                "son orientativos de demostración de interfaz y seguridad."
-            )
+            worker_out = self._predict_via_venv_worker(image_bytes, mc_passes=10)
+            if worker_out is not None:
+                probs_np, std_np = worker_out
+                parsed = self._format_vision_candidates(probs_np, std_probs=std_np)
+                vision_backend = "boletaculo_vision_v1"
+                is_preview = False
+                backend_note = (
+                    "Inferencia ejecutada con Boletáculo Vision v1.0 (calibración térmica + incertidumbre MC Dropout "
+                    "y compuerta de seguridad anti-tóxicas)."
+                )
+            else:
+                probs_np = self._pilot_preview_probabilities(img_rgb)
+                parsed = self._format_vision_candidates(probs_np, std_probs=None)
+                vision_backend = "pilot_preview_no_torch"
+                is_preview = True
+                backend_note = (
+                    "Modo vista previa piloto: el entorno de inferencia Boletáculo Vision v1.0 no está disponible "
+                    "en este servidor. Los porcentajes son orientativos de demostración de interfaz y seguridad."
+                )
 
         top1 = parsed["top_prediction"]
         if vision_access == "unlimited_paid":

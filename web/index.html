@@ -2234,13 +2234,23 @@
       margin: 0;
     }
     .rec-fav-toggle input { width: auto; margin: 0; accent-color: #10b981; }
+    .rec-chips-wrap {
+      padding: 9px 16px 9px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.65);
+    }
+    .rec-chips-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
     .rec-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      padding: 10px 16px 8px;
-      border-bottom: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.65);
     }
     .rec-chip {
       border: 1px solid rgba(148, 163, 184, 0.30);
@@ -3095,9 +3105,10 @@
             <div style="font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;color:#6ee7b7">Espacio Personal &middot; Beta v0 &middot; Powered by Boletáculo&reg; v0.4</div>
             <h2 id="accountModalTitle" style="margin:3px 0 2px;font-family:'Newsreader',Georgia,serif;font-size:24px;color:#FAF9F5">Explorador Beta</h2>
             <div style="font-size:12.5px;color:#94a3b8" id="modalUserEmail">beta@boletaria.es</div>
-            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center">
               <span class="boost-pill" style="margin:0" id="modalUserPlan">Beta · Recolector+</span>
               <span class="boost-pill" style="margin:0;background:rgba(59,130,246,0.16);color:#93c5fd;border-color:rgba(59,130,246,0.38)" id="modalAvatarLabel">Explorador de Sierra</span>
+              <a href="/cuenta#perfil" style="font-size:11px;color:#94a3b8;text-decoration:underline;margin-left:4px">Cambiar avatar en mi perfil &rarr;</a>
             </div>
           </div>
         </div>
@@ -3111,14 +3122,6 @@
         <a href="/cuenta#informes">Informes <span class="sc-badge" id="scReportsCount">0</span></a>
         <a href="/cuenta#recolector">Recolector+</a>
       </nav>
-
-      <div class="account-panel-box" style="margin-bottom:16px">
-        <div class="row" style="margin-bottom:8px">
-          <h3 style="margin:0">Tu avatar Boletus (selector circular)</h3>
-          <span style="font-size:11px;color:#94a3b8">Cambio instantáneo</span>
-        </div>
-        <div class="avatar-picker-grid" id="modalAvatarGrid"></div>
-      </div>
 
       <div class="account-modal-grid">
         <div class="account-panel-box">
@@ -3211,12 +3214,15 @@
       </div>
     </div>
 
-    <div class="rec-chips" id="recQuickChips" aria-label="Acciones rápidas de Recolector+">
-      <button type="button" class="rec-chip" data-rec-action="best_location">Mejor ubicación hoy</button>
-      <button type="button" class="rec-chip" data-rec-action="daily_brief">Informe del día</button>
-      <button type="button" class="rec-chip" data-rec-action="best_sectors">Estrategia y sectores</button>
-      <button type="button" class="rec-chip" data-rec-action="permits_rules">Normativa y permisos</button>
-      <button type="button" class="rec-chip" data-rec-action="identify_photo">Identificar foto</button>
+    <div class="rec-chips-wrap" aria-label="Sugerencias de Recolector+">
+      <div class="rec-chips-label">Sugerencias</div>
+      <div class="rec-chips" id="recQuickChips">
+        <button type="button" class="rec-chip" data-rec-action="best_location">Mejor ubicación hoy</button>
+        <button type="button" class="rec-chip" data-rec-action="daily_brief">Informe del día</button>
+        <button type="button" class="rec-chip" data-rec-action="best_sectors">Estrategia y sectores</button>
+        <button type="button" class="rec-chip" data-rec-action="permits_rules">Normativa y permisos</button>
+        <button type="button" class="rec-chip" data-rec-action="identify_photo">Identificar foto</button>
+      </div>
     </div>
 
     <div class="rec-messages" id="recMessages" aria-live="polite">
@@ -3238,6 +3244,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=48"></script>
+  <script src="/static/app.js?v=49"></script>
 </body>
 </html>

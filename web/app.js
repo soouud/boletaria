@@ -3112,7 +3112,7 @@ async function sendRecolectorChat(message, presetId = null) {
       body: JSON.stringify({
         message: cleanMsg,
         preset: presetId,
-        zone: presetId === "best_location" ? null : ctx.zone,
+        zone: ctx.zone,
         date: ctx.date,
         species: ctx.species,
         scenario: ctx.scenario,
@@ -3130,14 +3130,20 @@ async function sendRecolectorChat(message, presetId = null) {
       return;
     }
     const cs = data.context_summary || {};
-    const html = `
-      <div>${formatRecSimpleMd(data.reply || "")}</div>
-      ${renderSectorButtonsHtml(data.top_sectors, data.recommended_spot, data.map_actions)}
+    const isGreeting = data.intent === "greeting";
+    const metaHtml = isGreeting
+      ? ""
+      : `
       <div class="rec-meta-tags">
         <span class="rec-meta-tag">${escapeRecHtml(cs.zone_name || ctx.zoneLabel)} · ${escapeRecHtml(cs.date || ctx.date)}</span>
         <span class="rec-meta-tag">Motor: ${escapeRecHtml(data.provider || "piloto")}</span>
       </div>
       <div class="rec-safety-box">${escapeRecHtml(data.safety_notice || "")}</div>
+    `;
+    const html = `
+      <div>${formatRecSimpleMd(data.reply || "")}</div>
+      ${isGreeting ? "" : renderSectorButtonsHtml(data.top_sectors, data.recommended_spot, data.map_actions)}
+      ${metaHtml}
     `;
     if (loader) {
       loader.innerHTML = html;
