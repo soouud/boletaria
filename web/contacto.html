@@ -8,95 +8,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
+  <script src="/static/header_auth.js?v=1" defer></script>
   <style>
     :root {
-      --bg: #FAF9F5;
-      --surface: #F3F0E8;
       --card: #FFFFFF;
-      --border: #E5E1D6;
-      --text: #191918;
-      --text-soft: #4A4843;
-      --muted: #75726B;
-      --accent: #C96442;
       --accent-dark: #A84F31;
-      --moss: #3B5B46;
       --moss-soft: #E9F0EB;
-      --danger: #B42318;
       --danger-soft: #FEF3F2;
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
-      -webkit-font-smoothing: antialiased;
-    }
-    header.site-header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      background: rgba(250, 249, 245, 0.94);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-      padding: 0 36px;
-      height: 66px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-    .brand {
-      display: inline-flex;
-      align-items: baseline;
-      text-decoration: none;
-      color: var(--text);
-    }
-    .brand-title {
-      font-family: "Newsreader", Georgia, serif;
-      font-weight: 700;
-      font-size: 27px;
-      letter-spacing: -0.025em;
-      line-height: 1;
-    }
-    .brand-ia { font-style: italic; font-weight: 700; color: var(--text); }
-    .brand-i { position: relative; display: inline-block; }
-    .brand-dot {
-      position: absolute;
-      top: 0.14em;
-      left: 0.14em;
-      width: 0.16em;
-      height: 0.16em;
-      border-radius: 50%;
-      background: var(--accent);
-    }
-    .nav-links { display: flex; align-items: center; gap: 26px; }
-    .nav-links a {
-      text-decoration: none;
-      color: var(--text-soft);
-      font-size: 14px;
-      font-weight: 500;
-      transition: color 0.15s ease;
-    }
-    .nav-links a:hover { color: var(--text); }
-    .header-actions { display: flex; align-items: center; gap: 10px; }
-    .btn-primary {
-      background: var(--text);
-      color: #FAF9F5;
-      text-decoration: none;
-      font-size: 13.5px;
-      font-weight: 600;
-      padding: 10px 18px;
-      border-radius: 999px;
-      border: none;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      transition: background 0.15s ease, transform 0.12s ease;
-    }
-    .btn-primary:hover { background: #33322F; transform: translateY(-1px); }
     .btn-moss {
       background: var(--moss);
       color: #FAF9F5;
@@ -129,12 +49,12 @@
       align-items: center;
       gap: 8px;
     }
-    .btn-secondary:hover { background: var(--surface); }
+    .btn-secondary:hover { background: var(--surface-warm); }
 
     .container {
-      max-width: 960px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 46px 24px 72px;
+      padding: 40px 28px 72px;
     }
     .eyebrow {
       font-size: 12px;
@@ -188,7 +108,7 @@
     }
     .contact-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      grid-template-columns: minmax(0, 1.65fr) minmax(0, 0.8fr);
       gap: 24px;
       align-items: start;
     }
@@ -237,7 +157,13 @@
       font-size: 14px;
       font-family: inherit;
     }
-    .form-field textarea { min-height: 135px; resize: vertical; line-height: 1.5; }
+    .form-field textarea {
+      min-height: 320px;
+      max-height: 680px;
+      resize: vertical;
+      line-height: 1.6;
+      padding: 13px 14px;
+    }
     .form-field input:focus,
     .form-field select:focus,
     .form-field textarea:focus {
@@ -290,54 +216,17 @@
     .info-item a { color: var(--moss); font-weight: 600; text-decoration: none; }
     .info-item a:hover { text-decoration: underline; }
 
-    footer.site-footer {
-      border-top: 1px solid var(--border);
-      background: var(--surface);
-      padding: 44px 36px 32px;
-      margin-top: 40px;
-    }
-    .footer-inner { max-width: 1120px; margin: 0 auto; }
-    .footer-grid {
-      display: grid;
-      grid-template-columns: 1.5fr 1fr 1fr;
-      gap: 32px;
-      margin-bottom: 24px;
-    }
-    .footer-brand p { font-size: 13.5px; color: var(--text-soft); max-width: 380px; margin: 10px 0 0; }
-    .footer-col h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 0 0 10px; }
-    .footer-col a { display: block; font-size: 13.5px; color: var(--text-soft); text-decoration: none; margin: 6px 0; }
-    .footer-col a:hover { color: var(--text); }
-    .footer-disclaimer {
-      font-size: 12px;
-      color: var(--muted);
-      line-height: 1.6;
-      padding: 16px 0;
-      border-top: 1px solid var(--border);
-    }
-    .footer-bottom {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 12px;
-      color: var(--muted);
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
     @media (max-width: 820px) {
-      header.site-header { padding: 0 16px; }
-      .nav-links { display: none; }
+      .container { padding: 28px 16px 56px; }
       .contact-grid { grid-template-columns: 1fr; }
       .form-grid { grid-template-columns: 1fr; }
-      .footer-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header class="site-header">
+  <header>
     <a class="brand" href="/" aria-label="Boletaria Inicio">
-      <span class="brand-title">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
     </a>
     <nav class="nav-links">
       <a href="/ayuda/modelo">Tecnología</a>
@@ -346,7 +235,7 @@
       <a href="/negocio">Inversores</a>
     </nav>
     <div class="header-actions">
-      <a class="btn-secondary" href="/cuenta">Mi cuenta</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
       <a class="btn-primary" href="/studio">Boletaria Studio</a>
     </div>
   </header>
@@ -396,7 +285,7 @@
             </div>
             <div class="form-field full">
               <label for="contactMessage">Mensaje *</label>
-              <textarea id="contactMessage" required placeholder="Cuéntanos qué has encontrado o cómo podemos ayudarte..."></textarea>
+              <textarea id="contactMessage" rows="12" required placeholder="Cuéntanos qué has encontrado o cómo podemos ayudarte..."></textarea>
             </div>
           </div>
           <div class="form-actions">
@@ -491,6 +380,12 @@
       const elMailto = document.getElementById("contactMailtoLink");
       const elStatus = document.getElementById("contactStatus");
 
+      function autoSizeMessage() {
+        elMsg.style.height = "auto";
+        const target = Math.max(320, Math.min(elMsg.scrollHeight + 8, 640));
+        elMsg.style.height = target + "px";
+      }
+
       function updateMailto() {
         const subj = encodeURIComponent(elSubject.value.trim() || "Consulta Boletaria");
         const body = encodeURIComponent(elMsg.value.trim() || "");
@@ -541,8 +436,12 @@
         .catch(() => {});
 
       elSubject.addEventListener("input", updateMailto);
-      elMsg.addEventListener("input", updateMailto);
+      elMsg.addEventListener("input", () => {
+        updateMailto();
+        autoSizeMessage();
+      });
       updateMailto();
+      autoSizeMessage();
 
       document.getElementById("contactForm").addEventListener("submit", async (ev) => {
         ev.preventDefault();

@@ -2230,7 +2230,7 @@
       top: var(--nav-h);
       right: 0;
       bottom: 0;
-      width: 430px;
+      width: 520px;
       max-width: 100vw;
       z-index: 55;
       background: rgba(15, 23, 42, 0.97);
@@ -2245,7 +2245,7 @@
     }
     .rec-drawer.open { transform: translateX(0); }
     .rec-drawer-head {
-      padding: 14px 16px 12px;
+      padding: 10px 14px 9px;
       border-bottom: 1px solid var(--border);
       background: rgba(15, 23, 42, 0.92);
     }
@@ -2367,7 +2367,7 @@
       border: 1px solid rgba(239, 68, 68, 0.42);
     }
     .rec-chips-wrap {
-      padding: 9px 16px 9px;
+      padding: 7px 14px 7px;
       border-bottom: 1px solid var(--border);
       background: rgba(15, 23, 42, 0.65);
     }
@@ -2560,7 +2560,7 @@
     }
     .rec-form-row {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       gap: 6px;
     }
     .rec-photo-btn {
@@ -2573,6 +2573,7 @@
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      height: 36px;
     }
     .rec-photo-btn:hover { background: rgba(201, 100, 66, 0.32); color: #fff; }
     .rec-input {
@@ -2583,8 +2584,13 @@
       border-radius: 8px;
       padding: 8px 10px;
       color: #f8fafc;
-      font-size: 12.5px;
+      font-size: 13px;
+      line-height: 1.45;
       font-family: inherit;
+      min-height: 58px;
+      max-height: 160px;
+      resize: vertical;
+      overflow-y: auto;
     }
     .rec-input:focus { outline: none; border-color: #10b981; }
     .rec-send-btn {
@@ -2596,6 +2602,7 @@
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
+      height: 36px;
     }
     .rec-send-btn:hover { background: #34d399; }
     .rec-send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -3402,13 +3409,13 @@
       <input type="file" id="recPhotoInput" accept="image/*" capture="environment" hidden />
       <div class="rec-form-row">
         <button type="button" class="rec-photo-btn" id="recPhotoBtn" title="Subir foto de seta (especie + % fiabilidad sin consumir cuota de chat)">Subir foto</button>
-        <input type="text" class="rec-input" id="recChatInput" placeholder="Pregunta sobre brotación, sectores o cotos..." autocomplete="off" />
+        <textarea rows="2" class="rec-input" id="recChatInput" placeholder="Pregunta sobre brotación, sectores o cotos..." autocomplete="off"></textarea>
         <button type="submit" class="rec-send-btn" id="recSendBtn">Enviar</button>
       </div>
       <div class="rec-foot-note">Boletáculo Vision: % de fiabilidad sin bloqueo de cuota · No sustituye a un micólogo.</div>
     </form>
   </aside>
 
-  <script src="/static/app.js?v=52"></script>
+  <script src="/static/app.js?v=53"></script>
 </body>
 </html>

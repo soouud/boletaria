@@ -3516,6 +3516,19 @@ document.querySelectorAll("#recQuickChips .rec-chip").forEach((chip) => {
     }
   });
 });
+const _recChatInput = document.getElementById("recChatInput");
+function autoSizeRecDrawerInput() {
+  if (!_recChatInput) return;
+  _recChatInput.style.height = "auto";
+  _recChatInput.style.height = Math.max(58, Math.min(_recChatInput.scrollHeight, 160)) + "px";
+}
+_recChatInput?.addEventListener("input", autoSizeRecDrawerInput);
+_recChatInput?.addEventListener("keydown", (ev) => {
+  if (ev.key === "Enter" && !ev.shiftKey) {
+    ev.preventDefault();
+    document.getElementById("recChatForm")?.requestSubmit();
+  }
+});
 document.getElementById("recChatForm")?.addEventListener("submit", (ev) => {
   ev.preventDefault();
   const inp = document.getElementById("recChatInput");
@@ -3523,6 +3536,7 @@ document.getElementById("recChatForm")?.addEventListener("submit", (ev) => {
   const txt = inp.value.trim();
   if (!txt) return;
   inp.value = "";
+  autoSizeRecDrawerInput();
   sendRecolectorChat(txt, null);
 });
 document.getElementById("recPhotoBtn")?.addEventListener("click", () => {

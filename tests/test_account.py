@@ -403,7 +403,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=52" in body_s
+        assert b"app.js?v=53" in body_s
         assert b'data-preset="all_row"' not in body_s
         assert b"simpleLegendBar" in body_s
         assert b"auditValidationError" in body_s
@@ -448,7 +448,16 @@ def test_contact_page_readonly_email_historical_calendar_and_images(tmp_path):
     assert r_page.status_code == 200
     assert b"Cont\xc3\xa1ctanos" in r_page.data
     assert b"contactForm" in r_page.data
+    assert b"help_editorial.css?v=13" in r_page.data
+    assert b"header_auth.js?v=1" in r_page.data
+    assert b'rows="12"' in r_page.data
     assert b"ConvNeXt" not in r_page.data
+
+    # 1b) Recolector+ expanded chat textarea & natural scroll layout
+    r_rec = client.get("/recolector")
+    assert r_rec.status_code == 200
+    assert b'<textarea rows="3" class="rec-input" id="rpChatInput"' in r_rec.data
+    assert b"max-height: none;" in r_rec.data
 
     r_post = client.post(
         "/api/contact",
