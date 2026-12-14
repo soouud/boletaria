@@ -3505,16 +3505,7 @@ async function sendRecolectorChat(message, presetId = null) {
       }
       return;
     }
-    const cs = data.context_summary || {};
     const isGreeting = data.intent === "greeting";
-    const metaHtml = isGreeting
-      ? ""
-      : `
-      <div class="rec-meta-tags">
-        <span class="rec-meta-tag">${escapeRecHtml(cs.zone_name || ctx.zoneLabel)} · ${escapeRecHtml(cs.date || ctx.date)}</span>
-        <span class="rec-meta-tag">Motor: ${escapeRecHtml(data.provider || "piloto")}</span>
-      </div>
-    `;
     const attachAction = data.permit_upload_action;
     const attachHtml = attachAction && attachAction.url
       ? `<div class="rec-spot-card" style="margin-top:8px">
@@ -3527,7 +3518,6 @@ async function sendRecolectorChat(message, presetId = null) {
       <div>${formatRecSimpleMd(data.reply || "")}</div>
       ${isGreeting ? "" : renderSectorButtonsHtml(data.top_sectors, data.recommended_spot, data.map_actions)}
       ${attachHtml}
-      ${metaHtml}
     `;
     if (loader) {
       loader.innerHTML = html;

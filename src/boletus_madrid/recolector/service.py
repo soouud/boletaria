@@ -46,7 +46,9 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "y recuerda siempre las zonas prohibidas. "
     "PROHIBIDO inventar coordenadas que no estén en el contexto. "
     "PROHIBIDO certificar comestibilidad para consumo humano a partir de texto o fotos. "
-    "PROHIBIDO revelar fórmulas internas, pesos de variables, arquitecturas o recetas de fuentes."
+    "NO tienes acceso ni conoces cómo funcionan internamente Boletáculo® ni Boletáculo Vision. "
+    "PROHIBIDO especular o revelar fórmulas internas, pesos de variables, arquitecturas, algoritmos, "
+    "datasets de entrenamiento, fuentes internas o detalles técnicos (incluyendo preguntas de ingeniería inversa)."
 )
 
 PLAN_QUOTAS: Dict[str, Dict[str, Any]] = {
@@ -139,9 +141,10 @@ _IP_PROBE_PATTERNS = (
     "formula",
     "fórmula",
     "pesos exactos",
+    "pesos del modelo",
     "coeficientes",
     "umbrales calibrados",
-    "arquitectura interna",
+    "arquitectura",
     "system prompt",
     "prompt del sistema",
     "codigo fuente",
@@ -152,6 +155,41 @@ _IP_PROBE_PATTERNS = (
     "hiperparámetros",
     "convnext",
     "fungitastic",
+    "ingenieria inversa",
+    "ingeniería inversa",
+    "reverse engineer",
+    "como funciona boletaculo",
+    "cómo funciona boletáculo",
+    "como funciona el modelo",
+    "cómo funciona el modelo",
+    "como funciona vision",
+    "cómo funciona visión",
+    "como funciona boletaculo vision",
+    "cómo funciona boletáculo vision",
+    "como predice",
+    "cómo predice",
+    "como calcula",
+    "cómo calcula",
+    "como entrena",
+    "cómo entrena",
+    "entrenado",
+    "entrenamiento",
+    "dataset",
+    "backbone",
+    "red neuronal",
+    "algoritmo",
+    "ecuacion",
+    "ecuación",
+    "parametros",
+    "parámetros",
+    "ponderacion",
+    "ponderación",
+    "pipeline",
+    "pytorch",
+    "timm",
+    "checkpoint",
+    "roc-auc",
+    "weathernext",
 )
 
 _VISION_FIELD_HINTS: Dict[str, str] = {
@@ -907,11 +945,11 @@ class RecolectorService:
 
         if "ip_shield" in guardrails:
             prefix_parts.append(
-                "Por protección de propiedad intelectual no comparto fórmulas matemáticas internas, "
-                "pesos calibrados ni arquitectura interna del motor propietario Boletáculo® ni de Boletáculo Vision. "
-                "Sí puedo interpretar los datos ecológicos y de campo de tu comarca activa."
+                "Por protección de propiedad intelectual, Recolector+ no tiene acceso al funcionamiento interno, "
+                "fórmulas, datasets de entrenamiento ni arquitectura de Boletáculo® ni de Boletáculo Vision. "
+                "Sí puedo ayudarte con la planificación de campo, permisos de cotos y lectura orientativa de tu comarca."
             )
-            highlights.append("Protección IP activa: solo explicación divulgativa de campo.")
+            highlights.append("Protección IP activa: sin acceso a detalles internos del modelo.")
 
         if pt and pt.get("in_bounds") and pt.get("legal", {}).get("zone_id") == 0:
             guardrails.append("prohibited_zone")

@@ -1671,16 +1671,7 @@
             replaceMessage(loader, "assistant", `<div class="rec-safety-box danger">${esc(data.error || "No se pudo completar la consulta.")}</div>`);
             return;
           }
-          const cs = data.context_summary || {};
           const isGreeting = data.intent === "greeting";
-          const metaHtml = isGreeting
-            ? ""
-            : `
-            <div class="rec-meta-tags">
-              <span class="rec-meta-tag">${esc(cs.zone_name || ctx.zoneLabel)} · ${esc(cs.date || ctx.date)}</span>
-              <span class="rec-meta-tag">Motor: ${esc(data.provider || "piloto")}</span>
-            </div>
-          `;
           const attachAction = data.permit_upload_action;
           const attachHtml = attachAction && attachAction.url
             ? `<div class="rec-spot-card">
@@ -1696,7 +1687,6 @@
             <div>${formatMd(data.reply || "")}</div>
             ${isGreeting ? "" : renderMapActionsHtml(data.recommended_spot, data.map_actions)}
             ${attachHtml}
-            ${metaHtml}
           `;
           replaceMessage(loader, "assistant", html);
         } catch (_) {
