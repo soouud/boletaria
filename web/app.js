@@ -3453,7 +3453,6 @@ async function requestRecolectorDailyBrief(opts = {}) {
         <span class="rec-meta-tag">${escapeRecHtml(cacheTag)}</span>
         <span class="rec-meta-tag">${escapeRecHtml(data.species_name || "")}</span>
       </div>
-      <div class="rec-safety-box">${escapeRecHtml(data.safety_notice || "")}</div>
     `;
     if (loader) {
       loader.innerHTML = cardHtml;
@@ -3515,7 +3514,6 @@ async function sendRecolectorChat(message, presetId = null) {
         <span class="rec-meta-tag">${escapeRecHtml(cs.zone_name || ctx.zoneLabel)} · ${escapeRecHtml(cs.date || ctx.date)}</span>
         <span class="rec-meta-tag">Motor: ${escapeRecHtml(data.provider || "piloto")}</span>
       </div>
-      <div class="rec-safety-box">${escapeRecHtml(data.safety_notice || "")}</div>
     `;
     const attachAction = data.permit_upload_action;
     const attachHtml = attachAction && attachAction.url
@@ -3653,7 +3651,9 @@ async function uploadRecolectorPhoto(file) {
     const accessLabel = data.vision_access === "unlimited_paid"
       ? "Visión ilimitada · 0 cuota chat"
       : "Fiabilidad abierta · 0 cuota chat";
-    const safetyCls = data.safety_alert ? "rec-safety-box danger" : "rec-safety-box";
+    const safetyHtml = data.safety_alert
+      ? `<div class="rec-safety-box danger">${escapeRecHtml(data.safety_notice || "")}</div>`
+      : "";
     if (loader) {
       const visionHtml = `
         <div style="font-weight:700;font-size:12.5px;color:#f8fafc">Diagnóstico visual orientativo (Top-3 fiabilidad)</div>
@@ -3663,7 +3663,7 @@ async function uploadRecolectorPhoto(file) {
           <span class="rec-meta-tag">${escapeRecHtml(backendLabel)}</span>
           <span class="rec-meta-tag">${escapeRecHtml(accessLabel)}</span>
         </div>
-        <div class="${safetyCls}">${escapeRecHtml(data.safety_notice || "")}</div>
+        ${safetyHtml}
       `;
       loader.innerHTML = `<img class="rec-vision-thumb" src="${previewUrl}" alt="Foto analizada por Boletáculo Vision" />` + visionHtml;
       pushSharedRecMessage("assistant", visionHtml);
