@@ -440,27 +440,57 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
 }
 
 
-def find_matching_permit_guides(message: str, active_zone_id: str) -> List[Dict[str, Any]]:
-    """Find specific coto permit guides mentioned in a user query, falling back to active zone."""
+def find_matching_permit_guides(
+    message: str,
+    active_zone_id: str,
+    point_municipality: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """Find specific coto permit guide(s) mentioned in a query or selected point, falling back to active zone."""
     norm_q = _norm_text(message)
-    matched: List[Dict[str, Any]] = []
-    seen_ids = set()
+    # Strip multi-coto comarca names (normalized without hyphens/accents) so e.g.
+    # "Rascafría (Valle del Lozoya - Morcuera - Canencia)" does not match Lozoya, Morcuera & Canencia.
+    norm_q_clean = norm_q
+    for comarca_phrase in (
+        "valle del lozoya morcuera canencia",
+        "valle del lozoya morcuera",
+        "valle del lozoya",
+    ):
+        if comarca_phrase in norm_q_clean:
+            stripped = norm_q_clean.replace(comarca_phrase, " ")
+            if any(
+                a in stripped
+                for zinfo in PERMIT_GUIDE_BY_ZONE.values()
+                for coto in (zinfo.get("cotos") or [])
+                for a in (coto.get("aliases") or ())
+            ):
+                norm_q_clean = stripped
 
-    if norm_q:
+    def _match_text(text_norm: str) -> List[Dict[str, Any]]:
+        found: List[Dict[str, Any]] = []
+        seen = set()
+        if not text_norm:
+            return found
         for zid, zinfo in PERMIT_GUIDE_BY_ZONE.items():
             for coto in zinfo.get("cotos") or []:
                 aliases = coto.get("aliases") or ()
-                if any(a in norm_q for a in aliases):
+                if any(a in text_norm for a in aliases):
                     cid = coto["id"]
-                    if cid not in seen_ids:
-                        seen_ids.add(cid)
+                    if cid not in seen:
+                        seen.add(cid)
                         item = dict(coto)
                         item["zone_id"] = zid
                         item["zone_name"] = zinfo["zone_name"]
-                        matched.append(item)
+                        found.append(item)
+        return found
 
+    matched = _match_text(norm_q_clean)
     if matched:
         return matched
+
+    if point_municipality:
+        pt_matched = _match_text(_norm_text(point_municipality))
+        if pt_matched:
+            return pt_matched[:1]
 
     zinfo = PERMIT_GUIDE_BY_ZONE.get(active_zone_id) or PERMIT_GUIDE_BY_ZONE["guadarrama_lozoya"]
     out: List[Dict[str, Any]] = []

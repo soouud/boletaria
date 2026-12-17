@@ -531,26 +531,39 @@ class BoletusEngine:
             base_idx = max(0, len(full_series.dates) - 1 - days)
 
         timeline: List[Dict[str, Any]] = []
+        base_dt = date.fromisoformat(base_iso)
         for offset in range(days + 1):
             end_idx = base_idx + offset
-            if end_idx >= len(full_series.dates):
-                break
-            sub_series = self._slice_weather_window(full_series, end_idx)
-            d_str = sub_series.dates[-1]
-            res = self.evaluate(
-                species=species,
-                target_date=d_str,
-                scenario=scenario,
-                use_live_weather=use_live_weather,
-                base_date=base_iso,
-            )
+            d_str = (base_dt + timedelta(days=offset)).isoformat()
+            if end_idx < len(full_series.dates):
+                sub_series = self._slice_weather_window(full_series, end_idx)
+                d_str = sub_series.dates[-1]
+                precip_day = float(sub_series.precip_mm[-1])
+                res = self.evaluate(
+                    species=species,
+                    target_date=d_str,
+                    scenario=scenario,
+                    use_live_weather=use_live_weather,
+                    base_date=base_iso,
+                )
+            else:
+                # Beyond the live Open-Meteo horizon (e.g. +15d from today), seamlessly extend
+                # using historical monthly climatology so the +10d curve always renders complete.
+                clim_series = self.get_weather(d_str, scenario="climatology", use_live_weather=False, forecast_days=0)
+                precip_day = float(clim_series.precip_mm[-1])
+                res = self.evaluate(
+                    species=species,
+                    target_date=d_str,
+                    scenario="climatology",
+                    use_live_weather=False,
+                )
             suit = res["final_suitability"]
             opt_ha = float(np.sum((suit >= 0.55) & (legal != 0))) * pixel_ha
 
             item: Dict[str, Any] = {
                 "day_offset": offset,
                 "date": d_str,
-                "precip_mm": round(float(sub_series.precip_mm[-1]), 1),
+                "precip_mm": round(precip_day, 1),
                 "soil_temp_c": round(float(np.mean(res["soil_temp_c"])), 1),
                 "soil_moisture": round(float(np.mean(res["soil_moisture"])), 3),
                 "mean_suitability_pct": round(float(np.mean(suit)) * 100.0, 1),

@@ -55,12 +55,13 @@ def fetch_open_meteo_series(
 
     # Prefer today's unified live forecast snapshot when in the near-present/future window
     # so single-day and +10d forecast queries always read the exact same Open-Meteo run.
+    req_end_cap = min(end, today + timedelta(days=15))
     if is_live_window and live_cache_file.exists():
         try:
             with open(live_cache_file, "r", encoding="utf-8") as f:
                 live_payload = json.load(f)
             live_times = live_payload.get("daily", {}).get("time", [])
-            if live_times and live_times[0] <= start.isoformat() and live_times[-1] >= target.isoformat():
+            if live_times and live_times[0] <= start.isoformat() and live_times[-1] >= req_end_cap.isoformat():
                 return _parse_open_meteo_payload(
                     live_payload,
                     ref_elevation_m,
@@ -79,13 +80,15 @@ def fetch_open_meteo_series(
         try:
             with open(cache_file, "r", encoding="utf-8") as f:
                 payload = json.load(f)
-            return _parse_open_meteo_payload(
-                payload,
-                ref_elevation_m,
-                source="open-meteo-cache",
-                start_iso=start.isoformat(),
-                end_iso=end.isoformat(),
-            )
+            c_times = payload.get("daily", {}).get("time", [])
+            if c_times and c_times[0] <= start.isoformat() and c_times[-1] >= req_end_cap.isoformat():
+                return _parse_open_meteo_payload(
+                    payload,
+                    ref_elevation_m,
+                    source="open-meteo-cache",
+                    start_iso=start.isoformat(),
+                    end_iso=end.isoformat(),
+                )
         except (json.JSONDecodeError, KeyError, ValueError):
             try:
                 cache_file.unlink()
@@ -113,7 +116,7 @@ def fetch_open_meteo_series(
         url = "https://api.open-meteo.com/v1/forecast"
         past_days = min(max((today - start).days, lookback_days, 28), 92)
         days_ahead = max(0, (end - today).days)
-        fc_days = min(max(days_ahead + 2, forecast_days + 2, 12), 16)
+        fc_days = min(max(days_ahead + 2, forecast_days + 2, 16), 16)
         params = {
             "latitude": lat,
             "longitude": lon,

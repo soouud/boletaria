@@ -1578,8 +1578,9 @@ async function refreshForecast() {
       })
       .join("");
 
-    const xLabels = [0, 5, days.length - 1]
-      .filter((v, idx, arr) => arr.indexOf(v) === idx)
+    const midIdx = Math.floor((days.length - 1) / 2);
+    const xLabels = [0, midIdx, days.length - 1]
+      .filter((v, idx, arr) => v >= 0 && v < days.length && arr.indexOf(v) === idx)
       .map((i) => {
         const x = padL + (i / Math.max(days.length - 1, 1)) * innerW;
         const lbl = i === 0 ? "Hoy" : `+${days[i].day_offset}d`;
@@ -2044,7 +2045,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     btnAskCoto.onclick = () => {
       const muniName = String(d.legal.municipality || "").trim();
       const zoneLbl = String(d.zone_name || st.zone || "").trim();
-      const targetLbl = muniName ? `el coto regulado de ${muniName} (${zoneLbl})` : `el coto regulado de ${zoneLbl}`;
+      const targetLbl = muniName ? `el coto regulado de ${muniName}` : `el coto regulado de ${zoneLbl}`;
       const promptMsg = `Necesito información sobre ${targetLbl}: cómo conseguir el permiso, tarifas, cupos vigentes y normativa aplicable.`;
       sendRecolectorChat(promptMsg, "permits_rules");
     };

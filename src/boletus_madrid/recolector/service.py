@@ -41,7 +41,9 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "Tienes acceso a los permisos guardados en la cartera del usuario (normativa.user_permits), al estado "
     "verificado de acceso de cada sector (permit_access en recommended_spot y top_sectors) y a la guía práctica "
     "paso a paso para tramitar cada coto (normativa.permit_guide: canal online/presencial, tarifas, cupos, enlaces "
-    "oficiales y trampas fronterizas). Indica siempre de forma clara si el usuario YA dispone de un permiso vigente "
+    "oficiales y trampas fronterizas). Cuando el usuario pregunte por un coto o municipio concreto (p. ej. Rascafría, "
+    "Canencia, Miraflores o Lozoya), responde EXCLUSIVAMENTE sobre ese coto concreto y NO enumeres otros cotos distintos "
+    "salvo que el usuario lo pida expresamente. Indica siempre de forma clara si el usuario YA dispone de un permiso vigente "
     "para acceder al coto sugerido (citando código, vigencia y cupo) o explica paso a paso cómo conseguirlo, "
     "y recuerda siempre las zonas prohibidas. "
     "PROHIBIDO inventar coordenadas que no estén en el contexto. "
@@ -1062,44 +1064,75 @@ class RecolectorService:
             reg = norm.get("regulated_cotos") or []
             proh = norm.get("prohibited_areas") or []
             permits = norm.get("user_permits") or []
-            guides = find_matching_permit_guides(message, ctx["zone_id"])
-            lines = [f"**Guía de permisos y normativa — {ctx['zone_name']} ({ctx['date']})**"]
-            if pt and pt.get("in_bounds") and isinstance(pt.get("permit_access"), dict):
-                pa_pt = pt["permit_access"]
-                lines.append(f"- **Acceso en el punto marcado:** {pa_pt.get('detail_es', '')}")
-            elif sectors and isinstance(sectors[0].get("permit_access"), dict):
-                pa_s0 = sectors[0]["permit_access"]
+            pt_muni = (pt.get("legal") or {}).get("municipality") if isinstance(pt, dict) else None
+            guides = find_matching_permit_guides(message, ctx["zone_id"], point_municipality=pt_muni)
+            is_single_coto = len(guides) == 1
+            if is_single_coto:
+                g0 = guides[0]
+                lines = [f"**Guía de permisos — {g0['name']} ({ctx['date']})**"]
+                if pt and pt.get("in_bounds") and isinstance(pt.get("permit_access"), dict):
+                    pa_pt = pt["permit_access"]
+                    lines.append(f"- **Estado en el punto marcado:** {pa_pt.get('detail_es', '')}")
+                # Check if user already has a permit matching this specific coto
+                aliases0 = tuple(g0.get("aliases") or ())
+                matching_user_permits = [
+                    p for p in permits
+                    if any(a in (str(p.get("coto_name") or "") + " " + str(p.get("municipality") or "")).lower() for a in aliases0)
+                ]
+                if matching_user_permits:
+                    p_items = [
+                        f"{p['coto_name']} ({p['code']}, {'vigente' if p.get('valid_on_target_date', True) else 'no vigente'}, cupo {p['daily_quota_kg']:.0f} kg/día)"
+                        for p in matching_user_permits[:2]
+                    ]
+                    lines.append("- **Tu permiso para este coto:** " + "; ".join(p_items))
                 lines.append(
-                    f"- **Acceso en el sector líder ({sectors[0]['elev_m']:.0f} m · {sectors[0]['point_suitability_pct']:.1f}%):** "
-                    f"{pa_s0.get('detail_es', '')}"
+                    f"- **Canal de tramitación:** {g0['channel']}\n"
+                    f"- **Tarifa y cupo:** {g0['fees']} · {g0['quota']}\n"
+                    f"- **Cómo conseguirlo paso a paso:** {g0['steps']}\n"
+                    f"- **Portal oficial:** {g0['portal']}\n"
+                    f"- **A tener en cuenta:** {g0['caveat']}"
                 )
-            if permits:
-                p_items = []
-                for p in permits[:5]:
-                    st_lbl = "vigente" if p.get("valid_on_target_date", True) else f"no vigente ({p.get('validity_note', '')})"
-                    p_items.append(f"{p['coto_name']} ({p['code']}, {st_lbl}, cupo {p['daily_quota_kg']:.0f} kg/día)")
-                lines.append("- **Permisos en tu cartera:** " + "; ".join(p_items))
+                lines.append(f"- **Normas generales en campo:** {norm.get('general_rule')}")
+                body = "\n".join(lines)
+                highlights.append(f"Coto consultado: {g0['name']}")
             else:
-                lines.append("- **Permisos en tu cartera:** No tienes permisos guardados actualmente. Añádelos en `/cuenta#permisos` para que valide tus salidas automáticamente.")
-            if guides:
-                lines.append("**Cómo conseguir el permiso paso a paso:**")
-                for g in guides[:4]:
+                lines = [f"**Guía de permisos y normativa — {ctx['zone_name']} ({ctx['date']})**"]
+                if pt and pt.get("in_bounds") and isinstance(pt.get("permit_access"), dict):
+                    pa_pt = pt["permit_access"]
+                    lines.append(f"- **Acceso en el punto marcado:** {pa_pt.get('detail_es', '')}")
+                elif sectors and isinstance(sectors[0].get("permit_access"), dict):
+                    pa_s0 = sectors[0]["permit_access"]
                     lines.append(
-                        f"- **{g['name']}**\n"
-                        f"  · *Canal:* {g['channel']}\n"
-                        f"  · *Tarifa y cupo:* {g['fees']} · {g['quota']}\n"
-                        f"  · *Pasos:* {g['steps']}\n"
-                        f"  · *Portal oficial:* {g['portal']} · *Ojo:* {g['caveat']}"
+                        f"- **Acceso en el sector líder ({sectors[0]['elev_m']:.0f} m · {sectors[0]['point_suitability_pct']:.1f}%):** "
+                        f"{pa_s0.get('detail_es', '')}"
                     )
-            elif reg:
-                lines.append("- **Cotos regulados en comarca:** " + "; ".join(
-                    f"{c['name']}" + (f" ({c['permit_url']})" if c.get("permit_url") else "") for c in reg
-                ))
-            if proh:
-                lines.append("- **Zonas prohibidas (0 kg):** " + ", ".join(c["name"] for c in proh))
-            lines.append(f"- **Normas generales en campo:** {norm.get('general_rule')}")
-            body = "\n".join(lines)
-            highlights.append(f"Guías activas: {len(guides)} · Permisos cartera: {len(permits)}")
+                if permits:
+                    p_items = []
+                    for p in permits[:5]:
+                        st_lbl = "vigente" if p.get("valid_on_target_date", True) else f"no vigente ({p.get('validity_note', '')})"
+                        p_items.append(f"{p['coto_name']} ({p['code']}, {st_lbl}, cupo {p['daily_quota_kg']:.0f} kg/día)")
+                    lines.append("- **Permisos en tu cartera:** " + "; ".join(p_items))
+                else:
+                    lines.append("- **Permisos en tu cartera:** No tienes permisos guardados actualmente. Añádelos en `/cuenta#permisos` para que valide tus salidas automáticamente.")
+                if guides:
+                    lines.append("**Cómo conseguir el permiso paso a paso:**")
+                    for g in guides[:4]:
+                        lines.append(
+                            f"- **{g['name']}**\n"
+                            f"  · *Canal:* {g['channel']}\n"
+                            f"  · *Tarifa y cupo:* {g['fees']} · {g['quota']}\n"
+                            f"  · *Pasos:* {g['steps']}\n"
+                            f"  · *Portal oficial:* {g['portal']} · *Ojo:* {g['caveat']}"
+                        )
+                elif reg:
+                    lines.append("- **Cotos regulados en comarca:** " + "; ".join(
+                        f"{c['name']}" + (f" ({c['permit_url']})" if c.get("permit_url") else "") for c in reg
+                    ))
+                if proh:
+                    lines.append("- **Zonas prohibidas (0 kg):** " + ", ".join(c["name"] for c in proh))
+                lines.append(f"- **Normas generales en campo:** {norm.get('general_rule')}")
+                body = "\n".join(lines)
+                highlights.append(f"Guías activas: {len(guides)} · Permisos cartera: {len(permits)}")
         elif intent == "identify_photo":
             body = (
                 "**Identificación asistida con Boletáculo Vision**\n"
@@ -1235,6 +1268,14 @@ class RecolectorService:
 
         if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and "ip_shield" not in guardrails:
             llm_payload = dict(ctx_for_reply)
+            if intent == "permits_rules":
+                pt_muni_llm = (ctx_for_reply.get("inspected_point", {}).get("legal") or {}).get("municipality")
+                matched_llm_guides = find_matching_permit_guides(clean_msg, ctx_for_reply["zone_id"], point_municipality=pt_muni_llm)
+                if len(matched_llm_guides) == 1 and isinstance(llm_payload.get("normativa"), dict):
+                    norm_copy = dict(llm_payload["normativa"])
+                    norm_copy["permit_guide"] = {"cotos": matched_llm_guides}
+                    norm_copy["regulated_cotos"] = [matched_llm_guides[0]["name"]]
+                    llm_payload["normativa"] = norm_copy
             if recommended_spot:
                 llm_payload["recommended_spot"] = recommended_spot
             llm_user_prompt = (
