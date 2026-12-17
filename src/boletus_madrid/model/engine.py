@@ -629,22 +629,35 @@ class BoletusEngine:
 
         # Evaluate today (+0d) and future checkpoints (+3d, +6d, +10d) using unified evaluate()
         offsets = sorted(set([0, min(3, days), min(6, days), days]))
+        base_dt = date.fromisoformat(base_iso)
         grids: Dict[int, Tuple[str, np.ndarray]] = {}
         for off in offsets:
-            end_idx = min(base_idx + off, len(full_series.dates) - 1)
-            d_str = full_series.dates[end_idx]
-            suit = self.evaluate(
-                species=species,
-                target_date=d_str,
-                scenario=scenario,
-                use_live_weather=use_live_weather,
-                base_date=base_iso,
-            )["final_suitability"]
+            end_idx = base_idx + off
+            if end_idx < len(full_series.dates):
+                d_str = full_series.dates[end_idx]
+                suit = self.evaluate(
+                    species=species,
+                    target_date=d_str,
+                    scenario=scenario,
+                    use_live_weather=use_live_weather,
+                    base_date=base_iso,
+                )["final_suitability"]
+            else:
+                d_str = (base_dt + timedelta(days=off)).isoformat()
+                suit = self.evaluate(
+                    species=species,
+                    target_date=d_str,
+                    scenario="climatology",
+                    use_live_weather=False,
+                )["final_suitability"]
             grids[off] = (d_str, suit)
 
         today_suit = grids[0][1]
         future_offs = [o for o in offsets if o > 0]
         step = max(1, int(round(600.0 / self.grid.resolution_m)))
+        # Prefer interior legal pixels (>=1 cell away from prohibited boundaries) so markers never sit on prohibited borders
+        legal_mask_full = legal != 0
+        safe_interior_full = binary_erosion(legal_mask_full, structure=np.ones((3, 3), dtype=bool), border_value=1)
 
         candidates: List[Dict[str, Any]] = []
         for r0 in range(0, self.grid.height - step, step):
@@ -653,29 +666,54 @@ class BoletusEngine:
                 valid = blk_l != 0
                 if not np.any(valid):
                     continue
-                t0_val = float(np.mean(today_suit[r0 : r0 + step, c0 : c0 + step][valid])) * 100.0
+                blk_safe = safe_interior_full[r0 : r0 + step, c0 : c0 + step] & valid
+                pick_mask = blk_safe if np.any(blk_safe) else valid
+
+                blk_t0 = today_suit[r0 : r0 + step, c0 : c0 + step]
+                t0_val = float(np.mean(blk_t0[valid])) * 100.0
                 best_val = t0_val
                 best_off = 0
                 best_date = grids[0][0]
+                best_f_blk = blk_t0
                 for off in future_offs:
                     d_str, f_grid = grids[off]
-                    fv = float(np.mean(f_grid[r0 : r0 + step, c0 : c0 + step][valid])) * 100.0
+                    f_blk = f_grid[r0 : r0 + step, c0 : c0 + step]
+                    fv = float(np.mean(f_blk[valid])) * 100.0
                     if fv > best_val:
                         best_val = fv
                         best_off = off
                         best_date = d_str
+                        best_f_blk = f_blk
                 delta = best_val - t0_val
                 if best_val < 5.0 and delta < 1.0:
                     continue
-                rc = r0 + step // 2
-                cc = c0 + step // 2
+
+                # Anchor the sector coordinate strictly on the best legal pixel inside this block
+                score_blk = np.where(pick_mask, (best_f_blk - blk_t0) + 0.25 * best_f_blk, -1e9)
+                flat_best = int(np.argmax(score_blk))
+                dr, dc = divmod(flat_best, blk_l.shape[1])
+                rc = r0 + dr
+                cc = c0 + dc
+                if legal[rc, cc] == 0:
+                    continue
+
                 ux, uy = self.grid.rowcol_to_xy(np.array([rc]), np.array([cc]))
                 lon, lat = utm30n_to_wgs84(ux[0], uy[0])
+                # Double-check after 4-decimal rounding that inspect_point resolves strictly to a legal pixel
+                lon_r = round(float(lon), 4)
+                lat_r = round(float(lat), 4)
+                ux_r, uy_r = wgs84_to_utm30n(lon_r, lat_r)
+                rf_r, cf_r = self.grid.xy_to_rowcol(float(ux_r), float(uy_r))
+                ri_r, ci_r = int(np.rint(rf_r)), int(np.rint(cf_r))
+                if not (0 <= ri_r < self.grid.height and 0 <= ci_r < self.grid.width) or legal[ri_r, ci_r] == 0:
+                    lon_r = round(float(lon), 5)
+                    lat_r = round(float(lat), 5)
+
                 candidates.append({
                     "zone_name": self.cfg.name,
                     "short_name": getattr(self.cfg, "short_name", self.cfg.name),
-                    "lon": round(float(lon), 4),
-                    "lat": round(float(lat), 4),
+                    "lon": lon_r,
+                    "lat": lat_r,
                     "elev_m": round(float(self.static["dem"][rc, cc]), 0),
                     "today_pct": round(t0_val, 1),
                     "future_peak_pct": round(best_val, 1),
