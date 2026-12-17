@@ -45,6 +45,23 @@ header {
   color: var(--text);
   flex-shrink: 0;
 }
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: block;
+}
+.footer-brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+.brand-mark-footer {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: block;
+}
 .brand-title {
   font-family: "Newsreader", Georgia, "Times New Roman", serif;
   font-size: 32px;
