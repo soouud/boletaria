@@ -420,7 +420,10 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=57" in body_s
+        assert b"app.js?v=62" in body_s
+        assert b"activeLayerLegend" in body_s
+        assert b"auditWeightKg" in body_s
+        assert b"saveAuditFindingsBtn" in body_s
         assert b'data-preset="all_row"' not in body_s
         assert b"simpleLegendBar" in body_s
         assert b"auditValidationError" in body_s
@@ -445,16 +448,20 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
             assert av_url.encode("utf-8") in body_s
             assert av_url.encode("utf-8") in body_c
 
-    # Verify app.js contains permit verification before disclaimer & weight field
+    # Verify app.js contains unified regulated coto -> Recolector+, thematic layer legends & Boletáculo Privado
     r_appjs = client.get("/static/app.js")
     assert r_appjs.status_code == 200
     assert b"findMatchingActivePermit" in r_appjs.data
-    assert b"permit-verified" in r_appjs.data
-    assert b"pinWeightKg" in r_appjs.data
+    assert b"legal-unified-card" in r_appjs.data
+    assert b"btnAskCotoRecolector" in r_appjs.data
+    assert b"btnSavePrivateSetal" in r_appjs.data
+    assert b"auditWeightKg" in r_appjs.data
+    assert b"LAYER_METADATA" in r_appjs.data
+    assert b"buildThematicLayerHeroHtml" in r_appjs.data
     assert b"cotos-prohibited-fill" in r_appjs.data
     assert b"prohibited-score-pixel" in r_appjs.data
     assert b"fc-prohibited-blank" in r_appjs.data
-    assert b"${isProhibitedZone ? \"\" : `" in r_appjs.data
+    assert b"${(isProhibitedZone || !isSuitabilityLayer) ? \"\" : `" in r_appjs.data
     for emo in (b"\xf0\x9f\x9a\xab", b"\xf0\x9f\x93\x84", b"\xe2\x9a\xa0"):
         assert emo not in r_appjs.data
     assert b"#${idx + 1}" not in r_appjs.data

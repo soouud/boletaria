@@ -138,3 +138,113 @@ Siguiendo las conclusiones de esta auditoría, la oferta publicada en `web/negoc
    - **Usuario intensivo (*power user*, `200` consultas + `150` fotos/año = `3,29 €/año`):** margen bruto **`90,0 %`**.
    - **Techo mensual en pico de octubre (`50` consultas + `100` fotos + `0,16 €` infra = `0,67 €/mes`):** sobre `6,59 €/mes` netos en Pro Mensual (`8,99 €` PVP), el margen sigue siendo del **`89,8 %`** (`88,0 %` incluso con 200 fotos/mes).
 4. **Impacto financiero 100 % SaaS (Base con Pricing v1 y `0 €` de GMV Marketplace):** Sin depender del marketplace en ningún año, el modelo mantiene **ARPU B2C neto de `36,63 €/año`**, **`LTV/CAC B2C de 6,24x`** (`5,88x` en Pro Anual), **margen bruto consolidado del `91,5 %` en Año 3**, **`453 k €` de ARR de salida en Año 3** (`415 k €` caja cobrada, `8.680` subs B2C + `145` entidades B2B), **flujo de caja operativo positivo en Año 3 (`+16.733 €`)** y necesidad de ronda Pre-Seed/Seed recomendada (`+25 %` colchón estacional) de **`298.000 €`**.
+
+---
+
+## 7. Cuenta Profesional para Guías y Formación + Pestaña Actividades (Benchmark Seteando con Ángel)
+
+Sobre la base 100 % SaaS consolidada en la Sección 6, diseñamos una **nueva línea de negocio vertical de alto margen y cero fricción sanitaria**: la **Cuenta Profesional · Guías y Formación** acoplada a la **pestaña «Actividades»** dentro de Boletaria, donde los usuarios de la app descubren y se inscriben directamente en cursos online, salidas guiadas de campo y eventos micológicos organizados por profesionales verificados.
+
+### 7.1 Evidencia de campo y benchmark real en España (2025–2026)
+
+El análisis parte de datos empíricos verificados de un profesional activo de referencia en España (**Ángel Hermoso**, [`seteandoconangel.com`](https://seteandoconangel.com/) + [`calendly.com/seteandoconangel`](https://calendly.com/seteandoconangel)), contrastados con benchmarks nacionales de ecoturismo micológico y plataformas de ticketing/intermediación:
+
+| Actividad / Servicio (Benchmark `seteandoconangel.com`) | Precio PVP (IVA inc.) | Base neta ex-IVA (21 %) | Capacidad / formato | Observaciones operativas verificadas |
+| :--- | :---: | :---: | :--- | :--- |
+| **Curso iniciación a la micología (online)** | `50,00 €/alumno` | `41,32 €` | Hasta `100 plazas` (5 clases ~1 h + libro PDF ~100 págs.) | Escalable y desestacionalizable (se vende en pretemporada e invierno). |
+| **Salida guiada micológica · Navarra (5 h)** | `30,00 €/persona` | `24,79 €` | Hasta `30 plazas` | Ubicación: *«Por determinar en función de la producción micológica»*. |
+| **Salida guiada micológica · Soria (5 h)** | `30,00 €/persona` | `24,79 €` | Hasta `30 plazas` | Ubicación dinámica según florada real de la semana. |
+| **Salida micológica · Grupos cerrados (5 h)** | `250,00 €/grupo` | `206,61 €` | Grupo privado (~8–15 pax) | Alto ticket unitario; sensible a comisiones porcentuales sin tope. |
+| **Evento comunitario (*Somos Bosque*, Dicastillo, 6 h)** | `12,00 €/persona` | `9,92 €` | Aforo `300 plazas` | Gran generador de comunidad y captación masiva de usuarios nuevos. |
+| **Servicios a medida** (familias, empresas, ayuntamientos) | Presupuesto | — | Contratación directa | Gestionados por WhatsApp/email fuera de pasarela estándar. |
+
+**Benchmarks de mercado en España (2025–2026):**
+- **Precios al público:** Salidas guiadas en Sierra de Guadarrama / Madrid entre `20–35 €/adulto` (cursos mixtos teórico+campo `~50 €`; talleres gastronómicos/cultivo `30–55 €`); salidas en Soria entre `12–15 €/adulto` (o packs de fin de semana `48–100+ €`).
+- **Plataformas de intermediación y reservas:** Civitatis (`20–30 %` comisión), Yumping (`15–20 %`), Eventbrite (`~6,5 % + 0,49 €` por entrada, ~`6–8 %` efectivo sin comunidad micológica ni mapas), Calendly Pro (`~12–16 €/mes`, `144–192 €/año` más pasarela Stripe directa `1,5 % + 0,25 €`, sin audiencia ni cartografía).
+
+**Cuatro fricciones operativas reales del guía actual:**
+1. **Pila fragmentada y carga administrativa manual:** Combina web estática + Calendly de pago + pasarela + gestión manual por WhatsApp pidiendo **Nombre, Apellidos, Email, Teléfono y DNI** a cada asistente (~5 min/inscripción = `~42 horas` perdidas por temporada en un guía consolidado).
+2. **Incertidumbre cartográfica y meteorológica:** El propio anuncio refleja *«Por determinar en función de la producción micológica»*; decidir el monte óptimo cada semana sin modelos 3D + previsión `+10 días` expone al guía a cancelaciones o salidas pobres.
+3. **Dependencia de algoritmos generalistas:** Carece de descubrimiento orgánico dentro de una comunidad 100 % micológica (depende de Instagram, TikTok o YouTube).
+4. **Comisiones confiscatorias en OTAs de experiencias:** Publicar en Civitatis (`25 %`) o Yumping (`18 %`) devora el margen del guía autónomo.
+
+### 7.2 Modelado económico de tres arquetipos de profesional en España
+
+Modelamos tres perfiles representativos del universo español (~`3.000–6.000` guías, micólogos divulgadores, monitores y clubes; ~`400–600` con actividad comercial regular):
+
+| Arquetipo profesional | Mix anual modelado (actividades canalizables) | GMV anual PVP | GMV neto ex-IVA (21 %) | Transacciones / Asistentes est. | Coste pasarela Stripe Connect (`1,6 % + 0,25 €`)* |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| **1. Guía pequeño / parcial** | 10 salidas (`14 pax × 25 €`) + 2 grupos (`220 €`) + 1 taller (`18 pax × 40 €`) | `4.660 €` | `3.851 €` | `160` tx / `~178` pax | `114,56 €` |
+| **2. Guía consolidado (Benchmark *Seteando con Ángel*)** | 3 cursos online (`45 × 50 €`) + 18 salidas (`20 × 30 €`) + 8 grupos (`250 €`) + 1 evento (`200 × 12 €`) | `21.950 €` | `18.141 €` | `703` tx / `~775` pax | `526,95 €` |
+| **3. Escuela / Agencia de ecoturismo** | 45 salidas (`22 × 30 €`) + 8 cursos (`30 × 50 €`) + 15 grupos (`320 €`) + 2 jornadas (`150 × 15 €`) | `51.000 €` | `42.149 €` | `1.545` tx / `~1.680` pax | `1.202,25 €` |
+
+*\*Se modela un coste conservador de pasarela Stripe Connect de `1,6 % + 0,25 €` (tarjetas EEE estándar `1,5 % + 0,25 €` más colchón por tarjetas corporativas/no-EEE) y `12 €/año` de gestión KYC/Connect por cuenta profesional. El COGS SaaS variable de la cuenta profesional (`180` consultas/año Recolector+ + `200` fotos Vision + mapas/GPX/soporte) es de **`5,14 €/año`**.*
+
+### 7.3 Diseño del precio óptimo: comparativa de arquitecturas y opción ganadora
+
+Evaluamos tres estructuras de precios frente al benchmark real:
+
+| Arquitectura evaluada | Estructura de tarifa (ex-IVA) | Coste anual Guía Pequeño (`4,66 k €` GMV) | Coste anual *Seteando con Ángel* (`21,95 k €` GMV) | Coste anual Escuela (`51,0 k €` GMV) | Margen Bruto Boletaria (*Seteando*) | Veredicto estratégico |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Opción A: SaaS alto + 0 % comisión** | `490 €/año` + guía paga Stripe directo (`1,6 % + 0,25 €`) | `604,56 €` (`13,0 %`) | `1.016,95 €` (`4,6 %`) | `1.692,25 €` (`3,3 %`) | `484,86 €` | **Descartada.** Barrera de entrada excesiva para el guía pequeño (frena liquidez de *Actividades*) y no captura el valor de las inscripciones generadas orgánicamente por Boletaria. |
+| **Opción B: 0 € SaaS + comisión pura alta** | `0 €/año` + `14,0 %` todo incluido | `652,40 €` (`14,0 %`) | `3.073,00 €` (`14,0 %`) | `7.140,00 €` (`14,0 %`) | `2.528,91 €` | **Descartada.** Fuerte incentivo al *bypass* hacia Bizum/WhatsApp con alumnos repetidores y cero filtro de calidad al regalar herramientas que valen `99 €/año` en `Pro+`. |
+| **Opción C (GANADORA): Híbrido SaaS + comisión baja todo incluido** | **`199 €/año`** (`24,90 €/mes`) + **`6 % + 0,30 €`** por inscripción (pasarela incluida; **tope `15 €`** en grupos) | **`526,60 €`** (`11,3 %`) | **`1.724,50 €`** (`7,86 %`) | **`3.655,00 €`** (`7,17 %`) | **`1.180,41 €`** (`68,4 %` bruto / `98,6 %` sobre neto pasarela) | **Ganadora.** Encaja quirúrgicamente entre `Pro+` (`99 €`) y `Turismo Rural` (`390 €`), sustituye a Calendly (`144–192 €`), es más barata que Eventbrite y 3x–4x más barata que Yumping/Civitatis. |
+
+**Definición exacta de la Cuenta Profesional · Guías y Formación (Opción C):**
+- **Cuota SaaS fija:** **`199,00 €/año` ex-IVA** (`240,79 €` PVP con 21 % IVA, deducible para profesionales y entidades sujetas a IVA; modalidad flexible **`24,90 €/mes` ex-IVA**). Incluye:
+  - Todas las prestaciones técnicas de **Pro+ Avanzado**: Boletaria Studio 3D/Cenital completo, Calendario `+10 días`, `200 consultas/mes` de Recolector+, Boletáculo Vision ilimitado, detalle topográfico ampliado y exportación GPX/KML.
+  - **Perfil profesional verificado y publicación ilimitada en la pestaña «Actividades»** (cursos online, salidas guiadas, talleres y eventos comunitarios).
+  - **Motor de inscripciones y gestión de grupo:** control de aforo en tiempo real, listas de asistencia descargables, recogida automatizada con consentimiento RGPD de **Nombre, Apellidos, Email, Teléfono y DNI**, recordatorios y **notificación dinámica de punto de encuentro exacto** a los inscritos (resolviendo el flujo real *«ubicación confirmada según producción micológica»*).
+- **Comisión por inscripción in-app (Stripe Connect, pasarela incluida):** **`6,0 % + 0,30 €` ex-IVA** sobre el PVP de la entrada, con **tope máximo de `15,00 €` ex-IVA** en reservas de grupo cerrado (`>= 250 €`).
+
+**Desglose unitario y fiscal por entrada (IVA 21 % España y Stripe Connect):**
+
+| Tipo de actividad (ejemplo real) | PVP entrada | Base ex-IVA guía | Comisión Boletaria ex-IVA (fact. c/IVA deducible) | Coste Stripe Connect est. | Take-rate neto Boletaria | Payout líquido en banco del guía | Ingreso neto real guía ex-IVA (% sobre base) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Evento comunitario (*Somos Bosque*)** | `12,00 €` | `9,92 €` | `1,02 €` (`1,23 €`) | `0,44 €` | `0,58 €` (`4,8 %`) | `10,77 €` | `8,90 €` (`89,7 %`) |
+| **Salida guiada Madrid / Guadarrama** | `25,00 €` | `20,66 €` | `1,80 €` (`2,18 €`) | `0,65 €` | `1,15 €` (`4,6 %`) | `22,82 €` | `18,86 €` (`91,3 %`) |
+| **Salida Navarra / Soria (*Seteando*)** | `30,00 €` | `24,79 €` | `2,10 €` (`2,54 €`) | `0,73 €` | `1,37 €` (`4,6 %`) | `27,46 €` | `22,69 €` (`91,5 %`) |
+| **Curso iniciación online (*Seteando*)** | `50,00 €` | `41,32 €` | `3,30 €` (`3,99 €`) | `1,05 €` | `2,25 €` (`4,5 %`) | `46,01 €` | `38,02 €` (`92,0 %`) |
+| **Grupo cerrado 5 h (tope `15 €`)** | `250,00 €` | `206,61 €` | `15,00 €` (`18,15 €`) | `4,25 €` | `10,75 €` (`4,3 %`) | `231,85 €` | `191,61 €` (`92,7 %`) |
+
+### 7.4 ROI exacto para el guía profesional (amortización y comparativa)
+
+1. **Amortización de la cuota fija (`199 €/año` ex-IVA) en plazas:**
+   - En cursos online de `50 €` (`38,02 €` netos/alumno): se amortiza con **5,2 alumnos** al año (menos de una quinta parte de una sola convocatoria).
+   - En salidas guiadas de `30 €` (`22,69 €` netos/plaza): se amortiza con **8,8 plazas** al año (< 1/3 de una sola salida de 30 plazas).
+   - En salidas estándar de `25 €` (`18,86 €` netos/plaza): se amortiza con **10,6 plazas** al año.
+2. **Comparativa directa de coste total anual para el perfil *Seteando con Ángel* (`21.950 €` GMV):**
+   - **Boletaria Cuenta Profesional:** **`1.724,50 €/año`** (`7,86 %` del GMV, **todo incluido**: pasarela + SaaS 3D/IA + publicación en *Actividades* + automatización RGPD de DNI/listas).
+   - **Frente a Eventbrite (`6,5 % + 0,49 €`):** `1.771,22 €/año` (`8,07 %`) -> Boletaria es **`46,72 €` más barata** añadiendo mapas 3D, Recolector+ y comunidad 100 % micológica.
+   - **Frente a Yumping (`18 %`):** `3.951,00 €/año` -> **ahorro directo de `2.226,50 €/año` (`-56,4 %`)**.
+   - **Frente a Civitatis (`25 %`):** `5.487,50 €/año` -> **ahorro directo de `3.763,00 €/año` (`-68,6 %`)**.
+   - **Frente a pila manual DIY (Calendly `168 €` + Stripe `526,95 €` = `694,95 €`):** El diferencial directo de `1.029,55 €` queda neutralizado de inmediato por dos vías independientes: (a) el **ahorro de ~`42 horas/año`** de gestión manual de WhatsApp/DNI (`~1.050 €` a `25 €/h`) + sustitución de `Pro+` (`81,82 €` ex-IVA), y (b) el **descubrimiento orgánico en Actividades**, donde bastan **46 plazas incrementales al año** (`~2,5` plazas extra por salida o `27` alumnos online, apenas un `+6 %` de ocupación adicional) para generar un ROI neto positivo. Con un `+15 %` de captación incremental vía Boletaria (`+3.293 €` GMV -> `+2.490 €` netos), el ROI sobre el coste diferencial supera **`2,4x` en caja pura (`> 3,4x` contando tiempo ahorrado)**.
+
+### 7.5 Impacto incremental en ARR, margen bruto y efecto red B2B→B2C (Años 1–3)
+
+Proyectamos una adopción conservadora sobre el universo nacional (`15` cuentas en Año 1 -> `55` en Año 2 -> `130` en Año 3), asumiendo prudentemente que cada profesional canaliza el **70 % de su GMV** a través de la pestaña *Actividades* (dejando un 30 % a encargos institucionales/offline) y modelando el **volante de adquisición B2B→B2C** (asistentes únicos que descargan Boletaria para inscribirse y usar la app en el monte, con una conversión conservadora del `12 %` a `Pro Recolector` anual de `32,93 €` netos/año a CAC cercano a `0 €`):
+
+| Métrica incremental (Cuenta Profesional + Actividades · 70 % GMV in-app) | Año 1 (`15` cuentas: 10P/4M/1E) | Año 2 (`55` cuentas: 32P/18M/5E) | Año 3 (`130` cuentas: 70P/45M/15E) |
+| :--- | :---: | :---: | :---: |
+| **GMV gestionado in-app (PVP)** | `129.780 €` | `559.454 €` | **`1.455.265 €`** |
+| **Asistentes gestionados en Actividades** | `4.592` | `19.632` | **`50.774`** |
+| **ARR SaaS fijo (`199 €/cuenta`)** | `2.985 €` | `10.945 €` | **`25.870 €`** |
+| **Comisión bruta de gestión (ex-IVA)** | `8.984 €` | `38.656 €` | **`100.394 €`** |
+| **Comisión neta tras Stripe Connect** | `5.865 €` | `25.242 €` | **`65.558 €`** |
+| **Ingreso directo bruto / Margen bruto (%)** | `11.969 €` (`71,8 %`) | `49.601 €` (`71,1 %`) | **`126.264 €` (`70,6 %`)** |
+| **ARR neto directo ex-pasarela (IFRS 15) / Margen sobre neto** | **`8.850 €`** (`97,1 %`) | **`36.187 €`** (`97,4 %`) | **`91.428 €` (`97,6 %`)** |
+| **Alumnos únicos que instalan Boletaria (75 % de asistentes)** | `~3.444` | `~14.724` | **`~38.081`** |
+| **Nuevos Pro Anual por efecto red B2B→B2C (12 % conv., CAC ~0 €)** | `+413` subs (`+13.609 €` ARR) | `+1.767` subs (`+58.184 €` ARR) | **`+4.570` subs (`+150.480 €` ARR)** |
+| **Impacto ARR combinado (Directo neto + Flywheel B2C)** | **`+22.459 €`** | **`+94.371 €`** | **`+241.908 €`** |
+
+> **Lectura financiera:** Esta línea añade hasta **`+91,4 k €` de ARR neto directo** (margen `97,6 %` sobre ingreso neto de pasarela) y un motor orgánico capaz de aportar **`+150,5 k €` adicionales de ARR B2C** en Año 3 con **CAC cercano a `0 €`** (evitando `~48 k €` de inversión publicitaria a `10,50 €/suscriptor`), elevando el potencial total de salida de Boletaria en Año 3 desde `453 k €` (Base SaaS conservador) hacia el rango de **`545–695 k €` ARR** sin incrementar estructura fija ni asumir riesgo sanitario.
+
+### 7.6 Por qué es estratégicamente superior al antiguo modelo de intermediación de setas frescas
+
+| Dimensión estratégica | Antiguo enfoque (intermediación de setas frescas) | Nueva línea: Cuenta Profesional + Pestaña Actividades |
+| :--- | :--- | :--- |
+| **Riesgo regulatorio y sanitario** | **Crítico.** Sometido al Real Decreto 30/2009 y Reglamento (CE) 178/2002 (registro sanitario RGSEAA, trazabilidad de lotes, prohibición de venta por particulares). | **Nulo en seguridad alimentaria.** Servicios de formación y ecoturismo regulados bajo el profesional verificado (autónomo/empresa con su propio seguro de RC y accidentes). |
+| **Complejidad logística** | **Extrema.** Producto perecedero `< 24 h` en cadena de frío desde entornos rurales dispersos. | **Cero logística física.** Software 100 % digital (inscripción, cobro Split con Stripe Connect, lista RGPD y localización dinámica). |
+| **Dinámica de adquisición (CAC)** | **Costosa.** Requiere convencer oferta comercial escasa y demanda hostelera estacional por separado. | **CAC cercano a `0 €` (efecto red B2B→B2C).** Cada guía trae decenas/cientos de alumnos al año que descargan Boletaria para reservar y la usan activamente en el monte. |
+| **Estacionalidad de ingresos** | **Ultra-concentrada** (solo 10–14 semanas de florada otoñal). | **Desestacionalizada.** Cursos online en invierno/pretemporada, salidas de primavera y otoño, eventos comunitarios y cuota SaaS anual anticipada. |
+| **Margen bruto y escalabilidad** | Bajo/medio tras logística, mermas y soporte de incidencias. | **Alto (`70,6 %` sobre bruto; `97,6 %` sobre ingreso neto ex-pasarela)**, completamente automatizado con Stripe Connect. |

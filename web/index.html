@@ -2241,6 +2241,217 @@
       background: rgba(223, 83, 75, 0.36);
       color: #ffffff;
     }
+    /* Dynamic thematic layer legend card (left panel + right inspector) */
+    .layer-legend-card {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      line-height: 1.45;
+      color: var(--text-soft);
+    }
+    .layer-legend-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .layer-legend-bar {
+      height: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 4px;
+    }
+    .layer-legend-ticks {
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 9.5px;
+      font-family: var(--font-mono);
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .layer-legend-swatches {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 5px;
+    }
+    .layer-swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      color: var(--text);
+    }
+    .layer-swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .layer-legend-desc {
+      font-size: 10.5px;
+      color: var(--text-soft);
+      line-height: 1.42;
+    }
+    .layer-metric-hero {
+      margin: 6px 0 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      box-shadow: var(--hairline-top);
+    }
+    .layer-metric-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+    }
+    .layer-metric-val {
+      font-family: var(--font-mono);
+      font-size: 23px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 3px 0 2px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .layer-metric-badge {
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+      border: 1px solid var(--accent-border);
+    }
+    .layer-metric-badge.warn {
+      background: rgba(229, 169, 59, 0.16);
+      color: var(--warn-bright);
+      border-color: rgba(229, 169, 59, 0.4);
+    }
+    .layer-metric-badge.cold {
+      background: rgba(88, 166, 216, 0.16);
+      color: var(--hydro-bright);
+      border-color: rgba(88, 166, 216, 0.42);
+    }
+    .layer-metric-badge.danger {
+      background: rgba(223, 83, 75, 0.16);
+      color: var(--danger-bright);
+      border-color: rgba(223, 83, 75, 0.4);
+    }
+    /* Private setal action box (Boletáculo® Privado) */
+    .private-setal-box {
+      margin: 8px 0 10px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(46, 163, 116, 0.09);
+      border: 1px solid rgba(46, 163, 116, 0.30);
+    }
+    .private-setal-btn {
+      width: 100%;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-bright);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .private-setal-btn:hover {
+      background: rgba(46, 163, 116, 0.28);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+    }
+    .private-setal-note {
+      margin-top: 6px;
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+    .private-setal-note a {
+      color: var(--accent-bright);
+      text-decoration: none;
+    }
+    .private-setal-note a:hover {
+      text-decoration: underline;
+    }
+    /* Unified regulated coto card + Recolector+ CTA */
+    .legal-unified-card {
+      margin-top: 9px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: rgba(229, 169, 59, 0.10);
+      border: 1px solid rgba(229, 169, 59, 0.38);
+      font-size: 11.5px;
+      line-height: 1.46;
+      color: var(--text-soft);
+    }
+    .legal-unified-card.verified {
+      background: rgba(46, 163, 116, 0.11);
+      border-color: rgba(46, 163, 116, 0.42);
+    }
+    .legal-unified-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warn-bright);
+      margin-bottom: 4px;
+    }
+    .legal-unified-card.verified .legal-unified-title {
+      color: var(--accent-bright);
+    }
+    .legal-rec-cta {
+      width: 100%;
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--accent-border);
+      background: rgba(46, 163, 116, 0.18);
+      color: var(--accent-bright);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .legal-rec-cta:hover {
+      background: rgba(46, 163, 116, 0.32);
+      color: #ffffff;
+    }
+    .legal-sub-link {
+      display: inline-block;
+      margin-top: 7px;
+      font-size: 11px;
+      color: var(--text-soft);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .legal-sub-link:hover {
+      color: var(--text);
+    }
+    .audit-kg-input {
+      width: 68px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface-inset);
+      color: var(--text);
+      font-size: 11px;
+      font-family: var(--font-mono);
+    }
     /* Floating bottom-right GPS locate button (Google Maps style above zoom controls) */
     .map-gps-btn {
       position: absolute;
@@ -3617,6 +3828,7 @@
         <option value="sun_instant">Sombras Orográficas en Vivo (Hora Solar)</option>
         <option value="legal">Zonificación Legal (Parque Nac. / Cotos)</option>
       </select>
+      <div class="layer-legend-card" id="activeLayerLegend" aria-live="polite"></div>
 
       <label for="opacity">Opacidad análisis: <span id="opVal" style="font-family:var(--font-mono);color:var(--text)">100%</span></label>
       <input type="range" id="opacity" min="0.0" max="1.0" step="0.05" value="1.0" />
@@ -3784,14 +3996,23 @@
           Climatología inferida automáticamente de históricos AEMET (2010–2026) según el mes de cada hallazgo.
         </div>
 
+        <div class="pin-weight-row" style="margin-top:8px">
+          <label for="auditWeightKg">Peso recogido por defecto (opcional)</label>
+          <input id="auditWeightKg" type="number" min="0.1" max="50" step="0.1" placeholder="ej. 1.2" />
+          <span>kg</span>
+        </div>
+
         <div class="pin-actions" style="margin-top:10px">
           <button class="pin-btn-ok" id="toggleAuditBtn" type="button">Seleccionar setales pasados</button>
           <button class="pin-btn-no" id="importFindingsAuditBtn" type="button" title="Cargar tus chinchetas guardadas">Usar chinchetas</button>
         </div>
         <div id="auditPointsList" style="font-size:11.5px;color:#94a3b8;margin-top:8px">Sin puntos seleccionados aún.</div>
-        <div class="pin-actions" style="margin-top:10px">
-          <button class="audit-pdf-btn" id="generateAuditPdfBtn" type="button" disabled>Generar informe PDF</button>
-          <button class="pin-btn-no" id="clearAuditBtn" type="button" style="flex:1">Limpiar</button>
+        <div class="pin-actions" style="margin-top:8px">
+          <button class="pin-btn-ok" id="saveAuditFindingsBtn" type="button" disabled title="Guardar estos hallazgos y su peso en tu diario y Boletáculo® Privado">Registrar hallazgos</button>
+          <button class="pin-btn-no" id="clearAuditBtn" type="button" style="flex:0.7">Limpiar</button>
+        </div>
+        <div class="pin-actions" style="margin-top:6px">
+          <button class="audit-pdf-btn" id="generateAuditPdfBtn" type="button" disabled style="flex:1">Generar informe PDF</button>
         </div>
         <div style="margin-top:8px">
           <a class="help-link" href="/tutoriales#tutorial-informe" style="display:inline-block">¿Primera vez? Ver tutorial paso a paso &rarr;</a>
@@ -4139,6 +4360,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=61"></script>
+  <script src="/static/app.js?v=62"></script>
 </body>
 </html>

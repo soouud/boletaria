@@ -15,6 +15,7 @@ from scipy.ndimage import (
     distance_transform_edt,
     gaussian_filter,
     label as nd_label,
+    maximum_filter,
 )
 
 from ..config import DATA_DIR, PilotConfig, ZoneConfig, load_pilot_config, load_species_profiles, load_zones_config
@@ -146,11 +147,11 @@ def _colorize_lut(norm: np.ndarray, stops: List[Tuple[float, Tuple[int, int, int
 
 _SUITABILITY_STOPS = [
     (0.00, (0, 0, 0, 0)),
-    (0.12, (56, 72, 92, 55)),
-    (0.32, (217, 155, 38, 145)),
-    (0.55, (234, 88, 12, 185)),
-    (0.75, (16, 185, 129, 210)),
-    (1.00, (5, 245, 175, 235)),
+    (0.005, (140, 114, 58, 82)),
+    (0.15, (217, 155, 38, 150)),
+    (0.40, (234, 88, 12, 188)),
+    (0.70, (16, 185, 129, 215)),
+    (1.00, (5, 245, 175, 238)),
 ]
 
 _MOISTURE_STOPS = [
@@ -1516,6 +1517,10 @@ class BoletusEngine:
         if layer == "suitability":
             lz_grid = np.rint(self.static["legal_zone"])
             src = np.where(lz_grid == 0, 0.0, res["final_suitability"])
+            # Preserve narrow >0% productive patches at distant zoom levels (avoid bilinear undersampling loss)
+            if z <= 10:
+                pool_sz = 3 if z == 10 else (5 if z == 9 else 7)
+                src = np.where(lz_grid == 0, 0.0, maximum_filter(src, size=pool_sz))
             vals = sample_bilinear(src, row_g, col_g, fill=np.nan)
             rgba = _colorize_lut(np.nan_to_num(vals, nan=0.0), _SUITABILITY_STOPS)
             # Hard-zero exact prohibited pixels so zero probability color ever bleeds into forbidden zones
@@ -1527,6 +1532,9 @@ class BoletusEngine:
         elif layer == "static_habitat":
             lz_grid = np.rint(self.static["legal_zone"])
             src = np.where(lz_grid == 0, 0.0, res["static_habitat"])
+            if z <= 10:
+                pool_sz = 3 if z == 10 else (5 if z == 9 else 7)
+                src = np.where(lz_grid == 0, 0.0, maximum_filter(src, size=pool_sz))
             vals = sample_bilinear(src, row_g, col_g, fill=np.nan)
             rgba = _colorize_lut(np.nan_to_num(vals, nan=0.0), _SUITABILITY_STOPS)
             r_idx = np.clip(np.rint(row_g).astype(np.int64), 0, self.grid.height - 1)

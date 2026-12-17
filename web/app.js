@@ -261,7 +261,7 @@ const map = new maplibregl.Map({
         tileSize: 256,
         encoding: "mapbox",
         bounds: STUDY_BOUNDS,
-        minzoom: 8,
+        minzoom: 6,
         maxzoom: 13,
       },
       "esri-sat": {
@@ -328,7 +328,7 @@ const map = new maplibregl.Map({
         tiles: [buildLayerTileUrl(getState())],
         tileSize: 256,
         bounds: STUDY_BOUNDS,
-        minzoom: 8,
+        minzoom: 5,
         maxzoom: 13,
       },
       "study-zones": {
@@ -1092,10 +1092,203 @@ async function logFindingAt(lon, lat, found) {
   }
 }
 
+async function savePrivateSetalAt(lon, lat) {
+  const st = getState();
+  try {
+    const resp = await fetch("/api/findings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        species: st.species,
+        zone: st.zone,
+        lon,
+        lat,
+        date: st.date,
+        found: true,
+        notes: "Setal guardado en Boletáculo Privado",
+      }),
+    });
+    if (!resp.ok) {
+      showNotice(`No se pudo guardar el setal (HTTP ${resp.status}).`);
+      return;
+    }
+    await refreshFindings();
+    refreshOverlay();
+    refreshAccountState();
+    showNotice("Setal guardado en tu Boletáculo® Privado (0 bytes GPS compartidos).", true);
+  } catch (_) {
+    showNotice("No se pudo conectar con el servidor para guardar el setal.");
+  }
+}
+
+const LAYER_METADATA = {
+  suitability: {
+    title: "Idoneidad Boletus (Dinámica)",
+    gradient: "linear-gradient(90deg, #8c723a 0%, #d99b26 18%, #ea580c 45%, #10b981 74%, #05f5af 100%)",
+    ticks: ["0% Nula", "35% Media", "70% Óptima", "100%"],
+    explain: "Combina hábitat del bosque y clima reciente. Sin color indica 0% o zona prohibida; ocre/naranja es potencial bajo-medio y verde es brotación óptima.",
+  },
+  static_habitat: {
+    title: "Hábitat Estático",
+    gradient: "linear-gradient(90deg, #8c723a 0%, #d99b26 18%, #ea580c 45%, #10b981 74%, #05f5af 100%)",
+    ticks: ["0% Nulo", "35% Medio", "70% Óptimo", "100%"],
+    explain: "Calidad fija del terreno (árbol huésped, altitud, suelo, pendiente y TWI) sin contar la lluvia reciente. Verde marca los rodales estructuralmente ideales.",
+  },
+  soil_moisture: {
+    title: "Humedad del Suelo (m³/m³)",
+    gradient: "linear-gradient(90deg, #b45309 0%, #eab308 35%, #22c55e 60%, #0ea5e9 82%, #2563eb 100%)",
+    ticks: ["0,10 Seco", "0,21 Mod.", "0,29 Ópt.", "0,42+ Sat."],
+    explain: "Marrón y amarillo indican suelo seco; verde marca humedad equilibrada ideal para el micelio; azul claro y azul intenso señalan suelos muy húmedos o saturados.",
+  },
+  twi: {
+    title: "Índice Topográfico de Humedad (TWI)",
+    gradient: "linear-gradient(90deg, #b45309 0%, #eab308 35%, #22c55e 60%, #0ea5e9 82%, #2563eb 100%)",
+    ticks: ["4 Cresta", "7 Ladera", "9 Vaguada", "11,5+ Hoya"],
+    explain: "Mide dónde acumula agua el relieve por gravedad: marrón en crestas que drenan rápido, verde en laderas frescas y azul en vaguadas y barrancos húmedos.",
+  },
+  soil_temp: {
+    title: "Temperatura del Suelo (°C)",
+    gradient: "linear-gradient(90deg, #3b82f6 0%, #10b981 35%, #f59e0b 65%, #dc2626 100%)",
+    ticks: ["≤2 °C Frío", "10 °C Ópt.", "16 °C Templ.", "≥24 °C Cál."],
+    explain: "Azul muestra suelo frío o helado (<5 °C detiene el micelio); verde indica rango óptimo para fructificación; ámbar y rojo señalan calentamiento excesivo.",
+  },
+  solar: {
+    title: "Radiación Solar Diaria (kWh/m²)",
+    gradient: "linear-gradient(90deg, #0f172a 0%, #475569 40%, #facc15 70%, #f97316 100%)",
+    ticks: ["1,5 Umbría", "3,7 Semis.", "5,4 Sol", "7,0+ Solana"],
+    explain: "Azules y grises oscuros indican umbrías que conservan mejor la humedad; amarillo y naranja señalan solanas expuestas con mayor evaporación.",
+  },
+  sun_instant: {
+    title: "Sombras Orográficas en Vivo",
+    gradient: "linear-gradient(90deg, #0f172a 0%, #1e293b 45%, #fde047 58%, #fef08a 100%)",
+    ticks: ["Sombra", "Penumbra", "Sol directo"],
+    explain: "Azul muy oscuro marca laderas en sombra proyectada por el relieve a la hora solar elegida; amarillo señala laderas iluminadas por sol directo.",
+  },
+  legal: {
+    title: "Zonificación Legal",
+    swatches: [
+      { color: "#22c55e", label: "Verde: Zona libre (normativa general de montes)" },
+      { color: "#f59e0b", label: "Ámbar: Coto micológico regulado (permiso requerido)" },
+      { color: "#ef4444", label: "Rojo: Prohibido (Parque Nacional / Reserva)" },
+    ],
+    explain: "Perímetros legales del terreno: consulta Recolector+ para verificar cupos y trámites de cada coto.",
+  },
+};
+
+function buildLayerLegendHtml(layerId, opts = {}) {
+  const meta = LAYER_METADATA[layerId] || LAYER_METADATA.suitability;
+  const showTitle = opts.showTitle !== false;
+  const titleHtml = showTitle ? `<div class="layer-legend-title">Leyenda · ${meta.title}</div>` : "";
+  if (meta.swatches) {
+    const swHtml = meta.swatches
+      .map((sw) => `<div class="layer-swatch-row"><span class="layer-swatch-dot" style="background:${sw.color}"></span><span>${sw.label}</span></div>`)
+      .join("");
+    return `${titleHtml}<div class="layer-legend-swatches">${swHtml}</div><div class="layer-legend-desc">${meta.explain}</div>`;
+  }
+  const ticksHtml = (meta.ticks || []).map((t) => `<span>${t}</span>`).join("");
+  return `
+    ${titleHtml}
+    <div class="layer-legend-bar" style="background:${meta.gradient}"></div>
+    <div class="layer-legend-ticks">${ticksHtml}</div>
+    <div class="layer-legend-desc">${meta.explain}</div>
+  `;
+}
+
+function renderActiveLayerLegend(layerId) {
+  const el = document.getElementById("activeLayerLegend");
+  if (!el) return;
+  el.innerHTML = buildLayerLegendHtml(layerId || (document.getElementById("overlayLayer")?.value || "suitability"));
+}
+
+function buildThematicLayerHeroHtml(layerId, d, st, isProhibitedZone) {
+  let kicker = (LAYER_METADATA[layerId] && LAYER_METADATA[layerId].title) || "Capa temática";
+  let valueHtml = "--";
+  let badgeHtml = "";
+  let extraLine = "";
+
+  if (layerId === "static_habitat") {
+    kicker = "Hábitat Estático del punto";
+    if (isProhibitedZone) {
+      valueHtml = `<span class="prohibited-score-pixel"><span class="prohibited-pixel-noise" aria-hidden="true">••%</span></span>`;
+      badgeHtml = `<span class="layer-metric-badge danger">Prohibido</span>`;
+    } else {
+      const h = Number(d.scores.static_habitat_pct) || 0;
+      valueHtml = `${h}%`;
+      const cls = h >= 70 ? "" : h >= 35 ? "warn" : "danger";
+      badgeHtml = `<span class="layer-metric-badge ${cls}">${h >= 70 ? "Hábitat óptimo" : h >= 35 ? "Hábitat medio" : "Hábitat bajo"}</span>`;
+      extraLine = `Huésped: <strong>${d.ecology.host_label}</strong> · Altitud: <strong>${Math.round(d.terrain.elevation_m)} m</strong> · pH <strong>${d.ecology.soil_ph}</strong>`;
+    }
+  } else if (layerId === "soil_moisture") {
+    const sm = Number(d.microclimate.soil_moisture_m3m3);
+    valueHtml = `${sm.toFixed(3)} m³/m³`;
+    let cls = "";
+    let lbl = "Humedad óptima";
+    if (sm < 0.16) { cls = "danger"; lbl = "Suelo muy seco"; }
+    else if (sm < 0.23) { cls = "warn"; lbl = "Seco / moderado"; }
+    else if (sm > 0.36) { cls = "cold"; lbl = "Muy húmedo / saturado"; }
+    badgeHtml = `<span class="layer-metric-badge ${cls}">${lbl}</span>`;
+    extraLine = `Lluvia 25d (API): <strong>${d.microclimate.api_mm} mm</strong> · TWI topográfico: <strong>${d.terrain.twi}</strong>`;
+  } else if (layerId === "twi") {
+    const twi = Number(d.terrain.twi);
+    valueHtml = `TWI ${twi.toFixed(2)}`;
+    let cls = "";
+    let lbl = "Vaguada húmeda";
+    if (twi < 6.0) { cls = "warn"; lbl = "Cresta / drenaje rápido"; }
+    else if (twi < 7.8) { cls = "warn"; lbl = "Ladera intermedia"; }
+    else if (twi >= 9.8) { cls = "cold"; lbl = "Acumulación alta"; }
+    badgeHtml = `<span class="layer-metric-badge ${cls}">${lbl}</span>`;
+    extraLine = `Pendiente: <strong>${d.terrain.slope_deg}°</strong> · Altitud: <strong>${Math.round(d.terrain.elevation_m)} m</strong> · Orientación: <strong>${d.terrain.aspect_deg}°</strong>`;
+  } else if (layerId === "soil_temp") {
+    const tc = Number(d.microclimate.soil_temp_c);
+    valueHtml = `${tc.toFixed(1)} °C`;
+    let cls = "";
+    let lbl = "Rango térmico óptimo";
+    if (tc < 5.0) { cls = "cold"; lbl = "Frío / riesgo helada"; }
+    else if (tc < 8.0) { cls = "cold"; lbl = "Fresco"; }
+    else if (tc > 21.0) { cls = "danger"; lbl = "Calor excesivo"; }
+    else if (tc > 17.5) { cls = "warn"; lbl = "Templado-cálido"; }
+    badgeHtml = `<span class="layer-metric-badge ${cls}">${lbl}</span>`;
+    extraLine = `Altitud: <strong>${Math.round(d.terrain.elevation_m)} m</strong> · Viento sotobosque: <strong>${d.microclimate.effective_wind_kmh} km/h</strong>`;
+  } else if (layerId === "solar") {
+    const sol = Number(d.terrain.solar_daily_kwh);
+    valueHtml = `${sol.toFixed(2)} kWh/m²`;
+    let cls = "";
+    let lbl = "Semisombra fresca";
+    if (sol < 2.8) { cls = "cold"; lbl = "Umbría protegida"; }
+    else if (sol > 5.0) { cls = "warn"; lbl = "Solana alta"; }
+    badgeHtml = `<span class="layer-metric-badge ${cls}">${lbl}</span>`;
+    extraLine = `Orientación: <strong>${d.terrain.aspect_deg}°</strong> · Pendiente: <strong>${d.terrain.slope_deg}°</strong> · Cobertura copas: <strong>${d.ecology.fcc_pct}%</strong>`;
+  } else if (layerId === "sun_instant") {
+    const pct = Math.round((Number(d.terrain.instant_sun_illum) || 0) * 100);
+    valueHtml = `${pct}% luz`;
+    const inSun = pct > 45;
+    badgeHtml = `<span class="layer-metric-badge ${inSun ? "warn" : "cold"}">${inSun ? "Sol directo" : "Sombra orográfica"} (${st.hour}h)</span>`;
+    extraLine = `Elevación solar: <strong>${d.terrain.sun_elev_deg}°</strong> · Orientación: <strong>${d.terrain.aspect_deg}°</strong>`;
+  } else if (layerId === "legal") {
+    const lLbl = d.legal.zone_id === 0 ? "Prohibido" : d.legal.zone_id === 1 ? "Coto regulado" : "Zona libre";
+    const cls = d.legal.zone_id === 0 ? "danger" : d.legal.zone_id === 1 ? "warn" : "";
+    valueHtml = lLbl;
+    badgeHtml = `<span class="layer-metric-badge ${cls}">${d.legal.municipality || d.zone_name || "Madrid"}</span>`;
+    extraLine = `Usa la tarjeta inferior o consulta Recolector+ para verificar normativa y permisos.`;
+  }
+
+  return `
+    <div class="layer-metric-hero">
+      <div class="layer-metric-kicker">${kicker}</div>
+      <div class="layer-metric-val">${valueHtml} ${badgeHtml}</div>
+      ${extraLine ? `<div style="font-size:11.5px;color:var(--text-soft);margin-top:4px;line-height:1.45">${extraLine}</div>` : ""}
+    </div>
+    <div class="layer-legend-card" style="margin-top:0;margin-bottom:8px">
+      ${buildLayerLegendHtml(layerId, { showTitle: false })}
+    </div>
+  `;
+}
+
 function refreshOverlay(opts = {}) {
   const fromForecastSlider = Boolean(opts.fromForecastSlider);
   overlayRev += 1;
   const st = getState();
+  renderActiveLayerLegend(st.layer);
   updateSpeciesCard();
   const src = map.getSource("boletus-overlay");
   if (src) {
@@ -1619,33 +1812,67 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
 }
 
   const matchedPermit = isUserSignedIn ? findMatchingActivePermit(d.legal, st.date, d.zone_id || st.zone) : null;
-  let permitHtml = "";
-  if (matchedPermit) {
-    const quotaTxt = matchedPermit.daily_quota_kg ? `${matchedPermit.daily_quota_kg} kg/día` : "5 kg/día";
-    const validTxt = (matchedPermit.valid_from || matchedPermit.valid_to)
-      ? `${matchedPermit.valid_from || "—"} a ${matchedPermit.valid_to || "—"}`
-      : "Vigente";
-    const docLinkHtml = matchedPermit.has_document && matchedPermit.document_url
-      ? ` <a class="permit-btn" href="${matchedPermit.document_url}" target="_blank" rel="noopener" style="margin-top:6px;background:rgba(59,130,246,0.18);border-color:rgba(96,165,250,0.45);color:#bfdbfe">Ver PDF adjunto &#8599;</a>`
-      : "";
-    permitHtml = `<div class="permit-card permit-verified">
-      <span class="permit-verified-badge">&#10003; Permiso activo verificado en tu cuenta</span><br/>
-      <strong>${matchedPermit.coto_name}</strong><br/>
-      <span>Cód. <code>${matchedPermit.code}</code> · Vigencia: ${validTxt} · Cupo: ${quotaTxt}</span><br/>
-      <a class="permit-btn" href="/cuenta#permisos" style="background:rgba(16,185,129,0.20);border-color:rgba(16,185,129,0.55);color:#6ee7b7">Ver permiso y código QR en mi cuenta</a>${docLinkHtml}
-    </div>`;
-  } else if (d.legal.permit_url) {
+  const isProhibitedZone = d.legal.zone_id === 0;
+  const isRegulatedCoto = d.legal.zone_id === 1;
+  const cotoDisplayName = d.legal.municipality
+    ? `Coto de ${d.legal.municipality}`
+    : (d.legal.label || "Coto Micológico Municipal");
+
+  let legalSectionHtml = "";
+  if (isProhibitedZone) {
+    const contactParams = new URLSearchParams({
+      motivo: "coto_prohibido",
+      zona: String(d.zone_name || st.zone || ""),
+      zona_id: String(d.zone_id || st.zone || ""),
+      coto: String(d.legal.municipality || d.legal.label || "Zona protegida"),
+      lat: String(d.lat),
+      lon: String(d.lon),
+      especie: String(d.species_name || st.species || ""),
+      fecha: String(st.date || ""),
+      legal: String(d.legal.label || ""),
+    });
+    legalSectionHtml = `
+      <div class="badge ${legalClass}">${d.legal.label}</div>
+      <div class="prohibited-report-card">
+        <strong>Zona marcada como prohibida</strong>
+        <div style="margin-top:3px">El porcentaje y la gráfica de previsión permanecen ocultos porque la recolección está prohibida aquí. ¿Crees que este límite o coto está mal catalogado?</div>
+        <a class="prohibited-report-link" href="/contacto?${contactParams.toString()}" target="_blank" rel="noopener">Notificar error / Contáctanos &rarr;</a>
+      </div>
+    `;
+  } else if (isRegulatedCoto) {
     const attachQs = new URLSearchParams({
       adjuntar: "1",
       coto: String(d.legal.municipality || d.legal.label || "Coto micológico"),
       municipio: String(d.legal.municipality || ""),
     });
-    permitHtml = `<div class="permit-card">
-      <strong>${d.legal.municipality || "Coto micológico"}</strong><br/>
-      <span>${d.legal.permit_note || ""}</span><br/>
-      <a class="permit-btn" href="${d.legal.permit_url}" target="_blank" rel="noopener">${d.legal.permit_label || "Adquirir / consultar permiso"}</a>
-      <a class="permit-btn" href="/cuenta?${attachQs.toString()}#permisos" style="margin-top:6px;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:#a7f3d0">Ya tengo licencia · Adjuntar documento</a>
-    </div>`;
+    if (matchedPermit) {
+      const quotaTxt = matchedPermit.daily_quota_kg ? `${matchedPermit.daily_quota_kg} kg/día` : "5 kg/día";
+      const validTxt = (matchedPermit.valid_from || matchedPermit.valid_to)
+        ? `${matchedPermit.valid_from || "—"} a ${matchedPermit.valid_to || "—"}`
+        : "Vigente";
+      const docLinkHtml = matchedPermit.has_document && matchedPermit.document_url
+        ? ` · <a class="legal-sub-link" href="${matchedPermit.document_url}" target="_blank" rel="noopener">Ver PDF adjunto &#8599;</a>`
+        : "";
+      legalSectionHtml = `
+        <div class="legal-unified-card verified">
+          <div class="legal-unified-title">Regulado — ${cotoDisplayName} · Permiso activo verificado</div>
+          <div><strong>${matchedPermit.coto_name}</strong> · Cód. <code>${matchedPermit.code}</code> · ${validTxt} · Cupo ${quotaTxt}</div>
+          <button type="button" class="legal-rec-cta" id="btnAskCotoRecolector">Consultar dudas del coto en Recolector+</button>
+          <div><a class="legal-sub-link" href="/cuenta#permisos">Ver permiso y código QR en mi cuenta</a>${docLinkHtml}</div>
+        </div>
+      `;
+    } else {
+      legalSectionHtml = `
+        <div class="legal-unified-card">
+          <div class="legal-unified-title">Regulado — ${cotoDisplayName}</div>
+          <div>Zona acotada con permiso municipal obligatorio. Para más información sobre cómo conseguir el pase, tarifas y cupos vigentes, consulta Recolector+.</div>
+          <button type="button" class="legal-rec-cta" id="btnAskCotoRecolector">Consultar información del coto en Recolector+</button>
+          <div><a class="legal-sub-link" href="/cuenta?${attachQs.toString()}#permisos">Ya tengo licencia · Adjuntar documento</a></div>
+        </div>
+      `;
+    }
+  } else {
+    legalSectionHtml = `<div class="badge ${legalClass}">${d.legal.label}</div>`;
   }
 
   const habTip = "Calidad estructural del bosque (árbol huésped, altitud, suelo, pendiente, TWI y cobertura). Es fija y no cambia con la meteorología diaria.";
@@ -1654,7 +1881,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   const boostVal = d.scores.findings_boost_pct || 0;
   const boostHtml =
     Math.abs(boostVal) >= 0.2
-      ? `<div class="boost-pill">Ajuste por tus hallazgos: ${boostVal > 0 ? "+" : ""}${boostVal}%</div>`
+      ? `<div class="boost-pill">Ajuste por tus setales privados: ${boostVal > 0 ? "+" : ""}${boostVal}%</div>`
       : "";
 
   const scoreSubtitle =
@@ -1703,29 +1930,9 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     </div>
   `;
 
-  const isProhibitedZone = d.legal.zone_id === 0;
   selectedPointProhibited = isProhibitedZone;
-  let prohibitedReportHtml = "";
-  if (isProhibitedZone) {
-    const contactParams = new URLSearchParams({
-      motivo: "coto_prohibido",
-      zona: String(d.zone_name || st.zone || ""),
-      zona_id: String(d.zone_id || st.zone || ""),
-      coto: String(d.legal.municipality || d.legal.label || "Zona protegida"),
-      lat: String(d.lat),
-      lon: String(d.lon),
-      especie: String(d.species_name || st.species || ""),
-      fecha: String(st.date || ""),
-      legal: String(d.legal.label || ""),
-    });
-    prohibitedReportHtml = `
-      <div class="prohibited-report-card">
-        <strong>Zona marcada como prohibida</strong>
-        <div style="margin-top:3px">El porcentaje y la gráfica de previsión permanecen ocultos porque la recolección está prohibida aquí. ¿Crees que este límite o coto está mal catalogado?</div>
-        <a class="prohibited-report-link" href="/contacto?${contactParams.toString()}" target="_blank" rel="noopener">Notificar error / Contáctanos &rarr;</a>
-      </div>
-    `;
-  }
+  const activeLayer = st.layer || "suitability";
+  const isSuitabilityLayer = activeLayer === "suitability";
 
   const mainScoreHtml = isProhibitedZone
     ? `<div class="prohibited-score-dim prohibited-score-wrap" aria-label="Porcentaje oculto en zona prohibida"><span class="prohibited-score-pixel" title="Oculto en zona prohibida"><span class="prohibited-pixel-noise" aria-hidden="true">••%</span></span> <span style="font-size:12px;font-weight:600;color:#fca5a5">prohibido recolectar</span></div>`
@@ -1738,39 +1945,47 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     ? `<span class="prohibited-inline-pixel" aria-label="Oculto">••%</span>`
     : `<strong>${d.scores.dynamic_fruiting_pct}%</strong>`;
 
+  const privateSetalHtml = isProhibitedZone
+    ? ""
+    : `
+      <div class="private-setal-box">
+        <button type="button" class="private-setal-btn" id="btnSavePrivateSetal">Guardar setal en Boletáculo&reg; Privado</button>
+        <div class="private-setal-note">Calibra tu capa personal sin compartir GPS (para registrar peso de recolección, usa la pestaña <strong>Informe</strong>). <a href="/ayuda/boletaculo-privado" target="_blank" rel="noopener">Cómo funciona</a></div>
+      </div>
+    `;
+
+  const primaryBlockHtml = isSuitabilityLayer
+    ? `
+      ${mainScoreHtml}
+      ${isProhibitedZone ? "" : boostHtml}
+      ${simpleRecHtml}
+      ${privateSetalHtml}
+      <div class="legend-bar studio-advanced-only" title="Escala de color del mapa de potencial de brotación"></div>
+      <div class="legend-labels studio-advanced-only" style="margin-bottom:8px">
+        <span>0% Nula</span>
+        <span>35% Media</span>
+        <span>70% Óptima</span>
+        <span>100%</span>
+      </div>
+      <div class="factor-row studio-advanced-only" style="margin-top:2px;font-size:12px;line-height:1.6">
+        <span class="factor-name">Hábitat estático<span class="info-tip" data-tip="${habTip}" aria-label="${habTip}">?</span>: ${staticHabScoreTxt}</span>
+        <br/>
+        <span class="factor-name">Fructificación dinámica<span class="info-tip" data-tip="${fruTip}" aria-label="${fruTip}">?</span>: ${dynamicFruScoreTxt}</span>
+      </div>
+      <div class="limit-box studio-advanced-only">
+        <strong>Factor limitante principal: ${limName}</strong>
+        <span>${limDesc}</span>
+      </div>
+    `
+    : `
+      ${buildThematicLayerHeroHtml(activeLayer, d, st, isProhibitedZone)}
+      ${privateSetalHtml}
+    `;
+
   body.innerHTML = `
     <div style="font-size:12px;color:#94a3b8">${d.species_name} · ${d.lat}, ${d.lon}</div>
-    ${mainScoreHtml}
-    ${isProhibitedZone ? "" : boostHtml}
-    ${simpleRecHtml}
-    <div class="pin-weight-row">
-      <label for="pinWeightKg">Peso recogido (opcional)</label>
-      <input id="pinWeightKg" type="number" min="0.1" max="50" step="0.1" placeholder="ej. 1.2" />
-      <span>kg</span>
-    </div>
-    <div class="pin-actions">
-      <button class="pin-btn-ok" id="btnLogFound">Registrar hallazgo aquí</button>
-      <button class="pin-btn-no" id="btnLogNone">Sin éxito</button>
-    </div>
-    <div class="legend-bar studio-advanced-only" title="Escala de color del mapa de potencial de brotación"></div>
-    <div class="legend-labels studio-advanced-only" style="margin-bottom:8px">
-      <span>0% Nula</span>
-      <span>35% Media</span>
-      <span>70% Óptima</span>
-      <span>100%</span>
-    </div>
-    <div class="factor-row studio-advanced-only" style="margin-top:2px;font-size:12px;line-height:1.6">
-      <span class="factor-name">Hábitat estático<span class="info-tip" data-tip="${habTip}" aria-label="${habTip}">?</span>: ${staticHabScoreTxt}</span>
-      <br/>
-      <span class="factor-name">Fructificación dinámica<span class="info-tip" data-tip="${fruTip}" aria-label="${fruTip}">?</span>: ${dynamicFruScoreTxt}</span>
-    </div>
-    <div class="limit-box studio-advanced-only">
-      <strong>Factor limitante principal: ${limName}</strong>
-      <span>${limDesc}</span>
-    </div>
-    <div class="badge ${legalClass}">${d.legal.label}</div>
-    ${prohibitedReportHtml}
-    ${permitHtml}
+    ${primaryBlockHtml}
+    ${legalSectionHtml}
 
     <details class="tech-details studio-advanced-only" data-tech="terrain" ${openTechSections.has("terrain") ? "open" : ""}>
       <summary>Relieve y Sol 3D</summary>
@@ -1798,7 +2013,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       </div>
     </details>
 
-    ${isProhibitedZone ? "" : `
+    ${(isProhibitedZone || !isSuitabilityLayer) ? "" : `
     <div class="section studio-advanced-only">
       <strong>Desglose de Factores</strong>
       <div class="factor-legend">
@@ -1822,10 +2037,18 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       else openTechSections.delete(key);
     });
   });
-  const btnFound = document.getElementById("btnLogFound");
-  if (btnFound) btnFound.onclick = () => logFindingAt(lon, lat, true);
-  const btnNone = document.getElementById("btnLogNone");
-  if (btnNone) btnNone.onclick = () => logFindingAt(lon, lat, false);
+  const btnSavePrivate = document.getElementById("btnSavePrivateSetal");
+  if (btnSavePrivate) btnSavePrivate.onclick = () => savePrivateSetalAt(lon, lat);
+  const btnAskCoto = document.getElementById("btnAskCotoRecolector");
+  if (btnAskCoto) {
+    btnAskCoto.onclick = () => {
+      const muniName = String(d.legal.municipality || "").trim();
+      const zoneLbl = String(d.zone_name || st.zone || "").trim();
+      const targetLbl = muniName ? `el coto regulado de ${muniName} (${zoneLbl})` : `el coto regulado de ${zoneLbl}`;
+      const promptMsg = `Necesito información sobre ${targetLbl}: cómo conseguir el permiso, tarifas, cupos vigentes y normativa aplicable.`;
+      sendRecolectorChat(promptMsg, "permits_rules");
+    };
+  }
   if (!opts.skipForecast) {
     refreshForecast();
   }
@@ -1961,12 +2184,16 @@ function syncSolarHourVisibility() {
   const el = document.getElementById(id);
   if (el) {
     el.addEventListener("change", () => {
-      if (id === "overlayLayer") syncSolarHourVisibility();
+      if (id === "overlayLayer") {
+        syncSolarHourVisibility();
+        renderActiveLayerLegend(el.value);
+      }
       refreshOverlay({ fromForecastSlider: false });
     });
   }
 });
 syncSolarHourVisibility();
+renderActiveLayerLegend();
 
 ["basemap", "showZones", "showCotos", "showContours", "showLandmarks", "showImproving", "showFindings", "focusZonesOnly"].forEach((id) => {
   const el = document.getElementById(id);
@@ -2370,11 +2597,13 @@ function renderAuditUI() {
   const bannerCntEl = document.getElementById("auditBannerCount");
   const listEl = document.getElementById("auditPointsList");
   const genBtn = document.getElementById("generateAuditPdfBtn");
+  const saveFindBtn = document.getElementById("saveAuditFindingsBtn");
   const bannerGenBtn = document.getElementById("bannerGenPdfBtn");
 
   if (cntEl) cntEl.textContent = String(auditPoints.length);
   if (bannerCntEl) bannerCntEl.textContent = String(auditPoints.length);
   if (genBtn) genBtn.disabled = auditPoints.length === 0;
+  if (saveFindBtn) saveFindBtn.disabled = auditPoints.length === 0;
   if (bannerGenBtn) bannerGenBtn.disabled = auditPoints.length === 0;
 
   while (auditMarkers.length) {
@@ -2386,7 +2615,8 @@ function renderAuditUI() {
     el.textContent = `P${idx + 1}`;
     const moName = AUDIT_MONTH_LABELS[(pt.month || 10) - 1] || "Octubre";
     const slName = (AUDIT_SLOT_CONFIG[pt.time_slot] || AUDIT_SLOT_CONFIG.mediodia).label;
-    el.title = `${pt.label} · ${moName} · ${slName} (${pt.lat.toFixed(4)}, ${pt.lon.toFixed(4)})`;
+    const kgTitle = pt.kg ? ` · ${pt.kg} kg` : "";
+    el.title = `${pt.label} · ${moName} · ${slName}${kgTitle} (${pt.lat.toFixed(4)}, ${pt.lon.toFixed(4)})`;
     el.addEventListener("click", (ev) => {
       ev.stopPropagation();
       map.flyTo({ center: [pt.lon, pt.lat], zoom: Math.max(map.getZoom(), 13.0), pitch: 0, bearing: 0, duration: 700 });
@@ -2412,6 +2642,7 @@ function renderAuditUI() {
     const slotOpts = Object.entries(AUDIT_SLOT_CONFIG)
       .map(([k, cfg]) => `<option value="${k}" ${pt.time_slot === k ? "selected" : ""}>${cfg.label}</option>`)
       .join("");
+    const kgValAttr = pt.kg != null && pt.kg !== "" ? String(pt.kg) : "";
     row.innerHTML = `
       <div class="audit-point-head">
         <button class="go-pin" type="button"><strong style="color:#fb923c">P${idx + 1}</strong> · ${pt.lat.toFixed(4)}, ${pt.lon.toFixed(4)}</button>
@@ -2420,6 +2651,7 @@ function renderAuditUI() {
       <div class="audit-point-meta">
         <select class="audit-row-month" aria-label="Mes del punto P${idx + 1}">${monthOpts}</select>
         <select class="audit-row-slot" aria-label="Franja horaria del punto P${idx + 1}">${slotOpts}</select>
+        <input type="number" class="audit-kg-input" min="0.1" max="50" step="0.1" placeholder="kg" value="${kgValAttr}" aria-label="Peso recogido en kg para P${idx + 1}" title="Peso recogido opcional (kg)" />
       </div>
     `;
     row.querySelector(".go-pin").onclick = () => {
@@ -2436,6 +2668,11 @@ function renderAuditUI() {
     row.querySelector(".audit-row-slot").addEventListener("change", (ev) => {
       pt.time_slot = AUDIT_SLOT_CONFIG[ev.target.value] ? ev.target.value : "mediodia";
       renderAuditUI();
+    });
+    row.querySelector(".audit-kg-input").addEventListener("change", (ev) => {
+      const raw = String(ev.target.value || "").trim().replace(",", ".");
+      const parsed = parseFloat(raw);
+      pt.kg = (raw && Number.isFinite(parsed) && parsed > 0 && parsed <= 50) ? Math.round(parsed * 100) / 100 : null;
     });
     listEl.appendChild(row);
   });
@@ -2455,7 +2692,7 @@ function setAuditMode(active) {
   map.getCanvas().style.cursor = auditMode ? "crosshair" : "";
 }
 
-function addAuditPoint(lon, lat, label = null, month = null, timeSlot = null) {
+function addAuditPoint(lon, lat, label = null, month = null, timeSlot = null, kg = null) {
   if (auditPoints.length >= 25) {
     showNotice("Máximo 25 setales por informe PDF.");
     return;
@@ -2467,6 +2704,16 @@ function addAuditPoint(lon, lat, label = null, month = null, timeSlot = null) {
     validateAuditFields({ focusFirst: true });
     return;
   }
+  let useKg = kg;
+  if (useKg === null || useKg === undefined) {
+    const defKgRaw = String(document.getElementById("auditWeightKg")?.value || "").trim().replace(",", ".");
+    const parsedDefKg = parseFloat(defKgRaw);
+    if (defKgRaw && Number.isFinite(parsedDefKg) && parsedDefKg > 0 && parsedDefKg <= 50) {
+      useKg = Math.round(parsedDefKg * 100) / 100;
+    } else {
+      useKg = null;
+    }
+  }
   const idx = auditPoints.length + 1;
   auditPoints.push({
     lon: parseFloat(lon.toFixed(5)),
@@ -2474,8 +2721,61 @@ function addAuditPoint(lon, lat, label = null, month = null, timeSlot = null) {
     label: label || `Setal P${idx}`,
     month: useMonth,
     time_slot: useSlot,
+    kg: useKg,
   });
   renderAuditUI();
+}
+
+async function saveAuditFindings() {
+  const check = validateAuditFields({ focusFirst: true });
+  if (!check.ok) return;
+  if (auditPoints.length === 0) {
+    showNotice("Selecciona al menos 1 setal en el mapa antes de registrar hallazgos.");
+    return;
+  }
+  const saveBtn = document.getElementById("saveAuditFindingsBtn");
+  const prevTxt = saveBtn ? saveBtn.textContent : "";
+  if (saveBtn) {
+    saveBtn.disabled = true;
+    saveBtn.textContent = "Guardando...";
+  }
+  const defs = getAuditDefaults();
+  const st = getState();
+  let savedCount = 0;
+  try {
+    for (const pt of auditPoints) {
+      const moStr = String(pt.month || defs.month || 10).padStart(2, "0");
+      const payload = {
+        species: defs.species || st.species,
+        zone: st.zone,
+        lon: pt.lon,
+        lat: pt.lat,
+        date: `2026-${moStr}-15`,
+        found: true,
+        notes: pt.label || "Registrado desde Informe",
+      };
+      if (pt.kg != null && Number.isFinite(Number(pt.kg)) && Number(pt.kg) > 0) {
+        payload.kg = Number(pt.kg);
+      }
+      const resp = await fetch("/api/findings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (resp.ok) savedCount += 1;
+    }
+    await refreshFindings();
+    refreshOverlay();
+    refreshAccountState();
+    showNotice(`Guardados ${savedCount} hallazgo(s) en tu diario y Boletáculo® Privado.`, true);
+  } catch (_) {
+    showNotice("No se pudieron guardar todos los hallazgos.");
+  } finally {
+    if (saveBtn) {
+      saveBtn.textContent = prevTxt || "Registrar hallazgos";
+      saveBtn.disabled = auditPoints.length === 0;
+    }
+  }
 }
 
 async function generateAuditPdf() {
@@ -2571,6 +2871,7 @@ document.getElementById("toggleAuditBtn")?.addEventListener("click", () => {
 });
 document.getElementById("bannerStopAuditBtn")?.addEventListener("click", () => setAuditMode(false));
 document.getElementById("generateAuditPdfBtn")?.addEventListener("click", generateAuditPdf);
+document.getElementById("saveAuditFindingsBtn")?.addEventListener("click", saveAuditFindings);
 document.getElementById("bannerGenPdfBtn")?.addEventListener("click", generateAuditPdf);
 document.getElementById("clearAuditBtn")?.addEventListener("click", () => {
   auditPoints.length = 0;

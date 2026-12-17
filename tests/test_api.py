@@ -301,6 +301,8 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"restaurante" not in r_neg.data.lower()
     assert b"50 consultas" in r_neg.data
     assert b"44,90" in r_neg.data
+    assert b"199" in r_neg.data
+    assert b"Actividades" in r_neg.data
     assert b"ilimitad" in r_neg.data.lower()
     assert b"<code>Recolector+</code>" not in r_neg.data
     assert b"Bolet\xc3\xa1culo&reg;" in r_neg.data
