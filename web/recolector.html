@@ -1567,15 +1567,15 @@
         const zones = Array.isArray(customZones) ? customZones : [];
         const grp = document.getElementById("rpCustomZonesGroup");
         if (grp) {
+          grp.label = "Mis zonas favoritas";
           grp.innerHTML = "";
           grp.hidden = zones.length === 0;
           zones.forEach((z) => {
             if (!z || !z.id) return;
-            ZONE_LABELS[z.id] = z.name || "Zona circular";
+            ZONE_LABELS[z.id] = z.name || "Zona favorita";
             const opt = document.createElement("option");
             opt.value = z.id;
-            const rKm = Number(z.radius_km || 1.5).toFixed(2).replace(/\.00$/, "");
-            opt.textContent = (z.name || "Zona circular") + " (r=" + rKm + " km)";
+            opt.textContent = z.name || "Zona favorita";
             grp.appendChild(opt);
           });
         }

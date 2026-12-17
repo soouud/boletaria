@@ -154,12 +154,32 @@ const initZoom = parseFloat(initUrlParams.get("zoom"));
 const initFocus = initUrlParams.get("focus") === "1";
 const hasInitCoords = Number.isFinite(initLon) && Number.isFinite(initLat);
 
+const BASE_ZONE_DROPDOWN_LABELS = {
+  guadarrama_lozoya: "Lozoya–Morcuera",
+  alto_guadarrama: "Alto Guadarrama",
+  sierra_rincon: "Sierra del Rincón",
+  sierra_oeste: "Sierra Oeste",
+};
+
+function updateZoneDropdownUi(zoneId) {
+  const cz = typeof getCustomZoneById === "function" ? getCustomZoneById(zoneId) : null;
+  const lbl = document.getElementById("zoneDropdownLabel");
+  if (lbl) {
+    lbl.textContent = (cz && cz.name) || BASE_ZONE_DROPDOWN_LABELS[zoneId] || zoneId || "Comarca";
+  }
+  const btn = document.getElementById("zoneDropdownBtn");
+  if (btn) {
+    btn.classList.toggle("is-fav-zone", Boolean(cz));
+  }
+  document.querySelectorAll("#zoneDropdownMenu .zone-dd-item").forEach((item) => {
+    item.classList.toggle("active", item.dataset.preset === zoneId);
+  });
+}
+
 if (initZone && CAMERA_PRESETS[initZone]) {
   const zEl = document.getElementById("zoneSelect");
   if (zEl) zEl.value = initZone;
-  document.querySelectorAll(".preset-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.preset === initZone);
-  });
+  updateZoneDropdownUi(initZone);
 }
 if (initScenario) {
   const scEl = document.getElementById("scenario");
@@ -208,8 +228,8 @@ function getState() {
     basemap: document.getElementById("basemap").value,
     opacity: parseFloat(document.getElementById("opacity").value),
     focusZonesOnly: document.getElementById("focusZonesOnly") ? document.getElementById("focusZonesOnly").checked : true,
-    showZones: document.getElementById("showZones").checked,
-    showCotos: document.getElementById("showCotos") ? document.getElementById("showCotos").checked : true,
+    showZones: document.getElementById("showZones") ? document.getElementById("showZones").checked : true,
+    showCotos: document.getElementById("showCotos") ? document.getElementById("showCotos").checked : false,
     showContours: document.getElementById("showContours") ? document.getElementById("showContours").checked : true,
     showLandmarks: document.getElementById("showLandmarks").checked,
     showImproving: document.getElementById("showImproving").checked,
@@ -607,8 +627,8 @@ const map = new maplibregl.Map({
         type: "fill",
         source: "custom-zones",
         paint: {
-          "fill-color": ["case", ["get", "active"], "#6EE7B7", "#2EA374"],
-          "fill-opacity": ["case", ["get", "active"], 0.14, 0.06],
+          "fill-color": "#ec4899",
+          "fill-opacity": 0.04,
         },
       },
       {
@@ -616,9 +636,9 @@ const map = new maplibregl.Map({
         type: "line",
         source: "custom-zones",
         paint: {
-          "line-color": ["case", ["get", "active"], "#6EE7B7", "#2EA374"],
-          "line-width": ["case", ["get", "active"], 2.8, 1.8],
-          "line-dasharray": [4, 3],
+          "line-color": "#ec4899",
+          "line-width": 2.8,
+          "line-dasharray": [4, 2],
         },
       },
       {
@@ -626,8 +646,8 @@ const map = new maplibregl.Map({
         type: "fill",
         source: "custom-zone-preview",
         paint: {
-          "fill-color": "#EEA488",
-          "fill-opacity": 0.16,
+          "fill-color": "#ec4899",
+          "fill-opacity": 0.22,
         },
       },
       {
@@ -635,7 +655,7 @@ const map = new maplibregl.Map({
         type: "line",
         source: "custom-zone-preview",
         paint: {
-          "line-color": "#EEA488",
+          "line-color": "#f472b6",
           "line-width": 2.6,
           "line-dasharray": [3, 2],
         },
@@ -927,19 +947,24 @@ function updateCustomZonesMapLayer() {
   const src = map.getSource("custom-zones");
   if (!src) return;
   const activeId = document.getElementById("zoneSelect")?.value || "";
-  const features = (customZonesList || []).map((cz) => ({
-    type: "Feature",
-    properties: {
-      id: cz.id,
-      name: cz.name,
-      radius_km: cz.radius_km,
-      active: String(cz.id) === String(activeId),
-    },
-    geometry: {
-      type: "Polygon",
-      coordinates: [buildGeodesicCircleRing(cz.center_lon, cz.center_lat, cz.radius_km, 72)],
-    },
-  }));
+  const activeCz = getCustomZoneById(activeId);
+  const features = activeCz
+    ? [
+        {
+          type: "Feature",
+          properties: {
+            id: activeCz.id,
+            name: activeCz.name,
+            radius_km: activeCz.radius_km,
+            active: true,
+          },
+          geometry: {
+            type: "Polygon",
+            coordinates: [buildGeodesicCircleRing(activeCz.center_lon, activeCz.center_lat, activeCz.radius_km, 72)],
+          },
+        },
+      ]
+    : [];
   src.setData({ type: "FeatureCollection", features });
 }
 
@@ -970,80 +995,60 @@ function updateZonePreviewMapLayer() {
 }
 
 function populateCustomZoneSelects(favZoneId) {
-  const specs = [
-    { selectId: "zoneSelect", groupId: "customZonesOptGroup" },
-    { selectId: "modalProfileZone", groupId: "modalCustomZonesOptGroup" },
-  ];
-  specs.forEach(({ selectId, groupId }) => {
-    const sel = document.getElementById(selectId);
-    const grp = document.getElementById(groupId);
-    if (!sel || !grp) return;
-    const prevVal = sel.value;
-    grp.innerHTML = "";
+  const modalSel = document.getElementById("modalProfileZone");
+  const modalGrp = document.getElementById("modalCustomZonesOptGroup");
+  if (modalSel && modalGrp) {
+    modalGrp.innerHTML = "";
     (customZonesList || []).forEach((cz) => {
       const opt = document.createElement("option");
       opt.value = cz.id;
-      opt.textContent = `${cz.name} (${cz.radius_km} km)`;
-      grp.appendChild(opt);
+      opt.textContent = cz.name || "Zona favorita";
+      modalGrp.appendChild(opt);
     });
-    grp.hidden = !(customZonesList && customZonesList.length > 0);
-    if (selectId === "modalProfileZone" && favZoneId) {
-      sel.value = favZoneId;
-    } else if (prevVal && Array.from(sel.options).some((o) => o.value === prevVal)) {
-      sel.value = prevVal;
+    modalGrp.hidden = !(customZonesList && customZonesList.length > 0);
+    if (favZoneId && Array.from(modalSel.options).some((o) => o.value === favZoneId)) {
+      modalSel.value = favZoneId;
     }
-  });
+  }
 }
 
 function renderCustomZonesUi() {
   const favZoneId = (accountState && accountState.user && accountState.user.favorite_zone) || "";
   populateCustomZoneSelects(favZoneId);
+  const activeId = document.getElementById("zoneSelect")?.value || "guadarrama_lozoya";
+  updateZoneDropdownUi(activeId);
   updateCustomZonesMapLayer();
 
-  const cntEl = document.getElementById("customZonesCount");
-  const listEl = document.getElementById("customZonesList");
-  if (cntEl) cntEl.textContent = String((customZonesList || []).length);
-  if (!listEl) return;
+  const favHeader = document.getElementById("zoneDropdownFavHeader");
+  const favListEl = document.getElementById("zoneDropdownFavList");
+  if (favHeader) favHeader.hidden = !(customZonesList && customZonesList.length > 0);
+  if (!favListEl) return;
 
-  if (!customZonesList || customZonesList.length === 0) {
-    listEl.innerHTML = "Aún no has guardado zonas circulares propias. Pulsa <strong>+ Nueva zona circular</strong> o crea una desde cualquier punto del Inspector.";
-    return;
-  }
-
-  listEl.innerHTML = "";
-  customZonesList.forEach((cz) => {
-    const isFav = String(cz.id) === String(favZoneId);
+  favListEl.innerHTML = "";
+  (customZonesList || []).forEach((cz) => {
     const row = document.createElement("div");
-    row.className = `custom-zone-row ${isFav ? "is-fav" : ""}`;
-    row.innerHTML = `
-      <div class="custom-zone-top">
-        <button type="button" class="custom-zone-go" title="Centrar Studio y estadísticas en ${cz.name}">${cz.name}</button>
-        <span style="font-family:var(--font-mono);font-size:10px;color:var(--text-soft)">${cz.radius_km} km</span>
-      </div>
-      <div class="custom-zone-meta">
-        <span>${Number(cz.center_lat).toFixed(3)}°N, ${Number(cz.center_lon).toFixed(3)}°E</span>
-        <div style="display:flex;gap:4px">
-          <button type="button" class="cz-mini-btn ${isFav ? "active" : ""}" data-fav-cz="${cz.id}" title="Usar como comarca favorita en calendario">${isFav ? "Favorita" : "Hacer fav."}</button>
-          <button type="button" class="cz-mini-btn del" data-del-cz="${cz.id}" title="Eliminar zona">&times;</button>
-        </div>
-      </div>
-    `;
-    row.querySelector(".custom-zone-go").addEventListener("click", () => flyToPreset(cz.id));
-    row.querySelector("[data-fav-cz]").addEventListener("click", async () => {
-      try {
-        const resp = await fetch("/api/account/profile", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ favorite_zone: cz.id }),
-        });
-        const data = await resp.json();
-        if (resp.ok) {
-          applyAccountState(data);
-          showNotice(`"${cz.name}" establecida como tu comarca favorita (calendario).`, true);
-        }
-      } catch (_) {}
+    row.className = "zone-dd-fav-row";
+    const pickBtn = document.createElement("button");
+    pickBtn.type = "button";
+    pickBtn.className = `zone-dd-item is-fav-zone${String(activeId) === String(cz.id) ? " active" : ""}`;
+    pickBtn.dataset.preset = cz.id;
+    pickBtn.textContent = cz.name || "Zona favorita";
+    pickBtn.title = `Ver contorno de "${cz.name}" en el mapa`;
+    pickBtn.addEventListener("click", () => {
+      const menu = document.getElementById("zoneDropdownMenu");
+      const trig = document.getElementById("zoneDropdownBtn");
+      if (menu) menu.hidden = true;
+      if (trig) trig.setAttribute("aria-expanded", "false");
+      flyToPreset(cz.id);
     });
-    row.querySelector("[data-del-cz]").addEventListener("click", async () => {
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "cz-mini-btn del";
+    delBtn.title = "Eliminar zona favorita";
+    delBtn.innerHTML = "&times;";
+    delBtn.addEventListener("click", async (ev) => {
+      ev.stopPropagation();
       try {
         const resp = await fetch(`/api/account/custom-zones/${encodeURIComponent(cz.id)}`, { method: "DELETE" });
         const data = await resp.json();
@@ -1057,7 +1062,10 @@ function renderCustomZonesUi() {
         }
       } catch (_) {}
     });
-    listEl.appendChild(row);
+
+    row.appendChild(pickBtn);
+    row.appendChild(delBtn);
+    favListEl.appendChild(row);
   });
 }
 
@@ -1089,8 +1097,14 @@ function setZoneCreatorCenter(lon, lat, opts = {}) {
 
 function openCustomZoneCreator(opts = {}) {
   const box = document.getElementById("customZoneCreatorBox");
+  const openBtn = document.getElementById("openZoneCreatorBtn");
+  const menu = document.getElementById("zoneDropdownMenu");
+  const trig = document.getElementById("zoneDropdownBtn");
+  if (menu) menu.hidden = true;
+  if (trig) trig.setAttribute("aria-expanded", "false");
   if (!box) return;
   box.classList.add("open");
+  if (openBtn) openBtn.classList.add("open");
   if (Number.isFinite(opts.lon) && Number.isFinite(opts.lat)) {
     setZoneCreatorCenter(opts.lon, opts.lat, { suggestedName: opts.suggestedName });
   } else if (selectedCoords && selectedCoords.length === 2) {
@@ -1108,7 +1122,9 @@ function openCustomZoneCreator(opts = {}) {
 
 function closeCustomZoneCreator() {
   const box = document.getElementById("customZoneCreatorBox");
+  const openBtn = document.getElementById("openZoneCreatorBtn");
   if (box) box.classList.remove("open");
+  if (openBtn) openBtn.classList.remove("open");
   zoneCreatorCenter = null;
   setZoneCreatorPickMode(false);
   updateZonePreviewMapLayer();
@@ -1157,10 +1173,7 @@ async function saveCustomZone() {
     applyAccountState(data);
     const created = data.custom_zone;
     if (created && created.id) {
-      flyToPreset(created.id);
-      const det = document.getElementById("customZonesDetails");
-      if (det) det.open = true;
-      showNotice(`Zona "${created.name}" (${created.radius_km} km) guardada${setFav ? " y fijada como favorita" : ""}.`, true);
+      showNotice(`"${created.name}" guardada en Mis zonas favoritas. Selecciónala en el desplegable para ver su contorno.`, true);
     }
   } catch (_) {
     showNotice("Error de conexión al guardar la zona favorita.");
@@ -1177,11 +1190,11 @@ function syncActiveZone(zoneId, opts = {}) {
   if (zoneSel && changed) {
     zoneSel.value = zoneId;
   }
-  const activePresetKey = cz ? cz.base_zone_id : zoneId;
-  document.querySelectorAll(".preset-btn").forEach((b) => {
-    b.classList.toggle("active", b.dataset.preset === activePresetKey);
-  });
+  updateZoneDropdownUi(zoneId);
   updateCustomZonesMapLayer();
+  if (changed && typeof syncRecolectorContextLabels === "function") {
+    syncRecolectorContextLabels();
+  }
   if (changed && opts.refreshSummary !== false) {
     refreshSummary();
   }
@@ -1189,7 +1202,7 @@ function syncActiveZone(zoneId, opts = {}) {
     refreshImprovingSectors();
   }
   if (changed && opts.showToast) {
-    const label = opts.zoneName || (cz ? cz.name : null) || (zoneSel && zoneSel.options[zoneSel.selectedIndex]?.text) || zoneId;
+    const label = opts.zoneName || (cz ? cz.name : null) || BASE_ZONE_DROPDOWN_LABELS[zoneId] || zoneId;
     showNotice(`Zona activa cambiada a ${label}`, true);
   }
   return changed;
@@ -1257,7 +1270,7 @@ function applyBasemapVisibility(st) {
     }
   });
   cotoMarkers.forEach((m) => {
-    m.getElement().style.display = st.showCotos ? "block" : "none";
+    m.getElement().style.display = "block";
   });
 
   const ctVis = st.showContours ? "visible" : "none";
@@ -2310,7 +2323,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     : `
       <div class="private-setal-box">
         <button type="button" class="private-setal-btn" id="btnSavePrivateSetal">Guardar setal en Boletáculo&reg; Privado</button>
-        <button type="button" class="zone-create-trigger" id="btnCreateZoneFromPoint" style="margin-top:6px;width:100%">Crear zona favorita circular desde aquí</button>
+        <button type="button" class="zone-create-trigger" id="btnCreateZoneFromPoint" style="margin-top:6px;width:100%">Crear zona favorita desde aquí</button>
         <div class="private-setal-note">Calibra tu capa personal sin compartir GPS (para registrar peso de recolección, usa la pestaña <strong>Informe</strong>). <a href="/ayuda/boletaculo-privado" target="_blank" rel="noopener">Cómo funciona</a></div>
       </div>
     `;
@@ -2320,7 +2333,6 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       ${mainScoreHtml}
       ${isProhibitedZone ? "" : boostHtml}
       ${simpleRecHtml}
-      ${privateSetalHtml}
       <div class="legend-bar studio-advanced-only" title="Escala de color del mapa de potencial de brotación"></div>
       <div class="legend-labels studio-advanced-only" style="margin-bottom:8px">
         <span>0% Nula</span>
@@ -2328,6 +2340,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
         <span>70% Óptima</span>
         <span>100%</span>
       </div>
+      ${privateSetalHtml}
       <div class="factor-row studio-advanced-only" style="margin-top:2px;font-size:12px;line-height:1.6">
         <span class="factor-name">Hábitat estático<span class="info-tip" data-tip="${habTip}" aria-label="${habTip}">?</span>: ${staticHabScoreTxt}</span>
         <br/>
@@ -2515,8 +2528,31 @@ map.on("zoom", () => {
   });
 });
 
-document.querySelectorAll(".preset-btn").forEach((btn) => {
-  btn.addEventListener("click", () => flyToPreset(btn.dataset.preset));
+const zoneDropdownBtnEl = document.getElementById("zoneDropdownBtn");
+const zoneDropdownMenuEl = document.getElementById("zoneDropdownMenu");
+if (zoneDropdownBtnEl && zoneDropdownMenuEl) {
+  zoneDropdownBtnEl.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const opening = zoneDropdownMenuEl.hidden;
+    zoneDropdownMenuEl.hidden = !opening;
+    zoneDropdownBtnEl.setAttribute("aria-expanded", opening ? "true" : "false");
+    if (opening) closeCustomZoneCreator();
+  });
+  document.addEventListener("click", (ev) => {
+    const wrap = document.getElementById("zoneDropdownWrap");
+    if (zoneDropdownMenuEl && !zoneDropdownMenuEl.hidden && wrap && !wrap.contains(ev.target)) {
+      zoneDropdownMenuEl.hidden = true;
+      zoneDropdownBtnEl.setAttribute("aria-expanded", "false");
+    }
+  });
+}
+
+document.querySelectorAll("#zoneDropdownMenu .zone-dd-item[data-preset]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    if (zoneDropdownMenuEl) zoneDropdownMenuEl.hidden = true;
+    if (zoneDropdownBtnEl) zoneDropdownBtnEl.setAttribute("aria-expanded", "false");
+    flyToPreset(btn.dataset.preset);
+  });
 });
 
 document.getElementById("fcOffset").addEventListener("input", (e) => {
@@ -2557,7 +2593,7 @@ document.getElementById("czRadiusSlider")?.addEventListener("input", (e) => {
 });
 document.getElementById("saveCustomZoneBtn")?.addEventListener("click", saveCustomZone);
 
-document.getElementById("zoneSelect").addEventListener("change", (e) => {
+document.getElementById("zoneSelect")?.addEventListener("change", (e) => {
   flyToPreset(e.target.value);
 });
 
@@ -3617,15 +3653,7 @@ function applyAccountState(data, opts = {}) {
         `;
         row.querySelector(".go-pin").addEventListener("click", () => {
           closeAccountModal();
-          if (zoneCreatorPickMode) {
-    setZoneCreatorCenter(e.lngLat.lng, e.lngLat.lat);
-    if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
-      mapShellEl.classList.remove("inspector-collapsed");
-    }
-    inspectCoords(e.lngLat.lng, e.lngLat.lat);
-    return;
-  }
-  if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
+          if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
             mapShellEl.classList.remove("inspector-collapsed");
           }
           map.flyTo({ center: [pin.lon, pin.lat], zoom: 13.5, pitch: is3D ? 60 : 0, duration: 950 });
@@ -3884,9 +3912,10 @@ function getRecolectorTargetContext() {
   const date = st.date || getTodayIso();
   const scenario = st.scenario;
   const live = st.live === "true";
+  const cz = typeof getCustomZoneById === "function" ? getCustomZoneById(zone) : null;
   return {
     zone,
-    zoneLabel: REC_ZONE_LABELS[zone] || zone,
+    zoneLabel: (cz && cz.name) || REC_ZONE_LABELS[zone] || zone,
     species,
     speciesName: (speciesCatalog[species] && speciesCatalog[species].scientific_name) || `Boletus ${species}`,
     date,
@@ -4053,27 +4082,10 @@ function bindRecSectorButtons(container) {
       }
       if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
       ev.preventDefault();
-      if (targetZone && CAMERA_PRESETS[targetZone]) {
-        const zEl = document.getElementById("zoneSelect");
-        if (zEl && zEl.value !== targetZone) {
-          zEl.value = targetZone;
-          document.querySelectorAll(".preset-btn").forEach((b) => {
-            b.classList.toggle("active", b.dataset.preset === targetZone);
-          });
-          if (typeof updateOverlay === "function") updateOverlay();
-          refreshSummary();
-          refreshImprovingSectors();
-        }
+      if (targetZone && (CAMERA_PRESETS[targetZone] || getCustomZoneById(targetZone))) {
+        syncActiveZone(targetZone, { refreshSummary: true, refreshImproving: true });
       }
-      if (zoneCreatorPickMode) {
-    setZoneCreatorCenter(e.lngLat.lng, e.lngLat.lat);
-    if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
-      mapShellEl.classList.remove("inspector-collapsed");
-    }
-    inspectCoords(e.lngLat.lng, e.lngLat.lat);
-    return;
-  }
-  if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
+      if (mapShellEl && mapShellEl.classList.contains("inspector-collapsed")) {
         mapShellEl.classList.remove("inspector-collapsed");
       }
       if (window.innerWidth <= 768) {

@@ -420,10 +420,23 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=66" in body_s
+        assert b"app.js?v=67" in body_s
         assert b"customZoneCreatorBox" in body_s
-        assert b"customZonesOptGroup" in body_s
+        assert b"zoneDropdownBtn" in body_s
+        assert b"zoneDropdownFavList" in body_s
+        assert b"zone-fav-create-btn" in body_s
+        assert b"studio-sidebar-badge" not in body_s
+        assert b"4 comarcas \xc2\xb7 Capa privada" not in body_s
+        assert b"Ortofoto IGN PNOA (" not in body_s
+        assert b'id="showZones"' not in body_s
+        assert b'id="showCotos" checked' not in body_s
+        assert b"summaryShortNote" in body_s
         assert b"cuentaCustomZonesList" in body_c
+        assert b"calCategory" in body_c
+        assert b"calUpdateNotice" in body_c
+        assert b"Boletaria Studio Beta v0 &middot; Powered by" not in body_c
+        assert b"Comarca favorita" not in body_c
+        assert b"Especie favorita" not in body_c
         assert b"activeLayerLegend" not in body_s
         assert b"sunSkyOverlay" not in body_s
         assert b"splashSketchHand" in body_s

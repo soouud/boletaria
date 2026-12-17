@@ -515,10 +515,30 @@
     .signin-note a { color: var(--accent); font-weight: 600; cursor: pointer; }
     .cuenta-select-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
+    @media (max-width: 720px) {
+      .cuenta-select-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .cal-update-notice {
+      margin: 0 0 16px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: rgba(59, 91, 70, 0.10);
+      border: 1px solid rgba(59, 91, 70, 0.30);
+      color: var(--moss);
+      font-size: 13px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .cal-update-notice[hidden] { display: none; }
     /* Calendar */
     .cal-layout {
       display: grid;
@@ -1239,11 +1259,6 @@
   </header>
 
   <div class="account-wrap">
-    <div class="version-pill">
-      <span class="version-dot" aria-hidden="true"></span>
-      <span>Boletaria Studio Beta v0 &middot; Powered by Boletáculo v0.4</span>
-    </div>
-
     <section class="profile-hero-card" aria-label="Resumen de tu cuenta">
       <img id="heroAvatarImg" class="profile-avatar-xl" src="/static/images/avatars/avatar_01_explorador.png" alt="Avatar de usuario Boletaria" />
       <div class="profile-hero-meta">
@@ -1290,7 +1305,7 @@
                 <input id="cuentaAuthEmail" type="email" required placeholder="tu.correo@gmail.com" autocomplete="email" />
               </div>
               <div class="form-field" id="cuentaZoneWrap" style="display:none">
-                <label for="cuentaAuthZone">Comarca favorita</label>
+                <label for="cuentaAuthZone">Zona</label>
                 <select id="cuentaAuthZone">
                   <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
                   <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
@@ -1299,7 +1314,7 @@
                 </select>
               </div>
               <div class="form-field" id="cuentaSpeciesWrap" style="display:none">
-                <label for="cuentaAuthSpecies">Especie favorita</label>
+                <label for="cuentaAuthSpecies">Especie</label>
                 <select id="cuentaAuthSpecies">
                   <option value="edulis">Boletus edulis</option>
                   <option value="pinophilus">Boletus pinophilus</option>
@@ -1330,17 +1345,17 @@
                 <div class="readonly-email-hint">Correo vinculado a tu cuenta de registro (no modificable).</div>
               </div>
               <div class="form-field">
-                <label for="profileZone">Comarca favorita</label>
+                <label for="profileZone">Zona</label>
                 <select id="profileZone">
                   <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
                   <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
                   <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
                   <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
-                  <optgroup id="profileCustomZonesGroup" label="Mis zonas favoritas (Studio)" hidden></optgroup>
+                  <optgroup id="profileCustomZonesGroup" label="Mis zonas favoritas" hidden></optgroup>
                 </select>
               </div>
               <div class="form-field">
-                <label for="profileSpecies">Especie favorita</label>
+                <label for="profileSpecies">Especie</label>
                 <select id="profileSpecies">
                   <option value="edulis">Boletus edulis</option>
                   <option value="pinophilus">Boletus pinophilus</option>
@@ -1351,13 +1366,13 @@
             </div>
             <div class="form-actions">
               <button type="submit" class="btn-moss">Guardar preferencias</button>
-              <a class="btn-secondary" href="/studio">Crear zona circular en Studio &#8599;</a>
+              <a class="btn-secondary" href="/studio">Crear zona favorita en Studio &#8599;</a>
             </div>
           </form>
           <div id="cuentaCustomZonesBox" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--ed-line)">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap">
-              <strong style="font-size:14px">Mis zonas circulares guardadas (<span id="cuentaCustomZonesCount">0</span>)</strong>
-              <span style="font-size:12px;color:var(--ed-soft)">Crealas sobre el mapa 3D o cenital en Boletaria Studio y úsalas como comarca favorita.</span>
+              <strong style="font-size:14px">Mis zonas favoritas (<span id="cuentaCustomZonesCount">0</span>)</strong>
+              <span style="font-size:12px;color:var(--ed-soft)">Crealas sobre el mapa 3D o cenital en Boletaria Studio y úsalas aquí o en tu calendario.</span>
             </div>
             <div id="cuentaCustomZonesList" style="display:grid;gap:8px"></div>
           </div>
@@ -1481,17 +1496,24 @@
       </div>
       <div class="cuenta-select-row">
         <div class="form-field">
-          <label for="calZone">Comarca favorita</label>
+          <label for="calCategory">Categoría</label>
+          <select id="calCategory">
+            <option value="madrid">Madrid</option>
+            <option value="favoritos">Mis zonas favoritas</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label for="calZone">Zona</label>
           <select id="calZone" name="favorite_zone">
             <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
             <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
             <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
             <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
-            <optgroup id="calCustomZonesGroup" label="Mis zonas favoritas (Studio)" hidden></optgroup>
+            <optgroup id="calCustomZonesGroup" label="Mis zonas favoritas" hidden></optgroup>
           </select>
         </div>
         <div class="form-field">
-          <label for="calSpecies">Especie favorita</label>
+          <label for="calSpecies">Especie</label>
           <select id="calSpecies" name="favorite_species">
             <option value="edulis">Boletus edulis</option>
             <option value="pinophilus">Boletus pinophilus</option>
@@ -1500,6 +1522,7 @@
           </select>
         </div>
       </div>
+      <div id="calUpdateNotice" class="cal-update-notice" role="status" aria-live="polite" hidden></div>
       <div class="cal-layout">
         <section class="ed-card">
           <div class="cal-toolbar">
@@ -2882,14 +2905,42 @@
         }
       }
 
-      async function loadCalendar() {
-        updateCalStudioLink();
+      const MADRID_BASE_ZONES = [
+        { id: "guadarrama_lozoya", label: "Valle del Lozoya – Morcuera" },
+        { id: "alto_guadarrama", label: "Alto Guadarrama (Navacerrada)" },
+        { id: "sierra_rincon", label: "Sierra del Rincón (Montejo)" },
+        { id: "sierra_oeste", label: "Sierra Oeste (Cenicientos)" },
+      ];
+      let lastCalendarZoneRendered = "";
+      let calNoticeHideTimer = null;
+
+      function showCalUpdateNotice(text) {
+        const box = document.getElementById("calUpdateNotice");
+        if (!box) return;
+        if (calNoticeHideTimer) { clearTimeout(calNoticeHideTimer); calNoticeHideTimer = null; }
+        box.innerHTML = '<span>' + esc(text) + '</span>';
+        box.hidden = false;
+        calNoticeHideTimer = setTimeout(() => {
+          box.hidden = true;
+        }, 6500);
+      }
+
+      async function loadCalendar(opts) {
+        const announceZone = Boolean(opts && opts.announceZone);
+        const zoneVal = calZone();
         const grid = document.getElementById("calGrid");
+        if (!zoneVal) {
+          if (grid) {
+            grid.innerHTML = '<div style="grid-column:1 / -1;font-size:13px;color:var(--muted);padding:12px 0">Aún no has guardado ninguna zona en <strong>Mis zonas favoritas</strong>. Créala en Boletaria Studio para consultar su calendario aquí.</div>';
+          }
+          return;
+        }
+        updateCalStudioLink();
         const reqId = ++calRequestId;
         if (grid && !calLoadedOnce) {
           grid.innerHTML = '<div style="grid-column:1 / -1;font-size:13px;color:var(--muted);padding:12px 0">Cargando calendario…</div>';
         }
-        const qs = "zone=" + encodeURIComponent(calZone()) + "&species=" + encodeURIComponent(calSpecies()) +
+        const qs = "zone=" + encodeURIComponent(zoneVal) + "&species=" + encodeURIComponent(calSpecies()) +
           "&year=" + calYear + "&month=" + calMonth + "&live=true";
         try {
           const resp = await fetch("/api/account/calendar?" + qs);
@@ -2904,6 +2955,12 @@
           calLoadedOnce = true;
           renderCalendarGrid(data);
           renderBestDays(data);
+          const zoneChanged = Boolean(lastCalendarZoneRendered && lastCalendarZoneRendered !== zoneVal);
+          lastCalendarZoneRendered = zoneVal;
+          if (announceZone || zoneChanged) {
+            const zLabel = (data.custom_zone && data.custom_zone.name) || data.zone_name || zoneVal;
+            showCalUpdateNotice("Porcentajes del calendario actualizados para «" + zLabel + "».");
+          }
         } catch (_) {
           if (reqId !== calRequestId) return;
           if (grid) {
@@ -2919,21 +2976,63 @@
         loadCalendar();
       }
 
+      function syncCalendarCategoryOptions(customZones, preferredZoneId) {
+        const zones = Array.isArray(customZones) ? customZones : [];
+        const catSel = document.getElementById("calCategory");
+        const calSel = document.getElementById("calZone");
+        if (!calSel) return;
+        const cat = catSel ? catSel.value : "madrid";
+        const prev = preferredZoneId !== undefined ? preferredZoneId : calSel.value;
+        calSel.innerHTML = "";
+        if (cat === "favoritos") {
+          if (!zones.length) {
+            const opt = document.createElement("option");
+            opt.value = "";
+            opt.textContent = "Sin zonas favoritas guardadas";
+            calSel.appendChild(opt);
+          } else {
+            zones.forEach((z) => {
+              const opt = document.createElement("option");
+              opt.value = z.id;
+              opt.textContent = z.name || "Zona favorita";
+              calSel.appendChild(opt);
+            });
+            if (prev && zones.some((z) => z.id === prev)) {
+              calSel.value = prev;
+            } else {
+              calSel.value = zones[0].id;
+            }
+          }
+        } else {
+          MADRID_BASE_ZONES.forEach((b) => {
+            const opt = document.createElement("option");
+            opt.value = b.id;
+            opt.textContent = b.label;
+            calSel.appendChild(opt);
+          });
+          if (prev && MADRID_BASE_ZONES.some((b) => b.id === prev)) {
+            calSel.value = prev;
+          } else {
+            calSel.value = MADRID_BASE_ZONES[0].id;
+          }
+        }
+      }
+
       function populateCuentaCustomZoneSelects(customZones) {
         const zones = Array.isArray(customZones) ? customZones : [];
-        ["profileCustomZonesGroup", "calCustomZonesGroup"].forEach((groupId) => {
-          const grp = document.getElementById(groupId);
-          if (!grp) return;
+        const grp = document.getElementById("profileCustomZonesGroup");
+        if (grp) {
+          grp.label = "Mis zonas favoritas";
           grp.innerHTML = "";
           grp.hidden = zones.length === 0;
           zones.forEach((z) => {
             const opt = document.createElement("option");
             opt.value = z.id;
-            const rKm = Number(z.radius_km || 1.5).toFixed(2).replace(/\.00$/, "");
-            opt.textContent = (z.name || "Zona circular") + " (r=" + rKm + " km)";
+            opt.textContent = z.name || "Zona favorita";
             grp.appendChild(opt);
           });
-        });
+        }
+        syncCalendarCategoryOptions(zones);
       }
 
       async function setFavoriteCustomZone(zoneId) {
@@ -2952,14 +3051,14 @@
           });
           const data = await resp.json();
           if (!resp.ok) { showToast(data.error || "No se pudo fijar la zona favorita.", true); return; }
-          const calSel = document.getElementById("calZone");
-          populateCuentaCustomZoneSelects(data.custom_zones || []);
-          if (calSel) calSel.value = zoneId;
+          const catSel = document.getElementById("calCategory");
+          if (catSel) catSel.value = String(zoneId).startsWith("cz-") ? "favoritos" : "madrid";
+          syncCalendarCategoryOptions(data.custom_zones || [], zoneId);
           applyAccountState(data);
-          if (activeTab === "calendario") loadCalendar();
-          showToast("Zona circular fijada como comarca favorita.", false);
+          if (activeTab === "calendario") loadCalendar({ announceZone: true });
+          showToast("Zona fijada como favorita.", false);
         } catch (_) {
-          showToast("Error de conexión al actualizar la comarca favorita.", true);
+          showToast("Error de conexión al actualizar la zona favorita.", true);
         }
       }
 
@@ -2968,12 +3067,12 @@
         try {
           const resp = await fetch("/api/account/custom-zones/" + encodeURIComponent(zoneId), { method: "DELETE" });
           const data = await resp.json();
-          if (!resp.ok) { showToast(data.error || "No se pudo eliminar la zona circular.", true); return; }
+          if (!resp.ok) { showToast(data.error || "No se pudo eliminar la zona favorita.", true); return; }
           applyAccountState(data);
-          if (activeTab === "calendario") loadCalendar();
-          showToast("Zona circular eliminada.", false);
+          if (activeTab === "calendario") loadCalendar({ announceZone: true });
+          showToast("Zona eliminada de Mis zonas favoritas.", false);
         } catch (_) {
-          showToast("Error de conexión al eliminar la zona circular.", true);
+          showToast("Error de conexión al eliminar la zona favorita.", true);
         }
       }
 
@@ -2984,7 +3083,7 @@
         if (countEl) countEl.textContent = String(zones.length);
         if (!listEl) return;
         if (!zones.length) {
-          listEl.innerHTML = '<div style="font-size:12.5px;color:var(--ed-soft)">Aún no has guardado ninguna zona circular. Abre Boletaria Studio, pulsa "+ Nueva zona circular" o elige un punto del mapa para crear la tuya.</div>';
+          listEl.innerHTML = '<div style="font-size:12.5px;color:var(--ed-soft)">Aún no has guardado ninguna zona en <strong>Mis zonas favoritas</strong>. Abre Boletaria Studio, pulsa <strong>+ Crear zona favorita</strong> o elige un punto del mapa para crear la tuya.</div>';
           return;
         }
         const baseLabels = {
@@ -3001,7 +3100,7 @@
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--ed-line);border-radius:10px;background:' + (isFav ? "rgba(74,107,69,0.06)" : "#fff") + ';flex-wrap:wrap">' +
             '<div style="min-width:0">' +
               '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-                '<strong style="font-size:13.5px">' + esc(z.name || "Zona circular") + '</strong>' +
+                '<strong style="font-size:13.5px">' + esc(z.name || "Zona favorita") + '</strong>' +
                 (isFav ? '<span class="meta-pill active" style="font-size:11px;padding:2px 8px">Favorita actual</span>' : '') +
               '</div>' +
               '<div style="font-size:12px;color:var(--ed-soft);margin-top:2px">Radio ' + esc(rKm) + ' km' + (baseName ? ' · ' + esc(baseName) : '') + ' · ' + esc(coordsTxt) + '</div>' +
@@ -3029,15 +3128,17 @@
         populateCuentaCustomZoneSelects(customZones);
         renderCuentaCustomZones(customZones, user.favorite_zone);
         if (typeof window.refreshBoletariaHeaderAuth === "function") window.refreshBoletariaHeaderAuth(data);
+        const catSel = document.getElementById("calCategory");
         const calSel = document.getElementById("calZone");
-        if (calSel && calSel.value && !Array.from(calSel.options).some((o) => o.value === calSel.value)) {
-          calSel.value = user.favorite_zone || "guadarrama_lozoya";
-        }
         if (!calPrefsSeeded && signedIn) {
           calPrefsSeeded = true;
-          if (user.favorite_zone && calSel) calSel.value = user.favorite_zone;
+          const favZ = user.favorite_zone || "guadarrama_lozoya";
+          if (catSel) catSel.value = String(favZ).startsWith("cz-") ? "favoritos" : "madrid";
+          syncCalendarCategoryOptions(customZones, favZ);
           if (user.favorite_species) document.getElementById("calSpecies").value = user.favorite_species;
           if (activeTab === "calendario") loadCalendar();
+        } else if (calSel) {
+          syncCalendarCategoryOptions(customZones, calSel.value);
         }
         renderPermits(data.permits || []);
         renderReports(data.reports || []);
@@ -3136,13 +3237,16 @@
           }
           applyAccountState(data);
           if (data.user && data.user.favorite_zone) {
-            const calSel = document.getElementById("calZone");
-            if (calSel) calSel.value = data.user.favorite_zone;
+            const favZ = data.user.favorite_zone;
+            const catSel = document.getElementById("calCategory");
+            if (catSel) catSel.value = String(favZ).startsWith("cz-") ? "favoritos" : "madrid";
+            syncCalendarCategoryOptions(data.custom_zones || [], favZ);
           }
           if (data.user && data.user.favorite_species) {
             const calSp = document.getElementById("calSpecies");
             if (calSp) calSp.value = data.user.favorite_species;
           }
+          if (activeTab === "calendario") loadCalendar({ announceZone: true });
           showToast("Preferencias guardadas correctamente.", false);
         } catch (_) {
           showToast("Error de conexión al guardar.", true);
@@ -3174,8 +3278,13 @@
       });
       document.getElementById("calPrevBtn").addEventListener("click", () => shiftMonth(-1));
       document.getElementById("calNextBtn").addEventListener("click", () => shiftMonth(1));
-      document.getElementById("calZone").addEventListener("change", loadCalendar);
-      document.getElementById("calSpecies").addEventListener("change", loadCalendar);
+      document.getElementById("calCategory").addEventListener("change", () => {
+        const favZ = (accountData && accountData.user && accountData.user.favorite_zone) || "guadarrama_lozoya";
+        syncCalendarCategoryOptions((accountData && accountData.custom_zones) || [], favZ);
+        loadCalendar({ announceZone: true });
+      });
+      document.getElementById("calZone").addEventListener("change", () => loadCalendar({ announceZone: true }));
+      document.getElementById("calSpecies").addEventListener("change", () => loadCalendar());
       document.getElementById("permitForm").addEventListener("submit", submitPermit);
       document.getElementById("permitDocPickBtn").addEventListener("click", () => {
         document.getElementById("permitDocFile").click();

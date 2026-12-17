@@ -290,21 +290,6 @@
       color: var(--ed-moss);
       letter-spacing: 0.02em;
     }
-    .studio-sidebar-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      border: 1px solid var(--accent-border);
-      color: var(--accent-bright);
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 500;
-      margin-bottom: 8px;
-      letter-spacing: 0.02em;
-    }
     /* User Access Gate (#studioAuthGate) */
     .auth-gate-backdrop {
       position: fixed;
@@ -2452,19 +2437,104 @@
       font-size: 11px;
       font-family: var(--font-mono);
     }
-    /* Custom favorite circular zones creator & list */
-    .zone-inline-bar {
+    /* Top floating zone selector dropdown + pink favorite zone creator */
+    .zone-dropdown-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .zone-dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-color: var(--accent-border) !important;
+      background: var(--accent-soft) !important;
+      color: var(--accent-bright) !important;
+    }
+    .zone-dd-caret {
+      font-size: 10px;
+      opacity: 0.85;
+    }
+    .zone-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 265px;
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 6px;
+      border-radius: 12px;
+      background: rgba(21, 26, 25, 0.96);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.52);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .zone-dropdown-menu[hidden] { display: none; }
+    .zone-dd-section-lbl,
+    .zone-dd-fav-header {
+      font-size: 9.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      padding: 6px 8px 3px;
+    }
+    .zone-dd-fav-header[hidden] { display: none; }
+    .zone-dd-fav-row {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      margin-top: 6px;
+      gap: 4px;
+    }
+    .zone-dd-item {
+      flex: 1;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-soft);
+      font-size: 11.5px;
+      font-weight: 500;
+      font-family: inherit;
+      padding: 6px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .zone-dd-item:hover {
+      background: var(--surface-2);
+      color: var(--text);
+    }
+    .zone-dd-item.active {
+      background: rgba(46, 163, 116, 0.16);
+      border-color: rgba(110, 231, 183, 0.32);
+      color: var(--accent-bright);
+      font-weight: 600;
+    }
+    .zone-dd-item.is-fav-zone.active {
+      background: rgba(236, 72, 153, 0.18);
+      border-color: rgba(244, 114, 182, 0.48);
+      color: #f9a8d4;
+    }
+    .zone-fav-create-btn {
+      border: 1px solid rgba(244, 114, 182, 0.55) !important;
+      background: rgba(236, 72, 153, 0.18) !important;
+      color: #fbcfe8 !important;
+    }
+    .zone-fav-create-btn:hover,
+    .zone-fav-create-btn.open {
+      background: rgba(236, 72, 153, 0.34) !important;
+      border-color: #f472b6 !important;
+      color: #ffffff !important;
     }
     .zone-create-trigger {
       flex: 1;
-      border: 1px dashed rgba(110, 231, 183, 0.36);
-      background: rgba(46, 163, 116, 0.08);
-      color: var(--accent-bright);
+      border: 1px dashed rgba(244, 114, 182, 0.45);
+      background: rgba(236, 72, 153, 0.10);
+      color: #f9a8d4;
       border-radius: 8px;
       padding: 5px 8px;
       font-size: 11px;
@@ -2475,16 +2545,23 @@
       text-align: center;
     }
     .zone-create-trigger:hover {
-      background: rgba(46, 163, 116, 0.18);
-      border-color: var(--accent-bright);
+      background: rgba(236, 72, 153, 0.22);
+      border-color: #f472b6;
       color: #ffffff;
     }
     .zone-creator-card {
-      margin-top: 8px;
-      padding: 10px 11px;
-      border-radius: 10px;
-      background: rgba(46, 163, 116, 0.09);
-      border: 1px solid rgba(46, 163, 116, 0.38);
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 296px;
+      padding: 11px 12px;
+      border-radius: 12px;
+      background: rgba(21, 26, 25, 0.96);
+      backdrop-filter: blur(18px) saturate(140%);
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      border: 1px solid rgba(244, 114, 182, 0.50);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.54);
+      z-index: 28;
       display: none;
       flex-direction: column;
       gap: 7px;
@@ -2499,7 +2576,21 @@
       gap: 8px;
       font-size: 11.5px;
       font-weight: 700;
-      color: var(--accent-bright);
+      color: #f9a8d4;
+    }
+    .zone-creator-save-btn {
+      background: #db2777 !important;
+      border-color: #ec4899 !important;
+      color: #ffffff !important;
+    }
+    .zone-creator-save-btn:hover {
+      background: #be185d !important;
+    }
+    .summary-short-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 7px;
+      line-height: 1.4;
     }
     .zone-creator-coord {
       font-family: var(--font-mono);
@@ -2770,11 +2861,12 @@
       .studio-version-pill { display: none; }
       .map-shell { --panel-space: 277px; --inspector-space: 277px; }
       .panel, .inspector { width: 265px; padding: 12px; max-height: calc(100% - 76px); }
-      .preset-bar { bottom: 12px; top: auto; max-width: 92vw; }
-      .studio-bottom-dock { bottom: 58px; max-width: 92vw; }
+      .preset-bar { top: 10px; bottom: auto; max-width: calc(100vw - 564px); }
+      .preset-bar .preset-btn { padding: 4px 9px; font-size: 11px; }
+      .studio-bottom-dock { bottom: 12px; max-width: 92vw; }
       .map-shell .maplibregl-ctrl-bottom-right,
-      .map-shell .maplibregl-ctrl-bottom-left { bottom: 108px; }
-      .map-gps-btn { bottom: 226px; }
+      .map-shell .maplibregl-ctrl-bottom-left { bottom: 60px; }
+      .map-gps-btn { bottom: 178px; }
     }
     @media (max-width: 720px) {
       header.site-header .brand-title { font-size: 26px; }
@@ -3818,13 +3910,23 @@
         font-size: 12px;
       }
       .preset-bar {
-        bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+        top: 56px;
+        bottom: auto;
         left: 50%;
         transform: translateX(-50%);
         max-width: 94vw;
-        overflow-x: auto;
+        overflow: visible;
         white-space: nowrap;
-        padding: 4px;
+        padding: 4px 6px;
+      }
+      .zone-creator-card {
+        left: 50%;
+        right: auto;
+        transform: translateX(-50%);
+        width: min(300px, 92vw);
+      }
+      .zone-dropdown-menu {
+        max-width: 90vw;
       }
       .preset-btn { min-height: 36px; padding: 6px 10px; font-size: 11px; }
       .studio-bottom-dock {
@@ -3895,11 +3997,46 @@
   <button class="reopen-btn" id="openPanelBtn" title="Mostrar panel de controles">Controles &raquo;</button>
   <button class="reopen-btn" id="openInspectorBtn" title="Mostrar inspector microclimático">&laquo; Inspector</button>
 
+  <input type="hidden" id="zoneSelect" value="guadarrama_lozoya" />
   <div class="preset-bar" id="presetBar">
-    <button class="preset-btn active" data-preset="guadarrama_lozoya">Lozoya–Morcuera</button>
-    <button class="preset-btn" data-preset="alto_guadarrama">Alto Guadarrama</button>
-    <button class="preset-btn" data-preset="sierra_rincon">Sierra del Rincón</button>
-    <button class="preset-btn" data-preset="sierra_oeste">Sierra Oeste</button>
+    <div class="zone-dropdown-wrap" id="zoneDropdownWrap">
+      <button type="button" class="preset-btn zone-dropdown-trigger active" id="zoneDropdownBtn" aria-haspopup="listbox" aria-expanded="false" title="Seleccionar comarca o zona favorita">
+        <span id="zoneDropdownLabel">Lozoya–Morcuera</span>
+        <span class="zone-dd-caret" aria-hidden="true">&#9662;</span>
+      </button>
+      <div class="zone-dropdown-menu" id="zoneDropdownMenu" role="listbox" aria-label="Comarcas y Mis zonas favoritas" hidden>
+        <div class="zone-dd-section-lbl">Madrid · Comarcas</div>
+        <button type="button" class="zone-dd-item active" data-preset="guadarrama_lozoya">Valle del Lozoya – Morcuera</button>
+        <button type="button" class="zone-dd-item" data-preset="alto_guadarrama">Alto Guadarrama</button>
+        <button type="button" class="zone-dd-item" data-preset="sierra_rincon">Sierra del Rincón</button>
+        <button type="button" class="zone-dd-item" data-preset="sierra_oeste">Sierra Oeste</button>
+        <div class="zone-dd-fav-header" id="zoneDropdownFavHeader" hidden>Mis zonas favoritas</div>
+        <div id="zoneDropdownFavList"></div>
+      </div>
+    </div>
+    <button type="button" class="preset-btn zone-fav-create-btn" id="openZoneCreatorBtn" title="Marca un punto en el mapa y guarda tu zona favorita">+ Crear zona favorita</button>
+    <div class="zone-creator-card" id="customZoneCreatorBox" aria-live="polite">
+      <div class="zone-creator-head">
+        <span>Nueva zona favorita</span>
+        <button type="button" class="cz-mini-btn" id="cancelCustomZoneBtn" aria-label="Cerrar creador">Cerrar</button>
+      </div>
+      <div class="zone-creator-coord">
+        <span id="czCenterDisplay">Haz clic en el mapa para fijar centro</span>
+        <button type="button" class="zone-creator-pick-btn" id="czPickMapBtn" title="Haz clic en el mapa para mover el centro">Elegir en mapa</button>
+      </div>
+      <input type="text" class="zone-creator-input" id="czNameInput" maxlength="80" placeholder="Nombre (ej. Pinar de Canencia)" />
+      <div>
+        <label for="czRadiusSlider" style="margin-top:0">Radio de zona: <span id="czRadiusVal" style="font-family:var(--font-mono);color:var(--text)">1.5 km</span></label>
+        <input type="range" id="czRadiusSlider" min="0.5" max="8.0" step="0.25" value="1.5" style="accent-color:#ec4899" />
+      </div>
+      <label class="check-row" style="margin-top:0;font-size:11px">
+        <input type="checkbox" id="czSetFavCheck" checked />
+        Usar como favorita en calendario
+      </label>
+      <div class="pin-actions" style="margin-top:2px">
+        <button type="button" class="pin-btn-ok zone-creator-save-btn" id="saveCustomZoneBtn">Guardar zona</button>
+      </div>
+    </div>
   </div>
 
   <div class="studio-bottom-dock" id="studioBottomDock">
@@ -3943,14 +4080,12 @@
       <div class="guest-veil-text">Paneles protegidos · Contenido exclusivo para usuarios registrados</div>
       <button type="button" class="guest-veil-cta">Iniciar sesión / Registrarse</button>
     </div>
-    <div class="row" style="margin-bottom:4px">
-      <h1 style="margin:0">Boletaria Studio</h1>
-      <button class="panel-toggle-btn" id="hidePanelBtn" title="Ocultar panel izquierdo">&laquo; Ocultar</button>
-    </div>
-    <div class="studio-sidebar-badge">Beta v0 &middot; Powered by Boletáculo&reg; v0.4</div>
     <div class="row" style="margin-bottom:8px">
-      <div class="subtitle" style="margin:0">4 comarcas · Capa privada</div>
-      <button class="tour-trigger-btn" id="openTourBtn" type="button" title="Abrir guía rápida de Boletaria Studio">Recorrido Studio</button>
+      <h1 style="margin:0">Boletaria Studio</h1>
+      <div style="display:flex;align-items:center;gap:6px">
+        <a class="tour-trigger-btn" href="/compromiso" style="text-decoration:none">Nuestro compromiso</a>
+        <button class="panel-toggle-btn" id="hidePanelBtn" title="Ocultar panel izquierdo">&laquo; Ocultar</button>
+      </div>
     </div>
 
     <div class="panel-tabs studio-advanced-only" id="panelTabs" role="tablist" aria-label="Modo del panel">
@@ -3959,47 +4094,7 @@
     </div>
 
     <div id="exploreTabPane">
-    <label for="zoneSelect">Zona de estudio (estadísticas)</label>
-    <select id="zoneSelect">
-      <optgroup label="Comarcas base">
-        <option value="guadarrama_lozoya" selected>Valle del Lozoya - Morcuera - Canencia</option>
-        <option value="alto_guadarrama">Alto Guadarrama (Navacerrada - Fuenfría)</option>
-        <option value="sierra_rincon">Sierra del Rincón (Montejo - Puebla)</option>
-        <option value="sierra_oeste">Sierra Oeste (Cenicientos - Cadalso - Rozas)</option>
-      </optgroup>
-      <optgroup id="customZonesOptGroup" label="Mis zonas favoritas" hidden></optgroup>
-    </select>
-    <div class="zone-inline-bar">
-      <button type="button" class="zone-create-trigger" id="openZoneCreatorBtn" title="Marca un punto en el mapa y genera un círculo con tu radio favorito">+ Nueva zona circular</button>
-    </div>
-    <div class="zone-creator-card" id="customZoneCreatorBox" aria-live="polite">
-      <div class="zone-creator-head">
-        <span>Nueva zona favorita</span>
-        <button type="button" class="cz-mini-btn" id="cancelCustomZoneBtn" aria-label="Cerrar creador">Cerrar</button>
-      </div>
-      <div class="zone-creator-coord">
-        <span id="czCenterDisplay">Haz clic en el mapa para fijar centro</span>
-        <button type="button" class="zone-creator-pick-btn" id="czPickMapBtn" title="Haz clic en el mapa para mover el centro">Elegir en mapa</button>
-      </div>
-      <input type="text" class="zone-creator-input" id="czNameInput" maxlength="80" placeholder="Nombre (ej. Pinar de Canencia)" />
-      <div>
-        <label for="czRadiusSlider" style="margin-top:0">Radio de zona: <span id="czRadiusVal" style="font-family:var(--font-mono);color:var(--text)">1.5 km</span></label>
-        <input type="range" id="czRadiusSlider" min="0.5" max="8.0" step="0.25" value="1.5" />
-      </div>
-      <label class="check-row" style="margin-top:0;font-size:11px">
-        <input type="checkbox" id="czSetFavCheck" checked />
-        Guardar como mi comarca favorita (calendario)
-      </label>
-      <div class="pin-actions" style="margin-top:2px">
-        <button type="button" class="pin-btn-ok" id="saveCustomZoneBtn">Guardar zona</button>
-      </div>
-    </div>
-    <details class="tech-details" id="customZonesDetails" style="margin-top:6px">
-      <summary>Mis zonas favoritas (<span id="customZonesCount">0</span>)</summary>
-      <div class="tech-body" id="customZonesList">Aún no has guardado zonas circulares propias. Pulsa <strong>+ Nueva zona circular</strong> o crea una desde cualquier punto del Inspector.</div>
-    </details>
-
-    <label for="species">Especie objetivo</label>
+    <label for="species" style="margin-top:2px">Especie objetivo</label>
     <select id="species">
       <option value="edulis">Boletus edulis (Hongo blanco / Calabaza)</option>
       <option value="pinophilus">Boletus pinophilus (Hongo rojo / Pinícola)</option>
@@ -4009,7 +4104,7 @@
     <div class="studio-advanced-only">
       <label for="basemap">Vista del Terreno / Mapa Base</label>
       <select id="basemap">
-        <option value="pnoa_clean" selected>Ortofoto IGN PNOA (rápida, sin capas extra)</option>
+        <option value="pnoa_clean" selected>Ortofoto IGN PNOA</option>
         <option value="pnoa_hybrid">Ortofoto IGN PNOA + Etiquetas España</option>
         <option value="satellite_hybrid">Satélite Híbrido (Satélite + Pueblos/Carreteras)</option>
         <option value="satellite">Satélite Puro (Esri World Imagery)</option>
@@ -4126,12 +4221,8 @@
             Mostrar solo las 4 comarcas (máxima fluidez)
           </label>
           <label class="check-row">
-            <input type="checkbox" id="showZones" checked />
-            Mostrar límites de zonas (activa y futuras)
-          </label>
-          <label class="check-row">
-            <input type="checkbox" id="showCotos" checked />
-            Delimitar cotos y reservas (línea discontinua y etiquetas)
+            <input type="checkbox" id="showCotos" />
+            Mostrar delimitación de cotos y reservas
           </label>
           <label class="check-row">
             <input type="checkbox" id="showContours" checked />
@@ -4158,7 +4249,7 @@
     </div>
 
     <div class="section" style="display:flex;flex-wrap:wrap;gap:6px 8px;font-size:11px;color:var(--muted);padding-top:11px">
-      <a class="help-link" href="/compromiso">Nuestro Compromiso</a>
+      <button type="button" class="help-link" id="openTourBtn" style="background:none;border:none;padding:0;cursor:pointer;font:inherit" title="Abrir guía rápida de Boletaria Studio">Recorrido Studio</button>
       <a class="help-link" href="/explorador">Guía del Explorador</a>
       <a class="help-link" href="/tutoriales">Tutoriales</a>
       <a class="help-link" href="/contacto">Contáctanos</a>
@@ -4260,6 +4351,7 @@
       Esperando selección de punto en el mapa...
     </div>
     <div class="section studio-advanced-only" style="margin-top:12px">
+      <div class="summary-short-note" id="summaryShortNote">Resumen general de la zona elegida para la especie y fecha activas.</div>
       <div class="stat-grid" id="summaryStats">
         <div class="stat-card"><div class="stat-val" id="statHa">--</div><div class="stat-lbl">ha óptimas legales</div></div>
         <div class="stat-card"><div class="stat-val" id="statMax">--</div><div class="stat-lbl">potencial máximo</div></div>
@@ -4592,6 +4684,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=66"></script>
+  <script src="/static/app.js?v=67"></script>
 </body>
 </html>
