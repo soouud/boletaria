@@ -1125,7 +1125,7 @@ async function savePrivateSetalAt(lon, lat) {
 
 const LAYER_METADATA = {
   suitability: {
-    title: "Idoneidad Boletus (Dinámica)",
+    title: "Idoneidad Boletus",
     gradient: "linear-gradient(90deg, #8c723a 0%, #d99b26 18%, #ea580c 45%, #10b981 74%, #05f5af 100%)",
     ticks: ["0% Nula", "35% Media", "70% Óptima", "100%"],
     explain: "Combina hábitat del bosque y clima reciente. Sin color indica 0% o zona prohibida; ocre/naranja es potencial bajo-medio y verde es brotación óptima.",
@@ -1302,7 +1302,6 @@ function refreshOverlay(opts = {}) {
   overlayRev += 1;
   const st = getState();
   renderActiveLayerLegend(st.layer);
-  if (typeof updateSunSkyModel === "function") updateSunSkyModel();
   updateSpeciesCard();
   const src = map.getSource("boletus-overlay");
   if (src) {
@@ -2194,132 +2193,11 @@ if (targetDateEl) {
   });
 }
 
-function computeSolarPosition(isoDate, hourSolar, latDeg = 40.88) {
-  let doy = 290;
-  try {
-    const dt = new Date(`${String(isoDate || getTodayIso()).slice(0, 10)}T12:00:00Z`);
-    const startYear = new Date(Date.UTC(dt.getUTCFullYear(), 0, 0));
-    doy = Math.max(1, Math.min(366, Math.round((dt - startYear) / 86400000)));
-  } catch (_) {}
-  const rad = Math.PI / 180;
-  const latRad = latDeg * rad;
-  const declRad = 23.45 * Math.sin(((360 * (284 + doy)) / 365) * rad) * rad;
-  const hourAngleRad = 15 * (Number(hourSolar) - 12) * rad;
-  const sinElev = Math.max(-1, Math.min(1, Math.sin(latRad) * Math.sin(declRad) + Math.cos(latRad) * Math.cos(declRad) * Math.cos(hourAngleRad)));
-  const elevRad = Math.asin(sinElev);
-  const cosElev = Math.max(Math.cos(elevRad), 1e-6);
-  const cosAz = Math.max(-1, Math.min(1, (Math.sin(declRad) - Math.sin(latRad) * sinElev) / (Math.cos(latRad) * cosElev)));
-  let azRad = Math.acos(cosAz);
-  if (hourAngleRad > 0) azRad = 2 * Math.PI - azRad;
-  return { elevDeg: elevRad / rad, azDeg: azRad / rad };
-}
-
-function compassLabelEs(azDeg) {
-  const dirs = ["Norte", "NE", "Este", "SE", "Sur", "SO", "Oeste", "NO"];
-  const idx = Math.round((((azDeg % 360) + 360) % 360) / 45) % 8;
-  return dirs[idx];
-}
-
-function updateSunSkyModel() {
-  const overlay = document.getElementById("sunSkyOverlay");
-  const svg = document.getElementById("sunSkySvg");
-  const hudText = document.getElementById("sunSkyHudText");
-  const hudDot = document.getElementById("sunHudDot");
-  if (!overlay || !svg) return;
-  const layerVal = document.getElementById("overlayLayer")?.value || "suitability";
-  const isSolarLayer = layerVal === "sun_instant" || layerVal === "solar";
-  overlay.classList.toggle("visible", isSolarLayer);
-  if (!isSolarLayer) return;
-
-  const st = getState();
-  const hr = parseFloat(document.getElementById("hourSolar")?.value || "13");
-  const hh = Math.floor(hr);
-  const mm = hr % 1 === 0 ? "00" : "30";
-  const pos = computeSolarPosition(st.date, hr, 40.88);
-  const bearing = (typeof map !== "undefined" && map && typeof map.getBearing === "function") ? map.getBearing() : 0;
-
-  const vw = Math.max(320, overlay.clientWidth || 800);
-  const vh = Math.max(260, overlay.clientHeight || 600);
-  svg.setAttribute("viewBox", `0 0 ${vw} ${vh}`);
-  const centerX = vw * 0.5;
-  const centerY = vh * 0.52;
-
-  // Project azimuth relative to camera forward direction onto sky ring around center
-  function projectSun(elevDeg, azDeg) {
-    const relRad = ((azDeg - bearing) * Math.PI) / 180;
-    const clampedElev = Math.max(0, Math.min(78, elevDeg));
-    const radialFactor = 1 - (clampedElev / 95) * 0.54;
-    const rx = Math.min(vw * 0.38, 320) * radialFactor;
-    const ry = Math.min(vh * 0.34, 220) * radialFactor;
-    const cx = centerX + Math.sin(relRad) * rx;
-    const cy = centerY - Math.cos(relRad) * ry - (clampedElev / 78) * 32;
-    return [cx, cy];
-  }
-
-  // Build daytime arc (07:00 .. 19:00)
-  const arcPts = [];
-  for (let h = 7; h <= 19; h += 0.5) {
-    const p = computeSolarPosition(st.date, h, 40.88);
-    if (p.elevDeg > 0) {
-      const [ax, ay] = projectSun(p.elevDeg, p.azDeg);
-      arcPts.push(`${ax.toFixed(1)},${ay.toFixed(1)}`);
-    }
-  }
-  const [sx, sy] = projectSun(Math.max(0, pos.elevDeg), pos.azDeg);
-  const isDay = pos.elevDeg > 0.5;
-  const warmFactor = Math.max(0, Math.min(1, pos.elevDeg / 35));
-  const coreColor = warmFactor > 0.45 ? "#FEF08A" : "#FDBA74";
-  const glowColor = warmFactor > 0.45 ? "#FACC15" : "#F97316";
-
-  // Subtle beam vector from sun toward map center
-  const dx = centerX - sx;
-  const dy = centerY - sy;
-  const dist = Math.max(1, Math.hypot(dx, dy));
-  const bx1 = sx + (dx / dist) * 28;
-  const by1 = sy + (dy / dist) * 28;
-  const bx2 = sx + (dx / dist) * Math.min(dist * 0.62, 190);
-  const by2 = sy + (dy / dist) * Math.min(dist * 0.62, 190);
-
-  svg.innerHTML = `
-    <defs>
-      <radialGradient id="sunCoronaGrad" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="${coreColor}" stop-opacity="0.95" />
-        <stop offset="32%" stop-color="${glowColor}" stop-opacity="0.45" />
-        <stop offset="70%" stop-color="${glowColor}" stop-opacity="0.12" />
-        <stop offset="100%" stop-color="${glowColor}" stop-opacity="0" />
-      </radialGradient>
-      <linearGradient id="sunBeamGrad" x1="${bx1.toFixed(1)}" y1="${by1.toFixed(1)}" x2="${bx2.toFixed(1)}" y2="${by2.toFixed(1)}" gradientUnits="userSpaceOnUse">
-        <stop offset="0%" stop-color="${glowColor}" stop-opacity="0.52" />
-        <stop offset="100%" stop-color="${glowColor}" stop-opacity="0" />
-      </linearGradient>
-    </defs>
-    ${arcPts.length >= 2 ? `<polyline fill="none" stroke="rgba(253, 224, 71, 0.34)" stroke-width="1.6" stroke-dasharray="5 5" points="${arcPts.join(" ")}" />` : ""}
-    ${isDay ? `
-      <line x1="${bx1.toFixed(1)}" y1="${by1.toFixed(1)}" x2="${bx2.toFixed(1)}" y2="${by2.toFixed(1)}" stroke="url(#sunBeamGrad)" stroke-width="18" stroke-linecap="round" />
-      <line x1="${bx1.toFixed(1)}" y1="${by1.toFixed(1)}" x2="${bx2.toFixed(1)}" y2="${by2.toFixed(1)}" stroke="rgba(254, 240, 138, 0.48)" stroke-width="1.4" stroke-dasharray="4 4" />
-      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="48" fill="url(#sunCoronaGrad)" />
-      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="15" fill="${glowColor}" fill-opacity="0.35" />
-      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="9.5" fill="${coreColor}" stroke="#FFFFFF" stroke-width="1.4" />
-    ` : `
-      <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="9" fill="rgba(148,163,184,0.35)" stroke="rgba(203,213,225,0.6)" stroke-width="1.2" stroke-dasharray="2 2" />
-    `}
-  `;
-
-  if (hudDot) hudDot.classList.toggle("night", !isDay);
-  if (hudText) {
-    hudText.textContent = isDay
-      ? `Sol · ${hh}:${mm}h · Elev. ${Math.round(pos.elevDeg)}° · ${compassLabelEs(pos.azDeg)} (${Math.round(pos.azDeg)}°)`
-      : `Sol · ${hh}:${mm}h · Bajo el horizonte (noche)`;
-  }
-}
-
 function syncSolarHourVisibility() {
   const grp = document.getElementById("hourSolarGroup");
   const layerEl = document.getElementById("overlayLayer");
   if (!grp || !layerEl) return;
-  const isSolar = layerEl.value === "sun_instant" || layerEl.value === "solar";
-  grp.style.display = isSolar ? "" : "none";
-  updateSunSkyModel();
+  grp.style.display = layerEl.value === "sun_instant" ? "" : "none";
 }
 
 ["species", "scenario", "overlayLayer", "hideProhibited"].forEach((id) => {
@@ -2336,9 +2214,6 @@ function syncSolarHourVisibility() {
 });
 syncSolarHourVisibility();
 renderActiveLayerLegend();
-if (typeof map !== "undefined" && map && map.on) {
-  map.on("move", updateSunSkyModel);
-}
 
 ["basemap", "showZones", "showCotos", "showContours", "showLandmarks", "showImproving", "showFindings", "focusZonesOnly"].forEach((id) => {
   const el = document.getElementById(id);
@@ -2380,10 +2255,8 @@ document.getElementById("hourSolar").addEventListener("input", (e) => {
   const hh = Math.floor(hr);
   const mm = hr % 1 === 0 ? "00" : "30";
   document.getElementById("hourVal").textContent = `${hh}:${mm}`;
-  updateSunSkyModel();
 });
 document.getElementById("hourSolar").addEventListener("change", () => {
-  updateSunSkyModel();
   if (getState().layer === "sun_instant") {
     refreshOverlay();
   }

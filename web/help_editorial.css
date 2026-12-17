@@ -992,11 +992,18 @@ a.ext-link:hover { border-bottom-color: var(--accent); }
   .sim-controls, .sim-kpis { grid-template-columns: 1fr; }
 }
 
-/* Global Editorial Footbar */
+/* Global Editorial Footbar — Alpine Slate Pro forest-green (Boletaria Studio tone) */
 footer.site-footer {
-  border-top: 1px solid var(--border);
-  background: var(--surface-warm);
+  border-top: 1px solid rgba(110, 231, 183, 0.22);
+  background: linear-gradient(180deg, #16211B 0%, #101613 100%);
+  color: #F4F1E8;
   margin-top: 32px;
+}
+footer.site-footer .brand-title {
+  color: #F4F1E8;
+}
+footer.site-footer .brand-dot {
+  background: #C96442;
 }
 .footer-inner {
   max-width: 1080px;
@@ -1008,11 +1015,11 @@ footer.site-footer {
   grid-template-columns: 1.5fr 1fr 1fr;
   gap: 32px;
   padding-bottom: 24px;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid rgba(235, 230, 218, 0.14);
 }
 .footer-brand p {
   font-size: 13px;
-  color: var(--text-soft);
+  color: #CBC7BC;
   line-height: 1.6;
   margin: 10px 0 0 0;
   max-width: 340px;
@@ -1022,32 +1029,32 @@ footer.site-footer {
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: var(--muted);
+  color: #6EE7B7;
   font-weight: 600;
   margin: 0 0 12px 0;
 }
 .footer-col a {
   display: block;
   text-decoration: none;
-  color: var(--text-soft);
+  color: #CBC7BC;
   font-size: 13.5px;
   padding: 3px 0;
   transition: color 0.15s ease;
 }
-.footer-col a:hover { color: var(--accent); }
+.footer-col a:hover { color: #6EE7B7; }
 .footer-disclaimer {
   margin-top: 18px;
   padding: 12px 16px;
-  background: var(--bg);
-  border: 1px solid var(--border);
+  background: rgba(29, 39, 34, 0.85);
+  border: 1px solid rgba(235, 230, 218, 0.14);
   border-radius: 10px;
   font-size: 12px;
-  color: var(--text-soft);
+  color: #CBC7BC;
   line-height: 1.55;
   text-align: justify;
   text-justify: inter-word;
 }
-.footer-disclaimer strong { color: var(--text); font-weight: 600; }
+.footer-disclaimer strong { color: #F4F1E8; font-weight: 600; }
 .footer-bottom {
   margin-top: 16px;
   display: flex;
@@ -1055,7 +1062,7 @@ footer.site-footer {
   flex-wrap: wrap;
   gap: 12px;
   font-size: 12px;
-  color: var(--muted);
+  color: #969288;
 }
 @media (max-width: 920px) {
   .footer-inner { padding: 32px 20px 24px; }

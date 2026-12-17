@@ -2701,6 +2701,11 @@
       display: inline-block;
       font-style: italic;
     }
+    .splash-i-glyph {
+      position: relative;
+      z-index: 2;
+      display: inline-block;
+    }
     .splash-dot-target {
       position: absolute;
       top: -0.02em;
@@ -2711,7 +2716,7 @@
       background: #5C3A21;
       opacity: 0;
       pointer-events: none;
-      z-index: 2;
+      z-index: 1;
     }
     .splash-dot-target.wiggle {
       animation: splashDotWiggle 1.42s cubic-bezier(0.28, 0.08, 0.22, 1) forwards;
@@ -2732,11 +2737,10 @@
       animation: splashHandPick 1.42s cubic-bezier(0.28, 0.08, 0.22, 1) forwards;
     }
     @keyframes splashDotWiggle {
-      0%   { opacity: 0; transform: translate(-0.06em, 0.34em) scale(0.75); }
-      14%  { opacity: 1; transform: translate(-0.06em, 0.34em) scale(0.95); }
-      28%  { opacity: 1; transform: translate(-0.06em, 0.34em) scale(0.95); }
-      35%  { opacity: 1; transform: translate(-0.08em, 0.32em) rotate(-10deg) scale(1.02, 0.96); }
-      42%  { opacity: 1; transform: translate(-0.04em, 0.27em) rotate(8deg) scale(0.98, 1.03); }
+      0%   { opacity: 0; transform: translate(-0.10em, 0.36em) scale(0.45); }
+      24%  { opacity: 0; transform: translate(-0.10em, 0.36em) scale(0.55); }
+      32%  { opacity: 1; transform: translate(-0.09em, 0.32em) rotate(-10deg) scale(0.86); }
+      42%  { opacity: 1; transform: translate(-0.05em, 0.22em) rotate(8deg) scale(0.98, 1.03); }
       62%  { opacity: 1; transform: translate(0.02em, -0.07em) rotate(-4deg) scale(1.02); }
       74%  { opacity: 1; transform: translate(0, 0.015em) rotate(0deg) scale(1.04, 0.96); }
       84%  { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
@@ -2745,68 +2749,13 @@
     @keyframes splashHandPick {
       0%   { opacity: 0; transform: translate(0.55em, -0.22em) rotate(14deg) scale(0.92); }
       14%  { opacity: 1; transform: translate(0.20em, 0.10em) rotate(4deg) scale(0.98); }
-      28%  { opacity: 1; transform: translate(-0.04em, 0.31em) rotate(-5deg) scale(1); }
-      35%  { opacity: 1; transform: translate(-0.07em, 0.29em) rotate(-11deg) scale(0.98); }
-      42%  { opacity: 1; transform: translate(-0.03em, 0.24em) rotate(-3deg) scale(1); }
+      28%  { opacity: 1; transform: translate(-0.06em, 0.32em) rotate(-5deg) scale(1); }
+      35%  { opacity: 1; transform: translate(-0.08em, 0.29em) rotate(-11deg) scale(0.98); }
+      42%  { opacity: 1; transform: translate(-0.04em, 0.22em) rotate(-3deg) scale(1); }
       62%  { opacity: 1; transform: translate(0.02em, -0.09em) rotate(2deg) scale(1); }
       74%  { opacity: 1; transform: translate(0.01em, -0.02em) rotate(5deg) scale(1); }
       86%  { opacity: 0.72; transform: translate(0.26em, -0.28em) rotate(13deg) scale(0.96); }
       100% { opacity: 0; transform: translate(0.58em, -0.48em) rotate(18deg) scale(0.90); }
-    }
-    /* Live Solar Position & Sky Arc Overlay (active on solar / sun_instant layers) */
-    .sun-sky-overlay {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: var(--panel-space);
-      right: var(--inspector-space);
-      z-index: 6;
-      pointer-events: none;
-      display: none;
-      overflow: hidden;
-      transition: left 0.22s ease, right 0.22s ease;
-    }
-    .sun-sky-overlay.visible {
-      display: block;
-    }
-    .sun-sky-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-    .sun-sky-hud {
-      position: absolute;
-      top: 62px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(19, 22, 20, 0.88);
-      border: 1px solid rgba(250, 204, 21, 0.38);
-      backdrop-filter: blur(10px);
-      color: #F4F1E8;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 500;
-      letter-spacing: 0.01em;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
-      white-space: nowrap;
-    }
-    .sun-hud-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #FEF08A 0%, #FACC15 60%, #F97316 100%);
-      box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
-      flex-shrink: 0;
-    }
-    .sun-hud-dot.night {
-      background: #475569;
-      box-shadow: none;
     }
     .solar-hour-box {
       margin-top: 8px;
@@ -3758,7 +3707,7 @@
 <body>
   <div id="studioBrandSplash" role="status" aria-label="Cargando Boletaria Studio">
     <div class="splash-wordmark" id="splashWordmark" aria-hidden="true">
-      <span class="splash-b" id="splashB">B</span><span class="splash-tail" id="splashTail">oletar<em class="splash-ia"><span class="splash-i">ı<span class="splash-dot-target" id="splashDotTarget"></span><svg class="splash-sketch-hand" id="splashSketchHand" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <span class="splash-b" id="splashB">B</span><span class="splash-tail" id="splashTail">oletar<em class="splash-ia"><span class="splash-i"><span class="splash-i-glyph">ı</span><span class="splash-dot-target" id="splashDotTarget"></span><svg class="splash-sketch-hand" id="splashSketchHand" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <!-- Minimal hand-drawn ink sketch: thumb & index finger pinching the boletus dot -->
         <path d="M44 10 C38 12, 33 14, 27 16 C22 17.5, 18 19.5, 14 23 C12.5 24.3, 13.4 26.2, 15.2 25.6 C19 24.2, 23 22.5, 27.5 21.8" stroke="#191918" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#FAF9F5" fill-opacity="0.92"/>
         <path d="M26 22.5 C22.5 24.5, 19.5 27.2, 16.2 28.4 C14.5 29, 13.6 27.3, 15.1 26.1" stroke="#191918" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#FAF9F5" fill-opacity="0.92"/>
@@ -3829,14 +3778,6 @@
     </div>
   </div>
 
-  <div class="sun-sky-overlay" id="sunSkyOverlay" aria-hidden="true">
-    <svg class="sun-sky-svg" id="sunSkySvg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg>
-    <div class="sun-sky-hud" id="sunSkyHud">
-      <span class="sun-hud-dot" id="sunHudDot"></span>
-      <span id="sunSkyHudText">Sol · 13:00h</span>
-    </div>
-  </div>
-
   <button type="button" class="map-gps-btn" id="useGpsBtn" title="Localizar mi posición GPS" aria-label="Localizar mi posición GPS">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="3"></circle>
@@ -3892,32 +3833,6 @@
       <option value="reticulatus">Boletus reticulatus (Hongo de verano)</option>
     </select>
     <div class="studio-advanced-only">
-    <label for="scenario">Escenario Meteorológico</label>
-    <select id="scenario">
-      <option value="live" selected>Tiempo Real (AEMET + Open-Meteo)</option>
-      <option value="climatology">Climatología histórica (AEMET 2010–2026)</option>
-      <option value="autumn_bloom">Simulación: Otoño óptimo (Lluvias +14d)</option>
-      <option value="early_warm_storm">Simulación: Tormenta fin de verano</option>
-      <option value="dry_windy">Simulación: Sequía + Viento norte</option>
-      <option value="late_frost">Simulación: Helada tardía noviembre</option>
-    </select>
-    </div>
-    <div id="weatherBadge" style="font-size:11px;color:var(--muted);margin-top:6px;">Tiempo real · Comprobando conexión AEMET...</div>
-
-    <div class="row">
-      <div style="flex:1">
-        <label for="targetDate">Fecha análisis</label>
-        <input type="date" id="targetDate" />
-      </div>
-    </div>
-    <div class="rec-calendar-cta" id="recCalendarBriefWrap">
-      <button type="button" class="rec-calendar-btn" id="btnGenerateCalendarBrief" title="Analiza el escenario actual (comarca, especie y fecha) con Recolector+">
-        <span class="rec-cal-title">Analizar escenario con Recolector+</span>
-        <span class="rec-cal-sub" id="recCalendarBriefMeta">Lectura del escenario actual · comarca y fecha activas</span>
-      </button>
-    </div>
-
-    <div class="section studio-advanced-only">
       <label for="basemap">Vista del Terreno / Mapa Base</label>
       <select id="basemap">
         <option value="pnoa_clean" selected>Ortofoto IGN PNOA (rápida, sin capas extra)</option>
@@ -3930,9 +3845,9 @@
         <option value="hillshade">Relieve 3D Puro (Sin conexión)</option>
       </select>
 
-      <label for="overlayLayer">Capa Temática (solo zona activa)</label>
+      <label for="overlayLayer">Capa</label>
       <select id="overlayLayer">
-        <option value="suitability">Idoneidad Boletus (Dinámica)</option>
+        <option value="suitability">Idoneidad Boletus</option>
         <option value="static_habitat">Hábitat Estático (Huésped + Suelo + TWI)</option>
         <option value="soil_moisture">Humedad del Suelo (Downscaled m³/m³)</option>
         <option value="twi">Índice Topográfico de Humedad (TWI)</option>
@@ -3944,11 +3859,32 @@
       <div class="solar-hour-box studio-advanced-only" id="hourSolarGroup" style="display:none">
         <label for="hourSolar">Hora solar: <span id="hourVal" style="font-family:var(--font-mono);color:var(--text)">13:00</span></label>
         <input type="range" id="hourSolar" min="7" max="19" step="0.5" value="13" />
-        <div class="solar-hour-hint">Desliza para mover la posición del sol y proyectar su radiación sobre el relieve.</div>
+        <div class="solar-hour-hint">Desliza para ajustar la hora solar de las sombras en el relieve.</div>
       </div>
 
-      <label for="opacity">Opacidad análisis: <span id="opVal" style="font-family:var(--font-mono);color:var(--text)">100%</span></label>
-      <input type="range" id="opacity" min="0.0" max="1.0" step="0.05" value="1.0" />
+      <label for="scenario">Escenario Meteorológico</label>
+      <select id="scenario">
+        <option value="live" selected>Tiempo Real (AEMET + Open-Meteo)</option>
+        <option value="climatology">Climatología histórica (AEMET 2010–2026)</option>
+        <option value="autumn_bloom">Simulación: Otoño óptimo (Lluvias +14d)</option>
+        <option value="early_warm_storm">Simulación: Tormenta fin de verano</option>
+        <option value="dry_windy">Simulación: Sequía + Viento norte</option>
+        <option value="late_frost">Simulación: Helada tardía noviembre</option>
+      </select>
+    </div>
+    <div id="weatherBadge" style="font-size:11px;color:var(--muted);margin-top:6px;">Tiempo real · Comprobando conexión AEMET...</div>
+
+    <div class="row">
+      <div style="flex:1">
+        <label for="targetDate">Fecha</label>
+        <input type="date" id="targetDate" />
+      </div>
+    </div>
+    <div class="rec-calendar-cta" id="recCalendarBriefWrap">
+      <button type="button" class="rec-calendar-btn" id="btnGenerateCalendarBrief" title="Analiza la situación actual (comarca, especie y fecha) con Recolector+">
+        <span class="rec-cal-title">Analizar con Recolector+</span>
+        <span class="rec-cal-sub" id="recCalendarBriefMeta">Lectura actual · comarca y fecha activas</span>
+      </button>
     </div>
 
     <div class="section studio-simple-only">
@@ -3970,16 +3906,6 @@
         <summary>Mis chinchetas (<span id="findingsCount">0</span>)</summary>
         <div class="tech-body" id="findingsList">Aún no has registrado ningún hallazgo. Haz clic en el mapa o usa tu GPS para guardar un punto.</div>
       </details>
-    </div>
-
-    <div class="section studio-advanced-only">
-      <label>Resumen de la zona seleccionada</label>
-      <div class="stat-grid" id="summaryStats">
-        <div class="stat-card"><div class="stat-val" id="statHa">--</div><div class="stat-lbl">ha óptimas legales</div></div>
-        <div class="stat-card"><div class="stat-val" id="statMax">--</div><div class="stat-lbl">potencial máximo</div></div>
-        <div class="stat-card"><div class="stat-val" id="statRain">--</div><div class="stat-lbl">lluvia 25 días</div></div>
-        <div class="stat-card"><div class="stat-val" id="statTemp">--</div><div class="stat-lbl">T suelo media</div></div>
-      </div>
     </div>
 
     <div class="section studio-advanced-only">
@@ -4017,6 +3943,10 @@
       <details class="tech-details viz-dropdown" id="vizOptionsDropdown">
         <summary>Opciones de visualización</summary>
         <div class="tech-body viz-dropdown-body">
+          <div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid var(--border)">
+            <label for="opacity" style="margin-top:0">Opacidad de capa: <span id="opVal" style="font-family:var(--font-mono);color:var(--text)">100%</span></label>
+            <input type="range" id="opacity" min="0.0" max="1.0" step="0.05" value="1.0" />
+          </div>
           <label class="check-row">
             <input type="checkbox" id="focusZonesOnly" checked />
             Mostrar solo las 4 comarcas (máxima fluidez)
@@ -4154,6 +4084,14 @@
     <div class="subtitle">Haz clic dentro del perímetro verde para analizar un punto.</div>
     <div id="inspectorBody" style="font-size:12.5px;color:var(--text-soft);font-variant-numeric:tabular-nums;">
       Esperando selección de punto en el mapa...
+    </div>
+    <div class="section studio-advanced-only" style="margin-top:12px">
+      <div class="stat-grid" id="summaryStats">
+        <div class="stat-card"><div class="stat-val" id="statHa">--</div><div class="stat-lbl">ha óptimas legales</div></div>
+        <div class="stat-card"><div class="stat-val" id="statMax">--</div><div class="stat-lbl">potencial máximo</div></div>
+        <div class="stat-card"><div class="stat-val" id="statRain">--</div><div class="stat-lbl">lluvia 25 días</div></div>
+        <div class="stat-card"><div class="stat-val" id="statTemp">--</div><div class="stat-lbl">T suelo media</div></div>
+      </div>
     </div>
   </aside>
   <div class="tour-backdrop" id="tourPopup" role="dialog" aria-modal="true" aria-labelledby="tourTitle" style="display:none">
@@ -4477,6 +4415,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=64"></script>
+  <script src="/static/app.js?v=65"></script>
 </body>
 </html>

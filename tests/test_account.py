@@ -420,10 +420,12 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=64" in body_s
+        assert b"app.js?v=65" in body_s
         assert b"activeLayerLegend" not in body_s
-        assert b"sunSkyOverlay" in body_s
+        assert b"sunSkyOverlay" not in body_s
         assert b"splashSketchHand" in body_s
+        assert b"splash-i-glyph" in body_s
+        assert b"Resumen de la zona seleccionada" not in body_s
         assert b"auditWeightKg" in body_s
         assert b"saveAuditFindingsBtn" in body_s
         assert b'data-preset="all_row"' not in body_s

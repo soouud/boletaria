@@ -1180,38 +1180,35 @@
         const savedActive = localStorage.getItem(ACTIVE_SESSION_KEY);
         const legacyThread = loadThread();
 
-        if (sessions.length === 0 && legacyThread.length > 0) {
-          const migrated = {
-            id: makeSessionId(),
-            title: deriveSessionTitle(legacyThread),
-            updatedAt: (legacyThread[legacyThread.length - 1] && legacyThread[legacyThread.length - 1].ts) || Date.now(),
-            zoneLabel: getCtx().zoneLabel,
-            messages: legacyThread,
-          };
-          sessions.unshift(migrated);
-          saveSessions(sessions);
-          activeSessionId = migrated.id;
-          localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
-          return;
-        }
-
-        if (savedActive && sessions.some((s) => s.id === savedActive)) {
-          activeSessionId = savedActive;
-          const activeObj = sessions.find((s) => s.id === savedActive);
-          // If Studio drawer wrote newer messages to THREAD_KEY, adopt them
-          if (legacyThread.length > (activeObj.messages || []).length) {
-            activeObj.messages = legacyThread;
-            activeObj.title = deriveSessionTitle(legacyThread);
-            activeObj.updatedAt = Date.now();
+        // Archive any existing active thread into history so nothing is lost
+        if (legacyThread.length > 0) {
+          const existingIdx = savedActive ? sessions.findIndex((s) => s.id === savedActive) : -1;
+          if (existingIdx >= 0) {
+            if (legacyThread.length > (sessions[existingIdx].messages || []).length) {
+              sessions[existingIdx].messages = legacyThread;
+              sessions[existingIdx].title = deriveSessionTitle(legacyThread);
+              sessions[existingIdx].updatedAt = Date.now();
+              saveSessions(sessions);
+            }
+          } else {
+            const archived = {
+              id: savedActive || makeSessionId(),
+              title: deriveSessionTitle(legacyThread),
+              updatedAt: (legacyThread[legacyThread.length - 1] && legacyThread[legacyThread.length - 1].ts) || Date.now(),
+              zoneLabel: getCtx().zoneLabel,
+              messages: legacyThread,
+            };
+            sessions.unshift(archived);
             saveSessions(sessions);
           }
-        } else if (sessions.length > 0 && legacyThread.length > 0) {
-          activeSessionId = sessions[0].id;
-          localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
-        } else {
-          activeSessionId = makeSessionId();
-          localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
         }
+
+        // Always open /recolector on a fresh new conversation (showing the welcome banner)
+        activeSessionId = makeSessionId();
+        try {
+          localStorage.setItem(ACTIVE_SESSION_KEY, activeSessionId);
+          localStorage.setItem(THREAD_KEY, JSON.stringify([]));
+        } catch (_) {}
       }
 
       function syncActiveSessionWithThread(items) {
