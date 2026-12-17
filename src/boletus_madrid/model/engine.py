@@ -851,7 +851,7 @@ class BoletusEngine:
             "pH suelo": float(res["ph_score"][r, c]),
             "Humedad edáfica": float(res["moisture_score"][r, c]),
             "Temperatura suelo": float(res["temp_score"][r, c]),
-            "Lluvia antecedente (API)": float(res["api_score"][r, c]),
+            "Lluvia acumulada (25 días)": float(res["api_score"][r, c]),
             "Choque térmico": float(res["shock_score"][r, c]),
         }
         limiting_factor = min(factors, key=factors.get)

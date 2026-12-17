@@ -123,7 +123,7 @@ FACTOR_ORDER = [
     "pH suelo",
     "Humedad edáfica",
     "Temperatura suelo",
-    "Lluvia antecedente (API)",
+    "Lluvia acumulada (25 días)",
     "Choque térmico",
 ]
 
@@ -134,7 +134,7 @@ FACTOR_SHORT = {
     "pH suelo": "pH suelo",
     "Humedad edáfica": "Hum. suelo",
     "Temperatura suelo": "T. suelo",
-    "Lluvia antecedente (API)": "Lluvia API",
+    "Lluvia acumulada (25 días)": "Lluvia 25d",
     "Choque térmico": "Choque T.",
 }
 
@@ -170,7 +170,7 @@ METRICS_LEGEND_ITEMS: List[Tuple[str, str]] = [
         "evaporación del viento, aunque copas muy densas interceptan la lluvia ligera.",
     ),
     (
-        "7. Lluvia Antecedente (API-25) y Pulso +10..20 d",
+        "7. Lluvia Acumulada (25 días) y Pulso +10..20 d",
         "Acumulación exponencial ponderada de precipitación en los 25 días previos y volumen caído en la ventana +10..20 días "
         "previa, clave junto al enfriamiento suave para disparar el choque térmico.",
     ),
@@ -1182,7 +1182,7 @@ def _draw_point_card(ax, y_top: float, card_h: float, pt: Dict[str, Any]) -> flo
          f"Normativa: {l_info['label']}"),
         ("MICROCLIMA Y ACCESO", TERRACOTTA,
          f"T. suelo: {_fmt_es(m_info['soil_temp_c'], 1)} C · Hum.: {_fmt_es(m_info['soil_moisture_m3m3'], 3)}\n"
-         f"Lluvia API-25: {_fmt_es(m_info['api_mm'], 1)} mm · +10..20d: {_fmt_es(m_info['rain_pulse_10_20d_mm'], 1)} mm\n"
+         f"Lluvia 25d: {_fmt_es(m_info['api_mm'], 1)} mm · +10..20d: {_fmt_es(m_info['rain_pulse_10_20d_mm'], 1)} mm\n"
          f"Viento sotobosque: {_fmt_es(m_info['effective_wind_kmh'], 1)} km/h\n"
          f"Parking: {acc['nearest_parking']} ({_fmt_es(acc['dist_km'], 1)} km)"),
     ]

@@ -246,7 +246,7 @@ def test_studio_ui_exposes_recolector_pilot_and_calendar_trigger(studio_client):
     assert b"openRecolectorTabBtn" in html
     assert b"recolectorDrawer" in html
     assert b"btnGenerateCalendarBrief" in html
-    assert b"Generar informe Recolector+" in html
+    assert b"Analizar escenario con Recolector+" in html
     assert b"recQuotaBadge" in html
     assert b"recQuickChips" in html
     assert b"recPhotoInput" in html

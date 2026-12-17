@@ -1253,14 +1253,14 @@
       color: var(--muted);
     }
     .limit-box {
-      background: rgba(229, 169, 59, 0.10);
-      border: 1px solid rgba(229, 169, 59, 0.30);
+      background: rgba(88, 166, 216, 0.11);
+      border: 1px solid rgba(88, 166, 216, 0.34);
       border-radius: 9px;
       padding: 8px 10px;
       margin-top: 6px;
       font-size: 11.5px;
       line-height: 1.42;
-      color: var(--warn-bright);
+      color: var(--hydro-bright);
     }
     .limit-box span {
       display: block;
@@ -2711,18 +2711,119 @@
       background: #5C3A21;
       opacity: 0;
       pointer-events: none;
+      z-index: 2;
     }
     .splash-dot-target.wiggle {
-      animation: splashDotWiggle 0.72s cubic-bezier(0.28, 0.08, 0.2, 1) forwards;
+      animation: splashDotWiggle 1.42s cubic-bezier(0.28, 0.08, 0.22, 1) forwards;
+    }
+    .splash-sketch-hand {
+      position: absolute;
+      top: -0.34em;
+      left: 0.16em;
+      width: 0.96em;
+      height: 0.96em;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 3;
+      transform-origin: 28% 52%;
+      will-change: transform, opacity;
+    }
+    .splash-sketch-hand.picking {
+      animation: splashHandPick 1.42s cubic-bezier(0.28, 0.08, 0.22, 1) forwards;
     }
     @keyframes splashDotWiggle {
-      0%   { opacity: 0; transform: translate(-0.07em, 0.26em) scale(0.15); }
-      18%  { opacity: 1; transform: translate(-0.055em, 0.14em) rotate(-14deg) scale(0.82, 1.05); }
-      35%  { opacity: 1; transform: translate(0.05em, 0.05em) rotate(14deg) scale(1.06, 0.94); }
-      52%  { opacity: 1; transform: translate(-0.045em, -0.04em) rotate(-11deg) scale(0.96, 1.08); }
-      68%  { opacity: 1; transform: translate(0.03em, -0.095em) rotate(9deg) scale(1.04, 0.96); }
-      85%  { opacity: 1; transform: translate(0, 0.015em) rotate(0deg) scale(1.04, 0.96); }
+      0%   { opacity: 0; transform: translate(-0.06em, 0.34em) scale(0.75); }
+      14%  { opacity: 1; transform: translate(-0.06em, 0.34em) scale(0.95); }
+      28%  { opacity: 1; transform: translate(-0.06em, 0.34em) scale(0.95); }
+      35%  { opacity: 1; transform: translate(-0.08em, 0.32em) rotate(-10deg) scale(1.02, 0.96); }
+      42%  { opacity: 1; transform: translate(-0.04em, 0.27em) rotate(8deg) scale(0.98, 1.03); }
+      62%  { opacity: 1; transform: translate(0.02em, -0.07em) rotate(-4deg) scale(1.02); }
+      74%  { opacity: 1; transform: translate(0, 0.015em) rotate(0deg) scale(1.04, 0.96); }
+      84%  { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
       100% { opacity: 1; transform: translate(0, 0) rotate(0deg) scale(1); }
+    }
+    @keyframes splashHandPick {
+      0%   { opacity: 0; transform: translate(0.55em, -0.22em) rotate(14deg) scale(0.92); }
+      14%  { opacity: 1; transform: translate(0.20em, 0.10em) rotate(4deg) scale(0.98); }
+      28%  { opacity: 1; transform: translate(-0.04em, 0.31em) rotate(-5deg) scale(1); }
+      35%  { opacity: 1; transform: translate(-0.07em, 0.29em) rotate(-11deg) scale(0.98); }
+      42%  { opacity: 1; transform: translate(-0.03em, 0.24em) rotate(-3deg) scale(1); }
+      62%  { opacity: 1; transform: translate(0.02em, -0.09em) rotate(2deg) scale(1); }
+      74%  { opacity: 1; transform: translate(0.01em, -0.02em) rotate(5deg) scale(1); }
+      86%  { opacity: 0.72; transform: translate(0.26em, -0.28em) rotate(13deg) scale(0.96); }
+      100% { opacity: 0; transform: translate(0.58em, -0.48em) rotate(18deg) scale(0.90); }
+    }
+    /* Live Solar Position & Sky Arc Overlay (active on solar / sun_instant layers) */
+    .sun-sky-overlay {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--panel-space);
+      right: var(--inspector-space);
+      z-index: 6;
+      pointer-events: none;
+      display: none;
+      overflow: hidden;
+      transition: left 0.22s ease, right 0.22s ease;
+    }
+    .sun-sky-overlay.visible {
+      display: block;
+    }
+    .sun-sky-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .sun-sky-hud {
+      position: absolute;
+      top: 62px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(19, 22, 20, 0.88);
+      border: 1px solid rgba(250, 204, 21, 0.38);
+      backdrop-filter: blur(10px);
+      color: #F4F1E8;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.36);
+      white-space: nowrap;
+    }
+    .sun-hud-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #FEF08A 0%, #FACC15 60%, #F97316 100%);
+      box-shadow: 0 0 10px rgba(250, 204, 21, 0.85);
+      flex-shrink: 0;
+    }
+    .sun-hud-dot.night {
+      background: #475569;
+      box-shadow: none;
+    }
+    .solar-hour-box {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(250, 204, 21, 0.08);
+      border: 1px solid rgba(250, 204, 21, 0.28);
+    }
+    .solar-hour-box label {
+      margin-top: 0 !important;
+      color: #FDE68A !important;
+    }
+    .solar-hour-hint {
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.38;
     }
     .splash-sub {
       font-family: "Inter", sans-serif;
@@ -3657,7 +3758,15 @@
 <body>
   <div id="studioBrandSplash" role="status" aria-label="Cargando Boletaria Studio">
     <div class="splash-wordmark" id="splashWordmark" aria-hidden="true">
-      <span class="splash-b" id="splashB">B</span><span class="splash-tail" id="splashTail">oletar<em class="splash-ia"><span class="splash-i">ı<span class="splash-dot-target" id="splashDotTarget"></span></span>a</em></span>
+      <span class="splash-b" id="splashB">B</span><span class="splash-tail" id="splashTail">oletar<em class="splash-ia"><span class="splash-i">ı<span class="splash-dot-target" id="splashDotTarget"></span><svg class="splash-sketch-hand" id="splashSketchHand" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Minimal hand-drawn ink sketch: thumb & index finger pinching the boletus dot -->
+        <path d="M44 10 C38 12, 33 14, 27 16 C22 17.5, 18 19.5, 14 23 C12.5 24.3, 13.4 26.2, 15.2 25.6 C19 24.2, 23 22.5, 27.5 21.8" stroke="#191918" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#FAF9F5" fill-opacity="0.92"/>
+        <path d="M26 22.5 C22.5 24.5, 19.5 27.2, 16.2 28.4 C14.5 29, 13.6 27.3, 15.1 26.1" stroke="#191918" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#FAF9F5" fill-opacity="0.92"/>
+        <path d="M29.5 22.2 C26.5 26.2, 24.2 29.2, 21.8 30.8 C20.4 31.6, 19.4 30.2, 20.6 28.8" stroke="#191918" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M32.5 23.2 C30.4 26.8, 28.4 29.5, 26.3 30.8 C25.2 31.4, 24.4 30.2, 25.4 29" stroke="#191918" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M45 19 C39.5 21.5, 35.5 24.5, 31 27.5" stroke="#191918" stroke-width="1.55" stroke-linecap="round"/>
+        <path d="M37 15.5 C35 17.5, 34 19.8, 34.8 22.5" stroke="#4A4843" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="2 1.8"/>
+      </svg></span>a</em></span>
     </div>
     <div class="splash-sub">Boletaria Studio &middot; Beta v0</div>
   </div>
@@ -3717,6 +3826,14 @@
         <button type="button" class="studio-mode-btn active" id="toggle3d" data-view-3d="true" aria-pressed="true" title="Vista 3D inclinada con relieve">3D</button>
         <button type="button" class="studio-mode-btn" id="toggleCenital" data-view-3d="false" aria-pressed="false" title="Vista cenital plana desde arriba">Cenital</button>
       </div>
+    </div>
+  </div>
+
+  <div class="sun-sky-overlay" id="sunSkyOverlay" aria-hidden="true">
+    <svg class="sun-sky-svg" id="sunSkySvg" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="sun-sky-hud" id="sunSkyHud">
+      <span class="sun-hud-dot" id="sunHudDot"></span>
+      <span id="sunSkyHudText">Sol · 13:00h</span>
     </div>
   </div>
 
@@ -3792,15 +3909,11 @@
         <label for="targetDate">Fecha análisis</label>
         <input type="date" id="targetDate" />
       </div>
-      <div style="flex:1;display:none" class="studio-advanced-only" id="hourSolarGroup">
-        <label for="hourSolar">Hora solar: <span id="hourVal" style="font-family:var(--font-mono);color:var(--text)">13:00</span></label>
-        <input type="range" id="hourSolar" min="7" max="19" step="0.5" value="13" />
-      </div>
     </div>
     <div class="rec-calendar-cta" id="recCalendarBriefWrap">
-      <button type="button" class="rec-calendar-btn" id="btnGenerateCalendarBrief" title="Genera el Informe Diario de Recolector+ para la fecha del calendario y comarca seleccionada">
-        <span class="rec-cal-title">Generar informe Recolector+</span>
-        <span class="rec-cal-sub" id="recCalendarBriefMeta">Informe diario · fecha del calendario y comarca activa</span>
+      <button type="button" class="rec-calendar-btn" id="btnGenerateCalendarBrief" title="Analiza el escenario actual (comarca, especie y fecha) con Recolector+">
+        <span class="rec-cal-title">Analizar escenario con Recolector+</span>
+        <span class="rec-cal-sub" id="recCalendarBriefMeta">Lectura del escenario actual · comarca y fecha activas</span>
       </button>
     </div>
 
@@ -3828,7 +3941,11 @@
         <option value="sun_instant">Sombras Orográficas en Vivo (Hora Solar)</option>
         <option value="legal">Zonificación Legal (Parque Nac. / Cotos)</option>
       </select>
-      <div class="layer-legend-card" id="activeLayerLegend" aria-live="polite"></div>
+      <div class="solar-hour-box studio-advanced-only" id="hourSolarGroup" style="display:none">
+        <label for="hourSolar">Hora solar: <span id="hourVal" style="font-family:var(--font-mono);color:var(--text)">13:00</span></label>
+        <input type="range" id="hourSolar" min="7" max="19" step="0.5" value="13" />
+        <div class="solar-hour-hint">Desliza para mover la posición del sol y proyectar su radiación sobre el relieve.</div>
+      </div>
 
       <label for="opacity">Opacidad análisis: <span id="opVal" style="font-family:var(--font-mono);color:var(--text)">100%</span></label>
       <input type="range" id="opacity" min="0.0" max="1.0" step="0.05" value="1.0" />
@@ -4360,6 +4477,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=63"></script>
+  <script src="/static/app.js?v=64"></script>
 </body>
 </html>
