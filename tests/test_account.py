@@ -420,7 +420,10 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=65" in body_s
+        assert b"app.js?v=66" in body_s
+        assert b"customZoneCreatorBox" in body_s
+        assert b"customZonesOptGroup" in body_s
+        assert b"cuentaCustomZonesList" in body_c
         assert b"activeLayerLegend" not in body_s
         assert b"sunSkyOverlay" not in body_s
         assert b"splashSketchHand" in body_s
@@ -633,3 +636,113 @@ def test_contact_page_readonly_email_historical_calendar_and_images(tmp_path):
     r_del = client.delete(f"/api/account/images/{imgs[0]['id']}")
     assert r_del.status_code == 200
     assert r_del.get_json()["vision_images"] == []
+
+
+def test_custom_circular_favorite_zones_end_to_end(tmp_path):
+    client, _, _ = _make_test_client(tmp_path)
+
+    # Check HTML includes custom zones hooks across Studio, Cuenta, Recolector+
+    for route, marker in (
+        ("/studio", b"customZoneCreatorBox"),
+        ("/cuenta", b"profileCustomZonesGroup"),
+        ("/recolector", b"rpCustomZonesGroup"),
+    ):
+        resp_html = client.get(route)
+        assert resp_html.status_code == 200
+        assert marker in resp_html.data
+
+    # Sign in and pick a real point inside Valle del Lozoya
+    r_login = client.post(
+        "/api/account/login",
+        json={"email": "circulo@gmail.com", "name": "Círculo Tester"},
+    )
+    assert r_login.status_code == 200
+
+    r_sum_base = client.get("/api/summary?zone=guadarrama_lozoya&species=edulis&date=2026-10-18&scenario=autumn_bloom")
+    assert r_sum_base.status_code == 200
+    sec0 = r_sum_base.get_json()["top_sectors"][0]
+    c_lon, c_lat = float(sec0["lon"]), float(sec0["lat"])
+
+    # Create circular favorite zone and mark it as favorite_zone
+    r_create = client.post(
+        "/api/account/custom-zones",
+        json={
+            "name": "Pinar Sur Morcuera",
+            "center_lon": c_lon,
+            "center_lat": c_lat,
+            "radius_km": 1.75,
+            "set_favorite": True,
+        },
+    )
+    assert r_create.status_code == 201
+    created_payload = r_create.get_json()
+    cz = created_payload["custom_zone"]
+    cz_id = cz["id"]
+    assert cz_id.startswith("cz-")
+    assert cz["base_zone_id"] == "guadarrama_lozoya"
+    assert abs(float(cz["radius_km"]) - 1.75) < 1e-6
+    assert created_payload["user"]["favorite_zone"] == cz_id
+    assert any(item["id"] == cz_id for item in created_payload["custom_zones"])
+
+    # List endpoint & profile endpoint compatibility
+    r_list = client.get("/api/account/custom-zones")
+    assert r_list.status_code == 200
+    assert any(item["id"] == cz_id for item in r_list.get_json()["custom_zones"])
+
+    # Calendar scoped to custom zone
+    r_cal = client.get(f"/api/account/calendar?zone={cz_id}&species=edulis&year=2026&month=10&live=false")
+    assert r_cal.status_code == 200
+    cal = r_cal.get_json()
+    assert cal["zone_id"] == cz_id
+    assert cal["custom_zone"]["id"] == cz_id
+    assert len(cal["days"]) == 31
+    assert any(f"zone={cz_id}" in (d.get("studio_url") or "") for d in cal["days"])
+
+    # Summary, forecast, improving sectors scoped to custom zone
+    r_sum_cz = client.get(f"/api/summary?zone={cz_id}&species=edulis&date=2026-10-18&scenario=autumn_bloom")
+    assert r_sum_cz.status_code == 200
+    sum_cz = r_sum_cz.get_json()
+    assert sum_cz["custom_zone"]["id"] == cz_id
+    assert sum_cz["zone_name"] == "Pinar Sur Morcuera"
+    assert sum_cz["stats"]["optimal_harvestable_ha"] <= r_sum_base.get_json()["stats"]["optimal_harvestable_ha"] + 1e-6
+
+    r_insp_cz = client.get(
+        f"/api/inspect?zone={cz_id}&lon={c_lon}&lat={c_lat}&species=edulis&date=2026-10-18&scenario=autumn_bloom"
+    )
+    assert r_insp_cz.status_code == 200
+    assert r_insp_cz.get_json()["in_bounds"] is True
+
+    r_fc_cz = client.get(f"/api/forecast?zone={cz_id}&species=edulis&date=2026-10-18&scenario=autumn_bloom&days=5")
+    assert r_fc_cz.status_code == 200
+    assert len(r_fc_cz.get_json()["days"]) == 6
+
+    r_imp_cz = client.get(f"/api/improving_sectors?zone={cz_id}&species=edulis&date=2026-10-18&scenario=autumn_bloom&days=10&top_n=5")
+    assert r_imp_cz.status_code == 200
+    assert r_imp_cz.get_json()["zone_id"] == cz_id
+
+    # Recolector+ status & chat resolve cz-...
+    r_st = client.get("/api/recolector/status")
+    assert r_st.status_code == 200
+    st = r_st.get_json()
+    assert st["favorite_zone"] == cz_id
+    assert any(item["id"] == cz_id for item in st["custom_zones"])
+
+    r_chat = client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "¿Cómo ves mi zona favorita hoy?",
+            "zone": cz_id,
+            "species": "edulis",
+            "date": "2026-10-18",
+            "scenario": "autumn_bloom",
+        },
+    )
+    assert r_chat.status_code == 200
+    assert r_chat.get_json()["reply"]
+
+    # Deleting custom zone falls back cleanly to its base comarca
+    r_del_cz = client.delete(f"/api/account/custom-zones/{cz_id}")
+    assert r_del_cz.status_code == 200
+    del_payload = r_del_cz.get_json()
+    assert del_payload["custom_zones"] == []
+    assert del_payload["user"]["favorite_zone"] == "guadarrama_lozoya"

@@ -214,6 +214,7 @@ class AccountStore:
             "plan": DEFAULT_PLAN,
             "recolector_waitlist": False,
             "permits": _demo_permits(now),
+            "custom_zones": [],
             "reports": [],
             "harvests": [],
             "vision_images": [],
@@ -252,10 +253,15 @@ class AccountStore:
             merged["vision_images"] = []
         else:
             merged["vision_images"] = [dict(im) for im in merged["vision_images"] if isinstance(im, dict)]
+        if not isinstance(merged.get("custom_zones"), list):
+            merged["custom_zones"] = []
+        else:
+            merged["custom_zones"] = [dict(cz) for cz in merged["custom_zones"] if isinstance(cz, dict) and cz.get("id")]
+        custom_zone_ids = {str(cz.get("id")) for cz in merged["custom_zones"]}
         merged["recolector_waitlist"] = bool(merged.get("recolector_waitlist", False))
         if merged.get("avatar_id") not in AVATAR_BY_ID:
             merged["avatar_id"] = DEFAULT_AVATAR_ID
-        if merged.get("favorite_zone") not in VALID_ZONES:
+        if merged.get("favorite_zone") not in VALID_ZONES and merged.get("favorite_zone") not in custom_zone_ids:
             merged["favorite_zone"] = VALID_ZONES[0]
         if merged.get("favorite_species") not in VALID_SPECIES:
             merged["favorite_species"] = VALID_SPECIES[0]
@@ -380,7 +386,8 @@ class AccountStore:
         if clean_avatar:
             data["avatar_id"] = clean_avatar
         if favorite_zone is not None:
-            if favorite_zone not in VALID_ZONES:
+            custom_zone_ids = {str(cz.get("id")) for cz in (data.get("custom_zones") or [])}
+            if favorite_zone not in VALID_ZONES and favorite_zone not in custom_zone_ids:
                 raise ValueError(f"Unknown favorite_zone '{favorite_zone}'.")
             data["favorite_zone"] = favorite_zone
         if favorite_species is not None:
@@ -865,6 +872,84 @@ class AccountStore:
                 pass
         return True
 
+    # ------------------------------------------------------------------ custom favorite zones
+    def list_custom_zones(self) -> List[Dict[str, Any]]:
+        return list(self._read_raw().get("custom_zones") or [])
+
+    def get_custom_zone(self, zone_id: str) -> Optional[Dict[str, Any]]:
+        zid = str(zone_id or "").strip()
+        if not zid:
+            return None
+        for cz in self._read_raw().get("custom_zones") or []:
+            if str(cz.get("id")) == zid:
+                return dict(cz)
+        return None
+
+    def add_custom_zone(
+        self,
+        name: str,
+        center_lon: float,
+        center_lat: float,
+        radius_km: float = 1.5,
+        base_zone_id: Optional[str] = None,
+        set_favorite: bool = False,
+    ) -> Dict[str, Any]:
+        clean_name = str(name or "").strip()[:80]
+        if not clean_name:
+            raise ValueError("Introduce un nombre para tu zona favorita.")
+        try:
+            f_lon = float(center_lon)
+            f_lat = float(center_lat)
+            f_rad = float(radius_km)
+        except (TypeError, ValueError):
+            raise ValueError("Coordenadas o radio de zona inválidos.")
+        if not (-180.0 <= f_lon <= 180.0 and -90.0 <= f_lat <= 90.0):
+            raise ValueError("Coordenadas de centro fuera de rango.")
+        if not (0.25 <= f_rad <= 12.0):
+            raise ValueError("El radio debe estar entre 0,25 y 12 km.")
+
+        clean_base = str(base_zone_id or VALID_ZONES[0]).strip()
+        if clean_base not in VALID_ZONES:
+            clean_base = VALID_ZONES[0]
+
+        data = self._read_raw()
+        existing = list(data.get("custom_zones") or [])
+        existing_ids = {str(z.get("id")) for z in existing}
+        zone_id = f"cz-{uuid4().hex[:8]}"
+        while zone_id in existing_ids:
+            zone_id = f"cz-{uuid4().hex[:8]}"
+
+        rec = {
+            "id": zone_id,
+            "name": clean_name,
+            "base_zone_id": clean_base,
+            "center_lon": round(f_lon, 5),
+            "center_lat": round(f_lat, 5),
+            "radius_km": round(f_rad, 2),
+            "created_at": _utc_now_iso(),
+        }
+        data["custom_zones"] = ([rec] + existing)[:25]
+        if set_favorite:
+            data["favorite_zone"] = zone_id
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return dict(rec)
+
+    def delete_custom_zone(self, zone_id: str) -> bool:
+        zid = str(zone_id or "").strip()
+        data = self._read_raw()
+        zones = list(data.get("custom_zones") or [])
+        removed = next((z for z in zones if str(z.get("id")) == zid), None)
+        if removed is None:
+            return False
+        data["custom_zones"] = [z for z in zones if str(z.get("id")) != zid]
+        if data.get("favorite_zone") == zid:
+            fallback = str(removed.get("base_zone_id") or VALID_ZONES[0])
+            data["favorite_zone"] = fallback if fallback in VALID_ZONES else VALID_ZONES[0]
+        data["updated_at"] = _utc_now_iso()
+        self._write_raw(data)
+        return True
+
     # ------------------------------------------------------------------ contact & coto error reports
     def save_contact_message(
         self,
@@ -915,6 +1000,7 @@ class AccountStore:
             "avatars": [dict(a) for a in AVATAR_CATALOG],
             "private_model": build_private_model_summary(findings),
             "permits": list(user.get("permits") or []),
+            "custom_zones": list(user.get("custom_zones") or []),
             "reports": list(user.get("reports") or []),
             "harvests": list(user.get("harvests") or []),
             "vision_images": list(user.get("vision_images") or []),

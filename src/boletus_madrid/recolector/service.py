@@ -537,6 +537,7 @@ class RecolectorService:
             "llm_provider": "gemini" if llm_configured else "boletaculo_pilot_engine",
             "favorite_zone": user.get("favorite_zone", "guadarrama_lozoya"),
             "favorite_species": user.get("favorite_species", "edulis"),
+            "custom_zones": list(user.get("custom_zones") or []),
             "quota": quota,
             "vision": {
                 "access": quota["vision_access"],

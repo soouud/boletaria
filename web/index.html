@@ -2452,6 +2452,148 @@
       font-size: 11px;
       font-family: var(--font-mono);
     }
+    /* Custom favorite circular zones creator & list */
+    .zone-inline-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .zone-create-trigger {
+      flex: 1;
+      border: 1px dashed rgba(110, 231, 183, 0.36);
+      background: rgba(46, 163, 116, 0.08);
+      color: var(--accent-bright);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      text-align: center;
+    }
+    .zone-create-trigger:hover {
+      background: rgba(46, 163, 116, 0.18);
+      border-color: var(--accent-bright);
+      color: #ffffff;
+    }
+    .zone-creator-card {
+      margin-top: 8px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: rgba(46, 163, 116, 0.09);
+      border: 1px solid rgba(46, 163, 116, 0.38);
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .zone-creator-card.open {
+      display: flex;
+    }
+    .zone-creator-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--accent-bright);
+    }
+    .zone-creator-coord {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-soft);
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 5px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .zone-creator-pick-btn {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .zone-creator-pick-btn.active {
+      border-color: var(--terra-bright);
+      background: var(--terra-soft);
+      color: var(--terra-bright);
+    }
+    .zone-creator-input {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+      font-family: inherit;
+    }
+    .custom-zone-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      margin-top: 5px;
+    }
+    .custom-zone-row.is-fav {
+      border-color: var(--accent-border);
+      background: rgba(46, 163, 116, 0.08);
+    }
+    .custom-zone-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .custom-zone-go {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      text-align: left;
+      padding: 0;
+      cursor: pointer;
+    }
+    .custom-zone-go:hover { color: var(--accent-bright); }
+    .custom-zone-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--muted);
+    }
+    .cz-mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-soft);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 10px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .cz-mini-btn:hover { border-color: var(--accent-border); color: var(--accent-bright); }
+    .cz-mini-btn.active { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-bright); }
+    .cz-mini-btn.del:hover { border-color: rgba(223, 83, 75, 0.5); color: var(--danger-bright); }
     /* Floating bottom-right GPS locate button (Google Maps style above zoom controls) */
     .map-gps-btn {
       position: absolute;
@@ -3819,11 +3961,43 @@
     <div id="exploreTabPane">
     <label for="zoneSelect">Zona de estudio (estadísticas)</label>
     <select id="zoneSelect">
-      <option value="guadarrama_lozoya" selected>Valle del Lozoya - Morcuera - Canencia</option>
-      <option value="alto_guadarrama">Alto Guadarrama (Navacerrada - Fuenfría)</option>
-      <option value="sierra_rincon">Sierra del Rincón (Montejo - Puebla)</option>
-      <option value="sierra_oeste">Sierra Oeste (Cenicientos - Cadalso - Rozas)</option>
+      <optgroup label="Comarcas base">
+        <option value="guadarrama_lozoya" selected>Valle del Lozoya - Morcuera - Canencia</option>
+        <option value="alto_guadarrama">Alto Guadarrama (Navacerrada - Fuenfría)</option>
+        <option value="sierra_rincon">Sierra del Rincón (Montejo - Puebla)</option>
+        <option value="sierra_oeste">Sierra Oeste (Cenicientos - Cadalso - Rozas)</option>
+      </optgroup>
+      <optgroup id="customZonesOptGroup" label="Mis zonas favoritas" hidden></optgroup>
     </select>
+    <div class="zone-inline-bar">
+      <button type="button" class="zone-create-trigger" id="openZoneCreatorBtn" title="Marca un punto en el mapa y genera un círculo con tu radio favorito">+ Nueva zona circular</button>
+    </div>
+    <div class="zone-creator-card" id="customZoneCreatorBox" aria-live="polite">
+      <div class="zone-creator-head">
+        <span>Nueva zona favorita</span>
+        <button type="button" class="cz-mini-btn" id="cancelCustomZoneBtn" aria-label="Cerrar creador">Cerrar</button>
+      </div>
+      <div class="zone-creator-coord">
+        <span id="czCenterDisplay">Haz clic en el mapa para fijar centro</span>
+        <button type="button" class="zone-creator-pick-btn" id="czPickMapBtn" title="Haz clic en el mapa para mover el centro">Elegir en mapa</button>
+      </div>
+      <input type="text" class="zone-creator-input" id="czNameInput" maxlength="80" placeholder="Nombre (ej. Pinar de Canencia)" />
+      <div>
+        <label for="czRadiusSlider" style="margin-top:0">Radio de zona: <span id="czRadiusVal" style="font-family:var(--font-mono);color:var(--text)">1.5 km</span></label>
+        <input type="range" id="czRadiusSlider" min="0.5" max="8.0" step="0.25" value="1.5" />
+      </div>
+      <label class="check-row" style="margin-top:0;font-size:11px">
+        <input type="checkbox" id="czSetFavCheck" checked />
+        Guardar como mi comarca favorita (calendario)
+      </label>
+      <div class="pin-actions" style="margin-top:2px">
+        <button type="button" class="pin-btn-ok" id="saveCustomZoneBtn">Guardar zona</button>
+      </div>
+    </div>
+    <details class="tech-details" id="customZonesDetails" style="margin-top:6px">
+      <summary>Mis zonas favoritas (<span id="customZonesCount">0</span>)</summary>
+      <div class="tech-body" id="customZonesList">Aún no has guardado zonas circulares propias. Pulsa <strong>+ Nueva zona circular</strong> o crea una desde cualquier punto del Inspector.</div>
+    </details>
 
     <label for="species">Especie objetivo</label>
     <select id="species">
@@ -4299,10 +4473,13 @@
 
               <label for="modalProfileZone">Comarca favorita</label>
               <select id="modalProfileZone">
-                <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
-                <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
-                <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
-                <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+                <optgroup label="Comarcas base">
+                  <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
+                  <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
+                  <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
+                  <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+                </optgroup>
+                <optgroup id="modalCustomZonesOptGroup" label="Mis zonas favoritas" hidden></optgroup>
               </select>
 
               <label for="modalProfileSpecies">Especie favorita</label>
@@ -4415,6 +4592,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=65"></script>
+  <script src="/static/app.js?v=66"></script>
 </body>
 </html>

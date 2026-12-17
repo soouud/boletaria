@@ -478,6 +478,29 @@ class BoletusEngine:
             self._static_cache[skey] = res
         return res
 
+    def build_circle_mask(
+        self,
+        center_lon: float,
+        center_lat: float,
+        radius_km: float,
+    ) -> np.ndarray:
+        """Boolean raster mask covering pixels inside a circular area (center_lon, center_lat, radius_km)."""
+        cx, cy = wgs84_to_utm30n(float(center_lon), float(center_lat))
+        xx, yy = self.grid.meshgrid_xy()
+        dist_sq = (xx - float(cx)) ** 2 + (yy - float(cy)) ** 2
+        radius_m = max(150.0, float(radius_km) * 1000.0)
+        return dist_sq <= (radius_m ** 2)
+
+    @staticmethod
+    def _circle_key(custom_circle: Optional[Tuple[float, float, float]]) -> Optional[Tuple[float, float, float]]:
+        if not custom_circle:
+            return None
+        return (
+            round(float(custom_circle[0]), 4),
+            round(float(custom_circle[1]), 4),
+            round(float(custom_circle[2]), 2),
+        )
+
     def forecast_evolution(
         self,
         species: str = "edulis",
@@ -487,6 +510,7 @@ class BoletusEngine:
         use_live_weather: bool = False,
         lon: Optional[float] = None,
         lat: Optional[float] = None,
+        custom_circle: Optional[Tuple[float, float, float]] = None,
     ) -> Dict[str, Any]:
         """Project day-by-day Boletus suitability evolution over the next `days` (default 10)."""
         if species not in self.profiles:
@@ -494,6 +518,7 @@ class BoletusEngine:
 
         days = max(1, min(int(days), 14))
         base_iso = base_date[:10]
+        ckey = self._circle_key(custom_circle)
         fc_key = (
             species,
             base_iso,
@@ -501,6 +526,7 @@ class BoletusEngine:
             "live" if use_live_weather else scenario,
             round(float(lon), 5) if lon is not None else None,
             round(float(lat), 5) if lat is not None else None,
+            ckey,
         )
         with self._cache_lock:
             if fc_key in self._forecast_cache:
@@ -512,6 +538,13 @@ class BoletusEngine:
         profile = self.profiles[species]
         legal = np.rint(self.static["legal_zone"]).astype(np.int16)
         pixel_ha = (self.grid.resolution_m ** 2) / 10000.0
+        area_mask = (
+            self.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
+            if custom_circle is not None
+            else None
+        )
+        if area_mask is not None and not np.any(area_mask):
+            area_mask = None
 
         # Locate optional inspected point
         pt_rc = None
@@ -558,16 +591,27 @@ class BoletusEngine:
                     use_live_weather=False,
                 )
             suit = res["final_suitability"]
-            opt_ha = float(np.sum((suit >= 0.55) & (legal != 0))) * pixel_ha
+            if area_mask is not None:
+                opt_ha = float(np.sum((suit >= 0.55) & (legal != 0) & area_mask)) * pixel_ha
+                mean_suit = float(np.mean(suit[area_mask]))
+                max_suit = float(np.max(suit[area_mask]))
+                mean_st = float(np.mean(res["soil_temp_c"][area_mask]))
+                mean_sm = float(np.mean(res["soil_moisture"][area_mask]))
+            else:
+                opt_ha = float(np.sum((suit >= 0.55) & (legal != 0))) * pixel_ha
+                mean_suit = float(np.mean(suit))
+                max_suit = float(np.max(suit))
+                mean_st = float(np.mean(res["soil_temp_c"]))
+                mean_sm = float(np.mean(res["soil_moisture"]))
 
             item: Dict[str, Any] = {
                 "day_offset": offset,
                 "date": d_str,
                 "precip_mm": round(precip_day, 1),
-                "soil_temp_c": round(float(np.mean(res["soil_temp_c"])), 1),
-                "soil_moisture": round(float(np.mean(res["soil_moisture"])), 3),
-                "mean_suitability_pct": round(float(np.mean(suit)) * 100.0, 1),
-                "max_suitability_pct": round(float(np.max(suit)) * 100.0, 1),
+                "soil_temp_c": round(mean_st, 1),
+                "soil_moisture": round(mean_sm, 3),
+                "mean_suitability_pct": round(mean_suit * 100.0, 1),
+                "max_suitability_pct": round(max_suit * 100.0, 1),
                 "optimal_harvestable_ha": round(opt_ha, 1),
             }
             if pt_rc is not None and not point_prohibited:
@@ -609,11 +653,13 @@ class BoletusEngine:
         scenario: str = "autumn_bloom",
         use_live_weather: bool = False,
         top_n: int = 5,
+        custom_circle: Optional[Tuple[float, float, float]] = None,
     ) -> Dict[str, Any]:
         """Identify harvestable 500m sectors with strongest positive improvement over the next `days`."""
         days = max(1, min(int(days), 14))
         base_iso = base_date[:10]
-        imp_key = (species, base_iso, days, "live" if use_live_weather else scenario, top_n)
+        ckey = self._circle_key(custom_circle)
+        imp_key = (species, base_iso, days, "live" if use_live_weather else scenario, top_n, ckey)
         with self._cache_lock:
             if imp_key in self._improving_cache:
                 self._improving_cache.move_to_end(imp_key)
@@ -621,6 +667,13 @@ class BoletusEngine:
 
         full_series = self.get_weather(base_iso, scenario=scenario, use_live_weather=use_live_weather, forecast_days=max(10, days))
         legal = np.rint(self.static["legal_zone"]).astype(np.int16)
+        area_mask = (
+            self.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
+            if custom_circle is not None
+            else None
+        )
+        if area_mask is not None and not np.any(area_mask):
+            area_mask = None
 
         if base_iso in full_series.dates:
             base_idx = full_series.dates.index(base_iso)
@@ -657,6 +710,8 @@ class BoletusEngine:
         step = max(1, int(round(600.0 / self.grid.resolution_m)))
         # Prefer interior legal pixels (>=1 cell away from prohibited boundaries) so markers never sit on prohibited borders
         legal_mask_full = legal != 0
+        if area_mask is not None:
+            legal_mask_full = legal_mask_full & area_mask
         safe_interior_full = binary_erosion(legal_mask_full, structure=np.ones((3, 3), dtype=bool), border_value=1)
 
         candidates: List[Dict[str, Any]] = []
@@ -664,6 +719,8 @@ class BoletusEngine:
             for c0 in range(0, self.grid.width - step, step):
                 blk_l = legal[r0 : r0 + step, c0 : c0 + step]
                 valid = blk_l != 0
+                if area_mask is not None:
+                    valid = valid & area_mask[r0 : r0 + step, c0 : c0 + step]
                 if not np.any(valid):
                     continue
                 blk_safe = safe_interior_full[r0 : r0 + step, c0 : c0 + step] & valid
@@ -954,6 +1011,7 @@ class BoletusEngine:
         scenario: str = "autumn_bloom",
         use_live_weather: bool = False,
         base_date: Optional[str] = None,
+        custom_circle: Optional[Tuple[float, float, float]] = None,
     ) -> Dict[str, Any]:
         res = self.evaluate(species, target_date, scenario, use_live_weather, base_date=base_date)
         weather = self._get_weather_for_date(
@@ -965,7 +1023,16 @@ class BoletusEngine:
 
         suit = res["final_suitability"]
         legal = np.rint(self.static["legal_zone"]).astype(np.int16)
+        area_mask = (
+            self.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
+            if custom_circle is not None
+            else None
+        )
+        if area_mask is not None and not np.any(area_mask):
+            area_mask = None
         harvestable_high = (suit >= 0.55) & (legal != 0)
+        if area_mask is not None:
+            harvestable_high = harvestable_high & area_mask
         pixel_ha = (self.grid.resolution_m ** 2) / 10000.0
 
         # Aggregate top sectors on ~500m coarse blocks, selecting the true legal peak pixel
@@ -979,6 +1046,8 @@ class BoletusEngine:
                 block_s = suit[r0:r1, c0:c1]
                 block_l = legal[r0:r1, c0:c1]
                 valid = block_l != 0
+                if area_mask is not None:
+                    valid = valid & area_mask[r0:r1, c0:c1]
                 if not np.any(valid):
                     continue
                 valid_vals = block_s[valid]
@@ -1016,6 +1085,17 @@ class BoletusEngine:
                     })
         sectors.sort(key=lambda s: (s["point_suitability_pct"], s["mean_suitability_pct"]), reverse=True)
 
+        if area_mask is not None:
+            stat_max = float(np.max(suit[area_mask])) * 100.0
+            stat_mean = float(np.mean(suit[area_mask])) * 100.0
+            stat_st = float(np.mean(res["soil_temp_c"][area_mask]))
+            stat_sm = float(np.mean(res["soil_moisture"][area_mask]))
+        else:
+            stat_max = float(np.max(suit)) * 100.0
+            stat_mean = float(np.mean(suit)) * 100.0
+            stat_st = float(np.mean(res["soil_temp_c"]))
+            stat_sm = float(np.mean(res["soil_moisture"]))
+
         return {
             "pilot_name": self.cfg.name,
             "bbox": {
@@ -1031,11 +1111,11 @@ class BoletusEngine:
             "mean_precip_25d_mm": round(float(np.sum(weather.precip_mm[-25:])), 1),
             "ref_soil_temp_c": round(float(weather.soil_temp_c[-1]), 1),
             "stats": {
-                "max_suitability_pct": round(float(np.max(suit)) * 100.0, 1),
-                "mean_suitability_pct": round(float(np.mean(suit)) * 100.0, 1),
+                "max_suitability_pct": round(stat_max, 1),
+                "mean_suitability_pct": round(stat_mean, 1),
                 "optimal_harvestable_ha": round(float(np.sum(harvestable_high)) * pixel_ha, 1),
-                "mean_soil_temp_c": round(float(np.mean(res["soil_temp_c"])), 1),
-                "mean_soil_moisture": round(float(np.mean(res["soil_moisture"])), 3),
+                "mean_soil_temp_c": round(stat_st, 1),
+                "mean_soil_moisture": round(stat_sm, 3),
             },
             "top_sectors": sectors[:5],
         }
@@ -1857,10 +1937,11 @@ class MultiZoneEngine:
         use_live_weather: bool = False,
         zone_id: Optional[str] = None,
         base_date: Optional[str] = None,
+        custom_circle: Optional[Tuple[float, float, float]] = None,
     ) -> Dict[str, Any]:
         zid = zone_id if (zone_id and zone_id in self.engines) else self.default_zone_id
         data = self.engines[zid].get_summary(
-            species, target_date, scenario, use_live_weather, base_date=base_date
+            species, target_date, scenario, use_live_weather, base_date=base_date, custom_circle=custom_circle
         )
         data["zone_id"] = zid
         data["active_zones"] = list(self.engines.keys())
@@ -1876,6 +1957,7 @@ class MultiZoneEngine:
         zone_id: Optional[str] = None,
         lon: Optional[float] = None,
         lat: Optional[float] = None,
+        custom_circle: Optional[Tuple[float, float, float]] = None,
     ) -> Dict[str, Any]:
         zid = zone_id if (zone_id and zone_id in self.engines) else self.default_zone_id
         # Auto-select the zone containing (lon, lat) when a point is provided
@@ -1894,6 +1976,7 @@ class MultiZoneEngine:
             use_live_weather=use_live_weather,
             lon=lon,
             lat=lat,
+            custom_circle=custom_circle,
         )
         data["zone_id"] = zid
         return data
@@ -1907,10 +1990,12 @@ class MultiZoneEngine:
         use_live_weather: bool = False,
         top_n: int = 5,
         zone_id: Optional[str] = None,
+        custom_circle: Optional[Tuple[float, float, float]] = None,
     ) -> Dict[str, Any]:
-        """Find top improving sectors over the next `days`, scoped to `zone_id` when given."""
+        """Find top improving sectors over the next `days`, scoped to `zone_id` (and optional circle) when given."""
         zid_norm = zone_id if (zone_id and zone_id in self.engines) else None
-        imp_key = (zid_norm, species, base_date, int(days), "live" if use_live_weather else scenario, int(top_n))
+        ckey = BoletusEngine._circle_key(custom_circle)
+        imp_key = (zid_norm, species, base_date, int(days), "live" if use_live_weather else scenario, int(top_n), ckey)
         with self._cache_lock:
             if imp_key in self._improving_cache:
                 self._improving_cache.move_to_end(imp_key)
@@ -1932,6 +2017,7 @@ class MultiZoneEngine:
                 scenario=scenario,
                 use_live_weather=use_live_weather,
                 top_n=top_n,
+                custom_circle=custom_circle,
             )
             weather_source = res["weather_source"]
             if zid_norm is not None:

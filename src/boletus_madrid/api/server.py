@@ -5,7 +5,7 @@ import calendar as _calendar
 import math
 from datetime import date, timedelta
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from flask import Flask, Response, jsonify, request, send_from_directory
 
@@ -170,6 +170,18 @@ def create_app(
         resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         return resp
 
+    def _resolve_custom_zone_param(req_zone_id: Optional[str]) -> Tuple[Optional[str], Optional[Dict[str, Any]], Optional[Tuple[float, float, float]]]:
+        """If `req_zone_id` is a saved custom favorite zone (`cz-...`), return (base_zone_id, custom_zone, circle)."""
+        zid = str(req_zone_id or "").strip() or None
+        if not zid:
+            return None, None, None
+        cz = acc_store.get_custom_zone(zid)
+        if cz:
+            base_id = str(cz.get("base_zone_id") or VALID_ZONES[0])
+            circle = (float(cz["center_lon"]), float(cz["center_lat"]), float(cz["radius_km"]))
+            return base_id, cz, circle
+        return zid, None, None
+
     @app.route("/api/account", methods=["GET"])
     def get_account():
         return jsonify(acc_store.build_payload(store.list_findings()))
@@ -217,6 +229,48 @@ def create_app(
             return jsonify(acc_store.build_payload(store.list_findings()))
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
+
+    @app.route("/api/account/custom-zones", methods=["GET"])
+    def account_list_custom_zones():
+        return jsonify({"custom_zones": acc_store.list_custom_zones()})
+
+    @app.route("/api/account/custom-zones", methods=["POST"])
+    def account_add_custom_zone():
+        payload = request.get_json(silent=True) or {}
+        try:
+            c_lon = float(payload.get("center_lon"))
+            c_lat = float(payload.get("center_lat"))
+        except (TypeError, ValueError):
+            return jsonify({"error": "Coordenadas de centro inválidas."}), 400
+        radius_km = payload.get("radius_km", 1.5)
+        base_zone_id = payload.get("base_zone_id")
+        if not base_zone_id or base_zone_id not in VALID_ZONES:
+            if isinstance(eng, MultiZoneEngine):
+                try:
+                    insp = eng.inspect_point(c_lon, c_lat)
+                    base_zone_id = insp.get("zone_id") or insp.get("nearest_zone_id") or VALID_ZONES[0]
+                except Exception:
+                    base_zone_id = VALID_ZONES[0]
+            else:
+                base_zone_id = VALID_ZONES[0]
+        try:
+            created = acc_store.add_custom_zone(
+                name=payload.get("name", ""),
+                center_lon=c_lon,
+                center_lat=c_lat,
+                radius_km=float(radius_km),
+                base_zone_id=base_zone_id,
+                set_favorite=bool(payload.get("set_favorite", False)),
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({**acc_store.build_payload(store.list_findings()), "custom_zone": created}), 201
+
+    @app.route("/api/account/custom-zones/<zone_id>", methods=["DELETE"])
+    def account_delete_custom_zone(zone_id: str):
+        if not acc_store.delete_custom_zone(zone_id):
+            return jsonify({"error": "Zona favorita no encontrada."}), 404
+        return jsonify(acc_store.build_payload(store.list_findings()))
 
     @app.route("/api/account/permits", methods=["POST"])
     def account_add_permit():
@@ -403,7 +457,9 @@ def create_app(
     def account_calendar():
         user = acc_store.get_user()
         today = date.today()
-        zone = request.args.get("zone") or user.get("favorite_zone") or VALID_ZONES[0]
+        req_zone = request.args.get("zone") or user.get("favorite_zone") or VALID_ZONES[0]
+        base_zone, custom_zone, custom_circle = _resolve_custom_zone_param(req_zone)
+        zone = base_zone or req_zone
         species = request.args.get("species") or user.get("favorite_species") or VALID_SPECIES[0]
         live = request.args.get("live", "false").lower() == "true"
         try:
@@ -430,12 +486,18 @@ def create_app(
         fc_end = today + timedelta(days=10)
         zone_eng = eng.engines[zone] if multi else eng
         legal_mask = np.rint(zone_eng.static["legal_zone"]).astype(np.int16) != 0
+        if custom_circle is not None:
+            cmask = zone_eng.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
+            if np.any(cmask):
+                legal_mask = legal_mask & cmask
 
         fc: Dict[str, Any] = {}
         fc_days: Dict[str, Dict[str, Any]] = {}
         try:
             if not (month_end < today or month_start > fc_end):
                 kw: Dict[str, Any] = {"zone_id": zone} if multi else {}
+                if custom_circle is not None:
+                    kw["custom_circle"] = custom_circle
                 fc = eng.forecast_evolution(
                     species=species,
                     base_date=today_iso,
@@ -449,6 +511,10 @@ def create_app(
             return jsonify({"error": str(exc)}), 400
 
         def _best_legal_spot(eval_res: Dict[str, Any]):
+            if not np.any(legal_mask):
+                c_lon = custom_circle[0] if custom_circle else 0.5 * (zone_eng.cfg.bbox_wgs84.min_lon + zone_eng.cfg.bbox_wgs84.max_lon)
+                c_lat = custom_circle[1] if custom_circle else 0.5 * (zone_eng.cfg.bbox_wgs84.min_lat + zone_eng.cfg.bbox_wgs84.max_lat)
+                return 0.0, round(float(c_lon), 5), round(float(c_lat), 5), 0.0
             suit = eval_res["final_suitability"]
             masked = np.where(legal_mask, suit, -1.0)
             flat_idx = int(np.argmax(masked))
@@ -522,7 +588,7 @@ def create_app(
             total_month_kg += day_kg
 
             studio_url = (
-                f"/studio?zone={zone}&species={species}&date={iso}"
+                f"/studio?zone={req_zone}&species={species}&date={iso}"
                 f"&lon={t_lon:.5f}&lat={t_lat:.5f}&scenario={day_scenario}"
             )
             days.append({
@@ -549,8 +615,12 @@ def create_app(
         ranked = sorted(days, key=lambda x: (-x["suitability_pct"], x["date"]))
         best_days = [x["date"] for x in ranked[:3] if x["rating"] != "bajo"]
         best_days.sort()
-        zone_name = fc.get("zone_name") or getattr(zone_eng.cfg, "name", zone)
-        if multi and zone in getattr(eng, "zones_cfg", {}):
+        zone_name = (
+            f"{custom_zone['name']} (radio {custom_zone['radius_km']} km)"
+            if custom_zone
+            else (fc.get("zone_name") or getattr(zone_eng.cfg, "name", zone))
+        )
+        if not custom_zone and multi and zone in getattr(eng, "zones_cfg", {}):
             zone_name = eng.zones_cfg[zone].name
         species_name = fc.get("species_name") or eng.profiles[species]["scientific_name"]
         month_name = MONTH_NAMES_ES[month]
@@ -574,7 +644,9 @@ def create_app(
                 f"{species_name} en {zone_name}{hist_suffix}; conviene esperar a lluvias y bajada térmica."
             )
         return jsonify({
-            "zone_id": zone,
+            "zone_id": req_zone,
+            "base_zone_id": zone,
+            "custom_zone": custom_zone,
             "zone_name": zone_name,
             "species": species,
             "species_name": species_name,
@@ -720,7 +792,8 @@ def create_app(
         days = int(request.args.get("days", "10"))
         scenario = request.args.get("scenario", "autumn_bloom")
         live = request.args.get("live", "false").lower() == "true"
-        zone_id = request.args.get("zone") or None
+        raw_zone_id = request.args.get("zone") or None
+        zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id)
         top_n = max(1, min(int(request.args.get("top_n", "5")), 10))
         try:
             if isinstance(eng, MultiZoneEngine):
@@ -732,6 +805,7 @@ def create_app(
                     use_live_weather=live,
                     top_n=top_n,
                     zone_id=zone_id,
+                    custom_circle=custom_circle,
                 )
             else:
                 data = eng.find_improving_sectors(
@@ -741,7 +815,11 @@ def create_app(
                     scenario=scenario,
                     use_live_weather=live,
                     top_n=top_n,
+                    custom_circle=custom_circle,
                 )
+            if custom_zone:
+                data["zone_id"] = raw_zone_id
+                data["zone_name"] = custom_zone["name"]
             return jsonify(data)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
@@ -752,7 +830,8 @@ def create_app(
         base_date = request.args.get("date") or date.today().isoformat()
         days = int(request.args.get("days", "10"))
         scenario = request.args.get("scenario", "autumn_bloom")
-        zone_id = request.args.get("zone", None)
+        raw_zone_id = request.args.get("zone", None)
+        zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id)
         live = request.args.get("live", "false").lower() == "true"
         lon = request.args.get("lon")
         lat = request.args.get("lat")
@@ -769,6 +848,7 @@ def create_app(
                     zone_id=zone_id,
                     lon=lon_f,
                     lat=lat_f,
+                    custom_circle=custom_circle,
                 )
             else:
                 data = eng.forecast_evolution(
@@ -779,7 +859,11 @@ def create_app(
                     use_live_weather=live,
                     lon=lon_f,
                     lat=lat_f,
+                    custom_circle=custom_circle,
                 )
+            if custom_zone:
+                data["zone_id"] = raw_zone_id
+                data["zone_name"] = custom_zone["name"]
             return jsonify(data)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
@@ -806,7 +890,8 @@ def create_app(
         target_date = request.args.get("date") or date.today().isoformat()
         base_date = request.args.get("base_date") or None
         scenario = request.args.get("scenario", "autumn_bloom")
-        zone_id = request.args.get("zone", None)
+        raw_zone_id = request.args.get("zone", None)
+        zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id)
         live = request.args.get("live", "false").lower() == "true"
         try:
             if isinstance(eng, MultiZoneEngine):
@@ -817,6 +902,7 @@ def create_app(
                     use_live_weather=live,
                     zone_id=zone_id,
                     base_date=base_date,
+                    custom_circle=custom_circle,
                 )
             else:
                 data = eng.get_summary(
@@ -825,7 +911,13 @@ def create_app(
                     scenario=scenario,
                     use_live_weather=live,
                     base_date=base_date,
+                    custom_circle=custom_circle,
                 )
+            if custom_zone:
+                data["zone_id"] = raw_zone_id
+                data["pilot_name"] = custom_zone["name"]
+                data["zone_name"] = custom_zone["name"]
+                data["custom_zone"] = custom_zone
             return jsonify(data)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
@@ -844,7 +936,8 @@ def create_app(
         scenario = request.args.get("scenario", "autumn_bloom")
         hour_solar = float(request.args.get("hour", "13.0"))
         live = request.args.get("live", "false").lower() == "true"
-        zone = request.args.get("zone") or None
+        raw_zone = request.args.get("zone") or None
+        zone, _, _ = _resolve_custom_zone_param(raw_zone)
 
         try:
             inspect_kw: Dict[str, Any] = {}

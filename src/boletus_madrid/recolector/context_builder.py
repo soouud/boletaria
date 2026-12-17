@@ -652,7 +652,21 @@ def build_zone_context(
         raise ValueError(f"Invalid ISO date '{clean_date}'. Expected YYYY-MM-DD.")
 
     req_zone = zone_id or user.get("favorite_zone") or None
-    zid, zone_name, zone_eng = _resolve_zone_engine(eng, req_zone)
+    custom_zone: Optional[Dict[str, Any]] = None
+    if req_zone and isinstance(user.get("custom_zones"), list):
+        for cz in user["custom_zones"]:
+            if isinstance(cz, dict) and str(cz.get("id")) == str(req_zone):
+                custom_zone = cz
+                break
+    engine_zone_req = str(custom_zone.get("base_zone_id") or "") if custom_zone else req_zone
+    zid, zone_name, zone_eng = _resolve_zone_engine(eng, engine_zone_req or None)
+    if custom_zone and custom_zone.get("name"):
+        zone_name = str(custom_zone["name"])
+    custom_circle = (
+        (float(custom_zone["center_lon"]), float(custom_zone["center_lat"]), float(custom_zone["radius_km"]))
+        if custom_zone
+        else None
+    )
     multi = isinstance(eng, MultiZoneEngine)
 
     clean_scenario = str(scenario or "autumn_bloom").strip()
@@ -663,6 +677,8 @@ def build_zone_context(
 
     # 1. Zone summary (real engine stats & legal ~500m top sectors)
     sum_kw: Dict[str, Any] = {"zone_id": zid} if multi else {}
+    if custom_circle is not None:
+        sum_kw["custom_circle"] = custom_circle
     summary = eng.get_summary(  # type: ignore[attr-defined]
         species=resolved_species,
         target_date=clean_date,
@@ -673,6 +689,8 @@ def build_zone_context(
 
     # 2. Evolution window (+7..10 days)
     fc_kw: Dict[str, Any] = {"zone_id": zid} if multi else {}
+    if custom_circle is not None:
+        fc_kw["custom_circle"] = custom_circle
     has_point = lon is not None and lat is not None and math.isfinite(float(lon)) and math.isfinite(float(lat))
     if has_point:
         fc_kw["lon"] = float(lon)

@@ -966,6 +966,7 @@
             <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
             <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
             <option value="all">Todas las comarcas (comparar Madrid)</option>
+            <optgroup id="rpCustomZonesGroup" label="Mis zonas favoritas (Studio)" hidden></optgroup>
           </select>
         </div>
 
@@ -1562,11 +1563,30 @@
         if (gEl) gEl.textContent = userFirstName ? `Hola, ${userFirstName}` : "Hola";
       }
 
+      function populateCustomZonesInRecolector(customZones) {
+        const zones = Array.isArray(customZones) ? customZones : [];
+        const grp = document.getElementById("rpCustomZonesGroup");
+        if (grp) {
+          grp.innerHTML = "";
+          grp.hidden = zones.length === 0;
+          zones.forEach((z) => {
+            if (!z || !z.id) return;
+            ZONE_LABELS[z.id] = z.name || "Zona circular";
+            const opt = document.createElement("option");
+            opt.value = z.id;
+            const rKm = Number(z.radius_km || 1.5).toFixed(2).replace(/\.00$/, "");
+            opt.textContent = (z.name || "Zona circular") + " (r=" + rKm + " km)";
+            grp.appendChild(opt);
+          });
+        }
+      }
+
       async function loadStatus() {
         try {
           const r = await fetch("/api/recolector/status");
           if (!r.ok) return;
           statusData = await r.json();
+          populateCustomZonesInRecolector(statusData.custom_zones || []);
           if (statusData.user_name) {
             applyUserGreetingName(statusData.user_name);
           } else {
@@ -1576,7 +1596,11 @@
           }
           if (statusData.quota) renderQuota(statusData.quota);
           const params = new URLSearchParams(window.location.search);
-          if (!params.get("zone") && statusData.favorite_zone && ZONE_LABELS[statusData.favorite_zone]) {
+          const paramZone = params.get("zone");
+          if (paramZone && ZONE_LABELS[paramZone]) {
+            elZone.value = paramZone;
+            if (params.get("favorite") !== "1") elFav.checked = false;
+          } else if (statusData.favorite_zone && ZONE_LABELS[statusData.favorite_zone]) {
             elZone.value = statusData.favorite_zone;
           }
           if (!params.get("species") && statusData.favorite_species) {
