@@ -1371,8 +1371,7 @@
           </form>
           <div id="cuentaCustomZonesBox" style="margin-top:18px;padding-top:16px;border-top:1px solid var(--ed-line)">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;flex-wrap:wrap">
-              <strong style="font-size:14px">Mis zonas favoritas (<span id="cuentaCustomZonesCount">0</span>)</strong>
-              <span style="font-size:12px;color:var(--ed-soft)">Crealas sobre el mapa 3D o cenital en Boletaria Studio y úsalas aquí o en tu calendario.</span>
+              <strong style="font-size:14px">Mis zonas</strong>
             </div>
             <div id="cuentaCustomZonesList" style="display:grid;gap:8px"></div>
           </div>
@@ -1492,7 +1491,7 @@
     <div class="cuenta-panel" id="panelCalendario" data-cuenta-panel="calendario" role="tabpanel" hidden>
       <div class="panel-head">
         <h2>Calendario y diario de colectas</h2>
-        <p>Cada porcentaje refleja la <strong>idoneidad máxima en zona recolectable</strong> de la comarca para esa especie y fecha según Boletáculo. Pulsa un día para abrir Boletaria Studio en ese sector exacto, o usa <strong>+</strong> para anotar tu colecta (con un icono de seta en los días con hallazgo).</p>
+        <p>Cada porcentaje refleja la <strong>idoneidad máxima en zona recolectable</strong> de la comarca para esa especie y fecha. Pulsa un día para abrir Boletaria Studio en ese sector exacto, o usa <strong>+</strong> para anotar tu colecta (con un icono de seta en los días con hallazgo).</p>
       </div>
       <div class="cuenta-select-row">
         <div class="form-field">
@@ -1530,15 +1529,14 @@
             <div class="cal-title" id="calTitle">Mes</div>
             <button type="button" class="btn-secondary" id="calNextBtn">Siguiente ›</button>
           </div>
-          <div class="cal-legend-box" aria-label="Leyenda del calendario">
+          <div class="cal-grid" id="calGrid" aria-live="polite"></div>
+          <div class="cal-legend-box" style="margin:14px 0 0" aria-label="Leyenda del calendario">
             <div class="cal-legend-row">
-              <strong class="cal-legend-title">Borde (fuente):</strong>
               <span><i class="lg-dot lg-real"></i>Borde continuo: datos observados / hoy</span>
               <span><i class="lg-dot lg-forecast"></i>Borde discontinuo naranja: previsión +1 a +10d</span>
               <span><i class="lg-dot lg-historical"></i>Borde doble azul: serie histórica (&gt;+10d)</span>
             </div>
           </div>
-          <div class="cal-grid" id="calGrid" aria-live="polite"></div>
         </section>
         <section class="ed-card">
           <h2>Mejores días recomendados</h2>

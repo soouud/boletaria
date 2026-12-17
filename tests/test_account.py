@@ -420,7 +420,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=67" in body_s
+        assert b"app.js?v=68" in body_s
         assert b"customZoneCreatorBox" in body_s
         assert b"zoneDropdownBtn" in body_s
         assert b"zoneDropdownFavList" in body_s
@@ -428,6 +428,9 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"studio-sidebar-badge" not in body_s
         assert b"4 comarcas \xc2\xb7 Capa privada" not in body_s
         assert b"Ortofoto IGN PNOA (" not in body_s
+        assert b"Humedad del Suelo (Downscaled" not in body_s
+        assert b"weatherPulseActive" in body_s
+        assert b"Estado: Activo" in body_s
         assert b'id="showZones"' not in body_s
         assert b'id="showCotos" checked' not in body_s
         assert b"summaryShortNote" in body_s
@@ -437,6 +440,10 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"Boletaria Studio Beta v0 &middot; Powered by" not in body_c
         assert b"Comarca favorita" not in body_c
         assert b"Especie favorita" not in body_c
+        assert b"Borde (fuente):" not in body_c
+        assert b"seg\xc3\xban Bolet\xc3\xa1culo" not in body_c
+        assert b">Mis zonas<" in body_c
+        assert b"Crealas sobre el mapa 3D o cenital" not in body_c
         assert b"activeLayerLegend" not in body_s
         assert b"sunSkyOverlay" not in body_s
         assert b"splashSketchHand" in body_s

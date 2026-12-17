@@ -2748,6 +2748,34 @@
       transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
     .help-link:hover { border-color: var(--accent-border); background: var(--accent-soft); color: var(--accent-bright); }
+    .weather-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .weather-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+    .weather-dot.active {
+      background: #34d399;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45);
+      animation: weatherPulseActive 2.4s ease-in-out infinite;
+    }
+    .weather-dot.offline {
+      background: #f87171;
+      box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.22);
+    }
+    @keyframes weatherPulseActive {
+      0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45); }
+      50% { opacity: 0.62; transform: scale(0.92); box-shadow: 0 0 0 5px rgba(52, 211, 153, 0); }
+    }
     .out-box {
       background: rgba(229, 169, 59, 0.10);
       border: 1px solid rgba(229, 169, 59, 0.32);
@@ -4082,10 +4110,7 @@
     </div>
     <div class="row" style="margin-bottom:8px">
       <h1 style="margin:0">Boletaria Studio</h1>
-      <div style="display:flex;align-items:center;gap:6px">
-        <a class="tour-trigger-btn" href="/compromiso" style="text-decoration:none">Nuestro compromiso</a>
-        <button class="panel-toggle-btn" id="hidePanelBtn" title="Ocultar panel izquierdo">&laquo; Ocultar</button>
-      </div>
+      <button class="panel-toggle-btn" id="hidePanelBtn" title="Ocultar panel izquierdo">&laquo; Ocultar</button>
     </div>
 
     <div class="panel-tabs studio-advanced-only" id="panelTabs" role="tablist" aria-label="Modo del panel">
@@ -4118,7 +4143,7 @@
       <select id="overlayLayer">
         <option value="suitability">Idoneidad Boletus</option>
         <option value="static_habitat">Hábitat Estático (Huésped + Suelo + TWI)</option>
-        <option value="soil_moisture">Humedad del Suelo (Downscaled m³/m³)</option>
+        <option value="soil_moisture">Humedad del Suelo</option>
         <option value="twi">Índice Topográfico de Humedad (TWI)</option>
         <option value="soil_temp">Temperatura del Suelo (°C)</option>
         <option value="solar">Radiación Solar Diaria (kWh/m²)</option>
@@ -4141,7 +4166,7 @@
         <option value="late_frost">Simulación: Helada tardía noviembre</option>
       </select>
     </div>
-    <div id="weatherBadge" style="font-size:11px;color:var(--muted);margin-top:6px;">Tiempo real · Comprobando conexión AEMET...</div>
+    <div id="weatherBadge" class="weather-status-badge"><span class="weather-dot active" aria-hidden="true"></span><span>Estado: Activo</span></div>
 
     <div class="row">
       <div style="flex:1">
@@ -4249,7 +4274,7 @@
     </div>
 
     <div class="section" style="display:flex;flex-wrap:wrap;gap:6px 8px;font-size:11px;color:var(--muted);padding-top:11px">
-      <button type="button" class="help-link" id="openTourBtn" style="background:none;border:none;padding:0;cursor:pointer;font:inherit" title="Abrir guía rápida de Boletaria Studio">Recorrido Studio</button>
+      <button type="button" class="help-link" id="openTourBtn" style="cursor:pointer;font-family:inherit" title="Abrir guía rápida de Boletaria Studio">Recorrido Studio</button>
       <a class="help-link" href="/explorador">Guía del Explorador</a>
       <a class="help-link" href="/tutoriales">Tutoriales</a>
       <a class="help-link" href="/contacto">Contáctanos</a>
@@ -4684,6 +4709,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=67"></script>
+  <script src="/static/app.js?v=68"></script>
 </body>
 </html>

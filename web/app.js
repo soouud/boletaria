@@ -1490,7 +1490,7 @@ const LAYER_METADATA = {
     explain: "Calidad fija del terreno (árbol huésped, altitud, suelo, pendiente y TWI) sin contar la lluvia reciente. Verde marca los rodales estructuralmente ideales.",
   },
   soil_moisture: {
-    title: "Humedad del Suelo (m³/m³)",
+    title: "Humedad del Suelo",
     gradient: "linear-gradient(90deg, #b45309 0%, #eab308 35%, #22c55e 60%, #0ea5e9 82%, #2563eb 100%)",
     ticks: ["0,10 Seco", "0,21 Mod.", "0,29 Ópt.", "0,42+ Sat."],
     explain: "Marrón y amarillo indican suelo seco; verde marca humedad equilibrada ideal para el micelio; azul claro y azul intenso señalan suelos muy húmedos o saturados.",
@@ -1753,11 +1753,12 @@ async function refreshImprovingSectors() {
         <span class="imp-delta">${badge}</span>
       `;
       btn.onclick = () => {
-        if (sec.zone_id) {
+        const curZ = document.getElementById("zoneSelect")?.value || "";
+        if (sec.zone_id && !getCustomZoneById(curZ)) {
           syncActiveZone(sec.zone_id, { refreshSummary: true, refreshImproving: false });
         }
         map.flyTo({ center: [sec.lon, sec.lat], zoom: 13.0, pitch: is3D ? 60 : 0, duration: 1200 });
-        inspectCoords(sec.lon, sec.lat);
+        inspectCoords(sec.lon, sec.lat, { skipFly: true });
       };
       box.appendChild(btn);
     });
@@ -1994,6 +1995,30 @@ function updateTopSectorsHeading(targetDateIso) {
   }
 }
 
+function setWeatherBadgeState(mode, text, color) {
+  const wb = document.getElementById("weatherBadge");
+  if (!wb) return;
+  wb.innerHTML = "";
+  const dot = document.createElement("span");
+  dot.className = `weather-dot ${mode || ""}`.trim();
+  dot.setAttribute("aria-hidden", "true");
+  const txt = document.createElement("span");
+  txt.textContent = text;
+  wb.appendChild(dot);
+  wb.appendChild(txt);
+  wb.style.color = color || "#94a3b8";
+}
+
+function haversineKm(lon1, lat1, lon2, lat2) {
+  const toRad = (v) => (v * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 6371.0 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
 async function refreshSummary() {
   const reqId = ++summaryReqSeq;
   const st = getState();
@@ -2008,40 +2033,42 @@ async function refreshSummary() {
   if (forecastBaseDate) {
     qs.set("base_date", forecastBaseDate);
   }
-  const resp = await fetch(`/api/summary?${qs.toString()}`);
-  const data = await resp.json();
-  if (reqId !== summaryReqSeq) return;
-  if (data.error) return;
+  let data;
+  try {
+    const resp = await fetch(`/api/summary?${qs.toString()}`);
+    data = await resp.json();
+    if (reqId !== summaryReqSeq) return;
+    if (!resp.ok || data.error) {
+      if (st.live === "true") setWeatherBadgeState("offline", "Estado: Desconectado", "#f87171");
+      return;
+    }
+  } catch (_) {
+    if (reqId !== summaryReqSeq) return;
+    if (st.live === "true") setWeatherBadgeState("offline", "Estado: Desconectado", "#f87171");
+    return;
+  }
 
   document.getElementById("statHa").textContent = `${data.stats.optimal_harvestable_ha} ha`;
   document.getElementById("statMax").textContent = `${data.stats.max_suitability_pct}%`;
   document.getElementById("statRain").textContent = `${data.mean_precip_25d_mm} mm`;
   document.getElementById("statTemp").textContent = `${data.stats.mean_soil_temp_c} °C`;
-  const wb = document.getElementById("weatherBadge");
-  if (wb) {
-    const src = String(data.weather_source || "");
-    const srcLower = src.toLowerCase();
-    wb.style.color = "#94a3b8";
-    if (st.live === "true") {
-      const aemetActive = srcLower.includes("aemet") && !srcLower.includes("climatology");
-      if (aemetActive) {
-        if (weatherStatusInfo && weatherStatusInfo.aemet_expiring_soon) {
-          wb.textContent = `● Tiempo real · AEMET activa (caduca en ${weatherStatusInfo.aemet_days_remaining} d)`;
-          wb.style.color = "#fbbf24";
-        } else {
-          wb.textContent = "● Tiempo real · AEMET activa";
-          wb.style.color = "#6ee7b7";
-        }
-      } else if (weatherStatusInfo && weatherStatusInfo.aemet_is_expired) {
-        wb.textContent = `● Tiempo real · AEMET inactiva (clave caducada)`;
-        wb.style.color = "#f87171";
-      } else {
-        wb.textContent = `● Tiempo real · AEMET inactiva (${src || "respaldo"})`;
-        wb.style.color = "#fbbf24";
-      }
+  const src = String(data.weather_source || "");
+  const srcLower = src.toLowerCase();
+  if (st.live === "true") {
+    const disconnected =
+      (weatherStatusInfo && weatherStatusInfo.aemet_is_expired) ||
+      srcLower.includes("error") ||
+      srcLower.includes("offline") ||
+      srcLower.includes("climatology");
+    if (disconnected) {
+      setWeatherBadgeState("offline", "Estado: Desconectado", "#f87171");
+    } else if (weatherStatusInfo && weatherStatusInfo.aemet_expiring_soon) {
+      setWeatherBadgeState("active", `Estado: Activo (clave ${weatherStatusInfo.aemet_days_remaining} d)`, "#fbbf24");
     } else {
-      wb.textContent = `Fuente activa: ${src}`;
+      setWeatherBadgeState("active", "Estado: Activo", "#6ee7b7");
     }
+  } else {
+    setWeatherBadgeState("", `Fuente activa: ${src}`, "#94a3b8");
   }
 
   const secDiv = document.getElementById("topSectors");
@@ -2066,7 +2093,7 @@ async function refreshSummary() {
     btn.innerHTML = `<span>${idx + 1}. ${sec.elev_m} m (${sec.lat.toFixed(3)}, ${sec.lon.toFixed(3)})</span><strong>${pct}%</strong>`;
     btn.onclick = () => {
       map.flyTo({ center: [sec.lon, sec.lat], zoom: 13.5, pitch: is3D ? 62 : 0 });
-      inspectCoords(sec.lon, sec.lat);
+      inspectCoords(sec.lon, sec.lat, { skipFly: true });
     };
     secDiv.appendChild(btn);
   });
@@ -2118,9 +2145,25 @@ async function inspectCoords(lon, lat, opts = {}) {
     return;
   }
 
-  // Auto-switch active zone when the inspected/pinned point belongs to another study zone
-  if (d.zone_id && CAMERA_PRESETS[d.zone_id] && d.zone_id !== st.zone) {
+  // Keep active favorite zone when inspecting inside it; otherwise switch & move camera to target comarca
+  const activeCz = getCustomZoneById(st.zone);
+  const insideActiveCz = Boolean(
+    activeCz &&
+    haversineKm(activeCz.center_lon, activeCz.center_lat, lon, lat) <= Number(activeCz.radius_km || 1.5) + 0.1
+  );
+  if (!insideActiveCz && d.zone_id && CAMERA_PRESETS[d.zone_id] && d.zone_id !== st.zone) {
     syncActiveZone(d.zone_id, { showToast: true, zoneName: d.zone_name });
+    refreshForecast();
+    if (!opts.skipFly && typeof map !== "undefined" && map && map.flyTo) {
+      const p = CAMERA_PRESETS[d.zone_id];
+      map.flyTo({
+        center: p.center,
+        zoom: p.zoom,
+        pitch: is3D ? p.pitch : 0,
+        bearing: is3D ? p.bearing : 0,
+        duration: 950,
+      });
+    }
   }
 
   let legalClass = "badge-ok";
@@ -2323,7 +2366,6 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     : `
       <div class="private-setal-box">
         <button type="button" class="private-setal-btn" id="btnSavePrivateSetal">Guardar setal en Boletáculo&reg; Privado</button>
-        <button type="button" class="zone-create-trigger" id="btnCreateZoneFromPoint" style="margin-top:6px;width:100%">Crear zona favorita desde aquí</button>
         <div class="private-setal-note">Calibra tu capa personal sin compartir GPS (para registrar peso de recolección, usa la pestaña <strong>Informe</strong>). <a href="/ayuda/boletaculo-privado" target="_blank" rel="noopener">Cómo funciona</a></div>
       </div>
     `;
@@ -2413,16 +2455,6 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   });
   const btnSavePrivate = document.getElementById("btnSavePrivateSetal");
   if (btnSavePrivate) btnSavePrivate.onclick = () => savePrivateSetalAt(lon, lat);
-  const btnCreateZoneHere = document.getElementById("btnCreateZoneFromPoint");
-  if (btnCreateZoneHere) {
-    btnCreateZoneHere.onclick = () => {
-      if (mapShellEl && mapShellEl.classList.contains("panel-collapsed")) {
-        mapShellEl.classList.remove("panel-collapsed");
-      }
-      const muniHint = d.legal && d.legal.municipality ? `Zona · ${d.legal.municipality}` : `Zona · ${d.zone_name || "Favorita"}`;
-      openCustomZoneCreator({ lon, lat, suggestedName: muniHint });
-    };
-  }
   const btnAskCoto = document.getElementById("btnAskCotoRecolector");
   if (btnAskCoto) {
     btnAskCoto.onclick = () => {
@@ -2958,6 +2990,8 @@ function applyStudioMode(mode, opts = {}) {
   const normalized = mode === "simple" ? "simple" : "advanced";
   const basemapEl = document.getElementById("basemap");
   const contoursEl = document.getElementById("showContours");
+  const layerEl = document.getElementById("overlayLayer");
+  const prevLayer = layerEl ? layerEl.value : "suitability";
 
   if (normalized === "simple") {
     if (currentStudioMode !== "simple" && opts.fromUser !== false) {
@@ -2966,6 +3000,11 @@ function applyStudioMode(mode, opts = {}) {
     }
     if (basemapEl) basemapEl.value = "pnoa_hybrid";
     if (contoursEl) contoursEl.checked = false;
+    if (layerEl) {
+      layerEl.value = "suitability";
+      syncSolarHourVisibility();
+      renderActiveLayerLegend("suitability");
+    }
   } else if (currentStudioMode === "simple" || opts.fromUser) {
     if (basemapEl) basemapEl.value = advancedMapPrefs.basemap || "pnoa_clean";
     if (contoursEl) contoursEl.checked = advancedMapPrefs.showContours !== false;
@@ -2989,6 +3028,9 @@ function applyStudioMode(mode, opts = {}) {
   if (typeof map !== "undefined" && map && map.getLayer && map.getLayer("sat-layer")) {
     const stNow = getState();
     applyBasemapVisibility(stNow);
+    if (layerEl && layerEl.value !== prevLayer && typeof refreshOverlay === "function") {
+      refreshOverlay({ fromForecastSlider: false });
+    }
   }
   if (opts.persist !== false) {
     try {
@@ -3657,7 +3699,7 @@ function applyAccountState(data, opts = {}) {
             mapShellEl.classList.remove("inspector-collapsed");
           }
           map.flyTo({ center: [pin.lon, pin.lat], zoom: 13.5, pitch: is3D ? 60 : 0, duration: 950 });
-          inspectCoords(pin.lon, pin.lat);
+          inspectCoords(pin.lon, pin.lat, { skipFly: true });
         });
         row.querySelector(".del-pin").addEventListener("click", async () => {
           await fetch(`/api/findings/${pin.id}`, { method: "DELETE" });
@@ -4093,7 +4135,7 @@ function bindRecSectorButtons(container) {
         if (mapShellEl) mapShellEl.classList.add("panel-collapsed");
       }
       map.flyTo({ center: [lon, lat], zoom: 14.2, pitch: is3D ? 58 : 0, duration: 950 });
-      if (isUserSignedIn) inspectCoords(lon, lat);
+      if (isUserSignedIn) inspectCoords(lon, lat, { skipFly: true });
       showNotice(`Volando al punto recomendado (${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E).`, true);
     });
   });
