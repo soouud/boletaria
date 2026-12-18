@@ -427,6 +427,7 @@ export function VoxelSpinner({ size = 148, light = true }: VoxelSpinnerProps) {
 
 export function VoxelSplash({
   visible,
+  statusText,
   versionText = "v0.4 · Beta",
   onHidden,
 }: VoxelSplashProps) {
@@ -521,6 +522,12 @@ export function VoxelSplash({
         <View style={styles.wordmarkWrap}>
           <BoletariaWordmark size={38} light showMark={false} />
         </View>
+
+        {statusText ? (
+          <Text style={styles.statusText} numberOfLines={2}>
+            {statusText}
+          </Text>
+        ) : null}
       </Animated.View>
 
       {versionText ? (
@@ -556,6 +563,14 @@ const styles = StyleSheet.create({
   },
   wordmarkWrap: {
     marginTop: 18,
+  },
+  statusText: {
+    marginTop: 14,
+    fontSize: 12.5,
+    fontWeight: "500",
+    letterSpacing: 0.4,
+    color: "rgba(244, 241, 232, 0.78)",
+    textAlign: "center",
   },
   bottomVersionWrap: {
     position: "absolute",

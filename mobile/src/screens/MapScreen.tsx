@@ -1626,9 +1626,14 @@ export function MapScreen({
         </View>
       ) : null}
 
-      {/* Toast */}
+      {/* Toast (moves cleanly below drawBanner when drawing so they never overlap) */}
       {toastMsg ? (
-        <View style={styles.toast}>
+        <View
+          style={[
+            styles.toast,
+            creatorOpen && drawStep === "drawing" && { top: 138 },
+          ]}
+        >
           <Text style={styles.toastText}>{toastMsg}</Text>
         </View>
       ) : null}
@@ -1849,8 +1854,8 @@ export function MapScreen({
         </View>
       </BottomSheetModal>
 
-      {/* Floating bottom-left +10d Projection trigger (only inside live 10-day window) */}
-      {!creatorOpen && !inspectorOpen && !forecastSheetOpen && tenDayWindowActive ? (
+      {/* Floating bottom-left +10d Projection trigger (visible inside live +10d window, or locked teaser on Gratis) */}
+      {!creatorOpen && !inspectorOpen && !forecastSheetOpen && (tenDayWindowActive || isFreePlan) ? (
         <TouchableOpacity
           style={styles.bottomTenDayBtn}
           onPress={() => {
@@ -1952,9 +1957,7 @@ export function MapScreen({
                     setViewModeMenuOpen(false);
                   }}
                 >
-                  <Text style={[styles.modePopText, !is3D && styles.modePopTextActive]}>
-                    Cenital
-                  </Text>
+                  <Text style={[styles.modePopText, !is3D && styles.modePopTextActive]}>2D</Text>
                 </TouchableOpacity>
               </View>
             ) : null}
@@ -2874,7 +2877,23 @@ export function MapScreen({
         handleColor="rgba(244, 241, 232, 0.28)"
         header={
           <View style={styles.modalHeaderRow}>
-            <Text style={styles.modalTitle}>Elegir fecha</Text>
+            <View style={styles.sheetTitleWithPlan}>
+              <Text style={styles.modalTitle}>Elegir fecha</Text>
+              <TouchableOpacity
+                style={[styles.darkPlanPill, isFreePlan && styles.darkPlanPillFree]}
+                onPress={() => {
+                  setDatePickerOpen(false);
+                  onOpenPlans?.();
+                }}
+                activeOpacity={0.8}
+              >
+                <Text
+                  style={[styles.darkPlanPillText, isFreePlan && styles.darkPlanPillTextFree]}
+                >
+                  {planTier.shortLabel}
+                </Text>
+              </TouchableOpacity>
+            </View>
             <TouchableOpacity onPress={() => setDatePickerOpen(false)} hitSlop={8}>
               <Ionicons name="close" size={20} color={THEME.textSoft} />
             </TouchableOpacity>
@@ -2892,7 +2911,13 @@ export function MapScreen({
                   style={[styles.quickDateChip, active && styles.quickDateChipActive]}
                   onPress={() => {
                     Haptics.selectionAsync().catch(() => {});
-                    applyDateChange(targetIso);
+                    if (isFreePlan) {
+                      setLocalDate(targetIso);
+                      onChangeDate?.(targetIso);
+                      onChangeScenario("climatology", false);
+                    } else {
+                      applyDateChange(targetIso);
+                    }
                     setDatePickerOpen(false);
                   }}
                 >
@@ -2956,19 +2981,26 @@ export function MapScreen({
                   const isSel = cell.iso === effectiveDate;
                   const isToday = cell.iso === getTodayIso();
                   const dDiff = daysFromToday(cell.iso);
-                  const isLiveWin = dDiff >= 0 && dDiff <= 10;
+                  const isLiveWin = !isFreePlan && dDiff >= 0 && dDiff <= 10;
                   return (
                     <TouchableOpacity
                       key={cell.iso}
                       style={[
                         styles.miniDayCell,
+                        isFreePlan && styles.miniDayHistFree,
                         isLiveWin && styles.miniDayLiveWin,
                         isToday && styles.miniDayToday,
                         isSel && styles.miniDaySelected,
                       ]}
                       onPress={() => {
                         Haptics.selectionAsync().catch(() => {});
-                        applyDateChange(cell.iso);
+                        if (isFreePlan) {
+                          setLocalDate(cell.iso);
+                          onChangeDate?.(cell.iso);
+                          onChangeScenario("climatology", false);
+                        } else {
+                          applyDateChange(cell.iso);
+                        }
                         setDatePickerOpen(false);
                       }}
                     >
@@ -2987,30 +3019,57 @@ export function MapScreen({
             ))}
           </View>
 
-          <Text style={styles.miniCalHint}>
-            Hoy a +10d usa previsión en tiempo real; fechas posteriores pasan a climatología
-            histórica.
-          </Text>
+          {isFreePlan ? (
+            <TouchableOpacity
+              style={[styles.proUnlockBanner, { marginBottom: 0 }]}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setDatePickerOpen(false);
+                onOpenPlans?.();
+              }}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="time-outline" size={16} color={THEME.amber} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.proUnlockTitle}>Plan Gratis: serie climatológica histórica</Text>
+                <Text style={styles.proUnlockSub}>
+                  Activa Pro para previsión meteorológica real a +10 días en Studio.
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={THEME.amber} />
+            </TouchableOpacity>
+          ) : (
+            <Text style={styles.miniCalHint}>
+              Hoy a +10d usa previsión en tiempo real; fechas posteriores pasan a climatología
+              histórica.
+            </Text>
+          )}
         </View>
       </BottomSheetModal>
 
-      {/* Collapsible Bottom +10d Projection Sheet (Compact Scrub Slider <-> Expanded Chart + Top 5) */}
-      {forecastSheetOpen && tenDayWindowActive && !inspectorOpen && !creatorOpen ? (
+      {/* Collapsible Bottom +10d Projection Sheet (Locked on Gratis; Compact Scrub <-> Expanded Chart on Pro) */}
+      {forecastSheetOpen && (tenDayWindowActive || isFreePlan) && !inspectorOpen && !creatorOpen ? (
         <Animated.View
           style={[
             styles.forecastDockSheet,
-            {
-              maxHeight: forecastExpanded
-                ? Math.min(520, Math.round(Dimensions.get("window").height * 0.66))
-                : 192,
-              transform: [{ translateY: forecastDragY }],
-            },
+            isFreePlan
+              ? { maxHeight: 240 }
+              : {
+                  maxHeight: forecastExpanded
+                    ? Math.min(520, Math.round(Dimensions.get("window").height * 0.66))
+                    : 196,
+                },
+            { transform: [{ translateY: forecastDragY }] },
           ]}
         >
           <View {...forecastPanResponder.panHandlers}>
             <TouchableOpacity
               style={styles.handleTouchArea}
               onPress={() => {
+                if (isFreePlan) {
+                  setForecastSheetOpen(false);
+                  return;
+                }
                 Haptics.selectionAsync().catch(() => {});
                 animateFluid();
                 setForecastExpanded((v) => !v);
@@ -3024,6 +3083,7 @@ export function MapScreen({
               <TouchableOpacity
                 style={{ flex: 1 }}
                 onPress={() => {
+                  if (isFreePlan) return;
                   Haptics.selectionAsync().catch(() => {});
                   animateFluid();
                   setForecastExpanded((v) => !v);
@@ -3056,21 +3116,23 @@ export function MapScreen({
               </TouchableOpacity>
 
               <View style={styles.inspectorHeadActions}>
-                <TouchableOpacity
-                  style={styles.expandIconBtn}
-                  onPress={() => {
-                    Haptics.selectionAsync().catch(() => {});
-                    animateFluid();
-                    setForecastExpanded((v) => !v);
-                  }}
-                  hitSlop={8}
-                >
-                  <Ionicons
-                    name={forecastExpanded ? "chevron-down" : "chevron-up"}
-                    size={17}
-                    color={THEME.accentBright}
-                  />
-                </TouchableOpacity>
+                {!isFreePlan ? (
+                  <TouchableOpacity
+                    style={styles.expandIconBtn}
+                    onPress={() => {
+                      Haptics.selectionAsync().catch(() => {});
+                      animateFluid();
+                      setForecastExpanded((v) => !v);
+                    }}
+                    hitSlop={8}
+                  >
+                    <Ionicons
+                      name={forecastExpanded ? "chevron-down" : "chevron-up"}
+                      size={17}
+                      color={THEME.accentBright}
+                    />
+                  </TouchableOpacity>
+                ) : null}
                 <TouchableOpacity
                   style={styles.closeIconBtn}
                   onPress={() => {
@@ -3086,101 +3148,114 @@ export function MapScreen({
             </View>
           </View>
 
-          {/* Interactive 10-day Scrub Slider Bar (always visible so user can slide the ball over the live 3D map) */}
-          {(() => {
-            const curDay = scrubDays[activeScrubIdx] || scrubDays[0];
-            const ratio =
-              scrubDays.length > 1 ? activeScrubIdx / (scrubDays.length - 1) : 0;
-            const thumbLeft = Math.max(0, Math.min(sliderWidth - 22, ratio * (sliderWidth - 22)));
-            return (
-              <View style={styles.scrubWrap}>
-                <View style={styles.scrubHeaderRow}>
-                  <Text style={styles.scrubDayLabel}>
-                    {curDay.offset === 0 ? "Hoy" : `+${curDay.offset} días`} ·{" "}
-                    {formatShortEsDate(curDay.date)}
-                  </Text>
-                  {curDay.pct !== null && !forecastData?.point_prohibited ? (
-                    <View style={styles.scrubPctPill}>
-                      <Text style={styles.scrubPctText}>{curDay.pct}%</Text>
-                    </View>
-                  ) : null}
-                </View>
-
-                <View
-                  style={styles.scrubTrackTouch}
-                  onLayout={(e) => setSliderWidth(Math.max(120, e.nativeEvent.layout.width))}
-                  {...scrubPanResponder.panHandlers}
-                >
-                  <View style={styles.scrubTrackBg}>
-                    <View
-                      style={[
-                        styles.scrubTrackFill,
-                        { width: `${Math.round(ratio * 100)}%` },
-                      ]}
-                    />
-                  </View>
-                  <View style={styles.scrubTicksRow} pointerEvents="none">
-                    {scrubDays.map((d) => (
-                      <View
-                        key={d.date}
-                        style={[
-                          styles.scrubTickDot,
-                          d.idx <= activeScrubIdx && styles.scrubTickDotActive,
-                        ]}
-                      />
-                    ))}
-                  </View>
-                  <View
-                    style={[styles.scrubThumb, { left: thumbLeft }]}
-                    pointerEvents="none"
-                  />
-                </View>
-
-                <View style={styles.scrubAxisRow}>
-                  <Text style={styles.fcAxisLabel}>Hoy</Text>
-                  <Text style={styles.fcAxisLabel}>+5d</Text>
-                  <Text style={styles.fcAxisLabel}>+10d</Text>
-                </View>
-              </View>
-            );
-          })()}
-
           {isFreePlan ? (
-            <TouchableOpacity
-              style={styles.proUnlockBanner}
-              onPress={() => {
-                Haptics.selectionAsync().catch(() => {});
-                setForecastExpanded(false);
-                setForecastSheetOpen(false);
-                onOpenPlans?.();
-              }}
-              activeOpacity={0.85}
-            >
-              <Ionicons name="lock-closed-outline" size={16} color={THEME.amber} />
-              <View style={{ flex: 1 }}>
-                <Text style={styles.proUnlockTitle}>
-                  Desbloquea gráfica y Top 5 con Pro
-                </Text>
-                <Text style={styles.proUnlockSub}>
-                  Accede a la evolución detallada +10 días y los sectores que más mejoran.
-                </Text>
+            <View style={styles.freeForecastBox}>
+              <View style={styles.freeForecastRow}>
+                <View style={styles.freeForecastLockIcon}>
+                  <Ionicons name="lock-closed-outline" size={18} color={THEME.amber} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.proUnlockTitle}>
+                    Proyección +10 días exclusiva de Pro
+                  </Text>
+                  <Text style={styles.proUnlockSub}>
+                    Desbloquea el deslizador diario en directo, la gráfica +10 días y el Top 5 de
+                    sectores que más mejoran con Pro Recolector.
+                  </Text>
+                </View>
               </View>
-              <Ionicons name="chevron-forward" size={16} color={THEME.amber} />
-            </TouchableOpacity>
-          ) : !forecastExpanded ? (
-            <TouchableOpacity
-              style={styles.expandFooterBtn}
-              onPress={() => {
-                Haptics.selectionAsync().catch(() => {});
-                animateFluid();
-                setForecastExpanded(true);
-              }}
-              activeOpacity={0.8}
-            >
-              <Text style={styles.expandFooterText}>Ver gráfica y Top 5 sectores</Text>
-              <Ionicons name="chevron-up" size={14} color={THEME.accentBright} />
-            </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.freeForecastCta}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {});
+                  setForecastExpanded(false);
+                  setForecastSheetOpen(false);
+                  onOpenPlans?.();
+                }}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.freeForecastCtaText}>Desbloquear con Pro Recolector</Text>
+                <Ionicons name="arrow-forward" size={15} color="#091510" />
+              </TouchableOpacity>
+            </View>
           ) : (
+            <>
+              {/* Interactive 10-day Scrub Slider Bar (Pro / Pro+ / Profesional) */}
+              {(() => {
+                const curDay = scrubDays[activeScrubIdx] || scrubDays[0];
+                const ratio =
+                  scrubDays.length > 1 ? activeScrubIdx / (scrubDays.length - 1) : 0;
+                const thumbLeft = Math.max(
+                  0,
+                  Math.min(sliderWidth - 22, ratio * (sliderWidth - 22))
+                );
+                return (
+                  <View style={styles.scrubWrap}>
+                    <View style={styles.scrubHeaderRow}>
+                      <Text style={styles.scrubDayLabel}>
+                        {curDay.offset === 0 ? "Hoy" : `+${curDay.offset} días`} ·{" "}
+                        {formatShortEsDate(curDay.date)}
+                      </Text>
+                      {curDay.pct !== null && !forecastData?.point_prohibited ? (
+                        <View style={styles.scrubPctPill}>
+                          <Text style={styles.scrubPctText}>{curDay.pct}%</Text>
+                        </View>
+                      ) : null}
+                    </View>
+
+                    <View
+                      style={styles.scrubTrackTouch}
+                      onLayout={(e) => setSliderWidth(Math.max(120, e.nativeEvent.layout.width))}
+                      {...scrubPanResponder.panHandlers}
+                    >
+                      <View style={styles.scrubTrackBg}>
+                        <View
+                          style={[
+                            styles.scrubTrackFill,
+                            { width: `${Math.round(ratio * 100)}%` },
+                          ]}
+                        />
+                      </View>
+                      <View style={styles.scrubTicksRow} pointerEvents="none">
+                        {scrubDays.map((d) => (
+                          <View
+                            key={d.date}
+                            style={[
+                              styles.scrubTickDot,
+                              d.idx <= activeScrubIdx && styles.scrubTickDotActive,
+                            ]}
+                          />
+                        ))}
+                      </View>
+                      <View
+                        style={[styles.scrubThumb, { left: thumbLeft }]}
+                        pointerEvents="none"
+                      />
+                    </View>
+
+                    <View style={styles.scrubAxisRow}>
+                      <Text style={styles.fcAxisLabel}>Hoy</Text>
+                      <Text style={styles.fcAxisLabel}>+5d</Text>
+                      <Text style={styles.fcAxisLabel}>+10d</Text>
+                    </View>
+                  </View>
+                );
+              })()}
+
+              {!forecastExpanded ? (
+                <TouchableOpacity
+                  style={styles.expandFooterBtn}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    animateFluid();
+                    setForecastExpanded(true);
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.expandFooterText}>Ver gráfica y Top 5 sectores</Text>
+                  <Ionicons name="chevron-up" size={14} color={THEME.accentBright} />
+                </TouchableOpacity>
+              ) : (
             <ScrollView
               style={styles.forecastScroll}
               contentContainerStyle={{ gap: 12, paddingBottom: 8 }}
@@ -3436,6 +3511,8 @@ export function MapScreen({
               </View>
             </ScrollView>
           )}
+            </>
+          )}
         </Animated.View>
       ) : null}
     </View>
@@ -3679,7 +3756,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 10,
     right: 10,
-    bottom: 10,
+    bottom: 16,
     zIndex: 15,
     backgroundColor: THEME.panelGlass,
     borderWidth: 1,
@@ -4503,7 +4580,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 10,
     right: 10,
-    bottom: 10,
+    bottom: 16,
     zIndex: 16,
     backgroundColor: THEME.panelGlass,
     borderWidth: 1,
@@ -4823,5 +4900,45 @@ const styles = StyleSheet.create({
     color: THEME.amber,
     fontSize: 10.5,
     fontWeight: "700",
+  },
+  miniDayHistFree: {
+    borderColor: "rgba(59, 130, 246, 0.35)",
+  },
+  freeForecastBox: {
+    marginTop: 10,
+    gap: 11,
+    paddingBottom: 2,
+  },
+  freeForecastRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+    backgroundColor: "rgba(251, 191, 36, 0.09)",
+    borderWidth: 1,
+    borderColor: "rgba(251, 191, 36, 0.32)",
+    borderRadius: 12,
+    padding: 11,
+  },
+  freeForecastLockIcon: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: "rgba(251, 191, 36, 0.14)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  freeForecastCta: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    backgroundColor: THEME.accentBright,
+    borderRadius: 11,
+    paddingVertical: 11,
+  },
+  freeForecastCtaText: {
+    color: "#091510",
+    fontSize: 13,
+    fontWeight: "800",
   },
 });

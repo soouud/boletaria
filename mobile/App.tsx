@@ -513,21 +513,21 @@ function BoletariaMobileApp() {
             let iconNode: React.ReactNode = null;
             if (item.key === "map") {
               iconNode = (
-                <Ionicons name={active ? "map" : "map-outline"} size={23} color={iconColor} />
+                <Ionicons name={active ? "map" : "map-outline"} size={24} color={iconColor} />
               );
             } else if (item.key === "recolector") {
-              iconNode = <BoletusTabIcon size={21} color={iconColor} filled={active} />;
+              iconNode = <BoletusTabIcon size={23} color={iconColor} filled={active} />;
             } else if (item.key === "calendar") {
               iconNode = (
                 <Ionicons
                   name={active ? "calendar" : "calendar-outline"}
-                  size={20}
+                  size={22}
                   color={iconColor}
                 />
               );
             } else if (item.key === "zones") {
               iconNode = (
-                <Ionicons name={active ? "heart" : "heart-outline"} size={20} color={iconColor} />
+                <Ionicons name={active ? "heart" : "heart-outline"} size={22} color={iconColor} />
               );
             } else if (item.key === "account") {
               if (resolvedAvatarUri && !avatarLoadError) {
@@ -549,7 +549,7 @@ function BoletariaMobileApp() {
                 iconNode = (
                   <Ionicons
                     name={active ? "person-circle" : "person-circle-outline"}
-                    size={22}
+                    size={24}
                     color={iconColor}
                   />
                 );
@@ -593,7 +593,11 @@ function BoletariaMobileApp() {
       </View>
 
       {/* Full-screen edge-to-edge spinning 3D Voxel Splash Overlay */}
-      <VoxelSplash visible={splashVisible} versionText="v0.4 · Beta" />
+      <VoxelSplash
+        visible={splashVisible}
+        statusText={splashStatus}
+        versionText="v0.4 · Beta"
+      />
     </View>
   );
 }
@@ -703,13 +707,13 @@ const styles = StyleSheet.create({
   tabBtn: { flex: 1, alignItems: "center", justifyContent: "flex-end", gap: 3 },
   tabBtnCenter: {
     flex: 1.15,
-    marginTop: -12,
+    marginTop: -6,
   },
   tabIconWrap: {
     paddingHorizontal: 12,
     paddingVertical: 3,
     borderRadius: LIGHT_THEME.radius.pill,
-    minHeight: 28,
+    minHeight: 32,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -717,9 +721,9 @@ const styles = StyleSheet.create({
     backgroundColor: LIGHT_THEME.accentSoft,
   },
   studioCenterPill: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     paddingHorizontal: 0,
     paddingVertical: 0,
     borderWidth: 1.5,
@@ -746,25 +750,25 @@ const styles = StyleSheet.create({
   tabLabelCenter: { fontSize: 11, fontWeight: "700" },
   tabLabelActive: { color: LIGHT_THEME.moss, fontWeight: "700" },
   avatarRing: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     padding: 1.5,
     alignItems: "center",
     justifyContent: "center",
     overflow: "hidden",
   },
   avatarRingActive: {
-    borderWidth: 1.8,
+    borderWidth: 2,
     borderColor: LIGHT_THEME.moss,
   },
   avatarRingIdle: {
-    borderWidth: 1,
+    borderWidth: 1.2,
     borderColor: LIGHT_THEME.borderStrong,
   },
   avatarThumb: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    width: 24,
+    height: 24,
+    borderRadius: 12,
   },
 });
