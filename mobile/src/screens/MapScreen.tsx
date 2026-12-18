@@ -2,9 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   Alert,
+  Animated,
   Dimensions,
+  Keyboard,
+  LayoutAnimation,
   Modal,
   PanResponder,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -12,6 +16,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  UIManager,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -37,7 +42,9 @@ import {
 } from "../api/client";
 import { BottomSheetModal } from "../components/BottomSheetModal";
 import { Map3DCanvas, Map3DCanvasHandle } from "../components/Map3DCanvas";
+import { BoletusTabIcon } from "../components/TabIcons";
 import { THEME } from "../theme";
+import { playSetalSavedSound, playZoneCreatedSound } from "../utils/sounds";
 import {
   BASEMAP_OPTIONS,
   BASE_ZONES,
@@ -64,6 +71,7 @@ export interface FocusRequest {
 interface Props {
   api: BoletariaApi;
   apiBaseUrl: string;
+  isActive?: boolean;
   species: SpeciesId;
   onChangeSpecies: (sp: SpeciesId) => void;
   date: string;
@@ -322,9 +330,71 @@ function GradientBar({
   );
 }
 
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+function animateFluid() {
+  LayoutAnimation.configureNext({
+    duration: 240,
+    update: { type: LayoutAnimation.Types.easeInEaseOut },
+    create: {
+      type: LayoutAnimation.Types.easeInEaseOut,
+      property: LayoutAnimation.Properties.opacity,
+    },
+    delete: {
+      type: LayoutAnimation.Types.easeInEaseOut,
+      property: LayoutAnimation.Properties.opacity,
+    },
+  });
+}
+
+const MONTHS_ES_SHORT = ["ENE", "FEB", "MAR", "ABR", "MAY", "JUN", "JUL", "AGO", "SEP", "OCT", "NOV", "DIC"];
+const MONTHS_ES_FULL = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
+const DOW_MINI = ["L", "M", "X", "J", "V", "S", "D"];
+const SPECIES_SHORT_CODE: Record<SpeciesId, string> = {
+  edulis: "Edu",
+  pinophilus: "Pin",
+  aereus: "Aer",
+  reticulatus: "Ret",
+};
+
+function buildMiniMonthWeeks(year: number, monthIdx: number): Array<Array<{ iso: string; day: number } | null>> {
+  const first = new Date(year, monthIdx, 1);
+  const daysInMonth = new Date(year, monthIdx + 1, 0).getDate();
+  const lead = (first.getDay() + 6) % 7;
+  const cells: Array<{ iso: string; day: number } | null> = [];
+  for (let i = 0; i < lead; i++) cells.push(null);
+  for (let d = 1; d <= daysInMonth; d++) {
+    const mm = String(monthIdx + 1).padStart(2, "0");
+    const dd = String(d).padStart(2, "0");
+    cells.push({ iso: `${year}-${mm}-${dd}`, day: d });
+  }
+  while (cells.length % 7 !== 0) cells.push(null);
+  const weeks: Array<Array<{ iso: string; day: number } | null>> = [];
+  for (let i = 0; i < cells.length; i += 7) {
+    weeks.push(cells.slice(i, i + 7));
+  }
+  return weeks;
+}
+
 export function MapScreen({
   api,
   apiBaseUrl,
+  isActive = true,
   species,
   onChangeSpecies,
   date,
@@ -365,6 +435,10 @@ export function MapScreen({
   // Modals & bottom projection sheet
   const [zoneMenuOpen, setZoneMenuOpen] = useState<boolean>(false);
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
+  const [datePickerOpen, setDatePickerOpen] = useState<boolean>(false);
+  const [speciesPickerOpen, setSpeciesPickerOpen] = useState<boolean>(false);
+  const [miniCalYear, setMiniCalYear] = useState<number>(() => Number(date.slice(0, 4)) || new Date().getFullYear());
+  const [miniCalMonth, setMiniCalMonth] = useState<number>(() => Math.max(0, (Number(date.slice(5, 7)) || 1) - 1));
   const [forecastSheetOpen, setForecastSheetOpen] = useState<boolean>(false);
   const [forecastExpanded, setForecastExpanded] = useState<boolean>(false);
   const [sliderWidth, setSliderWidth] = useState<number>(280);
@@ -372,6 +446,8 @@ export function MapScreen({
   sliderWidthRef.current = sliderWidth;
   const forecastExpandedRef = useRef<boolean>(false);
   forecastExpandedRef.current = forecastExpanded;
+  const inspectorDragY = useRef(new Animated.Value(0)).current;
+  const forecastDragY = useRef(new Animated.Value(0)).current;
 
   // 10-day forecast & improving sectors
   const [forecastLoading, setForecastLoading] = useState<boolean>(false);
@@ -407,34 +483,56 @@ export function MapScreen({
   const EXPANDED_SHEET_PAD = Math.min(350, Math.round(Dimensions.get("window").height * 0.44));
 
   const closeInspector = useCallback(() => {
+    animateFluid();
+    inspectorDragY.setValue(0);
     setInspectData(null);
     setSelectedCoords(null);
     setInspectorExpanded(false);
     mapRef.current?.setSelectedMarker(null, null);
     mapRef.current?.setMapPadding(0);
-  }, []);
+  }, [inspectorDragY]);
 
   const inspectorExpandedRef = useRef<boolean>(false);
   inspectorExpandedRef.current = inspectorExpanded;
 
-  const toggleInspectorExpanded = useCallback((next?: boolean) => {
-    setInspectorExpanded((prev) => {
-      const target = typeof next === "boolean" ? next : !prev;
-      Haptics.selectionAsync().catch(() => {});
-      mapRef.current?.setMapPadding(target ? EXPANDED_SHEET_PAD : COMPACT_SHEET_PAD);
-      return target;
-    });
-  }, [EXPANDED_SHEET_PAD]);
+  const toggleInspectorExpanded = useCallback(
+    (next?: boolean) => {
+      animateFluid();
+      Animated.spring(inspectorDragY, {
+        toValue: 0,
+        damping: 24,
+        stiffness: 260,
+        useNativeDriver: true,
+      }).start();
+      setInspectorExpanded((prev) => {
+        const target = typeof next === "boolean" ? next : !prev;
+        Haptics.selectionAsync().catch(() => {});
+        mapRef.current?.setMapPadding(target ? EXPANDED_SHEET_PAD : COMPACT_SHEET_PAD);
+        return target;
+      });
+    },
+    [EXPANDED_SHEET_PAD, inspectorDragY]
+  );
 
   const sheetPanResponder = useMemo(
     () =>
       PanResponder.create({
         onMoveShouldSetPanResponder: (_evt, gesture) =>
-          Math.abs(gesture.dy) > 10 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+          Math.abs(gesture.dy) > 8 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+        onPanResponderMove: (_evt, gesture) => {
+          const clamped = Math.max(-70, Math.min(180, gesture.dy));
+          inspectorDragY.setValue(clamped * 0.6);
+        },
         onPanResponderRelease: (_evt, gesture) => {
-          if (gesture.dy < -24) {
+          Animated.spring(inspectorDragY, {
+            toValue: 0,
+            damping: 24,
+            stiffness: 260,
+            useNativeDriver: true,
+          }).start();
+          if (gesture.dy < -24 || gesture.vy < -0.55) {
             toggleInspectorExpanded(true);
-          } else if (gesture.dy > 24) {
+          } else if (gesture.dy > 24 || gesture.vy > 0.55) {
             if (inspectorExpandedRef.current) {
               toggleInspectorExpanded(false);
             } else {
@@ -444,7 +542,7 @@ export function MapScreen({
           }
         },
       }),
-    [toggleInspectorExpanded, closeInspector]
+    [toggleInspectorExpanded, closeInspector, inspectorDragY]
   );
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -771,14 +869,37 @@ export function MapScreen({
     setCreatorSetFav(true);
   };
 
-  const closeCreator = () => {
+  const closeCreator = useCallback(() => {
+    Keyboard.dismiss();
     setCreatorOpen(false);
     setDrawStep("idle");
     setDrawnPoints([]);
     drawnPointsRef.current = [];
     setPickMode(false);
     setCreatorCenter(null);
-  };
+  }, []);
+
+  // When switching away from Studio to another tab, dismiss keyboard & transient overlays
+  // so only the map pin remains cleanly when the user returns.
+  const prevActiveRef = useRef<boolean>(isActive);
+  useEffect(() => {
+    if (prevActiveRef.current && !isActive) {
+      Keyboard.dismiss();
+      closeCreator();
+      setFilterOpen(false);
+      setZoneMenuOpen(false);
+      setDatePickerOpen(false);
+      setSpeciesPickerOpen(false);
+      setForecastSheetOpen(false);
+      setForecastExpanded(false);
+      setViewModeMenuOpen(false);
+      setInspectData(null);
+      setInspecting(false);
+      setInspectorExpanded(false);
+      mapRef.current?.setMapPadding(0);
+    }
+    prevActiveRef.current = isActive;
+  }, [isActive, closeCreator]);
 
   const handleDrawnCircleFitted = useCallback(
     (circle: { lon: number; lat: number; radiusKm: number }) => {
@@ -883,6 +1004,7 @@ export function MapScreen({
       });
       await onAccountUpdated();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      playZoneCreatedSound();
       closeCreator();
       showToast(`"${res.custom_zone.name}" guardada en Mis zonas favoritas.`);
     } catch (err: any) {
@@ -904,6 +1026,7 @@ export function MapScreen({
         found: true,
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      playSetalSavedSound();
       mapRef.current?.refreshFindings();
       mapRef.current?.reloadOverlay();
       await Promise.all([onFindingsUpdated(), onAccountUpdated()]);
@@ -1234,13 +1357,25 @@ export function MapScreen({
     () =>
       PanResponder.create({
         onMoveShouldSetPanResponder: (_evt, g) =>
-          Math.abs(g.dy) > 10 && Math.abs(g.dy) > Math.abs(g.dx),
+          Math.abs(g.dy) > 8 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderMove: (_evt, g) => {
+          const clamped = Math.max(-70, Math.min(180, g.dy));
+          forecastDragY.setValue(clamped * 0.6);
+        },
         onPanResponderRelease: (_evt, g) => {
-          if (g.dy < -24) {
+          Animated.spring(forecastDragY, {
+            toValue: 0,
+            damping: 24,
+            stiffness: 260,
+            useNativeDriver: true,
+          }).start();
+          if (g.dy < -24 || g.vy < -0.55) {
             Haptics.selectionAsync().catch(() => {});
+            animateFluid();
             setForecastExpanded(true);
-          } else if (g.dy > 24) {
+          } else if (g.dy > 24 || g.vy > 0.55) {
             Haptics.selectionAsync().catch(() => {});
+            animateFluid();
             if (forecastExpandedRef.current) {
               setForecastExpanded(false);
             } else {
@@ -1249,7 +1384,7 @@ export function MapScreen({
           }
         },
       }),
-    []
+    [forecastDragY]
   );
 
   const inspectorMaxHeight = inspectorExpanded
@@ -1422,8 +1557,8 @@ export function MapScreen({
         </TouchableOpacity>
       </View>
 
-      {/* Secondary compact floating bar: active species/layer/date chip */}
-      {!creatorOpen ? (
+      {/* Compact thematic layer chip (only shown when a secondary thematic layer is active) */}
+      {!creatorOpen && layer !== "suitability" ? (
         <View style={styles.subBar} pointerEvents="box-none">
           <View style={styles.subBarLeft}>
             <TouchableOpacity
@@ -1432,10 +1567,8 @@ export function MapScreen({
               activeOpacity={0.82}
             >
               <Text style={styles.contextChipText} numberOfLines={1}>
-                {activeSpeciesObj.shortName}
-                {layer !== "suitability" ? ` · ${activeLayerObj.label}` : ""}
-                {layer === "sun_instant" ? ` ${formatSolarHour(hourSolar)}` : ""}
-                {diffToday !== 0 ? ` · ${formatShortEsDate(effectiveDate)}` : ""}
+                {activeLayerObj.label}
+                {layer === "sun_instant" ? ` · ${formatSolarHour(hourSolar)}` : ""}
               </Text>
             </TouchableOpacity>
           </View>
@@ -1520,15 +1653,24 @@ export function MapScreen({
         </View>
       ) : null}
 
-      {creatorOpen && drawStep === "naming" ? (
-        <View style={styles.drawBottomSheet}>
-          <View style={styles.rowBetween}>
+      {/* Step 3: Name favorite zone inside keyboard-avoiding BottomSheetModal so keyboard never covers input */}
+      <BottomSheetModal
+        visible={creatorOpen && drawStep === "naming"}
+        onClose={closeCreator}
+        avoidKeyboard
+        sheetStyle={styles.namingSheetModal}
+        backdropColor="rgba(7, 11, 14, 0.56)"
+        handleColor="rgba(244, 241, 232, 0.28)"
+        header={
+          <View style={styles.modalHeaderRow}>
             <Text style={styles.creatorTitle}>Nombre de tu zona</Text>
             <TouchableOpacity onPress={closeCreator} hitSlop={8}>
-              <Ionicons name="close" size={18} color={THEME.textSoft} />
+              <Ionicons name="close" size={19} color={THEME.textSoft} />
             </TouchableOpacity>
           </View>
-
+        }
+      >
+        <View style={{ gap: 12, paddingBottom: 10 }}>
           <TextInput
             value={creatorName}
             onChangeText={setCreatorName}
@@ -1537,6 +1679,8 @@ export function MapScreen({
             style={styles.input}
             maxLength={60}
             autoFocus
+            returnKeyType="done"
+            onSubmitEditing={handleSaveCustomZone}
           />
 
           <View style={styles.rowBetween}>
@@ -1552,7 +1696,10 @@ export function MapScreen({
           <View style={styles.drawActionRow}>
             <TouchableOpacity
               style={styles.drawSecondaryBtn}
-              onPress={() => setDrawStep("confirm")}
+              onPress={() => {
+                Keyboard.dismiss();
+                setDrawStep("confirm");
+              }}
               disabled={savingZone}
             >
               <Text style={styles.drawSecondaryText}>Atrás</Text>
@@ -1570,7 +1717,7 @@ export function MapScreen({
             </TouchableOpacity>
           </View>
         </View>
-      ) : null}
+      </BottomSheetModal>
 
       {/* Floating bottom-left +10d Projection trigger (only inside live 10-day window) */}
       {!creatorOpen && !inspectorOpen && !forecastSheetOpen && tenDayWindowActive ? (
@@ -1578,6 +1725,7 @@ export function MapScreen({
           style={styles.bottomTenDayBtn}
           onPress={() => {
             Haptics.selectionAsync().catch(() => {});
+            animateFluid();
             setForecastExpanded(false);
             setForecastSheetOpen(true);
           }}
@@ -1589,20 +1737,68 @@ export function MapScreen({
         </TouchableOpacity>
       ) : null}
 
-      {/* Floating controls: Collapsible 3D/Cenital + GPS */}
+      {/* Floating right controls: Boletus species circle + Date circle + Collapsible 3D/2D + GPS */}
       {!creatorOpen ? (
         <View
           style={[
             styles.floatingRight,
-            inspectorOpen || forecastSheetOpen ? { top: 98 } : { bottom: 18 },
+            inspectorOpen || forecastSheetOpen ? { top: 70 } : { bottom: 18 },
           ]}
         >
+          {/* Species (Boletus) circle */}
+          <TouchableOpacity
+            style={[styles.circleCtrlBtn, species !== "edulis" && styles.circleCtrlBtnActive]}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              setViewModeMenuOpen(false);
+              setSpeciesPickerOpen(true);
+            }}
+            activeOpacity={0.82}
+          >
+            <BoletusTabIcon size={16} color={THEME.accentBright} filled />
+            <Text style={styles.circleCtrlTiny}>{SPECIES_SHORT_CODE[species]}</Text>
+          </TouchableOpacity>
+
+          {/* Date circle (opens calendar picker) */}
+          <TouchableOpacity
+            style={[styles.circleCtrlBtn, diffToday !== 0 && styles.circleCtrlBtnAmber]}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              setViewModeMenuOpen(false);
+              const y = Number(effectiveDate.slice(0, 4)) || new Date().getFullYear();
+              const m = Math.max(0, (Number(effectiveDate.slice(5, 7)) || 1) - 1);
+              setMiniCalYear(y);
+              setMiniCalMonth(m);
+              setDatePickerOpen(true);
+            }}
+            activeOpacity={0.82}
+          >
+            <Text
+              style={[
+                styles.circleDateNum,
+                diffToday !== 0 && { color: THEME.amber },
+              ]}
+            >
+              {Number(effectiveDate.slice(8, 10)) || 1}
+            </Text>
+            <Text
+              style={[
+                styles.circleCtrlTiny,
+                diffToday !== 0 && { color: THEME.amber },
+              ]}
+            >
+              {MONTHS_ES_SHORT[Math.max(0, (Number(effectiveDate.slice(5, 7)) || 1) - 1)]}
+            </Text>
+          </TouchableOpacity>
+
+          {/* Collapsible 3D / Cenital button */}
           <View style={styles.viewModeWrap}>
             {viewModeMenuOpen ? (
               <View style={styles.modePopover}>
                 <TouchableOpacity
                   style={[styles.modePopBtn, is3D && styles.modePopBtnActive]}
                   onPress={() => {
+                    animateFluid();
                     setIs3D(true);
                     setViewModeMenuOpen(false);
                   }}
@@ -1612,6 +1808,7 @@ export function MapScreen({
                 <TouchableOpacity
                   style={[styles.modePopBtn, !is3D && styles.modePopBtnActive]}
                   onPress={() => {
+                    animateFluid();
                     setIs3D(false);
                     setViewModeMenuOpen(false);
                   }}
@@ -1627,6 +1824,7 @@ export function MapScreen({
               style={[styles.compactToggleBtn, viewModeMenuOpen && styles.compactToggleBtnOpen]}
               onPress={() => {
                 Haptics.selectionAsync().catch(() => {});
+                animateFluid();
                 setViewModeMenuOpen((v) => !v);
               }}
               activeOpacity={0.82}
@@ -1657,7 +1855,15 @@ export function MapScreen({
 
       {/* Collapsible Microclimatic Inspector Bottom Sheet (Compact Peek <-> Expanded) */}
       {inspectorOpen ? (
-        <View style={[styles.inspectorSheet, { maxHeight: inspectorMaxHeight }]}>
+        <Animated.View
+          style={[
+            styles.inspectorSheet,
+            {
+              maxHeight: inspectorMaxHeight,
+              transform: [{ translateY: inspectorDragY }],
+            },
+          ]}
+        >
           <View {...sheetPanResponder.panHandlers}>
             <TouchableOpacity
               style={styles.handleTouchArea}
@@ -1898,8 +2104,9 @@ export function MapScreen({
                     </View>
                   </View>
 
-                  {/* Guardar setal button BELOW the color bar */}
+                  {/* Guardar setal button BELOW the color bar, followed immediately by Coto regulado CTA */}
                   {saveSetalButton}
+                  {regulatedCotoCard}
 
                   {/* Hábitat estático / Fructificación dinámica */}
                   <View style={styles.twoColRow}>
@@ -2018,7 +2225,7 @@ export function MapScreen({
                     </View>
                   ) : null}
 
-                  {/* Prohibited explanation or Regulated Coto unified card */}
+                  {/* Prohibited explanation */}
                   {isProhibited ? (
                     <View style={styles.prohibitedNote}>
                       <Text style={styles.prohibitedNoteTitle}>Zona marcada como prohibida</Text>
@@ -2028,7 +2235,6 @@ export function MapScreen({
                       </Text>
                     </View>
                   ) : null}
-                  {regulatedCotoCard}
                 </>
               ) : (
                 <>
@@ -2095,7 +2301,7 @@ export function MapScreen({
               )}
             </ScrollView>
           ) : null}
-        </View>
+        </Animated.View>
       ) : null}
 
       {/* Zone Selector Modal */}
@@ -2172,21 +2378,22 @@ export function MapScreen({
         </Pressable>
       </Modal>
 
-      {/* Capas y filtros BottomSheetModal (static backdrop + swipe-down to close) */}
+      {/* Capas y filtros BottomSheetModal (static backdrop + swipe-down on full header & handle) */}
       <BottomSheetModal
         visible={filterOpen}
         onClose={() => setFilterOpen(false)}
         sheetStyle={styles.filterSheetCard}
         backdropColor="rgba(7, 11, 14, 0.56)"
         handleColor="rgba(244, 241, 232, 0.28)"
+        header={
+          <View style={styles.modalHeaderRow}>
+            <Text style={styles.modalTitle}>Capas y filtros</Text>
+            <TouchableOpacity onPress={() => setFilterOpen(false)} hitSlop={8}>
+              <Ionicons name="close" size={20} color={THEME.textSoft} />
+            </TouchableOpacity>
+          </View>
+        }
       >
-        <View style={styles.modalHeaderRow}>
-          <Text style={styles.modalTitle}>Capas y filtros</Text>
-          <TouchableOpacity onPress={() => setFilterOpen(false)} hitSlop={8}>
-            <Ionicons name="close" size={20} color={THEME.textSoft} />
-          </TouchableOpacity>
-        </View>
-
         <ScrollView
           style={styles.filterScroll}
           contentContainerStyle={styles.filterScrollContent}
@@ -2347,64 +2554,8 @@ export function MapScreen({
             })}
           </View>
 
-          {/* 5. Fecha */}
-          <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>FECHA</Text>
-          <View style={styles.dateBox}>
-            <View style={styles.quickDateRow}>
-              {QUICK_DATE_OFFSETS.map((q) => {
-                const targetIso = addDaysIso(getTodayIso(), q.offset);
-                const active = effectiveDate === targetIso;
-                return (
-                  <TouchableOpacity
-                    key={q.label}
-                    style={[styles.quickDateChip, active && styles.quickDateChipActive]}
-                    onPress={() => applyDateChange(targetIso)}
-                  >
-                    <Text
-                      style={[
-                        styles.quickDateText,
-                        active && styles.quickDateTextActive,
-                      ]}
-                    >
-                      {q.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-
-            <View style={styles.dateStepperRow}>
-              <TouchableOpacity
-                style={styles.dateStepBtn}
-                onPress={() => applyDateChange(addDaysIso(effectiveDate, -1))}
-              >
-                <Ionicons name="chevron-back" size={16} color={THEME.text} />
-                <Text style={styles.dateStepBtnText}>-1d</Text>
-              </TouchableOpacity>
-
-              <View style={styles.dateReadout}>
-                <Text style={styles.dateReadoutMain}>{formatFullEsDate(effectiveDate)}</Text>
-                <Text style={styles.dateReadoutSub}>
-                  {diffToday === 0
-                    ? "Hoy"
-                    : diffToday > 0
-                    ? `+${diffToday} días`
-                    : `${diffToday} días`}
-                </Text>
-              </View>
-
-              <TouchableOpacity
-                style={styles.dateStepBtn}
-                onPress={() => applyDateChange(addDaysIso(effectiveDate, 1))}
-              >
-                <Text style={styles.dateStepBtnText}>+1d</Text>
-                <Ionicons name="chevron-forward" size={16} color={THEME.text} />
-              </TouchableOpacity>
-            </View>
-          </View>
-
-          {/* 6. Mostrar delimitación de cotos */}
-          <View style={styles.switchRowCard}>
+          {/* 5. Mostrar delimitación de cotos */}
+          <View style={[styles.switchRowCard, { marginTop: 14 }]}>
             <View style={{ flex: 1 }}>
               <Text style={styles.switchTitle}>Mostrar delimitación de cotos</Text>
               <Text style={styles.switchSub}>
@@ -2429,15 +2580,199 @@ export function MapScreen({
         </TouchableOpacity>
       </BottomSheetModal>
 
+      {/* Quick Species Picker Modal (from floating Boletus circle) */}
+      <BottomSheetModal
+        visible={speciesPickerOpen}
+        onClose={() => setSpeciesPickerOpen(false)}
+        sheetStyle={styles.filterSheetCard}
+        backdropColor="rgba(7, 11, 14, 0.56)"
+        handleColor="rgba(244, 241, 232, 0.28)"
+        header={
+          <View style={styles.modalHeaderRow}>
+            <Text style={styles.modalTitle}>Tipo de Boletus</Text>
+            <TouchableOpacity onPress={() => setSpeciesPickerOpen(false)} hitSlop={8}>
+              <Ionicons name="close" size={20} color={THEME.textSoft} />
+            </TouchableOpacity>
+          </View>
+        }
+      >
+        <View style={[styles.listGroup, { paddingBottom: 14 }]}>
+          {SPECIES_OPTIONS.map((sp) => {
+            const active = species === sp.id;
+            return (
+              <TouchableOpacity
+                key={sp.id}
+                style={[styles.modalRow, active && styles.modalRowActive]}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {});
+                  onChangeSpecies(sp.id);
+                  setSpeciesPickerOpen(false);
+                }}
+              >
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
+                  <BoletusTabIcon
+                    size={18}
+                    color={active ? THEME.accentBright : THEME.muted}
+                    filled={active}
+                  />
+                  <Text
+                    style={[
+                      styles.modalRowText,
+                      { fontStyle: "italic" },
+                      active && { color: THEME.accentBright, fontWeight: "700" },
+                    ]}
+                  >
+                    {sp.name}
+                  </Text>
+                </View>
+                {active ? (
+                  <Ionicons name="checkmark" size={17} color={THEME.accentBright} />
+                ) : null}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </BottomSheetModal>
+
+      {/* Quick Date Calendar Picker Modal (from floating Date circle) */}
+      <BottomSheetModal
+        visible={datePickerOpen}
+        onClose={() => setDatePickerOpen(false)}
+        sheetStyle={styles.filterSheetCard}
+        backdropColor="rgba(7, 11, 14, 0.56)"
+        handleColor="rgba(244, 241, 232, 0.28)"
+        header={
+          <View style={styles.modalHeaderRow}>
+            <Text style={styles.modalTitle}>Elegir fecha</Text>
+            <TouchableOpacity onPress={() => setDatePickerOpen(false)} hitSlop={8}>
+              <Ionicons name="close" size={20} color={THEME.textSoft} />
+            </TouchableOpacity>
+          </View>
+        }
+      >
+        <View style={{ gap: 12, paddingBottom: 12 }}>
+          <View style={styles.quickDateRow}>
+            {QUICK_DATE_OFFSETS.map((q) => {
+              const targetIso = addDaysIso(getTodayIso(), q.offset);
+              const active = effectiveDate === targetIso;
+              return (
+                <TouchableOpacity
+                  key={q.label}
+                  style={[styles.quickDateChip, active && styles.quickDateChipActive]}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    applyDateChange(targetIso);
+                    setDatePickerOpen(false);
+                  }}
+                >
+                  <Text style={[styles.quickDateText, active && styles.quickDateTextActive]}>
+                    {q.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <View style={styles.miniCalHeader}>
+            <TouchableOpacity
+              style={styles.miniCalNavBtn}
+              onPress={() => {
+                if (miniCalMonth === 0) {
+                  setMiniCalYear((y) => y - 1);
+                  setMiniCalMonth(11);
+                } else {
+                  setMiniCalMonth((m) => m - 1);
+                }
+              }}
+            >
+              <Ionicons name="chevron-back" size={16} color={THEME.text} />
+            </TouchableOpacity>
+            <Text style={styles.miniCalTitle}>
+              {MONTHS_ES_FULL[miniCalMonth].charAt(0).toUpperCase() +
+                MONTHS_ES_FULL[miniCalMonth].slice(1)}{" "}
+              {miniCalYear}
+            </Text>
+            <TouchableOpacity
+              style={styles.miniCalNavBtn}
+              onPress={() => {
+                if (miniCalMonth === 11) {
+                  setMiniCalYear((y) => y + 1);
+                  setMiniCalMonth(0);
+                } else {
+                  setMiniCalMonth((m) => m + 1);
+                }
+              }}
+            >
+              <Ionicons name="chevron-forward" size={16} color={THEME.text} />
+            </TouchableOpacity>
+          </View>
+
+          <View style={styles.miniDowRow}>
+            {DOW_MINI.map((d) => (
+              <Text key={d} style={styles.miniDowText}>
+                {d}
+              </Text>
+            ))}
+          </View>
+
+          <View style={{ gap: 5 }}>
+            {buildMiniMonthWeeks(miniCalYear, miniCalMonth).map((week, wIdx) => (
+              <View key={`wk-${wIdx}`} style={styles.miniWeekRow}>
+                {week.map((cell, cIdx) => {
+                  if (!cell) {
+                    return <View key={`e-${wIdx}-${cIdx}`} style={styles.miniDayEmpty} />;
+                  }
+                  const isSel = cell.iso === effectiveDate;
+                  const isToday = cell.iso === getTodayIso();
+                  const dDiff = daysFromToday(cell.iso);
+                  const isLiveWin = dDiff >= 0 && dDiff <= 10;
+                  return (
+                    <TouchableOpacity
+                      key={cell.iso}
+                      style={[
+                        styles.miniDayCell,
+                        isLiveWin && styles.miniDayLiveWin,
+                        isToday && styles.miniDayToday,
+                        isSel && styles.miniDaySelected,
+                      ]}
+                      onPress={() => {
+                        Haptics.selectionAsync().catch(() => {});
+                        applyDateChange(cell.iso);
+                        setDatePickerOpen(false);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.miniDayNum,
+                          isSel && styles.miniDayNumSelected,
+                        ]}
+                      >
+                        {cell.day}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            ))}
+          </View>
+
+          <Text style={styles.miniCalHint}>
+            Hoy a +10d usa previsión en tiempo real; fechas posteriores pasan a climatología
+            histórica.
+          </Text>
+        </View>
+      </BottomSheetModal>
+
       {/* Collapsible Bottom +10d Projection Sheet (Compact Scrub Slider <-> Expanded Chart + Top 5) */}
       {forecastSheetOpen && tenDayWindowActive && !inspectorOpen && !creatorOpen ? (
-        <View
+        <Animated.View
           style={[
             styles.forecastDockSheet,
             {
               maxHeight: forecastExpanded
                 ? Math.min(520, Math.round(Dimensions.get("window").height * 0.66))
-                : 190,
+                : 192,
+              transform: [{ translateY: forecastDragY }],
             },
           ]}
         >
@@ -2446,6 +2781,7 @@ export function MapScreen({
               style={styles.handleTouchArea}
               onPress={() => {
                 Haptics.selectionAsync().catch(() => {});
+                animateFluid();
                 setForecastExpanded((v) => !v);
               }}
               activeOpacity={0.75}
@@ -2458,6 +2794,7 @@ export function MapScreen({
                 style={{ flex: 1 }}
                 onPress={() => {
                   Haptics.selectionAsync().catch(() => {});
+                  animateFluid();
                   setForecastExpanded((v) => !v);
                 }}
                 activeOpacity={0.8}
@@ -2475,6 +2812,7 @@ export function MapScreen({
                   style={styles.expandIconBtn}
                   onPress={() => {
                     Haptics.selectionAsync().catch(() => {});
+                    animateFluid();
                     setForecastExpanded((v) => !v);
                   }}
                   hitSlop={8}
@@ -2488,6 +2826,7 @@ export function MapScreen({
                 <TouchableOpacity
                   style={styles.closeIconBtn}
                   onPress={() => {
+                    animateFluid();
                     setForecastExpanded(false);
                     setForecastSheetOpen(false);
                   }}
@@ -2563,6 +2902,7 @@ export function MapScreen({
               style={styles.expandFooterBtn}
               onPress={() => {
                 Haptics.selectionAsync().catch(() => {});
+                animateFluid();
                 setForecastExpanded(true);
               }}
               activeOpacity={0.8}
@@ -2826,7 +3166,7 @@ export function MapScreen({
               </View>
             </ScrollView>
           )}
-        </View>
+        </Animated.View>
       ) : null}
     </View>
   );
@@ -3985,5 +4325,119 @@ const styles = StyleSheet.create({
   },
   forecastScroll: {
     marginTop: 6,
+  },
+  namingSheetModal: {
+    backgroundColor: THEME.panel,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderTopWidth: 1,
+    borderColor: THEME.pinkBorder,
+    paddingHorizontal: 16,
+    paddingBottom: 22,
+  },
+  circleCtrlBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: THEME.panelGlass,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 1,
+  },
+  circleCtrlBtnActive: {
+    borderColor: THEME.accentBorder,
+  },
+  circleCtrlBtnAmber: {
+    borderColor: "rgba(251, 191, 36, 0.55)",
+    backgroundColor: "rgba(38, 30, 16, 0.92)",
+  },
+  circleDateNum: {
+    color: THEME.text,
+    fontSize: 13.5,
+    fontWeight: "800",
+    lineHeight: 15,
+  },
+  circleCtrlTiny: {
+    color: THEME.textSoft,
+    fontSize: 8.5,
+    fontWeight: "800",
+    letterSpacing: 0.3,
+  },
+  miniCalHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  miniCalNavBtn: {
+    width: 34,
+    height: 32,
+    borderRadius: 9,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  miniCalTitle: {
+    color: THEME.text,
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  miniDowRow: {
+    flexDirection: "row",
+    gap: 4,
+  },
+  miniDowText: {
+    flex: 1,
+    textAlign: "center",
+    color: THEME.muted,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  miniWeekRow: {
+    flexDirection: "row",
+    gap: 4,
+  },
+  miniDayEmpty: {
+    flex: 1,
+    height: 36,
+  },
+  miniDayCell: {
+    flex: 1,
+    height: 36,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  miniDayLiveWin: {
+    borderColor: "rgba(56, 189, 248, 0.45)",
+  },
+  miniDayToday: {
+    borderColor: THEME.accentBright,
+    borderWidth: 1.5,
+  },
+  miniDaySelected: {
+    backgroundColor: THEME.accent,
+    borderColor: THEME.accentBright,
+  },
+  miniDayNum: {
+    color: THEME.text,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  miniDayNumSelected: {
+    color: "#091510",
+    fontWeight: "800",
+  },
+  miniCalHint: {
+    color: THEME.muted,
+    fontSize: 11.5,
+    lineHeight: 16,
+    textAlign: "center",
   },
 });

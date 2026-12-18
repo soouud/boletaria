@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   Alert,
-  KeyboardAvoidingView,
   Modal,
   Platform,
   ScrollView,
@@ -12,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import Svg, { Path, Rect } from "react-native-svg";
@@ -264,6 +264,59 @@ export function CalendarPermitsScreen({
       setUpdateNotice(null);
     }, 6500);
   }, []);
+
+  const [watchedDays, setWatchedDays] = useState<Record<string, boolean>>({});
+  const [dayWatchTarget, setDayWatchTarget] = useState<CalendarDay | null>(null);
+  const WATCHED_STORAGE_KEY = "boletaria_watched_calendar_days_v1";
+
+  useEffect(() => {
+    AsyncStorage.getItem(WATCHED_STORAGE_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as Record<string, boolean>;
+        if (parsed && typeof parsed === "object") setWatchedDays(parsed);
+      })
+      .catch(() => {});
+  }, []);
+
+  const dayWatchKey = useCallback(
+    (dateIso: string) => `${selectedZoneId}|${selectedSpecies}|${dateIso}`,
+    [selectedZoneId, selectedSpecies]
+  );
+
+  const handleLongPressDay = useCallback((day: CalendarDay) => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+    setDayWatchTarget(day);
+  }, []);
+
+  const handleToggleDayWatch = useCallback(
+    (day: CalendarDay) => {
+      const k = dayWatchKey(day.date);
+      setWatchedDays((prev) => {
+        const nextVal = !prev[k];
+        const next = { ...prev };
+        if (nextVal) {
+          next[k] = true;
+        } else {
+          delete next[k];
+        }
+        AsyncStorage.setItem(WATCHED_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+        Haptics.notificationAsync(
+          nextVal
+            ? Haptics.NotificationFeedbackType.Success
+            : Haptics.NotificationFeedbackType.Warning
+        ).catch(() => {});
+        showUpdateNotice(
+          nextVal
+            ? `Aviso diario activado para el ${formatDateEs(day.date)}.`
+            : `Aviso diario desactivado para el ${formatDateEs(day.date)}.`
+        );
+        return next;
+      });
+      setDayWatchTarget(null);
+    },
+    [dayWatchKey, showUpdateNotice]
+  );
 
   useEffect(() => {
     return () => {
@@ -770,6 +823,8 @@ export function CalendarPermitsScreen({
                           ? "rgba(147, 197, 253, 0.55)"
                           : "rgba(37, 99, 235, 0.45)";
 
+                        const isWatched = Boolean(watchedDays[dayWatchKey(day.date)]);
+
                         return (
                           <TouchableOpacity
                             key={day.date}
@@ -783,6 +838,8 @@ export function CalendarPermitsScreen({
                               },
                             ]}
                             onPress={() => handleTapDay(day)}
+                            onLongPress={() => handleLongPressDay(day)}
+                            delayLongPress={360}
                             activeOpacity={0.78}
                           >
                             {isHistorical ? (
@@ -799,7 +856,13 @@ export function CalendarPermitsScreen({
                               <Text style={[styles.cellDayNum, { color: step.text }]}>
                                 {day.day}
                               </Text>
-                              {isToday ? (
+                              {isWatched ? (
+                                <Ionicons
+                                  name="notifications"
+                                  size={10}
+                                  color={isOptimal ? "#FAF9F5" : LIGHT_THEME.moss}
+                                />
+                              ) : isToday ? (
                                 <View style={styles.todayDot} />
                               ) : hasFind ? (
                                 <Ionicons
@@ -1077,19 +1140,21 @@ export function CalendarPermitsScreen({
         visible={pickerOpen !== null}
         onClose={() => setPickerOpen(null)}
         sheetStyle={styles.pickerSheet}
+        header={
+          <View style={styles.pickerHeader}>
+            <Text style={styles.pickerTitle}>
+              {pickerOpen === "category"
+                ? "Categoría"
+                : pickerOpen === "zone"
+                ? "Zona"
+                : "Especie"}
+            </Text>
+            <TouchableOpacity onPress={() => setPickerOpen(null)}>
+              <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
+            </TouchableOpacity>
+          </View>
+        }
       >
-        <View style={styles.pickerHeader}>
-          <Text style={styles.pickerTitle}>
-            {pickerOpen === "category"
-              ? "Categoría"
-              : pickerOpen === "zone"
-              ? "Zona"
-              : "Especie"}
-          </Text>
-          <TouchableOpacity onPress={() => setPickerOpen(null)}>
-            <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
-          </TouchableOpacity>
-        </View>
 
         {pickerOpen === "category" ? (
           <View style={styles.pickerList}>
@@ -1291,20 +1356,21 @@ export function CalendarPermitsScreen({
         ) : null}
       </Modal>
 
-      {/* Add Permit Modal (static dim backdrop + sliding bottom sheet) */}
+      {/* Add Permit Modal (static dim backdrop + swipe-down from handle/header with same close animation as X) */}
       <BottomSheetModal
         visible={addPermitOpen}
         onClose={() => setAddPermitOpen(false)}
         sheetStyle={styles.formSheet}
         avoidKeyboard
+        header={
+          <View style={styles.pickerHeader}>
+            <Text style={styles.pickerTitle}>Añadir permiso</Text>
+            <TouchableOpacity onPress={() => setAddPermitOpen(false)}>
+              <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
+            </TouchableOpacity>
+          </View>
+        }
       >
-        <View style={styles.pickerHeader}>
-          <Text style={styles.pickerTitle}>Añadir permiso</Text>
-          <TouchableOpacity onPress={() => setAddPermitOpen(false)}>
-            <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
-          </TouchableOpacity>
-        </View>
-
         <ScrollView
           style={styles.formScroll}
           contentContainerStyle={{ gap: 11, paddingBottom: 12 }}
@@ -1413,6 +1479,86 @@ export function CalendarPermitsScreen({
             </TouchableOpacity>
           </View>
         </ScrollView>
+      </BottomSheetModal>
+
+      {/* Long-Press Daily Evolution Notification Modal */}
+      <BottomSheetModal
+        visible={dayWatchTarget !== null}
+        onClose={() => setDayWatchTarget(null)}
+        sheetStyle={styles.pickerSheet}
+        header={
+          <View style={styles.pickerHeader}>
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
+              <Ionicons name="notifications-outline" size={18} color={LIGHT_THEME.moss} />
+              <Text style={styles.pickerTitle}>Seguimiento diario del día</Text>
+            </View>
+            <TouchableOpacity onPress={() => setDayWatchTarget(null)}>
+              <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
+            </TouchableOpacity>
+          </View>
+        }
+      >
+        {dayWatchTarget ? (() => {
+          const alreadyWatched = Boolean(watchedDays[dayWatchKey(dayWatchTarget.date)]);
+          return (
+            <View style={styles.watchSheetBody}>
+              <View style={styles.watchSummaryBox}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.watchDateTitle}>{formatDateEs(dayWatchTarget.date)}</Text>
+                  <Text style={styles.watchZoneMeta}>
+                    {selectedZoneLabel} ·{" "}
+                    {SPECIES_OPTIONS.find((s) => s.id === selectedSpecies)?.name || selectedSpecies}
+                  </Text>
+                </View>
+                <View style={styles.watchPctBadge}>
+                  <Text style={styles.watchPctText}>
+                    {Math.round(Number(dayWatchTarget.suitability_pct || 0))}%
+                  </Text>
+                </View>
+              </View>
+
+              <Text style={styles.watchDesc}>
+                Recibe una notificación diaria con la evolución de la probabilidad estimada para
+                este día conforme se actualice la meteorología.
+              </Text>
+
+              <TouchableOpacity
+                style={[styles.watchActionBtn, alreadyWatched && styles.watchActionBtnOff]}
+                onPress={() => handleToggleDayWatch(dayWatchTarget)}
+                activeOpacity={0.85}
+              >
+                <Ionicons
+                  name={alreadyWatched ? "notifications-off-outline" : "notifications-outline"}
+                  size={17}
+                  color={alreadyWatched ? LIGHT_THEME.danger : LIGHT_THEME.onAccent}
+                />
+                <Text
+                  style={[
+                    styles.watchActionText,
+                    alreadyWatched && { color: LIGHT_THEME.danger },
+                  ]}
+                >
+                  {alreadyWatched
+                    ? "Desactivar notificación diaria"
+                    : "Recibir evolución diaria de este día"}
+                </Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.watchMapBtn}
+                onPress={() => {
+                  const target = dayWatchTarget;
+                  setDayWatchTarget(null);
+                  handleTapDay(target);
+                }}
+                activeOpacity={0.82}
+              >
+                <Ionicons name="map-outline" size={15} color={LIGHT_THEME.mossDark} />
+                <Text style={styles.watchMapText}>Ver este día en Studio 3D</Text>
+              </TouchableOpacity>
+            </View>
+          );
+        })() : null}
       </BottomSheetModal>
     </View>
   );
@@ -2286,5 +2432,82 @@ const styles = StyleSheet.create({
     color: LIGHT_THEME.onAccent,
     fontSize: 13.5,
     fontWeight: "700",
+  },
+  watchSheetBody: {
+    gap: 12,
+    paddingBottom: 10,
+  },
+  watchSummaryBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: LIGHT_THEME.panelHeader,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 12,
+    padding: 12,
+  },
+  watchDateTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  watchZoneMeta: {
+    color: LIGHT_THEME.muted,
+    fontSize: 12.5,
+    marginTop: 2,
+  },
+  watchPctBadge: {
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.accentBorder,
+    borderRadius: 10,
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+  },
+  watchPctText: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  watchDesc: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 13,
+    lineHeight: 19,
+  },
+  watchActionBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: LIGHT_THEME.moss,
+    borderRadius: 12,
+    paddingVertical: 13,
+  },
+  watchActionBtnOff: {
+    backgroundColor: LIGHT_THEME.dangerSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.dangerBorder,
+  },
+  watchActionText: {
+    color: LIGHT_THEME.onAccent,
+    fontSize: 13.5,
+    fontWeight: "700",
+  },
+  watchMapBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    backgroundColor: LIGHT_THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.borderStrong,
+    borderRadius: 12,
+    paddingVertical: 11,
+  },
+  watchMapText: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 13,
+    fontWeight: "600",
   },
 });

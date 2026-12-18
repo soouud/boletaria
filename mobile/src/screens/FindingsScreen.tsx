@@ -15,6 +15,7 @@ import * as Haptics from "expo-haptics";
 import { BoletariaApi, getTodayIso } from "../api/client";
 import { LIGHT_THEME } from "../theme";
 import { FindingRecord, PrivateModelSummary, SpeciesId } from "../types";
+import { playSetalSavedSound } from "../utils/sounds";
 
 interface Props {
   api: BoletariaApi;
@@ -65,6 +66,7 @@ export function FindingsScreen({
         notes: "Registrado con GPS desde la app móvil",
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      playSetalSavedSound();
       await onRefreshAll();
       Alert.alert(
         "Setal guardado",

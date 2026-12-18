@@ -1241,7 +1241,6 @@ export function RecolectorScreen({
       {/* Top Editorial Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={styles.headerTitle}>Recolector+</Text>
           <View style={styles.headerToggle}>
             <TouchableOpacity
               style={[styles.toggleBtn, viewTab === "chat" && styles.toggleBtnActive]}
@@ -1435,19 +1434,21 @@ export function RecolectorScreen({
         visible={selectedImage != null}
         onClose={() => setSelectedImage(null)}
         sheetStyle={styles.detailCard}
-      >
-        <View style={styles.detailHeader}>
-          <View style={styles.detailTitleRow}>
-            <Ionicons name="eye-outline" size={18} color={LIGHT_THEME.moss} />
-            <Text style={styles.detailTitle}>Diagnóstico Boletáculo Vision</Text>
+        header={
+          <View style={styles.detailHeader}>
+            <View style={styles.detailTitleRow}>
+              <Ionicons name="eye-outline" size={18} color={LIGHT_THEME.moss} />
+              <Text style={styles.detailTitle}>Diagnóstico Boletáculo Vision</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.modalCloseBtn}
+              onPress={() => setSelectedImage(null)}
+            >
+              <Ionicons name="close" size={20} color={LIGHT_THEME.text} />
+            </TouchableOpacity>
           </View>
-          <TouchableOpacity
-            style={styles.modalCloseBtn}
-            onPress={() => setSelectedImage(null)}
-          >
-            <Ionicons name="close" size={20} color={LIGHT_THEME.text} />
-          </TouchableOpacity>
-        </View>
+        }
+      >
 
         {selectedImage ? (
           <ScrollView

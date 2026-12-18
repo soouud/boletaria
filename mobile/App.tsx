@@ -307,6 +307,7 @@ function BoletariaMobileApp() {
             <MapScreen
               api={api}
               apiBaseUrl={serverUrl}
+              isActive={isStudioTab}
               species={species}
               onChangeSpecies={setSpecies}
               date={date}
