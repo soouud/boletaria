@@ -119,7 +119,7 @@ function buildMapHtml(apiBaseUrl: string): string {
 
       function buildGeodesicCircleRing(lon, lat, radiusKm, steps) {
         const R = 6371.0;
-        const d = Math.max(0.1, Number(radiusKm) || 1.5) / R;
+        const d = Math.max(0.03, Number(radiusKm) || 1.5) / R;
         const lat1 = (lat * Math.PI) / 180;
         const lon1 = (lon * Math.PI) / 180;
         const ring = [];
@@ -654,7 +654,7 @@ function buildMapHtml(apiBaseUrl: string): string {
             const boxR = (spanX + spanY) * 0.5;
             // Blend mean radial distance & bounding box radius so unclosed/slightly oval strokes fit naturally
             const estR = 0.55 * boxR + 0.45 * meanR;
-            const clampedR = Math.max(0.5, Math.min(8.0, Math.round(estR * 10) / 10));
+            const clampedR = Math.max(0.05, Math.min(8.0, Math.round(estR * 100) / 100));
             postRN({
               type: "drawnCircleFitted",
               lon: midLon,

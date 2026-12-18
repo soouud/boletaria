@@ -908,8 +908,8 @@ class AccountStore:
             raise ValueError("Coordenadas o radio de zona inválidos.")
         if not (-180.0 <= f_lon <= 180.0 and -90.0 <= f_lat <= 90.0):
             raise ValueError("Coordenadas de centro fuera de rango.")
-        if not (0.25 <= f_rad <= 12.0):
-            raise ValueError("El radio debe estar entre 0,25 y 12 km.")
+        if not (0.05 <= f_rad <= 12.0):
+            raise ValueError("El radio debe estar entre 50 m y 12 km.")
 
         clean_base = str(base_zone_id or VALID_ZONES[0]).strip()
         if clean_base not in VALID_ZONES:
@@ -928,7 +928,7 @@ class AccountStore:
             "base_zone_id": clean_base,
             "center_lon": round(f_lon, 5),
             "center_lat": round(f_lat, 5),
-            "radius_km": round(f_rad, 2),
+            "radius_km": round(f_rad, 3),
             "created_at": _utc_now_iso(),
         }
         data["custom_zones"] = ([rec] + existing)[:25]

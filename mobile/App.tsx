@@ -52,7 +52,11 @@ function BoletariaMobileApp() {
   const [findings, setFindings] = useState<FindingRecord[]>([]);
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [openCreatorTrigger, setOpenCreatorTrigger] = useState<number>(0);
-  const [pendingPrompt, setPendingPrompt] = useState<{ id: number; text: string } | null>(null);
+  const [pendingPrompt, setPendingPrompt] = useState<{
+    id: number;
+    text: string;
+    pin?: { lon: number; lat: number; zoneId?: string; label?: string };
+  } | null>(null);
 
   // Spinning 3D Voxel Splash state
   const [splashVisible, setSplashVisible] = useState<boolean>(true);
@@ -170,7 +174,7 @@ function BoletariaMobileApp() {
       lon: zone.center_lon,
       lat: zone.center_lat,
       zoneId: zone.id,
-      zoom: Math.max(10.6, Math.min(14.0, 12.9 - Math.log2(Math.max(0.4, zone.radius_km)))),
+      zoom: Math.max(10.6, Math.min(15.6, 12.9 - Math.log2(Math.max(0.05, zone.radius_km)))),
       inspect: false,
     });
   };
@@ -186,10 +190,13 @@ function BoletariaMobileApp() {
     });
   };
 
-  const handleAskCotoInRecolector = useCallback((prompt: string) => {
-    setPendingPrompt({ id: Date.now(), text: prompt });
-    setTab("recolector");
-  }, []);
+  const handleAskCotoInRecolector = useCallback(
+    (prompt: string, pin?: { lon: number; lat: number; zoneId?: string; label?: string }) => {
+      setPendingPrompt({ id: Date.now(), text: prompt, pin });
+      setTab("recolector");
+    },
+    []
+  );
 
   const handleJumpToPointFromRecolector = useCallback(
     (lon: number, lat: number, zoneId?: string) => {

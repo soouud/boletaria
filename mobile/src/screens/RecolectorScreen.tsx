@@ -16,6 +16,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
@@ -41,6 +42,13 @@ import { BottomSheetModal } from "../components/BottomSheetModal";
 import { LIGHT_THEME } from "../theme";
 import { SpeciesId } from "../types";
 
+export interface PinContext {
+  lon: number;
+  lat: number;
+  zoneId?: string;
+  label?: string;
+}
+
 export interface RecolectorScreenProps {
   apiBaseUrl: string;
   userName?: string;
@@ -50,7 +58,7 @@ export interface RecolectorScreenProps {
   date: string;
   scenario: string;
   live: boolean;
-  pendingPrompt?: { id: number; text: string } | null;
+  pendingPrompt?: { id: number; text: string; pin?: PinContext } | null;
   onJumpToPoint?: (lon: number, lat: number, zoneId?: string) => void;
   onAccountUpdated?: () => Promise<void>;
 }
@@ -64,10 +72,34 @@ interface ChatMessage {
   role: "user" | "assistant";
   kind: MessageKind;
   text?: string;
+  pinContext?: PinContext;
   chatData?: RecolectorChatResponse;
   briefData?: RecolectorDailyBriefResponse;
   visionData?: RecolectorVisionResponse;
   localImageUri?: string;
+}
+
+interface ChatSession {
+  id: string;
+  title: string;
+  updatedAt: string;
+  zoneLabel: string;
+  messages: ChatMessage[];
+}
+
+const CHAT_HISTORY_KEY = "boletaria_recolector_sessions_v1";
+
+function buildSessionTitle(msgs: ChatMessage[]): string {
+  const firstUser = msgs.find((m) => m.role === "user" && m.text?.trim());
+  if (firstUser?.text) {
+    const clean = firstUser.text.trim().replace(/\s+/g, " ");
+    return clean.length > 54 ? `${clean.slice(0, 52)}...` : clean;
+  }
+  const firstBrief = msgs.find((m) => m.kind === "brief");
+  if (firstBrief) return "Informe del día";
+  const firstVision = msgs.find((m) => m.kind === "vision");
+  if (firstVision) return "Identificación Boletáculo Vision";
+  return "Conversación Recolector+";
 }
 
 function makeMessageId(prefix: string): string {
@@ -181,6 +213,9 @@ export function RecolectorScreen({
   onAccountUpdated,
 }: RecolectorScreenProps) {
   const [viewTab, setViewTab] = useState<ViewTab>("chat");
+  const [activeSessionId, setActiveSessionId] = useState<string>(() => makeMessageId("chat"));
+  const [savedSessions, setSavedSessions] = useState<ChatSession[]>([]);
+  const [historyOpen, setHistoryOpen] = useState<boolean>(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [busy, setBusy] = useState(false);
@@ -326,16 +361,77 @@ export function RecolectorScreen({
     });
   }, [stopVisionTimer, visionProgressAnim]);
 
+  // Load saved past conversations from device storage
+  useEffect(() => {
+    AsyncStorage.getItem(CHAT_HISTORY_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as ChatSession[];
+        if (Array.isArray(parsed)) setSavedSessions(parsed);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Automatically persist active conversation whenever settled messages update
+  useEffect(() => {
+    const settled = messages.filter(
+      (m) => m.kind !== "loading" && m.kind !== "vision_loading"
+    );
+    if (settled.length === 0) return;
+
+    const session: ChatSession = {
+      id: activeSessionId,
+      title: buildSessionTitle(settled),
+      updatedAt: new Date().toISOString(),
+      zoneLabel: activeZoneLabel,
+      messages: settled,
+    };
+
+    setSavedSessions((prev) => {
+      const filtered = prev.filter((s) => s.id !== activeSessionId);
+      const next = [session, ...filtered].slice(0, 25);
+      AsyncStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  }, [messages, activeSessionId, activeZoneLabel]);
+
   const handleResetConversation = useCallback(() => {
     if (busyRef.current) return;
+    setActiveSessionId(makeMessageId("chat"));
     setMessages([]);
     setInputText("");
     setViewTab("chat");
     Haptics.selectionAsync().catch(() => {});
   }, []);
 
+  const handleOpenSavedSession = useCallback((session: ChatSession) => {
+    if (busyRef.current) return;
+    setActiveSessionId(session.id);
+    setMessages(session.messages);
+    setViewTab("chat");
+    setHistoryOpen(false);
+    Haptics.selectionAsync().catch(() => {});
+    scrollToEndSoon();
+  }, [scrollToEndSoon]);
+
+  const handleDeleteSavedSession = useCallback(
+    (sessionId: string) => {
+      setSavedSessions((prev) => {
+        const next = prev.filter((s) => s.id !== sessionId);
+        AsyncStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(next)).catch(() => {});
+        return next;
+      });
+      if (sessionId === activeSessionId) {
+        setActiveSessionId(makeMessageId("chat"));
+        setMessages([]);
+      }
+      Haptics.selectionAsync().catch(() => {});
+    },
+    [activeSessionId]
+  );
+
   const handleSendChat = useCallback(
-    async (rawText: string, action?: string) => {
+    async (rawText: string, action?: string, pinContext?: PinContext) => {
       const clean = rawText.trim();
       if (!clean && !action) return;
       if (busyRef.current) return;
@@ -346,6 +442,7 @@ export function RecolectorScreen({
         role: "user",
         kind: "text",
         text: clean || action || "",
+        pinContext,
       };
       const loaderId = makeMessageId("ast");
       const loaderMsg: ChatMessage = {
@@ -618,7 +715,10 @@ export function RecolectorScreen({
     if (!pendingPrompt || !pendingPrompt.text.trim()) return;
     if (lastHandledPromptIdRef.current === pendingPrompt.id) return;
     lastHandledPromptIdRef.current = pendingPrompt.id;
-    handleSendChat(pendingPrompt.text);
+    // Start a fresh conversation cleanly for the pin inquiry while preserving prior chats in history
+    setActiveSessionId(makeMessageId("chat"));
+    setMessages([]);
+    handleSendChat(pendingPrompt.text, undefined, pendingPrompt.pin);
   }, [pendingPrompt, handleSendChat]);
 
   const handleSubmitComposer = useCallback(() => {
@@ -832,6 +932,28 @@ export function RecolectorScreen({
       return (
         <View key={msg.id} style={styles.userBubble}>
           <Text style={styles.userMsgText}>{msg.text}</Text>
+          {msg.pinContext ? (
+            <TouchableOpacity
+              style={styles.userPinChip}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                onJumpToPoint?.(
+                  msg.pinContext!.lon,
+                  msg.pinContext!.lat,
+                  msg.pinContext!.zoneId
+                );
+              }}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="location-outline" size={13} color={LIGHT_THEME.onAccent} />
+              <Text style={styles.userPinChipText} numberOfLines={1}>
+                {msg.pinContext.label ? `${msg.pinContext.label} · ` : ""}
+                {msg.pinContext.lat.toFixed(4)}° N, {msg.pinContext.lon.toFixed(4)}° E
+              </Text>
+              <Text style={styles.userPinChipAction}>Ver en Studio</Text>
+              <Ionicons name="chevron-forward" size={12} color={LIGHT_THEME.onAccent} />
+            </TouchableOpacity>
+          ) : null}
         </View>
       );
     }
@@ -1278,15 +1400,29 @@ export function RecolectorScreen({
           </View>
         </View>
 
-        <TouchableOpacity
-          style={[styles.newBtn, busy && { opacity: 0.5 }]}
-          onPress={handleResetConversation}
-          disabled={busy}
-          activeOpacity={0.8}
-        >
-          <Ionicons name="add-outline" size={16} color={LIGHT_THEME.text} />
-          <Text style={styles.newBtnText}>Nueva</Text>
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity
+            style={styles.historyBtn}
+            onPress={() => setHistoryOpen(true)}
+            activeOpacity={0.8}
+            accessibilityLabel="Chats pasados"
+          >
+            <Ionicons name="time-outline" size={16} color={LIGHT_THEME.textSoft} />
+            {savedSessions.length > 0 ? (
+              <Text style={styles.historyBtnCount}>{savedSessions.length}</Text>
+            ) : null}
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[styles.newBtn, busy && { opacity: 0.5 }]}
+            onPress={handleResetConversation}
+            disabled={busy}
+            activeOpacity={0.8}
+          >
+            <Ionicons name="add-outline" size={16} color={LIGHT_THEME.text} />
+            <Text style={styles.newBtnText}>Nueva</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {viewTab === "images" ? (
@@ -1351,10 +1487,9 @@ export function RecolectorScreen({
               </TouchableOpacity>
             </View>
 
-            {/* Single clean safety disclaimer below input bar */}
+            {/* Compact left-aligned safety disclaimer below input bar */}
             <Text style={styles.safetyFooter}>
-              Orientativo: Recolector+ y Boletáculo Vision no certifican comestibilidad ni
-              sustituyen la revisión presencial de un micólogo experto.
+              Orientativo: no certifica comestibilidad ni sustituye a un micólogo.
             </Text>
           </View>
         </>
@@ -1515,6 +1650,74 @@ export function RecolectorScreen({
                 </TouchableOpacity>
               </ScrollView>
             ) : null}
+      </BottomSheetModal>
+
+      {/* Past Conversations History Sheet */}
+      <BottomSheetModal
+        visible={historyOpen}
+        onClose={() => setHistoryOpen(false)}
+        sheetStyle={styles.historySheet}
+        header={
+          <View style={styles.detailHeader}>
+            <View style={styles.detailTitleRow}>
+              <Ionicons name="time-outline" size={18} color={LIGHT_THEME.moss} />
+              <Text style={styles.detailTitle}>Chats pasados</Text>
+            </View>
+            <TouchableOpacity
+              style={styles.modalCloseBtn}
+              onPress={() => setHistoryOpen(false)}
+            >
+              <Ionicons name="close" size={20} color={LIGHT_THEME.text} />
+            </TouchableOpacity>
+          </View>
+        }
+      >
+        {savedSessions.length === 0 ? (
+          <View style={styles.historyEmptyBox}>
+            <Ionicons name="chatbubbles-outline" size={28} color={LIGHT_THEME.muted} />
+            <Text style={styles.historyEmptyTitle}>Aún no tienes chats guardados</Text>
+            <Text style={styles.historyEmptySub}>
+              Tus consultas y análisis anteriores aparecerán aquí automáticamente.
+            </Text>
+          </View>
+        ) : (
+          <ScrollView
+            style={styles.historyScroll}
+            contentContainerStyle={styles.historyListContent}
+            showsVerticalScrollIndicator={false}
+          >
+            {savedSessions.map((sess) => {
+              const isCurrent = sess.id === activeSessionId && messages.length > 0;
+              return (
+                <View
+                  key={sess.id}
+                  style={[styles.historyRow, isCurrent && styles.historyRowActive]}
+                >
+                  <TouchableOpacity
+                    style={styles.historyRowMain}
+                    onPress={() => handleOpenSavedSession(sess)}
+                    activeOpacity={0.8}
+                  >
+                    <Text style={styles.historyRowTitle} numberOfLines={2}>
+                      {sess.title}
+                    </Text>
+                    <Text style={styles.historyRowMeta} numberOfLines={1}>
+                      {sess.zoneLabel} · {formatImageDate(sess.updatedAt)} ·{" "}
+                      {sess.messages.length} msgs
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.historyDeleteBtn}
+                    onPress={() => handleDeleteSavedSession(sess.id)}
+                    hitSlop={8}
+                  >
+                    <Ionicons name="trash-outline" size={16} color={LIGHT_THEME.danger} />
+                  </TouchableOpacity>
+                </View>
+              );
+            })}
+          </ScrollView>
+        )}
       </BottomSheetModal>
     </KeyboardAvoidingView>
   );
@@ -2188,10 +2391,11 @@ const styles = StyleSheet.create({
   },
   safetyFooter: {
     color: LIGHT_THEME.muted,
-    fontSize: 10.5,
-    lineHeight: 14,
-    textAlign: "center",
-    paddingHorizontal: 6,
+    fontSize: 10,
+    lineHeight: 13.5,
+    textAlign: "left",
+    alignSelf: "stretch",
+    paddingHorizontal: 2,
   },
 
   /* Vision Gallery Tab */
@@ -2506,5 +2710,121 @@ const styles = StyleSheet.create({
     color: LIGHT_THEME.danger,
     fontSize: 13.5,
     fontWeight: "700",
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  historyBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 10,
+    backgroundColor: LIGHT_THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+  },
+  historyBtnCount: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 11.5,
+    fontWeight: "700",
+  },
+  userPinChip: {
+    marginTop: 8,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 9,
+    backgroundColor: "rgba(255, 255, 255, 0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.28)",
+  },
+  userPinChipText: {
+    flex: 1,
+    color: LIGHT_THEME.onAccent,
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  userPinChipAction: {
+    color: LIGHT_THEME.onAccent,
+    fontSize: 11,
+    fontWeight: "800",
+    textDecorationLine: "underline",
+  },
+  historySheet: {
+    backgroundColor: LIGHT_THEME.panel,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderTopWidth: 1,
+    borderColor: LIGHT_THEME.borderStrong,
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+    maxHeight: "76%",
+  },
+  historyEmptyBox: {
+    alignItems: "center",
+    paddingVertical: 28,
+    gap: 8,
+  },
+  historyEmptyTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 15,
+    fontWeight: "700",
+  },
+  historyEmptySub: {
+    color: LIGHT_THEME.muted,
+    fontSize: 12.5,
+    textAlign: "center",
+    lineHeight: 18,
+  },
+  historyScroll: {
+    maxHeight: 420,
+  },
+  historyListContent: {
+    gap: 8,
+    paddingBottom: 10,
+  },
+  historyRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: LIGHT_THEME.panelHeader,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 12,
+    paddingLeft: 12,
+    paddingRight: 8,
+    paddingVertical: 10,
+  },
+  historyRowActive: {
+    borderColor: LIGHT_THEME.moss,
+    backgroundColor: LIGHT_THEME.accentSoft,
+  },
+  historyRowMain: {
+    flex: 1,
+    gap: 3,
+  },
+  historyRowTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 13.5,
+    fontWeight: "700",
+    lineHeight: 18,
+  },
+  historyRowMeta: {
+    color: LIGHT_THEME.muted,
+    fontSize: 11.5,
+  },
+  historyDeleteBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 9,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: LIGHT_THEME.dangerSoft,
   },
 });

@@ -88,7 +88,10 @@ interface Props {
   onFindingsUpdated: () => Promise<void>;
   focusRequest: FocusRequest | null;
   openCreatorTrigger: number;
-  onAskCotoInRecolector?: (prompt: string) => void;
+  onAskCotoInRecolector?: (
+    prompt: string,
+    pin?: { lon: number; lat: number; zoneId?: string; label?: string }
+  ) => void;
 }
 
 const SCENARIO_OPTIONS: Array<{
@@ -274,8 +277,15 @@ const LAYER_LEGENDS: Record<OverlayLayerId, LayerLegendSpec> = {
 };
 
 function zoomForRadius(rKm: number): number {
-  const r = Math.max(0.4, rKm || 1.5);
-  return Math.max(10.6, Math.min(14.0, 12.9 - Math.log2(r)));
+  const r = Math.max(0.05, rKm || 1.5);
+  return Math.max(10.6, Math.min(15.6, 12.9 - Math.log2(r)));
+}
+
+function formatZoneRadius(rKm: number): string {
+  if (rKm < 1) {
+    return `${Math.round(rKm * 1000)} m`;
+  }
+  return `${rKm.toFixed(2).replace(/\.?0+$/, "")} km`;
 }
 
 function formatShortEsDate(isoStr?: string): string {
@@ -1071,7 +1081,12 @@ export function MapScreen({
     const target = muni ? `el coto regulado de ${muni}` : `el coto regulado de ${zoneLbl}`;
     const prompt = `Necesito información sobre ${target}: cómo conseguir el permiso, tarifas, cupos vigentes y normativa aplicable.`;
     if (onAskCotoInRecolector) {
-      onAskCotoInRecolector(prompt);
+      onAskCotoInRecolector(prompt, {
+        lon: inspectData.lon,
+        lat: inspectData.lat,
+        zoneId: inspectData.zone_id || activeZoneId,
+        label: muni || zoneLbl,
+      });
     } else {
       showToast("Abre la pestaña Recolector+ para consultar permisos de este coto.");
     }
@@ -1603,15 +1618,17 @@ export function MapScreen({
             <View style={{ flex: 1 }}>
               <Text style={styles.creatorTitle}>Zona estimada en el mapa</Text>
               <Text style={styles.drawBannerSub}>
-                Radio aprox. {creatorRadius.toFixed(1).replace(/\.0$/, "")} km · Comprueba el
-                perímetro rosa
+                Radio aprox. {formatZoneRadius(creatorRadius)} · Comprueba el perímetro rosa
               </Text>
             </View>
             <View style={styles.stepperRow}>
               <TouchableOpacity
                 style={styles.stepBtn}
                 onPress={() =>
-                  setCreatorRadius((r) => Math.max(0.5, Number((r - 0.25).toFixed(2))))
+                  setCreatorRadius((r) => {
+                    const step = r <= 0.5 ? 0.05 : r <= 1.0 ? 0.1 : 0.25;
+                    return Math.max(0.05, Number((r - step).toFixed(2)));
+                  })
                 }
               >
                 <Ionicons name="remove" size={16} color={THEME.text} />
@@ -1619,7 +1636,10 @@ export function MapScreen({
               <TouchableOpacity
                 style={styles.stepBtn}
                 onPress={() =>
-                  setCreatorRadius((r) => Math.min(8.0, Number((r + 0.25).toFixed(2))))
+                  setCreatorRadius((r) => {
+                    const step = r < 0.5 ? 0.05 : r < 1.0 ? 0.1 : 0.25;
+                    return Math.min(8.0, Number((r + step).toFixed(2)));
+                  })
                 }
               >
                 <Ionicons name="add" size={16} color={THEME.text} />
@@ -1737,12 +1757,21 @@ export function MapScreen({
         </TouchableOpacity>
       ) : null}
 
-      {/* Floating right controls: Boletus species circle + Date circle + Collapsible 3D/2D + GPS */}
+      {/* Floating right controls:
+          - Expanded inspector / +10d: top-right (top: 70)
+          - Compact inspector / +10d: lifted just above the compact bottom card
+          - Idle: bottom-right (bottom: 18) */}
       {!creatorOpen ? (
         <View
           style={[
             styles.floatingRight,
-            inspectorOpen || forecastSheetOpen ? { top: 70 } : { bottom: 18 },
+            (inspectorOpen && inspectorExpanded) || (forecastSheetOpen && forecastExpanded)
+              ? { top: 70 }
+              : inspectorOpen
+              ? { bottom: 238 }
+              : forecastSheetOpen
+              ? { bottom: 208 }
+              : { bottom: 18 },
           ]}
         >
           {/* Species (Boletus) circle */}

@@ -112,7 +112,11 @@ export function ZonesScreen({
           const isFav = z.id === favoriteZoneId;
           const baseName =
             BASE_ZONES.find((b) => b.id === z.base_zone_id)?.shortName || z.base_zone_id;
-          const radiusText = `${Number(z.radius_km).toFixed(2).replace(/\.00$/, "")} km`;
+          const radiusNum = Number(z.radius_km);
+          const radiusText =
+            radiusNum < 1
+              ? `${Math.round(radiusNum * 1000)} m`
+              : `${radiusNum.toFixed(2).replace(/\.?0+$/, "")} km`;
           const busy = busyId === z.id;
 
           return (
