@@ -25,8 +25,23 @@ export const THEME = {
 
   // Warm chestnut dot & alerts
   chestnut: "#8B5A33",
+  chestnutBright: "#B87B4B",
   amber: "#FBBF24",
   danger: "#F87171",
   dangerSoft: "rgba(248, 113, 113, 0.16)",
   ivory: "#FAF9F5",
+
+  // Editorial tokens harmonized with Boletaria web
+  ivorySoft: "#F3F0E8",
+  ink: "#191918",
+  inkSoft: "#4A4843",
+  cardElevated: "#1D2522",
+  radius: {
+    xs: 6,
+    sm: 10,
+    md: 14,
+    lg: 18,
+    xl: 24,
+    pill: 999,
+  },
 };

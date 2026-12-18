@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Animated,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { BoletariaApi } from "../api/client";
 import { THEME } from "../theme";
 import { AccountUser } from "../types";
@@ -34,6 +37,34 @@ export function SettingsScreen({
   const [draftUrl, setDraftUrl] = useState(serverUrl);
   const [testing, setTesting] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
+  const pulseAnim = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    setDraftUrl(serverUrl);
+  }, [serverUrl]);
+
+  useEffect(() => {
+    if (!connected) {
+      pulseAnim.setValue(1);
+      return;
+    }
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 0.4,
+          duration: 1100,
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 1100,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [connected, pulseAnim]);
 
   const handleSaveAndTest = async () => {
     setTesting(true);
@@ -42,11 +73,14 @@ export function SettingsScreen({
       const testApi = new BoletariaApi(draftUrl);
       const res = await testApi.checkHealth();
       await onTestAndSync();
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       Alert.alert("Conectado", `Servidor Boletaria activo (${res.pilot || "OK"}).`);
     } catch (err: any) {
       Alert.alert(
         "No se pudo conectar",
-        `Verifica que el servidor Flask esté lanzado con --host 0.0.0.0 en tu Mac y que ambos dispositivos estén en la misma Wi‑Fi.\n\nDetalle: ${err?.message || "Timeout"}`
+        `Verifica que el servidor Flask esté lanzado con --host 0.0.0.0 en tu Mac y que ambos dispositivos estén en la misma red Wi-Fi.\n\nDetalle: ${
+          err?.message || "Timeout"
+        }`
       );
     } finally {
       setTesting(false);
@@ -57,6 +91,7 @@ export function SettingsScreen({
     setLoggingIn(true);
     try {
       await onDemoLogin();
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (err: any) {
       Alert.alert("Error", err?.message || "No se pudo iniciar sesión Beta.");
     } finally {
@@ -65,18 +100,48 @@ export function SettingsScreen({
   };
 
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Conexión y cuenta</Text>
-      <Text style={styles.subtitle}>
-        Apunta la app a tu servidor local de Boletaria en la misma red Wi‑Fi.
-      </Text>
+    <ScrollView
+      style={styles.root}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.headerBlock}>
+        <Text style={styles.eyebrow}>SERVIDOR Y SESIÓN</Text>
+        <Text style={styles.title}>Conexión y cuenta</Text>
+        <Text style={styles.subtitle}>
+          Enlaza la app con tu instancia local de Boletaria en la misma red Wi-Fi para
+          sincronizar terreno 3D, calendario, permisos y setales privados.
+        </Text>
+      </View>
 
+      {/* Server URL + Status Badge Card */}
       <View style={styles.card}>
-        <View style={styles.statusRow}>
-          <View style={[styles.dot, { backgroundColor: connected ? THEME.accentBright : THEME.danger }]} />
-          <Text style={[styles.statusText, { color: connected ? THEME.accentBright : THEME.danger }]}>
-            {connected ? "Estado: Activo" : "Estado: Desconectado"}
-          </Text>
+        <View style={styles.cardHeaderRow}>
+          <Text style={styles.cardTitle}>Servidor Boletaria</Text>
+          <View
+            style={[
+              styles.statusBadge,
+              connected ? styles.statusBadgeActive : styles.statusBadgeOffline,
+            ]}
+          >
+            <Animated.View
+              style={[
+                styles.statusDot,
+                {
+                  backgroundColor: connected ? THEME.accentBright : THEME.danger,
+                  opacity: connected ? pulseAnim : 1,
+                },
+              ]}
+            />
+            <Text
+              style={[
+                styles.statusText,
+                { color: connected ? THEME.accentBright : THEME.danger },
+              ]}
+            >
+              {connected ? "Estado: Activo" : "Estado: Desconectado"}
+            </Text>
+          </View>
         </View>
 
         <Text style={styles.label}>URL del servidor API local</Text>
@@ -90,58 +155,116 @@ export function SettingsScreen({
           keyboardType="url"
           style={styles.input}
         />
-        <Text style={styles.hint}>
-          En tu Mac ejecuta: PYTHONPATH=src python3 scripts/run_server.py --host 0.0.0.0 --port 8050
-        </Text>
 
         <TouchableOpacity
           style={[styles.primaryBtn, testing && { opacity: 0.65 }]}
           onPress={handleSaveAndTest}
           disabled={testing}
+          activeOpacity={0.85}
         >
           {testing ? (
-            <ActivityIndicator size="small" color="#fff" />
+            <ActivityIndicator size="small" color={THEME.ivory} />
           ) : (
             <>
-              <Ionicons name="pulse-outline" size={16} color="#fff" />
+              <Ionicons name="pulse-outline" size={16} color={THEME.ivory} />
               <Text style={styles.primaryBtnText}>Guardar y comprobar conexión</Text>
             </>
           )}
         </TouchableOpacity>
       </View>
 
+      {/* Beta Demo Account Card */}
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Cuenta Beta</Text>
+        <View style={styles.cardHeaderRow}>
+          <Text style={styles.cardTitle}>Cuenta Beta</Text>
+          {user?.signed_in ? (
+            <View style={styles.planBadge}>
+              <Text style={styles.planBadgeText}>{user.plan || "Beta · Recolector+"}</Text>
+            </View>
+          ) : null}
+        </View>
+
         {user?.signed_in ? (
-          <View style={{ gap: 4 }}>
-            <Text style={styles.userText}>{user.name}</Text>
-            <Text style={styles.userMeta}>{user.email}</Text>
-            <Text style={styles.userMeta}>Plan: {user.plan || "Beta · Recolector+"}</Text>
+          <View style={styles.userBox}>
+            <View style={styles.avatarCircle}>
+              <Ionicons name="person-outline" size={20} color={THEME.accentBright} />
+            </View>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.userText}>{user.name}</Text>
+              <Text style={styles.userMeta}>{user.email}</Text>
+            </View>
           </View>
         ) : (
           <>
-            <Text style={styles.userMeta}>
-              Inicia sesión para sincronizar tus zonas favoritas y tu Boletáculo Privado.
+            <Text style={styles.bodyText}>
+              Inicia sesión con la cuenta Beta demo para sincronizar tus zonas favoritas, tu
+              cartera de permisos y tu Boletáculo Privado.
             </Text>
             <TouchableOpacity
               style={[styles.secondaryBtn, loggingIn && { opacity: 0.65 }]}
               onPress={handleDemo}
               disabled={loggingIn}
+              activeOpacity={0.85}
             >
               {loggingIn ? (
                 <ActivityIndicator size="small" color={THEME.accentBright} />
               ) : (
-                <Text style={styles.secondaryBtnText}>Activar cuenta Beta demo</Text>
+                <>
+                  <Ionicons name="log-in-outline" size={16} color={THEME.accentBright} />
+                  <Text style={styles.secondaryBtnText}>Activar cuenta Beta demo</Text>
+                </>
               )}
             </TouchableOpacity>
           </>
         )}
       </View>
 
+      {/* Connection Helper Card */}
       <View style={styles.card}>
-        <Text style={styles.cardTitle}>Arquitectura Fase 2 (Offline)</Text>
-        <Text style={styles.userMeta}>
-          Tus zonas favoritas y setales se almacenan en caché local (AsyncStorage) listos para añadir descarga de teselas offline en la siguiente iteración.
+        <View style={styles.helperHeader}>
+          <Ionicons name="terminal-outline" size={16} color={THEME.accentBright} />
+          <Text style={styles.cardTitle}>Guía rápida de conexión local</Text>
+        </View>
+
+        <View style={styles.stepRow}>
+          <Text style={styles.stepNum}>1</Text>
+          <Text style={styles.stepText}>
+            Conecta el móvil y tu ordenador a la misma red Wi-Fi local.
+          </Text>
+        </View>
+        <View style={styles.stepRow}>
+          <Text style={styles.stepNum}>2</Text>
+          <Text style={styles.stepText}>
+            Arranca el servidor Boletaria aceptando conexiones de red:
+          </Text>
+        </View>
+        <View style={styles.codeBlock}>
+          <Text style={styles.codeText} selectable>
+            PYTHONPATH=src python3 scripts/run_server.py --host 0.0.0.0 --port 8050
+          </Text>
+        </View>
+        <View style={styles.stepRow}>
+          <Text style={styles.stepNum}>3</Text>
+          <Text style={styles.stepText}>
+            Introduce la IP local de tu Mac (por ejemplo{" "}
+            <Text style={styles.inlineMono}>http://192.168.1.35:8050</Text>) y pulsa{" "}
+            <Text style={{ color: THEME.text, fontWeight: "600" }}>
+              Guardar y comprobar conexión
+            </Text>
+            .
+          </Text>
+        </View>
+      </View>
+
+      {/* Offline Cache Summary */}
+      <View style={styles.card}>
+        <View style={styles.helperHeader}>
+          <Ionicons name="cloud-done-outline" size={16} color={THEME.textSoft} />
+          <Text style={styles.cardTitle}>Caché local en campo</Text>
+        </View>
+        <Text style={styles.bodyText}>
+          Tus zonas favoritas, permisos y setales se conservan en almacenamiento local del
+          dispositivo para seguir consultándolos cuando pierdes cobertura en el monte.
         </Text>
       </View>
     </ScrollView>
@@ -150,22 +273,75 @@ export function SettingsScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: THEME.bg },
-  content: { padding: 16, gap: 14, paddingBottom: 30 },
-  title: { color: THEME.text, fontSize: 24, fontWeight: "700" },
-  subtitle: { color: THEME.muted, fontSize: 13, lineHeight: 18 },
+  content: { padding: 16, gap: 14, paddingBottom: 32 },
+  headerBlock: { gap: 4, marginBottom: 2 },
+  eyebrow: {
+    color: THEME.accentBright,
+    fontSize: 10.5,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+  },
+  title: {
+    color: THEME.text,
+    fontSize: 25,
+    fontWeight: "700",
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+  },
+  subtitle: {
+    color: THEME.muted,
+    fontSize: 13,
+    lineHeight: 19,
+  },
   card: {
     backgroundColor: THEME.panel,
     borderWidth: 1,
     borderColor: THEME.border,
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 15,
-    gap: 10,
+    gap: 11,
   },
-  cardTitle: { color: THEME.text, fontSize: 15, fontWeight: "700" },
-  statusRow: { flexDirection: "row", alignItems: "center", gap: 8 },
-  dot: { width: 9, height: 9, borderRadius: 5 },
-  statusText: { fontSize: 13, fontWeight: "700" },
-  label: { color: THEME.textSoft, fontSize: 12, fontWeight: "600" },
+  cardHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  cardTitle: {
+    color: THEME.text,
+    fontSize: 15.5,
+    fontWeight: "700",
+  },
+  statusBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 999,
+    borderWidth: 1,
+  },
+  statusBadgeActive: {
+    backgroundColor: THEME.accentSoft,
+    borderColor: THEME.accentBorder,
+  },
+  statusBadgeOffline: {
+    backgroundColor: THEME.dangerSoft,
+    borderColor: "rgba(248, 113, 113, 0.4)",
+  },
+  statusDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+  },
+  statusText: {
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  label: {
+    color: THEME.textSoft,
+    fontSize: 12,
+    fontWeight: "600",
+  },
   input: {
     backgroundColor: THEME.panelSoft,
     color: THEME.text,
@@ -174,30 +350,136 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
-    fontSize: 14,
-    fontFamily: "Courier",
+    fontSize: 13.5,
+    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
   },
-  hint: { color: THEME.muted, fontSize: 11.5, lineHeight: 16 },
   primaryBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     backgroundColor: THEME.moss,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
     borderRadius: 11,
     paddingVertical: 12,
     marginTop: 2,
   },
-  primaryBtnText: { color: "#fff", fontWeight: "700", fontSize: 13.5 },
+  primaryBtnText: {
+    color: THEME.ivory,
+    fontWeight: "700",
+    fontSize: 13.5,
+  },
+  planBadge: {
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  planBadgeText: {
+    color: THEME.accentBright,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  userBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 12,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    borderRadius: 12,
+    padding: 12,
+  },
+  avatarCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  userText: {
+    color: THEME.text,
+    fontSize: 15.5,
+    fontWeight: "700",
+  },
+  userMeta: {
+    color: THEME.muted,
+    fontSize: 12.5,
+  },
+  bodyText: {
+    color: THEME.muted,
+    fontSize: 12.5,
+    lineHeight: 18.5,
+  },
   secondaryBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
     backgroundColor: THEME.accentSoft,
     borderWidth: 1,
     borderColor: THEME.accentBorder,
     borderRadius: 11,
     paddingVertical: 11,
-    alignItems: "center",
   },
-  secondaryBtnText: { color: THEME.accentBright, fontWeight: "700", fontSize: 13.5 },
-  userText: { color: THEME.text, fontSize: 16, fontWeight: "700" },
-  userMeta: { color: THEME.muted, fontSize: 12.5, lineHeight: 18 },
+  secondaryBtnText: {
+    color: THEME.accentBright,
+    fontWeight: "700",
+    fontSize: 13.5,
+  },
+  helperHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+  },
+  stepRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 9,
+  },
+  stepNum: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    color: THEME.accentBright,
+    fontSize: 11,
+    fontWeight: "700",
+    textAlign: "center",
+    lineHeight: 18,
+    overflow: "hidden",
+  },
+  stepText: {
+    color: THEME.textSoft,
+    fontSize: 12.5,
+    lineHeight: 18,
+    flex: 1,
+  },
+  codeBlock: {
+    backgroundColor: THEME.bg,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    borderRadius: 10,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+  },
+  codeText: {
+    color: THEME.accentBright,
+    fontSize: 11.5,
+    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
+    lineHeight: 16,
+  },
+  inlineMono: {
+    color: THEME.text,
+    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
+    fontSize: 12,
+  },
 });

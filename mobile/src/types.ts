@@ -6,6 +6,18 @@ export type BaseZoneId =
   | "sierra_rincon"
   | "sierra_oeste";
 
+export type OverlayLayerId =
+  | "suitability"
+  | "static_habitat"
+  | "soil_moisture"
+  | "twi"
+  | "soil_temp"
+  | "solar"
+  | "sun_instant"
+  | "legal";
+
+export type BasemapId = "pnoa_clean" | "satellite_hybrid" | "opentopo";
+
 export interface CustomZone {
   id: string;
   name: string;
@@ -14,6 +26,36 @@ export interface CustomZone {
   radius_km: number;
   base_zone_id: BaseZoneId;
   created_at?: string;
+}
+
+export interface PermitRecord {
+  id: string;
+  coto_name: string;
+  municipality?: string;
+  holder_name?: string;
+  code: string;
+  valid_from?: string;
+  valid_to?: string;
+  daily_quota_kg?: number;
+  notes?: string;
+  is_demo?: boolean;
+  has_document?: boolean;
+  document_url?: string;
+}
+
+export interface VisionCandidate {
+  species: string;
+  common_name?: string;
+  confidence_pct: number;
+}
+
+export interface VisionImageRecord {
+  id: string;
+  created_at: string;
+  image_url: string;
+  model_name?: string;
+  model_version?: string;
+  top_candidates: VisionCandidate[];
 }
 
 export interface AccountUser {
@@ -41,6 +83,8 @@ export interface AccountPayload {
   user: AccountUser;
   custom_zones: CustomZone[];
   private_model: PrivateModelSummary;
+  permits?: PermitRecord[];
+  vision_images?: VisionImageRecord[];
 }
 
 export interface FindingRecord {
@@ -86,6 +130,8 @@ export interface InspectResponse {
     soil_temp_c: number;
     soil_moisture_m3m3: number;
     precip_25d_mm: number;
+    solar_daily_kwh_m2?: number;
+    sun_instant_lit?: boolean;
   };
   legal?: {
     zone_id: number; // 0 = prohibido, 1 = regulado, 2 = libre
@@ -97,6 +143,39 @@ export interface InspectResponse {
     active: boolean;
     delta_pct?: number;
   };
+}
+
+export interface ForecastDay {
+  date: string;
+  day_offset: number;
+  max_suitability_pct: number;
+  mean_suitability_pct: number;
+  point_suitability_pct?: number;
+  precip_mm?: number;
+}
+
+export interface ForecastResponse {
+  zone_id?: string;
+  zone_name?: string;
+  point_prohibited?: boolean;
+  days: ForecastDay[];
+}
+
+export interface ImprovingSector {
+  lon: number;
+  lat: number;
+  elev_m: number;
+  zone_id?: string;
+  today_pct: number;
+  future_peak_pct: number;
+  delta_pct: number;
+  peak_date?: string;
+}
+
+export interface ImprovingSectorsResponse {
+  zone_id?: string;
+  zone_name?: string;
+  sectors: ImprovingSector[];
 }
 
 export interface SummaryResponse {
@@ -173,4 +252,21 @@ export const SPECIES_OPTIONS: Array<{ id: SpeciesId; name: string; shortName: st
   { id: "pinophilus", name: "Boletus pinophilus", shortName: "B. pinophilus" },
   { id: "aereus", name: "Boletus aereus", shortName: "B. aereus" },
   { id: "reticulatus", name: "Boletus reticulatus", shortName: "B. reticulatus" },
+];
+
+export const OVERLAY_LAYERS: Array<{ id: OverlayLayerId; label: string }> = [
+  { id: "suitability", label: "Idoneidad Boletus" },
+  { id: "static_habitat", label: "Hábitat Estático" },
+  { id: "soil_moisture", label: "Humedad del Suelo" },
+  { id: "twi", label: "Índice Topográfico (TWI)" },
+  { id: "soil_temp", label: "Temperatura del Suelo" },
+  { id: "solar", label: "Radiación Solar Diaria" },
+  { id: "sun_instant", label: "Sombras Orográficas (Hora Solar)" },
+  { id: "legal", label: "Zonificación Legal" },
+];
+
+export const BASEMAP_OPTIONS: Array<{ id: BasemapId; label: string }> = [
+  { id: "pnoa_clean", label: "Ortofoto IGN PNOA" },
+  { id: "satellite_hybrid", label: "Satélite Híbrido" },
+  { id: "opentopo", label: "Mapa Topográfico" },
 ];

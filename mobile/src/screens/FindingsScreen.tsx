@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -22,6 +23,12 @@ interface Props {
   privateModel: PrivateModelSummary | null;
   onRefreshAll: () => Promise<void>;
   onOpenFindingOnMap: (finding: FindingRecord) => void;
+}
+
+function formatDateEs(iso?: string): string {
+  if (!iso) return "—";
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso));
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso);
 }
 
 export function FindingsScreen({
@@ -59,7 +66,10 @@ export function FindingsScreen({
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       await onRefreshAll();
-      Alert.alert("Setal guardado", "Tu Boletáculo Privado se ha recalibrado con este punto.");
+      Alert.alert(
+        "Setal guardado",
+        "Tu Boletáculo Privado se ha recalibrado con este punto."
+      );
     } catch (err: any) {
       Alert.alert("Error", err?.message || "No se pudo guardar el setal por GPS.");
     } finally {
@@ -89,12 +99,27 @@ export function FindingsScreen({
   };
 
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>Setales privados</Text>
-      <Text style={styles.subtitle}>
-        Capa privada aislada en tu cuenta (radio {privateModel?.radius_m ?? 180} m ·{" "}
-        {privateModel?.active_niche_days ?? 12} días de memoria climática).
-      </Text>
+    <ScrollView
+      style={styles.root}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.headerBlock}>
+        <View style={styles.headerEyebrowRow}>
+          <Text style={styles.eyebrow}>BOLETÁCULO PRIVADO</Text>
+          {privateModel?.calibration_status ? (
+            <View style={styles.modelPill}>
+              <View style={styles.modelDot} />
+              <Text style={styles.modelPillText}>{privateModel.calibration_status}</Text>
+            </View>
+          ) : null}
+        </View>
+        <Text style={styles.title}>Setales privados</Text>
+        <Text style={styles.subtitle}>
+          Capa privada aislada en tu cuenta (radio {privateModel?.radius_m ?? 180} m ·{" "}
+          {privateModel?.active_niche_days ?? 12} días de memoria climática).
+        </Text>
+      </View>
 
       <View style={styles.kpiRow}>
         <View style={styles.kpiCard}>
@@ -118,21 +143,26 @@ export function FindingsScreen({
         activeOpacity={0.85}
       >
         {savingGps ? (
-          <ActivityIndicator size="small" color={THEME.accentBright} />
+          <ActivityIndicator size="small" color={THEME.ivory} />
         ) : (
           <>
-            <Ionicons name="locate" size={18} color={THEME.accentBright} />
-            <Text style={styles.gpsSaveText}>Registrar setal en mi GPS actual (B. {species})</Text>
+            <Ionicons name="locate" size={18} color={THEME.ivory} />
+            <Text style={styles.gpsSaveText}>
+              Registrar setal en mi GPS actual (B. {species})
+            </Text>
           </>
         )}
       </TouchableOpacity>
 
       {findings.length === 0 ? (
         <View style={styles.emptyCard}>
-          <Ionicons name="bookmark-outline" size={28} color={THEME.muted} />
+          <View style={styles.emptyIconWrap}>
+            <Ionicons name="bookmark-outline" size={26} color={THEME.muted} />
+          </View>
           <Text style={styles.emptyTitle}>Sin setales registrados</Text>
           <Text style={styles.emptyText}>
-            Toca cualquier punto del mapa 3D o usa el botón GPS de arriba cuando encuentres un setal en el monte.
+            Toca cualquier punto del mapa 3D o usa el botón GPS de arriba cuando encuentres un
+            setal en el monte.
           </Text>
         </View>
       ) : (
@@ -141,20 +171,31 @@ export function FindingsScreen({
           return (
             <View key={f.id} style={styles.pinCard}>
               <View style={styles.pinInfo}>
-                <Text style={styles.pinTitle}>
-                  Boletus {f.species} · {f.date}
-                </Text>
+                <View style={styles.pinHeaderRow}>
+                  <Text style={styles.pinSpecies}>Boletus {f.species}</Text>
+                  <View style={styles.datePill}>
+                    <Text style={styles.datePillText}>{formatDateEs(f.date)}</Text>
+                  </View>
+                  {f.kg != null && f.kg > 0 ? (
+                    <View style={styles.kgPill}>
+                      <Text style={styles.kgPillText}>{f.kg} kg</Text>
+                    </View>
+                  ) : null}
+                </View>
+
                 <Text style={styles.pinCoords}>
                   {Number(f.lat).toFixed(4)}° N, {Number(f.lon).toFixed(4)}° E
-                  {f.kg ? ` · ${f.kg} kg` : ""}
                 </Text>
+
                 {f.notes ? <Text style={styles.pinNotes}>{f.notes}</Text> : null}
               </View>
+
               <View style={styles.pinActions}>
                 <TouchableOpacity
                   style={styles.goBtn}
                   onPress={() => onOpenFindingOnMap(f)}
                   disabled={busy}
+                  activeOpacity={0.8}
                 >
                   <Ionicons name="navigate-outline" size={16} color={THEME.accentBright} />
                 </TouchableOpacity>
@@ -162,6 +203,7 @@ export function FindingsScreen({
                   style={styles.delBtn}
                   onPress={() => handleDelete(f)}
                   disabled={busy}
+                  activeOpacity={0.8}
                 >
                   {busy ? (
                     <ActivityIndicator size="small" color={THEME.danger} />
@@ -180,45 +222,113 @@ export function FindingsScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: THEME.bg },
-  content: { padding: 16, gap: 12, paddingBottom: 30 },
-  title: { color: THEME.text, fontSize: 24, fontWeight: "700" },
-  subtitle: { color: THEME.muted, fontSize: 13, lineHeight: 18 },
+  content: { padding: 16, gap: 13, paddingBottom: 32 },
+  headerBlock: { gap: 4, marginBottom: 2 },
+  headerEyebrowRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  eyebrow: {
+    color: THEME.accentBright,
+    fontSize: 10.5,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+  },
+  modelPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  modelDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: THEME.accentBright,
+  },
+  modelPillText: {
+    color: THEME.accentBright,
+    fontSize: 10.5,
+    fontWeight: "700",
+  },
+  title: {
+    color: THEME.text,
+    fontSize: 25,
+    fontWeight: "700",
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+  },
+  subtitle: {
+    color: THEME.muted,
+    fontSize: 13,
+    lineHeight: 19,
+  },
   kpiRow: { flexDirection: "row", gap: 10 },
   kpiCard: {
     flex: 1,
     backgroundColor: THEME.panel,
     borderWidth: 1,
     borderColor: THEME.border,
-    borderRadius: 12,
-    padding: 12,
+    borderRadius: 14,
+    paddingVertical: 13,
+    paddingHorizontal: 10,
     alignItems: "center",
   },
-  kpiVal: { color: THEME.accentBright, fontSize: 20, fontWeight: "800" },
-  kpiLbl: { color: THEME.muted, fontSize: 11, marginTop: 2 },
+  kpiVal: {
+    color: THEME.accentBright,
+    fontSize: 20,
+    fontWeight: "800",
+  },
+  kpiLbl: {
+    color: THEME.muted,
+    fontSize: 11,
+    marginTop: 3,
+    fontWeight: "600",
+  },
   gpsSaveCta: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: THEME.moss,
     borderWidth: 1,
     borderColor: THEME.accentBorder,
     borderRadius: 12,
-    paddingVertical: 12,
+    paddingVertical: 13,
     paddingHorizontal: 14,
   },
-  gpsSaveText: { color: THEME.accentBright, fontWeight: "700", fontSize: 13 },
+  gpsSaveText: {
+    color: THEME.ivory,
+    fontWeight: "700",
+    fontSize: 13.5,
+  },
   emptyCard: {
     backgroundColor: THEME.panel,
     borderWidth: 1,
     borderColor: THEME.border,
-    borderRadius: 14,
-    padding: 24,
+    borderRadius: 16,
+    padding: 26,
     alignItems: "center",
-    gap: 8,
+    gap: 9,
   },
-  emptyTitle: { color: THEME.text, fontSize: 15, fontWeight: "700" },
-  emptyText: { color: THEME.muted, fontSize: 13, textAlign: "center", lineHeight: 18 },
+  emptyIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyTitle: { color: THEME.text, fontSize: 15.5, fontWeight: "700" },
+  emptyText: { color: THEME.muted, fontSize: 13, textAlign: "center", lineHeight: 19 },
   pinCard: {
     flexDirection: "row",
     alignItems: "center",
@@ -227,17 +337,62 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.panel,
     borderWidth: 1,
     borderColor: THEME.border,
-    borderRadius: 14,
-    padding: 13,
+    borderRadius: 15,
+    padding: 14,
   },
-  pinInfo: { flex: 1, gap: 3 },
-  pinTitle: { color: THEME.text, fontSize: 14.5, fontWeight: "700" },
-  pinCoords: { color: THEME.muted, fontSize: 12, fontFamily: "Courier" },
-  pinNotes: { color: THEME.textSoft, fontSize: 12, marginTop: 2 },
+  pinInfo: { flex: 1, gap: 5 },
+  pinHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  pinSpecies: {
+    color: THEME.text,
+    fontSize: 15,
+    fontWeight: "700",
+    fontStyle: "italic",
+  },
+  datePill: {
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    borderRadius: 7,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  datePillText: {
+    color: THEME.textSoft,
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  kgPill: {
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+    borderRadius: 7,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  kgPillText: {
+    color: THEME.accentBright,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  pinCoords: {
+    color: THEME.muted,
+    fontSize: 11.5,
+    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
+  },
+  pinNotes: {
+    color: THEME.textSoft,
+    fontSize: 12.5,
+    lineHeight: 17,
+  },
   pinActions: { flexDirection: "row", gap: 8 },
   goBtn: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: 10,
     backgroundColor: THEME.accentSoft,
     borderWidth: 1,
@@ -246,8 +401,8 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   delBtn: {
-    width: 36,
-    height: 36,
+    width: 38,
+    height: 38,
     borderRadius: 10,
     backgroundColor: THEME.dangerSoft,
     borderWidth: 1,

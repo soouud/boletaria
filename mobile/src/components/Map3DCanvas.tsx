@@ -1,7 +1,13 @@
 import React, { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { StyleSheet, View } from "react-native";
 import { WebView, WebViewMessageEvent } from "react-native-webview";
-import { CustomZone, SpeciesId } from "../types";
+import {
+  BasemapId,
+  CustomZone,
+  ImprovingSector,
+  OverlayLayerId,
+  SpeciesId,
+} from "../types";
 
 const NativeWebView = WebView as unknown as React.ComponentType<any>;
 
@@ -25,6 +31,11 @@ interface Props {
   date: string;
   scenario: string;
   live: boolean;
+  layer: OverlayLayerId;
+  basemap: BasemapId;
+  hourSolar: number;
+  showCotos: boolean;
+  improvingSectors: ImprovingSector[];
   is3D: boolean;
   activeCustomZone: CustomZone | null;
   previewCircle: { lon: number; lat: number; radiusKm: number } | null;
@@ -47,7 +58,7 @@ function buildMapHtml(apiBaseUrl: string): string {
     * { box-sizing: border-box; }
     html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #0f172a; overflow: hidden; }
     .coto-pill {
-      background: rgba(25, 25, 24, 0.84);
+      background: rgba(20, 24, 22, 0.86);
       color: #f4f1e8;
       border: 1px solid rgba(251, 191, 36, 0.52);
       border-radius: 999px;
@@ -57,6 +68,7 @@ function buildMapHtml(apiBaseUrl: string): string {
       font-weight: 600;
       white-space: nowrap;
       pointer-events: none;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
     .coto-pill.prohibited {
       border-color: rgba(248, 113, 113, 0.65);
@@ -83,6 +95,10 @@ function buildMapHtml(apiBaseUrl: string): string {
         date: new Date().toISOString().slice(0, 10),
         scenario: "climatology",
         live: true,
+        layer: "suitability",
+        basemap: "pnoa_clean",
+        hourSolar: 13,
+        showCotos: false,
         is3D: true,
         pickMode: false,
         rev: 1,
@@ -114,16 +130,17 @@ function buildMapHtml(apiBaseUrl: string): string {
       }
 
       function buildLayerTileUrl() {
+        const layerId = encodeURIComponent(state.layer || "suitability");
         const qs = new URLSearchParams({
           species: state.species,
           date: state.date,
           scenario: state.scenario,
-          hour: "13",
+          hour: String(state.hourSolar),
           live: state.live ? "true" : "false",
           hide_prohibited: "true",
           _v: String(state.rev),
         });
-        return API_BASE + "/tiles/layer/suitability/{z}/{x}/{y}.png?" + qs.toString();
+        return API_BASE + "/tiles/layer/" + layerId + "/{z}/{x}/{y}.png?" + qs.toString();
       }
 
       const map = new maplibregl.Map({
@@ -152,6 +169,36 @@ function buildMapHtml(apiBaseUrl: string): string {
               tileSize: 256,
               maxzoom: 19,
             },
+            "esri-sat": {
+              type: "raster",
+              tiles: [
+                "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+              ],
+              tileSize: 256,
+              maxzoom: 16,
+            },
+            "esri-roads": {
+              type: "raster",
+              tiles: [
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"
+              ],
+              tileSize: 256,
+              maxzoom: 16,
+            },
+            "esri-labels": {
+              type: "raster",
+              tiles: [
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
+              ],
+              tileSize: 256,
+              maxzoom: 16,
+            },
+            "opentopo": {
+              type: "raster",
+              tiles: ["https://tile.opentopomap.org/{z}/{x}/{y}.png"],
+              tileSize: 256,
+              maxzoom: 15,
+            },
             "boletus-overlay": {
               type: "raster",
               tiles: [buildLayerTileUrl()],
@@ -161,6 +208,10 @@ function buildMapHtml(apiBaseUrl: string): string {
               maxzoom: 13,
             },
             "cotos-boundaries": {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: [] },
+            },
+            "improving-spots": {
               type: "geojson",
               data: { type: "FeatureCollection", features: [] },
             },
@@ -179,7 +230,20 @@ function buildMapHtml(apiBaseUrl: string): string {
           },
           layers: [
             { id: "bg-dark", type: "background", paint: { "background-color": "#0f172a" } },
-            { id: "pnoa-layer", type: "raster", source: "pnoa-ortho" },
+            {
+              id: "dem-hillshade",
+              type: "hillshade",
+              source: "local-dem",
+              paint: {
+                "hillshade-shadow-color": "#020617",
+                "hillshade-highlight-color": "#e2e8f0",
+                "hillshade-accent-color": "#334155",
+                "hillshade-exaggeration": 0.55,
+              },
+            },
+            { id: "pnoa-layer", type: "raster", source: "pnoa-ortho", layout: { visibility: "visible" } },
+            { id: "sat-layer", type: "raster", source: "esri-sat", layout: { visibility: "none" } },
+            { id: "opentopo-layer", type: "raster", source: "opentopo", layout: { visibility: "none" } },
             {
               id: "boletus-layer",
               type: "raster",
@@ -187,11 +251,91 @@ function buildMapHtml(apiBaseUrl: string): string {
               paint: { "raster-opacity": 0.92, "raster-resampling": "linear" },
             },
             {
+              id: "roads-layer",
+              type: "raster",
+              source: "esri-roads",
+              layout: { visibility: "none" },
+              paint: { "raster-opacity": 0.75 },
+            },
+            {
+              id: "labels-layer",
+              type: "raster",
+              source: "esri-labels",
+              layout: { visibility: "none" },
+            },
+            {
               id: "cotos-prohibited-fill",
               type: "fill",
               source: "cotos-boundaries",
               filter: ["==", ["get", "kind"], "prohibited"],
+              layout: { visibility: "visible" },
               paint: { "fill-color": "#0f172a", "fill-opacity": 0.68 },
+            },
+            {
+              id: "cotos-regulated-casing",
+              type: "line",
+              source: "cotos-boundaries",
+              filter: ["==", ["get", "kind"], "coto"],
+              layout: { visibility: "none" },
+              paint: { "line-color": "#0f172a", "line-width": 5.0, "line-opacity": 0.85 },
+            },
+            {
+              id: "cotos-prohibited-casing",
+              type: "line",
+              source: "cotos-boundaries",
+              filter: ["==", ["get", "kind"], "prohibited"],
+              layout: { visibility: "none" },
+              paint: { "line-color": "#0f172a", "line-width": 5.0, "line-opacity": 0.85 },
+            },
+            {
+              id: "cotos-regulated-line",
+              type: "line",
+              source: "cotos-boundaries",
+              filter: ["==", ["get", "kind"], "coto"],
+              layout: { visibility: "none" },
+              paint: {
+                "line-color": "#fbbf24",
+                "line-width": 2.8,
+                "line-dasharray": [4, 2.5],
+                "line-opacity": 0.98,
+              },
+            },
+            {
+              id: "cotos-prohibited-line",
+              type: "line",
+              source: "cotos-boundaries",
+              filter: ["==", ["get", "kind"], "prohibited"],
+              layout: { visibility: "none" },
+              paint: {
+                "line-color": "#ff4d4f",
+                "line-width": 3.0,
+                "line-dasharray": [4, 2.5],
+                "line-opacity": 0.98,
+              },
+            },
+            {
+              id: "improving-halo",
+              type: "circle",
+              source: "improving-spots",
+              layout: { visibility: "none" },
+              paint: {
+                "circle-radius": 13,
+                "circle-color": "rgba(56, 189, 248, 0.25)",
+                "circle-stroke-width": 2,
+                "circle-stroke-color": "#38bdf8",
+              },
+            },
+            {
+              id: "improving-core",
+              type: "circle",
+              source: "improving-spots",
+              layout: { visibility: "none" },
+              paint: {
+                "circle-radius": 5,
+                "circle-color": "#38bdf8",
+                "circle-stroke-width": 1.5,
+                "circle-stroke-color": "#0f172a",
+              },
             },
             {
               id: "findings-halo",
@@ -244,6 +388,59 @@ function buildMapHtml(apiBaseUrl: string): string {
         },
       });
 
+      map.on("error", function () {
+        // Ignore transient external tile load errors
+      });
+
+      function setLayerVis(id, visible) {
+        if (map.getLayer(id)) {
+          map.setLayoutProperty(id, "visibility", visible ? "visible" : "none");
+        }
+      }
+
+      function applyBasemap(bm) {
+        state.basemap = bm || "pnoa_clean";
+        const isPnoa = state.basemap === "pnoa_clean";
+        const isSatHybrid = state.basemap === "satellite_hybrid";
+        const isTopo = state.basemap === "opentopo";
+        setLayerVis("pnoa-layer", isPnoa);
+        setLayerVis("sat-layer", isSatHybrid);
+        setLayerVis("roads-layer", isSatHybrid);
+        setLayerVis("labels-layer", isSatHybrid);
+        setLayerVis("opentopo-layer", isTopo);
+      }
+
+      function applyCotosVisibility(show) {
+        state.showCotos = Boolean(show);
+        setLayerVis("cotos-regulated-casing", state.showCotos);
+        setLayerVis("cotos-prohibited-casing", state.showCotos);
+        setLayerVis("cotos-regulated-line", state.showCotos);
+        setLayerVis("cotos-prohibited-line", state.showCotos);
+        // Prohibited opaque fill and coto pill labels ALWAYS stay visible
+        setLayerVis("cotos-prohibited-fill", true);
+        cotoMarkers.forEach((m) => {
+          m.getElement().style.display = "block";
+        });
+      }
+
+      function applyImprovingSectors(sectors) {
+        const list = Array.isArray(sectors) ? sectors : [];
+        const features = list
+          .filter((s) => s && Number.isFinite(Number(s.lon)) && Number.isFinite(Number(s.lat)))
+          .map((s) => ({
+            type: "Feature",
+            properties: s,
+            geometry: { type: "Point", coordinates: [Number(s.lon), Number(s.lat)] },
+          }));
+        const src = map.getSource("improving-spots");
+        if (src) {
+          src.setData({ type: "FeatureCollection", features });
+        }
+        const visible = features.length > 0;
+        setLayerVis("improving-halo", visible);
+        setLayerVis("improving-core", visible);
+      }
+
       function loadCotos() {
         fetch(API_BASE + "/api/cotos")
           .then((r) => r.json())
@@ -262,6 +459,7 @@ function buildMapHtml(apiBaseUrl: string): string {
                 .addTo(map);
               cotoMarkers.push(m);
             });
+            applyCotosVisibility(state.showCotos);
           })
           .catch(() => {});
       }
@@ -296,6 +494,8 @@ function buildMapHtml(apiBaseUrl: string): string {
       map.on("load", () => {
         loadCotos();
         loadFindings();
+        applyBasemap(state.basemap);
+        applyCotosVisibility(state.showCotos);
         postRN({ type: "ready" });
       });
 
@@ -312,17 +512,31 @@ function buildMapHtml(apiBaseUrl: string): string {
       window.__boletariaBridge = function (msg) {
         if (!msg || !msg.type) return;
         if (msg.type === "setState") {
+          const nextLayer = msg.layer || state.layer;
+          const nextHour = Number.isFinite(Number(msg.hourSolar)) ? Number(msg.hourSolar) : state.hourSolar;
           const changed =
             msg.species !== state.species ||
             msg.date !== state.date ||
             msg.scenario !== state.scenario ||
-            Boolean(msg.live) !== state.live;
+            Boolean(msg.live) !== state.live ||
+            nextLayer !== state.layer ||
+            nextHour !== state.hourSolar;
           state.species = msg.species || state.species;
           state.date = msg.date || state.date;
           state.scenario = msg.scenario || state.scenario;
           state.live = Boolean(msg.live);
+          state.layer = nextLayer;
+          state.hourSolar = nextHour;
           state.pickMode = Boolean(msg.pickMode);
           if (changed && map.isStyleLoaded()) refreshOverlay();
+        } else if (msg.type === "setBasemap") {
+          state.basemap = msg.basemap || "pnoa_clean";
+          if (map.isStyleLoaded()) applyBasemap(state.basemap);
+        } else if (msg.type === "setShowCotos") {
+          state.showCotos = Boolean(msg.showCotos);
+          if (map.isStyleLoaded()) applyCotosVisibility(state.showCotos);
+        } else if (msg.type === "setImprovingSectors") {
+          if (map.isStyleLoaded()) applyImprovingSectors(msg.sectors);
         } else if (msg.type === "set3D") {
           if (map.isStyleLoaded()) set3D(msg.enabled);
         } else if (msg.type === "flyTo") {
@@ -399,6 +613,11 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
       date,
       scenario,
       live,
+      layer,
+      basemap,
+      hourSolar,
+      showCotos,
+      improvingSectors,
       is3D,
       activeCustomZone,
       previewCircle,
@@ -411,6 +630,36 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
   ) => {
     const webRef = useRef<any>(null);
     const readyRef = useRef(false);
+    const latestRef = useRef({
+      species,
+      date,
+      scenario,
+      live,
+      layer,
+      basemap,
+      hourSolar,
+      showCotos,
+      improvingSectors,
+      is3D,
+      activeCustomZone,
+      previewCircle,
+      pickMode,
+    });
+    latestRef.current = {
+      species,
+      date,
+      scenario,
+      live,
+      layer,
+      basemap,
+      hourSolar,
+      showCotos,
+      improvingSectors,
+      is3D,
+      activeCustomZone,
+      previewCircle,
+      pickMode,
+    };
 
     const html = useMemo(() => buildMapHtml(apiBaseUrl), [apiBaseUrl]);
 
@@ -433,8 +682,32 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
 
     useEffect(() => {
       if (!readyRef.current) return;
-      send({ type: "setState", species, date, scenario, live, pickMode });
-    }, [species, date, scenario, live, pickMode]);
+      send({
+        type: "setState",
+        species,
+        date,
+        scenario,
+        live,
+        layer,
+        hourSolar,
+        pickMode,
+      });
+    }, [species, date, scenario, live, layer, hourSolar, pickMode]);
+
+    useEffect(() => {
+      if (!readyRef.current) return;
+      send({ type: "setBasemap", basemap });
+    }, [basemap]);
+
+    useEffect(() => {
+      if (!readyRef.current) return;
+      send({ type: "setShowCotos", showCotos });
+    }, [showCotos]);
+
+    useEffect(() => {
+      if (!readyRef.current) return;
+      send({ type: "setImprovingSectors", sectors: improvingSectors });
+    }, [improvingSectors]);
 
     useEffect(() => {
       if (!readyRef.current) return;
@@ -456,10 +729,23 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
         const payload = JSON.parse(event.nativeEvent.data);
         if (payload.type === "ready") {
           readyRef.current = true;
-          send({ type: "setState", species, date, scenario, live, pickMode });
-          send({ type: "set3D", enabled: is3D });
-          send({ type: "setActiveCustomZone", zone: activeCustomZone });
-          send({ type: "setPreviewCircle", circle: previewCircle });
+          const cur = latestRef.current;
+          send({
+            type: "setState",
+            species: cur.species,
+            date: cur.date,
+            scenario: cur.scenario,
+            live: cur.live,
+            layer: cur.layer,
+            hourSolar: cur.hourSolar,
+            pickMode: cur.pickMode,
+          });
+          send({ type: "setBasemap", basemap: cur.basemap });
+          send({ type: "setShowCotos", showCotos: cur.showCotos });
+          send({ type: "setImprovingSectors", sectors: cur.improvingSectors });
+          send({ type: "set3D", enabled: cur.is3D });
+          send({ type: "setActiveCustomZone", zone: cur.activeCustomZone });
+          send({ type: "setPreviewCircle", circle: cur.previewCircle });
           onMapReady?.();
         } else if (payload.type === "mapTap") {
           onMapTap(payload.lon, payload.lat);

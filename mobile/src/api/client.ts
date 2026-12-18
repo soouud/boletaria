@@ -3,6 +3,8 @@ import {
   AccountPayload,
   CustomZone,
   FindingRecord,
+  ForecastResponse,
+  ImprovingSectorsResponse,
   InspectResponse,
   SpeciesId,
   SummaryResponse,
@@ -45,6 +47,27 @@ export function getTodayIso(): string {
   const m = String(now.getMonth() + 1).padStart(2, "0");
   const d = String(now.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
+}
+
+export function daysFromToday(isoDate: string): number {
+  if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return 0;
+  const today = getTodayIso();
+  return Math.round(
+    (new Date(`${isoDate}T12:00:00Z`).getTime() - new Date(`${today}T12:00:00Z`).getTime()) /
+      86400000
+  );
+}
+
+export function addDaysIso(isoDate: string, delta: number): string {
+  const d = new Date(`${isoDate}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + delta);
+  return d.toISOString().slice(0, 10);
+}
+
+export function isLiveTenDayWindow(dateIso: string, live: boolean): boolean {
+  if (!live) return false;
+  const diff = daysFromToday(dateIso);
+  return diff >= 0 && diff <= 10;
 }
 
 export function haversineKm(lon1: number, lat1: number, lon2: number, lat2: number): number {
@@ -239,5 +262,53 @@ export class BoletariaApi {
       live: params.live ? "true" : "false",
     });
     return fetchJson<SummaryResponse>(this.baseUrl, `/api/summary?${qs.toString()}`);
+  }
+
+  async getForecast(params: {
+    zone: string;
+    species: SpeciesId;
+    date: string;
+    scenario: string;
+    live: boolean;
+    lon?: number | null;
+    lat?: number | null;
+    days?: number;
+  }): Promise<ForecastResponse> {
+    const qs = new URLSearchParams({
+      zone: params.zone,
+      species: params.species,
+      date: params.date,
+      scenario: params.scenario,
+      live: params.live ? "true" : "false",
+      days: String(params.days ?? 10),
+    });
+    if (params.lon != null && params.lat != null) {
+      qs.set("lon", params.lon.toFixed(5));
+      qs.set("lat", params.lat.toFixed(5));
+    }
+    return fetchJson<ForecastResponse>(this.baseUrl, `/api/forecast?${qs.toString()}`);
+  }
+
+  async getImprovingSectors(params: {
+    zone: string;
+    species: SpeciesId;
+    date: string;
+    scenario: string;
+    live: boolean;
+    topN?: number;
+  }): Promise<ImprovingSectorsResponse> {
+    const qs = new URLSearchParams({
+      zone: params.zone,
+      species: params.species,
+      date: params.date,
+      scenario: params.scenario,
+      live: params.live ? "true" : "false",
+      days: "10",
+      top_n: String(params.topN ?? 5),
+    });
+    return fetchJson<ImprovingSectorsResponse>(
+      this.baseUrl,
+      `/api/improving_sectors?${qs.toString()}`
+    );
   }
 }

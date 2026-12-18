@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Platform,
   ScrollView,
   StyleSheet,
   Text,
@@ -72,47 +73,78 @@ export function ZonesScreen({
   };
 
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
-      <View style={styles.headerRow}>
-        <View>
-          <Text style={styles.title}>Mis zonas</Text>
-          <Text style={styles.subtitle}>
-            Contornos en rosa sobre el terreno 3D y sincronizados con tu calendario.
-          </Text>
-        </View>
+    <ScrollView
+      style={styles.root}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.headerBlock}>
+        <Text style={styles.eyebrow}>TERRITORIO PERSONAL</Text>
+        <Text style={styles.title}>Mis zonas</Text>
+        <Text style={styles.subtitle}>
+          Contornos delimitados en rosa sobre el terreno 3D y sincronizados con tu calendario
+          micológico.
+        </Text>
       </View>
 
-      <TouchableOpacity style={styles.createCta} onPress={onCreateNewZoneOnMap} activeOpacity={0.85}>
+      <TouchableOpacity
+        style={styles.createCta}
+        onPress={onCreateNewZoneOnMap}
+        activeOpacity={0.85}
+      >
         <Ionicons name="add-circle-outline" size={18} color={THEME.pinkBright} />
         <Text style={styles.createCtaText}>Crear nueva zona en el mapa 3D</Text>
       </TouchableOpacity>
 
       {customZones.length === 0 ? (
         <View style={styles.emptyCard}>
-          <Ionicons name="map-outline" size={28} color={THEME.muted} />
+          <View style={styles.emptyIconWrap}>
+            <Ionicons name="map-outline" size={26} color={THEME.muted} />
+          </View>
           <Text style={styles.emptyTitle}>Aún no tienes zonas guardadas</Text>
           <Text style={styles.emptyText}>
-            Pulsa el botón rosa en el mapa para marcar un punto y ajustar tu radio.
+            Pulsa el botón rosa en el mapa 3D para marcar tu sector y ajustar el radio de
+            seguimiento.
           </Text>
         </View>
       ) : (
         customZones.map((z) => {
           const isFav = z.id === favoriteZoneId;
-          const baseName = BASE_ZONES.find((b) => b.id === z.base_zone_id)?.shortName || z.base_zone_id;
+          const baseName =
+            BASE_ZONES.find((b) => b.id === z.base_zone_id)?.shortName || z.base_zone_id;
+          const radiusText = `${Number(z.radius_km).toFixed(2).replace(/\.00$/, "")} km`;
           const busy = busyId === z.id;
+
           return (
             <View key={z.id} style={[styles.card, isFav && styles.cardFav]}>
               <View style={styles.cardTop}>
-                <Text style={styles.zoneName}>{z.name}</Text>
+                <View style={styles.zoneTitleWrap}>
+                  <View style={[styles.zoneDot, isFav && styles.zoneDotFav]} />
+                  <Text style={styles.zoneName} numberOfLines={2}>
+                    {z.name}
+                  </Text>
+                </View>
                 {isFav ? (
                   <View style={styles.favBadge}>
+                    <Ionicons name="star" size={11} color={THEME.pinkBright} />
                     <Text style={styles.favBadgeText}>Favorita</Text>
                   </View>
                 ) : null}
               </View>
-              <Text style={styles.zoneMeta}>
-                Radio {Number(z.radius_km).toFixed(2).replace(/\.00$/, "")} km · {baseName} ·{" "}
-                {Number(z.center_lat).toFixed(3)}°N, {Number(z.center_lon).toFixed(3)}°E
+
+              <View style={styles.metaPillsRow}>
+                <View style={styles.metaPill}>
+                  <Ionicons name="resize-outline" size={12} color={THEME.textSoft} />
+                  <Text style={styles.metaPillText}>Radio {radiusText}</Text>
+                </View>
+                <View style={styles.metaPill}>
+                  <Ionicons name="trail-sign-outline" size={12} color={THEME.textSoft} />
+                  <Text style={styles.metaPillText}>{baseName}</Text>
+                </View>
+              </View>
+
+              <Text style={styles.coordsText}>
+                {Number(z.center_lat).toFixed(4)}° N, {Number(z.center_lon).toFixed(4)}° E
               </Text>
 
               <View style={styles.actionsRow}>
@@ -120,6 +152,7 @@ export function ZonesScreen({
                   style={styles.primaryAction}
                   onPress={() => onOpenZoneOnMap(z)}
                   disabled={busy}
+                  activeOpacity={0.82}
                 >
                   <Ionicons name="compass-outline" size={15} color={THEME.pinkBright} />
                   <Text style={styles.primaryActionText}>Ver en mapa</Text>
@@ -130,6 +163,7 @@ export function ZonesScreen({
                     style={styles.secondaryAction}
                     onPress={() => handleSetFavorite(z)}
                     disabled={busy}
+                    activeOpacity={0.82}
                   >
                     {busy ? (
                       <ActivityIndicator size="small" color={THEME.text} />
@@ -143,6 +177,7 @@ export function ZonesScreen({
                   style={styles.deleteBtn}
                   onPress={() => handleDelete(z)}
                   disabled={busy}
+                  activeOpacity={0.8}
                 >
                   <Ionicons name="trash-outline" size={16} color={THEME.danger} />
                 </TouchableOpacity>
@@ -157,10 +192,25 @@ export function ZonesScreen({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: THEME.bg },
-  content: { padding: 16, gap: 12, paddingBottom: 30 },
-  headerRow: { marginBottom: 4 },
-  title: { color: THEME.text, fontSize: 24, fontWeight: "700" },
-  subtitle: { color: THEME.muted, fontSize: 13, marginTop: 4, lineHeight: 18 },
+  content: { padding: 16, gap: 13, paddingBottom: 32 },
+  headerBlock: { gap: 4, marginBottom: 2 },
+  eyebrow: {
+    color: THEME.accentBright,
+    fontSize: 10.5,
+    fontWeight: "700",
+    letterSpacing: 1.2,
+  },
+  title: {
+    color: THEME.text,
+    fontSize: 25,
+    fontWeight: "700",
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+  },
+  subtitle: {
+    color: THEME.muted,
+    fontSize: 13,
+    lineHeight: 19,
+  },
   createCta: {
     flexDirection: "row",
     alignItems: "center",
@@ -170,32 +220,77 @@ const styles = StyleSheet.create({
     borderColor: THEME.pinkBorder,
     borderWidth: 1,
     borderRadius: 12,
-    paddingVertical: 12,
+    paddingVertical: 13,
   },
-  createCtaText: { color: THEME.pinkBright, fontWeight: "700", fontSize: 13.5 },
+  createCtaText: {
+    color: THEME.pinkBright,
+    fontWeight: "700",
+    fontSize: 13.5,
+  },
   emptyCard: {
     backgroundColor: THEME.panel,
     borderWidth: 1,
     borderColor: THEME.border,
-    borderRadius: 14,
-    padding: 24,
+    borderRadius: 16,
+    padding: 26,
     alignItems: "center",
-    gap: 8,
+    gap: 9,
   },
-  emptyTitle: { color: THEME.text, fontSize: 15, fontWeight: "700" },
-  emptyText: { color: THEME.muted, fontSize: 13, textAlign: "center", lineHeight: 18 },
+  emptyIconWrap: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  emptyTitle: { color: THEME.text, fontSize: 15.5, fontWeight: "700" },
+  emptyText: { color: THEME.muted, fontSize: 13, textAlign: "center", lineHeight: 19 },
   card: {
     backgroundColor: THEME.panel,
     borderWidth: 1,
     borderColor: THEME.border,
-    borderRadius: 14,
-    padding: 14,
-    gap: 8,
+    borderRadius: 16,
+    padding: 15,
+    gap: 10,
   },
-  cardFav: { borderColor: THEME.pinkBorder },
-  cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  zoneName: { color: THEME.text, fontSize: 16, fontWeight: "700", flex: 1 },
+  cardFav: {
+    borderColor: THEME.pinkBorder,
+  },
+  cardTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  zoneTitleWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    flex: 1,
+  },
+  zoneDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: THEME.muted,
+  },
+  zoneDotFav: {
+    backgroundColor: THEME.pink,
+  },
+  zoneName: {
+    color: THEME.text,
+    fontSize: 16.5,
+    fontWeight: "700",
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    flex: 1,
+  },
   favBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
     backgroundColor: THEME.pinkSoft,
     borderColor: THEME.pinkBorder,
     borderWidth: 1,
@@ -203,9 +298,45 @@ const styles = StyleSheet.create({
     paddingHorizontal: 9,
     paddingVertical: 3,
   },
-  favBadgeText: { color: THEME.pinkBright, fontSize: 11, fontWeight: "700" },
-  zoneMeta: { color: THEME.muted, fontSize: 12 },
-  actionsRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
+  favBadgeText: {
+    color: THEME.pinkBright,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  metaPillsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 7,
+  },
+  metaPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    borderRadius: 8,
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+  },
+  metaPillText: {
+    color: THEME.textSoft,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  coordsText: {
+    color: THEME.muted,
+    fontSize: 11.5,
+    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
+  },
+  actionsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: THEME.border,
+  },
   primaryAction: {
     flexDirection: "row",
     alignItems: "center",
@@ -217,7 +348,11 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
   },
-  primaryActionText: { color: THEME.pinkBright, fontWeight: "700", fontSize: 12.5 },
+  primaryActionText: {
+    color: THEME.pinkBright,
+    fontWeight: "700",
+    fontSize: 12.5,
+  },
   secondaryAction: {
     borderWidth: 1,
     borderColor: THEME.borderStrong,
@@ -226,7 +361,11 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
     borderRadius: 10,
   },
-  secondaryActionText: { color: THEME.text, fontWeight: "600", fontSize: 12.5 },
+  secondaryActionText: {
+    color: THEME.text,
+    fontWeight: "600",
+    fontSize: 12.5,
+  },
   deleteBtn: {
     marginLeft: "auto",
     width: 36,

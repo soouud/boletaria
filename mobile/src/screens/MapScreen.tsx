@@ -1,7 +1,8 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Dimensions,
   Modal,
   Pressable,
   ScrollView,
@@ -15,13 +16,35 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import * as Haptics from "expo-haptics";
-import { BoletariaApi, haversineKm } from "../api/client";
+import Svg, {
+  Circle,
+  Defs,
+  Line,
+  LinearGradient,
+  Polyline,
+  Rect,
+  Stop,
+} from "react-native-svg";
+import {
+  BoletariaApi,
+  addDaysIso,
+  daysFromToday,
+  getTodayIso,
+  haversineKm,
+  isLiveTenDayWindow,
+} from "../api/client";
 import { Map3DCanvas, Map3DCanvasHandle } from "../components/Map3DCanvas";
 import { THEME } from "../theme";
 import {
+  BASEMAP_OPTIONS,
   BASE_ZONES,
+  BasemapId,
   CustomZone,
+  ForecastResponse,
+  ImprovingSector,
   InspectResponse,
+  OVERLAY_LAYERS,
+  OverlayLayerId,
   SPECIES_OPTIONS,
   SpeciesId,
 } from "../types";
@@ -41,6 +64,7 @@ interface Props {
   species: SpeciesId;
   onChangeSpecies: (sp: SpeciesId) => void;
   date: string;
+  onChangeDate?: (dateIso: string) => void;
   scenario: string;
   live: boolean;
   onChangeScenario: (sc: string, isLive: boolean) => void;
@@ -48,15 +72,251 @@ interface Props {
   onChangeZoneId: (zoneId: string) => void;
   customZones: CustomZone[];
   signedIn: boolean;
+  connected?: boolean;
   onAccountUpdated: () => Promise<void>;
   onFindingsUpdated: () => Promise<void>;
   focusRequest: FocusRequest | null;
   openCreatorTrigger: number;
+  onAskCotoInRecolector?: (prompt: string) => void;
 }
+
+const SCENARIO_OPTIONS: Array<{
+  id: string;
+  label: string;
+  subtitle: string;
+  scenario: string;
+  live: boolean;
+}> = [
+  {
+    id: "live",
+    label: "Tiempo Real",
+    subtitle: "AEMET + Open-Meteo (ventana +10d)",
+    scenario: "climatology",
+    live: true,
+  },
+  {
+    id: "climatology",
+    label: "Climatología histórica",
+    subtitle: "Serie media AEMET 2010–2026",
+    scenario: "climatology",
+    live: false,
+  },
+  {
+    id: "autumn_bloom",
+    label: "Otoño óptimo",
+    subtitle: "Simulación de lluvias +14d",
+    scenario: "autumn_bloom",
+    live: false,
+  },
+  {
+    id: "dry_windy",
+    label: "Sequía",
+    subtitle: "Simulación seca con viento norte",
+    scenario: "dry_windy",
+    live: false,
+  },
+  {
+    id: "late_frost",
+    label: "Helada tardía",
+    subtitle: "Simulación de enfriamiento brusco",
+    scenario: "late_frost",
+    live: false,
+  },
+];
+
+const QUICK_DATE_OFFSETS = [
+  { label: "Hoy", offset: 0 },
+  { label: "+2d", offset: 2 },
+  { label: "+5d", offset: 5 },
+  { label: "+10d", offset: 10 },
+  { label: "+14d", offset: 14 },
+];
+
+const FACTOR_EXPLANATIONS: Record<string, string> = {
+  "Huésped vegetal":
+    "Los boletus necesitan asociarse a raíces de árboles compatibles (pinos, robles, castaños, hayas o encinas).",
+  Altitud:
+    "La cota del terreno queda fuera del piso bioclimático óptimo para esta especie.",
+  "Cobertura dosel (FCC)":
+    "Un bosque demasiado abierto seca rápido el mantillo; uno muy cerrado intercepta la lluvia ligera.",
+  "pH suelo":
+    "Los boletus prefieren sustratos silíceos ácidos (pH 4,5–6,0); suelos alcalinos limitan el micelio.",
+  "Humedad edáfica":
+    "Agua retenida en los primeros centímetros del mantillo. Sin humedad suficiente el micelio queda latente.",
+  "Temperatura suelo":
+    "Por debajo de 5 °C el micelio se detiene por frío; por encima de 24–26 °C se frena por calor.",
+  "Lluvia acumulada (25 días)":
+    "Precipitación acumulada ponderada de las últimas 3–4 semanas necesaria para activar la brotación.",
+  "Lluvia antecedente (API)":
+    "Precipitación acumulada ponderada de las últimas 3–4 semanas necesaria para activar la brotación.",
+  "Choque térmico":
+    "Combina un episodio de lluvia relevante hace 10–20 días con un enfriamiento suave posterior.",
+};
+
+interface LayerLegendSpec {
+  title: string;
+  stops?: Array<{ offset: string; color: string }>;
+  ticks?: string[];
+  swatches?: Array<{ color: string; label: string }>;
+  explain: string;
+}
+
+const LAYER_LEGENDS: Record<OverlayLayerId, LayerLegendSpec> = {
+  suitability: {
+    title: "Idoneidad Boletus",
+    stops: [
+      { offset: "0%", color: "#4B5563" },
+      { offset: "22%", color: "#D99B26" },
+      { offset: "48%", color: "#EA580C" },
+      { offset: "74%", color: "#10B981" },
+      { offset: "100%", color: "#05F5AF" },
+    ],
+    ticks: ["0% Nula", "35% Media", "70% Óptima", "100%"],
+    explain:
+      "Combina hábitat del bosque y clima reciente. Ocre/naranja es potencial medio y verde indica brotación óptima.",
+  },
+  static_habitat: {
+    title: "Hábitat Estático",
+    stops: [
+      { offset: "0%", color: "#8C723A" },
+      { offset: "22%", color: "#D99B26" },
+      { offset: "48%", color: "#EA580C" },
+      { offset: "74%", color: "#10B981" },
+      { offset: "100%", color: "#05F5AF" },
+    ],
+    ticks: ["0% Nulo", "35% Medio", "70% Óptimo", "100%"],
+    explain:
+      "Calidad estructural del terreno (árbol huésped, altitud, suelo, pendiente y TWI) sin lluvia reciente.",
+  },
+  soil_moisture: {
+    title: "Humedad del Suelo",
+    stops: [
+      { offset: "0%", color: "#B45309" },
+      { offset: "35%", color: "#EAB308" },
+      { offset: "60%", color: "#22C55E" },
+      { offset: "82%", color: "#0EA5E9" },
+      { offset: "100%", color: "#2563EB" },
+    ],
+    ticks: ["0,10 Seco", "0,21 Mod.", "0,29 Ópt.", "0,42+ Sat."],
+    explain:
+      "Marrón y amarillo indican suelo seco; verde marca humedad equilibrada; azul señala suelos muy húmedos.",
+  },
+  twi: {
+    title: "Índice Topográfico (TWI)",
+    stops: [
+      { offset: "0%", color: "#B45309" },
+      { offset: "35%", color: "#EAB308" },
+      { offset: "60%", color: "#22C55E" },
+      { offset: "82%", color: "#0EA5E9" },
+      { offset: "100%", color: "#2563EB" },
+    ],
+    ticks: ["4 Cresta", "7 Ladera", "9 Vaguada", "11,5+ Hoya"],
+    explain:
+      "Mide dónde acumula agua el relieve: marrón en crestas secas, verde en laderas frescas y azul en vaguadas.",
+  },
+  soil_temp: {
+    title: "Temperatura del Suelo",
+    stops: [
+      { offset: "0%", color: "#3B82F6" },
+      { offset: "35%", color: "#10B981" },
+      { offset: "65%", color: "#F59E0B" },
+      { offset: "100%", color: "#DC2626" },
+    ],
+    ticks: ["<=2 °C Frío", "10 °C Ópt.", "16 °C Templ.", ">=24 °C Cál."],
+    explain:
+      "Azul indica suelo frío (<5 °C detiene el micelio); verde es rango óptimo; ámbar y rojo señalan calor excesivo.",
+  },
+  solar: {
+    title: "Radiación Solar Diaria",
+    stops: [
+      { offset: "0%", color: "#0F172A" },
+      { offset: "40%", color: "#475569" },
+      { offset: "70%", color: "#FACC15" },
+      { offset: "100%", color: "#F97316" },
+    ],
+    ticks: ["1,5 Umbría", "3,7 Semis.", "5,4 Sol", "7,0+ Solana"],
+    explain:
+      "Tonos oscuros marcan umbrías que conservan humedad; amarillo y naranja señalan solanas expuestas.",
+  },
+  sun_instant: {
+    title: "Sombras Orográficas",
+    stops: [
+      { offset: "0%", color: "#0F172A" },
+      { offset: "45%", color: "#1E293B" },
+      { offset: "60%", color: "#FDE047" },
+      { offset: "100%", color: "#FEF08A" },
+    ],
+    ticks: ["Sombra", "Penumbra", "Sol directo"],
+    explain:
+      "Azul oscuro indica laderas en sombra proyectada por el relieve a la hora solar seleccionada.",
+  },
+  legal: {
+    title: "Zonificación Legal",
+    swatches: [
+      { color: "#22C55E", label: "Zona libre (normativa general de montes)" },
+      { color: "#F59E0B", label: "Coto regulado (permiso municipal requerido)" },
+      { color: "#EF4444", label: "Prohibido (Parque Nacional / Reserva)" },
+    ],
+    explain:
+      "Perímetros legales del terreno. Consulta Recolector+ para verificar cupos y permisos vigentes.",
+  },
+};
 
 function zoomForRadius(rKm: number): number {
   const r = Math.max(0.4, rKm || 1.5);
   return Math.max(10.6, Math.min(14.0, 12.9 - Math.log2(r)));
+}
+
+function formatShortEsDate(isoStr?: string): string {
+  if (!isoStr || isoStr.length < 10) return isoStr || "";
+  const months = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+  const parts = isoStr.slice(0, 10).split("-");
+  const mIdx = parseInt(parts[1], 10) - 1;
+  const dNum = parseInt(parts[2], 10);
+  return `${dNum} ${months[mIdx] || parts[1]}`;
+}
+
+function formatFullEsDate(isoStr: string): string {
+  if (!isoStr || isoStr.length < 10) return isoStr;
+  const parts = isoStr.slice(0, 10).split("-");
+  return `${formatShortEsDate(isoStr)} ${parts[0]}`;
+}
+
+function formatSolarHour(hour: number): string {
+  const h = Math.floor(hour);
+  const mins = Math.round((hour - h) * 60);
+  return `${String(h).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+}
+
+function cleanFactorLabel(name?: string): string {
+  return String(name || "")
+    .replace(/Lluvia antecedente \(API\)/gi, "Lluvia acumulada (25 días)")
+    .replace(/\s*\(API(?:-25)?\)/gi, "");
+}
+
+function GradientBar({
+  id,
+  stops,
+  height = 8,
+}: {
+  id: string;
+  stops: Array<{ offset: string; color: string }>;
+  height?: number;
+}) {
+  return (
+    <View style={[styles.gradBarWrap, { height }]}>
+      <Svg width="100%" height={height} preserveAspectRatio="none" viewBox={`0 0 100 ${height}`}>
+        <Defs>
+          <LinearGradient id={id} x1="0%" y1="0%" x2="100%" y2="0%">
+            {stops.map((s, idx) => (
+              <Stop key={`${id}-${idx}`} offset={s.offset} stopColor={s.color} />
+            ))}
+          </LinearGradient>
+        </Defs>
+        <Rect x="0" y="0" width="100" height={height} rx={height / 2} fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
 }
 
 export function MapScreen({
@@ -65,6 +325,7 @@ export function MapScreen({
   species,
   onChangeSpecies,
   date,
+  onChangeDate,
   scenario,
   live,
   onChangeScenario,
@@ -72,39 +333,79 @@ export function MapScreen({
   onChangeZoneId,
   customZones,
   signedIn,
+  connected,
   onAccountUpdated,
   onFindingsUpdated,
   focusRequest,
   openCreatorTrigger,
+  onAskCotoInRecolector,
 }: Props) {
   const mapRef = useRef<Map3DCanvasHandle>(null);
 
-  const [is3D, setIs3D] = useState(true);
-  const [zoneMenuOpen, setZoneMenuOpen] = useState(false);
-  const [filterOpen, setFilterOpen] = useState(false);
+  // Sync localDate with prop so date controls always work even if parent omits onChangeDate
+  const [localDate, setLocalDate] = useState<string>(date);
+  useEffect(() => {
+    setLocalDate(date);
+  }, [date]);
+
+  const effectiveDate = localDate;
+  const autoSwitchedToClimatologyRef = useRef<boolean>(false);
+
+  // Studio map display state
+  const [is3D, setIs3D] = useState<boolean>(true);
+  const [layer, setLayer] = useState<OverlayLayerId>("suitability");
+  const [basemap, setBasemap] = useState<BasemapId>("pnoa_clean");
+  const [hourSolar, setHourSolar] = useState<number>(13);
+  const [showCotos, setShowCotos] = useState<boolean>(false);
+
+  // Modals
+  const [zoneMenuOpen, setZoneMenuOpen] = useState<boolean>(false);
+  const [filterOpen, setFilterOpen] = useState<boolean>(false);
+  const [forecastSheetOpen, setForecastSheetOpen] = useState<boolean>(false);
+
+  // 10-day forecast & improving sectors
+  const [forecastLoading, setForecastLoading] = useState<boolean>(false);
+  const [forecastData, setForecastData] = useState<ForecastResponse | null>(null);
+  const [improvingSectors, setImprovingSectors] = useState<ImprovingSector[]>([]);
+  const [improvingMode, setImprovingMode] = useState<string>("improving");
+  const forecastSeqRef = useRef<number>(0);
+  const improvingSeqRef = useRef<number>(0);
 
   // Favorite zone creator state
-  const [creatorOpen, setCreatorOpen] = useState(false);
-  const [pickMode, setPickMode] = useState(false);
+  const [creatorOpen, setCreatorOpen] = useState<boolean>(false);
+  const [pickMode, setPickMode] = useState<boolean>(false);
   const [creatorCenter, setCreatorCenter] = useState<{ lon: number; lat: number } | null>(null);
-  const [creatorName, setCreatorName] = useState("");
-  const [creatorRadius, setCreatorRadius] = useState(1.5);
-  const [creatorSetFav, setCreatorSetFav] = useState(true);
-  const [savingZone, setSavingZone] = useState(false);
+  const [creatorName, setCreatorName] = useState<string>("");
+  const [creatorRadius, setCreatorRadius] = useState<number>(1.5);
+  const [creatorSetFav, setCreatorSetFav] = useState<boolean>(true);
+  const [savingZone, setSavingZone] = useState<boolean>(false);
 
   // Inspector state
-  const [inspecting, setInspecting] = useState(false);
+  const [inspecting, setInspecting] = useState<boolean>(false);
   const [inspectData, setInspectData] = useState<InspectResponse | null>(null);
-  const [savingPin, setSavingPin] = useState(false);
-  const [locatingGps, setLocatingGps] = useState(false);
+  const [selectedCoords, setSelectedCoords] = useState<{ lon: number; lat: number } | null>(null);
+  const [savingPin, setSavingPin] = useState<boolean>(false);
+  const [locatingGps, setLocatingGps] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const inspectSeqRef = useRef<number>(0);
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const showToast = (msg: string) => {
+  const showToast = useCallback((msg: string) => {
     setToastMsg(msg);
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = setTimeout(() => setToastMsg(null), 3200);
-  };
+    toastTimerRef.current = setTimeout(() => setToastMsg(null), 3400);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const tenDayWindowActive = useMemo(
+    () => isLiveTenDayWindow(effectiveDate, live),
+    [effectiveDate, live]
+  );
 
   const activeCustomZone = useMemo(
     () => customZones.find((z) => z.id === activeZoneId) || null,
@@ -117,9 +418,14 @@ export function MapScreen({
     return base ? base.shortName : "Lozoya–Morcuera";
   }, [activeCustomZone, activeZoneId]);
 
-  const activeSpeciesLabel = useMemo(
-    () => SPECIES_OPTIONS.find((s) => s.id === species)?.shortName || "B. edulis",
+  const activeSpeciesObj = useMemo(
+    () => SPECIES_OPTIONS.find((s) => s.id === species) || SPECIES_OPTIONS[0],
     [species]
+  );
+
+  const activeLayerObj = useMemo(
+    () => OVERLAY_LAYERS.find((l) => l.id === layer) || OVERLAY_LAYERS[0],
+    [layer]
   );
 
   const previewCircle = useMemo(() => {
@@ -127,7 +433,214 @@ export function MapScreen({
     return { lon: creatorCenter.lon, lat: creatorCenter.lat, radiusKm: creatorRadius };
   }, [creatorOpen, creatorCenter, creatorRadius]);
 
-  // Handle external navigation requests (from Mis zonas / Setales tabs)
+  const hasCustomFilterActive =
+    layer !== "suitability" ||
+    basemap !== "pnoa_clean" ||
+    showCotos ||
+    !live ||
+    effectiveDate !== getTodayIso();
+
+  // Apply date change enforcing exact Boletaria Studio web rule
+  const applyDateChange = useCallback(
+    (nextIso: string) => {
+      const diff = daysFromToday(nextIso);
+      setLocalDate(nextIso);
+      onChangeDate?.(nextIso);
+
+      if (diff > 10) {
+        if (live) {
+          onChangeScenario("climatology", false);
+          autoSwitchedToClimatologyRef.current = true;
+          showToast(
+            "Fecha posterior a +10 días: escenario cambiado a Climatología histórica."
+          );
+        }
+      } else if (diff >= 0 && diff <= 10) {
+        if (autoSwitchedToClimatologyRef.current && !live && scenario === "climatology") {
+          onChangeScenario("climatology", true);
+          autoSwitchedToClimatologyRef.current = false;
+          showToast("Escenario restaurado a Tiempo Real (ventana +10 días).");
+        }
+      }
+    },
+    [live, scenario, onChangeDate, onChangeScenario, showToast]
+  );
+
+  const handleSelectScenario = useCallback(
+    (nextScenario: string, nextLive: boolean) => {
+      autoSwitchedToClimatologyRef.current = false;
+      onChangeScenario(nextScenario, nextLive);
+      if (nextLive && daysFromToday(effectiveDate) > 10) {
+        const today = getTodayIso();
+        setLocalDate(today);
+        onChangeDate?.(today);
+        showToast("Tiempo Real activo: fecha ajustada a hoy.");
+      }
+    },
+    [effectiveDate, onChangeDate, onChangeScenario, showToast]
+  );
+
+  const handleInspect = useCallback(
+    async (lon: number, lat: number, skipAutoFly = false) => {
+      const reqId = ++inspectSeqRef.current;
+      setSelectedCoords({ lon, lat });
+      setInspecting(true);
+      mapRef.current?.setSelectedMarker(lon, lat, true);
+      try {
+        let d: InspectResponse;
+        if (layer === "sun_instant" && hourSolar !== 13) {
+          const qs = new URLSearchParams({
+            lon: lon.toFixed(5),
+            lat: lat.toFixed(5),
+            zone: activeZoneId,
+            species,
+            date: effectiveDate,
+            scenario,
+            hour: String(hourSolar),
+            live: live ? "true" : "false",
+          });
+          const resp = await fetch(`${api.baseUrl}/api/inspect?${qs.toString()}`);
+          const raw = await resp.json();
+          if (!resp.ok) throw new Error(raw?.error || `HTTP ${resp.status}`);
+          d = raw as InspectResponse;
+        } else {
+          d = await api.inspectPoint({
+            lon,
+            lat,
+            zone: activeZoneId,
+            species,
+            date: effectiveDate,
+            scenario,
+            live,
+          });
+        }
+        if (reqId !== inspectSeqRef.current) return;
+
+        setInspectData(d);
+        mapRef.current?.setSelectedMarker(lon, lat, d.in_bounds);
+
+        if (d.in_bounds && d.zone_id) {
+          const insideActiveFav = Boolean(
+            activeCustomZone &&
+              haversineKm(activeCustomZone.center_lon, activeCustomZone.center_lat, lon, lat) <=
+                Number(activeCustomZone.radius_km || 1.5) + 0.1
+          );
+          if (!insideActiveFav && d.zone_id !== activeZoneId) {
+            const targetBase = BASE_ZONES.find((b) => b.id === d.zone_id);
+            if (targetBase) {
+              onChangeZoneId(targetBase.id);
+              showToast(`Zona activa: ${targetBase.shortName}`);
+              if (!skipAutoFly) {
+                mapRef.current?.flyTo({
+                  center: targetBase.center,
+                  zoom: targetBase.zoom,
+                  pitch: targetBase.pitch,
+                  bearing: targetBase.bearing,
+                });
+              }
+            }
+          }
+        }
+      } catch (err: any) {
+        if (reqId !== inspectSeqRef.current) return;
+        showToast(err?.message || "Sin conexión con el servidor local.");
+      } finally {
+        if (reqId === inspectSeqRef.current) {
+          setInspecting(false);
+        }
+      }
+    },
+    [
+      api,
+      activeZoneId,
+      activeCustomZone,
+      species,
+      effectiveDate,
+      scenario,
+      live,
+      layer,
+      hourSolar,
+      onChangeZoneId,
+      showToast,
+    ]
+  );
+
+  // Re-inspect active point cleanly when filters change while inspector is open
+  const prevFilterSigRef = useRef<string>("");
+  useEffect(() => {
+    const sig = `${species}|${effectiveDate}|${scenario}|${live}|${layer === "sun_instant" ? hourSolar : 13}`;
+    if (prevFilterSigRef.current && prevFilterSigRef.current !== sig && selectedCoords && inspectData) {
+      handleInspect(selectedCoords.lon, selectedCoords.lat, true);
+    }
+    prevFilterSigRef.current = sig;
+  }, [species, effectiveDate, scenario, live, layer, hourSolar, selectedCoords, inspectData, handleInspect]);
+
+  // Sync +10d forecast & Top 5 improving sectors ONLY inside live 10-day window
+  useEffect(() => {
+    if (!tenDayWindowActive) {
+      forecastSeqRef.current += 1;
+      improvingSeqRef.current += 1;
+      setImprovingSectors([]);
+      setForecastData(null);
+      setForecastSheetOpen(false);
+      return;
+    }
+
+    const impSeq = ++improvingSeqRef.current;
+    const anchorDate = getTodayIso();
+    api
+      .getImprovingSectors({
+        zone: activeZoneId,
+        species,
+        date: anchorDate,
+        scenario,
+        live: true,
+        topN: 5,
+      })
+      .then((res: any) => {
+        if (impSeq !== improvingSeqRef.current) return;
+        setImprovingSectors((res?.sectors || []).slice(0, 5));
+        setImprovingMode(res?.mode || "improving");
+      })
+      .catch(() => {
+        if (impSeq !== improvingSeqRef.current) return;
+        setImprovingSectors([]);
+      });
+  }, [api, tenDayWindowActive, activeZoneId, species, scenario]);
+
+  useEffect(() => {
+    if (!tenDayWindowActive) return;
+    const fcSeq = ++forecastSeqRef.current;
+    setForecastLoading(true);
+    const anchorDate = getTodayIso();
+    const useCoords =
+      inspectData && inspectData.in_bounds && selectedCoords ? selectedCoords : null;
+
+    api
+      .getForecast({
+        zone: activeZoneId,
+        species,
+        date: anchorDate,
+        scenario,
+        live: true,
+        lon: useCoords?.lon ?? null,
+        lat: useCoords?.lat ?? null,
+        days: 10,
+      })
+      .then((res) => {
+        if (fcSeq !== forecastSeqRef.current) return;
+        setForecastData(res);
+      })
+      .catch(() => {
+        if (fcSeq !== forecastSeqRef.current) return;
+        setForecastData(null);
+      })
+      .finally(() => {
+        if (fcSeq === forecastSeqRef.current) setForecastLoading(false);
+      });
+  }, [api, tenDayWindowActive, activeZoneId, species, scenario, selectedCoords, inspectData]);
+
+  // Handle external navigation requests (from Mis zonas / Setales / Calendario / Recolector+)
   useEffect(() => {
     if (!focusRequest) return;
     if (focusRequest.zoneId) {
@@ -176,6 +689,7 @@ export function MapScreen({
   const openCreator = () => {
     setZoneMenuOpen(false);
     setInspectData(null);
+    setSelectedCoords(null);
     setCreatorOpen(true);
     setPickMode(true);
     setCreatorCenter(null);
@@ -231,51 +745,6 @@ export function MapScreen({
     }
   };
 
-  const handleInspect = async (lon: number, lat: number, skipAutoFly = false) => {
-    setInspecting(true);
-    mapRef.current?.setSelectedMarker(lon, lat, true);
-    try {
-      const d = await api.inspectPoint({
-        lon,
-        lat,
-        zone: activeZoneId,
-        species,
-        date,
-        scenario,
-        live,
-      });
-      setInspectData(d);
-      mapRef.current?.setSelectedMarker(lon, lat, d.in_bounds);
-
-      if (d.in_bounds && d.zone_id) {
-        const insideActiveFav = Boolean(
-          activeCustomZone &&
-            haversineKm(activeCustomZone.center_lon, activeCustomZone.center_lat, lon, lat) <=
-              Number(activeCustomZone.radius_km || 1.5) + 0.1
-        );
-        if (!insideActiveFav && d.zone_id !== activeZoneId) {
-          const targetBase = BASE_ZONES.find((b) => b.id === d.zone_id);
-          if (targetBase) {
-            onChangeZoneId(targetBase.id);
-            showToast(`Zona activa: ${targetBase.shortName}`);
-            if (!skipAutoFly) {
-              mapRef.current?.flyTo({
-                center: targetBase.center,
-                zoom: targetBase.zoom,
-                pitch: targetBase.pitch,
-                bearing: targetBase.bearing,
-              });
-            }
-          }
-        }
-      }
-    } catch (err: any) {
-      showToast(err?.message || "Sin conexión con el servidor local.");
-    } finally {
-      setInspecting(false);
-    }
-  };
-
   const handleSavePrivateSetal = async () => {
     if (!inspectData || !inspectData.in_bounds) return;
     setSavingPin(true);
@@ -284,7 +753,7 @@ export function MapScreen({
         lon: inspectData.lon,
         lat: inspectData.lat,
         species,
-        date,
+        date: effectiveDate,
         found: true,
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -318,14 +787,292 @@ export function MapScreen({
       mapRef.current?.setGpsPosition(longitude, latitude);
       mapRef.current?.flyTo({ center: [longitude, latitude], zoom: 13.6, pitch: is3D ? 56 : 0 });
       handleInspect(longitude, latitude, true);
-    } catch (err: any) {
+    } catch {
       showToast("No se pudo obtener tu ubicación GPS.");
     } finally {
       setLocatingGps(false);
     }
   };
 
+  const handleAskCoto = () => {
+    if (!inspectData?.legal) return;
+    const muni = (inspectData.legal.municipality || "").trim();
+    const zoneLbl = (inspectData.zone_name || activeZoneLabel).trim();
+    const target = muni ? `el coto regulado de ${muni}` : `el coto regulado de ${zoneLbl}`;
+    const prompt = `Necesito información sobre ${target}: cómo conseguir el permiso, tarifas, cupos vigentes y normativa aplicable.`;
+    if (onAskCotoInRecolector) {
+      onAskCotoInRecolector(prompt);
+    } else {
+      showToast("Abre la pestaña Recolector+ para consultar permisos de este coto.");
+    }
+  };
+
+  const handleTapImprovingSector = (sec: ImprovingSector) => {
+    setForecastSheetOpen(false);
+    if (sec.zone_id && !activeCustomZone && sec.zone_id !== activeZoneId) {
+      onChangeZoneId(sec.zone_id);
+    }
+    mapRef.current?.flyTo({
+      center: [sec.lon, sec.lat],
+      zoom: 13.2,
+      pitch: is3D ? 58 : 0,
+    });
+    handleInspect(sec.lon, sec.lat, true);
+  };
+
   const isProhibited = Boolean(inspectData?.legal && inspectData.legal.zone_id === 0);
+  const isRegulatedCoto = Boolean(inspectData?.legal && inspectData.legal.zone_id === 1);
+  const isConnected = connected !== false;
+
+  // Safely read fields that may come from backend keys or mobile type aliases
+  const terrainAny = (inspectData?.terrain || {}) as Record<string, any>;
+  const ecologyAny = (inspectData?.ecology || {}) as Record<string, any>;
+  const microAny = (inspectData?.microclimate || {}) as Record<string, any>;
+  const scoresAny = (inspectData?.scores || {}) as Record<string, any>;
+
+  const rain25d = microAny.api_mm ?? microAny.precip_25d_mm;
+  const canopyPct = ecologyAny.fcc_pct ?? ecologyAny.canopy_pct;
+  const solarDailyKwh = terrainAny.solar_daily_kwh ?? microAny.solar_daily_kwh_m2;
+  const instantSunPct =
+    terrainAny.instant_sun_illum !== undefined
+      ? Math.round(Number(terrainAny.instant_sun_illum) * 100)
+      : microAny.sun_instant_lit !== undefined
+      ? microAny.sun_instant_lit
+        ? 100
+        : 0
+      : 0;
+  const boostPct = Number(
+    scoresAny.findings_boost_pct ?? inspectData?.personal_boost?.delta_pct ?? 0
+  );
+
+  const limName = cleanFactorLabel(inspectData?.scores?.limiting_factor);
+  const limDesc =
+    FACTOR_EXPLANATIONS[limName] ||
+    FACTOR_EXPLANATIONS[inspectData?.scores?.limiting_factor || ""] ||
+    "Factor principal que condiciona la brotación en este enclave.";
+
+  const breakdownEntries = useMemo(() => {
+    const raw = inspectData?.scores?.breakdown_pct;
+    if (!raw) return [];
+    return Object.entries(raw).map(([k, val]) => ({
+      key: k,
+      label: cleanFactorLabel(k),
+      val: Number(val) || 0,
+    }));
+  }, [inspectData]);
+
+  // Thematic layer hero calculation
+  const thematicHero = useMemo(() => {
+    if (!inspectData || !inspectData.in_bounds || layer === "suitability") return null;
+
+    let kicker = LAYER_LEGENDS[layer]?.title || "Capa temática";
+    let value = "--";
+    let badge = "";
+    let badgeTone: "ok" | "warn" | "danger" | "cold" = "ok";
+    let detail = "";
+
+    if (layer === "static_habitat") {
+      kicker = "Hábitat Estático del punto";
+      if (isProhibited) {
+        value = "••%";
+        badge = "Prohibido";
+        badgeTone = "danger";
+      } else {
+        const h = Number(inspectData.scores?.static_habitat_pct ?? 0);
+        value = `${h}%`;
+        badge = h >= 70 ? "Hábitat óptimo" : h >= 35 ? "Hábitat medio" : "Hábitat bajo";
+        badgeTone = h >= 70 ? "ok" : h >= 35 ? "warn" : "danger";
+        detail = `Bosque: ${inspectData.ecology?.host_label || "—"} · Cota ${Math.round(
+          inspectData.terrain?.elevation_m || 0
+        )} m · pH ${inspectData.ecology?.soil_ph ?? "—"}`;
+      }
+    } else if (layer === "soil_moisture") {
+      const sm = Number(inspectData.microclimate?.soil_moisture_m3m3 ?? 0);
+      value = `${sm.toFixed(3)} m³/m³`;
+      if (sm < 0.16) {
+        badge = "Suelo muy seco";
+        badgeTone = "danger";
+      } else if (sm < 0.23) {
+        badge = "Seco / moderado";
+        badgeTone = "warn";
+      } else if (sm > 0.36) {
+        badge = "Muy húmedo / saturado";
+        badgeTone = "cold";
+      } else {
+        badge = "Humedad óptima";
+        badgeTone = "ok";
+      }
+      detail = `Lluvia 25d: ${rain25d ?? "—"} mm · TWI: ${inspectData.terrain?.twi ?? "—"}`;
+    } else if (layer === "twi") {
+      const twi = Number(inspectData.terrain?.twi ?? 0);
+      value = `TWI ${twi.toFixed(2)}`;
+      if (twi < 6.0) {
+        badge = "Cresta / drenaje rápido";
+        badgeTone = "warn";
+      } else if (twi < 7.8) {
+        badge = "Ladera intermedia";
+        badgeTone = "warn";
+      } else if (twi >= 9.8) {
+        badge = "Acumulación alta";
+        badgeTone = "cold";
+      } else {
+        badge = "Vaguada húmeda";
+        badgeTone = "ok";
+      }
+      detail = `Pendiente: ${inspectData.terrain?.slope_deg ?? "—"}° · Cota: ${Math.round(
+        inspectData.terrain?.elevation_m || 0
+      )} m · Orient.: ${inspectData.terrain?.aspect_deg ?? "—"}°`;
+    } else if (layer === "soil_temp") {
+      const tc = Number(inspectData.microclimate?.soil_temp_c ?? 0);
+      value = `${tc.toFixed(1)} °C`;
+      if (tc < 5.0) {
+        badge = "Frío / riesgo helada";
+        badgeTone = "cold";
+      } else if (tc < 8.0) {
+        badge = "Fresco";
+        badgeTone = "cold";
+      } else if (tc > 21.0) {
+        badge = "Calor excesivo";
+        badgeTone = "danger";
+      } else if (tc > 17.5) {
+        badge = "Templado-cálido";
+        badgeTone = "warn";
+      } else {
+        badge = "Rango térmico óptimo";
+        badgeTone = "ok";
+      }
+      detail = `Cota: ${Math.round(inspectData.terrain?.elevation_m || 0)} m${
+        microAny.effective_wind_kmh !== undefined
+          ? ` · Viento sotobosque: ${microAny.effective_wind_kmh} km/h`
+          : ""
+      }`;
+    } else if (layer === "solar") {
+      const sol = Number(solarDailyKwh ?? 0);
+      value = `${sol.toFixed(2)} kWh/m²`;
+      if (sol < 2.8) {
+        badge = "Umbría protegida";
+        badgeTone = "cold";
+      } else if (sol > 5.0) {
+        badge = "Solana alta";
+        badgeTone = "warn";
+      } else {
+        badge = "Semisombra fresca";
+        badgeTone = "ok";
+      }
+      detail = `Orientación: ${inspectData.terrain?.aspect_deg ?? "—"}° · Pendiente: ${
+        inspectData.terrain?.slope_deg ?? "—"
+      }°${canopyPct !== undefined ? ` · Dosel: ${canopyPct}%` : ""}`;
+    } else if (layer === "sun_instant") {
+      value = `${instantSunPct}% luz`;
+      const inSun = instantSunPct > 45;
+      badge = `${inSun ? "Sol directo" : "Sombra orográfica"} (${formatSolarHour(hourSolar)})`;
+      badgeTone = inSun ? "warn" : "cold";
+      detail = `Orientación: ${inspectData.terrain?.aspect_deg ?? "—"}°${
+        terrainAny.sun_elev_deg !== undefined
+          ? ` · Elevación solar: ${terrainAny.sun_elev_deg}°`
+          : ""
+      }`;
+    } else if (layer === "legal") {
+      const zid = inspectData.legal?.zone_id ?? 2;
+      value = zid === 0 ? "Prohibido" : zid === 1 ? "Coto regulado" : "Zona libre";
+      badge = inspectData.legal?.municipality || inspectData.zone_name || "Madrid";
+      badgeTone = zid === 0 ? "danger" : zid === 1 ? "warn" : "ok";
+      detail =
+        zid === 0
+          ? "Recolección prohibida por normativa de espacio protegido."
+          : zid === 1
+          ? "Requiere pase o licencia municipal en vigor."
+          : "Sujeto a normativa general de montes de la Comunidad de Madrid.";
+    }
+
+    return { kicker, value, badge, badgeTone, detail };
+  }, [inspectData, layer, isProhibited, rain25d, microAny, solarDailyKwh, canopyPct, instantSunPct, hourSolar, terrainAny]);
+
+  // Forecast chart metrics
+  const forecastSummary = useMemo(() => {
+    const days = forecastData?.days || [];
+    if (!days.length) return null;
+    const hasPoint = days[0].point_suitability_pct !== undefined;
+    const valOf = (d: ForecastResponse["days"][number]) =>
+      hasPoint ? Number(d.point_suitability_pct ?? 0) : Number(d.mean_suitability_pct ?? 0);
+
+    const first = valOf(days[0]);
+    const last = valOf(days[days.length - 1]);
+    const delta = last - first;
+    const trendLabel =
+      delta >= 2
+        ? `En ascenso (+${delta.toFixed(1)} pts)`
+        : delta <= -2
+        ? `En descenso (${delta.toFixed(1)} pts)`
+        : `Estable (${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pts)`;
+
+    const peakDay = days.reduce((best, cur) => (valOf(cur) > valOf(best) ? cur : best), days[0]);
+    const activeIdx = Math.max(
+      0,
+      days.findIndex((d) => d.date === effectiveDate)
+    );
+    return {
+      days,
+      hasPoint,
+      valOf,
+      trendLabel,
+      peakDay,
+      peakVal: valOf(peakDay),
+      activeIdx,
+    };
+  }, [forecastData, effectiveDate]);
+
+  const inspectorMaxHeight = Math.min(430, Math.round(Dimensions.get("window").height * 0.52));
+  const diffToday = daysFromToday(effectiveDate);
+  const dateSubtitle =
+    diffToday === 0
+      ? "idoneidad hoy"
+      : diffToday > 0 && diffToday <= 10 && live
+      ? `previsto (+${diffToday}d · ${formatShortEsDate(effectiveDate)})`
+      : `idoneidad (${formatShortEsDate(effectiveDate)})`;
+
+  const saveSetalButton = !isProhibited ? (
+    <TouchableOpacity
+      style={[styles.saveSetalBtn, savingPin && { opacity: 0.6 }]}
+      onPress={handleSavePrivateSetal}
+      disabled={savingPin}
+      activeOpacity={0.82}
+    >
+      {savingPin ? (
+        <ActivityIndicator size="small" color={THEME.accentBright} />
+      ) : (
+        <>
+          <Ionicons name="bookmark-outline" size={16} color={THEME.accentBright} />
+          <Text style={styles.saveSetalText}>Guardar setal en Boletáculo Privado</Text>
+        </>
+      )}
+    </TouchableOpacity>
+  ) : null;
+
+  const regulatedCotoCard = isRegulatedCoto ? (
+    <View style={styles.cotoCard}>
+      <View style={styles.cotoCardHead}>
+        <Ionicons name="shield-checkmark-outline" size={16} color={THEME.amber} />
+        <Text style={styles.cotoCardTitle} numberOfLines={2}>
+          Coto regulado —{" "}
+          {inspectData?.legal?.municipality
+            ? `Coto de ${inspectData.legal.municipality}`
+            : inspectData?.legal?.label || "Coto micológico"}
+        </Text>
+      </View>
+      <Text style={styles.cotoCardDesc}>
+        Zona acotada con permiso municipal obligatorio. Consulta tarifas, cupos vigentes y cómo
+        obtener el pase.
+      </Text>
+      <TouchableOpacity style={styles.cotoAskBtn} onPress={handleAskCoto} activeOpacity={0.82}>
+        <Ionicons name="chatbubble-ellipses-outline" size={15} color={THEME.text} />
+        <Text style={styles.cotoAskBtnText}>Consultar coto en Recolector+</Text>
+      </TouchableOpacity>
+    </View>
+  ) : null;
+
+  const currentLegend = LAYER_LEGENDS[layer];
+  const inspectorOpen = Boolean(inspecting || inspectData);
 
   return (
     <View style={styles.root}>
@@ -333,9 +1080,14 @@ export function MapScreen({
         ref={mapRef}
         apiBaseUrl={apiBaseUrl}
         species={species}
-        date={date}
+        date={effectiveDate}
         scenario={scenario}
         live={live}
+        layer={layer}
+        basemap={basemap}
+        hourSolar={hourSolar}
+        showCotos={showCotos}
+        improvingSectors={tenDayWindowActive ? improvingSectors : []}
         is3D={is3D}
         activeCustomZone={activeCustomZone}
         previewCircle={previewCircle}
@@ -344,22 +1096,30 @@ export function MapScreen({
         onPickCenter={handlePickCenter}
       />
 
-      {/* Top floating bar: Zone dropdown + Pink + Zona + Species chip */}
+      {/* Top Floating Bar: Zone dropdown + Pink + Zona + Capas button + Live status dot */}
       <View style={styles.topBar}>
         <TouchableOpacity
           style={[styles.pillBtn, activeCustomZone ? styles.pillBtnFavActive : styles.pillBtnAccent]}
           onPress={() => setZoneMenuOpen(true)}
           activeOpacity={0.82}
         >
-          <Text
-            style={[
-              styles.pillText,
-              { color: activeCustomZone ? THEME.pinkBright : THEME.accentBright },
-            ]}
-            numberOfLines={1}
-          >
-            {activeZoneLabel}
-          </Text>
+          <View style={styles.zonePillInner}>
+            <View
+              style={[
+                styles.liveDot,
+                { backgroundColor: isConnected ? "#34D399" : THEME.danger },
+              ]}
+            />
+            <Text
+              style={[
+                styles.pillText,
+                { color: activeCustomZone ? THEME.pinkBright : THEME.accentBright },
+              ]}
+              numberOfLines={1}
+            >
+              {activeZoneLabel}
+            </Text>
+          </View>
           <Ionicons
             name="chevron-down"
             size={14}
@@ -377,16 +1137,62 @@ export function MapScreen({
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.pillBtn, styles.pillBtnNeutral]}
+          style={[
+            styles.pillBtn,
+            hasCustomFilterActive ? styles.pillBtnFilterActive : styles.pillBtnNeutral,
+          ]}
           onPress={() => setFilterOpen(true)}
           activeOpacity={0.82}
         >
-          <Ionicons name="options-outline" size={14} color={THEME.text} />
-          <Text style={styles.pillText} numberOfLines={1}>
-            {activeSpeciesLabel}
+          <Ionicons
+            name="layers-outline"
+            size={15}
+            color={hasCustomFilterActive ? THEME.accentBright : THEME.text}
+          />
+          <Text
+            style={[
+              styles.pillText,
+              hasCustomFilterActive && { color: THEME.accentBright },
+            ]}
+          >
+            Capas
           </Text>
         </TouchableOpacity>
       </View>
+
+      {/* Secondary compact floating bar: +10d pill (only inside live 10-day window) + active layer/date chip */}
+      {!creatorOpen ? (
+        <View style={styles.subBar} pointerEvents="box-none">
+          <View style={styles.subBarLeft}>
+            {tenDayWindowActive ? (
+              <TouchableOpacity
+                style={styles.tenDayPill}
+                onPress={() => setForecastSheetOpen(true)}
+                activeOpacity={0.82}
+              >
+                <Ionicons name="trending-up-outline" size={14} color="#7DD3FC" />
+                <Text style={styles.tenDayPillText}>+10d</Text>
+                {improvingSectors.length > 0 ? (
+                  <View style={styles.tenDayDot} />
+                ) : null}
+              </TouchableOpacity>
+            ) : null}
+
+            <TouchableOpacity
+              style={styles.contextChip}
+              onPress={() => setFilterOpen(true)}
+              activeOpacity={0.82}
+            >
+              <Text style={styles.contextChipText} numberOfLines={1}>
+                {activeSpeciesObj.shortName}
+                {layer !== "suitability" ? ` · ${activeLayerObj.label}` : ""}
+                {layer === "sun_instant" ? ` ${formatSolarHour(hourSolar)}` : ""}
+                {diffToday !== 0 ? ` · ${formatShortEsDate(effectiveDate)}` : ""}
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : null}
 
       {/* Toast */}
       {toastMsg ? (
@@ -400,7 +1206,7 @@ export function MapScreen({
         <View style={styles.creatorCard}>
           <View style={styles.rowBetween}>
             <Text style={styles.creatorTitle}>Nueva zona favorita</Text>
-            <TouchableOpacity onPress={closeCreator}>
+            <TouchableOpacity onPress={closeCreator} hitSlop={8}>
               <Ionicons name="close" size={18} color={THEME.textSoft} />
             </TouchableOpacity>
           </View>
@@ -429,17 +1235,23 @@ export function MapScreen({
           />
 
           <View style={styles.rowBetween}>
-            <Text style={styles.smallLabel}>Radio: {creatorRadius.toFixed(2).replace(/\.00$/, "")} km</Text>
+            <Text style={styles.smallLabel}>
+              Radio: {creatorRadius.toFixed(2).replace(/\.00$/, "")} km
+            </Text>
             <View style={styles.stepperRow}>
               <TouchableOpacity
                 style={styles.stepBtn}
-                onPress={() => setCreatorRadius((r) => Math.max(0.5, Number((r - 0.25).toFixed(2))))}
+                onPress={() =>
+                  setCreatorRadius((r) => Math.max(0.5, Number((r - 0.25).toFixed(2))))
+                }
               >
                 <Ionicons name="remove" size={16} color={THEME.text} />
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.stepBtn}
-                onPress={() => setCreatorRadius((r) => Math.min(8.0, Number((r + 0.25).toFixed(2))))}
+                onPress={() =>
+                  setCreatorRadius((r) => Math.min(8.0, Number((r + 0.25).toFixed(2))))
+                }
               >
                 <Ionicons name="add" size={16} color={THEME.text} />
               </TouchableOpacity>
@@ -470,139 +1282,385 @@ export function MapScreen({
         </View>
       ) : null}
 
-      {/* Floating bottom-right controls: 3D/Cenital + GPS */}
-      <View style={[styles.floatingRight, inspectData ? { bottom: 235 } : { bottom: 18 }]}>
-        <View style={styles.modeSwitch}>
+      {/* Floating controls: 3D/Cenital + GPS (moves to upper-right when inspector is open so nothing collides) */}
+      {!creatorOpen ? (
+        <View
+          style={[
+            styles.floatingRight,
+            inspectorOpen ? { top: 98 } : { bottom: 18 },
+          ]}
+        >
+          <View style={styles.modeSwitch}>
+            <TouchableOpacity
+              style={[styles.modeBtn, is3D && styles.modeBtnActive]}
+              onPress={() => setIs3D(true)}
+            >
+              <Text style={[styles.modeBtnText, is3D && styles.modeBtnTextActive]}>3D</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.modeBtn, !is3D && styles.modeBtnActive]}
+              onPress={() => setIs3D(false)}
+            >
+              <Text style={[styles.modeBtnText, !is3D && styles.modeBtnTextActive]}>Cenital</Text>
+            </TouchableOpacity>
+          </View>
+
           <TouchableOpacity
-            style={[styles.modeBtn, is3D && styles.modeBtnActive]}
-            onPress={() => setIs3D(true)}
+            style={styles.gpsBtn}
+            onPress={handleUseGps}
+            disabled={locatingGps}
+            activeOpacity={0.82}
           >
-            <Text style={[styles.modeBtnText, is3D && styles.modeBtnTextActive]}>3D</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.modeBtn, !is3D && styles.modeBtnActive]}
-            onPress={() => setIs3D(false)}
-          >
-            <Text style={[styles.modeBtnText, !is3D && styles.modeBtnTextActive]}>Cenital</Text>
+            {locatingGps ? (
+              <ActivityIndicator size="small" color={THEME.accentBright} />
+            ) : (
+              <Ionicons name="locate" size={20} color={THEME.text} />
+            )}
           </TouchableOpacity>
         </View>
+      ) : null}
 
-        <TouchableOpacity
-          style={styles.gpsBtn}
-          onPress={handleUseGps}
-          disabled={locatingGps}
-          activeOpacity={0.82}
-        >
-          {locatingGps ? (
-            <ActivityIndicator size="small" color={THEME.accentBright} />
-          ) : (
-            <Ionicons name="locate" size={20} color={THEME.text} />
-          )}
-        </TouchableOpacity>
-      </View>
-
-      {/* Bottom Inspector Sheet */}
-      {inspecting || inspectData ? (
-        <View style={styles.inspectorSheet}>
+      {/* Full Microclimatic Inspector Bottom Sheet */}
+      {inspectorOpen ? (
+        <View style={[styles.inspectorSheet, { maxHeight: inspectorMaxHeight }]}>
+          <View style={styles.sheetHandle} />
           <View style={styles.rowBetween}>
-            <Text style={styles.inspectorTitle}>
-              {inspectData?.zone_name || "Inspector Microclimático"}
-            </Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.inspectorTitle} numberOfLines={1}>
+                {inspectData?.zone_name || "Inspector Microclimático"}
+              </Text>
+              {inspectData ? (
+                <Text style={styles.inspectorCoords} numberOfLines={1}>
+                  {activeSpeciesObj.name} · {inspectData.lat.toFixed(4)}° N,{" "}
+                  {inspectData.lon.toFixed(4)}° E
+                </Text>
+              ) : null}
+            </View>
             <TouchableOpacity
+              style={styles.closeIconBtn}
               onPress={() => {
                 setInspectData(null);
+                setSelectedCoords(null);
                 mapRef.current?.setSelectedMarker(null, null);
               }}
+              hitSlop={8}
             >
-              <Ionicons name="close" size={20} color={THEME.textSoft} />
+              <Ionicons name="close" size={18} color={THEME.textSoft} />
             </TouchableOpacity>
           </View>
 
           {inspecting ? (
-            <View style={{ paddingVertical: 18, alignItems: "center" }}>
+            <View style={styles.inspectLoadingBox}>
               <ActivityIndicator color={THEME.accentBright} />
+              <Text style={styles.inspectLoadingText}>Analizando microclima del enclave...</Text>
             </View>
           ) : inspectData && !inspectData.in_bounds ? (
-            <Text style={styles.outText}>
-              Punto fuera de las 4 comarcas activas ({inspectData.distance_km} km hasta{" "}
-              {inspectData.nearest_zone}).
-            </Text>
-          ) : inspectData ? (
-            <View style={{ gap: 8, marginTop: 4 }}>
-              <View style={styles.scoreRow}>
-                {isProhibited ? (
-                  <View style={styles.prohibitedPill}>
-                    <Text style={styles.prohibitedText}>••% · Prohibido recolectar</Text>
-                  </View>
-                ) : (
-                  <View style={styles.scoreLine}>
-                    <Text style={styles.scoreBig}>
-                      {inspectData.scores?.final_suitability_pct ?? 0}%
-                    </Text>
-                    <Text style={styles.scoreSub}>idoneidad hoy</Text>
-                  </View>
-                )}
-
-                {inspectData.legal ? (
-                  <View
-                    style={[
-                      styles.legalChip,
-                      inspectData.legal.zone_id === 0
-                        ? styles.legalBan
-                        : inspectData.legal.zone_id === 1
-                        ? styles.legalWarn
-                        : styles.legalOk,
-                    ]}
-                  >
-                    <Text style={styles.legalChipText} numberOfLines={1}>
-                      {inspectData.legal.municipality || inspectData.legal.label}
-                    </Text>
-                  </View>
-                ) : null}
-              </View>
-
-              <View style={styles.metaGrid}>
-                <Text style={styles.metaItem}>
-                  Cota: <Text style={styles.metaStrong}>{Math.round(inspectData.terrain?.elevation_m || 0)} m</Text>
-                </Text>
-                <Text style={styles.metaItem}>
-                  Bosque: <Text style={styles.metaStrong}>{inspectData.ecology?.host_label || "—"}</Text>
-                </Text>
-                <Text style={styles.metaItem}>
-                  T suelo: <Text style={styles.metaStrong}>{inspectData.microclimate?.soil_temp_c ?? "—"} °C</Text>
-                </Text>
-                <Text style={styles.metaItem}>
-                  Lluvia 25d: <Text style={styles.metaStrong}>{inspectData.microclimate?.precip_25d_mm ?? "—"} mm</Text>
-                </Text>
-              </View>
-
-              {!isProhibited ? (
+            <View style={styles.outCard}>
+              <Text style={styles.outTitle}>Ubicación fuera de zona analizada</Text>
+              <Text style={styles.outText}>
+                Este punto está a {inspectData.distance_km ?? "—"} km de{" "}
+                {inspectData.nearest_zone || "la comarca más cercana"}.
+              </Text>
+              {inspectData.nearest_zone_id ? (
                 <TouchableOpacity
-                  style={[styles.saveSetalBtn, savingPin && { opacity: 0.6 }]}
-                  onPress={handleSavePrivateSetal}
-                  disabled={savingPin}
+                  style={styles.outBtn}
+                  onPress={() => {
+                    flyToZone(inspectData.nearest_zone_id!);
+                    if (inspectData.pilot_center) {
+                      handleInspect(inspectData.pilot_center[0], inspectData.pilot_center[1], true);
+                    }
+                  }}
                 >
-                  {savingPin ? (
-                    <ActivityIndicator size="small" color={THEME.accentBright} />
-                  ) : (
-                    <>
-                      <Ionicons name="bookmark-outline" size={16} color={THEME.accentBright} />
-                      <Text style={styles.saveSetalText}>Guardar setal en Boletáculo Privado</Text>
-                    </>
-                  )}
+                  <Ionicons name="compass-outline" size={15} color={THEME.accentBright} />
+                  <Text style={styles.outBtnText}>Centrar en comarca activa</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
+          ) : inspectData ? (
+            <ScrollView
+              style={styles.inspectorScroll}
+              contentContainerStyle={styles.inspectorScrollContent}
+              showsVerticalScrollIndicator={false}
+            >
+              {layer === "suitability" ? (
+                <>
+                  {/* Main Suitability Score / Prohibited Pill + Legal Badge */}
+                  <View style={styles.scoreRow}>
+                    {isProhibited ? (
+                      <View style={styles.prohibitedPill}>
+                        <Ionicons name="ban-outline" size={14} color={THEME.danger} />
+                        <Text style={styles.prohibitedText}>••% · Prohibido recolectar</Text>
+                      </View>
+                    ) : (
+                      <View style={styles.scoreLine}>
+                        <Text style={styles.scoreBig}>
+                          {inspectData.scores?.final_suitability_pct ?? 0}%
+                        </Text>
+                        <Text style={styles.scoreSub}>{dateSubtitle}</Text>
+                      </View>
+                    )}
+
+                    {inspectData.legal ? (
+                      <View
+                        style={[
+                          styles.legalChip,
+                          inspectData.legal.zone_id === 0
+                            ? styles.legalBan
+                            : inspectData.legal.zone_id === 1
+                            ? styles.legalWarn
+                            : styles.legalOk,
+                        ]}
+                      >
+                        <Text style={styles.legalChipText} numberOfLines={1}>
+                          {inspectData.legal.municipality || inspectData.legal.label}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  {!isProhibited && Math.abs(boostPct) >= 0.2 ? (
+                    <View style={styles.boostPill}>
+                      <Ionicons name="sparkles-outline" size={12} color={THEME.accentBright} />
+                      <Text style={styles.boostPillText}>
+                        Ajuste por tus setales privados: {boostPct > 0 ? "+" : ""}
+                        {boostPct}%
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  {/* Suitability Color Gradient Bar */}
+                  <View style={styles.legendSection}>
+                    <GradientBar
+                      id="suitabilityGrad"
+                      stops={LAYER_LEGENDS.suitability.stops!}
+                      height={8}
+                    />
+                    <View style={styles.legendTicksRow}>
+                      {LAYER_LEGENDS.suitability.ticks!.map((t) => (
+                        <Text key={t} style={styles.legendTickText}>
+                          {t}
+                        </Text>
+                      ))}
+                    </View>
+                  </View>
+
+                  {/* Guardar setal button BELOW the color bar */}
+                  {saveSetalButton}
+
+                  {/* Hábitat estático / Fructificación dinámica */}
+                  <View style={styles.twoColRow}>
+                    <View style={styles.kpiMiniCard}>
+                      <Text style={styles.kpiMiniLabel}>Hábitat estático</Text>
+                      <Text style={styles.kpiMiniVal}>
+                        {isProhibited
+                          ? "••%"
+                          : `${inspectData.scores?.static_habitat_pct ?? 0}%`}
+                      </Text>
+                    </View>
+                    <View style={styles.kpiMiniCard}>
+                      <Text style={styles.kpiMiniLabel}>Fructificación dinámica</Text>
+                      <Text style={styles.kpiMiniVal}>
+                        {isProhibited
+                          ? "••%"
+                          : `${inspectData.scores?.dynamic_fruiting_pct ?? 0}%`}
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Factor limitante principal (slate/blue accent) */}
+                  {limName ? (
+                    <View style={styles.limitBox}>
+                      <View style={styles.limitHead}>
+                        <Ionicons name="information-circle-outline" size={15} color="#A8D5F2" />
+                        <Text style={styles.limitTitle}>
+                          Factor limitante principal: {limName}
+                        </Text>
+                      </View>
+                      <Text style={styles.limitDesc}>{limDesc}</Text>
+                    </View>
+                  ) : null}
+
+                  {/* Microclimate & terrain compact summary */}
+                  <View style={styles.metaGrid}>
+                    <View style={styles.metaCell}>
+                      <Text style={styles.metaLabel}>Cota</Text>
+                      <Text style={styles.metaStrong}>
+                        {Math.round(inspectData.terrain?.elevation_m || 0)} m
+                      </Text>
+                    </View>
+                    <View style={styles.metaCell}>
+                      <Text style={styles.metaLabel}>Bosque</Text>
+                      <Text style={styles.metaStrong} numberOfLines={1}>
+                        {inspectData.ecology?.host_label || "—"}
+                      </Text>
+                    </View>
+                    <View style={styles.metaCell}>
+                      <Text style={styles.metaLabel}>Temp. suelo</Text>
+                      <Text style={styles.metaStrong}>
+                        {inspectData.microclimate?.soil_temp_c ?? "—"} °C
+                      </Text>
+                    </View>
+                    <View style={styles.metaCell}>
+                      <Text style={styles.metaLabel}>Lluvia 25d</Text>
+                      <Text style={styles.metaStrong}>{rain25d ?? "—"} mm</Text>
+                    </View>
+                    <View style={styles.metaCell}>
+                      <Text style={styles.metaLabel}>Humedad suelo</Text>
+                      <Text style={styles.metaStrong}>
+                        {inspectData.microclimate?.soil_moisture_m3m3 !== undefined
+                          ? `${Number(inspectData.microclimate.soil_moisture_m3m3).toFixed(2)} m³/m³`
+                          : "—"}
+                      </Text>
+                    </View>
+                    <View style={styles.metaCell}>
+                      <Text style={styles.metaLabel}>pH / Pendiente</Text>
+                      <Text style={styles.metaStrong}>
+                        {inspectData.ecology?.soil_ph ?? "—"} ·{" "}
+                        {inspectData.terrain?.slope_deg ?? "—"}°
+                      </Text>
+                    </View>
+                  </View>
+
+                  {/* Compact Desglose de factores bars */}
+                  {!isProhibited && breakdownEntries.length > 0 ? (
+                    <View style={styles.breakdownCard}>
+                      <View style={styles.rowBetween}>
+                        <Text style={styles.breakdownTitle}>Desglose de factores</Text>
+                        <Text style={styles.breakdownHint}>100% = óptimo</Text>
+                      </View>
+                      <View style={styles.breakdownList}>
+                        {breakdownEntries.map((item) => {
+                          const barColor =
+                            item.val < 35
+                              ? "#EF4444"
+                              : item.val < 70
+                              ? "#F59E0B"
+                              : "#10B981";
+                          return (
+                            <View key={item.key} style={styles.factorRow}>
+                              <View style={styles.rowBetween}>
+                                <Text style={styles.factorName} numberOfLines={1}>
+                                  {item.label}
+                                </Text>
+                                <Text style={[styles.factorVal, { color: barColor }]}>
+                                  {Math.round(item.val)}%
+                                </Text>
+                              </View>
+                              <View style={styles.factorBarTrack}>
+                                <View
+                                  style={[
+                                    styles.factorBarFill,
+                                    {
+                                      width: `${Math.max(2, Math.min(100, item.val))}%`,
+                                      backgroundColor: barColor,
+                                    },
+                                  ]}
+                                />
+                              </View>
+                            </View>
+                          );
+                        })}
+                      </View>
+                    </View>
+                  ) : null}
+
+                  {/* Prohibited explanation or Regulated Coto unified card */}
+                  {isProhibited ? (
+                    <View style={styles.prohibitedNote}>
+                      <Text style={styles.prohibitedNoteTitle}>Zona marcada como prohibida</Text>
+                      <Text style={styles.prohibitedNoteText}>
+                        El porcentaje y la previsión permanecen ocultos porque la recolección está
+                        prohibida en este enclave.
+                      </Text>
+                    </View>
+                  ) : null}
+                  {regulatedCotoCard}
+                </>
+              ) : (
+                <>
+                  {/* Non-suitability Thematic Layer Hero + Legend + Guardar setal below */}
+                  {thematicHero ? (
+                    <View style={styles.thematicHeroCard}>
+                      <Text style={styles.thematicKicker}>{thematicHero.kicker}</Text>
+                      <View style={styles.thematicValRow}>
+                        <Text style={styles.thematicVal}>{thematicHero.value}</Text>
+                        {thematicHero.badge ? (
+                          <View
+                            style={[
+                              styles.thematicBadge,
+                              thematicHero.badgeTone === "danger"
+                                ? styles.badgeDanger
+                                : thematicHero.badgeTone === "warn"
+                                ? styles.badgeWarn
+                                : thematicHero.badgeTone === "cold"
+                                ? styles.badgeCold
+                                : styles.badgeOk,
+                            ]}
+                          >
+                            <Text style={styles.thematicBadgeText}>{thematicHero.badge}</Text>
+                          </View>
+                        ) : null}
+                      </View>
+                      {thematicHero.detail ? (
+                        <Text style={styles.thematicDetail}>{thematicHero.detail}</Text>
+                      ) : null}
+                    </View>
+                  ) : null}
+
+                  {/* Thematic Legend */}
+                  <View style={styles.thematicLegendCard}>
+                    {currentLegend.stops ? (
+                      <>
+                        <GradientBar id={`legend-${layer}`} stops={currentLegend.stops} height={8} />
+                        {currentLegend.ticks ? (
+                          <View style={styles.legendTicksRow}>
+                            {currentLegend.ticks.map((t) => (
+                              <Text key={t} style={styles.legendTickText}>
+                                {t}
+                              </Text>
+                            ))}
+                          </View>
+                        ) : null}
+                      </>
+                    ) : currentLegend.swatches ? (
+                      <View style={{ gap: 6 }}>
+                        {currentLegend.swatches.map((sw) => (
+                          <View key={sw.label} style={styles.swatchRow}>
+                            <View style={[styles.swatchDot, { backgroundColor: sw.color }]} />
+                            <Text style={styles.swatchLabel}>{sw.label}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    ) : null}
+                    <Text style={styles.thematicExplain}>{currentLegend.explain}</Text>
+                  </View>
+
+                  {saveSetalButton}
+                  {regulatedCotoCard}
+                </>
+              )}
+            </ScrollView>
           ) : null}
         </View>
       ) : null}
 
-      {/* Zone selector modal */}
-      <Modal visible={zoneMenuOpen} transparent animationType="fade" onRequestClose={() => setZoneMenuOpen(false)}>
+      {/* Zone Selector Modal */}
+      <Modal
+        visible={zoneMenuOpen}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setZoneMenuOpen(false)}
+      >
         <Pressable style={styles.modalBackdrop} onPress={() => setZoneMenuOpen(false)}>
           <Pressable style={styles.modalCard} onPress={() => {}}>
-            <Text style={styles.modalEyebrow}>MADRID · COMARCAS</Text>
-            <ScrollView style={{ maxHeight: 360 }}>
+            <View style={styles.modalHeaderRow}>
+              <Text style={styles.modalTitle}>Seleccionar zona</Text>
+              <TouchableOpacity onPress={() => setZoneMenuOpen(false)} hitSlop={8}>
+                <Ionicons name="close" size={20} color={THEME.textSoft} />
+              </TouchableOpacity>
+            </View>
+            <ScrollView style={{ maxHeight: 380 }} showsVerticalScrollIndicator={false}>
+              <Text style={styles.modalEyebrow}>MADRID · COMARCAS</Text>
               {BASE_ZONES.map((z) => {
                 const active = activeZoneId === z.id;
                 return (
@@ -611,17 +1669,26 @@ export function MapScreen({
                     style={[styles.modalRow, active && styles.modalRowActive]}
                     onPress={() => flyToZone(z.id)}
                   >
-                    <Text style={[styles.modalRowText, active && { color: THEME.accentBright, fontWeight: "700" }]}>
+                    <Text
+                      style={[
+                        styles.modalRowText,
+                        active && { color: THEME.accentBright, fontWeight: "700" },
+                      ]}
+                    >
                       {z.name}
                     </Text>
-                    {active ? <Ionicons name="checkmark" size={16} color={THEME.accentBright} /> : null}
+                    {active ? (
+                      <Ionicons name="checkmark" size={16} color={THEME.accentBright} />
+                    ) : null}
                   </TouchableOpacity>
                 );
               })}
 
               {customZones.length > 0 ? (
                 <>
-                  <Text style={[styles.modalEyebrow, { marginTop: 12 }]}>MIS ZONAS FAVORITAS</Text>
+                  <Text style={[styles.modalEyebrow, { marginTop: 14 }]}>
+                    MIS ZONAS FAVORITAS
+                  </Text>
                   {customZones.map((cz) => {
                     const active = activeZoneId === cz.id;
                     return (
@@ -630,10 +1697,17 @@ export function MapScreen({
                         style={[styles.modalRow, active && styles.modalRowPinkActive]}
                         onPress={() => flyToZone(cz.id)}
                       >
-                        <Text style={[styles.modalRowText, active && { color: THEME.pinkBright, fontWeight: "700" }]}>
+                        <Text
+                          style={[
+                            styles.modalRowText,
+                            active && { color: THEME.pinkBright, fontWeight: "700" },
+                          ]}
+                        >
                           {cz.name}
                         </Text>
-                        {active ? <Ionicons name="checkmark" size={16} color={THEME.pinkBright} /> : null}
+                        {active ? (
+                          <Ionicons name="checkmark" size={16} color={THEME.pinkBright} />
+                        ) : null}
                       </TouchableOpacity>
                     );
                   })}
@@ -644,53 +1718,551 @@ export function MapScreen({
         </Pressable>
       </Modal>
 
-      {/* Species & Scenario modal */}
-      <Modal visible={filterOpen} transparent animationType="fade" onRequestClose={() => setFilterOpen(false)}>
-        <Pressable style={styles.modalBackdrop} onPress={() => setFilterOpen(false)}>
-          <Pressable style={styles.modalCard} onPress={() => {}}>
-            <Text style={styles.modalEyebrow}>ESPECIE OBJETIVO</Text>
-            {SPECIES_OPTIONS.map((sp) => {
-              const active = species === sp.id;
-              return (
-                <TouchableOpacity
-                  key={sp.id}
-                  style={[styles.modalRow, active && styles.modalRowActive]}
-                  onPress={() => {
-                    onChangeSpecies(sp.id);
-                    setFilterOpen(false);
-                  }}
-                >
-                  <Text style={[styles.modalRowText, active && { color: THEME.accentBright, fontWeight: "700" }]}>
-                    {sp.name}
-                  </Text>
-                  {active ? <Ionicons name="checkmark" size={16} color={THEME.accentBright} /> : null}
-                </TouchableOpacity>
-              );
-            })}
+      {/* Capas y filtros Modal */}
+      <Modal
+        visible={filterOpen}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setFilterOpen(false)}
+      >
+        <Pressable style={styles.sheetBackdrop} onPress={() => setFilterOpen(false)}>
+          <Pressable style={styles.filterSheetCard} onPress={() => {}}>
+            <View style={styles.sheetHandle} />
+            <View style={styles.modalHeaderRow}>
+              <Text style={styles.modalTitle}>Capas y filtros</Text>
+              <TouchableOpacity onPress={() => setFilterOpen(false)} hitSlop={8}>
+                <Ionicons name="close" size={20} color={THEME.textSoft} />
+              </TouchableOpacity>
+            </View>
 
-            <Text style={[styles.modalEyebrow, { marginTop: 14 }]}>ESCENARIO METEOROLÓGICO</Text>
-            {[
-              { id: "live", label: "Tiempo Real (AEMET + Open-Meteo)", live: true, sc: "climatology" },
-              { id: "climatology", label: "Climatología histórica (AEMET)", live: false, sc: "climatology" },
-              { id: "autumn_bloom", label: "Simulación: Otoño óptimo", live: false, sc: "autumn_bloom" },
-            ].map((opt) => {
-              const active = (opt.live && live) || (!opt.live && !live && scenario === opt.sc);
-              return (
-                <TouchableOpacity
-                  key={opt.id}
-                  style={[styles.modalRow, active && styles.modalRowActive]}
-                  onPress={() => {
-                    onChangeScenario(opt.sc, opt.live);
-                    setFilterOpen(false);
-                  }}
-                >
-                  <Text style={[styles.modalRowText, active && { color: THEME.accentBright, fontWeight: "700" }]}>
-                    {opt.label}
+            <ScrollView
+              style={styles.filterScroll}
+              contentContainerStyle={styles.filterScrollContent}
+              showsVerticalScrollIndicator={false}
+            >
+              {/* 1. Especie objetivo */}
+              <Text style={styles.modalEyebrow}>ESPECIE OBJETIVO</Text>
+              <View style={styles.chipGrid}>
+                {SPECIES_OPTIONS.map((sp) => {
+                  const active = species === sp.id;
+                  return (
+                    <TouchableOpacity
+                      key={sp.id}
+                      style={[styles.gridChip, active && styles.gridChipActive]}
+                      onPress={() => onChangeSpecies(sp.id)}
+                    >
+                      <Text
+                        style={[
+                          styles.gridChipText,
+                          active && styles.gridChipTextActive,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {sp.name}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* 2. Vista del Terreno */}
+              <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>VISTA DEL TERRENO</Text>
+              <View style={styles.rowChipsWrap}>
+                {BASEMAP_OPTIONS.map((bm) => {
+                  const active = basemap === bm.id;
+                  return (
+                    <TouchableOpacity
+                      key={bm.id}
+                      style={[styles.segChip, active && styles.segChipActive]}
+                      onPress={() => setBasemap(bm.id)}
+                    >
+                      <Text
+                        style={[styles.segChipText, active && styles.segChipTextActive]}
+                        numberOfLines={1}
+                      >
+                        {bm.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* 3. Capa */}
+              <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>CAPA</Text>
+              <View style={styles.listGroup}>
+                {OVERLAY_LAYERS.map((ov) => {
+                  const active = layer === ov.id;
+                  return (
+                    <TouchableOpacity
+                      key={ov.id}
+                      style={[styles.modalRow, active && styles.modalRowActive]}
+                      onPress={() => setLayer(ov.id)}
+                    >
+                      <Text
+                        style={[
+                          styles.modalRowText,
+                          active && { color: THEME.accentBright, fontWeight: "700" },
+                        ]}
+                      >
+                        {ov.label}
+                      </Text>
+                      {active ? (
+                        <Ionicons name="checkmark" size={16} color={THEME.accentBright} />
+                      ) : null}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* Hora solar stepper shown right below Capa when sun_instant is chosen */}
+              {layer === "sun_instant" ? (
+                <View style={styles.solarStepperBox}>
+                  <View style={styles.rowBetween}>
+                    <View>
+                      <Text style={styles.solarLabel}>Hora solar</Text>
+                      <Text style={styles.solarSub}>
+                        Ajusta las sombras proyectadas por el relieve (07:00–19:00)
+                      </Text>
+                    </View>
+                    <Text style={styles.solarValue}>{formatSolarHour(hourSolar)}</Text>
+                  </View>
+                  <View style={styles.solarControlsRow}>
+                    <TouchableOpacity
+                      style={styles.stepBtn}
+                      onPress={() => setHourSolar((h) => Math.max(7, Number((h - 0.5).toFixed(1))))}
+                    >
+                      <Ionicons name="remove" size={16} color={THEME.text} />
+                    </TouchableOpacity>
+                    {[9, 13, 17].map((preset) => (
+                      <TouchableOpacity
+                        key={preset}
+                        style={[
+                          styles.solarPresetBtn,
+                          Math.abs(hourSolar - preset) < 0.01 && styles.solarPresetBtnActive,
+                        ]}
+                        onPress={() => setHourSolar(preset)}
+                      >
+                        <Text
+                          style={[
+                            styles.solarPresetText,
+                            Math.abs(hourSolar - preset) < 0.01 && styles.solarPresetTextActive,
+                          ]}
+                        >
+                          {formatSolarHour(preset)}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                    <TouchableOpacity
+                      style={styles.stepBtn}
+                      onPress={() => setHourSolar((h) => Math.min(19, Number((h + 0.5).toFixed(1))))}
+                    >
+                      <Ionicons name="add" size={16} color={THEME.text} />
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              ) : null}
+
+              {/* 4. Escenario Meteorológico */}
+              <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>
+                ESCENARIO METEOROLÓGICO
+              </Text>
+              <View style={styles.listGroup}>
+                {SCENARIO_OPTIONS.map((opt) => {
+                  const active =
+                    (opt.live && live) || (!opt.live && !live && scenario === opt.scenario);
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      style={[styles.modalRow, active && styles.modalRowActive]}
+                      onPress={() => handleSelectScenario(opt.scenario, opt.live)}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          style={[
+                            styles.modalRowText,
+                            active && { color: THEME.accentBright, fontWeight: "700" },
+                          ]}
+                        >
+                          {opt.label}
+                        </Text>
+                        <Text style={styles.modalRowSub}>{opt.subtitle}</Text>
+                      </View>
+                      {active ? (
+                        <Ionicons name="checkmark" size={16} color={THEME.accentBright} />
+                      ) : null}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* 5. Fecha */}
+              <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>FECHA</Text>
+              <View style={styles.dateBox}>
+                <View style={styles.quickDateRow}>
+                  {QUICK_DATE_OFFSETS.map((q) => {
+                    const targetIso = addDaysIso(getTodayIso(), q.offset);
+                    const active = effectiveDate === targetIso;
+                    return (
+                      <TouchableOpacity
+                        key={q.label}
+                        style={[styles.quickDateChip, active && styles.quickDateChipActive]}
+                        onPress={() => applyDateChange(targetIso)}
+                      >
+                        <Text
+                          style={[
+                            styles.quickDateText,
+                            active && styles.quickDateTextActive,
+                          ]}
+                        >
+                          {q.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+
+                <View style={styles.dateStepperRow}>
+                  <TouchableOpacity
+                    style={styles.dateStepBtn}
+                    onPress={() => applyDateChange(addDaysIso(effectiveDate, -1))}
+                  >
+                    <Ionicons name="chevron-back" size={16} color={THEME.text} />
+                    <Text style={styles.dateStepBtnText}>-1d</Text>
+                  </TouchableOpacity>
+
+                  <View style={styles.dateReadout}>
+                    <Text style={styles.dateReadoutMain}>{formatFullEsDate(effectiveDate)}</Text>
+                    <Text style={styles.dateReadoutSub}>
+                      {diffToday === 0
+                        ? "Hoy"
+                        : diffToday > 0
+                        ? `+${diffToday} días`
+                        : `${diffToday} días`}
+                    </Text>
+                  </View>
+
+                  <TouchableOpacity
+                    style={styles.dateStepBtn}
+                    onPress={() => applyDateChange(addDaysIso(effectiveDate, 1))}
+                  >
+                    <Text style={styles.dateStepBtnText}>+1d</Text>
+                    <Ionicons name="chevron-forward" size={16} color={THEME.text} />
+                  </TouchableOpacity>
+                </View>
+              </View>
+
+              {/* 6. Mostrar delimitación de cotos */}
+              <View style={styles.switchRowCard}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.switchTitle}>Mostrar delimitación de cotos</Text>
+                  <Text style={styles.switchSub}>
+                    Perímetros discontinuos de cotos regulados y reservas
                   </Text>
-                  {active ? <Ionicons name="checkmark" size={16} color={THEME.accentBright} /> : null}
-                </TouchableOpacity>
-              );
-            })}
+                </View>
+                <Switch
+                  value={showCotos}
+                  onValueChange={setShowCotos}
+                  trackColor={{ false: "#334155", true: THEME.accent }}
+                  thumbColor="#ffffff"
+                />
+              </View>
+            </ScrollView>
+
+            <TouchableOpacity
+              style={styles.applyFiltersBtn}
+              onPress={() => setFilterOpen(false)}
+              activeOpacity={0.84}
+            >
+              <Text style={styles.applyFiltersBtnText}>Aplicar al mapa 3D</Text>
+            </TouchableOpacity>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* Proyección +10 días & Top 5 mejora Bottom Sheet */}
+      <Modal
+        visible={forecastSheetOpen && tenDayWindowActive}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setForecastSheetOpen(false)}
+      >
+        <Pressable style={styles.sheetBackdrop} onPress={() => setForecastSheetOpen(false)}>
+          <Pressable style={styles.forecastSheetCard} onPress={() => {}}>
+            <View style={styles.sheetHandle} />
+            <View style={styles.modalHeaderRow}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.modalTitle}>Proyección +10 días</Text>
+                <Text style={styles.forecastSubHeader} numberOfLines={1}>
+                  {activeZoneLabel} · {activeSpeciesObj.shortName}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={() => setForecastSheetOpen(false)} hitSlop={8}>
+                <Ionicons name="close" size={20} color={THEME.textSoft} />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView
+              style={{ maxHeight: Math.round(Dimensions.get("window").height * 0.68) }}
+              contentContainerStyle={{ gap: 14, paddingBottom: 10 }}
+              showsVerticalScrollIndicator={false}
+            >
+              {/* 10-day Forecast Chart Box */}
+              <View style={styles.fcCard}>
+                <View style={styles.rowBetween}>
+                  <Text style={styles.fcSectionTitle}>
+                    {forecastSummary?.hasPoint
+                      ? "Evolución en el punto marcado"
+                      : "Evolución media de la comarca"}
+                  </Text>
+                  {forecastSummary && !forecastData?.point_prohibited ? (
+                    <Text style={styles.fcTrendText}>{forecastSummary.trendLabel}</Text>
+                  ) : null}
+                </View>
+
+                {forecastLoading ? (
+                  <View style={styles.fcEmptyBox}>
+                    <ActivityIndicator color={THEME.accentBright} />
+                    <Text style={styles.fcEmptyText}>Calculando proyección +10 días...</Text>
+                  </View>
+                ) : forecastData?.point_prohibited ? (
+                  <View style={styles.fcEmptyBox}>
+                    <Ionicons name="ban-outline" size={18} color={THEME.danger} />
+                    <Text style={[styles.fcEmptyText, { color: THEME.danger }]}>
+                      Zona prohibida · Sin datos de predicción
+                    </Text>
+                  </View>
+                ) : forecastSummary ? (
+                  <>
+                    <View style={styles.fcPeakRow}>
+                      <Text style={styles.fcPeakText}>
+                        Mejor día: +{forecastSummary.peakDay.day_offset}d (
+                        {formatShortEsDate(forecastSummary.peakDay.date)}) ·{" "}
+                        {Math.round(forecastSummary.peakVal)}%
+                      </Text>
+                      <TouchableOpacity
+                        style={styles.fcJumpDayBtn}
+                        onPress={() => {
+                          applyDateChange(forecastSummary.peakDay.date);
+                          setForecastSheetOpen(false);
+                        }}
+                      >
+                        <Text style={styles.fcJumpDayText}>Ver ese día</Text>
+                      </TouchableOpacity>
+                    </View>
+
+                    {/* SVG 10-day sparkline + precip bars */}
+                    {(() => {
+                      const days = forecastSummary.days;
+                      const W = 310;
+                      const H = 104;
+                      const padL = 24;
+                      const padR = 10;
+                      const padT = 10;
+                      const padB = 18;
+                      const innerW = W - padL - padR;
+                      const innerH = H - padT - padB;
+                      const maxRain = Math.max(
+                        15,
+                        ...days.map((d) => Number(d.precip_mm || 0))
+                      );
+
+                      const pts = days.map((d, idx) => {
+                        const x = padL + (idx / Math.max(days.length - 1, 1)) * innerW;
+                        const v = forecastSummary.valOf(d);
+                        const y = padT + innerH * (1 - Math.max(0, Math.min(100, v)) / 100);
+                        return { x, y, d, v };
+                      });
+
+                      const polyPoints = pts
+                        .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
+                        .join(" ");
+
+                      const zonePoly = forecastSummary.hasPoint
+                        ? days
+                            .map((d, idx) => {
+                              const x = padL + (idx / Math.max(days.length - 1, 1)) * innerW;
+                              const y =
+                                padT +
+                                innerH *
+                                  (1 - Math.max(0, Math.min(100, d.mean_suitability_pct)) / 100);
+                              return `${x.toFixed(1)},${y.toFixed(1)}`;
+                            })
+                            .join(" ")
+                        : null;
+
+                      const activePt = pts[forecastSummary.activeIdx] || pts[0];
+
+                      return (
+                        <View style={styles.fcChartWrap}>
+                          <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
+                            {[0, 50, 100].map((val) => {
+                              const y = padT + innerH * (1 - val / 100);
+                              return (
+                                <Line
+                                  key={val}
+                                  x1={padL}
+                                  y1={y}
+                                  x2={W - padR}
+                                  y2={y}
+                                  stroke="rgba(148, 163, 184, 0.18)"
+                                  strokeWidth={1}
+                                />
+                              );
+                            })}
+
+                            {/* Precipitation bars */}
+                            {pts.map((p, idx) => {
+                              const rain = Number(p.d.precip_mm || 0);
+                              const bh = (rain / maxRain) * (innerH * 0.65);
+                              return (
+                                <Rect
+                                  key={`rain-${idx}`}
+                                  x={p.x - 5}
+                                  y={padT + innerH - bh}
+                                  width={10}
+                                  height={bh}
+                                  rx={2}
+                                  fill="rgba(56, 189, 248, 0.42)"
+                                />
+                              );
+                            })}
+
+                            {/* Active date vertical guide */}
+                            {activePt ? (
+                              <Line
+                                x1={activePt.x}
+                                y1={padT}
+                                x2={activePt.x}
+                                y2={padT + innerH}
+                                stroke="#FBBF24"
+                                strokeWidth={1.2}
+                                strokeDasharray="3,2"
+                              />
+                            ) : null}
+
+                            {/* Dashed zone mean line */}
+                            {zonePoly ? (
+                              <Polyline
+                                fill="none"
+                                stroke="#94A3B8"
+                                strokeWidth={1.3}
+                                strokeDasharray="3,2"
+                                points={zonePoly}
+                              />
+                            ) : null}
+
+                            {/* Primary suitability sparkline */}
+                            <Polyline
+                              fill="none"
+                              stroke="#10B981"
+                              strokeWidth={2.2}
+                              points={polyPoints}
+                            />
+
+                            {/* Daily dots */}
+                            {pts.map((p, idx) => {
+                              const isAct = idx === forecastSummary.activeIdx;
+                              return (
+                                <Circle
+                                  key={`dot-${idx}`}
+                                  cx={p.x}
+                                  cy={p.y}
+                                  r={isAct ? 4.8 : 3.0}
+                                  fill={isAct ? "#FBBF24" : "#10B981"}
+                                  stroke={isAct ? "#0F172A" : "none"}
+                                  strokeWidth={isAct ? 1.4 : 0}
+                                />
+                              );
+                            })}
+                          </Svg>
+                          <View style={styles.fcAxisRow}>
+                            <Text style={styles.fcAxisLabel}>Hoy</Text>
+                            <Text style={styles.fcAxisLabel}>+5d</Text>
+                            <Text style={styles.fcAxisLabel}>+10d</Text>
+                          </View>
+                          <View style={styles.fcLegendRow}>
+                            <View style={styles.fcLegItem}>
+                              <View style={[styles.fcLegLine, { backgroundColor: "#10B981" }]} />
+                              <Text style={styles.fcLegText}>Idoneidad (%)</Text>
+                            </View>
+                            <View style={styles.fcLegItem}>
+                              <View
+                                style={[
+                                  styles.fcLegBar,
+                                  { backgroundColor: "rgba(56, 189, 248, 0.55)" },
+                                ]}
+                              />
+                              <Text style={styles.fcLegText}>Lluvia (mm)</Text>
+                            </View>
+                          </View>
+                        </View>
+                      );
+                    })()}
+                  </>
+                ) : (
+                  <View style={styles.fcEmptyBox}>
+                    <Text style={styles.fcEmptyText}>
+                      Sin datos de previsión disponibles para esta zona.
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              {/* Top 5 Improving Sectors */}
+              <View style={styles.impCard}>
+                <View style={styles.rowBetween}>
+                  <Text style={styles.fcSectionTitle}>
+                    {improvingMode === "improving"
+                      ? "Top 5 zonas que más mejoran"
+                      : "Top 5 mayor potencial previsto"}
+                  </Text>
+                  <View style={styles.haloLegendPill}>
+                    <View style={styles.haloLegendDot} />
+                    <Text style={styles.haloLegendText}>Halos azules</Text>
+                  </View>
+                </View>
+
+                {improvingSectors.length === 0 ? (
+                  <Text style={styles.fcEmptyText}>
+                    Sin sectores destacados en los próximos 10 días para esta comarca.
+                  </Text>
+                ) : (
+                  <View style={{ gap: 8, marginTop: 4 }}>
+                    {improvingSectors.map((sec, idx) => {
+                      const peakTxt = formatShortEsDate(sec.peak_date);
+                      const badgeTxt =
+                        sec.delta_pct >= 1.5
+                          ? `+${sec.delta_pct} pts · ${peakTxt}`
+                          : `Mejor: ${peakTxt}`;
+                      return (
+                        <TouchableOpacity
+                          key={`${sec.lon}-${sec.lat}-${idx}`}
+                          style={styles.impRowBtn}
+                          onPress={() => handleTapImprovingSector(sec)}
+                          activeOpacity={0.8}
+                        >
+                          <View style={{ flex: 1 }}>
+                            <Text style={styles.impRowTitle}>
+                              {idx + 1}. {Math.round(sec.elev_m)} m{" "}
+                              <Text style={styles.impRowCoords}>
+                                ({sec.lat.toFixed(3)}, {sec.lon.toFixed(3)})
+                              </Text>
+                            </Text>
+                            <Text style={styles.impRowSub}>
+                              Hoy {sec.today_pct}% → Pico {sec.future_peak_pct}%
+                            </Text>
+                          </View>
+                          <View style={styles.impDeltaBadge}>
+                            <Text style={styles.impDeltaText}>{badgeTxt}</Text>
+                          </View>
+                          <Ionicons name="chevron-forward" size={15} color={THEME.muted} />
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                )}
+              </View>
+            </ScrollView>
           </Pressable>
         </Pressable>
       </Modal>
@@ -708,6 +2280,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
+    zIndex: 10,
   },
   pillBtn: {
     flexDirection: "row",
@@ -719,21 +2292,102 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     backgroundColor: THEME.panelGlass,
   },
-  pillBtnAccent: { borderColor: THEME.accentBorder, flex: 1, justifyContent: "space-between" },
+  zonePillInner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    flex: 1,
+    minWidth: 0,
+  },
+  liveDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    flexShrink: 0,
+  },
+  pillBtnAccent: {
+    borderColor: THEME.accentBorder,
+    flex: 1,
+    justifyContent: "space-between",
+  },
   pillBtnFavActive: {
     borderColor: THEME.pinkBorder,
     backgroundColor: "rgba(38, 20, 30, 0.94)",
     flex: 1,
     justifyContent: "space-between",
   },
-  pillBtnPink: { borderColor: THEME.pinkBorder, backgroundColor: "rgba(38, 20, 30, 0.94)" },
-  pillBtnNeutral: { borderColor: THEME.borderStrong },
+  pillBtnPink: {
+    borderColor: THEME.pinkBorder,
+    backgroundColor: "rgba(38, 20, 30, 0.94)",
+  },
+  pillBtnNeutral: {
+    borderColor: THEME.borderStrong,
+  },
+  pillBtnFilterActive: {
+    borderColor: THEME.accentBorder,
+    backgroundColor: "rgba(21, 34, 29, 0.94)",
+  },
   pillText: { color: THEME.text, fontSize: 12.5, fontWeight: "600", flexShrink: 1 },
+
+  subBar: {
+    position: "absolute",
+    top: 56,
+    left: 12,
+    right: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    zIndex: 9,
+  },
+  subBarLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    flexShrink: 1,
+  },
+  tenDayPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "rgba(15, 29, 41, 0.92)",
+    borderColor: "rgba(56, 189, 248, 0.45)",
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  tenDayPillText: {
+    color: "#BAE6FD",
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  tenDayDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: "#38BDF8",
+  },
+  contextChip: {
+    backgroundColor: THEME.panelGlass,
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    flexShrink: 1,
+  },
+  contextChipText: {
+    color: THEME.textSoft,
+    fontSize: 11.5,
+    fontWeight: "500",
+  },
+
   toast: {
     position: "absolute",
-    top: 62,
+    top: 96,
     left: 16,
     right: 16,
+    zIndex: 30,
     backgroundColor: THEME.panelGlass,
     borderColor: THEME.accentBorder,
     borderWidth: 1,
@@ -742,11 +2396,13 @@ const styles = StyleSheet.create({
     paddingVertical: 9,
   },
   toastText: { color: THEME.text, fontSize: 12.5, textAlign: "center" },
+
   creatorCard: {
     position: "absolute",
     top: 62,
     left: 14,
     right: 14,
+    zIndex: 20,
     backgroundColor: THEME.panelGlass,
     borderColor: THEME.pinkBorder,
     borderWidth: 1,
@@ -755,7 +2411,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   creatorTitle: { color: THEME.pinkBright, fontSize: 14, fontWeight: "700" },
-  rowBetween: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 10 },
+  rowBetween: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
   coordBox: {
     flexDirection: "row",
     alignItems: "center",
@@ -806,11 +2467,13 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   savePinkBtnText: { color: "#fff", fontWeight: "700", fontSize: 13.5 },
+
   floatingRight: {
     position: "absolute",
     right: 12,
     alignItems: "flex-end",
     gap: 10,
+    zIndex: 8,
   },
   modeSwitch: {
     flexDirection: "row",
@@ -821,7 +2484,11 @@ const styles = StyleSheet.create({
     padding: 3,
   },
   modeBtn: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 999 },
-  modeBtnActive: { backgroundColor: THEME.accentSoft, borderWidth: 1, borderColor: THEME.accentBorder },
+  modeBtnActive: {
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+  },
   modeBtnText: { color: THEME.textSoft, fontSize: 12, fontWeight: "600" },
   modeBtnTextActive: { color: THEME.accentBright },
   gpsBtn: {
@@ -834,42 +2501,140 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+
+  // Inspector Bottom Sheet
   inspectorSheet: {
     position: "absolute",
-    left: 12,
-    right: 12,
-    bottom: 12,
+    left: 10,
+    right: 10,
+    bottom: 10,
+    zIndex: 15,
     backgroundColor: THEME.panelGlass,
     borderWidth: 1,
     borderColor: THEME.borderStrong,
     borderRadius: 18,
-    padding: 14,
+    paddingHorizontal: 14,
+    paddingTop: 8,
+    paddingBottom: 12,
+  },
+  sheetHandle: {
+    alignSelf: "center",
+    width: 36,
+    height: 4,
+    borderRadius: 999,
+    backgroundColor: "rgba(244, 241, 232, 0.22)",
+    marginBottom: 8,
+  },
+  closeIconBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    alignItems: "center",
+    justifyContent: "center",
   },
   inspectorTitle: { color: THEME.text, fontSize: 14.5, fontWeight: "700" },
-  outText: { color: THEME.amber, fontSize: 12.5, marginTop: 6, lineHeight: 18 },
-  scoreRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
-  scoreLine: { flexDirection: "row", alignItems: "baseline", gap: 6 },
-  scoreBig: { color: THEME.accentBright, fontSize: 28, fontWeight: "800" },
-  scoreSub: { color: THEME.muted, fontSize: 12 },
-  prohibitedPill: {
-    backgroundColor: THEME.dangerSoft,
-    borderColor: "rgba(248, 113, 113, 0.4)",
-    borderWidth: 1,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
+  inspectorCoords: { color: THEME.muted, fontSize: 11, marginTop: 1 },
+  inspectorScroll: { marginTop: 8 },
+  inspectorScrollContent: { gap: 10, paddingBottom: 4 },
+  inspectLoadingBox: {
+    paddingVertical: 22,
+    alignItems: "center",
+    gap: 8,
   },
-  prohibitedText: { color: THEME.danger, fontWeight: "700", fontSize: 12.5 },
-  legalChip: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, maxWidth: "52%" },
-  legalOk: { backgroundColor: THEME.accentSoft },
-  legalWarn: { backgroundColor: "rgba(251, 191, 36, 0.16)" },
-  legalBan: { backgroundColor: THEME.dangerSoft },
-  legalChipText: { color: THEME.text, fontSize: 11, fontWeight: "600" },
-  metaGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
-  metaItem: { color: THEME.muted, fontSize: 12, width: "47%" },
-  metaStrong: { color: THEME.text, fontWeight: "600" },
-  saveSetalBtn: {
+  inspectLoadingText: { color: THEME.muted, fontSize: 12 },
+
+  outCard: {
+    marginTop: 10,
+    backgroundColor: "rgba(251, 191, 36, 0.08)",
+    borderColor: "rgba(251, 191, 36, 0.34)",
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    gap: 6,
+  },
+  outTitle: { color: THEME.amber, fontSize: 13, fontWeight: "700" },
+  outText: { color: THEME.textSoft, fontSize: 12.5, lineHeight: 18 },
+  outBtn: {
     marginTop: 4,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: THEME.accentSoft,
+    borderColor: THEME.accentBorder,
+    borderWidth: 1,
+    borderRadius: 9,
+    paddingVertical: 8,
+  },
+  outBtnText: { color: THEME.accentBright, fontSize: 12.5, fontWeight: "700" },
+
+  scoreRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  scoreLine: { flexDirection: "row", alignItems: "baseline", gap: 6, flexShrink: 1 },
+  scoreBig: { color: THEME.accentBright, fontSize: 30, fontWeight: "800" },
+  scoreSub: { color: THEME.muted, fontSize: 11.5, flexShrink: 1 },
+  prohibitedPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "rgba(127, 29, 29, 0.55)",
+    borderColor: "rgba(248, 113, 113, 0.52)",
+    borderWidth: 1,
+    borderRadius: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+  },
+  prohibitedText: { color: "#FECACA", fontWeight: "700", fontSize: 12.5 },
+  legalChip: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4, maxWidth: "48%" },
+  legalOk: { backgroundColor: THEME.accentSoft, borderWidth: 1, borderColor: THEME.accentBorder },
+  legalWarn: {
+    backgroundColor: "rgba(251, 191, 36, 0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(251, 191, 36, 0.36)",
+  },
+  legalBan: {
+    backgroundColor: THEME.dangerSoft,
+    borderWidth: 1,
+    borderColor: "rgba(248, 113, 113, 0.36)",
+  },
+  legalChipText: { color: THEME.text, fontSize: 11, fontWeight: "600" },
+
+  boostPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    alignSelf: "flex-start",
+    backgroundColor: THEME.accentSoft,
+    borderColor: THEME.accentBorder,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  boostPillText: { color: THEME.accentBright, fontSize: 11, fontWeight: "600" },
+
+  legendSection: { gap: 4 },
+  gradBarWrap: {
+    width: "100%",
+    borderRadius: 999,
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.10)",
+  },
+  legendTicksRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  legendTickText: { color: THEME.muted, fontSize: 10, fontWeight: "500" },
+
+  saveSetalBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -881,11 +2646,170 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
   },
   saveSetalText: { color: THEME.accentBright, fontWeight: "700", fontSize: 13 },
+
+  twoColRow: { flexDirection: "row", gap: 8 },
+  kpiMiniCard: {
+    flex: 1,
+    backgroundColor: THEME.panelSoft,
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  kpiMiniLabel: { color: THEME.muted, fontSize: 10.5, fontWeight: "600" },
+  kpiMiniVal: { color: THEME.text, fontSize: 15, fontWeight: "700", marginTop: 2 },
+
+  limitBox: {
+    backgroundColor: "rgba(88, 166, 216, 0.11)",
+    borderColor: "rgba(88, 166, 216, 0.34)",
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 10,
+    gap: 4,
+  },
+  limitHead: { flexDirection: "row", alignItems: "center", gap: 6 },
+  limitTitle: { color: "#A8D5F2", fontSize: 12, fontWeight: "700", flex: 1 },
+  limitDesc: { color: THEME.textSoft, fontSize: 11.5, lineHeight: 16.5 },
+
+  metaGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  metaCell: {
+    width: "48%",
+    backgroundColor: "rgba(16, 21, 19, 0.65)",
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 9,
+    paddingHorizontal: 9,
+    paddingVertical: 7,
+  },
+  metaLabel: { color: THEME.muted, fontSize: 10, fontWeight: "600" },
+  metaStrong: { color: THEME.text, fontSize: 12.5, fontWeight: "600", marginTop: 1 },
+
+  breakdownCard: {
+    backgroundColor: THEME.panelSoft,
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 11,
+    padding: 10,
+    gap: 8,
+  },
+  breakdownTitle: { color: THEME.text, fontSize: 12, fontWeight: "700" },
+  breakdownHint: { color: THEME.muted, fontSize: 10.5 },
+  breakdownList: { gap: 7 },
+  factorRow: { gap: 3 },
+  factorName: { color: THEME.textSoft, fontSize: 11.5, flex: 1 },
+  factorVal: { fontSize: 11.5, fontWeight: "700" },
+  factorBarTrack: {
+    height: 5,
+    borderRadius: 999,
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
+    overflow: "hidden",
+  },
+  factorBarFill: { height: "100%", borderRadius: 999 },
+
+  prohibitedNote: {
+    backgroundColor: "rgba(248, 113, 113, 0.10)",
+    borderColor: "rgba(248, 113, 113, 0.34)",
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 10,
+    gap: 3,
+  },
+  prohibitedNoteTitle: { color: "#FECACA", fontSize: 12, fontWeight: "700" },
+  prohibitedNoteText: { color: THEME.textSoft, fontSize: 11.5, lineHeight: 16 },
+
+  cotoCard: {
+    backgroundColor: "rgba(251, 191, 36, 0.09)",
+    borderColor: "rgba(251, 191, 36, 0.34)",
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 11,
+    gap: 7,
+  },
+  cotoCardHead: { flexDirection: "row", alignItems: "center", gap: 6 },
+  cotoCardTitle: { color: "#FDE68A", fontSize: 12.5, fontWeight: "700", flex: 1 },
+  cotoCardDesc: { color: THEME.textSoft, fontSize: 11.5, lineHeight: 16.5 },
+  cotoAskBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    backgroundColor: THEME.moss,
+    borderColor: THEME.accentBorder,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 9,
+  },
+  cotoAskBtnText: { color: THEME.text, fontSize: 12.5, fontWeight: "700" },
+
+  // Thematic layer hero
+  thematicHeroCard: {
+    backgroundColor: THEME.panelSoft,
+    borderColor: THEME.borderStrong,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    gap: 5,
+  },
+  thematicKicker: {
+    color: THEME.muted,
+    fontSize: 10.5,
+    fontWeight: "700",
+    textTransform: "uppercase",
+    letterSpacing: 0.7,
+  },
+  thematicValRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  thematicVal: { color: THEME.text, fontSize: 22, fontWeight: "800" },
+  thematicBadge: {
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderWidth: 1,
+  },
+  badgeOk: { backgroundColor: THEME.accentSoft, borderColor: THEME.accentBorder },
+  badgeWarn: {
+    backgroundColor: "rgba(251, 191, 36, 0.16)",
+    borderColor: "rgba(251, 191, 36, 0.42)",
+  },
+  badgeDanger: {
+    backgroundColor: THEME.dangerSoft,
+    borderColor: "rgba(248, 113, 113, 0.42)",
+  },
+  badgeCold: {
+    backgroundColor: "rgba(56, 189, 248, 0.15)",
+    borderColor: "rgba(56, 189, 248, 0.42)",
+  },
+  thematicBadgeText: { color: THEME.text, fontSize: 11, fontWeight: "700" },
+  thematicDetail: { color: THEME.textSoft, fontSize: 11.5, lineHeight: 16.5 },
+
+  thematicLegendCard: {
+    backgroundColor: "rgba(16, 21, 19, 0.7)",
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 11,
+    padding: 10,
+    gap: 6,
+  },
+  thematicExplain: { color: THEME.muted, fontSize: 11, lineHeight: 15.5 },
+  swatchRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  swatchDot: { width: 10, height: 10, borderRadius: 5 },
+  swatchLabel: { color: THEME.textSoft, fontSize: 11.5, flex: 1 },
+
+  // Shared modals
   modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.58)",
+    backgroundColor: "rgba(0,0,0,0.62)",
     justifyContent: "center",
-    padding: 20,
+    padding: 18,
   },
   modalCard: {
     backgroundColor: THEME.panel,
@@ -894,6 +2818,44 @@ const styles = StyleSheet.create({
     borderColor: THEME.borderStrong,
     padding: 16,
   },
+  sheetBackdrop: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.62)",
+    justifyContent: "flex-end",
+  },
+  filterSheetCard: {
+    backgroundColor: THEME.panel,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: THEME.borderStrong,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 20,
+    maxHeight: "86%",
+  },
+  forecastSheetCard: {
+    backgroundColor: THEME.panel,
+    borderTopLeftRadius: 20,
+    borderTopRightRadius: 20,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: THEME.borderStrong,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 22,
+    maxHeight: "84%",
+  },
+  modalHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 12,
+  },
+  modalTitle: { color: THEME.text, fontSize: 16, fontWeight: "700" },
   modalEyebrow: {
     color: THEME.muted,
     fontSize: 10.5,
@@ -905,11 +2867,271 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingVertical: 11,
-    paddingHorizontal: 10,
+    paddingVertical: 10,
+    paddingHorizontal: 11,
     borderRadius: 10,
   },
   modalRowActive: { backgroundColor: THEME.accentSoft },
   modalRowPinkActive: { backgroundColor: THEME.pinkSoft },
-  modalRowText: { color: THEME.text, fontSize: 14 },
+  modalRowText: { color: THEME.text, fontSize: 13.5 },
+  modalRowSub: { color: THEME.muted, fontSize: 11, marginTop: 1 },
+
+  // Filter modal internals
+  filterScroll: { flexGrow: 0 },
+  filterScrollContent: { paddingBottom: 14 },
+  chipGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  gridChip: {
+    width: "48.5%",
+    backgroundColor: THEME.panelSoft,
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    alignItems: "center",
+  },
+  gridChipActive: {
+    backgroundColor: THEME.accentSoft,
+    borderColor: THEME.accentBorder,
+  },
+  gridChipText: { color: THEME.textSoft, fontSize: 12.5, fontWeight: "600" },
+  gridChipTextActive: { color: THEME.accentBright, fontWeight: "700" },
+
+  rowChipsWrap: { flexDirection: "row", flexWrap: "wrap", gap: 7 },
+  segChip: {
+    backgroundColor: THEME.panelSoft,
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+  },
+  segChipActive: {
+    backgroundColor: THEME.accentSoft,
+    borderColor: THEME.accentBorder,
+  },
+  segChipText: { color: THEME.textSoft, fontSize: 12, fontWeight: "600" },
+  segChipTextActive: { color: THEME.accentBright, fontWeight: "700" },
+
+  listGroup: {
+    backgroundColor: THEME.panelSoft,
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 4,
+  },
+
+  solarStepperBox: {
+    marginTop: 10,
+    backgroundColor: "rgba(253, 224, 71, 0.08)",
+    borderColor: "rgba(253, 224, 71, 0.30)",
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 11,
+    gap: 10,
+  },
+  solarLabel: { color: "#FEF08A", fontSize: 12.5, fontWeight: "700" },
+  solarSub: { color: THEME.muted, fontSize: 11, marginTop: 1 },
+  solarValue: { color: THEME.text, fontSize: 17, fontWeight: "800", fontFamily: "Courier" },
+  solarControlsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  solarPresetBtn: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 6,
+    borderRadius: 8,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  solarPresetBtnActive: {
+    backgroundColor: "rgba(253, 224, 71, 0.16)",
+    borderColor: "rgba(253, 224, 71, 0.48)",
+  },
+  solarPresetText: { color: THEME.textSoft, fontSize: 12, fontWeight: "600" },
+  solarPresetTextActive: { color: "#FEF08A", fontWeight: "700" },
+
+  dateBox: {
+    backgroundColor: THEME.panelSoft,
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 10,
+    gap: 10,
+  },
+  quickDateRow: { flexDirection: "row", gap: 6 },
+  quickDateChip: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 7,
+    borderRadius: 8,
+    backgroundColor: THEME.bg,
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  quickDateChipActive: {
+    backgroundColor: THEME.accentSoft,
+    borderColor: THEME.accentBorder,
+  },
+  quickDateText: { color: THEME.textSoft, fontSize: 12, fontWeight: "600" },
+  quickDateTextActive: { color: THEME.accentBright, fontWeight: "700" },
+  dateStepperRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  dateStepBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: 9,
+    backgroundColor: THEME.bg,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+  },
+  dateStepBtnText: { color: THEME.text, fontSize: 12.5, fontWeight: "600" },
+  dateReadout: { flex: 1, alignItems: "center" },
+  dateReadoutMain: { color: THEME.text, fontSize: 14, fontWeight: "700" },
+  dateReadoutSub: { color: THEME.muted, fontSize: 11, marginTop: 1 },
+
+  switchRowCard: {
+    marginTop: 14,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    backgroundColor: THEME.panelSoft,
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  switchTitle: { color: THEME.text, fontSize: 13.5, fontWeight: "600" },
+  switchSub: { color: THEME.muted, fontSize: 11, marginTop: 2 },
+
+  applyFiltersBtn: {
+    marginTop: 10,
+    backgroundColor: THEME.moss,
+    borderColor: THEME.accentBorder,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingVertical: 12,
+    alignItems: "center",
+  },
+  applyFiltersBtnText: { color: THEME.text, fontSize: 14, fontWeight: "700" },
+
+  // Forecast & Top 5 sheet
+  forecastSubHeader: { color: THEME.muted, fontSize: 12, marginTop: 1 },
+  fcCard: {
+    backgroundColor: THEME.panelSoft,
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 13,
+    padding: 12,
+    gap: 8,
+  },
+  fcSectionTitle: { color: THEME.text, fontSize: 13, fontWeight: "700" },
+  fcTrendText: { color: THEME.accentBright, fontSize: 11.5, fontWeight: "600" },
+  fcPeakRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  fcPeakText: { color: THEME.textSoft, fontSize: 12, flex: 1 },
+  fcJumpDayBtn: {
+    backgroundColor: THEME.accentSoft,
+    borderColor: THEME.accentBorder,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  fcJumpDayText: { color: THEME.accentBright, fontSize: 11.5, fontWeight: "700" },
+  fcChartWrap: {
+    backgroundColor: "rgba(16, 21, 19, 0.72)",
+    borderRadius: 10,
+    paddingHorizontal: 6,
+    paddingTop: 4,
+    paddingBottom: 8,
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  fcAxisRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    paddingHorizontal: 22,
+    marginTop: -2,
+  },
+  fcAxisLabel: { color: THEME.muted, fontSize: 10 },
+  fcLegendRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 14,
+    marginTop: 6,
+    paddingHorizontal: 10,
+  },
+  fcLegItem: { flexDirection: "row", alignItems: "center", gap: 5 },
+  fcLegLine: { width: 12, height: 2.5, borderRadius: 2 },
+  fcLegBar: { width: 8, height: 8, borderRadius: 2 },
+  fcLegText: { color: THEME.muted, fontSize: 10.5 },
+  fcEmptyBox: {
+    paddingVertical: 18,
+    alignItems: "center",
+    gap: 6,
+  },
+  fcEmptyText: { color: THEME.muted, fontSize: 12, textAlign: "center" },
+
+  impCard: {
+    backgroundColor: THEME.panelSoft,
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 13,
+    padding: 12,
+    gap: 8,
+  },
+  haloLegendPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: "rgba(56, 189, 248, 0.14)",
+    borderColor: "rgba(56, 189, 248, 0.36)",
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  haloLegendDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#38BDF8" },
+  haloLegendText: { color: "#BAE6FD", fontSize: 10.5, fontWeight: "600" },
+  impRowBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "rgba(16, 21, 19, 0.72)",
+    borderColor: THEME.border,
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 9,
+  },
+  impRowTitle: { color: THEME.text, fontSize: 12.5, fontWeight: "700" },
+  impRowCoords: { color: THEME.muted, fontWeight: "400", fontSize: 11 },
+  impRowSub: { color: THEME.textSoft, fontSize: 11.5, marginTop: 2 },
+  impDeltaBadge: {
+    backgroundColor: "rgba(56, 189, 248, 0.16)",
+    borderColor: "rgba(56, 189, 248, 0.38)",
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+  },
+  impDeltaText: { color: "#7DD3FC", fontSize: 11, fontWeight: "700" },
 });

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
@@ -7,25 +7,40 @@ import {
   BoletariaApi,
   DEFAULT_SERVER_URL,
   getTodayIso,
+  isLiveTenDayWindow,
   loadSavedServerUrl,
   saveServerUrl,
 } from "./src/api/client";
-import { FocusRequest, MapScreen } from "./src/screens/MapScreen";
-import { ZonesScreen } from "./src/screens/ZonesScreen";
+import { BoletariaWordmark } from "./src/components/BoletariaWordmark";
+import { StatusPulseBadge } from "./src/components/StatusPulseBadge";
+import { VoxelSplash } from "./src/components/VoxelSplash";
+import { CalendarPermitsScreen } from "./src/screens/CalendarPermitsScreen";
 import { FindingsScreen } from "./src/screens/FindingsScreen";
+import { FocusRequest, MapScreen } from "./src/screens/MapScreen";
+import { RecolectorScreen } from "./src/screens/RecolectorScreen";
 import { SettingsScreen } from "./src/screens/SettingsScreen";
+import { ZonesScreen } from "./src/screens/ZonesScreen";
 import { THEME } from "./src/theme";
-import { AccountPayload, CustomZone, FindingRecord, SpeciesId } from "./src/types";
+import {
+  AccountPayload,
+  BASE_ZONES,
+  CustomZone,
+  FindingRecord,
+  SpeciesId,
+} from "./src/types";
 
-type TabKey = "map" | "zones" | "findings" | "settings";
+type TabKey = "map" | "recolector" | "calendar" | "zones" | "account";
+type AccountSubTab = "findings" | "settings";
 
 function BoletariaMobileApp() {
   const [tab, setTab] = useState<TabKey>("map");
+  const [accountSubTab, setAccountSubTab] = useState<AccountSubTab>("findings");
+
   const [serverUrl, setServerUrl] = useState<string>(DEFAULT_SERVER_URL);
   const [connected, setConnected] = useState<boolean>(false);
 
   const [species, setSpecies] = useState<SpeciesId>("edulis");
-  const [date] = useState<string>(getTodayIso());
+  const [date, setDate] = useState<string>(getTodayIso());
   const [scenario, setScenario] = useState<string>("climatology");
   const [live, setLive] = useState<boolean>(true);
   const [activeZoneId, setActiveZoneId] = useState<string>("guadarrama_lozoya");
@@ -34,6 +49,14 @@ function BoletariaMobileApp() {
   const [findings, setFindings] = useState<FindingRecord[]>([]);
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [openCreatorTrigger, setOpenCreatorTrigger] = useState<number>(0);
+  const [pendingPrompt, setPendingPrompt] = useState<{ id: number; text: string } | null>(null);
+
+  // Spinning 3D Voxel Splash state
+  const [splashVisible, setSplashVisible] = useState<boolean>(true);
+  const [splashStatus, setSplashStatus] = useState<string>("Preparando Boletaria Studio 3D...");
+  const [minSplashElapsed, setMinSplashElapsed] = useState<boolean>(false);
+  const [initialSyncDone, setInitialSyncDone] = useState<boolean>(false);
+  const initialBootRef = useRef<boolean>(false);
 
   const api = useMemo(() => new BoletariaApi(serverUrl), [serverUrl]);
 
@@ -63,15 +86,52 @@ function BoletariaMobileApp() {
     await Promise.all([syncAccount(), syncFindings()]);
   }, [syncAccount, syncFindings]);
 
+  // Minimum display window so the spinning 3D voxel splash animates smoothly on launch
   useEffect(() => {
-    loadSavedServerUrl().then((saved) => {
-      setServerUrl(saved);
-    });
+    const minTimer = setTimeout(() => {
+      setMinSplashElapsed(true);
+    }, 1550);
+    // Safety cap in case LAN server is offline/slow
+    const maxTimer = setTimeout(() => {
+      setSplashVisible(false);
+    }, 3400);
+    return () => {
+      clearTimeout(minTimer);
+      clearTimeout(maxTimer);
+    };
   }, []);
 
   useEffect(() => {
-    syncAll();
+    let cancelled = false;
+    loadSavedServerUrl().then((saved) => {
+      if (cancelled) return;
+      setServerUrl(saved);
+      setSplashStatus("Sincronizando microclima y zonas...");
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    syncAll().finally(() => {
+      if (!active) return;
+      if (!initialBootRef.current) {
+        initialBootRef.current = true;
+        setInitialSyncDone(true);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [syncAll]);
+
+  useEffect(() => {
+    if (minSplashElapsed && initialSyncDone) {
+      setSplashVisible(false);
+    }
+  }, [minSplashElapsed, initialSyncDone]);
 
   const handleSaveServerUrl = async (url: string) => {
     const clean = await saveServerUrl(url);
@@ -107,12 +167,89 @@ function BoletariaMobileApp() {
     });
   };
 
+  const handleAskCotoInRecolector = useCallback((prompt: string) => {
+    setPendingPrompt({ id: Date.now(), text: prompt });
+    setTab("recolector");
+  }, []);
+
+  const handleJumpToPointFromRecolector = useCallback(
+    (lon: number, lat: number, zoneId?: string) => {
+      if (zoneId) {
+        setActiveZoneId(zoneId);
+      }
+      setTab("map");
+      setFocusRequest({
+        id: Date.now(),
+        lon,
+        lat,
+        zoneId,
+        zoom: 13.4,
+        inspect: true,
+      });
+    },
+    []
+  );
+
+  const handleOpenDayOnMap = useCallback(
+    (params: {
+      date: string;
+      zoneId: string;
+      species: SpeciesId;
+      lon?: number;
+      lat?: number;
+    }) => {
+      setDate(params.date);
+      setSpecies(params.species);
+      setActiveZoneId(params.zoneId);
+
+      // Enforce the strict +10d Tiempo Real window rule
+      if (isLiveTenDayWindow(params.date, true)) {
+        setLive(true);
+        setScenario("climatology");
+      } else {
+        setLive(false);
+        setScenario("climatology");
+      }
+
+      if (typeof params.lon === "number" && typeof params.lat === "number") {
+        setFocusRequest({
+          id: Date.now(),
+          lon: params.lon,
+          lat: params.lat,
+          zoneId: params.zoneId,
+          zoom: 12.6,
+          inspect: true,
+        });
+      }
+      setTab("map");
+    },
+    []
+  );
+
   const customZones = account?.custom_zones || [];
+  const permits = account?.permits || [];
   const favoriteZoneId = account?.user?.favorite_zone || "guadarrama_lozoya";
+  const favoriteSpecies = (account?.user?.favorite_species as SpeciesId) || species;
+
+  const activeZoneLabel = useMemo(() => {
+    const custom = customZones.find((z) => z.id === activeZoneId);
+    if (custom) return custom.name;
+    const base = BASE_ZONES.find((z) => z.id === activeZoneId);
+    return base ? base.shortName : "Sierra de Madrid";
+  }, [activeZoneId, customZones]);
 
   return (
-    <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
-      <StatusBar style="light" />
+    <View style={styles.root}>
+      <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
+        <StatusBar style="light" />
+
+      {/* Compact editorial brand header on non-map tabs */}
+      {tab !== "map" ? (
+        <View style={styles.brandHeader}>
+          <BoletariaWordmark size={19} light showMark />
+          <StatusPulseBadge connected={connected} />
+        </View>
+      ) : null}
 
       <View style={styles.body}>
         {/* Keep MapScreen mounted so 3D WebGL terrain stays instant when switching tabs */}
@@ -123,6 +260,7 @@ function BoletariaMobileApp() {
             species={species}
             onChangeSpecies={setSpecies}
             date={date}
+            onChangeDate={setDate}
             scenario={scenario}
             live={live}
             onChangeScenario={(sc, isLive) => {
@@ -133,12 +271,42 @@ function BoletariaMobileApp() {
             onChangeZoneId={setActiveZoneId}
             customZones={customZones}
             signedIn={Boolean(account?.user?.signed_in)}
+            connected={connected}
             onAccountUpdated={syncAccount}
             onFindingsUpdated={syncFindings}
             focusRequest={focusRequest}
             openCreatorTrigger={openCreatorTrigger}
+            onAskCotoInRecolector={handleAskCotoInRecolector}
           />
         </View>
+
+        {tab === "recolector" ? (
+          <RecolectorScreen
+            apiBaseUrl={serverUrl}
+            userName={account?.user?.name}
+            activeZoneId={activeZoneId}
+            activeZoneLabel={activeZoneLabel}
+            species={species}
+            date={date}
+            scenario={scenario}
+            live={live}
+            pendingPrompt={pendingPrompt}
+            onJumpToPoint={handleJumpToPointFromRecolector}
+            onAccountUpdated={syncAccount}
+          />
+        ) : null}
+
+        {tab === "calendar" ? (
+          <CalendarPermitsScreen
+            apiBaseUrl={serverUrl}
+            customZones={customZones}
+            favoriteZoneId={favoriteZoneId}
+            favoriteSpecies={favoriteSpecies}
+            permits={permits}
+            onRefreshAccount={syncAccount}
+            onOpenDayOnMap={handleOpenDayOnMap}
+          />
+        ) : null}
 
         {tab === "zones" ? (
           <ZonesScreen
@@ -154,26 +322,72 @@ function BoletariaMobileApp() {
           />
         ) : null}
 
-        {tab === "findings" ? (
-          <FindingsScreen
-            api={api}
-            species={species}
-            findings={findings}
-            privateModel={account?.private_model || null}
-            onRefreshAll={syncAll}
-            onOpenFindingOnMap={handleOpenFindingOnMap}
-          />
-        ) : null}
+        {tab === "account" ? (
+          <View style={styles.accountWrap}>
+            <View style={styles.subTabBar}>
+              <TouchableOpacity
+                style={[styles.subTabBtn, accountSubTab === "findings" && styles.subTabBtnActive]}
+                onPress={() => setAccountSubTab("findings")}
+                activeOpacity={0.8}
+              >
+                <Ionicons
+                  name="bookmark-outline"
+                  size={15}
+                  color={accountSubTab === "findings" ? THEME.text : THEME.muted}
+                />
+                <Text
+                  style={[
+                    styles.subTabLabel,
+                    accountSubTab === "findings" && styles.subTabLabelActive,
+                  ]}
+                >
+                  Setales privados
+                </Text>
+              </TouchableOpacity>
 
-        {tab === "settings" ? (
-          <SettingsScreen
-            serverUrl={serverUrl}
-            connected={connected}
-            user={account?.user || null}
-            onSaveServerUrl={handleSaveServerUrl}
-            onTestAndSync={syncAll}
-            onDemoLogin={handleDemoLogin}
-          />
+              <TouchableOpacity
+                style={[styles.subTabBtn, accountSubTab === "settings" && styles.subTabBtnActive]}
+                onPress={() => setAccountSubTab("settings")}
+                activeOpacity={0.8}
+              >
+                <Ionicons
+                  name="wifi-outline"
+                  size={15}
+                  color={accountSubTab === "settings" ? THEME.text : THEME.muted}
+                />
+                <Text
+                  style={[
+                    styles.subTabLabel,
+                    accountSubTab === "settings" && styles.subTabLabelActive,
+                  ]}
+                >
+                  Conexión y cuenta
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.accountBody}>
+              {accountSubTab === "findings" ? (
+                <FindingsScreen
+                  api={api}
+                  species={species}
+                  findings={findings}
+                  privateModel={account?.private_model || null}
+                  onRefreshAll={syncAll}
+                  onOpenFindingOnMap={handleOpenFindingOnMap}
+                />
+              ) : (
+                <SettingsScreen
+                  serverUrl={serverUrl}
+                  connected={connected}
+                  user={account?.user || null}
+                  onSaveServerUrl={handleSaveServerUrl}
+                  onTestAndSync={syncAll}
+                  onDemoLogin={handleDemoLogin}
+                />
+              )}
+            </View>
+          </View>
         ) : null}
       </View>
 
@@ -182,9 +396,25 @@ function BoletariaMobileApp() {
         {(
           [
             { key: "map", label: "Mapa 3D", icon: "map-outline", activeIcon: "map" },
+            {
+              key: "recolector",
+              label: "Recolector+",
+              icon: "sparkles-outline",
+              activeIcon: "sparkles",
+            },
+            {
+              key: "calendar",
+              label: "Calendario",
+              icon: "calendar-outline",
+              activeIcon: "calendar",
+            },
             { key: "zones", label: "Mis zonas", icon: "heart-outline", activeIcon: "heart" },
-            { key: "findings", label: "Setales", icon: "bookmark-outline", activeIcon: "bookmark" },
-            { key: "settings", label: "Conexión", icon: "wifi-outline", activeIcon: "wifi" },
+            {
+              key: "account",
+              label: "Cuenta",
+              icon: "person-circle-outline",
+              activeIcon: "person-circle",
+            },
           ] as const
         ).map((item) => {
           const active = tab === item.key;
@@ -195,17 +425,29 @@ function BoletariaMobileApp() {
               onPress={() => setTab(item.key)}
               activeOpacity={0.75}
             >
-              <Ionicons
-                name={active ? item.activeIcon : item.icon}
-                size={21}
-                color={active ? THEME.accentBright : THEME.muted}
-              />
-              <Text style={[styles.tabLabel, active && styles.tabLabelActive]}>{item.label}</Text>
+              <View style={[styles.tabIconWrap, active && styles.tabIconWrapActive]}>
+                <Ionicons
+                  name={active ? item.activeIcon : item.icon}
+                  size={20}
+                  color={active ? THEME.accentBright : THEME.muted}
+                />
+              </View>
+              <Text
+                style={[styles.tabLabel, active && styles.tabLabelActive]}
+                numberOfLines={1}
+              >
+                {item.label}
+              </Text>
             </TouchableOpacity>
           );
         })}
       </View>
-    </SafeAreaView>
+
+      </SafeAreaView>
+
+      {/* Full-screen edge-to-edge spinning 3D Voxel Splash Overlay */}
+      <VoxelSplash visible={splashVisible} statusText={splashStatus} />
+    </View>
   );
 }
 
@@ -218,19 +460,76 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: THEME.bg },
   safe: { flex: 1, backgroundColor: THEME.bg },
+  brandHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    backgroundColor: THEME.panel,
+    borderBottomWidth: 1,
+    borderBottomColor: THEME.border,
+  },
   body: { flex: 1 },
   screenSlot: { flex: 1 },
   hidden: { display: "none" },
+  accountWrap: { flex: 1, backgroundColor: THEME.bg },
+  subTabBar: {
+    flexDirection: "row",
+    gap: 8,
+    paddingHorizontal: 14,
+    paddingTop: 10,
+    paddingBottom: 8,
+    backgroundColor: THEME.bg,
+    borderBottomWidth: 1,
+    borderBottomColor: THEME.border,
+  },
+  subTabBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: THEME.radius.md,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.border,
+  },
+  subTabBtnActive: {
+    backgroundColor: THEME.accent,
+    borderColor: THEME.accentBright,
+  },
+  subTabLabel: {
+    color: THEME.muted,
+    fontSize: 13,
+    fontWeight: "600",
+  },
+  subTabLabelActive: {
+    color: THEME.text,
+    fontWeight: "700",
+  },
+  accountBody: { flex: 1 },
   tabBar: {
     flexDirection: "row",
     backgroundColor: THEME.panel,
     borderTopWidth: 1,
     borderTopColor: THEME.border,
-    paddingTop: 8,
+    paddingTop: 6,
     paddingBottom: 6,
+    paddingHorizontal: 4,
   },
   tabBtn: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3 },
-  tabLabel: { color: THEME.muted, fontSize: 11, fontWeight: "600" },
-  tabLabelActive: { color: THEME.accentBright },
+  tabIconWrap: {
+    paddingHorizontal: 12,
+    paddingVertical: 3,
+    borderRadius: THEME.radius.pill,
+  },
+  tabIconWrapActive: {
+    backgroundColor: "rgba(59, 91, 70, 0.34)",
+  },
+  tabLabel: { color: THEME.muted, fontSize: 10.5, fontWeight: "600" },
+  tabLabelActive: { color: THEME.accentBright, fontWeight: "700" },
 });
