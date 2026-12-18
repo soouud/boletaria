@@ -896,6 +896,8 @@ class AccountStore:
         radius_km: float = 1.5,
         base_zone_id: Optional[str] = None,
         set_favorite: bool = False,
+        shape: Optional[str] = None,
+        polygon: Optional[List[List[float]]] = None,
     ) -> Dict[str, Any]:
         clean_name = str(name or "").strip()[:80]
         if not clean_name:
@@ -911,6 +913,25 @@ class AccountStore:
         if not (0.05 <= f_rad <= 12.0):
             raise ValueError("El radio debe estar entre 50 m y 12 km.")
 
+        clean_polygon: Optional[List[List[float]]] = None
+        if isinstance(polygon, list) and len(polygon) >= 3:
+            pts: List[List[float]] = []
+            for pt in polygon[:80]:
+                if isinstance(pt, (list, tuple)) and len(pt) >= 2:
+                    try:
+                        plon = round(float(pt[0]), 5)
+                        plat = round(float(pt[1]), 5)
+                        if -180.0 <= plon <= 180.0 and -90.0 <= plat <= 90.0:
+                            pts.append([plon, plat])
+                    except (TypeError, ValueError):
+                        continue
+            if len(pts) >= 3:
+                if pts[0] != pts[-1]:
+                    pts.append(list(pts[0]))
+                clean_polygon = pts
+
+        clean_shape = "polygon" if (clean_polygon and shape != "circle") else "circle"
+
         clean_base = str(base_zone_id or VALID_ZONES[0]).strip()
         if clean_base not in VALID_ZONES:
             clean_base = VALID_ZONES[0]
@@ -922,15 +943,18 @@ class AccountStore:
         while zone_id in existing_ids:
             zone_id = f"cz-{uuid4().hex[:8]}"
 
-        rec = {
+        rec: Dict[str, Any] = {
             "id": zone_id,
             "name": clean_name,
             "base_zone_id": clean_base,
             "center_lon": round(f_lon, 5),
             "center_lat": round(f_lat, 5),
             "radius_km": round(f_rad, 3),
+            "shape": clean_shape,
             "created_at": _utc_now_iso(),
         }
+        if clean_shape == "polygon" and clean_polygon:
+            rec["polygon"] = clean_polygon
         data["custom_zones"] = ([rec] + existing)[:25]
         if set_favorite:
             data["favorite_zone"] = zone_id

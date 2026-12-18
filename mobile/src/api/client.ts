@@ -9,6 +9,10 @@ import {
   SpeciesId,
   SummaryResponse,
 } from "../types";
+import {
+  getCachedOfflineForecast,
+  getCachedOfflineImproving,
+} from "../utils/offlinePacks";
 
 const SERVER_URL_KEY = "boletaria_mobile_server_url_v1";
 const CACHE_ACCOUNT_KEY = "boletaria_mobile_cache_account_v1";
@@ -175,6 +179,8 @@ export class BoletariaApi {
     center_lat: number;
     radius_km: number;
     set_favorite: boolean;
+    shape?: "circle" | "polygon";
+    polygon?: Array<[number, number]>;
   }): Promise<AccountPayload & { custom_zone: CustomZone }> {
     const data = await fetchJson<AccountPayload & { custom_zone: CustomZone }>(
       this.baseUrl,
@@ -301,7 +307,13 @@ export class BoletariaApi {
       qs.set("lon", params.lon.toFixed(5));
       qs.set("lat", params.lat.toFixed(5));
     }
-    return fetchJson<ForecastResponse>(this.baseUrl, `/api/forecast?${qs.toString()}`);
+    try {
+      return await fetchJson<ForecastResponse>(this.baseUrl, `/api/forecast?${qs.toString()}`);
+    } catch (err) {
+      const cached = await getCachedOfflineForecast(params.zone, params.species);
+      if (cached) return cached;
+      throw err;
+    }
   }
 
   async getImprovingSectors(params: {
@@ -321,9 +333,15 @@ export class BoletariaApi {
       days: "10",
       top_n: String(params.topN ?? 5),
     });
-    return fetchJson<ImprovingSectorsResponse>(
-      this.baseUrl,
-      `/api/improving_sectors?${qs.toString()}`
-    );
+    try {
+      return await fetchJson<ImprovingSectorsResponse>(
+        this.baseUrl,
+        `/api/improving_sectors?${qs.toString()}`
+      );
+    } catch (err) {
+      const cached = await getCachedOfflineImproving(params.zone, params.species);
+      if (cached) return cached;
+      throw err;
+    }
   }
 }

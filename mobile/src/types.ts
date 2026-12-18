@@ -25,7 +25,52 @@ export interface CustomZone {
   center_lat: number;
   radius_km: number;
   base_zone_id: BaseZoneId;
+  shape?: "circle" | "polygon";
+  polygon?: Array<[number, number]>;
   created_at?: string;
+}
+
+export type PlanTierId = "free" | "pro" | "pro_plus" | "professional";
+
+export interface PlanTierInfo {
+  tier: PlanTierId;
+  shortLabel: string;
+  canUseRecolector: boolean;
+  canDownloadOffline: boolean;
+}
+
+export function getPlanTier(planName?: string | null): PlanTierInfo {
+  const raw = String(planName || "").trim().toLowerCase();
+  if (!raw || raw.includes("explorer") || raw === "free" || raw.includes("gratis") || raw.includes("básico")) {
+    return {
+      tier: "free",
+      shortLabel: "Free",
+      canUseRecolector: false,
+      canDownloadOffline: false,
+    };
+  }
+  if (raw.includes("profesional") || raw.includes("guía") || raw.includes("guia")) {
+    return {
+      tier: "professional",
+      shortLabel: "Profesional",
+      canUseRecolector: true,
+      canDownloadOffline: true,
+    };
+  }
+  if (raw.includes("pro+") || raw.includes("avanzado")) {
+    return {
+      tier: "pro_plus",
+      shortLabel: "Pro+",
+      canUseRecolector: true,
+      canDownloadOffline: true,
+    };
+  }
+  return {
+    tier: "pro",
+    shortLabel: "Pro",
+    canUseRecolector: true,
+    canDownloadOffline: true,
+  };
 }
 
 export interface PermitRecord {

@@ -118,8 +118,8 @@ export function FindingsScreen({
         </View>
         <Text style={styles.title}>Setales privados</Text>
         <Text style={styles.subtitle}>
-          Capa privada aislada en tu cuenta (radio {privateModel?.radius_m ?? 180} m ·{" "}
-          {privateModel?.active_niche_days ?? 12} días de memoria climática).
+          Capa privada aislada en tu cuenta. Cada hallazgo recalibra automáticamente tu mapa
+          personal.
         </Text>
       </View>
 
@@ -131,10 +131,6 @@ export function FindingsScreen({
         <View style={styles.kpiCard}>
           <Text style={styles.kpiVal}>{privateModel?.found_count ?? 0}</Text>
           <Text style={styles.kpiLbl}>Con hallazgo</Text>
-        </View>
-        <View style={styles.kpiCard}>
-          <Text style={styles.kpiVal}>{privateModel?.radius_m ?? 180} m</Text>
-          <Text style={styles.kpiLbl}>Radio local</Text>
         </View>
       </View>
 

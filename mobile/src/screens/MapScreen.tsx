@@ -436,6 +436,7 @@ export function MapScreen({
 
   // Studio map display state
   const [is3D, setIs3D] = useState<boolean>(true);
+  const [mapBearing, setMapBearing] = useState<number>(-18);
   const [viewModeMenuOpen, setViewModeMenuOpen] = useState<boolean>(false);
   const [layer, setLayer] = useState<OverlayLayerId>("suitability");
   const [basemap, setBasemap] = useState<BasemapId>("pnoa_clean");
@@ -474,6 +475,8 @@ export function MapScreen({
   const drawnPointsRef = useRef<Array<{ x: number; y: number }>>([]);
   const [pickMode, setPickMode] = useState<boolean>(false);
   const [creatorCenter, setCreatorCenter] = useState<{ lon: number; lat: number } | null>(null);
+  const [creatorShape, setCreatorShape] = useState<"circle" | "polygon">("circle");
+  const [creatorPolygon, setCreatorPolygon] = useState<Array<[number, number]>>([]);
   const [creatorName, setCreatorName] = useState<string>("");
   const [creatorRadius, setCreatorRadius] = useState<number>(1.5);
   const [creatorSetFav, setCreatorSetFav] = useState<boolean>(true);
@@ -596,8 +599,14 @@ export function MapScreen({
 
   const previewCircle = useMemo(() => {
     if (!creatorOpen || !creatorCenter) return null;
-    return { lon: creatorCenter.lon, lat: creatorCenter.lat, radiusKm: creatorRadius };
-  }, [creatorOpen, creatorCenter, creatorRadius]);
+    return {
+      lon: creatorCenter.lon,
+      lat: creatorCenter.lat,
+      radiusKm: creatorRadius,
+      shape: creatorShape,
+      polygon: creatorShape === "polygon" ? creatorPolygon : undefined,
+    };
+  }, [creatorOpen, creatorCenter, creatorRadius, creatorShape, creatorPolygon]);
 
   const hasCustomFilterActive =
     layer !== "suitability" ||
@@ -874,6 +883,8 @@ export function MapScreen({
     drawnPointsRef.current = [];
     setPickMode(false);
     setCreatorCenter(null);
+    setCreatorShape("circle");
+    setCreatorPolygon([]);
     setCreatorName("");
     setCreatorRadius(1.5);
     setCreatorSetFav(true);
@@ -887,6 +898,8 @@ export function MapScreen({
     drawnPointsRef.current = [];
     setPickMode(false);
     setCreatorCenter(null);
+    setCreatorPolygon([]);
+    setCreatorShape("circle");
   }, []);
 
   // When switching away from Studio to another tab, dismiss keyboard & transient overlays
@@ -912,10 +925,22 @@ export function MapScreen({
   }, [isActive, closeCreator]);
 
   const handleDrawnCircleFitted = useCallback(
-    (circle: { lon: number; lat: number; radiusKm: number }) => {
+    (fitted: {
+      lon: number;
+      lat: number;
+      radiusKm: number;
+      suggestedShape: "circle" | "polygon";
+      polygon: Array<[number, number]>;
+    }) => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      setCreatorCenter({ lon: circle.lon, lat: circle.lat });
-      setCreatorRadius(circle.radiusKm);
+      setCreatorCenter({ lon: fitted.lon, lat: fitted.lat });
+      setCreatorRadius(fitted.radiusKm);
+      setCreatorPolygon(fitted.polygon || []);
+      setCreatorShape(
+        fitted.suggestedShape === "polygon" && (fitted.polygon?.length || 0) >= 4
+          ? "polygon"
+          : "circle"
+      );
       setDrawnPoints([]);
       drawnPointsRef.current = [];
       setDrawStep("confirm");
@@ -1011,6 +1036,8 @@ export function MapScreen({
         center_lat: creatorCenter.lat,
         radius_km: creatorRadius,
         set_favorite: creatorSetFav,
+        shape: creatorShape,
+        polygon: creatorShape === "polygon" && creatorPolygon.length >= 4 ? creatorPolygon : undefined,
       });
       await onAccountUpdated();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
@@ -1482,6 +1509,7 @@ export function MapScreen({
         }}
         onPickCenter={handlePickCenter}
         onDrawnCircleFitted={handleDrawnCircleFitted}
+        onBearingChange={setMapBearing}
       />
 
       {/* Finger-drawing transparent touch canvas (only active while sketching a new zone) */}
@@ -1597,13 +1625,38 @@ export function MapScreen({
         </View>
       ) : null}
 
+      {/* Floating Compass (top-left, rotates live with map bearing; tap to align North) */}
+      {!creatorOpen ? (
+        <TouchableOpacity
+          style={[styles.compassBtn, layer !== "suitability" && { top: 102 }]}
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            mapRef.current?.resetNorth();
+          }}
+          activeOpacity={0.82}
+          accessibilityLabel="Orientar mapa al Norte"
+        >
+          <View style={{ transform: [{ rotate: `${-mapBearing}deg` }] }}>
+            <Svg width={26} height={26} viewBox="0 0 26 26">
+              {/* North red pointer */}
+              <Polygon points="13,2 16.2,13 13,11.2 9.8,13" fill="#EF4444" />
+              {/* South light pointer */}
+              <Polygon points="13,24 16.2,13 13,14.8 9.8,13" fill="rgba(244, 241, 232, 0.72)" />
+              <Circle cx={13} cy={13} r={2} fill="#FAF9F5" />
+            </Svg>
+          </View>
+          <Text style={styles.compassNorthTag}>N</Text>
+        </TouchableOpacity>
+      ) : null}
+
       {/* Finger-Draw Favorite Zone Flow: Step 1 (Draw) -> Step 2 (Confirm) -> Step 3 (Name) */}
       {creatorOpen && drawStep === "drawing" ? (
         <View style={styles.drawBanner}>
           <View style={{ flex: 1 }}>
             <Text style={styles.drawBannerTitle}>Dibuja tu zona con el dedo</Text>
             <Text style={styles.drawBannerSub}>
-              Traza un círculo aproximado sobre el mapa; ajustaremos el contorno automáticamente.
+              Traza un círculo o cualquier forma libre sobre el mapa; cerraremos el contorno
+              automáticamente.
             </Text>
           </View>
           <TouchableOpacity style={styles.drawCancelBtn} onPress={closeCreator} activeOpacity={0.8}>
@@ -1616,36 +1669,85 @@ export function MapScreen({
         <View style={styles.drawBottomSheet}>
           <View style={styles.rowBetween}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.creatorTitle}>Zona estimada en el mapa</Text>
+              <Text style={styles.creatorTitle}>
+                {creatorShape === "polygon" ? "Forma libre estimada" : "Zona circular estimada"}
+              </Text>
               <Text style={styles.drawBannerSub}>
-                Radio aprox. {formatZoneRadius(creatorRadius)} · Comprueba el perímetro rosa
+                {creatorShape === "polygon"
+                  ? "Contorno adaptado a tu trazo · Puedes cambiar a círculo si prefieres"
+                  : `Radio aprox. ${formatZoneRadius(creatorRadius)} · Comprueba el perímetro rosa`}
               </Text>
             </View>
-            <View style={styles.stepperRow}>
+            {creatorShape === "circle" ? (
+              <View style={styles.stepperRow}>
+                <TouchableOpacity
+                  style={styles.stepBtn}
+                  onPress={() =>
+                    setCreatorRadius((r) => {
+                      const step = r <= 0.5 ? 0.05 : r <= 1.0 ? 0.1 : 0.25;
+                      return Math.max(0.05, Number((r - step).toFixed(2)));
+                    })
+                  }
+                >
+                  <Ionicons name="remove" size={16} color={THEME.text} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.stepBtn}
+                  onPress={() =>
+                    setCreatorRadius((r) => {
+                      const step = r < 0.5 ? 0.05 : r < 1.0 ? 0.1 : 0.25;
+                      return Math.min(8.0, Number((r + step).toFixed(2)));
+                    })
+                  }
+                >
+                  <Ionicons name="add" size={16} color={THEME.text} />
+                </TouchableOpacity>
+              </View>
+            ) : null}
+          </View>
+
+          {creatorPolygon.length >= 4 ? (
+            <View style={styles.shapeSwitchRow}>
               <TouchableOpacity
-                style={styles.stepBtn}
-                onPress={() =>
-                  setCreatorRadius((r) => {
-                    const step = r <= 0.5 ? 0.05 : r <= 1.0 ? 0.1 : 0.25;
-                    return Math.max(0.05, Number((r - step).toFixed(2)));
-                  })
-                }
+                style={[
+                  styles.shapeModeChip,
+                  creatorShape === "polygon" && styles.shapeModeChipActive,
+                ]}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {});
+                  setCreatorShape("polygon");
+                }}
               >
-                <Ionicons name="remove" size={16} color={THEME.text} />
+                <Text
+                  style={[
+                    styles.shapeModeText,
+                    creatorShape === "polygon" && styles.shapeModeTextActive,
+                  ]}
+                >
+                  Forma dibujada
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
-                style={styles.stepBtn}
-                onPress={() =>
-                  setCreatorRadius((r) => {
-                    const step = r < 0.5 ? 0.05 : r < 1.0 ? 0.1 : 0.25;
-                    return Math.min(8.0, Number((r + step).toFixed(2)));
-                  })
-                }
+                style={[
+                  styles.shapeModeChip,
+                  creatorShape === "circle" && styles.shapeModeChipActive,
+                ]}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {});
+                  setCreatorShape("circle");
+                }}
               >
-                <Ionicons name="add" size={16} color={THEME.text} />
+                <Text
+                  style={[
+                    styles.shapeModeText,
+                    creatorShape === "circle" && styles.shapeModeTextActive,
+                  ]}
+                >
+                  Círculo ({formatZoneRadius(creatorRadius)})
+                </Text>
               </TouchableOpacity>
             </View>
-          </View>
+          ) : null}
 
           <View style={styles.drawActionRow}>
             <TouchableOpacity
@@ -4468,5 +4570,52 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     lineHeight: 16,
     textAlign: "center",
+  },
+  compassBtn: {
+    position: "absolute",
+    top: 64,
+    left: 12,
+    zIndex: 9,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: THEME.panelGlass,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  compassNorthTag: {
+    position: "absolute",
+    top: 2,
+    fontSize: 7.5,
+    fontWeight: "800",
+    color: "#FCA5A5",
+  },
+  shapeSwitchRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  shapeModeChip: {
+    flex: 1,
+    alignItems: "center",
+    paddingVertical: 7,
+    borderRadius: 9,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+  },
+  shapeModeChipActive: {
+    backgroundColor: THEME.pinkSoft,
+    borderColor: THEME.pinkBorder,
+  },
+  shapeModeText: {
+    color: THEME.textSoft,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  shapeModeTextActive: {
+    color: THEME.pinkBright,
+    fontWeight: "700",
   },
 });

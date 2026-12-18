@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Dimensions,
@@ -31,9 +31,10 @@ interface BottomSheetModalProps {
 const SCREEN_H = Dimensions.get("window").height;
 
 /**
- * Native bottom sheet modal whose shaded backdrop appears statically in place
- * while only the sheet content slides smoothly up/down.
- * Swiping down from the handle or header uses the exact same dismiss animation as tapping X.
+ * Native bottom sheet modal whose shaded backdrop stays fixed in place
+ * while only the sheet glides smoothly up/down.
+ * Swiping down animates continuously from the live finger position with zero jump,
+ * matching the exact same dismiss motion as tapping X.
  */
 export function BottomSheetModal({
   visible,
@@ -49,23 +50,15 @@ export function BottomSheetModal({
 }: BottomSheetModalProps) {
   const [mounted, setMounted] = useState(visible);
   const backdropOpacity = useRef(new Animated.Value(visible ? 1 : 0)).current;
-  const translateY = useRef(new Animated.Value(visible ? 0 : SCREEN_H * 0.6)).current;
+  const translateY = useRef(new Animated.Value(visible ? 0 : SCREEN_H * 0.65)).current;
+  const dismissingRef = useRef<boolean>(false);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
-  useEffect(() => {
-    if (visible) {
-      setMounted(true);
-      backdropOpacity.setValue(1);
-      translateY.setValue(SCREEN_H * 0.48);
-      Animated.spring(translateY, {
-        toValue: 0,
-        damping: 26,
-        stiffness: 250,
-        mass: 0.9,
-        useNativeDriver: true,
-      }).start();
-    } else if (mounted) {
+  const animateOut = useCallback(
+    (notifyParent: boolean) => {
+      if (dismissingRef.current) return;
+      dismissingRef.current = true;
       Animated.parallel([
         Animated.timing(backdropOpacity, {
           toValue: 0,
@@ -74,54 +67,93 @@ export function BottomSheetModal({
           useNativeDriver: true,
         }),
         Animated.timing(translateY, {
-          toValue: SCREEN_H * 0.62,
-          duration: 210,
-          easing: Easing.in(Easing.cubic),
+          toValue: SCREEN_H * 0.72,
+          duration: 200,
+          easing: Easing.out(Easing.cubic),
           useNativeDriver: true,
         }),
-      ]).start(({ finished }) => {
-        if (finished) setMounted(false);
+      ]).start(() => {
+        dismissingRef.current = false;
+        setMounted(false);
+        if (notifyParent) {
+          onCloseRef.current();
+        }
       });
+    },
+    [backdropOpacity, translateY]
+  );
+
+  useEffect(() => {
+    if (visible) {
+      dismissingRef.current = false;
+      setMounted(true);
+      backdropOpacity.setValue(1);
+      translateY.setValue(SCREEN_H * 0.5);
+      Animated.spring(translateY, {
+        toValue: 0,
+        damping: 26,
+        stiffness: 245,
+        mass: 0.9,
+        useNativeDriver: true,
+      }).start();
+    } else if (mounted && !dismissingRef.current) {
+      animateOut(false);
     }
-  }, [visible, mounted, backdropOpacity, translateY]);
+  }, [visible, mounted, backdropOpacity, translateY, animateOut]);
 
   const panResponder = useMemo(
     () =>
       PanResponder.create({
         onStartShouldSetPanResponder: () => false,
         onMoveShouldSetPanResponder: (_evt, g) =>
-          enableSwipeDown && g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx) * 0.8,
+          enableSwipeDown && g.dy > 5 && Math.abs(g.dy) > Math.abs(g.dx) * 0.75,
+        onMoveShouldSetPanResponderCapture: (_evt, g) =>
+          enableSwipeDown && g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx) * 0.9,
         onPanResponderMove: (_evt, g) => {
           if (g.dy > 0) {
             translateY.setValue(g.dy);
+            const nextAlpha = Math.max(0.25, 1 - g.dy / (SCREEN_H * 0.65));
+            backdropOpacity.setValue(nextAlpha);
           } else {
-            // Subtle rubber-band resistance upward
             translateY.setValue(g.dy * 0.14);
           }
         },
         onPanResponderRelease: (_evt, g) => {
-          if (g.dy > 62 || g.vy > 0.65) {
-            // Trigger parent onClose so the exact same unified dismiss animation runs
-            onCloseRef.current();
+          if (g.dy > 56 || g.vy > 0.55) {
+            animateOut(true);
           } else {
-            Animated.spring(translateY, {
-              toValue: 0,
-              damping: 24,
-              stiffness: 260,
-              useNativeDriver: true,
-            }).start();
+            Animated.parallel([
+              Animated.spring(translateY, {
+                toValue: 0,
+                damping: 25,
+                stiffness: 270,
+                useNativeDriver: true,
+              }),
+              Animated.timing(backdropOpacity, {
+                toValue: 1,
+                duration: 140,
+                useNativeDriver: true,
+              }),
+            ]).start();
           }
         },
         onPanResponderTerminate: () => {
-          Animated.spring(translateY, {
-            toValue: 0,
-            damping: 24,
-            stiffness: 260,
-            useNativeDriver: true,
-          }).start();
+          Animated.parallel([
+            Animated.spring(translateY, {
+              toValue: 0,
+              damping: 25,
+              stiffness: 270,
+              useNativeDriver: true,
+            }),
+            Animated.timing(backdropOpacity, {
+              toValue: 1,
+              duration: 140,
+              useNativeDriver: true,
+            }),
+          ]).start();
         },
       }),
-    [enableSwipeDown, translateY]
+    [enableSwipeDown, translateY, backdropOpacity, animateOut]
   );
 
   if (!mounted) return null;
@@ -135,7 +167,7 @@ export function BottomSheetModal({
           { backgroundColor: backdropColor, opacity: backdropOpacity },
         ]}
       >
-        <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => animateOut(true)} />
       </Animated.View>
 
       {/* Sliding sheet */}
@@ -166,7 +198,7 @@ export function BottomSheetModal({
       transparent
       animationType="none"
       statusBarTranslucent
-      onRequestClose={onClose}
+      onRequestClose={() => animateOut(true)}
     >
       {avoidKeyboard ? (
         <KeyboardAvoidingView

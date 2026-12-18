@@ -279,6 +279,8 @@ def create_app(
                 radius_km=float(radius_km),
                 base_zone_id=base_zone_id,
                 set_favorite=bool(payload.get("set_favorite", False)),
+                shape=payload.get("shape"),
+                polygon=payload.get("polygon"),
             )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400

@@ -17,7 +17,14 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { BoletariaApi } from "../api/client";
 import { LIGHT_THEME } from "../theme";
-import { AccountUser, AvatarCatalogItem } from "../types";
+import { AccountUser, AvatarCatalogItem, BaseZoneId, getPlanTier } from "../types";
+import {
+  deleteOfflinePack,
+  downloadOfflinePack,
+  loadOfflinePackIndex,
+  OFFLINE_PACK_SPECS,
+  OfflinePackMeta,
+} from "../utils/offlinePacks";
 
 interface Props {
   serverUrl: string;
@@ -148,6 +155,14 @@ export function SettingsScreen({
   const [savingPlanId, setSavingPlanId] = useState<string | null>(null);
   const [serverSectionOpen, setServerSectionOpen] = useState(!connected);
   const [prefs, setPrefs] = useState<DevicePrefs>(DEFAULT_PREFS);
+  const [offlinePacks, setOfflinePacks] = useState<Record<string, OfflinePackMeta>>({});
+  const [downloadingZoneId, setDownloadingZoneId] = useState<BaseZoneId | null>(null);
+  const [downloadPct, setDownloadPct] = useState<number>(0);
+  const [downloadStage, setDownloadStage] = useState<string>("");
+
+  useEffect(() => {
+    loadOfflinePackIndex().then(setOfflinePacks).catch(() => {});
+  }, []);
 
   useEffect(() => {
     setDraftUrl(serverUrl);
@@ -195,6 +210,64 @@ export function SettingsScreen({
   }, [currentAvatarUri]);
 
   const currentPlanLabel = user?.plan || "Beta · Recolector+";
+  const planTier = useMemo(() => getPlanTier(user?.plan), [user?.plan]);
+
+  const totalOfflineMb = useMemo(() => {
+    return Object.values(offlinePacks).reduce((sum, p) => sum + (p.estimatedMb || 0), 0);
+  }, [offlinePacks]);
+
+  const handleDownloadOffline = async (zoneId: BaseZoneId) => {
+    if (!planTier.canDownloadOffline) {
+      Alert.alert(
+        "Función Pro",
+        "La descarga de mapas offline con previsión +10 días está disponible desde el plan Pro Recolector."
+      );
+      return;
+    }
+    setDownloadingZoneId(zoneId);
+    setDownloadPct(5);
+    setDownloadStage("Preparando descarga offline...");
+    try {
+      const meta = await downloadOfflinePack({
+        baseUrl: serverUrl,
+        zoneId,
+        onProgress: (pct, stage) => {
+          setDownloadPct(pct);
+          setDownloadStage(stage);
+        },
+      });
+      setOfflinePacks((prev) => ({ ...prev, [zoneId]: meta }));
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    } catch (err: any) {
+      Alert.alert(
+        "No se pudo descargar",
+        err?.message || "Verifica la conexión con el servidor Boletaria para descargar el paquete."
+      );
+    } finally {
+      setDownloadingZoneId(null);
+      setDownloadPct(0);
+      setDownloadStage("");
+    }
+  };
+
+  const handleDeleteOffline = (zoneId: BaseZoneId, label: string) => {
+    Alert.alert(
+      "Eliminar descarga offline",
+      `¿Eliminar el paquete offline de ${label} del teléfono?`,
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Eliminar",
+          style: "destructive",
+          onPress: async () => {
+            const next = await deleteOfflinePack(zoneId);
+            setOfflinePacks(next);
+            Haptics.selectionAsync().catch(() => {});
+          },
+        },
+      ]
+    );
+  };
 
   const isPlanActive = (plan: PlanOption) => {
     const cur = currentPlanLabel.toLowerCase();
@@ -469,7 +542,135 @@ export function SettingsScreen({
         </View>
       </View>
 
-      {/* 3. Notificaciones y ajustes del teléfono */}
+      {/* 3. Mapas offline en campo (Pro / Pro+ / Profesional) */}
+      <View style={styles.card}>
+        <View style={styles.cardHeaderRow}>
+          <View style={styles.helperHeader}>
+            <Ionicons name="cloud-download-outline" size={17} color={LIGHT_THEME.moss} />
+            <Text style={styles.cardTitle}>Mapas offline en campo</Text>
+          </View>
+          {planTier.canDownloadOffline ? (
+            <View style={styles.planBadge}>
+              <Text style={styles.planBadgeText}>
+                {totalOfflineMb > 0 ? `${totalOfflineMb.toFixed(1)} MB guardados` : "Disponible"}
+              </Text>
+            </View>
+          ) : (
+            <View style={styles.offlineLockPill}>
+              <Ionicons name="lock-closed-outline" size={11} color={LIGHT_THEME.chestnut} />
+              <Text style={styles.offlineLockText}>Desde Pro</Text>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.offlineScopeBox}>
+          <Text style={styles.offlineScopeTitle}>Qué incluye cada descarga offline:</Text>
+          <Text style={styles.offlineScopeItem}>
+            • Predicciones completas del día descargado + 10 días con meteorología actualizada (las 4
+            especies de Boletus), perímetros de cotos, zonas activas y Top 5 sectores.
+          </Text>
+          <Text style={styles.offlineScopeNote}>
+            Se omite la serie climatológica posterior al día +10 para mantener un tamaño ligero.
+            Recolector+ y Boletáculo Vision operan en la nube y requieren conexión de datos.
+          </Text>
+        </View>
+
+        {!planTier.canDownloadOffline ? (
+          <View style={styles.offlineUpgradeBox}>
+            <Text style={styles.offlineUpgradeText}>
+              Tu plan actual es Free (Explorer). Activa Pro Recolector arriba para descargar
+              comarcas completas en tu teléfono y consultarlas sin cobertura.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.offlineList}>
+            {OFFLINE_PACK_SPECS.map((spec) => {
+              const saved = offlinePacks[spec.zoneId];
+              const isBusy = downloadingZoneId === spec.zoneId;
+              return (
+                <View key={spec.zoneId} style={styles.offlineRow}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <View style={styles.offlineRowTop}>
+                      <Text style={styles.offlineZoneName} numberOfLines={1}>
+                        {spec.shortName}
+                      </Text>
+                      <Text style={styles.offlineSizeText}>
+                        ~{spec.estimatedMb.toFixed(1).replace(".", ",")} MB
+                      </Text>
+                    </View>
+
+                    {isBusy ? (
+                      <View style={styles.offlineProgWrap}>
+                        <View style={styles.offlineProgTrack}>
+                          <View
+                            style={[styles.offlineProgFill, { width: `${downloadPct}%` }]}
+                          />
+                        </View>
+                        <Text style={styles.offlineProgLabel} numberOfLines={1}>
+                          {downloadStage} ({downloadPct}%)
+                        </Text>
+                      </View>
+                    ) : saved ? (
+                      <Text style={styles.offlineSavedMeta}>
+                        Descargado ({saved.baseDate.slice(8, 10)}/{saved.baseDate.slice(5, 7)}) ·
+                        Cobertura +10d hasta {saved.validUntilDate.slice(8, 10)}/
+                        {saved.validUntilDate.slice(5, 7)}
+                      </Text>
+                    ) : (
+                      <Text style={styles.offlineSubMeta}>{spec.areaLabel}</Text>
+                    )}
+                  </View>
+
+                  <View style={styles.offlineActions}>
+                    <TouchableOpacity
+                      style={[
+                        styles.offlineDlBtn,
+                        saved && styles.offlineDlBtnSaved,
+                        Boolean(downloadingZoneId) && { opacity: 0.55 },
+                      ]}
+                      onPress={() => handleDownloadOffline(spec.zoneId)}
+                      disabled={Boolean(downloadingZoneId)}
+                      activeOpacity={0.82}
+                    >
+                      {isBusy ? (
+                        <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
+                      ) : (
+                        <>
+                          <Ionicons
+                            name={saved ? "refresh-outline" : "download-outline"}
+                            size={14}
+                            color={saved ? LIGHT_THEME.mossDark : LIGHT_THEME.onAccent}
+                          />
+                          <Text
+                            style={[
+                              styles.offlineDlText,
+                              saved && { color: LIGHT_THEME.mossDark },
+                            ]}
+                          >
+                            {saved ? "Actualizar" : "Descargar"}
+                          </Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+
+                    {saved && !isBusy ? (
+                      <TouchableOpacity
+                        style={styles.offlineDelBtn}
+                        onPress={() => handleDeleteOffline(spec.zoneId, spec.shortName)}
+                        disabled={Boolean(downloadingZoneId)}
+                      >
+                        <Ionicons name="trash-outline" size={14} color={LIGHT_THEME.danger} />
+                      </TouchableOpacity>
+                    ) : null}
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
+      </View>
+
+      {/* 4. Notificaciones y ajustes del teléfono */}
       <View style={styles.card}>
         <View style={styles.helperHeader}>
           <Ionicons name="notifications-outline" size={17} color={LIGHT_THEME.moss} />
@@ -1024,5 +1225,147 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
     lineHeight: 16,
+  },
+  offlineLockPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 999,
+    backgroundColor: LIGHT_THEME.chestnutSoft,
+    borderWidth: 1,
+    borderColor: "rgba(139, 90, 51, 0.28)",
+  },
+  offlineLockText: {
+    color: LIGHT_THEME.chestnut,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  offlineScopeBox: {
+    backgroundColor: LIGHT_THEME.panelHeader,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 12,
+    padding: 11,
+    gap: 5,
+  },
+  offlineScopeTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 12.5,
+    fontWeight: "700",
+  },
+  offlineScopeItem: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  offlineScopeNote: {
+    color: LIGHT_THEME.muted,
+    fontSize: 11.5,
+    lineHeight: 16,
+  },
+  offlineUpgradeBox: {
+    backgroundColor: LIGHT_THEME.panelSoft,
+    borderRadius: 11,
+    padding: 11,
+  },
+  offlineUpgradeText: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 12.5,
+    lineHeight: 18,
+  },
+  offlineList: {
+    gap: 9,
+  },
+  offlineRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: LIGHT_THEME.panelHeader,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 12,
+    padding: 11,
+  },
+  offlineRowTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 6,
+  },
+  offlineZoneName: {
+    color: LIGHT_THEME.text,
+    fontSize: 13.5,
+    fontWeight: "700",
+    flex: 1,
+  },
+  offlineSizeText: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 11.5,
+    fontWeight: "700",
+  },
+  offlineSubMeta: {
+    color: LIGHT_THEME.muted,
+    fontSize: 11.5,
+  },
+  offlineSavedMeta: {
+    color: LIGHT_THEME.moss,
+    fontSize: 11.5,
+    fontWeight: "600",
+  },
+  offlineProgWrap: {
+    marginTop: 4,
+    gap: 4,
+  },
+  offlineProgTrack: {
+    height: 5,
+    borderRadius: 999,
+    backgroundColor: LIGHT_THEME.panelSoft,
+    overflow: "hidden",
+  },
+  offlineProgFill: {
+    height: "100%",
+    borderRadius: 999,
+    backgroundColor: LIGHT_THEME.moss,
+  },
+  offlineProgLabel: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  offlineActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  offlineDlBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: LIGHT_THEME.moss,
+    borderRadius: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  offlineDlBtnSaved: {
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.accentBorder,
+  },
+  offlineDlText: {
+    color: LIGHT_THEME.onAccent,
+    fontSize: 11.5,
+    fontWeight: "700",
+  },
+  offlineDelBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 8,
+    backgroundColor: LIGHT_THEME.dangerSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.dangerBorder,
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

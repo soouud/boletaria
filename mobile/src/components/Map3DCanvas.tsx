@@ -21,6 +21,7 @@ export interface Map3DCanvasHandle {
   focusPointWithPadding: (lon: number, lat: number, bottomPx: number, zoom?: number) => void;
   setMapPadding: (bottomPx: number) => void;
   projectDrawnPoints: (points: Array<{ x: number; y: number }>) => void;
+  resetNorth: () => void;
   set3D: (enabled: boolean) => void;
   setGpsPosition: (lon: number, lat: number) => void;
   setSelectedMarker: (lon: number | null, lat: number | null, inBounds?: boolean) => void;
@@ -41,11 +42,24 @@ interface Props {
   improvingSectors: ImprovingSector[];
   is3D: boolean;
   activeCustomZone: CustomZone | null;
-  previewCircle: { lon: number; lat: number; radiusKm: number } | null;
+  previewCircle: {
+    lon: number;
+    lat: number;
+    radiusKm: number;
+    shape?: "circle" | "polygon";
+    polygon?: Array<[number, number]>;
+  } | null;
   pickMode: boolean;
   onMapTap: (lon: number, lat: number) => void;
   onPickCenter: (lon: number, lat: number) => void;
-  onDrawnCircleFitted?: (circle: { lon: number; lat: number; radiusKm: number }) => void;
+  onDrawnCircleFitted?: (shape: {
+    lon: number;
+    lat: number;
+    radiusKm: number;
+    suggestedShape: "circle" | "polygon";
+    polygon: Array<[number, number]>;
+  }) => void;
+  onBearingChange?: (bearing: number) => void;
   onMapReady?: () => void;
 }
 
@@ -549,7 +563,22 @@ function buildMapHtml(apiBaseUrl: string): string {
         loadFindings();
         applyBasemap(state.basemap);
         applyCotosVisibility(state.showCotos);
+        postRN({ type: "bearingChange", bearing: map.getBearing() || 0 });
         postRN({ type: "ready" });
+      });
+
+      let lastSentBearing = -999;
+      map.on("rotate", () => {
+        const b = map.getBearing() || 0;
+        if (Math.abs(b - lastSentBearing) >= 1.5) {
+          lastSentBearing = b;
+          postRN({ type: "bearingChange", bearing: b });
+        }
+      });
+      map.on("rotateend", () => {
+        const b = map.getBearing() || 0;
+        lastSentBearing = b;
+        postRN({ type: "bearingChange", bearing: b });
       });
 
       map.on("click", (e) => {
@@ -655,13 +684,40 @@ function buildMapHtml(apiBaseUrl: string): string {
             // Blend mean radial distance & bounding box radius so unclosed/slightly oval strokes fit naturally
             const estR = 0.55 * boxR + 0.45 * meanR;
             const clampedR = Math.max(0.05, Math.min(8.0, Math.round(estR * 100) / 100));
+
+            // Detect whether the drawn stroke is roughly circular or a custom freeform polygon
+            let varSum = 0;
+            for (let i = 0; i < geo.length; i++) {
+              const dx = (geo[i].lon - midLon) * kmPerDegLon;
+              const dy = (geo[i].lat - midLat) * kmPerDegLat;
+              const d = Math.hypot(dx, dy);
+              varSum += (d - meanR) * (d - meanR);
+            }
+            const stdR = Math.sqrt(varSum / geo.length);
+            const cv = meanR > 1e-4 ? stdR / meanR : 0;
+            const aspect = Math.max(spanX, spanY) > 1e-4 ? Math.min(spanX, spanY) / Math.max(spanX, spanY) : 1;
+            const suggestedShape = aspect >= 0.72 && cv <= 0.22 ? "circle" : "polygon";
+
+            const polyRing = geo.map((g) => [Number(g.lon.toFixed(5)), Number(g.lat.toFixed(5))]);
+            if (polyRing.length >= 3) {
+              const first = polyRing[0];
+              const last = polyRing[polyRing.length - 1];
+              if (first[0] !== last[0] || first[1] !== last[1]) {
+                polyRing.push([first[0], first[1]]);
+              }
+            }
+
             postRN({
               type: "drawnCircleFitted",
               lon: midLon,
               lat: midLat,
               radiusKm: clampedR,
+              suggestedShape,
+              polygon: polyRing,
             });
           }
+        } else if (msg.type === "resetNorth") {
+          map.easeTo({ bearing: 0, duration: 480 });
         } else if (msg.type === "setActiveCustomZone") {
           const src = map.getSource("custom-zones");
           if (!src) return;
@@ -669,12 +725,16 @@ function buildMapHtml(apiBaseUrl: string): string {
             src.setData({ type: "FeatureCollection", features: [] });
           } else {
             const z = msg.zone;
+            const ring =
+              z.shape === "polygon" && Array.isArray(z.polygon) && z.polygon.length >= 4
+                ? z.polygon
+                : buildGeodesicCircleRing(z.center_lon, z.center_lat, z.radius_km, 72);
             src.setData({
               type: "FeatureCollection",
               features: [{
                 type: "Feature",
                 properties: { id: z.id, name: z.name },
-                geometry: { type: "Polygon", coordinates: [buildGeodesicCircleRing(z.center_lon, z.center_lat, z.radius_km, 72)] },
+                geometry: { type: "Polygon", coordinates: [ring] },
               }],
             });
           }
@@ -685,12 +745,16 @@ function buildMapHtml(apiBaseUrl: string): string {
             src.setData({ type: "FeatureCollection", features: [] });
           } else {
             const c = msg.circle;
+            const ring =
+              c.shape === "polygon" && Array.isArray(c.polygon) && c.polygon.length >= 4
+                ? c.polygon
+                : buildGeodesicCircleRing(c.lon, c.lat, c.radiusKm, 72);
             src.setData({
               type: "FeatureCollection",
               features: [{
                 type: "Feature",
                 properties: { radius_km: c.radiusKm },
-                geometry: { type: "Polygon", coordinates: [buildGeodesicCircleRing(c.lon, c.lat, c.radiusKm, 72)] },
+                geometry: { type: "Polygon", coordinates: [ring] },
               }],
             });
           }
@@ -740,6 +804,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
       onMapTap,
       onPickCenter,
       onDrawnCircleFitted,
+      onBearingChange,
       onMapReady,
     },
     ref
@@ -792,6 +857,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
         send({ type: "focusPointWithPadding", lon, lat, bottomPx, zoom }),
       setMapPadding: (bottomPx) => send({ type: "setMapPadding", bottomPx }),
       projectDrawnPoints: (points) => send({ type: "projectDrawnPoints", points }),
+      resetNorth: () => send({ type: "resetNorth" }),
       set3D: (enabled) => send({ type: "set3D", enabled }),
       setGpsPosition: (lon, lat) => send({ type: "setGps", lon, lat }),
       setSelectedMarker: (lon, lat, inBounds) =>
@@ -876,7 +942,11 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
             lon: Number(payload.lon),
             lat: Number(payload.lat),
             radiusKm: Number(payload.radiusKm),
+            suggestedShape: payload.suggestedShape === "polygon" ? "polygon" : "circle",
+            polygon: Array.isArray(payload.polygon) ? payload.polygon : [],
           });
+        } else if (payload.type === "bearingChange") {
+          onBearingChange?.(Number(payload.bearing) || 0);
         }
       } catch {
         // Ignore malformed bridge messages

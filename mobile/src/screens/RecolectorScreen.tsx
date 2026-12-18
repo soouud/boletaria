@@ -39,8 +39,9 @@ import {
   StoredVisionImage,
 } from "../api/recolector";
 import { BottomSheetModal } from "../components/BottomSheetModal";
+import { BoletusTabIcon } from "../components/TabIcons";
 import { LIGHT_THEME } from "../theme";
-import { SpeciesId } from "../types";
+import { getPlanTier, SpeciesId } from "../types";
 
 export interface PinContext {
   lon: number;
@@ -52,6 +53,7 @@ export interface PinContext {
 export interface RecolectorScreenProps {
   apiBaseUrl: string;
   userName?: string;
+  userPlan?: string;
   activeZoneId: string;
   activeZoneLabel: string;
   species: SpeciesId;
@@ -60,6 +62,7 @@ export interface RecolectorScreenProps {
   live: boolean;
   pendingPrompt?: { id: number; text: string; pin?: PinContext } | null;
   onJumpToPoint?: (lon: number, lat: number, zoneId?: string) => void;
+  onOpenPlans?: () => void;
   onAccountUpdated?: () => Promise<void>;
 }
 
@@ -202,6 +205,7 @@ function FormattedMarkdown({ text, isUser = false }: { text: string; isUser?: bo
 export function RecolectorScreen({
   apiBaseUrl,
   userName,
+  userPlan,
   activeZoneId,
   activeZoneLabel,
   species,
@@ -210,8 +214,10 @@ export function RecolectorScreen({
   live,
   pendingPrompt,
   onJumpToPoint,
+  onOpenPlans,
   onAccountUpdated,
 }: RecolectorScreenProps) {
+  const planTier = useMemo(() => getPlanTier(userPlan), [userPlan]);
   const [viewTab, setViewTab] = useState<ViewTab>("chat");
   const [activeSessionId, setActiveSessionId] = useState<string>(() => makeMessageId("chat"));
   const [savedSessions, setSavedSessions] = useState<ChatSession[]>([]);
@@ -1159,13 +1165,6 @@ export function RecolectorScreen({
 
   const renderWelcomeBanner = () => (
     <View style={styles.welcomeWrap}>
-      <View style={styles.welcomeKicker}>
-        <View style={styles.welcomeKickerMark}>
-          <Ionicons name="sparkles" size={12} color={LIGHT_THEME.onAccent} />
-        </View>
-        <Text style={styles.welcomeKickerText}>Recolector+ · Motor Boletáculo</Text>
-      </View>
-
       <Text style={styles.welcomeGreeting}>
         {firstName ? `Hola, ${firstName}` : "Hola"}
       </Text>
@@ -1353,6 +1352,56 @@ export function RecolectorScreen({
       )}
     </ScrollView>
   );
+
+  if (!planTier.canUseRecolector) {
+    return (
+      <ScrollView
+        style={styles.root}
+        contentContainerStyle={styles.freeGateContent}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.freeGateCard}>
+          <View style={styles.freeGateIconCircle}>
+            <BoletusTabIcon size={28} color={LIGHT_THEME.moss} filled />
+          </View>
+          <View style={styles.freeGateBadge}>
+            <Text style={styles.freeGateBadgeText}>Plan actual: Free (Explorer)</Text>
+          </View>
+          <Text style={styles.freeGateTitle}>Desbloquea Recolector+ y Vision</Text>
+          <Text style={styles.freeGateSub}>
+            El asistente micológico en la nube y la identificación visual por cámara están incluidos
+            a partir del plan Pro Recolector.
+          </Text>
+
+          <View style={styles.freeGatePerks}>
+            {[
+              "50 consultas/mes sobre sectores óptimos, cotos, permisos y clima",
+              "Identificación ilimitada por cámara con Top-3 orientativo de Boletáculo Vision",
+              "Descarga de mapas offline con predicción +10 días para salidas sin cobertura",
+              "Setales privados y zonas favoritas ilimitadas en Studio 3D",
+            ].map((perk) => (
+              <View key={perk} style={styles.freeGatePerkRow}>
+                <Ionicons name="checkmark-circle" size={16} color={LIGHT_THEME.moss} />
+                <Text style={styles.freeGatePerkText}>{perk}</Text>
+              </View>
+            ))}
+          </View>
+
+          <TouchableOpacity
+            style={styles.freeGateCta}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              onOpenPlans?.();
+            }}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.freeGateCtaText}>Ver planes y activar Pro Recolector</Text>
+            <Ionicons name="arrow-forward" size={16} color={LIGHT_THEME.onAccent} />
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
+    );
+  }
 
   return (
     <KeyboardAvoidingView
@@ -2826,5 +2875,92 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: LIGHT_THEME.dangerSoft,
+  },
+  freeGateContent: {
+    padding: 18,
+    paddingTop: 26,
+    paddingBottom: 34,
+  },
+  freeGateCard: {
+    backgroundColor: LIGHT_THEME.panel,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 20,
+    padding: 22,
+    gap: 13,
+    alignItems: "center",
+  },
+  freeGateIconCircle: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.accentBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  freeGateBadge: {
+    paddingHorizontal: 11,
+    paddingVertical: 4,
+    borderRadius: 999,
+    backgroundColor: LIGHT_THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.borderStrong,
+  },
+  freeGateBadgeText: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 11.5,
+    fontWeight: "700",
+  },
+  freeGateTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 21,
+    fontWeight: "700",
+    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    textAlign: "center",
+  },
+  freeGateSub: {
+    color: LIGHT_THEME.muted,
+    fontSize: 13.5,
+    lineHeight: 20,
+    textAlign: "center",
+  },
+  freeGatePerks: {
+    alignSelf: "stretch",
+    backgroundColor: LIGHT_THEME.panelHeader,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 14,
+    padding: 14,
+    gap: 10,
+    marginTop: 4,
+  },
+  freeGatePerkRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 9,
+  },
+  freeGatePerkText: {
+    flex: 1,
+    color: LIGHT_THEME.textSoft,
+    fontSize: 13,
+    lineHeight: 18.5,
+  },
+  freeGateCta: {
+    marginTop: 6,
+    alignSelf: "stretch",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: LIGHT_THEME.moss,
+    borderRadius: 13,
+    paddingVertical: 14,
+  },
+  freeGateCtaText: {
+    color: LIGHT_THEME.onAccent,
+    fontSize: 14,
+    fontWeight: "700",
   },
 });

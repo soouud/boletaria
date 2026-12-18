@@ -138,8 +138,14 @@ export function ZonesScreen({
 
               <View style={styles.metaPillsRow}>
                 <View style={styles.metaPill}>
-                  <Ionicons name="resize-outline" size={12} color={LIGHT_THEME.textSoft} />
-                  <Text style={styles.metaPillText}>Radio {radiusText}</Text>
+                  <Ionicons
+                    name={z.shape === "polygon" ? "shapes-outline" : "resize-outline"}
+                    size={12}
+                    color={LIGHT_THEME.textSoft}
+                  />
+                  <Text style={styles.metaPillText}>
+                    {z.shape === "polygon" ? "Forma libre" : `Radio ${radiusText}`}
+                  </Text>
                 </View>
                 <View style={styles.metaPill}>
                   <Ionicons name="trail-sign-outline" size={12} color={LIGHT_THEME.textSoft} />

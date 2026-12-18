@@ -27,6 +27,7 @@ import {
   BASE_ZONES,
   CustomZone,
   FindingRecord,
+  getPlanTier,
   SpeciesId,
 } from "./src/types";
 
@@ -93,15 +94,15 @@ function BoletariaMobileApp() {
     await Promise.all([syncAccount(), syncFindings()]);
   }, [syncAccount, syncFindings]);
 
-  // Extended display window so the spinning 3D voxel completes a smooth rotation on launch
+  // Extended display window (+0.5s) so the spinning 3D voxel completes a smooth rotation on launch
   useEffect(() => {
     const minTimer = setTimeout(() => {
       setMinSplashElapsed(true);
-    }, 2650);
+    }, 3150);
     // Safety cap in case LAN server is offline/slow
     const maxTimer = setTimeout(() => {
       setSplashVisible(false);
-    }, 4600);
+    }, 5100);
     return () => {
       clearTimeout(minTimer);
       clearTimeout(maxTimer);
@@ -265,6 +266,7 @@ function BoletariaMobileApp() {
   }, [activeZoneId, customZones]);
 
   const isStudioTab = tab === "map";
+  const planTier = useMemo(() => getPlanTier(account?.user?.plan), [account?.user?.plan]);
 
   const handleUpdateProfile = useCallback(
     async (patch: { avatar_id?: string; plan?: string; name?: string }) => {
@@ -292,19 +294,34 @@ function BoletariaMobileApp() {
         {!isStudioTab ? (
           <View style={styles.brandHeader}>
             <BoletariaWordmark size={20} light={false} showMark />
-            {!connected ? (
-              <TouchableOpacity
-                style={styles.offlineBadge}
-                onPress={() => {
-                  setTab("account");
-                  setAccountSubTab("settings");
-                }}
-                activeOpacity={0.8}
+            <TouchableOpacity
+              style={[
+                styles.planHeaderPill,
+                planTier.tier === "free"
+                  ? styles.planHeaderPillFree
+                  : planTier.tier === "professional"
+                  ? styles.planHeaderPillProB2B
+                  : styles.planHeaderPillPro,
+              ]}
+              onPress={() => {
+                setTab("account");
+                setAccountSubTab("settings");
+              }}
+              activeOpacity={0.8}
+            >
+              <Text
+                style={[
+                  styles.planHeaderPillText,
+                  planTier.tier === "free"
+                    ? styles.planHeaderTextFree
+                    : planTier.tier === "professional"
+                    ? styles.planHeaderTextProB2B
+                    : styles.planHeaderTextPro,
+                ]}
               >
-                <View style={styles.offlineDot} />
-                <Text style={styles.offlineText}>Sin conexión</Text>
-              </TouchableOpacity>
-            ) : null}
+                {planTier.shortLabel}
+              </Text>
+            </TouchableOpacity>
           </View>
         ) : null}
 
@@ -342,6 +359,7 @@ function BoletariaMobileApp() {
             <RecolectorScreen
               apiBaseUrl={serverUrl}
               userName={account?.user?.name}
+              userPlan={account?.user?.plan}
               activeZoneId={activeZoneId}
               activeZoneLabel={activeZoneLabel}
               species={species}
@@ -350,6 +368,10 @@ function BoletariaMobileApp() {
               live={live}
               pendingPrompt={pendingPrompt}
               onJumpToPoint={handleJumpToPointFromRecolector}
+              onOpenPlans={() => {
+                setTab("account");
+                setAccountSubTab("settings");
+              }}
               onAccountUpdated={syncAccount}
             />
           ) : null}
@@ -560,27 +582,37 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: LIGHT_THEME.border,
   },
-  offlineBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
+  planHeaderPill: {
+    paddingHorizontal: 11,
     paddingVertical: 4,
     borderRadius: LIGHT_THEME.radius.pill,
-    backgroundColor: LIGHT_THEME.dangerSoft,
     borderWidth: 1,
-    borderColor: LIGHT_THEME.dangerBorder,
   },
-  offlineDot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-    backgroundColor: LIGHT_THEME.danger,
+  planHeaderPillFree: {
+    backgroundColor: LIGHT_THEME.panelSoft,
+    borderColor: LIGHT_THEME.borderStrong,
   },
-  offlineText: {
-    color: LIGHT_THEME.danger,
+  planHeaderPillPro: {
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderColor: LIGHT_THEME.accentBorder,
+  },
+  planHeaderPillProB2B: {
+    backgroundColor: LIGHT_THEME.chestnutSoft,
+    borderColor: "rgba(139, 90, 51, 0.32)",
+  },
+  planHeaderPillText: {
     fontSize: 11.5,
-    fontWeight: "600",
+    fontWeight: "700",
+    letterSpacing: 0.2,
+  },
+  planHeaderTextFree: {
+    color: LIGHT_THEME.textSoft,
+  },
+  planHeaderTextPro: {
+    color: LIGHT_THEME.mossDark,
+  },
+  planHeaderTextProB2B: {
+    color: LIGHT_THEME.chestnut,
   },
   body: { flex: 1 },
   screenSlot: { flex: 1 },
