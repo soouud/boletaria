@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FAF9F5" />
+  <title>Spot 2027 — Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=3" />
+  <script src="/static/header_auth.js?v=3" defer></script>
+  <style>
+    .spot-page-wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 44px 32px 64px;
+    }
+    .spot-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 18px;
+    }
+    .spot-back:hover { color: var(--text); }
+    .spot-hero {
+      max-width: 720px;
+      margin-bottom: 30px;
+    }
+    .spot-eyebrow {
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .spot-hero h1 {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(28px, 3.8vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin: 0 0 14px;
+      color: var(--text);
+    }
+    .spot-hero p {
+      font-size: 16px;
+      color: var(--text-soft);
+      margin: 0;
+      line-height: 1.65;
+    }
+    .spot-stage {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #18261D;
+      border: 1px solid rgba(59, 91, 70, 0.25);
+      box-shadow: 0 20px 48px rgba(25, 25, 24, 0.10);
+      margin-bottom: 40px;
+    }
+    .spot-stage video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .spot-stage-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 13px 20px;
+      background: #23382A;
+      color: #E5E1D6;
+      font-size: 12.5px;
+    }
+    .spot-stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: #A7F3D0;
+    }
+    .spot-stage-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6EE7B7;
+    }
+    .spot-section-title {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+      color: var(--text);
+    }
+    .spot-section-sub {
+      font-size: 14.5px;
+      color: var(--text-soft);
+      margin: 0 0 22px;
+      max-width: 680px;
+    }
+    .shots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 44px;
+    }
+    .shot-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .shot-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+    }
+    .shot-card-body {
+      padding: 16px 18px 18px;
+    }
+    .shot-num {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--moss);
+      margin-bottom: 5px;
+    }
+    .shot-card h3 {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      margin: 0 0 6px;
+      color: var(--text);
+    }
+    .shot-card p {
+      font-size: 13.5px;
+      color: var(--text-soft);
+      margin: 0;
+      line-height: 1.55;
+    }
+    .spot-notify-box {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 30px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .spot-notify-box h2 {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 8px;
+    }
+    .spot-notify-box p {
+      font-size: 14px;
+      color: var(--text-soft);
+      margin: 0;
+      line-height: 1.6;
+    }
+    .spot-notify-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .spot-notify-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .spot-notify-input {
+      flex: 1 1 200px;
+      min-width: 0;
+      padding: 11px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text);
+      outline: none;
+    }
+    .spot-notify-input:focus {
+      border-color: var(--moss);
+    }
+    .spot-notify-btn {
+      border: none;
+      background: var(--moss);
+      color: #FAF9F5;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease;
+    }
+    .spot-notify-btn:hover { opacity: 0.9; }
+    .spot-notify-btn:disabled { opacity: 0.6; cursor: default; }
+    .spot-notify-status {
+      font-size: 12.5px;
+      color: var(--moss);
+      min-height: 18px;
+      margin: 0;
+    }
+    .spot-notify-status.is-error {
+      color: var(--danger);
+    }
+    @media (max-width: 860px) {
+      .spot-page-wrap { padding: 28px 20px 48px; }
+      .shots-grid { grid-template-columns: 1fr; }
+      .spot-notify-box { grid-template-columns: 1fr; padding: 22px; gap: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/negocio" data-restricted="investors">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login">Iniciar sesión</a>
+      <a class="btn-primary" href="/studio" data-studio-href="/studio">Boletaria Studio</a>
+    </div>
+  </header>
+
+  <main class="spot-page-wrap">
+    <a class="spot-back" href="/">&larr; Volver a la portada</a>
+
+    <div class="spot-hero">
+      <div class="spot-eyebrow">Campaña 2027 · Avance</div>
+      <h1>El secreto mejor guardado del pinar</h1>
+      <p>
+        Durante generaciones, saber qué ladera brotaba primero era un instinto que se aprendía tras décadas de madrugones. Nuestro próximo spot de 2027 cuenta ese cruce entre la intuición de siempre y la cartografía micológica de Boletaria.
+      </p>
+    </div>
+
+    <div class="spot-stage">
+      <video
+        src="/static/media/spot_2027_teaser.mp4"
+        poster="/static/images/spot2027/shot_01_paseo.jpg"
+        autoplay
+        muted
+        loop
+        playsinline
+        controls
+      ></video>
+      <div class="spot-stage-caption">
+        <span class="spot-stage-badge"><span class="spot-stage-dot" aria-hidden="true"></span>Teaser en bucle · 3 planos seleccionados</span>
+        <span>Estreno previsto: temporada de otoño 2027</span>
+      </div>
+    </div>
+
+    <h2 class="spot-section-title">Tres instantes del rodaje</h2>
+    <p class="spot-section-sub">
+      Un pequeño adelanto de las escenas que protagonizan nuestra campaña de lanzamiento, inspiradas en los pinares de la Sierra de Guadarrama.
+    </p>
+
+    <div class="shots-grid">
+      <article class="shot-card">
+        <img src="/static/images/spot2027/shot_01_paseo.jpg" alt="Recolector veterano cruzándose en el pinar con una pareja joven" loading="lazy" />
+        <div class="shot-card-body">
+          <div class="shot-num">Plano 01 · El encuentro</div>
+          <h3>Dos maneras de leer el monte</h3>
+          <p>Primera hora de la mañana entre pinos silvestres: la experiencia de toda una vida se cruza con quienes consultan el microclima antes de dar el primer paso.</p>
+        </div>
+      </article>
+      <article class="shot-card">
+        <img src="/static/images/spot2027/shot_02_coche.jpg" alt="Recolector guardando su cesta con boletus junto al coche verde en el pinar" loading="lazy" />
+        <div class="shot-card-body">
+          <div class="shot-num">Plano 02 · La sospecha</div>
+          <h3>¿Cómo han encontrado ese rincón?</h3>
+          <p>Cesta en mano junto al coche, la calma habitual da paso a la intriga cuando el pinar parece revelar pistas que antes solo conocían unos pocos.</p>
+        </div>
+      </article>
+      <article class="shot-card">
+        <img src="/static/images/spot2027/shot_03_pino.jpg" alt="Recolector asomándose tras el tronco de un pino observando la ladera" loading="lazy" />
+        <div class="shot-card-body">
+          <div class="shot-num">Plano 03 · El hallazgo</div>
+          <h3>Mirar la ladera con otros ojos</h3>
+          <p>Tras el tronco de un pino, la curiosidad vence a la costumbre. El desenlace completo llegará con el lanzamiento oficial del spot en 2027.</p>
+        </div>
+      </article>
+    </div>
+
+    <section class="spot-notify-box" aria-label="Aviso de estreno del spot 2027">
+      <div>
+        <h2>¿Quieres ver el spot completo antes que nadie?</h2>
+        <p>Déjanos tu correo y te avisaremos el día del estreno oficial de la campaña 2027, junto con las novedades de Boletaria Studio y nuestra app móvil.</p>
+      </div>
+      <form class="spot-notify-form" id="spotNotifyForm">
+        <div class="spot-notify-row">
+          <input
+            type="email"
+            class="spot-notify-input"
+            id="spotNotifyEmail"
+            placeholder="tu@correo.es"
+            required
+            aria-label="Correo electrónico para aviso de estreno"
+          />
+          <button type="submit" class="spot-notify-btn" id="spotNotifyBtn">Avisarme</button>
+        </div>
+        <p class="spot-notify-status" id="spotNotifyStatus" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-brand-lockup"><img class="brand-mark-footer" src="/static/images/logos/boletaria_mark_light.svg" alt="" aria-hidden="true" /><span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span></div>
+          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Plataforma</h3>
+          <a href="/login?next=%2Fstudio" data-studio-href="/studio">Boletaria Studio</a>
+          <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
+          <a href="/qa">Preguntas frecuentes</a>
+          <a href="/negocio" data-restricted="investors">Inversores</a>
+        </div>
+        <div class="footer-col">
+          <h3>Campo y Ética</h3>
+          <a href="/compromiso">Nuestro compromiso</a>
+          <a href="/explorador">Guía del Explorador</a>
+          <a href="/tutoriales">Tutoriales Studio</a>
+          <a href="/ayuda">Recorrido por Boletaria Studio</a>
+          <a href="/contacto">Contáctanos</a>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <strong>Aviso legal y seguridad micológica:</strong> Los índices y diagnósticos de Boletaria son orientativos y no sustituyen la determinación presencial de un micólogo antes del consumo. Respeta permisos, cupos y zonas protegidas.
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Boletaria. Todos los derechos reservados.</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var form = document.getElementById("spotNotifyForm");
+      var emailInput = document.getElementById("spotNotifyEmail");
+      var submitBtn = document.getElementById("spotNotifyBtn");
+      var statusEl = document.getElementById("spotNotifyStatus");
+      if (!form || !emailInput || !submitBtn || !statusEl) return;
+
+      form.addEventListener("submit", async function (ev) {
+        ev.preventDefault();
+        var email = String(emailInput.value || "").trim();
+        if (!email) return;
+        submitBtn.disabled = true;
+        statusEl.classList.remove("is-error");
+        statusEl.textContent = "Registrando aviso...";
+        try {
+          var res = await fetch("/api/contact", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: "Interesado Spot 2027",
+              email: email,
+              topic: "spot_2027",
+              subject: "Aviso estreno Spot 2027",
+              message: "Solicitud de aviso para el estreno del spot de Boletaria 2027 desde /spot-2027."
+            })
+          });
+          var data = await res.json().catch(function () { return {}; });
+          if (!res.ok) {
+            throw new Error(data.error || "No se pudo registrar el correo.");
+          }
+          statusEl.textContent = "Apuntado. Te avisaremos en cuanto se estrene el spot 2027.";
+          emailInput.value = "";
+        } catch (err) {
+          statusEl.classList.add("is-error");
+          statusEl.textContent = err && err.message ? err.message : "Error al enviar la solicitud.";
+        } finally {
+          submitBtn.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

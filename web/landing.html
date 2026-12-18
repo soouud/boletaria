@@ -610,6 +610,108 @@
       .header-user-chip { padding: 4px; }
     }
 
+    /* Panoramic Spot 2027 teaser card */
+    .spot-teaser-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #1C2B21;
+      border: 1px solid rgba(59, 91, 70, 0.24);
+      box-shadow: 0 18px 44px rgba(25, 25, 24, 0.08);
+    }
+    .spot-teaser-media {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      max-height: 460px;
+      overflow: hidden;
+      background: #16221A;
+    }
+    .spot-teaser-video {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 36%;
+    }
+    .spot-teaser-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(18, 29, 22, 0.86) 0%,
+        rgba(18, 29, 22, 0.34) 44%,
+        rgba(18, 29, 22, 0.04) 100%
+      );
+      pointer-events: none;
+    }
+    .spot-teaser-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 26px 30px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      color: #FAF9F5;
+    }
+    .spot-teaser-copy {
+      max-width: 560px;
+    }
+    .spot-teaser-eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #A7F3D0;
+      margin-bottom: 6px;
+    }
+    .spot-teaser-title {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(20px, 2.4vw, 27px);
+      font-weight: 600;
+      letter-spacing: -0.022em;
+      line-height: 1.2;
+      margin: 0;
+      color: #FAF9F5;
+    }
+    .spot-teaser-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      background: #FAF9F5;
+      color: #191918;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .spot-teaser-cta:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    @media (max-width: 720px) {
+      .spot-teaser-scrim {
+        display: none;
+      }
+      .spot-teaser-overlay {
+        position: static;
+        background: linear-gradient(180deg, #273D2E 0%, #1E3125 100%);
+        padding: 20px;
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .spot-teaser-cta {
+        white-space: normal;
+      }
+    }
+
     /* Narrow horizontal auto-scrolling comarcas carousel with manual arrow controls */
     .comarcas-head-row {
       display: flex;
@@ -993,6 +1095,33 @@
           <h3>Tus setales privados</h3>
           <p>Guarda tus hallazgos o salidas sin éxito en tu cuenta: el modelo aprende de tus propios setales y afina las laderas parecidas solo en tu mapa, sin compartir nunca tus coordenadas.</p>
           <a class="pillar-link" href="/ayuda/boletaculo-privado">Cómo funciona y ejemplos prácticos &rarr;</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPOT 2027 PANORAMIC TEASER -->
+    <section class="block" aria-label="Avance del spot de Boletaria 2027">
+      <div class="spot-teaser-card">
+        <div class="spot-teaser-media">
+          <video
+            class="spot-teaser-video"
+            src="/static/media/spot_2027_teaser.mp4"
+            poster="/static/images/spot2027/shot_01_paseo.jpg"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            aria-label="Tres planos breves del próximo spot 2027 de Boletaria en el pinar"
+          ></video>
+          <div class="spot-teaser-scrim" aria-hidden="true"></div>
+        </div>
+        <div class="spot-teaser-overlay">
+          <div class="spot-teaser-copy">
+            <div class="spot-teaser-eyebrow">Spot 2027 · Avance</div>
+            <h2 class="spot-teaser-title">Hay secretos del monte que ya no se guardan igual.</h2>
+          </div>
+          <a class="spot-teaser-cta" href="/spot-2027">Más información acerca de nuestro spot de 2027 &rarr;</a>
         </div>
       </div>
     </section>

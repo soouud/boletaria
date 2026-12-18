@@ -544,6 +544,10 @@ def create_app(
     def contacto():
         return send_from_directory(str(web_dir), "contacto.html")
 
+    @app.route("/spot-2027", methods=["GET"])
+    def spot_2027():
+        return send_from_directory(str(web_dir), "spot_2027.html")
+
     @app.route("/api/contact", methods=["POST"])
     def api_contact():
         payload = request.get_json(silent=True) or {}
