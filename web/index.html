@@ -1908,7 +1908,7 @@
     }
     .tour-head h2 {
       margin: 0;
-      font-family: "Newsreader", Georgia, serif;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 24px;
       font-weight: 600;
       color: var(--ed-ink);
@@ -4102,6 +4102,12 @@
     </div>
     <div class="splash-sub">Boletaria Studio &middot; Beta v0</div>
   </div>
+  <script>
+    setTimeout(function () {
+      var sp = document.getElementById("studioBrandSplash");
+      if (sp && !sp.classList.contains("done")) sp.classList.add("done");
+    }, 4800);
+  </script>
   <header class="site-header">
     <a class="brand" href="/">
       <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>

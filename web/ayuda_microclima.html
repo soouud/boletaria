@@ -96,8 +96,9 @@
       margin-bottom: 3px;
     }
     .micro-kpi strong {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 20px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 19px;
+      font-weight: 700;
       color: #191918;
       font-variant-numeric: tabular-nums;
     }
@@ -233,12 +234,15 @@
               </defs>
               <rect width="560" height="320" rx="12" fill="url(#skyGrad)"/>
 
-              <!-- Sun & rays -->
-              <g id="mcSun" class="svg-smooth" transform="translate(105, 58)">
+              <!-- Sun & dynamic rays aimed at the boletus -->
+              <g id="mcSunRays" class="svg-smooth">
+                <line id="mcRayLeft" x1="118" y1="78" x2="248" y2="188" stroke="#E2A944" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.45"/>
+                <line id="mcRayCenter" x1="124" y1="72" x2="262" y2="184" stroke="#E2A944" stroke-width="1.8" stroke-dasharray="4 4" opacity="0.68"/>
+                <line id="mcRayRight" x1="128" y1="64" x2="274" y2="176" stroke="#E2A944" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.45"/>
+              </g>
+              <g id="mcSun" class="svg-smooth" transform="translate(95, 68)">
                 <circle cx="0" cy="0" r="22" fill="#E6B85C" opacity="0.24"/>
                 <circle cx="0" cy="0" r="13" fill="#E2A944"/>
-                <line x1="0" y1="20" x2="42" y2="88" stroke="#E2A944" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.55"/>
-                <line x1="16" y1="14" x2="88" y2="76" stroke="#E2A944" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.4"/>
               </g>
 
               <!-- Background mountain silhouette -->
@@ -430,9 +434,10 @@
         document.getElementById("lblRelief").textContent = LABELS.relief[state.relief];
         document.getElementById("lblCanopy").textContent = LABELS.canopy[state.canopy];
 
-        // Update SVG sun position & shadow
-        const sunPos = state.aspect === "south" ? "translate(445, 52)" : state.aspect === "east" ? "translate(280, 56)" : "translate(95, 68)";
-        document.getElementById("mcSun").setAttribute("transform", sunPos);
+        // Update SVG sun position, dynamic rays aimed at the boletus & shadow
+        const sunX = state.aspect === "south" ? 445 : state.aspect === "east" ? 280 : 95;
+        const sunY = state.aspect === "south" ? 52 : state.aspect === "east" ? 56 : 68;
+        document.getElementById("mcSun").setAttribute("transform", `translate(${sunX}, ${sunY})`);
         document.getElementById("mcShadow").setAttribute("opacity", state.aspect === "north" ? "0.22" : state.aspect === "east" ? "0.12" : "0.04");
         document.getElementById("mcSoilBand").setAttribute("opacity", (0.2 + (moist / 100) * 0.75).toFixed(2));
 
@@ -450,11 +455,40 @@
         document.getElementById("mcTreeExtra1").setAttribute("opacity", state.canopy === "open" ? "0.1" : "1");
         document.getElementById("mcTreeExtra2").setAttribute("opacity", state.canopy === "dense" ? "1" : "0.22");
 
-        // Boletus scale
+        // Boletus scale & position
         const bScale = score >= 75 ? 1.15 : score >= 55 ? 0.85 : 0.42;
         const bY = state.relief === "valley" ? 228 : state.relief === "ridge" ? 174 : 210;
         document.getElementById("mcBoletus").setAttribute("transform", `translate(274, ${bY}) scale(${bScale})`);
         document.getElementById("mcBoletus").setAttribute("opacity", score >= 45 ? "1" : "0.35");
+
+        // Orient sun rays directly toward the boletus cap
+        const targetX = 274;
+        const targetY = bY - 12;
+        const dx = targetX - sunX;
+        const dy = targetY - sunY;
+        const dist = Math.hypot(dx, dy) || 1;
+        const ux = dx / dist;
+        const uy = dy / dist;
+        const px = -uy;
+        const py = ux;
+        const startDist = 23;
+        const reachRatio = state.aspect === "south" ? 0.90 : state.aspect === "east" ? 0.84 : 0.72;
+        const endDist = Math.max(startDist + 24, dist * reachRatio);
+        const rayOpacity = state.aspect === "south" ? 0.82 : state.aspect === "east" ? 0.65 : 0.48;
+        const rays = [
+          { id: "mcRayLeft", sOff: -8, eOff: -18, op: rayOpacity * 0.72 },
+          { id: "mcRayCenter", sOff: 0, eOff: 0, op: rayOpacity },
+          { id: "mcRayRight", sOff: 8, eOff: 18, op: rayOpacity * 0.72 },
+        ];
+        rays.forEach((r) => {
+          const el = document.getElementById(r.id);
+          if (!el) return;
+          el.setAttribute("x1", (sunX + ux * startDist + px * r.sOff).toFixed(1));
+          el.setAttribute("y1", (sunY + uy * startDist + py * r.sOff).toFixed(1));
+          el.setAttribute("x2", (sunX + ux * endDist + px * r.eOff).toFixed(1));
+          el.setAttribute("y2", (sunY + uy * endDist + py * r.eOff).toFixed(1));
+          el.setAttribute("opacity", r.op.toFixed(2));
+        });
 
         const tag = score >= 75 ? "Condiciones muy favorables para brotación" : score >= 55 ? "Potencial moderado: busca rincones más frescos" : "Suelo demasiado expuesto o seco para brotar";
         document.getElementById("mcTag").textContent = tag;

@@ -12,7 +12,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="/static/images/icons/apple-touch-icon-180.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/landing_forest_scroll.css?v=2" />
   <script src="/static/header_auth.js?v=3" defer></script>
   <script src="/static/landing_forest_scroll.js?v=2" defer></script>
@@ -250,11 +250,11 @@
       margin-bottom: 14px;
     }
     .hero h1 {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: clamp(36px, 4.6vw, 56px);
-      font-weight: 400;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(34px, 4.3vw, 52px);
+      font-weight: 700;
       line-height: 1.09;
-      letter-spacing: -0.025em;
+      letter-spacing: -0.032em;
       margin: 0 0 20px 0;
     }
     .hero h1 em {
@@ -303,9 +303,10 @@
     }
     .strip-item strong {
       display: block;
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 26px;
-      font-weight: 500;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
       color: var(--text);
       line-height: 1.15;
     }
@@ -324,12 +325,12 @@
       margin-bottom: 34px;
     }
     .section-head h2 {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: clamp(26px, 3vw, 34px);
-      font-weight: 400;
-      letter-spacing: -0.02em;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: clamp(24px, 2.8vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.028em;
       margin: 0 0 10px 0;
-      line-height: 1.2;
+      line-height: 1.18;
     }
     .section-head p {
       font-size: 15px;
@@ -355,9 +356,10 @@
       margin-bottom: 14px;
     }
     .pillar-card h3 {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 21px;
-      font-weight: 500;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.018em;
       margin: 0 0 8px 0;
       color: var(--text);
     }
@@ -436,9 +438,10 @@
       margin-bottom: 6px;
     }
     .zone-card h3 {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 22px;
-      font-weight: 500;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: -0.018em;
       margin: 0 0 8px 0;
     }
     .zone-card p {
@@ -481,17 +484,19 @@
       border-color: var(--accent);
     }
     .guide-num {
-      font-family: "Newsreader", Georgia, serif;
-      font-style: italic;
-      font-size: 15px;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.04em;
       color: var(--accent);
       margin-bottom: 8px;
       display: block;
     }
     .guide-card h3 {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 21px;
-      font-weight: 500;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.018em;
       margin: 0 0 8px 0;
     }
     .guide-card p {
@@ -500,12 +505,32 @@
       margin: 0;
     }
 
+    /* Minimal hand-sketched pine + walking baby boletus perched on the green footer edge */
+    .footer-horizon-scene {
+      max-width: 1120px;
+      margin: 4px auto -2px;
+      padding: 0 36px;
+      display: flex;
+      justify-content: flex-end;
+      pointer-events: none;
+      user-select: none;
+      position: relative;
+      z-index: 2;
+    }
+    .footer-horizon-svg {
+      display: block;
+      width: 260px;
+      max-width: 68vw;
+      height: auto;
+      overflow: visible;
+    }
+
     /* Global Editorial Footbar — softened forest moss matching Studio CTA */
     footer.site-footer {
       border-top: 1px solid rgba(110, 231, 183, 0.28);
       background: linear-gradient(180deg, #3B5B46 0%, #2C4635 100%);
       color: #F4F1E8;
-      margin-top: 28px;
+      margin-top: 0;
     }
     footer.site-footer .brand-title {
       color: #F4F1E8;
@@ -585,7 +610,47 @@
       .header-user-chip { padding: 4px; }
     }
 
-    /* Narrow horizontal auto-scrolling comarcas carousel */
+    /* Narrow horizontal auto-scrolling comarcas carousel with manual arrow controls */
+    .comarcas-head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .comarcas-head-row .section-head {
+      margin-bottom: 0;
+    }
+    .comarcas-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .comarcas-arrow-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+    .comarcas-arrow-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .comarcas-arrow-btn:active {
+      transform: translateY(0);
+    }
     .comarcas-strip {
       position: relative;
       overflow: hidden;
@@ -604,6 +669,10 @@
     .comarcas-strip:hover .comarcas-track,
     .comarcas-strip:focus-within .comarcas-track {
       animation-play-state: paused;
+    }
+    .comarcas-strip.is-manual .comarcas-track {
+      animation: none;
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
     }
     @keyframes comarcasMarquee {
       0% { transform: translateX(0); }
@@ -647,10 +716,11 @@
       white-space: nowrap;
     }
     .comarca-pill-name {
-      font-family: "Newsreader", Georgia, serif;
-      font-size: 17px;
-      font-weight: 500;
-      line-height: 1.22;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
       margin: 0;
     }
     .comarca-pill-desc {
@@ -788,7 +858,7 @@
     <section class="block">
       <div class="section-head">
         <div class="eyebrow">Cómo piensa la IA de Boletaria</div>
-        <h2>Inteligencia artificial aplicada al monte, sin ruido visual.</h2>
+        <h2>Inteligencia artificial aplicada al monte, ladera a ladera.</h2>
         <p>En lugar de un pronóstico genérico por comarca, <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, evalúa microclima, relieve y humedad en cada ladera y vaguada.</p>
       </div>
 
@@ -927,14 +997,20 @@
       </div>
     </section>
 
-    <!-- 4 MADRID ZONES — COMPACT HORIZONTAL CAROUSEL -->
+    <!-- MADRID ZONES — COMPACT HORIZONTAL CAROUSEL -->
     <section class="block" style="border-bottom:none">
-      <div class="section-head" style="margin-bottom:22px">
-        <div class="eyebrow">Ámbitos modelados</div>
-        <h2>Cuatro comarcas piloto activas</h2>
+      <div class="comarcas-head-row">
+        <div class="section-head">
+          <div class="eyebrow">Ámbitos modelados</div>
+          <h2>Comarcas piloto activas</h2>
+        </div>
+        <div class="comarcas-nav" role="group" aria-label="Desplazar comarcas piloto">
+          <button type="button" class="comarcas-arrow-btn" id="comarcasPrevBtn" aria-label="Comarca anterior">&#8249;</button>
+          <button type="button" class="comarcas-arrow-btn" id="comarcasNextBtn" aria-label="Comarca siguiente">&#8250;</button>
+        </div>
       </div>
-      <div class="comarcas-strip" aria-label="Carrusel horizontal de comarcas piloto de Boletaria">
-        <div class="comarcas-track">
+      <div class="comarcas-strip" id="comarcasStrip" aria-label="Carrusel horizontal de comarcas piloto de Boletaria">
+        <div class="comarcas-track" id="comarcasTrack">
           <!-- Set 1 -->
           <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dguadarrama_lozoya" data-studio-href="/mapa?zone=guadarrama_lozoya">
             <div class="comarca-pill-top">
@@ -1038,6 +1114,51 @@
     </section>
   </div>
 
+  <div class="footer-horizon-scene" aria-hidden="true">
+    <svg class="footer-horizon-svg" viewBox="0 0 260 88" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Subtle grass tufts meeting the green footer ground -->
+      <path d="M22 87 C21 82 19 80 17 78 M25 87 C25 83 27 80 29 79 M126 87 C125 82 123 80 121 79 M130 87 C131 83 133 81 135 80 M228 87 C227 82 225 79 223 78" stroke="#3B5B46" stroke-width="1.3" stroke-linecap="round" opacity="0.72"/>
+
+      <!-- Baby Boletus 1 (tiny child walking happily toward the pine) -->
+      <g transform="translate(46, 55)">
+        <!-- walking legs -->
+        <path d="M12 24 C10 28 8 30 6 31.5 M16 24 C18 27.5 21 29.5 23 30.5" stroke="#191918" stroke-width="1.45" stroke-linecap="round"/>
+        <!-- plump cream stem -->
+        <path d="M10.5 14 C9.5 18 9.2 22 11.2 24.5 C13.2 26 15.8 25.8 17.5 24.2 C19.2 22 18.8 17.8 17.6 14" fill="#F3EFE6" stroke="#191918" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- tiny chestnut cap -->
+        <path d="M5 14.5 C5.8 7 10 4.5 14.5 4.8 C19.5 5 22.8 8.2 23.2 14 C19.5 15.8 9.2 16 5 14.5 Z" fill="#7A4E2D" fill-opacity="0.82" stroke="#191918" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- delicate ink highlight & little eye dot -->
+        <path d="M9.5 8.5 C11.5 7.4 13.8 7.3 15.6 8" stroke="#FAF9F5" stroke-width="1.05" stroke-linecap="round" opacity="0.6"/>
+        <circle cx="15.8" cy="18.2" r="0.85" fill="#191918"/>
+      </g>
+
+      <!-- Baby Boletus 2 (smaller child trailing behind, mid-stride) -->
+      <g transform="translate(86, 61)">
+        <!-- walking legs -->
+        <path d="M9.5 19.5 C8 22.5 6.5 24.5 4.5 25.5 M13 19.5 C15 22.2 17.2 24 19 25.5" stroke="#191918" stroke-width="1.35" stroke-linecap="round"/>
+        <!-- plump stem -->
+        <path d="M8.5 11.5 C7.8 15 7.8 18.2 9.4 20 C11 21 13.2 20.8 14.4 19.5 C15.6 17.8 15.4 14.5 14.5 11.5" fill="#F3EFE6" stroke="#191918" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- chestnut cap -->
+        <path d="M4.2 12 C5 6.2 8.4 4.2 11.8 4.4 C15.6 4.6 18.4 7.2 18.8 11.8 C15.4 13.2 7.6 13.4 4.2 12 Z" fill="#5C3A21" fill-opacity="0.82" stroke="#191918" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M8 7.6 C9.6 6.8 11.2 6.8 12.6 7.3" stroke="#FAF9F5" stroke-width="0.95" stroke-linecap="round" opacity="0.58"/>
+        <circle cx="13" cy="15" r="0.75" fill="#191918"/>
+      </g>
+
+      <!-- Hand-sketched mountain pine tree -->
+      <g transform="translate(152, 6)">
+        <!-- trunk rooted into the green footer -->
+        <path d="M42 81 C42.4 69 42.8 57 42.5 45 M46.8 81 C46.2 69 45.8 57 46 45" stroke="#5C3A21" stroke-width="1.65" stroke-linecap="round"/>
+        <path d="M43.2 68 C44 65 44.6 61 44.5 56" stroke="#5C3A21" stroke-width="0.9" stroke-linecap="round" opacity="0.55"/>
+        <!-- airy organic pine canopy tiers (sketch style) -->
+        <path d="M44.5 5 C39 14 33 20 27 25 C34 24.5 40 24.2 44.5 24.5 C50 24.2 56 24.8 62 25.5 C55 20 49.5 13.5 44.5 5 Z" fill="#3B5B46" fill-opacity="0.16" stroke="#191918" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M35 23 C28 31 20 37 14 42 C24 41.5 34 41 44.5 41.2 C55 41 65 41.6 74 42.5 C67 36.5 60 30.5 53 23.5" fill="#3B5B46" fill-opacity="0.14" stroke="#191918" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M27 40 C19 48 11 54 4 59 C17 58.2 31 57.5 44.5 57.8 C58 57.5 71 58.3 83 59.4 C75 53.5 68 47.5 61 40.5" fill="#3B5B46" fill-opacity="0.12" stroke="#191918" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- delicate hand-drawn needle hatch strokes -->
+        <path d="M39 16 L46 18 M31 33 L42 35 M48 32 L59 35 M22 50 L36 52 M50 49 L66 52" stroke="#3B5B46" stroke-width="1.05" stroke-linecap="round" opacity="0.55"/>
+      </g>
+    </svg>
+  </div>
+
   <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-grid">
@@ -1089,5 +1210,58 @@
       </div>
     </div>
   </footer>
+  <script>
+    (function () {
+      var strip = document.getElementById("comarcasStrip");
+      var track = document.getElementById("comarcasTrack");
+      var prevBtn = document.getElementById("comarcasPrevBtn");
+      var nextBtn = document.getElementById("comarcasNextBtn");
+      if (!strip || !track || !prevBtn || !nextBtn) return;
+
+      var manualMode = false;
+      var offsetPx = 0;
+      var STEP_PX = 310;
+
+      function getHalfWidth() {
+        return Math.max(STEP_PX, track.scrollWidth / 2);
+      }
+
+      function enterManualMode() {
+        if (manualMode) return;
+        var style = window.getComputedStyle(track);
+        var matrix = style.transform || style.webkitTransform;
+        var currentX = 0;
+        if (matrix && matrix !== "none") {
+          var m = matrix.match(/matrix\(([^)]+)\)/);
+          if (m) {
+            var parts = m[1].split(",");
+            currentX = parseFloat(parts[4]) || 0;
+          }
+        }
+        offsetPx = -currentX;
+        manualMode = true;
+        strip.classList.add("is-manual");
+        track.style.transition = "none";
+        track.style.transform = "translateX(" + (-offsetPx) + "px)";
+        void track.offsetWidth;
+        track.style.transition = "";
+      }
+
+      function stepBy(delta) {
+        enterManualMode();
+        var half = getHalfWidth();
+        offsetPx += delta;
+        if (offsetPx < 0) {
+          offsetPx = Math.max(0, half - STEP_PX);
+        } else if (offsetPx >= half) {
+          offsetPx = offsetPx % half;
+        }
+        track.style.transform = "translateX(" + (-Math.round(offsetPx)) + "px)";
+      }
+
+      prevBtn.addEventListener("click", function () { stepBy(-STEP_PX); });
+      nextBtn.addEventListener("click", function () { stepBy(STEP_PX); });
+    })();
+  </script>
 </body>
 </html>

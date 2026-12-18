@@ -182,6 +182,11 @@ const initFocus = initUrlParams.get("focus") === "1";
 const initInspect = initUrlParams.get("inspect") === "1" || initFocus;
 const hasInitCoords = Number.isFinite(initLon) && Number.isFinite(initLat);
 
+let customZonesList = [];
+let initCustomZoneApplied = false;
+let zoneCreatorCenter = null;
+let zoneCreatorPickMode = false;
+
 const BASE_ZONE_DROPDOWN_LABELS = {
   guadarrama_lozoya: "Lozoya–Morcuera",
   alto_guadarrama: "Alto Guadarrama",
@@ -1125,11 +1130,6 @@ function createHtmlLabels() {
     .catch((err) => console.warn("Could not load contours:", err));
 }
 
-let customZonesList = [];
-let initCustomZoneApplied = false;
-let zoneCreatorCenter = null;
-let zoneCreatorPickMode = false;
-
 function buildGeodesicCircleRing(lon, lat, radiusKm, steps = 72) {
   const R = 6371.0;
   const d = Math.max(0.15, Number(radiusKm) || 1.5) / R;
@@ -1153,7 +1153,11 @@ function buildGeodesicCircleRing(lon, lat, radiusKm, steps = 72) {
 }
 
 function getCustomZoneById(zoneId) {
-  return (customZonesList || []).find((z) => String(z.id) === String(zoneId)) || null;
+  try {
+    return (customZonesList || []).find((z) => String(z.id) === String(zoneId)) || null;
+  } catch (_) {
+    return null;
+  }
 }
 
 function customZoneZoomForRadius(radiusKm) {
