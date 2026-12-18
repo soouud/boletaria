@@ -73,6 +73,23 @@ def create_app(
     d_store = dev_store or DevPlatformStore()
     rec_svc = recolector_service or RecolectorService(engine=eng, account_store=acc_store)
 
+    @app.after_request
+    def _add_cors_headers(resp: Response) -> Response:
+        resp.headers.setdefault("Access-Control-Allow-Origin", "*")
+        resp.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        resp.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        return resp
+
+    @app.before_request
+    def _handle_cors_preflight():
+        if request.method == "OPTIONS":
+            resp = app.make_default_options_response()
+            resp.headers["Access-Control-Allow-Origin"] = "*"
+            resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+            resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+            return resp
+        return None
+
     @app.route("/", methods=["GET"])
     def index():
         return send_from_directory(str(web_dir), "landing.html")

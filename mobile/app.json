@@ -1,0 +1,37 @@
+{
+  "expo": {
+    "name": "Boletaria",
+    "slug": "boletaria",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#3B5B46"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "es.boletaria.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Boletaria usa tu posición GPS para mostrarte tu ubicación en el mapa 3D y guardar tus setales privados."
+      }
+    },
+    "android": {
+      "package": "es.boletaria.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#3B5B46",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      },
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    }
+  }
+}

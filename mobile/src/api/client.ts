@@ -1,0 +1,243 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import {
+  AccountPayload,
+  CustomZone,
+  FindingRecord,
+  InspectResponse,
+  SpeciesId,
+  SummaryResponse,
+} from "../types";
+
+const SERVER_URL_KEY = "boletaria_mobile_server_url_v1";
+const CACHE_ACCOUNT_KEY = "boletaria_mobile_cache_account_v1";
+const CACHE_FINDINGS_KEY = "boletaria_mobile_cache_findings_v1";
+
+// Default local URL; user configures their Mac's LAN IP (e.g. http://192.168.1.35:8050) in Conexión tab
+export const DEFAULT_SERVER_URL = "http://192.168.1.100:8050";
+
+export function normalizeBaseUrl(raw: string): string {
+  const trimmed = (raw || "").trim().replace(/\/+$/, "");
+  if (!trimmed) return DEFAULT_SERVER_URL;
+  if (!/^https?:\/\//i.test(trimmed)) {
+    return `http://${trimmed}`;
+  }
+  return trimmed;
+}
+
+export async function loadSavedServerUrl(): Promise<string> {
+  try {
+    const saved = await AsyncStorage.getItem(SERVER_URL_KEY);
+    return saved ? normalizeBaseUrl(saved) : DEFAULT_SERVER_URL;
+  } catch {
+    return DEFAULT_SERVER_URL;
+  }
+}
+
+export async function saveServerUrl(url: string): Promise<string> {
+  const clean = normalizeBaseUrl(url);
+  await AsyncStorage.setItem(SERVER_URL_KEY, clean);
+  return clean;
+}
+
+export function getTodayIso(): string {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function haversineKm(lon1: number, lat1: number, lon2: number, lat2: number): number {
+  const toRad = (v: number) => (v * Math.PI) / 180;
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return 6371.0 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+async function fetchJson<T>(
+  baseUrl: string,
+  path: string,
+  init?: RequestInit,
+  timeoutMs = 12000
+): Promise<T> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(`${normalizeBaseUrl(baseUrl)}${path}`, {
+      ...init,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers || {}),
+      },
+    });
+    const data = await resp.json();
+    if (!resp.ok) {
+      throw new Error(data?.error || `HTTP ${resp.status}`);
+    }
+    return data as T;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export class BoletariaApi {
+  baseUrl: string;
+
+  constructor(baseUrl: string) {
+    this.baseUrl = normalizeBaseUrl(baseUrl);
+  }
+
+  async checkHealth(): Promise<{ status: string; pilot?: string }> {
+    return fetchJson(this.baseUrl, "/api/health", undefined, 5000);
+  }
+
+  async getAccount(): Promise<AccountPayload> {
+    const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account");
+    AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
+    return data;
+  }
+
+  async getCachedAccount(): Promise<AccountPayload | null> {
+    try {
+      const raw = await AsyncStorage.getItem(CACHE_ACCOUNT_KEY);
+      return raw ? (JSON.parse(raw) as AccountPayload) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  async demoLogin(): Promise<AccountPayload> {
+    const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account/login", {
+      method: "POST",
+      body: JSON.stringify({
+        email: "explorador.beta@gmail.com",
+        name: "Explorador Beta",
+      }),
+    });
+    AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
+    return data;
+  }
+
+  async setFavoriteZone(zoneId: string): Promise<AccountPayload> {
+    const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account/profile", {
+      method: "POST",
+      body: JSON.stringify({ favorite_zone: zoneId }),
+    });
+    AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
+    return data;
+  }
+
+  async createCustomZone(params: {
+    name: string;
+    center_lon: number;
+    center_lat: number;
+    radius_km: number;
+    set_favorite: boolean;
+  }): Promise<AccountPayload & { custom_zone: CustomZone }> {
+    const data = await fetchJson<AccountPayload & { custom_zone: CustomZone }>(
+      this.baseUrl,
+      "/api/account/custom-zones",
+      {
+        method: "POST",
+        body: JSON.stringify(params),
+      }
+    );
+    AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
+    return data;
+  }
+
+  async deleteCustomZone(zoneId: string): Promise<AccountPayload> {
+    const data = await fetchJson<AccountPayload>(
+      this.baseUrl,
+      `/api/account/custom-zones/${encodeURIComponent(zoneId)}`,
+      { method: "DELETE" }
+    );
+    AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
+    return data;
+  }
+
+  async listFindings(): Promise<FindingRecord[]> {
+    const res = await fetchJson<{ items: FindingRecord[] }>(this.baseUrl, "/api/findings");
+    const items = res.items || [];
+    AsyncStorage.setItem(CACHE_FINDINGS_KEY, JSON.stringify(items)).catch(() => {});
+    return items;
+  }
+
+  async getCachedFindings(): Promise<FindingRecord[]> {
+    try {
+      const raw = await AsyncStorage.getItem(CACHE_FINDINGS_KEY);
+      return raw ? (JSON.parse(raw) as FindingRecord[]) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  async addFinding(params: {
+    lon: number;
+    lat: number;
+    species: SpeciesId;
+    date: string;
+    found?: boolean;
+    notes?: string;
+  }): Promise<FindingRecord> {
+    return fetchJson<FindingRecord>(this.baseUrl, "/api/findings", {
+      method: "POST",
+      body: JSON.stringify({
+        lon: params.lon,
+        lat: params.lat,
+        species: params.species,
+        date: params.date,
+        found: params.found ?? true,
+        notes: params.notes || "Setal privado (app móvil)",
+      }),
+    });
+  }
+
+  async deleteFinding(id: string): Promise<void> {
+    await fetchJson(this.baseUrl, `/api/findings/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    });
+  }
+
+  async inspectPoint(params: {
+    lon: number;
+    lat: number;
+    zone: string;
+    species: SpeciesId;
+    date: string;
+    scenario: string;
+    live: boolean;
+  }): Promise<InspectResponse> {
+    const qs = new URLSearchParams({
+      lon: params.lon.toFixed(5),
+      lat: params.lat.toFixed(5),
+      zone: params.zone,
+      species: params.species,
+      date: params.date,
+      scenario: params.scenario,
+      live: params.live ? "true" : "false",
+    });
+    return fetchJson<InspectResponse>(this.baseUrl, `/api/inspect?${qs.toString()}`);
+  }
+
+  async getSummary(params: {
+    zone: string;
+    species: SpeciesId;
+    date: string;
+    scenario: string;
+    live: boolean;
+  }): Promise<SummaryResponse> {
+    const qs = new URLSearchParams({
+      zone: params.zone,
+      species: params.species,
+      date: params.date,
+      scenario: params.scenario,
+      live: params.live ? "true" : "false",
+    });
+    return fetchJson<SummaryResponse>(this.baseUrl, `/api/summary?${qs.toString()}`);
+  }
+}

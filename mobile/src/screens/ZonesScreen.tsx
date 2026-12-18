@@ -1,0 +1,241 @@
+import React, { useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
+import { BoletariaApi } from "../api/client";
+import { THEME } from "../theme";
+import { BASE_ZONES, CustomZone } from "../types";
+
+interface Props {
+  api: BoletariaApi;
+  customZones: CustomZone[];
+  favoriteZoneId: string;
+  onRefreshAccount: () => Promise<void>;
+  onOpenZoneOnMap: (zone: CustomZone) => void;
+  onCreateNewZoneOnMap: () => void;
+}
+
+export function ZonesScreen({
+  api,
+  customZones,
+  favoriteZoneId,
+  onRefreshAccount,
+  onOpenZoneOnMap,
+  onCreateNewZoneOnMap,
+}: Props) {
+  const [busyId, setBusyId] = useState<string | null>(null);
+
+  const handleSetFavorite = async (zone: CustomZone) => {
+    setBusyId(zone.id);
+    try {
+      await api.setFavoriteZone(zone.id);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      await onRefreshAccount();
+    } catch (err: any) {
+      Alert.alert("Error", err?.message || "No se pudo fijar la zona favorita.");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  const handleDelete = (zone: CustomZone) => {
+    Alert.alert(
+      "Eliminar zona",
+      `¿Quieres eliminar "${zone.name}" de Mis zonas?`,
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Eliminar",
+          style: "destructive",
+          onPress: async () => {
+            setBusyId(zone.id);
+            try {
+              await api.deleteCustomZone(zone.id);
+              await onRefreshAccount();
+            } catch (err: any) {
+              Alert.alert("Error", err?.message || "No se pudo eliminar.");
+            } finally {
+              setBusyId(null);
+            }
+          },
+        },
+      ]
+    );
+  };
+
+  return (
+    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+      <View style={styles.headerRow}>
+        <View>
+          <Text style={styles.title}>Mis zonas</Text>
+          <Text style={styles.subtitle}>
+            Contornos en rosa sobre el terreno 3D y sincronizados con tu calendario.
+          </Text>
+        </View>
+      </View>
+
+      <TouchableOpacity style={styles.createCta} onPress={onCreateNewZoneOnMap} activeOpacity={0.85}>
+        <Ionicons name="add-circle-outline" size={18} color={THEME.pinkBright} />
+        <Text style={styles.createCtaText}>Crear nueva zona en el mapa 3D</Text>
+      </TouchableOpacity>
+
+      {customZones.length === 0 ? (
+        <View style={styles.emptyCard}>
+          <Ionicons name="map-outline" size={28} color={THEME.muted} />
+          <Text style={styles.emptyTitle}>Aún no tienes zonas guardadas</Text>
+          <Text style={styles.emptyText}>
+            Pulsa el botón rosa en el mapa para marcar un punto y ajustar tu radio.
+          </Text>
+        </View>
+      ) : (
+        customZones.map((z) => {
+          const isFav = z.id === favoriteZoneId;
+          const baseName = BASE_ZONES.find((b) => b.id === z.base_zone_id)?.shortName || z.base_zone_id;
+          const busy = busyId === z.id;
+          return (
+            <View key={z.id} style={[styles.card, isFav && styles.cardFav]}>
+              <View style={styles.cardTop}>
+                <Text style={styles.zoneName}>{z.name}</Text>
+                {isFav ? (
+                  <View style={styles.favBadge}>
+                    <Text style={styles.favBadgeText}>Favorita</Text>
+                  </View>
+                ) : null}
+              </View>
+              <Text style={styles.zoneMeta}>
+                Radio {Number(z.radius_km).toFixed(2).replace(/\.00$/, "")} km · {baseName} ·{" "}
+                {Number(z.center_lat).toFixed(3)}°N, {Number(z.center_lon).toFixed(3)}°E
+              </Text>
+
+              <View style={styles.actionsRow}>
+                <TouchableOpacity
+                  style={styles.primaryAction}
+                  onPress={() => onOpenZoneOnMap(z)}
+                  disabled={busy}
+                >
+                  <Ionicons name="compass-outline" size={15} color={THEME.pinkBright} />
+                  <Text style={styles.primaryActionText}>Ver en mapa</Text>
+                </TouchableOpacity>
+
+                {!isFav ? (
+                  <TouchableOpacity
+                    style={styles.secondaryAction}
+                    onPress={() => handleSetFavorite(z)}
+                    disabled={busy}
+                  >
+                    {busy ? (
+                      <ActivityIndicator size="small" color={THEME.text} />
+                    ) : (
+                      <Text style={styles.secondaryActionText}>Usar favorita</Text>
+                    )}
+                  </TouchableOpacity>
+                ) : null}
+
+                <TouchableOpacity
+                  style={styles.deleteBtn}
+                  onPress={() => handleDelete(z)}
+                  disabled={busy}
+                >
+                  <Ionicons name="trash-outline" size={16} color={THEME.danger} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          );
+        })
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: THEME.bg },
+  content: { padding: 16, gap: 12, paddingBottom: 30 },
+  headerRow: { marginBottom: 4 },
+  title: { color: THEME.text, fontSize: 24, fontWeight: "700" },
+  subtitle: { color: THEME.muted, fontSize: 13, marginTop: 4, lineHeight: 18 },
+  createCta: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: THEME.pinkSoft,
+    borderColor: THEME.pinkBorder,
+    borderWidth: 1,
+    borderRadius: 12,
+    paddingVertical: 12,
+  },
+  createCtaText: { color: THEME.pinkBright, fontWeight: "700", fontSize: 13.5 },
+  emptyCard: {
+    backgroundColor: THEME.panel,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    borderRadius: 14,
+    padding: 24,
+    alignItems: "center",
+    gap: 8,
+  },
+  emptyTitle: { color: THEME.text, fontSize: 15, fontWeight: "700" },
+  emptyText: { color: THEME.muted, fontSize: 13, textAlign: "center", lineHeight: 18 },
+  card: {
+    backgroundColor: THEME.panel,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    borderRadius: 14,
+    padding: 14,
+    gap: 8,
+  },
+  cardFav: { borderColor: THEME.pinkBorder },
+  cardTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
+  zoneName: { color: THEME.text, fontSize: 16, fontWeight: "700", flex: 1 },
+  favBadge: {
+    backgroundColor: THEME.pinkSoft,
+    borderColor: THEME.pinkBorder,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  favBadgeText: { color: THEME.pinkBright, fontSize: 11, fontWeight: "700" },
+  zoneMeta: { color: THEME.muted, fontSize: 12 },
+  actionsRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
+  primaryAction: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: THEME.pinkSoft,
+    borderWidth: 1,
+    borderColor: THEME.pinkBorder,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  primaryActionText: { color: THEME.pinkBright, fontWeight: "700", fontSize: 12.5 },
+  secondaryAction: {
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    backgroundColor: THEME.panelSoft,
+    paddingHorizontal: 11,
+    paddingVertical: 8,
+    borderRadius: 10,
+  },
+  secondaryActionText: { color: THEME.text, fontWeight: "600", fontSize: 12.5 },
+  deleteBtn: {
+    marginLeft: "auto",
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: "rgba(248, 113, 113, 0.35)",
+    backgroundColor: THEME.dangerSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});

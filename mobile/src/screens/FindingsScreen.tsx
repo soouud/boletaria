@@ -1,0 +1,258 @@
+import React, { useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import * as Location from "expo-location";
+import * as Haptics from "expo-haptics";
+import { BoletariaApi, getTodayIso } from "../api/client";
+import { THEME } from "../theme";
+import { FindingRecord, PrivateModelSummary, SpeciesId } from "../types";
+
+interface Props {
+  api: BoletariaApi;
+  species: SpeciesId;
+  findings: FindingRecord[];
+  privateModel: PrivateModelSummary | null;
+  onRefreshAll: () => Promise<void>;
+  onOpenFindingOnMap: (finding: FindingRecord) => void;
+}
+
+export function FindingsScreen({
+  api,
+  species,
+  findings,
+  privateModel,
+  onRefreshAll,
+  onOpenFindingOnMap,
+}: Props) {
+  const [savingGps, setSavingGps] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  const handleSaveCurrentGps = async () => {
+    setSavingGps(true);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert(
+          "Permiso GPS requerido",
+          "Activa la ubicación para registrar un setal en tu posición actual."
+        );
+        return;
+      }
+      const pos = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.High,
+      });
+      await api.addFinding({
+        lon: pos.coords.longitude,
+        lat: pos.coords.latitude,
+        species,
+        date: getTodayIso(),
+        found: true,
+        notes: "Registrado con GPS desde la app móvil",
+      });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      await onRefreshAll();
+      Alert.alert("Setal guardado", "Tu Boletáculo Privado se ha recalibrado con este punto.");
+    } catch (err: any) {
+      Alert.alert("Error", err?.message || "No se pudo guardar el setal por GPS.");
+    } finally {
+      setSavingGps(false);
+    }
+  };
+
+  const handleDelete = (f: FindingRecord) => {
+    Alert.alert("Eliminar setal", "¿Eliminar esta chincheta de tu Boletáculo Privado?", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Eliminar",
+        style: "destructive",
+        onPress: async () => {
+          setDeletingId(f.id);
+          try {
+            await api.deleteFinding(f.id);
+            await onRefreshAll();
+          } catch (err: any) {
+            Alert.alert("Error", err?.message || "No se pudo eliminar.");
+          } finally {
+            setDeletingId(null);
+          }
+        },
+      },
+    ]);
+  };
+
+  return (
+    <ScrollView style={styles.root} contentContainerStyle={styles.content}>
+      <Text style={styles.title}>Setales privados</Text>
+      <Text style={styles.subtitle}>
+        Capa privada aislada en tu cuenta (radio {privateModel?.radius_m ?? 180} m ·{" "}
+        {privateModel?.active_niche_days ?? 12} días de memoria climática).
+      </Text>
+
+      <View style={styles.kpiRow}>
+        <View style={styles.kpiCard}>
+          <Text style={styles.kpiVal}>{privateModel?.total_pins ?? findings.length}</Text>
+          <Text style={styles.kpiLbl}>Setales</Text>
+        </View>
+        <View style={styles.kpiCard}>
+          <Text style={styles.kpiVal}>{privateModel?.found_count ?? 0}</Text>
+          <Text style={styles.kpiLbl}>Con hallazgo</Text>
+        </View>
+        <View style={styles.kpiCard}>
+          <Text style={styles.kpiVal}>{privateModel?.radius_m ?? 180} m</Text>
+          <Text style={styles.kpiLbl}>Radio local</Text>
+        </View>
+      </View>
+
+      <TouchableOpacity
+        style={[styles.gpsSaveCta, savingGps && { opacity: 0.65 }]}
+        onPress={handleSaveCurrentGps}
+        disabled={savingGps}
+        activeOpacity={0.85}
+      >
+        {savingGps ? (
+          <ActivityIndicator size="small" color={THEME.accentBright} />
+        ) : (
+          <>
+            <Ionicons name="locate" size={18} color={THEME.accentBright} />
+            <Text style={styles.gpsSaveText}>Registrar setal en mi GPS actual (B. {species})</Text>
+          </>
+        )}
+      </TouchableOpacity>
+
+      {findings.length === 0 ? (
+        <View style={styles.emptyCard}>
+          <Ionicons name="bookmark-outline" size={28} color={THEME.muted} />
+          <Text style={styles.emptyTitle}>Sin setales registrados</Text>
+          <Text style={styles.emptyText}>
+            Toca cualquier punto del mapa 3D o usa el botón GPS de arriba cuando encuentres un setal en el monte.
+          </Text>
+        </View>
+      ) : (
+        findings.map((f) => {
+          const busy = deletingId === f.id;
+          return (
+            <View key={f.id} style={styles.pinCard}>
+              <View style={styles.pinInfo}>
+                <Text style={styles.pinTitle}>
+                  Boletus {f.species} · {f.date}
+                </Text>
+                <Text style={styles.pinCoords}>
+                  {Number(f.lat).toFixed(4)}° N, {Number(f.lon).toFixed(4)}° E
+                  {f.kg ? ` · ${f.kg} kg` : ""}
+                </Text>
+                {f.notes ? <Text style={styles.pinNotes}>{f.notes}</Text> : null}
+              </View>
+              <View style={styles.pinActions}>
+                <TouchableOpacity
+                  style={styles.goBtn}
+                  onPress={() => onOpenFindingOnMap(f)}
+                  disabled={busy}
+                >
+                  <Ionicons name="navigate-outline" size={16} color={THEME.accentBright} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.delBtn}
+                  onPress={() => handleDelete(f)}
+                  disabled={busy}
+                >
+                  {busy ? (
+                    <ActivityIndicator size="small" color={THEME.danger} />
+                  ) : (
+                    <Ionicons name="trash-outline" size={16} color={THEME.danger} />
+                  )}
+                </TouchableOpacity>
+              </View>
+            </View>
+          );
+        })
+      )}
+    </ScrollView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: THEME.bg },
+  content: { padding: 16, gap: 12, paddingBottom: 30 },
+  title: { color: THEME.text, fontSize: 24, fontWeight: "700" },
+  subtitle: { color: THEME.muted, fontSize: 13, lineHeight: 18 },
+  kpiRow: { flexDirection: "row", gap: 10 },
+  kpiCard: {
+    flex: 1,
+    backgroundColor: THEME.panel,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    borderRadius: 12,
+    padding: 12,
+    alignItems: "center",
+  },
+  kpiVal: { color: THEME.accentBright, fontSize: 20, fontWeight: "800" },
+  kpiLbl: { color: THEME.muted, fontSize: 11, marginTop: 2 },
+  gpsSaveCta: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+    borderRadius: 12,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+  },
+  gpsSaveText: { color: THEME.accentBright, fontWeight: "700", fontSize: 13 },
+  emptyCard: {
+    backgroundColor: THEME.panel,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    borderRadius: 14,
+    padding: 24,
+    alignItems: "center",
+    gap: 8,
+  },
+  emptyTitle: { color: THEME.text, fontSize: 15, fontWeight: "700" },
+  emptyText: { color: THEME.muted, fontSize: 13, textAlign: "center", lineHeight: 18 },
+  pinCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 10,
+    backgroundColor: THEME.panel,
+    borderWidth: 1,
+    borderColor: THEME.border,
+    borderRadius: 14,
+    padding: 13,
+  },
+  pinInfo: { flex: 1, gap: 3 },
+  pinTitle: { color: THEME.text, fontSize: 14.5, fontWeight: "700" },
+  pinCoords: { color: THEME.muted, fontSize: 12, fontFamily: "Courier" },
+  pinNotes: { color: THEME.textSoft, fontSize: 12, marginTop: 2 },
+  pinActions: { flexDirection: "row", gap: 8 },
+  goBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  delBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: THEME.dangerSoft,
+    borderWidth: 1,
+    borderColor: "rgba(248, 113, 113, 0.35)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+});
