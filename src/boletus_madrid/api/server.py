@@ -242,6 +242,7 @@ def create_app(
                 favorite_zone=payload.get("favorite_zone"),
                 favorite_species=payload.get("favorite_species"),
                 recolector_waitlist=payload.get("recolector_waitlist"),
+                plan=payload.get("plan"),
             )
             return jsonify(acc_store.build_payload(store.list_findings()))
         except ValueError as exc:

@@ -20,6 +20,7 @@ export interface Map3DCanvasHandle {
   }) => void;
   focusPointWithPadding: (lon: number, lat: number, bottomPx: number, zoom?: number) => void;
   setMapPadding: (bottomPx: number) => void;
+  projectDrawnPoints: (points: Array<{ x: number; y: number }>) => void;
   set3D: (enabled: boolean) => void;
   setGpsPosition: (lon: number, lat: number) => void;
   setSelectedMarker: (lon: number | null, lat: number | null, inBounds?: boolean) => void;
@@ -44,6 +45,7 @@ interface Props {
   pickMode: boolean;
   onMapTap: (lon: number, lat: number) => void;
   onPickCenter: (lon: number, lat: number) => void;
+  onDrawnCircleFitted?: (circle: { lon: number; lat: number; radiusKm: number }) => void;
   onMapReady?: () => void;
 }
 
@@ -615,6 +617,51 @@ function buildMapHtml(apiBaseUrl: string): string {
             padding: { top: padBottom > 0 ? 82 : 0, bottom: padBottom, left: 0, right: 0 },
             duration: 320,
           });
+        } else if (msg.type === "projectDrawnPoints") {
+          const pts = Array.isArray(msg.points) ? msg.points : [];
+          const geo = [];
+          for (let i = 0; i < pts.length; i++) {
+            const p = pts[i];
+            if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+            const ll = map.unproject([p.x, p.y]);
+            if (ll && Number.isFinite(ll.lng) && Number.isFinite(ll.lat)) {
+              geo.push({ lon: ll.lng, lat: ll.lat });
+            }
+          }
+          if (geo.length >= 3) {
+            let minLon = Infinity, maxLon = -Infinity, minLat = Infinity, maxLat = -Infinity;
+            for (let i = 0; i < geo.length; i++) {
+              if (geo[i].lon < minLon) minLon = geo[i].lon;
+              if (geo[i].lon > maxLon) maxLon = geo[i].lon;
+              if (geo[i].lat < minLat) minLat = geo[i].lat;
+              if (geo[i].lat > maxLat) maxLat = geo[i].lat;
+            }
+            const midLon = (minLon + maxLon) * 0.5;
+            const midLat = (minLat + maxLat) * 0.5;
+            const cosLat = Math.max(0.2, Math.cos((midLat * Math.PI) / 180));
+            const kmPerDegLat = 111.32;
+            const kmPerDegLon = 111.32 * cosLat;
+
+            let sumDist = 0;
+            for (let i = 0; i < geo.length; i++) {
+              const dx = (geo[i].lon - midLon) * kmPerDegLon;
+              const dy = (geo[i].lat - midLat) * kmPerDegLat;
+              sumDist += Math.hypot(dx, dy);
+            }
+            const meanR = sumDist / geo.length;
+            const spanX = ((maxLon - minLon) * kmPerDegLon) * 0.5;
+            const spanY = ((maxLat - minLat) * kmPerDegLat) * 0.5;
+            const boxR = (spanX + spanY) * 0.5;
+            // Blend mean radial distance & bounding box radius so unclosed/slightly oval strokes fit naturally
+            const estR = 0.55 * boxR + 0.45 * meanR;
+            const clampedR = Math.max(0.5, Math.min(8.0, Math.round(estR * 10) / 10));
+            postRN({
+              type: "drawnCircleFitted",
+              lon: midLon,
+              lat: midLat,
+              radiusKm: clampedR,
+            });
+          }
         } else if (msg.type === "setActiveCustomZone") {
           const src = map.getSource("custom-zones");
           if (!src) return;
@@ -692,6 +739,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
       pickMode,
       onMapTap,
       onPickCenter,
+      onDrawnCircleFitted,
       onMapReady,
     },
     ref
@@ -743,6 +791,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
       focusPointWithPadding: (lon, lat, bottomPx, zoom) =>
         send({ type: "focusPointWithPadding", lon, lat, bottomPx, zoom }),
       setMapPadding: (bottomPx) => send({ type: "setMapPadding", bottomPx }),
+      projectDrawnPoints: (points) => send({ type: "projectDrawnPoints", points }),
       set3D: (enabled) => send({ type: "set3D", enabled }),
       setGpsPosition: (lon, lat) => send({ type: "setGps", lon, lat }),
       setSelectedMarker: (lon, lat, inBounds) =>
@@ -822,6 +871,12 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
           onMapTap(payload.lon, payload.lat);
         } else if (payload.type === "pickCenter") {
           onPickCenter(payload.lon, payload.lat);
+        } else if (payload.type === "drawnCircleFitted") {
+          onDrawnCircleFitted?.({
+            lon: Number(payload.lon),
+            lat: Number(payload.lat),
+            radiusKm: Number(payload.radiusKm),
+          });
         }
       } catch {
         // Ignore malformed bridge messages

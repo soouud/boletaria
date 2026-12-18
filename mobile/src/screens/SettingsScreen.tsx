@@ -6,56 +6,231 @@ import {
   Platform,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { BoletariaApi } from "../api/client";
 import { LIGHT_THEME } from "../theme";
-import { AccountUser } from "../types";
+import { AccountUser, AvatarCatalogItem } from "../types";
 
 interface Props {
   serverUrl: string;
   connected: boolean;
   user: AccountUser | null;
+  avatars?: AvatarCatalogItem[];
   onSaveServerUrl: (url: string) => Promise<void>;
   onTestAndSync: () => Promise<void>;
   onDemoLogin: () => Promise<void>;
+  onUpdateProfile?: (patch: {
+    avatar_id?: string;
+    plan?: string;
+    name?: string;
+  }) => Promise<void>;
+}
+
+const PREFS_STORAGE_KEY = "boletaria_mobile_device_prefs_v1";
+
+interface DevicePrefs {
+  notifOptimal: boolean;
+  notifForecast: boolean;
+  notifPermits: boolean;
+  notifRecolector: boolean;
+  hapticsEnabled: boolean;
+}
+
+const DEFAULT_PREFS: DevicePrefs = {
+  notifOptimal: true,
+  notifForecast: true,
+  notifPermits: true,
+  notifRecolector: false,
+  hapticsEnabled: true,
+};
+
+const FALLBACK_AVATARS: AvatarCatalogItem[] = [
+  { id: "avatar_01_explorador", url: "/static/images/avatars/avatar_01_explorador.png", label: "Explorador" },
+  { id: "avatar_02_micologo", url: "/static/images/avatars/avatar_02_micologo.png", label: "Micólogo" },
+  { id: "avatar_03_montanero", url: "/static/images/avatars/avatar_03_montanero.png", label: "Montañero" },
+  { id: "avatar_04_fotografo", url: "/static/images/avatars/avatar_04_fotografo.png", label: "Fotógrafo" },
+  { id: "avatar_05_chef", url: "/static/images/avatars/avatar_05_chef.png", label: "Chef" },
+  { id: "avatar_06_botanico", url: "/static/images/avatars/avatar_06_botanico.png", label: "Botánico" },
+  { id: "avatar_07_guardabosques", url: "/static/images/avatars/avatar_07_guardabosques.png", label: "Guarda" },
+  { id: "avatar_08_meteorologo", url: "/static/images/avatars/avatar_08_meteorologo.png", label: "Meteo" },
+  { id: "avatar_09_cartografo", url: "/static/images/avatars/avatar_09_cartografo.png", label: "Cartógrafo" },
+  { id: "avatar_10_artesano", url: "/static/images/avatars/avatar_10_artesano.png", label: "Cestero" },
+];
+
+interface PlanOption {
+  id: string;
+  name: string;
+  price: string;
+  cadence: string;
+  badge?: string;
+  highlights: string[];
+}
+
+const PLAN_OPTIONS: PlanOption[] = [
+  {
+    id: "Explorer",
+    name: "Explorer",
+    price: "Gratis",
+    cadence: "0 €/año",
+    highlights: [
+      "Studio 3D en vista básica y 4 comarcas de Madrid",
+      "Calendario micológico mensual y normativa de cotos",
+    ],
+  },
+  {
+    id: "Pro Recolector",
+    name: "Pro Recolector",
+    price: "44,90 €",
+    cadence: "/año (o 5,90 €/mes)",
+    badge: "Recomendado",
+    highlights: [
+      "Proyección +10 días en tiempo real y Top 5 sectores",
+      "50 consultas/mes con Recolector+ y Vision ilimitado",
+      "Setales privados y zonas favoritas ilimitadas",
+    ],
+  },
+  {
+    id: "Pro+ Avanzado",
+    name: "Pro+ Avanzado",
+    price: "99,00 €",
+    cadence: "/año",
+    highlights: [
+      "Todo Pro Recolector con uso intensivo en campo",
+      "Capas microclimáticas avanzadas y acceso prioritario",
+    ],
+  },
+  {
+    id: "Profesional · Guías y Formación",
+    name: "Profesional · Guías",
+    price: "199 €",
+    cadence: "/año ex-IVA",
+    highlights: [
+      "Herramientas completas Studio 3D + Recolector+",
+      "Gestión de cursos y salidas en la pestaña Actividades",
+    ],
+  },
+];
+
+function resolveAvatarUrl(serverUrl: string, rawPath?: string): string | null {
+  if (!rawPath) return null;
+  const raw = String(rawPath).trim();
+  if (!raw) return null;
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const base = String(serverUrl || "").replace(/\/+$/, "");
+  if (!base) return null;
+  return `${base}${raw.startsWith("/") ? "" : "/"}${raw}`;
 }
 
 export function SettingsScreen({
   serverUrl,
   connected,
   user,
+  avatars,
   onSaveServerUrl,
   onTestAndSync,
   onDemoLogin,
+  onUpdateProfile,
 }: Props) {
   const [draftUrl, setDraftUrl] = useState(serverUrl);
   const [testing, setTesting] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
+  const [savingAvatarId, setSavingAvatarId] = useState<string | null>(null);
+  const [savingPlanId, setSavingPlanId] = useState<string | null>(null);
+  const [serverSectionOpen, setServerSectionOpen] = useState(!connected);
+  const [prefs, setPrefs] = useState<DevicePrefs>(DEFAULT_PREFS);
 
   useEffect(() => {
     setDraftUrl(serverUrl);
   }, [serverUrl]);
 
-  const avatarUri = useMemo(() => {
-    if (!user?.avatar_url) return null;
-    const raw = String(user.avatar_url).trim();
-    if (!raw) return null;
-    if (/^https?:\/\//i.test(raw)) return raw;
-    const base = String(serverUrl || "").replace(/\/+$/, "");
-    if (!base) return null;
-    return `${base}${raw.startsWith("/") ? "" : "/"}${raw}`;
-  }, [serverUrl, user?.avatar_url]);
+  useEffect(() => {
+    if (!connected) setServerSectionOpen(true);
+  }, [connected]);
+
+  useEffect(() => {
+    AsyncStorage.getItem(PREFS_STORAGE_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as Partial<DevicePrefs>;
+        setPrefs((prev) => ({ ...prev, ...parsed }));
+      })
+      .catch(() => {});
+  }, []);
+
+  const updatePref = <K extends keyof DevicePrefs>(key: K, value: DevicePrefs[K]) => {
+    setPrefs((prev) => {
+      const next = { ...prev, [key]: value };
+      AsyncStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+    if (key === "hapticsEnabled" ? value : prefs.hapticsEnabled) {
+      Haptics.selectionAsync().catch(() => {});
+    }
+  };
+
+  const avatarCatalog = useMemo(
+    () => (avatars && avatars.length > 0 ? avatars : FALLBACK_AVATARS),
+    [avatars]
+  );
+
+  const currentAvatarUri = useMemo(() => {
+    if (user?.avatar_url) return resolveAvatarUrl(serverUrl, user.avatar_url);
+    const id = user?.avatar_id || "avatar_01_explorador";
+    const match = avatarCatalog.find((a) => a.id === id);
+    return resolveAvatarUrl(serverUrl, match?.url || `/static/images/avatars/${id}.png`);
+  }, [serverUrl, user?.avatar_url, user?.avatar_id, avatarCatalog]);
 
   useEffect(() => {
     setAvatarFailed(false);
-  }, [avatarUri]);
+  }, [currentAvatarUri]);
+
+  const currentPlanLabel = user?.plan || "Beta · Recolector+";
+
+  const isPlanActive = (plan: PlanOption) => {
+    const cur = currentPlanLabel.toLowerCase();
+    if (cur === plan.id.toLowerCase() || cur === plan.name.toLowerCase()) return true;
+    if (plan.id === "Pro Recolector" && cur.includes("beta") && cur.includes("recolector")) {
+      return true;
+    }
+    return false;
+  };
+
+  const handleSelectAvatar = async (avatarId: string) => {
+    if (!onUpdateProfile) return;
+    setSavingAvatarId(avatarId);
+    try {
+      await onUpdateProfile({ avatar_id: avatarId });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+    } catch (err: any) {
+      Alert.alert("Error", err?.message || "No se pudo actualizar tu avatar.");
+    } finally {
+      setSavingAvatarId(null);
+    }
+  };
+
+  const handleSelectPlan = async (plan: PlanOption) => {
+    if (!onUpdateProfile || isPlanActive(plan)) return;
+    setSavingPlanId(plan.id);
+    try {
+      await onUpdateProfile({ plan: plan.id });
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      Alert.alert("Plan actualizado", `Tu cuenta ahora tiene activo el plan ${plan.name}.`);
+    } catch (err: any) {
+      Alert.alert("Error", err?.message || "No se pudo actualizar el plan.");
+    } finally {
+      setSavingPlanId(null);
+    }
+  };
 
   const handleSaveAndTest = async () => {
     setTesting(true);
@@ -65,7 +240,7 @@ export function SettingsScreen({
       const res = await testApi.checkHealth();
       await onTestAndSync();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-      Alert.alert("Conectado", `Servidor Boletaria activo (${res.pilot || "OK"}).`);
+      Alert.alert("Conectado", `Servidor Boletaria sincronizado (${res.pilot || "OK"}).`);
     } catch (err: any) {
       Alert.alert(
         "No se pudo conectar",
@@ -97,90 +272,108 @@ export function SettingsScreen({
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerBlock}>
-        <Text style={styles.eyebrow}>SERVIDOR Y SESIÓN</Text>
-        <Text style={styles.title}>Conexión y cuenta</Text>
+        <Text style={styles.eyebrow}>MI CUENTA</Text>
+        <Text style={styles.title}>Perfil, plan y ajustes</Text>
         <Text style={styles.subtitle}>
-          Enlaza la app con tu instancia local de Boletaria en la misma red Wi-Fi para
-          sincronizar terreno 3D, calendario, permisos y setales privados.
+          Personaliza tu avatar, gestiona tu suscripción y configura las notificaciones de campo en
+          tu teléfono.
         </Text>
       </View>
 
-      {/* Server URL Card */}
+      {/* 1. Perfil y selector de Avatar */}
       <View style={styles.card}>
         <View style={styles.cardHeaderRow}>
-          <Text style={styles.cardTitle}>Servidor Boletaria</Text>
-          {!connected ? (
-            <View style={styles.offlineBadge}>
-              <Ionicons name="cloud-offline-outline" size={13} color={LIGHT_THEME.danger} />
-              <Text style={styles.offlineBadgeText}>Sin conexión al servidor</Text>
-            </View>
-          ) : null}
-        </View>
-
-        <Text style={styles.label}>URL del servidor API local</Text>
-        <TextInput
-          value={draftUrl}
-          onChangeText={setDraftUrl}
-          placeholder="http://192.168.1.35:8050"
-          placeholderTextColor={LIGHT_THEME.muted}
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="url"
-          style={styles.input}
-        />
-
-        <TouchableOpacity
-          style={[styles.primaryBtn, testing && { opacity: 0.65 }]}
-          onPress={handleSaveAndTest}
-          disabled={testing}
-          activeOpacity={0.85}
-        >
-          {testing ? (
-            <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
-          ) : (
-            <>
-              <Ionicons name="pulse-outline" size={16} color={LIGHT_THEME.onAccent} />
-              <Text style={styles.primaryBtnText}>Guardar y comprobar conexión</Text>
-            </>
-          )}
-        </TouchableOpacity>
-      </View>
-
-      {/* Beta Demo Account Card */}
-      <View style={styles.card}>
-        <View style={styles.cardHeaderRow}>
-          <Text style={styles.cardTitle}>Cuenta Beta</Text>
+          <Text style={styles.cardTitle}>Tu perfil</Text>
           {user?.signed_in ? (
             <View style={styles.planBadge}>
-              <Text style={styles.planBadgeText}>{user.plan || "Beta · Recolector+"}</Text>
+              <Text style={styles.planBadgeText}>{currentPlanLabel}</Text>
             </View>
           ) : null}
         </View>
 
         {user?.signed_in ? (
-          <View style={styles.userBox}>
-            <View style={styles.avatarCircle}>
-              {avatarUri && !avatarFailed ? (
-                <Image
-                  source={{ uri: avatarUri }}
-                  style={styles.avatarImage}
-                  resizeMode="cover"
-                  onError={() => setAvatarFailed(true)}
+          <>
+            <View style={styles.userBox}>
+              <View style={styles.avatarCircle}>
+                {currentAvatarUri && !avatarFailed ? (
+                  <Image
+                    source={{ uri: currentAvatarUri }}
+                    style={styles.avatarImage}
+                    resizeMode="cover"
+                    onError={() => setAvatarFailed(true)}
+                  />
+                ) : (
+                  <Ionicons name="person-outline" size={22} color={LIGHT_THEME.moss} />
+                )}
+              </View>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Text style={styles.userText}>{user.name}</Text>
+                <Text style={styles.userMeta}>{user.email}</Text>
+              </View>
+              <TouchableOpacity
+                style={styles.changeAvatarBtn}
+                onPress={() => setAvatarPickerOpen((v) => !v)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.changeAvatarText}>
+                  {avatarPickerOpen ? "Ocultar" : "Avatar"}
+                </Text>
+                <Ionicons
+                  name={avatarPickerOpen ? "chevron-up" : "chevron-down"}
+                  size={13}
+                  color={LIGHT_THEME.mossDark}
                 />
-              ) : (
-                <Ionicons name="person-outline" size={20} color={LIGHT_THEME.moss} />
-              )}
+              </TouchableOpacity>
             </View>
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text style={styles.userText}>{user.name}</Text>
-              <Text style={styles.userMeta}>{user.email}</Text>
-            </View>
-          </View>
+
+            {avatarPickerOpen ? (
+              <View style={styles.avatarGridWrap}>
+                <Text style={styles.sectionSubLabel}>Elige tu avatar de recolector</Text>
+                <View style={styles.avatarGrid}>
+                  {avatarCatalog.map((av) => {
+                    const selected = (user.avatar_id || "avatar_01_explorador") === av.id;
+                    const busy = savingAvatarId === av.id;
+                    const uri = resolveAvatarUrl(serverUrl, av.url);
+                    return (
+                      <TouchableOpacity
+                        key={av.id}
+                        style={[styles.avatarItem, selected && styles.avatarItemSelected]}
+                        onPress={() => handleSelectAvatar(av.id)}
+                        disabled={Boolean(savingAvatarId)}
+                        activeOpacity={0.8}
+                      >
+                        <View
+                          style={[
+                            styles.avatarThumbWrap,
+                            selected && styles.avatarThumbWrapSelected,
+                          ]}
+                        >
+                          {busy ? (
+                            <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
+                          ) : uri ? (
+                            <Image source={{ uri }} style={styles.avatarGridImg} />
+                          ) : (
+                            <Ionicons name="person-outline" size={20} color={LIGHT_THEME.muted} />
+                          )}
+                        </View>
+                        <Text
+                          style={[styles.avatarLabel, selected && styles.avatarLabelSelected]}
+                          numberOfLines={1}
+                        >
+                          {av.label.split(" ")[0]}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            ) : null}
+          </>
         ) : (
           <>
             <Text style={styles.bodyText}>
-              Inicia sesión con la cuenta Beta demo para sincronizar tus zonas favoritas, tu
-              cartera de permisos y tu Boletáculo Privado.
+              Inicia sesión con la cuenta Beta demo para elegir tu avatar, gestionar tu plan y
+              sincronizar tus zonas favoritas y setales privados.
             </Text>
             <TouchableOpacity
               style={[styles.secondaryBtn, loggingIn && { opacity: 0.65 }]}
@@ -201,53 +394,234 @@ export function SettingsScreen({
         )}
       </View>
 
-      {/* Connection Helper Card */}
+      {/* 2. Tu plan y suscripción */}
       <View style={styles.card}>
-        <View style={styles.helperHeader}>
-          <Ionicons name="terminal-outline" size={16} color={LIGHT_THEME.moss} />
-          <Text style={styles.cardTitle}>Guía rápida de conexión local</Text>
+        <View style={styles.cardHeaderRow}>
+          <Text style={styles.cardTitle}>Tu plan de Boletaria</Text>
+          <View style={styles.currentPlanPill}>
+            <Text style={styles.currentPlanPillText}>Actual: {currentPlanLabel}</Text>
+          </View>
         </View>
+        <Text style={styles.bodyText}>
+          Consulta lo que incluye tu modalidad actual o cambia de plan cuando lo necesites.
+        </Text>
 
-        <View style={styles.stepRow}>
-          <Text style={styles.stepNum}>1</Text>
-          <Text style={styles.stepText}>
-            Conecta el móvil y tu ordenador a la misma red Wi-Fi local.
-          </Text>
-        </View>
-        <View style={styles.stepRow}>
-          <Text style={styles.stepNum}>2</Text>
-          <Text style={styles.stepText}>
-            Arranca el servidor Boletaria aceptando conexiones de red:
-          </Text>
-        </View>
-        <View style={styles.codeBlock}>
-          <Text style={styles.codeText} selectable>
-            PYTHONPATH=src python3 scripts/run_server.py --host 0.0.0.0 --port 8050
-          </Text>
-        </View>
-        <View style={styles.stepRow}>
-          <Text style={styles.stepNum}>3</Text>
-          <Text style={styles.stepText}>
-            Introduce la IP local de tu Mac (por ejemplo{" "}
-            <Text style={styles.inlineMono}>http://192.168.1.35:8050</Text>) y pulsa{" "}
-            <Text style={{ color: LIGHT_THEME.text, fontWeight: "600" }}>
-              Guardar y comprobar conexión
-            </Text>
-            .
-          </Text>
+        <View style={styles.planList}>
+          {PLAN_OPTIONS.map((plan) => {
+            const active = isPlanActive(plan);
+            const busy = savingPlanId === plan.id;
+            return (
+              <TouchableOpacity
+                key={plan.id}
+                style={[styles.planCard, active && styles.planCardActive]}
+                onPress={() => handleSelectPlan(plan)}
+                disabled={active || Boolean(savingPlanId) || !user?.signed_in}
+                activeOpacity={0.82}
+              >
+                <View style={styles.planTopRow}>
+                  <View style={{ flex: 1, gap: 2 }}>
+                    <View style={styles.planNameRow}>
+                      <Text style={styles.planName}>{plan.name}</Text>
+                      {active ? (
+                        <View style={styles.planActiveTag}>
+                          <Text style={styles.planActiveTagText}>Plan actual</Text>
+                        </View>
+                      ) : plan.badge ? (
+                        <View style={styles.planRecTag}>
+                          <Text style={styles.planRecTagText}>{plan.badge}</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                  </View>
+                  <View style={styles.planPriceCol}>
+                    <Text style={[styles.planPrice, active && { color: LIGHT_THEME.mossDark }]}>
+                      {plan.price}
+                    </Text>
+                    <Text style={styles.planCadence}>{plan.cadence}</Text>
+                  </View>
+                </View>
+
+                <View style={styles.planPerks}>
+                  {plan.highlights.map((h) => (
+                    <View key={h} style={styles.planPerkRow}>
+                      <Ionicons
+                        name="checkmark-circle-outline"
+                        size={14}
+                        color={active ? LIGHT_THEME.moss : LIGHT_THEME.muted}
+                      />
+                      <Text style={styles.planPerkText}>{h}</Text>
+                    </View>
+                  ))}
+                </View>
+
+                {!active && user?.signed_in ? (
+                  <View style={styles.planSelectFooter}>
+                    {busy ? (
+                      <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
+                    ) : (
+                      <Text style={styles.planSelectText}>Elegir {plan.name}</Text>
+                    )}
+                  </View>
+                ) : null}
+              </TouchableOpacity>
+            );
+          })}
         </View>
       </View>
 
-      {/* Offline Cache Summary */}
+      {/* 3. Notificaciones y ajustes del teléfono */}
       <View style={styles.card}>
         <View style={styles.helperHeader}>
-          <Ionicons name="cloud-done-outline" size={16} color={LIGHT_THEME.textSoft} />
-          <Text style={styles.cardTitle}>Caché local en campo</Text>
+          <Ionicons name="notifications-outline" size={17} color={LIGHT_THEME.moss} />
+          <Text style={styles.cardTitle}>Notificaciones y ajustes</Text>
         </View>
-        <Text style={styles.bodyText}>
-          Tus zonas favoritas, permisos y setales se conservan en almacenamiento local del
-          dispositivo para seguir consultándolos cuando pierdes cobertura en el monte.
-        </Text>
+
+        <View style={styles.prefRow}>
+          <View style={styles.prefCopy}>
+            <Text style={styles.prefTitle}>Alertas de brotación óptima</Text>
+            <Text style={styles.prefSub}>
+              Avisar cuando tu zona favorita alcance el 70% de idoneidad.
+            </Text>
+          </View>
+          <Switch
+            value={prefs.notifOptimal}
+            onValueChange={(v) => updatePref("notifOptimal", v)}
+            trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
+        <View style={styles.prefDivider} />
+
+        <View style={styles.prefRow}>
+          <View style={styles.prefCopy}>
+            <Text style={styles.prefTitle}>Lluvias y ventana +10 días</Text>
+            <Text style={styles.prefSub}>
+              Notificar cambios meteorológicos favorables en tiempo real.
+            </Text>
+          </View>
+          <Switch
+            value={prefs.notifForecast}
+            onValueChange={(v) => updatePref("notifForecast", v)}
+            trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
+        <View style={styles.prefDivider} />
+
+        <View style={styles.prefRow}>
+          <View style={styles.prefCopy}>
+            <Text style={styles.prefTitle}>Recordatorio de permisos y cotos</Text>
+            <Text style={styles.prefSub}>
+              Avisar antes de que caduque un permiso en tu cartera QR.
+            </Text>
+          </View>
+          <Switch
+            value={prefs.notifPermits}
+            onValueChange={(v) => updatePref("notifPermits", v)}
+            trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
+        <View style={styles.prefDivider} />
+
+        <View style={styles.prefRow}>
+          <View style={styles.prefCopy}>
+            <Text style={styles.prefTitle}>Avisos de Recolector+</Text>
+            <Text style={styles.prefSub}>
+              Resumen semanal de actividad y consejos de temporada.
+            </Text>
+          </View>
+          <Switch
+            value={prefs.notifRecolector}
+            onValueChange={(v) => updatePref("notifRecolector", v)}
+            trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+
+        <View style={styles.prefDivider} />
+
+        <View style={styles.prefRow}>
+          <View style={styles.prefCopy}>
+            <Text style={styles.prefTitle}>Respuesta háptica en el mapa</Text>
+            <Text style={styles.prefSub}>
+              Vibración sutil al fijar chinchetas, dibujar zonas o mover los 10 días.
+            </Text>
+          </View>
+          <Switch
+            value={prefs.hapticsEnabled}
+            onValueChange={(v) => updatePref("hapticsEnabled", v)}
+            trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
+            thumbColor="#FFFFFF"
+          />
+        </View>
+      </View>
+
+      {/* 4. Conexión al servidor local (colapsable) */}
+      <View style={styles.card}>
+        <TouchableOpacity
+          style={styles.cardHeaderRow}
+          onPress={() => setServerSectionOpen((v) => !v)}
+          activeOpacity={0.8}
+        >
+          <View style={styles.helperHeader}>
+            <Ionicons name="server-outline" size={16} color={LIGHT_THEME.textSoft} />
+            <Text style={styles.cardTitle}>Conexión con servidor local</Text>
+          </View>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            {!connected ? (
+              <View style={styles.offlineBadge}>
+                <Text style={styles.offlineBadgeText}>Sin conexión</Text>
+              </View>
+            ) : null}
+            <Ionicons
+              name={serverSectionOpen ? "chevron-up" : "chevron-down"}
+              size={16}
+              color={LIGHT_THEME.muted}
+            />
+          </View>
+        </TouchableOpacity>
+
+        {serverSectionOpen ? (
+          <View style={{ gap: 10 }}>
+            <Text style={styles.label}>URL del servidor API local</Text>
+            <TextInput
+              value={draftUrl}
+              onChangeText={setDraftUrl}
+              placeholder="http://192.168.1.35:8050"
+              placeholderTextColor={LIGHT_THEME.muted}
+              autoCapitalize="none"
+              autoCorrect={false}
+              keyboardType="url"
+              style={styles.input}
+            />
+
+            <TouchableOpacity
+              style={[styles.primaryBtn, testing && { opacity: 0.65 }]}
+              onPress={handleSaveAndTest}
+              disabled={testing}
+              activeOpacity={0.85}
+            >
+              {testing ? (
+                <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
+              ) : (
+                <>
+                  <Ionicons name="refresh-outline" size={16} color={LIGHT_THEME.onAccent} />
+                  <Text style={styles.primaryBtnText}>Guardar y comprobar conexión</Text>
+                </>
+              )}
+            </TouchableOpacity>
+
+            <View style={styles.codeBlock}>
+              <Text style={styles.codeText} selectable>
+                PYTHONPATH=src python3 scripts/run_server.py --host 0.0.0.0 --port 8050
+              </Text>
+            </View>
+          </View>
+        ) : null}
       </View>
     </ScrollView>
   );
@@ -268,7 +642,7 @@ const cardShadow = Platform.select({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: LIGHT_THEME.bg },
-  content: { padding: 16, gap: 14, paddingBottom: 32 },
+  content: { padding: 16, gap: 14, paddingBottom: 34 },
   headerBlock: { gap: 4, marginBottom: 2 },
   eyebrow: {
     color: LIGHT_THEME.moss,
@@ -309,11 +683,8 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   offlineBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
     borderRadius: 999,
     borderWidth: 1,
     backgroundColor: LIGHT_THEME.dangerSoft,
@@ -321,9 +692,266 @@ const styles = StyleSheet.create({
   },
   offlineBadgeText: {
     color: LIGHT_THEME.danger,
-    fontSize: 11.5,
+    fontSize: 11,
     fontWeight: "700",
   },
+  planBadge: {
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.accentBorder,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  planBadgeText: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 11,
+    fontWeight: "700",
+  },
+  userBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+    backgroundColor: LIGHT_THEME.panelHeader,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 12,
+    padding: 11,
+  },
+  avatarCircle: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderWidth: 1.5,
+    borderColor: LIGHT_THEME.accentBorder,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  avatarImage: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+  },
+  userText: {
+    color: LIGHT_THEME.text,
+    fontSize: 15.5,
+    fontWeight: "700",
+  },
+  userMeta: {
+    color: LIGHT_THEME.muted,
+    fontSize: 12,
+  },
+  changeAvatarBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 9,
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.accentBorder,
+  },
+  changeAvatarText: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  avatarGridWrap: {
+    gap: 8,
+    paddingTop: 4,
+  },
+  sectionSubLabel: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  avatarGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+  },
+  avatarItem: {
+    width: "18%",
+    minWidth: 56,
+    alignItems: "center",
+    gap: 4,
+    paddingVertical: 6,
+    borderRadius: 11,
+    borderWidth: 1,
+    borderColor: "transparent",
+  },
+  avatarItemSelected: {
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderColor: LIGHT_THEME.accentBorder,
+  },
+  avatarThumbWrap: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    overflow: "hidden",
+    borderWidth: 1.5,
+    borderColor: LIGHT_THEME.border,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: LIGHT_THEME.panelSoft,
+  },
+  avatarThumbWrapSelected: {
+    borderColor: LIGHT_THEME.moss,
+    borderWidth: 2,
+  },
+  avatarGridImg: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+  },
+  avatarLabel: {
+    color: LIGHT_THEME.muted,
+    fontSize: 10.5,
+    fontWeight: "600",
+  },
+  avatarLabelSelected: {
+    color: LIGHT_THEME.mossDark,
+    fontWeight: "700",
+  },
+
+  // Plans
+  currentPlanPill: {
+    backgroundColor: LIGHT_THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+  },
+  currentPlanPillText: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  planList: {
+    gap: 10,
+  },
+  planCard: {
+    borderRadius: 13,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    backgroundColor: LIGHT_THEME.panelHeader,
+    padding: 12,
+    gap: 8,
+  },
+  planCardActive: {
+    borderColor: LIGHT_THEME.moss,
+    borderWidth: 1.5,
+    backgroundColor: LIGHT_THEME.accentSoft,
+  },
+  planTopRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  planNameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
+  },
+  planName: {
+    color: LIGHT_THEME.text,
+    fontSize: 14.5,
+    fontWeight: "700",
+  },
+  planActiveTag: {
+    backgroundColor: LIGHT_THEME.moss,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  planActiveTagText: {
+    color: LIGHT_THEME.onAccent,
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  planRecTag: {
+    backgroundColor: LIGHT_THEME.chestnutSoft,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  planRecTagText: {
+    color: LIGHT_THEME.chestnut,
+    fontSize: 10,
+    fontWeight: "700",
+  },
+  planPriceCol: {
+    alignItems: "flex-end",
+  },
+  planPrice: {
+    color: LIGHT_THEME.text,
+    fontSize: 16,
+    fontWeight: "800",
+  },
+  planCadence: {
+    color: LIGHT_THEME.muted,
+    fontSize: 10.5,
+  },
+  planPerks: {
+    gap: 4,
+  },
+  planPerkRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 6,
+  },
+  planPerkText: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 12,
+    lineHeight: 17,
+    flex: 1,
+  },
+  planSelectFooter: {
+    borderTopWidth: 1,
+    borderTopColor: LIGHT_THEME.border,
+    paddingTop: 8,
+    alignItems: "center",
+  },
+  planSelectText: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 12.5,
+    fontWeight: "700",
+  },
+
+  // Notifications & Device Preferences
+  prefRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+    paddingVertical: 2,
+  },
+  prefCopy: {
+    flex: 1,
+    gap: 2,
+  },
+  prefTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 13.5,
+    fontWeight: "600",
+  },
+  prefSub: {
+    color: LIGHT_THEME.muted,
+    fontSize: 11.5,
+    lineHeight: 16,
+  },
+  prefDivider: {
+    height: 1,
+    backgroundColor: LIGHT_THEME.border,
+  },
+
+  // Server & common
   label: {
     color: LIGHT_THEME.textSoft,
     fontSize: 12,
@@ -357,54 +985,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     fontSize: 13.5,
   },
-  planBadge: {
-    backgroundColor: LIGHT_THEME.accentSoft,
-    borderWidth: 1,
-    borderColor: LIGHT_THEME.accentBorder,
-    borderRadius: 999,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
-  },
-  planBadgeText: {
-    color: LIGHT_THEME.mossDark,
-    fontSize: 11,
-    fontWeight: "700",
-  },
-  userBox: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-    backgroundColor: LIGHT_THEME.panelHeader,
-    borderWidth: 1,
-    borderColor: LIGHT_THEME.border,
-    borderRadius: 12,
-    padding: 12,
-  },
-  avatarCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: LIGHT_THEME.accentSoft,
-    borderWidth: 1,
-    borderColor: LIGHT_THEME.accentBorder,
-    alignItems: "center",
-    justifyContent: "center",
-    overflow: "hidden",
-  },
-  avatarImage: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-  },
-  userText: {
-    color: LIGHT_THEME.text,
-    fontSize: 15.5,
-    fontWeight: "700",
-  },
-  userMeta: {
-    color: LIGHT_THEME.muted,
-    fontSize: 12.5,
-  },
   bodyText: {
     color: LIGHT_THEME.muted,
     fontSize: 12.5,
@@ -431,31 +1011,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     gap: 7,
   },
-  stepRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    gap: 9,
-  },
-  stepNum: {
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: LIGHT_THEME.panelSoft,
-    borderWidth: 1,
-    borderColor: LIGHT_THEME.borderStrong,
-    color: LIGHT_THEME.mossDark,
-    fontSize: 11,
-    fontWeight: "700",
-    textAlign: "center",
-    lineHeight: 18,
-    overflow: "hidden",
-  },
-  stepText: {
-    color: LIGHT_THEME.textSoft,
-    fontSize: 12.5,
-    lineHeight: 18,
-    flex: 1,
-  },
   codeBlock: {
     backgroundColor: LIGHT_THEME.panelSoft,
     borderWidth: 1,
@@ -469,10 +1024,5 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
     lineHeight: 16,
-  },
-  inlineMono: {
-    color: LIGHT_THEME.text,
-    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
-    fontSize: 12,
   },
 });

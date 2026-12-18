@@ -369,12 +369,15 @@ class AccountStore:
         favorite_zone: Optional[str] = None,
         favorite_species: Optional[str] = None,
         recolector_waitlist: Optional[bool] = None,
+        plan: Optional[str] = None,
     ) -> Dict[str, Any]:
         clean_avatar = self._validate_avatar_id(avatar_id)
         data = self._read_raw()
 
         if recolector_waitlist is not None:
             data["recolector_waitlist"] = bool(recolector_waitlist)
+        if plan is not None and str(plan).strip():
+            data["plan"] = str(plan).strip()[:80]
         if name is not None:
             clean_name = str(name).strip()
             if clean_name:

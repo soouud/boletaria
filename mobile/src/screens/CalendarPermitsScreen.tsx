@@ -23,6 +23,7 @@ import {
   MonthlyCalendarResponse,
 } from "../api/calendar";
 import { getTodayIso } from "../api/client";
+import { BottomSheetModal } from "../components/BottomSheetModal";
 import { LIGHT_THEME } from "../theme";
 import {
   BASE_ZONES,
@@ -1072,120 +1073,111 @@ export function CalendarPermitsScreen({
       )}
 
       {/* Selector Picker Modal */}
-      <Modal
+      <BottomSheetModal
         visible={pickerOpen !== null}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setPickerOpen(null)}
+        onClose={() => setPickerOpen(null)}
+        sheetStyle={styles.pickerSheet}
       >
-        <TouchableOpacity
-          style={styles.modalBackdrop}
-          activeOpacity={1}
-          onPress={() => setPickerOpen(null)}
-        >
-          <View style={styles.pickerSheet}>
-            <View style={styles.pickerHeader}>
-              <Text style={styles.pickerTitle}>
-                {pickerOpen === "category"
-                  ? "Categoría"
-                  : pickerOpen === "zone"
-                  ? "Zona"
-                  : "Especie"}
-              </Text>
-              <TouchableOpacity onPress={() => setPickerOpen(null)}>
-                <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
-              </TouchableOpacity>
-            </View>
+        <View style={styles.pickerHeader}>
+          <Text style={styles.pickerTitle}>
+            {pickerOpen === "category"
+              ? "Categoría"
+              : pickerOpen === "zone"
+              ? "Zona"
+              : "Especie"}
+          </Text>
+          <TouchableOpacity onPress={() => setPickerOpen(null)}>
+            <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
+          </TouchableOpacity>
+        </View>
 
-            {pickerOpen === "category" ? (
-              <View style={styles.pickerList}>
-                {(
-                  [
-                    { id: "madrid" as CategoryKey, label: "Madrid" },
-                    { id: "favoritos" as CategoryKey, label: "Mis zonas favoritas" },
-                  ] as const
-                ).map((item) => {
-                  const active = category === item.id;
-                  return (
-                    <TouchableOpacity
-                      key={item.id}
-                      style={[styles.pickerOption, active && styles.pickerOptionActive]}
-                      onPress={() => handleSelectCategory(item.id)}
-                    >
-                      <Text
-                        style={[
-                          styles.pickerOptionText,
-                          active && styles.pickerOptionTextActive,
-                        ]}
-                      >
-                        {item.label}
-                      </Text>
-                      {active ? (
-                        <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
-                      ) : null}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            ) : null}
-
-            {pickerOpen === "zone" ? (
-              <ScrollView style={styles.pickerScroll}>
-                {zoneOptions.map((item) => {
-                  const active = selectedZoneId === item.id;
-                  return (
-                    <TouchableOpacity
-                      key={item.id}
-                      style={[styles.pickerOption, active && styles.pickerOptionActive]}
-                      onPress={() => handleSelectZone(item.id)}
-                    >
-                      <Text
-                        style={[
-                          styles.pickerOptionText,
-                          active && styles.pickerOptionTextActive,
-                        ]}
-                      >
-                        {item.label}
-                      </Text>
-                      {active ? (
-                        <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
-                      ) : null}
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-            ) : null}
-
-            {pickerOpen === "species" ? (
-              <View style={styles.pickerList}>
-                {SPECIES_OPTIONS.map((sp) => {
-                  const active = selectedSpecies === sp.id;
-                  return (
-                    <TouchableOpacity
-                      key={sp.id}
-                      style={[styles.pickerOption, active && styles.pickerOptionActive]}
-                      onPress={() => handleSelectSpecies(sp.id)}
-                    >
-                      <Text
-                        style={[
-                          styles.pickerOptionText,
-                          styles.italicText,
-                          active && styles.pickerOptionTextActive,
-                        ]}
-                      >
-                        {sp.name}
-                      </Text>
-                      {active ? (
-                        <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
-                      ) : null}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-            ) : null}
+        {pickerOpen === "category" ? (
+          <View style={styles.pickerList}>
+            {(
+              [
+                { id: "madrid" as CategoryKey, label: "Madrid" },
+                { id: "favoritos" as CategoryKey, label: "Mis zonas favoritas" },
+              ] as const
+            ).map((item) => {
+              const active = category === item.id;
+              return (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[styles.pickerOption, active && styles.pickerOptionActive]}
+                  onPress={() => handleSelectCategory(item.id)}
+                >
+                  <Text
+                    style={[
+                      styles.pickerOptionText,
+                      active && styles.pickerOptionTextActive,
+                    ]}
+                  >
+                    {item.label}
+                  </Text>
+                  {active ? (
+                    <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
           </View>
-        </TouchableOpacity>
-      </Modal>
+        ) : null}
+
+        {pickerOpen === "zone" ? (
+          <ScrollView style={styles.pickerScroll}>
+            {zoneOptions.map((item) => {
+              const active = selectedZoneId === item.id;
+              return (
+                <TouchableOpacity
+                  key={item.id}
+                  style={[styles.pickerOption, active && styles.pickerOptionActive]}
+                  onPress={() => handleSelectZone(item.id)}
+                >
+                  <Text
+                    style={[
+                      styles.pickerOptionText,
+                      active && styles.pickerOptionTextActive,
+                    ]}
+                  >
+                    {item.label}
+                  </Text>
+                  {active ? (
+                    <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
+        ) : null}
+
+        {pickerOpen === "species" ? (
+          <View style={styles.pickerList}>
+            {SPECIES_OPTIONS.map((sp) => {
+              const active = selectedSpecies === sp.id;
+              return (
+                <TouchableOpacity
+                  key={sp.id}
+                  style={[styles.pickerOption, active && styles.pickerOptionActive]}
+                  onPress={() => handleSelectSpecies(sp.id)}
+                >
+                  <Text
+                    style={[
+                      styles.pickerOptionText,
+                      styles.italicText,
+                      active && styles.pickerOptionTextActive,
+                    ]}
+                  >
+                    {sp.name}
+                  </Text>
+                  {active ? (
+                    <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        ) : null}
+      </BottomSheetModal>
 
       {/* Full-Screen High-Contrast QR Inspection Modal */}
       <Modal
@@ -1299,136 +1291,129 @@ export function CalendarPermitsScreen({
         ) : null}
       </Modal>
 
-      {/* Add Permit Modal */}
-      <Modal
+      {/* Add Permit Modal (static dim backdrop + sliding bottom sheet) */}
+      <BottomSheetModal
         visible={addPermitOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setAddPermitOpen(false)}
+        onClose={() => setAddPermitOpen(false)}
+        sheetStyle={styles.formSheet}
+        avoidKeyboard
       >
-        <KeyboardAvoidingView
-          style={styles.modalBackdrop}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        <View style={styles.pickerHeader}>
+          <Text style={styles.pickerTitle}>Añadir permiso</Text>
+          <TouchableOpacity onPress={() => setAddPermitOpen(false)}>
+            <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
+          </TouchableOpacity>
+        </View>
+
+        <ScrollView
+          style={styles.formScroll}
+          contentContainerStyle={{ gap: 11, paddingBottom: 12 }}
+          keyboardShouldPersistTaps="handled"
         >
-          <View style={styles.formSheet}>
-            <View style={styles.pickerHeader}>
-              <Text style={styles.pickerTitle}>Añadir permiso</Text>
-              <TouchableOpacity onPress={() => setAddPermitOpen(false)}>
-                <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView
-              style={styles.formScroll}
-              contentContainerStyle={{ gap: 11, paddingBottom: 12 }}
-              keyboardShouldPersistTaps="handled"
-            >
-              <View style={styles.fieldGroup}>
-                <Text style={styles.fieldLabel}>Coto o certificado *</Text>
-                <TextInput
-                  value={draftCoto}
-                  onChangeText={setDraftCoto}
-                  placeholder="Ej. Coto Micológico de Rascafría"
-                  placeholderTextColor={LIGHT_THEME.muted}
-                  style={styles.input}
-                />
-              </View>
-
-              <View style={styles.fieldRow}>
-                <View style={[styles.fieldGroup, { flex: 1 }]}>
-                  <Text style={styles.fieldLabel}>Municipio</Text>
-                  <TextInput
-                    value={draftMunicipality}
-                    onChangeText={setDraftMunicipality}
-                    placeholder="Rascafría (Madrid)"
-                    placeholderTextColor={LIGHT_THEME.muted}
-                    style={styles.input}
-                  />
-                </View>
-                <View style={[styles.fieldGroup, { flex: 1 }]}>
-                  <Text style={styles.fieldLabel}>Titular</Text>
-                  <TextInput
-                    value={draftHolder}
-                    onChangeText={setDraftHolder}
-                    placeholder="Nombre completo"
-                    placeholderTextColor={LIGHT_THEME.muted}
-                    style={styles.input}
-                  />
-                </View>
-              </View>
-
-              <View style={styles.fieldRow}>
-                <View style={[styles.fieldGroup, { flex: 1.4 }]}>
-                  <Text style={styles.fieldLabel}>Código del permiso *</Text>
-                  <TextInput
-                    value={draftCode}
-                    onChangeText={setDraftCode}
-                    placeholder="CM-RAS-2026-0123"
-                    placeholderTextColor={LIGHT_THEME.muted}
-                    autoCapitalize="characters"
-                    style={[styles.input, styles.monoInput]}
-                  />
-                </View>
-                <View style={[styles.fieldGroup, { flex: 0.7 }]}>
-                  <Text style={styles.fieldLabel}>Cupo (kg)</Text>
-                  <TextInput
-                    value={draftQuota}
-                    onChangeText={setDraftQuota}
-                    placeholder="5"
-                    placeholderTextColor={LIGHT_THEME.muted}
-                    keyboardType="decimal-pad"
-                    style={styles.input}
-                  />
-                </View>
-              </View>
-
-              <View style={styles.fieldRow}>
-                <View style={[styles.fieldGroup, { flex: 1 }]}>
-                  <Text style={styles.fieldLabel}>Válido desde</Text>
-                  <TextInput
-                    value={draftFrom}
-                    onChangeText={setDraftFrom}
-                    placeholder="YYYY-MM-DD"
-                    placeholderTextColor={LIGHT_THEME.muted}
-                    style={[styles.input, styles.monoInput]}
-                  />
-                </View>
-                <View style={[styles.fieldGroup, { flex: 1 }]}>
-                  <Text style={styles.fieldLabel}>Válido hasta</Text>
-                  <TextInput
-                    value={draftTo}
-                    onChangeText={setDraftTo}
-                    placeholder="YYYY-MM-DD"
-                    placeholderTextColor={LIGHT_THEME.muted}
-                    style={[styles.input, styles.monoInput]}
-                  />
-                </View>
-              </View>
-
-              <View style={styles.formBtnRow}>
-                <TouchableOpacity
-                  style={styles.formCancelBtn}
-                  onPress={() => setAddPermitOpen(false)}
-                  disabled={savingPermit}
-                >
-                  <Text style={styles.formCancelText}>Cancelar</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.formSaveBtn, savingPermit && { opacity: 0.65 }]}
-                  onPress={handleSavePermit}
-                  disabled={savingPermit}
-                >
-                  {savingPermit ? (
-                    <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
-                  ) : (
-                    <Text style={styles.formSaveText}>Guardar permiso</Text>
-                  )}
-                </TouchableOpacity>
-              </View>
-            </ScrollView>
+          <View style={styles.fieldGroup}>
+            <Text style={styles.fieldLabel}>Coto o certificado *</Text>
+            <TextInput
+              value={draftCoto}
+              onChangeText={setDraftCoto}
+              placeholder="Ej. Coto Micológico de Rascafría"
+              placeholderTextColor={LIGHT_THEME.muted}
+              style={styles.input}
+            />
           </View>
-        </KeyboardAvoidingView>
-      </Modal>
+
+          <View style={styles.fieldRow}>
+            <View style={[styles.fieldGroup, { flex: 1 }]}>
+              <Text style={styles.fieldLabel}>Municipio</Text>
+              <TextInput
+                value={draftMunicipality}
+                onChangeText={setDraftMunicipality}
+                placeholder="Rascafría (Madrid)"
+                placeholderTextColor={LIGHT_THEME.muted}
+                style={styles.input}
+              />
+            </View>
+            <View style={[styles.fieldGroup, { flex: 1 }]}>
+              <Text style={styles.fieldLabel}>Titular</Text>
+              <TextInput
+                value={draftHolder}
+                onChangeText={setDraftHolder}
+                placeholder="Nombre completo"
+                placeholderTextColor={LIGHT_THEME.muted}
+                style={styles.input}
+              />
+            </View>
+          </View>
+
+          <View style={styles.fieldRow}>
+            <View style={[styles.fieldGroup, { flex: 1.4 }]}>
+              <Text style={styles.fieldLabel}>Código del permiso *</Text>
+              <TextInput
+                value={draftCode}
+                onChangeText={setDraftCode}
+                placeholder="CM-RAS-2026-0123"
+                placeholderTextColor={LIGHT_THEME.muted}
+                autoCapitalize="characters"
+                style={[styles.input, styles.monoInput]}
+              />
+            </View>
+            <View style={[styles.fieldGroup, { flex: 0.7 }]}>
+              <Text style={styles.fieldLabel}>Cupo (kg)</Text>
+              <TextInput
+                value={draftQuota}
+                onChangeText={setDraftQuota}
+                placeholder="5"
+                placeholderTextColor={LIGHT_THEME.muted}
+                keyboardType="decimal-pad"
+                style={styles.input}
+              />
+            </View>
+          </View>
+
+          <View style={styles.fieldRow}>
+            <View style={[styles.fieldGroup, { flex: 1 }]}>
+              <Text style={styles.fieldLabel}>Válido desde</Text>
+              <TextInput
+                value={draftFrom}
+                onChangeText={setDraftFrom}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={LIGHT_THEME.muted}
+                style={[styles.input, styles.monoInput]}
+              />
+            </View>
+            <View style={[styles.fieldGroup, { flex: 1 }]}>
+              <Text style={styles.fieldLabel}>Válido hasta</Text>
+              <TextInput
+                value={draftTo}
+                onChangeText={setDraftTo}
+                placeholder="YYYY-MM-DD"
+                placeholderTextColor={LIGHT_THEME.muted}
+                style={[styles.input, styles.monoInput]}
+              />
+            </View>
+          </View>
+
+          <View style={styles.formBtnRow}>
+            <TouchableOpacity
+              style={styles.formCancelBtn}
+              onPress={() => setAddPermitOpen(false)}
+              disabled={savingPermit}
+            >
+              <Text style={styles.formCancelText}>Cancelar</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.formSaveBtn, savingPermit && { opacity: 0.65 }]}
+              onPress={handleSavePermit}
+              disabled={savingPermit}
+            >
+              {savingPermit ? (
+                <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
+              ) : (
+                <Text style={styles.formSaveText}>Guardar permiso</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </BottomSheetModal>
     </View>
   );
 }

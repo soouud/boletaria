@@ -79,8 +79,16 @@ export interface PrivateModelSummary {
   empty_count: number;
 }
 
+export interface AvatarCatalogItem {
+  id: string;
+  url: string;
+  label: string;
+  tagline?: string;
+}
+
 export interface AccountPayload {
   user: AccountUser;
+  avatars?: AvatarCatalogItem[];
   custom_zones: CustomZone[];
   private_model: PrivateModelSummary;
   permits?: PermitRecord[];

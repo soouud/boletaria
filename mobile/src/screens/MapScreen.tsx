@@ -22,6 +22,7 @@ import Svg, {
   Defs,
   Line,
   LinearGradient,
+  Polygon,
   Polyline,
   Rect,
   Stop,
@@ -34,6 +35,7 @@ import {
   haversineKm,
   isLiveTenDayWindow,
 } from "../api/client";
+import { BottomSheetModal } from "../components/BottomSheetModal";
 import { Map3DCanvas, Map3DCanvasHandle } from "../components/Map3DCanvas";
 import { THEME } from "../theme";
 import {
@@ -354,15 +356,22 @@ export function MapScreen({
 
   // Studio map display state
   const [is3D, setIs3D] = useState<boolean>(true);
+  const [viewModeMenuOpen, setViewModeMenuOpen] = useState<boolean>(false);
   const [layer, setLayer] = useState<OverlayLayerId>("suitability");
   const [basemap, setBasemap] = useState<BasemapId>("pnoa_clean");
   const [hourSolar, setHourSolar] = useState<number>(13);
   const [showCotos, setShowCotos] = useState<boolean>(false);
 
-  // Modals
+  // Modals & bottom projection sheet
   const [zoneMenuOpen, setZoneMenuOpen] = useState<boolean>(false);
   const [filterOpen, setFilterOpen] = useState<boolean>(false);
   const [forecastSheetOpen, setForecastSheetOpen] = useState<boolean>(false);
+  const [forecastExpanded, setForecastExpanded] = useState<boolean>(false);
+  const [sliderWidth, setSliderWidth] = useState<number>(280);
+  const sliderWidthRef = useRef<number>(280);
+  sliderWidthRef.current = sliderWidth;
+  const forecastExpandedRef = useRef<boolean>(false);
+  forecastExpandedRef.current = forecastExpanded;
 
   // 10-day forecast & improving sectors
   const [forecastLoading, setForecastLoading] = useState<boolean>(false);
@@ -372,8 +381,11 @@ export function MapScreen({
   const forecastSeqRef = useRef<number>(0);
   const improvingSeqRef = useRef<number>(0);
 
-  // Favorite zone creator state
+  // Favorite zone finger-draw state
   const [creatorOpen, setCreatorOpen] = useState<boolean>(false);
+  const [drawStep, setDrawStep] = useState<"idle" | "drawing" | "confirm" | "naming">("idle");
+  const [drawnPoints, setDrawnPoints] = useState<Array<{ x: number; y: number }>>([]);
+  const drawnPointsRef = useRef<Array<{ x: number; y: number }>>([]);
   const [pickMode, setPickMode] = useState<boolean>(false);
   const [creatorCenter, setCreatorCenter] = useState<{ lon: number; lat: number } | null>(null);
   const [creatorName, setCreatorName] = useState<string>("");
@@ -743,22 +755,102 @@ export function MapScreen({
 
   const openCreator = () => {
     setZoneMenuOpen(false);
-    setInspectData(null);
-    setSelectedCoords(null);
+    setFilterOpen(false);
+    setForecastSheetOpen(false);
+    setForecastExpanded(false);
+    setViewModeMenuOpen(false);
+    closeInspector();
     setCreatorOpen(true);
-    setPickMode(true);
+    setDrawStep("drawing");
+    setDrawnPoints([]);
+    drawnPointsRef.current = [];
+    setPickMode(false);
     setCreatorCenter(null);
     setCreatorName("");
     setCreatorRadius(1.5);
     setCreatorSetFav(true);
-    showToast("Toca un punto del mapa para fijar el centro de tu zona.");
   };
 
   const closeCreator = () => {
     setCreatorOpen(false);
+    setDrawStep("idle");
+    setDrawnPoints([]);
+    drawnPointsRef.current = [];
     setPickMode(false);
     setCreatorCenter(null);
   };
+
+  const handleDrawnCircleFitted = useCallback(
+    (circle: { lon: number; lat: number; radiusKm: number }) => {
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      setCreatorCenter({ lon: circle.lon, lat: circle.lat });
+      setCreatorRadius(circle.radiusKm);
+      setDrawnPoints([]);
+      drawnPointsRef.current = [];
+      setDrawStep("confirm");
+    },
+    []
+  );
+
+  const drawPanResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderGrant: (evt) => {
+          const { locationX, locationY } = evt.nativeEvent;
+          const pt = { x: locationX, y: locationY };
+          drawnPointsRef.current = [pt];
+          setDrawnPoints([pt]);
+        },
+        onPanResponderMove: (evt) => {
+          const { locationX, locationY } = evt.nativeEvent;
+          const prev = drawnPointsRef.current[drawnPointsRef.current.length - 1];
+          if (!prev || Math.hypot(locationX - prev.x, locationY - prev.y) >= 4) {
+            const next = [...drawnPointsRef.current, { x: locationX, y: locationY }];
+            drawnPointsRef.current = next;
+            setDrawnPoints(next);
+          }
+        },
+        onPanResponderRelease: () => {
+          const pts = drawnPointsRef.current;
+          if (pts.length < 5) {
+            setDrawnPoints([]);
+            drawnPointsRef.current = [];
+            showToast("Traza un círculo con el dedo sobre la zona que quieres guardar.");
+            return;
+          }
+          let minX = Infinity,
+            maxX = -Infinity,
+            minY = Infinity,
+            maxY = -Infinity;
+          for (let i = 0; i < pts.length; i++) {
+            if (pts[i].x < minX) minX = pts[i].x;
+            if (pts[i].x > maxX) maxX = pts[i].x;
+            if (pts[i].y < minY) minY = pts[i].y;
+            if (pts[i].y > maxY) maxY = pts[i].y;
+          }
+          if (Math.max(maxX - minX, maxY - minY) < 26) {
+            setDrawnPoints([]);
+            drawnPointsRef.current = [];
+            showToast("Traza un círculo un poco más grande con el dedo.");
+            return;
+          }
+          // Sample up to 48 points along the stroke and project on MapLibre
+          const maxSamples = 48;
+          const step = Math.max(1, Math.floor(pts.length / maxSamples));
+          const sampled: Array<{ x: number; y: number }> = [];
+          for (let i = 0; i < pts.length; i += step) {
+            sampled.push(pts[i]);
+          }
+          if (sampled[sampled.length - 1] !== pts[pts.length - 1]) {
+            sampled.push(pts[pts.length - 1]);
+          }
+          mapRef.current?.projectDrawnPoints(sampled);
+        },
+      }),
+    [showToast]
+  );
 
   const handlePickCenter = (lon: number, lat: number) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
@@ -1077,6 +1169,89 @@ export function MapScreen({
     };
   }, [forecastData, effectiveDate]);
 
+  // 10-day timeline scrub slider helpers (works even before forecastData resolves)
+  const scrubDays = useMemo(() => {
+    if (forecastSummary && forecastSummary.days.length > 0) {
+      return forecastSummary.days.map((d, idx) => ({
+        idx,
+        offset: d.day_offset,
+        date: d.date,
+        pct: Math.round(forecastSummary.valOf(d)),
+      }));
+    }
+    const today = getTodayIso();
+    return Array.from({ length: 10 }, (_, idx) => ({
+      idx,
+      offset: idx,
+      date: addDaysIso(today, idx),
+      pct: null as number | null,
+    }));
+  }, [forecastSummary]);
+
+  const activeScrubIdx = useMemo(() => {
+    const found = scrubDays.findIndex((d) => d.date === effectiveDate);
+    if (found >= 0) return found;
+    const diff = daysFromToday(effectiveDate);
+    return Math.max(0, Math.min(scrubDays.length - 1, diff));
+  }, [scrubDays, effectiveDate]);
+
+  const scrubDaysRef = useRef(scrubDays);
+  scrubDaysRef.current = scrubDays;
+  const lastScrubIdxRef = useRef<number>(activeScrubIdx);
+  lastScrubIdxRef.current = activeScrubIdx;
+  const applyDateChangeRef = useRef(applyDateChange);
+  applyDateChangeRef.current = applyDateChange;
+
+  const updateScrubFromX = useCallback((xPos: number) => {
+    const w = Math.max(40, sliderWidthRef.current);
+    const days = scrubDaysRef.current;
+    if (!days.length) return;
+    const ratio = Math.max(0, Math.min(1, xPos / w));
+    const idx = Math.round(ratio * (days.length - 1));
+    if (idx !== lastScrubIdxRef.current) {
+      lastScrubIdxRef.current = idx;
+      Haptics.selectionAsync().catch(() => {});
+      applyDateChangeRef.current(days[idx].date);
+    }
+  }, []);
+
+  const scrubPanResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onStartShouldSetPanResponder: () => true,
+        onMoveShouldSetPanResponder: () => true,
+        onPanResponderGrant: (evt) => {
+          updateScrubFromX(evt.nativeEvent.locationX);
+        },
+        onPanResponderMove: (evt) => {
+          updateScrubFromX(evt.nativeEvent.locationX);
+        },
+      }),
+    [updateScrubFromX]
+  );
+
+  const forecastPanResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_evt, g) =>
+          Math.abs(g.dy) > 10 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderRelease: (_evt, g) => {
+          if (g.dy < -24) {
+            Haptics.selectionAsync().catch(() => {});
+            setForecastExpanded(true);
+          } else if (g.dy > 24) {
+            Haptics.selectionAsync().catch(() => {});
+            if (forecastExpandedRef.current) {
+              setForecastExpanded(false);
+            } else {
+              setForecastSheetOpen(false);
+            }
+          }
+        },
+      }),
+    []
+  );
+
   const inspectorMaxHeight = inspectorExpanded
     ? Math.min(500, Math.round(Dimensions.get("window").height * 0.62))
     : 224;
@@ -1149,9 +1324,40 @@ export function MapScreen({
         activeCustomZone={activeCustomZone}
         previewCircle={previewCircle}
         pickMode={pickMode}
-        onMapTap={(lon, lat) => handleInspect(lon, lat)}
+        onMapTap={(lon, lat) => {
+          setViewModeMenuOpen(false);
+          setForecastSheetOpen(false);
+          setForecastExpanded(false);
+          handleInspect(lon, lat);
+        }}
         onPickCenter={handlePickCenter}
+        onDrawnCircleFitted={handleDrawnCircleFitted}
       />
+
+      {/* Finger-drawing transparent touch canvas (only active while sketching a new zone) */}
+      {creatorOpen && drawStep === "drawing" ? (
+        <View style={styles.drawOverlay} {...drawPanResponder.panHandlers}>
+          {drawnPoints.length > 1 ? (
+            <Svg style={StyleSheet.absoluteFill} pointerEvents="none">
+              {drawnPoints.length > 2 ? (
+                <Polygon
+                  points={drawnPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}
+                  fill="rgba(236, 72, 153, 0.20)"
+                  stroke="none"
+                />
+              ) : null}
+              <Polyline
+                points={drawnPoints.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}
+                fill="none"
+                stroke="#F472B6"
+                strokeWidth={4}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </Svg>
+          ) : null}
+        </View>
+      ) : null}
 
       {/* Top Floating Bar: Zone dropdown + Pink + Zona + Capas button + Live status dot */}
       <View style={styles.topBar}>
@@ -1216,24 +1422,10 @@ export function MapScreen({
         </TouchableOpacity>
       </View>
 
-      {/* Secondary compact floating bar: +10d pill (only inside live 10-day window) + active layer/date chip */}
+      {/* Secondary compact floating bar: active species/layer/date chip */}
       {!creatorOpen ? (
         <View style={styles.subBar} pointerEvents="box-none">
           <View style={styles.subBarLeft}>
-            {tenDayWindowActive ? (
-              <TouchableOpacity
-                style={styles.tenDayPill}
-                onPress={() => setForecastSheetOpen(true)}
-                activeOpacity={0.82}
-              >
-                <Ionicons name="trending-up-outline" size={14} color="#7DD3FC" />
-                <Text style={styles.tenDayPillText}>+10d</Text>
-                {improvingSectors.length > 0 ? (
-                  <View style={styles.tenDayDot} />
-                ) : null}
-              </TouchableOpacity>
-            ) : null}
-
             <TouchableOpacity
               style={styles.contextChip}
               onPress={() => setFilterOpen(true)}
@@ -1257,43 +1449,31 @@ export function MapScreen({
         </View>
       ) : null}
 
-      {/* Pink floating favorite zone creator */}
-      {creatorOpen ? (
-        <View style={styles.creatorCard}>
-          <View style={styles.rowBetween}>
-            <Text style={styles.creatorTitle}>Nueva zona favorita</Text>
-            <TouchableOpacity onPress={closeCreator} hitSlop={8}>
-              <Ionicons name="close" size={18} color={THEME.textSoft} />
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.coordBox}>
-            <Text style={styles.coordText}>
-              {creatorCenter
-                ? `${creatorCenter.lat.toFixed(4)}° N, ${creatorCenter.lon.toFixed(4)}° E`
-                : "Toca el mapa para fijar el centro"}
+      {/* Finger-Draw Favorite Zone Flow: Step 1 (Draw) -> Step 2 (Confirm) -> Step 3 (Name) */}
+      {creatorOpen && drawStep === "drawing" ? (
+        <View style={styles.drawBanner}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.drawBannerTitle}>Dibuja tu zona con el dedo</Text>
+            <Text style={styles.drawBannerSub}>
+              Traza un círculo aproximado sobre el mapa; ajustaremos el contorno automáticamente.
             </Text>
-            <TouchableOpacity
-              style={[styles.miniPickBtn, pickMode && styles.miniPickBtnActive]}
-              onPress={() => setPickMode(!pickMode)}
-            >
-              <Text style={styles.miniPickText}>{pickMode ? "Tocando..." : "Mover"}</Text>
-            </TouchableOpacity>
           </View>
+          <TouchableOpacity style={styles.drawCancelBtn} onPress={closeCreator} activeOpacity={0.8}>
+            <Text style={styles.drawCancelText}>Cancelar</Text>
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
-          <TextInput
-            value={creatorName}
-            onChangeText={setCreatorName}
-            placeholder="Nombre (ej. Pinar de Canencia)"
-            placeholderTextColor={THEME.muted}
-            style={styles.input}
-            maxLength={60}
-          />
-
+      {creatorOpen && drawStep === "confirm" ? (
+        <View style={styles.drawBottomSheet}>
           <View style={styles.rowBetween}>
-            <Text style={styles.smallLabel}>
-              Radio: {creatorRadius.toFixed(2).replace(/\.00$/, "")} km
-            </Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.creatorTitle}>Zona estimada en el mapa</Text>
+              <Text style={styles.drawBannerSub}>
+                Radio aprox. {creatorRadius.toFixed(1).replace(/\.0$/, "")} km · Comprueba el
+                perímetro rosa
+              </Text>
+            </View>
             <View style={styles.stepperRow}>
               <TouchableOpacity
                 style={styles.stepBtn}
@@ -1314,6 +1494,51 @@ export function MapScreen({
             </View>
           </View>
 
+          <View style={styles.drawActionRow}>
+            <TouchableOpacity
+              style={styles.drawSecondaryBtn}
+              onPress={() => {
+                setCreatorCenter(null);
+                setDrawnPoints([]);
+                drawnPointsRef.current = [];
+                setDrawStep("drawing");
+              }}
+              activeOpacity={0.82}
+            >
+              <Ionicons name="refresh-outline" size={15} color={THEME.text} />
+              <Text style={styles.drawSecondaryText}>Redibujar</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={[styles.savePinkBtn, { flex: 1.3 }]}
+              onPress={() => setDrawStep("naming")}
+              activeOpacity={0.85}
+            >
+              <Text style={styles.savePinkBtnText}>Confirmar zona</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      ) : null}
+
+      {creatorOpen && drawStep === "naming" ? (
+        <View style={styles.drawBottomSheet}>
+          <View style={styles.rowBetween}>
+            <Text style={styles.creatorTitle}>Nombre de tu zona</Text>
+            <TouchableOpacity onPress={closeCreator} hitSlop={8}>
+              <Ionicons name="close" size={18} color={THEME.textSoft} />
+            </TouchableOpacity>
+          </View>
+
+          <TextInput
+            value={creatorName}
+            onChangeText={setCreatorName}
+            placeholder="Ej. Pinar de Canencia"
+            placeholderTextColor={THEME.muted}
+            style={styles.input}
+            maxLength={60}
+            autoFocus
+          />
+
           <View style={styles.rowBetween}>
             <Text style={styles.smallLabel}>Usar como favorita en calendario</Text>
             <Switch
@@ -1324,40 +1549,94 @@ export function MapScreen({
             />
           </View>
 
-          <TouchableOpacity
-            style={[styles.savePinkBtn, savingZone && { opacity: 0.6 }]}
-            onPress={handleSaveCustomZone}
-            disabled={savingZone}
-          >
-            {savingZone ? (
-              <ActivityIndicator size="small" color="#fff" />
-            ) : (
-              <Text style={styles.savePinkBtnText}>Guardar zona</Text>
-            )}
-          </TouchableOpacity>
+          <View style={styles.drawActionRow}>
+            <TouchableOpacity
+              style={styles.drawSecondaryBtn}
+              onPress={() => setDrawStep("confirm")}
+              disabled={savingZone}
+            >
+              <Text style={styles.drawSecondaryText}>Atrás</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.savePinkBtn, { flex: 1.4 }, savingZone && { opacity: 0.6 }]}
+              onPress={handleSaveCustomZone}
+              disabled={savingZone}
+            >
+              {savingZone ? (
+                <ActivityIndicator size="small" color="#fff" />
+              ) : (
+                <Text style={styles.savePinkBtnText}>Guardar zona</Text>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
       ) : null}
 
-      {/* Floating controls: 3D/Cenital + GPS (moves to upper-right when inspector is open so nothing collides) */}
+      {/* Floating bottom-left +10d Projection trigger (only inside live 10-day window) */}
+      {!creatorOpen && !inspectorOpen && !forecastSheetOpen && tenDayWindowActive ? (
+        <TouchableOpacity
+          style={styles.bottomTenDayBtn}
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            setForecastExpanded(false);
+            setForecastSheetOpen(true);
+          }}
+          activeOpacity={0.85}
+        >
+          <Ionicons name="trending-up-outline" size={15} color="#7DD3FC" />
+          <Text style={styles.bottomTenDayText}>Proyección +10d</Text>
+          {improvingSectors.length > 0 ? <View style={styles.tenDayDot} /> : null}
+        </TouchableOpacity>
+      ) : null}
+
+      {/* Floating controls: Collapsible 3D/Cenital + GPS */}
       {!creatorOpen ? (
         <View
           style={[
             styles.floatingRight,
-            inspectorOpen ? { top: 98 } : { bottom: 18 },
+            inspectorOpen || forecastSheetOpen ? { top: 98 } : { bottom: 18 },
           ]}
         >
-          <View style={styles.modeSwitch}>
+          <View style={styles.viewModeWrap}>
+            {viewModeMenuOpen ? (
+              <View style={styles.modePopover}>
+                <TouchableOpacity
+                  style={[styles.modePopBtn, is3D && styles.modePopBtnActive]}
+                  onPress={() => {
+                    setIs3D(true);
+                    setViewModeMenuOpen(false);
+                  }}
+                >
+                  <Text style={[styles.modePopText, is3D && styles.modePopTextActive]}>3D</Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={[styles.modePopBtn, !is3D && styles.modePopBtnActive]}
+                  onPress={() => {
+                    setIs3D(false);
+                    setViewModeMenuOpen(false);
+                  }}
+                >
+                  <Text style={[styles.modePopText, !is3D && styles.modePopTextActive]}>
+                    Cenital
+                  </Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
+
             <TouchableOpacity
-              style={[styles.modeBtn, is3D && styles.modeBtnActive]}
-              onPress={() => setIs3D(true)}
+              style={[styles.compactToggleBtn, viewModeMenuOpen && styles.compactToggleBtnOpen]}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setViewModeMenuOpen((v) => !v);
+              }}
+              activeOpacity={0.82}
             >
-              <Text style={[styles.modeBtnText, is3D && styles.modeBtnTextActive]}>3D</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.modeBtn, !is3D && styles.modeBtnActive]}
-              onPress={() => setIs3D(false)}
-            >
-              <Text style={[styles.modeBtnText, !is3D && styles.modeBtnTextActive]}>Cenital</Text>
+              <Ionicons
+                name={is3D ? "cube-outline" : "grid-outline"}
+                size={15}
+                color={THEME.accentBright}
+              />
+              <Text style={styles.compactToggleText}>{is3D ? "3D" : "2D"}</Text>
             </TouchableOpacity>
           </View>
 
@@ -1893,292 +2172,408 @@ export function MapScreen({
         </Pressable>
       </Modal>
 
-      {/* Capas y filtros Modal */}
-      <Modal
+      {/* Capas y filtros BottomSheetModal (static backdrop + swipe-down to close) */}
+      <BottomSheetModal
         visible={filterOpen}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setFilterOpen(false)}
+        onClose={() => setFilterOpen(false)}
+        sheetStyle={styles.filterSheetCard}
+        backdropColor="rgba(7, 11, 14, 0.56)"
+        handleColor="rgba(244, 241, 232, 0.28)"
       >
-        <Pressable style={styles.sheetBackdrop} onPress={() => setFilterOpen(false)}>
-          <Pressable style={styles.filterSheetCard} onPress={() => {}}>
-            <View style={styles.sheetHandle} />
-            <View style={styles.modalHeaderRow}>
-              <Text style={styles.modalTitle}>Capas y filtros</Text>
-              <TouchableOpacity onPress={() => setFilterOpen(false)} hitSlop={8}>
-                <Ionicons name="close" size={20} color={THEME.textSoft} />
-              </TouchableOpacity>
-            </View>
+        <View style={styles.modalHeaderRow}>
+          <Text style={styles.modalTitle}>Capas y filtros</Text>
+          <TouchableOpacity onPress={() => setFilterOpen(false)} hitSlop={8}>
+            <Ionicons name="close" size={20} color={THEME.textSoft} />
+          </TouchableOpacity>
+        </View>
 
-            <ScrollView
-              style={styles.filterScroll}
-              contentContainerStyle={styles.filterScrollContent}
-              showsVerticalScrollIndicator={false}
-            >
-              {/* 1. Especie objetivo */}
-              <Text style={styles.modalEyebrow}>ESPECIE OBJETIVO</Text>
-              <View style={styles.chipGrid}>
-                {SPECIES_OPTIONS.map((sp) => {
-                  const active = species === sp.id;
-                  return (
-                    <TouchableOpacity
-                      key={sp.id}
-                      style={[styles.gridChip, active && styles.gridChipActive]}
-                      onPress={() => onChangeSpecies(sp.id)}
-                    >
-                      <Text
-                        style={[
-                          styles.gridChipText,
-                          active && styles.gridChipTextActive,
-                        ]}
-                        numberOfLines={1}
-                      >
-                        {sp.name}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              {/* 2. Vista del Terreno */}
-              <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>VISTA DEL TERRENO</Text>
-              <View style={styles.rowChipsWrap}>
-                {BASEMAP_OPTIONS.map((bm) => {
-                  const active = basemap === bm.id;
-                  return (
-                    <TouchableOpacity
-                      key={bm.id}
-                      style={[styles.segChip, active && styles.segChipActive]}
-                      onPress={() => setBasemap(bm.id)}
-                    >
-                      <Text
-                        style={[styles.segChipText, active && styles.segChipTextActive]}
-                        numberOfLines={1}
-                      >
-                        {bm.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              {/* 3. Capa */}
-              <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>CAPA</Text>
-              <View style={styles.listGroup}>
-                {OVERLAY_LAYERS.map((ov) => {
-                  const active = layer === ov.id;
-                  return (
-                    <TouchableOpacity
-                      key={ov.id}
-                      style={[styles.modalRow, active && styles.modalRowActive]}
-                      onPress={() => setLayer(ov.id)}
-                    >
-                      <Text
-                        style={[
-                          styles.modalRowText,
-                          active && { color: THEME.accentBright, fontWeight: "700" },
-                        ]}
-                      >
-                        {ov.label}
-                      </Text>
-                      {active ? (
-                        <Ionicons name="checkmark" size={16} color={THEME.accentBright} />
-                      ) : null}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              {/* Hora solar stepper shown right below Capa when sun_instant is chosen */}
-              {layer === "sun_instant" ? (
-                <View style={styles.solarStepperBox}>
-                  <View style={styles.rowBetween}>
-                    <View>
-                      <Text style={styles.solarLabel}>Hora solar</Text>
-                      <Text style={styles.solarSub}>
-                        Ajusta las sombras proyectadas por el relieve (07:00–19:00)
-                      </Text>
-                    </View>
-                    <Text style={styles.solarValue}>{formatSolarHour(hourSolar)}</Text>
-                  </View>
-                  <View style={styles.solarControlsRow}>
-                    <TouchableOpacity
-                      style={styles.stepBtn}
-                      onPress={() => setHourSolar((h) => Math.max(7, Number((h - 0.5).toFixed(1))))}
-                    >
-                      <Ionicons name="remove" size={16} color={THEME.text} />
-                    </TouchableOpacity>
-                    {[9, 13, 17].map((preset) => (
-                      <TouchableOpacity
-                        key={preset}
-                        style={[
-                          styles.solarPresetBtn,
-                          Math.abs(hourSolar - preset) < 0.01 && styles.solarPresetBtnActive,
-                        ]}
-                        onPress={() => setHourSolar(preset)}
-                      >
-                        <Text
-                          style={[
-                            styles.solarPresetText,
-                            Math.abs(hourSolar - preset) < 0.01 && styles.solarPresetTextActive,
-                          ]}
-                        >
-                          {formatSolarHour(preset)}
-                        </Text>
-                      </TouchableOpacity>
-                    ))}
-                    <TouchableOpacity
-                      style={styles.stepBtn}
-                      onPress={() => setHourSolar((h) => Math.min(19, Number((h + 0.5).toFixed(1))))}
-                    >
-                      <Ionicons name="add" size={16} color={THEME.text} />
-                    </TouchableOpacity>
-                  </View>
-                </View>
-              ) : null}
-
-              {/* 4. Escenario Meteorológico */}
-              <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>
-                ESCENARIO METEOROLÓGICO
-              </Text>
-              <View style={styles.listGroup}>
-                {SCENARIO_OPTIONS.map((opt) => {
-                  const active =
-                    (opt.live && live) || (!opt.live && !live && scenario === opt.scenario);
-                  return (
-                    <TouchableOpacity
-                      key={opt.id}
-                      style={[styles.modalRow, active && styles.modalRowActive]}
-                      onPress={() => handleSelectScenario(opt.scenario, opt.live)}
-                    >
-                      <View style={{ flex: 1 }}>
-                        <Text
-                          style={[
-                            styles.modalRowText,
-                            active && { color: THEME.accentBright, fontWeight: "700" },
-                          ]}
-                        >
-                          {opt.label}
-                        </Text>
-                        <Text style={styles.modalRowSub}>{opt.subtitle}</Text>
-                      </View>
-                      {active ? (
-                        <Ionicons name="checkmark" size={16} color={THEME.accentBright} />
-                      ) : null}
-                    </TouchableOpacity>
-                  );
-                })}
-              </View>
-
-              {/* 5. Fecha */}
-              <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>FECHA</Text>
-              <View style={styles.dateBox}>
-                <View style={styles.quickDateRow}>
-                  {QUICK_DATE_OFFSETS.map((q) => {
-                    const targetIso = addDaysIso(getTodayIso(), q.offset);
-                    const active = effectiveDate === targetIso;
-                    return (
-                      <TouchableOpacity
-                        key={q.label}
-                        style={[styles.quickDateChip, active && styles.quickDateChipActive]}
-                        onPress={() => applyDateChange(targetIso)}
-                      >
-                        <Text
-                          style={[
-                            styles.quickDateText,
-                            active && styles.quickDateTextActive,
-                          ]}
-                        >
-                          {q.label}
-                        </Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-
-                <View style={styles.dateStepperRow}>
-                  <TouchableOpacity
-                    style={styles.dateStepBtn}
-                    onPress={() => applyDateChange(addDaysIso(effectiveDate, -1))}
+        <ScrollView
+          style={styles.filterScroll}
+          contentContainerStyle={styles.filterScrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* 1. Especie objetivo */}
+          <Text style={styles.modalEyebrow}>ESPECIE OBJETIVO</Text>
+          <View style={styles.chipGrid}>
+            {SPECIES_OPTIONS.map((sp) => {
+              const active = species === sp.id;
+              return (
+                <TouchableOpacity
+                  key={sp.id}
+                  style={[styles.gridChip, active && styles.gridChipActive]}
+                  onPress={() => onChangeSpecies(sp.id)}
+                >
+                  <Text
+                    style={[
+                      styles.gridChipText,
+                      active && styles.gridChipTextActive,
+                    ]}
+                    numberOfLines={1}
                   >
-                    <Ionicons name="chevron-back" size={16} color={THEME.text} />
-                    <Text style={styles.dateStepBtnText}>-1d</Text>
-                  </TouchableOpacity>
+                    {sp.name}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
-                  <View style={styles.dateReadout}>
-                    <Text style={styles.dateReadoutMain}>{formatFullEsDate(effectiveDate)}</Text>
-                    <Text style={styles.dateReadoutSub}>
-                      {diffToday === 0
-                        ? "Hoy"
-                        : diffToday > 0
-                        ? `+${diffToday} días`
-                        : `${diffToday} días`}
-                    </Text>
-                  </View>
-
-                  <TouchableOpacity
-                    style={styles.dateStepBtn}
-                    onPress={() => applyDateChange(addDaysIso(effectiveDate, 1))}
+          {/* 2. Vista del Terreno */}
+          <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>VISTA DEL TERRENO</Text>
+          <View style={styles.rowChipsWrap}>
+            {BASEMAP_OPTIONS.map((bm) => {
+              const active = basemap === bm.id;
+              return (
+                <TouchableOpacity
+                  key={bm.id}
+                  style={[styles.segChip, active && styles.segChipActive]}
+                  onPress={() => setBasemap(bm.id)}
+                >
+                  <Text
+                    style={[styles.segChipText, active && styles.segChipTextActive]}
+                    numberOfLines={1}
                   >
-                    <Text style={styles.dateStepBtnText}>+1d</Text>
-                    <Ionicons name="chevron-forward" size={16} color={THEME.text} />
-                  </TouchableOpacity>
-                </View>
-              </View>
+                    {bm.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
 
-              {/* 6. Mostrar delimitación de cotos */}
-              <View style={styles.switchRowCard}>
-                <View style={{ flex: 1 }}>
-                  <Text style={styles.switchTitle}>Mostrar delimitación de cotos</Text>
-                  <Text style={styles.switchSub}>
-                    Perímetros discontinuos de cotos regulados y reservas
+          {/* 3. Capa */}
+          <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>CAPA</Text>
+          <View style={styles.listGroup}>
+            {OVERLAY_LAYERS.map((ov) => {
+              const active = layer === ov.id;
+              return (
+                <TouchableOpacity
+                  key={ov.id}
+                  style={[styles.modalRow, active && styles.modalRowActive]}
+                  onPress={() => setLayer(ov.id)}
+                >
+                  <Text
+                    style={[
+                      styles.modalRowText,
+                      active && { color: THEME.accentBright, fontWeight: "700" },
+                    ]}
+                  >
+                    {ov.label}
+                  </Text>
+                  {active ? (
+                    <Ionicons name="checkmark" size={16} color={THEME.accentBright} />
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {/* Hora solar stepper shown right below Capa when sun_instant is chosen */}
+          {layer === "sun_instant" ? (
+            <View style={styles.solarStepperBox}>
+              <View style={styles.rowBetween}>
+                <View>
+                  <Text style={styles.solarLabel}>Hora solar</Text>
+                  <Text style={styles.solarSub}>
+                    Ajusta las sombras proyectadas por el relieve (07:00–19:00)
                   </Text>
                 </View>
-                <Switch
-                  value={showCotos}
-                  onValueChange={setShowCotos}
-                  trackColor={{ false: "#334155", true: THEME.accent }}
-                  thumbColor="#ffffff"
-                />
+                <Text style={styles.solarValue}>{formatSolarHour(hourSolar)}</Text>
               </View>
-            </ScrollView>
-
-            <TouchableOpacity
-              style={styles.applyFiltersBtn}
-              onPress={() => setFilterOpen(false)}
-              activeOpacity={0.84}
-            >
-              <Text style={styles.applyFiltersBtnText}>Aplicar al mapa 3D</Text>
-            </TouchableOpacity>
-          </Pressable>
-        </Pressable>
-      </Modal>
-
-      {/* Proyección +10 días & Top 5 mejora Bottom Sheet */}
-      <Modal
-        visible={forecastSheetOpen && tenDayWindowActive}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setForecastSheetOpen(false)}
-      >
-        <Pressable style={styles.sheetBackdrop} onPress={() => setForecastSheetOpen(false)}>
-          <Pressable style={styles.forecastSheetCard} onPress={() => {}}>
-            <View style={styles.sheetHandle} />
-            <View style={styles.modalHeaderRow}>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.modalTitle}>Proyección +10 días</Text>
-                <Text style={styles.forecastSubHeader} numberOfLines={1}>
-                  {activeZoneLabel} · {activeSpeciesObj.shortName}
-                </Text>
+              <View style={styles.solarControlsRow}>
+                <TouchableOpacity
+                  style={styles.stepBtn}
+                  onPress={() => setHourSolar((h) => Math.max(7, Number((h - 0.5).toFixed(1))))}
+                >
+                  <Ionicons name="remove" size={16} color={THEME.text} />
+                </TouchableOpacity>
+                {[9, 13, 17].map((preset) => (
+                  <TouchableOpacity
+                    key={preset}
+                    style={[
+                      styles.solarPresetBtn,
+                      Math.abs(hourSolar - preset) < 0.01 && styles.solarPresetBtnActive,
+                    ]}
+                    onPress={() => setHourSolar(preset)}
+                  >
+                    <Text
+                      style={[
+                        styles.solarPresetText,
+                        Math.abs(hourSolar - preset) < 0.01 && styles.solarPresetTextActive,
+                      ]}
+                    >
+                      {formatSolarHour(preset)}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+                <TouchableOpacity
+                  style={styles.stepBtn}
+                  onPress={() => setHourSolar((h) => Math.min(19, Number((h + 0.5).toFixed(1))))}
+                >
+                  <Ionicons name="add" size={16} color={THEME.text} />
+                </TouchableOpacity>
               </View>
-              <TouchableOpacity onPress={() => setForecastSheetOpen(false)} hitSlop={8}>
-                <Ionicons name="close" size={20} color={THEME.textSoft} />
-              </TouchableOpacity>
+            </View>
+          ) : null}
+
+          {/* 4. Escenario Meteorológico */}
+          <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>
+            ESCENARIO METEOROLÓGICO
+          </Text>
+          <View style={styles.listGroup}>
+            {SCENARIO_OPTIONS.map((opt) => {
+              const active =
+                (opt.live && live) || (!opt.live && !live && scenario === opt.scenario);
+              return (
+                <TouchableOpacity
+                  key={opt.id}
+                  style={[styles.modalRow, active && styles.modalRowActive]}
+                  onPress={() => handleSelectScenario(opt.scenario, opt.live)}
+                >
+                  <View style={{ flex: 1 }}>
+                    <Text
+                      style={[
+                        styles.modalRowText,
+                        active && { color: THEME.accentBright, fontWeight: "700" },
+                      ]}
+                    >
+                      {opt.label}
+                    </Text>
+                    <Text style={styles.modalRowSub}>{opt.subtitle}</Text>
+                  </View>
+                  {active ? (
+                    <Ionicons name="checkmark" size={16} color={THEME.accentBright} />
+                  ) : null}
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          {/* 5. Fecha */}
+          <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>FECHA</Text>
+          <View style={styles.dateBox}>
+            <View style={styles.quickDateRow}>
+              {QUICK_DATE_OFFSETS.map((q) => {
+                const targetIso = addDaysIso(getTodayIso(), q.offset);
+                const active = effectiveDate === targetIso;
+                return (
+                  <TouchableOpacity
+                    key={q.label}
+                    style={[styles.quickDateChip, active && styles.quickDateChipActive]}
+                    onPress={() => applyDateChange(targetIso)}
+                  >
+                    <Text
+                      style={[
+                        styles.quickDateText,
+                        active && styles.quickDateTextActive,
+                      ]}
+                    >
+                      {q.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
 
+            <View style={styles.dateStepperRow}>
+              <TouchableOpacity
+                style={styles.dateStepBtn}
+                onPress={() => applyDateChange(addDaysIso(effectiveDate, -1))}
+              >
+                <Ionicons name="chevron-back" size={16} color={THEME.text} />
+                <Text style={styles.dateStepBtnText}>-1d</Text>
+              </TouchableOpacity>
+
+              <View style={styles.dateReadout}>
+                <Text style={styles.dateReadoutMain}>{formatFullEsDate(effectiveDate)}</Text>
+                <Text style={styles.dateReadoutSub}>
+                  {diffToday === 0
+                    ? "Hoy"
+                    : diffToday > 0
+                    ? `+${diffToday} días`
+                    : `${diffToday} días`}
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={styles.dateStepBtn}
+                onPress={() => applyDateChange(addDaysIso(effectiveDate, 1))}
+              >
+                <Text style={styles.dateStepBtnText}>+1d</Text>
+                <Ionicons name="chevron-forward" size={16} color={THEME.text} />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          {/* 6. Mostrar delimitación de cotos */}
+          <View style={styles.switchRowCard}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.switchTitle}>Mostrar delimitación de cotos</Text>
+              <Text style={styles.switchSub}>
+                Perímetros discontinuos de cotos regulados y reservas
+              </Text>
+            </View>
+            <Switch
+              value={showCotos}
+              onValueChange={setShowCotos}
+              trackColor={{ false: "#334155", true: THEME.accent }}
+              thumbColor="#ffffff"
+            />
+          </View>
+        </ScrollView>
+
+        <TouchableOpacity
+          style={styles.applyFiltersBtn}
+          onPress={() => setFilterOpen(false)}
+          activeOpacity={0.84}
+        >
+          <Text style={styles.applyFiltersBtnText}>Aplicar al mapa 3D</Text>
+        </TouchableOpacity>
+      </BottomSheetModal>
+
+      {/* Collapsible Bottom +10d Projection Sheet (Compact Scrub Slider <-> Expanded Chart + Top 5) */}
+      {forecastSheetOpen && tenDayWindowActive && !inspectorOpen && !creatorOpen ? (
+        <View
+          style={[
+            styles.forecastDockSheet,
+            {
+              maxHeight: forecastExpanded
+                ? Math.min(520, Math.round(Dimensions.get("window").height * 0.66))
+                : 190,
+            },
+          ]}
+        >
+          <View {...forecastPanResponder.panHandlers}>
+            <TouchableOpacity
+              style={styles.handleTouchArea}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setForecastExpanded((v) => !v);
+              }}
+              activeOpacity={0.75}
+            >
+              <View style={styles.sheetHandle} />
+            </TouchableOpacity>
+
+            <View style={styles.rowBetween}>
+              <TouchableOpacity
+                style={{ flex: 1 }}
+                onPress={() => {
+                  Haptics.selectionAsync().catch(() => {});
+                  setForecastExpanded((v) => !v);
+                }}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.inspectorTitle} numberOfLines={1}>
+                  Proyección +10 días
+                </Text>
+                <Text style={styles.inspectorCoords} numberOfLines={1}>
+                  {activeZoneLabel} · {activeSpeciesObj.shortName}
+                </Text>
+              </TouchableOpacity>
+
+              <View style={styles.inspectorHeadActions}>
+                <TouchableOpacity
+                  style={styles.expandIconBtn}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    setForecastExpanded((v) => !v);
+                  }}
+                  hitSlop={8}
+                >
+                  <Ionicons
+                    name={forecastExpanded ? "chevron-down" : "chevron-up"}
+                    size={17}
+                    color={THEME.accentBright}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.closeIconBtn}
+                  onPress={() => {
+                    setForecastExpanded(false);
+                    setForecastSheetOpen(false);
+                  }}
+                  hitSlop={8}
+                >
+                  <Ionicons name="close" size={17} color={THEME.textSoft} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          </View>
+
+          {/* Interactive 10-day Scrub Slider Bar (always visible so user can slide the ball over the live 3D map) */}
+          {(() => {
+            const curDay = scrubDays[activeScrubIdx] || scrubDays[0];
+            const ratio =
+              scrubDays.length > 1 ? activeScrubIdx / (scrubDays.length - 1) : 0;
+            const thumbLeft = Math.max(0, Math.min(sliderWidth - 22, ratio * (sliderWidth - 22)));
+            return (
+              <View style={styles.scrubWrap}>
+                <View style={styles.scrubHeaderRow}>
+                  <Text style={styles.scrubDayLabel}>
+                    {curDay.offset === 0 ? "Hoy" : `+${curDay.offset} días`} ·{" "}
+                    {formatShortEsDate(curDay.date)}
+                  </Text>
+                  {curDay.pct !== null && !forecastData?.point_prohibited ? (
+                    <View style={styles.scrubPctPill}>
+                      <Text style={styles.scrubPctText}>{curDay.pct}%</Text>
+                    </View>
+                  ) : null}
+                </View>
+
+                <View
+                  style={styles.scrubTrackTouch}
+                  onLayout={(e) => setSliderWidth(Math.max(120, e.nativeEvent.layout.width))}
+                  {...scrubPanResponder.panHandlers}
+                >
+                  <View style={styles.scrubTrackBg}>
+                    <View
+                      style={[
+                        styles.scrubTrackFill,
+                        { width: `${Math.round(ratio * 100)}%` },
+                      ]}
+                    />
+                  </View>
+                  <View style={styles.scrubTicksRow} pointerEvents="none">
+                    {scrubDays.map((d) => (
+                      <View
+                        key={d.date}
+                        style={[
+                          styles.scrubTickDot,
+                          d.idx <= activeScrubIdx && styles.scrubTickDotActive,
+                        ]}
+                      />
+                    ))}
+                  </View>
+                  <View
+                    style={[styles.scrubThumb, { left: thumbLeft }]}
+                    pointerEvents="none"
+                  />
+                </View>
+
+                <View style={styles.scrubAxisRow}>
+                  <Text style={styles.fcAxisLabel}>Hoy</Text>
+                  <Text style={styles.fcAxisLabel}>+5d</Text>
+                  <Text style={styles.fcAxisLabel}>+10d</Text>
+                </View>
+              </View>
+            );
+          })()}
+
+          {!forecastExpanded ? (
+            <TouchableOpacity
+              style={styles.expandFooterBtn}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setForecastExpanded(true);
+              }}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.expandFooterText}>Ver gráfica y Top 5 sectores</Text>
+              <Ionicons name="chevron-up" size={14} color={THEME.accentBright} />
+            </TouchableOpacity>
+          ) : (
             <ScrollView
-              style={{ maxHeight: Math.round(Dimensions.get("window").height * 0.68) }}
-              contentContainerStyle={{ gap: 14, paddingBottom: 10 }}
+              style={styles.forecastScroll}
+              contentContainerStyle={{ gap: 12, paddingBottom: 8 }}
               showsVerticalScrollIndicator={false}
             >
               {/* 10-day Forecast Chart Box */}
@@ -2216,12 +2611,9 @@ export function MapScreen({
                       </Text>
                       <TouchableOpacity
                         style={styles.fcJumpDayBtn}
-                        onPress={() => {
-                          applyDateChange(forecastSummary.peakDay.date);
-                          setForecastSheetOpen(false);
-                        }}
+                        onPress={() => applyDateChange(forecastSummary.peakDay.date)}
                       >
-                        <Text style={styles.fcJumpDayText}>Ver ese día</Text>
+                        <Text style={styles.fcJumpDayText}>Ir a ese día</Text>
                       </TouchableOpacity>
                     </View>
 
@@ -2285,7 +2677,6 @@ export function MapScreen({
                               );
                             })}
 
-                            {/* Precipitation bars */}
                             {pts.map((p, idx) => {
                               const rain = Number(p.d.precip_mm || 0);
                               const bh = (rain / maxRain) * (innerH * 0.65);
@@ -2302,7 +2693,6 @@ export function MapScreen({
                               );
                             })}
 
-                            {/* Active date vertical guide */}
                             {activePt ? (
                               <Line
                                 x1={activePt.x}
@@ -2315,7 +2705,6 @@ export function MapScreen({
                               />
                             ) : null}
 
-                            {/* Dashed zone mean line */}
                             {zonePoly ? (
                               <Polyline
                                 fill="none"
@@ -2326,7 +2715,6 @@ export function MapScreen({
                               />
                             ) : null}
 
-                            {/* Primary suitability sparkline */}
                             <Polyline
                               fill="none"
                               stroke="#10B981"
@@ -2334,7 +2722,6 @@ export function MapScreen({
                               points={polyPoints}
                             />
 
-                            {/* Daily dots */}
                             {pts.map((p, idx) => {
                               const isAct = idx === forecastSummary.activeIdx;
                               return (
@@ -2438,9 +2825,9 @@ export function MapScreen({
                 )}
               </View>
             </ScrollView>
-          </Pressable>
-        </Pressable>
-      </Modal>
+          )}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -3368,4 +3755,235 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   impDeltaText: { color: "#7DD3FC", fontSize: 11, fontWeight: "700" },
+
+  // Finger-draw favorite zone flow
+  drawOverlay: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    zIndex: 12,
+    backgroundColor: "rgba(236, 72, 153, 0.04)",
+  },
+  drawBanner: {
+    position: "absolute",
+    top: 62,
+    left: 12,
+    right: 12,
+    zIndex: 25,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: THEME.panelGlass,
+    borderColor: THEME.pinkBorder,
+    borderWidth: 1,
+    borderRadius: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 10,
+  },
+  drawBannerTitle: { color: THEME.pinkBright, fontSize: 13.5, fontWeight: "700" },
+  drawBannerSub: { color: THEME.textSoft, fontSize: 11.5, marginTop: 2, lineHeight: 16 },
+  drawCancelBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 9,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+  },
+  drawCancelText: { color: THEME.text, fontSize: 12, fontWeight: "600" },
+  drawBottomSheet: {
+    position: "absolute",
+    left: 10,
+    right: 10,
+    bottom: 10,
+    zIndex: 25,
+    backgroundColor: THEME.panelGlass,
+    borderColor: THEME.pinkBorder,
+    borderWidth: 1,
+    borderRadius: 18,
+    padding: 14,
+    gap: 11,
+  },
+  drawActionRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  drawSecondaryBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 11,
+    borderRadius: 10,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+  },
+  drawSecondaryText: { color: THEME.text, fontSize: 13, fontWeight: "600" },
+
+  // Bottom-left +10d trigger pill
+  bottomTenDayBtn: {
+    position: "absolute",
+    left: 12,
+    bottom: 18,
+    zIndex: 9,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: THEME.panelGlass,
+    borderColor: "rgba(56, 189, 248, 0.45)",
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  bottomTenDayText: { color: "#BAE6FD", fontSize: 12.5, fontWeight: "700" },
+
+  // Collapsible 3D / Cenital button & popover
+  viewModeWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  modePopover: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: THEME.panelGlass,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    borderRadius: 999,
+    padding: 3,
+  },
+  modePopBtn: {
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 999,
+  },
+  modePopBtnActive: {
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+  },
+  modePopText: { color: THEME.textSoft, fontSize: 12, fontWeight: "600" },
+  modePopTextActive: { color: THEME.accentBright, fontWeight: "700" },
+  compactToggleBtn: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: THEME.panelGlass,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 1,
+  },
+  compactToggleBtnOpen: {
+    borderColor: THEME.accentBorder,
+    backgroundColor: THEME.panel,
+  },
+  compactToggleText: { color: THEME.accentBright, fontSize: 9.5, fontWeight: "800" },
+
+  // Collapsible bottom +10d projection dock sheet + interactive 10-day scrub bar
+  forecastDockSheet: {
+    position: "absolute",
+    left: 10,
+    right: 10,
+    bottom: 10,
+    zIndex: 16,
+    backgroundColor: THEME.panelGlass,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingTop: 8,
+    paddingBottom: 12,
+  },
+  scrubWrap: {
+    marginTop: 10,
+    marginBottom: 8,
+    gap: 6,
+  },
+  scrubHeaderRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  scrubDayLabel: {
+    color: THEME.text,
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  scrubPctPill: {
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+    borderRadius: 999,
+    paddingHorizontal: 9,
+    paddingVertical: 2,
+  },
+  scrubPctText: {
+    color: THEME.accentBright,
+    fontSize: 12,
+    fontWeight: "800",
+  },
+  scrubTrackTouch: {
+    height: 30,
+    justifyContent: "center",
+    position: "relative",
+  },
+  scrubTrackBg: {
+    height: 6,
+    borderRadius: 999,
+    backgroundColor: "rgba(244, 241, 232, 0.16)",
+    overflow: "hidden",
+  },
+  scrubTrackFill: {
+    height: "100%",
+    borderRadius: 999,
+    backgroundColor: "#38BDF8",
+  },
+  scrubTicksRow: {
+    position: "absolute",
+    left: 6,
+    right: 6,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  scrubTickDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "rgba(244, 241, 232, 0.35)",
+  },
+  scrubTickDotActive: {
+    backgroundColor: "#E0F2FE",
+  },
+  scrubThumb: {
+    position: "absolute",
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: "#FBBF24",
+    borderWidth: 2.5,
+    borderColor: "#0F172A",
+    top: 4,
+    shadowColor: "#000",
+    shadowOpacity: 0.35,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 4,
+  },
+  scrubAxisRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  forecastScroll: {
+    marginTop: 6,
+  },
 });

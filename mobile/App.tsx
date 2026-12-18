@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
-import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import {
   BoletariaApi,
@@ -34,6 +34,7 @@ type TabKey = "map" | "recolector" | "calendar" | "zones" | "account";
 type AccountSubTab = "findings" | "settings";
 
 function BoletariaMobileApp() {
+  const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<TabKey>("map");
   const [accountSubTab, setAccountSubTab] = useState<AccountSubTab>("findings");
 
@@ -258,14 +259,25 @@ function BoletariaMobileApp() {
 
   const isStudioTab = tab === "map";
 
+  const handleUpdateProfile = useCallback(
+    async (patch: { avatar_id?: string; plan?: string; name?: string }) => {
+      const updated = await api.updateProfile(patch);
+      setAccount(updated);
+      setConnected(true);
+    },
+    [api]
+  );
+
   return (
     <View style={[styles.root, { backgroundColor: isStudioTab ? THEME.bg : LIGHT_THEME.panelHeader }]}>
-      <SafeAreaView
+      <View
         style={[
           styles.safe,
-          { backgroundColor: isStudioTab ? THEME.bg : LIGHT_THEME.panelHeader },
+          {
+            paddingTop: insets.top,
+            backgroundColor: isStudioTab ? THEME.bg : LIGHT_THEME.panelHeader,
+          },
         ]}
-        edges={["top", "bottom"]}
       >
         <StatusBar style={splashVisible || isStudioTab ? "light" : "dark"} />
 
@@ -419,9 +431,11 @@ function BoletariaMobileApp() {
                     serverUrl={serverUrl}
                     connected={connected}
                     user={account?.user || null}
+                    avatars={account?.avatars || []}
                     onSaveServerUrl={handleSaveServerUrl}
                     onTestAndSync={syncAll}
                     onDemoLogin={handleDemoLogin}
+                    onUpdateProfile={handleUpdateProfile}
                   />
                 )}
               </View>
@@ -429,8 +443,8 @@ function BoletariaMobileApp() {
           ) : null}
         </View>
 
-        {/* Web-aligned Editorial Light Bottom Tab Bar */}
-        <View style={styles.tabBar}>
+        {/* Web-aligned Editorial Light Bottom Tab Bar — extends flush into bottom safe area */}
+        <View style={[styles.tabBar, { paddingBottom: Math.max(8, insets.bottom) }]}>
           {(
             [
               { key: "map", label: "Studio" },
@@ -509,7 +523,7 @@ function BoletariaMobileApp() {
             );
           })}
         </View>
-      </SafeAreaView>
+      </View>
 
       {/* Full-screen edge-to-edge spinning 3D Voxel Splash Overlay */}
       <VoxelSplash visible={splashVisible} statusText={splashStatus} />

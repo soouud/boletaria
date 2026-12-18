@@ -37,6 +37,7 @@ import {
   sendRecolectorChat,
   StoredVisionImage,
 } from "../api/recolector";
+import { BottomSheetModal } from "../components/BottomSheetModal";
 import { LIGHT_THEME } from "../theme";
 import { SpeciesId } from "../types";
 
@@ -1429,50 +1430,47 @@ export function RecolectorScreen({
         </TouchableOpacity>
       </Modal>
 
-      {/* Vision Image Detail Modal */}
-      <Modal
+      {/* Vision Image Detail Modal (static dim backdrop + sliding sheet) */}
+      <BottomSheetModal
         visible={selectedImage != null}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setSelectedImage(null)}
+        onClose={() => setSelectedImage(null)}
+        sheetStyle={styles.detailCard}
       >
-        <View style={styles.detailBackdrop}>
-          <View style={styles.detailCard}>
-            <View style={styles.detailHeader}>
-              <View style={styles.detailTitleRow}>
-                <Ionicons name="eye-outline" size={18} color={LIGHT_THEME.moss} />
-                <Text style={styles.detailTitle}>Diagnóstico Boletáculo Vision</Text>
-              </View>
-              <TouchableOpacity
-                style={styles.modalCloseBtn}
-                onPress={() => setSelectedImage(null)}
-              >
-                <Ionicons name="close" size={20} color={LIGHT_THEME.text} />
-              </TouchableOpacity>
-            </View>
+        <View style={styles.detailHeader}>
+          <View style={styles.detailTitleRow}>
+            <Ionicons name="eye-outline" size={18} color={LIGHT_THEME.moss} />
+            <Text style={styles.detailTitle}>Diagnóstico Boletáculo Vision</Text>
+          </View>
+          <TouchableOpacity
+            style={styles.modalCloseBtn}
+            onPress={() => setSelectedImage(null)}
+          >
+            <Ionicons name="close" size={20} color={LIGHT_THEME.text} />
+          </TouchableOpacity>
+        </View>
 
-            {selectedImage ? (
-              <ScrollView
-                style={styles.detailScroll}
-                contentContainerStyle={styles.detailScrollContent}
-              >
-                {resolveApiMediaUrl(apiBaseUrl, selectedImage.image_url) ? (
-                  <Image
-                    source={{
-                      uri: resolveApiMediaUrl(apiBaseUrl, selectedImage.image_url) || "",
-                    }}
-                    style={styles.detailPhoto}
-                    resizeMode="cover"
-                  />
-                ) : null}
+        {selectedImage ? (
+          <ScrollView
+            style={styles.detailScroll}
+            contentContainerStyle={styles.detailScrollContent}
+          >
+            {resolveApiMediaUrl(apiBaseUrl, selectedImage.image_url) ? (
+              <Image
+                source={{
+                  uri: resolveApiMediaUrl(apiBaseUrl, selectedImage.image_url) || "",
+                }}
+                style={styles.detailPhoto}
+                resizeMode="cover"
+              />
+            ) : null}
 
-                <View style={styles.detailMetaRow}>
-                  <View style={styles.metaTag}>
-                    <Ionicons name="layers-outline" size={12} color={LIGHT_THEME.moss} />
-                    <Text style={styles.metaTagText}>
-                      {formatModelLabel(
-                        selectedImage.model_name,
-                        selectedImage.model_version,
+            <View style={styles.detailMetaRow}>
+              <View style={styles.metaTag}>
+                <Ionicons name="layers-outline" size={12} color={LIGHT_THEME.moss} />
+                <Text style={styles.metaTagText}>
+                  {formatModelLabel(
+                    selectedImage.model_name,
+                    selectedImage.model_version,
                         selectedImage.vision_backend
                       )}
                     </Text>
@@ -1516,9 +1514,7 @@ export function RecolectorScreen({
                 </TouchableOpacity>
               </ScrollView>
             ) : null}
-          </View>
-        </View>
-      </Modal>
+      </BottomSheetModal>
     </KeyboardAvoidingView>
   );
 }

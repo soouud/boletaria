@@ -154,6 +154,21 @@ export class BoletariaApi {
     return data;
   }
 
+  async updateProfile(patch: {
+    name?: string;
+    avatar_id?: string;
+    plan?: string;
+    favorite_zone?: string;
+    favorite_species?: SpeciesId;
+  }): Promise<AccountPayload> {
+    const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account/profile", {
+      method: "POST",
+      body: JSON.stringify(patch),
+    });
+    AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
+    return data;
+  }
+
   async createCustomZone(params: {
     name: string;
     center_lon: number;
