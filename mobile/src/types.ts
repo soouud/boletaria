@@ -44,7 +44,7 @@ export function getPlanTier(planName?: string | null): PlanTierInfo {
   if (!raw || raw.includes("explorer") || raw === "free" || raw.includes("gratis") || raw.includes("básico")) {
     return {
       tier: "free",
-      shortLabel: "Free",
+      shortLabel: "Gratis",
       canUseRecolector: false,
       canDownloadOffline: false,
     };

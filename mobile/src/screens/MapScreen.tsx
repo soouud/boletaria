@@ -51,6 +51,7 @@ import {
   BasemapId,
   CustomZone,
   ForecastResponse,
+  getPlanTier,
   ImprovingSector,
   InspectResponse,
   OVERLAY_LAYERS,
@@ -72,6 +73,8 @@ interface Props {
   api: BoletariaApi;
   apiBaseUrl: string;
   isActive?: boolean;
+  userPlan?: string;
+  onOpenPlans?: () => void;
   species: SpeciesId;
   onChangeSpecies: (sp: SpeciesId) => void;
   date: string;
@@ -405,6 +408,8 @@ export function MapScreen({
   api,
   apiBaseUrl,
   isActive = true,
+  userPlan,
+  onOpenPlans,
   species,
   onChangeSpecies,
   date,
@@ -424,6 +429,9 @@ export function MapScreen({
   onAskCotoInRecolector,
 }: Props) {
   const mapRef = useRef<Map3DCanvasHandle>(null);
+  const planTier = useMemo(() => getPlanTier(userPlan), [userPlan]);
+  const isFreePlan = planTier.tier === "free";
+  const [filterScrollAtTop, setFilterScrollAtTop] = useState<boolean>(true);
 
   // Sync localDate with prop so date controls always work even if parent omits onChangeDate
   const [localDate, setLocalDate] = useState<string>(date);
@@ -2509,17 +2517,40 @@ export function MapScreen({
         </Pressable>
       </Modal>
 
-      {/* Capas y filtros BottomSheetModal (static backdrop + swipe-down on full header & handle) */}
+      {/* Capas y filtros BottomSheetModal (static backdrop + fluid swipe-down with haptic feedback) */}
       <BottomSheetModal
         visible={filterOpen}
         onClose={() => setFilterOpen(false)}
         sheetStyle={styles.filterSheetCard}
         backdropColor="rgba(7, 11, 14, 0.56)"
-        handleColor="rgba(244, 241, 232, 0.28)"
+        handleColor="rgba(244, 241, 232, 0.30)"
+        scrollAtTop={filterScrollAtTop}
         header={
           <View style={styles.modalHeaderRow}>
-            <Text style={styles.modalTitle}>Capas y filtros</Text>
-            <TouchableOpacity onPress={() => setFilterOpen(false)} hitSlop={8}>
+            <View style={styles.sheetTitleWithPlan}>
+              <Text style={styles.modalTitle}>Capas y filtros</Text>
+              <TouchableOpacity
+                style={[styles.darkPlanPill, isFreePlan && styles.darkPlanPillFree]}
+                onPress={() => {
+                  setFilterOpen(false);
+                  onOpenPlans?.();
+                }}
+                activeOpacity={0.8}
+              >
+                <Text
+                  style={[styles.darkPlanPillText, isFreePlan && styles.darkPlanPillTextFree]}
+                >
+                  {planTier.shortLabel}
+                </Text>
+              </TouchableOpacity>
+            </View>
+            <TouchableOpacity
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                setFilterOpen(false);
+              }}
+              hitSlop={8}
+            >
               <Ionicons name="close" size={20} color={THEME.textSoft} />
             </TouchableOpacity>
           </View>
@@ -2529,6 +2560,8 @@ export function MapScreen({
           style={styles.filterScroll}
           contentContainerStyle={styles.filterScrollContent}
           showsVerticalScrollIndicator={false}
+          scrollEventThrottle={16}
+          onScroll={(e) => setFilterScrollAtTop(e.nativeEvent.contentOffset.y <= 2)}
         >
           {/* 1. Especie objetivo */}
           <Text style={styles.modalEyebrow}>ESPECIE OBJETIVO</Text>
@@ -2579,24 +2612,66 @@ export function MapScreen({
 
           {/* 3. Capa */}
           <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>CAPA</Text>
+          {isFreePlan ? (
+            <TouchableOpacity
+              style={styles.proUnlockBanner}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setFilterOpen(false);
+                onOpenPlans?.();
+              }}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="lock-closed-outline" size={16} color={THEME.amber} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.proUnlockTitle}>Capas avanzadas en Pro Recolector</Text>
+                <Text style={styles.proUnlockSub}>
+                  Desbloquea humedad del suelo, temperatura, radiación solar y cotos con el plan
+                  Pro.
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={THEME.amber} />
+            </TouchableOpacity>
+          ) : null}
           <View style={styles.listGroup}>
             {OVERLAY_LAYERS.map((ov) => {
-              const active = layer === ov.id;
+              const locked = isFreePlan && ov.id !== "suitability";
+              const active = layer === ov.id && !locked;
               return (
                 <TouchableOpacity
                   key={ov.id}
-                  style={[styles.modalRow, active && styles.modalRowActive]}
-                  onPress={() => setLayer(ov.id)}
+                  style={[
+                    styles.modalRow,
+                    active && styles.modalRowActive,
+                    locked && styles.modalRowLocked,
+                  ]}
+                  onPress={() => {
+                    if (locked) {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(
+                        () => {}
+                      );
+                      setFilterOpen(false);
+                      onOpenPlans?.();
+                      return;
+                    }
+                    setLayer(ov.id);
+                  }}
                 >
                   <Text
                     style={[
                       styles.modalRowText,
                       active && { color: THEME.accentBright, fontWeight: "700" },
+                      locked && { color: THEME.muted },
                     ]}
                   >
                     {ov.label}
                   </Text>
-                  {active ? (
+                  {locked ? (
+                    <View style={styles.rowProLockTag}>
+                      <Ionicons name="lock-closed-outline" size={11} color={THEME.amber} />
+                      <Text style={styles.rowProLockText}>Pro</Text>
+                    </View>
+                  ) : active ? (
                     <Ionicons name="checkmark" size={16} color={THEME.accentBright} />
                   ) : null}
                 </TouchableOpacity>
@@ -2605,7 +2680,7 @@ export function MapScreen({
           </View>
 
           {/* Hora solar stepper shown right below Capa when sun_instant is chosen */}
-          {layer === "sun_instant" ? (
+          {layer === "sun_instant" && !isFreePlan ? (
             <View style={styles.solarStepperBox}>
               <View style={styles.rowBetween}>
                 <View>
@@ -2658,26 +2733,48 @@ export function MapScreen({
           </Text>
           <View style={styles.listGroup}>
             {SCENARIO_OPTIONS.map((opt) => {
+              const locked = isFreePlan && !opt.live;
               const active =
-                (opt.live && live) || (!opt.live && !live && scenario === opt.scenario);
+                !locked &&
+                ((opt.live && live) || (!opt.live && !live && scenario === opt.scenario));
               return (
                 <TouchableOpacity
                   key={opt.id}
-                  style={[styles.modalRow, active && styles.modalRowActive]}
-                  onPress={() => handleSelectScenario(opt.scenario, opt.live)}
+                  style={[
+                    styles.modalRow,
+                    active && styles.modalRowActive,
+                    locked && styles.modalRowLocked,
+                  ]}
+                  onPress={() => {
+                    if (locked) {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(
+                        () => {}
+                      );
+                      setFilterOpen(false);
+                      onOpenPlans?.();
+                      return;
+                    }
+                    handleSelectScenario(opt.scenario, opt.live);
+                  }}
                 >
                   <View style={{ flex: 1 }}>
                     <Text
                       style={[
                         styles.modalRowText,
                         active && { color: THEME.accentBright, fontWeight: "700" },
+                        locked && { color: THEME.muted },
                       ]}
                     >
                       {opt.label}
                     </Text>
                     <Text style={styles.modalRowSub}>{opt.subtitle}</Text>
                   </View>
-                  {active ? (
+                  {locked ? (
+                    <View style={styles.rowProLockTag}>
+                      <Ionicons name="lock-closed-outline" size={11} color={THEME.amber} />
+                      <Text style={styles.rowProLockText}>Pro</Text>
+                    </View>
+                  ) : active ? (
                     <Ionicons name="checkmark" size={16} color={THEME.accentBright} />
                   ) : null}
                 </TouchableOpacity>
@@ -2704,7 +2801,10 @@ export function MapScreen({
 
         <TouchableOpacity
           style={styles.applyFiltersBtn}
-          onPress={() => setFilterOpen(false)}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+            setFilterOpen(false);
+          }}
           activeOpacity={0.84}
         >
           <Text style={styles.applyFiltersBtnText}>Aplicar al mapa 3D</Text>
@@ -2930,9 +3030,26 @@ export function MapScreen({
                 }}
                 activeOpacity={0.8}
               >
-                <Text style={styles.inspectorTitle} numberOfLines={1}>
-                  Proyección +10 días
-                </Text>
+                <View style={styles.sheetTitleWithPlan}>
+                  <Text style={styles.inspectorTitle} numberOfLines={1}>
+                    Proyección +10 días
+                  </Text>
+                  <TouchableOpacity
+                    style={[styles.darkPlanPill, isFreePlan && styles.darkPlanPillFree]}
+                    onPress={() => {
+                      setForecastSheetOpen(false);
+                      setForecastExpanded(false);
+                      onOpenPlans?.();
+                    }}
+                    activeOpacity={0.8}
+                  >
+                    <Text
+                      style={[styles.darkPlanPillText, isFreePlan && styles.darkPlanPillTextFree]}
+                    >
+                      {planTier.shortLabel}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
                 <Text style={styles.inspectorCoords} numberOfLines={1}>
                   {activeZoneLabel} · {activeSpeciesObj.shortName}
                 </Text>
@@ -3028,7 +3145,29 @@ export function MapScreen({
             );
           })()}
 
-          {!forecastExpanded ? (
+          {isFreePlan ? (
+            <TouchableOpacity
+              style={styles.proUnlockBanner}
+              onPress={() => {
+                Haptics.selectionAsync().catch(() => {});
+                setForecastExpanded(false);
+                setForecastSheetOpen(false);
+                onOpenPlans?.();
+              }}
+              activeOpacity={0.85}
+            >
+              <Ionicons name="lock-closed-outline" size={16} color={THEME.amber} />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.proUnlockTitle}>
+                  Desbloquea gráfica y Top 5 con Pro
+                </Text>
+                <Text style={styles.proUnlockSub}>
+                  Accede a la evolución detallada +10 días y los sectores que más mejoran.
+                </Text>
+              </View>
+              <Ionicons name="chevron-forward" size={16} color={THEME.amber} />
+            </TouchableOpacity>
+          ) : !forecastExpanded ? (
             <TouchableOpacity
               style={styles.expandFooterBtn}
               onPress={() => {
@@ -4616,6 +4755,73 @@ const styles = StyleSheet.create({
   },
   shapeModeTextActive: {
     color: THEME.pinkBright,
+    fontWeight: "700",
+  },
+  sheetTitleWithPlan: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  darkPlanPill: {
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+    borderRadius: 999,
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+  },
+  darkPlanPillFree: {
+    backgroundColor: "rgba(244, 241, 232, 0.08)",
+    borderColor: THEME.borderStrong,
+  },
+  darkPlanPillText: {
+    color: THEME.accentBright,
+    fontSize: 10.5,
+    fontWeight: "700",
+  },
+  darkPlanPillTextFree: {
+    color: THEME.textSoft,
+  },
+  proUnlockBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    backgroundColor: "rgba(251, 191, 36, 0.10)",
+    borderWidth: 1,
+    borderColor: "rgba(251, 191, 36, 0.34)",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 8,
+  },
+  proUnlockTitle: {
+    color: "#FDE68A",
+    fontSize: 12.5,
+    fontWeight: "700",
+  },
+  proUnlockSub: {
+    color: THEME.textSoft,
+    fontSize: 11,
+    lineHeight: 15,
+    marginTop: 1,
+  },
+  modalRowLocked: {
+    opacity: 0.72,
+  },
+  rowProLockTag: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 7,
+    paddingVertical: 2.5,
+    borderRadius: 999,
+    backgroundColor: "rgba(251, 191, 36, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(251, 191, 36, 0.32)",
+  },
+  rowProLockText: {
+    color: THEME.amber,
+    fontSize: 10.5,
     fontWeight: "700",
   },
 });

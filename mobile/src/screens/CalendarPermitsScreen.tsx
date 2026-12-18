@@ -235,6 +235,7 @@ export function CalendarPermitsScreen({
   const [pickerOpen, setPickerOpen] = useState<PickerKind>(null);
   const [activeQrPermit, setActiveQrPermit] = useState<PermitRecord | null>(null);
   const [addPermitOpen, setAddPermitOpen] = useState<boolean>(false);
+  const [permitScrollAtTop, setPermitScrollAtTop] = useState<boolean>(true);
   const [deletingPermitId, setDeletingPermitId] = useState<string | null>(null);
 
   // Add permit form state
@@ -1356,16 +1357,22 @@ export function CalendarPermitsScreen({
         ) : null}
       </Modal>
 
-      {/* Add Permit Modal (static dim backdrop + swipe-down from handle/header with same close animation as X) */}
+      {/* Add Permit Modal (static dim backdrop + fluid swipe-down with haptic feedback) */}
       <BottomSheetModal
         visible={addPermitOpen}
         onClose={() => setAddPermitOpen(false)}
         sheetStyle={styles.formSheet}
         avoidKeyboard
+        scrollAtTop={permitScrollAtTop}
         header={
           <View style={styles.pickerHeader}>
             <Text style={styles.pickerTitle}>Añadir permiso</Text>
-            <TouchableOpacity onPress={() => setAddPermitOpen(false)}>
+            <TouchableOpacity
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+                setAddPermitOpen(false);
+              }}
+            >
               <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
             </TouchableOpacity>
           </View>
@@ -1375,6 +1382,8 @@ export function CalendarPermitsScreen({
           style={styles.formScroll}
           contentContainerStyle={{ gap: 11, paddingBottom: 12 }}
           keyboardShouldPersistTaps="handled"
+          scrollEventThrottle={16}
+          onScroll={(e) => setPermitScrollAtTop(e.nativeEvent.contentOffset.y <= 2)}
         >
           <View style={styles.fieldGroup}>
             <Text style={styles.fieldLabel}>Coto o certificado *</Text>

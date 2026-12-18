@@ -578,7 +578,7 @@ export function SettingsScreen({
         {!planTier.canDownloadOffline ? (
           <View style={styles.offlineUpgradeBox}>
             <Text style={styles.offlineUpgradeText}>
-              Tu plan actual es Free (Explorer). Activa Pro Recolector arriba para descargar
+              Tu plan actual es Gratis (Explorer). Activa Pro Recolector arriba para descargar
               comarcas completas en tu teléfono y consultarlas sin cobertura.
             </Text>
           </View>

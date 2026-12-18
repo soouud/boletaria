@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, StatusBar as RNStatusBar, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -268,6 +268,12 @@ function BoletariaMobileApp() {
   const isStudioTab = tab === "map";
   const planTier = useMemo(() => getPlanTier(account?.user?.plan), [account?.user?.plan]);
 
+  // Keep native iOS/Android StatusBar ink synchronized (fixes white status icons after plan Alert/Modal changes)
+  useEffect(() => {
+    const useLightIcons = splashVisible || isStudioTab;
+    RNStatusBar.setBarStyle(useLightIcons ? "light-content" : "dark-content", true);
+  }, [splashVisible, isStudioTab, account?.user?.plan]);
+
   const handleUpdateProfile = useCallback(
     async (patch: { avatar_id?: string; plan?: string; name?: string }) => {
       const updated = await api.updateProfile(patch);
@@ -332,6 +338,11 @@ function BoletariaMobileApp() {
               api={api}
               apiBaseUrl={serverUrl}
               isActive={isStudioTab}
+              userPlan={account?.user?.plan}
+              onOpenPlans={() => {
+                setTab("account");
+                setAccountSubTab("settings");
+              }}
               species={species}
               onChangeSpecies={setSpecies}
               date={date}

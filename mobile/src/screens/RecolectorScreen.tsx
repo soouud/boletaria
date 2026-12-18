@@ -1365,7 +1365,7 @@ export function RecolectorScreen({
             <BoletusTabIcon size={28} color={LIGHT_THEME.moss} filled />
           </View>
           <View style={styles.freeGateBadge}>
-            <Text style={styles.freeGateBadgeText}>Plan actual: Free (Explorer)</Text>
+            <Text style={styles.freeGateBadgeText}>Plan actual: Gratis (Explorer)</Text>
           </View>
           <Text style={styles.freeGateTitle}>Desbloquea Recolector+ y Vision</Text>
           <Text style={styles.freeGateSub}>
