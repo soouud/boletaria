@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,10 +9,11 @@ import {
   getTodayIso,
   isLiveTenDayWindow,
   loadSavedServerUrl,
+  normalizeBaseUrl,
   saveServerUrl,
 } from "./src/api/client";
 import { BoletariaWordmark } from "./src/components/BoletariaWordmark";
-import { StatusPulseBadge } from "./src/components/StatusPulseBadge";
+import { BoletusTabIcon } from "./src/components/TabIcons";
 import { VoxelSplash } from "./src/components/VoxelSplash";
 import { CalendarPermitsScreen } from "./src/screens/CalendarPermitsScreen";
 import { FindingsScreen } from "./src/screens/FindingsScreen";
@@ -20,7 +21,7 @@ import { FocusRequest, MapScreen } from "./src/screens/MapScreen";
 import { RecolectorScreen } from "./src/screens/RecolectorScreen";
 import { SettingsScreen } from "./src/screens/SettingsScreen";
 import { ZonesScreen } from "./src/screens/ZonesScreen";
-import { THEME } from "./src/theme";
+import { LIGHT_THEME, THEME } from "./src/theme";
 import {
   AccountPayload,
   BASE_ZONES,
@@ -38,6 +39,7 @@ function BoletariaMobileApp() {
 
   const [serverUrl, setServerUrl] = useState<string>(DEFAULT_SERVER_URL);
   const [connected, setConnected] = useState<boolean>(false);
+  const [avatarLoadError, setAvatarLoadError] = useState<boolean>(false);
 
   const [species, setSpecies] = useState<SpeciesId>("edulis");
   const [date, setDate] = useState<string>(getTodayIso());
@@ -86,15 +88,15 @@ function BoletariaMobileApp() {
     await Promise.all([syncAccount(), syncFindings()]);
   }, [syncAccount, syncFindings]);
 
-  // Minimum display window so the spinning 3D voxel splash animates smoothly on launch
+  // Extended display window so the spinning 3D voxel completes a smooth rotation on launch
   useEffect(() => {
     const minTimer = setTimeout(() => {
       setMinSplashElapsed(true);
-    }, 1550);
+    }, 2650);
     // Safety cap in case LAN server is offline/slow
     const maxTimer = setTimeout(() => {
       setSplashVisible(false);
-    }, 3400);
+    }, 4600);
     return () => {
       clearTimeout(minTimer);
       clearTimeout(maxTimer);
@@ -132,6 +134,22 @@ function BoletariaMobileApp() {
       setSplashVisible(false);
     }
   }, [minSplashElapsed, initialSyncDone]);
+
+  const resolvedAvatarUri = useMemo(() => {
+    const raw = account?.user?.avatar_url;
+    const base = normalizeBaseUrl(serverUrl);
+    if (!base) return null;
+    if (raw) {
+      if (/^https?:\/\//i.test(raw)) return raw;
+      return `${base}${raw.startsWith("/") ? raw : `/${raw}`}`;
+    }
+    const avatarId = account?.user?.avatar_id || "avatar_01_explorador";
+    return `${base}/static/images/avatars/${avatarId}.png`;
+  }, [account?.user?.avatar_url, account?.user?.avatar_id, serverUrl]);
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [resolvedAvatarUri]);
 
   const handleSaveServerUrl = async (url: string) => {
     const clean = await saveServerUrl(url);
@@ -238,211 +256,259 @@ function BoletariaMobileApp() {
     return base ? base.shortName : "Sierra de Madrid";
   }, [activeZoneId, customZones]);
 
+  const isStudioTab = tab === "map";
+
   return (
-    <View style={styles.root}>
-      <SafeAreaView style={styles.safe} edges={["top", "bottom"]}>
-        <StatusBar style="light" />
+    <View style={[styles.root, { backgroundColor: isStudioTab ? THEME.bg : LIGHT_THEME.panelHeader }]}>
+      <SafeAreaView
+        style={[
+          styles.safe,
+          { backgroundColor: isStudioTab ? THEME.bg : LIGHT_THEME.panelHeader },
+        ]}
+        edges={["top", "bottom"]}
+      >
+        <StatusBar style={splashVisible || isStudioTab ? "light" : "dark"} />
 
-      {/* Compact editorial brand header on non-map tabs */}
-      {tab !== "map" ? (
-        <View style={styles.brandHeader}>
-          <BoletariaWordmark size={19} light showMark />
-          <StatusPulseBadge connected={connected} />
-        </View>
-      ) : null}
-
-      <View style={styles.body}>
-        {/* Keep MapScreen mounted so 3D WebGL terrain stays instant when switching tabs */}
-        <View style={[styles.screenSlot, tab !== "map" && styles.hidden]}>
-          <MapScreen
-            api={api}
-            apiBaseUrl={serverUrl}
-            species={species}
-            onChangeSpecies={setSpecies}
-            date={date}
-            onChangeDate={setDate}
-            scenario={scenario}
-            live={live}
-            onChangeScenario={(sc, isLive) => {
-              setScenario(sc);
-              setLive(isLive);
-            }}
-            activeZoneId={activeZoneId}
-            onChangeZoneId={setActiveZoneId}
-            customZones={customZones}
-            signedIn={Boolean(account?.user?.signed_in)}
-            connected={connected}
-            onAccountUpdated={syncAccount}
-            onFindingsUpdated={syncFindings}
-            focusRequest={focusRequest}
-            openCreatorTrigger={openCreatorTrigger}
-            onAskCotoInRecolector={handleAskCotoInRecolector}
-          />
-        </View>
-
-        {tab === "recolector" ? (
-          <RecolectorScreen
-            apiBaseUrl={serverUrl}
-            userName={account?.user?.name}
-            activeZoneId={activeZoneId}
-            activeZoneLabel={activeZoneLabel}
-            species={species}
-            date={date}
-            scenario={scenario}
-            live={live}
-            pendingPrompt={pendingPrompt}
-            onJumpToPoint={handleJumpToPointFromRecolector}
-            onAccountUpdated={syncAccount}
-          />
-        ) : null}
-
-        {tab === "calendar" ? (
-          <CalendarPermitsScreen
-            apiBaseUrl={serverUrl}
-            customZones={customZones}
-            favoriteZoneId={favoriteZoneId}
-            favoriteSpecies={favoriteSpecies}
-            permits={permits}
-            onRefreshAccount={syncAccount}
-            onOpenDayOnMap={handleOpenDayOnMap}
-          />
-        ) : null}
-
-        {tab === "zones" ? (
-          <ZonesScreen
-            api={api}
-            customZones={customZones}
-            favoriteZoneId={favoriteZoneId}
-            onRefreshAccount={syncAccount}
-            onOpenZoneOnMap={handleOpenZoneOnMap}
-            onCreateNewZoneOnMap={() => {
-              setTab("map");
-              setOpenCreatorTrigger((n) => n + 1);
-            }}
-          />
-        ) : null}
-
-        {tab === "account" ? (
-          <View style={styles.accountWrap}>
-            <View style={styles.subTabBar}>
+        {/* Editorial light brand header on non-Studio tabs */}
+        {!isStudioTab ? (
+          <View style={styles.brandHeader}>
+            <BoletariaWordmark size={20} light={false} showMark />
+            {!connected ? (
               <TouchableOpacity
-                style={[styles.subTabBtn, accountSubTab === "findings" && styles.subTabBtnActive]}
-                onPress={() => setAccountSubTab("findings")}
+                style={styles.offlineBadge}
+                onPress={() => {
+                  setTab("account");
+                  setAccountSubTab("settings");
+                }}
                 activeOpacity={0.8}
               >
-                <Ionicons
-                  name="bookmark-outline"
-                  size={15}
-                  color={accountSubTab === "findings" ? THEME.text : THEME.muted}
-                />
-                <Text
-                  style={[
-                    styles.subTabLabel,
-                    accountSubTab === "findings" && styles.subTabLabelActive,
-                  ]}
-                >
-                  Setales privados
-                </Text>
+                <View style={styles.offlineDot} />
+                <Text style={styles.offlineText}>Sin conexión</Text>
               </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[styles.subTabBtn, accountSubTab === "settings" && styles.subTabBtnActive]}
-                onPress={() => setAccountSubTab("settings")}
-                activeOpacity={0.8}
-              >
-                <Ionicons
-                  name="wifi-outline"
-                  size={15}
-                  color={accountSubTab === "settings" ? THEME.text : THEME.muted}
-                />
-                <Text
-                  style={[
-                    styles.subTabLabel,
-                    accountSubTab === "settings" && styles.subTabLabelActive,
-                  ]}
-                >
-                  Conexión y cuenta
-                </Text>
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.accountBody}>
-              {accountSubTab === "findings" ? (
-                <FindingsScreen
-                  api={api}
-                  species={species}
-                  findings={findings}
-                  privateModel={account?.private_model || null}
-                  onRefreshAll={syncAll}
-                  onOpenFindingOnMap={handleOpenFindingOnMap}
-                />
-              ) : (
-                <SettingsScreen
-                  serverUrl={serverUrl}
-                  connected={connected}
-                  user={account?.user || null}
-                  onSaveServerUrl={handleSaveServerUrl}
-                  onTestAndSync={syncAll}
-                  onDemoLogin={handleDemoLogin}
-                />
-              )}
-            </View>
+            ) : null}
           </View>
         ) : null}
-      </View>
 
-      {/* Bottom Tab Bar */}
-      <View style={styles.tabBar}>
-        {(
-          [
-            { key: "map", label: "Mapa 3D", icon: "map-outline", activeIcon: "map" },
-            {
-              key: "recolector",
-              label: "Recolector+",
-              icon: "sparkles-outline",
-              activeIcon: "sparkles",
-            },
-            {
-              key: "calendar",
-              label: "Calendario",
-              icon: "calendar-outline",
-              activeIcon: "calendar",
-            },
-            { key: "zones", label: "Mis zonas", icon: "heart-outline", activeIcon: "heart" },
-            {
-              key: "account",
-              label: "Cuenta",
-              icon: "person-circle-outline",
-              activeIcon: "person-circle",
-            },
-          ] as const
-        ).map((item) => {
-          const active = tab === item.key;
-          return (
-            <TouchableOpacity
-              key={item.key}
-              style={styles.tabBtn}
-              onPress={() => setTab(item.key)}
-              activeOpacity={0.75}
-            >
-              <View style={[styles.tabIconWrap, active && styles.tabIconWrapActive]}>
-                <Ionicons
-                  name={active ? item.activeIcon : item.icon}
-                  size={20}
-                  color={active ? THEME.accentBright : THEME.muted}
-                />
+        <View style={[styles.body, !isStudioTab && { backgroundColor: LIGHT_THEME.bg }]}>
+          {/* Keep MapScreen mounted so 3D WebGL terrain stays instant when switching tabs */}
+          <View style={[styles.screenSlot, !isStudioTab && styles.hidden]}>
+            <MapScreen
+              api={api}
+              apiBaseUrl={serverUrl}
+              species={species}
+              onChangeSpecies={setSpecies}
+              date={date}
+              onChangeDate={setDate}
+              scenario={scenario}
+              live={live}
+              onChangeScenario={(sc, isLive) => {
+                setScenario(sc);
+                setLive(isLive);
+              }}
+              activeZoneId={activeZoneId}
+              onChangeZoneId={setActiveZoneId}
+              customZones={customZones}
+              signedIn={Boolean(account?.user?.signed_in)}
+              connected={connected}
+              onAccountUpdated={syncAccount}
+              onFindingsUpdated={syncFindings}
+              focusRequest={focusRequest}
+              openCreatorTrigger={openCreatorTrigger}
+              onAskCotoInRecolector={handleAskCotoInRecolector}
+            />
+          </View>
+
+          {tab === "recolector" ? (
+            <RecolectorScreen
+              apiBaseUrl={serverUrl}
+              userName={account?.user?.name}
+              activeZoneId={activeZoneId}
+              activeZoneLabel={activeZoneLabel}
+              species={species}
+              date={date}
+              scenario={scenario}
+              live={live}
+              pendingPrompt={pendingPrompt}
+              onJumpToPoint={handleJumpToPointFromRecolector}
+              onAccountUpdated={syncAccount}
+            />
+          ) : null}
+
+          {tab === "calendar" ? (
+            <CalendarPermitsScreen
+              apiBaseUrl={serverUrl}
+              customZones={customZones}
+              favoriteZoneId={favoriteZoneId}
+              favoriteSpecies={favoriteSpecies}
+              permits={permits}
+              onRefreshAccount={syncAccount}
+              onOpenDayOnMap={handleOpenDayOnMap}
+            />
+          ) : null}
+
+          {tab === "zones" ? (
+            <ZonesScreen
+              api={api}
+              customZones={customZones}
+              favoriteZoneId={favoriteZoneId}
+              onRefreshAccount={syncAccount}
+              onOpenZoneOnMap={handleOpenZoneOnMap}
+              onCreateNewZoneOnMap={() => {
+                setTab("map");
+                setOpenCreatorTrigger((n) => n + 1);
+              }}
+            />
+          ) : null}
+
+          {tab === "account" ? (
+            <View style={styles.accountWrap}>
+              <View style={styles.subTabBar}>
+                <TouchableOpacity
+                  style={[styles.subTabBtn, accountSubTab === "findings" && styles.subTabBtnActive]}
+                  onPress={() => setAccountSubTab("findings")}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons
+                    name="bookmark-outline"
+                    size={15}
+                    color={accountSubTab === "findings" ? LIGHT_THEME.onAccent : LIGHT_THEME.muted}
+                  />
+                  <Text
+                    style={[
+                      styles.subTabLabel,
+                      accountSubTab === "findings" && styles.subTabLabelActive,
+                    ]}
+                  >
+                    Setales privados
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.subTabBtn, accountSubTab === "settings" && styles.subTabBtnActive]}
+                  onPress={() => setAccountSubTab("settings")}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons
+                    name="person-outline"
+                    size={15}
+                    color={accountSubTab === "settings" ? LIGHT_THEME.onAccent : LIGHT_THEME.muted}
+                  />
+                  <Text
+                    style={[
+                      styles.subTabLabel,
+                      accountSubTab === "settings" && styles.subTabLabelActive,
+                    ]}
+                  >
+                    Cuenta y conexión
+                  </Text>
+                </TouchableOpacity>
               </View>
-              <Text
-                style={[styles.tabLabel, active && styles.tabLabelActive]}
-                numberOfLines={1}
-              >
-                {item.label}
-              </Text>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
 
+              <View style={styles.accountBody}>
+                {accountSubTab === "findings" ? (
+                  <FindingsScreen
+                    api={api}
+                    species={species}
+                    findings={findings}
+                    privateModel={account?.private_model || null}
+                    onRefreshAll={syncAll}
+                    onOpenFindingOnMap={handleOpenFindingOnMap}
+                  />
+                ) : (
+                  <SettingsScreen
+                    serverUrl={serverUrl}
+                    connected={connected}
+                    user={account?.user || null}
+                    onSaveServerUrl={handleSaveServerUrl}
+                    onTestAndSync={syncAll}
+                    onDemoLogin={handleDemoLogin}
+                  />
+                )}
+              </View>
+            </View>
+          ) : null}
+        </View>
+
+        {/* Web-aligned Editorial Light Bottom Tab Bar */}
+        <View style={styles.tabBar}>
+          {(
+            [
+              { key: "map", label: "Studio" },
+              { key: "recolector", label: "Recolector+" },
+              { key: "calendar", label: "Calendario" },
+              { key: "zones", label: "Mis zonas" },
+              { key: "account", label: "Cuenta" },
+            ] as const
+          ).map((item) => {
+            const active = tab === item.key;
+            const iconColor = active ? LIGHT_THEME.moss : LIGHT_THEME.muted;
+
+            let iconNode: React.ReactNode = null;
+            if (item.key === "map") {
+              iconNode = (
+                <Ionicons name={active ? "map" : "map-outline"} size={20} color={iconColor} />
+              );
+            } else if (item.key === "recolector") {
+              iconNode = <BoletusTabIcon size={21} color={iconColor} filled={active} />;
+            } else if (item.key === "calendar") {
+              iconNode = (
+                <Ionicons
+                  name={active ? "calendar" : "calendar-outline"}
+                  size={20}
+                  color={iconColor}
+                />
+              );
+            } else if (item.key === "zones") {
+              iconNode = (
+                <Ionicons name={active ? "heart" : "heart-outline"} size={20} color={iconColor} />
+              );
+            } else if (item.key === "account") {
+              if (resolvedAvatarUri && !avatarLoadError) {
+                iconNode = (
+                  <View
+                    style={[
+                      styles.avatarRing,
+                      active ? styles.avatarRingActive : styles.avatarRingIdle,
+                    ]}
+                  >
+                    <Image
+                      source={{ uri: resolvedAvatarUri }}
+                      style={styles.avatarThumb}
+                      onError={() => setAvatarLoadError(true)}
+                    />
+                  </View>
+                );
+              } else {
+                iconNode = (
+                  <Ionicons
+                    name={active ? "person-circle" : "person-circle-outline"}
+                    size={22}
+                    color={iconColor}
+                  />
+                );
+              }
+            }
+
+            return (
+              <TouchableOpacity
+                key={item.key}
+                style={styles.tabBtn}
+                onPress={() => setTab(item.key)}
+                activeOpacity={0.75}
+              >
+                <View style={[styles.tabIconWrap, active && styles.tabIconWrapActive]}>
+                  {iconNode}
+                </View>
+                <Text
+                  style={[styles.tabLabel, active && styles.tabLabelActive]}
+                  numberOfLines={1}
+                >
+                  {item.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
       </SafeAreaView>
 
       {/* Full-screen edge-to-edge spinning 3D Voxel Splash Overlay */}
@@ -460,31 +526,53 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: THEME.bg },
-  safe: { flex: 1, backgroundColor: THEME.bg },
+  root: { flex: 1 },
+  safe: { flex: 1 },
   brandHeader: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingVertical: 10,
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
+    borderBottomColor: LIGHT_THEME.border,
+  },
+  offlineBadge: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: LIGHT_THEME.radius.pill,
+    backgroundColor: LIGHT_THEME.dangerSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.dangerBorder,
+  },
+  offlineDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+    backgroundColor: LIGHT_THEME.danger,
+  },
+  offlineText: {
+    color: LIGHT_THEME.danger,
+    fontSize: 11.5,
+    fontWeight: "600",
   },
   body: { flex: 1 },
   screenSlot: { flex: 1 },
   hidden: { display: "none" },
-  accountWrap: { flex: 1, backgroundColor: THEME.bg },
+  accountWrap: { flex: 1, backgroundColor: LIGHT_THEME.bg },
   subTabBar: {
     flexDirection: "row",
     gap: 8,
     paddingHorizontal: 14,
     paddingTop: 10,
-    paddingBottom: 8,
-    backgroundColor: THEME.bg,
+    paddingBottom: 10,
+    backgroundColor: LIGHT_THEME.bg,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
+    borderBottomColor: LIGHT_THEME.border,
   },
   subTabBtn: {
     flex: 1,
@@ -493,30 +581,30 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: 6,
     paddingVertical: 9,
-    borderRadius: THEME.radius.md,
-    backgroundColor: THEME.panelSoft,
+    borderRadius: LIGHT_THEME.radius.md,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
   },
   subTabBtnActive: {
-    backgroundColor: THEME.accent,
-    borderColor: THEME.accentBright,
+    backgroundColor: LIGHT_THEME.moss,
+    borderColor: LIGHT_THEME.mossDark,
   },
   subTabLabel: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 13,
     fontWeight: "600",
   },
   subTabLabelActive: {
-    color: THEME.text,
+    color: LIGHT_THEME.onAccent,
     fontWeight: "700",
   },
   accountBody: { flex: 1 },
   tabBar: {
     flexDirection: "row",
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderTopWidth: 1,
-    borderTopColor: THEME.border,
+    borderTopColor: LIGHT_THEME.border,
     paddingTop: 6,
     paddingBottom: 6,
     paddingHorizontal: 4,
@@ -525,11 +613,36 @@ const styles = StyleSheet.create({
   tabIconWrap: {
     paddingHorizontal: 12,
     paddingVertical: 3,
-    borderRadius: THEME.radius.pill,
+    borderRadius: LIGHT_THEME.radius.pill,
+    minHeight: 28,
+    alignItems: "center",
+    justifyContent: "center",
   },
   tabIconWrapActive: {
-    backgroundColor: "rgba(59, 91, 70, 0.34)",
+    backgroundColor: LIGHT_THEME.accentSoft,
   },
-  tabLabel: { color: THEME.muted, fontSize: 10.5, fontWeight: "600" },
-  tabLabelActive: { color: THEME.accentBright, fontWeight: "700" },
+  tabLabel: { color: LIGHT_THEME.muted, fontSize: 10.5, fontWeight: "600" },
+  tabLabelActive: { color: LIGHT_THEME.moss, fontWeight: "700" },
+  avatarRing: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    padding: 1.5,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  avatarRingActive: {
+    borderWidth: 1.8,
+    borderColor: LIGHT_THEME.moss,
+  },
+  avatarRingIdle: {
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.borderStrong,
+  },
+  avatarThumb: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+  },
 });

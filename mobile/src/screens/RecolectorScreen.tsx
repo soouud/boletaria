@@ -37,7 +37,7 @@ import {
   sendRecolectorChat,
   StoredVisionImage,
 } from "../api/recolector";
-import { THEME } from "../theme";
+import { LIGHT_THEME } from "../theme";
 import { SpeciesId } from "../types";
 
 export interface RecolectorScreenProps {
@@ -108,9 +108,9 @@ function formatModelLabel(modelName?: string, modelVersion?: string, visionBacke
 }
 
 function getCandidateBarColor(candidate: RecolectorVisionCandidate): string {
-  if (candidate.is_dangerous) return THEME.danger;
-  if (candidate.category === "bluing_caution") return THEME.amber;
-  return THEME.accent;
+  if (candidate.is_dangerous) return LIGHT_THEME.danger;
+  if (candidate.category === "bluing_caution") return LIGHT_THEME.amber;
+  return LIGHT_THEME.moss;
 }
 
 /** Renders simple markdown (**bold**, *italic*) as native nested Text spans. */
@@ -155,7 +155,7 @@ function FormattedMarkdown({ text, isUser = false }: { text: string; isUser?: bo
         if (trimmed.startsWith("- ") || trimmed.startsWith("• ")) {
           return (
             <View key={`li-${idx}`} style={styles.mdBulletRow}>
-              <View style={[styles.mdBulletDot, isUser && { backgroundColor: THEME.ivory }]} />
+              <View style={[styles.mdBulletDot, isUser && { backgroundColor: LIGHT_THEME.onAccent }]} />
               <View style={styles.mdBulletTextWrap}>{renderInline(trimmed.slice(2), idx)}</View>
             </View>
           );
@@ -689,7 +689,7 @@ export function RecolectorScreen({
                     <Ionicons
                       name="warning-outline"
                       size={14}
-                      color={THEME.danger}
+                      color={LIGHT_THEME.danger}
                       style={{ marginRight: 4 }}
                     />
                   ) : null}
@@ -706,7 +706,7 @@ export function RecolectorScreen({
                 <Text
                   style={[
                     styles.visionPctText,
-                    cand.is_dangerous && { color: THEME.danger },
+                    cand.is_dangerous && { color: LIGHT_THEME.danger },
                   ]}
                 >
                   {pct.toFixed(1)}%
@@ -755,7 +755,7 @@ export function RecolectorScreen({
       <View style={styles.spotBlock}>
         <View style={styles.spotCard}>
           <View style={styles.spotHeaderRow}>
-            <Ionicons name="location" size={14} color={THEME.accentBright} />
+            <Ionicons name="location" size={14} color={LIGHT_THEME.moss} />
             <Text style={styles.spotKicker}>UBICACIÓN RECOMENDADA</Text>
           </View>
 
@@ -797,9 +797,9 @@ export function RecolectorScreen({
               onPress={() => handleJumpAction(jump.lon, jump.lat, jump.zoneId)}
               activeOpacity={0.82}
             >
-              <Ionicons name="navigate-outline" size={16} color={THEME.ivory} />
+              <Ionicons name="navigate-outline" size={16} color={LIGHT_THEME.onAccent} />
               <Text style={styles.jumpBtnText}>Ver punto en mapa 3D</Text>
-              <Ionicons name="arrow-forward" size={15} color={THEME.ivory} />
+              <Ionicons name="arrow-forward" size={15} color={LIGHT_THEME.onAccent} />
             </TouchableOpacity>
           ) : null}
         </View>
@@ -813,7 +813,7 @@ export function RecolectorScreen({
                 onPress={() => handleJumpAction(alt.lon, alt.lat, alt.zone_id)}
                 activeOpacity={0.8}
               >
-                <Ionicons name="pin-outline" size={13} color={THEME.accentBright} />
+                <Ionicons name="pin-outline" size={13} color={LIGHT_THEME.moss} />
                 <Text style={styles.altChipText} numberOfLines={1}>
                   Alt. #{alt.rank ?? i + 2}: {alt.zone_name || "Sector"}
                   {alt.suitability_pct != null ? ` · ${Math.round(alt.suitability_pct)}%` : ""}
@@ -839,7 +839,7 @@ export function RecolectorScreen({
       return (
         <View key={msg.id} style={styles.assistantBubble}>
           <View style={styles.loadingRow}>
-            <ActivityIndicator size="small" color={THEME.accentBright} />
+            <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
             <Text style={styles.loadingText}>{msg.text || "Analizando..."}</Text>
           </View>
         </View>
@@ -863,7 +863,7 @@ export function RecolectorScreen({
           <View style={styles.progressWrap}>
             <View style={styles.progressHead}>
               <View style={styles.progressTitleRow}>
-                <Ionicons name="scan-outline" size={15} color={THEME.accentBright} />
+                <Ionicons name="scan-outline" size={15} color={LIGHT_THEME.moss} />
                 <Text style={styles.progressTitle}>Analizando con Boletáculo Vision...</Text>
               </View>
               <Text style={styles.progressPct}>{visionPct}%</Text>
@@ -881,7 +881,7 @@ export function RecolectorScreen({
       return (
         <View key={msg.id} style={[styles.assistantBubble, styles.errorBubble]}>
           <View style={styles.errorRow}>
-            <Ionicons name="alert-circle-outline" size={17} color={THEME.danger} />
+            <Ionicons name="alert-circle-outline" size={17} color={LIGHT_THEME.danger} />
             <Text style={styles.errorText}>{msg.text}</Text>
           </View>
         </View>
@@ -991,7 +991,7 @@ export function RecolectorScreen({
           ) : null}
 
           <View style={styles.visionHeadRow}>
-            <Ionicons name="eye-outline" size={16} color={THEME.accentBright} />
+            <Ionicons name="eye-outline" size={16} color={LIGHT_THEME.moss} />
             <Text style={styles.visionHeadTitle}>Diagnóstico visual orientativo (Top-3)</Text>
           </View>
 
@@ -1003,7 +1003,7 @@ export function RecolectorScreen({
 
           {v.safety_alert ? (
             <View style={styles.visionAlertBanner}>
-              <Ionicons name="warning-outline" size={15} color={THEME.danger} />
+              <Ionicons name="warning-outline" size={15} color={LIGHT_THEME.danger} />
               <Text style={styles.visionAlertText}>
                 Alerta de precaución o baja fiabilidad: requiere determinación presencial por un
                 micólogo experto.
@@ -1013,7 +1013,7 @@ export function RecolectorScreen({
 
           <View style={styles.metaTagsRow}>
             <View style={styles.metaTag}>
-              <Ionicons name="layers-outline" size={11} color={THEME.accentBright} />
+              <Ionicons name="layers-outline" size={11} color={LIGHT_THEME.moss} />
               <Text style={styles.metaTagText}>{modelLabel}</Text>
             </View>
             <View style={styles.metaTag}>
@@ -1038,7 +1038,7 @@ export function RecolectorScreen({
     <View style={styles.welcomeWrap}>
       <View style={styles.welcomeKicker}>
         <View style={styles.welcomeKickerMark}>
-          <Ionicons name="sparkles" size={12} color={THEME.ivory} />
+          <Ionicons name="sparkles" size={12} color={LIGHT_THEME.onAccent} />
         </View>
         <Text style={styles.welcomeKickerText}>Recolector+ · Motor Boletáculo</Text>
       </View>
@@ -1063,7 +1063,7 @@ export function RecolectorScreen({
           activeOpacity={0.82}
         >
           <View style={styles.quickIconWrap}>
-            <Ionicons name="location-outline" size={19} color={THEME.accentBright} />
+            <Ionicons name="location-outline" size={19} color={LIGHT_THEME.moss} />
           </View>
           <Text style={styles.quickCardTitle}>Mejor ubicación hoy</Text>
           <Text style={styles.quickCardDesc}>
@@ -1078,7 +1078,7 @@ export function RecolectorScreen({
           activeOpacity={0.82}
         >
           <View style={styles.quickIconWrap}>
-            <Ionicons name="calendar-outline" size={19} color={THEME.accentBright} />
+            <Ionicons name="calendar-outline" size={19} color={LIGHT_THEME.moss} />
           </View>
           <Text style={styles.quickCardTitle}>Informe del día</Text>
           <Text style={styles.quickCardDesc}>
@@ -1093,7 +1093,7 @@ export function RecolectorScreen({
           activeOpacity={0.82}
         >
           <View style={styles.quickIconWrap}>
-            <Ionicons name="shield-checkmark-outline" size={19} color={THEME.accentBright} />
+            <Ionicons name="shield-checkmark-outline" size={19} color={LIGHT_THEME.moss} />
           </View>
           <Text style={styles.quickCardTitle}>Normativa y permisos</Text>
           <Text style={styles.quickCardDesc}>
@@ -1108,7 +1108,7 @@ export function RecolectorScreen({
           activeOpacity={0.82}
         >
           <View style={[styles.quickIconWrap, styles.quickIconVision]}>
-            <Ionicons name="camera-outline" size={19} color={THEME.amber} />
+            <Ionicons name="camera-outline" size={19} color={LIGHT_THEME.chestnut} />
           </View>
           <Text style={styles.quickCardTitle}>Identificar foto</Text>
           <Text style={styles.quickCardDesc}>
@@ -1127,7 +1127,7 @@ export function RecolectorScreen({
         <RefreshControl
           refreshing={refreshingImages}
           onRefresh={() => refreshVisionGallery(true)}
-          tintColor={THEME.accentBright}
+          tintColor={LIGHT_THEME.moss}
         />
       }
     >
@@ -1144,19 +1144,19 @@ export function RecolectorScreen({
           disabled={busy}
           activeOpacity={0.82}
         >
-          <Ionicons name="camera-outline" size={16} color={THEME.accentBright} />
+          <Ionicons name="camera-outline" size={16} color={LIGHT_THEME.moss} />
           <Text style={styles.galleryAddText}>Analizar</Text>
         </TouchableOpacity>
       </View>
 
       {loadingImages && visionImages.length === 0 ? (
         <View style={styles.galleryEmptyCard}>
-          <ActivityIndicator size="small" color={THEME.accentBright} />
+          <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
           <Text style={styles.galleryEmptySub}>Cargando imágenes...</Text>
         </View>
       ) : visionImages.length === 0 ? (
         <View style={styles.galleryEmptyCard}>
-          <Ionicons name="images-outline" size={32} color={THEME.muted} />
+          <Ionicons name="images-outline" size={32} color={LIGHT_THEME.muted} />
           <Text style={styles.galleryEmptyTitle}>Aún no has analizado fotos</Text>
           <Text style={styles.galleryEmptySub}>
             Haz una foto en el monte o elige una de tu galería para guardarla aquí junto con su
@@ -1167,7 +1167,7 @@ export function RecolectorScreen({
             onPress={() => setPhotoSheetOpen(true)}
             activeOpacity={0.82}
           >
-            <Ionicons name="camera-outline" size={16} color={THEME.ivory} />
+            <Ionicons name="camera-outline" size={16} color={LIGHT_THEME.onAccent} />
             <Text style={styles.galleryEmptyCtaText}>Identificar primera foto</Text>
           </TouchableOpacity>
         </View>
@@ -1199,13 +1199,16 @@ export function RecolectorScreen({
                     />
                   ) : (
                     <View style={styles.galleryThumbFallback}>
-                      <Ionicons name="image-outline" size={26} color={THEME.muted} />
+                      <Ionicons name="image-outline" size={26} color={LIGHT_THEME.muted} />
                     </View>
                   )}
                   <View
                     style={[
                       styles.galleryPctBadge,
-                      top1?.is_dangerous && { backgroundColor: "rgba(185, 28, 28, 0.9)" },
+                      top1?.is_dangerous && {
+                        backgroundColor: LIGHT_THEME.danger,
+                        borderColor: LIGHT_THEME.danger,
+                      },
                     ]}
                   >
                     <Text style={styles.galleryPctText}>{topPct.toFixed(0)}%</Text>
@@ -1247,7 +1250,7 @@ export function RecolectorScreen({
               <Ionicons
                 name="chatbubble-ellipses-outline"
                 size={14}
-                color={viewTab === "chat" ? THEME.accentBright : THEME.muted}
+                color={viewTab === "chat" ? LIGHT_THEME.mossDark : LIGHT_THEME.muted}
               />
               <Text
                 style={[styles.toggleText, viewTab === "chat" && styles.toggleTextActive]}
@@ -1264,7 +1267,7 @@ export function RecolectorScreen({
               <Ionicons
                 name="images-outline"
                 size={14}
-                color={viewTab === "images" ? THEME.accentBright : THEME.muted}
+                color={viewTab === "images" ? LIGHT_THEME.mossDark : LIGHT_THEME.muted}
               />
               <Text
                 style={[styles.toggleText, viewTab === "images" && styles.toggleTextActive]}
@@ -1281,7 +1284,7 @@ export function RecolectorScreen({
           disabled={busy}
           activeOpacity={0.8}
         >
-          <Ionicons name="add-outline" size={16} color={THEME.text} />
+          <Ionicons name="add-outline" size={16} color={LIGHT_THEME.text} />
           <Text style={styles.newBtnText}>Nueva</Text>
         </TouchableOpacity>
       </View>
@@ -1314,7 +1317,7 @@ export function RecolectorScreen({
                 activeOpacity={0.8}
                 accessibilityLabel="Analizar foto con Boletáculo Vision"
               >
-                <Ionicons name="camera-outline" size={20} color={THEME.accentBright} />
+                <Ionicons name="camera-outline" size={20} color={LIGHT_THEME.moss} />
               </TouchableOpacity>
 
               <TextInput
@@ -1322,7 +1325,7 @@ export function RecolectorScreen({
                 value={inputText}
                 onChangeText={setInputText}
                 placeholder="Pregunta por sectores, cotos o clima..."
-                placeholderTextColor={THEME.muted}
+                placeholderTextColor={LIGHT_THEME.muted}
                 multiline
                 maxLength={600}
                 editable={!busy}
@@ -1341,9 +1344,9 @@ export function RecolectorScreen({
                 accessibilityLabel="Enviar consulta"
               >
                 {busy ? (
-                  <ActivityIndicator size="small" color={THEME.ivory} />
+                  <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
                 ) : (
-                  <Ionicons name="send" size={17} color={THEME.ivory} />
+                  <Ionicons name="send" size={17} color={LIGHT_THEME.onAccent} />
                 )}
               </TouchableOpacity>
             </View>
@@ -1372,14 +1375,14 @@ export function RecolectorScreen({
           <View style={styles.sheetCard} onStartShouldSetResponder={() => true}>
             <View style={styles.sheetHeader}>
               <View style={styles.sheetTitleRow}>
-                <Ionicons name="eye-outline" size={18} color={THEME.accentBright} />
+                <Ionicons name="eye-outline" size={18} color={LIGHT_THEME.moss} />
                 <Text style={styles.sheetTitle}>Boletáculo Vision</Text>
               </View>
               <TouchableOpacity
                 onPress={() => setPhotoSheetOpen(false)}
                 style={styles.modalCloseBtn}
               >
-                <Ionicons name="close" size={20} color={THEME.textSoft} />
+                <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
               </TouchableOpacity>
             </View>
             <Text style={styles.sheetSub}>
@@ -1394,7 +1397,7 @@ export function RecolectorScreen({
                 activeOpacity={0.82}
               >
                 <View style={styles.sheetOptionIcon}>
-                  <Ionicons name="camera-outline" size={21} color={THEME.accentBright} />
+                  <Ionicons name="camera-outline" size={21} color={LIGHT_THEME.moss} />
                 </View>
                 <View style={styles.sheetOptionCopy}>
                   <Text style={styles.sheetOptionTitle}>Hacer foto</Text>
@@ -1402,7 +1405,7 @@ export function RecolectorScreen({
                     Abrir cámara nativa y analizar al instante
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={THEME.muted} />
+                <Ionicons name="chevron-forward" size={18} color={LIGHT_THEME.muted} />
               </TouchableOpacity>
 
               <TouchableOpacity
@@ -1411,7 +1414,7 @@ export function RecolectorScreen({
                 activeOpacity={0.82}
               >
                 <View style={styles.sheetOptionIcon}>
-                  <Ionicons name="image-outline" size={21} color={THEME.text} />
+                  <Ionicons name="image-outline" size={21} color={LIGHT_THEME.text} />
                 </View>
                 <View style={styles.sheetOptionCopy}>
                   <Text style={styles.sheetOptionTitle}>Galería</Text>
@@ -1419,7 +1422,7 @@ export function RecolectorScreen({
                     Elegir una imagen guardada en tu dispositivo
                   </Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={THEME.muted} />
+                <Ionicons name="chevron-forward" size={18} color={LIGHT_THEME.muted} />
               </TouchableOpacity>
             </View>
           </View>
@@ -1437,14 +1440,14 @@ export function RecolectorScreen({
           <View style={styles.detailCard}>
             <View style={styles.detailHeader}>
               <View style={styles.detailTitleRow}>
-                <Ionicons name="eye-outline" size={18} color={THEME.accentBright} />
+                <Ionicons name="eye-outline" size={18} color={LIGHT_THEME.moss} />
                 <Text style={styles.detailTitle}>Diagnóstico Boletáculo Vision</Text>
               </View>
               <TouchableOpacity
                 style={styles.modalCloseBtn}
                 onPress={() => setSelectedImage(null)}
               >
-                <Ionicons name="close" size={20} color={THEME.text} />
+                <Ionicons name="close" size={20} color={LIGHT_THEME.text} />
               </TouchableOpacity>
             </View>
 
@@ -1465,7 +1468,7 @@ export function RecolectorScreen({
 
                 <View style={styles.detailMetaRow}>
                   <View style={styles.metaTag}>
-                    <Ionicons name="layers-outline" size={12} color={THEME.accentBright} />
+                    <Ionicons name="layers-outline" size={12} color={LIGHT_THEME.moss} />
                     <Text style={styles.metaTagText}>
                       {formatModelLabel(
                         selectedImage.model_name,
@@ -1476,7 +1479,7 @@ export function RecolectorScreen({
                   </View>
                   {formatImageDate(selectedImage.uploaded_at || selectedImage.created_at) ? (
                     <View style={styles.metaTag}>
-                      <Ionicons name="calendar-outline" size={12} color={THEME.muted} />
+                      <Ionicons name="calendar-outline" size={12} color={LIGHT_THEME.muted} />
                       <Text style={styles.metaTagText}>
                         {formatImageDate(
                           selectedImage.uploaded_at || selectedImage.created_at
@@ -1503,10 +1506,10 @@ export function RecolectorScreen({
                   activeOpacity={0.82}
                 >
                   {deletingImageId === selectedImage.id ? (
-                    <ActivityIndicator size="small" color={THEME.danger} />
+                    <ActivityIndicator size="small" color={LIGHT_THEME.danger} />
                   ) : (
                     <>
-                      <Ionicons name="trash-outline" size={16} color={THEME.danger} />
+                      <Ionicons name="trash-outline" size={16} color={LIGHT_THEME.danger} />
                       <Text style={styles.detailDeleteText}>Eliminar imagen</Text>
                     </>
                   )}
@@ -1523,7 +1526,7 @@ export function RecolectorScreen({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: THEME.bg,
+    backgroundColor: LIGHT_THEME.bg,
   },
   header: {
     flexDirection: "row",
@@ -1532,8 +1535,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
-    backgroundColor: THEME.panel,
+    borderBottomColor: LIGHT_THEME.border,
+    backgroundColor: LIGHT_THEME.panelHeader,
     gap: 10,
   },
   headerLeft: {
@@ -1544,16 +1547,16 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   headerTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 18,
     fontWeight: "800",
     letterSpacing: -0.3,
   },
   headerToggle: {
     flexDirection: "row",
-    backgroundColor: THEME.bg,
+    backgroundColor: LIGHT_THEME.panelSoft,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 10,
     padding: 3,
     gap: 3,
@@ -1567,17 +1570,17 @@ const styles = StyleSheet.create({
     borderRadius: 7,
   },
   toggleBtnActive: {
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
   },
   toggleText: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12,
     fontWeight: "600",
   },
   toggleTextActive: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
   },
   newBtn: {
     flexDirection: "row",
@@ -1586,12 +1589,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.borderStrong,
   },
   newBtnText: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 12,
     fontWeight: "700",
   },
@@ -1622,33 +1625,33 @@ const styles = StyleSheet.create({
     paddingHorizontal: 11,
     paddingLeft: 6,
     borderRadius: 999,
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
   },
   welcomeKickerMark: {
     width: 22,
     height: 22,
     borderRadius: 11,
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
     alignItems: "center",
     justifyContent: "center",
   },
   welcomeKickerText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 11.5,
     fontWeight: "700",
     letterSpacing: 0.2,
   },
   welcomeGreeting: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 30,
     fontWeight: "700",
     letterSpacing: -0.6,
     marginTop: 2,
   },
   welcomeSub: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 19,
     fontWeight: "500",
     marginTop: -6,
@@ -1658,9 +1661,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 999,
     paddingVertical: 6,
     paddingHorizontal: 12,
@@ -1670,10 +1673,10 @@ const styles = StyleSheet.create({
     width: 7,
     height: 7,
     borderRadius: 4,
-    backgroundColor: THEME.accent,
+    backgroundColor: LIGHT_THEME.moss,
   },
   contextChipText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 12,
     fontWeight: "600",
   },
@@ -1686,39 +1689,39 @@ const styles = StyleSheet.create({
   quickCard: {
     width: "48%",
     flexGrow: 1,
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 14,
     padding: 13,
     gap: 6,
   },
   quickCardFeatured: {
-    borderColor: THEME.accentBorder,
-    backgroundColor: "rgba(46, 163, 116, 0.08)",
+    borderColor: LIGHT_THEME.accentBorder,
+    backgroundColor: LIGHT_THEME.panel,
   },
   quickCardVision: {
-    borderColor: "rgba(251, 191, 36, 0.32)",
+    borderColor: LIGHT_THEME.amberBorder,
   },
   quickIconWrap: {
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 2,
   },
   quickIconVision: {
-    backgroundColor: "rgba(251, 191, 36, 0.14)",
+    backgroundColor: LIGHT_THEME.chestnutSoft,
   },
   quickCardTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 13.5,
     fontWeight: "700",
   },
   quickCardDesc: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 11.5,
     lineHeight: 16,
   },
@@ -1727,47 +1730,47 @@ const styles = StyleSheet.create({
   userBubble: {
     alignSelf: "flex-end",
     maxWidth: "84%",
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
     borderRadius: 16,
     borderBottomRightRadius: 4,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
   userMsgText: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontSize: 14,
     lineHeight: 20,
   },
   userBold: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontWeight: "700",
   },
   userItalic: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontStyle: "italic",
   },
   assistantBubble: {
     alignSelf: "flex-start",
     width: "100%",
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 16,
     borderBottomLeftRadius: 4,
     padding: 14,
     gap: 10,
   },
   assistantMsgText: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 13.5,
     lineHeight: 20,
   },
   assistantBold: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.text,
     fontWeight: "700",
   },
   assistantItalic: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontStyle: "italic",
   },
   mdWrap: {
@@ -1786,7 +1789,7 @@ const styles = StyleSheet.create({
     width: 5,
     height: 5,
     borderRadius: 3,
-    backgroundColor: THEME.accentBright,
+    backgroundColor: LIGHT_THEME.moss,
     marginTop: 7,
   },
   mdBulletTextWrap: {
@@ -1798,12 +1801,12 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   loadingText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 13,
   },
   errorBubble: {
-    backgroundColor: THEME.dangerSoft,
-    borderColor: "rgba(248, 113, 113, 0.35)",
+    backgroundColor: LIGHT_THEME.dangerSoft,
+    borderColor: LIGHT_THEME.dangerBorder,
   },
   errorRow: {
     flexDirection: "row",
@@ -1812,7 +1815,7 @@ const styles = StyleSheet.create({
   },
   errorText: {
     flex: 1,
-    color: THEME.danger,
+    color: LIGHT_THEME.danger,
     fontSize: 13,
     lineHeight: 18,
   },
@@ -1826,21 +1829,21 @@ const styles = StyleSheet.create({
     flexWrap: "wrap",
   },
   briefTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 15,
     fontWeight: "700",
     flexShrink: 1,
   },
   verdictPill: {
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 3,
   },
   verdictPillText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 11,
     fontWeight: "700",
   },
@@ -1850,21 +1853,21 @@ const styles = StyleSheet.create({
   },
   kpiBox: {
     flex: 1,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 6,
     alignItems: "center",
   },
   kpiValue: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 14,
     fontWeight: "800",
   },
   kpiLabel: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 10,
     marginTop: 2,
   },
@@ -1872,7 +1875,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   briefSectionText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 12.5,
     lineHeight: 18,
   },
@@ -1883,9 +1886,9 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   spotCard: {
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     borderRadius: 12,
     padding: 12,
     gap: 5,
@@ -1896,18 +1899,18 @@ const styles = StyleSheet.create({
     gap: 5,
   },
   spotKicker: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 10.5,
     fontWeight: "800",
     letterSpacing: 0.6,
   },
   spotTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 14,
     fontWeight: "700",
   },
   spotMeta: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12,
   },
   permitPill: {
@@ -1922,29 +1925,29 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   permitPillOk: {
-    backgroundColor: THEME.accentSoft,
-    borderColor: THEME.accentBorder,
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderColor: LIGHT_THEME.accentBorder,
   },
   permitPillWarn: {
-    backgroundColor: "rgba(251, 191, 36, 0.14)",
-    borderColor: "rgba(251, 191, 36, 0.42)",
+    backgroundColor: LIGHT_THEME.amberSoft,
+    borderColor: LIGHT_THEME.amberBorder,
   },
   permitPillDanger: {
-    backgroundColor: THEME.dangerSoft,
-    borderColor: "rgba(248, 113, 113, 0.45)",
+    backgroundColor: LIGHT_THEME.dangerSoft,
+    borderColor: LIGHT_THEME.dangerBorder,
   },
   permitPillText: {
     fontSize: 11,
     fontWeight: "700",
   },
   permitTextOk: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
   },
   permitTextWarn: {
-    color: THEME.amber,
+    color: LIGHT_THEME.amber,
   },
   permitTextDanger: {
-    color: THEME.danger,
+    color: LIGHT_THEME.danger,
   },
   jumpBtn: {
     marginTop: 6,
@@ -1952,15 +1955,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 7,
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.mossDark,
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
   jumpBtnText: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontSize: 13,
     fontWeight: "700",
   },
@@ -1973,16 +1976,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 999,
     paddingVertical: 5,
     paddingHorizontal: 10,
     maxWidth: "100%",
   },
   altChipText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 11.5,
     fontWeight: "600",
   },
@@ -1992,7 +1995,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 175,
     borderRadius: 10,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
   },
   progressWrap: {
     gap: 7,
@@ -2010,30 +2013,30 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   progressTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 13,
     fontWeight: "700",
   },
   progressPct: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 13,
     fontWeight: "800",
   },
   progressTrack: {
     height: 8,
     borderRadius: 999,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
   },
   progressFill: {
     height: "100%",
     borderRadius: 999,
-    backgroundColor: THEME.accent,
+    backgroundColor: LIGHT_THEME.moss,
   },
   progressStage: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 11.5,
   },
   visionHeadRow: {
@@ -2042,7 +2045,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   visionHeadTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 13.5,
     fontWeight: "700",
   },
@@ -2064,26 +2067,26 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   visionSpeciesName: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 13,
     fontWeight: "700",
     fontStyle: "italic",
     flexShrink: 1,
   },
   visionCommonName: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12,
     flexShrink: 1,
   },
   visionPctText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 12.5,
     fontWeight: "800",
   },
   visionBarTrack: {
     height: 7,
     borderRadius: 999,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
     overflow: "hidden",
   },
   visionBarFill: {
@@ -2091,7 +2094,7 @@ const styles = StyleSheet.create({
     borderRadius: 999,
   },
   visionSummaryText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 12.5,
     lineHeight: 18,
   },
@@ -2099,15 +2102,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "flex-start",
     gap: 7,
-    backgroundColor: THEME.dangerSoft,
+    backgroundColor: LIGHT_THEME.dangerSoft,
     borderWidth: 1,
-    borderColor: "rgba(248, 113, 113, 0.35)",
+    borderColor: LIGHT_THEME.dangerBorder,
     borderRadius: 10,
     padding: 9,
   },
   visionAlertText: {
     flex: 1,
-    color: THEME.danger,
+    color: LIGHT_THEME.danger,
     fontSize: 11.5,
     lineHeight: 16,
     fontWeight: "600",
@@ -2122,15 +2125,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 4,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 3,
   },
   metaTagText: {
-    color: THEME.muted,
+    color: LIGHT_THEME.textSoft,
     fontSize: 11,
     fontWeight: "600",
   },
@@ -2138,8 +2141,8 @@ const styles = StyleSheet.create({
   /* Composer */
   composerWrap: {
     borderTopWidth: 1,
-    borderTopColor: THEME.border,
-    backgroundColor: THEME.panel,
+    borderTopColor: LIGHT_THEME.border,
+    backgroundColor: LIGHT_THEME.panelHeader,
     paddingHorizontal: 12,
     paddingTop: 10,
     paddingBottom: 8,
@@ -2154,9 +2157,9 @@ const styles = StyleSheet.create({
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2164,22 +2167,22 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 42,
     maxHeight: 110,
-    backgroundColor: THEME.bg,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.borderStrong,
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: Platform.OS === "ios" ? 10 : 8,
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 14,
   },
   sendBtn: {
     width: 42,
     height: 42,
     borderRadius: 12,
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.mossDark,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2187,7 +2190,7 @@ const styles = StyleSheet.create({
     opacity: 0.42,
   },
   safetyFooter: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 10.5,
     lineHeight: 14,
     textAlign: "center",
@@ -2214,46 +2217,46 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   galleryTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 17,
     fontWeight: "700",
   },
   gallerySubtitle: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12,
   },
   galleryAddBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     borderRadius: 10,
     paddingVertical: 8,
     paddingHorizontal: 11,
   },
   galleryAddText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 12.5,
     fontWeight: "700",
   },
   galleryEmptyCard: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 16,
     padding: 28,
     alignItems: "center",
     gap: 10,
   },
   galleryEmptyTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 15,
     fontWeight: "700",
   },
   galleryEmptySub: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12.5,
     lineHeight: 18,
     textAlign: "center",
@@ -2263,13 +2266,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 7,
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 16,
   },
   galleryEmptyCtaText: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontSize: 13,
     fontWeight: "700",
   },
@@ -2281,9 +2284,9 @@ const styles = StyleSheet.create({
   galleryCard: {
     width: "48%",
     flexGrow: 1,
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 14,
     overflow: "hidden",
   },
@@ -2291,7 +2294,7 @@ const styles = StyleSheet.create({
     position: "relative",
     width: "100%",
     height: 128,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
   },
   galleryThumb: {
     width: "100%",
@@ -2306,15 +2309,15 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 8,
     right: 8,
-    backgroundColor: "rgba(16, 21, 19, 0.82)",
+    backgroundColor: LIGHT_THEME.moss,
     borderWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.mossDark,
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 3,
   },
   galleryPctText: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontSize: 11,
     fontWeight: "800",
   },
@@ -2323,28 +2326,28 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   gallerySpeciesText: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 12.5,
     fontWeight: "700",
     fontStyle: "italic",
   },
   galleryMetaText: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 11,
   },
 
   /* Modals */
   modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.62)",
+    backgroundColor: "rgba(20, 26, 22, 0.45)",
     justifyContent: "flex-end",
   },
   sheetCard: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderTopWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.border,
     padding: 18,
     paddingBottom: 28,
     gap: 12,
@@ -2360,12 +2363,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   sheetTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 16.5,
     fontWeight: "700",
   },
   sheetSub: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12.5,
     lineHeight: 18,
   },
@@ -2377,9 +2380,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     borderRadius: 14,
     padding: 13,
   },
@@ -2387,9 +2390,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 14,
     padding: 13,
   },
@@ -2397,7 +2400,9 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 11,
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2406,19 +2411,19 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   sheetOptionTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 14.5,
     fontWeight: "700",
   },
   sheetOptionDesc: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12,
   },
   modalCloseBtn: {
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -2426,16 +2431,16 @@ const styles = StyleSheet.create({
   /* Image Detail Modal */
   detailBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(0, 0, 0, 0.72)",
+    backgroundColor: "rgba(20, 26, 22, 0.45)",
     justifyContent: "flex-end",
   },
   detailCard: {
     maxHeight: "88%",
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderTopLeftRadius: 22,
     borderTopRightRadius: 22,
     borderTopWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.border,
     overflow: "hidden",
   },
   detailHeader: {
@@ -2444,8 +2449,9 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingVertical: 14,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
+    borderBottomColor: LIGHT_THEME.border,
   },
   detailTitleRow: {
     flexDirection: "row",
@@ -2453,7 +2459,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   detailTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 16,
     fontWeight: "700",
   },
@@ -2469,7 +2475,7 @@ const styles = StyleSheet.create({
     width: "100%",
     height: 230,
     borderRadius: 14,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
   },
   detailMetaRow: {
     flexDirection: "row",
@@ -2477,13 +2483,13 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   detailSectionLabel: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 13.5,
     fontWeight: "700",
     marginBottom: -4,
   },
   detailSummary: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 13,
     lineHeight: 19,
   },
@@ -2493,14 +2499,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: THEME.dangerSoft,
+    backgroundColor: LIGHT_THEME.dangerSoft,
     borderWidth: 1,
-    borderColor: "rgba(248, 113, 113, 0.4)",
+    borderColor: LIGHT_THEME.dangerBorder,
     borderRadius: 12,
     paddingVertical: 12,
   },
   detailDeleteText: {
-    color: THEME.danger,
+    color: LIGHT_THEME.danger,
     fontSize: 13.5,
     fontWeight: "700",
   },

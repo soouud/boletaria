@@ -13,7 +13,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import * as Haptics from "expo-haptics";
 import { BoletariaApi, getTodayIso } from "../api/client";
-import { THEME } from "../theme";
+import { LIGHT_THEME } from "../theme";
 import { FindingRecord, PrivateModelSummary, SpeciesId } from "../types";
 
 interface Props {
@@ -143,10 +143,10 @@ export function FindingsScreen({
         activeOpacity={0.85}
       >
         {savingGps ? (
-          <ActivityIndicator size="small" color={THEME.ivory} />
+          <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
         ) : (
           <>
-            <Ionicons name="locate" size={18} color={THEME.ivory} />
+            <Ionicons name="locate" size={18} color={LIGHT_THEME.onAccent} />
             <Text style={styles.gpsSaveText}>
               Registrar setal en mi GPS actual (B. {species})
             </Text>
@@ -157,7 +157,7 @@ export function FindingsScreen({
       {findings.length === 0 ? (
         <View style={styles.emptyCard}>
           <View style={styles.emptyIconWrap}>
-            <Ionicons name="bookmark-outline" size={26} color={THEME.muted} />
+            <Ionicons name="bookmark-outline" size={26} color={LIGHT_THEME.muted} />
           </View>
           <Text style={styles.emptyTitle}>Sin setales registrados</Text>
           <Text style={styles.emptyText}>
@@ -197,7 +197,7 @@ export function FindingsScreen({
                   disabled={busy}
                   activeOpacity={0.8}
                 >
-                  <Ionicons name="navigate-outline" size={16} color={THEME.accentBright} />
+                  <Ionicons name="navigate-outline" size={16} color={LIGHT_THEME.moss} />
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={styles.delBtn}
@@ -206,9 +206,9 @@ export function FindingsScreen({
                   activeOpacity={0.8}
                 >
                   {busy ? (
-                    <ActivityIndicator size="small" color={THEME.danger} />
+                    <ActivityIndicator size="small" color={LIGHT_THEME.danger} />
                   ) : (
-                    <Ionicons name="trash-outline" size={16} color={THEME.danger} />
+                    <Ionicons name="trash-outline" size={16} color={LIGHT_THEME.danger} />
                   )}
                 </TouchableOpacity>
               </View>
@@ -220,8 +220,21 @@ export function FindingsScreen({
   );
 }
 
+const cardShadow = Platform.select({
+  ios: {
+    shadowColor: "#1A241E",
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  android: {
+    elevation: 2,
+  },
+  default: {},
+});
+
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: THEME.bg },
+  root: { flex: 1, backgroundColor: LIGHT_THEME.bg },
   content: { padding: 16, gap: 13, paddingBottom: 32 },
   headerBlock: { gap: 4, marginBottom: 2 },
   headerEyebrowRow: {
@@ -231,7 +244,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   eyebrow: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.moss,
     fontSize: 10.5,
     fontWeight: "700",
     letterSpacing: 1.2,
@@ -240,9 +253,9 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     borderRadius: 999,
     paddingHorizontal: 8,
     paddingVertical: 2,
@@ -251,42 +264,43 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: THEME.accentBright,
+    backgroundColor: LIGHT_THEME.moss,
   },
   modelPillText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 10.5,
     fontWeight: "700",
   },
   title: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 25,
     fontWeight: "700",
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
   },
   subtitle: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 13,
     lineHeight: 19,
   },
   kpiRow: { flexDirection: "row", gap: 10 },
   kpiCard: {
     flex: 1,
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 14,
     paddingVertical: 13,
     paddingHorizontal: 10,
     alignItems: "center",
+    ...cardShadow,
   },
   kpiVal: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.moss,
     fontSize: 20,
     fontWeight: "800",
   },
   kpiLbl: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 11,
     marginTop: 3,
     fontWeight: "600",
@@ -296,49 +310,52 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.mossDark,
     borderRadius: 12,
     paddingVertical: 13,
     paddingHorizontal: 14,
+    ...cardShadow,
   },
   gpsSaveText: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontWeight: "700",
     fontSize: 13.5,
   },
   emptyCard: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 16,
     padding: 26,
     alignItems: "center",
     gap: 9,
+    ...cardShadow,
   },
   emptyIconWrap: {
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     alignItems: "center",
     justifyContent: "center",
   },
-  emptyTitle: { color: THEME.text, fontSize: 15.5, fontWeight: "700" },
-  emptyText: { color: THEME.muted, fontSize: 13, textAlign: "center", lineHeight: 19 },
+  emptyTitle: { color: LIGHT_THEME.text, fontSize: 15.5, fontWeight: "700" },
+  emptyText: { color: LIGHT_THEME.muted, fontSize: 13, textAlign: "center", lineHeight: 19 },
   pinCard: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 15,
     padding: 14,
+    ...cardShadow,
   },
   pinInfo: { flex: 1, gap: 5 },
   pinHeaderRow: {
@@ -348,44 +365,44 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   pinSpecies: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 15,
     fontWeight: "700",
     fontStyle: "italic",
   },
   datePill: {
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 7,
     paddingHorizontal: 7,
     paddingVertical: 2,
   },
   datePillText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 11,
     fontWeight: "600",
   },
   kgPill: {
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     borderRadius: 7,
     paddingHorizontal: 7,
     paddingVertical: 2,
   },
   kgPillText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 11,
     fontWeight: "700",
   },
   pinCoords: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 11.5,
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
   },
   pinNotes: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 12.5,
     lineHeight: 17,
   },
@@ -394,9 +411,9 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 10,
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -404,9 +421,9 @@ const styles = StyleSheet.create({
     width: 38,
     height: 38,
     borderRadius: 10,
-    backgroundColor: THEME.dangerSoft,
+    backgroundColor: LIGHT_THEME.dangerSoft,
     borderWidth: 1,
-    borderColor: "rgba(248, 113, 113, 0.35)",
+    borderColor: LIGHT_THEME.dangerBorder,
     alignItems: "center",
     justifyContent: "center",
   },

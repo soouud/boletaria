@@ -18,6 +18,8 @@ export interface Map3DCanvasHandle {
     pitch?: number;
     bearing?: number;
   }) => void;
+  focusPointWithPadding: (lon: number, lat: number, bottomPx: number, zoom?: number) => void;
+  setMapPadding: (bottomPx: number) => void;
   set3D: (enabled: boolean) => void;
   setGpsPosition: (lon: number, lat: number) => void;
   setSelectedMarker: (lon: number | null, lat: number | null, inBounds?: boolean) => void;
@@ -207,6 +209,10 @@ function buildMapHtml(apiBaseUrl: string): string {
               minzoom: 5,
               maxzoom: 13,
             },
+            "study-zones": {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: [] },
+            },
             "cotos-boundaries": {
               type: "geojson",
               data: { type: "FeatureCollection", features: [] },
@@ -262,6 +268,40 @@ function buildMapHtml(apiBaseUrl: string): string {
               type: "raster",
               source: "esri-labels",
               layout: { visibility: "none" },
+            },
+            {
+              id: "zones-planned-line",
+              type: "line",
+              source: "study-zones",
+              filter: ["==", ["get", "status"], "planned"],
+              paint: {
+                "line-color": "#fbbf24",
+                "line-width": 1.8,
+                "line-dasharray": [3, 2],
+                "line-opacity": 0.75,
+              },
+            },
+            {
+              id: "zones-active-casing",
+              type: "line",
+              source: "study-zones",
+              filter: ["==", ["get", "status"], "active"],
+              paint: {
+                "line-color": "#0f172a",
+                "line-width": 4.8,
+                "line-opacity": 0.78,
+              },
+            },
+            {
+              id: "zones-active-line",
+              type: "line",
+              source: "study-zones",
+              filter: ["==", ["get", "status"], "active"],
+              paint: {
+                "line-color": "#10b981",
+                "line-width": 2.4,
+                "line-opacity": 0.96,
+              },
             },
             {
               id: "cotos-prohibited-fill",
@@ -491,7 +531,18 @@ function buildMapHtml(apiBaseUrl: string): string {
         }
       }
 
+      function loadStudyZones() {
+        fetch(API_BASE + "/api/zones")
+          .then((r) => r.json())
+          .then((gj) => {
+            const src = map.getSource("study-zones");
+            if (src && gj) src.setData(gj);
+          })
+          .catch(() => {});
+      }
+
       map.on("load", () => {
+        loadStudyZones();
         loadCotos();
         loadFindings();
         applyBasemap(state.basemap);
@@ -546,6 +597,23 @@ function buildMapHtml(apiBaseUrl: string): string {
             pitch: state.is3D ? (msg.pitch ?? 56) : 0,
             bearing: state.is3D ? (msg.bearing ?? -14) : 0,
             duration: 900,
+          });
+        } else if (msg.type === "focusPointWithPadding") {
+          const padBottom = Math.max(0, Number(msg.bottomPx) || 0);
+          const easeOpts = {
+            center: [msg.lon, msg.lat],
+            padding: { top: 82, bottom: padBottom, left: 0, right: 0 },
+            duration: 460,
+          };
+          if (Number.isFinite(Number(msg.zoom))) {
+            easeOpts.zoom = Number(msg.zoom);
+          }
+          map.easeTo(easeOpts);
+        } else if (msg.type === "setMapPadding") {
+          const padBottom = Math.max(0, Number(msg.bottomPx) || 0);
+          map.easeTo({
+            padding: { top: padBottom > 0 ? 82 : 0, bottom: padBottom, left: 0, right: 0 },
+            duration: 320,
           });
         } else if (msg.type === "setActiveCustomZone") {
           const src = map.getSource("custom-zones");
@@ -672,6 +740,9 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
 
     useImperativeHandle(ref, () => ({
       flyTo: (opts) => send({ type: "flyTo", ...opts }),
+      focusPointWithPadding: (lon, lat, bottomPx, zoom) =>
+        send({ type: "focusPointWithPadding", lon, lat, bottomPx, zoom }),
+      setMapPadding: (bottomPx) => send({ type: "setMapPadding", bottomPx }),
       set3D: (enabled) => send({ type: "set3D", enabled }),
       setGpsPosition: (lon, lat) => send({ type: "setGps", lon, lat }),
       setSelectedMarker: (lon, lat, inBounds) =>

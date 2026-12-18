@@ -4,6 +4,7 @@ import {
   Alert,
   Dimensions,
   Modal,
+  PanResponder,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -383,11 +384,56 @@ export function MapScreen({
   // Inspector state
   const [inspecting, setInspecting] = useState<boolean>(false);
   const [inspectData, setInspectData] = useState<InspectResponse | null>(null);
+  const [inspectorExpanded, setInspectorExpanded] = useState<boolean>(false);
   const [selectedCoords, setSelectedCoords] = useState<{ lon: number; lat: number } | null>(null);
   const [savingPin, setSavingPin] = useState<boolean>(false);
   const [locatingGps, setLocatingGps] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const inspectSeqRef = useRef<number>(0);
+
+  const COMPACT_SHEET_PAD = 228;
+  const EXPANDED_SHEET_PAD = Math.min(350, Math.round(Dimensions.get("window").height * 0.44));
+
+  const closeInspector = useCallback(() => {
+    setInspectData(null);
+    setSelectedCoords(null);
+    setInspectorExpanded(false);
+    mapRef.current?.setSelectedMarker(null, null);
+    mapRef.current?.setMapPadding(0);
+  }, []);
+
+  const inspectorExpandedRef = useRef<boolean>(false);
+  inspectorExpandedRef.current = inspectorExpanded;
+
+  const toggleInspectorExpanded = useCallback((next?: boolean) => {
+    setInspectorExpanded((prev) => {
+      const target = typeof next === "boolean" ? next : !prev;
+      Haptics.selectionAsync().catch(() => {});
+      mapRef.current?.setMapPadding(target ? EXPANDED_SHEET_PAD : COMPACT_SHEET_PAD);
+      return target;
+    });
+  }, [EXPANDED_SHEET_PAD]);
+
+  const sheetPanResponder = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_evt, gesture) =>
+          Math.abs(gesture.dy) > 10 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
+        onPanResponderRelease: (_evt, gesture) => {
+          if (gesture.dy < -24) {
+            toggleInspectorExpanded(true);
+          } else if (gesture.dy > 24) {
+            if (inspectorExpandedRef.current) {
+              toggleInspectorExpanded(false);
+            } else {
+              Haptics.selectionAsync().catch(() => {});
+              closeInspector();
+            }
+          }
+        },
+      }),
+    [toggleInspectorExpanded, closeInspector]
+  );
 
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const showToast = useCallback((msg: string) => {
@@ -485,7 +531,16 @@ export function MapScreen({
       const reqId = ++inspectSeqRef.current;
       setSelectedCoords({ lon, lat });
       setInspecting(true);
+      if (!skipAutoFly) {
+        setInspectorExpanded(false);
+      }
       mapRef.current?.setSelectedMarker(lon, lat, true);
+      // Shift camera downward (via MapLibre bottom padding) so the tapped pin stays visible above the sheet
+      mapRef.current?.focusPointWithPadding(
+        lon,
+        lat,
+        skipAutoFly && inspectorExpandedRef.current ? EXPANDED_SHEET_PAD : COMPACT_SHEET_PAD
+      );
       try {
         let d: InspectResponse;
         if (layer === "sun_instant" && hourSolar !== 13) {
@@ -1022,7 +1077,9 @@ export function MapScreen({
     };
   }, [forecastData, effectiveDate]);
 
-  const inspectorMaxHeight = Math.min(430, Math.round(Dimensions.get("window").height * 0.52));
+  const inspectorMaxHeight = inspectorExpanded
+    ? Math.min(500, Math.round(Dimensions.get("window").height * 0.62))
+    : 224;
   const diffToday = daysFromToday(effectiveDate);
   const dateSubtitle =
     diffToday === 0
@@ -1104,11 +1161,10 @@ export function MapScreen({
           activeOpacity={0.82}
         >
           <View style={styles.zonePillInner}>
-            <View
-              style={[
-                styles.liveDot,
-                { backgroundColor: isConnected ? "#34D399" : THEME.danger },
-              ]}
+            <Ionicons
+              name={activeCustomZone ? "heart" : "compass-outline"}
+              size={14}
+              color={activeCustomZone ? THEME.pinkBright : THEME.accentBright}
             />
             <Text
               style={[
@@ -1320,33 +1376,56 @@ export function MapScreen({
         </View>
       ) : null}
 
-      {/* Full Microclimatic Inspector Bottom Sheet */}
+      {/* Collapsible Microclimatic Inspector Bottom Sheet (Compact Peek <-> Expanded) */}
       {inspectorOpen ? (
         <View style={[styles.inspectorSheet, { maxHeight: inspectorMaxHeight }]}>
-          <View style={styles.sheetHandle} />
-          <View style={styles.rowBetween}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.inspectorTitle} numberOfLines={1}>
-                {inspectData?.zone_name || "Inspector Microclimático"}
-              </Text>
-              {inspectData ? (
-                <Text style={styles.inspectorCoords} numberOfLines={1}>
-                  {activeSpeciesObj.name} · {inspectData.lat.toFixed(4)}° N,{" "}
-                  {inspectData.lon.toFixed(4)}° E
-                </Text>
-              ) : null}
-            </View>
+          <View {...sheetPanResponder.panHandlers}>
             <TouchableOpacity
-              style={styles.closeIconBtn}
-              onPress={() => {
-                setInspectData(null);
-                setSelectedCoords(null);
-                mapRef.current?.setSelectedMarker(null, null);
-              }}
-              hitSlop={8}
+              style={styles.handleTouchArea}
+              onPress={() => toggleInspectorExpanded()}
+              activeOpacity={0.75}
             >
-              <Ionicons name="close" size={18} color={THEME.textSoft} />
+              <View style={styles.sheetHandle} />
             </TouchableOpacity>
+
+            <View style={styles.rowBetween}>
+              <TouchableOpacity
+                style={{ flex: 1 }}
+                onPress={() => toggleInspectorExpanded()}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.inspectorTitle} numberOfLines={1}>
+                  {inspectData?.zone_name || "Inspector Microclimático"}
+                </Text>
+                {inspectData ? (
+                  <Text style={styles.inspectorCoords} numberOfLines={1}>
+                    {activeSpeciesObj.name} · {inspectData.lat.toFixed(4)}° N,{" "}
+                    {inspectData.lon.toFixed(4)}° E
+                  </Text>
+                ) : null}
+              </TouchableOpacity>
+
+              <View style={styles.inspectorHeadActions}>
+                <TouchableOpacity
+                  style={styles.expandIconBtn}
+                  onPress={() => toggleInspectorExpanded()}
+                  hitSlop={8}
+                >
+                  <Ionicons
+                    name={inspectorExpanded ? "chevron-down" : "chevron-up"}
+                    size={17}
+                    color={THEME.accentBright}
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  style={styles.closeIconBtn}
+                  onPress={closeInspector}
+                  hitSlop={8}
+                >
+                  <Ionicons name="close" size={17} color={THEME.textSoft} />
+                </TouchableOpacity>
+              </View>
+            </View>
           </View>
 
           {inspecting ? (
@@ -1375,6 +1454,102 @@ export function MapScreen({
                   <Text style={styles.outBtnText}>Centrar en comarca activa</Text>
                 </TouchableOpacity>
               ) : null}
+            </View>
+          ) : inspectData && !inspectorExpanded ? (
+            /* COMPACT PEEK VIEW: concise high-signal metrics without covering the map */
+            <View style={styles.compactBody}>
+              {layer === "suitability" ? (
+                <>
+                  <View style={styles.scoreRow}>
+                    {isProhibited ? (
+                      <View style={styles.prohibitedPill}>
+                        <Ionicons name="ban-outline" size={14} color={THEME.danger} />
+                        <Text style={styles.prohibitedText}>••% · Prohibido recolectar</Text>
+                      </View>
+                    ) : (
+                      <View style={styles.scoreLine}>
+                        <Text style={styles.scoreBigCompact}>
+                          {inspectData.scores?.final_suitability_pct ?? 0}%
+                        </Text>
+                        <Text style={styles.scoreSub}>{dateSubtitle}</Text>
+                      </View>
+                    )}
+
+                    {inspectData.legal ? (
+                      <View
+                        style={[
+                          styles.legalChip,
+                          inspectData.legal.zone_id === 0
+                            ? styles.legalBan
+                            : inspectData.legal.zone_id === 1
+                            ? styles.legalWarn
+                            : styles.legalOk,
+                        ]}
+                      >
+                        <Text style={styles.legalChipText} numberOfLines={1}>
+                          {inspectData.legal.municipality || inspectData.legal.label}
+                        </Text>
+                      </View>
+                    ) : null}
+                  </View>
+
+                  <GradientBar
+                    id="suitabilityGradCompact"
+                    stops={LAYER_LEGENDS.suitability.stops!}
+                    height={6}
+                  />
+
+                  <View style={styles.compactFactsRow}>
+                    <Text style={styles.compactFactText} numberOfLines={1}>
+                      {Math.round(inspectData.terrain?.elevation_m || 0)} m ·{" "}
+                      {inspectData.ecology?.host_label || "Bosque"} ·{" "}
+                      {inspectData.microclimate?.soil_temp_c ?? "—"} °C
+                      {!isProhibited && limName ? ` · Lim.: ${limName}` : ""}
+                    </Text>
+                  </View>
+                </>
+              ) : (
+                <>
+                  {thematicHero ? (
+                    <View style={styles.thematicValRow}>
+                      <Text style={styles.thematicValCompact}>{thematicHero.value}</Text>
+                      {thematicHero.badge ? (
+                        <View
+                          style={[
+                            styles.thematicBadge,
+                            thematicHero.badgeTone === "danger"
+                              ? styles.badgeDanger
+                              : thematicHero.badgeTone === "warn"
+                              ? styles.badgeWarn
+                              : thematicHero.badgeTone === "cold"
+                              ? styles.badgeCold
+                              : styles.badgeOk,
+                          ]}
+                        >
+                          <Text style={styles.thematicBadgeText}>{thematicHero.badge}</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                  ) : null}
+                  {currentLegend.stops ? (
+                    <GradientBar id={`legend-compact-${layer}`} stops={currentLegend.stops} height={6} />
+                  ) : null}
+                  {thematicHero?.detail ? (
+                    <Text style={styles.compactFactText} numberOfLines={1}>
+                      {thematicHero.detail}
+                    </Text>
+                  ) : null}
+                </>
+              )}
+
+              <TouchableOpacity
+                style={styles.expandFooterBtn}
+                onPress={() => toggleInspectorExpanded(true)}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.expandFooterText}>Desplegar detalles completos</Text>
+                <Ionicons name="chevron-up" size={14} color={THEME.accentBright} />
+              </TouchableOpacity>
             </View>
           ) : inspectData ? (
             <ScrollView
@@ -2519,11 +2694,30 @@ const styles = StyleSheet.create({
   },
   sheetHandle: {
     alignSelf: "center",
-    width: 36,
+    width: 38,
     height: 4,
     borderRadius: 999,
-    backgroundColor: "rgba(244, 241, 232, 0.22)",
-    marginBottom: 8,
+    backgroundColor: "rgba(244, 241, 232, 0.28)",
+  },
+  handleTouchArea: {
+    paddingTop: 2,
+    paddingBottom: 8,
+    alignItems: "center",
+  },
+  inspectorHeadActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  expandIconBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: THEME.accentBorder,
+    alignItems: "center",
+    justifyContent: "center",
   },
   closeIconBtn: {
     width: 30,
@@ -2534,6 +2728,46 @@ const styles = StyleSheet.create({
     borderColor: THEME.border,
     alignItems: "center",
     justifyContent: "center",
+  },
+  compactBody: {
+    marginTop: 8,
+    gap: 8,
+  },
+  scoreBigCompact: {
+    color: THEME.accentBright,
+    fontSize: 26,
+    fontWeight: "800",
+    lineHeight: 28,
+  },
+  thematicValCompact: {
+    color: THEME.text,
+    fontSize: 21,
+    fontWeight: "800",
+  },
+  compactFactsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  compactFactText: {
+    color: THEME.textSoft,
+    fontSize: 12,
+    fontWeight: "500",
+  },
+  expandFooterBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: "rgba(46, 163, 116, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(110, 231, 183, 0.22)",
+  },
+  expandFooterText: {
+    color: THEME.accentBright,
+    fontSize: 11.5,
+    fontWeight: "700",
   },
   inspectorTitle: { color: THEME.text, fontSize: 14.5, fontWeight: "700" },
   inspectorCoords: { color: THEME.muted, fontSize: 11, marginTop: 1 },

@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Animated,
+  Image,
   Platform,
   ScrollView,
   StyleSheet,
@@ -14,7 +14,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { BoletariaApi } from "../api/client";
-import { THEME } from "../theme";
+import { LIGHT_THEME } from "../theme";
 import { AccountUser } from "../types";
 
 interface Props {
@@ -37,34 +37,25 @@ export function SettingsScreen({
   const [draftUrl, setDraftUrl] = useState(serverUrl);
   const [testing, setTesting] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
-  const pulseAnim = useRef(new Animated.Value(1)).current;
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   useEffect(() => {
     setDraftUrl(serverUrl);
   }, [serverUrl]);
 
+  const avatarUri = useMemo(() => {
+    if (!user?.avatar_url) return null;
+    const raw = String(user.avatar_url).trim();
+    if (!raw) return null;
+    if (/^https?:\/\//i.test(raw)) return raw;
+    const base = String(serverUrl || "").replace(/\/+$/, "");
+    if (!base) return null;
+    return `${base}${raw.startsWith("/") ? "" : "/"}${raw}`;
+  }, [serverUrl, user?.avatar_url]);
+
   useEffect(() => {
-    if (!connected) {
-      pulseAnim.setValue(1);
-      return;
-    }
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(pulseAnim, {
-          toValue: 0.4,
-          duration: 1100,
-          useNativeDriver: true,
-        }),
-        Animated.timing(pulseAnim, {
-          toValue: 1,
-          duration: 1100,
-          useNativeDriver: true,
-        }),
-      ])
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [connected, pulseAnim]);
+    setAvatarFailed(false);
+  }, [avatarUri]);
 
   const handleSaveAndTest = async () => {
     setTesting(true);
@@ -114,34 +105,16 @@ export function SettingsScreen({
         </Text>
       </View>
 
-      {/* Server URL + Status Badge Card */}
+      {/* Server URL Card */}
       <View style={styles.card}>
         <View style={styles.cardHeaderRow}>
           <Text style={styles.cardTitle}>Servidor Boletaria</Text>
-          <View
-            style={[
-              styles.statusBadge,
-              connected ? styles.statusBadgeActive : styles.statusBadgeOffline,
-            ]}
-          >
-            <Animated.View
-              style={[
-                styles.statusDot,
-                {
-                  backgroundColor: connected ? THEME.accentBright : THEME.danger,
-                  opacity: connected ? pulseAnim : 1,
-                },
-              ]}
-            />
-            <Text
-              style={[
-                styles.statusText,
-                { color: connected ? THEME.accentBright : THEME.danger },
-              ]}
-            >
-              {connected ? "Estado: Activo" : "Estado: Desconectado"}
-            </Text>
-          </View>
+          {!connected ? (
+            <View style={styles.offlineBadge}>
+              <Ionicons name="cloud-offline-outline" size={13} color={LIGHT_THEME.danger} />
+              <Text style={styles.offlineBadgeText}>Sin conexión al servidor</Text>
+            </View>
+          ) : null}
         </View>
 
         <Text style={styles.label}>URL del servidor API local</Text>
@@ -149,7 +122,7 @@ export function SettingsScreen({
           value={draftUrl}
           onChangeText={setDraftUrl}
           placeholder="http://192.168.1.35:8050"
-          placeholderTextColor={THEME.muted}
+          placeholderTextColor={LIGHT_THEME.muted}
           autoCapitalize="none"
           autoCorrect={false}
           keyboardType="url"
@@ -163,10 +136,10 @@ export function SettingsScreen({
           activeOpacity={0.85}
         >
           {testing ? (
-            <ActivityIndicator size="small" color={THEME.ivory} />
+            <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
           ) : (
             <>
-              <Ionicons name="pulse-outline" size={16} color={THEME.ivory} />
+              <Ionicons name="pulse-outline" size={16} color={LIGHT_THEME.onAccent} />
               <Text style={styles.primaryBtnText}>Guardar y comprobar conexión</Text>
             </>
           )}
@@ -187,7 +160,16 @@ export function SettingsScreen({
         {user?.signed_in ? (
           <View style={styles.userBox}>
             <View style={styles.avatarCircle}>
-              <Ionicons name="person-outline" size={20} color={THEME.accentBright} />
+              {avatarUri && !avatarFailed ? (
+                <Image
+                  source={{ uri: avatarUri }}
+                  style={styles.avatarImage}
+                  resizeMode="cover"
+                  onError={() => setAvatarFailed(true)}
+                />
+              ) : (
+                <Ionicons name="person-outline" size={20} color={LIGHT_THEME.moss} />
+              )}
             </View>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.userText}>{user.name}</Text>
@@ -207,10 +189,10 @@ export function SettingsScreen({
               activeOpacity={0.85}
             >
               {loggingIn ? (
-                <ActivityIndicator size="small" color={THEME.accentBright} />
+                <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
               ) : (
                 <>
-                  <Ionicons name="log-in-outline" size={16} color={THEME.accentBright} />
+                  <Ionicons name="log-in-outline" size={16} color={LIGHT_THEME.moss} />
                   <Text style={styles.secondaryBtnText}>Activar cuenta Beta demo</Text>
                 </>
               )}
@@ -222,7 +204,7 @@ export function SettingsScreen({
       {/* Connection Helper Card */}
       <View style={styles.card}>
         <View style={styles.helperHeader}>
-          <Ionicons name="terminal-outline" size={16} color={THEME.accentBright} />
+          <Ionicons name="terminal-outline" size={16} color={LIGHT_THEME.moss} />
           <Text style={styles.cardTitle}>Guía rápida de conexión local</Text>
         </View>
 
@@ -248,7 +230,7 @@ export function SettingsScreen({
           <Text style={styles.stepText}>
             Introduce la IP local de tu Mac (por ejemplo{" "}
             <Text style={styles.inlineMono}>http://192.168.1.35:8050</Text>) y pulsa{" "}
-            <Text style={{ color: THEME.text, fontWeight: "600" }}>
+            <Text style={{ color: LIGHT_THEME.text, fontWeight: "600" }}>
               Guardar y comprobar conexión
             </Text>
             .
@@ -259,7 +241,7 @@ export function SettingsScreen({
       {/* Offline Cache Summary */}
       <View style={styles.card}>
         <View style={styles.helperHeader}>
-          <Ionicons name="cloud-done-outline" size={16} color={THEME.textSoft} />
+          <Ionicons name="cloud-done-outline" size={16} color={LIGHT_THEME.textSoft} />
           <Text style={styles.cardTitle}>Caché local en campo</Text>
         </View>
         <Text style={styles.bodyText}>
@@ -271,82 +253,87 @@ export function SettingsScreen({
   );
 }
 
+const cardShadow = Platform.select({
+  ios: {
+    shadowColor: "#1A241E",
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  android: {
+    elevation: 2,
+  },
+  default: {},
+});
+
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: THEME.bg },
+  root: { flex: 1, backgroundColor: LIGHT_THEME.bg },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
   headerBlock: { gap: 4, marginBottom: 2 },
   eyebrow: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.moss,
     fontSize: 10.5,
     fontWeight: "700",
     letterSpacing: 1.2,
   },
   title: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 25,
     fontWeight: "700",
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
   },
   subtitle: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 13,
     lineHeight: 19,
   },
   card: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 16,
     padding: 15,
     gap: 11,
+    ...cardShadow,
   },
   cardHeaderRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
+    flexWrap: "wrap",
   },
   cardTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 15.5,
     fontWeight: "700",
   },
-  statusBadge: {
+  offlineBadge: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 7,
-    paddingHorizontal: 10,
+    gap: 5,
+    paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: 999,
     borderWidth: 1,
+    backgroundColor: LIGHT_THEME.dangerSoft,
+    borderColor: LIGHT_THEME.dangerBorder,
   },
-  statusBadgeActive: {
-    backgroundColor: THEME.accentSoft,
-    borderColor: THEME.accentBorder,
-  },
-  statusBadgeOffline: {
-    backgroundColor: THEME.dangerSoft,
-    borderColor: "rgba(248, 113, 113, 0.4)",
-  },
-  statusDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-  },
-  statusText: {
-    fontSize: 12,
+  offlineBadgeText: {
+    color: LIGHT_THEME.danger,
+    fontSize: 11.5,
     fontWeight: "700",
   },
   label: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 12,
     fontWeight: "600",
   },
   input: {
-    backgroundColor: THEME.panelSoft,
-    color: THEME.text,
+    backgroundColor: LIGHT_THEME.panelHeader,
+    color: LIGHT_THEME.text,
     borderWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 10,
@@ -358,28 +345,28 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.mossDark,
     borderRadius: 11,
     paddingVertical: 12,
     marginTop: 2,
   },
   primaryBtnText: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontWeight: "700",
     fontSize: 13.5,
   },
   planBadge: {
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     borderRadius: 999,
     paddingHorizontal: 9,
     paddingVertical: 3,
   },
   planBadgeText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 11,
     fontWeight: "700",
   },
@@ -387,33 +374,39 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 12,
     padding: 12,
   },
   avatarCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: THEME.accentSoft,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     alignItems: "center",
     justifyContent: "center",
+    overflow: "hidden",
+  },
+  avatarImage: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
   },
   userText: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 15.5,
     fontWeight: "700",
   },
   userMeta: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12.5,
   },
   bodyText: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12.5,
     lineHeight: 18.5,
   },
@@ -422,14 +415,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 7,
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     borderRadius: 11,
     paddingVertical: 11,
   },
   secondaryBtnText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontWeight: "700",
     fontSize: 13.5,
   },
@@ -447,10 +440,10 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
     borderWidth: 1,
-    borderColor: THEME.borderStrong,
-    color: THEME.accentBright,
+    borderColor: LIGHT_THEME.borderStrong,
+    color: LIGHT_THEME.mossDark,
     fontSize: 11,
     fontWeight: "700",
     textAlign: "center",
@@ -458,27 +451,27 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   stepText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 12.5,
     lineHeight: 18,
     flex: 1,
   },
   codeBlock: {
-    backgroundColor: THEME.bg,
+    backgroundColor: LIGHT_THEME.panelSoft,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 10,
     paddingHorizontal: 11,
     paddingVertical: 9,
   },
   codeText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 11.5,
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
     lineHeight: 16,
   },
   inlineMono: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
     fontSize: 12,
   },

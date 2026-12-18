@@ -23,7 +23,7 @@ import {
   MonthlyCalendarResponse,
 } from "../api/calendar";
 import { getTodayIso } from "../api/client";
-import { THEME } from "../theme";
+import { LIGHT_THEME } from "../theme";
 import {
   BASE_ZONES,
   CustomZone,
@@ -70,16 +70,16 @@ const MONTHS_ES = [
 
 // Exact 10-step Boletaria gradient (0-100% in steps of 10, optimal >= 70%)
 const STEP_PALETTE: Array<{ bg: string; text: string; border: string; darkText: boolean }> = [
-  { bg: "#F7F5EE", text: "#6B6961", border: "#E4DFD2", darkText: true }, // 0-9%
-  { bg: "#F4EFE0", text: "#5D594E", border: "#DFD7C2", darkText: true }, // 10-19%
-  { bg: "#EFE6CC", text: "#534B37", border: "#D9C9A3", darkText: true }, // 20-29%
-  { bg: "#E9DDB6", text: "#493F26", border: "#D0BC86", darkText: true }, // 30-39%
-  { bg: "#DCE3BE", text: "#313E24", border: "#BFC998", darkText: true }, // 40-49%
-  { bg: "#C4D8AE", text: "#223922", border: "#9FBA88", darkText: true }, // 50-59%
-  { bg: "#9BC191", text: "#16301B", border: "#79A771", darkText: true }, // 60-69%
-  { bg: "#679A6D", text: "#FAF9F5", border: "#528358", darkText: false }, // 70-79%
-  { bg: "#41764C", text: "#FAF9F5", border: "#325F3B", darkText: false }, // 80-89%
-  { bg: "#235233", text: "#FAF9F5", border: "#183E25", darkText: false }, // 90-100%
+  { bg: "#F7F5EE", text: "#5C5A52", border: "#DDD6C7", darkText: true }, // 0-9%
+  { bg: "#F4EFE0", text: "#545045", border: "#D7CEB7", darkText: true }, // 10-19%
+  { bg: "#EFE6CC", text: "#4D4532", border: "#D1BF97", darkText: true }, // 20-29%
+  { bg: "#E9DDB6", text: "#443A22", border: "#C9B47C", darkText: true }, // 30-39%
+  { bg: "#DCE3BE", text: "#2B371F", border: "#B4C18B", darkText: true }, // 40-49%
+  { bg: "#C4D8AE", text: "#1E341E", border: "#95B37C", darkText: true }, // 50-59%
+  { bg: "#9BC191", text: "#132B18", border: "#72A269", darkText: true }, // 60-69%
+  { bg: "#679A6D", text: "#FAF9F5", border: "#4E7F54", darkText: false }, // 70-79%
+  { bg: "#41764C", text: "#FAF9F5", border: "#2F5B38", darkText: false }, // 80-89%
+  { bg: "#235233", text: "#FAF9F5", border: "#173B23", darkText: false }, // 90-100%
 ];
 
 function getStepColor(pct: number) {
@@ -543,7 +543,7 @@ export function CalendarPermitsScreen({
             <Ionicons
               name="calendar-outline"
               size={15}
-              color={segment === "calendario" ? THEME.ivory : THEME.muted}
+              color={segment === "calendario" ? LIGHT_THEME.onAccent : LIGHT_THEME.muted}
             />
             <Text
               style={[
@@ -566,7 +566,7 @@ export function CalendarPermitsScreen({
             <Ionicons
               name="qr-code-outline"
               size={15}
-              color={segment === "permisos" ? THEME.ivory : THEME.muted}
+              color={segment === "permisos" ? LIGHT_THEME.onAccent : LIGHT_THEME.muted}
             />
             <Text
               style={[
@@ -614,7 +614,7 @@ export function CalendarPermitsScreen({
                   <Text style={styles.selectValue} numberOfLines={1}>
                     {category === "madrid" ? "Madrid" : "Mis zonas favoritas"}
                   </Text>
-                  <Ionicons name="chevron-down" size={15} color={THEME.muted} />
+                  <Ionicons name="chevron-down" size={15} color={LIGHT_THEME.muted} />
                 </TouchableOpacity>
               </View>
 
@@ -628,7 +628,7 @@ export function CalendarPermitsScreen({
                   <Text style={[styles.selectValue, styles.italicText]} numberOfLines={1}>
                     {selectedSpeciesLabel}
                   </Text>
-                  <Ionicons name="chevron-down" size={15} color={THEME.muted} />
+                  <Ionicons name="chevron-down" size={15} color={LIGHT_THEME.muted} />
                 </TouchableOpacity>
               </View>
             </View>
@@ -650,13 +650,13 @@ export function CalendarPermitsScreen({
                   style={[
                     styles.selectValue,
                     category === "favoritos" &&
-                      customZones.length > 0 && { color: THEME.pinkBright },
+                      customZones.length > 0 && { color: LIGHT_THEME.pinkBright },
                   ]}
                   numberOfLines={1}
                 >
                   {selectedZoneLabel}
                 </Text>
-                <Ionicons name="chevron-down" size={15} color={THEME.muted} />
+                <Ionicons name="chevron-down" size={15} color={LIGHT_THEME.muted} />
               </TouchableOpacity>
             </View>
           </View>
@@ -664,7 +664,7 @@ export function CalendarPermitsScreen({
           {/* Status notice banner whenever zone or category changes */}
           {updateNotice ? (
             <View style={styles.noticeBanner}>
-              <Ionicons name="checkmark-circle-outline" size={16} color={THEME.accentBright} />
+              <Ionicons name="checkmark-circle-outline" size={16} color={LIGHT_THEME.moss} />
               <Text style={styles.noticeText}>{updateNotice}</Text>
             </View>
           ) : null}
@@ -693,7 +693,7 @@ export function CalendarPermitsScreen({
 
             {category === "favoritos" && customZones.length === 0 ? (
               <View style={styles.calStateBox}>
-                <Ionicons name="heart-outline" size={24} color={THEME.muted} />
+                <Ionicons name="heart-outline" size={24} color={LIGHT_THEME.muted} />
                 <Text style={styles.calStateTitle}>Sin zonas guardadas</Text>
                 <Text style={styles.calStateText}>
                   Aún no has guardado ninguna zona en Mis zonas favoritas. Créala en el mapa 3D
@@ -702,13 +702,13 @@ export function CalendarPermitsScreen({
               </View>
             ) : calLoading && !calData ? (
               <View style={styles.calStateBox}>
-                <ActivityIndicator size="small" color={THEME.accentBright} />
+                <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
                 <Text style={styles.calStateText}>Calculando idoneidad mensual…</Text>
               </View>
             ) : calError ? (
               <View style={styles.calStateBox}>
-                <Ionicons name="alert-circle-outline" size={22} color={THEME.danger} />
-                <Text style={[styles.calStateText, { color: THEME.danger }]}>{calError}</Text>
+                <Ionicons name="alert-circle-outline" size={22} color={LIGHT_THEME.danger} />
+                <Text style={[styles.calStateText, { color: LIGHT_THEME.danger }]}>{calError}</Text>
                 <TouchableOpacity style={styles.retryBtn} onPress={loadCalendar}>
                   <Text style={styles.retryBtnText}>Reintentar</Text>
                 </TouchableOpacity>
@@ -717,7 +717,7 @@ export function CalendarPermitsScreen({
               <>
                 {calLoading ? (
                   <View style={styles.inlineLoadingRow}>
-                    <ActivityIndicator size="small" color={THEME.accentBright} />
+                    <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
                     <Text style={styles.inlineLoadingText}>Actualizando mes…</Text>
                   </View>
                 ) : null}
@@ -819,25 +819,29 @@ export function CalendarPermitsScreen({
                   ))}
                 </View>
 
-                {/* Border Legend Box placed BELOW the calendar grid */}
+                {/* Compact Border Legend placed BELOW the calendar grid */}
                 <View style={styles.legendBox}>
-                  <View style={styles.legendItem}>
-                    <View style={styles.swatchSolid} />
-                    <Text style={styles.legendText}>Borde continuo: datos observados / hoy</Text>
-                  </View>
-                  <View style={styles.legendItem}>
-                    <View style={styles.swatchForecast} />
-                    <Text style={styles.legendText}>
-                      Borde discontinuo naranja: previsión +1 a +10d
-                    </Text>
-                  </View>
-                  <View style={styles.legendItem}>
-                    <View style={styles.swatchHistorical}>
-                      <View style={styles.swatchHistoricalInner} />
+                  <View style={styles.legendItemsRow}>
+                    <View style={styles.legendItem}>
+                      <View style={styles.swatchToday}>
+                        <View style={styles.swatchTodayDot} />
+                      </View>
+                      <Text style={styles.legendText}>Hoy</Text>
                     </View>
-                    <Text style={styles.legendText}>
-                      Borde doble azul: serie histórica ({">"} +10d)
-                    </Text>
+                    <View style={styles.legendItem}>
+                      <View style={styles.swatchSolid} />
+                      <Text style={styles.legendText}>Observado</Text>
+                    </View>
+                    <View style={styles.legendItem}>
+                      <View style={styles.swatchForecast} />
+                      <Text style={styles.legendText}>Previsión</Text>
+                    </View>
+                    <View style={styles.legendItem}>
+                      <View style={styles.swatchHistorical}>
+                        <View style={styles.swatchHistoricalInner} />
+                      </View>
+                      <Text style={styles.legendText}>Serie histórica</Text>
+                    </View>
                   </View>
 
                   <View style={styles.gradientStripWrap}>
@@ -852,7 +856,7 @@ export function CalendarPermitsScreen({
                     <View style={styles.gradientLabels}>
                       <Text style={styles.gradientLabel}>0%</Text>
                       <Text style={styles.gradientLabel}>50%</Text>
-                      <Text style={[styles.gradientLabel, { color: THEME.accentBright }]}>
+                      <Text style={[styles.gradientLabel, { color: LIGHT_THEME.moss, fontWeight: "700" }]}>
                         70% óptima
                       </Text>
                       <Text style={styles.gradientLabel}>100%</Text>
@@ -909,7 +913,7 @@ export function CalendarPermitsScreen({
                           <Ionicons
                             name="arrow-forward"
                             size={14}
-                            color={THEME.accentBright}
+                            color={LIGHT_THEME.moss}
                           />
                         </View>
                       </TouchableOpacity>
@@ -939,14 +943,14 @@ export function CalendarPermitsScreen({
               onPress={() => setAddPermitOpen(true)}
               activeOpacity={0.85}
             >
-              <Ionicons name="add" size={16} color={THEME.ivory} />
+              <Ionicons name="add" size={16} color={LIGHT_THEME.onAccent} />
               <Text style={styles.addPermitBtnText}>Añadir permiso</Text>
             </TouchableOpacity>
           </View>
 
           {permits.length === 0 ? (
             <View style={styles.emptyPermitsCard}>
-              <Ionicons name="qr-code-outline" size={30} color={THEME.muted} />
+              <Ionicons name="qr-code-outline" size={30} color={LIGHT_THEME.muted} />
               <Text style={styles.emptyPermitsTitle}>Tu cartera está vacía</Text>
               <Text style={styles.emptyPermitsText}>
                 Guarda los permisos y certificados de tus cotos micológicos para mostrarlos
@@ -1036,7 +1040,7 @@ export function CalendarPermitsScreen({
 
                   <View style={styles.permitActionsRow}>
                     <View style={styles.qrInspectHint}>
-                      <Ionicons name="expand-outline" size={14} color={THEME.accentBright} />
+                      <Ionicons name="expand-outline" size={14} color={LIGHT_THEME.moss} />
                       <Text style={styles.qrInspectHintText}>
                         Tocar para QR de inspección
                       </Text>
@@ -1049,9 +1053,9 @@ export function CalendarPermitsScreen({
                       hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
                     >
                       {busy ? (
-                        <ActivityIndicator size="small" color={THEME.danger} />
+                        <ActivityIndicator size="small" color={LIGHT_THEME.danger} />
                       ) : (
-                        <Ionicons name="trash-outline" size={15} color={THEME.danger} />
+                        <Ionicons name="trash-outline" size={15} color={LIGHT_THEME.danger} />
                       )}
                     </TouchableOpacity>
                   </View>
@@ -1089,7 +1093,7 @@ export function CalendarPermitsScreen({
                   : "Especie"}
               </Text>
               <TouchableOpacity onPress={() => setPickerOpen(null)}>
-                <Ionicons name="close" size={20} color={THEME.textSoft} />
+                <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
               </TouchableOpacity>
             </View>
 
@@ -1117,7 +1121,7 @@ export function CalendarPermitsScreen({
                         {item.label}
                       </Text>
                       {active ? (
-                        <Ionicons name="checkmark" size={18} color={THEME.accentBright} />
+                        <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
                       ) : null}
                     </TouchableOpacity>
                   );
@@ -1144,7 +1148,7 @@ export function CalendarPermitsScreen({
                         {item.label}
                       </Text>
                       {active ? (
-                        <Ionicons name="checkmark" size={18} color={THEME.accentBright} />
+                        <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
                       ) : null}
                     </TouchableOpacity>
                   );
@@ -1172,7 +1176,7 @@ export function CalendarPermitsScreen({
                         {sp.name}
                       </Text>
                       {active ? (
-                        <Ionicons name="checkmark" size={18} color={THEME.accentBright} />
+                        <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
                       ) : null}
                     </TouchableOpacity>
                   );
@@ -1310,7 +1314,7 @@ export function CalendarPermitsScreen({
             <View style={styles.pickerHeader}>
               <Text style={styles.pickerTitle}>Añadir permiso</Text>
               <TouchableOpacity onPress={() => setAddPermitOpen(false)}>
-                <Ionicons name="close" size={20} color={THEME.textSoft} />
+                <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
               </TouchableOpacity>
             </View>
 
@@ -1325,7 +1329,7 @@ export function CalendarPermitsScreen({
                   value={draftCoto}
                   onChangeText={setDraftCoto}
                   placeholder="Ej. Coto Micológico de Rascafría"
-                  placeholderTextColor={THEME.muted}
+                  placeholderTextColor={LIGHT_THEME.muted}
                   style={styles.input}
                 />
               </View>
@@ -1337,7 +1341,7 @@ export function CalendarPermitsScreen({
                     value={draftMunicipality}
                     onChangeText={setDraftMunicipality}
                     placeholder="Rascafría (Madrid)"
-                    placeholderTextColor={THEME.muted}
+                    placeholderTextColor={LIGHT_THEME.muted}
                     style={styles.input}
                   />
                 </View>
@@ -1347,7 +1351,7 @@ export function CalendarPermitsScreen({
                     value={draftHolder}
                     onChangeText={setDraftHolder}
                     placeholder="Nombre completo"
-                    placeholderTextColor={THEME.muted}
+                    placeholderTextColor={LIGHT_THEME.muted}
                     style={styles.input}
                   />
                 </View>
@@ -1360,7 +1364,7 @@ export function CalendarPermitsScreen({
                     value={draftCode}
                     onChangeText={setDraftCode}
                     placeholder="CM-RAS-2026-0123"
-                    placeholderTextColor={THEME.muted}
+                    placeholderTextColor={LIGHT_THEME.muted}
                     autoCapitalize="characters"
                     style={[styles.input, styles.monoInput]}
                   />
@@ -1371,7 +1375,7 @@ export function CalendarPermitsScreen({
                     value={draftQuota}
                     onChangeText={setDraftQuota}
                     placeholder="5"
-                    placeholderTextColor={THEME.muted}
+                    placeholderTextColor={LIGHT_THEME.muted}
                     keyboardType="decimal-pad"
                     style={styles.input}
                   />
@@ -1385,7 +1389,7 @@ export function CalendarPermitsScreen({
                     value={draftFrom}
                     onChangeText={setDraftFrom}
                     placeholder="YYYY-MM-DD"
-                    placeholderTextColor={THEME.muted}
+                    placeholderTextColor={LIGHT_THEME.muted}
                     style={[styles.input, styles.monoInput]}
                   />
                 </View>
@@ -1395,7 +1399,7 @@ export function CalendarPermitsScreen({
                     value={draftTo}
                     onChangeText={setDraftTo}
                     placeholder="YYYY-MM-DD"
-                    placeholderTextColor={THEME.muted}
+                    placeholderTextColor={LIGHT_THEME.muted}
                     style={[styles.input, styles.monoInput]}
                   />
                 </View>
@@ -1415,7 +1419,7 @@ export function CalendarPermitsScreen({
                   disabled={savingPermit}
                 >
                   {savingPermit ? (
-                    <ActivityIndicator size="small" color={THEME.ivory} />
+                    <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
                   ) : (
                     <Text style={styles.formSaveText}>Guardar permiso</Text>
                   )}
@@ -1429,23 +1433,36 @@ export function CalendarPermitsScreen({
   );
 }
 
+const cardShadow = Platform.select({
+  ios: {
+    shadowColor: "#1A241E",
+    shadowOpacity: 0.06,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+  },
+  android: {
+    elevation: 2,
+  },
+  default: {},
+});
+
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: THEME.bg },
+  root: { flex: 1, backgroundColor: LIGHT_THEME.bg },
   topHeader: {
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 10,
     borderBottomWidth: 1,
-    borderBottomColor: THEME.border,
-    backgroundColor: THEME.panel,
+    borderBottomColor: LIGHT_THEME.border,
+    backgroundColor: LIGHT_THEME.panelHeader,
   },
   segmentWrap: {
     flexDirection: "row",
-    backgroundColor: THEME.bg,
+    backgroundColor: LIGHT_THEME.panelSoft,
     borderRadius: 12,
     padding: 4,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     gap: 4,
   },
   segmentBtn: {
@@ -1458,53 +1475,57 @@ const styles = StyleSheet.create({
     borderRadius: 9,
   },
   segmentBtnActive: {
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
   },
   segmentText: {
-    color: THEME.muted,
+    color: LIGHT_THEME.textSoft,
     fontSize: 13.5,
     fontWeight: "700",
   },
   segmentTextActive: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
   },
   countPill: {
     minWidth: 20,
     height: 18,
     paddingHorizontal: 6,
     borderRadius: 999,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panel,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
     alignItems: "center",
     justifyContent: "center",
   },
   countPillActive: {
     backgroundColor: "rgba(250, 249, 245, 0.22)",
+    borderColor: "transparent",
   },
   countPillText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 11,
     fontWeight: "700",
   },
   countPillTextActive: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
   },
   scroll: { flex: 1 },
   content: { padding: 16, gap: 14, paddingBottom: 32 },
 
   // Selectors
   selectorCard: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
-    borderRadius: 14,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 16,
     padding: 13,
     gap: 10,
+    ...cardShadow,
   },
   selectorRowTwo: { flexDirection: "row", gap: 10 },
   selectorCol: { flex: 1, gap: 5 },
   selectorFull: { gap: 5 },
   selectorLabel: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 11,
     fontWeight: "700",
     textTransform: "uppercase",
@@ -1515,19 +1536,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 8,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 11,
     paddingVertical: 10,
   },
   selectBoxFav: {
-    borderColor: THEME.pinkBorder,
-    backgroundColor: THEME.pinkSoft,
+    borderColor: LIGHT_THEME.pinkBorder,
+    backgroundColor: LIGHT_THEME.pinkSoft,
   },
   selectValue: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 13.5,
     fontWeight: "600",
     flex: 1,
@@ -1539,15 +1560,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     borderRadius: 11,
     paddingHorizontal: 12,
     paddingVertical: 9,
   },
   noticeText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontSize: 12.5,
     fontWeight: "600",
     flex: 1,
@@ -1555,12 +1576,13 @@ const styles = StyleSheet.create({
 
   // Calendar card
   calendarCard: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 16,
     padding: 13,
     gap: 12,
+    ...cardShadow,
   },
   monthBar: {
     flexDirection: "row",
@@ -1572,17 +1594,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 9,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelSoft,
     borderWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.borderStrong,
   },
   monthNavText: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 12.5,
     fontWeight: "600",
   },
   monthTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 18,
     fontWeight: "700",
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
@@ -1596,7 +1618,7 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   inlineLoadingText: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12,
   },
   calStateBox: {
@@ -1606,12 +1628,12 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   calStateTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 15,
     fontWeight: "700",
   },
   calStateText: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 13,
     textAlign: "center",
     lineHeight: 18,
@@ -1621,10 +1643,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 9,
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
   },
   retryBtnText: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontSize: 12.5,
     fontWeight: "700",
   },
@@ -1635,7 +1657,7 @@ const styles = StyleSheet.create({
   dowLabel: {
     flex: 1,
     textAlign: "center",
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 11,
     fontWeight: "700",
     letterSpacing: 0.5,
@@ -1690,37 +1712,60 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
-  // Legend below grid
+  // Compact legend below grid
   legendBox: {
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 12,
     padding: 11,
-    gap: 8,
+    gap: 9,
     marginTop: 2,
+  },
+  legendItemsRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    columnGap: 14,
+    rowGap: 7,
   },
   legendItem: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 9,
+    gap: 6,
   },
   legendText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 12,
-    flex: 1,
+    fontWeight: "600",
   },
-  swatchSolid: {
-    width: 16,
-    height: 16,
+  swatchToday: {
+    width: 15,
+    height: 15,
     borderRadius: 4,
     backgroundColor: "#F7F5EE",
-    borderWidth: 2,
+    borderWidth: 2.5,
+    borderColor: "#C96442",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  swatchTodayDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: "#C96442",
+  },
+  swatchSolid: {
+    width: 15,
+    height: 15,
+    borderRadius: 4,
+    backgroundColor: "#F7F5EE",
+    borderWidth: 1.5,
     borderColor: "#9A9386",
   },
   swatchForecast: {
-    width: 16,
-    height: 16,
+    width: 15,
+    height: 15,
     borderRadius: 4,
     backgroundColor: "#FFF7F4",
     borderWidth: 2,
@@ -1728,27 +1773,26 @@ const styles = StyleSheet.create({
     borderColor: "#C96442",
   },
   swatchHistorical: {
-    width: 16,
-    height: 16,
+    width: 15,
+    height: 15,
     borderRadius: 4,
     backgroundColor: "#EFF6FF",
-    borderWidth: 2.5,
+    borderWidth: 2.2,
     borderColor: "#2563EB",
     alignItems: "center",
     justifyContent: "center",
   },
   swatchHistoricalInner: {
-    width: 8,
-    height: 8,
-    borderRadius: 2,
+    width: 7,
+    height: 7,
+    borderRadius: 1.5,
     borderWidth: 1,
     borderColor: "rgba(37, 99, 235, 0.55)",
   },
   gradientStripWrap: {
-    marginTop: 4,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: THEME.border,
+    borderTopColor: LIGHT_THEME.border,
     gap: 5,
   },
   gradientStrip: {
@@ -1757,7 +1801,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     overflow: "hidden",
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
   },
   gradientStep: {
     flex: 1,
@@ -1767,33 +1811,34 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   gradientLabel: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 10.5,
     fontWeight: "600",
   },
 
   // Best days section
   bestCard: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 16,
     padding: 15,
     gap: 10,
+    ...cardShadow,
   },
   bestTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 17,
     fontWeight: "700",
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
   },
   bestRecText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 13,
     lineHeight: 19,
   },
   bestEmptyText: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12.5,
   },
   bestList: { gap: 8, marginTop: 2 },
@@ -1801,22 +1846,22 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 11,
     paddingHorizontal: 12,
     paddingVertical: 10,
   },
   bestRowLeft: { gap: 2, flex: 1 },
   bestRowDate: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 13.5,
     fontWeight: "700",
     textTransform: "capitalize",
   },
   bestRowMeta: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 11.5,
   },
   bestRowRight: {
@@ -1825,7 +1870,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   bestRowPct: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.moss,
     fontSize: 15,
     fontWeight: "800",
   },
@@ -1838,13 +1883,13 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   permitsTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 22,
     fontWeight: "700",
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
   },
   permitsSubtitle: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 12.5,
     marginTop: 4,
     lineHeight: 17,
@@ -1853,59 +1898,61 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.mossDark,
     borderRadius: 10,
     paddingHorizontal: 12,
     paddingVertical: 9,
   },
   addPermitBtnText: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontSize: 12.5,
     fontWeight: "700",
   },
   emptyPermitsCard: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 16,
     padding: 24,
     alignItems: "center",
     gap: 9,
+    ...cardShadow,
   },
   emptyPermitsTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 16,
     fontWeight: "700",
   },
   emptyPermitsText: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 13,
     textAlign: "center",
     lineHeight: 18,
   },
   emptyAddBtn: {
     marginTop: 6,
-    backgroundColor: THEME.accentSoft,
+    backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
-    borderColor: THEME.accentBorder,
+    borderColor: LIGHT_THEME.accentBorder,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
   emptyAddBtnText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.moss,
     fontSize: 13,
     fontWeight: "700",
   },
   permitCard: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     borderRadius: 16,
     padding: 14,
     gap: 12,
+    ...cardShadow,
   },
   permitTopRow: {
     flexDirection: "row",
@@ -1921,33 +1968,33 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   statusPillValid: {
-    backgroundColor: THEME.accentSoft,
-    borderColor: THEME.accentBorder,
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderColor: LIGHT_THEME.accentBorder,
   },
   statusPillExpired: {
-    backgroundColor: THEME.dangerSoft,
-    borderColor: "rgba(248, 113, 113, 0.45)",
+    backgroundColor: LIGHT_THEME.dangerSoft,
+    borderColor: LIGHT_THEME.dangerBorder,
   },
   statusPillDemo: {
-    backgroundColor: "rgba(251, 191, 36, 0.16)",
-    borderColor: "rgba(251, 191, 36, 0.45)",
+    backgroundColor: LIGHT_THEME.amberSoft,
+    borderColor: LIGHT_THEME.amberBorder,
   },
   statusPillText: { fontSize: 10.5, fontWeight: "700", letterSpacing: 0.4 },
-  statusPillTextValid: { color: THEME.accentBright },
-  statusPillTextExpired: { color: THEME.danger },
-  statusPillTextDemo: { color: THEME.amber },
+  statusPillTextValid: { color: LIGHT_THEME.moss },
+  statusPillTextExpired: { color: LIGHT_THEME.danger },
+  statusPillTextDemo: { color: LIGHT_THEME.amber },
   permitCotoName: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 16.5,
     fontWeight: "700",
     fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
     marginTop: 2,
   },
   permitMetaBlock: { gap: 2, marginTop: 2 },
-  permitMetaLine: { color: THEME.textSoft, fontSize: 12.5, lineHeight: 17 },
-  permitMetaKey: { color: THEME.muted, fontWeight: "600" },
+  permitMetaLine: { color: LIGHT_THEME.textSoft, fontSize: 12.5, lineHeight: 17 },
+  permitMetaKey: { color: LIGHT_THEME.muted, fontWeight: "600" },
   permitCodeText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.moss,
     fontSize: 12,
     fontWeight: "700",
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
@@ -1958,7 +2005,7 @@ const styles = StyleSheet.create({
     padding: 6,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.borderStrong,
   },
   permitActionsRow: {
     flexDirection: "row",
@@ -1966,7 +2013,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingTop: 10,
     borderTopWidth: 1,
-    borderTopColor: THEME.border,
+    borderTopColor: LIGHT_THEME.border,
   },
   qrInspectHint: {
     flexDirection: "row",
@@ -1974,7 +2021,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   qrInspectHintText: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.moss,
     fontSize: 12.5,
     fontWeight: "600",
   },
@@ -1983,13 +2030,13 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 9,
     borderWidth: 1,
-    borderColor: "rgba(248, 113, 113, 0.35)",
-    backgroundColor: THEME.dangerSoft,
+    borderColor: LIGHT_THEME.dangerBorder,
+    backgroundColor: LIGHT_THEME.dangerSoft,
     alignItems: "center",
     justifyContent: "center",
   },
   permitDisclaimer: {
-    color: THEME.muted,
+    color: LIGHT_THEME.muted,
     fontSize: 11.5,
     lineHeight: 16,
     textAlign: "center",
@@ -1999,15 +2046,15 @@ const styles = StyleSheet.create({
   // Picker modal
   modalBackdrop: {
     flex: 1,
-    backgroundColor: "rgba(6, 10, 8, 0.72)",
+    backgroundColor: "rgba(26, 36, 30, 0.48)",
     justifyContent: "flex-end",
   },
   pickerSheet: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderTopWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.borderStrong,
     padding: 18,
     paddingBottom: 28,
     maxHeight: "70%",
@@ -2019,7 +2066,7 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   pickerTitle: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 17,
     fontWeight: "700",
   },
@@ -2032,23 +2079,23 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 13,
     borderRadius: 11,
-    backgroundColor: THEME.panelSoft,
+    backgroundColor: LIGHT_THEME.panelHeader,
     borderWidth: 1,
-    borderColor: THEME.border,
+    borderColor: LIGHT_THEME.border,
     marginBottom: 8,
   },
   pickerOptionActive: {
-    backgroundColor: THEME.accentSoft,
-    borderColor: THEME.accentBorder,
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderColor: LIGHT_THEME.accentBorder,
   },
   pickerOptionText: {
-    color: THEME.text,
+    color: LIGHT_THEME.text,
     fontSize: 14,
     fontWeight: "600",
     flex: 1,
   },
   pickerOptionTextActive: {
-    color: THEME.accentBright,
+    color: LIGHT_THEME.mossDark,
     fontWeight: "700",
   },
 
@@ -2194,11 +2241,11 @@ const styles = StyleSheet.create({
 
   // Add Permit Modal Form
   formSheet: {
-    backgroundColor: THEME.panel,
+    backgroundColor: LIGHT_THEME.panel,
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     borderTopWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.borderStrong,
     padding: 18,
     paddingBottom: 26,
     maxHeight: "88%",
@@ -2207,15 +2254,15 @@ const styles = StyleSheet.create({
   fieldGroup: { gap: 5 },
   fieldRow: { flexDirection: "row", gap: 10 },
   fieldLabel: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 11.5,
     fontWeight: "600",
   },
   input: {
-    backgroundColor: THEME.panelSoft,
-    color: THEME.text,
+    backgroundColor: LIGHT_THEME.panelHeader,
+    color: LIGHT_THEME.text,
     borderWidth: 1,
-    borderColor: THEME.borderStrong,
+    borderColor: LIGHT_THEME.borderStrong,
     borderRadius: 10,
     paddingHorizontal: 11,
     paddingVertical: 9,
@@ -2232,26 +2279,26 @@ const styles = StyleSheet.create({
   formCancelBtn: {
     flex: 1,
     borderWidth: 1,
-    borderColor: THEME.borderStrong,
-    backgroundColor: THEME.panelSoft,
+    borderColor: LIGHT_THEME.borderStrong,
+    backgroundColor: LIGHT_THEME.panelSoft,
     borderRadius: 11,
     paddingVertical: 12,
     alignItems: "center",
   },
   formCancelText: {
-    color: THEME.textSoft,
+    color: LIGHT_THEME.textSoft,
     fontSize: 13.5,
     fontWeight: "600",
   },
   formSaveBtn: {
     flex: 1.4,
-    backgroundColor: THEME.moss,
+    backgroundColor: LIGHT_THEME.moss,
     borderRadius: 11,
     paddingVertical: 12,
     alignItems: "center",
   },
   formSaveText: {
-    color: THEME.ivory,
+    color: LIGHT_THEME.onAccent,
     fontSize: 13.5,
     fontWeight: "700",
   },

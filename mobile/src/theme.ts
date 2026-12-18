@@ -1,5 +1,5 @@
 export const THEME = {
-  // Alpine Slate Pro + Forest Moss editorial identity
+  // Alpine Slate Pro + Forest Moss editorial identity (used by Boletaria Studio 3D)
   bg: "#101513",
   panel: "#171D1B",
   panelSoft: "#1E2623",
@@ -44,4 +44,45 @@ export const THEME = {
     xl: 24,
     pill: 999,
   },
+};
+
+export const LIGHT_THEME = {
+  // Boletaria Web Editorial Light Palette (used by Recolector+, Calendario, Mis zonas, Cuenta & Tab Bar)
+  bg: "#F6F3EC",
+  panel: "#FFFFFF",
+  panelSoft: "#EFECE3",
+  panelHeader: "#FAF8F3",
+  cardElevated: "#FFFFFF",
+  border: "#E2DDD1",
+  borderStrong: "#CFC8B8",
+
+  text: "#1A241E",
+  textSoft: "#3E4A42",
+  muted: "#6B776F",
+
+  moss: "#3B5B46",
+  mossDark: "#2C4635",
+  accent: "#3B5B46",
+  accentBright: "#2C4635",
+  accentSoft: "rgba(59, 91, 70, 0.10)",
+  accentBorder: "rgba(59, 91, 70, 0.30)",
+
+  pink: "#DB2777",
+  pinkBright: "#BE185D",
+  pinkSoft: "rgba(219, 39, 119, 0.09)",
+  pinkBorder: "rgba(219, 39, 119, 0.32)",
+
+  chestnut: "#8B5A33",
+  chestnutBright: "#704624",
+  chestnutSoft: "rgba(139, 90, 51, 0.10)",
+  amber: "#B45309",
+  amberSoft: "rgba(217, 119, 6, 0.10)",
+  amberBorder: "rgba(217, 119, 6, 0.30)",
+  danger: "#C81E1E",
+  dangerSoft: "rgba(220, 38, 38, 0.09)",
+  dangerBorder: "rgba(220, 38, 38, 0.28)",
+
+  ivory: "#FAF9F5",
+  onAccent: "#FAF9F5",
+  radius: THEME.radius,
 };
