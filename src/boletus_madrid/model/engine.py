@@ -1217,6 +1217,27 @@ class BoletusEngine:
             return np.vstack([left[:-1], right])
         return np.vstack([start, end])
 
+    @staticmethod
+    def _contour_generator(xs: np.ndarray, ys: np.ndarray, z: np.ndarray):
+        """Return a contour line callable compatible with matplotlib 3.8+ (contourpy) and older matplotlib."""
+        try:
+            import contourpy
+
+            cg = contourpy.contour_generator(xs, ys, z, corner_mask=True)
+            return lambda level: cg.lines(float(level))
+        except ImportError:
+            from matplotlib._contour import QuadContourGenerator
+
+            qcg = QuadContourGenerator(xs, ys, z, None, True, 0)
+
+            def _lines(level: float):
+                raw = qcg.create_contour(float(level))
+                if isinstance(raw, tuple) and len(raw) == 2 and isinstance(raw[0], list):
+                    return raw[0]
+                return raw
+
+            return _lines
+
     def _mask_to_geojson_geometry(
         self,
         mask: np.ndarray,
@@ -1227,7 +1248,6 @@ class BoletusEngine:
         if not np.any(mask):
             return None
 
-        from matplotlib._contour import QuadContourGenerator
         from matplotlib.path import Path as MplPath
 
         m = np.pad(mask.astype(bool), 1, mode="constant", constant_values=False)
@@ -1242,10 +1262,8 @@ class BoletusEngine:
             np.arange(w, dtype=np.float64) - 1.0,
             np.arange(h, dtype=np.float64) - 1.0,
         )
-        qcg = QuadContourGenerator(xs, ys, z, None, True, 0)
-        raw_contours = qcg.create_contour(0.5)
-        if isinstance(raw_contours, tuple) and len(raw_contours) == 2 and isinstance(raw_contours[0], list):
-            raw_contours = raw_contours[0]
+        get_lines = self._contour_generator(xs, ys, z)
+        raw_contours = get_lines(0.5)
 
         rings_px: List[Tuple[float, np.ndarray]] = []
         for item in raw_contours:
@@ -1461,8 +1479,6 @@ class BoletusEngine:
         if step_m in self._contours_geojson_cache:
             return self._contours_geojson_cache[step_m]
 
-        from matplotlib._contour import QuadContourGenerator
-
         zone_id = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
         elev_raw = self.static.get("elevation", self.static["dem"]).astype(np.float64)
         elev = gaussian_filter(elev_raw, sigma=1.1, mode="nearest")
@@ -1471,7 +1487,7 @@ class BoletusEngine:
             np.arange(w, dtype=np.float64),
             np.arange(h, dtype=np.float64),
         )
-        qcg = QuadContourGenerator(xs, ys, elev, None, True, 0)
+        get_lines = self._contour_generator(xs, ys, elev)
 
         min_e = int(np.ceil(float(np.nanmin(elev)) / step_m) * step_m)
         max_e = int(np.floor(float(np.nanmax(elev)) / step_m) * step_m)
@@ -1482,9 +1498,7 @@ class BoletusEngine:
 
         for elev_m in range(min_e, max_e + 1, step_m):
             is_major = (elev_m % major_step == 0)
-            raw_contours = qcg.create_contour(float(elev_m))
-            if isinstance(raw_contours, tuple) and len(raw_contours) == 2 and isinstance(raw_contours[0], list):
-                raw_contours = raw_contours[0]
+            raw_contours = get_lines(float(elev_m))
 
             min_len = 8.0 if is_major else 12.0
             rdp_eps = 1.15 if is_major else 1.45
