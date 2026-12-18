@@ -1,0 +1,200 @@
+# Guía de Despliegue en Producción — Boletaria (Cloud Run + Supabase)
+
+Esta guía resume los pasos prácticos para poner en producción el backend geoespacial 3D de **Boletaria** en **Google Cloud Run (`europe-southwest1`, Madrid)** con base de datos y almacenamiento privado en **Supabase**, dominio personalizado **`boletaria.es`** con Universal Links / App Links y alertas diarias vía **Cloud Scheduler**.
+
+---
+
+## 1. Configuración de Supabase (PostgreSQL + RLS + Storage)
+
+1. Crea un proyecto nuevo en [Supabase](https://supabase.com/dashboard) seleccionando la región europea más cercana (por ejemplo, `eu-west-1` o `eu-central-1`).
+2. Abre **SQL Editor** en el panel de Supabase y ejecuta íntegro el script idempotente:
+   - `deploy/supabase/001_init_schema.sql`
+   - Este script crea las tablas multiusuario (`profiles`, `custom_zones`, `permits`, `findings`, `vision_images`, `recolector_usage`, `push_tokens`, `calendar_watches`, `contact_messages`), el trigger de auto-perfil sobre `auth.users` y políticas estrictas de **Row Level Security (`auth.uid() = user_id`)**.
+3. En **Storage**, crea dos buckets **privados** (`Public bucket = OFF`):
+   - `vision-images` (capturas de Recolector+ Vision)
+   - `permit-docs` (justificantes PDF/imagen de permisos micológicos)
+   - Puedes aplicar la política opcional de `storage.objects` incluida al final de `deploy/supabase/001_init_schema.sql` para restringir cada carpeta a `<auth.uid()>/...`.
+4. Anota las credenciales desde **Project Settings → API**:
+   - `SUPABASE_URL` (Project URL)
+   - `SUPABASE_JWT_SECRET` (JWT Secret)
+   - `SUPABASE_SERVICE_ROLE_KEY` (service_role secret — **solo en servidor**, nunca en la app móvil)
+
+---
+
+## 2. Despliegue en Google Cloud Run (`europe-southwest1`, Madrid)
+
+### 2.1. Prerrequisitos y APIs de GCP
+
+```bash
+export PROJECT_ID="boletaria-prod"
+export REGION="europe-southwest1"
+
+gcloud config set project "${PROJECT_ID}"
+gcloud services enable \
+  run.googleapis.com \
+  cloudbuild.googleapis.com \
+  artifactregistry.googleapis.com \
+  secretmanager.googleapis.com \
+  cloudscheduler.googleapis.com
+```
+
+### 2.2. Service Account y Secret Manager
+
+Crea una cuenta de servicio dedicada para Cloud Run con acceso de lectura a secretos:
+
+```bash
+gcloud iam service-accounts create boletaria-run-sa \
+  --display-name="Boletaria Cloud Run Runtime"
+
+gcloud projects add-iam-policy-binding "${PROJECT_ID}" \
+  --member="serviceAccount:boletaria-run-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
+  --role="roles/secretmanager.secretAccessor"
+```
+
+Registra los secretos obligatorios en Secret Manager:
+
+```bash
+# Genera un secreto JWT fuerte (64 bytes hex)
+openssl rand -hex 32 | gcloud secrets create boletaria-jwt-secret --data-file=-
+
+# Credenciales de Supabase, AEMET y Gemini
+printf '%s' "TU_SUPABASE_JWT_SECRET"        | gcloud secrets create supabase-jwt-secret --data-file=-
+printf '%s' "TU_SUPABASE_SERVICE_ROLE_KEY"  | gcloud secrets create supabase-service-role-key --data-file=-
+printf '%s' "TU_AEMET_API_KEY"              | gcloud secrets create aemet-api-key --data-file=-
+printf '%s' "TU_GEMINI_API_KEY"             | gcloud secrets create gemini-api-key --data-file=-
+```
+
+### 2.3. Build con Cloud Build y Deploy
+
+Opción A — Script automatizado (`deploy/deploy_cloudrun.sh`):
+
+```bash
+./deploy/deploy_cloudrun.sh \
+  --project "${PROJECT_ID}" \
+  --region europe-southwest1 \
+  --service boletaria-api \
+  --service-account "boletaria-run-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
+  --supabase-url "https://TU_REF.supabase.co" \
+  --apple-team-id "TU_APPLE_TEAM_ID" \
+  --android-sha256 "AA:BB:CC:..." \
+  --min-instances 0 \
+  --max-instances 10
+```
+
+> **Consejo:** cambia `--min-instances 1` cuando pases a tráfico real de usuarios para eliminar el arranque en frío (cold start) al cargar las capas geoespaciales.
+
+Opción B — Despliegue declarativo con `deploy/cloudrun.yaml`:
+
+1. Sustituye `REPLACE_SUPABASE_REF`, `REPLACE_APPLE_TEAM_ID` y `REPLACE_ANDROID_SHA256_FINGERPRINT` en `deploy/cloudrun.yaml`.
+2. Ejecuta:
+
+```bash
+./deploy/deploy_cloudrun.sh --project "${PROJECT_ID}" --use-yaml
+```
+
+### 2.4. Verificación de salud
+
+```bash
+SERVICE_URL="$(gcloud run services describe boletaria-api --region=europe-southwest1 --format='value(status.url)')"
+curl -fsS "${SERVICE_URL}/api/health"
+```
+
+---
+
+## 3. Dominio personalizado (`boletaria.es`) y Universal Links
+
+### 3.1. Mapear `boletaria.es` y `api.boletaria.es`
+
+1. Verifica la propiedad de `boletaria.es` en Google Search Console / Cloud Domains.
+2. Asocia los dominios al servicio Cloud Run (o mediante Cloud Load Balancing + certificado SSL gestionado):
+
+```bash
+gcloud beta run domain-mappings create \
+  --service boletaria-api \
+  --domain api.boletaria.es \
+  --region europe-southwest1
+
+gcloud beta run domain-mappings create \
+  --service boletaria-api \
+  --domain boletaria.es \
+  --region europe-southwest1
+```
+
+3. Crea en tu proveedor DNS los registros `A`/`AAAA` (para el ápice `boletaria.es`) y `CNAME` (`ghs.googlehosted.com.` para `api.boletaria.es` y `www.boletaria.es`) que te devuelva `gcloud beta run domain-mappings describe`.
+
+### 3.2. Verificación de Universal Links (iOS) y App Links (Android)
+
+Una vez activo el certificado TLS sobre `https://boletaria.es`, comprueba que ambos manifiestos responden `200 OK` con `Content-Type: application/json` y sin redirecciones:
+
+```bash
+curl -i https://boletaria.es/.well-known/apple-app-site-association
+curl -i https://boletaria.es/.well-known/assetlinks.json
+```
+
+Verifica que:
+- `apple-app-site-association` contiene `<BOLETARIA_APPLE_TEAM_ID>.es.boletaria.app` con las rutas `["/studio*", "/mapa*"]`.
+- `assetlinks.json` contiene `package_name: "es.boletaria.app"` y la huella SHA-256 del keystore de producción de EAS / Google Play App Signing.
+- Al pulsar un enlace compartido por WhatsApp (`https://boletaria.es/studio?lat=...&lon=...&species=edulis&date=...&zone=...`), iOS y Android abren directamente la app nativa **Boletaria**.
+
+---
+
+## 4. Alertas diarias Push con Cloud Run Jobs + Cloud Scheduler
+
+El worker `scripts/send_daily_alerts.py` evalúa los días vigilados en `calendar_watches` con `MultiZoneEngine` y envía notificaciones push concisas en español vía Expo (`https://exp.host/--/api/v2/push/send`).
+
+### 4.1. Prueba local en modo `--dry-run`
+
+```bash
+PYTHONPATH=src python3 scripts/send_daily_alerts.py --dry-run
+```
+
+### 4.2. Crear Cloud Run Job diario en Madrid
+
+Reutiliza la misma imagen Docker ya construida en Artifact Registry:
+
+```bash
+export IMAGE_URI="europe-southwest1-docker.pkg.dev/${PROJECT_ID}/boletaria/boletaria-api:latest"
+
+gcloud run jobs create boletaria-daily-alerts \
+  --region europe-southwest1 \
+  --image "${IMAGE_URI}" \
+  --service-account "boletaria-run-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
+  --cpu 2 \
+  --memory 2Gi \
+  --task-timeout 300s \
+  --max-retries 1 \
+  --command python3 \
+  --args "scripts/send_daily_alerts.py,--horizon-days,14" \
+  --set-env-vars "BOLETARIA_ENV=production,MPLCONFIGDIR=/tmp/matplotlib" \
+  --set-secrets "AEMET_API_KEY=aemet-api-key:latest"
+```
+
+> Si usas Expo Access Token en producción, añádelo también como secreto `EXPO_ACCESS_TOKEN=expo-access-token:latest`.
+
+Prueba una ejecución manual del job:
+
+```bash
+gcloud run jobs execute boletaria-daily-alerts --region europe-southwest1 --wait
+```
+
+### 4.3. Programar Cloud Scheduler (07:30 hora de Madrid)
+
+```bash
+gcloud iam service-accounts create boletaria-scheduler-sa \
+  --display-name="Boletaria Cloud Scheduler Invoker"
+
+gcloud run jobs add-iam-policy-binding boletaria-daily-alerts \
+  --region europe-southwest1 \
+  --member="serviceAccount:boletaria-scheduler-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
+  --role="roles/run.invoker"
+
+gcloud scheduler jobs create http boletaria-daily-alerts-cron \
+  --location europe-southwest1 \
+  --schedule "30 7 * * *" \
+  --time-zone "Europe/Madrid" \
+  --uri "https://europe-southwest1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/${PROJECT_ID}/jobs/boletaria-daily-alerts:run" \
+  --http-method POST \
+  --oauth-service-account-email "boletaria-scheduler-sa@${PROJECT_ID}.iam.gserviceaccount.com"
+```
+
+Con esto, todos los días a las **07:30 (Europe/Madrid)** se recalcula la idoneidad de las comarcas vigiladas y se envían las alertas push a los dispositivos registrados.

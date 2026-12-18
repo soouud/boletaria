@@ -15,11 +15,16 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "es.boletaria.app",
+      "associatedDomains": [
+        "applinks:boletaria.es",
+        "applinks:www.boletaria.es"
+      ],
       "infoPlist": {
         "LSApplicationQueriesSchemes": ["whatsapp"],
         "NSLocationWhenInUseUsageDescription": "Boletaria usa tu posición GPS para mostrarte tu ubicación en el mapa 3D y guardar tus setales privados.",
         "NSCameraUsageDescription": "Boletaria usa la cámara para analizar fotos de setas con Boletáculo Vision.",
-        "NSPhotoLibraryUsageDescription": "Boletaria accede a tu galería para subir fotos de setas a Boletáculo Vision."
+        "NSPhotoLibraryUsageDescription": "Boletaria accede a tu galería para subir fotos de setas a Boletáculo Vision.",
+        "NSUserNotificationsUsageDescription": "Boletaria envía avisos de brotación óptima, cambios meteorológicos y recordatorios de días marcados en tu calendario micológico."
       }
     },
     "android": {
@@ -31,6 +36,35 @@
       "permissions": [
         "ACCESS_COARSE_LOCATION",
         "ACCESS_FINE_LOCATION"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "boletaria.es",
+              "pathPrefix": "/studio"
+            },
+            {
+              "scheme": "https",
+              "host": "www.boletaria.es",
+              "pathPrefix": "/studio"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        },
+        {
+          "action": "VIEW",
+          "data": [
+            {
+              "scheme": "boletaria",
+              "host": "studio"
+            }
+          ],
+          "category": ["BROWSABLE", "DEFAULT"]
+        }
       ],
       "predictiveBackGestureEnabled": false
     },

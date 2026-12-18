@@ -1,0 +1,682 @@
+"""Pure-stdlib multi-user authentication, HS256 JWT, push tokens & calendar watches.
+
+Zero mandatory third-party dependencies so the backend runs out-of-the-box in any
+standard Python 3 virtual environment.
+"""
+
+from __future__ import annotations
+
+import base64
+from datetime import date, datetime, timezone
+import hashlib
+import hmac
+import json
+import os
+from pathlib import Path
+import secrets
+import sqlite3
+import time
+from typing import Any, Dict, List, Optional, Tuple
+import urllib.error
+from urllib.parse import urlencode
+import urllib.request
+
+from ..config import DATA_DIR
+
+DEFAULT_DEV_JWT_SECRET = "boletaria-local-dev-jwt-secret-change-in-production"
+DEFAULT_JWT_TTL_SECONDS = 30 * 24 * 3600  # 30 days
+PBKDF2_ITERATIONS = 120_000
+GOOGLE_TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
+
+
+class AuthError(ValueError):
+    """Base authentication / authorization error."""
+
+
+class EmailAlreadyExistsError(AuthError):
+    """Raised when registering an email that already exists."""
+
+
+class InvalidCredentialsError(AuthError):
+    """Raised on wrong email/password or invalid Google token."""
+
+
+class InvalidTokenError(AuthError):
+    """Raised when a JWT is malformed, tampered, or expired."""
+
+
+def _utc_now_iso() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+
+def _b64url_encode(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def _b64url_decode(segment: str) -> bytes:
+    pad = "=" * (-len(segment) % 4)
+    return base64.urlsafe_b64decode(segment + pad)
+
+
+def _normalize_email(email: Optional[str]) -> str:
+    clean = str(email or "").strip().lower()
+    if not clean or "@" not in clean or "." not in clean.split("@", 1)[-1]:
+        raise AuthError("Introduce un correo electrónico válido.")
+    local, domain = clean.split("@", 1)
+    if not local or not domain or domain.startswith(".") or domain.endswith("."):
+        raise AuthError("Introduce un correo electrónico válido.")
+    return clean
+
+
+def _infer_name_from_email(email: str) -> str:
+    local = email.split("@", 1)[0].strip()
+    parts = [p for p in local.replace(".", " ").replace("_", " ").replace("-", " ").split() if p]
+    if not parts:
+        return "Explorador"
+    return " ".join(p.capitalize() for p in parts[:3])
+
+
+def hash_password(password: str, *, iterations: int = PBKDF2_ITERATIONS) -> str:
+    """Hash a password using salted PBKDF2-HMAC-SHA256."""
+    if not isinstance(password, str) or len(password) < 6:
+        raise AuthError("La contraseña debe tener al menos 6 caracteres.")
+    salt = secrets.token_bytes(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+    return f"pbkdf2_sha256${iterations}${_b64url_encode(salt)}${_b64url_encode(dk)}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    """Verify a plaintext password against a PBKDF2-HMAC-SHA256 hash."""
+    if not password or not stored_hash:
+        return False
+    try:
+        scheme, iter_s, salt_b64, dk_b64 = stored_hash.split("$", 3)
+        if scheme != "pbkdf2_sha256":
+            return False
+        iterations = int(iter_s)
+        salt = _b64url_decode(salt_b64)
+        expected = _b64url_decode(dk_b64)
+    except (ValueError, TypeError):
+        return False
+    actual = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, iterations)
+    return hmac.compare_digest(actual, expected)
+
+
+def _get_primary_jwt_secret(explicit_secret: Optional[str] = None) -> str:
+    if explicit_secret:
+        return explicit_secret
+    env_secret = os.environ.get("BOLETARIA_JWT_SECRET", "").strip()
+    return env_secret or DEFAULT_DEV_JWT_SECRET
+
+
+def issue_jwt(
+    payload: Dict[str, Any],
+    *,
+    secret: Optional[str] = None,
+    ttl_seconds: Optional[int] = None,
+) -> str:
+    """Create a compact HS256 JWT."""
+    now = int(time.time())
+    if ttl_seconds is None:
+        raw_ttl = os.environ.get("BOLETARIA_JWT_TTL_SECONDS", "").strip()
+        try:
+            ttl = int(raw_ttl) if raw_ttl else DEFAULT_JWT_TTL_SECONDS
+        except ValueError:
+            ttl = DEFAULT_JWT_TTL_SECONDS
+    else:
+        ttl = int(ttl_seconds)
+
+    claims = dict(payload)
+    claims.setdefault("iat", now)
+    claims.setdefault("exp", now + max(1, ttl))
+    claims.setdefault("iss", "boletaria")
+
+    header_b64 = _b64url_encode(
+        json.dumps({"alg": "HS256", "typ": "JWT"}, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    )
+    payload_b64 = _b64url_encode(
+        json.dumps(claims, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    )
+    signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
+    key = _get_primary_jwt_secret(secret).encode("utf-8")
+    sig = hmac.new(key, signing_input, hashlib.sha256).digest()
+    return f"{header_b64}.{payload_b64}.{_b64url_encode(sig)}"
+
+
+def _verify_hs256_signature(signing_input: bytes, signature: bytes, secret: str) -> bool:
+    expected = hmac.new(secret.encode("utf-8"), signing_input, hashlib.sha256).digest()
+    return hmac.compare_digest(signature, expected)
+
+
+def verify_jwt(
+    token: str,
+    *,
+    secret: Optional[str] = None,
+    supabase_secret: Optional[str] = None,
+) -> Dict[str, Any]:
+    """Verify an HS256 JWT using BOLETARIA_JWT_SECRET or optional SUPABASE_JWT_SECRET."""
+    raw = str(token or "").strip()
+    parts = raw.split(".")
+    if len(parts) != 3:
+        raise InvalidTokenError("Token JWT con formato inválido.")
+
+    header_b64, payload_b64, sig_b64 = parts
+    try:
+        header = json.loads(_b64url_decode(header_b64).decode("utf-8"))
+        payload = json.loads(_b64url_decode(payload_b64).decode("utf-8"))
+        signature = _b64url_decode(sig_b64)
+    except Exception as exc:
+        raise InvalidTokenError("No se pudo decodificar el token JWT.") from exc
+
+    if not isinstance(header, dict) or not isinstance(payload, dict):
+        raise InvalidTokenError("Estructura de token JWT inválida.")
+    if header.get("alg") != "HS256":
+        raise InvalidTokenError("Algoritmo JWT no soportado (se requiere HS256).")
+
+    signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
+    primary = _get_primary_jwt_secret(secret)
+    supa = supabase_secret if supabase_secret is not None else os.environ.get("SUPABASE_JWT_SECRET", "").strip()
+
+    matched_source: Optional[str] = None
+    if _verify_hs256_signature(signing_input, signature, primary):
+        matched_source = "boletaria"
+    elif supa and _verify_hs256_signature(signing_input, signature, supa):
+        matched_source = "supabase"
+
+    if matched_source is None:
+        raise InvalidTokenError("Firma del token JWT inválida.")
+
+    now = int(time.time())
+    exp = payload.get("exp")
+    if exp is not None:
+        try:
+            if now >= int(exp):
+                raise InvalidTokenError("El token de sesión ha expirado.")
+        except (TypeError, ValueError) as exc:
+            raise InvalidTokenError("Campo 'exp' del token inválido.") from exc
+
+    nbf = payload.get("nbf")
+    if nbf is not None:
+        try:
+            if now < int(nbf):
+                raise InvalidTokenError("El token todavía no es válido.")
+        except (TypeError, ValueError) as exc:
+            raise InvalidTokenError("Campo 'nbf' del token inválido.") from exc
+
+    sub = str(payload.get("sub") or payload.get("user_id") or "").strip()
+    if not sub:
+        raise InvalidTokenError("El token JWT no contiene identificador de usuario.")
+
+    out = dict(payload)
+    out["sub"] = sub
+    out["user_id"] = sub
+    out["_verified_by"] = matched_source
+    return out
+
+
+class AuthStore:
+    """SQLite persistence store for auth users, push tokens, and calendar watches."""
+
+    def __init__(
+        self,
+        db_path: Optional[Path] = None,
+        jwt_secret: Optional[str] = None,
+        supabase_jwt_secret: Optional[str] = None,
+    ):
+        self.db_path = Path(db_path) if db_path is not None else (DATA_DIR / "auth.db")
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._jwt_secret = jwt_secret
+        self._supabase_jwt_secret = supabase_jwt_secret
+        self._init_db()
+
+    def _connect(self) -> sqlite3.Connection:
+        conn = sqlite3.connect(str(self.db_path))
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    def _init_db(self) -> None:
+        with self._connect() as conn:
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS auth_users (
+                    user_id TEXT PRIMARY KEY,
+                    email TEXT UNIQUE,
+                    name TEXT,
+                    password_hash TEXT,
+                    provider TEXT,
+                    google_sub TEXT,
+                    created_at TEXT,
+                    updated_at TEXT
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS push_tokens (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id TEXT NOT NULL,
+                    token TEXT NOT NULL,
+                    platform TEXT DEFAULT '',
+                    prefs_json TEXT DEFAULT '{}',
+                    updated_at TEXT NOT NULL,
+                    UNIQUE(user_id, token)
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS calendar_watches (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    user_id TEXT NOT NULL,
+                    watch_date TEXT NOT NULL,
+                    zone_id TEXT NOT NULL,
+                    species TEXT NOT NULL,
+                    label TEXT DEFAULT '',
+                    created_at TEXT NOT NULL,
+                    UNIQUE(user_id, watch_date, zone_id, species)
+                )
+                """
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_push_tokens_user ON push_tokens(user_id)"
+            )
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_calendar_watches_user ON calendar_watches(user_id, watch_date)"
+            )
+            conn.commit()
+
+    @staticmethod
+    def _row_to_user(row: sqlite3.Row) -> Dict[str, Any]:
+        return {
+            "user_id": str(row["user_id"]),
+            "email": str(row["email"] or ""),
+            "name": str(row["name"] or ""),
+            "provider": str(row["provider"] or "email"),
+            "google_sub": str(row["google_sub"] or ""),
+            "created_at": str(row["created_at"] or ""),
+            "updated_at": str(row["updated_at"] or ""),
+        }
+
+    def issue_token(self, user: Dict[str, Any], ttl_seconds: Optional[int] = None) -> str:
+        payload = {
+            "sub": str(user["user_id"]),
+            "email": str(user.get("email") or ""),
+            "name": str(user.get("name") or ""),
+            "provider": str(user.get("provider") or "email"),
+        }
+        return issue_jwt(payload, secret=self._jwt_secret, ttl_seconds=ttl_seconds)
+
+    def verify_token(self, token: str) -> Dict[str, Any]:
+        return verify_jwt(
+            token,
+            secret=self._jwt_secret,
+            supabase_secret=self._supabase_jwt_secret,
+        )
+
+    # ------------------------------------------------------------------ users
+    def register_email(
+        self,
+        email: str,
+        password: str,
+        name: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        clean_email = _normalize_email(email)
+        pw_hash = hash_password(password)
+        clean_name = str(name or "").strip()[:120] or _infer_name_from_email(clean_email)
+        now = _utc_now_iso()
+        user_id = f"usr_{secrets.token_hex(12)}"
+
+        with self._connect() as conn:
+            existing = conn.execute(
+                "SELECT user_id FROM auth_users WHERE email = ?",
+                (clean_email,),
+            ).fetchone()
+            if existing is not None:
+                raise EmailAlreadyExistsError("Ya existe una cuenta registrada con ese correo electrónico.")
+            conn.execute(
+                """
+                INSERT INTO auth_users (user_id, email, name, password_hash, provider, google_sub, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (user_id, clean_email, clean_name, pw_hash, "email", "", now, now),
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM auth_users WHERE user_id = ?",
+                (user_id,),
+            ).fetchone()
+        return self._row_to_user(row)
+
+    def login_email(self, email: str, password: str) -> Dict[str, Any]:
+        clean_email = _normalize_email(email)
+        if not isinstance(password, str) or not password:
+            raise InvalidCredentialsError("Introduce tu contraseña.")
+
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM auth_users WHERE email = ?",
+                (clean_email,),
+            ).fetchone()
+
+        if row is None:
+            raise InvalidCredentialsError("Correo o contraseña incorrectos.")
+
+        stored_hash = str(row["password_hash"] or "")
+        if not stored_hash or not verify_password(password, stored_hash):
+            raise InvalidCredentialsError("Correo o contraseña incorrectos.")
+
+        return self._row_to_user(row)
+
+    @staticmethod
+    def _verify_google_id_token(id_token: str) -> Tuple[str, str, str]:
+        """Verify a Google ID token via Google's tokeninfo endpoint."""
+        url = f"{GOOGLE_TOKENINFO_URL}?{urlencode({'id_token': id_token})}"
+        req = urllib.request.Request(url, headers={"Accept": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                raw = resp.read().decode("utf-8")
+                info = json.loads(raw)
+        except urllib.error.HTTPError as exc:
+            raise InvalidCredentialsError("Token de Google inválido o expirado.") from exc
+        except Exception as exc:
+            raise InvalidCredentialsError("No se pudo verificar el token de Google.") from exc
+
+        if not isinstance(info, dict):
+            raise InvalidCredentialsError("Respuesta inválida al verificar Google.")
+
+        google_sub = str(info.get("sub") or "").strip()
+        email = str(info.get("email") or "").strip().lower()
+        email_verified = info.get("email_verified")
+        if email_verified in (False, "false", "False", 0, "0"):
+            raise InvalidCredentialsError("La cuenta de Google no tiene el correo verificado.")
+        if not google_sub or not email:
+            raise InvalidCredentialsError("Token de Google incompleto (falta sub o email).")
+
+        allowed_aud_raw = (
+            os.environ.get("BOLETARIA_GOOGLE_CLIENT_ID")
+            or os.environ.get("GOOGLE_CLIENT_ID")
+            or ""
+        ).strip()
+        if allowed_aud_raw:
+            allowed_auds = {a.strip() for a in allowed_aud_raw.split(",") if a.strip()}
+            token_aud = str(info.get("aud") or "").strip()
+            if token_aud not in allowed_auds:
+                raise InvalidCredentialsError("Audiencia (aud) del token de Google no autorizada.")
+
+        exp = info.get("exp")
+        if exp is not None:
+            try:
+                if int(time.time()) >= int(exp):
+                    raise InvalidCredentialsError("El token de Google ha expirado.")
+            except (TypeError, ValueError):
+                pass
+
+        verified_name = str(info.get("name") or "").strip()
+        return _normalize_email(email), google_sub, verified_name
+
+    def login_google(
+        self,
+        id_token: Optional[str] = None,
+        email: Optional[str] = None,
+        name: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        google_sub = ""
+        resolved_email = ""
+        resolved_name = str(name or "").strip()[:120]
+
+        clean_token = str(id_token or "").strip()
+        if clean_token:
+            v_email, v_sub, v_name = self._verify_google_id_token(clean_token)
+            resolved_email = v_email
+            google_sub = v_sub
+            if v_name and not resolved_name:
+                resolved_name = v_name[:120]
+        else:
+            env = os.environ.get("BOLETARIA_ENV", "development").strip().lower()
+            if env == "production":
+                raise InvalidCredentialsError(
+                    "Se requiere un id_token verificado de Google en producción."
+                )
+            resolved_email = _normalize_email(email)
+
+        if not resolved_name:
+            resolved_name = _infer_name_from_email(resolved_email)
+
+        now = _utc_now_iso()
+        with self._connect() as conn:
+            row = None
+            if google_sub:
+                row = conn.execute(
+                    "SELECT * FROM auth_users WHERE google_sub = ?",
+                    (google_sub,),
+                ).fetchone()
+            if row is None:
+                row = conn.execute(
+                    "SELECT * FROM auth_users WHERE email = ?",
+                    (resolved_email,),
+                ).fetchone()
+
+            if row is not None:
+                uid = str(row["user_id"])
+                new_sub = google_sub or str(row["google_sub"] or "")
+                new_name = str(row["name"] or "").strip() or resolved_name
+                conn.execute(
+                    """
+                    UPDATE auth_users
+                    SET google_sub = ?, name = ?, updated_at = ?
+                    WHERE user_id = ?
+                    """,
+                    (new_sub, new_name, now, uid),
+                )
+                conn.commit()
+                updated = conn.execute(
+                    "SELECT * FROM auth_users WHERE user_id = ?",
+                    (uid,),
+                ).fetchone()
+                return self._row_to_user(updated)
+
+            uid = f"usr_{secrets.token_hex(12)}"
+            conn.execute(
+                """
+                INSERT INTO auth_users (user_id, email, name, password_hash, provider, google_sub, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (uid, resolved_email, resolved_name, "", "google", google_sub, now, now),
+            )
+            conn.commit()
+            created = conn.execute(
+                "SELECT * FROM auth_users WHERE user_id = ?",
+                (uid,),
+            ).fetchone()
+            return self._row_to_user(created)
+
+    def get_user_by_id(self, user_id: str) -> Optional[Dict[str, Any]]:
+        uid = str(user_id or "").strip()
+        if not uid:
+            return None
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM auth_users WHERE user_id = ?",
+                (uid,),
+            ).fetchone()
+        return self._row_to_user(row) if row is not None else None
+
+    def get_user_by_email(self, email: str) -> Optional[Dict[str, Any]]:
+        try:
+            clean_email = _normalize_email(email)
+        except AuthError:
+            return None
+        with self._connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM auth_users WHERE email = ?",
+                (clean_email,),
+            ).fetchone()
+        return self._row_to_user(row) if row is not None else None
+
+    def delete_user(self, user_id: str) -> bool:
+        uid = str(user_id or "").strip()
+        if not uid:
+            return False
+        with self._connect() as conn:
+            conn.execute("DELETE FROM push_tokens WHERE user_id = ?", (uid,))
+            conn.execute("DELETE FROM calendar_watches WHERE user_id = ?", (uid,))
+            cur = conn.execute("DELETE FROM auth_users WHERE user_id = ?", (uid,))
+            conn.commit()
+            return cur.rowcount > 0
+
+    # ------------------------------------------------------------------ push tokens
+    def register_push_token(
+        self,
+        user_id: str,
+        token: str,
+        platform: str = "",
+        prefs: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        uid = str(user_id or "default").strip() or "default"
+        clean_token = str(token or "").strip()
+        if not clean_token:
+            raise AuthError("El campo 'token' de notificación es obligatorio.")
+        clean_platform = str(platform or "").strip().lower()[:32]
+        clean_prefs = dict(prefs) if isinstance(prefs, dict) else {}
+        prefs_json = json.dumps(clean_prefs, ensure_ascii=False)
+        now = _utc_now_iso()
+
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO push_tokens (user_id, token, platform, prefs_json, updated_at)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT(user_id, token) DO UPDATE SET
+                    platform = excluded.platform,
+                    prefs_json = excluded.prefs_json,
+                    updated_at = excluded.updated_at
+                """,
+                (uid, clean_token, clean_platform, prefs_json, now),
+            )
+            conn.commit()
+            row = conn.execute(
+                "SELECT * FROM push_tokens WHERE user_id = ? AND token = ?",
+                (uid, clean_token),
+            ).fetchone()
+        return self._row_to_push_token(row)
+
+    @staticmethod
+    def _row_to_push_token(row: sqlite3.Row) -> Dict[str, Any]:
+        try:
+            prefs = json.loads(row["prefs_json"] or "{}")
+            if not isinstance(prefs, dict):
+                prefs = {}
+        except ValueError:
+            prefs = {}
+        return {
+            "id": int(row["id"]),
+            "user_id": str(row["user_id"]),
+            "token": str(row["token"]),
+            "platform": str(row["platform"] or ""),
+            "prefs": prefs,
+            "updated_at": str(row["updated_at"]),
+        }
+
+    def list_push_tokens(self, user_id: str) -> List[Dict[str, Any]]:
+        uid = str(user_id or "default").strip() or "default"
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM push_tokens WHERE user_id = ? ORDER BY updated_at DESC, id DESC",
+                (uid,),
+            ).fetchall()
+        return [self._row_to_push_token(r) for r in rows]
+
+    # ------------------------------------------------------------------ calendar watches
+    @staticmethod
+    def _row_to_watch(row: sqlite3.Row) -> Dict[str, Any]:
+        wdate = str(row["watch_date"])
+        return {
+            "id": int(row["id"]),
+            "user_id": str(row["user_id"]),
+            "date": wdate,
+            "watch_date": wdate,
+            "zone_id": str(row["zone_id"]),
+            "species": str(row["species"]),
+            "label": str(row["label"] or ""),
+            "created_at": str(row["created_at"]),
+        }
+
+    def list_watches(self, user_id: str) -> List[Dict[str, Any]]:
+        uid = str(user_id or "default").strip() or "default"
+        with self._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM calendar_watches WHERE user_id = ? ORDER BY watch_date ASC, id ASC",
+                (uid,),
+            ).fetchall()
+        return [self._row_to_watch(r) for r in rows]
+
+    def add_watch(
+        self,
+        user_id: str,
+        watch_date: str,
+        zone_id: str,
+        species: str,
+        label: str = "",
+    ) -> Dict[str, Any]:
+        uid = str(user_id or "default").strip() or "default"
+        clean_date = str(watch_date or "").strip()[:10]
+        try:
+            date.fromisoformat(clean_date)
+        except ValueError as exc:
+            raise AuthError("Introduce una fecha válida (YYYY-MM-DD).") from exc
+
+        clean_zone = str(zone_id or "").strip()[:80]
+        clean_species = str(species or "").strip()[:40]
+        if not clean_zone:
+            raise AuthError("El campo 'zone_id' es obligatorio.")
+        if not clean_species:
+            raise AuthError("El campo 'species' es obligatorio.")
+        clean_label = str(label or "").strip()[:140]
+        now = _utc_now_iso()
+
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO calendar_watches (user_id, watch_date, zone_id, species, label, created_at)
+                VALUES (?, ?, ?, ?, ?, ?)
+                ON CONFLICT(user_id, watch_date, zone_id, species) DO UPDATE SET
+                    label = excluded.label
+                """,
+                (uid, clean_date, clean_zone, clean_species, clean_label, now),
+            )
+            conn.commit()
+            row = conn.execute(
+                """
+                SELECT * FROM calendar_watches
+                WHERE user_id = ? AND watch_date = ? AND zone_id = ? AND species = ?
+                """,
+                (uid, clean_date, clean_zone, clean_species),
+            ).fetchone()
+        return self._row_to_watch(row)
+
+    def remove_watch(
+        self,
+        user_id: str,
+        watch_date: str,
+        zone_id: Optional[str] = None,
+        species: Optional[str] = None,
+    ) -> bool:
+        uid = str(user_id or "default").strip() or "default"
+        clean_date = str(watch_date or "").strip()[:10]
+        if not clean_date:
+            return False
+
+        clauses = ["user_id = ?", "watch_date = ?"]
+        params: List[Any] = [uid, clean_date]
+        if zone_id:
+            clauses.append("zone_id = ?")
+            params.append(str(zone_id).strip())
+        if species:
+            clauses.append("species = ?")
+            params.append(str(species).strip())
+
+        sql = f"DELETE FROM calendar_watches WHERE {' AND '.join(clauses)}"
+        with self._connect() as conn:
+            cur = conn.execute(sql, tuple(params))
+            conn.commit()
+            return cur.rowcount > 0

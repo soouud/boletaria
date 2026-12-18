@@ -31,6 +31,7 @@ export interface Map3DCanvasHandle {
 
 interface Props {
   apiBaseUrl: string;
+  authToken?: string | null;
   species: SpeciesId;
   date: string;
   scenario: string;
@@ -122,6 +123,7 @@ function buildMapHtml(apiBaseUrl: string): string {
         selectedPin: null,
         is3D: true,
         pickMode: false,
+        authToken: null,
         rev: 1,
       };
       let mapLoaded = false;
@@ -552,11 +554,15 @@ function buildMapHtml(apiBaseUrl: string): string {
       }
 
       function loadFindings() {
-        fetch(API_BASE + "/api/findings")
+        const headers = {};
+        if (state.authToken) {
+          headers["Authorization"] = "Bearer " + state.authToken;
+        }
+        fetch(API_BASE + "/api/findings", { headers })
           .then((r) => r.json())
           .then((d) => {
             const src = map.getSource("user-findings");
-            if (src && d.geojson) src.setData(d.geojson);
+            if (src && d && d.geojson) src.setData(d.geojson);
           })
           .catch(() => {});
       }
@@ -913,6 +919,11 @@ function buildMapHtml(apiBaseUrl: string): string {
             .addTo(map);
         } else if (msg.type === "setSelectedMarker") {
           applySelectedMarker(msg.lon, msg.lat, msg.inBounds);
+        } else if (msg.type === "setAuthToken") {
+          const nextToken = msg.authToken || null;
+          const changed = nextToken !== state.authToken;
+          state.authToken = nextToken;
+          if (changed && mapLoaded) loadFindings();
         } else if (msg.type === "refreshFindings") {
           loadFindings();
         } else if (msg.type === "reloadOverlay") {
@@ -929,6 +940,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
   (
     {
       apiBaseUrl,
+      authToken,
       species,
       date,
       scenario,
@@ -955,6 +967,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
     const readyRef = useRef(false);
     const gestureSyncIs3DRef = useRef<boolean | null>(null);
     const latestRef = useRef({
+      authToken,
       species,
       date,
       scenario,
@@ -970,6 +983,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
       pickMode,
     });
     latestRef.current = {
+      authToken,
       species,
       date,
       scenario,
@@ -1025,6 +1039,11 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
 
     useEffect(() => {
       if (!readyRef.current) return;
+      send({ type: "setAuthToken", authToken: authToken || null });
+    }, [authToken]);
+
+    useEffect(() => {
+      if (!readyRef.current) return;
       send({ type: "setBasemap", basemap });
     }, [basemap]);
 
@@ -1074,6 +1093,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
             hourSolar: cur.hourSolar,
             pickMode: cur.pickMode,
           });
+          send({ type: "setAuthToken", authToken: cur.authToken || null });
           send({ type: "setBasemap", basemap: cur.basemap });
           send({ type: "setShowCotos", showCotos: cur.showCotos });
           send({ type: "setImprovingSectors", sectors: cur.improvingSectors });

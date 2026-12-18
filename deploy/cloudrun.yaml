@@ -1,0 +1,109 @@
+# Boletaria / Boletus Madrid — Google Cloud Run Service Manifest (Knative v1)
+# Region recomendada: europe-southwest1 (Madrid)
+#
+# Uso directo con gcloud (sustituyendo PROJECT_ID y TAG):
+#   sed "s/REPLACE_PROJECT_ID/${PROJECT_ID}/g; s/REPLACE_IMAGE_TAG/${TAG}/g" deploy/cloudrun.yaml \
+#     | gcloud run services replace - --region=europe-southwest1
+#
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: boletaria-api
+  labels:
+    app.kubernetes.io/name: boletaria-api
+    app.kubernetes.io/part-of: boletaria
+    cloud.googleapis.com/location: europe-southwest1
+  annotations:
+    run.googleapis.com/ingress: all
+    run.googleapis.com/description: "Boletaria 3D Geospatial & Microclimatic API + WebGIS"
+spec:
+  template:
+    metadata:
+      annotations:
+        # Cambiar minScale a "1" en producción si se desea evitar cualquier cold start
+        autoscaling.knative.dev/minScale: "0"
+        autoscaling.knative.dev/maxScale: "10"
+        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/startup-cpu-boost: "true"
+        run.googleapis.com/execution-environment: gen2
+    spec:
+      containerConcurrency: 40
+      timeoutSeconds: 120
+      # Sustituir por la Service Account con permisos roles/secretmanager.secretAccessor
+      serviceAccountName: boletaria-run-sa@REPLACE_PROJECT_ID.iam.gserviceaccount.com
+      containers:
+        - name: boletaria-api
+          image: europe-southwest1-docker.pkg.dev/REPLACE_PROJECT_ID/boletaria/boletaria-api:REPLACE_IMAGE_TAG
+          ports:
+            - name: http1
+              containerPort: 8080
+          resources:
+            limits:
+              cpu: "2"
+              memory: 2Gi
+          env:
+            - name: BOLETARIA_ENV
+              value: "production"
+            - name: BOLETARIA_LOG_LEVEL
+              value: "INFO"
+            - name: MPLCONFIGDIR
+              value: "/tmp/matplotlib"
+            # Storage backend para imágenes de Vision y permisos: local | gcs | supabase
+            - name: BOLETARIA_STORAGE_BACKEND
+              value: "supabase"
+            # Bloquea cambio de plan desde cliente en producción (solo admin/webhook)
+            - name: BOLETARIA_LOCK_PLAN_SWITCH
+              value: "true"
+            # URL del proyecto Supabase (ej. https://xxxxxxxxxxxx.supabase.co)
+            - name: SUPABASE_URL
+              value: "https://REPLACE_SUPABASE_REF.supabase.co"
+            # Universal Links / App Links (Apple Team ID de 10 chars y SHA-256 del keystore Android)
+            - name: BOLETARIA_APPLE_TEAM_ID
+              value: "REPLACE_APPLE_TEAM_ID"
+            - name: BOLETARIA_ANDROID_SHA256
+              value: "REPLACE_ANDROID_SHA256_FINGERPRINT"
+            # Secretos gestionados en Google Cloud Secret Manager
+            - name: BOLETARIA_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: boletaria-jwt-secret
+                  key: latest
+            - name: SUPABASE_JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-jwt-secret
+                  key: latest
+            - name: SUPABASE_SERVICE_ROLE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: supabase-service-role-key
+                  key: latest
+            - name: AEMET_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aemet-api-key
+                  key: latest
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: gemini-api-key
+                  key: latest
+          startupProbe:
+            httpGet:
+              path: /api/health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 12
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8080
+            initialDelaySeconds: 25
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+  traffic:
+    - percent: 100
+      latestRevision: true

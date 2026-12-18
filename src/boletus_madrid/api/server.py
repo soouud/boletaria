@@ -2,16 +2,28 @@
 
 import base64
 import calendar as _calendar
+import hmac
+import json
 import math
+import os
 from datetime import date, timedelta
 from pathlib import Path
+import threading
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from flask import Flask, Response, jsonify, request, send_from_directory
 
 from ..account import AccountStore
-from ..account.store import VALID_SPECIES, VALID_ZONES
+from ..account.store import MultiUserAccountManager, VALID_SPECIES, VALID_ZONES
+from ..auth import (
+    AuthError,
+    AuthStore,
+    EmailAlreadyExistsError,
+    InvalidCredentialsError,
+    InvalidTokenError,
+)
 from ..config import PROJECT_ROOT
+from ..storage import MediaStorage
 from ..dev import (
     DevPlatformStore,
     build_active_learning,
@@ -53,6 +65,9 @@ def create_app(
     account_path: Optional[Path] = None,
     dev_store: Optional[DevPlatformStore] = None,
     recolector_service: Optional[RecolectorService] = None,
+    auth_store: Optional[AuthStore] = None,
+    account_manager: Optional[MultiUserAccountManager] = None,
+    media_storage: Optional[MediaStorage] = None,
 ) -> Flask:
     web_dir = PROJECT_ROOT / "web"
     app = Flask(__name__, static_folder=str(web_dir), static_url_path="/static")
@@ -70,14 +85,133 @@ def create_app(
         except Exception:
             eng = BoletusEngine(findings_store=store)
     acc_store = account_store or AccountStore(account_path=account_path)
+    acc_manager = account_manager or MultiUserAccountManager(default_store=acc_store)
+    auth = auth_store or AuthStore(db_path=acc_store.account_path.parent / "auth.db")
+    media_store = media_storage or MediaStorage(local_root=acc_store.account_path.parent / "media")
     d_store = dev_store or DevPlatformStore()
     rec_svc = recolector_service or RecolectorService(engine=eng, account_store=acc_store)
+    user_rec_lock = threading.Lock()
+    user_rec_svcs: Dict[str, RecolectorService] = {}
+
+    app.extensions["auth_store"] = auth
+    app.extensions["account_manager"] = acc_manager
+    app.extensions["media_storage"] = media_store
+
+    def _env_flag(name: str, default: bool = False) -> bool:
+        raw = os.environ.get(name)
+        if raw is None:
+            return default
+        low = raw.strip().lower()
+        if low in ("1", "true", "yes", "on"):
+            return True
+        if low in ("0", "false", "no", "off"):
+            return False
+        return default
+
+    def _is_admin_or_webhook() -> bool:
+        admin_secret = os.environ.get("BOLETARIA_ADMIN_KEY", "").strip()
+        webhook_secret = os.environ.get("BOLETARIA_WEBHOOK_SECRET", "").strip()
+        hdr_admin = request.headers.get("X-Boletaria-Admin-Key", "").strip()
+        hdr_webhook = request.headers.get("X-Boletaria-Webhook-Secret", "").strip()
+        if admin_secret and hdr_admin and hmac.compare_digest(admin_secret, hdr_admin):
+            return True
+        if webhook_secret and hdr_webhook and hmac.compare_digest(webhook_secret, hdr_webhook):
+            return True
+        return False
+
+    def _extract_bearer_token() -> Optional[str]:
+        raw = request.headers.get("Authorization", "").strip()
+        if not raw:
+            return None
+        parts = raw.split(None, 1)
+        if len(parts) == 2 and parts[0].lower() == "bearer":
+            return parts[1].strip()
+        if raw.lower() == "bearer":
+            return ""
+        return None
+
+    def _resolve_auth_context(
+        *,
+        require_auth: bool = False,
+        allow_default_when_global_required: bool = False,
+    ) -> Tuple[Optional[str], Optional[Dict[str, Any]], Optional[Tuple[Any, int]]]:
+        token = _extract_bearer_token()
+        if token is not None:
+            if not token:
+                return None, None, (jsonify({"error": "Token Bearer inválido."}), 401)
+            try:
+                claims = auth.verify_token(token)
+            except InvalidTokenError as exc:
+                return None, None, (jsonify({"error": str(exc)}), 401)
+            uid = str(claims["user_id"])
+            if claims.get("_verified_by") == "boletaria" and auth.get_user_by_id(uid) is None:
+                return None, None, (jsonify({"error": "Sesión inválida o cuenta eliminada."}), 401)
+            return uid, claims, None
+
+        must_auth = require_auth or (
+            not allow_default_when_global_required and _env_flag("BOLETARIA_REQUIRE_AUTH", False)
+        )
+        if must_auth:
+            return None, None, (jsonify({"error": "Se requiere iniciar sesión (Bearer JWT)."}), 401)
+        return "default", None, None
+
+    def _current_user_id(*, require_auth: bool = False) -> Tuple[Optional[str], Optional[Tuple[Any, int]]]:
+        uid, _, err = _resolve_auth_context(require_auth=require_auth)
+        return uid, err
+
+    def _user_account_store(uid: str) -> AccountStore:
+        return acc_manager.get_store(uid)
+
+    def _user_recolector_service(uid: str) -> RecolectorService:
+        if not uid or uid == "default":
+            return rec_svc
+        safe_uid = acc_manager.safe_user_id(uid)
+        with user_rec_lock:
+            existing = user_rec_svcs.get(safe_uid)
+            if existing is not None:
+                return existing
+            u_store = acc_manager.get_store(uid)
+            u_usage = acc_manager.user_assets_dir(uid) / "recolector_usage.json"
+            svc = RecolectorService(
+                engine=eng,
+                account_store=u_store,
+                usage_path=u_usage,
+                checkpoint_path=getattr(rec_svc, "checkpoint_path", None),
+            )
+            user_rec_svcs[safe_uid] = svc
+            return svc
+
+    def _sync_account_for_auth_user(
+        auth_user: Dict[str, Any],
+        *,
+        is_register: bool = False,
+        avatar_id: Optional[str] = None,
+        favorite_zone: Optional[str] = None,
+        favorite_species: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        uid = auth_user["user_id"]
+        u_store = acc_manager.get_store(uid)
+        if is_register:
+            u_store.register(
+                name=auth_user.get("name") or auth_user["email"].split("@", 1)[0],
+                email=auth_user["email"],
+                avatar_id=avatar_id,
+                favorite_zone=favorite_zone,
+                favorite_species=favorite_species,
+            )
+        else:
+            u_store.login(
+                email=auth_user["email"],
+                name=auth_user.get("name") or None,
+                avatar_id=avatar_id,
+            )
+        return u_store.build_payload(store.list_findings(user_id=uid))
 
     @app.after_request
     def _add_cors_headers(resp: Response) -> Response:
         resp.headers.setdefault("Access-Control-Allow-Origin", "*")
         resp.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization")
-        resp.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
+        resp.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
         return resp
 
     @app.before_request
@@ -86,7 +220,7 @@ def create_app(
             resp = app.make_default_options_response()
             resp.headers["Access-Control-Allow-Origin"] = "*"
             resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
-            resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, DELETE, OPTIONS"
+            resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
             return resp
         return None
 
@@ -187,12 +321,259 @@ def create_app(
         resp.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
         return resp
 
-    def _resolve_custom_zone_param(req_zone_id: Optional[str]) -> Tuple[Optional[str], Optional[Dict[str, Any]], Optional[Tuple[float, float, float]]]:
+    # ------------------------------------------------------------ Universal Links / App Links
+    @app.route("/.well-known/apple-app-site-association", methods=["GET"])
+    def apple_app_site_association():
+        team_id = (
+            os.environ.get("BOLETARIA_APPLE_TEAM_ID")
+            or os.environ.get("APPLE_TEAM_ID")
+            or os.environ.get("TEAM_ID")
+            or "TEAMID0000"
+        ).strip()
+        bundle_id = "es.boletaria.app"
+        app_id = f"{team_id}.{bundle_id}"
+        payload = {
+            "applinks": {
+                "apps": [],
+                "details": [
+                    {
+                        "appID": app_id,
+                        "appIDs": [app_id],
+                        "paths": ["/studio*", "/mapa*"],
+                        "components": [
+                            {"/": "/studio*"},
+                            {"/": "/mapa*"},
+                        ],
+                    }
+                ],
+            }
+        }
+        return Response(
+            json.dumps(payload, ensure_ascii=False),
+            mimetype="application/json",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
+
+    @app.route("/.well-known/assetlinks.json", methods=["GET"])
+    def android_assetlinks():
+        raw_sha = os.environ.get("BOLETARIA_ANDROID_SHA256", "").strip()
+        fingerprints = [fp.strip() for fp in raw_sha.split(",") if fp.strip()] if raw_sha else []
+        payload = [
+            {
+                "relation": ["delegate_permission/common.handle_all_urls"],
+                "target": {
+                    "namespace": "android_app",
+                    "package_name": "es.boletaria.app",
+                    "sha256_cert_fingerprints": fingerprints,
+                },
+            }
+        ]
+        return Response(
+            json.dumps(payload, ensure_ascii=False),
+            mimetype="application/json",
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
+
+    # ------------------------------------------------------------ Multi-user Auth (JWT)
+    @app.route("/api/auth/register", methods=["POST"])
+    def auth_register():
+        payload = request.get_json(silent=True) or {}
+        try:
+            user = auth.register_email(
+                email=payload.get("email", ""),
+                password=payload.get("password", ""),
+                name=payload.get("name"),
+            )
+            account_payload = _sync_account_for_auth_user(
+                user,
+                is_register=True,
+                avatar_id=payload.get("avatar_id"),
+                favorite_zone=payload.get("favorite_zone"),
+                favorite_species=payload.get("favorite_species"),
+            )
+        except EmailAlreadyExistsError as exc:
+            return jsonify({"error": str(exc)}), 409
+        except (AuthError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        token = auth.issue_token(user)
+        return jsonify({
+            "access_token": token,
+            "token_type": "bearer",
+            "user_id": user["user_id"],
+            "user": user,
+            "account": account_payload,
+        }), 201
+
+    @app.route("/api/auth/login", methods=["POST"])
+    def auth_login():
+        payload = request.get_json(silent=True) or {}
+        try:
+            user = auth.login_email(
+                email=payload.get("email", ""),
+                password=payload.get("password", ""),
+            )
+            account_payload = _sync_account_for_auth_user(user, is_register=False)
+        except InvalidCredentialsError as exc:
+            return jsonify({"error": str(exc)}), 401
+        except (AuthError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        token = auth.issue_token(user)
+        return jsonify({
+            "access_token": token,
+            "token_type": "bearer",
+            "user_id": user["user_id"],
+            "user": user,
+            "account": account_payload,
+        }), 200
+
+    @app.route("/api/auth/google", methods=["POST"])
+    def auth_google():
+        payload = request.get_json(silent=True) or {}
+        id_token = payload.get("id_token") or payload.get("idToken")
+        try:
+            user = auth.login_google(
+                id_token=id_token,
+                email=payload.get("email"),
+                name=payload.get("name"),
+            )
+            account_payload = _sync_account_for_auth_user(user, is_register=False)
+        except InvalidCredentialsError as exc:
+            return jsonify({"error": str(exc)}), 401
+        except (AuthError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        token = auth.issue_token(user)
+        return jsonify({
+            "access_token": token,
+            "token_type": "bearer",
+            "user_id": user["user_id"],
+            "user": user,
+            "account": account_payload,
+        }), 200
+
+    @app.route("/api/auth/me", methods=["GET"])
+    def auth_me():
+        uid, claims, err = _resolve_auth_context(require_auth=True)
+        if err is not None:
+            return err
+        assert uid is not None
+        user_rec = auth.get_user_by_id(uid)
+        if user_rec is None:
+            if claims and claims.get("_verified_by") == "supabase":
+                user_rec = {
+                    "user_id": uid,
+                    "email": str(claims.get("email") or ""),
+                    "name": str(
+                        (claims.get("user_metadata") or {}).get("name")
+                        if isinstance(claims.get("user_metadata"), dict)
+                        else claims.get("name") or ""
+                    ),
+                    "provider": "supabase",
+                }
+            else:
+                return jsonify({"error": "Usuario no encontrado."}), 401
+        u_store = _user_account_store(uid)
+        account_payload = u_store.build_payload(store.list_findings(user_id=uid))
+        return jsonify({
+            "user_id": uid,
+            "email": user_rec.get("email", ""),
+            "name": user_rec.get("name", ""),
+            "provider": user_rec.get("provider", "email"),
+            "account": account_payload,
+        }), 200
+
+    @app.route("/api/auth/account", methods=["DELETE"])
+    def auth_delete_account():
+        uid, claims, err = _resolve_auth_context(require_auth=True)
+        if err is not None:
+            return err
+        assert uid is not None
+        if uid == "default":
+            return jsonify({"error": "No se puede eliminar la cuenta local por defecto."}), 400
+        auth.delete_user(uid)
+        store.delete_user_findings(uid)
+        acc_manager.delete_user(uid)
+        safe_uid = acc_manager.safe_user_id(uid)
+        with user_rec_lock:
+            removed_svc = user_rec_svcs.pop(safe_uid, None)
+        if removed_svc is not None:
+            try:
+                removed_svc._shutdown_vision_worker()
+            except Exception:
+                pass
+        eng.invalidate_cache()
+        return jsonify({"deleted": True, "user_id": uid}), 200
+
+    # ------------------------------------------------------------ Push Tokens & Calendar Watches
+    @app.route("/api/notifications/register", methods=["POST"])
+    def notifications_register():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        payload = request.get_json(silent=True) or {}
+        try:
+            saved = auth.register_push_token(
+                user_id=uid,
+                token=payload.get("token", ""),
+                platform=payload.get("platform", ""),
+                prefs=payload.get("prefs") if isinstance(payload.get("prefs"), dict) else None,
+            )
+        except (AuthError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({"registered": True, "push_token": saved}), 200
+
+    @app.route("/api/notifications/watches", methods=["GET"])
+    def notifications_list_watches():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        return jsonify({"watches": auth.list_watches(uid)}), 200
+
+    @app.route("/api/notifications/watches", methods=["POST"])
+    def notifications_add_watch():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        payload = request.get_json(silent=True) or {}
+        watch_date = payload.get("date") or payload.get("watch_date") or ""
+        zone_id = payload.get("zone_id") or payload.get("zone") or ""
+        species = payload.get("species") or ""
+        label = payload.get("label") or ""
+        try:
+            watch = auth.add_watch(
+                user_id=uid,
+                watch_date=str(watch_date),
+                zone_id=str(zone_id),
+                species=str(species),
+                label=str(label),
+            )
+        except (AuthError, ValueError) as exc:
+            return jsonify({"error": str(exc)}), 400
+        return jsonify({"watch": watch, "watches": auth.list_watches(uid)}), 201
+
+    @app.route("/api/notifications/watches/<watch_date>", methods=["DELETE"])
+    def notifications_delete_watch(watch_date: str):
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        zone_id = request.args.get("zone_id") or request.args.get("zone") or None
+        species = request.args.get("species") or None
+        auth.remove_watch(user_id=uid, watch_date=watch_date, zone_id=zone_id, species=species)
+        return jsonify({"deleted": True, "watches": auth.list_watches(uid)}), 200
+
+    def _resolve_custom_zone_param(
+        req_zone_id: Optional[str],
+        user_acc: Optional[AccountStore] = None,
+    ) -> Tuple[Optional[str], Optional[Dict[str, Any]], Optional[Tuple[float, float, float]]]:
         """If `req_zone_id` is a saved custom favorite zone (`cz-...`), return (base_zone_id, custom_zone, circle)."""
         zid = str(req_zone_id or "").strip() or None
         if not zid:
             return None, None, None
-        cz = acc_store.get_custom_zone(zid)
+        target_acc = user_acc or acc_store
+        cz = target_acc.get_custom_zone(zid)
         if cz:
             base_id = str(cz.get("base_zone_id") or VALID_ZONES[0])
             circle = (float(cz["center_lon"]), float(cz["center_lat"]), float(cz["radius_km"]))
@@ -201,59 +582,92 @@ def create_app(
 
     @app.route("/api/account", methods=["GET"])
     def get_account():
-        return jsonify(acc_store.build_payload(store.list_findings()))
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
 
     @app.route("/api/account/login", methods=["POST"])
     def account_login():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
         try:
-            acc_store.login(
+            u_acc.login(
                 email=payload.get("email", ""),
                 name=payload.get("name"),
                 avatar_id=payload.get("avatar_id"),
             )
-            return jsonify(acc_store.build_payload(store.list_findings()))
+            return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
     @app.route("/api/account/register", methods=["POST"])
     def account_register():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
         try:
-            acc_store.register(
+            u_acc.register(
                 name=payload.get("name", ""),
                 email=payload.get("email", ""),
                 avatar_id=payload.get("avatar_id"),
                 favorite_zone=payload.get("favorite_zone"),
                 favorite_species=payload.get("favorite_species"),
             )
-            return jsonify(acc_store.build_payload(store.list_findings())), 201
+            return jsonify(u_acc.build_payload(store.list_findings(user_id=uid))), 201
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
     @app.route("/api/account/profile", methods=["POST"])
     def account_profile():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
+        req_plan = payload.get("plan")
+        if _env_flag("BOLETARIA_LOCK_PLAN_SWITCH", False) and not _is_admin_or_webhook():
+            req_plan = None
         try:
-            acc_store.update_profile(
+            u_acc.update_profile(
                 name=payload.get("name"),
                 email=payload.get("email"),
                 avatar_id=payload.get("avatar_id"),
                 favorite_zone=payload.get("favorite_zone"),
                 favorite_species=payload.get("favorite_species"),
                 recolector_waitlist=payload.get("recolector_waitlist"),
-                plan=payload.get("plan"),
+                plan=req_plan,
             )
-            return jsonify(acc_store.build_payload(store.list_findings()))
+            return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
     @app.route("/api/account/custom-zones", methods=["GET"])
     def account_list_custom_zones():
-        return jsonify({"custom_zones": acc_store.list_custom_zones()})
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        return jsonify({"custom_zones": u_acc.list_custom_zones()})
 
     @app.route("/api/account/custom-zones", methods=["POST"])
     def account_add_custom_zone():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
         try:
             c_lon = float(payload.get("center_lon"))
@@ -272,7 +686,7 @@ def create_app(
             else:
                 base_zone_id = VALID_ZONES[0]
         try:
-            created = acc_store.add_custom_zone(
+            created = u_acc.add_custom_zone(
                 name=payload.get("name", ""),
                 center_lon=c_lon,
                 center_lat=c_lat,
@@ -284,16 +698,26 @@ def create_app(
             )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
-        return jsonify({**acc_store.build_payload(store.list_findings()), "custom_zone": created}), 201
+        return jsonify({**u_acc.build_payload(store.list_findings(user_id=uid)), "custom_zone": created}), 201
 
     @app.route("/api/account/custom-zones/<zone_id>", methods=["DELETE"])
     def account_delete_custom_zone(zone_id: str):
-        if not acc_store.delete_custom_zone(zone_id):
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        if not u_acc.delete_custom_zone(zone_id):
             return jsonify({"error": "Zona favorita no encontrada."}), 404
-        return jsonify(acc_store.build_payload(store.list_findings()))
+        return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
 
     @app.route("/api/account/permits", methods=["POST"])
     def account_add_permit():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         doc_bytes: Optional[bytes] = None
         doc_filename = ""
         doc_mime = ""
@@ -307,7 +731,7 @@ def create_app(
         else:
             payload = request.get_json(silent=True) or {}
         try:
-            created = acc_store.add_permit(
+            created = u_acc.add_permit(
                 coto_name=payload.get("coto_name", ""),
                 municipality=payload.get("municipality", ""),
                 holder_name=payload.get("holder_name", ""),
@@ -322,15 +746,20 @@ def create_app(
             )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
-        return jsonify({**acc_store.build_payload(store.list_findings()), "permit": created}), 201
+        return jsonify({**u_acc.build_payload(store.list_findings(user_id=uid)), "permit": created}), 201
 
     @app.route("/api/account/permits/<permit_id>/document", methods=["POST"])
     def account_upload_permit_document(permit_id: str):
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         up = request.files.get("document") or request.files.get("file") or next(iter(request.files.values()), None)
         if up is None:
             return jsonify({"error": "Adjunta un archivo PDF o imagen."}), 400
         try:
-            updated = acc_store.attach_permit_document(
+            updated = u_acc.attach_permit_document(
                 permit_id=permit_id,
                 document_bytes=up.read(),
                 document_filename=up.filename or "",
@@ -340,11 +769,16 @@ def create_app(
             return jsonify({"error": str(exc)}), 400
         if updated is None:
             return jsonify({"error": "Permiso no encontrado."}), 404
-        return jsonify({**acc_store.build_payload(store.list_findings()), "permit": updated})
+        return jsonify({**u_acc.build_payload(store.list_findings(user_id=uid)), "permit": updated})
 
     @app.route("/api/account/permits/<permit_id>/document", methods=["GET"])
     def account_get_permit_document(permit_id: str):
-        found = acc_store.get_permit_document(permit_id)
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        found = u_acc.get_permit_document(permit_id)
         if found is None:
             return jsonify({"error": "Documento no encontrado."}), 404
         meta, doc_bytes = found
@@ -362,17 +796,32 @@ def create_app(
 
     @app.route("/api/account/permits/<permit_id>", methods=["DELETE"])
     def account_delete_permit(permit_id: str):
-        if not acc_store.delete_permit(permit_id):
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        if not u_acc.delete_permit(permit_id):
             return jsonify({"error": "Permiso no encontrado."}), 404
-        return jsonify(acc_store.build_payload(store.list_findings()))
+        return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
 
     @app.route("/api/account/reports", methods=["GET"])
     def account_reports():
-        return jsonify({"reports": acc_store.build_payload(store.list_findings())["reports"]})
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        return jsonify({"reports": u_acc.build_payload(store.list_findings(user_id=uid))["reports"]})
 
     @app.route("/api/account/reports/<report_id>/pdf", methods=["GET"])
     def account_report_pdf(report_id: str):
-        found = acc_store.get_report_pdf(report_id)
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        found = u_acc.get_report_pdf(report_id)
         if found is None:
             return jsonify({"error": "Informe no encontrado."}), 404
         meta, pdf_bytes = found
@@ -388,17 +837,32 @@ def create_app(
 
     @app.route("/api/account/reports/<report_id>", methods=["DELETE"])
     def account_delete_report(report_id: str):
-        if not acc_store.delete_report(report_id):
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        if not u_acc.delete_report(report_id):
             return jsonify({"error": "Informe no encontrado."}), 404
-        return jsonify(acc_store.build_payload(store.list_findings()))
+        return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
 
     @app.route("/api/account/images", methods=["GET"])
     def account_images():
-        return jsonify({"vision_images": acc_store.build_payload(store.list_findings())["vision_images"]})
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        return jsonify({"vision_images": u_acc.build_payload(store.list_findings(user_id=uid))["vision_images"]})
 
     @app.route("/api/account/images/<image_id>/file", methods=["GET"])
     def account_image_file(image_id: str):
-        found = acc_store.get_vision_image_file(image_id)
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        found = u_acc.get_vision_image_file(image_id)
         if found is None:
             return jsonify({"error": "Imagen no encontrada."}), 404
         meta, img_bytes = found
@@ -411,12 +875,22 @@ def create_app(
 
     @app.route("/api/account/images/<image_id>", methods=["DELETE"])
     def account_delete_image(image_id: str):
-        if not acc_store.delete_vision_image(image_id):
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        if not u_acc.delete_vision_image(image_id):
             return jsonify({"error": "Imagen no encontrada."}), 404
-        return jsonify(acc_store.build_payload(store.list_findings()))
+        return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
 
     @app.route("/api/account/harvests", methods=["POST"])
     def account_add_harvest():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
         h_date = str(payload.get("date") or date.today().isoformat())[:10]
         h_species = str(payload.get("species") or "edulis").strip()
@@ -438,7 +912,7 @@ def create_app(
                 return jsonify({"error": "Coordenadas de ubicación inválidas."}), 400
 
         try:
-            created = acc_store.add_harvest(
+            created = u_acc.add_harvest(
                 harvest_date=h_date,
                 species=h_species,
                 kg=payload.get("kg", 0),
@@ -461,24 +935,35 @@ def create_app(
                 found=True,
                 notes=created.get("notes", ""),
                 kg=created["kg"],
+                user_id=uid,
             )
             eng.invalidate_cache()
             created["finding_id"] = finding_rec["id"]
 
-        return jsonify({**acc_store.build_payload(store.list_findings()), "harvest": created}), 201
+        return jsonify({**u_acc.build_payload(store.list_findings(user_id=uid)), "harvest": created}), 201
 
     @app.route("/api/account/harvests/<harvest_id>", methods=["DELETE"])
     def account_delete_harvest(harvest_id: str):
-        if not acc_store.delete_harvest(harvest_id):
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        if not u_acc.delete_harvest(harvest_id):
             return jsonify({"error": "Registro de colecta no encontrado."}), 404
-        return jsonify(acc_store.build_payload(store.list_findings()))
+        return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
 
     @app.route("/api/account/calendar", methods=["GET"])
     def account_calendar():
-        user = acc_store.get_user()
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        user = u_acc.get_user()
         today = date.today()
         req_zone = request.args.get("zone") or user.get("favorite_zone") or VALID_ZONES[0]
-        base_zone, custom_zone, custom_circle = _resolve_custom_zone_param(req_zone)
+        base_zone, custom_zone, custom_circle = _resolve_custom_zone_param(req_zone, user_acc=u_acc)
         zone = base_zone or req_zone
         species = request.args.get("species") or user.get("favorite_species") or VALID_SPECIES[0]
         live = request.args.get("live", "false").lower() == "true"
@@ -562,7 +1047,7 @@ def create_app(
                 harvests_by_date.setdefault(h_date, []).append(h)
 
         pos_findings_by_date: Dict[str, List[Dict[str, Any]]] = {}
-        for f_item in store.list_findings():
+        for f_item in store.list_findings(user_id=uid):
             if f_item.get("found"):
                 f_date = str(f_item.get("date") or "")[:10]
                 if f_date:
@@ -684,8 +1169,13 @@ def create_app(
 
     @app.route("/api/account/logout", methods=["POST"])
     def account_logout():
-        acc_store.logout()
-        return jsonify(acc_store.build_payload(store.list_findings()))
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
+        u_acc.logout()
+        return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
 
     @app.route("/api/health", methods=["GET"])
     def health():
@@ -723,14 +1213,23 @@ def create_app(
 
     @app.route("/api/findings", methods=["GET"])
     def get_findings():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
         species = request.args.get("species") or None
         return jsonify({
-            "items": store.list_findings(species=species),
-            "geojson": store.to_geojson(species=species),
+            "items": store.list_findings(species=species, user_id=uid),
+            "geojson": store.to_geojson(species=species, user_id=uid),
         })
 
     @app.route("/api/findings", methods=["POST"])
     def create_finding():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
         try:
             lon = float(payload["lon"])
@@ -764,6 +1263,7 @@ def create_app(
             found=found,
             notes=notes,
             kg=kg_val if found else None,
+            user_id=uid,
         )
         eng.invalidate_cache()
 
@@ -779,9 +1279,9 @@ def create_app(
                     except Exception:
                         zone_val = None
                 if not zone_val:
-                    zone_val = acc_store.get_user().get("favorite_zone") or VALID_ZONES[0]
+                    zone_val = u_acc.get_user().get("favorite_zone") or VALID_ZONES[0]
             try:
-                harv = acc_store.add_harvest(
+                harv = u_acc.add_harvest(
                     harvest_date=target_date,
                     species=species,
                     kg=kg_val,
@@ -799,11 +1299,15 @@ def create_app(
 
     @app.route("/api/findings/<int:finding_id>", methods=["PATCH", "PUT"])
     def update_finding(finding_id: int):
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
         payload = request.get_json(silent=True) or {}
         species = str(payload.get("species", "")).strip()
         if species not in eng.profiles:
             return jsonify({"error": f"Unknown species '{species}'."}), 400
-        updated = store.update_finding(finding_id, species=species)
+        updated = store.update_finding(finding_id, species=species, user_id=uid)
         if not updated:
             return jsonify({"error": "Finding not found."}), 404
         eng.invalidate_cache()
@@ -811,7 +1315,11 @@ def create_app(
 
     @app.route("/api/findings/<int:finding_id>", methods=["DELETE"])
     def remove_finding(finding_id: int):
-        deleted = store.delete_finding(finding_id)
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        deleted = store.delete_finding(finding_id, user_id=uid)
         if not deleted:
             return jsonify({"error": "Finding not found."}), 404
         eng.invalidate_cache()
@@ -819,13 +1327,18 @@ def create_app(
 
     @app.route("/api/improving_sectors", methods=["GET"])
     def improving_sectors():
+        uid, _, err = _resolve_auth_context(allow_default_when_global_required=True)
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         species = request.args.get("species", "edulis")
         base_date = request.args.get("date") or date.today().isoformat()
         days = int(request.args.get("days", "10"))
         scenario = request.args.get("scenario", "autumn_bloom")
         live = request.args.get("live", "false").lower() == "true"
         raw_zone_id = request.args.get("zone") or None
-        zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id)
+        zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id, user_acc=u_acc)
         top_n = max(1, min(int(request.args.get("top_n", "5")), 10))
         try:
             if isinstance(eng, MultiZoneEngine):
@@ -858,12 +1371,17 @@ def create_app(
 
     @app.route("/api/forecast", methods=["GET"])
     def forecast():
+        uid, _, err = _resolve_auth_context(allow_default_when_global_required=True)
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         species = request.args.get("species", "edulis")
         base_date = request.args.get("date") or date.today().isoformat()
         days = int(request.args.get("days", "10"))
         scenario = request.args.get("scenario", "autumn_bloom")
         raw_zone_id = request.args.get("zone", None)
-        zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id)
+        zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id, user_acc=u_acc)
         live = request.args.get("live", "false").lower() == "true"
         lon = request.args.get("lon")
         lat = request.args.get("lat")
@@ -918,12 +1436,17 @@ def create_app(
 
     @app.route("/api/summary", methods=["GET"])
     def summary():
+        uid, _, err = _resolve_auth_context(allow_default_when_global_required=True)
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         species = request.args.get("species", "edulis")
         target_date = request.args.get("date") or date.today().isoformat()
         base_date = request.args.get("base_date") or None
         scenario = request.args.get("scenario", "autumn_bloom")
         raw_zone_id = request.args.get("zone", None)
-        zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id)
+        zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id, user_acc=u_acc)
         live = request.args.get("live", "false").lower() == "true"
         try:
             if isinstance(eng, MultiZoneEngine):
@@ -956,6 +1479,11 @@ def create_app(
 
     @app.route("/api/inspect", methods=["GET"])
     def inspect_point():
+        uid, _, err = _resolve_auth_context(allow_default_when_global_required=True)
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         try:
             lon = float(request.args["lon"])
             lat = float(request.args["lat"])
@@ -969,7 +1497,7 @@ def create_app(
         hour_solar = float(request.args.get("hour", "13.0"))
         live = request.args.get("live", "false").lower() == "true"
         raw_zone = request.args.get("zone") or None
-        zone, _, _ = _resolve_custom_zone_param(raw_zone)
+        zone, _, _ = _resolve_custom_zone_param(raw_zone, user_acc=u_acc)
 
         try:
             inspect_kw: Dict[str, Any] = {}
@@ -1025,6 +1553,11 @@ def create_app(
 
     @app.route("/api/audit-report", methods=["POST"])
     def audit_report():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
         raw_points = payload.get("points")
         if not isinstance(raw_points, list) or len(raw_points) == 0:
@@ -1089,7 +1622,7 @@ def create_app(
                 return jsonify(audit_data)
 
             pdf_bytes = generate_audit_report_pdf(audit_data)
-            saved = acc_store.save_report(audit_data, pdf_bytes)
+            saved = u_acc.save_report(audit_data, pdf_bytes)
             return Response(
                 pdf_bytes,
                 mimetype="application/pdf",
@@ -1268,16 +1801,31 @@ def create_app(
 
     @app.route("/api/recolector/status", methods=["GET"])
     def recolector_status():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_rec = _user_recolector_service(uid)
         plan_override = request.args.get("plan") or None
-        return jsonify(rec_svc.get_status(plan_override=plan_override))
+        if _env_flag("BOLETARIA_LOCK_PLAN_SWITCH", False) and not _is_admin_or_webhook():
+            plan_override = None
+        return jsonify(u_rec.get_status(plan_override=plan_override))
 
     @app.route("/api/recolector/daily-brief", methods=["POST"])
     def recolector_daily_brief():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_rec = _user_recolector_service(uid)
         payload = request.get_json(silent=True) or {}
+        plan_override = payload.get("plan") or None
+        if _env_flag("BOLETARIA_LOCK_PLAN_SWITCH", False) and not _is_admin_or_webhook():
+            plan_override = None
         try:
             lon_f = _parse_opt_float(payload.get("lon"))
             lat_f = _parse_opt_float(payload.get("lat"))
-            result = rec_svc.generate_daily_brief(
+            result = u_rec.generate_daily_brief(
                 zone_id=payload.get("zone") or payload.get("zone_id") or None,
                 date_iso=payload.get("date") or payload.get("date_iso") or None,
                 species=payload.get("species") or None,
@@ -1285,7 +1833,7 @@ def create_app(
                 use_live_weather=bool(payload.get("live", False)),
                 lon=lon_f,
                 lat=lat_f,
-                plan_override=payload.get("plan") or None,
+                plan_override=plan_override,
             )
             return jsonify(result)
         except QuotaExceededError as exc:
@@ -1295,11 +1843,19 @@ def create_app(
 
     @app.route("/api/recolector/chat", methods=["POST"])
     def recolector_chat():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_rec = _user_recolector_service(uid)
         payload = request.get_json(silent=True) or {}
+        plan_override = payload.get("plan") or None
+        if _env_flag("BOLETARIA_LOCK_PLAN_SWITCH", False) and not _is_admin_or_webhook():
+            plan_override = None
         try:
             lon_f = _parse_opt_float(payload.get("lon"))
             lat_f = _parse_opt_float(payload.get("lat"))
-            result = rec_svc.chat(
+            result = u_rec.chat(
                 message=str(payload.get("message") or ""),
                 preset_id=payload.get("preset") or payload.get("preset_id") or None,
                 zone_id=payload.get("zone") or payload.get("zone_id") or None,
@@ -1309,7 +1865,7 @@ def create_app(
                 use_live_weather=bool(payload.get("live", False)),
                 lon=lon_f,
                 lat=lat_f,
-                plan_override=payload.get("plan") or None,
+                plan_override=plan_override,
             )
             return jsonify(result)
         except QuotaExceededError as exc:
@@ -1319,6 +1875,11 @@ def create_app(
 
     @app.route("/api/recolector/vision", methods=["POST"])
     def recolector_vision():
+        uid, err = _current_user_id()
+        if err is not None:
+            return err
+        assert uid is not None
+        u_rec = _user_recolector_service(uid)
         image_bytes: bytes = b""
         filename = "campo.jpg"
         zone_id = None
@@ -1351,8 +1912,11 @@ def create_app(
             date_iso = payload.get("date") or payload.get("date_iso") or None
             plan_override = payload.get("plan") or None
 
+        if _env_flag("BOLETARIA_LOCK_PLAN_SWITCH", False) and not _is_admin_or_webhook():
+            plan_override = None
+
         try:
-            result = rec_svc.analyze_photo(
+            result = u_rec.analyze_photo(
                 image_bytes=image_bytes,
                 filename=filename,
                 zone_id=zone_id,

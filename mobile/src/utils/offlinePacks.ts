@@ -1,5 +1,13 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { BaseZoneId, ForecastResponse, ImprovingSectorsResponse, SPECIES_OPTIONS, SpeciesId } from "../types";
+import { getAuthToken } from "../api/client";
+import {
+  BaseZoneId,
+  ForecastResponse,
+  ImprovingSectorsResponse,
+  SPECIES_OPTIONS,
+  SpeciesId,
+  SummaryResponse,
+} from "../types";
 
 const OFFLINE_INDEX_KEY = "boletaria_offline_packs_index_v1";
 const OFFLINE_DATA_PREFIX = "boletaria_offline_pack_data_v1_";
@@ -58,6 +66,7 @@ export interface OfflinePackData {
   meta: OfflinePackMeta;
   forecasts: Record<string, ForecastResponse>;
   improving: Record<string, ImprovingSectorsResponse>;
+  summaries?: Record<string, unknown>;
   cotosGeojson?: unknown;
   zonesGeojson?: unknown;
 }
@@ -98,6 +107,27 @@ export async function deleteOfflinePack(zoneId: BaseZoneId): Promise<Record<stri
   return index;
 }
 
+export async function hasOfflinePack(zoneId: string): Promise<boolean> {
+  if (!zoneId) return false;
+  const index = await loadOfflinePackIndex();
+  return Boolean(index[zoneId]);
+}
+
+export async function getCachedOfflineSummary(
+  zoneId: string,
+  species: SpeciesId
+): Promise<SummaryResponse | null> {
+  try {
+    const raw = await AsyncStorage.getItem(`${OFFLINE_DATA_PREFIX}${zoneId}`);
+    if (!raw) return null;
+    const pack = JSON.parse(raw) as OfflinePackData;
+    const entry = pack?.summaries?.[species];
+    return entry ? (entry as SummaryResponse) : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getCachedOfflineForecast(
   zoneId: string,
   species: SpeciesId
@@ -129,15 +159,21 @@ export async function getCachedOfflineImproving(
 export async function downloadOfflinePack(params: {
   baseUrl: string;
   zoneId: BaseZoneId;
+  authToken?: string | null;
   onProgress?: (pct: number, stage: string) => void;
 }): Promise<OfflinePackMeta> {
   const cleanBase = params.baseUrl.replace(/\/+$/, "");
   const spec = OFFLINE_PACK_SPECS.find((s) => s.zoneId === params.zoneId) || OFFLINE_PACK_SPECS[0];
   const anchorDate = todayIso();
   const validUntilDate = addDays(anchorDate, 10);
+  const token = params.authToken ?? getAuthToken();
 
   const fetchJsonSafe = async (path: string) => {
-    const resp = await fetch(`${cleanBase}${path}`);
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+    const resp = await fetch(`${cleanBase}${path}`, { headers });
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     return resp.json();
   };
@@ -150,6 +186,7 @@ export async function downloadOfflinePack(params: {
 
   const forecasts: Record<string, ForecastResponse> = {};
   const improving: Record<string, ImprovingSectorsResponse> = {};
+  const summaries: Record<string, unknown> = {};
 
   for (let i = 0; i < SPECIES_OPTIONS.length; i++) {
     const sp = SPECIES_OPTIONS[i];
@@ -175,14 +212,25 @@ export async function downloadOfflinePack(params: {
       live: "true",
       top_n: "5",
     });
+    const qsSum = new URLSearchParams({
+      zone: params.zoneId,
+      species: sp.id,
+      date: anchorDate,
+      scenario: "climatology",
+      live: "true",
+    });
 
-    const [fc, imp] = await Promise.all([
+    const [fc, imp, sum] = await Promise.all([
       fetchJsonSafe(`/api/forecast?${qsFc.toString()}`),
       fetchJsonSafe(`/api/improving_sectors?${qsImp.toString()}`),
+      fetchJsonSafe(`/api/summary?${qsSum.toString()}`).catch(() => null),
     ]);
 
     forecasts[sp.id] = fc as ForecastResponse;
     improving[sp.id] = imp as ImprovingSectorsResponse;
+    if (sum) {
+      summaries[sp.id] = sum;
+    }
   }
 
   params.onProgress?.(94, "Guardando paquete offline en el dispositivo...");
@@ -200,6 +248,7 @@ export async function downloadOfflinePack(params: {
     },
     forecasts,
     improving,
+    summaries,
     zonesGeojson,
     cotosGeojson,
   };

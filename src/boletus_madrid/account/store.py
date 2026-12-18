@@ -1,8 +1,12 @@
 """Local persistent JSON store for Boletaria Studio user accounts and avatars."""
 
 from datetime import date, datetime, timezone
+import hashlib
 import json
 from pathlib import Path
+import re
+import shutil
+import threading
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import uuid4
 
@@ -191,12 +195,15 @@ class AccountStore:
         account_path: Optional[Path] = None,
         reports_dir: Optional[Path] = None,
         images_dir: Optional[Path] = None,
+        permit_docs_dir: Optional[Path] = None,
     ):
         self.account_path = Path(account_path) if account_path is not None else (DATA_DIR / "user_account.json")
         self.account_path.parent.mkdir(parents=True, exist_ok=True)
         self.reports_dir = Path(reports_dir) if reports_dir is not None else (self.account_path.parent / "user_reports")
         self.images_dir = Path(images_dir) if images_dir is not None else (self.account_path.parent / "vision_images")
-        self.permit_docs_dir = self.account_path.parent / "permit_documents"
+        self.permit_docs_dir = (
+            Path(permit_docs_dir) if permit_docs_dir is not None else (self.account_path.parent / "permit_documents")
+        )
         self.contacts_path = self.account_path.parent / "contact_messages.json"
         if not self.account_path.exists():
             self._write_raw(self._default_state())
@@ -1033,3 +1040,94 @@ class AccountStore:
             "vision_images": list(user.get("vision_images") or []),
             "recolector_waitlist": bool(user.get("recolector_waitlist", False)),
         }
+
+
+_SAFE_UID_RE = re.compile(r"[^A-Za-z0-9_-]+")
+
+
+class MultiUserAccountManager:
+    """Routes each user_id to its own isolated AccountStore on disk.
+
+    ``user_id in (None, "", "default")`` returns ``default_store`` unchanged so
+    legacy single-user flows and tests stay 100% backwards-compatible.
+    """
+
+    def __init__(
+        self,
+        default_store: AccountStore,
+        users_dir: Optional[Path] = None,
+    ):
+        self.default_store = default_store
+        if users_dir is not None:
+            self.users_dir = Path(users_dir)
+        else:
+            self.users_dir = default_store.account_path.parent / "users"
+        self._lock = threading.Lock()
+        self._stores: Dict[str, AccountStore] = {}
+
+    @staticmethod
+    def safe_user_id(user_id: str) -> str:
+        raw = str(user_id or "").strip()
+        cleaned = _SAFE_UID_RE.sub("_", raw).strip("._-")[:96]
+        if not cleaned or cleaned in (".", "..", "default"):
+            cleaned = f"u_{hashlib.sha256(raw.encode('utf-8')).hexdigest()[:16]}"
+        return cleaned
+
+    def user_account_path(self, user_id: str) -> Path:
+        safe_id = self.safe_user_id(user_id)
+        return self.users_dir / f"{safe_id}.json"
+
+    def user_assets_dir(self, user_id: str) -> Path:
+        safe_id = self.safe_user_id(user_id)
+        return self.users_dir / safe_id
+
+    def get_store(self, user_id: Optional[str] = None) -> AccountStore:
+        uid = str(user_id or "").strip()
+        if not uid or uid == "default":
+            return self.default_store
+        safe_id = self.safe_user_id(uid)
+        with self._lock:
+            existing = self._stores.get(safe_id)
+            if existing is not None:
+                return existing
+            self.users_dir.mkdir(parents=True, exist_ok=True)
+            assets_dir = self.users_dir / safe_id
+            store = AccountStore(
+                account_path=self.users_dir / f"{safe_id}.json",
+                reports_dir=assets_dir / "user_reports",
+                images_dir=assets_dir / "vision_images",
+                permit_docs_dir=assets_dir / "permit_documents",
+            )
+            self._stores[safe_id] = store
+            return store
+
+    def for_user(self, user_id: Optional[str] = None) -> AccountStore:
+        """Alias for ``get_store(user_id)``."""
+        return self.get_store(user_id)
+
+    def delete_user(self, user_id: str) -> bool:
+        """Delete an isolated user's JSON account file and associated permits/media."""
+        uid = str(user_id or "").strip()
+        if not uid or uid == "default":
+            return False
+        safe_id = self.safe_user_id(uid)
+        removed_any = False
+        with self._lock:
+            self._stores.pop(safe_id, None)
+            acct_file = self.users_dir / f"{safe_id}.json"
+            tmp_file = acct_file.with_suffix(".json.tmp")
+            assets_dir = self.users_dir / safe_id
+            for fp in (acct_file, tmp_file):
+                if fp.exists():
+                    try:
+                        fp.unlink()
+                        removed_any = True
+                    except OSError:
+                        pass
+            if assets_dir.exists():
+                try:
+                    shutil.rmtree(assets_dir)
+                    removed_any = True
+                except OSError:
+                    pass
+        return removed_any

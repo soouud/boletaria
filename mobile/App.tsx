@@ -4,8 +4,11 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import {
+  ApiHttpError,
+  AuthAccountResponse,
   BoletariaApi,
   DEFAULT_SERVER_URL,
+  getAuthToken,
   getTodayIso,
   isLiveTenDayWindow,
   loadAuthSession,
@@ -13,6 +16,7 @@ import {
   normalizeBaseUrl,
   saveAuthSession,
   saveServerUrl,
+  setAuthToken,
   StoredAuthSession,
 } from "./src/api/client";
 import { BoletariaWordmark } from "./src/components/BoletariaWordmark";
@@ -70,6 +74,7 @@ function BoletariaMobileApp() {
   const [zonesSubTab, setZonesSubTab] = useState<ZonesSubTab>("zones");
 
   const [serverUrl, setServerUrl] = useState<string>(DEFAULT_SERVER_URL);
+  const [authToken, setAuthTokenState] = useState<string | null>(null);
   const [connected, setConnected] = useState<boolean>(false);
   const [avatarLoadError, setAvatarLoadError] = useState<boolean>(false);
 
@@ -108,10 +113,22 @@ function BoletariaMobileApp() {
       // If local device remembers a signed-in user but backend restarted signed-out, restore silently
       if (!data?.user?.signed_in && rememberedSessionRef.current) {
         try {
-          data = await api.loginWithEmail({
-            email: rememberedSessionRef.current.email,
-            name: rememberedSessionRef.current.name,
-          });
+          const restored: AuthAccountResponse =
+            rememberedSessionRef.current.provider === "google"
+              ? await api.loginWithGoogle({
+                  email: rememberedSessionRef.current.email,
+                  name: rememberedSessionRef.current.name,
+                })
+              : await api.loginWithEmail({
+                  email: rememberedSessionRef.current.email,
+                  name: rememberedSessionRef.current.name,
+                });
+          data = restored;
+          const nextToken = restored.access_token || getAuthToken();
+          if (nextToken) {
+            setAuthToken(nextToken);
+            setAuthTokenState(nextToken);
+          }
         } catch {
           // Keep current account response if re-login fails
         }
@@ -148,10 +165,14 @@ function BoletariaMobileApp() {
       setServerUrl(savedUrl);
       if (session) {
         rememberedSessionRef.current = session;
+        setAuthToken(session.accessToken || null);
+        setAuthTokenState(session.accessToken || null);
         setAuthMode("loading");
         setSplashStatus("Sincronizando microclima y zonas...");
       } else {
         rememberedSessionRef.current = null;
+        setAuthToken(null);
+        setAuthTokenState(null);
         setAuthMode("login");
       }
     });
@@ -199,7 +220,7 @@ function BoletariaMobileApp() {
     }
   }, [authMode, minSplashElapsed, initialSyncDone]);
 
-  // Handle incoming deep links shared via WhatsApp (boletaria://studio?lat=...&lon=...)
+  // Handle incoming Universal Links (https://boletaria.es/studio?...) & custom deep links (boletaria://studio?...)
   const handleIncomingDeepLink = useCallback((rawUrl: string | null) => {
     if (!rawUrl) return;
     const parsed = parseBoletariaShareUrl(rawUrl);
@@ -264,13 +285,18 @@ function BoletariaMobileApp() {
 
   const handleDemoLogin = async () => {
     const data = await api.demoLogin();
+    const nextToken = data.access_token || getAuthToken() || undefined;
     const session: StoredAuthSession = {
       email: data.user?.email || "explorador.beta@gmail.com",
       name: data.user?.name || "Explorador Beta",
-      provider: "email",
+      provider: "google",
       signedInAt: new Date().toISOString(),
+      accessToken: nextToken,
+      userId: data.user_id,
     };
     rememberedSessionRef.current = session;
+    setAuthToken(nextToken || null);
+    setAuthTokenState(nextToken || null);
     await saveAuthSession(session);
     setAccount(data);
     setConnected(true);
@@ -279,6 +305,8 @@ function BoletariaMobileApp() {
   const completeSplashLogin = useCallback(
     async (params: {
       email: string;
+      password?: string;
+      idToken?: string;
       name?: string;
       provider: "google" | "email";
       isRegister?: boolean;
@@ -291,14 +319,34 @@ function BoletariaMobileApp() {
           .replace(/[._-]+/g, " ")
           .replace(/\b\w/g, (ch) => ch.toUpperCase());
 
-      let data: AccountPayload;
+      let data: AuthAccountResponse;
       try {
-        data = params.isRegister
-          ? await api.registerWithEmail({ name: derivedName, email: cleanEmail })
-          : await api.loginWithEmail({ email: cleanEmail, name: derivedName });
+        if (params.provider === "google") {
+          data = await api.loginWithGoogle({
+            idToken: params.idToken,
+            email: cleanEmail,
+            name: derivedName,
+          });
+        } else if (params.isRegister) {
+          data = await api.registerWithEmail({
+            name: derivedName,
+            email: cleanEmail,
+            password: params.password || "",
+          });
+        } else {
+          data = await api.loginWithEmail({
+            email: cleanEmail,
+            password: params.password,
+            name: derivedName,
+          });
+        }
         setConnected(true);
-      } catch {
-        // Offline / local preview fallback so sign-in still persists smoothly
+      } catch (err) {
+        // Surface real server auth/validation errors (wrong password, duplicate email, invalid token)
+        if (err instanceof ApiHttpError && err.status >= 400 && err.status < 500) {
+          throw err;
+        }
+        // Offline / local preview fallback so sign-in still persists smoothly without network
         setConnected(false);
         data = {
           user: {
@@ -324,13 +372,18 @@ function BoletariaMobileApp() {
         };
       }
 
+      const nextToken = data.access_token || getAuthToken() || undefined;
       const session: StoredAuthSession = {
         email: data.user?.email || cleanEmail,
         name: data.user?.name || derivedName,
         provider: params.provider,
         signedInAt: new Date().toISOString(),
+        accessToken: nextToken,
+        userId: data.user_id,
       };
       rememberedSessionRef.current = session;
+      setAuthToken(nextToken || null);
+      setAuthTokenState(nextToken || null);
       await saveAuthSession(session);
       setAccount(data);
       // Show loading message over the spinning voxel, then fade out cleanly into Studio
@@ -350,7 +403,20 @@ function BoletariaMobileApp() {
   const handleLogout = useCallback(async () => {
     rememberedSessionRef.current = null;
     await api.logout();
+    setAuthTokenState(null);
     setAccount(null);
+    setFindings([]);
+    setTab("map");
+    setAuthMode("login");
+    setSplashVisible(true);
+  }, [api]);
+
+  const handleDeleteAccount = useCallback(async () => {
+    rememberedSessionRef.current = null;
+    await api.deleteAccount();
+    setAuthTokenState(null);
+    setAccount(null);
+    setFindings([]);
     setTab("map");
     setAuthMode("login");
     setSplashVisible(true);
@@ -527,6 +593,7 @@ function BoletariaMobileApp() {
             <MapScreen
               api={api}
               apiBaseUrl={serverUrl}
+              authToken={authToken}
               isActive={isStudioTab}
               userPlan={account?.user?.plan}
               onOpenPlans={() => {
@@ -682,6 +749,7 @@ function BoletariaMobileApp() {
                   onDemoLogin={handleDemoLogin}
                   onUpdateProfile={handleUpdateProfile}
                   onLogout={handleLogout}
+                  onDeleteAccount={handleDeleteAccount}
                 />
               ) : null}
             </View>
@@ -797,8 +865,8 @@ function BoletariaMobileApp() {
         mode={authMode === "authenticated" ? "loading" : authMode}
         statusText={authMode === "loading" ? splashStatus : undefined}
         versionText="v0.4 · Beta"
-        onLoginEmail={({ email: em, name: nm, isRegister }) =>
-          completeSplashLogin({ email: em, name: nm, provider: "email", isRegister })
+        onLoginEmail={({ email: em, password: pw, name: nm, isRegister }) =>
+          completeSplashLogin({ email: em, password: pw, name: nm, provider: "email", isRegister })
         }
         onLoginGoogle={({ email: em, name: nm }) =>
           completeSplashLogin({ email: em, name: nm, provider: "google" })

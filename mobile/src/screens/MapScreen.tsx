@@ -45,6 +45,7 @@ import { BottomSheetModal } from "../components/BottomSheetModal";
 import { Map3DCanvas, Map3DCanvasHandle } from "../components/Map3DCanvas";
 import { BoletusTabIcon } from "../components/TabIcons";
 import { THEME } from "../theme";
+import { hasOfflinePack } from "../utils/offlinePacks";
 import { playSetalSavedSound, playZoneCreatedSound } from "../utils/sounds";
 import {
   BASEMAP_OPTIONS,
@@ -73,6 +74,7 @@ export interface FocusRequest {
 interface Props {
   api: BoletariaApi;
   apiBaseUrl: string;
+  authToken?: string | null;
   isActive?: boolean;
   userPlan?: string;
   onOpenPlans?: () => void;
@@ -409,6 +411,7 @@ function buildMiniMonthWeeks(year: number, monthIdx: number): Array<Array<{ iso:
 export function MapScreen({
   api,
   apiBaseUrl,
+  authToken,
   isActive = true,
   userPlan,
   onOpenPlans,
@@ -502,7 +505,9 @@ export function MapScreen({
   const [savingPin, setSavingPin] = useState<boolean>(false);
   const [locatingGps, setLocatingGps] = useState<boolean>(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [offlinePackAvailable, setOfflinePackAvailable] = useState<boolean>(false);
   const inspectSeqRef = useRef<number>(0);
+  const offlineToastShownRef = useRef<string | null>(null);
 
   const COMPACT_SHEET_PAD = 248;
   const EXPANDED_SHEET_MAX_H = Math.min(470, Math.round(Dimensions.get("window").height * 0.56));
@@ -727,7 +732,11 @@ export function MapScreen({
             hour: String(hourSolar),
             live: live ? "true" : "false",
           });
-          const resp = await fetch(`${api.baseUrl}/api/inspect?${qs.toString()}`);
+          const headers: Record<string, string> = {};
+          if (authToken) {
+            headers.Authorization = `Bearer ${authToken}`;
+          }
+          const resp = await fetch(`${api.baseUrl}/api/inspect?${qs.toString()}`, { headers });
           const raw = await resp.json();
           if (!resp.ok) throw new Error(raw?.error || `HTTP ${resp.status}`);
           d = raw as InspectResponse;
@@ -795,6 +804,7 @@ export function MapScreen({
       live,
       layer,
       hourSolar,
+      authToken,
       onChangeZoneId,
       showToast,
     ]
@@ -1202,7 +1212,7 @@ export function MapScreen({
     const shareZoneId = inspectData?.zone_id || activeZoneId;
     if (shareZoneId) qs.set("zone", shareZoneId);
 
-    const deepLink = `boletaria://studio?${qs.toString()}`;
+    const universalLink = `https://boletaria.es/studio?${qs.toString()}`;
     const spLabel =
       SPECIES_OPTIONS.find((s) => s.id === species)?.name || `Boletus ${species}`;
     const placeTitle = inspectData?.zone_name
@@ -1215,7 +1225,7 @@ export function MapScreen({
       ? `${spLabel} · ${inspectData.scores.final_suitability_pct}% (${effectiveDate})`
       : `${spLabel} · ${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E`;
 
-    const message = `${placeTitle}\n${summaryLine}\nAbrir en Boletaria (necesitas la app instalada):\n${deepLink}`;
+    const message = `${placeTitle}\n${summaryLine}\nAbrir en Boletaria:\n${universalLink}`;
     try {
       await Share.share({
         title: "Compartir punto en Boletaria",
@@ -1242,6 +1252,34 @@ export function MapScreen({
   const isProhibited = Boolean(inspectData?.legal && inspectData.legal.zone_id === 0);
   const isRegulatedCoto = Boolean(inspectData?.legal && inspectData.legal.zone_id === 1);
   const isConnected = connected !== false;
+
+  // Detect cached offline pack for the active comarca when operating without connection
+  useEffect(() => {
+    let active = true;
+    const candidateZoneId = activeCustomZone?.base_zone_id || activeZoneId;
+    if (isConnected) {
+      setOfflinePackAvailable(false);
+      offlineToastShownRef.current = null;
+      return () => {
+        active = false;
+      };
+    }
+    hasOfflinePack(candidateZoneId)
+      .then((exists) => {
+        if (!active) return;
+        setOfflinePackAvailable(exists);
+        if (exists && offlineToastShownRef.current !== candidateZoneId) {
+          offlineToastShownRef.current = candidateZoneId;
+          showToast(`Sin conexión: usando paquete offline de ${activeZoneLabel}.`);
+        }
+      })
+      .catch(() => {
+        if (active) setOfflinePackAvailable(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [isConnected, activeZoneId, activeCustomZone?.base_zone_id, activeZoneLabel, showToast]);
 
   // Safely read fields that may come from backend keys or mobile type aliases
   const terrainAny = (inspectData?.terrain || {}) as Record<string, any>;
@@ -1850,6 +1888,7 @@ export function MapScreen({
       <Map3DCanvas
         ref={mapRef}
         apiBaseUrl={apiBaseUrl}
+        authToken={authToken}
         species={species}
         date={effectiveDate}
         scenario={scenario}
@@ -1963,20 +2002,30 @@ export function MapScreen({
         </TouchableOpacity>
       </View>
 
-      {/* Compact thematic layer chip (only shown when a secondary thematic layer is active) */}
-      {!creatorOpen && layer !== "suitability" ? (
+      {/* Compact thematic layer chip and offline pack badge */}
+      {!creatorOpen && (layer !== "suitability" || (!isConnected && offlinePackAvailable)) ? (
         <View style={styles.subBar} pointerEvents="box-none">
           <View style={styles.subBarLeft}>
-            <TouchableOpacity
-              style={styles.contextChip}
-              onPress={() => setFilterOpen(true)}
-              activeOpacity={0.82}
-            >
-              <Text style={styles.contextChipText} numberOfLines={1}>
-                {activeLayerObj.label}
-                {layer === "sun_instant" ? ` · ${formatSolarHour(hourSolar)}` : ""}
-              </Text>
-            </TouchableOpacity>
+            {layer !== "suitability" ? (
+              <TouchableOpacity
+                style={styles.contextChip}
+                onPress={() => setFilterOpen(true)}
+                activeOpacity={0.82}
+              >
+                <Text style={styles.contextChipText} numberOfLines={1}>
+                  {activeLayerObj.label}
+                  {layer === "sun_instant" ? ` · ${formatSolarHour(hourSolar)}` : ""}
+                </Text>
+              </TouchableOpacity>
+            ) : null}
+            {!isConnected && offlinePackAvailable ? (
+              <View style={styles.offlinePackPill}>
+                <Ionicons name="cloud-offline-outline" size={12} color={THEME.accentBright} />
+                <Text style={styles.offlinePackPillText} numberOfLines={1}>
+                  Paquete offline activo
+                </Text>
+              </View>
+            ) : null}
           </View>
         </View>
       ) : null}
@@ -1996,7 +2045,10 @@ export function MapScreen({
       {/* Floating Compass (top-left, rotates live with map bearing; tap to align North) */}
       {!creatorOpen ? (
         <TouchableOpacity
-          style={[styles.compassBtn, layer !== "suitability" && { top: 102 }]}
+          style={[
+            styles.compassBtn,
+            (layer !== "suitability" || (!isConnected && offlinePackAvailable)) && { top: 102 },
+          ]}
           onPress={() => {
             Haptics.selectionAsync().catch(() => {});
             mapRef.current?.resetNorth();
@@ -3763,6 +3815,22 @@ const styles = StyleSheet.create({
     color: THEME.textSoft,
     fontSize: 11.5,
     fontWeight: "500",
+  },
+  offlinePackPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: THEME.panelGlass,
+    borderColor: THEME.accentBorder,
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  offlinePackPillText: {
+    color: THEME.accentBright,
+    fontSize: 11.5,
+    fontWeight: "600",
   },
 
   toast: {

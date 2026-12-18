@@ -20,6 +20,7 @@ import * as Haptics from "expo-haptics";
 import { BoletariaApi } from "../api/client";
 import { LIGHT_THEME } from "../theme";
 import { AccountUser, AvatarCatalogItem, BaseZoneId, getPlanTier } from "../types";
+import { syncNotificationPreferences } from "../utils/notifications";
 import {
   deleteOfflinePack,
   downloadOfflinePack,
@@ -42,6 +43,7 @@ interface Props {
     name?: string;
   }) => Promise<void>;
   onLogout?: () => Promise<void>;
+  onDeleteAccount?: () => Promise<void>;
 }
 
 const PREFS_STORAGE_KEY = "boletaria_mobile_device_prefs_v1";
@@ -149,10 +151,14 @@ export function SettingsScreen({
   onDemoLogin,
   onUpdateProfile,
   onLogout,
+  onDeleteAccount,
 }: Props) {
   const [draftUrl, setDraftUrl] = useState(serverUrl);
   const [testing, setTesting] = useState(false);
   const [loggingIn, setLoggingIn] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [notifSyncing, setNotifSyncing] = useState(false);
+  const [notifSyncNote, setNotifSyncNote] = useState<string | null>(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
   const [savingAvatarId, setSavingAvatarId] = useState<string | null>(null);
@@ -198,15 +204,85 @@ export function SettingsScreen({
       .catch(() => {});
   }, []);
 
+  const syncDevicePrefsToServer = async (
+    nextPrefs: DevicePrefs,
+    requestPermission = false
+  ) => {
+    setNotifSyncing(true);
+    try {
+      const res = await syncNotificationPreferences(
+        serverUrl,
+        {
+          notifOptimal: nextPrefs.notifOptimal,
+          notifForecast: nextPrefs.notifForecast,
+          notifPermits: nextPrefs.notifPermits,
+          notifRecolector: nextPrefs.notifRecolector,
+        },
+        { requestPermission }
+      );
+      setNotifSyncNote(res.message);
+    } catch {
+      setNotifSyncNote("Preferencias guardadas en este dispositivo.");
+    } finally {
+      setNotifSyncing(false);
+    }
+  };
+
   const updatePref = <K extends keyof DevicePrefs>(key: K, value: DevicePrefs[K]) => {
-    setPrefs((prev) => {
-      const next = { ...prev, [key]: value };
-      AsyncStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
-      return next;
-    });
+    const next: DevicePrefs = { ...prefs, [key]: value };
+    setPrefs(next);
+    AsyncStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
     if (key === "hapticsEnabled" ? value : prefs.hapticsEnabled) {
       Haptics.selectionAsync().catch(() => {});
     }
+    if (key !== "hapticsEnabled") {
+      syncDevicePrefsToServer(next, Boolean(value)).catch(() => {});
+    }
+  };
+
+  const handleConfirmDeleteAccount = () => {
+    if (!onDeleteAccount || deletingAccount) return;
+    Alert.alert(
+      "Eliminar cuenta permanentemente",
+      "Esta acción borrará de forma irreversible tu cuenta, tus setales privados, tus zonas favoritas, permisos y alertas del calendario. ¿Quieres continuar?",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Continuar",
+          style: "destructive",
+          onPress: () => {
+            Alert.alert(
+              "Confirmación definitiva",
+              "No podrás recuperar tus datos una vez eliminada la cuenta. ¿Confirmas la eliminación permanente?",
+              [
+                { text: "Cancelar", style: "cancel" },
+                {
+                  text: "Eliminar cuenta",
+                  style: "destructive",
+                  onPress: async () => {
+                    setDeletingAccount(true);
+                    try {
+                      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(
+                        () => {}
+                      );
+                      await onDeleteAccount();
+                    } catch (err: any) {
+                      Alert.alert(
+                        "No se pudo eliminar la cuenta",
+                        err?.message ||
+                          "Comprueba tu conexión con el servidor de Boletaria e inténtalo de nuevo."
+                      );
+                    } finally {
+                      setDeletingAccount(false);
+                    }
+                  },
+                },
+              ]
+            );
+          },
+        },
+      ]
+    );
   };
 
   const avatarCatalog = useMemo(
@@ -822,6 +898,32 @@ export function SettingsScreen({
                 thumbColor="#FFFFFF"
               />
             </View>
+
+            <View style={styles.prefDivider} />
+
+            <View style={styles.notifSyncBox}>
+              <View style={styles.notifSyncTop}>
+                <Ionicons name="radio-outline" size={14} color={LIGHT_THEME.mossDark} />
+                <Text style={styles.notifSyncText}>
+                  {notifSyncing
+                    ? "Sincronizando preferencias con Boletaria..."
+                    : notifSyncNote ||
+                      "Tus preferencias de aviso se sincronizan automáticamente con el servidor."}
+                </Text>
+              </View>
+              <TouchableOpacity
+                style={[styles.notifSyncBtn, notifSyncing && { opacity: 0.6 }]}
+                onPress={() => syncDevicePrefsToServer(prefs, true)}
+                disabled={notifSyncing}
+                activeOpacity={0.8}
+              >
+                {notifSyncing ? (
+                  <ActivityIndicator size="small" color={LIGHT_THEME.mossDark} />
+                ) : (
+                  <Text style={styles.notifSyncBtnText}>Sincronizar dispositivo</Text>
+                )}
+              </TouchableOpacity>
+            </View>
           </>
         ) : null}
       </View>
@@ -889,28 +991,50 @@ export function SettingsScreen({
           </View>
         ) : null}
       </View>
-      {/* Cerrar sesión */}
+      {/* Cerrar sesión y eliminación permanente de cuenta */}
       {user?.signed_in && onLogout ? (
-        <TouchableOpacity
-          style={styles.logoutBtn}
-          onPress={() => {
-            Alert.alert("Cerrar sesión", "¿Quieres salir de tu cuenta en este dispositivo?", [
-              { text: "Cancelar", style: "cancel" },
-              {
-                text: "Cerrar sesión",
-                style: "destructive",
-                onPress: () => {
-                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
-                  onLogout().catch(() => {});
+        <View style={styles.accountDangerGroup}>
+          <TouchableOpacity
+            style={styles.logoutBtn}
+            onPress={() => {
+              Alert.alert("Cerrar sesión", "¿Quieres salir de tu cuenta en este dispositivo?", [
+                { text: "Cancelar", style: "cancel" },
+                {
+                  text: "Cerrar sesión",
+                  style: "destructive",
+                  onPress: () => {
+                    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(
+                      () => {}
+                    );
+                    onLogout().catch(() => {});
+                  },
                 },
-              },
-            ]);
-          }}
-          activeOpacity={0.82}
-        >
-          <Ionicons name="log-out-outline" size={17} color={LIGHT_THEME.danger} />
-          <Text style={styles.logoutBtnText}>Cerrar sesión</Text>
-        </TouchableOpacity>
+              ]);
+            }}
+            activeOpacity={0.82}
+          >
+            <Ionicons name="log-out-outline" size={17} color={LIGHT_THEME.danger} />
+            <Text style={styles.logoutBtnText}>Cerrar sesión</Text>
+          </TouchableOpacity>
+
+          {onDeleteAccount ? (
+            <TouchableOpacity
+              style={[styles.deleteAccountBtn, deletingAccount && { opacity: 0.6 }]}
+              onPress={handleConfirmDeleteAccount}
+              disabled={deletingAccount}
+              activeOpacity={0.78}
+            >
+              {deletingAccount ? (
+                <ActivityIndicator size="small" color={LIGHT_THEME.muted} />
+              ) : (
+                <>
+                  <Ionicons name="trash-outline" size={14} color={LIGHT_THEME.muted} />
+                  <Text style={styles.deleteAccountBtnText}>Eliminar cuenta permanentemente</Text>
+                </>
+              )}
+            </TouchableOpacity>
+          ) : null}
+        </View>
       ) : null}
     </ScrollView>
   );
@@ -1239,6 +1363,39 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: LIGHT_THEME.border,
   },
+  notifSyncBox: {
+    backgroundColor: LIGHT_THEME.panelHeader,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 11,
+    padding: 10,
+    gap: 8,
+  },
+  notifSyncTop: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 7,
+  },
+  notifSyncText: {
+    flex: 1,
+    color: LIGHT_THEME.textSoft,
+    fontSize: 11.5,
+    lineHeight: 16,
+  },
+  notifSyncBtn: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 11,
+    paddingVertical: 6,
+    borderRadius: 9,
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.accentBorder,
+  },
+  notifSyncBtnText: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 11.5,
+    fontWeight: "700",
+  },
 
   // Server & common
   label: {
@@ -1456,6 +1613,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  accountDangerGroup: {
+    gap: 8,
+    marginTop: 2,
+  },
   logoutBtn: {
     flexDirection: "row",
     alignItems: "center",
@@ -1466,11 +1627,25 @@ const styles = StyleSheet.create({
     borderColor: LIGHT_THEME.dangerBorder,
     borderRadius: 14,
     paddingVertical: 13,
-    marginTop: 2,
   },
   logoutBtnText: {
     color: LIGHT_THEME.danger,
     fontSize: 14,
     fontWeight: "700",
+  },
+  deleteAccountBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 11,
+  },
+  deleteAccountBtnText: {
+    color: LIGHT_THEME.muted,
+    fontSize: 12.5,
+    fontWeight: "600",
+    textDecorationLine: "underline",
   },
 });

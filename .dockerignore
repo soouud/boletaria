@@ -1,0 +1,53 @@
+# Version control & editor metadata
+.git/
+.gitignore
+.DS_Store
+*.swp
+*.swo
+
+# Local secrets & environment files
+.env
+.env.*
+
+# Virtual environments & Python caches
+.venv-cv/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Mobile app & tests (not needed in backend Cloud Run image)
+mobile/
+tests/
+docs/
+deploy/
+
+# Runtime caches, private user data, and heavy raw/model artifacts
+data/vision_images/
+data/weather_cache/
+data/tile_cache/
+data/user_reports/
+data/users/
+data/permits/
+data/raw/
+data/validation/
+data/user_account.json
+data/recolector_usage.json
+data/dev_*.json
+data/models/*.pt
+data/models/*.pth
+data/models/*.ckpt
+data/models/*.safetensors
+data/models/*.onnx
+
+# SQLite databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3

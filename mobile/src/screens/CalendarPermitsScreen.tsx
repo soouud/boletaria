@@ -25,6 +25,7 @@ import {
 import { getTodayIso } from "../api/client";
 import { BottomSheetModal } from "../components/BottomSheetModal";
 import { LIGHT_THEME } from "../theme";
+import { syncCalendarWatchToggle } from "../utils/notifications";
 import {
   BASE_ZONES,
   CustomZone,
@@ -274,6 +275,7 @@ export function CalendarPermitsScreen({
 
   const [watchedDays, setWatchedDays] = useState<Record<string, boolean>>({});
   const [dayWatchTarget, setDayWatchTarget] = useState<CalendarDay | null>(null);
+  const selectedZoneLabelRef = useRef<string>("");
   const WATCHED_STORAGE_KEY = "boletaria_watched_calendar_days_v1";
 
   useEffect(() => {
@@ -299,8 +301,8 @@ export function CalendarPermitsScreen({
   const handleToggleDayWatch = useCallback(
     (day: CalendarDay) => {
       const k = dayWatchKey(day.date);
+      const nextVal = !watchedDays[k];
       setWatchedDays((prev) => {
-        const nextVal = !prev[k];
         const next = { ...prev };
         if (nextVal) {
           next[k] = true;
@@ -308,21 +310,31 @@ export function CalendarPermitsScreen({
           delete next[k];
         }
         AsyncStorage.setItem(WATCHED_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
-        Haptics.notificationAsync(
-          nextVal
-            ? Haptics.NotificationFeedbackType.Success
-            : Haptics.NotificationFeedbackType.Warning
-        ).catch(() => {});
-        showUpdateNotice(
-          nextVal
-            ? `Aviso diario activado para el ${formatDateEs(day.date)}.`
-            : `Aviso diario desactivado para el ${formatDateEs(day.date)}.`
-        );
         return next;
       });
+      Haptics.notificationAsync(
+        nextVal
+          ? Haptics.NotificationFeedbackType.Success
+          : Haptics.NotificationFeedbackType.Warning
+      ).catch(() => {});
+      showUpdateNotice(
+        nextVal
+          ? `Aviso diario activado para el ${formatDateEs(day.date)}.`
+          : `Aviso diario desactivado para el ${formatDateEs(day.date)}.`
+      );
+      if (selectedZoneId) {
+        syncCalendarWatchToggle({
+          apiBaseUrl,
+          date: day.date,
+          zoneId: selectedZoneId,
+          species: selectedSpecies,
+          label: selectedZoneLabelRef.current || selectedZoneId,
+          enabled: nextVal,
+        }).catch(() => {});
+      }
       setDayWatchTarget(null);
     },
-    [dayWatchKey, showUpdateNotice]
+    [apiBaseUrl, dayWatchKey, selectedSpecies, selectedZoneId, showUpdateNotice, watchedDays]
   );
 
   useEffect(() => {
@@ -367,6 +379,7 @@ export function CalendarPermitsScreen({
     const found = zoneOptions.find((z) => z.id === selectedZoneId);
     return found ? found.label : zoneOptions[0]?.label || "Seleccionar zona";
   }, [category, customZones.length, selectedZoneId, zoneOptions]);
+  selectedZoneLabelRef.current = selectedZoneLabel;
 
   const selectedSpeciesLabel = useMemo(() => {
     return SPECIES_OPTIONS.find((s) => s.id === selectedSpecies)?.name || "Boletus edulis";

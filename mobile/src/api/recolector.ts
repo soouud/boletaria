@@ -1,5 +1,5 @@
 import { AccountPayload, SpeciesId } from "../types";
-import { normalizeBaseUrl } from "./client";
+import { getAuthToken, normalizeBaseUrl } from "./client";
 
 export interface RecolectorQuota {
   plan?: string;
@@ -236,11 +236,16 @@ async function requestJson<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    const token = getAuthToken();
+    const authHeaders: Record<string, string> = token
+      ? { Authorization: `Bearer ${token}` }
+      : {};
     const resp = await fetch(`${normalizeBaseUrl(baseUrl)}${path}`, {
       ...init,
       signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
+        ...authHeaders,
         ...(init?.headers || {}),
       },
     });
@@ -421,8 +426,14 @@ export async function analyzeVisionPhoto(
       formData.append("date", params.date);
     }
 
+    const token = getAuthToken();
+    const headers: Record<string, string> = token
+      ? { Authorization: `Bearer ${token}` }
+      : {};
+
     const resp = await fetch(`${normalizeBaseUrl(baseUrl)}/api/recolector/vision`, {
       method: "POST",
+      headers,
       body: formData,
       signal: controller.signal,
     });

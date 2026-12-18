@@ -12,6 +12,7 @@ import {
 import {
   getCachedOfflineForecast,
   getCachedOfflineImproving,
+  getCachedOfflineSummary,
 } from "../utils/offlinePacks";
 
 const SERVER_URL_KEY = "boletaria_mobile_server_url_v1";
@@ -24,32 +25,82 @@ export interface StoredAuthSession {
   name: string;
   provider: "google" | "email";
   signedInAt: string;
+  accessToken?: string;
+  userId?: string;
+}
+
+export interface AuthAccountResponse extends AccountPayload {
+  access_token?: string;
+  user_id?: string;
+}
+
+export interface CalendarWatchRecord {
+  id?: number | string;
+  watch_date?: string;
+  date?: string;
+  zone_id: string;
+  species: string;
+  label?: string;
+  created_at?: string;
+}
+
+export class ApiHttpError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiHttpError";
+    this.status = status;
+  }
+}
+
+let currentAuthToken: string | null = null;
+
+export function getAuthToken(): string | null {
+  return currentAuthToken;
+}
+
+export function setAuthToken(token: string | null | undefined): void {
+  const clean = typeof token === "string" ? token.trim() : "";
+  currentAuthToken = clean ? clean : null;
 }
 
 export async function loadAuthSession(): Promise<StoredAuthSession | null> {
   try {
     const raw = await AsyncStorage.getItem(AUTH_SESSION_KEY);
-    if (!raw) return null;
+    if (!raw) {
+      setAuthToken(null);
+      return null;
+    }
     const parsed = JSON.parse(raw) as StoredAuthSession;
     if (parsed && typeof parsed.email === "string" && parsed.email.includes("@")) {
+      setAuthToken(parsed.accessToken || null);
       return parsed;
     }
+    setAuthToken(null);
     return null;
   } catch {
+    setAuthToken(null);
     return null;
   }
 }
 
 export async function saveAuthSession(session: StoredAuthSession): Promise<void> {
+  setAuthToken(session.accessToken || null);
   await AsyncStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
 }
 
 export async function clearAuthSession(): Promise<void> {
+  setAuthToken(null);
   await AsyncStorage.multiRemove([AUTH_SESSION_KEY, CACHE_ACCOUNT_KEY]);
 }
 
-// Default local URL; user configures their Mac's LAN IP (e.g. http://192.168.1.35:8050) in Conexión tab
-export const DEFAULT_SERVER_URL = "http://192.168.1.100:8050";
+const ENV_API_URL =
+  typeof process !== "undefined" && process.env && process.env.EXPO_PUBLIC_API_URL
+    ? String(process.env.EXPO_PUBLIC_API_URL).trim().replace(/\/+$/, "")
+    : "";
+
+// Uses EXPO_PUBLIC_API_URL in EAS builds; falls back to local LAN default for dev
+export const DEFAULT_SERVER_URL = ENV_API_URL || "http://192.168.1.100:8050";
 
 export function normalizeBaseUrl(raw: string): string {
   const trimmed = (raw || "").trim().replace(/\/+$/, "");
@@ -123,22 +174,58 @@ async function fetchJson<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    const authHeaders: Record<string, string> = currentAuthToken
+      ? { Authorization: `Bearer ${currentAuthToken}` }
+      : {};
     const resp = await fetch(`${normalizeBaseUrl(baseUrl)}${path}`, {
       ...init,
       signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
+        ...authHeaders,
         ...(init?.headers || {}),
       },
     });
-    const data = await resp.json();
+    const text = await resp.text();
+    let data: Record<string, unknown> = {};
+    if (text) {
+      try {
+        data = JSON.parse(text) as Record<string, unknown>;
+      } catch {
+        data = { error: text };
+      }
+    }
     if (!resp.ok) {
-      throw new Error(data?.error || `HTTP ${resp.status}`);
+      const msg = typeof data.error === "string" ? data.error : `HTTP ${resp.status}`;
+      throw new ApiHttpError(msg, resp.status);
     }
     return data as T;
   } finally {
     clearTimeout(timer);
   }
+}
+
+interface RawAuthTokenPayload {
+  access_token?: string;
+  token_type?: string;
+  user_id?: string;
+  account?: AccountPayload;
+  user?: AccountPayload["user"];
+}
+
+function unwrapAuthPayload(raw: RawAuthTokenPayload): AuthAccountResponse {
+  if (raw.access_token) {
+    setAuthToken(raw.access_token);
+  }
+  const account: AccountPayload = raw.account
+    ? raw.account
+    : (raw as unknown as AccountPayload);
+  AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(account)).catch(() => {});
+  return {
+    ...account,
+    access_token: raw.access_token || currentAuthToken || undefined,
+    user_id: raw.user_id,
+  };
 }
 
 export class BoletariaApi {
@@ -167,8 +254,8 @@ export class BoletariaApi {
     }
   }
 
-  async demoLogin(): Promise<AccountPayload> {
-    return this.loginWithEmail({
+  async demoLogin(): Promise<AuthAccountResponse> {
+    return this.loginWithGoogle({
       email: "explorador.beta@gmail.com",
       name: "Explorador Beta",
     });
@@ -176,8 +263,9 @@ export class BoletariaApi {
 
   async loginWithEmail(params: {
     email: string;
+    password?: string;
     name?: string;
-  }): Promise<AccountPayload> {
+  }): Promise<AuthAccountResponse> {
     const cleanEmail = params.email.trim().toLowerCase();
     const fallbackName =
       (params.name || "").trim() ||
@@ -185,6 +273,25 @@ export class BoletariaApi {
         .split("@")[0]
         .replace(/[._-]+/g, " ")
         .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+    if (params.password && params.password.trim().length > 0) {
+      try {
+        const raw = await fetchJson<RawAuthTokenPayload>(this.baseUrl, "/api/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: cleanEmail,
+            password: params.password,
+            name: fallbackName,
+          }),
+        });
+        return unwrapAuthPayload(raw);
+      } catch (err) {
+        if (!(err instanceof ApiHttpError && err.status === 404)) {
+          throw err;
+        }
+      }
+    }
+
     const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account/login", {
       method: "POST",
       body: JSON.stringify({
@@ -199,18 +306,163 @@ export class BoletariaApi {
   async registerWithEmail(params: {
     name: string;
     email: string;
-  }): Promise<AccountPayload> {
+    password?: string;
+  }): Promise<AuthAccountResponse> {
     const cleanEmail = params.email.trim().toLowerCase();
     const cleanName = params.name.trim() || cleanEmail.split("@")[0];
-    const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account/register", {
+
+    try {
+      const raw = await fetchJson<RawAuthTokenPayload>(this.baseUrl, "/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+          password: params.password || "",
+        }),
+      });
+      return unwrapAuthPayload(raw);
+    } catch (err) {
+      if (!(err instanceof ApiHttpError && err.status === 404)) {
+        throw err;
+      }
+    }
+
+    try {
+      const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account/register", {
+        method: "POST",
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+        }),
+      });
+      AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
+      return data;
+    } catch (err) {
+      if (!(err instanceof ApiHttpError && err.status === 404)) {
+        throw err;
+      }
+      const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account/login", {
+        method: "POST",
+        body: JSON.stringify({
+          name: cleanName,
+          email: cleanEmail,
+        }),
+      });
+      AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
+      return data;
+    }
+  }
+
+  async loginWithGoogle(params: {
+    idToken?: string;
+    email: string;
+    name?: string;
+  }): Promise<AuthAccountResponse> {
+    const cleanEmail = params.email.trim().toLowerCase();
+    const fallbackName =
+      (params.name || "").trim() ||
+      cleanEmail
+        .split("@")[0]
+        .replace(/[._-]+/g, " ")
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+    try {
+      const body: Record<string, string> = {
+        email: cleanEmail,
+        name: fallbackName,
+      };
+      if (params.idToken) {
+        body.id_token = params.idToken;
+      }
+      const raw = await fetchJson<RawAuthTokenPayload>(this.baseUrl, "/api/auth/google", {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      return unwrapAuthPayload(raw);
+    } catch (err) {
+      if (!(err instanceof ApiHttpError && err.status === 404)) {
+        throw err;
+      }
+    }
+
+    const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account/login", {
       method: "POST",
       body: JSON.stringify({
-        name: cleanName,
         email: cleanEmail,
+        name: fallbackName,
       }),
     });
     AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
     return data;
+  }
+
+  async deleteAccount(): Promise<{ deleted: boolean; user_id?: string }> {
+    const res = await fetchJson<{ deleted: boolean; user_id?: string }>(
+      this.baseUrl,
+      "/api/auth/account",
+      { method: "DELETE" },
+      10000
+    );
+    await clearAuthSession();
+    return res;
+  }
+
+  async registerPushToken(params: {
+    token: string;
+    platform: string;
+    prefs?: Record<string, unknown>;
+  }): Promise<{ registered: boolean }> {
+    return fetchJson<{ registered: boolean }>(
+      this.baseUrl,
+      "/api/notifications/register",
+      {
+        method: "POST",
+        body: JSON.stringify({
+          token: params.token,
+          platform: params.platform,
+          prefs: params.prefs || {},
+        }),
+      },
+      10000
+    );
+  }
+
+  async listCalendarWatches(): Promise<CalendarWatchRecord[]> {
+    const res = await fetchJson<{ watches?: CalendarWatchRecord[] }>(
+      this.baseUrl,
+      "/api/notifications/watches",
+      { method: "GET" },
+      10000
+    );
+    return Array.isArray(res.watches) ? res.watches : [];
+  }
+
+  async saveCalendarWatch(params: {
+    date: string;
+    zone_id: string;
+    species: string;
+    label?: string;
+  }): Promise<{ watch?: CalendarWatchRecord; watches?: CalendarWatchRecord[] }> {
+    return fetchJson<{ watch?: CalendarWatchRecord; watches?: CalendarWatchRecord[] }>(
+      this.baseUrl,
+      "/api/notifications/watches",
+      {
+        method: "POST",
+        body: JSON.stringify(params),
+      },
+      10000
+    );
+  }
+
+  async deleteCalendarWatch(
+    dateIso: string
+  ): Promise<{ deleted: boolean; watches?: CalendarWatchRecord[] }> {
+    return fetchJson<{ deleted: boolean; watches?: CalendarWatchRecord[] }>(
+      this.baseUrl,
+      `/api/notifications/watches/${encodeURIComponent(dateIso)}`,
+      { method: "DELETE" },
+      10000
+    );
   }
 
   async logout(): Promise<void> {
@@ -383,7 +635,13 @@ export class BoletariaApi {
       scenario: params.scenario,
       live: params.live ? "true" : "false",
     });
-    return fetchJson<SummaryResponse>(this.baseUrl, `/api/summary?${qs.toString()}`);
+    try {
+      return await fetchJson<SummaryResponse>(this.baseUrl, `/api/summary?${qs.toString()}`);
+    } catch (err) {
+      const cached = await getCachedOfflineSummary(params.zone, params.species);
+      if (cached) return cached;
+      throw err;
+    }
   }
 
   async getForecast(params: {

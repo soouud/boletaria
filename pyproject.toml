@@ -22,6 +22,7 @@ dependencies = [
 [project.optional-dependencies]
 gis = ["rasterio", "geopandas", "pyproj"]
 dev = ["pytest"]
+cloud = ["gunicorn>=22.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

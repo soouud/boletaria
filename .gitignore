@@ -7,6 +7,7 @@ __pycache__/
 data/weather_cache/
 data/tile_cache/
 data/findings.db
+data/auth.db
 data/user_account.json
 data/recolector_usage.json
 data/user_reports/
