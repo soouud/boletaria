@@ -14,8 +14,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
-  <script src="/static/header_auth.js?v=1" defer></script>
+  <script src="/static/header_auth.js?v=2"></script>
   <style>
+    [data-restricted="investors"],
+    [data-restricted="technology"] {
+      display: none !important;
+    }
+    body.can-view-investors [data-restricted="investors"] {
+      display: revert !important;
+    }
+    body.can-view-technology [data-restricted="technology"] {
+      display: revert !important;
+    }
     :root {
       --rec-bg: #FAF9F5;
       --rec-card: #FFFFFF;
@@ -220,6 +230,144 @@
       cursor: pointer;
     }
     .rec-clear-btn:hover { border-color: var(--rec-terra); color: var(--rec-terra); }
+    .rec-topbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .rec-quota-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--rec-border);
+      background: var(--rec-warm);
+      color: var(--rec-soft);
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .rec-quota-pill.is-free {
+      border-color: rgba(201, 100, 66, 0.34);
+      background: rgba(201, 100, 66, 0.08);
+      color: #9A4123;
+    }
+    .rec-local-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(59, 91, 70, 0.28);
+      background: var(--rec-moss-soft);
+      color: var(--rec-moss);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .rec-local-pill[hidden] { display: none !important; }
+    .rec-pro-gate-card {
+      background: linear-gradient(180deg, #FAF9F5 0%, #F3EFE5 100%);
+      border: 1px solid rgba(59, 91, 70, 0.28);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .rec-pro-gate-card[hidden] { display: none !important; }
+    .rec-pro-gate-copy {
+      flex: 1;
+      min-width: 240px;
+    }
+    .rec-pro-gate-kicker {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--rec-moss);
+      background: var(--rec-moss-soft);
+      border: 1px solid rgba(59, 91, 70, 0.22);
+      border-radius: 999px;
+      padding: 2px 8px;
+      margin-bottom: 6px;
+    }
+    .rec-pro-gate-title {
+      margin: 0 0 4px;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--rec-ink);
+      line-height: 1.25;
+    }
+    .rec-pro-gate-desc {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--rec-soft);
+      line-height: 1.5;
+    }
+    .rec-pro-gate-actions {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    .rec-gate-plan-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      background: var(--rec-moss);
+      color: #FFFFFF;
+      border: 1px solid var(--rec-moss);
+      border-radius: 10px;
+      padding: 9px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .rec-gate-plan-btn:hover { background: #2D4736; }
+    .rec-gate-vision-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      color: var(--rec-ink);
+      border: 1px solid rgba(201, 100, 66, 0.45);
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .rec-gate-vision-btn:hover {
+      background: rgba(201, 100, 66, 0.08);
+      color: #9A4123;
+      border-color: var(--rec-terra);
+    }
+    .rec-chip-btn.is-pro-locked,
+    .rec-hero-card.is-pro-locked {
+      opacity: 0.56;
+      border-style: dashed;
+    }
+    .rec-lock-tag {
+      display: inline-block;
+      margin-left: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--rec-moss-soft);
+      color: var(--rec-moss);
+    }
     .rec-side-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -914,13 +1062,13 @@
       <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
     </a>
     <nav class="nav-links">
-      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
       <a href="/qa">Preguntas frecuentes</a>
       <a href="/compromiso">Nuestro compromiso</a>
-      <a href="/negocio">Inversores</a>
+      <a href="/negocio" data-restricted="investors">Inversores</a>
     </nav>
     <div class="header-actions">
-      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login?next=/recolector">Iniciar sesión</a>
       <a class="btn-primary" href="/studio">Boletaria Studio</a>
     </div>
   </header>
@@ -1008,7 +1156,11 @@
     <section class="rec-chat-card" id="rpChatCard" aria-label="Conversación con Recolector+">
       <div class="rec-chat-topbar">
         <div class="rec-chat-context-pill" id="rpContextSummary">Conectado al motor <strong>Boletáculo&reg;</strong></div>
-        <button type="button" class="rec-clear-btn" id="rpClearThreadBtn">+ Nueva conversación</button>
+        <div class="rec-topbar-right">
+          <span class="rec-quota-pill" id="rpTopQuotaPill" hidden>Hoy: 0/0 · Mes: 0/0</span>
+          <span class="rec-local-pill" id="rpLocalEnginePill" hidden>Modo motor local</span>
+          <button type="button" class="rec-clear-btn" id="rpClearThreadBtn">+ Nueva conversación</button>
+        </div>
       </div>
 
       <div class="rec-suggestions-box" aria-label="Sugerencias de Recolector+">
@@ -1026,7 +1178,18 @@
 
       <form class="rec-composer" id="rpChatForm">
         <input type="file" id="rpPhotoInput" accept="image/*" hidden />
-        <div class="rec-composer-row">
+        <div class="rec-pro-gate-card" id="rpFreeGateCard" hidden>
+          <div class="rec-pro-gate-copy">
+            <span class="rec-pro-gate-kicker">Plan Pro Recolector</span>
+            <h3 class="rec-pro-gate-title">El chat de Recolector+ forma parte de Pro Recolector</h3>
+            <p class="rec-pro-gate-desc">Activa un plan Pro para consultar el copiloto IA, informes diarios y normativa de cotos. Con tu plan Gratis puedes seguir analizando fotos con Boletáculo Vision.</p>
+          </div>
+          <div class="rec-pro-gate-actions">
+            <a class="rec-gate-plan-btn" href="/cuenta">Ver planes</a>
+            <button type="button" class="rec-gate-vision-btn" id="rpGateVisionBtn">Analizar imagen</button>
+          </div>
+        </div>
+        <div class="rec-composer-row" id="rpComposerRow">
           <button type="button" class="rec-photo-btn" id="rpPhotoBtn">Subir foto</button>
           <textarea rows="3" class="rec-input" id="rpChatInput" placeholder="Ej.: ¿Cuál es la mejor ubicación hoy según las condiciones actuales? (Enter para enviar · Shift+Enter para nueva línea)" autocomplete="off"></textarea>
           <button type="submit" class="rec-send-btn" id="rpSendBtn">Enviar</button>
@@ -1047,7 +1210,7 @@
           <h3>Plataforma</h3>
           <a href="/studio">Boletaria Studio</a>
           <a href="/recolector">Recolector+ IA</a>
-          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
           <a href="/qa">Preguntas frecuentes</a>
         </div>
         <div class="footer-col">
@@ -1096,8 +1259,63 @@
 
       let statusData = null;
       let userFirstName = "";
+      let currentPlanTier = "pro";
+      let chatLockedByPlan = false;
       let busy = false;
       let activeSessionId = null;
+
+      function normalizePlanTier(planName) {
+        if (typeof window.boletariaGetPlanTier === "function") {
+          const res = window.boletariaGetPlanTier(planName);
+          if (res && res.tier) return res.tier;
+          if (typeof res === "string") return res;
+        }
+        const s = String(planName || "").toLowerCase().trim();
+        if (!s || s.includes("explorer") || s.includes("free") || s.includes("gratis") || s.includes("básico") || s.includes("basico")) {
+          return "free";
+        }
+        if (s.includes("profesional") || s.includes("guía") || s.includes("guia") || s.includes("b2b")) {
+          return "professional";
+        }
+        if (s.includes("pro+") || s.includes("pro_plus") || s.includes("avanzado")) {
+          return "pro_plus";
+        }
+        return "pro";
+      }
+
+      function applyChatPlanGate() {
+        const locked = Boolean(chatLockedByPlan);
+        const gateCard = document.getElementById("rpFreeGateCard");
+        const composerRow = document.getElementById("rpComposerRow");
+        const dailyBtn = document.getElementById("rpDailyBriefBtn");
+        if (gateCard) gateCard.hidden = !locked;
+        if (composerRow) composerRow.style.display = locked ? "none" : "flex";
+        if (dailyBtn) {
+          dailyBtn.disabled = locked;
+          dailyBtn.title = locked ? "Disponible a partir del plan Pro Recolector" : "";
+        }
+        document.querySelectorAll("#rpQuickChips .rec-chip-btn").forEach((btn) => {
+          const isVision = btn.dataset.action === "identify_photo";
+          btn.classList.toggle("is-pro-locked", locked && !isVision);
+          if (locked && !isVision) {
+            btn.setAttribute("title", "Disponible en Pro Recolector");
+          } else {
+            btn.removeAttribute("title");
+          }
+        });
+        elMessages.querySelectorAll("[data-hero-action]").forEach((btn) => {
+          const isVision = btn.dataset.heroAction === "identify_photo";
+          btn.classList.toggle("is-pro-locked", locked && !isVision);
+        });
+      }
+
+      function focusFreeGateCard() {
+        const gateCard = document.getElementById("rpFreeGateCard");
+        if (gateCard) {
+          gateCard.hidden = false;
+          gateCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
 
       function esc(s) {
         return String(s || "").replace(/[&<>"']/g, (c) => ({
@@ -1414,15 +1632,22 @@
         elMessages.querySelectorAll("[data-hero-action]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const act = btn.dataset.heroAction;
+            if (act === "identify_photo") {
+              document.getElementById("rpPhotoInput").click();
+              return;
+            }
+            if (chatLockedByPlan) {
+              focusFreeGateCard();
+              return;
+            }
             if (act === "daily_brief") {
               requestDailyBrief();
-            } else if (act === "identify_photo") {
-              document.getElementById("rpPhotoInput").click();
             } else if (act) {
               sendChat(btn.dataset.heroPrompt || btn.textContent.trim(), act);
             }
           });
         });
+        applyChatPlanGate();
       }
 
       function clearWelcomeHero() {
@@ -1515,18 +1740,72 @@
 
       function renderQuota(q) {
         if (!q) return;
-        const isUnlimited = Boolean(q.unlimited) || q.limit == null;
-        document.getElementById("rpPlanLabel").textContent = q.plan_label || q.plan || "Recolector+";
-        if (isUnlimited) {
-          document.getElementById("rpQuotaBadge").textContent = "Ilimitadas (pruebas)";
-          document.getElementById("rpQuotaFill").style.width = "100%";
+        const tierFromQuota = normalizePlanTier(q.plan || q.plan_label || "");
+        if (q.plan || q.plan_label) {
+          currentPlanTier = tierFromQuota;
+        }
+        const chatDisabled = q.chat_enabled === false || currentPlanTier === "free";
+        chatLockedByPlan = chatDisabled;
+
+        const topPill = document.getElementById("rpTopQuotaPill");
+        const localPill = document.getElementById("rpLocalEnginePill");
+        const planLblEl = document.getElementById("rpPlanLabel");
+        const badgeEl = document.getElementById("rpQuotaBadge");
+        const fillEl = document.getElementById("rpQuotaFill");
+
+        if (planLblEl) planLblEl.textContent = q.plan_label || q.plan || "Recolector+";
+
+        if (chatDisabled) {
+          if (badgeEl) badgeEl.textContent = "Chat Pro · Vision activo";
+          if (fillEl) fillEl.style.width = "0%";
+          if (topPill) {
+            topPill.hidden = false;
+            topPill.classList.add("is-free");
+            topPill.textContent = "Plan Gratis · Boletáculo Vision activo";
+          }
+          if (localPill) localPill.hidden = true;
+          applyChatPlanGate();
           return;
         }
-        const used = Number(q.used || 0);
-        const limit = Math.max(1, Number(q.limit || 20));
-        const rem = Math.max(0, Number(q.remaining ?? (limit - used)));
-        document.getElementById("rpQuotaBadge").textContent = `${rem} / ${limit} consultas`;
-        document.getElementById("rpQuotaFill").style.width = `${Math.max(4, Math.round((rem / limit) * 100))}%`;
+
+        const dailyUsed = Number(q.daily_used != null ? q.daily_used : 0);
+        const dailyLimit = q.daily_limit != null ? Number(q.daily_limit) : null;
+        const used = Number(q.used != null ? q.used : 0);
+        const limit = q.limit != null ? Number(q.limit) : null;
+        const isUnlimited = Boolean(q.unlimited) && limit == null && dailyLimit == null;
+
+        if (topPill) {
+          topPill.hidden = false;
+          topPill.classList.remove("is-free");
+          const parts = [];
+          if (dailyLimit != null && dailyLimit > 0) {
+            parts.push("Hoy: " + dailyUsed + "/" + dailyLimit);
+          }
+          if (limit != null && limit > 0) {
+            parts.push("Mes: " + used + "/" + limit);
+          }
+          topPill.textContent = parts.length ? parts.join(" · ") : "Cuota activa";
+        }
+        if (localPill) {
+          localPill.hidden = !Boolean(q.gemini_daily_cap_reached);
+        }
+
+        if (isUnlimited) {
+          if (badgeEl) badgeEl.textContent = "Sin límite mensual";
+          if (fillEl) fillEl.style.width = "100%";
+        } else {
+          const effLimit = Math.max(1, Number(limit || dailyLimit || 20));
+          const rem = Math.max(0, Number(q.remaining != null ? q.remaining : (effLimit - used)));
+          if (badgeEl) {
+            badgeEl.textContent = (dailyLimit != null && dailyLimit > 0)
+              ? ("Hoy " + dailyUsed + "/" + dailyLimit + " · Mes " + used + "/" + effLimit)
+              : (rem + " / " + effLimit + " consultas");
+          }
+          if (fillEl) {
+            fillEl.style.width = Math.max(4, Math.round((rem / effLimit) * 100)) + "%";
+          }
+        }
+        applyChatPlanGate();
       }
 
       function renderMapActionsHtml(recommendedSpot, mapActions) {
@@ -1584,18 +1863,41 @@
 
       async function loadStatus() {
         try {
-          const r = await fetch("/api/recolector/status");
-          if (!r.ok) return;
+          const [r, accResp] = await Promise.all([
+            fetch("/api/recolector/status"),
+            fetch("/api/account").catch(() => null),
+          ]);
+          let accData = null;
+          if (accResp && accResp.ok) {
+            accData = await accResp.json().catch(() => null);
+            if (accData && accData.user) {
+              if (accData.user.name) applyUserGreetingName(accData.user.name);
+              if (accData.user.plan) {
+                currentPlanTier = normalizePlanTier(accData.user.plan);
+              }
+            }
+            if (accData && typeof window.refreshBoletariaHeaderAuth === "function") {
+              window.refreshBoletariaHeaderAuth(accData);
+            }
+          }
+          if (!r.ok) {
+            if (currentPlanTier === "free") {
+              chatLockedByPlan = true;
+              applyChatPlanGate();
+            }
+            return;
+          }
           statusData = await r.json();
           populateCustomZonesInRecolector(statusData.custom_zones || []);
           if (statusData.user_name) {
             applyUserGreetingName(statusData.user_name);
-          } else {
-            fetch("/api/account").then((ar) => (ar.ok ? ar.json() : null)).then((acc) => {
-              if (acc && acc.user && acc.user.name) applyUserGreetingName(acc.user.name);
-            }).catch(() => {});
           }
-          if (statusData.quota) renderQuota(statusData.quota);
+          if (statusData.quota) {
+            renderQuota(statusData.quota);
+          } else if (currentPlanTier === "free") {
+            chatLockedByPlan = true;
+            applyChatPlanGate();
+          }
           const params = new URLSearchParams(window.location.search);
           const paramZone = params.get("zone");
           if (paramZone && ZONE_LABELS[paramZone]) {
@@ -1612,6 +1914,10 @@
       }
 
       async function requestDailyBrief() {
+        if (chatLockedByPlan) {
+          focusFreeGateCard();
+          return;
+        }
         if (busy) return;
         const ctx = getCtx();
         const briefZone = ctx.zone === "all" ? (statusData && statusData.favorite_zone ? statusData.favorite_zone : "guadarrama_lozoya") : ctx.zone;
@@ -1665,6 +1971,10 @@
       }
 
       async function sendChat(message, presetId = null) {
+        if (chatLockedByPlan) {
+          focusFreeGateCard();
+          return;
+        }
         if (busy) return;
         const cleanMsg = String(message || "").trim();
         if (!cleanMsg && !presetId) return;
@@ -1864,15 +2174,27 @@
       document.querySelectorAll("#rpQuickChips .rec-chip-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const act = btn.dataset.action;
+          if (act === "identify_photo") {
+            document.getElementById("rpPhotoInput").click();
+            return;
+          }
+          if (chatLockedByPlan) {
+            focusFreeGateCard();
+            return;
+          }
           if (act === "daily_brief") {
             requestDailyBrief();
-          } else if (act === "identify_photo") {
-            document.getElementById("rpPhotoInput").click();
           } else if (act) {
             sendChat(btn.textContent.trim(), act);
           }
         });
       });
+      const gateVisionBtn = document.getElementById("rpGateVisionBtn");
+      if (gateVisionBtn) {
+        gateVisionBtn.addEventListener("click", () => {
+          document.getElementById("rpPhotoInput").click();
+        });
+      }
       const elChatInput = document.getElementById("rpChatInput");
       function autoSizeChatInput() {
         if (!elChatInput) return;

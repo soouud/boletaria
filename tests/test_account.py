@@ -52,6 +52,11 @@ def test_account_lifecycle_and_private_model(tmp_path):
     assert data["engine_version"] == "v0.4"
     assert data["user"]["signed_in"] is False
     assert data["user"]["plan"] == "Beta · Recolector+"
+    assert data["access"] == {
+        "can_view_investors": False,
+        "can_view_technology": False,
+        "plan_locked": False,
+    }
     assert len(data["avatars"]) == 10
     assert [a["url"] for a in data["avatars"]] == EXPECTED_AVATAR_URLS
     assert data["private_model"]["total_pins"] == 0
@@ -420,7 +425,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=69" in body_s
+        assert b"app.js?v=" in body_s
         r_home = client.get("/")
         assert r_home.status_code == 200
         assert b"Proyecci\xc3\xb3n diaria vinculada al punto" not in r_home.data
@@ -517,8 +522,8 @@ def test_contact_page_readonly_email_historical_calendar_and_images(tmp_path):
     assert r_page.status_code == 200
     assert b"Cont\xc3\xa1ctanos" in r_page.data
     assert b"contactForm" in r_page.data
-    assert b"help_editorial.css?v=13" in r_page.data
-    assert b"header_auth.js?v=1" in r_page.data
+    assert b"help_editorial.css" in r_page.data
+    assert b"header_auth.js" in r_page.data
     assert b'rows="12"' in r_page.data
     assert b"ConvNeXt" not in r_page.data
 

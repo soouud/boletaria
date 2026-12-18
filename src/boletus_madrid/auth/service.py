@@ -16,7 +16,7 @@ from pathlib import Path
 import secrets
 import sqlite3
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Set, Tuple
 import urllib.error
 from urllib.parse import urlencode
 import urllib.request
@@ -27,6 +27,33 @@ DEFAULT_DEV_JWT_SECRET = "boletaria-local-dev-jwt-secret-change-in-production"
 DEFAULT_JWT_TTL_SECONDS = 30 * 24 * 3600  # 30 days
 PBKDF2_ITERATIONS = 120_000
 GOOGLE_TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
+DEFAULT_PRIVILEGED_EMAILS = "acorrochanon@gmail.com"
+
+
+def _parse_email_allowlist(raw: str) -> Set[str]:
+    return {item.strip().lower() for item in str(raw or "").split(",") if item.strip()}
+
+
+def get_privileged_access(email: Optional[str]) -> Dict[str, bool]:
+    """Return confidential section access flags for the given user email."""
+    clean = str(email or "").strip().lower()
+    if not clean:
+        return {"can_view_investors": False, "can_view_technology": False}
+
+    raw_priv = os.environ.get("BOLETARIA_PRIVILEGED_EMAILS")
+    if raw_priv is None:
+        raw_priv = DEFAULT_PRIVILEGED_EMAILS
+    priv_emails = _parse_email_allowlist(raw_priv)
+    investors_emails = priv_emails | _parse_email_allowlist(
+        os.environ.get("BOLETARIA_INVESTORS_EMAILS", "")
+    )
+    tech_emails = priv_emails | _parse_email_allowlist(
+        os.environ.get("BOLETARIA_TECH_EMAILS", "")
+    )
+    return {
+        "can_view_investors": clean in investors_emails,
+        "can_view_technology": clean in tech_emails,
+    }
 
 
 class AuthError(ValueError):

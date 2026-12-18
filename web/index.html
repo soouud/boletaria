@@ -16,7 +16,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="/static/header_auth.js?v=2"></script>
   <style>
+    [data-restricted="investors"],
+    [data-restricted="technology"] {
+      display: none !important;
+    }
+    body.can-view-investors [data-restricted="investors"] {
+      display: revert !important;
+    }
+    body.can-view-technology [data-restricted="technology"] {
+      display: revert !important;
+    }
     :root {
       /* Proposal 1: Cartografía Editorial Oscura / Alpine Slate Pro */
       --bg: #111412;
@@ -243,15 +254,106 @@
       background: #FAF9F5;
     }
     .account-chip-btn:not(.signed-in) {
-      padding: 8px 16px;
-      background: var(--ed-ink);
-      border-color: var(--ed-ink);
-      color: #FAF9F5;
+      display: none;
     }
-    .account-chip-btn:not(.signed-in):hover { background: var(--ed-moss); border-color: var(--ed-moss); }
-    .account-chip-btn:not(.signed-in) .account-chip-avatar,
-    .account-chip-btn:not(.signed-in) .account-chip-text small { display: none; }
-    .account-chip-btn:not(.signed-in) .account-chip-text strong { color: #FAF9F5; font-size: 13px; max-width: none; }
+    .header-login-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: var(--ed-ink);
+      border: 1px solid var(--ed-ink);
+      color: #FAF9F5;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .header-login-link:hover {
+      background: var(--ed-moss);
+      border-color: var(--ed-moss);
+    }
+    .header-login-link[hidden] { display: none !important; }
+    .pro-unlock-card {
+      background: linear-gradient(180deg, rgba(46, 163, 116, 0.12) 0%, rgba(18, 26, 22, 0.92) 100%);
+      border: 1px solid rgba(110, 231, 183, 0.28);
+      border-radius: 11px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .pro-unlock-card[hidden] { display: none !important; }
+    .pro-unlock-kicker {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(46, 163, 116, 0.20);
+      color: var(--accent-bright);
+      border: 1px solid rgba(110, 231, 183, 0.30);
+    }
+    .pro-unlock-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .pro-unlock-desc {
+      font-size: 11.5px;
+      color: var(--text-soft);
+      line-height: 1.45;
+    }
+    .pro-unlock-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      align-self: flex-start;
+      margin-top: 2px;
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+    .pro-unlock-cta:hover { background: #268961; }
+    .inspector-share-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .inspector-share-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .rec-drawer-free-gate {
+      background: rgba(46, 163, 116, 0.10);
+      border: 1px solid rgba(110, 231, 183, 0.26);
+      border-radius: 11px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rec-drawer-free-gate[hidden] { display: none !important; }
+    .rec-drawer-free-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .rec-drawer-free-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
     .header-studio-btn {
       display: inline-flex;
       align-items: center;
@@ -4006,10 +4108,10 @@
       <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
     </a>
     <nav class="nav-links">
-      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
       <a href="/qa">Preguntas frecuentes</a>
       <a href="/compromiso">Nuestro compromiso</a>
-      <a href="/negocio">Inversores</a>
+      <a href="/negocio" data-restricted="investors">Inversores</a>
     </nav>
     <div class="header-right">
       <button type="button" class="recolector-trigger-btn" id="openRecolectorBtn" title="Abrir asistente Recolector+ (chat piloto e identificación visual)">
@@ -4017,11 +4119,12 @@
         <span>Recolector+</span>
         <small class="rec-trigger-tag">Piloto</small>
       </button>
+      <a class="header-login-link" id="studioLoginLink" href="/login?next=/studio">Iniciar sesión</a>
       <button type="button" class="account-chip-btn" id="accountChipBtn" title="Abrir Espacio Personal y Mi Boletáculo Privado">
         <img id="headerAvatarImg" class="account-chip-avatar" src="/static/images/avatars/avatar_01_explorador.png" alt="Avatar de usuario" />
         <span class="account-chip-text">
           <strong id="headerUserName">Acceder</strong>
-          <small id="headerVersionTag">Beta v0</small>
+          <small id="headerVersionTag">Pro</small>
         </span>
       </button>
       <a class="header-studio-btn" id="headerStudioBtn" href="/studio">Boletaria Studio</a>
@@ -4116,7 +4219,7 @@
     <div class="guest-panel-veil" id="guestLeftVeil" role="button" tabindex="0">
       <div class="guest-veil-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
       <div class="guest-veil-text">Paneles protegidos · Contenido exclusivo para usuarios registrados</div>
-      <button type="button" class="guest-veil-cta">Iniciar sesión / Registrarse</button>
+      <a class="guest-veil-cta" href="/login?next=/studio" style="text-decoration:none">Iniciar sesión / Registrarse</a>
     </div>
     <div class="row" style="margin-bottom:8px">
       <h1 style="margin:0">Boletaria Studio</h1>
@@ -4214,7 +4317,13 @@
 
     <div class="section" id="forecastSection">
       <label id="fcTitle">Evolución prevista (+10 días)</label>
-      <div class="fc-box">
+      <div class="pro-unlock-card" id="forecastProGateCard" hidden>
+        <span class="pro-unlock-kicker">Plan Pro Recolector</span>
+        <div class="pro-unlock-title">Proyección +10 días y 5 sectores en mejora disponibles en Pro Recolector</div>
+        <div class="pro-unlock-desc">Desbloquea la evolución meteorológica día a día, el deslizador +10d y los halos azules en el mapa 3D.</div>
+        <a class="pro-unlock-cta" href="/cuenta">Ver planes &rarr;</a>
+      </div>
+      <div class="fc-box" id="forecastProContent">
         <div class="fc-trend" id="fcTrend">Calculando proyección +10 días...</div>
         <div class="fc-meta">
           <span id="fcPeak">Mejor día: --</span>
@@ -4372,11 +4481,15 @@
     <div class="guest-panel-veil" id="guestRightVeil" role="button" tabindex="0">
       <div class="guest-veil-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
       <div class="guest-veil-text">Paneles protegidos · Contenido exclusivo para usuarios registrados</div>
-      <button type="button" class="guest-veil-cta">Iniciar sesión / Registrarse</button>
+      <a class="guest-veil-cta" href="/login?next=/studio" style="text-decoration:none">Iniciar sesión / Registrarse</a>
     </div>
     <div class="row" style="margin-bottom:4px">
       <h1 style="margin:0">Inspector Microclimático</h1>
       <div style="display:flex;align-items:center;gap:6px">
+        <button type="button" class="panel-toggle-btn inspector-share-btn" id="sharePointBtn" title="Compartir enlace de este punto" disabled>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          <span>Compartir</span>
+        </button>
         <a class="help-link" href="/ayuda#idoneidad-vs-probabilidad" target="_blank" rel="noopener">?</a>
         <button class="panel-toggle-btn" id="hideInspectorBtn" title="Ocultar inspector">Ocultar &raquo;</button>
       </div>
@@ -4710,7 +4823,15 @@
 
     <form class="rec-composer" id="recChatForm">
       <input type="file" id="recPhotoInput" accept="image/*" hidden />
-      <div class="rec-form-row">
+      <div class="rec-drawer-free-gate" id="recDrawerFreeGate" hidden>
+        <div class="rec-drawer-free-title">El chat de Recolector+ forma parte de Pro Recolector</div>
+        <div style="font-size:11.5px;color:var(--text-soft);line-height:1.4">En el plan Gratis puedes seguir analizando fotos con Boletáculo Vision.</div>
+        <div class="rec-drawer-free-actions">
+          <a class="pro-unlock-cta" href="/cuenta" style="margin-top:0">Ver planes</a>
+          <button type="button" class="rec-photo-btn" id="recDrawerGateVisionBtn">Analizar imagen</button>
+        </div>
+      </div>
+      <div class="rec-form-row" id="recComposerFormRow">
         <button type="button" class="rec-photo-btn" id="recPhotoBtn" title="Subir foto de seta (especie + % fiabilidad sin consumir cuota de chat)">Subir foto</button>
         <textarea rows="2" class="rec-input" id="recChatInput" placeholder="Pregunta sobre brotación, sectores o cotos..." autocomplete="off"></textarea>
         <button type="submit" class="rec-send-btn" id="recSendBtn">Enviar</button>
@@ -4719,6 +4840,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=69"></script>
+  <script src="/static/app.js?v=70"></script>
 </body>
 </html>

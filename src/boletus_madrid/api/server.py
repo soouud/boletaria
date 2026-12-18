@@ -3,6 +3,7 @@
 import base64
 import calendar as _calendar
 import hmac
+from html import escape as _html_escape
 import json
 import math
 import os
@@ -10,8 +11,9 @@ from datetime import date, timedelta
 from pathlib import Path
 import threading
 from typing import Any, Dict, List, Optional, Tuple
+from urllib.parse import quote as _url_quote
 import numpy as np
-from flask import Flask, Response, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, make_response, request, send_from_directory
 
 from ..account import AccountStore
 from ..account.store import MultiUserAccountManager, VALID_SPECIES, VALID_ZONES
@@ -22,6 +24,7 @@ from ..auth import (
     InvalidCredentialsError,
     InvalidTokenError,
 )
+from ..auth.service import get_privileged_access
 from ..config import PROJECT_ROOT
 from ..storage import MediaStorage
 from ..dev import (
@@ -119,38 +122,69 @@ def create_app(
             return True
         return False
 
-    def _extract_bearer_token() -> Optional[str]:
+    AUTH_COOKIE_NAME = "boletaria_token"
+
+    def _set_auth_cookie(resp: Response, token: str) -> Response:
+        is_prod = os.environ.get("BOLETARIA_ENV", "").strip().lower() == "production"
+        resp.set_cookie(
+            AUTH_COOKIE_NAME,
+            token,
+            httponly=True,
+            samesite="Lax",
+            path="/",
+            max_age=30 * 86400,
+            secure=is_prod,
+        )
+        return resp
+
+    def _clear_auth_cookie(resp: Response) -> Response:
+        resp.delete_cookie(AUTH_COOKIE_NAME, path="/")
+        return resp
+
+    def _extract_auth_token_with_source() -> Tuple[Optional[str], Optional[str]]:
         raw = request.headers.get("Authorization", "").strip()
-        if not raw:
-            return None
-        parts = raw.split(None, 1)
-        if len(parts) == 2 and parts[0].lower() == "bearer":
-            return parts[1].strip()
-        if raw.lower() == "bearer":
-            return ""
-        return None
+        if raw:
+            parts = raw.split(None, 1)
+            if len(parts) == 2 and parts[0].lower() == "bearer":
+                return parts[1].strip(), "header"
+            if raw.lower() == "bearer":
+                return "", "header"
+        cookie_tok = str(request.cookies.get(AUTH_COOKIE_NAME) or "").strip()
+        if cookie_tok:
+            return cookie_tok, "cookie"
+        return None, None
+
+    def _extract_bearer_token() -> Optional[str]:
+        token, _ = _extract_auth_token_with_source()
+        return token
 
     def _resolve_auth_context(
         *,
         require_auth: bool = False,
         allow_default_when_global_required: bool = False,
     ) -> Tuple[Optional[str], Optional[Dict[str, Any]], Optional[Tuple[Any, int]]]:
-        token = _extract_bearer_token()
+        must_auth = require_auth or (
+            not allow_default_when_global_required and _env_flag("BOLETARIA_REQUIRE_AUTH", False)
+        )
+        token, source = _extract_auth_token_with_source()
         if token is not None:
             if not token:
+                if source == "cookie" and not must_auth:
+                    return "default", None, None
                 return None, None, (jsonify({"error": "Token Bearer inválido."}), 401)
             try:
                 claims = auth.verify_token(token)
             except InvalidTokenError as exc:
+                if source == "cookie" and not must_auth:
+                    return "default", None, None
                 return None, None, (jsonify({"error": str(exc)}), 401)
             uid = str(claims["user_id"])
             if claims.get("_verified_by") == "boletaria" and auth.get_user_by_id(uid) is None:
+                if source == "cookie" and not must_auth:
+                    return "default", None, None
                 return None, None, (jsonify({"error": "Sesión inválida o cuenta eliminada."}), 401)
             return uid, claims, None
 
-        must_auth = require_auth or (
-            not allow_default_when_global_required and _env_flag("BOLETARIA_REQUIRE_AUTH", False)
-        )
         if must_auth:
             return None, None, (jsonify({"error": "Se requiere iniciar sesión (Bearer JWT)."}), 401)
         return "default", None, None
@@ -158,6 +192,202 @@ def create_app(
     def _current_user_id(*, require_auth: bool = False) -> Tuple[Optional[str], Optional[Tuple[Any, int]]]:
         uid, _, err = _resolve_auth_context(require_auth=require_auth)
         return uid, err
+
+    def _compute_access_for_user(
+        uid: str,
+        claims: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, bool]:
+        plan_locked = _env_flag("BOLETARIA_LOCK_PLAN_SWITCH", False)
+        priv = {"can_view_investors": False, "can_view_technology": False}
+        if claims is not None and uid and uid != "default":
+            email = ""
+            signed_in = False
+            if claims.get("_verified_by") == "supabase":
+                email = str(claims.get("email") or "").strip()
+                if not email:
+                    email = str(_user_account_store(uid).get_user().get("email") or "").strip()
+                signed_in = bool(email)
+            else:
+                u_rec = _user_account_store(uid).get_user()
+                signed_in = bool(u_rec.get("signed_in"))
+                if signed_in:
+                    auth_user = auth.get_user_by_id(uid)
+                    email = str(
+                        (auth_user or {}).get("email")
+                        or u_rec.get("email")
+                        or claims.get("email")
+                        or ""
+                    ).strip()
+            if signed_in and email:
+                priv = get_privileged_access(email)
+        return {
+            "can_view_investors": bool(priv["can_view_investors"]),
+            "can_view_technology": bool(priv["can_view_technology"]),
+            "plan_locked": plan_locked,
+        }
+
+    def _current_user_access() -> Dict[str, bool]:
+        uid, claims, err = _resolve_auth_context(allow_default_when_global_required=True)
+        if err is not None or not uid:
+            return {
+                "can_view_investors": False,
+                "can_view_technology": False,
+                "plan_locked": _env_flag("BOLETARIA_LOCK_PLAN_SWITCH", False),
+            }
+        return _compute_access_for_user(uid, claims)
+
+    def _build_account_payload(
+        uid: str,
+        claims: Optional[Dict[str, Any]] = None,
+    ) -> Dict[str, Any]:
+        u_acc = _user_account_store(uid)
+        payload = u_acc.build_payload(store.list_findings(user_id=uid))
+        payload["access"] = _compute_access_for_user(uid, claims)
+        return payload
+
+    def _render_restricted_response(next_path: str, section_label: str) -> Response:
+        safe_next = next_path if next_path.startswith("/") and not next_path.startswith("//") else "/"
+        login_href = "/login?next=" + _url_quote(safe_next, safe="/")
+        sec_escaped = _html_escape(section_label)
+        html_body = f"""<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Acceso restringido — Boletaria</title>
+  <style>
+    :root {{
+      --moss-top: #3B5B46;
+      --moss-bottom: #2C4635;
+      --ivory: #F5F0E6;
+      --ivory-muted: rgba(245, 240, 230, 0.78);
+      --chestnut: #A66037;
+    }}
+    * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+    body {{
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ivory);
+      background: linear-gradient(180deg, var(--moss-top) 0%, var(--moss-bottom) 100%);
+    }}
+    .card {{
+      width: 100%;
+      max-width: 480px;
+      padding: 36px 32px;
+      border-radius: 20px;
+      background: rgba(18, 30, 23, 0.36);
+      border: 1px solid rgba(245, 240, 230, 0.16);
+      box-shadow: 0 24px 64px rgba(10, 20, 14, 0.35);
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }}
+    .brand {{
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 30px;
+      letter-spacing: -0.02em;
+      color: var(--ivory);
+      margin-bottom: 18px;
+    }}
+    .brand .dot-i {{
+      position: relative;
+      display: inline-block;
+    }}
+    .lock-badge {{
+      width: 52px;
+      height: 52px;
+      margin: 0 auto 18px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(245, 240, 230, 0.10);
+      border: 1px solid rgba(245, 240, 230, 0.20);
+      color: var(--ivory);
+    }}
+    .kicker {{
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #D7B48E;
+      margin-bottom: 10px;
+    }}
+    h1 {{
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }}
+    p {{
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--ivory-muted);
+      margin-bottom: 26px;
+    }}
+    .actions {{
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }}
+    .btn-primary {{
+      display: inline-block;
+      padding: 13px 20px;
+      border-radius: 12px;
+      background: var(--ivory);
+      color: #1F3527;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+    }}
+    .btn-primary:hover {{
+      background: #FFFDF8;
+    }}
+    .btn-secondary {{
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ivory);
+      border: 1px solid rgba(245, 240, 230, 0.28);
+      font-weight: 600;
+      font-size: 14px;
+      text-decoration: none;
+    }}
+    .btn-secondary:hover {{
+      background: rgba(245, 240, 230, 0.08);
+    }}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">Boletar<span class="dot-i">i</span>a</div>
+    <div class="lock-badge" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+        <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+      </svg>
+    </div>
+    <div class="kicker">Sección {sec_escaped}</div>
+    <h1>Acceso restringido — Contenido confidencial de Boletaria</h1>
+    <p>Esta documentación está reservada a cuentas autorizadas. Inicia sesión con un correo habilitado para continuar o vuelve al inicio de Boletaria.</p>
+    <div class="actions">
+      <a class="btn-primary" href="{login_href}">Iniciar sesión con cuenta autorizada</a>
+      <a class="btn-secondary" href="/">Volver al inicio</a>
+    </div>
+  </main>
+</body>
+</html>"""
+        return Response(
+            html_body,
+            status=403,
+            mimetype="text/html; charset=utf-8",
+            headers={"Cache-Control": "no-store"},
+        )
 
     def _user_account_store(uid: str) -> AccountStore:
         return acc_manager.get_store(uid)
@@ -222,11 +452,34 @@ def create_app(
             resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
             resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
             return resp
+        if request.path.startswith("/static/docs/"):
+            rel_doc = request.path[len("/static/docs/"):].lstrip("/").lower()
+            if rel_doc != "boletaria_compromiso_sostenibilidad.pdf":
+                access = _current_user_access()
+                if "plan_negocio" in rel_doc or "negocio" in rel_doc or "inversor" in rel_doc:
+                    allowed = access["can_view_investors"]
+                    section = "Inversores"
+                elif "paper" in rel_doc or "modelo" in rel_doc or "tecnolog" in rel_doc:
+                    allowed = access["can_view_technology"]
+                    section = "Tecnología"
+                else:
+                    allowed = access["can_view_investors"] or access["can_view_technology"]
+                    section = "Documentación confidencial"
+                if not allowed:
+                    accept = request.headers.get("Accept", "")
+                    if "application/json" in accept and "text/html" not in accept:
+                        return jsonify({"error": "Acceso restringido — Contenido confidencial de Boletaria."}), 403
+                    return _render_restricted_response(request.path, section)
         return None
 
     @app.route("/", methods=["GET"])
     def index():
         return send_from_directory(str(web_dir), "landing.html")
+
+    @app.route("/login", methods=["GET"])
+    @app.route("/acceso", methods=["GET"])
+    def login_page():
+        return send_from_directory(str(web_dir), "login.html")
 
     @app.route("/mapa", methods=["GET"])
     @app.route("/studio", methods=["GET"])
@@ -245,6 +498,8 @@ def create_app(
 
     @app.route("/ayuda/modelo", methods=["GET"])
     def ayuda_modelo():
+        if not _current_user_access()["can_view_technology"]:
+            return _render_restricted_response("/ayuda/modelo", "Tecnología")
         return send_from_directory(str(web_dir), "ayuda_modelo.html")
 
     @app.route("/ayuda/boletaculo-privado", methods=["GET"])
@@ -261,6 +516,8 @@ def create_app(
 
     @app.route("/negocio", methods=["GET"])
     def negocio():
+        if not _current_user_access()["can_view_investors"]:
+            return _render_restricted_response("/negocio", "Inversores")
         return send_from_directory(str(web_dir), "negocio.html")
 
     @app.route("/qa", methods=["GET"])
@@ -396,13 +653,20 @@ def create_app(
         except (AuthError, ValueError) as exc:
             return jsonify({"error": str(exc)}), 400
         token = auth.issue_token(user)
-        return jsonify({
+        access = _compute_access_for_user(
+            user["user_id"],
+            {"user_id": user["user_id"], "email": user.get("email", ""), "_verified_by": "boletaria"},
+        )
+        account_payload["access"] = access
+        resp = make_response(jsonify({
             "access_token": token,
             "token_type": "bearer",
             "user_id": user["user_id"],
             "user": user,
+            "access": access,
             "account": account_payload,
-        }), 201
+        }), 201)
+        return _set_auth_cookie(resp, token)
 
     @app.route("/api/auth/login", methods=["POST"])
     def auth_login():
@@ -418,13 +682,20 @@ def create_app(
         except (AuthError, ValueError) as exc:
             return jsonify({"error": str(exc)}), 400
         token = auth.issue_token(user)
-        return jsonify({
+        access = _compute_access_for_user(
+            user["user_id"],
+            {"user_id": user["user_id"], "email": user.get("email", ""), "_verified_by": "boletaria"},
+        )
+        account_payload["access"] = access
+        resp = make_response(jsonify({
             "access_token": token,
             "token_type": "bearer",
             "user_id": user["user_id"],
             "user": user,
+            "access": access,
             "account": account_payload,
-        }), 200
+        }), 200)
+        return _set_auth_cookie(resp, token)
 
     @app.route("/api/auth/google", methods=["POST"])
     def auth_google():
@@ -442,13 +713,20 @@ def create_app(
         except (AuthError, ValueError) as exc:
             return jsonify({"error": str(exc)}), 400
         token = auth.issue_token(user)
-        return jsonify({
+        access = _compute_access_for_user(
+            user["user_id"],
+            {"user_id": user["user_id"], "email": user.get("email", ""), "_verified_by": "boletaria"},
+        )
+        account_payload["access"] = access
+        resp = make_response(jsonify({
             "access_token": token,
             "token_type": "bearer",
             "user_id": user["user_id"],
             "user": user,
+            "access": access,
             "account": account_payload,
-        }), 200
+        }), 200)
+        return _set_auth_cookie(resp, token)
 
     @app.route("/api/auth/me", methods=["GET"])
     def auth_me():
@@ -471,13 +749,13 @@ def create_app(
                 }
             else:
                 return jsonify({"error": "Usuario no encontrado."}), 401
-        u_store = _user_account_store(uid)
-        account_payload = u_store.build_payload(store.list_findings(user_id=uid))
+        account_payload = _build_account_payload(uid, claims)
         return jsonify({
             "user_id": uid,
             "email": user_rec.get("email", ""),
             "name": user_rec.get("name", ""),
             "provider": user_rec.get("provider", "email"),
+            "access": account_payload["access"],
             "account": account_payload,
         }), 200
 
@@ -501,7 +779,8 @@ def create_app(
             except Exception:
                 pass
         eng.invalidate_cache()
-        return jsonify({"deleted": True, "user_id": uid}), 200
+        resp = make_response(jsonify({"deleted": True, "user_id": uid}), 200)
+        return _clear_auth_cookie(resp)
 
     # ------------------------------------------------------------ Push Tokens & Calendar Watches
     @app.route("/api/notifications/register", methods=["POST"])
@@ -582,16 +861,15 @@ def create_app(
 
     @app.route("/api/account", methods=["GET"])
     def get_account():
-        uid, err = _current_user_id()
+        uid, claims, err = _resolve_auth_context()
         if err is not None:
             return err
         assert uid is not None
-        u_acc = _user_account_store(uid)
-        return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
+        return jsonify(_build_account_payload(uid, claims))
 
     @app.route("/api/account/login", methods=["POST"])
     def account_login():
-        uid, err = _current_user_id()
+        uid, claims, err = _resolve_auth_context()
         if err is not None:
             return err
         assert uid is not None
@@ -603,13 +881,13 @@ def create_app(
                 name=payload.get("name"),
                 avatar_id=payload.get("avatar_id"),
             )
-            return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
+            return jsonify(_build_account_payload(uid, claims))
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
     @app.route("/api/account/register", methods=["POST"])
     def account_register():
-        uid, err = _current_user_id()
+        uid, claims, err = _resolve_auth_context()
         if err is not None:
             return err
         assert uid is not None
@@ -623,13 +901,13 @@ def create_app(
                 favorite_zone=payload.get("favorite_zone"),
                 favorite_species=payload.get("favorite_species"),
             )
-            return jsonify(u_acc.build_payload(store.list_findings(user_id=uid))), 201
+            return jsonify(_build_account_payload(uid, claims)), 201
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
     @app.route("/api/account/profile", methods=["POST"])
     def account_profile():
-        uid, err = _current_user_id()
+        uid, claims, err = _resolve_auth_context()
         if err is not None:
             return err
         assert uid is not None
@@ -648,7 +926,7 @@ def create_app(
                 recolector_waitlist=payload.get("recolector_waitlist"),
                 plan=req_plan,
             )
-            return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
+            return jsonify(_build_account_payload(uid, claims))
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
@@ -1169,13 +1447,14 @@ def create_app(
 
     @app.route("/api/account/logout", methods=["POST"])
     def account_logout():
-        uid, err = _current_user_id()
+        uid, claims, err = _resolve_auth_context()
         if err is not None:
             return err
         assert uid is not None
         u_acc = _user_account_store(uid)
         u_acc.logout()
-        return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
+        resp = make_response(jsonify(_build_account_payload(uid, claims)), 200)
+        return _clear_auth_cookie(resp)
 
     @app.route("/api/health", methods=["GET"])
     def health():

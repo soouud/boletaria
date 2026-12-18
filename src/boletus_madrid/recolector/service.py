@@ -53,40 +53,93 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "datasets de entrenamiento, fuentes internas o detalles técnicos (incluyendo preguntas de ingeniería inversa)."
 )
 
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite"
+DEFAULT_GLOBAL_DAILY_GEMINI_CAP = 30
+CHAT_CACHE_TTL_SECONDS = 15 * 60.0
+_GLOBAL_GEMINI_LOCK = threading.Lock()
+
+
+def _env_int(name: str, default: int) -> int:
+    raw = os.environ.get(name, "").strip()
+    if not raw:
+        return default
+    try:
+        return max(0, int(raw))
+    except ValueError:
+        return default
+
+
+def _get_gemini_model_id() -> str:
+    return os.environ.get("RECOLECTOR_GEMINI_MODEL", DEFAULT_GEMINI_MODEL).strip() or DEFAULT_GEMINI_MODEL
+
+
+def _get_global_daily_gemini_cap() -> int:
+    return _env_int("RECOLECTOR_GLOBAL_DAILY_GEMINI_CAP", DEFAULT_GLOBAL_DAILY_GEMINI_CAP)
+
+
+def _get_gemini_budget_path() -> Path:
+    override = os.environ.get("RECOLECTOR_GEMINI_BUDGET_PATH", "").strip()
+    if override:
+        return Path(override)
+    return DATA_DIR / "gemini_daily_budget.json"
+
+
 PLAN_QUOTAS: Dict[str, Dict[str, Any]] = {
     "explorer": {
         "plan": "explorer",
         "label": "Explorer (Gratis)",
-        "monthly_limit": 3,
+        "monthly_limit": 0,
+        "daily_limit": 0,
+        "unlimited": False,
+        "chat_enabled": False,
         "vision_access": "open_reliability_preview",
-        "vision_daily_limit": 10,
+        "vision_daily_limit": 5,
     },
     "beta": {
         "plan": "beta",
         "label": "Beta · Recolector+",
-        "monthly_limit": None,
-        "unlimited": True,
+        "monthly_limit": 15,
+        "monthly_env": "RECOLECTOR_BETA_MONTHLY_LIMIT",
+        "daily_limit": 5,
+        "daily_env": "RECOLECTOR_DAILY_USER_LIMIT",
+        "unlimited": False,
+        "chat_enabled": True,
         "vision_access": "unlimited_paid",
         "vision_daily_limit": None,
     },
     "pro": {
         "plan": "pro",
         "label": "Pro Recolector",
-        "monthly_limit": 50,
+        "monthly_limit": 30,
+        "monthly_env": "RECOLECTOR_PRO_MONTHLY_LIMIT",
+        "daily_limit": 8,
+        "daily_env": "RECOLECTOR_PRO_DAILY_LIMIT",
+        "unlimited": False,
+        "chat_enabled": True,
         "vision_access": "unlimited_paid",
         "vision_daily_limit": None,
     },
     "pro_plus": {
         "plan": "pro_plus",
         "label": "Pro+ Guía & Avanzado",
-        "monthly_limit": 200,
+        "monthly_limit": 60,
+        "monthly_env": "RECOLECTOR_PRO_PLUS_MONTHLY_LIMIT",
+        "daily_limit": 15,
+        "daily_env": "RECOLECTOR_PRO_PLUS_DAILY_LIMIT",
+        "unlimited": False,
+        "chat_enabled": True,
         "vision_access": "unlimited_paid",
         "vision_daily_limit": None,
     },
     "b2b": {
         "plan": "b2b",
         "label": "Institucional B2B (Cotos y Turismo Rural)",
-        "monthly_limit": 100,
+        "monthly_limit": 50,
+        "monthly_env": "RECOLECTOR_B2B_MONTHLY_LIMIT",
+        "daily_limit": 12,
+        "daily_env": "RECOLECTOR_B2B_DAILY_LIMIT",
+        "unlimited": False,
+        "chat_enabled": True,
         "vision_access": "unlimited_paid",
         "vision_daily_limit": None,
     },
@@ -224,11 +277,18 @@ def normalize_plan_key(raw_plan: Optional[str]) -> str:
     s = str(raw_plan).strip().lower()
     if s in PLAN_QUOTAS:
         return s
-    if "pro+" in s or "guía" in s or "guia" in s:
+    if "pro+" in s or "guía" in s or "guia" in s or "avanzado" in s:
         return "pro_plus"
-    if "b2b" in s or "coto" in s or "turismo" in s or "institucional" in s or "restaurante" in s:
+    if (
+        "b2b" in s
+        or "coto" in s
+        or "turismo" in s
+        or "institucional" in s
+        or "restaurante" in s
+        or "profesional" in s
+    ):
         return "b2b"
-    if "explorer" in s or "gratis" in s or "free" in s:
+    if "explorer" in s or "gratis" in s or "free" in s or "básico" in s or "basico" in s:
         return "explorer"
     if "beta" in s:
         return "beta"
@@ -374,25 +434,88 @@ class RecolectorService:
         self._lock = threading.Lock()
         self._vision_lock = threading.Lock()
         self._brief_cache: Dict[Tuple[Any, ...], Tuple[float, Dict[str, Any]]] = {}
+        self._chat_cache: Dict[Tuple[Any, ...], Tuple[float, Dict[str, Any]]] = {}
         self._vision_bundle: Optional[Dict[str, Any]] = None
         self._vision_load_attempted = False
         self._vision_proc: Optional[subprocess.Popen] = None
         self._vision_worker_failed = False
         atexit.register(self._shutdown_vision_worker)
 
+    # ------------------------------------------------------------------ global Gemini circuit-breaker
+    @staticmethod
+    def _read_global_gemini_budget(budget_path: Path) -> Dict[str, Any]:
+        if not budget_path.exists():
+            return {"days": {}}
+        try:
+            data = json.loads(budget_path.read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                days = data.get("days")
+                if isinstance(days, dict):
+                    return {"days": dict(days)}
+        except (OSError, ValueError):
+            pass
+        return {"days": {}}
+
+    @staticmethod
+    def _write_global_gemini_budget(budget_path: Path, data: Dict[str, Any]) -> None:
+        budget_path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = budget_path.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(budget_path)
+
+    @classmethod
+    def get_global_gemini_budget_status(cls) -> Dict[str, Any]:
+        today_iso = date.today().isoformat()
+        cap = _get_global_daily_gemini_cap()
+        budget_path = _get_gemini_budget_path()
+        with _GLOBAL_GEMINI_LOCK:
+            data = cls._read_global_gemini_budget(budget_path)
+            used = int(data["days"].get(today_iso, 0))
+        return {
+            "date": today_iso,
+            "used": used,
+            "cap": cap,
+            "remaining": max(0, cap - used),
+            "cap_reached": used >= cap,
+        }
+
+    @classmethod
+    def _try_reserve_global_gemini_call(cls) -> bool:
+        today_iso = date.today().isoformat()
+        cap = _get_global_daily_gemini_cap()
+        if cap <= 0:
+            return False
+        budget_path = _get_gemini_budget_path()
+        with _GLOBAL_GEMINI_LOCK:
+            data = cls._read_global_gemini_budget(budget_path)
+            days = data["days"]
+            used = int(days.get(today_iso, 0))
+            if used >= cap:
+                return False
+            days[today_iso] = used + 1
+            if len(days) > 14:
+                for old_day in sorted(days.keys())[:-14]:
+                    days.pop(old_day, None)
+            try:
+                cls._write_global_gemini_budget(budget_path, data)
+            except OSError:
+                pass
+            return True
+
     # ------------------------------------------------------------------ usage & quotas
     def _read_usage(self) -> Dict[str, Any]:
         if not self.usage_path.exists():
-            return {"months": {}, "vision_days": {}}
+            return {"months": {}, "days": {}, "vision_days": {}}
         try:
             data = json.loads(self.usage_path.read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 data.setdefault("months", {})
+                data.setdefault("days", {})
                 data.setdefault("vision_days", {})
                 return data
         except (OSError, ValueError):
             pass
-        return {"months": {}, "vision_days": {}}
+        return {"months": {}, "days": {}, "vision_days": {}}
 
     def _write_usage(self, data: Dict[str, Any]) -> None:
         self.usage_path.parent.mkdir(parents=True, exist_ok=True)
@@ -406,7 +529,50 @@ class RecolectorService:
     def _resolve_plan_cfg(self, plan_override: Optional[str] = None) -> Dict[str, Any]:
         user = self.account_store.get_user()
         key = normalize_plan_key(plan_override if plan_override else user.get("plan"))
-        return dict(PLAN_QUOTAS[key])
+        cfg = dict(PLAN_QUOTAS[key])
+        if cfg.get("monthly_env"):
+            cfg["monthly_limit"] = _env_int(str(cfg["monthly_env"]), int(cfg["monthly_limit"]))
+        if cfg.get("daily_env"):
+            cfg["daily_limit"] = _env_int(str(cfg["daily_env"]), int(cfg["daily_limit"]))
+        cfg["unlimited"] = False
+        cfg["chat_enabled"] = bool(cfg.get("chat_enabled", True)) and int(cfg["monthly_limit"]) > 0 and int(cfg["daily_limit"]) > 0
+        return cfg
+
+    def _build_quota_snapshot(
+        self,
+        plan_cfg: Dict[str, Any],
+        *,
+        period: str,
+        today_iso: str,
+        used: int,
+        daily_used: int,
+        vision_today: int,
+    ) -> Dict[str, Any]:
+        limit = int(plan_cfg["monthly_limit"])
+        daily_limit = int(plan_cfg["daily_limit"])
+        chat_enabled = bool(plan_cfg.get("chat_enabled", True)) and limit > 0 and daily_limit > 0
+        g_budget = self.get_global_gemini_budget_status()
+        return {
+            "plan": plan_cfg["plan"],
+            "plan_label": plan_cfg["label"],
+            "period": period,
+            "today": today_iso,
+            "used": used,
+            "limit": limit,
+            "remaining": max(0, limit - used),
+            "daily_used": daily_used,
+            "daily_limit": daily_limit,
+            "daily_remaining": max(0, daily_limit - daily_used),
+            "unlimited": False,
+            "chat_enabled": chat_enabled,
+            "llm_model": _get_gemini_model_id(),
+            "gemini_daily_used": g_budget["used"],
+            "gemini_daily_cap": g_budget["cap"],
+            "gemini_daily_cap_reached": g_budget["cap_reached"],
+            "vision_access": plan_cfg["vision_access"],
+            "vision_scans_today": vision_today,
+            "vision_daily_limit": plan_cfg["vision_daily_limit"],
+        }
 
     def get_quota_snapshot(self, plan_override: Optional[str] = None) -> Dict[str, Any]:
         plan_cfg = self._resolve_plan_cfg(plan_override)
@@ -416,22 +582,17 @@ class RecolectorService:
             usage = self._read_usage()
             m_rec = usage["months"].get(period) or {}
             used = int(m_rec.get("used", 0))
+            d_raw = usage["days"].get(today_iso)
+            daily_used = int(d_raw.get("used", 0)) if isinstance(d_raw, dict) else int(d_raw or 0)
             vision_today = int(usage["vision_days"].get(today_iso, 0))
-        raw_limit = plan_cfg.get("monthly_limit")
-        unlimited = bool(plan_cfg.get("unlimited")) or raw_limit is None
-        limit = None if unlimited else int(raw_limit)
-        return {
-            "plan": plan_cfg["plan"],
-            "plan_label": plan_cfg["label"],
-            "period": period,
-            "used": used,
-            "limit": limit,
-            "remaining": None if unlimited else max(0, limit - used),
-            "unlimited": unlimited,
-            "vision_access": plan_cfg["vision_access"],
-            "vision_scans_today": vision_today,
-            "vision_daily_limit": plan_cfg["vision_daily_limit"],
-        }
+        return self._build_quota_snapshot(
+            plan_cfg,
+            period=period,
+            today_iso=today_iso,
+            used=used,
+            daily_used=daily_used,
+            vision_today=vision_today,
+        )
 
     def _consume_chat_quota(
         self,
@@ -445,46 +606,69 @@ class RecolectorService:
         plan_cfg = self._resolve_plan_cfg(plan_override)
         period = self._current_period()
         today_iso = date.today().isoformat()
-        raw_limit = plan_cfg.get("monthly_limit")
-        unlimited = bool(plan_cfg.get("unlimited")) or raw_limit is None
-        limit = None if unlimited else int(raw_limit)
+        limit = int(plan_cfg["monthly_limit"])
+        daily_limit = int(plan_cfg["daily_limit"])
+        chat_enabled = bool(plan_cfg.get("chat_enabled", True)) and limit > 0 and daily_limit > 0
 
         with self._lock:
             usage = self._read_usage()
             m_rec = usage["months"].setdefault(period, {"used": 0, "brief_keys": []})
             used = int(m_rec.get("used", 0))
             brief_keys = list(m_rec.get("brief_keys") or [])
+            d_raw = usage["days"].get(today_iso)
+            daily_used = int(d_raw.get("used", 0)) if isinstance(d_raw, dict) else int(d_raw or 0)
+            vision_today = int(usage["vision_days"].get(today_iso, 0))
+
+            if not chat_enabled:
+                snap = self._build_quota_snapshot(
+                    plan_cfg,
+                    period=period,
+                    today_iso=today_iso,
+                    used=used,
+                    daily_used=daily_used,
+                    vision_today=vision_today,
+                )
+                raise QuotaExceededError(
+                    "El chat de Recolector+ está disponible a partir del plan Pro Recolector. "
+                    "En el plan Gratis puedes seguir analizando imágenes en Boletáculo Vision.",
+                    quota=snap,
+                )
 
             if brief_cache_key and brief_cache_key in brief_keys:
-                vision_today = int(usage["vision_days"].get(today_iso, 0))
-                snap = {
-                    "plan": plan_cfg["plan"],
-                    "plan_label": plan_cfg["label"],
-                    "period": period,
-                    "used": used,
-                    "limit": limit,
-                    "remaining": None if unlimited else max(0, limit - used),
-                    "unlimited": unlimited,
-                    "vision_access": plan_cfg["vision_access"],
-                    "vision_scans_today": vision_today,
-                    "vision_daily_limit": plan_cfg["vision_daily_limit"],
-                }
+                snap = self._build_quota_snapshot(
+                    plan_cfg,
+                    period=period,
+                    today_iso=today_iso,
+                    used=used,
+                    daily_used=daily_used,
+                    vision_today=vision_today,
+                )
                 return snap, False
 
-            if (not unlimited) and limit is not None and used >= limit:
-                vision_today = int(usage["vision_days"].get(today_iso, 0))
-                snap = {
-                    "plan": plan_cfg["plan"],
-                    "plan_label": plan_cfg["label"],
-                    "period": period,
-                    "used": used,
-                    "limit": limit,
-                    "remaining": 0,
-                    "unlimited": False,
-                    "vision_access": plan_cfg["vision_access"],
-                    "vision_scans_today": vision_today,
-                    "vision_daily_limit": plan_cfg["vision_daily_limit"],
-                }
+            if daily_used >= daily_limit:
+                snap = self._build_quota_snapshot(
+                    plan_cfg,
+                    period=period,
+                    today_iso=today_iso,
+                    used=used,
+                    daily_used=daily_used,
+                    vision_today=vision_today,
+                )
+                raise QuotaExceededError(
+                    f"Has alcanzado el límite diario de {daily_limit} consultas de Recolector+ en tu plan "
+                    f"{plan_cfg['label']}. Vuelve mañana o sigue analizando imágenes en Boletáculo Vision.",
+                    quota=snap,
+                )
+
+            if used >= limit:
+                snap = self._build_quota_snapshot(
+                    plan_cfg,
+                    period=period,
+                    today_iso=today_iso,
+                    used=used,
+                    daily_used=daily_used,
+                    vision_today=vision_today,
+                )
                 raise QuotaExceededError(
                     f"Has alcanzado el límite mensual de {limit} consultas de Recolector+ en tu plan "
                     f"{plan_cfg['label']}. La identificación visual básica con % de fiabilidad sigue disponible sin coste.",
@@ -492,26 +676,26 @@ class RecolectorService:
                 )
 
             used += 1
+            daily_used += 1
             m_rec["used"] = used
             if brief_cache_key and brief_cache_key not in brief_keys:
                 brief_keys.append(brief_cache_key)
                 m_rec["brief_keys"] = brief_keys[-120:]
             usage["months"][period] = m_rec
+            usage["days"][today_iso] = {"used": daily_used}
+            if len(usage["days"]) > 45:
+                for old_day in sorted(usage["days"].keys())[:-45]:
+                    usage["days"].pop(old_day, None)
             self._write_usage(usage)
-            vision_today = int(usage["vision_days"].get(today_iso, 0))
 
-        snap = {
-            "plan": plan_cfg["plan"],
-            "plan_label": plan_cfg["label"],
-            "period": period,
-            "used": used,
-            "limit": limit,
-            "remaining": None if unlimited else max(0, limit - used),
-            "unlimited": unlimited,
-            "vision_access": plan_cfg["vision_access"],
-            "vision_scans_today": vision_today,
-            "vision_daily_limit": plan_cfg["vision_daily_limit"],
-        }
+        snap = self._build_quota_snapshot(
+            plan_cfg,
+            period=period,
+            today_iso=today_iso,
+            used=used,
+            daily_used=daily_used,
+            vision_today=vision_today,
+        )
         return snap, True
 
     def _record_vision_scan(self) -> int:
@@ -528,13 +712,20 @@ class RecolectorService:
         user = self.account_store.get_user()
         quota = self.get_quota_snapshot(plan_override=plan_override)
         llm_configured = bool(os.environ.get("GEMINI_API_KEY", "").strip())
+        llm_active = llm_configured and not quota["gemini_daily_cap_reached"]
         torch_ready = self._can_run_torch_vision() or self._can_run_venv_vision_worker()
         return {
             "status": "ok",
             "assistant_name": "Recolector+",
             "user_name": user.get("name", ""),
-            "mode": "gemini_hybrid" if llm_configured else "pilot_deterministic_engine",
-            "llm_provider": "gemini" if llm_configured else "boletaculo_pilot_engine",
+            "mode": "gemini_hybrid" if llm_active else "pilot_deterministic_engine",
+            "llm_provider": "gemini" if llm_active else "boletaculo_pilot_engine",
+            "llm_model": quota["llm_model"],
+            "chat_enabled": quota["chat_enabled"],
+            "daily_used": quota["daily_used"],
+            "daily_limit": quota["daily_limit"],
+            "daily_remaining": quota["daily_remaining"],
+            "gemini_daily_cap_reached": quota["gemini_daily_cap_reached"],
             "favorite_zone": user.get("favorite_zone", "guadarrama_lozoya"),
             "favorite_species": user.get("favorite_species", "edulis"),
             "custom_zones": list(user.get("custom_zones") or []),
@@ -546,7 +737,7 @@ class RecolectorService:
                 "checkpoint_present": self.checkpoint_path.exists(),
                 "policy_note": (
                     "Especie + % de fiabilidad disponible sin bloqueo de pago ni consumo de cuota de chat; "
-                    "análisis conversacional ilimitado en planes de pago."
+                    "chat conversacional con cuotas diarias y mensuales en planes activos."
                 ),
             },
             "presets": list(QUICK_PRESETS),
@@ -555,12 +746,14 @@ class RecolectorService:
 
     # ------------------------------------------------------------------ optional LLM hook
     @staticmethod
-    def _call_gemini_text(system_prompt: str, user_prompt: str, max_tokens: int = 550) -> Optional[str]:
-        """Optional hook to call Gemini generateContent if GEMINI_API_KEY is configured."""
+    def _call_gemini_text(system_prompt: str, user_prompt: str, max_tokens: int = 320) -> Optional[str]:
+        """Optional hook to call Gemini generateContent if GEMINI_API_KEY is configured and under daily cap."""
         api_key = os.environ.get("GEMINI_API_KEY", "").strip()
         if not api_key:
             return None
-        model_id = os.environ.get("RECOLECTOR_GEMINI_MODEL", "gemini-2.5-flash-lite").strip()
+        if not RecolectorService._try_reserve_global_gemini_call():
+            return None
+        model_id = _get_gemini_model_id()
         url = (
             f"https://generativelanguage.googleapis.com/v1beta/models/"
             f"{model_id}:generateContent?key={api_key}"
@@ -784,10 +977,11 @@ class RecolectorService:
                 f"de {ctx['zone_name']} ({ctx['date']}, {ctx['species_name']}) basándote SOLO en este JSON:\n"
                 f"{json.dumps(ctx, ensure_ascii=False)}"
             )
-            llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_prompt, max_tokens=420)
+            llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_prompt, max_tokens=320)
             if llm_reply:
                 brief["summary_markdown"] = llm_reply
-                provider = os.environ.get("RECOLECTOR_GEMINI_MODEL", "gemini-2.5-flash-lite")
+                provider = _get_gemini_model_id()
+            quota = self.get_quota_snapshot(plan_override=plan_override)
 
         brief["provider"] = provider
         brief["generated_at"] = datetime.now(timezone.utc).isoformat()
@@ -1220,8 +1414,41 @@ class RecolectorService:
             user=user,
         )
 
-        # Enforce monthly quota before generating
+        # Enforce daily & monthly quota before generating or serving cached replies
         quota, _ = self._consume_chat_quota(plan_override=plan_override)
+
+        # 15-minute in-memory TTL cache for identical chat replies (0 Gemini tokens on repeats)
+        norm_msg = re.sub(r"\s+", " ", clean_msg.strip().lower())
+        lon_r = round(float(lon), 4) if lon is not None else None
+        lat_r = round(float(lat), 4) if lat is not None else None
+        permit_sig = tuple(
+            sorted(
+                f"{p.get('id', '')}:{p.get('code', '')}:{p.get('valid_to', '')}"
+                for p in (user.get("permits") or [])
+                if isinstance(p, dict)
+            )
+        )
+        chat_cache_key = (
+            ctx["zone_id"],
+            ctx["species"],
+            ctx["date"],
+            ctx["scenario"],
+            bool(use_live_weather),
+            norm_msg,
+            lon_r,
+            lat_r,
+            permit_sig,
+        )
+        now_ts = time.time()
+        cached_chat: Optional[Dict[str, Any]] = None
+        with self._lock:
+            hit = self._chat_cache.get(chat_cache_key)
+            if hit and (now_ts - hit[0]) < CHAT_CACHE_TTL_SECONDS:
+                cached_chat = dict(hit[1])
+        if cached_chat is not None:
+            cached_chat["cached"] = True
+            cached_chat["quota"] = quota
+            return cached_chat
 
         guardrails: List[str] = []
         if _has_any_pattern(clean_msg, _EDIBILITY_PATTERNS):
@@ -1283,7 +1510,7 @@ class RecolectorService:
                 f"Pregunta del recolector: {clean_msg}\n\n"
                 f"Contexto verificado Boletáculo®:\n{json.dumps(llm_payload, ensure_ascii=False)}"
             )
-            llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_user_prompt, max_tokens=450)
+            llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_user_prompt, max_tokens=320)
             if llm_reply:
                 if "edibility_guardrail" in guardrails and "micólogo" not in llm_reply.lower():
                     llm_reply = (
@@ -1291,7 +1518,8 @@ class RecolectorService:
                         "requiere verificación presencial por un micólogo acreditado.\n\n" + llm_reply
                     )
                 reply_text = llm_reply
-                provider = os.environ.get("RECOLECTOR_GEMINI_MODEL", "gemini-2.5-flash-lite")
+                provider = _get_gemini_model_id()
+            quota = self.get_quota_snapshot(plan_override=plan_override)
 
         has_doc_phrase = any(k in low_msg for k in (
             "tengo permiso", "tengo licencia", "tengo el permiso", "tengo la licencia",
@@ -1320,7 +1548,7 @@ class RecolectorService:
                     "usando el botón inferior para guardarlo en **Permisos y Códigos QR** (y prepararlo para futuro autorellenado por OCR)."
                 )
 
-        return {
+        result_payload = {
             "reply": reply_text,
             "preset_id": clean_preset,
             "intent": intent,
@@ -1349,6 +1577,14 @@ class RecolectorService:
                 reply_text,
             ),
         }
+
+        with self._lock:
+            self._chat_cache[chat_cache_key] = (now_ts, dict(result_payload))
+            if len(self._chat_cache) > 256:
+                oldest = min(self._chat_cache.items(), key=lambda kv: kv[1][0])[0]
+                self._chat_cache.pop(oldest, None)
+
+        return result_payload
 
     # ------------------------------------------------------------------ Boletáculo Vision
     def _venv_vision_python(self) -> Optional[Path]:

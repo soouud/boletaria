@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
-  <script src="/static/header_auth.js?v=1" defer></script>
+  <link rel="stylesheet" href="/static/help_editorial.css?v=14" />
+  <script src="/static/header_auth.js?v=2" defer></script>
   <script src="/static/toc_scrollspy.js?v=1" defer></script>
 </head>
 <body>
@@ -19,13 +19,13 @@
       <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
     </a>
     <nav class="nav-links">
-      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
       <a href="/qa" class="active">Preguntas frecuentes</a>
       <a href="/compromiso">Nuestro compromiso</a>
-      <a href="/negocio">Inversores</a>
+      <a href="/negocio" data-restricted="investors">Inversores</a>
     </nav>
     <div class="header-actions">
-      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login">Iniciar sesión</a>
       <a class="btn-primary" href="/studio">Boletaria Studio</a>
     </div>
   </header>
@@ -89,7 +89,7 @@
             <div class="qa-body">
               <p>Una aplicación meteorológica convencional ofrece un pronóstico general por municipio, pero dentro de un mismo valle una ladera sombría a 1.500 m puede estar en plena brotación mientras otra expuesta al sur y al viento permanece seca.</p>
               <p><strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, combina cartografía topográfica 3D de alta resolución, vegetación hospedadora, características del suelo, radiación solar con sombras de montaña, lluvias medidas en estaciones oficiales de sierra y modelos meteorológicos probabilísticos de nueva generación. Así distingue entre <strong>dónde</strong> existe hábitat adecuado para el micelio y <strong>cuándo</strong> la humedad y el enfriamiento del suelo activan la brotación en cada ladera.</p>
-              <p>Puedes conocer más detalles divulgativos en nuestra página de <a class="ext-link" href="/ayuda/modelo">Tecnología</a>.</p>
+              <p data-restricted="technology">Puedes conocer más detalles divulgativos en nuestra página de <a class="ext-link" href="/ayuda/modelo" data-restricted="technology">Tecnología</a>.</p>
             </div>
           </details>
         </div>
@@ -303,7 +303,7 @@
                   </tbody>
                 </table>
               </div>
-              <p style="margin-top:12px">Puedes consultar el desglose estratégico completo en nuestra página de <a class="ext-link" href="/negocio">Inversores y Plan de Negocio</a>.</p>
+              <p style="margin-top:12px" data-restricted="investors">Puedes consultar el desglose estratégico completo en nuestra página de <a class="ext-link" href="/negocio" data-restricted="investors">Inversores y Plan de Negocio</a>.</p>
             </div>
           </details>
 
@@ -353,13 +353,13 @@
           </details>
         </div>
 
-        <div class="page-nav-cards">
-          <a class="page-nav-card" href="/ayuda/modelo">
+        <div class="page-nav-cards" data-restricted-group="confidential">
+          <a class="page-nav-card" href="/ayuda/modelo" data-restricted="technology">
             <small>IA y ciencia forestal</small>
             <strong>Nuestra Tecnología</strong>
             <span>Cómo funciona Boletáculo&reg;, el asistente Recolector+ y la predicción de especies ibéricas sobre relieve 3D.</span>
           </a>
-          <a class="page-nav-card" href="/negocio">
+          <a class="page-nav-card" href="/negocio" data-restricted="investors">
             <small>Modelo SaaS</small>
             <strong>Planes y Plan de Negocio</strong>
             <span>Detalle de suscripciones Explorer, Pro Recolector, Pro+ Guía y soluciones B2B para cotos y turismo rural.</span>
@@ -379,9 +379,9 @@
         <div class="footer-col">
           <h3>Plataforma</h3>
           <a href="/studio">Boletaria Studio</a>
-          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
           <a href="/qa">Preguntas frecuentes</a>
-          <a href="/negocio">Inversores</a>
+          <a href="/negocio" data-restricted="investors">Inversores</a>
         </div>
         <div class="footer-col">
           <h3>Campo y Ética</h3>

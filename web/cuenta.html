@@ -16,8 +16,18 @@
   <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="/static/header_auth.js?v=1" defer></script>
+  <script src="/static/header_auth.js?v=2"></script>
   <style>
+    [data-restricted="investors"],
+    [data-restricted="technology"] {
+      display: none !important;
+    }
+    body.can-view-investors [data-restricted="investors"] {
+      display: revert !important;
+    }
+    body.can-view-technology [data-restricted="technology"] {
+      display: revert !important;
+    }
     .account-wrap {
       max-width: 1080px;
       margin: 0 auto;
@@ -106,6 +116,258 @@
       border-color: rgba(201, 100, 66, 0.32);
       color: var(--accent);
     }
+    .meta-pill.plan-tier-free {
+      background: rgba(112, 107, 97, 0.10);
+      border-color: rgba(112, 107, 97, 0.30);
+      color: var(--text-soft);
+    }
+    .meta-pill.plan-tier-pro {
+      background: rgba(59, 91, 70, 0.12);
+      border-color: rgba(59, 91, 70, 0.36);
+      color: var(--moss);
+    }
+    .meta-pill.plan-tier-pro_plus {
+      background: rgba(201, 100, 66, 0.12);
+      border-color: rgba(201, 100, 66, 0.38);
+      color: #9A4123;
+    }
+    .meta-pill.plan-tier-professional {
+      background: rgba(30, 64, 175, 0.10);
+      border-color: rgba(30, 64, 175, 0.32);
+      color: #1E3A8A;
+    }
+    .cuenta-login-cta-box {
+      background: linear-gradient(180deg, rgba(59, 91, 70, 0.06) 0%, rgba(243, 239, 229, 0.65) 100%);
+      border: 1px solid rgba(59, 91, 70, 0.24);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 12px;
+    }
+    .cuenta-login-cta-box h3 {
+      margin: 0 0 6px;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cuenta-login-cta-box p {
+      margin: 0 0 14px;
+      font-size: 13.5px;
+      color: var(--text-soft);
+      line-height: 1.5;
+    }
+    .plan-section {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 10px 30px rgba(25, 25, 24, 0.04);
+    }
+    .plan-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .plan-section-head h2 {
+      margin: 0 0 4px;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 22px;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .plan-locked-note {
+      background: rgba(59, 91, 70, 0.08);
+      border: 1px solid rgba(59, 91, 70, 0.24);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--text-soft);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+    .plan-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 960px) {
+      .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 580px) {
+      .plan-grid { grid-template-columns: 1fr; }
+    }
+    .plan-card {
+      text-align: left;
+      font-family: inherit;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+    }
+    .plan-card:hover:not(:disabled) {
+      border-color: var(--moss);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(59, 91, 70, 0.08);
+    }
+    .plan-card.active {
+      border-color: var(--moss);
+      background: rgba(59, 91, 70, 0.06);
+      box-shadow: 0 6px 18px rgba(59, 91, 70, 0.10);
+    }
+    .plan-card:disabled {
+      cursor: default;
+      opacity: 0.78;
+    }
+    .plan-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .plan-card-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .plan-card-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(59, 91, 70, 0.12);
+      color: var(--moss);
+    }
+    .plan-card-price {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.1;
+    }
+    .plan-card-cadence {
+      font-family: "Inter", sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .plan-card-list {
+      margin: 2px 0 0;
+      padding-left: 16px;
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .plan-card-foot {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--moss);
+    }
+    .account-danger-box {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .delete-confirm-box {
+      margin-top: 10px;
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: rgba(185, 28, 28, 0.06);
+      border: 1px solid rgba(185, 28, 28, 0.28);
+      font-size: 12.5px;
+      color: var(--text-soft);
+      line-height: 1.5;
+    }
+    .delete-confirm-box strong { color: #991B1B; }
+    .delete-confirm-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .btn-danger-solid {
+      border: 1px solid #B91C1C;
+      background: #B91C1C;
+      color: #FFFFFF;
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-danger-solid:hover { background: #991B1B; }
+    .pin-item {
+      flex-wrap: wrap;
+    }
+    .pin-edit-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-soft);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .pin-edit-btn:hover {
+      border-color: var(--moss);
+      color: var(--moss);
+    }
+    .pin-edit-row {
+      width: 100%;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pin-edit-select {
+      flex: 1;
+      min-width: 170px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .cal-free-notice {
+      margin: 0 0 14px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(201, 100, 66, 0.08);
+      border: 1px solid rgba(201, 100, 66, 0.30);
+      color: #8C3B20;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cal-free-notice[hidden] { display: none !important; }
     .profile-hero-actions {
       display: flex;
       flex-direction: column;
@@ -1248,13 +1510,13 @@
       <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
     </a>
     <nav class="nav-links">
-      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
       <a href="/qa">Preguntas frecuentes</a>
       <a href="/compromiso">Nuestro compromiso</a>
-      <a href="/negocio">Inversores</a>
+      <a href="/negocio" data-restricted="investors">Inversores</a>
     </nav>
     <div class="header-actions">
-      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login?next=/cuenta">Iniciar sesión</a>
       <a class="btn-primary" href="/studio">Boletaria Studio</a>
     </div>
   </header>
@@ -1266,7 +1528,7 @@
         <h1 id="heroUserName">Espacio Personal Beta</h1>
         <p class="profile-hero-sub" id="heroUserEmail">Inicia sesión o crea tu cuenta Beta para sincronizar tu avatar y tu capa privada de Boletáculo.</p>
         <div class="profile-badges">
-          <span class="meta-pill accent" id="heroPlanBadge">Beta &middot; Recolector+</span>
+          <span class="meta-pill plan-tier-pro" id="heroPlanBadge">Pro</span>
           <span class="meta-pill" id="heroAvatarBadge">Explorador de Sierra</span>
         </div>
       </div>
@@ -1290,45 +1552,15 @@
       <section class="ed-card" id="cuentaAuthCard">
         <div id="signedOutPanel">
           <h2>Acceso a tu Espacio Personal</h2>
-          <p class="ed-card-sub">Tu perfil guarda tu avatar de Boletus, comarca favorita y mantiene aislada tu capa personal de Boletáculo v0.4.</p>
-          <div class="auth-tabs" role="tablist">
-            <button type="button" class="auth-tab active" id="tabCuentaLogin">Iniciar sesión</button>
-            <button type="button" class="auth-tab" id="tabCuentaRegister">Crear cuenta Beta</button>
+          <p class="ed-card-sub">Tu perfil guarda tu avatar de Boletus, comarca favorita, setales privados y mantiene aislada tu capa personal de Boletáculo v0.4.</p>
+          <div class="cuenta-login-cta-box">
+            <h3>Inicia sesión o crea tu cuenta Boletaria</h3>
+            <p>Accede con tu correo y contraseña o con tu cuenta de Google desde la pantalla de acceso seguro para sincronizar tus setales privados, permisos y plan activo entre web y móvil.</p>
+            <div class="form-actions" style="margin-top:0">
+              <a class="btn-moss" href="/login?next=/cuenta">Iniciar sesión / Crear cuenta</a>
+              <a class="btn-secondary" href="/studio">Explorar Boletaria Studio</a>
+            </div>
           </div>
-          <form id="cuentaAuthForm">
-            <div class="form-grid">
-              <div class="form-field full" id="cuentaNameWrap" style="display:none">
-                <label for="cuentaAuthName">Nombre o alias</label>
-                <input id="cuentaAuthName" type="text" placeholder="Ej. Elena Sierra" autocomplete="name" />
-              </div>
-              <div class="form-field full">
-                <label for="cuentaAuthEmail">Correo electrónico</label>
-                <input id="cuentaAuthEmail" type="email" required placeholder="tu.correo@gmail.com" autocomplete="email" />
-              </div>
-              <div class="form-field" id="cuentaZoneWrap" style="display:none">
-                <label for="cuentaAuthZone">Zona</label>
-                <select id="cuentaAuthZone">
-                  <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
-                  <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
-                  <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
-                  <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
-                </select>
-              </div>
-              <div class="form-field" id="cuentaSpeciesWrap" style="display:none">
-                <label for="cuentaAuthSpecies">Especie</label>
-                <select id="cuentaAuthSpecies">
-                  <option value="edulis">Boletus edulis</option>
-                  <option value="pinophilus">Boletus pinophilus</option>
-                  <option value="aereus">Boletus aereus</option>
-                  <option value="reticulatus">Boletus reticulatus</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-actions">
-              <button type="submit" class="btn-moss" id="cuentaAuthSubmitBtn">Acceder a Boletaria Studio</button>
-              <button type="button" class="btn-secondary" id="cuentaDemoBtn">Entrar con cuenta Beta demo</button>
-            </div>
-          </form>
         </div>
 
         <div id="signedInPanel" style="display:none">
@@ -1375,6 +1607,22 @@
               <strong style="font-size:14px">Mis zonas</strong>
             </div>
             <div id="cuentaCustomZonesList" style="display:grid;gap:8px"></div>
+          </div>
+          <div class="account-danger-box" id="cuentaDangerBox">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+              <div>
+                <strong style="font-size:13.5px;color:var(--text)">Seguridad y eliminación de cuenta</strong>
+                <div style="font-size:12px;color:var(--muted)">Elimina de forma irreversible tu perfil, setales privados, zonas favoritas, permisos e imágenes.</div>
+              </div>
+              <button type="button" class="btn-danger-outline" id="cuentaDeleteStartBtn">Eliminar cuenta permanentemente</button>
+            </div>
+            <div class="delete-confirm-box" id="cuentaDeleteConfirmBox" hidden>
+              <strong>Confirmación requerida:</strong> Esta acción borrará permanentemente tu cuenta y todos tus datos asociados. No se puede deshacer.
+              <div class="delete-confirm-actions">
+                <button type="button" class="btn-danger-solid" id="cuentaDeleteConfirmBtn">Sí, eliminar mi cuenta definitivamente</button>
+                <button type="button" class="btn-secondary" id="cuentaDeleteCancelBtn">Cancelar</button>
+              </div>
+            </div>
           </div>
         </div>
         <div id="cuentaToast" class="status-toast" role="status"></div>
@@ -1424,6 +1672,20 @@
         </div>
       </section>
     </div>
+
+    <section class="plan-section" id="cuentaPlanSection" aria-label="Plan y suscripción" hidden>
+      <div class="plan-section-head">
+        <div>
+          <h2>Tu plan Boletaria</h2>
+          <p class="ed-card-sub" id="planSectionSubtitle" style="margin:0">Consulta las funciones incluidas en tu suscripción actual.</p>
+        </div>
+        <span class="meta-pill plan-tier-pro" id="planSectionCurrentPill">Pro</span>
+      </div>
+      <div class="plan-locked-note" id="planLockedNote" hidden>
+        Para cambiar de plan en producción, contáctanos o gestiona tu suscripción. <a class="ext-link" href="/contacto" style="font-weight:600">Contactar con Boletaria &rarr;</a>
+      </div>
+      <div class="plan-grid" id="cuentaPlanGrid"></div>
+    </section>
 
     <section class="avatar-section" aria-label="Galería de avatares Boletus">
       <div class="avatar-section-head">
@@ -1523,6 +1785,10 @@
         </div>
       </div>
       <div id="calUpdateNotice" class="cal-update-notice" role="status" aria-live="polite" hidden></div>
+      <div id="calFreePlanNotice" class="cal-free-notice" role="status" hidden>
+        <span>Plan Gratis: previsión en tiempo real para hoy; el resto de días se calcula con la serie histórica climatológica.</span>
+        <a class="ext-link" data-goto-tab="perfil" href="#perfil" style="font-weight:600">Ver planes &rarr;</a>
+      </div>
       <div class="cal-layout">
         <section class="ed-card">
           <div class="cal-toolbar">
@@ -1534,8 +1800,8 @@
           <div class="cal-legend-box" style="margin:14px 0 0" aria-label="Leyenda del calendario">
             <div class="cal-legend-row">
               <span><i class="lg-dot lg-real"></i>Borde continuo: datos observados / hoy</span>
-              <span><i class="lg-dot lg-forecast"></i>Borde discontinuo naranja: previsión +1 a +10d</span>
-              <span><i class="lg-dot lg-historical"></i>Borde doble azul: serie histórica (&gt;+10d)</span>
+              <span id="calLegendForecastItem"><i class="lg-dot lg-forecast"></i>Borde discontinuo naranja: previsión +1 a +10d</span>
+              <span id="calLegendHistoricalItem"><i class="lg-dot lg-historical"></i>Borde doble azul: serie histórica (&gt;+10d)</span>
             </div>
           </div>
         </section>
@@ -1810,9 +2076,9 @@
         <div class="footer-col">
           <h3>Plataforma</h3>
           <a href="/studio">Boletaria Studio</a>
-          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
           <a href="/qa">Preguntas frecuentes</a>
-          <a href="/negocio">Inversores</a>
+          <a href="/negocio" data-restricted="investors">Inversores</a>
         </div>
         <div class="footer-col">
           <h3>Campo y Ética</h3>
@@ -1836,9 +2102,98 @@
   <script>
     (function () {
       const ACCOUNT_LS_KEY = "boletaria_studio_account_v1";
+      const TOKEN_LS_KEY = "boletaria_access_token";
+      const PLAN_OPTIONS = [
+        {
+          id: "Explorer",
+          tier: "free",
+          badge: "Gratis",
+          name: "Explorer",
+          price: "Gratis",
+          cadence: "0 €/año",
+          highlights: [
+            "Studio 3D en capa Idoneidad Boletus y 4 comarcas",
+            "Hoy en tiempo real; resto de días serie histórica",
+            "Boletáculo Vision disponible para fotos",
+          ],
+        },
+        {
+          id: "Pro Recolector",
+          tier: "pro",
+          badge: "Pro",
+          name: "Pro Recolector",
+          price: "44,90 €",
+          cadence: "/año (o 5,90 €/mes)",
+          tag: "Recomendado",
+          highlights: [
+            "Todas las capas microclimáticas y proyección +10 días",
+            "Top 5 sectores en mejora en tiempo real",
+            "Chat de Recolector+ y setales privados ilimitados",
+          ],
+        },
+        {
+          id: "Pro+ Avanzado",
+          tier: "pro_plus",
+          badge: "Pro+",
+          name: "Pro+ Avanzado",
+          price: "99,00 €",
+          cadence: "/año",
+          highlights: [
+            "Todo Pro Recolector con mayor cuota diaria y mensual",
+            "Uso intensivo en campo y análisis avanzado",
+          ],
+        },
+        {
+          id: "Profesional · Guías y Formación",
+          tier: "professional",
+          badge: "Profesional",
+          name: "Profesional · Guías",
+          price: "199 €",
+          cadence: "/año ex-IVA",
+          highlights: [
+            "Herramientas completas Studio 3D + Recolector+",
+            "Pensado para guías micológicos y formación",
+          ],
+        },
+      ];
+      const SPECIES_OPTIONS = [
+        { value: "edulis", label: "Boletus edulis (Hongo blanco)" },
+        { value: "pinophilus", label: "Boletus pinophilus (Hongo rojo)" },
+        { value: "aereus", label: "Boletus aereus (Hongo negro)" },
+        { value: "reticulatus", label: "Boletus reticulatus (Hongo de verano)" },
+      ];
       let accountData = null;
       let selectedAvatarId = "avatar_01_explorador";
-      let authMode = "login";
+      let currentPlanTier = "pro";
+      let currentPlanBadge = "Pro";
+      let currentPlanLocked = false;
+      let lastCalendarPayload = null;
+
+      function getPlanInfo(planName) {
+        if (typeof window.boletariaGetPlanTier === "function") {
+          const res = window.boletariaGetPlanTier(planName);
+          if (res && res.tier && res.badge) return res;
+        }
+        const s = String(planName || "").toLowerCase().trim();
+        if (!s || s.includes("explorer") || s.includes("free") || s.includes("gratis") || s.includes("básico") || s.includes("basico")) {
+          return { tier: "free", badge: "Gratis" };
+        }
+        if (s.includes("profesional") || s.includes("guía") || s.includes("guia") || s.includes("b2b")) {
+          return { tier: "professional", badge: "Profesional" };
+        }
+        if (s.includes("pro+") || s.includes("pro_plus") || s.includes("avanzado")) {
+          return { tier: "pro_plus", badge: "Pro+" };
+        }
+        return { tier: "pro", badge: "Pro" };
+      }
+
+      function clearLocalAuthTokens() {
+        try { localStorage.removeItem(TOKEN_LS_KEY); } catch (_) {}
+        try { localStorage.removeItem(ACCOUNT_LS_KEY); } catch (_) {}
+        if (window.boletariaAuth && typeof window.boletariaAuth.clearToken === "function") {
+          try { window.boletariaAuth.clearToken(); } catch (_) {}
+        }
+      }
 
       function showToast(msg, isError) {
         const el = document.getElementById("cuentaToast");
@@ -1847,15 +2202,84 @@
         el.className = "status-toast " + (isError ? "err" : "ok");
       }
 
-      function setAuthMode(mode) {
-        authMode = mode === "register" ? "register" : "login";
-        document.getElementById("tabCuentaLogin").classList.toggle("active", authMode === "login");
-        document.getElementById("tabCuentaRegister").classList.toggle("active", authMode === "register");
-        document.getElementById("cuentaNameWrap").style.display = authMode === "register" ? "flex" : "none";
-        document.getElementById("cuentaZoneWrap").style.display = authMode === "register" ? "flex" : "none";
-        document.getElementById("cuentaSpeciesWrap").style.display = authMode === "register" ? "flex" : "none";
-        document.getElementById("cuentaAuthSubmitBtn").textContent =
-          authMode === "register" ? "Crear cuenta Beta y acceder" : "Acceder a Boletaria Studio";
+      function renderPlanSection(data) {
+        const sec = document.getElementById("cuentaPlanSection");
+        const grid = document.getElementById("cuentaPlanGrid");
+        const lockedNote = document.getElementById("planLockedNote");
+        const pill = document.getElementById("planSectionCurrentPill");
+        const sub = document.getElementById("planSectionSubtitle");
+        if (!sec || !grid) return;
+
+        const user = (data && data.user) || {};
+        const signedIn = Boolean(user.signed_in);
+        sec.hidden = !signedIn;
+        if (!signedIn) return;
+
+        const access = (data && data.access) || {};
+        currentPlanLocked = Boolean(access.plan_locked);
+        const info = getPlanInfo(user.plan);
+        currentPlanTier = info.tier;
+        currentPlanBadge = info.badge;
+
+        if (pill) {
+          pill.textContent = currentPlanBadge;
+          pill.className = "meta-pill plan-tier-" + currentPlanTier;
+        }
+        if (lockedNote) {
+          lockedNote.hidden = !currentPlanLocked;
+        }
+        if (sub) {
+          sub.textContent = currentPlanLocked
+            ? "Plan activo en tu cuenta: " + (user.plan || currentPlanBadge) + "."
+            : "Modo pruebas: selecciona cualquier plan para verificar las funciones de cada nivel.";
+        }
+
+        grid.innerHTML = "";
+        PLAN_OPTIONS.forEach((opt) => {
+          const isActive = opt.tier === currentPlanTier;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "plan-card" + (isActive ? " active" : "");
+          if (currentPlanLocked && !isActive) {
+            btn.disabled = true;
+          }
+          const topBadge = isActive
+            ? '<span class="plan-card-pill">Activo</span>'
+            : (opt.tag ? '<span class="plan-card-pill">' + esc(opt.tag) + "</span>" : "");
+          const itemsHtml = opt.highlights.map((h) => "<li>" + esc(h) + "</li>").join("");
+          const footTxt = isActive
+            ? "Tu plan actual"
+            : (currentPlanLocked ? "Gestionado en producción" : "Activar " + opt.badge);
+          btn.innerHTML =
+            '<div class="plan-card-top"><span class="plan-card-name">' + esc(opt.name) + "</span>" + topBadge + "</div>" +
+            '<div class="plan-card-price">' + esc(opt.price) + ' <span class="plan-card-cadence">' + esc(opt.cadence) + "</span></div>" +
+            '<ul class="plan-card-list">' + itemsHtml + "</ul>" +
+            '<div class="plan-card-foot">' + esc(footTxt) + "</div>";
+          if (!currentPlanLocked && !isActive) {
+            btn.addEventListener("click", async () => {
+              btn.disabled = true;
+              try {
+                const resp = await fetch("/api/account/profile", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ plan: opt.id }),
+                });
+                const updated = await resp.json();
+                if (!resp.ok) {
+                  showToast(updated.error || "No se pudo cambiar de plan.", true);
+                  btn.disabled = false;
+                  return;
+                }
+                applyAccountState(updated);
+                showToast("Plan actualizado a " + opt.name + " (" + opt.badge + ").", false);
+              } catch (_) {
+                showToast("Error de conexión al cambiar de plan.", true);
+                btn.disabled = false;
+              }
+            });
+          }
+          grid.appendChild(btn);
+        });
       }
 
       function renderAvatars(avatars, currentId) {
@@ -1930,35 +2354,49 @@
         try { afterAccountState(data); } catch (err) { console.warn(err); }
 
         const signedIn = Boolean(user.signed_in);
+        const planInfo = getPlanInfo(user.plan);
+        currentPlanTier = planInfo.tier;
+        currentPlanBadge = planInfo.badge;
+        currentPlanLocked = Boolean(data.access && data.access.plan_locked);
+
+        document.body.classList.toggle("can-view-investors", Boolean(data.access && data.access.can_view_investors));
+        document.body.classList.toggle("can-view-technology", Boolean(data.access && data.access.can_view_technology));
+
         document.getElementById("signedOutPanel").style.display = signedIn ? "none" : "block";
         document.getElementById("signedInPanel").style.display = signedIn ? "block" : "none";
         document.getElementById("cuentaLogoutBtn").style.display = signedIn ? "inline-flex" : "none";
+        const delBox = document.getElementById("cuentaDeleteConfirmBox");
+        if (delBox) delBox.hidden = true;
 
         document.getElementById("heroUserName").textContent = signedIn
-          ? (user.name || "Explorador Beta")
-          : "Espacio Personal Beta";
+          ? (user.name || "Explorador Boletaria")
+          : "Espacio Personal";
         document.getElementById("heroUserEmail").textContent = signedIn
-          ? (user.email || "Cuenta local Beta")
-          : "Inicia sesión o crea tu cuenta Beta para sincronizar tu avatar y tu capa privada de Boletáculo.";
+          ? (user.email || "Cuenta activa")
+          : "Inicia sesión o crea tu cuenta para sincronizar tu avatar, setales privados y capa de Boletáculo.";
         const sessBadge = document.getElementById("heroSessionBadge");
         if (sessBadge) {
           sessBadge.textContent = signedIn ? "Beta v0" : "Sesión no iniciada";
           sessBadge.className = "meta-pill " + (signedIn ? "active" : "");
         }
-        document.getElementById("heroPlanBadge").textContent = user.plan || "Beta · Recolector+";
+        const heroPlanEl = document.getElementById("heroPlanBadge");
+        if (heroPlanEl) {
+          heroPlanEl.textContent = signedIn ? currentPlanBadge : "Gratis";
+          heroPlanEl.className = "meta-pill plan-tier-" + (signedIn ? currentPlanTier : "free");
+          heroPlanEl.title = user.plan || currentPlanBadge;
+        }
+        renderPlanSection(data);
+        updateCalendarPlanNotice();
+        if (lastCalendarPayload) {
+          renderCalendarGrid(lastCalendarPayload);
+          renderBestDays(lastCalendarPayload);
+        }
 
         if (signedIn) {
           document.getElementById("profileName").value = user.name || "";
           document.getElementById("profileEmail").textContent = user.email || "—";
           document.getElementById("profileZone").value = user.favorite_zone || "guadarrama_lozoya";
           document.getElementById("profileSpecies").value = user.favorite_species || "edulis";
-        } else {
-          if (user.email && !document.getElementById("cuentaAuthEmail").value) {
-            document.getElementById("cuentaAuthEmail").value = user.email;
-          }
-          if (user.name && !document.getElementById("cuentaAuthName").value) {
-            document.getElementById("cuentaAuthName").value = user.name;
-          }
         }
 
         // Private model card
@@ -1981,7 +2419,7 @@
         const pinsEl = document.getElementById("pmPinsList");
         const pins = pm.recent_pins || [];
         if (!pins.length) {
-          pinsEl.innerHTML = `<p style="font-size:13px;color:var(--muted);margin:0">Todavía no has registrado hallazgos privados. Entra en <a class="ext-link" href="/studio">Boletaria Studio</a> y haz clic en cualquier ladera para guardar tu primera chincheta.</p>`;
+          pinsEl.innerHTML = `<p style="font-size:13px;color:var(--muted);margin:0">Todavía no has registrado hallazgos privados. Entra en <a class="ext-link" href="/studio">Boletaria Studio</a> y haz clic en cualquier ladera para guardar tu primer setal.</p>`;
         } else {
           pinsEl.innerHTML = "";
           pins.forEach((pin) => {
@@ -1990,21 +2428,63 @@
             const statusTag = pin.found
               ? `<strong style="color:var(--moss)">Hallazgo</strong>`
               : `<span style="color:var(--muted)">Sin éxito</span>`;
+            const studioHref = "/studio?lat=" + encodeURIComponent(String(pin.lat)) +
+              "&lon=" + encodeURIComponent(String(pin.lon)) +
+              "&species=" + encodeURIComponent(String(pin.species || "edulis")) +
+              "&inspect=1";
+            const spOptsHtml = SPECIES_OPTIONS.map((sp) => (
+              '<option value="' + esc(sp.value) + '"' + (sp.value === pin.species ? " selected" : "") + ">" + esc(sp.label) + "</option>"
+            )).join("");
             row.innerHTML = `
               <div>
-                ${statusTag} &middot; <em>B. ${pin.species}</em><br/>
-                <span style="font-size:12px;color:var(--muted)">${pin.date} &middot; ${Number(pin.lat).toFixed(4)}, ${Number(pin.lon).toFixed(4)}</span>
+                ${statusTag} &middot; <em>B. ${esc(pin.species)}</em><br/>
+                <span style="font-size:12px;color:var(--muted)">${esc(pin.date)} &middot; ${Number(pin.lat).toFixed(4)}, ${Number(pin.lon).toFixed(4)}</span>
               </div>
               <div class="pin-item-actions">
-                <a class="btn-secondary" style="padding:5px 11px;font-size:12px" href="/studio">Ver en Studio</a>
+                <a class="btn-secondary" style="padding:5px 11px;font-size:12px" href="${esc(studioHref)}">Ver en Studio</a>
+                <button type="button" class="pin-edit-btn">Editar especie</button>
                 <button type="button" class="pin-del-btn">Eliminar</button>
               </div>
+              <div class="pin-edit-row" hidden>
+                <select class="pin-edit-select" aria-label="Cambiar especie del setal">${spOptsHtml}</select>
+                <button type="button" class="btn-moss pin-save-sp-btn" style="padding:6px 12px;font-size:12px">Guardar</button>
+                <button type="button" class="btn-secondary pin-cancel-sp-btn" style="padding:6px 10px;font-size:12px">Cancelar</button>
+              </div>
             `;
+            const editRow = row.querySelector(".pin-edit-row");
+            const editSelect = row.querySelector(".pin-edit-select");
+            row.querySelector(".pin-edit-btn").addEventListener("click", () => {
+              editRow.hidden = !editRow.hidden;
+              if (!editRow.hidden && editSelect) editSelect.focus();
+            });
+            row.querySelector(".pin-cancel-sp-btn").addEventListener("click", () => {
+              editRow.hidden = true;
+              if (editSelect) editSelect.value = pin.species || "edulis";
+            });
+            row.querySelector(".pin-save-sp-btn").addEventListener("click", async () => {
+              const newSpecies = editSelect ? editSelect.value : pin.species;
+              try {
+                const patchResp = await fetch("/api/findings/" + encodeURIComponent(pin.id), {
+                  method: "PATCH",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ species: newSpecies }),
+                });
+                const patchData = await patchResp.json().catch(() => ({}));
+                if (!patchResp.ok) {
+                  showToast(patchData.error || "No se pudo actualizar la especie.", true);
+                  return;
+                }
+                await loadAccount();
+                showToast("Especie actualizada a Boletus " + newSpecies + " y modelo privado recalculado.", false);
+              } catch (_) {
+                showToast("Error de conexión al actualizar la especie.", true);
+              }
+            });
             row.querySelector(".pin-del-btn").addEventListener("click", async () => {
               const delResp = await fetch(`/api/findings/${pin.id}`, { method: "DELETE" });
               if (delResp.ok) {
                 await loadAccount();
-                showToast("Chincheta eliminada y modelo privado recalculado.", false);
+                showToast("Setal eliminado y modelo privado recalculado.", false);
               }
             });
             pinsEl.appendChild(row);
@@ -2576,7 +3056,24 @@
         '<path d="M12 3C6.8 3 3 6.8 3 10.6c0 1.4 1.1 2.4 2.6 2.4h12.8c1.5 0 2.6-1 2.6-2.4C21 6.8 17.2 3 12 3zm-2.4 11.4c-.3 2.4-.8 4.4-1.2 5.6-.3.9.4 1.8 1.4 1.8h4.4c1 0 1.7-.9 1.4-1.8-.4-1.2-.9-3.2-1.2-5.6H9.6z"/>' +
         "</svg>";
 
+      function updateCalendarPlanNotice() {
+        const isFree = currentPlanTier === "free";
+        const noticeEl = document.getElementById("calFreePlanNotice");
+        if (noticeEl) noticeEl.hidden = !isFree;
+        const fcLeg = document.getElementById("calLegendForecastItem");
+        const histLeg = document.getElementById("calLegendHistoricalItem");
+        if (fcLeg) fcLeg.style.display = isFree ? "none" : "";
+        if (histLeg) {
+          histLeg.innerHTML = isFree
+            ? '<i class="lg-dot lg-historical"></i>Borde doble azul: serie histórica climatológica (resto de días)'
+            : '<i class="lg-dot lg-historical"></i>Borde doble azul: serie histórica (&gt;+10d)';
+        }
+      }
+
       function renderCalendarGrid(data) {
+        lastCalendarPayload = data;
+        updateCalendarPlanNotice();
+        const isFree = currentPlanTier === "free";
         const grid = document.getElementById("calGrid");
         const year = data.year || calYear;
         const month = data.month || calMonth;
@@ -2589,13 +3086,19 @@
           const pctClamped = isNaN(pct) ? 0 : Math.max(0, Math.min(100, pct));
           const decile = pctClamped >= 90 ? 90 : Math.floor(pctClamped / 10) * 10;
           const cls = ["cal-cell", "r-" + (day.rating || "bajo"), "p-" + decile];
-          if (day.is_forecast) cls.push("is-forecast");
-          else if (day.is_historical) cls.push("is-historical");
+          const forceHistorical = isFree && !day.is_today;
+          if (!forceHistorical && day.is_forecast) cls.push("is-forecast");
+          else if (forceHistorical || day.is_historical) cls.push("is-historical");
           if (day.is_today) cls.push("is-today");
-          const studioUrl = day.studio_url || ("/studio?zone=" + encodeURIComponent(data.zone_id || calZone()) + "&species=" + encodeURIComponent(data.species || calSpecies()) + "&date=" + encodeURIComponent(day.date));
+          let studioUrl = day.studio_url || ("/studio?zone=" + encodeURIComponent(data.zone_id || calZone()) + "&species=" + encodeURIComponent(data.species || calSpecies()) + "&date=" + encodeURIComponent(day.date));
+          if (forceHistorical && studioUrl.indexOf("scenario=") === -1) {
+            studioUrl += (studioUrl.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology&live=0";
+          }
           const kg = Number(day.harvests_kg || 0);
           const hasFind = Boolean(day.has_find || kg > 0);
-          const srcTag = day.is_forecast ? " · previsión +10d" : (day.is_historical ? " · serie histórica AEMET (>+10d)" : "");
+          const srcTag = forceHistorical
+            ? " · serie histórica climatológica"
+            : (day.is_forecast ? " · previsión +10d" : (day.is_historical ? " · serie histórica AEMET (>+10d)" : ""));
           const tip = day.date + " · " + (isNaN(pct) ? "" : pct.toFixed(0) + " %") + srcTag +
             (day.target_lat && day.target_lon ? " · sector " + Number(day.target_lat).toFixed(3) + ", " + Number(day.target_lon).toFixed(3) : "") +
             (day.precip_mm != null ? " · " + day.precip_mm + " mm" : "") +
@@ -2624,6 +3127,7 @@
       }
 
       function renderBestDays(data) {
+        const isFree = currentPlanTier === "free";
         document.getElementById("calRecommendation").textContent =
           data.recommendation || "Sin recomendación disponible para este mes.";
         const box = document.getElementById("calBestDays");
@@ -2643,14 +3147,20 @@
           const iso = typeof b === "string" ? b : (b.date || "");
           const dObj = dayMap[iso] || (typeof b === "object" ? b : {});
           const pct = dObj.suitability_pct;
-          const extra = dObj.is_forecast ? " · previsión +10d" : (dObj.is_historical ? " · serie histórica" : "");
+          const forceHistorical = isFree && !dObj.is_today;
+          const extra = forceHistorical
+            ? " · serie histórica"
+            : (dObj.is_forecast ? " · previsión +10d" : (dObj.is_historical ? " · serie histórica" : ""));
           const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
           let label = iso;
           if (m) {
             const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
             label = DOW_ES[(dt.getDay() + 6) % 7] + " " + Number(m[3]) + " " + MONTHS_ES[Number(m[2]) - 1].slice(0, 3);
           }
-          const href = dObj.studio_url || ("/studio?zone=" + encodeURIComponent(calZone()) + "&date=" + encodeURIComponent(iso));
+          let href = dObj.studio_url || ("/studio?zone=" + encodeURIComponent(calZone()) + "&date=" + encodeURIComponent(iso));
+          if (forceHistorical && href.indexOf("scenario=") === -1) {
+            href += (href.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology&live=0";
+          }
           return '<a class="best-day" style="text-decoration:none;color:inherit" href="' + esc(href) + '"><span>' + esc(label) + esc(extra) + "</span>" +
             (pct != null ? "<strong>" + Number(pct).toFixed(0) + " % &rarr;</strong>" : "") + "</a>";
         }).join("");
@@ -3164,58 +3674,6 @@
         }
       }
 
-      document.getElementById("tabCuentaLogin").addEventListener("click", () => setAuthMode("login"));
-      document.getElementById("tabCuentaRegister").addEventListener("click", () => setAuthMode("register"));
-
-      document.getElementById("cuentaAuthForm").addEventListener("submit", async (ev) => {
-        ev.preventDefault();
-        const email = document.getElementById("cuentaAuthEmail").value.trim();
-        const name = document.getElementById("cuentaAuthName").value.trim();
-        const favorite_zone = document.getElementById("cuentaAuthZone").value;
-        const favorite_species = document.getElementById("cuentaAuthSpecies").value;
-        const endpoint = authMode === "register" ? "/api/account/register" : "/api/account/login";
-        const body = authMode === "register"
-          ? { name, email, avatar_id: selectedAvatarId, favorite_zone, favorite_species }
-          : { email, name: name || undefined, avatar_id: selectedAvatarId };
-        try {
-          const resp = await fetch(endpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
-          });
-          const data = await resp.json();
-          if (!resp.ok) {
-            showToast(data.error || "Revisa los datos introducidos.", true);
-            return;
-          }
-          applyAccountState(data);
-          showToast("Sesión iniciada en Boletaria Studio Beta v0.", false);
-        } catch (_) {
-          showToast("No se pudo conectar con el servidor.", true);
-        }
-      });
-
-      document.getElementById("cuentaDemoBtn").addEventListener("click", async () => {
-        try {
-          const resp = await fetch("/api/account/login", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              email: "explorador.beta@gmail.com",
-              name: "Explorador Beta",
-              avatar_id: selectedAvatarId,
-            }),
-          });
-          const data = await resp.json();
-          if (resp.ok) {
-            applyAccountState(data);
-            showToast("Acceso rápido activado con cuenta Beta demo.", false);
-          }
-        } catch (_) {
-          showToast("No se pudo activar la cuenta demo.", true);
-        }
-      });
-
       document.getElementById("cuentaProfileForm").addEventListener("submit", async (ev) => {
         ev.preventDefault();
         try {
@@ -3254,16 +3712,47 @@
 
       document.getElementById("cuentaLogoutBtn").addEventListener("click", async () => {
         try {
-          const resp = await fetch("/api/account/logout", { method: "POST" });
-          const data = await resp.json();
-          if (resp.ok) {
-            applyAccountState(data);
-            showToast("Sesión cerrada. Boletaria Studio te pedirá iniciar sesión al volver.", false);
-          }
-        } catch (_) {
-          showToast("No se pudo cerrar sesión.", true);
-        }
+          await fetch("/api/account/logout", { method: "POST" });
+        } catch (_) {}
+        clearLocalAuthTokens();
+        window.location.href = "/login";
       });
+
+      const delStartBtn = document.getElementById("cuentaDeleteStartBtn");
+      const delConfirmBox = document.getElementById("cuentaDeleteConfirmBox");
+      const delConfirmBtn = document.getElementById("cuentaDeleteConfirmBtn");
+      const delCancelBtn = document.getElementById("cuentaDeleteCancelBtn");
+      if (delStartBtn && delConfirmBox) {
+        delStartBtn.addEventListener("click", () => {
+          delConfirmBox.hidden = !delConfirmBox.hidden;
+        });
+      }
+      if (delCancelBtn && delConfirmBox) {
+        delCancelBtn.addEventListener("click", () => {
+          delConfirmBox.hidden = true;
+        });
+      }
+      if (delConfirmBtn) {
+        delConfirmBtn.addEventListener("click", async () => {
+          const ok = window.confirm("Segunda confirmación: ¿seguro que deseas eliminar tu cuenta de Boletaria permanentemente? Se borrarán tu perfil, setales privados, zonas favoritas y permisos.");
+          if (!ok) return;
+          delConfirmBtn.disabled = true;
+          try {
+            const resp = await fetch("/api/auth/account", { method: "DELETE" });
+            if (!resp.ok) {
+              const errData = await resp.json().catch(() => ({}));
+              showToast(errData.error || "No se pudo eliminar la cuenta.", true);
+              delConfirmBtn.disabled = false;
+              return;
+            }
+            clearLocalAuthTokens();
+            window.location.href = "/login";
+          } catch (_) {
+            showToast("Error de conexión al eliminar la cuenta.", true);
+            delConfirmBtn.disabled = false;
+          }
+        });
+      }
 
       document.querySelectorAll("#cuentaTabs .cuenta-tab").forEach((btn) => {
         btn.addEventListener("click", () => activateTab(btn.dataset.cuentaTab, true));

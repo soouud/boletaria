@@ -12,6 +12,7 @@ from boletus_madrid.account import AccountStore
 from boletus_madrid.account.store import MultiUserAccountManager
 from boletus_madrid.api.server import create_app
 from boletus_madrid.auth import AuthStore, issue_jwt
+from boletus_madrid.auth.service import get_privileged_access
 from boletus_madrid.config import load_pilot_config
 from boletus_madrid.geo.io import save_raster_stack
 from boletus_madrid.geo.pilot_data import build_pilot_static_layers
@@ -264,7 +265,8 @@ def test_multitenant_isolation_findings_zones_permits_and_account_deletion(tmp_p
     assert [item["id"] for item in list_a] == [fid_a]
 
     # Default unauthenticated user sees neither A's nor B's findings
-    assert client.get("/api/findings").get_json()["items"] == []
+    anon_client = client.application.test_client()
+    assert anon_client.get("/api/findings").get_json()["items"] == []
 
     # User B cannot update or delete User A's finding
     assert client.patch(f"/api/findings/{fid_a}", headers=_auth_hdr(tok_b), json={"species": "aereus"}).status_code == 404
@@ -375,9 +377,12 @@ def test_push_tokens_calendar_watches_and_env_guards(tmp_path, monkeypatch):
 
     # BOLETARIA_REQUIRE_AUTH=true rejects unauthenticated account/findings requests
     monkeypatch.setenv("BOLETARIA_REQUIRE_AUTH", "true")
-    assert client.get("/api/account").status_code == 401
-    assert client.get("/api/findings").status_code == 401
-    assert client.get("/api/account", headers=_auth_hdr(tok)).status_code == 200
+    anon_client = client.application.test_client()
+    assert anon_client.get("/api/account").status_code == 401
+    assert anon_client.get("/api/findings").status_code == 401
+    r_authed_acc = anon_client.get("/api/account", headers=_auth_hdr(tok))
+    assert r_authed_acc.status_code == 200
+    assert r_authed_acc.get_json()["access"]["plan_locked"] is True
 
 
 def test_well_known_universal_links_and_cors_patch(tmp_path, monkeypatch):
@@ -490,3 +495,107 @@ def test_findings_legacy_migration_and_media_storage(tmp_path, monkeypatch):
     url = supa.get_signed_url("u1/pic.jpg", expires_in=300)
     assert url == "https://demo.supabase.co/storage/v1/object/sign/boletaria-media/u1/pic.jpg?token=xyz"
     assert any("/storage/v1/object/boletaria-media/u1/pic.jpg" in u for _, u in seen_urls)
+
+
+def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypatch):
+    # 1) Unit checks for get_privileged_access helper
+    monkeypatch.delenv("BOLETARIA_PRIVILEGED_EMAILS", raising=False)
+    monkeypatch.delenv("BOLETARIA_INVESTORS_EMAILS", raising=False)
+    monkeypatch.delenv("BOLETARIA_TECH_EMAILS", raising=False)
+    assert get_privileged_access(None) == {"can_view_investors": False, "can_view_technology": False}
+    assert get_privileged_access("   ") == {"can_view_investors": False, "can_view_technology": False}
+    assert get_privileged_access("  ACORROCHANON@GMAIL.COM ") == {
+        "can_view_investors": True,
+        "can_view_technology": True,
+    }
+    assert get_privileged_access("otro@boletaria.es") == {
+        "can_view_investors": False,
+        "can_view_technology": False,
+    }
+
+    monkeypatch.setenv("BOLETARIA_INVESTORS_EMAILS", "vc@fund.es, partner@fund.es")
+    monkeypatch.setenv("BOLETARIA_TECH_EMAILS", "cto@boletaria.es")
+    assert get_privileged_access("vc@fund.es") == {"can_view_investors": True, "can_view_technology": False}
+    assert get_privileged_access("cto@boletaria.es") == {"can_view_investors": False, "can_view_technology": True}
+    assert get_privileged_access("acorrochanon@gmail.com") == {"can_view_investors": True, "can_view_technology": True}
+
+    # 2) Cookie + JWT bridge & confidential routes end-to-end
+    client, _, _, _ = _make_app_client(tmp_path)
+    app = client.application
+
+    # Anonymous cannot view /negocio, /ayuda/modelo, or confidential PDFs
+    assert client.get("/negocio").status_code == 403
+    assert client.get("/ayuda/modelo").status_code == 403
+    assert client.get("/static/docs/boletaria_plan_negocio.pdf").status_code == 403
+    assert client.get("/static/docs/boletaria_paper_short.pdf").status_code == 403
+
+    # Register investor-only user -> sets boletaria_token cookie automatically
+    inv_client = app.test_client()
+    r_inv = inv_client.post(
+        "/api/auth/register",
+        json={"email": "vc@fund.es", "password": "password123", "name": "VC Partner"},
+    )
+    assert r_inv.status_code == 201
+    set_cookie_hdr = r_inv.headers.get("Set-Cookie", "")
+    assert "boletaria_token=" in set_cookie_hdr
+    assert "HttpOnly" in set_cookie_hdr
+    assert "SameSite=Lax" in set_cookie_hdr
+
+    # Cookie alone works on /api/auth/me, /api/account, /negocio, and investor PDF, while /ayuda/modelo is 403
+    r_me_cookie = inv_client.get("/api/auth/me")
+    assert r_me_cookie.status_code == 200
+    assert r_me_cookie.get_json()["email"] == "vc@fund.es"
+    assert r_me_cookie.get_json()["access"] == {
+        "can_view_investors": True,
+        "can_view_technology": False,
+        "plan_locked": False,
+    }
+    assert inv_client.get("/api/account").get_json()["access"]["can_view_investors"] is True
+    assert inv_client.get("/negocio").status_code == 200
+    assert inv_client.get("/static/docs/boletaria_plan_negocio.pdf").status_code == 200
+    assert inv_client.get("/ayuda/modelo").status_code == 403
+    assert inv_client.get("/static/docs/boletaria_paper_short.pdf").status_code == 403
+
+    # Logout clears boletaria_token cookie and immediately revokes access
+    r_logout = inv_client.post("/api/account/logout")
+    assert r_logout.status_code == 200
+    assert "boletaria_token=" in r_logout.headers.get("Set-Cookie", "")
+    assert inv_client.get("/api/auth/me").status_code == 401
+    assert inv_client.get("/negocio").status_code == 403
+
+    # Tech-only user via Google login (dev mode) sets cookie & unlocks /ayuda/modelo only
+    monkeypatch.setenv("BOLETARIA_ENV", "development")
+    tech_client = app.test_client()
+    r_tech = tech_client.post(
+        "/api/auth/google",
+        json={"email": "cto@boletaria.es", "name": "CTO"},
+    )
+    assert r_tech.status_code == 200
+    assert "boletaria_token=" in r_tech.headers.get("Set-Cookie", "")
+    assert tech_client.get("/ayuda/modelo").status_code == 200
+    assert tech_client.get("/static/docs/boletaria_paper_short.pdf").status_code == 200
+    assert tech_client.get("/negocio").status_code == 403
+    assert tech_client.get("/static/docs/boletaria_plan_negocio.pdf").status_code == 403
+
+    # DELETE /api/auth/account clears cookie and revokes access
+    r_del = tech_client.delete("/api/auth/account")
+    assert r_del.status_code == 200
+    assert tech_client.get("/ayuda/modelo").status_code == 403
+    assert tech_client.get("/api/auth/me").status_code == 401
+
+    # Production mode marks cookie Secure
+    monkeypatch.setenv("BOLETARIA_ENV", "production")
+    prod_client = app.test_client()
+    r_prod_reg = prod_client.post(
+        "/api/auth/register",
+        json={"email": "acorrochanon@gmail.com", "password": "password123", "name": "Founder"},
+    )
+    assert r_prod_reg.status_code == 201
+    assert "Secure" in r_prod_reg.headers.get("Set-Cookie", "")
+    founder_tok = r_prod_reg.get_json()["access_token"]
+    # Bearer header works independently of cookies
+    bearer_only = app.test_client()
+    assert bearer_only.get("/negocio", headers=_auth_hdr(founder_tok)).status_code == 200
+    assert bearer_only.get("/ayuda/modelo", headers=_auth_hdr(founder_tok)).status_code == 200
+    assert bearer_only.get("/static/docs/boletaria_paper_long.pdf", headers=_auth_hdr(founder_tok)).status_code == 200
+    assert bearer_only.get("/static/docs/boletaria_plan_negocio.pdf", headers=_auth_hdr(founder_tok)).status_code == 200

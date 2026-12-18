@@ -190,6 +190,57 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"Boletaria Studio" in r_tut.data
     _assert_header_and_footer(r_tut.data)
 
+    # Confidential routes & docs MUST return 403 for anonymous visitors
+    r_mod_anon = client.get("/ayuda/modelo")
+    assert r_mod_anon.status_code == 403
+    assert b"Acceso restringido" in r_mod_anon.data
+    assert b"/login?next=/ayuda/modelo" in r_mod_anon.data
+    assert b'href="/"' in r_mod_anon.data
+
+    r_neg_anon = client.get("/negocio")
+    assert r_neg_anon.status_code == 403
+    assert b"Acceso restringido" in r_neg_anon.data
+    assert b"/login?next=/negocio" in r_neg_anon.data
+
+    for conf_pdf in (
+        "/static/docs/boletaria_paper_short.pdf",
+        "/static/docs/boletaria_paper_long.pdf",
+        "/static/docs/boletaria_plan_negocio.pdf",
+    ):
+        assert client.get(conf_pdf).status_code == 403
+
+    # Public sustainability PDF stays accessible to everyone
+    r_pub_pdf = client.get("/static/docs/boletaria_compromiso_sostenibilidad.pdf")
+    assert r_pub_pdf.status_code == 200
+    assert r_pub_pdf.data[:4] == b"%PDF"
+
+    # Login routes serve login.html
+    for login_path in ("/login", "/acceso"):
+        r_login_page = client.get(login_path)
+        assert r_login_page.status_code == 200
+        assert b"Boletar" in r_login_page.data
+
+    # Non-allowlisted signed-in user STILL receives 403 on confidential pages & PDFs
+    r_reg_guest = client.post(
+        "/api/auth/register",
+        json={"email": "visitante@boletaria.es", "password": "password123", "name": "Visitante"},
+    )
+    assert r_reg_guest.status_code == 201
+    guest_tok = r_reg_guest.get_json()["access_token"]
+    assert client.get("/ayuda/modelo", headers={"Authorization": f"Bearer {guest_tok}"}).status_code == 403
+    assert client.get("/negocio", headers={"Authorization": f"Bearer {guest_tok}"}).status_code == 403
+    assert client.get("/static/docs/boletaria_plan_negocio.pdf", headers={"Authorization": f"Bearer {guest_tok}"}).status_code == 403
+
+    # Allowlisted user (default acorrochanon@gmail.com) gets full access via JWT cookie & Bearer header
+    r_reg_priv = client.post(
+        "/api/auth/register",
+        json={"email": "acorrochanon@gmail.com", "password": "password123", "name": "Admin Boletaria"},
+    )
+    assert r_reg_priv.status_code == 201
+    priv_tok = r_reg_priv.get_json()["access_token"]
+    assert r_reg_priv.get_json()["access"]["can_view_investors"] is True
+    assert r_reg_priv.get_json()["access"]["can_view_technology"] is True
+
     r_mod_help = client.get("/ayuda/modelo")
     assert r_mod_help.status_code == 200
     assert b"preguntas-frecuentes" not in r_mod_help.data
@@ -292,7 +343,7 @@ def test_flask_api_and_tiles(tmp_path):
         assert pil_img.mode == "RGBA"
         assert pil_img.getpixel((0, 0))[3] == 0
 
-    r_neg = client.get("/negocio")
+    r_neg = client.get("/negocio", headers={"Authorization": f"Bearer {priv_tok}"})
     assert r_neg.status_code == 200
     _assert_header_and_footer(r_neg.data)
     assert r_neg.data.count(b"boletaria_plan_negocio.pdf") == 1

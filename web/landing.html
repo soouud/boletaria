@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/landing_forest_scroll.css?v=2" />
-  <script src="/static/header_auth.js?v=1" defer></script>
+  <script src="/static/header_auth.js?v=2" defer></script>
   <script src="/static/landing_forest_scroll.js?v=2" defer></script>
   <style>
     :root {
@@ -168,16 +168,16 @@
     .header-user-chip {
       display: inline-flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       text-decoration: none;
       background: var(--surface-warm);
       color: var(--text);
       border: 1px solid rgba(59, 91, 70, 0.32);
-      padding: 4px 14px 4px 4px;
+      padding: 4px 12px 4px 4px;
       border-radius: 999px;
       font-size: 13.5px;
       font-weight: 600;
-      max-width: 220px;
+      max-width: 260px;
       transition: border-color 0.15s ease, background 0.15s ease;
     }
     .header-user-chip:hover { border-color: var(--moss); background: var(--surface); }
@@ -194,6 +194,20 @@
     .header-user-name {
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .header-user-plan {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--moss);
+      background: rgba(59, 91, 70, 0.10);
+      border: 1px solid rgba(59, 91, 70, 0.24);
+      border-radius: 999px;
+      padding: 2px 7px;
+      line-height: 1.25;
+      flex-shrink: 0;
       white-space: nowrap;
     }
     .btn-secondary {
@@ -567,8 +581,14 @@
       .nav-links { display: none; }
       .header-auth-btn { padding: 8px 14px; }
       .header-actions .btn-primary { padding: 9px 14px; }
-      .header-user-name { display: none; }
+      .header-user-name, .header-user-plan { display: none; }
       .header-user-chip { padding: 4px; }
+    }
+
+    /* Confidential navigation & links hidden by default until allowlisted session is verified */
+    body:not(.can-view-investors) [data-restricted="investors"],
+    body:not(.can-view-technology) [data-restricted="technology"] {
+      display: none !important;
     }
 
     @media (max-width: 920px) {
@@ -591,13 +611,13 @@
       <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
     </a>
     <nav class="nav-links">
-      <a href="/ayuda/modelo">Tecnología</a>
+      <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
       <a href="/qa">Preguntas frecuentes</a>
       <a href="/compromiso">Nuestro compromiso</a>
-      <a href="/negocio">Inversores</a>
+      <a href="/negocio" data-restricted="investors">Inversores</a>
     </nav>
     <div class="header-actions">
-      <a class="header-auth-btn" id="headerAccountBtn" href="/cuenta">Iniciar sesión</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login">Iniciar sesión</a>
       <a class="btn-primary" href="/studio">Boletaria Studio</a>
     </div>
   </header>
@@ -613,7 +633,7 @@
         </p>
         <div class="hero-actions">
           <a class="btn-primary" href="/mapa">Explorar Boletaria Studio</a>
-          <a class="btn-secondary" href="/ayuda/modelo">Cómo funciona la IA</a>
+          <a class="btn-secondary" href="/ayuda/modelo" data-restricted="technology">Cómo funciona la IA</a>
         </div>
       </div>
 
@@ -892,7 +912,7 @@
           <h3>Guía del Explorador</h3>
           <p>Láminas esbozadas a mano y fotos reales de los 4 <em>Boletus</em>, especies tóxicas a descartar y los 6 hospedadores ibéricos clave (pino silvestre, roble melojo, haya, castaño, encina y jara pringosa).</p>
         </a>
-        <a class="guide-card" href="/ayuda/modelo">
+        <a class="guide-card" href="/ayuda/modelo" data-restricted="technology">
           <span class="guide-num">03 · IA y validación</span>
           <h3>Nuestra Tecnología</h3>
           <p>Cómo funciona Boletáculo&reg;, nuestro motor basado en IA, qué predice, su línea evolutiva continua y los dosieres científicos en PDF.</p>
@@ -916,9 +936,9 @@
         <div class="footer-col">
           <h3>Plataforma</h3>
           <a href="/studio">Boletaria Studio</a>
-          <a href="/ayuda/modelo">Tecnología</a>
+          <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
           <a href="/qa">Preguntas frecuentes</a>
-          <a href="/negocio">Inversores</a>
+          <a href="/negocio" data-restricted="investors">Inversores</a>
         </div>
         <div class="footer-col">
           <h3>Campo y Ética</h3>

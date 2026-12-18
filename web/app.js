@@ -12,6 +12,33 @@ let summaryReqSeq = 0;
 let inspectReqSeq = 0;
 let improvingReqSeq = 0;
 let selectedPointProhibited = false;
+let currentPlanTier = "pro";
+let currentPlanBadge = "Pro";
+let currentUserAccess = { can_view_investors: false, can_view_technology: false, plan_locked: false };
+let lastInspectedPoint = null;
+let recDrawerChatLocked = false;
+
+function normalizeStudioPlan(planName) {
+  if (typeof window.boletariaGetPlanTier === "function") {
+    const res = window.boletariaGetPlanTier(planName);
+    if (res && res.tier && res.badge) return res;
+  }
+  const s = String(planName || "").toLowerCase().trim();
+  if (!s || s.includes("explorer") || s.includes("free") || s.includes("gratis") || s.includes("básico") || s.includes("basico")) {
+    return { tier: "free", badge: "Gratis" };
+  }
+  if (s.includes("profesional") || s.includes("guía") || s.includes("guia") || s.includes("b2b")) {
+    return { tier: "professional", badge: "Profesional" };
+  }
+  if (s.includes("pro+") || s.includes("pro_plus") || s.includes("avanzado")) {
+    return { tier: "pro_plus", badge: "Pro+" };
+  }
+  return { tier: "pro", badge: "Pro" };
+}
+
+function isFreePlan() {
+  return currentPlanTier === "free";
+}
 const DEFAULT_SPECIES_INFO = {
   edulis: {
     scientific_name: "Boletus edulis",
@@ -152,6 +179,7 @@ const initLon = parseFloat(initUrlParams.get("lon"));
 const initLat = parseFloat(initUrlParams.get("lat"));
 const initZoom = parseFloat(initUrlParams.get("zoom"));
 const initFocus = initUrlParams.get("focus") === "1";
+const initInspect = initUrlParams.get("inspect") === "1" || initFocus;
 const hasInitCoords = Number.isFinite(initLon) && Number.isFinite(initLat);
 
 const BASE_ZONE_DROPDOWN_LABELS = {
@@ -214,9 +242,32 @@ function isLiveTenDayWindowActive(st) {
 }
 
 function syncForecastAndImprovingVisibility(st) {
-  const active = isLiveTenDayWindowActive(st);
   const fcSec = document.getElementById("forecastSection");
+  const fcProContent = document.getElementById("forecastProContent");
+  const fcProGate = document.getElementById("forecastProGateCard");
   const impSec = document.getElementById("improvingSection");
+  const freeMode = isFreePlan();
+
+  if (freeMode) {
+    if (fcSec) fcSec.style.display = "";
+    if (fcProContent) fcProContent.style.display = "none";
+    if (fcProGate) fcProGate.hidden = false;
+    if (impSec) impSec.style.display = "none";
+    if (typeof map !== "undefined" && map && map.getSource) {
+      const impSrc = map.getSource("improving-spots");
+      if (impSrc) impSrc.setData({ type: "FeatureCollection", features: [] });
+    }
+    if (typeof map !== "undefined" && map && map.getLayer && map.getLayer("improving-halo")) {
+      map.setLayoutProperty("improving-halo", "visibility", "none");
+      map.setLayoutProperty("improving-core", "visibility", "none");
+    }
+    return false;
+  }
+
+  if (fcProGate) fcProGate.hidden = true;
+  if (fcProContent) fcProContent.style.display = "";
+
+  const active = isLiveTenDayWindowActive(st);
   if (fcSec) fcSec.style.display = active ? "" : "none";
   if (impSec) impSec.style.display = active ? "" : "none";
   if (!active && typeof map !== "undefined" && map && map.getSource) {
@@ -224,6 +275,139 @@ function syncForecastAndImprovingVisibility(st) {
     if (impSrc) impSrc.setData({ type: "FeatureCollection", features: [] });
   }
   return active;
+}
+
+function enforceFreeDateScenario(chosenDate, opts = {}) {
+  if (!isFreePlan()) return false;
+  const diff = daysFromToday(chosenDate || getTodayIso());
+  const scEl = document.getElementById("scenario");
+  if (!scEl) return false;
+  if (diff !== 0) {
+    if (scEl.value === "live") {
+      scEl.value = "climatology";
+      autoSwitchedToClimatology = true;
+      if (opts.notify !== false) {
+        showNotice("Plan Gratis: previsión en tiempo real para hoy; el resto de días se calcula con la serie histórica climatológica.", false);
+      }
+      return true;
+    }
+    return false;
+  }
+  if (autoSwitchedToClimatology && scEl.value === "climatology") {
+    scEl.value = "live";
+    autoSwitchedToClimatology = false;
+    return true;
+  }
+  return false;
+}
+
+function applyStudioPlanGating(opts = {}) {
+  const freeMode = isFreePlan();
+  let changed = false;
+
+  const layerEl = document.getElementById("overlayLayer");
+  if (layerEl) {
+    Array.from(layerEl.options).forEach((opt) => {
+      if (!opt.dataset.baseLabel) opt.dataset.baseLabel = opt.textContent;
+      if (opt.value !== "suitability") {
+        opt.textContent = freeMode ? `${opt.dataset.baseLabel} [Pro]` : opt.dataset.baseLabel;
+      } else {
+        opt.textContent = opt.dataset.baseLabel;
+      }
+    });
+    if (freeMode && layerEl.value !== "suitability") {
+      layerEl.value = "suitability";
+      if (typeof syncSolarHourVisibility === "function") syncSolarHourVisibility();
+      if (typeof renderActiveLayerLegend === "function") renderActiveLayerLegend("suitability");
+      changed = true;
+    }
+  }
+
+  const dateEl = document.getElementById("targetDate");
+  const chosenDate = (dateEl && dateEl.value) || getTodayIso();
+  if (enforceFreeDateScenario(chosenDate, { notify: Boolean(opts.notify) })) {
+    changed = true;
+  }
+
+  const showImpEl = document.getElementById("showImproving");
+  if (showImpEl) {
+    showImpEl.disabled = freeMode;
+  }
+
+  const stNow = getState();
+  syncForecastAndImprovingVisibility(stNow);
+  if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+    applyBasemapVisibility(stNow);
+    if (changed && typeof refreshOverlay === "function") {
+      refreshOverlay({ fromForecastSlider: false });
+    } else if (!freeMode && opts.planChanged) {
+      if (typeof refreshForecast === "function") refreshForecast();
+      if (typeof refreshImprovingSectors === "function") refreshImprovingSectors();
+    }
+  }
+  applyRecDrawerPlanGate();
+}
+
+function updateSharePointButton() {
+  const btn = document.getElementById("sharePointBtn");
+  if (!btn) return;
+  btn.disabled = !lastInspectedPoint;
+}
+
+async function copyTextFallback(text) {
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch (_) {}
+  }
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.left = "-9999px";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+async function shareCurrentPoint() {
+  if (!lastInspectedPoint) return;
+  const pt = lastInspectedPoint;
+  const qs = new URLSearchParams({
+    lat: Number(pt.lat).toFixed(5),
+    lon: Number(pt.lon).toFixed(5),
+    species: pt.species || "edulis",
+    date: pt.date || getTodayIso(),
+  });
+  if (pt.zoneId) qs.set("zone", pt.zoneId);
+  const shareUrl = `https://boletaria.es/studio?${qs.toString()}`;
+  const scorePart = (!pt.isProhibited && pt.suitabilityPct != null)
+    ? ` · ${pt.suitabilityPct}% potencial`
+    : (pt.isProhibited ? " · Zona protegida (prohibido recolectar)" : "");
+  const shareText = `Boletaria Studio · ${pt.speciesName || "Boletus"}${scorePart} (${pt.date})`;
+
+  if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || "")) {
+    try {
+      await navigator.share({ title: "Boletaria Studio", text: shareText, url: shareUrl });
+      showNotice("Enlace del punto copiado para compartir", true);
+      return;
+    } catch (err) {
+      if (err && err.name === "AbortError") return;
+    }
+  }
+  const copied = await copyTextFallback(shareUrl);
+  if (copied) {
+    showNotice("Enlace del punto copiado para compartir", true);
+  } else {
+    showNotice("No se pudo copiar el enlace del punto.", false);
+  }
 }
 
 if (initDate && /^\d{4}-\d{2}-\d{2}$/.test(initDate)) {
@@ -719,8 +903,8 @@ let isUserSignedIn = false;
 let hashPanelTabApplied = false;
 
 function openAuthGate() {
-  const gate = document.getElementById("studioAuthGate");
-  if (gate) gate.style.display = "flex";
+  const nextPath = encodeURIComponent(window.location.pathname + window.location.search);
+  window.location.href = `/login?next=${nextPath}`;
 }
 
 function closeAuthGate() {
@@ -1329,7 +1513,7 @@ function applyBasemapVisibility(st) {
     m.getElement().style.display = st.showLandmarks ? "block" : "none";
   });
 
-  const iVis = (st.showImproving && isLiveTenDayWindowActive(st)) ? "visible" : "none";
+  const iVis = (!isFreePlan() && st.showImproving && isLiveTenDayWindowActive(st)) ? "visible" : "none";
   if (map.getLayer("improving-halo")) {
     map.setLayoutProperty("improving-halo", "visibility", iVis);
     map.setLayoutProperty("improving-core", "visibility", iVis);
@@ -2170,6 +2354,19 @@ async function inspectCoords(lon, lat, opts = {}) {
   if (!d.in_bounds) {
     selectedCoords = null;
     selectedPointProhibited = false;
+    lastInspectedPoint = {
+      lon,
+      lat,
+      zoneId: st.zone || "",
+      zoneName: d.nearest_zone || "",
+      species: st.species || "edulis",
+      speciesName: `Boletus ${st.species || "edulis"}`,
+      date: st.date || getTodayIso(),
+      isProhibited: false,
+      suitabilityPct: null,
+      inBounds: false,
+    };
+    updateSharePointButton();
     refreshForecast();
     body.innerHTML = `
       <div class="out-box">
@@ -2389,6 +2586,19 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   `;
 
   selectedPointProhibited = isProhibitedZone;
+  lastInspectedPoint = {
+    lon,
+    lat,
+    zoneId: d.zone_id || st.zone || "",
+    zoneName: d.zone_name || "",
+    species: st.species || "edulis",
+    speciesName: d.species_name || `Boletus ${st.species || "edulis"}`,
+    date: st.date || getTodayIso(),
+    isProhibited: isProhibitedZone,
+    suitabilityPct: isProhibitedZone ? null : d.scores.final_suitability_pct,
+    inBounds: true,
+  };
+  updateSharePointButton();
   const activeLayer = st.layer || "suitability";
   const isSuitabilityLayer = activeLayer === "suitability";
 
@@ -2534,15 +2744,23 @@ map.on("load", () => {
 
   if (hasInitCoords) {
     selectedCoords = [initLon, initLat];
-    if (initFocus && mapShellEl) {
+    if (mapShellEl) {
       mapShellEl.classList.remove("inspector-collapsed");
       if (window.innerWidth <= 768) mapShellEl.classList.add("panel-collapsed");
     }
+    map.flyTo({
+      center: [initLon, initLat],
+      zoom: Number.isFinite(initZoom) ? initZoom : 13.5,
+      pitch: is3D ? 56 : 0,
+      duration: 900,
+    });
     refreshSummary();
     refreshImprovingSectors();
-    inspectCoords(initLon, initLat);
+    inspectCoords(initLon, initLat, { skipFly: true });
     if (initFocus) {
       showNotice(`Ubicación recomendada por Recolector+ cargada (${initLat.toFixed(4)}° N, ${initLon.toFixed(4)}° E).`, true);
+    } else if (initInspect) {
+      showNotice(`Punto cargado en Studio (${initLat.toFixed(4)}° N, ${initLon.toFixed(4)}° E).`, true);
     }
   } else if (initZone && CAMERA_PRESETS[initZone]) {
     const c = CAMERA_PRESETS[initZone].center;
@@ -2681,7 +2899,13 @@ if (targetDateEl) {
     const fcSlider = document.getElementById("fcOffset");
     const fcDayLbl = document.getElementById("fcDayLabel");
 
-    if (diffDays > 10) {
+    if (isFreePlan()) {
+      enforceFreeDateScenario(chosenDate, { notify: true });
+      forecastBaseDate = chosenDate;
+      if (fcSlider) fcSlider.value = "0";
+      appliedForecastOffset = 0;
+      if (fcDayLbl) fcDayLbl.textContent = chosenDate;
+    } else if (diffDays > 10) {
       if (scEl && scEl.value === "live") {
         scEl.value = "climatology";
         autoSwitchedToClimatology = true;
@@ -2733,15 +2957,29 @@ function syncSolarHourVisibility() {
         autoSwitchedToClimatology = false;
         const stNow = getState();
         const diffNow = daysFromToday(stNow.date);
+        if (isFreePlan() && el.value === "live" && diffNow !== 0) {
+          el.value = "climatology";
+          autoSwitchedToClimatology = true;
+          showNotice("Plan Gratis: previsión en tiempo real para hoy; el resto de días se calcula con la serie histórica climatológica.", false);
+          syncForecastAndImprovingVisibility(getState());
+          return;
+        }
         if (el.value === "live" && diffNow >= 0 && diffNow <= 10) {
           forecastBaseDate = getTodayIso();
           const fcSlider = document.getElementById("fcOffset");
           if (fcSlider) fcSlider.value = String(diffNow);
           appliedForecastOffset = diffNow;
         }
-        syncForecastAndImprovingVisibility(stNow);
+        syncForecastAndImprovingVisibility(getState());
       }
       if (id === "overlayLayer") {
+        if (isFreePlan() && el.value !== "suitability") {
+          el.value = "suitability";
+          syncSolarHourVisibility();
+          renderActiveLayerLegend("suitability");
+          showNotice("Las capas microclimáticas están disponibles desde el plan Pro Recolector.", false);
+          return;
+        }
         syncSolarHourVisibility();
         renderActiveLayerLegend(el.value);
       }
@@ -3647,6 +3885,21 @@ function applyAccountState(data, opts = {}) {
   gateSelectedAvatarId = av.id;
   isUserSignedIn = signedIn;
 
+  const prevTier = currentPlanTier;
+  const planInfo = normalizeStudioPlan(user.plan);
+  currentPlanTier = signedIn ? planInfo.tier : "free";
+  currentPlanBadge = signedIn ? planInfo.badge : "Gratis";
+  currentUserAccess = {
+    can_view_investors: Boolean(data && data.access && data.access.can_view_investors),
+    can_view_technology: Boolean(data && data.access && data.access.can_view_technology),
+    plan_locked: Boolean(data && data.access && data.access.plan_locked),
+  };
+  document.body.classList.toggle("can-view-investors", currentUserAccess.can_view_investors);
+  document.body.classList.toggle("can-view-technology", currentUserAccess.can_view_technology);
+  if (typeof window.refreshBoletariaHeaderAuth === "function") {
+    try { window.refreshBoletariaHeaderAuth(data); } catch (_) {}
+  }
+
   try {
     localStorage.setItem(
       ACCOUNT_LS_KEY,
@@ -3659,15 +3912,20 @@ function applyAccountState(data, opts = {}) {
     );
   } catch (_) {}
 
-  // Update Studio header circular avatar chip
+  // Update Studio header circular avatar chip & login link
   const headerImg = document.getElementById("headerAvatarImg");
   const headerName = document.getElementById("headerUserName");
   const headerVer = document.getElementById("headerVersionTag");
   const chipBtn = document.getElementById("accountChipBtn");
+  const loginLink = document.getElementById("studioLoginLink");
   if (chipBtn) chipBtn.classList.toggle("signed-in", signedIn);
+  if (loginLink) {
+    loginLink.hidden = signedIn;
+    loginLink.href = `/login?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+  }
   customZonesList = Array.isArray(data && data.custom_zones) ? data.custom_zones : [];
   renderCustomZonesUi();
-  if (!initCustomZoneApplied && initZone && getCustomZoneById(initZone)) {
+  if (!hasInitCoords && !initCustomZoneApplied && initZone && getCustomZoneById(initZone)) {
     initCustomZoneApplied = true;
     flyToPreset(initZone);
   }
@@ -3677,11 +3935,12 @@ function applyAccountState(data, opts = {}) {
     headerImg.alt = av.label;
   }
   if (headerName) {
-    headerName.textContent = signedIn ? (user.name || "Explorador Beta") : "Iniciar sesión";
+    headerName.textContent = signedIn ? (user.name || "Explorador Boletaria") : "Iniciar sesión";
   }
   if (headerVer) {
-    headerVer.textContent = data.platform_version || "Beta v0";
+    headerVer.textContent = signedIn ? currentPlanBadge : "Gratis";
   }
+  applyStudioPlanGating({ notify: false, planChanged: prevTier !== currentPlanTier });
 
   // Render pickers
   renderGateAvatarPicker();
@@ -3921,18 +4180,17 @@ document.getElementById("modalProfileForm")?.addEventListener("submit", async (e
 
 document.getElementById("modalLogoutBtn")?.addEventListener("click", async () => {
   try {
-    const resp = await fetch("/api/account/logout", { method: "POST" });
-    const data = await resp.json();
-    if (resp.ok) {
-      tourPromptedAfterSignIn = false;
-      closeAccountModal();
-      applyAccountState(data, { triggerTourIfReady: false });
-      showNotice("Sesión cerrada. Inicia sesión para continuar en Boletaria Studio.");
-    }
-  } catch (_) {
-    showNotice("No se pudo cerrar sesión.");
+    await fetch("/api/account/logout", { method: "POST" });
+  } catch (_) {}
+  try { localStorage.removeItem("boletaria_access_token"); } catch (_) {}
+  try { localStorage.removeItem(ACCOUNT_LS_KEY); } catch (_) {}
+  if (window.boletariaAuth && typeof window.boletariaAuth.clearToken === "function") {
+    try { window.boletariaAuth.clearToken(); } catch (_) {}
   }
+  window.location.href = "/login";
 });
+
+document.getElementById("sharePointBtn")?.addEventListener("click", shareCurrentPoint);
 
 // Initialize gate, splash & header state immediately on load
 let splashDismissed = false;
@@ -4073,25 +4331,57 @@ function syncRecolectorContextLabels() {
   }
 }
 
+function applyRecDrawerPlanGate() {
+  const locked = Boolean(recDrawerChatLocked || isFreePlan());
+  const gateEl = document.getElementById("recDrawerFreeGate");
+  const formRow = document.getElementById("recComposerFormRow");
+  if (gateEl) gateEl.hidden = !locked;
+  if (formRow) formRow.style.display = locked ? "none" : "flex";
+}
+
 function renderRecolectorQuota(quota) {
   if (!quota) return;
   const planEl = document.getElementById("recPlanLabel");
   const badgeEl = document.getElementById("recQuotaBadge");
   const fillEl = document.getElementById("recQuotaBarFill");
-  const isUnlimited = Boolean(quota.unlimited) || quota.limit == null;
-  if (planEl) planEl.textContent = quota.plan_label || "Beta · Recolector+";
+  const chatDisabled = quota.chat_enabled === false || isFreePlan();
+  recDrawerChatLocked = chatDisabled;
+  if (planEl) planEl.textContent = quota.plan_label || currentPlanBadge || "Recolector+";
+
+  if (chatDisabled) {
+    if (badgeEl) badgeEl.textContent = "Chat Pro · Vision activo";
+    if (fillEl) {
+      fillEl.style.width = "0%";
+      fillEl.style.background = "#94a3b8";
+    }
+    applyRecDrawerPlanGate();
+    return;
+  }
+
+  const dailyUsed = Number(quota.daily_used != null ? quota.daily_used : 0);
+  const dailyLimit = quota.daily_limit != null ? Number(quota.daily_limit) : null;
+  const used = Number(quota.used != null ? quota.used : 0);
+  const limit = quota.limit != null ? Number(quota.limit) : null;
+  const isUnlimited = Boolean(quota.unlimited) && limit == null && dailyLimit == null;
+
   if (isUnlimited) {
-    if (badgeEl) badgeEl.textContent = "Consultas ilimitadas (pruebas)";
+    if (badgeEl) badgeEl.textContent = quota.gemini_daily_cap_reached ? "Modo motor local" : "Cuota activa";
     if (fillEl) {
       fillEl.style.width = "100%";
       fillEl.style.background = "linear-gradient(90deg, #10b981, #34d399)";
     }
+    applyRecDrawerPlanGate();
     return;
   }
-  const limit = Math.max(1, Number(quota.limit) || 1);
-  const remaining = Math.max(0, Number(quota.remaining) || 0);
-  const pct = Math.max(0, Math.min(100, Math.round((remaining / limit) * 100)));
-  if (badgeEl) badgeEl.textContent = `${remaining} / ${limit} consultas`;
+  const effLimit = Math.max(1, Number(limit || dailyLimit || 1));
+  const remaining = Math.max(0, Number(quota.remaining != null ? quota.remaining : (effLimit - used)));
+  const pct = Math.max(0, Math.min(100, Math.round((remaining / effLimit) * 100)));
+  if (badgeEl) {
+    const baseTxt = (dailyLimit != null && dailyLimit > 0)
+      ? `Hoy: ${dailyUsed}/${dailyLimit} · Mes: ${used}/${effLimit}`
+      : `${remaining} / ${effLimit} consultas`;
+    badgeEl.textContent = quota.gemini_daily_cap_reached ? `${baseTxt} · Modo motor local` : baseTxt;
+  }
   if (fillEl) {
     fillEl.style.width = `${pct}%`;
     fillEl.style.background = remaining === 0
@@ -4100,6 +4390,7 @@ function renderRecolectorQuota(quota) {
         ? "#f59e0b"
         : "linear-gradient(90deg, #10b981, #34d399)";
   }
+  applyRecDrawerPlanGate();
 }
 
 async function refreshRecolectorStatus() {
@@ -4268,6 +4559,11 @@ function renderSectorButtonsHtml(sectors, recommendedSpot = null, mapActions = n
 async function requestRecolectorDailyBrief(opts = {}) {
   if (recolectorBusy) return;
   openRecolectorDrawer();
+  if (recDrawerChatLocked || isFreePlan()) {
+    applyRecDrawerPlanGate();
+    showNotice("El chat de Recolector+ forma parte de Pro Recolector.", false);
+    return;
+  }
   const ctx = getRecolectorTargetContext();
   if (opts.forceCurrentMapZone) {
     const st = getState();
@@ -4345,6 +4641,11 @@ async function sendRecolectorChat(message, presetId = null) {
   const cleanMsg = String(message || "").trim();
   if (!cleanMsg && !presetId) return;
   openRecolectorDrawer();
+  if (recDrawerChatLocked || isFreePlan()) {
+    applyRecDrawerPlanGate();
+    showNotice("El chat de Recolector+ forma parte de Pro Recolector.", false);
+    return;
+  }
   const ctx = getRecolectorTargetContext();
   appendRecMessage("user", escapeRecHtml(cleanMsg || presetId), true);
   const loader = appendRecMessage("assistant", "Consultando contexto real de <strong>Boletáculo&reg;</strong>...", false);
@@ -4575,14 +4876,23 @@ document.querySelectorAll(".preset-btn").forEach((btn) => {
 document.querySelectorAll("#recQuickChips .rec-chip, #recDrawerWelcome [data-rec-action]").forEach((chip) => {
   chip.addEventListener("click", () => {
     const act = chip.dataset.recAction;
+    if (act === "identify_photo") {
+      document.getElementById("recPhotoInput")?.click();
+      return;
+    }
+    if (recDrawerChatLocked || isFreePlan()) {
+      showNotice("El chat de Recolector+ forma parte de Pro Recolector.", false);
+      return;
+    }
     if (act === "daily_brief") {
       requestRecolectorDailyBrief();
-    } else if (act === "identify_photo") {
-      document.getElementById("recPhotoInput")?.click();
     } else if (act) {
       sendRecolectorChat(chip.dataset.recPrompt || chip.textContent.trim(), act);
     }
   });
+});
+document.getElementById("recDrawerGateVisionBtn")?.addEventListener("click", () => {
+  document.getElementById("recPhotoInput")?.click();
 });
 const _recChatInput = document.getElementById("recChatInput");
 function autoSizeRecDrawerInput() {

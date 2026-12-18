@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#3B5B46" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Boletaria" />
+  <title>Acceder — Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/static/images/icons/apple-touch-icon-180.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <script src="/static/header_auth.js?v=2"></script>
+  <style>
+    :root {
+      --moss: #3B5B46;
+      --moss-dark: #2C4635;
+      --ivory: #FAF9F5;
+      --text: #F4F1E8;
+      --text-muted: rgba(244, 241, 232, 0.72);
+      --chestnut-bright: #B87B4B;
+      --card-bg: rgba(18, 30, 23, 0.34);
+      --card-border: rgba(244, 241, 232, 0.16);
+      --input-bg: rgba(16, 25, 20, 0.48);
+      --input-border: rgba(244, 241, 232, 0.18);
+      --input-focus: rgba(244, 241, 232, 0.44);
+      --btn-ivory: #E8E2D2;
+      --btn-ivory-hover: #F2EDE0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      width: 100%;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #3B5B46 0%, #2C4635 100%);
+      background-attachment: fixed;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .backdrop-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(ellipse 48% 38% at 50% 24%, rgba(250, 249, 245, 0.10) 0%, rgba(44, 70, 53, 0) 100%);
+      transition: background 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.mode-loading .backdrop-glow,
+    body.mode-checking .backdrop-glow {
+      background: radial-gradient(ellipse 48% 38% at 50% 44%, rgba(250, 249, 245, 0.11) 0%, rgba(44, 70, 53, 0) 100%);
+    }
+
+    .stage {
+      position: relative;
+      z-index: 1;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 20px 68px;
+      gap: 20px;
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.is-fading-out .stage {
+      opacity: 0;
+      transform: scale(1.03);
+    }
+
+    .brand-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .voxel-wrap {
+      width: 132px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: width 0.48s cubic-bezier(0.22, 1, 0.36, 1), height 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.mode-loading .voxel-wrap,
+    body.mode-checking .voxel-wrap {
+      width: 176px;
+      height: 176px;
+    }
+
+    #voxelSvg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .wordmark {
+      margin-top: 8px;
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-size: 35px;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--ivory);
+      user-select: none;
+      transition: font-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.45s ease;
+    }
+
+    body.mode-loading .wordmark,
+    body.mode-checking .wordmark {
+      font-size: 40px;
+      margin-top: 14px;
+    }
+
+    .wordmark-ia {
+      font-weight: 700;
+      font-style: italic;
+    }
+
+    .wordmark-i {
+      position: relative;
+      display: inline-block;
+      font-style: italic;
+    }
+
+    .wordmark-dot {
+      position: absolute;
+      top: 0.04em;
+      left: 0.25em;
+      width: 0.18em;
+      height: 0.18em;
+      border-radius: 50%;
+      background: var(--chestnut-bright);
+    }
+
+    .loading-status {
+      display: none;
+      margin: 14px 0 0 0;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: rgba(244, 241, 232, 0.80);
+      text-align: center;
+      animation: fadeUp 0.3s ease both;
+    }
+
+    body.mode-loading .loading-status {
+      display: block;
+    }
+
+    /* Glassmorphic login card */
+    .auth-card {
+      width: 100%;
+      max-width: 372px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 20px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 22px 48px rgba(13, 24, 17, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body.mode-loading .auth-card,
+    body.mode-checking .auth-card,
+    body.mode-loading .back-link,
+    body.mode-checking .back-link {
+      display: none;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .btn-google {
+      width: 100%;
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: var(--ivory);
+      color: #1A241E;
+      border-radius: 12px;
+      padding: 12.5px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-google:hover:not(:disabled) {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    .btn-google:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .google-panel {
+      display: none;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .google-panel.is-open {
+      display: flex;
+    }
+
+    .email-panel.is-hidden {
+      display: none;
+    }
+
+    .email-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .google-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .google-head-title {
+      flex: 1;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: rgba(244, 241, 232, 0.72);
+      padding: 4px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      color: var(--ivory);
+      background: rgba(244, 241, 232, 0.10);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 2px 0;
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: rgba(244, 241, 232, 0.18);
+    }
+
+    .divider-text {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: rgba(244, 241, 232, 0.68);
+      white-space: nowrap;
+    }
+
+    .field-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 45px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .field-wrap:focus-within {
+      border-color: var(--input-focus);
+      background: rgba(14, 22, 18, 0.62);
+    }
+
+    .field-wrap.is-hidden {
+      display: none;
+    }
+
+    .field-icon {
+      width: 17px;
+      height: 17px;
+      flex-shrink: 0;
+      color: rgba(244, 241, 232, 0.65);
+    }
+
+    .field-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 0;
+    }
+
+    .field-input::placeholder {
+      color: rgba(244, 241, 232, 0.48);
+    }
+
+    .field-input:-webkit-autofill,
+    .field-input:-webkit-autofill:hover,
+    .field-input:-webkit-autofill:focus {
+      -webkit-text-fill-color: #F4F1E8;
+      -webkit-box-shadow: 0 0 0 1000px #17241D inset;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    .btn-primary {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: var(--btn-ivory);
+      color: var(--moss-dark);
+      border-radius: 12px;
+      padding: 13px 16px;
+      margin-top: 2px;
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 800;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--btn-ivory-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-spinner {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      display: inline-block;
+      animation: spin360 0.7s linear infinite;
+    }
+
+    @keyframes spin360 {
+      to { transform: rotate(360deg); }
+    }
+
+    .switch-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 4px 2px;
+      font-family: inherit;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.15s ease;
+    }
+
+    .switch-btn:hover {
+      color: var(--ivory);
+    }
+
+    .switch-btn strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .error-banner {
+      display: none;
+      align-items: center;
+      gap: 7px;
+      background: rgba(220, 38, 38, 0.22);
+      border: 1px solid rgba(248, 113, 113, 0.36);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #FECACA;
+    }
+
+    .error-banner.is-visible {
+      display: flex;
+    }
+
+    .error-banner svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      color: #FCA5A5;
+    }
+
+    .back-link {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: rgba(244, 241, 232, 0.72);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-radius: 999px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .back-link:hover {
+      color: var(--ivory);
+      background: rgba(244, 241, 232, 0.08);
+    }
+
+    .version-footer {
+      position: fixed;
+      bottom: 20px;
+      left: 0;
+      right: 0;
+      text-align: center;
+      pointer-events: none;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      color: rgba(244, 241, 232, 0.64);
+      z-index: 1;
+    }
+
+    @media (max-width: 440px) {
+      .stage {
+        padding: 24px 16px 56px;
+        gap: 16px;
+      }
+      .voxel-wrap {
+        width: 118px;
+        height: 118px;
+      }
+      .wordmark {
+        font-size: 32px;
+      }
+      .auth-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+<body class="mode-checking">
+  <div class="backdrop-glow" aria-hidden="true"></div>
+
+  <main class="stage">
+    <div class="brand-stack">
+      <div class="voxel-wrap" aria-hidden="true">
+        <svg id="voxelSvg" viewBox="-126 -126 252 252" fill="none"></svg>
+      </div>
+
+      <div class="wordmark" aria-label="Boletaria">
+        Boletar<em class="wordmark-ia"><span class="wordmark-i">ı<span class="wordmark-dot" aria-hidden="true"></span></span>a</em>
+      </div>
+
+      <p class="loading-status" id="loadingStatus">Cargando Boletaria Studio 3D...</p>
+    </div>
+
+    <section class="auth-card" aria-label="Acceso a Boletaria">
+      <!-- Inline Google email step -->
+      <form class="google-panel" id="googleForm" novalidate>
+        <div class="google-head">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+            <path fill="#FBBC05" d="M5.27 14.29A7.24 7.24 0 0 1 4.89 12c0-.8.14-1.57.38-2.29V6.62H1.29A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z" />
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+          </svg>
+          <span class="google-head-title">Acceder con Google</span>
+          <button type="button" class="icon-btn" id="closeGoogleBtn" aria-label="Cerrar acceso con Google">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+
+        <label class="field-wrap" for="googleEmailInput">
+          <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <input
+            id="googleEmailInput"
+            class="field-input"
+            type="email"
+            placeholder="tu.correo@gmail.com"
+            autocomplete="email"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          />
+        </label>
+
+        <button type="submit" class="btn-google" id="googleSubmitBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+            <path fill="#FBBC05" d="M5.27 14.29A7.24 7.24 0 0 1 4.89 12c0-.8.14-1.57.38-2.29V6.62H1.29A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z" />
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+          </svg>
+          <span>Continuar con esta cuenta</span>
+        </button>
+      </form>
+
+      <!-- Main email + Google entry panel -->
+      <div class="email-panel" id="emailPanel">
+        <button type="button" class="btn-google" id="openGoogleBtn">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+            <path fill="#FBBC05" d="M5.27 14.29A7.24 7.24 0 0 1 4.89 12c0-.8.14-1.57.38-2.29V6.62H1.29A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z" />
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+          </svg>
+          <span>Continuar con Google</span>
+        </button>
+
+        <div class="divider" aria-hidden="true">
+          <span class="divider-line"></span>
+          <span class="divider-text">o con correo electrónico</span>
+          <span class="divider-line"></span>
+        </div>
+
+        <form id="emailForm" class="email-panel" novalidate>
+          <label class="field-wrap is-hidden" id="nameFieldWrap" for="nameInput">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <input
+              id="nameInput"
+              class="field-input"
+              type="text"
+              placeholder="Nombre"
+              autocomplete="name"
+            />
+          </label>
+
+          <label class="field-wrap" for="emailInput">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </svg>
+            <input
+              id="emailInput"
+              class="field-input"
+              type="email"
+              placeholder="Correo electrónico"
+              autocomplete="email"
+              autocapitalize="none"
+              spellcheck="false"
+              required
+            />
+          </label>
+
+          <div class="field-wrap">
+            <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <input
+              id="passwordInput"
+              class="field-input"
+              type="password"
+              placeholder="Contraseña"
+              autocomplete="current-password"
+              required
+            />
+            <button type="button" class="icon-btn" id="togglePwdBtn" aria-label="Mostrar contraseña" aria-pressed="false">
+              <svg id="eyeShowIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg id="eyeHideIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                <line x1="2" y1="2" x2="22" y2="22"></line>
+              </svg>
+            </button>
+          </div>
+
+          <button type="submit" class="btn-primary" id="emailSubmitBtn">Iniciar sesión</button>
+        </form>
+
+        <button type="button" class="switch-btn" id="switchModeBtn">
+          ¿Primera vez en Boletaria? <strong>Crear cuenta</strong>
+        </button>
+      </div>
+
+      <div class="error-banner" id="errorBanner" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <span id="errorText"></span>
+      </div>
+    </section>
+
+    <a class="back-link" href="/">Volver al inicio</a>
+  </main>
+
+  <div class="version-footer" aria-hidden="true">v0.4 · Beta</div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* =====================================================================
+         1. Exact 3D Voxel Spinner from mobile/src/components/VoxelSplash.tsx
+         ===================================================================== */
+      var SVG_NS = "http://www.w3.org/2000/svg";
+      var S = 70;
+      var CUBE_VERTS = [
+        { x: -S, y: -S, z: -S },
+        { x: S, y: -S, z: -S },
+        { x: S, y: S, z: -S },
+        { x: -S, y: S, z: -S },
+        { x: -S, y: -S, z: S },
+        { x: S, y: -S, z: S },
+        { x: S, y: S, z: S },
+        { x: -S, y: S, z: S }
+      ];
+
+      var CUBE_EDGES = [
+        [0, 1], [1, 2], [2, 3], [3, 0],
+        [4, 5], [5, 6], [6, 7], [7, 4],
+        [0, 4], [1, 5], [2, 6], [3, 7]
+      ];
+
+      var BOLETUS_OUTER_3D = [
+        { x: -46.36, y: 6.44, z: -5.0 },
+        { x: -52.7, y: -6.92, z: -8.5 },
+        { x: -42.41, y: -30.84, z: -4.5 },
+        { x: -16.3, y: -46.54, z: 3.5 },
+        { x: 15.75, y: -44.38, z: 5.5 },
+        { x: 42.13, y: -28.86, z: 8.5 },
+        { x: 52.87, y: -7.45, z: 6.0 },
+        { x: 47.57, y: 8.76, z: 2.0 },
+        { x: 27.45, y: 13.03, z: -3.5 },
+        { x: 14.33, y: 11.15, z: -5.5 },
+        { x: 18.37, y: 30.48, z: 4.5 },
+        { x: 25.31, y: 50.52, z: 7.5 },
+        { x: 15.26, y: 63.91, z: 3.0 },
+        { x: -2.97, y: 66.34, z: -2.5 },
+        { x: -18.28, y: 56.55, z: -7.5 },
+        { x: -16.31, y: 35.99, z: -5.0 },
+        { x: -11.25, y: 14.37, z: 4.0 },
+        { x: -30.8, y: 14.49, z: 1.5 },
+        { x: -46.36, y: 6.44, z: -5.0 }
+      ];
+
+      var BOLETUS_GILLS_3D = [
+        { x: -33.92, y: 7.4, z: -2.0 },
+        { x: -9.11, y: 2.2, z: 8.5 },
+        { x: 21.49, y: 3.97, z: 8.5 },
+        { x: 37.61, y: 7.88, z: 2.5 }
+      ];
+
+      var CAP_DAB_RAW = [
+        [45.77, -28.42], [44.4, -22.2], [41.57, -16.61], [37.09, -10.68],
+        [31.4, -9.15], [23.06, -10.79], [13.96, -11.98], [5.11, -13.79],
+        [1.26, -19.43], [1.48, -26.29], [-0.33, -35.44], [2.72, -41.96],
+        [10.44, -47.33], [19.02, -50.37], [27.24, -46.77], [32.14, -40.53],
+        [38.14, -35.97], [44.85, -30.91]
+      ];
+
+      var STEM_DAB_RAW = [
+        [11.28, 35.62], [10.7, 41.93], [6.69, 46.86], [0.63, 48.63],
+        [-5.66, 50.49], [-11.6, 51.9], [-17.6, 47.93], [-23.8, 44.54],
+        [-25.67, 37.71], [-25.87, 30.44], [-23.16, 23.09], [-18.83, 18.66],
+        [-12.39, 19.18], [-6.07, 22.85], [-0.22, 23.93], [4.37, 28.1],
+        [9.12, 31.85]
+      ];
+
+      function liftDabTo3D(pts, cx, cy, zBase, yTiltRad, scale, dx, dy) {
+        var sc = scale == null ? 1 : scale;
+        var ox = dx == null ? 0 : dx;
+        var oy = dy == null ? 0 : dy;
+        var cosT = Math.cos(yTiltRad);
+        var sinT = Math.sin(yTiltRad);
+        return pts.map(function (pt) {
+          var lx = (pt[0] - cx) * sc;
+          var ly = (pt[1] - cy) * sc;
+          return {
+            x: cx + ox + lx * cosT,
+            y: cy + oy + ly,
+            z: zBase + lx * sinT
+          };
+        });
+      }
+
+      var CAP_CX = 20.5;
+      var CAP_CY = -30.0;
+      var CAP_DAB_OUTER_3D = liftDabTo3D(CAP_DAB_RAW, CAP_CX, CAP_CY, -11, 0.24, 1, 0, 0);
+      var CAP_DAB_INNER_3D = liftDabTo3D(CAP_DAB_RAW, CAP_CX, CAP_CY, -10.5, 0.24, 0.68, -1.6, -1.1);
+
+      var STEM_CX = -8.2;
+      var STEM_CY = 35.0;
+      var STEM_DAB_OUTER_3D = liftDabTo3D(STEM_DAB_RAW, STEM_CX, STEM_CY, -7, -0.22, 1, 0, 0);
+      var STEM_DAB_INNER_3D = liftDabTo3D(STEM_DAB_RAW, STEM_CX, STEM_CY, -6.5, -0.22, 0.68, -1.4, -0.8);
+
+      var CAM_Z = 520;
+      var FOCAL = 465;
+
+      function rotateAndProject(p, sinY, cosY, sinX, cosX) {
+        var x1 = p.x * cosY + p.z * sinY;
+        var z1 = -p.x * sinY + p.z * cosY;
+        var y2 = p.y * cosX - z1 * sinX;
+        var z2 = p.y * sinX + z1 * cosX;
+        var perspective = FOCAL / (CAM_Z - z2);
+        return {
+          x: x1 * perspective,
+          y: y2 * perspective,
+          z: z2
+        };
+      }
+
+      function fmt(n) {
+        return n.toFixed(1);
+      }
+
+      function pointsToSmoothPath(pts, closed) {
+        var n = pts.length;
+        if (n < 2) return "";
+        var d = "M " + fmt(pts[0].x) + " " + fmt(pts[0].y);
+        var segCount = closed ? n : n - 1;
+        for (var i = 0; i < segCount; i++) {
+          var p0 = pts[(i - 1 + n) % n];
+          var p1 = pts[i];
+          var p2 = pts[(i + 1) % n];
+          var p3 = pts[(i + 2) % n];
+          var prev = !closed && i === 0 ? p1 : p0;
+          var next = !closed && i === n - 2 ? p2 : p3;
+          var cp1x = p1.x + (p2.x - prev.x) / 6;
+          var cp1y = p1.y + (p2.y - prev.y) / 6;
+          var cp2x = p2.x - (next.x - p1.x) / 6;
+          var cp2y = p2.y - (next.y - p1.y) / 6;
+          d += " C " + fmt(cp1x) + " " + fmt(cp1y) + ", " + fmt(cp2x) + " " + fmt(cp2y) + ", " + fmt(p2.x) + " " + fmt(p2.y);
+        }
+        if (closed) d += " Z";
+        return d;
+      }
+
+      function avgZ(pts) {
+        var sum = 0;
+        for (var i = 0; i < pts.length; i++) sum += pts[i].z;
+        return pts.length ? sum / pts.length : 0;
+      }
+
+      function svgEl(tag, attrs) {
+        var el = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function (k) {
+            el.setAttribute(k, String(attrs[k]));
+          });
+        }
+        return el;
+      }
+
+      var voxelSvg = document.getElementById("voxelSvg");
+      var STROKE_PRIMARY = "#F4F1E8";
+      var STROKE_BACK = "rgba(244, 241, 232, 0.34)";
+
+      // Pre-allocate SVG primitives for 0-allocation 60fps rendering
+      var edgeNodes = CUBE_EDGES.map(function () {
+        var line = svgEl("line", {
+          "stroke-linecap": "round",
+          "stroke-linejoin": "round"
+        });
+        voxelSvg.appendChild(line);
+        return line;
+      });
+
+      var capDabGroup = svgEl("g");
+      var capDabOuterPath = svgEl("path", { fill: "#B87B4B", stroke: "none" });
+      var capDabInnerPath = svgEl("path", { fill: "#D09260", opacity: "0.42" });
+      capDabGroup.appendChild(capDabOuterPath);
+      capDabGroup.appendChild(capDabInnerPath);
+      voxelSvg.appendChild(capDabGroup);
+
+      var stemDabGroup = svgEl("g");
+      var stemDabOuterPath = svgEl("path", {
+        fill: "rgba(244, 241, 232, 0.28)",
+        stroke: "rgba(244, 241, 232, 0.44)",
+        "stroke-width": "0.9"
+      });
+      var stemDabInnerPath = svgEl("path", {
+        fill: "rgba(244, 241, 232, 0.36)",
+        opacity: "0.42"
+      });
+      stemDabGroup.appendChild(stemDabOuterPath);
+      stemDabGroup.appendChild(stemDabInnerPath);
+      voxelSvg.appendChild(stemDabGroup);
+
+      var boletusOuterPath = svgEl("path", {
+        fill: "none",
+        stroke: STROKE_PRIMARY,
+        "stroke-width": "3.6",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      });
+      voxelSvg.appendChild(boletusOuterPath);
+
+      var boletusGillsPath = svgEl("path", {
+        fill: "none",
+        stroke: STROKE_PRIMARY,
+        "stroke-width": "2.2",
+        "stroke-linecap": "round",
+        "stroke-linejoin": "round"
+      });
+      voxelSvg.appendChild(boletusGillsPath);
+
+      function renderVoxel(angle) {
+        var ry = angle;
+        var rx = 0.24 + 0.06 * Math.sin(angle);
+        var sinY = Math.sin(ry);
+        var cosY = Math.cos(ry);
+        var sinX = Math.sin(rx);
+        var cosX = Math.cos(rx);
+
+        var projCube = CUBE_VERTS.map(function (v) {
+          return rotateAndProject(v, sinY, cosY, sinX, cosX);
+        });
+        var backVertexIdx = 0;
+        for (var i = 1; i < projCube.length; i++) {
+          if (projCube[i].z < projCube[backVertexIdx].z) {
+            backVertexIdx = i;
+          }
+        }
+
+        var drawList = [];
+
+        for (var e = 0; e < CUBE_EDGES.length; e++) {
+          var aIdx = CUBE_EDGES[e][0];
+          var bIdx = CUBE_EDGES[e][1];
+          var va = projCube[aIdx];
+          var vb = projCube[bIdx];
+          var isBack = aIdx === backVertexIdx || bIdx === backVertexIdx;
+          var line = edgeNodes[e];
+          line.setAttribute("x1", fmt(va.x));
+          line.setAttribute("y1", fmt(va.y));
+          line.setAttribute("x2", fmt(vb.x));
+          line.setAttribute("y2", fmt(vb.y));
+          line.setAttribute("stroke", isBack ? STROKE_BACK : STROKE_PRIMARY);
+          line.setAttribute("stroke-width", isBack ? "1.55" : "2.25");
+          drawList.push({
+            z: (va.z + vb.z) * 0.5 + (isBack ? -24 : 0),
+            node: line
+          });
+        }
+
+        var projCapOuter = CAP_DAB_OUTER_3D.map(function (v) {
+          return rotateAndProject(v, sinY, cosY, sinX, cosX);
+        });
+        var projCapInner = CAP_DAB_INNER_3D.map(function (v) {
+          return rotateAndProject(v, sinY, cosY, sinX, cosX);
+        });
+        capDabOuterPath.setAttribute("d", pointsToSmoothPath(projCapOuter, true));
+        capDabInnerPath.setAttribute("d", pointsToSmoothPath(projCapInner, true));
+        drawList.push({ z: avgZ(projCapOuter), node: capDabGroup });
+
+        var projStemOuter = STEM_DAB_OUTER_3D.map(function (v) {
+          return rotateAndProject(v, sinY, cosY, sinX, cosX);
+        });
+        var projStemInner = STEM_DAB_INNER_3D.map(function (v) {
+          return rotateAndProject(v, sinY, cosY, sinX, cosX);
+        });
+        stemDabOuterPath.setAttribute("d", pointsToSmoothPath(projStemOuter, true));
+        stemDabInnerPath.setAttribute("d", pointsToSmoothPath(projStemInner, true));
+        drawList.push({ z: avgZ(projStemOuter), node: stemDabGroup });
+
+        var projOuter = BOLETUS_OUTER_3D.map(function (v) {
+          return rotateAndProject(v, sinY, cosY, sinX, cosX);
+        });
+        boletusOuterPath.setAttribute("d", pointsToSmoothPath(projOuter, false));
+        drawList.push({ z: avgZ(projOuter), node: boletusOuterPath });
+
+        var projGills = BOLETUS_GILLS_3D.map(function (v) {
+          return rotateAndProject(v, sinY, cosY, sinX, cosX);
+        });
+        boletusGillsPath.setAttribute("d", pointsToSmoothPath(projGills, false));
+        drawList.push({ z: avgZ(projGills), node: boletusGillsPath });
+
+        drawList.sort(function (a, b) {
+          return a.z - b.z;
+        });
+        for (var k = 0; k < drawList.length; k++) {
+          voxelSvg.appendChild(drawList[k].node);
+        }
+      }
+
+      var currentAngle = -0.34;
+      var lastTs = 0;
+      var ANGULAR_SPEED = 0.92;
+      renderVoxel(currentAngle);
+
+      function tick(ts) {
+        if (lastTs === 0) lastTs = ts;
+        var dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
+        lastTs = ts;
+        currentAngle = (currentAngle + ANGULAR_SPEED * dt) % (Math.PI * 2);
+        renderVoxel(currentAngle);
+        window.requestAnimationFrame(tick);
+      }
+      window.requestAnimationFrame(tick);
+
+      /* =====================================================================
+         2. Auth flows & splash transition
+         ===================================================================== */
+      var params = new URLSearchParams(window.location.search);
+      var forceLogin = params.get("force") === "1";
+
+      function sanitizeNextPath(raw) {
+        if (!raw || typeof raw !== "string") return "/studio";
+        var trimmed = raw.trim();
+        if (!trimmed || trimmed.charAt(0) !== "/" || trimmed.indexOf("//") === 0) {
+          return "/studio";
+        }
+        if (trimmed === "/login" || trimmed === "/acceso" || trimmed.indexOf("/login?") === 0 || trimmed.indexOf("/acceso?") === 0) {
+          return "/studio";
+        }
+        return trimmed;
+      }
+
+      var nextTarget = sanitizeNextPath(params.get("next"));
+
+      var emailPanel = document.getElementById("emailPanel");
+      var googleForm = document.getElementById("googleForm");
+      var openGoogleBtn = document.getElementById("openGoogleBtn");
+      var closeGoogleBtn = document.getElementById("closeGoogleBtn");
+      var googleEmailInput = document.getElementById("googleEmailInput");
+      var googleSubmitBtn = document.getElementById("googleSubmitBtn");
+
+      var emailForm = document.getElementById("emailForm");
+      var nameFieldWrap = document.getElementById("nameFieldWrap");
+      var nameInput = document.getElementById("nameInput");
+      var emailInput = document.getElementById("emailInput");
+      var passwordInput = document.getElementById("passwordInput");
+      var togglePwdBtn = document.getElementById("togglePwdBtn");
+      var eyeShowIcon = document.getElementById("eyeShowIcon");
+      var eyeHideIcon = document.getElementById("eyeHideIcon");
+      var emailSubmitBtn = document.getElementById("emailSubmitBtn");
+      var switchModeBtn = document.getElementById("switchModeBtn");
+
+      var errorBanner = document.getElementById("errorBanner");
+      var errorText = document.getElementById("errorText");
+
+      var isRegister = false;
+      var isSubmitting = false;
+
+      function setPageMode(mode) {
+        document.body.classList.remove("mode-checking", "mode-login", "mode-loading");
+        document.body.classList.add("mode-" + mode);
+      }
+
+      function showError(msg) {
+        if (!msg) {
+          errorBanner.classList.remove("is-visible");
+          errorText.textContent = "";
+          return;
+        }
+        errorText.textContent = msg;
+        errorBanner.classList.add("is-visible");
+      }
+
+      function setSubmitting(busy, which) {
+        isSubmitting = busy;
+        openGoogleBtn.disabled = busy;
+        googleSubmitBtn.disabled = busy;
+        emailSubmitBtn.disabled = busy;
+        switchModeBtn.disabled = busy;
+        nameInput.disabled = busy;
+        emailInput.disabled = busy;
+        passwordInput.disabled = busy;
+        googleEmailInput.disabled = busy;
+
+        if (busy && which === "email") {
+          emailSubmitBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span><span>Accediendo...</span>';
+        } else {
+          emailSubmitBtn.textContent = isRegister ? "Crear cuenta" : "Iniciar sesión";
+        }
+
+        if (busy && which === "google") {
+          googleSubmitBtn.innerHTML = '<span class="btn-spinner" aria-hidden="true"></span><span>Conectando...</span>';
+        } else {
+          googleSubmitBtn.innerHTML =
+            '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">' +
+            '<path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />' +
+            '<path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />' +
+            '<path fill="#FBBC05" d="M5.27 14.29A7.24 7.24 0 0 1 4.89 12c0-.8.14-1.57.38-2.29V6.62H1.29A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z" />' +
+            '<path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />' +
+            "</svg>" +
+            "<span>Continuar con esta cuenta</span>";
+        }
+      }
+
+      function saveToken(token) {
+        if (!token) return;
+        if (window.boletariaAuth && typeof window.boletariaAuth.setToken === "function") {
+          window.boletariaAuth.setToken(token);
+        } else {
+          try {
+            window.localStorage.setItem("boletaria_access_token", String(token).trim());
+          } catch (_err) {
+            /* ignore storage errors */
+          }
+        }
+      }
+
+      function playSplashAndRedirect(delayMs) {
+        setPageMode("loading");
+        var hold = delayMs == null ? 1100 : delayMs;
+        window.setTimeout(function () {
+          document.body.classList.add("is-fading-out");
+          window.setTimeout(function () {
+            window.location.replace(nextTarget);
+          }, 360);
+        }, hold);
+      }
+
+      function updateModeUI() {
+        nameFieldWrap.classList.toggle("is-hidden", !isRegister);
+        passwordInput.setAttribute("autocomplete", isRegister ? "new-password" : "current-password");
+        emailSubmitBtn.textContent = isRegister ? "Crear cuenta" : "Iniciar sesión";
+        switchModeBtn.innerHTML = isRegister
+          ? "¿Ya tienes cuenta? <strong>Inicia sesión</strong>"
+          : "¿Primera vez en Boletaria? <strong>Crear cuenta</strong>";
+        showError("");
+      }
+
+      openGoogleBtn.addEventListener("click", function () {
+        showError("");
+        var typed = (googleEmailInput.value || emailInput.value || "").trim().toLowerCase();
+        if (typed && typed.indexOf("@gmail.com") !== -1) {
+          googleEmailInput.value = typed;
+        }
+        emailPanel.classList.add("is-hidden");
+        googleForm.classList.add("is-open");
+        window.setTimeout(function () {
+          googleEmailInput.focus();
+        }, 40);
+      });
+
+      closeGoogleBtn.addEventListener("click", function () {
+        showError("");
+        googleForm.classList.remove("is-open");
+        emailPanel.classList.remove("is-hidden");
+      });
+
+      togglePwdBtn.addEventListener("click", function () {
+        var showing = passwordInput.type === "text";
+        passwordInput.type = showing ? "password" : "text";
+        eyeShowIcon.style.display = showing ? "" : "none";
+        eyeHideIcon.style.display = showing ? "none" : "";
+        togglePwdBtn.setAttribute("aria-pressed", showing ? "false" : "true");
+        togglePwdBtn.setAttribute("aria-label", showing ? "Mostrar contraseña" : "Ocultar contraseña");
+      });
+
+      switchModeBtn.addEventListener("click", function () {
+        if (isSubmitting) return;
+        isRegister = !isRegister;
+        updateModeUI();
+        if (isRegister) {
+          nameInput.focus();
+        } else {
+          emailInput.focus();
+        }
+      });
+
+      [nameInput, emailInput, passwordInput, googleEmailInput].forEach(function (inp) {
+        inp.addEventListener("input", function () {
+          if (errorBanner.classList.contains("is-visible")) {
+            showError("");
+          }
+        });
+      });
+
+      async function postAuth(url, payload, which) {
+        showError("");
+        setSubmitting(true, which);
+        try {
+          var resp = await fetch(url, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Accept: "application/json"
+            },
+            body: JSON.stringify(payload)
+          });
+          var data = null;
+          try {
+            data = await resp.json();
+          } catch (_parseErr) {
+            data = null;
+          }
+          if (!resp.ok) {
+            var errMsg = (data && (data.error || data.message)) || "No se pudo completar el acceso. Inténtalo de nuevo.";
+            showError(errMsg);
+            setSubmitting(false, which);
+            return;
+          }
+          if (data && data.access_token) {
+            saveToken(data.access_token);
+          }
+          playSplashAndRedirect(1100);
+        } catch (_netErr) {
+          showError("No se pudo conectar con el servidor de Boletaria. Revisa tu conexión e inténtalo de nuevo.");
+          setSubmitting(false, which);
+        }
+      }
+
+      emailForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (isSubmitting) return;
+        var cleanEmail = (emailInput.value || "").trim().toLowerCase();
+        var cleanPwd = (passwordInput.value || "").trim();
+        var cleanName = (nameInput.value || "").trim();
+
+        if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+          showError("Introduce un correo electrónico válido.");
+          emailInput.focus();
+          return;
+        }
+        if (cleanPwd.length < 4) {
+          showError("Introduce tu contraseña (mínimo 4 caracteres).");
+          passwordInput.focus();
+          return;
+        }
+        if (isRegister && cleanName.length < 2) {
+          showError("Introduce tu nombre para crear la cuenta.");
+          nameInput.focus();
+          return;
+        }
+
+        if (isRegister) {
+          postAuth("/api/auth/register", {
+            email: cleanEmail,
+            password: cleanPwd,
+            name: cleanName
+          }, "email");
+        } else {
+          postAuth("/api/auth/login", {
+            email: cleanEmail,
+            password: cleanPwd
+          }, "email");
+        }
+      });
+
+      googleForm.addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (isSubmitting) return;
+        var cleanGoogle = (googleEmailInput.value || "").trim().toLowerCase();
+        if (!cleanGoogle || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanGoogle)) {
+          showError("Introduce tu cuenta de Google (ej. nombre@gmail.com).");
+          googleEmailInput.focus();
+          return;
+        }
+        postAuth("/api/auth/google", { email: cleanGoogle }, "google");
+      });
+
+      // Check existing session unless ?force=1
+      (async function checkSession() {
+        if (forceLogin) {
+          setPageMode("login");
+          return;
+        }
+        try {
+          var resp = await fetch("/api/account", { headers: { Accept: "application/json" } });
+          if (resp.ok) {
+            var data = await resp.json();
+            if (data && data.user && data.user.signed_in) {
+              playSplashAndRedirect(950);
+              return;
+            }
+          }
+        } catch (_err) {
+          /* fall through to login card */
+        }
+        setPageMode("login");
+      })();
+    })();
+  </script>
+</body>
+</html>
