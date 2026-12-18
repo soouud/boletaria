@@ -1,20 +1,20 @@
 -- =============================================================================
 -- Boletaria / Boletus Madrid — Supabase PostgreSQL Multi-User Schema & RLS
--- Migration: 001_init_schema.sql (idempotent)
+-- Migration: 001_init_schema.sql (idempotent, hardened for Supabase Advisors)
 -- =============================================================================
--- Ejecutar en Supabase SQL Editor o vía Supabase CLI (`supabase db push`).
--- Todas las tablas de usuario tienen Row Level Security (RLS) activado con
--- políticas estrictas basadas en `auth.uid()`.
+-- Todas las tablas en `public` tienen RLS activado con políticas explícitas
+-- `TO authenticated` y `(select auth.uid())` para evitar re-evaluación por fila.
 -- =============================================================================
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- -----------------------------------------------------------------------------
--- Helper: actualización automática de `updated_at`
+-- Helper: actualización automática de `updated_at` (search_path fijo)
 -- -----------------------------------------------------------------------------
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = ''
 AS $$
 BEGIN
     NEW.updated_at = timezone('utc', now());
@@ -44,11 +44,12 @@ CREATE TRIGGER trg_profiles_updated_at
     EXECUTE FUNCTION public.set_updated_at();
 
 -- Auto-creación de perfil al registrarse un usuario en Supabase Auth
+-- Revocamos EXECUTE a PUBLIC/anon/authenticated para que no sea invocable vía RPC.
 CREATE OR REPLACE FUNCTION public.handle_new_auth_user()
 RETURNS trigger
 LANGUAGE plpgsql
 SECURITY DEFINER
-SET search_path = public
+SET search_path = ''
 AS $$
 BEGIN
     INSERT INTO public.profiles (id, email, name)
@@ -62,6 +63,8 @@ BEGIN
 END;
 $$;
 
+REVOKE ALL ON FUNCTION public.handle_new_auth_user() FROM PUBLIC, anon, authenticated;
+
 DROP TRIGGER IF EXISTS on_auth_user_created ON auth.users;
 CREATE TRIGGER on_auth_user_created
     AFTER INSERT ON auth.users
@@ -73,23 +76,27 @@ ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS profiles_select_own ON public.profiles;
 CREATE POLICY profiles_select_own ON public.profiles
     FOR SELECT
-    USING (auth.uid() = id);
+    TO authenticated
+    USING ((select auth.uid()) = id);
 
 DROP POLICY IF EXISTS profiles_insert_own ON public.profiles;
 CREATE POLICY profiles_insert_own ON public.profiles
     FOR INSERT
-    WITH CHECK (auth.uid() = id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = id);
 
 DROP POLICY IF EXISTS profiles_update_own ON public.profiles;
 CREATE POLICY profiles_update_own ON public.profiles
     FOR UPDATE
-    USING (auth.uid() = id)
-    WITH CHECK (auth.uid() = id);
+    TO authenticated
+    USING ((select auth.uid()) = id)
+    WITH CHECK ((select auth.uid()) = id);
 
 DROP POLICY IF EXISTS profiles_delete_own ON public.profiles;
 CREATE POLICY profiles_delete_own ON public.profiles
     FOR DELETE
-    USING (auth.uid() = id);
+    TO authenticated
+    USING ((select auth.uid()) = id);
 
 -- =============================================================================
 -- 2. custom_zones (zonas favoritas personalizadas del usuario)
@@ -114,23 +121,27 @@ ALTER TABLE public.custom_zones ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS custom_zones_select_own ON public.custom_zones;
 CREATE POLICY custom_zones_select_own ON public.custom_zones
     FOR SELECT
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS custom_zones_insert_own ON public.custom_zones;
 CREATE POLICY custom_zones_insert_own ON public.custom_zones
     FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS custom_zones_update_own ON public.custom_zones;
 CREATE POLICY custom_zones_update_own ON public.custom_zones
     FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id)
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS custom_zones_delete_own ON public.custom_zones;
 CREATE POLICY custom_zones_delete_own ON public.custom_zones
     FOR DELETE
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 -- =============================================================================
 -- 3. permits (permisos micológicos y documentación en Storage privado)
@@ -157,23 +168,27 @@ ALTER TABLE public.permits ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS permits_select_own ON public.permits;
 CREATE POLICY permits_select_own ON public.permits
     FOR SELECT
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS permits_insert_own ON public.permits;
 CREATE POLICY permits_insert_own ON public.permits
     FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS permits_update_own ON public.permits;
 CREATE POLICY permits_update_own ON public.permits
     FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id)
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS permits_delete_own ON public.permits;
 CREATE POLICY permits_delete_own ON public.permits
     FOR DELETE
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 -- =============================================================================
 -- 4. findings (Boletáculo Privado: setales y hallazgos privados)
@@ -199,23 +214,27 @@ ALTER TABLE public.findings ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS findings_select_own ON public.findings;
 CREATE POLICY findings_select_own ON public.findings
     FOR SELECT
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS findings_insert_own ON public.findings;
 CREATE POLICY findings_insert_own ON public.findings
     FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS findings_update_own ON public.findings;
 CREATE POLICY findings_update_own ON public.findings
     FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id)
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS findings_delete_own ON public.findings;
 CREATE POLICY findings_delete_own ON public.findings
     FOR DELETE
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 -- =============================================================================
 -- 5. vision_images (auditoría de escaneos Recolector+ Vision)
@@ -240,23 +259,27 @@ ALTER TABLE public.vision_images ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS vision_images_select_own ON public.vision_images;
 CREATE POLICY vision_images_select_own ON public.vision_images
     FOR SELECT
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS vision_images_insert_own ON public.vision_images;
 CREATE POLICY vision_images_insert_own ON public.vision_images
     FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS vision_images_update_own ON public.vision_images;
 CREATE POLICY vision_images_update_own ON public.vision_images
     FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id)
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS vision_images_delete_own ON public.vision_images;
 CREATE POLICY vision_images_delete_own ON public.vision_images
     FOR DELETE
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 -- =============================================================================
 -- 6. recolector_usage (cuotas mensuales de consultas IA y Vision)
@@ -281,23 +304,27 @@ ALTER TABLE public.recolector_usage ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS recolector_usage_select_own ON public.recolector_usage;
 CREATE POLICY recolector_usage_select_own ON public.recolector_usage
     FOR SELECT
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS recolector_usage_insert_own ON public.recolector_usage;
 CREATE POLICY recolector_usage_insert_own ON public.recolector_usage
     FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS recolector_usage_update_own ON public.recolector_usage;
 CREATE POLICY recolector_usage_update_own ON public.recolector_usage
     FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id)
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS recolector_usage_delete_own ON public.recolector_usage;
 CREATE POLICY recolector_usage_delete_own ON public.recolector_usage
     FOR DELETE
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 -- =============================================================================
 -- 7. push_tokens (Expo Push Tokens por dispositivo y preferencias de alerta)
@@ -325,23 +352,27 @@ ALTER TABLE public.push_tokens ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS push_tokens_select_own ON public.push_tokens;
 CREATE POLICY push_tokens_select_own ON public.push_tokens
     FOR SELECT
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS push_tokens_insert_own ON public.push_tokens;
 CREATE POLICY push_tokens_insert_own ON public.push_tokens
     FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS push_tokens_update_own ON public.push_tokens;
 CREATE POLICY push_tokens_update_own ON public.push_tokens
     FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id)
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS push_tokens_delete_own ON public.push_tokens;
 CREATE POLICY push_tokens_delete_own ON public.push_tokens
     FOR DELETE
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 -- =============================================================================
 -- 8. calendar_watches (días vigilados en Calendario para alertas de brotación)
@@ -365,23 +396,27 @@ ALTER TABLE public.calendar_watches ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS calendar_watches_select_own ON public.calendar_watches;
 CREATE POLICY calendar_watches_select_own ON public.calendar_watches
     FOR SELECT
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS calendar_watches_insert_own ON public.calendar_watches;
 CREATE POLICY calendar_watches_insert_own ON public.calendar_watches
     FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS calendar_watches_update_own ON public.calendar_watches;
 CREATE POLICY calendar_watches_update_own ON public.calendar_watches
     FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id)
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS calendar_watches_delete_own ON public.calendar_watches;
 CREATE POLICY calendar_watches_delete_own ON public.calendar_watches
     FOR DELETE
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 -- =============================================================================
 -- 9. contact_messages (mensajes de soporte / feedback)
@@ -405,56 +440,73 @@ ALTER TABLE public.contact_messages ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS contact_messages_select_own ON public.contact_messages;
 CREATE POLICY contact_messages_select_own ON public.contact_messages
     FOR SELECT
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS contact_messages_insert_own ON public.contact_messages;
 CREATE POLICY contact_messages_insert_own ON public.contact_messages
     FOR INSERT
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS contact_messages_update_own ON public.contact_messages;
 CREATE POLICY contact_messages_update_own ON public.contact_messages
     FOR UPDATE
-    USING (auth.uid() = user_id)
-    WITH CHECK (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id)
+    WITH CHECK ((select auth.uid()) = user_id);
 
 DROP POLICY IF EXISTS contact_messages_delete_own ON public.contact_messages;
 CREATE POLICY contact_messages_delete_own ON public.contact_messages
     FOR DELETE
-    USING (auth.uid() = user_id);
+    TO authenticated
+    USING ((select auth.uid()) = user_id);
 
 -- =============================================================================
--- 10. Supabase Storage — Buckets privados recomendados
+-- 10. Supabase Storage — Buckets privados (`vision-images` y `permit-docs`)
 -- =============================================================================
--- Crear los dos buckets PRIVADOS (public = false) en Supabase Dashboard > Storage
--- o descomentando el bloque siguiente en un entorno con schema `storage`:
---
---   1) Bucket `vision-images` (privado):
---      Ruta de objetos: `<user_id>/<uuid>.jpg`
---      Almacena capturas de Recolector+ Vision con acceso solo mediante
---      URLs firmadas generadas por el backend (`SUPABASE_SERVICE_ROLE_KEY`) o
---      política RLS por prefijo de carpeta `<auth.uid()>`.
---
---   2) Bucket `permit-docs` (privado):
---      Ruta de objetos: `<user_id>/<permit_id>.pdf` (o imagen del permiso)
---      Almacena justificantes de permisos de cotos micológicos del usuario.
---
--- Ejemplo SQL opcional para aprovisionar ambos buckets y sus políticas RLS:
---
--- INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
--- VALUES
---   ('vision-images', 'vision-images', false, 10485760, ARRAY['image/jpeg', 'image/png', 'image/webp']),
---   ('permit-docs',   'permit-docs',   false, 10485760, ARRAY['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
--- ON CONFLICT (id) DO NOTHING;
---
--- DROP POLICY IF EXISTS storage_private_user_objects ON storage.objects;
--- CREATE POLICY storage_private_user_objects ON storage.objects
---   FOR ALL
---   USING (
---     bucket_id IN ('vision-images', 'permit-docs')
---     AND auth.uid()::text = (storage.foldername(name))[1]
---   )
---   WITH CHECK (
---     bucket_id IN ('vision-images', 'permit-docs')
---     AND auth.uid()::text = (storage.foldername(name))[1]
---   );
+INSERT INTO storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+VALUES
+    ('vision-images', 'vision-images', false, 10485760, ARRAY['image/jpeg', 'image/png', 'image/webp']),
+    ('permit-docs',   'permit-docs',   false, 10485760, ARRAY['application/pdf', 'image/jpeg', 'image/png', 'image/webp'])
+ON CONFLICT (id) DO NOTHING;
+
+DROP POLICY IF EXISTS storage_private_select_own ON storage.objects;
+CREATE POLICY storage_private_select_own ON storage.objects
+    FOR SELECT
+    TO authenticated
+    USING (
+        bucket_id IN ('vision-images', 'permit-docs')
+        AND (select auth.uid())::text = (storage.foldername(name))[1]
+    );
+
+DROP POLICY IF EXISTS storage_private_insert_own ON storage.objects;
+CREATE POLICY storage_private_insert_own ON storage.objects
+    FOR INSERT
+    TO authenticated
+    WITH CHECK (
+        bucket_id IN ('vision-images', 'permit-docs')
+        AND (select auth.uid())::text = (storage.foldername(name))[1]
+    );
+
+DROP POLICY IF EXISTS storage_private_update_own ON storage.objects;
+CREATE POLICY storage_private_update_own ON storage.objects
+    FOR UPDATE
+    TO authenticated
+    USING (
+        bucket_id IN ('vision-images', 'permit-docs')
+        AND (select auth.uid())::text = (storage.foldername(name))[1]
+    )
+    WITH CHECK (
+        bucket_id IN ('vision-images', 'permit-docs')
+        AND (select auth.uid())::text = (storage.foldername(name))[1]
+    );
+
+DROP POLICY IF EXISTS storage_private_delete_own ON storage.objects;
+CREATE POLICY storage_private_delete_own ON storage.objects
+    FOR DELETE
+    TO authenticated
+    USING (
+        bucket_id IN ('vision-images', 'permit-docs')
+        AND (select auth.uid())::text = (storage.foldername(name))[1]
+    );
