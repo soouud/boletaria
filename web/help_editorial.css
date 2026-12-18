@@ -1466,6 +1466,14 @@ footer.site-footer .brand-dot {
   display: none !important;
 }
 
+/* Hide Studio top-bar button when signed out */
+body:not(.is-signed-in) header .header-actions a.btn-primary[href^="/studio"],
+body:not(.is-signed-in) header .header-actions a.btn-primary[data-studio-href^="/studio"],
+body:not(.is-signed-in) header .header-actions a.btn-primary[href^="/login?next=%2Fstudio"],
+body:not(.is-signed-in) header .header-actions #headerStudioBtn {
+  display: none !important;
+}
+
 /* Confidential navigation & editorial links hidden by default until allowlisted session is verified */
 body:not(.can-view-investors) [data-restricted="investors"],
 body:not(.can-view-technology) [data-restricted="technology"] {

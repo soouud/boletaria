@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/landing_forest_scroll.css?v=2" />
-  <script src="/static/header_auth.js?v=2" defer></script>
+  <script src="/static/header_auth.js?v=3" defer></script>
   <script src="/static/landing_forest_scroll.js?v=2" defer></script>
   <style>
     :root {
@@ -585,6 +585,148 @@
       .header-user-chip { padding: 4px; }
     }
 
+    /* Narrow horizontal auto-scrolling comarcas carousel */
+    .comarcas-strip {
+      position: relative;
+      overflow: hidden;
+      padding: 6px 0;
+      margin: 0 -8px;
+      mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 6%, #000 94%, transparent 100%);
+    }
+    .comarcas-track {
+      display: flex;
+      gap: 14px;
+      width: max-content;
+      animation: comarcasMarquee 34s linear infinite;
+      will-change: transform;
+    }
+    .comarcas-strip:hover .comarcas-track,
+    .comarcas-strip:focus-within .comarcas-track {
+      animation-play-state: paused;
+    }
+    @keyframes comarcasMarquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .comarca-pill-card {
+      flex: 0 0 296px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+    }
+    .comarca-pill-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 8px 20px rgba(25, 25, 24, 0.06);
+      transform: translateY(-1px);
+    }
+    .comarca-pill-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .comarca-pill-region {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--moss);
+    }
+    .comarca-pill-alt {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .comarca-pill-name {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 17px;
+      font-weight: 500;
+      line-height: 1.22;
+      margin: 0;
+    }
+    .comarca-pill-desc {
+      font-size: 12px;
+      color: var(--text-soft);
+      line-height: 1.4;
+      margin: 0;
+    }
+    .comarca-pill-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    .comarca-pill-cta {
+      color: var(--accent);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Footer store badges */
+    .footer-stores {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .store-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      background: rgba(20, 33, 25, 0.72);
+      border: 1px solid rgba(244, 241, 232, 0.24);
+      border-radius: 10px;
+      padding: 7px 13px;
+      color: #F4F1E8;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+    .store-badge:hover {
+      border-color: #6EE7B7;
+      background: rgba(20, 33, 25, 0.92);
+      transform: translateY(-1px);
+    }
+    .store-badge svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+    .store-badge-copy {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+    .store-badge-kicker {
+      font-size: 9px;
+      letter-spacing: 0.04em;
+      color: #CBC7BC;
+    }
+    .store-badge-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #F4F1E8;
+    }
+
+    /* Hide Studio top-bar button when signed out */
+    body:not(.is-signed-in) header .header-actions a.btn-primary[href^="/studio"],
+    body:not(.is-signed-in) header .header-actions a.btn-primary[data-studio-href^="/studio"],
+    body:not(.is-signed-in) header .header-actions a.btn-primary[href^="/login?next=%2Fstudio"] {
+      display: none !important;
+    }
+
     /* Confidential navigation & links hidden by default until allowlisted session is verified */
     body:not(.can-view-investors) [data-restricted="investors"],
     body:not(.can-view-technology) [data-restricted="technology"] {
@@ -607,7 +749,6 @@
 <body>
   <header>
     <a class="brand" href="/">
-      <img class="brand-mark" src="/static/images/logos/boletaria_mark.svg" alt="" aria-hidden="true" />
       <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
     </a>
     <nav class="nav-links">
@@ -618,7 +759,7 @@
     </nav>
     <div class="header-actions">
       <a class="header-auth-btn" id="headerAccountBtn" href="/login">Iniciar sesión</a>
-      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+      <a class="btn-primary" href="/studio" data-studio-href="/studio">Boletaria Studio</a>
     </div>
   </header>
 
@@ -632,7 +773,7 @@
           Impulsado por <strong>Boletáculo&reg;</strong>, nuestro motor basado en IA que combina relieve 3D, cartografía forestal de alta resolución, radiación solar, meteorología en tiempo real y aprendizaje personal privado en <strong>Boletaria Studio</strong>.
         </p>
         <div class="hero-actions">
-          <a class="btn-primary" href="/mapa">Explorar Boletaria Studio</a>
+          <a class="btn-primary" href="/login?next=%2Fmapa" data-studio-href="/mapa">Explorar Boletaria Studio</a>
           <a class="btn-secondary" href="/ayuda/modelo" data-restricted="technology">Cómo funciona la IA</a>
         </div>
       </div>
@@ -745,7 +886,7 @@
                 <div class="forest-caption-kicker" id="forestCaptionKicker">Paso 01 · Lectura del monte</div>
                 <h3 id="forestCaptionTitle">Primero observamos el bosque entero</h3>
                 <p id="forestCaptionBody">Cada ladera recibe una cantidad distinta de sol, viento y lluvia. Nuestra inteligencia artificial analiza el relieve y el tipo de arbolado para entender cómo respira el monte en cada rincón.</p>
-                <a class="forest-caption-cta" id="forestCaptionCta" href="/mapa">Explorar Boletaria Studio &rarr;</a>
+                <a class="forest-caption-cta" id="forestCaptionCta" href="/login?next=%2Fmapa" data-studio-href="/mapa">Explorar Boletaria Studio &rarr;</a>
               </div>
             </div>
           </div>
@@ -786,142 +927,113 @@
       </div>
     </section>
 
-    <!-- 4 MADRID ZONES -->
-    <section class="block">
-      <div class="section-head">
+    <!-- 4 MADRID ZONES — COMPACT HORIZONTAL CAROUSEL -->
+    <section class="block" style="border-bottom:none">
+      <div class="section-head" style="margin-bottom:22px">
         <div class="eyebrow">Ámbitos modelados</div>
         <h2>Cuatro comarcas piloto activas</h2>
-        <p>Elige directamente una sierra para abrir Boletaria Studio centrado en ella, con ortofoto aérea oficial de alta resolución y capa de normativa local.</p>
       </div>
-      <div class="zones-grid">
-        <a class="zone-card" href="/mapa?zone=guadarrama_lozoya">
-          <div>
-            <div class="zone-relief" aria-hidden="true">
-              <svg viewBox="0 0 360 112" fill="none" preserveAspectRatio="xMidYMid slice">
-                <path d="M-10 92 C48 80 96 42 152 46 C206 50 248 28 310 38 C338 42 356 50 370 54 L370 118 L-10 118 Z" fill="#3B5B46" opacity="0.09"/>
-                <path d="M-10 74 C40 60 88 26 146 32 C202 38 250 18 312 28 C340 33 358 40 370 44" stroke="#3B5B46" stroke-width="1.2" opacity="0.45"/>
-                <path d="M-10 86 C45 72 95 44 150 48 C205 52 252 34 314 44 C342 48 358 54 370 58" stroke="#3B5B46" stroke-width="1.0" opacity="0.34"/>
-                <path d="M-10 98 C52 86 104 62 162 66 C216 70 264 54 322 62 C346 65 360 70 370 73" stroke="#3B5B46" stroke-width="0.9" opacity="0.24"/>
-                <path d="M-10 106 C64 96 118 82 178 86 C234 90 282 78 370 84" stroke="#3C6E8F" stroke-width="1.4" stroke-dasharray="4 3" opacity="0.55"/>
-                <ellipse cx="144" cy="34" rx="34" ry="12" stroke="#C96442" stroke-width="0.9" opacity="0.55"/>
-                <ellipse cx="288" cy="28" rx="40" ry="11" stroke="#3B5B46" stroke-width="0.85" opacity="0.4"/>
-                <circle cx="144" cy="34" r="3" fill="#C96442"/>
-                <path d="M138 24 L144 17 L150 24" stroke="#191918" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
-              </svg>
-              <span class="zone-relief-tag">Morcuera · 1.796 m</span>
+      <div class="comarcas-strip" aria-label="Carrusel horizontal de comarcas piloto de Boletaria">
+        <div class="comarcas-track">
+          <!-- Set 1 -->
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dguadarrama_lozoya" data-studio-href="/mapa?zone=guadarrama_lozoya">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Guadarrama</span>
+              <span class="comarca-pill-alt">1.050–2.260 m</span>
             </div>
-            <div class="zone-region">Sierra de Guadarrama</div>
-            <h3>Valle del Lozoya – Morcuera – Canencia</h3>
-            <p>Mosaico de pinares de <em>Pinus sylvestris</em> y melojares de <em>Quercus pyrenaica</em> sobre granitos ácidos. Incluye cotos de Rascafría, Lozoya, Canencia y Miraflores.</p>
-          </div>
-          <div class="zone-foot">
-            <span>1.050–2.260 m · B. edulis y B. pinophilus</span>
-            <span class="zone-cta">Abrir en Boletaria Studio &rarr;</span>
-          </div>
-        </a>
-
-        <a class="zone-card" href="/mapa?zone=alto_guadarrama">
-          <div>
-            <div class="zone-relief" aria-hidden="true">
-              <svg viewBox="0 0 360 112" fill="none" preserveAspectRatio="xMidYMid slice">
-                <path d="M-10 96 L48 56 L92 64 L138 26 L176 42 L214 22 L256 46 L306 34 L370 68 L370 118 L-10 118 Z" fill="#3B5B46" opacity="0.1"/>
-                <path d="M-10 82 L46 46 L92 54 L138 18 L176 34 L214 14 L258 38 L308 26 L370 58" stroke="#3B5B46" stroke-width="1.25" stroke-linejoin="round" opacity="0.5"/>
-                <path d="M-10 94 C54 74 102 58 148 42 C192 52 230 38 274 54 C312 48 342 60 370 72" stroke="#3B5B46" stroke-width="1.0" opacity="0.34"/>
-                <path d="M-10 104 C66 88 122 76 176 68 C230 74 286 68 370 86" stroke="#3B5B46" stroke-width="0.9" opacity="0.22"/>
-                <path d="M138 18 L134 30 M138 18 L143 32 M214 14 L208 28 M214 14 L220 27" stroke="#191918" stroke-width="0.8" opacity="0.28"/>
-                <circle cx="214" cy="14" r="3" fill="#C96442"/>
-                <circle cx="138" cy="18" r="2.2" fill="#3B5B46" opacity="0.7"/>
-              </svg>
-              <span class="zone-relief-tag">Siete Picos · 2.138 m</span>
+            <h3 class="comarca-pill-name">Lozoya – Morcuera – Canencia</h3>
+            <p class="comarca-pill-desc">Pinares silvestres y melojares · Rascafría, Lozoya y Miraflores.</p>
+            <div class="comarca-pill-foot">
+              <span>B. edulis · B. pinophilus</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
             </div>
-            <div class="zone-region">Sierra de Guadarrama</div>
-            <h3>Alto Guadarrama (Navacerrada – Fuenfría)</h3>
-            <p>Pinares montanos altos y umbrías frescas entre Cercedilla, el Puerto de la Fuenfría y Siete Picos. Referencia para <em>Boletus pinophilus</em>.</p>
-          </div>
-          <div class="zone-foot">
-            <span>1.150–2.180 m · B. pinophilus y B. edulis</span>
-            <span class="zone-cta">Abrir en Boletaria Studio &rarr;</span>
-          </div>
-        </a>
-
-        <a class="zone-card" href="/mapa?zone=sierra_rincon">
-          <div>
-            <div class="zone-relief" aria-hidden="true">
-              <svg viewBox="0 0 360 112" fill="none" preserveAspectRatio="xMidYMid slice">
-                <path d="M-10 64 C36 40 76 74 128 48 C178 24 222 68 276 36 C318 16 346 38 370 46 L370 118 L-10 118 Z" fill="#3B5B46" opacity="0.09"/>
-                <path d="M-10 56 C38 32 78 66 128 40 C178 16 224 60 276 28 C318 10 346 30 370 38" stroke="#3B5B46" stroke-width="1.2" opacity="0.48"/>
-                <path d="M-10 70 C40 48 80 80 132 54 C182 32 226 74 280 44 C320 26 348 44 370 52" stroke="#3B5B46" stroke-width="1.0" opacity="0.36"/>
-                <path d="M-10 84 C44 64 86 92 138 68 C188 48 232 86 286 58 C324 42 350 58 370 66" stroke="#3B5B46" stroke-width="0.9" opacity="0.26"/>
-                <path d="M-10 98 C50 82 96 104 148 84 C198 68 244 98 296 74 C330 60 354 72 370 80" stroke="#3B5B46" stroke-width="0.85" opacity="0.2"/>
-                <ellipse cx="276" cy="30" rx="28" ry="10" stroke="#C96442" stroke-width="0.9" opacity="0.55"/>
-                <circle cx="276" cy="30" r="3" fill="#C96442"/>
-              </svg>
-              <span class="zone-relief-tag">Puebla · 1.839 m</span>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dalto_guadarrama" data-studio-href="/mapa?zone=alto_guadarrama">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Guadarrama</span>
+              <span class="comarca-pill-alt">1.150–2.180 m</span>
             </div>
-            <div class="zone-region">Sierra Norte</div>
-            <h3>Sierra del Rincón (Montejo – Puebla)</h3>
-            <p>Valles húmedos sobre pizarras y gneis con robledales, castañares y el Hayedo de Montejo (marcado como reserva prohibida). Ideal para brotes tempranos.</p>
-          </div>
-          <div class="zone-foot">
-            <span>1.050–1.920 m · B. reticulatus y B. edulis</span>
-            <span class="zone-cta">Abrir en Boletaria Studio &rarr;</span>
-          </div>
-        </a>
-
-        <a class="zone-card" href="/mapa?zone=sierra_oeste">
-          <div>
-            <div class="zone-relief" aria-hidden="true">
-              <svg viewBox="0 0 360 112" fill="none" preserveAspectRatio="xMidYMid slice">
-                <path d="M-10 82 C62 66 118 44 186 48 C252 52 302 36 370 50 L370 118 L-10 118 Z" fill="#C96442" opacity="0.08"/>
-                <path d="M-10 74 C60 58 118 36 186 40 C254 44 304 28 370 42" stroke="#C96442" stroke-width="1.2" opacity="0.48"/>
-                <path d="M-10 86 C64 72 122 54 190 56 C256 58 308 46 370 58" stroke="#3B5B46" stroke-width="1.0" opacity="0.34"/>
-                <path d="M-10 98 C68 86 128 72 196 74 C262 76 314 66 370 76" stroke="#3B5B46" stroke-width="0.9" opacity="0.24"/>
-                <ellipse cx="182" cy="42" rx="54" ry="12" stroke="#C96442" stroke-width="0.9" opacity="0.45"/>
-                <ellipse cx="182" cy="42" rx="28" ry="6.5" stroke="#C96442" stroke-width="0.9" opacity="0.6"/>
-                <circle cx="182" cy="42" r="3" fill="#C96442"/>
-              </svg>
-              <span class="zone-relief-tag">Peña Cenicientos · 1.252 m</span>
+            <h3 class="comarca-pill-name">Alto Guadarrama – Fuenfría</h3>
+            <p class="comarca-pill-desc">Pinares de altura y umbrías · Cercedilla y Siete Picos.</p>
+            <div class="comarca-pill-foot">
+              <span>B. pinophilus · B. edulis</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
             </div>
-            <div class="zone-region">Sierra Oeste</div>
-            <h3>Cenicientos – Cadalso – Rozas de Puerto Real</h3>
-            <p>Bosques silíceos mediterráneos más cálidos: encinares, castañar de Rozas, melojares bajos y jarales de <em>Cistus ladanifer</em>.</p>
-          </div>
-          <div class="zone-foot">
-            <span>550–1.250 m · B. aereus</span>
-            <span class="zone-cta">Abrir en Boletaria Studio &rarr;</span>
-          </div>
-        </a>
-      </div>
-    </section>
-
-    <!-- 4 HELP GUIDES -->
-    <section class="block" style="border-bottom:none">
-      <div class="section-head">
-        <div class="eyebrow">Documentación y sostenibilidad</div>
-        <h2>Cuatro guías para dominar el monte y la herramienta</h2>
-        <p>Toda la documentación está separada por nivel de profundidad para que consultes exactamente lo que necesitas.</p>
-      </div>
-      <div class="guides-grid">
-        <a class="guide-card" href="/ayuda">
-          <span class="guide-num">01 · Uso práctico</span>
-          <h3>Recorrido por Boletaria Studio</h3>
-          <p>Guía visual paso a paso con capturas reales: capas temáticas, Inspector Microclimático, chinchetas GPS y enlaces oficiales de permisos.</p>
-        </a>
-        <a class="guide-card" href="/explorador">
-          <span class="guide-num">02 · Botánica y bosque</span>
-          <h3>Guía del Explorador</h3>
-          <p>Láminas esbozadas a mano y fotos reales de los 4 <em>Boletus</em>, especies tóxicas a descartar y los 6 hospedadores ibéricos clave (pino silvestre, roble melojo, haya, castaño, encina y jara pringosa).</p>
-        </a>
-        <a class="guide-card" href="/ayuda/modelo" data-restricted="technology">
-          <span class="guide-num">03 · IA y validación</span>
-          <h3>Nuestra Tecnología</h3>
-          <p>Cómo funciona Boletáculo&reg;, nuestro motor basado en IA, qué predice, su línea evolutiva continua y los dosieres científicos en PDF.</p>
-        </a>
-        <a class="guide-card" href="/compromiso">
-          <span class="guide-num">04 · Ética y conservación</span>
-          <h3>Nuestro Compromiso</h3>
-          <p>Qué dice la ciencia sobre pisoteo y rastrillado, cómo evita Boletaria la recolección masiva y simulador interactivo a 10 años.</p>
-        </a>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dsierra_rincon" data-studio-href="/mapa?zone=sierra_rincon">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Sierra Norte</span>
+              <span class="comarca-pill-alt">1.050–1.920 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Sierra del Rincón</h3>
+            <p class="comarca-pill-desc">Robledales y castañares húmedos · Montejo y Puebla.</p>
+            <div class="comarca-pill-foot">
+              <span>B. reticulatus · B. edulis</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dsierra_oeste" data-studio-href="/mapa?zone=sierra_oeste">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Sierra Oeste</span>
+              <span class="comarca-pill-alt">550–1.250 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Cenicientos – Rozas</h3>
+            <p class="comarca-pill-desc">Encinares, castañar y jarales sobre suelo silíceo cálido.</p>
+            <div class="comarca-pill-foot">
+              <span>B. aereus</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <!-- Set 2 (duplicate for seamless infinite marquee) -->
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dguadarrama_lozoya" data-studio-href="/mapa?zone=guadarrama_lozoya" aria-hidden="true" tabindex="-1">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Guadarrama</span>
+              <span class="comarca-pill-alt">1.050–2.260 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Lozoya – Morcuera – Canencia</h3>
+            <p class="comarca-pill-desc">Pinares silvestres y melojares · Rascafría, Lozoya y Miraflores.</p>
+            <div class="comarca-pill-foot">
+              <span>B. edulis · B. pinophilus</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dalto_guadarrama" data-studio-href="/mapa?zone=alto_guadarrama" aria-hidden="true" tabindex="-1">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Guadarrama</span>
+              <span class="comarca-pill-alt">1.150–2.180 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Alto Guadarrama – Fuenfría</h3>
+            <p class="comarca-pill-desc">Pinares de altura y umbrías · Cercedilla y Siete Picos.</p>
+            <div class="comarca-pill-foot">
+              <span>B. pinophilus · B. edulis</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dsierra_rincon" data-studio-href="/mapa?zone=sierra_rincon" aria-hidden="true" tabindex="-1">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Sierra Norte</span>
+              <span class="comarca-pill-alt">1.050–1.920 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Sierra del Rincón</h3>
+            <p class="comarca-pill-desc">Robledales y castañares húmedos · Montejo y Puebla.</p>
+            <div class="comarca-pill-foot">
+              <span>B. reticulatus · B. edulis</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dsierra_oeste" data-studio-href="/mapa?zone=sierra_oeste" aria-hidden="true" tabindex="-1">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Sierra Oeste</span>
+              <span class="comarca-pill-alt">550–1.250 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Cenicientos – Rozas</h3>
+            <p class="comarca-pill-desc">Encinares, castañar y jarales sobre suelo silíceo cálido.</p>
+            <div class="comarca-pill-foot">
+              <span>B. aereus</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+        </div>
       </div>
     </section>
   </div>
@@ -932,10 +1044,30 @@
         <div class="footer-brand">
           <div class="footer-brand-lockup"><img class="brand-mark-footer" src="/static/images/logos/boletaria_mark_light.svg" alt="" aria-hidden="true" /><span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span></div>
           <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+          <div class="footer-stores" aria-label="Próxima disponibilidad en tiendas móviles">
+            <a class="store-badge" href="/login" title="App iOS próximamente en App Store">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.87 1.47-.63.73-1.18 1.9-1.03 3.03 1.09.08 2.21-.55 2.89-1.37z"/>
+              </svg>
+              <span class="store-badge-copy">
+                <span class="store-badge-kicker">Próximamente en</span>
+                <span class="store-badge-title">App Store</span>
+              </span>
+            </a>
+            <a class="store-badge" href="/login" title="App Android próximamente en Google Play">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-1.432V3.246c0-.558.23-1.063.609-1.432zm11.203 11.206l2.49 2.49-10.716 6.136 8.226-8.626zm3.384-1.936c.62.355.986.912.986 1.416 0 .504-.366 1.06-.986 1.416l-1.91 1.094-2.752-2.752 2.752-2.752 1.91 1.094zM6.586 2.354l10.716 6.136-2.49 2.49L6.586 2.354z"/>
+              </svg>
+              <span class="store-badge-copy">
+                <span class="store-badge-kicker">Próximamente en</span>
+                <span class="store-badge-title">Google Play</span>
+              </span>
+            </a>
+          </div>
         </div>
         <div class="footer-col">
           <h3>Plataforma</h3>
-          <a href="/studio">Boletaria Studio</a>
+          <a href="/login?next=%2Fstudio" data-studio-href="/studio">Boletaria Studio</a>
           <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
           <a href="/qa">Preguntas frecuentes</a>
           <a href="/negocio" data-restricted="investors">Inversores</a>
@@ -950,11 +1082,10 @@
         </div>
       </div>
       <div class="footer-disclaimer">
-        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+        <strong>Aviso legal y seguridad micológica:</strong> Los índices y diagnósticos de Boletaria son orientativos y no sustituyen la determinación presencial de un micólogo antes del consumo. Respeta permisos, cupos y zonas protegidas.
       </div>
       <div class="footer-bottom">
-        <span>Boletaria</span>
-        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+        <span>&copy; 2026 Boletaria. Todos los derechos reservados.</span>
       </div>
     </div>
   </footer>

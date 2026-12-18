@@ -170,27 +170,53 @@
     };
   }
 
-  function buildLoginHref() {
+  function buildLoginHref(nextTarget) {
     var path = (window.location && window.location.pathname) || "/";
     var search = (window.location && window.location.search) || "";
-    var target = path + search;
+    var target = nextTarget || (path + search);
     if (path === "/login" || path === "/acceso") {
-      return "/login";
+      return nextTarget ? "/login?next=" + encodeURIComponent(nextTarget) : "/login";
     }
     return "/login?next=" + encodeURIComponent(target);
   }
 
+  function syncStudioLinks(signedIn) {
+    if (!document.querySelectorAll) return;
+    var links = document.querySelectorAll('a[data-studio-href], a[href^="/studio"], a[href^="/mapa"]');
+    for (var i = 0; i < links.length; i++) {
+      var el = links[i];
+      var original = el.getAttribute("data-studio-href");
+      if (!original) {
+        var currentHref = el.getAttribute("href") || "";
+        if (currentHref.indexOf("/studio") === 0 || currentHref.indexOf("/mapa") === 0) {
+          original = currentHref;
+          el.setAttribute("data-studio-href", original);
+        }
+      }
+      if (!original) continue;
+      if (signedIn) {
+        el.setAttribute("href", original);
+      } else {
+        el.setAttribute("href", buildLoginHref(original));
+      }
+    }
+  }
+
   function paint(data) {
     var access = (data && data.access) || {};
+    var user = (data && data.user) || {};
+    var signedIn = Boolean(user.signed_in);
     if (document.body) {
+      document.body.classList.toggle("is-signed-in", signedIn);
       document.body.classList.toggle("can-view-investors", Boolean(access.can_view_investors));
       document.body.classList.toggle("can-view-technology", Boolean(access.can_view_technology));
     }
 
+    syncStudioLinks(signedIn);
+
     var btn = document.getElementById("headerAccountBtn");
     if (!btn) return;
-    var user = (data && data.user) || {};
-    if (user.signed_in) {
+    if (signedIn) {
       var av = resolveAvatar(data, user);
       var name = user.name || "Explorador";
       var planInfo = getPlanTier(user.plan);
@@ -265,9 +291,11 @@
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () {
+      syncStudioLinks(false);
       window.refreshBoletariaHeaderAuth();
     });
   } else {
+    syncStudioLinks(false);
     window.refreshBoletariaHeaderAuth();
   }
 })();
