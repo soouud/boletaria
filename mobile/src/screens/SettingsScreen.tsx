@@ -41,6 +41,7 @@ interface Props {
     plan?: string;
     name?: string;
   }) => Promise<void>;
+  onLogout?: () => Promise<void>;
 }
 
 const PREFS_STORAGE_KEY = "boletaria_mobile_device_prefs_v1";
@@ -147,6 +148,7 @@ export function SettingsScreen({
   onTestAndSync,
   onDemoLogin,
   onUpdateProfile,
+  onLogout,
 }: Props) {
   const [draftUrl, setDraftUrl] = useState(serverUrl);
   const [testing, setTesting] = useState(false);
@@ -359,7 +361,6 @@ export function SettingsScreen({
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerBlock}>
-        <Text style={styles.eyebrow}>MI CUENTA</Text>
         <Text style={styles.title}>Perfil, plan y ajustes</Text>
         <Text style={styles.subtitle}>
           Personaliza tu avatar, gestiona tu suscripción y configura las notificaciones de campo en
@@ -585,7 +586,7 @@ export function SettingsScreen({
         >
           <View style={styles.helperHeader}>
             <Ionicons name="cloud-download-outline" size={17} color={LIGHT_THEME.moss} />
-            <Text style={styles.cardTitle}>Mapas offline en campo</Text>
+            <Text style={styles.cardTitle}>Mapas offline</Text>
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
             {planTier.canDownloadOffline ? (
@@ -888,6 +889,29 @@ export function SettingsScreen({
           </View>
         ) : null}
       </View>
+      {/* Cerrar sesión */}
+      {user?.signed_in && onLogout ? (
+        <TouchableOpacity
+          style={styles.logoutBtn}
+          onPress={() => {
+            Alert.alert("Cerrar sesión", "¿Quieres salir de tu cuenta en este dispositivo?", [
+              { text: "Cancelar", style: "cancel" },
+              {
+                text: "Cerrar sesión",
+                style: "destructive",
+                onPress: () => {
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
+                  onLogout().catch(() => {});
+                },
+              },
+            ]);
+          }}
+          activeOpacity={0.82}
+        >
+          <Ionicons name="log-out-outline" size={17} color={LIGHT_THEME.danger} />
+          <Text style={styles.logoutBtnText}>Cerrar sesión</Text>
+        </TouchableOpacity>
+      ) : null}
     </ScrollView>
   );
 }
@@ -917,9 +941,9 @@ const styles = StyleSheet.create({
   },
   title: {
     color: LIGHT_THEME.text,
-    fontSize: 25,
+    fontSize: 24,
     fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    letterSpacing: -0.3,
   },
   subtitle: {
     color: LIGHT_THEME.muted,
@@ -1431,5 +1455,22 @@ const styles = StyleSheet.create({
     borderColor: LIGHT_THEME.dangerBorder,
     alignItems: "center",
     justifyContent: "center",
+  },
+  logoutBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    backgroundColor: LIGHT_THEME.dangerSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.dangerBorder,
+    borderRadius: 14,
+    paddingVertical: 13,
+    marginTop: 2,
+  },
+  logoutBtnText: {
+    color: LIGHT_THEME.danger,
+    fontSize: 14,
+    fontWeight: "700",
   },
 });

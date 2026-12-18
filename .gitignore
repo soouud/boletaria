@@ -10,6 +10,9 @@ data/findings.db
 data/user_account.json
 data/recolector_usage.json
 data/user_reports/
+data/vision_images/
+data/users/
+data/permits/
 data/dev_*.json
 data/raw/
 data/models/*.pt

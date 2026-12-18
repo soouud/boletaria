@@ -1,5 +1,20 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { Animated, Easing, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Animated,
+  Easing,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import Svg, { Defs, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
 import { THEME } from "../theme";
 import { BoletariaWordmark } from "./BoletariaWordmark";
@@ -9,10 +24,20 @@ export interface VoxelSpinnerProps {
   light?: boolean;
 }
 
+export type VoxelSplashMode = "checking" | "login" | "loading";
+
 export interface VoxelSplashProps {
   visible: boolean;
+  mode?: VoxelSplashMode;
   statusText?: string;
   versionText?: string;
+  onLoginEmail?: (params: {
+    email: string;
+    password: string;
+    name?: string;
+    isRegister: boolean;
+  }) => Promise<void>;
+  onLoginGoogle?: (params: { email: string; name?: string }) => Promise<void>;
   onHidden?: () => void;
 }
 
@@ -425,10 +450,36 @@ export function VoxelSpinner({ size = 148, light = true }: VoxelSpinnerProps) {
   );
 }
 
+function GoogleGLogo({ size = 18 }: { size?: number }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        fill="#4285F4"
+        d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+      />
+      <Path
+        fill="#34A853"
+        d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+      />
+      <Path
+        fill="#FBBC05"
+        d="M5.27 14.29A7.24 7.24 0 0 1 4.89 12c0-.8.14-1.57.38-2.29V6.62H1.29A11.99 11.99 0 0 0 0 12c0 1.94.46 3.77 1.29 5.38l3.98-3.09z"
+      />
+      <Path
+        fill="#EA4335"
+        d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+      />
+    </Svg>
+  );
+}
+
 export function VoxelSplash({
   visible,
+  mode = "loading",
   statusText,
   versionText = "v0.4 · Beta",
+  onLoginEmail,
+  onLoginGoogle,
   onHidden,
 }: VoxelSplashProps) {
   const [shouldRender, setShouldRender] = useState<boolean>(visible);
@@ -437,9 +488,38 @@ export function VoxelSplash({
   const onHiddenRef = useRef<(() => void) | undefined>(onHidden);
   onHiddenRef.current = onHidden;
 
+  // Login form state (shown when mode === "login")
+  const [isRegister, setIsRegister] = useState<boolean>(false);
+  const [googlePromptOpen, setGooglePromptOpen] = useState<boolean>(false);
+  const [googleEmail, setGoogleEmail] = useState<string>("");
+  const [name, setName] = useState<string>("");
+  const [email, setEmail] = useState<string>("");
+  const [password, setPassword] = useState<string>("");
+  const [showPassword, setShowPassword] = useState<boolean>(false);
+  const [submitting, setSubmitting] = useState<"email" | "google" | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [keyboardVisible, setKeyboardVisible] = useState<boolean>(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow",
+      () => setKeyboardVisible(true)
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide",
+      () => setKeyboardVisible(false)
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
+
   useEffect(() => {
     if (visible) {
       setShouldRender(true);
+      setErrorMsg(null);
+      setSubmitting(null);
       Animated.parallel([
         Animated.timing(fadeAnim, {
           toValue: 1,
@@ -480,9 +560,71 @@ export function VoxelSplash({
     });
   }, [visible, shouldRender, fadeAnim, scaleAnim]);
 
+  const handleSubmitEmail = async () => {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setErrorMsg("Introduce un correo electrónico válido.");
+      return;
+    }
+    if (password.trim().length < 4) {
+      setErrorMsg("Introduce tu contraseña (mínimo 4 caracteres).");
+      return;
+    }
+    if (isRegister && name.trim().length < 2) {
+      setErrorMsg("Introduce tu nombre para crear la cuenta.");
+      return;
+    }
+    setErrorMsg(null);
+    setSubmitting("email");
+    Haptics.selectionAsync().catch(() => {});
+    Keyboard.dismiss();
+    try {
+      await onLoginEmail?.({
+        email: cleanEmail,
+        password: password.trim(),
+        name: name.trim() || undefined,
+        isRegister,
+      });
+    } catch (err: any) {
+      setErrorMsg(err?.message || "No se pudo iniciar sesión. Inténtalo de nuevo.");
+    } finally {
+      setSubmitting(null);
+    }
+  };
+
+  const handlePressGoogle = async () => {
+    setErrorMsg(null);
+    Haptics.selectionAsync().catch(() => {});
+    const typed = (googleEmail || email).trim().toLowerCase();
+    if (!googlePromptOpen) {
+      if (typed && typed.endsWith("@gmail.com")) {
+        setGoogleEmail(typed);
+      }
+      setGooglePromptOpen(true);
+      return;
+    }
+    const cleanGoogle = googleEmail.trim().toLowerCase();
+    if (!cleanGoogle || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanGoogle)) {
+      setErrorMsg("Introduce tu cuenta de Google (ej. nombre@gmail.com).");
+      return;
+    }
+    setSubmitting("google");
+    Keyboard.dismiss();
+    try {
+      await onLoginGoogle?.({ email: cleanGoogle });
+    } catch (err: any) {
+      setErrorMsg(err?.message || "No se pudo completar el acceso con Google.");
+    } finally {
+      setSubmitting(null);
+    }
+  };
+
   if (!shouldRender) {
     return null;
   }
+
+  const isLoginMode = mode === "login";
+  const showLoadingStatus = mode === "loading" && Boolean(statusText);
 
   return (
     <Animated.View
@@ -507,7 +649,7 @@ export function VoxelSplash({
             <Stop offset="0%" stopColor={THEME.moss} />
             <Stop offset="100%" stopColor={THEME.mossDark} />
           </LinearGradient>
-          <RadialGradient id="centerGlow" cx="50%" cy="44%" rx="48%" ry="38%">
+          <RadialGradient id="centerGlow" cx="50%" cy={isLoginMode ? "26%" : "44%"} rx="48%" ry="38%">
             <Stop offset="0%" stopColor={THEME.ivory} stopOpacity="0.09" />
             <Stop offset="100%" stopColor={THEME.mossDark} stopOpacity="0" />
           </RadialGradient>
@@ -516,21 +658,225 @@ export function VoxelSplash({
         <Rect x="0" y="0" width="100" height="100" fill="url(#centerGlow)" />
       </Svg>
 
-      <Animated.View style={[styles.centerStack, { transform: [{ scale: scaleAnim }] }]}>
-        <VoxelSpinner size={172} light />
+      <KeyboardAvoidingView
+        style={styles.kav}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
+        <ScrollView
+          contentContainerStyle={[
+            styles.scrollInner,
+            isLoginMode && styles.scrollInnerLogin,
+          ]}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          bounces={false}
+        >
+          <Animated.View style={[styles.centerStack, { transform: [{ scale: scaleAnim }] }]}>
+            <VoxelSpinner
+              size={isLoginMode ? (keyboardVisible ? 92 : 126) : 172}
+              light
+            />
 
-        <View style={styles.wordmarkWrap}>
-          <BoletariaWordmark size={38} light showMark={false} />
-        </View>
+            <View style={[styles.wordmarkWrap, isLoginMode && styles.wordmarkWrapLogin]}>
+              <BoletariaWordmark size={isLoginMode ? 32 : 38} light showMark={false} />
+            </View>
 
-        {statusText ? (
-          <Text style={styles.statusText} numberOfLines={2}>
-            {statusText}
-          </Text>
-        ) : null}
-      </Animated.View>
+            {showLoadingStatus ? (
+              <Text style={styles.statusText} numberOfLines={2}>
+                {statusText}
+              </Text>
+            ) : null}
+          </Animated.View>
 
-      {versionText ? (
+          {isLoginMode ? (
+            <View style={styles.authCard}>
+              {googlePromptOpen ? (
+                <View style={styles.googleStepWrap}>
+                  <View style={styles.googleStepHead}>
+                    <GoogleGLogo size={18} />
+                    <Text style={styles.googleStepTitle}>Acceder con Google</Text>
+                    <TouchableOpacity
+                      onPress={() => {
+                        setGooglePromptOpen(false);
+                        setErrorMsg(null);
+                      }}
+                      hitSlop={8}
+                    >
+                      <Ionicons name="close" size={18} color="rgba(244, 241, 232, 0.78)" />
+                    </TouchableOpacity>
+                  </View>
+
+                  <View style={styles.inputWrap}>
+                    <Ionicons name="logo-google" size={16} color="rgba(244, 241, 232, 0.65)" />
+                    <TextInput
+                      style={styles.authInput}
+                      value={googleEmail}
+                      onChangeText={(t) => {
+                        setGoogleEmail(t);
+                        if (errorMsg) setErrorMsg(null);
+                      }}
+                      placeholder="tu.correo@gmail.com"
+                      placeholderTextColor="rgba(244, 241, 232, 0.45)"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      autoComplete="email"
+                      returnKeyType="done"
+                      onSubmitEditing={handlePressGoogle}
+                      editable={submitting === null}
+                    />
+                  </View>
+
+                  <TouchableOpacity
+                    style={[styles.googleBtn, submitting !== null && { opacity: 0.65 }]}
+                    onPress={handlePressGoogle}
+                    disabled={submitting !== null}
+                    activeOpacity={0.85}
+                  >
+                    {submitting === "google" ? (
+                      <ActivityIndicator size="small" color="#1A241E" />
+                    ) : (
+                      <>
+                        <GoogleGLogo size={18} />
+                        <Text style={styles.googleBtnText}>Continuar con esta cuenta</Text>
+                      </>
+                    )}
+                  </TouchableOpacity>
+                </View>
+              ) : (
+                <>
+                  <TouchableOpacity
+                    style={[styles.googleBtn, submitting !== null && { opacity: 0.65 }]}
+                    onPress={handlePressGoogle}
+                    disabled={submitting !== null}
+                    activeOpacity={0.85}
+                  >
+                    <GoogleGLogo size={18} />
+                    <Text style={styles.googleBtnText}>Continuar con Google</Text>
+                  </TouchableOpacity>
+
+                  <View style={styles.dividerRow}>
+                    <View style={styles.dividerLine} />
+                    <Text style={styles.dividerText}>o con correo electrónico</Text>
+                    <View style={styles.dividerLine} />
+                  </View>
+
+                  {isRegister ? (
+                    <View style={styles.inputWrap}>
+                      <Ionicons name="person-outline" size={17} color="rgba(244, 241, 232, 0.65)" />
+                      <TextInput
+                        style={styles.authInput}
+                        value={name}
+                        onChangeText={(t) => {
+                          setName(t);
+                          if (errorMsg) setErrorMsg(null);
+                        }}
+                        placeholder="Nombre"
+                        placeholderTextColor="rgba(244, 241, 232, 0.48)"
+                        autoCapitalize="words"
+                        returnKeyType="next"
+                        editable={submitting === null}
+                      />
+                    </View>
+                  ) : null}
+
+                  <View style={styles.inputWrap}>
+                    <Ionicons name="mail-outline" size={17} color="rgba(244, 241, 232, 0.65)" />
+                    <TextInput
+                      style={styles.authInput}
+                      value={email}
+                      onChangeText={(t) => {
+                        setEmail(t);
+                        if (errorMsg) setErrorMsg(null);
+                      }}
+                      placeholder="Correo electrónico"
+                      placeholderTextColor="rgba(244, 241, 232, 0.48)"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      autoComplete="email"
+                      returnKeyType="next"
+                      editable={submitting === null}
+                    />
+                  </View>
+
+                  <View style={styles.inputWrap}>
+                    <Ionicons name="lock-closed-outline" size={17} color="rgba(244, 241, 232, 0.65)" />
+                    <TextInput
+                      style={styles.authInput}
+                      value={password}
+                      onChangeText={(t) => {
+                        setPassword(t);
+                        if (errorMsg) setErrorMsg(null);
+                      }}
+                      placeholder="Contraseña"
+                      placeholderTextColor="rgba(244, 241, 232, 0.48)"
+                      secureTextEntry={!showPassword}
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      returnKeyType="done"
+                      onSubmitEditing={handleSubmitEmail}
+                      editable={submitting === null}
+                    />
+                    <TouchableOpacity
+                      onPress={() => setShowPassword((v) => !v)}
+                      hitSlop={8}
+                    >
+                      <Ionicons
+                        name={showPassword ? "eye-off-outline" : "eye-outline"}
+                        size={18}
+                        color="rgba(244, 241, 232, 0.65)"
+                      />
+                    </TouchableOpacity>
+                  </View>
+
+                  <TouchableOpacity
+                    style={[styles.primaryAuthBtn, submitting !== null && { opacity: 0.65 }]}
+                    onPress={handleSubmitEmail}
+                    disabled={submitting !== null}
+                    activeOpacity={0.86}
+                  >
+                    {submitting === "email" ? (
+                      <ActivityIndicator size="small" color={THEME.mossDark} />
+                    ) : (
+                      <Text style={styles.primaryAuthBtnText}>
+                        {isRegister ? "Crear cuenta" : "Iniciar sesión"}
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    style={styles.switchModeBtn}
+                    onPress={() => {
+                      Haptics.selectionAsync().catch(() => {});
+                      setIsRegister((v) => !v);
+                      setErrorMsg(null);
+                    }}
+                    disabled={submitting !== null}
+                    activeOpacity={0.75}
+                  >
+                    <Text style={styles.switchModeText}>
+                      {isRegister ? "¿Ya tienes cuenta? " : "¿Primera vez en Boletaria? "}
+                      <Text style={styles.switchModeLink}>
+                        {isRegister ? "Inicia sesión" : "Crear cuenta"}
+                      </Text>
+                    </Text>
+                  </TouchableOpacity>
+                </>
+              )}
+
+              {errorMsg ? (
+                <View style={styles.errorRow}>
+                  <Ionicons name="alert-circle-outline" size={14} color="#FCA5A5" />
+                  <Text style={styles.errorText}>{errorMsg}</Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      {versionText && !keyboardVisible ? (
         <View style={styles.bottomVersionWrap} pointerEvents="none">
           <Text style={styles.bottomVersionText}>{versionText}</Text>
         </View>
@@ -551,18 +897,37 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     backgroundColor: THEME.moss,
-    alignItems: "center",
-    justifyContent: "center",
     zIndex: 9999,
     elevation: 9999,
+  },
+  kav: {
+    flex: 1,
+    width: "100%",
+  },
+  scrollInner: {
+    flexGrow: 1,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 24,
+    paddingTop: 32,
+    paddingBottom: 76,
+  },
+  scrollInnerLogin: {
+    justifyContent: "center",
+    paddingTop: 52,
+    paddingBottom: 82,
+    gap: 22,
   },
   centerStack: {
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: 32,
+    paddingHorizontal: 16,
   },
   wordmarkWrap: {
     marginTop: 18,
+  },
+  wordmarkWrapLogin: {
+    marginTop: 10,
   },
   statusText: {
     marginTop: 14,
@@ -572,9 +937,124 @@ const styles = StyleSheet.create({
     color: "rgba(244, 241, 232, 0.78)",
     textAlign: "center",
   },
+  authCard: {
+    width: "100%",
+    maxWidth: 360,
+    backgroundColor: "rgba(18, 30, 23, 0.34)",
+    borderWidth: 1,
+    borderColor: "rgba(244, 241, 232, 0.16)",
+    borderRadius: 20,
+    padding: 18,
+    gap: 11,
+  },
+  googleBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+    backgroundColor: "#FAF9F5",
+    borderRadius: 12,
+    paddingVertical: 12.5,
+    paddingHorizontal: 14,
+  },
+  googleBtnText: {
+    color: "#1A241E",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  googleStepWrap: {
+    gap: 11,
+  },
+  googleStepHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  googleStepTitle: {
+    flex: 1,
+    color: "#F4F1E8",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  dividerRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+    marginVertical: 2,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "rgba(244, 241, 232, 0.18)",
+  },
+  dividerText: {
+    color: "rgba(244, 241, 232, 0.68)",
+    fontSize: 11.5,
+    fontWeight: "500",
+  },
+  inputWrap: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 9,
+    backgroundColor: "rgba(16, 25, 20, 0.48)",
+    borderWidth: 1,
+    borderColor: "rgba(244, 241, 232, 0.18)",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    height: 45,
+  },
+  authInput: {
+    flex: 1,
+    color: "#F4F1E8",
+    fontSize: 14,
+    paddingVertical: 0,
+  },
+  primaryAuthBtn: {
+    backgroundColor: "#E8E2D2",
+    borderRadius: 12,
+    paddingVertical: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 2,
+  },
+  primaryAuthBtnText: {
+    color: THEME.mossDark,
+    fontSize: 14.5,
+    fontWeight: "800",
+    letterSpacing: 0.2,
+  },
+  switchModeBtn: {
+    paddingVertical: 4,
+    alignItems: "center",
+  },
+  switchModeText: {
+    color: "rgba(244, 241, 232, 0.72)",
+    fontSize: 12.5,
+  },
+  switchModeLink: {
+    color: "#F4F1E8",
+    fontWeight: "700",
+  },
+  errorRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    backgroundColor: "rgba(220, 38, 38, 0.22)",
+    borderWidth: 1,
+    borderColor: "rgba(248, 113, 113, 0.35)",
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  errorText: {
+    flex: 1,
+    color: "#FECACA",
+    fontSize: 12,
+    lineHeight: 16,
+  },
   bottomVersionWrap: {
     position: "absolute",
-    bottom: 42,
+    bottom: 34,
     left: 0,
     right: 0,
     alignItems: "center",

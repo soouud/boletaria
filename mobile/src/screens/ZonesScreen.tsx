@@ -79,7 +79,6 @@ export function ZonesScreen({
       showsVerticalScrollIndicator={false}
     >
       <View style={styles.headerBlock}>
-        <Text style={styles.eyebrow}>TERRITORIO PERSONAL</Text>
         <Text style={styles.title}>Mis zonas</Text>
         <Text style={styles.subtitle}>
           Contornos delimitados en rosa sobre el terreno 3D y sincronizados con tu calendario
@@ -225,9 +224,9 @@ const styles = StyleSheet.create({
   },
   title: {
     color: LIGHT_THEME.text,
-    fontSize: 25,
+    fontSize: 24,
     fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    letterSpacing: -0.3,
   },
   subtitle: {
     color: LIGHT_THEME.muted,
@@ -308,9 +307,9 @@ const styles = StyleSheet.create({
   },
   zoneName: {
     color: LIGHT_THEME.text,
-    fontSize: 16.5,
+    fontSize: 16,
     fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    letterSpacing: -0.2,
     flex: 1,
   },
   favBadge: {

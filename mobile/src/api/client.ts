@@ -17,6 +17,36 @@ import {
 const SERVER_URL_KEY = "boletaria_mobile_server_url_v1";
 const CACHE_ACCOUNT_KEY = "boletaria_mobile_cache_account_v1";
 const CACHE_FINDINGS_KEY = "boletaria_mobile_cache_findings_v1";
+const AUTH_SESSION_KEY = "boletaria_mobile_auth_session_v1";
+
+export interface StoredAuthSession {
+  email: string;
+  name: string;
+  provider: "google" | "email";
+  signedInAt: string;
+}
+
+export async function loadAuthSession(): Promise<StoredAuthSession | null> {
+  try {
+    const raw = await AsyncStorage.getItem(AUTH_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredAuthSession;
+    if (parsed && typeof parsed.email === "string" && parsed.email.includes("@")) {
+      return parsed;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function saveAuthSession(session: StoredAuthSession): Promise<void> {
+  await AsyncStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+}
+
+export async function clearAuthSession(): Promise<void> {
+  await AsyncStorage.multiRemove([AUTH_SESSION_KEY, CACHE_ACCOUNT_KEY]);
+}
 
 // Default local URL; user configures their Mac's LAN IP (e.g. http://192.168.1.35:8050) in Conexión tab
 export const DEFAULT_SERVER_URL = "http://192.168.1.100:8050";
@@ -138,15 +168,58 @@ export class BoletariaApi {
   }
 
   async demoLogin(): Promise<AccountPayload> {
+    return this.loginWithEmail({
+      email: "explorador.beta@gmail.com",
+      name: "Explorador Beta",
+    });
+  }
+
+  async loginWithEmail(params: {
+    email: string;
+    name?: string;
+  }): Promise<AccountPayload> {
+    const cleanEmail = params.email.trim().toLowerCase();
+    const fallbackName =
+      (params.name || "").trim() ||
+      cleanEmail
+        .split("@")[0]
+        .replace(/[._-]+/g, " ")
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
     const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account/login", {
       method: "POST",
       body: JSON.stringify({
-        email: "explorador.beta@gmail.com",
-        name: "Explorador Beta",
+        email: cleanEmail,
+        name: fallbackName,
       }),
     });
     AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
     return data;
+  }
+
+  async registerWithEmail(params: {
+    name: string;
+    email: string;
+  }): Promise<AccountPayload> {
+    const cleanEmail = params.email.trim().toLowerCase();
+    const cleanName = params.name.trim() || cleanEmail.split("@")[0];
+    const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account/register", {
+      method: "POST",
+      body: JSON.stringify({
+        name: cleanName,
+        email: cleanEmail,
+      }),
+    });
+    AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
+    return data;
+  }
+
+  async logout(): Promise<void> {
+    try {
+      await fetchJson(this.baseUrl, "/api/account/logout", { method: "POST" }, 5000);
+    } catch {
+      // Allow signing out cleanly even if LAN server is unreachable
+    }
+    await clearAuthSession();
   }
 
   async setFavoriteZone(zoneId: string): Promise<AccountPayload> {
@@ -239,6 +312,34 @@ export class BoletariaApi {
         notes: params.notes || "Setal privado (app móvil)",
       }),
     });
+  }
+
+  async updateFindingSpecies(
+    finding: FindingRecord,
+    nextSpecies: SpeciesId
+  ): Promise<FindingRecord> {
+    try {
+      return await fetchJson<FindingRecord>(
+        this.baseUrl,
+        `/api/findings/${encodeURIComponent(String(finding.id))}`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({ species: nextSpecies }),
+        }
+      );
+    } catch {
+      // Seamless fallback if local Flask server hasn't restarted with PATCH yet
+      const recreated = await this.addFinding({
+        lon: finding.lon,
+        lat: finding.lat,
+        species: nextSpecies,
+        date: finding.date || getTodayIso(),
+        found: finding.found ?? true,
+        notes: finding.notes || "Setal privado (app móvil)",
+      });
+      await this.deleteFinding(finding.id).catch(() => {});
+      return recreated;
+    }
   }
 
   async deleteFinding(id: string): Promise<void> {

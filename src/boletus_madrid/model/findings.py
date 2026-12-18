@@ -102,6 +102,35 @@ class FindingsStore:
             for r in rows
         ]
 
+    def update_finding(self, finding_id: int, species: Optional[str] = None) -> Optional[Dict[str, Any]]:
+        if not species:
+            return None
+        with self._connect() as conn:
+            cur = conn.execute(
+                "UPDATE findings SET species = ? WHERE id = ?",
+                (str(species), int(finding_id)),
+            )
+            conn.commit()
+            if cur.rowcount <= 0:
+                return None
+            row = conn.execute(
+                "SELECT id, species, found, lon, lat, date, notes, kg, created_at FROM findings WHERE id = ?",
+                (int(finding_id),),
+            ).fetchone()
+            if not row:
+                return None
+            return {
+                "id": int(row["id"]),
+                "species": str(row["species"]),
+                "found": bool(row["found"]),
+                "lon": round(float(row["lon"]), 5),
+                "lat": round(float(row["lat"]), 5),
+                "date": str(row["date"]),
+                "notes": str(row["notes"] or ""),
+                "kg": (round(float(row["kg"]), 2) if row["kg"] is not None else None),
+                "created_at": str(row["created_at"]),
+            }
+
     def delete_finding(self, finding_id: int) -> bool:
         with self._connect() as conn:
             cur = conn.execute("DELETE FROM findings WHERE id = ?", (int(finding_id),))

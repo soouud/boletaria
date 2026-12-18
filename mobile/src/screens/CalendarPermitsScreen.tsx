@@ -952,11 +952,12 @@ export function CalendarPermitsScreen({
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.freeHistTitle}>
-                    Plan Gratis: serie histórica en todo el calendario
+                    Plan Gratis: hoy en tiempo real, resto serie histórica
                   </Text>
                   <Text style={styles.freeHistSub}>
-                    Todos los días anteriores y posteriores usan la serie climatológica histórica.
-                    Con Pro Recolector desbloqueas datos observados y previsión real a +10 días.
+                    El día de hoy usa la meteorología actual; el resto de días anteriores y
+                    posteriores usan la serie climatológica histórica. Con Pro Recolector
+                    desbloqueas datos observados y previsión real a +10 días.
                   </Text>
                 </View>
               </View>
@@ -1789,9 +1790,9 @@ const styles = StyleSheet.create({
   },
   monthTitle: {
     color: LIGHT_THEME.text,
-    fontSize: 18,
+    fontSize: 17.5,
     fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    letterSpacing: -0.3,
     textAlign: "center",
     flex: 1,
   },
@@ -2012,9 +2013,9 @@ const styles = StyleSheet.create({
   },
   bestTitle: {
     color: LIGHT_THEME.text,
-    fontSize: 17,
+    fontSize: 16.5,
     fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    letterSpacing: -0.2,
   },
   bestRecText: {
     color: LIGHT_THEME.textSoft,
@@ -2070,7 +2071,7 @@ const styles = StyleSheet.create({
     color: LIGHT_THEME.text,
     fontSize: 22,
     fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    letterSpacing: -0.3,
   },
   permitsSubtitle: {
     color: LIGHT_THEME.muted,
@@ -2169,9 +2170,9 @@ const styles = StyleSheet.create({
   statusPillTextDemo: { color: LIGHT_THEME.amber },
   permitCotoName: {
     color: LIGHT_THEME.text,
-    fontSize: 16.5,
+    fontSize: 16,
     fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    letterSpacing: -0.2,
     marginTop: 2,
   },
   permitMetaBlock: { gap: 2, marginTop: 2 },
@@ -2343,9 +2344,9 @@ const styles = StyleSheet.create({
   },
   qrModalCoto: {
     color: "#111111",
-    fontSize: 23,
+    fontSize: 22,
     fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    letterSpacing: -0.3,
     textAlign: "center",
   },
   qrFrame: {

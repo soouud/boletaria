@@ -5,6 +5,7 @@ import {
   Animated,
   Easing,
   Image,
+  Keyboard,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -18,6 +19,7 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import * as Haptics from "expo-haptics";
 import {
@@ -61,6 +63,7 @@ export interface RecolectorScreenProps {
   scenario: string;
   live: boolean;
   pendingPrompt?: { id: number; text: string; pin?: PinContext } | null;
+  onConsumePendingPrompt?: () => void;
   onJumpToPoint?: (lon: number, lat: number, zoneId?: string) => void;
   onOpenPlans?: () => void;
   onAccountUpdated?: () => Promise<void>;
@@ -213,10 +216,12 @@ export function RecolectorScreen({
   scenario,
   live,
   pendingPrompt,
+  onConsumePendingPrompt,
   onJumpToPoint,
   onOpenPlans,
   onAccountUpdated,
 }: RecolectorScreenProps) {
+  const insets = useSafeAreaInsets();
   const planTier = useMemo(() => getPlanTier(userPlan), [userPlan]);
   const [viewTab, setViewTab] = useState<ViewTab>("chat");
   const [activeSessionId, setActiveSessionId] = useState<string>(() => makeMessageId("chat"));
@@ -245,6 +250,7 @@ export function RecolectorScreen({
 
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView> | null>(null);
   const lastHandledPromptIdRef = useRef<number | null>(null);
+  const historyLoadedRef = useRef<boolean>(false);
   const busyRef = useRef(false);
 
   useEffect(() => {
@@ -367,19 +373,40 @@ export function RecolectorScreen({
     });
   }, [stopVisionTimer, visionProgressAnim]);
 
-  // Load saved past conversations from device storage
+  // Scroll chat into view cleanly when keyboard opens
+  useEffect(() => {
+    const showEv = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const sub = Keyboard.addListener(showEv, () => {
+      scrollToEndSoon();
+    });
+    return () => sub.remove();
+  }, [scrollToEndSoon]);
+
+  // Load saved past conversations from device storage (deduplicating any prior accidental copies)
   useEffect(() => {
     AsyncStorage.getItem(CHAT_HISTORY_KEY)
       .then((raw) => {
         if (!raw) return;
         const parsed = JSON.parse(raw) as ChatSession[];
-        if (Array.isArray(parsed)) setSavedSessions(parsed);
+        if (!Array.isArray(parsed)) return;
+        const seenIds = new Set<string>();
+        const cleaned: ChatSession[] = [];
+        for (const s of parsed) {
+          if (!s || !s.id || seenIds.has(s.id)) continue;
+          seenIds.add(s.id);
+          cleaned.push(s);
+        }
+        setSavedSessions(cleaned);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        historyLoadedRef.current = true;
+      });
   }, []);
 
-  // Automatically persist active conversation whenever settled messages update
+  // Automatically persist active conversation whenever settled messages update (strictly 1 entry per activeSessionId)
   useEffect(() => {
+    if (!historyLoadedRef.current) return;
     const settled = messages.filter(
       (m) => m.kind !== "loading" && m.kind !== "vision_loading"
     );
@@ -395,7 +422,7 @@ export function RecolectorScreen({
 
     setSavedSessions((prev) => {
       const filtered = prev.filter((s) => s.id !== activeSessionId);
-      const next = [session, ...filtered].slice(0, 25);
+      const next = [session, ...filtered].slice(0, 50);
       AsyncStorage.setItem(CHAT_HISTORY_KEY, JSON.stringify(next)).catch(() => {});
       return next;
     });
@@ -581,7 +608,8 @@ export function RecolectorScreen({
     async (asset: ImagePicker.ImagePickerAsset) => {
       if (busyRef.current) return;
 
-      setViewTab("chat");
+      const stayInImages = !planTier.canUseRecolector;
+      setViewTab(stayInImages ? "images" : "chat");
       const userMsg: ChatMessage = {
         id: makeMessageId("usr"),
         role: "user",
@@ -596,10 +624,12 @@ export function RecolectorScreen({
         localImageUri: asset.uri,
       };
 
-      setMessages((prev) => [...prev, userMsg, loaderMsg]);
+      if (!stayInImages) {
+        setMessages((prev) => [...prev, userMsg, loaderMsg]);
+      }
       setBusy(true);
       startVisionProgress();
-      scrollToEndSoon();
+      if (!stayInImages) scrollToEndSoon();
 
       try {
         const resp = await analyzeVisionPhoto(apiBaseUrl, {
@@ -614,20 +644,34 @@ export function RecolectorScreen({
         await finishVisionProgress();
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === loaderId
-              ? {
-                  id: loaderId,
-                  role: "assistant",
-                  kind: "vision",
-                  visionData: resp,
-                  localImageUri: asset.uri,
-                }
-              : m
-          )
-        );
-        scrollToEndSoon();
+        if (stayInImages) {
+          setSelectedImage({
+            id: makeMessageId("img"),
+            image_url: resp.image_url || asset.uri,
+            uploaded_at: new Date().toISOString(),
+            model_name: resp.model_name,
+            model_version: resp.model_version,
+            vision_backend: resp.vision_backend,
+            top_candidates: resp.top_candidates || [],
+            expert_summary: resp.expert_summary,
+            safety_alert: resp.safety_alert,
+          });
+        } else {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === loaderId
+                ? {
+                    id: loaderId,
+                    role: "assistant",
+                    kind: "vision",
+                    visionData: resp,
+                    localImageUri: asset.uri,
+                  }
+                : m
+            )
+          );
+          scrollToEndSoon();
+        }
         refreshVisionGallery();
         if (onAccountUpdated) {
           onAccountUpdated().catch(() => {});
@@ -635,19 +679,23 @@ export function RecolectorScreen({
       } catch (err: unknown) {
         stopVisionTimer();
         const message = err instanceof Error ? err.message : "No se pudo analizar la fotografía.";
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === loaderId
-              ? {
-                  id: loaderId,
-                  role: "assistant",
-                  kind: "error",
-                  text: message,
-                }
-              : m
-          )
-        );
-        scrollToEndSoon();
+        if (stayInImages) {
+          Alert.alert("Error de análisis", message);
+        } else {
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === loaderId
+                ? {
+                    id: loaderId,
+                    role: "assistant",
+                    kind: "error",
+                    text: message,
+                  }
+                : m
+            )
+          );
+          scrollToEndSoon();
+        }
       } finally {
         setBusy(false);
       }
@@ -658,6 +706,7 @@ export function RecolectorScreen({
       date,
       finishVisionProgress,
       onAccountUpdated,
+      planTier.canUseRecolector,
       refreshVisionGallery,
       scrollToEndSoon,
       species,
@@ -721,11 +770,12 @@ export function RecolectorScreen({
     if (!pendingPrompt || !pendingPrompt.text.trim()) return;
     if (lastHandledPromptIdRef.current === pendingPrompt.id) return;
     lastHandledPromptIdRef.current = pendingPrompt.id;
+    onConsumePendingPrompt?.();
     // Start a fresh conversation cleanly for the pin inquiry while preserving prior chats in history
     setActiveSessionId(makeMessageId("chat"));
     setMessages([]);
     handleSendChat(pendingPrompt.text, undefined, pendingPrompt.pin);
-  }, [pendingPrompt, handleSendChat]);
+  }, [pendingPrompt, handleSendChat, onConsumePendingPrompt]);
 
   const handleSubmitComposer = useCallback(() => {
     const trimmed = inputText.trim();
@@ -1271,6 +1321,32 @@ export function RecolectorScreen({
         </TouchableOpacity>
       </View>
 
+      {busy ? (
+        <View style={styles.galleryProgressCard}>
+          <View style={styles.progressHead}>
+            <View style={styles.progressTitleRow}>
+              <Ionicons name="scan-outline" size={15} color={LIGHT_THEME.moss} />
+              <Text style={styles.progressTitle}>Analizando con Boletáculo Vision...</Text>
+            </View>
+            <Text style={styles.progressPct}>{visionPct}%</Text>
+          </View>
+          <View style={styles.progressTrack}>
+            <Animated.View
+              style={[
+                styles.progressFill,
+                {
+                  width: visionProgressAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: ["5%", "100%"],
+                  }),
+                },
+              ]}
+            />
+          </View>
+          <Text style={styles.progressStage}>{visionStage}</Text>
+        </View>
+      ) : null}
+
       {loadingImages && visionImages.length === 0 ? (
         <View style={styles.galleryEmptyCard}>
           <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
@@ -1353,61 +1429,70 @@ export function RecolectorScreen({
     </ScrollView>
   );
 
-  if (!planTier.canUseRecolector) {
-    return (
-      <ScrollView
-        style={styles.root}
-        contentContainerStyle={styles.freeGateContent}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.freeGateCard}>
-          <View style={styles.freeGateIconCircle}>
-            <BoletusTabIcon size={28} color={LIGHT_THEME.moss} filled />
-          </View>
-          <View style={styles.freeGateBadge}>
-            <Text style={styles.freeGateBadgeText}>Plan actual: Gratis (Explorer)</Text>
-          </View>
-          <Text style={styles.freeGateTitle}>Desbloquea Recolector+ y Vision</Text>
-          <Text style={styles.freeGateSub}>
-            El asistente micológico en la nube y la identificación visual por cámara están incluidos
-            a partir del plan Pro Recolector.
-          </Text>
-
-          <View style={styles.freeGatePerks}>
-            {[
-              "50 consultas/mes sobre sectores óptimos, cotos, permisos y clima",
-              "Identificación ilimitada por cámara con Top-3 orientativo de Boletáculo Vision",
-              "Descarga de mapas offline con predicción +10 días para salidas sin cobertura",
-              "Setales privados y zonas favoritas ilimitadas en Studio 3D",
-            ].map((perk) => (
-              <View key={perk} style={styles.freeGatePerkRow}>
-                <Ionicons name="checkmark-circle" size={16} color={LIGHT_THEME.moss} />
-                <Text style={styles.freeGatePerkText}>{perk}</Text>
-              </View>
-            ))}
-          </View>
-
-          <TouchableOpacity
-            style={styles.freeGateCta}
-            onPress={() => {
-              Haptics.selectionAsync().catch(() => {});
-              onOpenPlans?.();
-            }}
-            activeOpacity={0.85}
-          >
-            <Text style={styles.freeGateCtaText}>Ver planes y activar Pro Recolector</Text>
-            <Ionicons name="arrow-forward" size={16} color={LIGHT_THEME.onAccent} />
-          </TouchableOpacity>
+  const renderFreeChatGate = () => (
+    <ScrollView
+      style={styles.root}
+      contentContainerStyle={styles.freeGateContent}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.freeGateCard}>
+        <View style={styles.freeGateIconCircle}>
+          <BoletusTabIcon size={28} color={LIGHT_THEME.moss} filled />
         </View>
-      </ScrollView>
-    );
-  }
+        <View style={styles.freeGateBadge}>
+          <Text style={styles.freeGateBadgeText}>Plan actual: Gratis (Explorer)</Text>
+        </View>
+        <Text style={styles.freeGateTitle}>Chat de Recolector+ en Pro</Text>
+        <Text style={styles.freeGateSub}>
+          El chat conversacional con el agente micológico está incluido a partir del plan Pro
+          Recolector. En tu plan Gratis puedes seguir enviando fotos desde la pestaña Imágenes.
+        </Text>
+
+        <View style={styles.freeGatePerks}>
+          {[
+            "50 consultas/mes sobre sectores óptimos, cotos, permisos y clima",
+            "Informes diarios completos y recomendación directa al mapa 3D",
+            "Descarga de mapas offline con predicción +10 días sin cobertura",
+          ].map((perk) => (
+            <View key={perk} style={styles.freeGatePerkRow}>
+              <Ionicons name="checkmark-circle" size={16} color={LIGHT_THEME.moss} />
+              <Text style={styles.freeGatePerkText}>{perk}</Text>
+            </View>
+          ))}
+        </View>
+
+        <TouchableOpacity
+          style={styles.freeGateCta}
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            onOpenPlans?.();
+          }}
+          activeOpacity={0.85}
+        >
+          <Text style={styles.freeGateCtaText}>Activar Pro Recolector</Text>
+          <Ionicons name="arrow-forward" size={16} color={LIGHT_THEME.onAccent} />
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.freeGateSecondaryCta}
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            setViewTab("images");
+          }}
+          activeOpacity={0.82}
+        >
+          <Ionicons name="camera-outline" size={16} color={LIGHT_THEME.mossDark} />
+          <Text style={styles.freeGateSecondaryText}>Analizar imagen</Text>
+        </TouchableOpacity>
+      </View>
+    </ScrollView>
+  );
 
   return (
     <KeyboardAvoidingView
       style={styles.root}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={Platform.OS === "ios" ? 12 : 0}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+      keyboardVerticalOffset={Platform.OS === "ios" ? insets.top + 52 : 0}
     >
       {/* Top Editorial Header */}
       <View style={styles.header}>
@@ -1419,7 +1504,7 @@ export function RecolectorScreen({
               activeOpacity={0.8}
             >
               <Ionicons
-                name="chatbubble-ellipses-outline"
+                name={planTier.canUseRecolector ? "chatbubble-ellipses-outline" : "lock-closed-outline"}
                 size={14}
                 color={viewTab === "chat" ? LIGHT_THEME.mossDark : LIGHT_THEME.muted}
               />
@@ -1449,33 +1534,47 @@ export function RecolectorScreen({
           </View>
         </View>
 
-        <View style={styles.headerActions}>
-          <TouchableOpacity
-            style={styles.historyBtn}
-            onPress={() => setHistoryOpen(true)}
-            activeOpacity={0.8}
-            accessibilityLabel="Chats pasados"
-          >
-            <Ionicons name="time-outline" size={16} color={LIGHT_THEME.textSoft} />
-            {savedSessions.length > 0 ? (
-              <Text style={styles.historyBtnCount}>{savedSessions.length}</Text>
-            ) : null}
-          </TouchableOpacity>
+        {planTier.canUseRecolector ? (
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              style={styles.historyBtn}
+              onPress={() => setHistoryOpen(true)}
+              activeOpacity={0.8}
+              accessibilityLabel="Chats pasados"
+            >
+              <Ionicons name="time-outline" size={16} color={LIGHT_THEME.textSoft} />
+              {savedSessions.length > 0 ? (
+                <Text style={styles.historyBtnCount}>{savedSessions.length}</Text>
+              ) : null}
+            </TouchableOpacity>
 
+            <TouchableOpacity
+              style={[styles.newBtn, busy && { opacity: 0.5 }]}
+              onPress={handleResetConversation}
+              disabled={busy}
+              activeOpacity={0.8}
+            >
+              <Ionicons name="add-outline" size={16} color={LIGHT_THEME.text} />
+              <Text style={styles.newBtnText}>Nueva</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
           <TouchableOpacity
-            style={[styles.newBtn, busy && { opacity: 0.5 }]}
-            onPress={handleResetConversation}
+            style={styles.newBtn}
+            onPress={() => setPhotoSheetOpen(true)}
             disabled={busy}
             activeOpacity={0.8}
           >
-            <Ionicons name="add-outline" size={16} color={LIGHT_THEME.text} />
-            <Text style={styles.newBtnText}>Nueva</Text>
+            <Ionicons name="camera-outline" size={15} color={LIGHT_THEME.mossDark} />
+            <Text style={styles.newBtnText}>Foto</Text>
           </TouchableOpacity>
-        </View>
+        )}
       </View>
 
       {viewTab === "images" ? (
         renderImagesGallery()
+      ) : !planTier.canUseRecolector ? (
+        renderFreeChatGate()
       ) : (
         <>
           <ScrollView
@@ -1509,7 +1608,8 @@ export function RecolectorScreen({
                 style={styles.textInput}
                 value={inputText}
                 onChangeText={setInputText}
-                placeholder="Pregunta por sectores, cotos o clima..."
+                onFocus={scrollToEndSoon}
+                placeholder="Pregunta por cotos, clima..."
                 placeholderTextColor={LIGHT_THEME.muted}
                 multiline
                 maxLength={600}
@@ -2915,9 +3015,9 @@ const styles = StyleSheet.create({
   },
   freeGateTitle: {
     color: LIGHT_THEME.text,
-    fontSize: 21,
+    fontSize: 20.5,
     fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    letterSpacing: -0.3,
     textAlign: "center",
   },
   freeGateSub: {
@@ -2962,5 +3062,30 @@ const styles = StyleSheet.create({
     color: LIGHT_THEME.onAccent,
     fontSize: 14,
     fontWeight: "700",
+  },
+  freeGateSecondaryCta: {
+    alignSelf: "stretch",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.accentBorder,
+    borderRadius: 12,
+    paddingVertical: 12,
+  },
+  freeGateSecondaryText: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 13.5,
+    fontWeight: "700",
+  },
+  galleryProgressCard: {
+    backgroundColor: LIGHT_THEME.panel,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.accentBorder,
+    borderRadius: 14,
+    padding: 13,
+    gap: 8,
   },
 });

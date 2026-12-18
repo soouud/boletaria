@@ -797,6 +797,18 @@ def create_app(
 
         return jsonify(rec), 201
 
+    @app.route("/api/findings/<int:finding_id>", methods=["PATCH", "PUT"])
+    def update_finding(finding_id: int):
+        payload = request.get_json(silent=True) or {}
+        species = str(payload.get("species", "")).strip()
+        if species not in eng.profiles:
+            return jsonify({"error": f"Unknown species '{species}'."}), 400
+        updated = store.update_finding(finding_id, species=species)
+        if not updated:
+            return jsonify({"error": "Finding not found."}), 404
+        eng.invalidate_cache()
+        return jsonify(updated)
+
     @app.route("/api/findings/<int:finding_id>", methods=["DELETE"])
     def remove_finding(finding_id: int):
         deleted = store.delete_finding(finding_id)

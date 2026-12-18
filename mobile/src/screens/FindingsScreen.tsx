@@ -13,8 +13,10 @@ import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import * as Haptics from "expo-haptics";
 import { BoletariaApi, getTodayIso } from "../api/client";
+import { BottomSheetModal } from "../components/BottomSheetModal";
+import { BoletusTabIcon } from "../components/TabIcons";
 import { LIGHT_THEME } from "../theme";
-import { FindingRecord, PrivateModelSummary, SpeciesId } from "../types";
+import { FindingRecord, PrivateModelSummary, SPECIES_OPTIONS, SpeciesId } from "../types";
 import { playSetalSavedSound } from "../utils/sounds";
 
 interface Props {
@@ -42,6 +44,27 @@ export function FindingsScreen({
 }: Props) {
   const [savingGps, setSavingGps] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [editingFinding, setEditingFinding] = useState<FindingRecord | null>(null);
+  const [updatingSpecies, setUpdatingSpecies] = useState(false);
+
+  const handleChangeSpecies = async (nextSpecies: SpeciesId) => {
+    if (!editingFinding || updatingSpecies) return;
+    if (editingFinding.species === nextSpecies) {
+      setEditingFinding(null);
+      return;
+    }
+    setUpdatingSpecies(true);
+    try {
+      await api.updateFindingSpecies(editingFinding, nextSpecies);
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+      setEditingFinding(null);
+      await onRefreshAll();
+    } catch (err: any) {
+      Alert.alert("Error", err?.message || "No se pudo actualizar la especie.");
+    } finally {
+      setUpdatingSpecies(false);
+    }
+  };
 
   const handleSaveCurrentGps = async () => {
     setSavingGps(true);
@@ -145,9 +168,7 @@ export function FindingsScreen({
         ) : (
           <>
             <Ionicons name="locate" size={18} color={LIGHT_THEME.onAccent} />
-            <Text style={styles.gpsSaveText}>
-              Registrar setal en mi GPS actual (B. {species})
-            </Text>
+            <Text style={styles.gpsSaveText}>Registrar setal en mi GPS actual</Text>
           </>
         )}
       </TouchableOpacity>
@@ -190,10 +211,23 @@ export function FindingsScreen({
 
               <View style={styles.pinActions}>
                 <TouchableOpacity
+                  style={styles.editBtn}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    setEditingFinding(f);
+                  }}
+                  disabled={busy}
+                  activeOpacity={0.8}
+                  accessibilityLabel="Editar especie"
+                >
+                  <Ionicons name="create-outline" size={16} color={LIGHT_THEME.textSoft} />
+                </TouchableOpacity>
+                <TouchableOpacity
                   style={styles.goBtn}
                   onPress={() => onOpenFindingOnMap(f)}
                   disabled={busy}
                   activeOpacity={0.8}
+                  accessibilityLabel="Ver en Studio"
                 >
                   <Ionicons name="navigate-outline" size={16} color={LIGHT_THEME.moss} />
                 </TouchableOpacity>
@@ -202,6 +236,7 @@ export function FindingsScreen({
                   onPress={() => handleDelete(f)}
                   disabled={busy}
                   activeOpacity={0.8}
+                  accessibilityLabel="Eliminar setal"
                 >
                   {busy ? (
                     <ActivityIndicator size="small" color={LIGHT_THEME.danger} />
@@ -214,6 +249,57 @@ export function FindingsScreen({
           );
         })
       )}
+
+      {/* Edit Finding Species Modal */}
+      <BottomSheetModal
+        visible={editingFinding !== null}
+        onClose={() => setEditingFinding(null)}
+        sheetStyle={styles.editSheet}
+        header={
+          <View style={styles.editHeader}>
+            <Text style={styles.editTitle}>Cambiar especie del setal</Text>
+            <TouchableOpacity onPress={() => setEditingFinding(null)} hitSlop={8}>
+              <Ionicons name="close" size={20} color={LIGHT_THEME.textSoft} />
+            </TouchableOpacity>
+          </View>
+        }
+      >
+        <View style={styles.editSpeciesList}>
+          {SPECIES_OPTIONS.map((sp) => {
+            const active = editingFinding?.species === sp.id;
+            return (
+              <TouchableOpacity
+                key={sp.id}
+                style={[styles.editSpeciesRow, active && styles.editSpeciesRowActive]}
+                onPress={() => handleChangeSpecies(sp.id)}
+                disabled={updatingSpecies}
+                activeOpacity={0.8}
+              >
+                <View style={styles.editSpeciesLeft}>
+                  <BoletusTabIcon
+                    size={18}
+                    color={active ? LIGHT_THEME.moss : LIGHT_THEME.muted}
+                    filled={active}
+                  />
+                  <Text
+                    style={[
+                      styles.editSpeciesName,
+                      active && styles.editSpeciesNameActive,
+                    ]}
+                  >
+                    {sp.name}
+                  </Text>
+                </View>
+                {updatingSpecies && active ? (
+                  <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
+                ) : active ? (
+                  <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
+                ) : null}
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      </BottomSheetModal>
     </ScrollView>
   );
 }
@@ -271,9 +357,9 @@ const styles = StyleSheet.create({
   },
   title: {
     color: LIGHT_THEME.text,
-    fontSize: 25,
+    fontSize: 24,
     fontWeight: "700",
-    fontFamily: Platform.OS === "ios" ? "Georgia" : "serif",
+    letterSpacing: -0.3,
   },
   subtitle: {
     color: LIGHT_THEME.muted,
@@ -404,10 +490,20 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     lineHeight: 17,
   },
-  pinActions: { flexDirection: "row", gap: 8 },
+  pinActions: { flexDirection: "row", gap: 6 },
+  editBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: LIGHT_THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   goBtn: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: 10,
     backgroundColor: LIGHT_THEME.accentSoft,
     borderWidth: 1,
@@ -416,13 +512,67 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   delBtn: {
-    width: 38,
-    height: 38,
+    width: 36,
+    height: 36,
     borderRadius: 10,
     backgroundColor: LIGHT_THEME.dangerSoft,
     borderWidth: 1,
     borderColor: LIGHT_THEME.dangerBorder,
     alignItems: "center",
     justifyContent: "center",
+  },
+  editSheet: {
+    backgroundColor: LIGHT_THEME.panel,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    borderTopWidth: 1,
+    borderColor: LIGHT_THEME.borderStrong,
+    paddingHorizontal: 16,
+    paddingBottom: 26,
+  },
+  editHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingBottom: 12,
+  },
+  editTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 16.5,
+    fontWeight: "700",
+    letterSpacing: -0.2,
+  },
+  editSpeciesList: {
+    gap: 8,
+  },
+  editSpeciesRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: LIGHT_THEME.panelHeader,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
+  },
+  editSpeciesRowActive: {
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderColor: LIGHT_THEME.accentBorder,
+  },
+  editSpeciesLeft: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  editSpeciesName: {
+    color: LIGHT_THEME.text,
+    fontSize: 14.5,
+    fontStyle: "italic",
+    fontWeight: "600",
+  },
+  editSpeciesNameActive: {
+    color: LIGHT_THEME.mossDark,
+    fontWeight: "700",
   },
 });

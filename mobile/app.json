@@ -2,6 +2,7 @@
   "expo": {
     "name": "Boletaria",
     "slug": "boletaria",
+    "scheme": "boletaria",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -15,6 +16,7 @@
       "supportsTablet": true,
       "bundleIdentifier": "es.boletaria.app",
       "infoPlist": {
+        "LSApplicationQueriesSchemes": ["whatsapp"],
         "NSLocationWhenInUseUsageDescription": "Boletaria usa tu posición GPS para mostrarte tu ubicación en el mapa 3D y guardar tus setales privados.",
         "NSCameraUsageDescription": "Boletaria usa la cámara para analizar fotos de setas con Boletáculo Vision.",
         "NSPhotoLibraryUsageDescription": "Boletaria accede a tu galería para subir fotos de setas a Boletáculo Vision."

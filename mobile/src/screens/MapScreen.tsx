@@ -11,6 +11,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Switch,
   Text,
@@ -89,6 +90,7 @@ interface Props {
   connected?: boolean;
   onAccountUpdated: () => Promise<void>;
   onFindingsUpdated: () => Promise<void>;
+  findingsVersion?: number;
   focusRequest: FocusRequest | null;
   openCreatorTrigger: number;
   onAskCotoInRecolector?: (
@@ -424,6 +426,7 @@ export function MapScreen({
   connected,
   onAccountUpdated,
   onFindingsUpdated,
+  findingsVersion = 0,
   focusRequest,
   openCreatorTrigger,
   onAskCotoInRecolector,
@@ -461,6 +464,7 @@ export function MapScreen({
   const [forecastSheetOpen, setForecastSheetOpen] = useState<boolean>(false);
   const [forecastExpanded, setForecastExpanded] = useState<boolean>(false);
   const [sliderWidth, setSliderWidth] = useState<number>(280);
+  const [scrubbing, setScrubbing] = useState<boolean>(false);
   const sliderWidthRef = useRef<number>(280);
   sliderWidthRef.current = sliderWidth;
   const forecastExpandedRef = useRef<boolean>(false);
@@ -500,8 +504,11 @@ export function MapScreen({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const inspectSeqRef = useRef<number>(0);
 
-  const COMPACT_SHEET_PAD = 228;
-  const EXPANDED_SHEET_PAD = Math.min(350, Math.round(Dimensions.get("window").height * 0.44));
+  const COMPACT_SHEET_PAD = 248;
+  const EXPANDED_SHEET_MAX_H = Math.min(470, Math.round(Dimensions.get("window").height * 0.56));
+  const EXPANDED_SHEET_PAD = EXPANDED_SHEET_MAX_H + 56;
+  const selectedCoordsRef = useRef<{ lon: number; lat: number } | null>(null);
+  selectedCoordsRef.current = selectedCoords;
 
   const closeInspector = useCallback(() => {
     animateFluid();
@@ -515,9 +522,23 @@ export function MapScreen({
 
   const inspectorExpandedRef = useRef<boolean>(false);
   inspectorExpandedRef.current = inspectorExpanded;
+  const canExpandInspector = Boolean(inspectData && inspectData.in_bounds);
+  const canExpandInspectorRef = useRef<boolean>(false);
+  canExpandInspectorRef.current = canExpandInspector;
+
+  // Keep map yellow setal markers synchronized whenever findings are added, edited or deleted
+  useEffect(() => {
+    if (findingsVersion > 0) {
+      mapRef.current?.refreshFindings();
+    }
+  }, [findingsVersion]);
 
   const toggleInspectorExpanded = useCallback(
     (next?: boolean) => {
+      const target = typeof next === "boolean" ? next : !inspectorExpandedRef.current;
+      if (target && !canExpandInspectorRef.current) {
+        return;
+      }
       animateFluid();
       Animated.spring(inspectorDragY, {
         toValue: 0,
@@ -525,12 +546,15 @@ export function MapScreen({
         stiffness: 260,
         useNativeDriver: true,
       }).start();
-      setInspectorExpanded((prev) => {
-        const target = typeof next === "boolean" ? next : !prev;
-        Haptics.selectionAsync().catch(() => {});
-        mapRef.current?.setMapPadding(target ? EXPANDED_SHEET_PAD : COMPACT_SHEET_PAD);
-        return target;
-      });
+      setInspectorExpanded(target);
+      Haptics.selectionAsync().catch(() => {});
+      const pad = target ? EXPANDED_SHEET_PAD : COMPACT_SHEET_PAD;
+      const coords = selectedCoordsRef.current;
+      if (coords) {
+        mapRef.current?.focusPointWithPadding(coords.lon, coords.lat, pad);
+      } else {
+        mapRef.current?.setMapPadding(pad);
+      }
     },
     [EXPANDED_SHEET_PAD, inspectorDragY]
   );
@@ -541,7 +565,8 @@ export function MapScreen({
         onMoveShouldSetPanResponder: (_evt, gesture) =>
           Math.abs(gesture.dy) > 8 && Math.abs(gesture.dy) > Math.abs(gesture.dx),
         onPanResponderMove: (_evt, gesture) => {
-          const clamped = Math.max(-70, Math.min(180, gesture.dy));
+          const minDy = canExpandInspectorRef.current ? -70 : 0;
+          const clamped = Math.max(minDy, Math.min(180, gesture.dy));
           inspectorDragY.setValue(clamped * 0.6);
         },
         onPanResponderRelease: (_evt, gesture) => {
@@ -552,7 +577,9 @@ export function MapScreen({
             useNativeDriver: true,
           }).start();
           if (gesture.dy < -24 || gesture.vy < -0.55) {
-            toggleInspectorExpanded(true);
+            if (canExpandInspectorRef.current) {
+              toggleInspectorExpanded(true);
+            }
           } else if (gesture.dy > 24 || gesture.vy > 0.55) {
             if (inspectorExpandedRef.current) {
               toggleInspectorExpanded(false);
@@ -664,20 +691,29 @@ export function MapScreen({
   );
 
   const handleInspect = useCallback(
-    async (lon: number, lat: number, skipAutoFly = false) => {
+    async (
+      lon: number,
+      lat: number,
+      skipAutoFly = false,
+      silent = false,
+      targetZoom?: number
+    ) => {
       const reqId = ++inspectSeqRef.current;
-      setSelectedCoords({ lon, lat });
-      setInspecting(true);
-      if (!skipAutoFly) {
-        setInspectorExpanded(false);
+      if (!silent) {
+        setSelectedCoords({ lon, lat });
+        setInspecting(true);
+        if (!skipAutoFly) {
+          setInspectorExpanded(false);
+        }
+        mapRef.current?.setSelectedMarker(lon, lat, true);
+        // Shift camera downward (via MapLibre bottom padding) so the tapped pin stays visible above the sheet
+        mapRef.current?.focusPointWithPadding(
+          lon,
+          lat,
+          skipAutoFly && inspectorExpandedRef.current ? EXPANDED_SHEET_PAD : COMPACT_SHEET_PAD,
+          targetZoom
+        );
       }
-      mapRef.current?.setSelectedMarker(lon, lat, true);
-      // Shift camera downward (via MapLibre bottom padding) so the tapped pin stays visible above the sheet
-      mapRef.current?.focusPointWithPadding(
-        lon,
-        lat,
-        skipAutoFly && inspectorExpandedRef.current ? EXPANDED_SHEET_PAD : COMPACT_SHEET_PAD
-      );
       try {
         let d: InspectResponse;
         if (layer === "sun_instant" && hourSolar !== 13) {
@@ -709,7 +745,14 @@ export function MapScreen({
         if (reqId !== inspectSeqRef.current) return;
 
         setInspectData(d);
-        mapRef.current?.setSelectedMarker(lon, lat, d.in_bounds);
+        if (!d.in_bounds) {
+          setInspectorExpanded(false);
+          mapRef.current?.setSelectedMarker(lon, lat, false);
+        }
+
+        if (!d.in_bounds && !silent) {
+          showToast("Este punto está fuera de las zonas activas.");
+        }
 
         if (d.in_bounds && d.zone_id) {
           const insideActiveFav = Boolean(
@@ -737,7 +780,7 @@ export function MapScreen({
         if (reqId !== inspectSeqRef.current) return;
         showToast(err?.message || "Sin conexión con el servidor local.");
       } finally {
-        if (reqId === inspectSeqRef.current) {
+        if (!silent && reqId === inspectSeqRef.current) {
           setInspecting(false);
         }
       }
@@ -757,28 +800,32 @@ export function MapScreen({
     ]
   );
 
-  // Re-inspect active point cleanly when filters change while inspector is open
+  // Re-inspect active point SILENTLY in place when filters or 10-day scrub date change while inspector is open
   const prevFilterSigRef = useRef<string>("");
   useEffect(() => {
     const sig = `${species}|${effectiveDate}|${scenario}|${live}|${layer === "sun_instant" ? hourSolar : 13}`;
     if (prevFilterSigRef.current && prevFilterSigRef.current !== sig && selectedCoords && inspectData) {
-      handleInspect(selectedCoords.lon, selectedCoords.lat, true);
+      handleInspect(selectedCoords.lon, selectedCoords.lat, true, true);
     }
     prevFilterSigRef.current = sig;
   }, [species, effectiveDate, scenario, live, layer, hourSolar, selectedCoords, inspectData, handleInspect]);
 
-  // Sync +10d forecast & Top 5 improving sectors ONLY inside live 10-day window
+  // Sync +10d forecast & Top 5 improving sectors ONLY inside live 10-day window AND non-Free plans
   useEffect(() => {
-    if (!tenDayWindowActive) {
+    if (!tenDayWindowActive || isFreePlan) {
       forecastSeqRef.current += 1;
       improvingSeqRef.current += 1;
       setImprovingSectors([]);
       setForecastData(null);
-      setForecastSheetOpen(false);
+      if (!tenDayWindowActive && !isFreePlan) {
+        setForecastSheetOpen(false);
+      }
       return;
     }
 
     const impSeq = ++improvingSeqRef.current;
+    // Immediately clear stale blue dots from the previous comarca while the new zone loads
+    setImprovingSectors([]);
     const anchorDate = getTodayIso();
     api
       .getImprovingSectors({
@@ -798,15 +845,17 @@ export function MapScreen({
         if (impSeq !== improvingSeqRef.current) return;
         setImprovingSectors([]);
       });
-  }, [api, tenDayWindowActive, activeZoneId, species, scenario]);
+  }, [api, tenDayWindowActive, isFreePlan, activeZoneId, species, scenario]);
+
+  const selectedInBounds = Boolean(inspectData?.in_bounds);
+  const selectedLonKey = selectedInBounds && selectedCoords ? selectedCoords.lon : null;
+  const selectedLatKey = selectedInBounds && selectedCoords ? selectedCoords.lat : null;
 
   useEffect(() => {
-    if (!tenDayWindowActive) return;
+    if (!tenDayWindowActive || isFreePlan) return;
     const fcSeq = ++forecastSeqRef.current;
     setForecastLoading(true);
     const anchorDate = getTodayIso();
-    const useCoords =
-      inspectData && inspectData.in_bounds && selectedCoords ? selectedCoords : null;
 
     api
       .getForecast({
@@ -815,8 +864,8 @@ export function MapScreen({
         date: anchorDate,
         scenario,
         live: true,
-        lon: useCoords?.lon ?? null,
-        lat: useCoords?.lat ?? null,
+        lon: selectedLonKey,
+        lat: selectedLatKey,
         days: 10,
       })
       .then((res) => {
@@ -830,21 +879,32 @@ export function MapScreen({
       .finally(() => {
         if (fcSeq === forecastSeqRef.current) setForecastLoading(false);
       });
-  }, [api, tenDayWindowActive, activeZoneId, species, scenario, selectedCoords, inspectData]);
+  }, [api, tenDayWindowActive, isFreePlan, activeZoneId, species, scenario, selectedLonKey, selectedLatKey]);
 
-  // Handle external navigation requests (from Mis zonas / Setales / Calendario / Recolector+)
+  const handleInspectRef = useRef(handleInspect);
+  handleInspectRef.current = handleInspect;
+
+  // Handle external navigation requests (from Mis zonas / Setales / Calendario / Recolector+ / Shared link)
+  // Always flies directly to the pin (even if outside active zones) with fresh handleInspect ref.
   useEffect(() => {
     if (!focusRequest) return;
     if (focusRequest.zoneId) {
       onChangeZoneId(focusRequest.zoneId);
     }
-    mapRef.current?.flyTo({
-      center: [focusRequest.lon, focusRequest.lat],
-      zoom: focusRequest.zoom || 13.4,
-    });
-    if (focusRequest.inspect) {
-      handleInspect(focusRequest.lon, focusRequest.lat, true);
-    }
+    const targetZoom = focusRequest.zoom || 13.6;
+    const timer = setTimeout(() => {
+      mapRef.current?.refreshFindings();
+      if (focusRequest.inspect) {
+        mapRef.current?.setSelectedMarker(focusRequest.lon, focusRequest.lat, true);
+        handleInspectRef.current(focusRequest.lon, focusRequest.lat, true, false, targetZoom);
+      } else {
+        mapRef.current?.flyTo({
+          center: [focusRequest.lon, focusRequest.lat],
+          zoom: targetZoom,
+        });
+      }
+    }, 80);
+    return () => clearTimeout(timer);
   }, [focusRequest]);
 
   // External trigger from Mis zonas "+ Nueva zona en mapa"
@@ -1127,6 +1187,45 @@ export function MapScreen({
     }
   };
 
+  const handleSharePoint = async () => {
+    const lon = inspectData?.lon ?? selectedCoords?.lon;
+    const lat = inspectData?.lat ?? selectedCoords?.lat;
+    if (lon === undefined || lat === undefined) return;
+    Haptics.selectionAsync().catch(() => {});
+
+    const qs = new URLSearchParams({
+      lat: lat.toFixed(5),
+      lon: lon.toFixed(5),
+      species,
+      date: effectiveDate,
+    });
+    const shareZoneId = inspectData?.zone_id || activeZoneId;
+    if (shareZoneId) qs.set("zone", shareZoneId);
+
+    const deepLink = `boletaria://studio?${qs.toString()}`;
+    const spLabel =
+      SPECIES_OPTIONS.find((s) => s.id === species)?.name || `Boletus ${species}`;
+    const placeTitle = inspectData?.zone_name
+      ? `Punto en ${inspectData.zone_name}`
+      : "Ubicación en Boletaria Studio";
+    const legalProhibited = Boolean(inspectData?.legal && inspectData.legal.zone_id === 0);
+    const summaryLine = legalProhibited
+      ? `${spLabel} · Zona prohibida (${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E)`
+      : inspectData?.in_bounds && inspectData.scores?.final_suitability_pct != null
+      ? `${spLabel} · ${inspectData.scores.final_suitability_pct}% (${effectiveDate})`
+      : `${spLabel} · ${lat.toFixed(4)}° N, ${lon.toFixed(4)}° E`;
+
+    const message = `${placeTitle}\n${summaryLine}\nAbrir en Boletaria (necesitas la app instalada):\n${deepLink}`;
+    try {
+      await Share.share({
+        title: "Compartir punto en Boletaria",
+        message,
+      });
+    } catch {
+      showToast("No se pudo abrir el menú para compartir.");
+    }
+  };
+
   const handleTapImprovingSector = (sec: ImprovingSector) => {
     setForecastSheetOpen(false);
     if (sec.zone_id && !activeCustomZone && sec.zone_id !== activeZoneId) {
@@ -1393,11 +1492,19 @@ export function MapScreen({
       PanResponder.create({
         onStartShouldSetPanResponder: () => true,
         onMoveShouldSetPanResponder: () => true,
+        onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (evt) => {
+          setScrubbing(true);
           updateScrubFromX(evt.nativeEvent.locationX);
         },
         onPanResponderMove: (evt) => {
           updateScrubFromX(evt.nativeEvent.locationX);
+        },
+        onPanResponderRelease: () => {
+          setScrubbing(false);
+        },
+        onPanResponderTerminate: () => {
+          setScrubbing(false);
         },
       }),
     [updateScrubFromX]
@@ -1437,9 +1544,7 @@ export function MapScreen({
     [forecastDragY]
   );
 
-  const inspectorMaxHeight = inspectorExpanded
-    ? Math.min(500, Math.round(Dimensions.get("window").height * 0.62))
-    : 224;
+  const inspectorMaxHeight = inspectorExpanded ? EXPANDED_SHEET_MAX_H : 224;
   const diffToday = daysFromToday(effectiveDate);
   const dateSubtitle =
     diffToday === 0
@@ -1488,6 +1593,255 @@ export function MapScreen({
     </View>
   ) : null;
 
+  const renderScrubBar = (compact = false) => {
+    const curDay = scrubDays[activeScrubIdx] || scrubDays[0];
+    const ratio = scrubDays.length > 1 ? activeScrubIdx / (scrubDays.length - 1) : 0;
+    const thumbLeft = Math.max(0, Math.min(sliderWidth - 22, ratio * (sliderWidth - 22)));
+    return (
+      <View style={[styles.scrubWrap, compact && { marginTop: 4, marginBottom: 4 }]}>
+        <View style={styles.scrubHeaderRow}>
+          <Text style={styles.scrubDayLabel}>
+            {curDay.offset === 0 ? "Hoy" : `+${curDay.offset} días`} ·{" "}
+            {formatShortEsDate(curDay.date)}
+          </Text>
+          {curDay.pct !== null && !forecastData?.point_prohibited ? (
+            <View style={styles.scrubPctPill}>
+              <Text style={styles.scrubPctText}>{curDay.pct}%</Text>
+            </View>
+          ) : null}
+        </View>
+
+        <View
+          style={styles.scrubTrackTouch}
+          onLayout={(e) => setSliderWidth(Math.max(120, e.nativeEvent.layout.width))}
+          {...scrubPanResponder.panHandlers}
+        >
+          <View style={styles.scrubTrackBg}>
+            <View style={[styles.scrubTrackFill, { width: `${Math.round(ratio * 100)}%` }]} />
+          </View>
+          <View style={styles.scrubTicksRow} pointerEvents="none">
+            {scrubDays.map((d) => (
+              <View
+                key={d.date}
+                style={[
+                  styles.scrubTickDot,
+                  d.idx <= activeScrubIdx && styles.scrubTickDotActive,
+                ]}
+              />
+            ))}
+          </View>
+          <View style={[styles.scrubThumb, { left: thumbLeft }]} pointerEvents="none" />
+        </View>
+
+        <View style={styles.scrubAxisRow}>
+          <Text style={styles.fcAxisLabel}>Hoy</Text>
+          <Text style={styles.fcAxisLabel}>+5d</Text>
+          <Text style={styles.fcAxisLabel}>+10d</Text>
+        </View>
+      </View>
+    );
+  };
+
+  const pointForecastCard =
+    !isProhibited && (tenDayWindowActive || isFreePlan) ? (
+      <View style={styles.fcCard}>
+        <View style={styles.rowBetween}>
+          <Text style={styles.fcSectionTitle}>Proyección +10 días en este punto</Text>
+          {!isFreePlan && forecastSummary && !forecastData?.point_prohibited ? (
+            <Text style={styles.fcTrendText}>{forecastSummary.trendLabel}</Text>
+          ) : (
+            <View style={[styles.darkPlanPill, isFreePlan && styles.darkPlanPillFree]}>
+              <Text
+                style={[styles.darkPlanPillText, isFreePlan && styles.darkPlanPillTextFree]}
+              >
+                {planTier.shortLabel}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        {isFreePlan ? (
+          <TouchableOpacity
+            style={[styles.proUnlockBanner, { marginBottom: 0 }]}
+            onPress={() => {
+              Haptics.selectionAsync().catch(() => {});
+              onOpenPlans?.();
+            }}
+            activeOpacity={0.85}
+          >
+            <Ionicons name="lock-closed-outline" size={16} color={THEME.amber} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.proUnlockTitle}>
+                Desbloquea la proyección +10 días con Pro
+              </Text>
+              <Text style={styles.proUnlockSub}>
+                Explora día a día la gráfica de evolución y lluvia en este punto exacto.
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={16} color={THEME.amber} />
+          </TouchableOpacity>
+        ) : forecastLoading ? (
+          <View style={styles.fcEmptyBox}>
+            <ActivityIndicator color={THEME.accentBright} />
+            <Text style={styles.fcEmptyText}>Calculando proyección +10 días...</Text>
+          </View>
+        ) : forecastSummary ? (
+          <>
+            {renderScrubBar(true)}
+
+            <View style={styles.fcPeakRow}>
+              <Text style={styles.fcPeakText}>
+                Mejor día: +{forecastSummary.peakDay.day_offset}d (
+                {formatShortEsDate(forecastSummary.peakDay.date)}) ·{" "}
+                {Math.round(forecastSummary.peakVal)}%
+              </Text>
+              <TouchableOpacity
+                style={styles.fcJumpDayBtn}
+                onPress={() => applyDateChange(forecastSummary.peakDay.date)}
+              >
+                <Text style={styles.fcJumpDayText}>Ir a ese día</Text>
+              </TouchableOpacity>
+            </View>
+
+            {(() => {
+              const days = forecastSummary.days;
+              const W = 310;
+              const H = 104;
+              const padL = 24;
+              const padR = 10;
+              const padT = 10;
+              const padB = 18;
+              const innerW = W - padL - padR;
+              const innerH = H - padT - padB;
+              const maxRain = Math.max(15, ...days.map((d) => Number(d.precip_mm || 0)));
+
+              const pts = days.map((d, idx) => {
+                const x = padL + (idx / Math.max(days.length - 1, 1)) * innerW;
+                const v = forecastSummary.valOf(d);
+                const y = padT + innerH * (1 - Math.max(0, Math.min(100, v)) / 100);
+                return { x, y, d, v };
+              });
+
+              const polyPoints = pts.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
+              const zonePoly = forecastSummary.hasPoint
+                ? days
+                    .map((d, idx) => {
+                      const x = padL + (idx / Math.max(days.length - 1, 1)) * innerW;
+                      const y =
+                        padT +
+                        innerH * (1 - Math.max(0, Math.min(100, d.mean_suitability_pct)) / 100);
+                      return `${x.toFixed(1)},${y.toFixed(1)}`;
+                    })
+                    .join(" ")
+                : null;
+              const activePt = pts[forecastSummary.activeIdx] || pts[0];
+
+              return (
+                <View style={styles.fcChartWrap}>
+                  <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
+                    {[0, 50, 100].map((val) => {
+                      const y = padT + innerH * (1 - val / 100);
+                      return (
+                        <Line
+                          key={val}
+                          x1={padL}
+                          y1={y}
+                          x2={W - padR}
+                          y2={y}
+                          stroke="rgba(148, 163, 184, 0.18)"
+                          strokeWidth={1}
+                        />
+                      );
+                    })}
+
+                    {pts.map((p, idx) => {
+                      const rain = Number(p.d.precip_mm || 0);
+                      const bh = (rain / maxRain) * (innerH * 0.65);
+                      return (
+                        <Rect
+                          key={`pt-rain-${idx}`}
+                          x={p.x - 5}
+                          y={padT + innerH - bh}
+                          width={10}
+                          height={bh}
+                          rx={2}
+                          fill="rgba(56, 189, 248, 0.42)"
+                        />
+                      );
+                    })}
+
+                    {activePt ? (
+                      <Line
+                        x1={activePt.x}
+                        y1={padT}
+                        x2={activePt.x}
+                        y2={padT + innerH}
+                        stroke="#FBBF24"
+                        strokeWidth={1.2}
+                        strokeDasharray="3,2"
+                      />
+                    ) : null}
+
+                    {zonePoly ? (
+                      <Polyline
+                        fill="none"
+                        stroke="#94A3B8"
+                        strokeWidth={1.3}
+                        strokeDasharray="3,2"
+                        points={zonePoly}
+                      />
+                    ) : null}
+
+                    <Polyline
+                      fill="none"
+                      stroke="#10B981"
+                      strokeWidth={2.2}
+                      points={polyPoints}
+                    />
+
+                    {pts.map((p, idx) => {
+                      const isAct = idx === forecastSummary.activeIdx;
+                      return (
+                        <Circle
+                          key={`pt-dot-${idx}`}
+                          cx={p.x}
+                          cy={p.y}
+                          r={isAct ? 4.8 : 3.0}
+                          fill={isAct ? "#FBBF24" : "#10B981"}
+                          stroke={isAct ? "#0F172A" : "none"}
+                          strokeWidth={isAct ? 1.4 : 0}
+                        />
+                      );
+                    })}
+                  </Svg>
+                  <View style={styles.fcAxisRow}>
+                    <Text style={styles.fcAxisLabel}>Hoy</Text>
+                    <Text style={styles.fcAxisLabel}>+5d</Text>
+                    <Text style={styles.fcAxisLabel}>+10d</Text>
+                  </View>
+                  <View style={styles.fcLegendRow}>
+                    <View style={styles.fcLegItem}>
+                      <View style={[styles.fcLegLine, { backgroundColor: "#10B981" }]} />
+                      <Text style={styles.fcLegText}>Idoneidad (%)</Text>
+                    </View>
+                    <View style={styles.fcLegItem}>
+                      <View
+                        style={[
+                          styles.fcLegBar,
+                          { backgroundColor: "rgba(56, 189, 248, 0.55)" },
+                        ]}
+                      />
+                      <Text style={styles.fcLegText}>Lluvia (mm)</Text>
+                    </View>
+                  </View>
+                </View>
+              );
+            })()}
+          </>
+        ) : null}
+      </View>
+    ) : null;
+
   const currentLegend = LAYER_LEGENDS[layer];
   const inspectorOpen = Boolean(inspecting || inspectData);
 
@@ -1504,7 +1858,7 @@ export function MapScreen({
         basemap={basemap}
         hourSolar={hourSolar}
         showCotos={showCotos}
-        improvingSectors={tenDayWindowActive ? improvingSectors : []}
+        improvingSectors={tenDayWindowActive && !isFreePlan ? improvingSectors : []}
         is3D={is3D}
         activeCustomZone={activeCustomZone}
         previewCircle={previewCircle}
@@ -1518,6 +1872,7 @@ export function MapScreen({
         onPickCenter={handlePickCenter}
         onDrawnCircleFitted={handleDrawnCircleFitted}
         onBearingChange={setMapBearing}
+        onPitchModeChange={setIs3D}
       />
 
       {/* Finger-drawing transparent touch canvas (only active while sketching a new zone) */}
@@ -1626,12 +1981,12 @@ export function MapScreen({
         </View>
       ) : null}
 
-      {/* Toast (moves cleanly below drawBanner when drawing so they never overlap) */}
+      {/* Toast (sits well below drawBanner when drawing so they never overlap even on narrow screens) */}
       {toastMsg ? (
         <View
           style={[
             styles.toast,
-            creatorOpen && drawStep === "drawing" && { top: 138 },
+            creatorOpen && drawStep === "drawing" && { top: 166 },
           ]}
         >
           <Text style={styles.toastText}>{toastMsg}</Text>
@@ -1867,7 +2222,7 @@ export function MapScreen({
           activeOpacity={0.85}
         >
           <Ionicons name="trending-up-outline" size={15} color="#7DD3FC" />
-          <Text style={styles.bottomTenDayText}>Proyección +10d</Text>
+          <Text style={styles.bottomTenDayText}>Proyección</Text>
           {improvingSectors.length > 0 ? <View style={styles.tenDayDot} /> : null}
         </TouchableOpacity>
       ) : null}
@@ -1943,7 +2298,11 @@ export function MapScreen({
                   style={[styles.modePopBtn, is3D && styles.modePopBtnActive]}
                   onPress={() => {
                     animateFluid();
-                    setIs3D(true);
+                    if (is3D) {
+                      mapRef.current?.set3D(true);
+                    } else {
+                      setIs3D(true);
+                    }
                     setViewModeMenuOpen(false);
                   }}
                 >
@@ -1953,7 +2312,11 @@ export function MapScreen({
                   style={[styles.modePopBtn, !is3D && styles.modePopBtnActive]}
                   onPress={() => {
                     animateFluid();
-                    setIs3D(false);
+                    if (!is3D) {
+                      mapRef.current?.set3D(false);
+                    } else {
+                      setIs3D(false);
+                    }
                     setViewModeMenuOpen(false);
                   }}
                 >
@@ -2009,8 +2372,11 @@ export function MapScreen({
           <View {...sheetPanResponder.panHandlers}>
             <TouchableOpacity
               style={styles.handleTouchArea}
-              onPress={() => toggleInspectorExpanded()}
-              activeOpacity={0.75}
+              onPress={() => {
+                if (canExpandInspector) toggleInspectorExpanded();
+              }}
+              activeOpacity={canExpandInspector ? 0.75 : 1}
+              disabled={!canExpandInspector}
             >
               <View style={styles.sheetHandle} />
             </TouchableOpacity>
@@ -2018,8 +2384,11 @@ export function MapScreen({
             <View style={styles.rowBetween}>
               <TouchableOpacity
                 style={{ flex: 1 }}
-                onPress={() => toggleInspectorExpanded()}
-                activeOpacity={0.8}
+                onPress={() => {
+                  if (canExpandInspector) toggleInspectorExpanded();
+                }}
+                activeOpacity={canExpandInspector ? 0.8 : 1}
+                disabled={!canExpandInspector}
               >
                 <Text style={styles.inspectorTitle} numberOfLines={1}>
                   {inspectData?.zone_name || "Inspector Microclimático"}
@@ -2034,16 +2403,26 @@ export function MapScreen({
 
               <View style={styles.inspectorHeadActions}>
                 <TouchableOpacity
-                  style={styles.expandIconBtn}
-                  onPress={() => toggleInspectorExpanded()}
+                  style={styles.shareIconBtn}
+                  onPress={handleSharePoint}
                   hitSlop={8}
+                  accessibilityLabel="Compartir punto"
                 >
-                  <Ionicons
-                    name={inspectorExpanded ? "chevron-down" : "chevron-up"}
-                    size={17}
-                    color={THEME.accentBright}
-                  />
+                  <Ionicons name="share-outline" size={16} color={THEME.text} />
                 </TouchableOpacity>
+                {canExpandInspector ? (
+                  <TouchableOpacity
+                    style={styles.expandIconBtn}
+                    onPress={() => toggleInspectorExpanded()}
+                    hitSlop={8}
+                  >
+                    <Ionicons
+                      name={inspectorExpanded ? "chevron-down" : "chevron-up"}
+                      size={17}
+                      color={THEME.accentBright}
+                    />
+                  </TouchableOpacity>
+                ) : null}
                 <TouchableOpacity
                   style={styles.closeIconBtn}
                   onPress={closeInspector}
@@ -2183,6 +2562,7 @@ export function MapScreen({
               style={styles.inspectorScroll}
               contentContainerStyle={styles.inspectorScrollContent}
               showsVerticalScrollIndicator={false}
+              scrollEnabled={!scrubbing}
             >
               {layer === "suitability" ? (
                 <>
@@ -2246,9 +2626,10 @@ export function MapScreen({
                     </View>
                   </View>
 
-                  {/* Guardar setal button BELOW the color bar, followed immediately by Coto regulado CTA */}
+                  {/* Guardar setal button BELOW the color bar, followed immediately by Coto regulado CTA and Point +10d Chart */}
                   {saveSetalButton}
                   {regulatedCotoCard}
+                  {pointForecastCard}
 
                   {/* Hábitat estático / Fructificación dinámica */}
                   <View style={styles.twoColRow}>
@@ -2439,6 +2820,7 @@ export function MapScreen({
 
                   {saveSetalButton}
                   {regulatedCotoCard}
+                  {pointForecastCard}
                 </>
               )}
             </ScrollView>
@@ -2912,9 +3294,10 @@ export function MapScreen({
                   onPress={() => {
                     Haptics.selectionAsync().catch(() => {});
                     if (isFreePlan) {
+                      const isTodayPick = targetIso === getTodayIso();
                       setLocalDate(targetIso);
                       onChangeDate?.(targetIso);
-                      onChangeScenario("climatology", false);
+                      onChangeScenario("climatology", isTodayPick);
                     } else {
                       applyDateChange(targetIso);
                     }
@@ -2995,9 +3378,10 @@ export function MapScreen({
                       onPress={() => {
                         Haptics.selectionAsync().catch(() => {});
                         if (isFreePlan) {
+                          const isTodayPick = cell.iso === getTodayIso();
                           setLocalDate(cell.iso);
                           onChangeDate?.(cell.iso);
-                          onChangeScenario("climatology", false);
+                          onChangeScenario("climatology", isTodayPick);
                         } else {
                           applyDateChange(cell.iso);
                         }
@@ -3031,9 +3415,12 @@ export function MapScreen({
             >
               <Ionicons name="time-outline" size={16} color={THEME.amber} />
               <View style={{ flex: 1 }}>
-                <Text style={styles.proUnlockTitle}>Plan Gratis: serie climatológica histórica</Text>
+                <Text style={styles.proUnlockTitle}>
+                  Plan Gratis: hoy en tiempo real, resto histórica
+                </Text>
                 <Text style={styles.proUnlockSub}>
-                  Activa Pro para previsión meteorológica real a +10 días en Studio.
+                  Hoy usa meteorología actual; el resto de días usan serie histórica. Activa Pro
+                  para previsión real a +10 días.
                 </Text>
               </View>
               <Ionicons name="chevron-forward" size={16} color={THEME.amber} />
@@ -3159,8 +3546,8 @@ export function MapScreen({
                     Proyección +10 días exclusiva de Pro
                   </Text>
                   <Text style={styles.proUnlockSub}>
-                    Desbloquea el deslizador diario en directo, la gráfica +10 días y el Top 5 de
-                    sectores que más mejoran con Pro Recolector.
+                    Desbloquea el deslizador diario en directo, la gráfica +10 días y las 5 zonas
+                    que más mejoran con Pro Recolector.
                   </Text>
                 </View>
               </View>
@@ -3181,66 +3568,7 @@ export function MapScreen({
           ) : (
             <>
               {/* Interactive 10-day Scrub Slider Bar (Pro / Pro+ / Profesional) */}
-              {(() => {
-                const curDay = scrubDays[activeScrubIdx] || scrubDays[0];
-                const ratio =
-                  scrubDays.length > 1 ? activeScrubIdx / (scrubDays.length - 1) : 0;
-                const thumbLeft = Math.max(
-                  0,
-                  Math.min(sliderWidth - 22, ratio * (sliderWidth - 22))
-                );
-                return (
-                  <View style={styles.scrubWrap}>
-                    <View style={styles.scrubHeaderRow}>
-                      <Text style={styles.scrubDayLabel}>
-                        {curDay.offset === 0 ? "Hoy" : `+${curDay.offset} días`} ·{" "}
-                        {formatShortEsDate(curDay.date)}
-                      </Text>
-                      {curDay.pct !== null && !forecastData?.point_prohibited ? (
-                        <View style={styles.scrubPctPill}>
-                          <Text style={styles.scrubPctText}>{curDay.pct}%</Text>
-                        </View>
-                      ) : null}
-                    </View>
-
-                    <View
-                      style={styles.scrubTrackTouch}
-                      onLayout={(e) => setSliderWidth(Math.max(120, e.nativeEvent.layout.width))}
-                      {...scrubPanResponder.panHandlers}
-                    >
-                      <View style={styles.scrubTrackBg}>
-                        <View
-                          style={[
-                            styles.scrubTrackFill,
-                            { width: `${Math.round(ratio * 100)}%` },
-                          ]}
-                        />
-                      </View>
-                      <View style={styles.scrubTicksRow} pointerEvents="none">
-                        {scrubDays.map((d) => (
-                          <View
-                            key={d.date}
-                            style={[
-                              styles.scrubTickDot,
-                              d.idx <= activeScrubIdx && styles.scrubTickDotActive,
-                            ]}
-                          />
-                        ))}
-                      </View>
-                      <View
-                        style={[styles.scrubThumb, { left: thumbLeft }]}
-                        pointerEvents="none"
-                      />
-                    </View>
-
-                    <View style={styles.scrubAxisRow}>
-                      <Text style={styles.fcAxisLabel}>Hoy</Text>
-                      <Text style={styles.fcAxisLabel}>+5d</Text>
-                      <Text style={styles.fcAxisLabel}>+10d</Text>
-                    </View>
-                  </View>
-                );
-              })()}
+              {renderScrubBar()}
 
               {!forecastExpanded ? (
                 <TouchableOpacity
@@ -3252,7 +3580,7 @@ export function MapScreen({
                   }}
                   activeOpacity={0.8}
                 >
-                  <Text style={styles.expandFooterText}>Ver gráfica y Top 5 sectores</Text>
+                  <Text style={styles.expandFooterText}>Ver 5 zonas que más mejoran</Text>
                   <Ionicons name="chevron-up" size={14} color={THEME.accentBright} />
                 </TouchableOpacity>
               ) : (
@@ -3261,207 +3589,13 @@ export function MapScreen({
               contentContainerStyle={{ gap: 12, paddingBottom: 8 }}
               showsVerticalScrollIndicator={false}
             >
-              {/* 10-day Forecast Chart Box */}
-              <View style={styles.fcCard}>
-                <View style={styles.rowBetween}>
-                  <Text style={styles.fcSectionTitle}>
-                    {forecastSummary?.hasPoint
-                      ? "Evolución en el punto marcado"
-                      : "Evolución media de la comarca"}
-                  </Text>
-                  {forecastSummary && !forecastData?.point_prohibited ? (
-                    <Text style={styles.fcTrendText}>{forecastSummary.trendLabel}</Text>
-                  ) : null}
-                </View>
-
-                {forecastLoading ? (
-                  <View style={styles.fcEmptyBox}>
-                    <ActivityIndicator color={THEME.accentBright} />
-                    <Text style={styles.fcEmptyText}>Calculando proyección +10 días...</Text>
-                  </View>
-                ) : forecastData?.point_prohibited ? (
-                  <View style={styles.fcEmptyBox}>
-                    <Ionicons name="ban-outline" size={18} color={THEME.danger} />
-                    <Text style={[styles.fcEmptyText, { color: THEME.danger }]}>
-                      Zona prohibida · Sin datos de predicción
-                    </Text>
-                  </View>
-                ) : forecastSummary ? (
-                  <>
-                    <View style={styles.fcPeakRow}>
-                      <Text style={styles.fcPeakText}>
-                        Mejor día: +{forecastSummary.peakDay.day_offset}d (
-                        {formatShortEsDate(forecastSummary.peakDay.date)}) ·{" "}
-                        {Math.round(forecastSummary.peakVal)}%
-                      </Text>
-                      <TouchableOpacity
-                        style={styles.fcJumpDayBtn}
-                        onPress={() => applyDateChange(forecastSummary.peakDay.date)}
-                      >
-                        <Text style={styles.fcJumpDayText}>Ir a ese día</Text>
-                      </TouchableOpacity>
-                    </View>
-
-                    {/* SVG 10-day sparkline + precip bars */}
-                    {(() => {
-                      const days = forecastSummary.days;
-                      const W = 310;
-                      const H = 104;
-                      const padL = 24;
-                      const padR = 10;
-                      const padT = 10;
-                      const padB = 18;
-                      const innerW = W - padL - padR;
-                      const innerH = H - padT - padB;
-                      const maxRain = Math.max(
-                        15,
-                        ...days.map((d) => Number(d.precip_mm || 0))
-                      );
-
-                      const pts = days.map((d, idx) => {
-                        const x = padL + (idx / Math.max(days.length - 1, 1)) * innerW;
-                        const v = forecastSummary.valOf(d);
-                        const y = padT + innerH * (1 - Math.max(0, Math.min(100, v)) / 100);
-                        return { x, y, d, v };
-                      });
-
-                      const polyPoints = pts
-                        .map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`)
-                        .join(" ");
-
-                      const zonePoly = forecastSummary.hasPoint
-                        ? days
-                            .map((d, idx) => {
-                              const x = padL + (idx / Math.max(days.length - 1, 1)) * innerW;
-                              const y =
-                                padT +
-                                innerH *
-                                  (1 - Math.max(0, Math.min(100, d.mean_suitability_pct)) / 100);
-                              return `${x.toFixed(1)},${y.toFixed(1)}`;
-                            })
-                            .join(" ")
-                        : null;
-
-                      const activePt = pts[forecastSummary.activeIdx] || pts[0];
-
-                      return (
-                        <View style={styles.fcChartWrap}>
-                          <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
-                            {[0, 50, 100].map((val) => {
-                              const y = padT + innerH * (1 - val / 100);
-                              return (
-                                <Line
-                                  key={val}
-                                  x1={padL}
-                                  y1={y}
-                                  x2={W - padR}
-                                  y2={y}
-                                  stroke="rgba(148, 163, 184, 0.18)"
-                                  strokeWidth={1}
-                                />
-                              );
-                            })}
-
-                            {pts.map((p, idx) => {
-                              const rain = Number(p.d.precip_mm || 0);
-                              const bh = (rain / maxRain) * (innerH * 0.65);
-                              return (
-                                <Rect
-                                  key={`rain-${idx}`}
-                                  x={p.x - 5}
-                                  y={padT + innerH - bh}
-                                  width={10}
-                                  height={bh}
-                                  rx={2}
-                                  fill="rgba(56, 189, 248, 0.42)"
-                                />
-                              );
-                            })}
-
-                            {activePt ? (
-                              <Line
-                                x1={activePt.x}
-                                y1={padT}
-                                x2={activePt.x}
-                                y2={padT + innerH}
-                                stroke="#FBBF24"
-                                strokeWidth={1.2}
-                                strokeDasharray="3,2"
-                              />
-                            ) : null}
-
-                            {zonePoly ? (
-                              <Polyline
-                                fill="none"
-                                stroke="#94A3B8"
-                                strokeWidth={1.3}
-                                strokeDasharray="3,2"
-                                points={zonePoly}
-                              />
-                            ) : null}
-
-                            <Polyline
-                              fill="none"
-                              stroke="#10B981"
-                              strokeWidth={2.2}
-                              points={polyPoints}
-                            />
-
-                            {pts.map((p, idx) => {
-                              const isAct = idx === forecastSummary.activeIdx;
-                              return (
-                                <Circle
-                                  key={`dot-${idx}`}
-                                  cx={p.x}
-                                  cy={p.y}
-                                  r={isAct ? 4.8 : 3.0}
-                                  fill={isAct ? "#FBBF24" : "#10B981"}
-                                  stroke={isAct ? "#0F172A" : "none"}
-                                  strokeWidth={isAct ? 1.4 : 0}
-                                />
-                              );
-                            })}
-                          </Svg>
-                          <View style={styles.fcAxisRow}>
-                            <Text style={styles.fcAxisLabel}>Hoy</Text>
-                            <Text style={styles.fcAxisLabel}>+5d</Text>
-                            <Text style={styles.fcAxisLabel}>+10d</Text>
-                          </View>
-                          <View style={styles.fcLegendRow}>
-                            <View style={styles.fcLegItem}>
-                              <View style={[styles.fcLegLine, { backgroundColor: "#10B981" }]} />
-                              <Text style={styles.fcLegText}>Idoneidad (%)</Text>
-                            </View>
-                            <View style={styles.fcLegItem}>
-                              <View
-                                style={[
-                                  styles.fcLegBar,
-                                  { backgroundColor: "rgba(56, 189, 248, 0.55)" },
-                                ]}
-                              />
-                              <Text style={styles.fcLegText}>Lluvia (mm)</Text>
-                            </View>
-                          </View>
-                        </View>
-                      );
-                    })()}
-                  </>
-                ) : (
-                  <View style={styles.fcEmptyBox}>
-                    <Text style={styles.fcEmptyText}>
-                      Sin datos de previsión disponibles para esta zona.
-                    </Text>
-                  </View>
-                )}
-              </View>
-
               {/* Top 5 Improving Sectors */}
               <View style={styles.impCard}>
                 <View style={styles.rowBetween}>
                   <Text style={styles.fcSectionTitle}>
                     {improvingMode === "improving"
-                      ? "Top 5 zonas que más mejoran"
-                      : "Top 5 mayor potencial previsto"}
+                      ? "5 zonas que más mejoran"
+                      : "5 zonas de mayor potencial"}
                   </Text>
                   <View style={styles.haloLegendPill}>
                     <View style={styles.haloLegendDot} />
@@ -3756,7 +3890,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 10,
     right: 10,
-    bottom: 16,
+    bottom: 20,
     zIndex: 15,
     backgroundColor: THEME.panelGlass,
     borderWidth: 1,
@@ -3782,6 +3916,16 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
+  },
+  shareIconBtn: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: THEME.borderStrong,
+    alignItems: "center",
+    justifyContent: "center",
   },
   expandIconBtn: {
     width: 30,
@@ -4580,7 +4724,7 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 10,
     right: 10,
-    bottom: 16,
+    bottom: 20,
     zIndex: 16,
     backgroundColor: THEME.panelGlass,
     borderWidth: 1,

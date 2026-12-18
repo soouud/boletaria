@@ -60,6 +60,7 @@ interface Props {
     polygon: Array<[number, number]>;
   }) => void;
   onBearingChange?: (bearing: number) => void;
+  onPitchModeChange?: (is3D: boolean) => void;
   onMapReady?: () => void;
 }
 
@@ -117,10 +118,13 @@ function buildMapHtml(apiBaseUrl: string): string {
         basemap: "pnoa_clean",
         hourSolar: 13,
         showCotos: false,
+        improvingSectors: [],
+        selectedPin: null,
         is3D: true,
         pickMode: false,
         rev: 1,
       };
+      let mapLoaded = false;
       let selectedMarker = null;
       let gpsMarker = null;
       const cotoMarkers = [];
@@ -238,6 +242,10 @@ function buildMapHtml(apiBaseUrl: string): string {
               data: { type: "FeatureCollection", features: [] },
             },
             "user-findings": {
+              type: "geojson",
+              data: { type: "FeatureCollection", features: [] },
+            },
+            "selected-pin": {
               type: "geojson",
               data: { type: "FeatureCollection", features: [] },
             },
@@ -416,6 +424,28 @@ function buildMapHtml(apiBaseUrl: string): string {
               },
             },
             {
+              id: "selected-pin-halo",
+              type: "circle",
+              source: "selected-pin",
+              paint: {
+                "circle-radius": 14,
+                "circle-color": ["case", ["get", "inBounds"], "rgba(16, 185, 129, 0.28)", "rgba(245, 158, 11, 0.28)"],
+                "circle-stroke-width": 2,
+                "circle-stroke-color": ["case", ["get", "inBounds"], "#10b981", "#f59e0b"],
+              },
+            },
+            {
+              id: "selected-pin-core",
+              type: "circle",
+              source: "selected-pin",
+              paint: {
+                "circle-radius": 5.5,
+                "circle-color": ["case", ["get", "inBounds"], "#10b981", "#f59e0b"],
+                "circle-stroke-width": 2,
+                "circle-stroke-color": "#ffffff",
+              },
+            },
+            {
               id: "custom-zones-fill",
               type: "fill",
               source: "custom-zones",
@@ -481,6 +511,7 @@ function buildMapHtml(apiBaseUrl: string): string {
 
       function applyImprovingSectors(sectors) {
         const list = Array.isArray(sectors) ? sectors : [];
+        state.improvingSectors = list;
         const features = list
           .filter((s) => s && Number.isFinite(Number(s.lon)) && Number.isFinite(Number(s.lat)))
           .map((s) => ({
@@ -536,14 +567,25 @@ function buildMapHtml(apiBaseUrl: string): string {
         if (src) src.setTiles([buildLayerTileUrl()]);
       }
 
+      let programmaticPitchUntil = 0;
+      let lastReportedIs3D = true;
+      let terrainRestoreTimer = null;
+
       function set3D(enabled) {
+        if (terrainRestoreTimer) {
+          clearTimeout(terrainRestoreTimer);
+          terrainRestoreTimer = null;
+        }
         state.is3D = Boolean(enabled);
+        lastReportedIs3D = state.is3D;
+        programmaticPitchUntil = Date.now() + 750;
         if (state.is3D) {
-          map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
-          map.easeTo({ pitch: 56, duration: 550 });
+          if (!map.getTerrain()) {
+            map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
+          }
+          map.easeTo({ pitch: 56, duration: 500 });
         } else {
-          map.setTerrain(null);
-          map.easeTo({ pitch: 0, bearing: 0, duration: 550 });
+          map.easeTo({ pitch: 0, bearing: 0, duration: 480 });
         }
       }
 
@@ -557,15 +599,81 @@ function buildMapHtml(apiBaseUrl: string): string {
           .catch(() => {});
       }
 
+      function applySelectedMarker(lon, lat, inBounds) {
+        if (selectedMarker) {
+          selectedMarker.remove();
+          selectedMarker = null;
+        }
+        const src = map.getSource("selected-pin");
+        if (lon === null || lat === null || !Number.isFinite(Number(lon)) || !Number.isFinite(Number(lat))) {
+          state.selectedPin = null;
+          if (src) src.setData({ type: "FeatureCollection", features: [] });
+          return;
+        }
+        const numLon = Number(lon);
+        const numLat = Number(lat);
+        const inside = inBounds !== false;
+        state.selectedPin = { lon: numLon, lat: numLat, inBounds: inside };
+        if (src) {
+          src.setData({
+            type: "FeatureCollection",
+            features: [{
+              type: "Feature",
+              properties: { inBounds: inside },
+              geometry: { type: "Point", coordinates: [numLon, numLat] },
+            }],
+          });
+        }
+        selectedMarker = new maplibregl.Marker({
+          color: inside ? "#10b981" : "#f59e0b",
+          anchor: "bottom",
+        })
+          .setLngLat([numLon, numLat])
+          .addTo(map);
+      }
+
       map.on("load", () => {
+        mapLoaded = true;
         loadStudyZones();
         loadCotos();
         loadFindings();
         applyBasemap(state.basemap);
         applyCotosVisibility(state.showCotos);
+        applyImprovingSectors(state.improvingSectors);
+        if (state.selectedPin) {
+          applySelectedMarker(state.selectedPin.lon, state.selectedPin.lat, state.selectedPin.inBounds);
+        }
         postRN({ type: "bearingChange", bearing: map.getBearing() || 0 });
         postRN({ type: "ready" });
       });
+
+      function resyncSelectedMarker() {
+        if (state.selectedPin && selectedMarker) {
+          selectedMarker.setLngLat([state.selectedPin.lon, state.selectedPin.lat]);
+        }
+      }
+      map.on("moveend", resyncSelectedMarker);
+      map.on("idle", resyncSelectedMarker);
+
+      if (typeof ResizeObserver !== "undefined") {
+        const mapEl = document.getElementById("map");
+        if (mapEl) {
+          let lastW = 0, lastH = 0;
+          const ro = new ResizeObserver(() => {
+            const w = mapEl.clientWidth || 0;
+            const h = mapEl.clientHeight || 0;
+            if (w > 0 && h > 0 && (w !== lastW || h !== lastH)) {
+              lastW = w;
+              lastH = h;
+              map.resize();
+              if (state.selectedPin && selectedMarker) {
+                selectedMarker.setLngLat([state.selectedPin.lon, state.selectedPin.lat]);
+              }
+            }
+          });
+          ro.observe(mapEl);
+        }
+      }
 
       let lastSentBearing = -999;
       map.on("rotate", () => {
@@ -580,6 +688,32 @@ function buildMapHtml(apiBaseUrl: string): string {
         lastSentBearing = b;
         postRN({ type: "bearingChange", bearing: b });
       });
+
+      // Never mutate map.setTerrain() inside an active pitch gesture (freezes MapLibre on mobile WKWebView).
+      function syncPitchModeFromGesture(isEnd) {
+        if (Date.now() < programmaticPitchUntil) return;
+        const p = map.getPitch() || 0;
+        if (lastReportedIs3D && p < 6) {
+          lastReportedIs3D = false;
+          state.is3D = false;
+          postRN({ type: "pitchModeChange", is3D: false });
+        } else if (!lastReportedIs3D && p >= 10) {
+          lastReportedIs3D = true;
+          state.is3D = true;
+          postRN({ type: "pitchModeChange", is3D: true });
+        }
+        if (isEnd && state.is3D && !map.getTerrain()) {
+          if (terrainRestoreTimer) clearTimeout(terrainRestoreTimer);
+          terrainRestoreTimer = setTimeout(() => {
+            terrainRestoreTimer = null;
+            if (state.is3D && !map.getTerrain()) {
+              map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
+            }
+          }, 80);
+        }
+      }
+      map.on("pitch", () => syncPitchModeFromGesture(false));
+      map.on("pitchend", () => syncPitchModeFromGesture(true));
 
       map.on("click", (e) => {
         const lon = e.lngLat.lng;
@@ -610,18 +744,20 @@ function buildMapHtml(apiBaseUrl: string): string {
           state.layer = nextLayer;
           state.hourSolar = nextHour;
           state.pickMode = Boolean(msg.pickMode);
-          if (changed && map.isStyleLoaded()) refreshOverlay();
+          if (changed && mapLoaded) refreshOverlay();
         } else if (msg.type === "setBasemap") {
           state.basemap = msg.basemap || "pnoa_clean";
-          if (map.isStyleLoaded()) applyBasemap(state.basemap);
+          if (mapLoaded) applyBasemap(state.basemap);
         } else if (msg.type === "setShowCotos") {
           state.showCotos = Boolean(msg.showCotos);
-          if (map.isStyleLoaded()) applyCotosVisibility(state.showCotos);
+          if (mapLoaded) applyCotosVisibility(state.showCotos);
         } else if (msg.type === "setImprovingSectors") {
-          if (map.isStyleLoaded()) applyImprovingSectors(msg.sectors);
+          state.improvingSectors = Array.isArray(msg.sectors) ? msg.sectors : [];
+          if (mapLoaded) applyImprovingSectors(state.improvingSectors);
         } else if (msg.type === "set3D") {
-          if (map.isStyleLoaded()) set3D(msg.enabled);
+          if (mapLoaded) set3D(msg.enabled);
         } else if (msg.type === "flyTo") {
+          map.resize();
           map.flyTo({
             center: msg.center,
             zoom: msg.zoom || 12.2,
@@ -630,22 +766,32 @@ function buildMapHtml(apiBaseUrl: string): string {
             duration: 900,
           });
         } else if (msg.type === "focusPointWithPadding") {
-          const padBottom = Math.max(0, Number(msg.bottomPx) || 0);
+          map.stop();
+          const mapH = (map.getContainer() && map.getContainer().clientHeight) || 680;
+          const rawPadBottom = Math.max(0, Number(msg.bottomPx) || 0);
+          const safePadBottom = Math.min(rawPadBottom, Math.round(mapH * 0.56));
+          map.setPadding({ top: 82, bottom: safePadBottom, left: 0, right: 0 });
           const easeOpts = {
             center: [msg.lon, msg.lat],
-            padding: { top: 82, bottom: padBottom, left: 0, right: 0 },
-            duration: 460,
+            duration: 520,
           };
           if (Number.isFinite(Number(msg.zoom))) {
             easeOpts.zoom = Number(msg.zoom);
           }
           map.easeTo(easeOpts);
         } else if (msg.type === "setMapPadding") {
-          const padBottom = Math.max(0, Number(msg.bottomPx) || 0);
-          map.easeTo({
-            padding: { top: padBottom > 0 ? 82 : 0, bottom: padBottom, left: 0, right: 0 },
-            duration: 320,
-          });
+          map.stop();
+          const mapH = (map.getContainer() && map.getContainer().clientHeight) || 680;
+          const rawPadBottom = Math.max(0, Number(msg.bottomPx) || 0);
+          const safePadBottom = Math.min(rawPadBottom, Math.round(mapH * 0.56));
+          if (safePadBottom === 0) {
+            map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 });
+          } else {
+            map.easeTo({
+              padding: { top: 82, bottom: safePadBottom, left: 0, right: 0 },
+              duration: 300,
+            });
+          }
         } else if (msg.type === "projectDrawnPoints") {
           const pts = Array.isArray(msg.points) ? msg.points : [];
           const geo = [];
@@ -766,16 +912,11 @@ function buildMapHtml(apiBaseUrl: string): string {
             .setLngLat([msg.lon, msg.lat])
             .addTo(map);
         } else if (msg.type === "setSelectedMarker") {
-          if (selectedMarker) { selectedMarker.remove(); selectedMarker = null; }
-          if (msg.lon !== null && msg.lat !== null) {
-            selectedMarker = new maplibregl.Marker({ color: msg.inBounds === false ? "#f59e0b" : "#10b981" })
-              .setLngLat([msg.lon, msg.lat])
-              .addTo(map);
-          }
+          applySelectedMarker(msg.lon, msg.lat, msg.inBounds);
         } else if (msg.type === "refreshFindings") {
           loadFindings();
         } else if (msg.type === "reloadOverlay") {
-          if (map.isStyleLoaded()) refreshOverlay();
+          if (mapLoaded) refreshOverlay();
         }
       };
     })();
@@ -805,12 +946,14 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
       onPickCenter,
       onDrawnCircleFitted,
       onBearingChange,
+      onPitchModeChange,
       onMapReady,
     },
     ref
   ) => {
     const webRef = useRef<any>(null);
     const readyRef = useRef(false);
+    const gestureSyncIs3DRef = useRef<boolean | null>(null);
     const latestRef = useRef({
       species,
       date,
@@ -897,6 +1040,11 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
 
     useEffect(() => {
       if (!readyRef.current) return;
+      if (gestureSyncIs3DRef.current === is3D) {
+        gestureSyncIs3DRef.current = null;
+        return;
+      }
+      gestureSyncIs3DRef.current = null;
       send({ type: "set3D", enabled: is3D });
     }, [is3D]);
 
@@ -947,6 +1095,12 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
           });
         } else if (payload.type === "bearingChange") {
           onBearingChange?.(Number(payload.bearing) || 0);
+        } else if (payload.type === "pitchModeChange") {
+          const next3D = Boolean(payload.is3D);
+          if (next3D !== latestRef.current.is3D) {
+            gestureSyncIs3DRef.current = next3D;
+            onPitchModeChange?.(next3D);
+          }
         }
       } catch {
         // Ignore malformed bridge messages
