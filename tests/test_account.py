@@ -420,7 +420,11 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert b"headerStudioBtn" in body_s
         assert b"accountChipBtn" in body_s
         assert b"accountModal" in body_s
-        assert b"app.js?v=68" in body_s
+        assert b"app.js?v=69" in body_s
+        r_home = client.get("/")
+        assert r_home.status_code == 200
+        assert b"Proyecci\xc3\xb3n diaria vinculada al punto" not in r_home.data
+        assert b"Guadarrama, Rinc\xc3\xb3n y Sierra Oeste" not in r_home.data
         assert b"customZoneCreatorBox" in body_s
         assert b"zoneDropdownBtn" in body_s
         assert b"zoneDropdownFavList" in body_s

@@ -196,13 +196,48 @@ if (initSpecies && DEFAULT_SPECIES_INFO[initSpecies]) {
   const spEl = document.getElementById("species");
   if (spEl) spEl.value = initSpecies;
 }
+let autoSwitchedToClimatology = false;
+
+function daysFromToday(isoDateStr) {
+  if (!isoDateStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoDateStr)) return 0;
+  const todayIso = getTodayIso();
+  return Math.round(
+    (new Date(`${isoDateStr}T12:00:00Z`) - new Date(`${todayIso}T12:00:00Z`)) / 86400000
+  );
+}
+
+function isLiveTenDayWindowActive(st) {
+  const state = st || getState();
+  if (state.live !== "true") return false;
+  const diff = daysFromToday(state.date);
+  return diff >= 0 && diff <= 10;
+}
+
+function syncForecastAndImprovingVisibility(st) {
+  const active = isLiveTenDayWindowActive(st);
+  const fcSec = document.getElementById("forecastSection");
+  const impSec = document.getElementById("improvingSection");
+  if (fcSec) fcSec.style.display = active ? "" : "none";
+  if (impSec) impSec.style.display = active ? "" : "none";
+  if (!active && typeof map !== "undefined" && map && map.getSource) {
+    const impSrc = map.getSource("improving-spots");
+    if (impSrc) impSrc.setData({ type: "FeatureCollection", features: [] });
+  }
+  return active;
+}
+
 if (initDate && /^\d{4}-\d{2}-\d{2}$/.test(initDate)) {
   if (dateInputInit) dateInputInit.value = initDate;
   const todayIso = getTodayIso();
-  const diffDays = Math.round((new Date(`${initDate}T12:00:00Z`) - new Date(`${todayIso}T12:00:00Z`)) / 86400000);
+  const diffDays = daysFromToday(initDate);
   const fcSlider = document.getElementById("fcOffset");
   const fcDayLbl = document.getElementById("fcDayLabel");
-  if (initScenario !== "climatology" && diffDays >= 0 && diffDays <= 10) {
+  const scElInit = document.getElementById("scenario");
+  if (diffDays > 10 && scElInit && scElInit.value === "live") {
+    scElInit.value = "climatology";
+    autoSwitchedToClimatology = true;
+  }
+  if ((!scElInit || scElInit.value === "live") && diffDays >= 0 && diffDays <= 10) {
     forecastBaseDate = todayIso;
     if (fcSlider) fcSlider.value = String(diffDays);
     appliedForecastOffset = diffDays;
@@ -1294,7 +1329,7 @@ function applyBasemapVisibility(st) {
     m.getElement().style.display = st.showLandmarks ? "block" : "none";
   });
 
-  const iVis = st.showImproving ? "visible" : "none";
+  const iVis = (st.showImproving && isLiveTenDayWindowActive(st)) ? "visible" : "none";
   if (map.getLayer("improving-halo")) {
     map.setLayoutProperty("improving-halo", "visibility", iVis);
     map.setLayoutProperty("improving-core", "visibility", iVis);
@@ -1654,6 +1689,7 @@ function refreshOverlay(opts = {}) {
   const fromForecastSlider = Boolean(opts.fromForecastSlider);
   overlayRev += 1;
   const st = getState();
+  syncForecastAndImprovingVisibility(st);
   renderActiveLayerLegend(st.layer);
   updateSpeciesCard();
   const src = map.getSource("boletus-overlay");
@@ -1685,6 +1721,9 @@ function formatShortEsDate(isoStr) {
 async function refreshImprovingSectors() {
   const reqId = ++improvingReqSeq;
   const st = getState();
+  if (!syncForecastAndImprovingVisibility(st)) {
+    return;
+  }
   const anchorDate = forecastBaseDate || st.date;
   const qs = new URLSearchParams({
     zone: st.zone,
@@ -1826,6 +1865,9 @@ function applyForecastOffset(off) {
 async function refreshForecast() {
   const reqId = ++forecastReqSeq;
   const st = getState();
+  if (!syncForecastAndImprovingVisibility(st)) {
+    return;
+  }
   const baseDate = forecastBaseDate || st.date;
   const qs = new URLSearchParams({
     zone: st.zone,
@@ -2632,10 +2674,46 @@ document.getElementById("zoneSelect")?.addEventListener("change", (e) => {
 const targetDateEl = document.getElementById("targetDate");
 if (targetDateEl) {
   targetDateEl.addEventListener("change", () => {
-    forecastBaseDate = targetDateEl.value || getTodayIso();
+    const chosenDate = targetDateEl.value || getTodayIso();
+    const todayIso = getTodayIso();
+    const diffDays = daysFromToday(chosenDate);
+    const scEl = document.getElementById("scenario");
     const fcSlider = document.getElementById("fcOffset");
-    if (fcSlider) fcSlider.value = "0";
-    appliedForecastOffset = 0;
+    const fcDayLbl = document.getElementById("fcDayLabel");
+
+    if (diffDays > 10) {
+      if (scEl && scEl.value === "live") {
+        scEl.value = "climatology";
+        autoSwitchedToClimatology = true;
+        showNotice("Fecha posterior a +10 días: escenario cambiado a Climatología histórica (AEMET 2010–2026).", true);
+      }
+      forecastBaseDate = chosenDate;
+      if (fcSlider) fcSlider.value = "0";
+      appliedForecastOffset = 0;
+      if (fcDayLbl) fcDayLbl.textContent = chosenDate;
+    } else if (diffDays >= 0 && diffDays <= 10) {
+      if (autoSwitchedToClimatology && scEl && scEl.value === "climatology") {
+        scEl.value = "live";
+        autoSwitchedToClimatology = false;
+      }
+      if (!scEl || scEl.value === "live") {
+        forecastBaseDate = todayIso;
+        if (fcSlider) fcSlider.value = String(diffDays);
+        appliedForecastOffset = diffDays;
+        if (fcDayLbl) fcDayLbl.textContent = diffDays === 0 ? "Hoy (+0d)" : `+${diffDays}d (${chosenDate})`;
+      } else {
+        forecastBaseDate = chosenDate;
+        if (fcSlider) fcSlider.value = "0";
+        appliedForecastOffset = 0;
+      }
+    } else {
+      forecastBaseDate = chosenDate;
+      if (fcSlider) fcSlider.value = "0";
+      appliedForecastOffset = 0;
+      if (fcDayLbl) fcDayLbl.textContent = chosenDate;
+    }
+
+    syncForecastAndImprovingVisibility(getState());
     refreshOverlay({ fromForecastSlider: false });
   });
 }
@@ -2651,6 +2729,18 @@ function syncSolarHourVisibility() {
   const el = document.getElementById(id);
   if (el) {
     el.addEventListener("change", () => {
+      if (id === "scenario") {
+        autoSwitchedToClimatology = false;
+        const stNow = getState();
+        const diffNow = daysFromToday(stNow.date);
+        if (el.value === "live" && diffNow >= 0 && diffNow <= 10) {
+          forecastBaseDate = getTodayIso();
+          const fcSlider = document.getElementById("fcOffset");
+          if (fcSlider) fcSlider.value = String(diffNow);
+          appliedForecastOffset = diffNow;
+        }
+        syncForecastAndImprovingVisibility(stNow);
+      }
       if (id === "overlayLayer") {
         syncSolarHourVisibility();
         renderActiveLayerLegend(el.value);
@@ -2661,6 +2751,7 @@ function syncSolarHourVisibility() {
 });
 syncSolarHourVisibility();
 renderActiveLayerLegend();
+syncForecastAndImprovingVisibility(getState());
 
 ["basemap", "showZones", "showCotos", "showContours", "showLandmarks", "showImproving", "showFindings", "focusZonesOnly"].forEach((id) => {
   const el = document.getElementById(id);
