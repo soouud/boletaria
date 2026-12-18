@@ -7,7 +7,8 @@ from typing import Any, Dict
 import yaml
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+_DEFAULT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(os.environ["BOLETARIA_PROJECT_ROOT"]).resolve() if os.environ.get("BOLETARIA_PROJECT_ROOT") else _DEFAULT_ROOT
 CONFIG_DIR = PROJECT_ROOT / "config"
 DATA_DIR = PROJECT_ROOT / "data"
 
