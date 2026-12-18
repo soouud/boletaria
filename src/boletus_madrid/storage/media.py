@@ -118,6 +118,21 @@ class MediaStorage:
         if not self.gcs_bucket:
             raise MediaStorageError("GCS Storage requires GCS_BUCKET (or BOLETARIA_GCS_BUCKET).")
 
+    def _supabase_headers(
+        self,
+        content_type: Optional[str] = None,
+        extra: Optional[Dict[str, str]] = None,
+    ) -> Dict[str, str]:
+        """Build auth headers compatible with both legacy service_role JWTs and new sb_secret_ keys."""
+        headers: Dict[str, str] = {"apikey": self.supabase_key}
+        if not self.supabase_key.startswith("sb_"):
+            headers["Authorization"] = f"Bearer {self.supabase_key}"
+        if content_type:
+            headers["Content-Type"] = content_type
+        if extra:
+            headers.update(extra)
+        return headers
+
     def _gcs_headers(self, content_type: Optional[str] = None) -> Dict[str, str]:
         headers: Dict[str, str] = {}
         if self.gcs_access_token:
@@ -174,12 +189,10 @@ class MediaStorage:
                 url,
                 data=payload,
                 method="POST",
-                headers={
-                    "Authorization": f"Bearer {self.supabase_key}",
-                    "apikey": self.supabase_key,
-                    "Content-Type": content_type,
-                    "x-upsert": "true",
-                },
+                headers=self._supabase_headers(
+                    content_type=content_type,
+                    extra={"x-upsert": "true"},
+                ),
             )
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
@@ -244,10 +257,7 @@ class MediaStorage:
             req = urllib.request.Request(
                 url,
                 method="GET",
-                headers={
-                    "Authorization": f"Bearer {self.supabase_key}",
-                    "apikey": self.supabase_key,
-                },
+                headers=self._supabase_headers(),
             )
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
@@ -303,10 +313,7 @@ class MediaStorage:
             req = urllib.request.Request(
                 url,
                 method="DELETE",
-                headers={
-                    "Authorization": f"Bearer {self.supabase_key}",
-                    "apikey": self.supabase_key,
-                },
+                headers=self._supabase_headers(),
             )
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout_seconds):
@@ -356,11 +363,7 @@ class MediaStorage:
                 url,
                 data=body,
                 method="POST",
-                headers={
-                    "Authorization": f"Bearer {self.supabase_key}",
-                    "apikey": self.supabase_key,
-                    "Content-Type": "application/json",
-                },
+                headers=self._supabase_headers(content_type="application/json"),
             )
             try:
                 with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
