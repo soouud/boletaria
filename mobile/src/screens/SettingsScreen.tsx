@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  LayoutAnimation,
   Platform,
   ScrollView,
   StyleSheet,
@@ -10,6 +11,7 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  UIManager,
   View,
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -153,12 +155,24 @@ export function SettingsScreen({
   const [avatarPickerOpen, setAvatarPickerOpen] = useState(false);
   const [savingAvatarId, setSavingAvatarId] = useState<string | null>(null);
   const [savingPlanId, setSavingPlanId] = useState<string | null>(null);
+  const [plansSectionOpen, setPlansSectionOpen] = useState(false);
+  const [offlineSectionOpen, setOfflineSectionOpen] = useState(false);
+  const [prefsSectionOpen, setPrefsSectionOpen] = useState(false);
   const [serverSectionOpen, setServerSectionOpen] = useState(!connected);
   const [prefs, setPrefs] = useState<DevicePrefs>(DEFAULT_PREFS);
   const [offlinePacks, setOfflinePacks] = useState<Record<string, OfflinePackMeta>>({});
   const [downloadingZoneId, setDownloadingZoneId] = useState<BaseZoneId | null>(null);
   const [downloadPct, setDownloadPct] = useState<number>(0);
   const [downloadStage, setDownloadStage] = useState<string>("");
+
+  const toggleSection = (setter: React.Dispatch<React.SetStateAction<boolean>>) => {
+    if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+      UIManager.setLayoutAnimationEnabledExperimental(true);
+    }
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    Haptics.selectionAsync().catch(() => {});
+    setter((v) => !v);
+  };
 
   useEffect(() => {
     loadOfflinePackIndex().then(setOfflinePacks).catch(() => {});
@@ -467,298 +481,348 @@ export function SettingsScreen({
         )}
       </View>
 
-      {/* 2. Tu plan y suscripción */}
+      {/* 2. Tu plan y suscripción (plegable) */}
       <View style={styles.card}>
-        <View style={styles.cardHeaderRow}>
-          <Text style={styles.cardTitle}>Tu plan de Boletaria</Text>
-          <View style={styles.currentPlanPill}>
-            <Text style={styles.currentPlanPillText}>Actual: {currentPlanLabel}</Text>
+        <TouchableOpacity
+          style={styles.cardHeaderRow}
+          onPress={() => toggleSection(setPlansSectionOpen)}
+          activeOpacity={0.8}
+        >
+          <View style={styles.helperHeader}>
+            <Ionicons name="ribbon-outline" size={17} color={LIGHT_THEME.moss} />
+            <Text style={styles.cardTitle}>Tu plan de Boletaria</Text>
           </View>
-        </View>
-        <Text style={styles.bodyText}>
-          Consulta lo que incluye tu modalidad actual o cambia de plan cuando lo necesites.
-        </Text>
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            <View style={styles.currentPlanPill}>
+              <Text style={styles.currentPlanPillText}>{planTier.shortLabel}</Text>
+            </View>
+            <Ionicons
+              name={plansSectionOpen ? "chevron-up" : "chevron-down"}
+              size={16}
+              color={LIGHT_THEME.muted}
+            />
+          </View>
+        </TouchableOpacity>
 
-        <View style={styles.planList}>
-          {PLAN_OPTIONS.map((plan) => {
-            const active = isPlanActive(plan);
-            const busy = savingPlanId === plan.id;
-            return (
-              <TouchableOpacity
-                key={plan.id}
-                style={[styles.planCard, active && styles.planCardActive]}
-                onPress={() => handleSelectPlan(plan)}
-                disabled={active || Boolean(savingPlanId) || !user?.signed_in}
-                activeOpacity={0.82}
-              >
-                <View style={styles.planTopRow}>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <View style={styles.planNameRow}>
-                      <Text style={styles.planName}>{plan.name}</Text>
-                      {active ? (
-                        <View style={styles.planActiveTag}>
-                          <Text style={styles.planActiveTagText}>Plan actual</Text>
+        {plansSectionOpen ? (
+          <>
+            <Text style={styles.bodyText}>
+              Consulta lo que incluye tu modalidad actual ({currentPlanLabel}) o cambia de plan
+              cuando lo necesites.
+            </Text>
+
+            <View style={styles.planList}>
+              {PLAN_OPTIONS.map((plan) => {
+                const active = isPlanActive(plan);
+                const busy = savingPlanId === plan.id;
+                return (
+                  <TouchableOpacity
+                    key={plan.id}
+                    style={[styles.planCard, active && styles.planCardActive]}
+                    onPress={() => handleSelectPlan(plan)}
+                    disabled={active || Boolean(savingPlanId) || !user?.signed_in}
+                    activeOpacity={0.82}
+                  >
+                    <View style={styles.planTopRow}>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <View style={styles.planNameRow}>
+                          <Text style={styles.planName}>{plan.name}</Text>
+                          {active ? (
+                            <View style={styles.planActiveTag}>
+                              <Text style={styles.planActiveTagText}>Plan actual</Text>
+                            </View>
+                          ) : plan.badge ? (
+                            <View style={styles.planRecTag}>
+                              <Text style={styles.planRecTagText}>{plan.badge}</Text>
+                            </View>
+                          ) : null}
                         </View>
-                      ) : plan.badge ? (
-                        <View style={styles.planRecTag}>
-                          <Text style={styles.planRecTagText}>{plan.badge}</Text>
+                      </View>
+                      <View style={styles.planPriceCol}>
+                        <Text style={[styles.planPrice, active && { color: LIGHT_THEME.mossDark }]}>
+                          {plan.price}
+                        </Text>
+                        <Text style={styles.planCadence}>{plan.cadence}</Text>
+                      </View>
+                    </View>
+
+                    <View style={styles.planPerks}>
+                      {plan.highlights.map((h) => (
+                        <View key={h} style={styles.planPerkRow}>
+                          <Ionicons
+                            name="checkmark-circle-outline"
+                            size={14}
+                            color={active ? LIGHT_THEME.moss : LIGHT_THEME.muted}
+                          />
+                          <Text style={styles.planPerkText}>{h}</Text>
                         </View>
-                      ) : null}
+                      ))}
                     </View>
-                  </View>
-                  <View style={styles.planPriceCol}>
-                    <Text style={[styles.planPrice, active && { color: LIGHT_THEME.mossDark }]}>
-                      {plan.price}
-                    </Text>
-                    <Text style={styles.planCadence}>{plan.cadence}</Text>
-                  </View>
-                </View>
 
-                <View style={styles.planPerks}>
-                  {plan.highlights.map((h) => (
-                    <View key={h} style={styles.planPerkRow}>
-                      <Ionicons
-                        name="checkmark-circle-outline"
-                        size={14}
-                        color={active ? LIGHT_THEME.moss : LIGHT_THEME.muted}
-                      />
-                      <Text style={styles.planPerkText}>{h}</Text>
-                    </View>
-                  ))}
-                </View>
-
-                {!active && user?.signed_in ? (
-                  <View style={styles.planSelectFooter}>
-                    {busy ? (
-                      <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
-                    ) : (
-                      <Text style={styles.planSelectText}>Elegir {plan.name}</Text>
-                    )}
-                  </View>
-                ) : null}
-              </TouchableOpacity>
-            );
-          })}
-        </View>
+                    {!active && user?.signed_in ? (
+                      <View style={styles.planSelectFooter}>
+                        {busy ? (
+                          <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
+                        ) : (
+                          <Text style={styles.planSelectText}>Elegir {plan.name}</Text>
+                        )}
+                      </View>
+                    ) : null}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </>
+        ) : null}
       </View>
 
-      {/* 3. Mapas offline en campo (Pro / Pro+ / Profesional) */}
+      {/* 3. Mapas offline en campo (plegable) */}
       <View style={styles.card}>
-        <View style={styles.cardHeaderRow}>
+        <TouchableOpacity
+          style={styles.cardHeaderRow}
+          onPress={() => toggleSection(setOfflineSectionOpen)}
+          activeOpacity={0.8}
+        >
           <View style={styles.helperHeader}>
             <Ionicons name="cloud-download-outline" size={17} color={LIGHT_THEME.moss} />
             <Text style={styles.cardTitle}>Mapas offline en campo</Text>
           </View>
-          {planTier.canDownloadOffline ? (
-            <View style={styles.planBadge}>
-              <Text style={styles.planBadgeText}>
-                {totalOfflineMb > 0 ? `${totalOfflineMb.toFixed(1)} MB guardados` : "Disponible"}
+          <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+            {planTier.canDownloadOffline ? (
+              <View style={styles.planBadge}>
+                <Text style={styles.planBadgeText}>
+                  {totalOfflineMb > 0 ? `${totalOfflineMb.toFixed(1)} MB` : "Disponible"}
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.offlineLockPill}>
+                <Ionicons name="lock-closed-outline" size={11} color={LIGHT_THEME.chestnut} />
+                <Text style={styles.offlineLockText}>Desde Pro</Text>
+              </View>
+            )}
+            <Ionicons
+              name={offlineSectionOpen ? "chevron-up" : "chevron-down"}
+              size={16}
+              color={LIGHT_THEME.muted}
+            />
+          </View>
+        </TouchableOpacity>
+
+        {offlineSectionOpen ? (
+          <>
+            <View style={styles.offlineScopeBox}>
+              <Text style={styles.offlineScopeTitle}>Qué incluye cada descarga offline:</Text>
+              <Text style={styles.offlineScopeItem}>
+                • Predicciones completas del día descargado + 10 días con meteorología actualizada
+                (las 4 especies de Boletus), perímetros de cotos, zonas activas y Top 5 sectores.
+              </Text>
+              <Text style={styles.offlineScopeNote}>
+                Se omite la serie climatológica posterior al día +10 para mantener un tamaño ligero.
+                Recolector+ y Boletáculo Vision operan en la nube y requieren conexión de datos.
               </Text>
             </View>
-          ) : (
-            <View style={styles.offlineLockPill}>
-              <Ionicons name="lock-closed-outline" size={11} color={LIGHT_THEME.chestnut} />
-              <Text style={styles.offlineLockText}>Desde Pro</Text>
-            </View>
-          )}
-        </View>
 
-        <View style={styles.offlineScopeBox}>
-          <Text style={styles.offlineScopeTitle}>Qué incluye cada descarga offline:</Text>
-          <Text style={styles.offlineScopeItem}>
-            • Predicciones completas del día descargado + 10 días con meteorología actualizada (las 4
-            especies de Boletus), perímetros de cotos, zonas activas y Top 5 sectores.
-          </Text>
-          <Text style={styles.offlineScopeNote}>
-            Se omite la serie climatológica posterior al día +10 para mantener un tamaño ligero.
-            Recolector+ y Boletáculo Vision operan en la nube y requieren conexión de datos.
-          </Text>
-        </View>
-
-        {!planTier.canDownloadOffline ? (
-          <View style={styles.offlineUpgradeBox}>
-            <Text style={styles.offlineUpgradeText}>
-              Tu plan actual es Gratis (Explorer). Activa Pro Recolector arriba para descargar
-              comarcas completas en tu teléfono y consultarlas sin cobertura.
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.offlineList}>
-            {OFFLINE_PACK_SPECS.map((spec) => {
-              const saved = offlinePacks[spec.zoneId];
-              const isBusy = downloadingZoneId === spec.zoneId;
-              return (
-                <View key={spec.zoneId} style={styles.offlineRow}>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <View style={styles.offlineRowTop}>
-                      <Text style={styles.offlineZoneName} numberOfLines={1}>
-                        {spec.shortName}
-                      </Text>
-                      <Text style={styles.offlineSizeText}>
-                        ~{spec.estimatedMb.toFixed(1).replace(".", ",")} MB
-                      </Text>
-                    </View>
-
-                    {isBusy ? (
-                      <View style={styles.offlineProgWrap}>
-                        <View style={styles.offlineProgTrack}>
-                          <View
-                            style={[styles.offlineProgFill, { width: `${downloadPct}%` }]}
-                          />
-                        </View>
-                        <Text style={styles.offlineProgLabel} numberOfLines={1}>
-                          {downloadStage} ({downloadPct}%)
-                        </Text>
-                      </View>
-                    ) : saved ? (
-                      <Text style={styles.offlineSavedMeta}>
-                        Descargado ({saved.baseDate.slice(8, 10)}/{saved.baseDate.slice(5, 7)}) ·
-                        Cobertura +10d hasta {saved.validUntilDate.slice(8, 10)}/
-                        {saved.validUntilDate.slice(5, 7)}
-                      </Text>
-                    ) : (
-                      <Text style={styles.offlineSubMeta}>{spec.areaLabel}</Text>
-                    )}
-                  </View>
-
-                  <View style={styles.offlineActions}>
-                    <TouchableOpacity
-                      style={[
-                        styles.offlineDlBtn,
-                        saved && styles.offlineDlBtnSaved,
-                        Boolean(downloadingZoneId) && { opacity: 0.55 },
-                      ]}
-                      onPress={() => handleDownloadOffline(spec.zoneId)}
-                      disabled={Boolean(downloadingZoneId)}
-                      activeOpacity={0.82}
-                    >
-                      {isBusy ? (
-                        <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
-                      ) : (
-                        <>
-                          <Ionicons
-                            name={saved ? "refresh-outline" : "download-outline"}
-                            size={14}
-                            color={saved ? LIGHT_THEME.mossDark : LIGHT_THEME.onAccent}
-                          />
-                          <Text
-                            style={[
-                              styles.offlineDlText,
-                              saved && { color: LIGHT_THEME.mossDark },
-                            ]}
-                          >
-                            {saved ? "Actualizar" : "Descargar"}
+            {!planTier.canDownloadOffline ? (
+              <View style={styles.offlineUpgradeBox}>
+                <Text style={styles.offlineUpgradeText}>
+                  Tu plan actual es Gratis (Explorer). Activa Pro Recolector arriba para descargar
+                  comarcas completas en tu teléfono y consultarlas sin cobertura.
+                </Text>
+              </View>
+            ) : (
+              <View style={styles.offlineList}>
+                {OFFLINE_PACK_SPECS.map((spec) => {
+                  const saved = offlinePacks[spec.zoneId];
+                  const isBusy = downloadingZoneId === spec.zoneId;
+                  return (
+                    <View key={spec.zoneId} style={styles.offlineRow}>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <View style={styles.offlineRowTop}>
+                          <Text style={styles.offlineZoneName} numberOfLines={1}>
+                            {spec.shortName}
                           </Text>
-                        </>
-                      )}
-                    </TouchableOpacity>
+                          <Text style={styles.offlineSizeText}>
+                            ~{spec.estimatedMb.toFixed(1).replace(".", ",")} MB
+                          </Text>
+                        </View>
 
-                    {saved && !isBusy ? (
-                      <TouchableOpacity
-                        style={styles.offlineDelBtn}
-                        onPress={() => handleDeleteOffline(spec.zoneId, spec.shortName)}
-                        disabled={Boolean(downloadingZoneId)}
-                      >
-                        <Ionicons name="trash-outline" size={14} color={LIGHT_THEME.danger} />
-                      </TouchableOpacity>
-                    ) : null}
-                  </View>
-                </View>
-              );
-            })}
-          </View>
-        )}
+                        {isBusy ? (
+                          <View style={styles.offlineProgWrap}>
+                            <View style={styles.offlineProgTrack}>
+                              <View
+                                style={[styles.offlineProgFill, { width: `${downloadPct}%` }]}
+                              />
+                            </View>
+                            <Text style={styles.offlineProgLabel} numberOfLines={1}>
+                              {downloadStage} ({downloadPct}%)
+                            </Text>
+                          </View>
+                        ) : saved ? (
+                          <Text style={styles.offlineSavedMeta}>
+                            Descargado ({saved.baseDate.slice(8, 10)}/{saved.baseDate.slice(5, 7)}) ·
+                            Cobertura +10d hasta {saved.validUntilDate.slice(8, 10)}/
+                            {saved.validUntilDate.slice(5, 7)}
+                          </Text>
+                        ) : (
+                          <Text style={styles.offlineSubMeta}>{spec.areaLabel}</Text>
+                        )}
+                      </View>
+
+                      <View style={styles.offlineActions}>
+                        <TouchableOpacity
+                          style={[
+                            styles.offlineDlBtn,
+                            saved && styles.offlineDlBtnSaved,
+                            Boolean(downloadingZoneId) && { opacity: 0.55 },
+                          ]}
+                          onPress={() => handleDownloadOffline(spec.zoneId)}
+                          disabled={Boolean(downloadingZoneId)}
+                          activeOpacity={0.82}
+                        >
+                          {isBusy ? (
+                            <ActivityIndicator size="small" color={LIGHT_THEME.onAccent} />
+                          ) : (
+                            <>
+                              <Ionicons
+                                name={saved ? "refresh-outline" : "download-outline"}
+                                size={14}
+                                color={saved ? LIGHT_THEME.mossDark : LIGHT_THEME.onAccent}
+                              />
+                              <Text
+                                style={[
+                                  styles.offlineDlText,
+                                  saved && { color: LIGHT_THEME.mossDark },
+                                ]}
+                              >
+                                {saved ? "Actualizar" : "Descargar"}
+                              </Text>
+                            </>
+                          )}
+                        </TouchableOpacity>
+
+                        {saved && !isBusy ? (
+                          <TouchableOpacity
+                            style={styles.offlineDelBtn}
+                            onPress={() => handleDeleteOffline(spec.zoneId, spec.shortName)}
+                            disabled={Boolean(downloadingZoneId)}
+                          >
+                            <Ionicons name="trash-outline" size={14} color={LIGHT_THEME.danger} />
+                          </TouchableOpacity>
+                        ) : null}
+                      </View>
+                    </View>
+                  );
+                })}
+              </View>
+            )}
+          </>
+        ) : null}
       </View>
 
-      {/* 4. Notificaciones y ajustes del teléfono */}
+      {/* 4. Notificaciones y ajustes del teléfono (plegable) */}
       <View style={styles.card}>
-        <View style={styles.helperHeader}>
-          <Ionicons name="notifications-outline" size={17} color={LIGHT_THEME.moss} />
-          <Text style={styles.cardTitle}>Notificaciones y ajustes</Text>
-        </View>
-
-        <View style={styles.prefRow}>
-          <View style={styles.prefCopy}>
-            <Text style={styles.prefTitle}>Alertas de brotación óptima</Text>
-            <Text style={styles.prefSub}>
-              Avisar cuando tu zona favorita alcance el 70% de idoneidad.
-            </Text>
+        <TouchableOpacity
+          style={styles.cardHeaderRow}
+          onPress={() => toggleSection(setPrefsSectionOpen)}
+          activeOpacity={0.8}
+        >
+          <View style={styles.helperHeader}>
+            <Ionicons name="notifications-outline" size={17} color={LIGHT_THEME.moss} />
+            <Text style={styles.cardTitle}>Notificaciones y ajustes</Text>
           </View>
-          <Switch
-            value={prefs.notifOptimal}
-            onValueChange={(v) => updatePref("notifOptimal", v)}
-            trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
-            thumbColor="#FFFFFF"
+          <Ionicons
+            name={prefsSectionOpen ? "chevron-up" : "chevron-down"}
+            size={16}
+            color={LIGHT_THEME.muted}
           />
-        </View>
+        </TouchableOpacity>
 
-        <View style={styles.prefDivider} />
+        {prefsSectionOpen ? (
+          <>
+            <View style={styles.prefRow}>
+              <View style={styles.prefCopy}>
+                <Text style={styles.prefTitle}>Alertas de brotación óptima</Text>
+                <Text style={styles.prefSub}>
+                  Avisar cuando tu zona favorita alcance el 70% de idoneidad.
+                </Text>
+              </View>
+              <Switch
+                value={prefs.notifOptimal}
+                onValueChange={(v) => updatePref("notifOptimal", v)}
+                trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
 
-        <View style={styles.prefRow}>
-          <View style={styles.prefCopy}>
-            <Text style={styles.prefTitle}>Lluvias y ventana +10 días</Text>
-            <Text style={styles.prefSub}>
-              Notificar cambios meteorológicos favorables en tiempo real.
-            </Text>
-          </View>
-          <Switch
-            value={prefs.notifForecast}
-            onValueChange={(v) => updatePref("notifForecast", v)}
-            trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+            <View style={styles.prefDivider} />
 
-        <View style={styles.prefDivider} />
+            <View style={styles.prefRow}>
+              <View style={styles.prefCopy}>
+                <Text style={styles.prefTitle}>Lluvias y ventana +10 días</Text>
+                <Text style={styles.prefSub}>
+                  Notificar cambios meteorológicos favorables en tiempo real.
+                </Text>
+              </View>
+              <Switch
+                value={prefs.notifForecast}
+                onValueChange={(v) => updatePref("notifForecast", v)}
+                trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
 
-        <View style={styles.prefRow}>
-          <View style={styles.prefCopy}>
-            <Text style={styles.prefTitle}>Recordatorio de permisos y cotos</Text>
-            <Text style={styles.prefSub}>
-              Avisar antes de que caduque un permiso en tu cartera QR.
-            </Text>
-          </View>
-          <Switch
-            value={prefs.notifPermits}
-            onValueChange={(v) => updatePref("notifPermits", v)}
-            trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+            <View style={styles.prefDivider} />
 
-        <View style={styles.prefDivider} />
+            <View style={styles.prefRow}>
+              <View style={styles.prefCopy}>
+                <Text style={styles.prefTitle}>Recordatorio de permisos y cotos</Text>
+                <Text style={styles.prefSub}>
+                  Avisar antes de que caduque un permiso en tu cartera QR.
+                </Text>
+              </View>
+              <Switch
+                value={prefs.notifPermits}
+                onValueChange={(v) => updatePref("notifPermits", v)}
+                trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
 
-        <View style={styles.prefRow}>
-          <View style={styles.prefCopy}>
-            <Text style={styles.prefTitle}>Avisos de Recolector+</Text>
-            <Text style={styles.prefSub}>
-              Resumen semanal de actividad y consejos de temporada.
-            </Text>
-          </View>
-          <Switch
-            value={prefs.notifRecolector}
-            onValueChange={(v) => updatePref("notifRecolector", v)}
-            trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+            <View style={styles.prefDivider} />
 
-        <View style={styles.prefDivider} />
+            <View style={styles.prefRow}>
+              <View style={styles.prefCopy}>
+                <Text style={styles.prefTitle}>Avisos de Recolector+</Text>
+                <Text style={styles.prefSub}>
+                  Resumen semanal de actividad y consejos de temporada.
+                </Text>
+              </View>
+              <Switch
+                value={prefs.notifRecolector}
+                onValueChange={(v) => updatePref("notifRecolector", v)}
+                trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
 
-        <View style={styles.prefRow}>
-          <View style={styles.prefCopy}>
-            <Text style={styles.prefTitle}>Respuesta háptica en el mapa</Text>
-            <Text style={styles.prefSub}>
-              Vibración sutil al fijar chinchetas, dibujar zonas o mover los 10 días.
-            </Text>
-          </View>
-          <Switch
-            value={prefs.hapticsEnabled}
-            onValueChange={(v) => updatePref("hapticsEnabled", v)}
-            trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
-            thumbColor="#FFFFFF"
-          />
-        </View>
+            <View style={styles.prefDivider} />
+
+            <View style={styles.prefRow}>
+              <View style={styles.prefCopy}>
+                <Text style={styles.prefTitle}>Respuesta háptica en el mapa</Text>
+                <Text style={styles.prefSub}>
+                  Vibración sutil al fijar chinchetas, dibujar zonas o mover los 10 días.
+                </Text>
+              </View>
+              <Switch
+                value={prefs.hapticsEnabled}
+                onValueChange={(v) => updatePref("hapticsEnabled", v)}
+                trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
+                thumbColor="#FFFFFF"
+              />
+            </View>
+          </>
+        ) : null}
       </View>
 
       {/* 4. Conexión al servidor local (colapsable) */}

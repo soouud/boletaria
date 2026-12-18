@@ -390,12 +390,17 @@ function BoletariaMobileApp() {
           {tab === "calendar" ? (
             <CalendarPermitsScreen
               apiBaseUrl={serverUrl}
+              userPlan={account?.user?.plan}
               customZones={customZones}
               favoriteZoneId={favoriteZoneId}
               favoriteSpecies={favoriteSpecies}
               permits={permits}
               onRefreshAccount={syncAccount}
               onOpenDayOnMap={handleOpenDayOnMap}
+              onOpenPlans={() => {
+                setTab("account");
+                setAccountSubTab("settings");
+              }}
             />
           ) : null}
 
@@ -484,24 +489,31 @@ function BoletariaMobileApp() {
           ) : null}
         </View>
 
-        {/* Web-aligned Editorial Light Bottom Tab Bar — extends flush into bottom safe area */}
+        {/* Web-aligned Editorial Light Bottom Tab Bar — Calendario left, Studio highlighted center */}
         <View style={[styles.tabBar, { paddingBottom: Math.max(8, insets.bottom) }]}>
           {(
             [
-              { key: "map", label: "Studio" },
-              { key: "recolector", label: "Recolector+" },
               { key: "calendar", label: "Calendario" },
+              { key: "recolector", label: "Recolector+" },
+              { key: "map", label: "Studio" },
               { key: "zones", label: "Mis zonas" },
               { key: "account", label: "Cuenta" },
             ] as const
           ).map((item) => {
             const active = tab === item.key;
-            const iconColor = active ? LIGHT_THEME.moss : LIGHT_THEME.muted;
+            const isCenterStudio = item.key === "map";
+            const iconColor = isCenterStudio
+              ? active
+                ? LIGHT_THEME.onAccent
+                : LIGHT_THEME.moss
+              : active
+              ? LIGHT_THEME.moss
+              : LIGHT_THEME.muted;
 
             let iconNode: React.ReactNode = null;
             if (item.key === "map") {
               iconNode = (
-                <Ionicons name={active ? "map" : "map-outline"} size={20} color={iconColor} />
+                <Ionicons name={active ? "map" : "map-outline"} size={23} color={iconColor} />
               );
             } else if (item.key === "recolector") {
               iconNode = <BoletusTabIcon size={21} color={iconColor} filled={active} />;
@@ -547,15 +559,29 @@ function BoletariaMobileApp() {
             return (
               <TouchableOpacity
                 key={item.key}
-                style={styles.tabBtn}
+                style={[styles.tabBtn, isCenterStudio && styles.tabBtnCenter]}
                 onPress={() => setTab(item.key)}
-                activeOpacity={0.75}
+                activeOpacity={0.78}
               >
-                <View style={[styles.tabIconWrap, active && styles.tabIconWrapActive]}>
+                <View
+                  style={[
+                    styles.tabIconWrap,
+                    isCenterStudio
+                      ? [
+                          styles.studioCenterPill,
+                          active ? styles.studioCenterPillActive : styles.studioCenterPillIdle,
+                        ]
+                      : active && styles.tabIconWrapActive,
+                  ]}
+                >
                   {iconNode}
                 </View>
                 <Text
-                  style={[styles.tabLabel, active && styles.tabLabelActive]}
+                  style={[
+                    styles.tabLabel,
+                    isCenterStudio && styles.tabLabelCenter,
+                    active && styles.tabLabelActive,
+                  ]}
                   numberOfLines={1}
                 >
                   {item.label}
@@ -567,7 +593,7 @@ function BoletariaMobileApp() {
       </View>
 
       {/* Full-screen edge-to-edge spinning 3D Voxel Splash Overlay */}
-      <VoxelSplash visible={splashVisible} statusText={splashStatus} />
+      <VoxelSplash visible={splashVisible} versionText="v0.4 · Beta" />
     </View>
   );
 }
@@ -674,7 +700,11 @@ const styles = StyleSheet.create({
     paddingBottom: 6,
     paddingHorizontal: 4,
   },
-  tabBtn: { flex: 1, alignItems: "center", justifyContent: "center", gap: 3 },
+  tabBtn: { flex: 1, alignItems: "center", justifyContent: "flex-end", gap: 3 },
+  tabBtnCenter: {
+    flex: 1.15,
+    marginTop: -12,
+  },
   tabIconWrap: {
     paddingHorizontal: 12,
     paddingVertical: 3,
@@ -686,7 +716,34 @@ const styles = StyleSheet.create({
   tabIconWrapActive: {
     backgroundColor: LIGHT_THEME.accentSoft,
   },
+  studioCenterPill: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    paddingHorizontal: 0,
+    paddingVertical: 0,
+    borderWidth: 1.5,
+  },
+  studioCenterPillActive: {
+    backgroundColor: LIGHT_THEME.moss,
+    borderColor: LIGHT_THEME.mossDark,
+    shadowColor: "#1A241E",
+    shadowOpacity: 0.2,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  },
+  studioCenterPillIdle: {
+    backgroundColor: LIGHT_THEME.panel,
+    borderColor: LIGHT_THEME.accentBorder,
+    shadowColor: "#1A241E",
+    shadowOpacity: 0.08,
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
   tabLabel: { color: LIGHT_THEME.muted, fontSize: 10.5, fontWeight: "600" },
+  tabLabelCenter: { fontSize: 11, fontWeight: "700" },
   tabLabelActive: { color: LIGHT_THEME.moss, fontWeight: "700" },
   avatarRing: {
     width: 24,

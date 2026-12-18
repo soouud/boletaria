@@ -12,6 +12,7 @@ export interface VoxelSpinnerProps {
 export interface VoxelSplashProps {
   visible: boolean;
   statusText?: string;
+  versionText?: string;
   onHidden?: () => void;
 }
 
@@ -424,7 +425,11 @@ export function VoxelSpinner({ size = 148, light = true }: VoxelSpinnerProps) {
   );
 }
 
-export function VoxelSplash({ visible, statusText, onHidden }: VoxelSplashProps) {
+export function VoxelSplash({
+  visible,
+  versionText = "v0.4 · Beta",
+  onHidden,
+}: VoxelSplashProps) {
   const [shouldRender, setShouldRender] = useState<boolean>(visible);
   const fadeAnim = useRef(new Animated.Value(visible ? 1 : 0)).current;
   const scaleAnim = useRef(new Animated.Value(visible ? 1 : 1.03)).current;
@@ -516,13 +521,13 @@ export function VoxelSplash({ visible, statusText, onHidden }: VoxelSplashProps)
         <View style={styles.wordmarkWrap}>
           <BoletariaWordmark size={38} light showMark={false} />
         </View>
-
-        {statusText ? (
-          <Text style={styles.statusText} numberOfLines={2}>
-            {statusText}
-          </Text>
-        ) : null}
       </Animated.View>
+
+      {versionText ? (
+        <View style={styles.bottomVersionWrap} pointerEvents="none">
+          <Text style={styles.bottomVersionText}>{versionText}</Text>
+        </View>
+      ) : null}
     </Animated.View>
   );
 }
@@ -552,12 +557,17 @@ const styles = StyleSheet.create({
   wordmarkWrap: {
     marginTop: 18,
   },
-  statusText: {
-    marginTop: 14,
-    fontSize: 12.5,
-    fontWeight: "500",
-    letterSpacing: 0.4,
-    color: "rgba(244, 241, 232, 0.76)",
-    textAlign: "center",
+  bottomVersionWrap: {
+    position: "absolute",
+    bottom: 42,
+    left: 0,
+    right: 0,
+    alignItems: "center",
+  },
+  bottomVersionText: {
+    fontSize: 12,
+    fontWeight: "600",
+    letterSpacing: 1.1,
+    color: "rgba(244, 241, 232, 0.68)",
   },
 });

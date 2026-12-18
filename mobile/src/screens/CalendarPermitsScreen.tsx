@@ -28,6 +28,7 @@ import { LIGHT_THEME } from "../theme";
 import {
   BASE_ZONES,
   CustomZone,
+  getPlanTier,
   PermitRecord,
   SPECIES_OPTIONS,
   SpeciesId,
@@ -35,6 +36,7 @@ import {
 
 export interface CalendarPermitsScreenProps {
   apiBaseUrl: string;
+  userPlan?: string;
   customZones: CustomZone[];
   favoriteZoneId: string;
   favoriteSpecies: SpeciesId;
@@ -47,6 +49,7 @@ export interface CalendarPermitsScreenProps {
     lon?: number;
     lat?: number;
   }) => void;
+  onOpenPlans?: () => void;
 }
 
 type SegmentTab = "calendario" | "permisos";
@@ -196,13 +199,16 @@ function DeterministicQrSvg({
 
 export function CalendarPermitsScreen({
   apiBaseUrl,
+  userPlan,
   customZones,
   favoriteZoneId,
   favoriteSpecies,
   permits,
   onRefreshAccount,
   onOpenDayOnMap,
+  onOpenPlans,
 }: CalendarPermitsScreenProps) {
+  const isFreePlan = useMemo(() => getPlanTier(userPlan).tier === "free", [userPlan]);
   const [segment, setSegment] = useState<SegmentTab>("calendario");
 
   // Initial category & zone based on favoriteZoneId
@@ -797,9 +803,10 @@ export function CalendarPermitsScreen({
                         const pct = Number(day.suitability_pct);
                         const step = getStepColor(pct);
                         const isOptimal = Number.isFinite(pct) && pct >= 70;
-                        const isForecast = Boolean(day.is_forecast && !day.is_today);
-                        const isHistorical = Boolean(day.is_historical);
                         const isToday = Boolean(day.is_today);
+                        // On Gratis plan, all past & future days use historical climatology series
+                        const isForecast = !isFreePlan && Boolean(day.is_forecast && !day.is_today);
+                        const isHistorical = isFreePlan ? !isToday : Boolean(day.is_historical);
                         const hasFind = Boolean(day.has_find || (day.harvests_kg || 0) > 0);
 
                         let borderColor = step.border;
@@ -893,14 +900,18 @@ export function CalendarPermitsScreen({
                       </View>
                       <Text style={styles.legendText}>Hoy</Text>
                     </View>
-                    <View style={styles.legendItem}>
-                      <View style={styles.swatchSolid} />
-                      <Text style={styles.legendText}>Observado</Text>
-                    </View>
-                    <View style={styles.legendItem}>
-                      <View style={styles.swatchForecast} />
-                      <Text style={styles.legendText}>Previsión</Text>
-                    </View>
+                    {!isFreePlan ? (
+                      <>
+                        <View style={styles.legendItem}>
+                          <View style={styles.swatchSolid} />
+                          <Text style={styles.legendText}>Observado</Text>
+                        </View>
+                        <View style={styles.legendItem}>
+                          <View style={styles.swatchForecast} />
+                          <Text style={styles.legendText}>Previsión</Text>
+                        </View>
+                      </>
+                    ) : null}
                     <View style={styles.legendItem}>
                       <View style={styles.swatchHistorical}>
                         <View style={styles.swatchHistoricalInner} />
@@ -931,6 +942,39 @@ export function CalendarPermitsScreen({
               </>
             )}
           </View>
+
+          {/* Gratis plan historical-series notice shown BEFORE Mejores días recomendados */}
+          {isFreePlan ? (
+            <View style={styles.freeHistCard}>
+              <View style={styles.freeHistHead}>
+                <View style={styles.freeHistIcon}>
+                  <Ionicons name="time-outline" size={16} color="#1D4ED8" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.freeHistTitle}>
+                    Plan Gratis: serie histórica en todo el calendario
+                  </Text>
+                  <Text style={styles.freeHistSub}>
+                    Todos los días anteriores y posteriores usan la serie climatológica histórica.
+                    Con Pro Recolector desbloqueas datos observados y previsión real a +10 días.
+                  </Text>
+                </View>
+              </View>
+              {onOpenPlans ? (
+                <TouchableOpacity
+                  style={styles.freeHistBtn}
+                  onPress={() => {
+                    Haptics.selectionAsync().catch(() => {});
+                    onOpenPlans();
+                  }}
+                  activeOpacity={0.84}
+                >
+                  <Text style={styles.freeHistBtnText}>Desbloquear previsión real con Pro</Text>
+                  <Ionicons name="arrow-forward" size={14} color={LIGHT_THEME.onAccent} />
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ) : null}
 
           {/* Best Recommended Days Section */}
           {calData && !(category === "favoritos" && customZones.length === 0) ? (
@@ -2518,5 +2562,52 @@ const styles = StyleSheet.create({
     color: LIGHT_THEME.mossDark,
     fontSize: 13,
     fontWeight: "600",
+  },
+  freeHistCard: {
+    backgroundColor: LIGHT_THEME.panel,
+    borderWidth: 1,
+    borderColor: "rgba(37, 99, 235, 0.28)",
+    borderRadius: 15,
+    padding: 13,
+    gap: 10,
+    ...cardShadow,
+  },
+  freeHistHead: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: 10,
+  },
+  freeHistIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: "rgba(37, 99, 235, 0.10)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  freeHistTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 13.5,
+    fontWeight: "700",
+  },
+  freeHistSub: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 12,
+    lineHeight: 17.5,
+    marginTop: 2,
+  },
+  freeHistBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 7,
+    backgroundColor: LIGHT_THEME.moss,
+    borderRadius: 10,
+    paddingVertical: 10,
+  },
+  freeHistBtnText: {
+    color: LIGHT_THEME.onAccent,
+    fontSize: 12.5,
+    fontWeight: "700",
   },
 });
