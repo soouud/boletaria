@@ -40,8 +40,8 @@ from boletus_madrid.geo.io import load_raster_stack
 # =============================================================================
 AUTHOR_OFFICIAL = "Boletaria research group"
 YEAR_OFFICIAL = "2026"
-SHORT_TOTAL_PAGES = 11
-LONG_TOTAL_PAGES = 31
+SHORT_TOTAL_PAGES = 12
+LONG_TOTAL_PAGES = 32
 ACTIVE_EDITION = "public"
 
 # Ordered sanitization rules for public edition (strips exact primary sources,
@@ -434,6 +434,7 @@ def load_verified_data() -> Dict[str, object]:
         "cv_bench": DATA_DIR / "validation" / "fungitastic_cv_benchmark.json",
         "integrity": DATA_DIR / "validation" / "integrity_and_crowding_study.json",
         "morcuera_demo": DATA_DIR / "validation" / "morcuera_classifier_demo.json",
+        "zones_bench": DATA_DIR / "validation" / "all_8_zones_benchmark.json",
         "pdata": DATA_DIR / "validation" / "paper_plot_data.npz",
         "loz_layers_npz": DATA_DIR / "zones" / "guadarrama_lozoya" / "layers.npz",
     }
@@ -453,6 +454,7 @@ def load_verified_data() -> Dict[str, object]:
     cv_bench = json.loads(required["cv_bench"].read_text(encoding="utf-8"))
     integrity = json.loads(required["integrity"].read_text(encoding="utf-8"))
     morcuera_demo = json.loads(required["morcuera_demo"].read_text(encoding="utf-8"))
+    zones_bench = json.loads(required["zones_bench"].read_text(encoding="utf-8"))
     pdata = np.load(required["pdata"], allow_pickle=True)
     loz_grid, loz_layers = load_raster_stack(DATA_DIR / "zones" / "guadarrama_lozoya")
     return {
@@ -468,6 +470,7 @@ def load_verified_data() -> Dict[str, object]:
         "cv_bench": cv_bench,
         "integrity": integrity,
         "morcuera_demo": morcuera_demo,
+        "zones_bench": zones_bench,
         "pdata": pdata,
         "loz_grid": loz_grid,
         "loz_layers": loz_layers,
@@ -2340,6 +2343,194 @@ def plot_memory_noise_sweep(fig, rect, data: Dict[str, object], title: str = "B.
     return ax
 
 
+def plot_multizone_benchmark(fig, rect_auc, rect_lift, data: Dict[str, object]):
+    """Plot 2-panel 8-comarca benchmark: (A) ROC-AUC S vs H, (B) Lift (+pts) & Top-30% Hit-Rate."""
+    zb = data["zones_bench"]["by_zone"]
+    reg = data["zones_bench"]["by_region"]
+    order = [
+        "soria_urbion",
+        "segovia_montes",
+        "soria_pinar_grande",
+        "avila_gredos",
+        "alto_guadarrama",
+        "sierra_rincon",
+        "guadarrama_lozoya",
+        "sierra_oeste",
+    ]
+    rows = list(reversed([zb[k] for k in order if k in zb]))
+    prov_abbr = {"Madrid": "M", "Soria": "SO", "Segovia": "SG", "Ávila": "AV"}
+    labels = []
+    s_aucs, h_aucs, lifts, top30s, is_cyl = [], [], [], [], []
+    for r in rows:
+        n_pos = int(r["spatiotemporal"]["n_pos"])
+        star = "*" if n_pos <= 3 else ""
+        pa = prov_abbr.get(r["province"], r["province"][:2].upper())
+        labels.append(f"{r['label']} ({pa}, n={n_pos}{star})")
+        s_aucs.append(float(r["spatiotemporal"]["roc_auc"]))
+        h_aucs.append(float(r["spatial"]["roc_auc"]))
+        lifts.append(float(r["spatiotemporal"]["lift_pct_pts"]))
+        top30s.append(float(r["spatiotemporal"]["hit_rate_in_top30_bg"]))
+        is_cyl.append(r["province"] != "Madrid")
+
+    y_pos = np.arange(len(rows))
+
+    # Panel A: ROC-AUC Spatiotemporal (S) vs Spatial Habitat (H)
+    ax1 = fig.add_axes(rect_auc, facecolor=BG)
+    ax1.axvline(0.50, color=MUTED, ls=":", lw=0.8)
+    ax1.axvline(float(reg["cyl"]["spatiotemporal"]["roc_auc"]), color=TERRACOTTA, ls="--", lw=0.75, alpha=0.65)
+    ax1.axvline(float(reg["madrid"]["spatiotemporal"]["roc_auc"]), color=MOSS, ls="--", lw=0.75, alpha=0.65)
+    bar_cols_s = [TERRACOTTA if c else MOSS for c in is_cyl]
+    bar_cols_h = ["#E6B8A6" if c else "#A8BFA9" for c in is_cyl]
+    from matplotlib.patches import Patch as _LegendPatch
+    ax1.barh(y_pos + 0.17, s_aucs, height=0.31, color=bar_cols_s, alpha=0.93)
+    ax1.barh(y_pos - 0.17, h_aucs, height=0.31, color=bar_cols_h, alpha=0.90)
+    leg_handles = [
+        _LegendPatch(facecolor=TERRACOTTA, label="CyL zero-shot (S)"),
+        _LegendPatch(facecolor=MOSS, label="Madrid (S)"),
+        _LegendPatch(facecolor="#C9C5B9", label="Hábitat (H)"),
+    ]
+
+    for yp, sv, hv, c in zip(y_pos, s_aucs, h_aucs, is_cyl):
+        col_txt = TERRACOTTA if c else MOSS
+        ax1.text(sv + 0.014, yp + 0.17, fmt_es(sv, 3), va="center", fontfamily=_sans_family("bold"), fontsize=5.1, fontweight="bold", color=col_txt)
+        ax1.text(hv + 0.014, yp - 0.17, fmt_es(hv, 3), va="center", fontfamily=_sans_family(), fontsize=4.8, color=MUTED)
+
+    ax1.set_yticks(y_pos)
+    ax1.set_yticklabels(labels, fontfamily=_sans_family(), fontsize=5.55, color=INK)
+    ax1.set_xlim(0.35, 1.15)
+    ax1.set_ylim(-0.55, len(rows) - 0.35)
+    ax1.set_title("A. ROC-AUC por comarca: S = H×F frente a hábitat H", fontfamily=_serif_family(), fontsize=7.3, color=INK, loc="left", pad=15)
+    ax1.set_xlabel("ROC-AUC (mismo protocolo climatológico)", fontfamily=_sans_family(), fontsize=5.8, color=MUTED)
+    ax1.tick_params(labelsize=5.5, colors=MUTED)
+    ax1.spines["top"].set_visible(False)
+    ax1.spines["right"].set_visible(False)
+    ax1.grid(axis="x", color=BORDER, ls="--", lw=0.5, alpha=0.7)
+    ax1.legend(
+        handles=leg_handles,
+        frameon=False,
+        fontsize=4.9,
+        ncol=3,
+        loc="upper left",
+        bbox_to_anchor=(-0.02, 1.095),
+        handlelength=1.1,
+        columnspacing=0.9,
+    )
+
+    # Panel B: Lift (+pts over background) & Top-30% Hit-Rate
+    ax2 = fig.add_axes(rect_lift, facecolor=BG)
+    ax2.barh(y_pos, lifts, height=0.54, color=bar_cols_s, alpha=0.90)
+    for yp, lv, t30, c in zip(y_pos, lifts, top30s, is_cyl):
+        col_txt = TERRACOTTA if c else MOSS
+        ax2.text(
+            lv + 1.2, yp,
+            f"+{fmt_es(lv, 1)} pts · {fmt_es(t30, 0)} %",
+            va="center", fontfamily=_sans_family("bold"), fontsize=5.0, fontweight="bold", color=col_txt,
+        )
+
+    ax2.set_yticks(y_pos)
+    ax2.set_yticklabels(["" for _ in rows])
+    ax2.set_xlim(0.0, 74.0)
+    ax2.set_ylim(-0.55, len(rows) - 0.35)
+    ax2.set_title("B. Lift (+pts) y acierto en Top-30 %", fontfamily=_serif_family(), fontsize=7.3, color=INK, loc="left", pad=15)
+    ax2.set_xlabel("Lift medio (presencia − fondo, pts %)", fontfamily=_sans_family(), fontsize=5.9, color=MUTED)
+    ax2.tick_params(labelsize=5.5, colors=MUTED)
+    ax2.spines["top"].set_visible(False)
+    ax2.spines["right"].set_visible(False)
+    ax2.grid(axis="x", color=BORDER, ls="--", lw=0.5, alpha=0.7)
+    return ax1, ax2
+
+
+def draw_multizone_table(ax, y_top: float, data: Dict[str, object], row_step: float = 0.0215) -> float:
+    """Draw unified 8-comarca + 2-region benchmark table and return bottom y."""
+    zb = data["zones_bench"]["by_zone"]
+    reg = data["zones_bench"]["by_region"]
+    order = [
+        "soria_urbion",
+        "segovia_montes",
+        "soria_pinar_grande",
+        "avila_gredos",
+        "alto_guadarrama",
+        "sierra_rincon",
+        "guadarrama_lozoya",
+        "sierra_oeste",
+    ]
+    items = []
+    for k in order:
+        if k not in zb:
+            continue
+        r = zb[k]
+        st, sp = r["spatiotemporal"], r["spatial"]
+        star = "*" if int(st["n_pos"]) <= 3 else ""
+        items.append((
+            f"{r['label']} ({r['province']})",
+            "CyL zero-shot" if r["province"] != "Madrid" else "Madrid base",
+            f"{st['n_pos']}{star}",
+            fmt_es(st["roc_auc"], 3),
+            fmt_es(st["pr_auc"], 3),
+            fmt_es(sp["roc_auc"], 3),
+            f"+{fmt_es(st['lift_pct_pts'], 1)}",
+            f"{fmt_es(st['hit_rate_in_top30_bg'], 1)} %",
+            TERRACOTTA if r["province"] != "Madrid" else MOSS,
+            False,
+        ))
+    # Two regional summary rows
+    rm, rc = reg["madrid"], reg["cyl"]
+    items.append((
+        "Total Madrid (4 comarcas)",
+        "Referencia",
+        str(rm["spatiotemporal"]["n_pos"]),
+        fmt_es(rm["spatiotemporal"]["roc_auc"], 3),
+        fmt_es(rm["spatiotemporal"]["pr_auc"], 3),
+        fmt_es(rm["spatial"]["roc_auc"], 3),
+        f"+{fmt_es(rm['spatiotemporal']['lift_pct_pts'], 1)}",
+        f"{fmt_es(rm['spatiotemporal']['hit_rate_in_top30_bg'], 1)} %",
+        MOSS,
+        True,
+    ))
+    items.append((
+        "Total Castilla y León (4 comarcas)",
+        "Zero-shot",
+        str(rc["spatiotemporal"]["n_pos"]),
+        fmt_es(rc["spatiotemporal"]["roc_auc"], 3),
+        fmt_es(rc["spatiotemporal"]["pr_auc"], 3),
+        fmt_es(rc["spatial"]["roc_auc"], 3),
+        f"+{fmt_es(rc['spatiotemporal']['lift_pct_pts'], 1)}",
+        f"{fmt_es(rc['spatiotemporal']['hit_rate_in_top30_bg'], 1)} %",
+        TERRACOTTA,
+        True,
+    ))
+
+    tbl_h = 0.028 + len(items) * row_step + 0.006
+    draw_card(ax, 0.068, y_top - tbl_h, 0.864, tbl_h, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.008)
+    ax.add_patch(Rectangle((0.068, y_top - 0.023), 0.864, 0.023, facecolor=WARM, edgecolor="none"))
+    ax.plot([0.068, 0.932], [y_top - 0.023, y_top - 0.023], color=BORDER, lw=0.7)
+
+    cx = [0.078, 0.340, 0.455, 0.512, 0.592, 0.672, 0.758, 0.842]
+    hdrs = ["Comarca (provincia)", "Régimen", "n", "AUC S=H×F", "PR-AUC", "AUC esp. H", "Lift (+pts)", "Top-30 %"]
+    for xc, ht in zip(cx, hdrs):
+        ax.text(xc, y_top - 0.0115, ht, fontfamily=_sans_family("bold"), fontsize=5.7, fontweight="bold", color=MUTED, va="center")
+
+    ry = y_top - 0.036
+    for idx_z, (zname, zreg, zn, zs, zpr, zh, zlift, zt30, zcol, is_tot) in enumerate(items):
+        if idx_z == len(items) - 2:
+            ax.plot([0.072, 0.928], [ry + 0.0105, ry + 0.0105], color=BORDER, lw=0.8)
+        elif idx_z > 0:
+            ax.plot([0.076, 0.924], [ry + 0.0105, ry + 0.0105], color="#EFECE3", lw=0.5)
+        if is_tot:
+            ax.add_patch(Rectangle((0.070, ry - 0.0095), 0.860, 0.0195, facecolor=WARM, edgecolor="none", alpha=0.85))
+        wt = "bold" if is_tot else "normal"
+        ax.text(cx[0], ry, zname, fontfamily=_sans_family("bold" if is_tot else "normal"), fontsize=6.05, fontweight="bold" if is_tot else "normal", color=zcol if is_tot else INK, va="center")
+        ax.text(cx[1], ry, zreg, fontfamily=_sans_family("bold" if is_tot else "normal"), fontsize=5.8, fontweight="bold" if is_tot else "normal", color=zcol, va="center")
+        ax.text(cx[2], ry, zn, fontfamily=_sans_family(wt), fontsize=5.95, fontweight=wt, color=SOFT, va="center")
+        ax.text(cx[3], ry, zs, fontfamily=_sans_family("bold"), fontsize=6.05, fontweight="bold", color=zcol, va="center")
+        ax.text(cx[4], ry, zpr, fontfamily=_sans_family(wt), fontsize=5.95, fontweight=wt, color=SOFT, va="center")
+        ax.text(cx[5], ry, zh, fontfamily=_sans_family(wt), fontsize=5.95, fontweight=wt, color=OCEAN if is_tot else SOFT, va="center")
+        ax.text(cx[6], ry, zlift, fontfamily=_sans_family("bold"), fontsize=5.95, fontweight="bold", color=zcol, va="center")
+        ax.text(cx[7], ry, zt30, fontfamily=_sans_family("bold" if is_tot else "normal"), fontsize=5.95, fontweight="bold" if is_tot else "normal", color=INK if is_tot else SOFT, va="center")
+        ry -= row_step
+    return y_top - tbl_h
+
+
 # =============================================================================
 # PAPER 1: SHORT DIDACTIC VISUAL DOSSIER (11 PAGES, ZERO EQUATIONS)
 # =============================================================================
@@ -3139,12 +3330,70 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # SHORT PAGE 11 — SECTION 10 & 11: SENTINEL-2, ROADMAP, REFS & COLOPHON
+    # SHORT PAGE 11 — SECTION 10: 8-COMARCA BENCHMARK (MADRID + CASTILLA Y LEÓN)
     # -------------------------------------------------------------------------
+    zb_all = data["zones_bench"]
+    zb_m = zb_all["by_region"]["madrid"]["spatiotemporal"]
+    zb_c = zb_all["by_region"]["cyl"]["spatiotemporal"]
+
     fig, ax = new_page()
-    draw_running_chrome(ax, 11, total_pages, "10. Satélite Sentinel-2, hoja de ruta y referencias")
+    draw_running_chrome(ax, 11, total_pages, "10. Benchmark por comarcas (Madrid y CyL)")
     y = draw_section_head(
         ax, 0.916, "10",
+        "Benchmark por comarcas: Madrid y generalización a Castilla y León",
+        "Evaluación homogénea en las 8 comarcas activas (n = 169 citas verificadas) sin reentrenar en CyL",
+    )
+
+    y = draw_wrapped(
+        ax, 0.068, y,
+        "Para comprobar si Boletáculo® traslada su precisión más allá de Madrid sin reajustar un solo parámetro, "
+        "evaluamos las 8 comarcas activas bajo el mismo protocolo climatológico (n = 169 citas científicas verificadas "
+        "deduplicadas frente a 5× controles por comarca). Castilla y León alcanza un ROC-AUC de "
+        f"{fmt_es(zb_c['roc_auc'], 3)} (lift +{fmt_es(zb_c['lift_pct_pts'], 1)} pts) frente a {fmt_es(zb_m['roc_auc'], 3)} "
+        "en Madrid en climatología pura, destacando Pinares de Urbión (0,833), Montes de Segovia (0,816) y Pinar Grande (0,781).",
+        max_width=0.864, fontsize=7.9, color=SOFT, linespacing=1.28,
+    )
+    y -= 0.008
+
+    fig9_top = y
+    fig9_bot = 0.430
+    draw_card(ax, 0.068, fig9_bot, 0.864, fig9_top - fig9_bot, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
+    ax.text(0.086, fig9_top - 0.012, "Figura 9 · Benchmark comparativo en 8 comarcas activas (4 Madrid + 4 Castilla y León zero-shot)",
+            fontfamily=_sans_family("bold"), fontsize=6.85, fontweight="bold", color=MOSS, va="top")
+
+    plot_multizone_benchmark(fig, [0.228, 0.506, 0.352, 0.226], [0.618, 0.506, 0.295, 0.226], data)
+
+    draw_wrapped(
+        ax, 0.086, 0.466,
+        "Figura 9. (A) ROC-AUC espaciotemporal (S = H×F, barras sólidas) y de hábitat puro (H, barras claras) en las 8 comarcas; "
+        "las líneas discontinuas marcan la media de CyL zero-shot (0,802) y Madrid (0,743). (B) Lift medio (+pts sobre fondo) y "
+        "porcentaje de hallazgos dentro del 30 % de mayor potencial. *Sierra Oeste (n = 2) tiene muestra reducida.",
+        max_width=0.864 - 0.036, fontsize=6.85, color=MUTED, is_sans=True, linespacing=1.22,
+    )
+
+    y_after_zt = draw_multizone_table(ax, fig9_bot - 0.010, data, row_step=0.0205)
+
+    note_h = max(0.070, y_after_zt - 0.082)
+    draw_card(ax, 0.068, 0.074, 0.864, note_h, facecolor=WARM, edgecolor=TERRACOTTA, lw=0.8, radius=0.008)
+    ax.text(0.086, 0.074 + note_h - 0.010, "Lectura operativa del benchmark multicomarca",
+            fontfamily=_sans_family("bold"), fontsize=6.85, fontweight="bold", color=TERRACOTTA, va="top")
+    draw_wrapped(
+        ax, 0.086, 0.074 + note_h - 0.026,
+        "La física biofísica de Boletáculo® generaliza de forma sólida a Soria, Segovia y Ávila sin reentrenamiento: "
+        "en las 4 comarcas de CyL el 80,7 % de las citas cae en el 30 % superior del mapa. Además, en Madrid fusionar "
+        "lluvia diaria real de montaña eleva el AUC de 0,743 (climatología) a 0,792 (LOYO), anticipando una ganancia "
+        "adicional directa en CyL al acoplar series diarias de estaciones oficiales.",
+        max_width=0.864 - 0.036, fontsize=7.05, color=SOFT, linespacing=1.22,
+    )
+    pages.append(fig)
+
+    # -------------------------------------------------------------------------
+    # SHORT PAGE 12 — SECTION 11 & 12: SENTINEL-2, ROADMAP, REFS & COLOPHON
+    # -------------------------------------------------------------------------
+    fig, ax = new_page()
+    draw_running_chrome(ax, 12, total_pages, "11. Satélite Sentinel-2, hoja de ruta y referencias")
+    y = draw_section_head(
+        ax, 0.916, "11",
         "Satélite Sentinel-2, despliegue nacional y compromiso científico",
         "Qué aporta la observación satelital, cómo escala Boletáculo® y dónde profundizar",
     )
@@ -3175,7 +3424,7 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
     )
     y -= (mh + 0.020)
 
-    y = draw_section_head(ax, y, "11", "Referencias fundamentales", "Literatura micológica, meteorología, privacidad federada, visión e incertidumbre")
+    y = draw_section_head(ax, y, "12", "Referencias fundamentales", "Literatura micológica, meteorología, privacidad federada, visión e incertidumbre")
     refs = [
         "[1]  Martínez-Peña, F., et al. (2012) · Ágreda, T., et al. (2015) · de Frutos, P., et al. (2019). Producción de Boletus edulis, demanda evaporativa y gestión micológica sostenible en España.",
         "[2]  Google DeepMind (2025/2026). WeatherNext 3: previsión meteorológica probabilística horaria con station heads topográficos (~5 km) y precipitación satelital IMERG/PARDIG.",
@@ -5970,12 +6219,74 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 30 — SEC 20: EVOLUTION v0.0–v1.0–∞, PHASES 2–5 & SPAIN SCALE-UP
+    # LONG PAGE 30 — SEC 20: MULTI-ZONE BENCHMARK (8 COMARCAS: MADRID + CYL)
     # -------------------------------------------------------------------------
+    zb_all = data["zones_bench"]
+    zb_m = zb_all["by_region"]["madrid"]
+    zb_c = zb_all["by_region"]["cyl"]
+
     fig, ax = new_page()
-    draw_running_chrome(ax, 30, total_pages, "20. Evolución de Boletáculo® y despliegue nacional")
+    draw_running_chrome(ax, 30, total_pages, "20. Benchmark por comarcas (Madrid y Castilla y León)")
     y = draw_section_head(
         ax, 0.916, "20",
+        "Benchmark por comarcas: Madrid y generalización zero-shot a CyL",
+        "Comparativa homogénea sobre las 8 comarcas activas (4 Madrid + 4 Castilla y León, n = 169 citas)",
+    )
+
+    y = draw_context_intro(
+        ax, y,
+        "Protocolo homogéneo de transferencia territorial (sin reentrenamiento en Castilla y León)",
+        "Para auditar la transferibilidad geográfica de Boletáculo® fuera de su dominio original de calibración "
+        "(Sierra de Madrid), evaluamos las 8 comarcas activas con el mismo motor climatológico (5× controles "
+        "espaciotemporales y 5× controles espaciales del mismo día por cada cita científica verificada deduplicada (n = 169). "
+        f"En Castilla y León (Soria ×2, Segovia y Ávila, n = {zb_c['spatiotemporal']['n_pos']}), sin ajustar ningún "
+        f"parámetro, el modelo obtiene ROC-AUC {fmt_es(zb_c['spatiotemporal']['roc_auc'], 3)}, PR-AUC "
+        f"{fmt_es(zb_c['spatiotemporal']['pr_auc'], 3)}, AUC espacial {fmt_es(zb_c['spatial']['roc_auc'], 3)} y un "
+        f"lift de +{fmt_es(zb_c['spatiotemporal']['lift_pct_pts'], 1)} pts, superando la referencia climatológica de "
+        f"Madrid ({fmt_es(zb_m['spatiotemporal']['roc_auc'], 3)}; que sube a 0,792 al fusionar lluvia real de montaña).",
+        accent=TERRACOTTA, fontsize=7.15, linespacing=1.22,
+    )
+
+    fig21_top = y
+    fig21_bot = 0.415
+    draw_card(ax, 0.068, fig21_bot, 0.864, fig21_top - fig21_bot, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.010)
+    ax.text(0.086, fig21_top - 0.011, "Figura 21 · Benchmark multicomarca: ROC-AUC (S frente a H), Lift y acierto Top-30 % en 8 comarcas activas",
+            fontfamily=_sans_family("bold"), fontsize=6.75, fontweight="bold", color=MOSS, va="top")
+
+    plot_multizone_benchmark(fig, [0.228, 0.488, 0.352, 0.212], [0.618, 0.488, 0.295, 0.212], data)
+
+    draw_wrapped(
+        ax, 0.086, 0.450,
+        "Figura 21. (A) Comparativa por comarca de ROC-AUC espaciotemporal (S = H×F) frente a hábitat puro (H) en las 4 "
+        "comarcas de Castilla y León (zero-shot, terracota) y las 4 de Madrid (verde). (B) Lift medio (+pts sobre fondo) y "
+        "tasa de acierto en el 30 % superior del mapa. *Sierra Oeste (n = 2) se anota con cautela muestral.",
+        max_width=0.864 - 0.036, fontsize=6.75, color=MUTED, is_sans=True, linespacing=1.21,
+    )
+
+    y = draw_subhead(ax, 0.068, fig21_bot - 0.008, "20.1 Tabla comparativa completa por comarca y región (Tabla 18)", color=MOSS)
+    y_after_t18 = draw_multizone_table(ax, y, data, row_step=0.0195)
+
+    foot_h = max(0.064, y_after_t18 - 0.080)
+    draw_card(ax, 0.068, 0.074, 0.864, foot_h, facecolor=WARM, edgecolor=OCEAN, lw=0.8, radius=0.008)
+    ax.text(0.086, 0.074 + foot_h - 0.010, "Diagnóstico por provincia y margen de mejora identificado",
+            fontfamily=_sans_family("bold"), fontsize=6.75, fontweight="bold", color=OCEAN, va="top")
+    draw_wrapped(
+        ax, 0.086, 0.074 + foot_h - 0.025,
+        "• Soria y Segovia (AUC 0,781–0,833; lift +33,0 a +47,1 pts): la continuidad de pinares silvestres en cartografía "
+        "forestal oficial permite una transferencia inmediata con hasta un 82,4 % de citas en el Top-30 %.\n"
+        "• Ávila / Gredos (AUC 0,748; H = 0,728) y Sierra del Rincón (0,727): integrar cartografía forestal completa de "
+        "montes privados, litología oficial y clima diario observado de estaciones oficiales cerrará la brecha restante.",
+        max_width=0.864 - 0.036, fontsize=6.85, color=SOFT, linespacing=1.20, para_gap=0.002,
+    )
+    pages.append(fig)
+
+    # -------------------------------------------------------------------------
+    # LONG PAGE 31 — SEC 21: EVOLUTION v0.0–v1.0–∞, PHASES 2–5 & SPAIN SCALE-UP
+    # -------------------------------------------------------------------------
+    fig, ax = new_page()
+    draw_running_chrome(ax, 31, total_pages, "21. Evolución de Boletáculo® y despliegue nacional")
+    y = draw_section_head(
+        ax, 0.916, "21",
         "Evolución continua de Boletáculo® (v0.0–v1.0–∞) y despliegue",
         "Síntesis versionada, fases técnicas de ingeniería y escalado ibérico en Boletaria Studio",
     )
@@ -5992,7 +6303,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         accent=MOSS, fontsize=7.4, linespacing=1.24,
     )
 
-    y = draw_subhead(ax, 0.068, y, "20.1 Versionado evolutivo completo de Boletáculo® (Tabla 18)", color=TERRACOTTA)
+    y = draw_subhead(ax, 0.068, y, "21.1 Versionado evolutivo completo de Boletáculo® (Tabla 19)", color=TERRACOTTA)
     ev_h = 0.244
     draw_card(ax, 0.068, y - ev_h, 0.864, ev_h, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.008)
     ax.add_patch(Rectangle((0.068, y - 0.022), 0.864, 0.022, facecolor=WARM, edgecolor="none"))
@@ -6022,7 +6333,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         ry -= 0.0230
     y -= (ev_h + 0.010)
 
-    y = draw_subhead(ax, 0.068, y, "20.2 Hoja de ruta de ingeniería (fases 2–5) y expansión por España", color=MOSS)
+    y = draw_subhead(ax, 0.068, y, "21.2 Hoja de ruta de ingeniería (fases 2–5) y expansión por España", color=MOSS)
     phases = [
         ("Fase 2 · Relieve 2 m y LiDAR", "IGN MDT02 (2 m) + modelos zero-inflated con parcelas Cesefor/Micocyl",
          "Desacoplar probabilidad de aparición y productividad real (kg/ha) siguiendo a Martínez-Peña et al. (2012) con altura dominante.", MOSS),
@@ -6047,12 +6358,12 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     pages.append(fig)
 
     # -------------------------------------------------------------------------
-    # LONG PAGE 31 — SEC 21: COMPLETE BIBLIOGRAPHY, SCIENTIFIC COMMITMENT & COLOPHON
+    # LONG PAGE 32 — SEC 22: COMPLETE BIBLIOGRAPHY, SCIENTIFIC COMMITMENT & COLOPHON
     # -------------------------------------------------------------------------
     fig, ax = new_page()
-    draw_running_chrome(ax, 31, total_pages, "21. Bibliografía y compromiso científico")
+    draw_running_chrome(ax, 32, total_pages, "22. Bibliografía y compromiso científico")
     y = draw_section_head(
-        ax, 0.916, "21",
+        ax, 0.916, "22",
         "Bibliografía académica, fuentes institucionales y colofón",
         "Referencias completas de micología, hidrología, clima, federado, visión e incertidumbre",
     )

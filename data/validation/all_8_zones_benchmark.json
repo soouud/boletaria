@@ -1,0 +1,473 @@
+{
+  "n_total_occurrences": 169,
+  "overall": {
+    "spatiotemporal": {
+      "n_pos": 169,
+      "n_bg": 845,
+      "roc_auc": 0.7614,
+      "pr_auc": 0.384,
+      "pos_mean_pct": 41.2,
+      "bg_mean_pct": 13.6,
+      "lift_pct_pts": 27.7,
+      "hit_rate_in_top30_bg": 78.7
+    },
+    "spatial": {
+      "n_pos": 169,
+      "n_bg": 845,
+      "roc_auc": 0.6166,
+      "pr_auc": 0.209,
+      "pos_mean_pct": 65.7,
+      "bg_mean_pct": 47.1,
+      "lift_pct_pts": 18.6,
+      "hit_rate_in_top30_bg": 44.4
+    },
+    "temporal": {
+      "n_pos": 169,
+      "n_bg": 845,
+      "roc_auc": 0.7693,
+      "pr_auc": 0.3265,
+      "pos_mean_pct": 63.0,
+      "bg_mean_pct": 29.8,
+      "lift_pct_pts": 33.2,
+      "hit_rate_in_top30_bg": 74.0
+    }
+  },
+  "by_region": {
+    "madrid": {
+      "spatiotemporal": {
+        "n_pos": 112,
+        "n_bg": 560,
+        "roc_auc": 0.7427,
+        "pr_auc": 0.3566,
+        "pos_mean_pct": 35.4,
+        "bg_mean_pct": 12.7,
+        "lift_pct_pts": 22.7,
+        "hit_rate_in_top30_bg": 75.9
+      },
+      "spatial": {
+        "n_pos": 112,
+        "n_bg": 560,
+        "roc_auc": 0.6095,
+        "pr_auc": 0.2086,
+        "pos_mean_pct": 62.1,
+        "bg_mean_pct": 44.3,
+        "lift_pct_pts": 17.8,
+        "hit_rate_in_top30_bg": 43.8
+      },
+      "temporal": {
+        "n_pos": 112,
+        "n_bg": 560,
+        "roc_auc": 0.7555,
+        "pr_auc": 0.2955,
+        "pos_mean_pct": 59.6,
+        "bg_mean_pct": 29.0,
+        "lift_pct_pts": 30.6,
+        "hit_rate_in_top30_bg": 72.3
+      }
+    },
+    "cyl": {
+      "spatiotemporal": {
+        "n_pos": 57,
+        "n_bg": 285,
+        "roc_auc": 0.8018,
+        "pr_auc": 0.4617,
+        "pos_mean_pct": 52.8,
+        "bg_mean_pct": 15.3,
+        "lift_pct_pts": 37.4,
+        "hit_rate_in_top30_bg": 80.7
+      },
+      "spatial": {
+        "n_pos": 57,
+        "n_bg": 285,
+        "roc_auc": 0.6405,
+        "pr_auc": 0.2373,
+        "pos_mean_pct": 72.7,
+        "bg_mean_pct": 52.6,
+        "lift_pct_pts": 20.1,
+        "hit_rate_in_top30_bg": 50.9
+      },
+      "temporal": {
+        "n_pos": 57,
+        "n_bg": 285,
+        "roc_auc": 0.7968,
+        "pr_auc": 0.4246,
+        "pos_mean_pct": 69.6,
+        "bg_mean_pct": 31.2,
+        "lift_pct_pts": 38.4,
+        "hit_rate_in_top30_bg": 77.2
+      }
+    }
+  },
+  "by_zone": {
+    "guadarrama_lozoya": {
+      "label": "Valle del Lozoya",
+      "province": "Madrid",
+      "regime": "Madrid (calibrado)",
+      "spatiotemporal": {
+        "n_pos": 49,
+        "n_bg": 245,
+        "roc_auc": 0.7253,
+        "pr_auc": 0.3389,
+        "pos_mean_pct": 38.0,
+        "bg_mean_pct": 13.7,
+        "lift_pct_pts": 24.4,
+        "hit_rate_in_top30_bg": 71.4
+      },
+      "spatial": {
+        "n_pos": 49,
+        "n_bg": 245,
+        "roc_auc": 0.6115,
+        "pr_auc": 0.2342,
+        "pos_mean_pct": 60.8,
+        "bg_mean_pct": 42.7,
+        "lift_pct_pts": 18.0,
+        "hit_rate_in_top30_bg": 55.1
+      },
+      "temporal": {
+        "n_pos": 49,
+        "n_bg": 245,
+        "roc_auc": 0.7761,
+        "pr_auc": 0.3164,
+        "pos_mean_pct": 66.9,
+        "bg_mean_pct": 32.5,
+        "lift_pct_pts": 34.3,
+        "hit_rate_in_top30_bg": 79.6
+      }
+    },
+    "alto_guadarrama": {
+      "label": "Alto Guadarrama",
+      "province": "Madrid",
+      "regime": "Madrid (calibrado)",
+      "spatiotemporal": {
+        "n_pos": 21,
+        "n_bg": 105,
+        "roc_auc": 0.7798,
+        "pr_auc": 0.4032,
+        "pos_mean_pct": 45.5,
+        "bg_mean_pct": 14.1,
+        "lift_pct_pts": 31.4,
+        "hit_rate_in_top30_bg": 100.0
+      },
+      "spatial": {
+        "n_pos": 21,
+        "n_bg": 105,
+        "roc_auc": 0.6483,
+        "pr_auc": 0.2443,
+        "pos_mean_pct": 66.6,
+        "bg_mean_pct": 40.9,
+        "lift_pct_pts": 25.7,
+        "hit_rate_in_top30_bg": 38.1
+      },
+      "temporal": {
+        "n_pos": 21,
+        "n_bg": 105,
+        "roc_auc": 0.7299,
+        "pr_auc": 0.2838,
+        "pos_mean_pct": 67.5,
+        "bg_mean_pct": 33.3,
+        "lift_pct_pts": 34.2,
+        "hit_rate_in_top30_bg": 81.0
+      }
+    },
+    "sierra_rincon": {
+      "label": "Sierra del Rincón",
+      "province": "Madrid",
+      "regime": "Madrid (calibrado)",
+      "spatiotemporal": {
+        "n_pos": 40,
+        "n_bg": 200,
+        "roc_auc": 0.7268,
+        "pr_auc": 0.3092,
+        "pos_mean_pct": 26.5,
+        "bg_mean_pct": 11.1,
+        "lift_pct_pts": 15.4,
+        "hit_rate_in_top30_bg": 75.0
+      },
+      "spatial": {
+        "n_pos": 40,
+        "n_bg": 200,
+        "roc_auc": 0.5769,
+        "pr_auc": 0.1889,
+        "pos_mean_pct": 61.5,
+        "bg_mean_pct": 48.9,
+        "lift_pct_pts": 12.6,
+        "hit_rate_in_top30_bg": 45.0
+      },
+      "temporal": {
+        "n_pos": 40,
+        "n_bg": 200,
+        "roc_auc": 0.7504,
+        "pr_auc": 0.3107,
+        "pos_mean_pct": 46.1,
+        "bg_mean_pct": 21.5,
+        "lift_pct_pts": 24.6,
+        "hit_rate_in_top30_bg": 77.5
+      }
+    },
+    "sierra_oeste": {
+      "label": "Sierra Oeste",
+      "province": "Madrid",
+      "regime": "Madrid (calibrado)",
+      "spatiotemporal": {
+        "n_pos": 2,
+        "n_bg": 10,
+        "roc_auc": 1.0,
+        "pr_auc": 1.0,
+        "pos_mean_pct": 41.5,
+        "bg_mean_pct": 4.5,
+        "lift_pct_pts": 36.9,
+        "hit_rate_in_top30_bg": 100.0
+      },
+      "spatial": {
+        "n_pos": 2,
+        "n_bg": 10,
+        "roc_auc": 0.8,
+        "pr_auc": 0.4167,
+        "pos_mean_pct": 60.4,
+        "bg_mean_pct": 25.2,
+        "lift_pct_pts": 35.1,
+        "hit_rate_in_top30_bg": 100.0
+      },
+      "temporal": {
+        "n_pos": 2,
+        "n_bg": 10,
+        "roc_auc": 0.6,
+        "pr_auc": 0.2679,
+        "pos_mean_pct": 69.0,
+        "bg_mean_pct": 50.3,
+        "lift_pct_pts": 18.7,
+        "hit_rate_in_top30_bg": 50.0
+      }
+    },
+    "soria_pinar_grande": {
+      "label": "Pinar Grande",
+      "province": "Soria",
+      "regime": "CyL (zero-shot)",
+      "spatiotemporal": {
+        "n_pos": 19,
+        "n_bg": 95,
+        "roc_auc": 0.7809,
+        "pr_auc": 0.4095,
+        "pos_mean_pct": 52.4,
+        "bg_mean_pct": 19.4,
+        "lift_pct_pts": 33.0,
+        "hit_rate_in_top30_bg": 68.4
+      },
+      "spatial": {
+        "n_pos": 19,
+        "n_bg": 95,
+        "roc_auc": 0.5612,
+        "pr_auc": 0.2032,
+        "pos_mean_pct": 66.3,
+        "bg_mean_pct": 55.5,
+        "lift_pct_pts": 10.8,
+        "hit_rate_in_top30_bg": 15.8
+      },
+      "temporal": {
+        "n_pos": 19,
+        "n_bg": 95,
+        "roc_auc": 0.8188,
+        "pr_auc": 0.455,
+        "pos_mean_pct": 75.7,
+        "bg_mean_pct": 35.0,
+        "lift_pct_pts": 40.8,
+        "hit_rate_in_top30_bg": 84.2
+      }
+    },
+    "soria_urbion": {
+      "label": "Pinares de Urbión",
+      "province": "Soria",
+      "regime": "CyL (zero-shot)",
+      "spatiotemporal": {
+        "n_pos": 16,
+        "n_bg": 80,
+        "roc_auc": 0.8332,
+        "pr_auc": 0.6907,
+        "pos_mean_pct": 61.2,
+        "bg_mean_pct": 14.2,
+        "lift_pct_pts": 47.1,
+        "hit_rate_in_top30_bg": 81.2
+      },
+      "spatial": {
+        "n_pos": 16,
+        "n_bg": 80,
+        "roc_auc": 0.591,
+        "pr_auc": 0.2044,
+        "pos_mean_pct": 83.6,
+        "bg_mean_pct": 66.1,
+        "lift_pct_pts": 17.5,
+        "hit_rate_in_top30_bg": 25.0
+      },
+      "temporal": {
+        "n_pos": 16,
+        "n_bg": 80,
+        "roc_auc": 0.841,
+        "pr_auc": 0.6314,
+        "pos_mean_pct": 68.6,
+        "bg_mean_pct": 21.6,
+        "lift_pct_pts": 47.0,
+        "hit_rate_in_top30_bg": 87.5
+      }
+    },
+    "segovia_montes": {
+      "label": "Montes de Segovia",
+      "province": "Segovia",
+      "regime": "CyL (zero-shot)",
+      "spatiotemporal": {
+        "n_pos": 17,
+        "n_bg": 85,
+        "roc_auc": 0.8163,
+        "pr_auc": 0.46,
+        "pos_mean_pct": 47.7,
+        "bg_mean_pct": 11.9,
+        "lift_pct_pts": 35.8,
+        "hit_rate_in_top30_bg": 82.4
+      },
+      "spatial": {
+        "n_pos": 17,
+        "n_bg": 85,
+        "roc_auc": 0.7311,
+        "pr_auc": 0.3745,
+        "pos_mean_pct": 72.4,
+        "bg_mean_pct": 40.0,
+        "lift_pct_pts": 32.4,
+        "hit_rate_in_top30_bg": 64.7
+      },
+      "temporal": {
+        "n_pos": 17,
+        "n_bg": 85,
+        "roc_auc": 0.7668,
+        "pr_auc": 0.4135,
+        "pos_mean_pct": 67.4,
+        "bg_mean_pct": 33.1,
+        "lift_pct_pts": 34.3,
+        "hit_rate_in_top30_bg": 70.6
+      }
+    },
+    "avila_gredos": {
+      "label": "Gredos – El Tiemblo",
+      "province": "Ávila",
+      "regime": "CyL (zero-shot)",
+      "spatiotemporal": {
+        "n_pos": 5,
+        "n_bg": 25,
+        "roc_auc": 0.748,
+        "pr_auc": 0.4168,
+        "pos_mean_pct": 44.5,
+        "bg_mean_pct": 15.5,
+        "lift_pct_pts": 29.0,
+        "hit_rate_in_top30_bg": 80.0
+      },
+      "spatial": {
+        "n_pos": 5,
+        "n_bg": 25,
+        "roc_auc": 0.728,
+        "pr_auc": 0.3557,
+        "pos_mean_pct": 62.6,
+        "bg_mean_pct": 41.1,
+        "lift_pct_pts": 21.5,
+        "hit_rate_in_top30_bg": 60.0
+      },
+      "temporal": {
+        "n_pos": 5,
+        "n_bg": 25,
+        "roc_auc": 0.632,
+        "pr_auc": 0.2625,
+        "pos_mean_pct": 57.6,
+        "bg_mean_pct": 41.5,
+        "lift_pct_pts": 16.2,
+        "hit_rate_in_top30_bg": 60.0
+      }
+    }
+  },
+  "by_species": {
+    "edulis": {
+      "spatiotemporal": {
+        "n_pos": 83,
+        "n_bg": 415,
+        "roc_auc": 0.7648,
+        "pr_auc": 0.398,
+        "pos_mean_pct": 49.3,
+        "bg_mean_pct": 18.2,
+        "lift_pct_pts": 31.2,
+        "hit_rate_in_top30_bg": 68.7
+      },
+      "spatial": {
+        "n_pos": 83,
+        "n_bg": 415,
+        "roc_auc": 0.578,
+        "pr_auc": 0.1898,
+        "pos_mean_pct": 69.0,
+        "bg_mean_pct": 55.3,
+        "lift_pct_pts": 13.6,
+        "hit_rate_in_top30_bg": 37.3
+      }
+    },
+    "pinophilus": {
+      "spatiotemporal": {
+        "n_pos": 24,
+        "n_bg": 120,
+        "roc_auc": 0.8214,
+        "pr_auc": 0.5543,
+        "pos_mean_pct": 51.0,
+        "bg_mean_pct": 13.7,
+        "lift_pct_pts": 37.2,
+        "hit_rate_in_top30_bg": 100.0
+      },
+      "spatial": {
+        "n_pos": 24,
+        "n_bg": 120,
+        "roc_auc": 0.6467,
+        "pr_auc": 0.2428,
+        "pos_mean_pct": 72.2,
+        "bg_mean_pct": 47.3,
+        "lift_pct_pts": 24.9,
+        "hit_rate_in_top30_bg": 50.0
+      }
+    },
+    "aereus": {
+      "spatiotemporal": {
+        "n_pos": 15,
+        "n_bg": 75,
+        "roc_auc": 0.6956,
+        "pr_auc": 0.3451,
+        "pos_mean_pct": 24.1,
+        "bg_mean_pct": 8.7,
+        "lift_pct_pts": 15.5,
+        "hit_rate_in_top30_bg": 100.0
+      },
+      "spatial": {
+        "n_pos": 15,
+        "n_bg": 75,
+        "roc_auc": 0.608,
+        "pr_auc": 0.2418,
+        "pos_mean_pct": 43.2,
+        "bg_mean_pct": 27.8,
+        "lift_pct_pts": 15.4,
+        "hit_rate_in_top30_bg": 53.3
+      }
+    },
+    "reticulatus": {
+      "spatiotemporal": {
+        "n_pos": 47,
+        "n_bg": 235,
+        "roc_auc": 0.7688,
+        "pr_auc": 0.3916,
+        "pos_mean_pct": 27.4,
+        "bg_mean_pct": 6.9,
+        "lift_pct_pts": 20.5,
+        "hit_rate_in_top30_bg": 100.0
+      },
+      "spatial": {
+        "n_pos": 47,
+        "n_bg": 235,
+        "roc_auc": 0.6834,
+        "pr_auc": 0.2659,
+        "pos_mean_pct": 63.7,
+        "bg_mean_pct": 38.6,
+        "lift_pct_pts": 25.1,
+        "hit_rate_in_top30_bg": 57.4
+      }
+    }
+  }
+}
