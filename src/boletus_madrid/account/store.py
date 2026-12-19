@@ -22,6 +22,10 @@ VALID_ZONES = (
     "alto_guadarrama",
     "sierra_rincon",
     "sierra_oeste",
+    "soria_pinar_grande",
+    "soria_urbion",
+    "segovia_montes",
+    "avila_gredos",
 )
 VALID_SPECIES = (
     "edulis",

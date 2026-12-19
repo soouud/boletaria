@@ -111,6 +111,10 @@ const CAMERA_PRESETS = {
   alto_guadarrama: { center: [-4.03, 40.775], zoom: 11.8, pitch: 58, bearing: 12 },
   sierra_rincon: { center: [-3.48, 41.06], zoom: 11.6, pitch: 56, bearing: -10 },
   sierra_oeste: { center: [-4.375, 40.30], zoom: 11.5, pitch: 52, bearing: 8 },
+  soria_pinar_grande: { center: [-2.88, 41.825], zoom: 11.3, pitch: 54, bearing: -12 },
+  soria_urbion: { center: [-2.82, 41.98], zoom: 11.3, pitch: 58, bearing: -15 },
+  segovia_montes: { center: [-4.08, 40.89], zoom: 11.4, pitch: 56, bearing: 14 },
+  avila_gredos: { center: [-4.68, 40.365], zoom: 11.3, pitch: 55, bearing: 10 },
 };
 
 const MADRID_LANDMARKS = {
@@ -132,6 +136,22 @@ const MADRID_LANDMARKS = {
     // Sierra Oeste (lon -4.50..-4.25, lat 40.23..40.37)
     { type: "Feature", properties: { name: "Cenicientos", kind: "town", zone_id: "sierra_oeste" }, geometry: { type: "Point", coordinates: [-4.467, 40.264] } },
     { type: "Feature", properties: { name: "Rozas de Puerto Real", kind: "town", zone_id: "sierra_oeste" }, geometry: { type: "Point", coordinates: [-4.491, 40.310] } },
+    // Pinar Grande - Montes de Soria (lon -3.02..-2.74, lat 41.74..41.91)
+    { type: "Feature", properties: { name: "Navaleno", kind: "town", zone_id: "soria_pinar_grande" }, geometry: { type: "Point", coordinates: [-3.005, 41.838] } },
+    { type: "Feature", properties: { name: "Cabrejas del Pinar", kind: "town", zone_id: "soria_pinar_grande" }, geometry: { type: "Point", coordinates: [-2.849, 41.797] } },
+    { type: "Feature", properties: { name: "Abejar", kind: "town", zone_id: "soria_pinar_grande" }, geometry: { type: "Point", coordinates: [-2.785, 41.808] } },
+    // Pinares de Urbión (lon -2.96..-2.68, lat 41.90..42.06)
+    { type: "Feature", properties: { name: "Vinuesa", kind: "town", zone_id: "soria_urbion" }, geometry: { type: "Point", coordinates: [-2.762, 41.912] } },
+    { type: "Feature", properties: { name: "Covaleda", kind: "town", zone_id: "soria_urbion" }, geometry: { type: "Point", coordinates: [-2.882, 41.933] } },
+    { type: "Feature", properties: { name: "Duruelo de la Sierra", kind: "town", zone_id: "soria_urbion" }, geometry: { type: "Point", coordinates: [-2.931, 41.956] } },
+    // Montes de Segovia y Valsaín (lon -4.22..-3.945, lat 40.825..40.96)
+    { type: "Feature", properties: { name: "Valsaín", kind: "town", zone_id: "segovia_montes" }, geometry: { type: "Point", coordinates: [-4.027, 40.875] } },
+    { type: "Feature", properties: { name: "La Granja de San Ildefonso", kind: "town", zone_id: "segovia_montes" }, geometry: { type: "Point", coordinates: [-4.006, 40.901] } },
+    { type: "Feature", properties: { name: "Revenga", kind: "town", zone_id: "segovia_montes" }, geometry: { type: "Point", coordinates: [-4.057, 40.879] } },
+    // Sierra de Gredos - El Tiemblo (Ávila) (lon -4.85..-4.51, lat 40.28..40.45)
+    { type: "Feature", properties: { name: "El Tiemblo", kind: "town", zone_id: "avila_gredos" }, geometry: { type: "Point", coordinates: [-4.515, 40.413] } },
+    { type: "Feature", properties: { name: "Navaluenga", kind: "town", zone_id: "avila_gredos" }, geometry: { type: "Point", coordinates: [-4.706, 40.411] } },
+    { type: "Feature", properties: { name: "Burgohondo", kind: "town", zone_id: "avila_gredos" }, geometry: { type: "Point", coordinates: [-4.787, 40.413] } },
   ],
 };
 
@@ -192,6 +212,10 @@ const BASE_ZONE_DROPDOWN_LABELS = {
   alto_guadarrama: "Alto Guadarrama",
   sierra_rincon: "Sierra del Rincón",
   sierra_oeste: "Sierra Oeste",
+  soria_pinar_grande: "Pinar Grande",
+  soria_urbion: "Pinares de Urbión",
+  segovia_montes: "Montes de Segovia",
+  avila_gredos: "Gredos – Ávila",
 };
 
 function updateZoneDropdownUi(zoneId) {
@@ -483,15 +507,15 @@ if (typeof maplibregl === "undefined") {
   throw new Error("MapLibre GL JS not loaded");
 }
 
-const STUDY_BOUNDS = [-4.58, 40.16, -3.30, 41.20];
-const STUDY_MAX_BOUNDS = [[-4.68, 40.10], [-3.20, 41.26]];
+const STUDY_BOUNDS = [-5.05, 40.10, -2.50, 42.20];
+const STUDY_MAX_BOUNDS = [[-5.35, 39.90], [-2.15, 42.45]];
 
 const initMapPreset = (initZone && CAMERA_PRESETS[initZone]) ? CAMERA_PRESETS[initZone] : null;
 const map = new maplibregl.Map({
   container: "map",
   center: hasInitCoords ? [initLon, initLat] : (initMapPreset ? initMapPreset.center : CENTER),
   zoom: hasInitCoords ? (Number.isFinite(initZoom) ? initZoom : 13.8) : (initMapPreset ? initMapPreset.zoom : 11.4),
-  minZoom: 8.6,
+  minZoom: 7.2,
   maxZoom: 18.5,
   maxBounds: STUDY_MAX_BOUNDS,
   pitch: initMapPreset ? initMapPreset.pitch : 56,
@@ -503,7 +527,7 @@ const map = new maplibregl.Map({
     sources: {
       "local-dem": {
         type: "raster-dem",
-        tiles: [`${window.location.origin}/tiles/terrain/{z}/{x}/{y}.png`],
+        tiles: [`${window.location.origin}/tiles/terrain/{z}/{x}/{y}.png?v=20261219`],
         tileSize: 256,
         encoding: "mapbox",
         bounds: STUDY_BOUNDS,
@@ -4275,6 +4299,10 @@ const REC_ZONE_LABELS = {
   alto_guadarrama: "Alto Guadarrama",
   sierra_rincon: "Sierra del Rincón",
   sierra_oeste: "Sierra Oeste",
+  soria_pinar_grande: "Pinar Grande – Montes de Soria",
+  soria_urbion: "Pinares de Urbión",
+  segovia_montes: "Montes de Segovia y Valsaín",
+  avila_gredos: "Sierra de Gredos – El Tiemblo (Ávila)",
 };
 let recolectorStatus = null;
 let recolectorBusy = false;

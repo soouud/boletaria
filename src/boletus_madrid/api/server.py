@@ -1849,7 +1849,7 @@ def create_app(
     @app.route("/tiles/terrain/<int:z>/<int:x>/<int:y>.png", methods=["GET"])
     def terrain_tile(z: int, x: int, y: int):
         png_bytes = eng.render_terrain_rgb_tile(z, x, y)
-        return Response(png_bytes, mimetype="image/png", headers={"Cache-Control": "public, max-age=86400"})
+        return Response(png_bytes, mimetype="image/png", headers={"Cache-Control": "public, max-age=3600"})
 
     @app.route("/tiles/layer/<string:layer>/<int:z>/<int:x>/<int:y>.png", methods=["GET"])
     def layer_tile(layer: str, z: int, x: int, y: int):

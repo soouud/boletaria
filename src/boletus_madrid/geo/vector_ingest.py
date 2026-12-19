@@ -34,8 +34,12 @@ MFE25_CODE_TO_HOST: Dict[int, int] = {
 
 
 def map_mfe25_properties_to_host(props: Dict[str, Any]) -> int:
-    """Map MFE25 feature attributes (Sp1/Sp2/Sp3/especie/formacion) to internal host_id [0..6]."""
-    for key in ("Sp1", "SP1", "sp1", "COD_SP1", "especie_1", "Sp2", "SP2", "Sp3", "SP3"):
+    """Map MFE25 / IDECyL GESFOR feature attributes (Sp1/c_sp1_id/etc.) to internal host_id [0..6]."""
+    for key in (
+        "Sp1", "SP1", "sp1", "COD_SP1", "especie_1", "c_sp1_id",
+        "Sp2", "SP2", "c_sp2_id",
+        "Sp3", "SP3", "c_sp3_id",
+    ):
         val = props.get(key)
         if val is not None:
             try:
@@ -46,10 +50,13 @@ def map_mfe25_properties_to_host(props: Dict[str, Any]) -> int:
                 pass
 
     # Fallback text matching on species/formation name
-    text_blob = " ".join(str(props.get(k, "")).lower() for k in ("NomSp1", "NOM_SP1", "especie", "formacion", "uso"))
-    if "sylvestris" in text_blob or "pino albar" in text_blob or "pino silvestre" in text_blob:
+    text_blob = " ".join(
+        str(props.get(k, "")).lower()
+        for k in ("NomSp1", "NOM_SP1", "especie", "formacion", "uso", "d_leyen")
+    )
+    if "sylvestris" in text_blob or "pino albar" in text_blob or "pino silvestre" in text_blob or "pinaster" in text_blob or "pinar" in text_blob:
         return 1
-    if "pyrenaica" in text_blob or "melojo" in text_blob or "rebollo" in text_blob:
+    if "pyrenaica" in text_blob or "melojo" in text_blob or "rebollo" in text_blob or "roble" in text_blob:
         return 2
     if "castanea" in text_blob or "castaño" in text_blob:
         return 3
@@ -60,6 +67,30 @@ def map_mfe25_properties_to_host(props: Dict[str, Any]) -> int:
     if "cistus" in text_blob or "jara" in text_blob or "jaral" in text_blob:
         return 6
     return 0
+
+
+def map_mfe25_properties_to_fcc(props: Dict[str, Any]) -> Optional[float]:
+    """Extract canopy cover percentage (FCC 0..100) from MFE25 / IDECyL GESFOR attributes."""
+    for key in ("d_cubta", "FCC", "fcc", "fcc_arb", "FCCARB"):
+        val = props.get(key)
+        if val is not None:
+            try:
+                f = float(str(val).strip().replace(",", "."))
+                if 0.0 <= f <= 100.0:
+                    return f
+            except ValueError:
+                pass
+    fcc_cls = props.get("c_fcc_id")
+    if fcc_cls is not None:
+        # Standard IFN/MFE FCC class codes (1:<5%, 2:5-10%, 3:10-20%, 4:20-40%, 5:40-70%, 6:>70%)
+        cls_map = {1: 4.0, 2: 8.0, 3: 15.0, 4: 30.0, 5: 55.0, 6: 80.0, 7: 88.0}
+        try:
+            c = int(float(str(fcc_cls).strip()))
+            if c in cls_map:
+                return cls_map[c]
+        except ValueError:
+            pass
+    return None
 
 
 def _extract_polygons_with_holes(geometry: Dict[str, Any]) -> List[List[List[Tuple[float, float]]]]:

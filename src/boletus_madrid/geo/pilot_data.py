@@ -262,6 +262,32 @@ def synthesize_zone_dem(zone_id: str, grid: GridSpec) -> np.ndarray:
         rozas_high = 260.0 * np.exp(-((d_rozas / 0.040) ** 2))
         valleys = -45.0 * np.maximum(np.sin(lon * 150.0 + lat * 90.0), 0.0)
         dem = np.maximum(base + pena + rozas_high + valleys + 32.0 * _fbm_noise(shape, seed=701), 540.0)
+    elif zone_id == "soria_pinar_grande":
+        # Undulating pine plateau: Pinar Grande / El Amogable, Navaleno, San Leonardo, Cabrejas (1040-1520 m)
+        base = 1070.0 + 210.0 * np.clip((lat - 41.74) / 0.17, 0.0, 1.0)
+        cabrejas = 210.0 * np.exp(-(((lon - (-2.845)) / 0.068) ** 2 + ((lat - 41.845) / 0.045) ** 2))
+        navaleno = 155.0 * np.exp(-(((lon - (-2.975)) / 0.055) ** 2 + ((lat - 41.865) / 0.042) ** 2))
+        streams = -48.0 * np.maximum(np.sin(lon * 125.0 + 0.45 * np.sin(lat * 110.0)), 0.0)
+        dem = np.maximum(base + cabrejas + navaleno + streams + 34.0 * _fbm_noise(shape, seed=801), 1030.0)
+    elif zone_id == "soria_urbion":
+        # Sierra de Urbión ridge on north (~2180 m, Laguna Negra cirque) dropping to Duero valley (Vinuesa/Covaleda ~1120 m)
+        north_ridge = np.clip((lat - 41.90) / 0.16, 0.0, 1.0)
+        base = 1130.0 + 780.0 * (north_ridge ** 1.35)
+        d_urbion = np.hypot((lon - (-2.875)) * 0.74, lat - 42.012)
+        urbion_peak = 340.0 * np.exp(-((d_urbion / 0.042) ** 2))
+        d_laguna = np.hypot((lon - (-2.848)) * 0.74, lat - 42.002)
+        cirque = -135.0 * np.exp(-((d_laguna / 0.014) ** 2))
+        ravines = -62.0 * np.maximum(np.sin(lon * 145.0 + 0.6 * np.sin(lat * 130.0)), 0.0)
+        dem = np.maximum(base + urbion_peak + cirque + ravines + 40.0 * _fbm_noise(shape, seed=901), 1110.0)
+    elif zone_id == "segovia_montes":
+        # North-facing slope of Sierra de Guadarrama: high crest on south (~2150 m) dropping north to Valsaín/La Granja (~1120 m)
+        south_crest = np.clip((40.96 - lat) / 0.15, 0.0, 1.0)
+        base = 1125.0 + 910.0 * (south_crest ** 1.25)
+        d_navafria = np.hypot((lon - (-3.855)) * 0.76, lat - 40.855)
+        navafria_bump = 165.0 * np.exp(-((d_navafria / 0.045) ** 2))
+        eresma_valley = -120.0 * np.exp(-(((lon - (-4.015)) / 0.028) ** 2))
+        ravines = -52.0 * np.maximum(np.sin(lon * 165.0 + 0.55 * np.sin(lat * 125.0)), 0.0)
+        dem = np.maximum(base + navafria_bump + eresma_valley + ravines + 38.0 * _fbm_noise(shape, seed=1001), 1090.0)
     else:
         return synthesize_guadarrama_dem(grid)
 
@@ -327,6 +353,44 @@ def synthesize_zone_eco_legal(
         legal_zone[host != 0] = 2  # General regional rules; local MUPs regulated near Rozas
         legal_zone[d_rozas < 0.028] = 1
         soil_ph = np.clip(5.60 - 0.20 * (host == 3) + 0.25 * soil_noise, 4.6, 6.7)
+    elif zone_id == "soria_pinar_grande":
+        # Classic Pinar Grande / Montes de Soria: dominant Pinus sylvestris with Q. pyrenaica pockets
+        host[(dem >= 1040) & (dem <= 1560) & (slope < 32)] = 1  # Pinus sylvestris
+        rebollo = (dem >= 1030) & (dem <= 1220) & (twi > 7.6) & (patch_noise > 0.18)
+        host[rebollo] = 2  # Quercus pyrenaica
+        host[slope > 33] = 0
+        legal_zone[host != 0] = 1  # Parque Micológico Montes de Soria (PMSO-50.001)
+        soil_ph = np.clip(5.10 - 0.18 * (host == 1) + 0.22 * soil_noise, 4.3, 6.1)
+    elif zone_id == "soria_urbion":
+        # Sierra de Urbión: montane Pinus sylvestris, beech/oak ravines, Laguna Negra reserve
+        host[(dem >= 1120) & (dem <= 1360) & (twi > 7.4) & (patch_noise > 0.15)] = 2  # Q. pyrenaica
+        host[(dem >= 1140) & (dem <= 1900) & (slope < 34)] = 1  # Pinus sylvestris
+        hayedo_vaguada = (northness > 0.22) & (twi > 7.9) & (dem >= 1250) & (dem <= 1650) & (patch_noise > 0.28)
+        host[hayedo_vaguada] = 4  # Fagus sylvatica
+        host[(dem > 1920) | (slope > 35)] = 0
+        legal_zone[host != 0] = 1  # Coto Micológico Pinares de Urbión
+        d_laguna = np.hypot((lon - (-2.848)) * 0.74, lat - 42.002)
+        legal_zone[(dem > 1920) | (d_laguna < 0.022)] = 0  # Laguna Negra cirque / high peaks
+        soil_ph = np.clip(5.05 - 0.20 * (host == 1) + 0.20 * soil_noise, 4.2, 6.0)
+    elif zone_id == "segovia_montes":
+        # North-facing Guadarrama (Valsaín & Navafría): Q. pyrenaica foothills, extensive Pinus sylvestris
+        host[(dem >= 1090) & (dem < 1340) & (slope < 32)] = 2  # Q. pyrenaica
+        host[(dem >= 1280) & (dem <= 1920) & (slope < 34)] = 1  # Pinus sylvestris
+        host[(dem > 1940) | (slope > 35)] = 0
+        legal_zone[host != 0] = 1  # Montes de Segovia (Micocyl) / Valsaín (OAPN)
+        legal_zone[(lat < 40.845) & (dem > 1760)] = 0  # High PNSG reserve belt
+        soil_ph = np.clip(5.20 - 0.22 * (host == 1) + 0.22 * soil_noise, 4.3, 6.2)
+    elif zone_id == "avila_gredos":
+        # Sierra de Gredos / Valle del Alberche & El Tiemblo: Castanea, Q. pyrenaica, P. sylvestris & Q. ilex
+        host[(dem >= 650) & (dem < 950) & (slope < 31)] = 5  # Quercus ilex
+        host[(dem >= 900) & (dem <= 1380) & (slope < 32)] = 2  # Quercus pyrenaica
+        d_tiemblo = np.hypot((lon - (-4.535)) * 0.76, lat - 40.375)
+        host[(d_tiemblo < 0.045) | ((twi > 7.5) & (dem >= 850) & (dem <= 1250) & (patch_noise > 0.25))] = 3  # Castanea
+        host[(dem >= 1250) & (dem <= 1860) & (slope < 34)] = 1  # Pinus sylvestris / P. pinaster
+        host[(dem > 1920) | (slope > 35)] = 0
+        legal_zone[host != 0] = 1  # Acotado Micocyl Ávila (AV-50003 / AV-50006)
+        legal_zone[dem > 1920] = 0  # Cumbres / alta montaña protegida
+        soil_ph = np.clip(5.35 - 0.18 * (host == 1) + 0.24 * soil_noise, 4.4, 6.4)
     else:
         return synthesize_ecological_and_legal_layers(grid, dem, terrain)
 

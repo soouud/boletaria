@@ -4157,6 +4157,13 @@
         <button type="button" class="zone-dd-item" data-preset="alto_guadarrama">Alto Guadarrama</button>
         <button type="button" class="zone-dd-item" data-preset="sierra_rincon">Sierra del Rincón</button>
         <button type="button" class="zone-dd-item" data-preset="sierra_oeste">Sierra Oeste</button>
+        <div class="zone-dd-section-lbl">Soria · Castilla y León</div>
+        <button type="button" class="zone-dd-item" data-preset="soria_pinar_grande">Pinar Grande – Montes de Soria</button>
+        <button type="button" class="zone-dd-item" data-preset="soria_urbion">Pinares de Urbión</button>
+        <div class="zone-dd-section-lbl">Segovia · Castilla y León</div>
+        <button type="button" class="zone-dd-item" data-preset="segovia_montes">Montes de Segovia y Valsaín</button>
+        <div class="zone-dd-section-lbl">Ávila · Castilla y León</div>
+        <button type="button" class="zone-dd-item" data-preset="avila_gredos">Sierra de Gredos – El Tiemblo</button>
         <div class="zone-dd-fav-header" id="zoneDropdownFavHeader" hidden>Mis zonas favoritas</div>
         <div id="zoneDropdownFavList"></div>
       </div>
@@ -4609,6 +4616,10 @@
               <option value="alto_guadarrama">Alto Guadarrama</option>
               <option value="sierra_rincon">Sierra del Rincón</option>
               <option value="sierra_oeste">Sierra Oeste</option>
+              <option value="soria_pinar_grande">Pinar Grande – Montes de Soria</option>
+              <option value="soria_urbion">Pinares de Urbión</option>
+              <option value="segovia_montes">Montes de Segovia y Valsaín</option>
+              <option value="avila_gredos">Sierra de Gredos – El Tiemblo (Ávila)</option>
             </select>
           </div>
           <div class="gate-field" id="gateSpeciesWrap" style="display:none">
@@ -4719,11 +4730,21 @@
 
               <label for="modalProfileZone">Comarca favorita</label>
               <select id="modalProfileZone">
-                <optgroup label="Comarcas base">
+                <optgroup label="Madrid">
                   <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
                   <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
                   <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
                   <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+                </optgroup>
+                <optgroup label="Soria · Castilla y León">
+                  <option value="soria_pinar_grande">Pinar Grande – Montes de Soria</option>
+                  <option value="soria_urbion">Pinares de Urbión (Vinuesa – Covaleda)</option>
+                </optgroup>
+                <optgroup label="Segovia · Castilla y León">
+                  <option value="segovia_montes">Montes de Segovia y Valsaín</option>
+                </optgroup>
+                <optgroup label="Ávila · Castilla y León">
+                  <option value="avila_gredos">Sierra de Gredos – El Tiemblo</option>
                 </optgroup>
                 <optgroup id="modalCustomZonesOptGroup" label="Mis zonas favoritas" hidden></optgroup>
               </select>

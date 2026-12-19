@@ -3078,15 +3078,14 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
     )
 
     draw_card(ax, 0.510, y - mh, 0.422, mh, facecolor=CARD, edgecolor=TERRACOTTA, lw=0.85, radius=0.008)
-    ax.text(0.526, y - 0.013, f"Camino a v1.0 y paper completo ({LONG_TOTAL_PAGES} págs.)", fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold", color=TERRACOTTA, va="top")
+    ax.text(0.526, y - 0.013, f"Validación CyL (Soria, Segovia y Ávila) y paper ({LONG_TOTAL_PAGES} págs.)", fontfamily=_sans_family("bold"), fontsize=6.9, fontweight="bold", color=TERRACOTTA, va="top")
     draw_wrapped(
         ax, 0.526, y - 0.034,
-        "• Expansión por España: Boletáculo®, nuestro motor basado en IA, escalará en Boletaria Studio a Castilla y "
-        "León (Soria), Navarra, País Vasco, Pirineos, Galicia y Andalucía con IGN MDT02 (2 m), SAIH/SIAR, Cesefor y Recolector+.\n"
-        "• Motor propietario y contribución abierta: Boletáculo® es tecnología propietaria de Boletaria; publicaremos "
-        "periódicamente estudios, métricas, boletines fenológicos y datos agregados abiertos sin exponer ningún setal.\n"
-        f"• Profundización: descarga el paper científico completo ({LONG_TOTAL_PAGES} págs.) con todas las ecuaciones.",
-        max_width=0.390, fontsize=7.2, color=INK, linespacing=1.25, para_gap=0.0025,
+        "• Generalización zero-shot a Castilla y León (4 comarcas con MDT05 IGN + MFE25/GESFOR IDECyL, n = 68 citas GBIF): "
+        "ROC-AUC 0,794 · PR-AUC 0,503 (Urbión 0,827 · Pinar Grande 0,819 · Segovia 0,813 · Ávila/Gredos 0,683; B. pinophilus 0,845, B. edulis 0,838). "
+        "Ingerir MFE25 real elevó el AUC espacial hasta 0,656 sin reentrenar.\n"
+        "• Compromiso: Boletáculo® es tecnología propietaria de Boletaria; publicaremos métricas y estudios abiertos sin exponer ningún setal.",
+        max_width=0.390, fontsize=7.0, color=INK, linespacing=1.24, para_gap=0.0025,
     )
     y -= (mh + 0.020)
 
@@ -5931,8 +5930,8 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
          "Ajustar ausencias controladas (Brier Score) e incorporar de forma segura las funcionalidades de incertidumbre y memoria asistida en Boletaria Studio.", OCEAN),
         ("Fase 4 · Satélite y radar", "Sentinel-2 semanal (10 m NDVI/NDMI), redes SAIH/SIAR y radar AEMET 24 h",
          "Capturar sequía foliar, cortas o incendios y tormentas convectivas estivales junto a redes autonómicas (MeteoGalicia, Meteocat, Euskalmet).", OCHRE),
-        ("Fase 5 · Despliegue nacional", "Madrid -> Castilla y León (Soria), Navarra y País Vasco -> Pirineos, Galicia y Andalucía",
-         "Escalado ibérico de Boletáculo® (tecnología propietaria basada en IA) en Boletaria Studio y Recolector+ con cero fuga GPS y estudios abiertos periódicos.", CRIMSON),
+        ("Fase 5 · Despliegue nacional", "Madrid -> Castilla y León (Soria, Segovia y Ávila activas) -> Navarra, Pirineos y Galicia",
+         "Validación zero-shot CyL (4 comarcas con MDT05 IGN + MFE25/GESFOR IDECyL, n = 68 citas GBIF): ROC-AUC 0,794 · PR-AUC 0,503 (Urbión 0,827 · Pinar Grande 0,819 · Segovia 0,813 · Gredos/Ávila 0,683; B. pinophilus 0,845, B. edulis 0,838; AUC espacial 0,656).", CRIMSON),
     ]
     for tag, title_p, desc_p, col_p in phases:
         ch = 0.053

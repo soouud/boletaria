@@ -95,6 +95,7 @@ class ZoneConfig:
     camera: Dict[str, Any]
     solar_reference_days: Dict[str, int]
     data_sources: Dict[str, Any]
+    province: str = "Madrid"
 
 
 def load_zones_config(path: Path = None) -> Dict[str, ZoneConfig]:
@@ -125,5 +126,6 @@ def load_zones_config(path: Path = None) -> Dict[str, ZoneConfig]:
             camera=z.get("camera", {}),
             solar_reference_days=pilot_cfg.solar_reference_days,
             data_sources=pilot_cfg.data_sources,
+            province=str(z.get("province", "Madrid")),
         )
     return out

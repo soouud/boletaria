@@ -1,0 +1,124 @@
+{
+  "dataset": "data/raw/ml_cyl_boletus_occurrences.json",
+  "zones_evaluated": [
+    "soria_pinar_grande",
+    "soria_urbion",
+    "segovia_montes",
+    "avila_gredos"
+  ],
+  "n_occurrences_in_zones": 68,
+  "overall_spatiotemporal_final": {
+    "n_pos": 68,
+    "n_bg": 340,
+    "roc_auc": 0.7942,
+    "pr_auc": 0.5026,
+    "pos_mean_pct": 49.5,
+    "bg_mean_pct": 13.7,
+    "lift_pct_pts": 35.8,
+    "hit_rate_in_top30_bg": 79.4
+  },
+  "overall_spatial_habitat_only": {
+    "n_pos": 68,
+    "n_bg": 340,
+    "roc_auc": 0.6562,
+    "pr_auc": 0.253,
+    "pos_mean_pct": 69.8,
+    "bg_mean_pct": 47.8,
+    "lift_pct_pts": 22.0,
+    "hit_rate_in_top30_bg": 51.5
+  },
+  "overall_temporal_phenology_only": {
+    "n_pos": 68,
+    "n_bg": 340,
+    "roc_auc": 0.7698,
+    "pr_auc": 0.3655,
+    "pos_mean_pct": 64.8,
+    "bg_mean_pct": 30.6,
+    "lift_pct_pts": 34.2,
+    "hit_rate_in_top30_bg": 76.5
+  },
+  "by_zone_spatiotemporal": {
+    "soria_pinar_grande": {
+      "n_pos": 22,
+      "n_bg": 110,
+      "roc_auc": 0.8192,
+      "pr_auc": 0.5044,
+      "pos_mean_pct": 52.8,
+      "bg_mean_pct": 16.1,
+      "lift_pct_pts": 36.7,
+      "hit_rate_in_top30_bg": 86.4
+    },
+    "soria_urbion": {
+      "n_pos": 17,
+      "n_bg": 85,
+      "roc_auc": 0.8273,
+      "pr_auc": 0.639,
+      "pos_mean_pct": 61.7,
+      "bg_mean_pct": 17.2,
+      "lift_pct_pts": 44.5,
+      "hit_rate_in_top30_bg": 82.4
+    },
+    "segovia_montes": {
+      "n_pos": 18,
+      "n_bg": 90,
+      "roc_auc": 0.8133,
+      "pr_auc": 0.4928,
+      "pos_mean_pct": 46.7,
+      "bg_mean_pct": 11.9,
+      "lift_pct_pts": 34.8,
+      "hit_rate_in_top30_bg": 100.0
+    },
+    "avila_gredos": {
+      "n_pos": 11,
+      "n_bg": 55,
+      "roc_auc": 0.6826,
+      "pr_auc": 0.4631,
+      "pos_mean_pct": 28.7,
+      "bg_mean_pct": 6.3,
+      "lift_pct_pts": 22.4,
+      "hit_rate_in_top30_bg": 100.0
+    }
+  },
+  "by_species_spatiotemporal": {
+    "edulis": {
+      "n_pos": 35,
+      "n_bg": 175,
+      "roc_auc": 0.8377,
+      "pr_auc": 0.5507,
+      "pos_mean_pct": 64.0,
+      "bg_mean_pct": 17.8,
+      "lift_pct_pts": 46.1,
+      "hit_rate_in_top30_bg": 82.9
+    },
+    "pinophilus": {
+      "n_pos": 12,
+      "n_bg": 60,
+      "roc_auc": 0.8451,
+      "pr_auc": 0.6289,
+      "pos_mean_pct": 45.5,
+      "bg_mean_pct": 8.7,
+      "lift_pct_pts": 36.8,
+      "hit_rate_in_top30_bg": 100.0
+    },
+    "aereus": {
+      "n_pos": 5,
+      "n_bg": 25,
+      "roc_auc": 0.712,
+      "pr_auc": 0.3121,
+      "pos_mean_pct": 28.1,
+      "bg_mean_pct": 13.8,
+      "lift_pct_pts": 14.4,
+      "hit_rate_in_top30_bg": 80.0
+    },
+    "reticulatus": {
+      "n_pos": 16,
+      "n_bg": 80,
+      "roc_auc": 0.7086,
+      "pr_auc": 0.3441,
+      "pos_mean_pct": 27.6,
+      "bg_mean_pct": 8.3,
+      "lift_pct_pts": 19.3,
+      "hit_rate_in_top30_bg": 100.0
+    }
+  }
+}

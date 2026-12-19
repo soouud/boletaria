@@ -1,0 +1,254 @@
+{
+  "schema_version": "1.0.0",
+  "registry_type": "active_region",
+  "country_code": "ES",
+  "region_code": "ES-CL",
+  "region_name": "Castilla y León (Soria, Segovia y Ávila — 4 comarcas activas)",
+  "updated_at": "2026-12-19",
+  "verified_at": "2026-12-19",
+  "disclaimer": "Tarifas, cupos y bandos de temporada pueden variar anualmente según cada entidad gestora o ayuntamiento. Verificar siempre en el portal oficial antes de recolectar.",
+  "legal_framework": [
+    {
+      "code": "Ley 43/2003",
+      "title": "Ley 43/2003, de 21 de noviembre, de Montes (estatal)",
+      "scope": "estatal",
+      "key_effect": "Reconoce los hongos como aprovechamiento forestal perteneciente al titular del monte (público o privado).",
+      "official_url": "https://www.boe.es/buscar/act.php?id=BOE-A-2003-21339"
+    },
+    {
+      "code": "Decreto 31/2017 (CyL)",
+      "title": "Decreto 31/2017, de 5 de octubre, por el que se regula el recurso micológico silvestre en Castilla y León",
+      "scope": "autonomico",
+      "key_effect": "Fija 3 kg/día en montes no acotados (autoconsumo), prohibición de rastrillos/azadas y recolección nocturna, cesta aireada obligatoria y obligación de permiso en acotados y Parques Micológicos.",
+      "official_url": "https://www.micologiacyl.es"
+    }
+  ],
+  "pilot_zones": [
+    {
+      "zone_id": "soria_pinar_grande",
+      "aliases": ["pinar_grande", "montes_soria", "navaleno"],
+      "name": "Pinar Grande – Montes de Soria",
+      "short_name": "Pinar Grande",
+      "province": "Soria",
+      "bbox_wgs84": {
+        "min_lon": -3.02,
+        "max_lon": -2.74,
+        "min_lat": 41.74,
+        "max_lat": 41.91
+      },
+      "dominant_regime": "Parque Micológico Montes de Soria (PMSO-50.001, ~170.000 ha). Permiso obligatorio online o en puntos autorizados.",
+      "coto_ids": ["es-so-montes-soria"],
+      "adjacent_coto_ids": ["es-so-pinares-urbion"],
+      "prohibited_alerts": [
+        "El permiso del Parque Micológico Montes de Soria NO incluye el Coto Micológico Pinares de Urbión.",
+        "Obligatorio llevar permiso digital/impreso junto con DNI y usar cesta de mimbre o recipiente aireado."
+      ],
+      "studio_banner_copy": "Parque Micológico Montes de Soria (PMSO-50.001). Permiso recreativo foráneo ~10 €/2 días (5 kg/día)."
+    },
+    {
+      "zone_id": "soria_urbion",
+      "aliases": ["urbion", "pinares_urbion", "vinuesa", "covaleda"],
+      "name": "Pinares de Urbión (Vinuesa – Covaleda)",
+      "short_name": "Pinares de Urbión",
+      "province": "Soria",
+      "bbox_wgs84": {
+        "min_lon": -2.96,
+        "max_lon": -2.68,
+        "min_lat": 41.90,
+        "max_lat": 42.06
+      },
+      "dominant_regime": "Coto Micológico Pinares de Urbión (>24.000 ha, gestión independiente de Montes de Soria) con zonas de máxima protección en el entorno de la Laguna Negra y Picos de Urbión.",
+      "coto_ids": ["es-so-pinares-urbion", "es-so-laguna-negra-reserva"],
+      "adjacent_coto_ids": ["es-so-montes-soria"],
+      "prohibited_alerts": [
+        "Permiso propio e independiente de Montes de Soria: tramitar en pinaresdeurbion.es.",
+        "Restricción estricta en el circo glaciar de la Laguna Negra y cumbres de alta montaña de Urbión."
+      ],
+      "studio_banner_copy": "Coto Micológico Pinares de Urbión (independiente de Montes de Soria). Zona restringida en circo de la Laguna Negra."
+    },
+    {
+      "zone_id": "segovia_montes",
+      "aliases": ["montes_segovia", "valsain", "navafria"],
+      "name": "Montes de Segovia y Valsaín",
+      "short_name": "Montes de Segovia",
+      "province": "Segovia",
+      "bbox_wgs84": {
+        "min_lon": -4.12,
+        "max_lon": -3.82,
+        "min_lat": 40.81,
+        "max_lat": 40.96
+      },
+      "dominant_regime": "Doble régimen en vertiente norte de Guadarrama: Acotado Micocyl Montes de Segovia (SG-50002 / SG-50005) y Montes de Valsaín (gestión propia OAPN / Parques Nacionales).",
+      "coto_ids": ["es-sg-micocyl-segovia", "es-sg-valsain", "es-sg-pnsg-prohibido"],
+      "adjacent_coto_ids": ["es-md-pnsg-prohibido", "es-md-rascafria"],
+      "prohibited_alerts": [
+        "El permiso Micocyl NO autoriza a recolectar en Montes de Valsaín (requiere pase OAPN específico en reservasparquesnacionales.es).",
+        "Prohibición estricta en Zonas de Reserva y alta montaña del Parque Nacional de la Sierra de Guadarrama."
+      ],
+      "studio_banner_copy": "Doble gestión: Montes de Segovia (Micocyl 5 €/día) y Montes de Valsaín (OAPN). Prohibido en reservas del Parque Nacional."
+    },
+    {
+      "zone_id": "avila_gredos",
+      "aliases": ["gredos", "el_tiemblo", "avila"],
+      "name": "Sierra de Gredos - El Tiemblo (Ávila)",
+      "short_name": "Gredos - Ávila",
+      "province": "Ávila",
+      "bbox_wgs84": {
+        "min_lon": -4.85,
+        "max_lon": -4.51,
+        "min_lat": 40.28,
+        "max_lat": 40.45
+      },
+      "dominant_regime": "Acotados Micocyl Ávila (AV-50003 Gredos y AV-50006 El Tiemblo / Valle del Alberche) bajo Decreto 31/2017 CyL.",
+      "coto_ids": ["es-av-micocyl-gredos"],
+      "adjacent_coto_ids": ["es-md-sierra-oeste"],
+      "prohibited_alerts": [
+        "Obligatorio permiso Micocyl (AV-50003 / AV-50006) con DNI y cesta aireada.",
+        "En otoño el acceso de vehículos al Castañar de El Tiemblo suele estar regulado."
+      ],
+      "studio_banner_copy": "Acotados Micocyl Ávila (AV-50003 / AV-50006). Permiso recreativo foráneo ~5 €/día (5 kg/día)."
+    }
+  ],
+  "cotos": [
+    {
+      "coto_id": "es-so-montes-soria",
+      "name": "Parque Micológico Montes de Soria (PMSO-50.001)",
+      "short_name": "Montes de Soria",
+      "province": "Soria",
+      "regime": "regulated_park",
+      "permit_required": true,
+      "permit_channels": [
+        {
+          "label": "Permisos Micología CyL",
+          "url": "https://permisos.micologiacyl.es"
+        },
+        {
+          "label": "Asociación Montes de Soria",
+          "url": "https://asociacionmontesdesoria.com"
+        }
+      ],
+      "fees": {
+        "recreational_2_days_eur": 10.0,
+        "local_season_eur": 3.0,
+        "linked_recreational_season_eur": 10.0
+      },
+      "quotas": {
+        "recreational_kg_per_day": 5.0,
+        "commercial_kg_per_day": 30.0
+      },
+      "key_species": ["edulis", "pinophilus"],
+      "area_ha": 170000
+    },
+    {
+      "coto_id": "es-so-pinares-urbion",
+      "name": "Coto Micológico Pinares de Urbión",
+      "short_name": "Pinares de Urbión",
+      "province": "Soria",
+      "regime": "regulated_coto",
+      "permit_required": true,
+      "municipalities": ["Covaleda", "Duruelo de la Sierra", "Vinuesa", "Molinos de Duero", "Salduero", "Montenegro de Cameros"],
+      "permit_channels": [
+        {
+          "label": "Portal Pinares de Urbión",
+          "url": "https://pinaresdeurbion.es"
+        }
+      ],
+      "quotas": {
+        "recreational_kg_per_day": 5.0
+      },
+      "key_species": ["pinophilus", "edulis"],
+      "area_ha": 24000
+    },
+    {
+      "coto_id": "es-so-laguna-negra-reserva",
+      "name": "Circo de la Laguna Negra y Cumbres de Urbión",
+      "short_name": "Reserva Laguna Negra",
+      "province": "Soria",
+      "regime": "prohibited",
+      "permit_required": false,
+      "quotas": {
+        "recreational_kg_per_day": 0.0
+      },
+      "notes": "Zona de protección estricta / alta montaña alpina (>1.920 m)."
+    },
+    {
+      "coto_id": "es-sg-micocyl-segovia",
+      "name": "Acotado Montes de Segovia (SG-50002 / SG-50005)",
+      "short_name": "Montes de Segovia",
+      "province": "Segovia",
+      "regime": "regulated_coto",
+      "permit_required": true,
+      "permit_channels": [
+        {
+          "label": "Micocyl",
+          "url": "https://www.micocyl.es"
+        }
+      ],
+      "fees": {
+        "recreational_1_day_eur": 5.0,
+        "recreational_2_days_eur": 8.0,
+        "recreational_season_general_eur": 40.0,
+        "recreational_season_provincial_eur": 15.0,
+        "recreational_season_local_eur": 5.0,
+        "commercial_season_general_eur": 250.0
+      },
+      "quotas": {
+        "recreational_kg_per_day": 5.0,
+        "commercial_kg_per_day": 50.0
+      },
+      "key_species": ["edulis", "pinophilus"]
+    },
+    {
+      "coto_id": "es-sg-valsain",
+      "name": "Montes de Valsaín (OAPN)",
+      "short_name": "Montes de Valsaín",
+      "province": "Segovia",
+      "regime": "regulated_national_park_buffer",
+      "permit_required": true,
+      "permit_channels": [
+        {
+          "label": "Central de Reservas Parques Nacionales",
+          "url": "https://www.reservasparquesnacionales.es"
+        }
+      ],
+      "quotas": {
+        "recreational_kg_per_day": 3.0
+      },
+      "key_species": ["edulis", "pinophilus"],
+      "notes": "Gestión independiente de Micocyl; requiere pase específico OAPN. Excluida Umbría de Siete Picos."
+    },
+    {
+      "coto_id": "es-sg-pnsg-prohibido",
+      "name": "Zonas de Reserva PNSG (vertiente norte Guadarrama)",
+      "short_name": "Reserva PNSG",
+      "province": "Segovia",
+      "regime": "prohibited",
+      "permit_required": false,
+      "quotas": {
+        "recreational_kg_per_day": 0.0
+      }
+    },
+    {
+      "coto_id": "es-av-micocyl-gredos",
+      "name": "Acotados Micocyl Ávila (AV-50003 Gredos / AV-50006 El Tiemblo)",
+      "short_name": "Micocyl Ávila – Gredos",
+      "province": "Ávila",
+      "regime": "regulated_coto",
+      "permit_required": true,
+      "permit_channels": [
+        {
+          "label": "Micocyl",
+          "url": "https://www.micocyl.es"
+        }
+      ],
+      "fees": {
+        "recreational_1_day_eur": 5.0,
+        "recreational_season_general_eur": 30.0
+      },
+      "quotas": {
+        "recreational_kg_per_day": 5.0
+      },
+      "key_species": ["edulis", "aereus", "reticulatus", "pinophilus"]
+    }
+  ]
+}

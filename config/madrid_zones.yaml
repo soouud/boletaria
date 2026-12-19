@@ -3,6 +3,7 @@ zones:
     name: "Valle del Lozoya - Morcuera - Canencia"
     short_name: "Lozoya - Morcuera"
     region: "Sierra de Guadarrama"
+    province: "Madrid"
     crs: "EPSG:25830"
     bbox_wgs84:
       min_lon: -3.94
@@ -26,6 +27,7 @@ zones:
     name: "Alto Guadarrama (Navacerrada - Fuenfría)"
     short_name: "Alto Guadarrama"
     region: "Sierra de Guadarrama"
+    province: "Madrid"
     crs: "EPSG:25830"
     bbox_wgs84:
       min_lon: -4.12
@@ -49,6 +51,7 @@ zones:
     name: "Sierra del Rincón (Montejo - Puebla)"
     short_name: "Sierra del Rincón"
     region: "Sierra Norte"
+    province: "Madrid"
     crs: "EPSG:25830"
     bbox_wgs84:
       min_lon: -3.58
@@ -72,6 +75,7 @@ zones:
     name: "Sierra Oeste (Cenicientos - Cadalso - Rozas)"
     short_name: "Sierra Oeste"
     region: "Sierra Oeste"
+    province: "Madrid"
     crs: "EPSG:25830"
     bbox_wgs84:
       min_lon: -4.50
@@ -90,3 +94,99 @@ zones:
       zoom: 11.5
       pitch: 52
       bearing: 8
+
+  soria_pinar_grande:
+    name: "Pinar Grande - Montes de Soria"
+    short_name: "Pinar Grande"
+    region: "Montes de Soria"
+    province: "Soria"
+    crs: "EPSG:25830"
+    bbox_wgs84:
+      min_lon: -3.02
+      max_lon: -2.74
+      min_lat: 41.74
+      max_lat: 41.90
+    resolution_m: 75.0
+    ref_station:
+      idema: "2030"
+      name: "Soria"
+      elev_m: 1082.0
+      ine_code: "42173"
+    description: "Parque Micológico Montes de Soria (PMSO-50.001). Extensos pinares de Pinus sylvestris sobre suelos arenosos ácidos en Navaleno, San Leonardo, Cabrejas y Pinar Grande."
+    camera:
+      center: [-2.88, 41.825]
+      zoom: 11.3
+      pitch: 54
+      bearing: -12
+
+  soria_urbion:
+    name: "Pinares de Urbión (Vinuesa - Covaleda)"
+    short_name: "Pinares de Urbión"
+    region: "Sierra de Urbión"
+    province: "Soria"
+    crs: "EPSG:25830"
+    bbox_wgs84:
+      min_lon: -2.96
+      max_lon: -2.68
+      min_lat: 41.905
+      max_lat: 42.06
+    resolution_m: 75.0
+    ref_station:
+      idema: "2005Y"
+      name: "Vinuesa-Quintanarejo"
+      elev_m: 1218.0
+      ine_code: "42215"
+    description: "Coto Micológico Pinares de Urbión (independiente de Montes de Soria). Pinares montanos en Covaleda, Duruelo y Vinuesa con reserva en circo de la Laguna Negra."
+    camera:
+      center: [-2.82, 41.98]
+      zoom: 11.3
+      pitch: 58
+      bearing: -15
+
+  segovia_montes:
+    name: "Montes de Segovia y Valsaín"
+    short_name: "Montes de Segovia"
+    region: "Sierra de Guadarrama Norte"
+    province: "Segovia"
+    crs: "EPSG:25830"
+    bbox_wgs84:
+      min_lon: -4.22
+      max_lon: -3.945
+      min_lat: 40.825
+      max_lat: 40.96
+    resolution_m: 75.0
+    ref_station:
+      idema: "2465"
+      name: "Segovia"
+      elev_m: 1005.0
+      ine_code: "40194"
+    description: "Vertiente norte (umbría) de Guadarrama: pinares de Valsaín (OAPN), La Granja y Montes de Segovia (Micocyl SG-50002 / SG-50005), con cumbres protegidas del Parque Nacional."
+    camera:
+      center: [-4.08, 40.89]
+      zoom: 11.4
+      pitch: 56
+      bearing: 14
+
+  avila_gredos:
+    name: "Sierra de Gredos - El Tiemblo (Ávila)"
+    short_name: "Gredos - Ávila"
+    region: "Sierra de Gredos"
+    province: "Ávila"
+    crs: "EPSG:25830"
+    bbox_wgs84:
+      min_lon: -4.85
+      max_lon: -4.51
+      min_lat: 40.28
+      max_lat: 40.45
+    resolution_m: 75.0
+    ref_station:
+      idema: "2444"
+      name: "Ávila"
+      elev_m: 1130.0
+      ine_code: "05019"
+    description: "Acotado Micocyl Ávila (AV-50003 / AV-50006): castañares de El Tiemblo y Casillas, rebollares y pinares de Gredos. Alta diversidad de B. edulis, B. aereus, B. reticulatus y B. pinophilus."
+    camera:
+      center: [-4.68, 40.365]
+      zoom: 11.3
+      pitch: 55
+      bearing: 10

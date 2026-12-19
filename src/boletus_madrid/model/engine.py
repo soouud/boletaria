@@ -114,6 +114,38 @@ def _resolve_permit_info(zone_id: str, lon: float, lat: float, legal_id: int) ->
             "permit_note": "Verifica posibles bandos municipales en el Castañar de Rozas de Puerto Real.",
         }
 
+    if zone_id == "soria_pinar_grande":
+        return {
+            "municipality": "Parque Micológico Montes de Soria",
+            "permit_url": "https://permisos.micologiacyl.es",
+            "permit_label": "Obtener permiso — Montes de Soria (PMSO-50.001)",
+            "permit_note": "Permiso recreativo foráneo ~10 EUR/2 días (máx. 5 kg/día). Independiente del coto Pinares de Urbión.",
+        }
+
+    if zone_id == "soria_urbion":
+        return {
+            "municipality": "Pinares de Urbión (Vinuesa / Covaleda / Duruelo)",
+            "permit_url": "https://pinaresdeurbion.es",
+            "permit_label": "Obtener permiso — Coto Pinares de Urbión",
+            "permit_note": "Coto gestionado aparte de Montes de Soria (máx. 5 kg/día). Zona restringida en circo de la Laguna Negra.",
+        }
+
+    if zone_id == "segovia_montes":
+        return {
+            "municipality": "Montes de Segovia / Valsaín",
+            "permit_url": "https://www.micocyl.es",
+            "permit_label": "Obtener permiso — Micocyl (SG-50002 / SG-50005)",
+            "permit_note": "Montes de Segovia: 5 EUR/día, 8 EUR/2 días (5 kg/día). Montes de Valsaín exige pase propio OAPN en reservasparquesnacionales.es.",
+        }
+
+    if zone_id == "avila_gredos":
+        return {
+            "municipality": "Sierra de Gredos / El Tiemblo (Ávila)",
+            "permit_url": "https://www.micocyl.es",
+            "permit_label": "Obtener permiso — Micocyl Ávila (AV-50003 / AV-50006)",
+            "permit_note": "Permiso recreativo foráneo ~5 EUR/día · ~30 EUR temporada (máx. 5 kg/día). Revisar control de acceso en Castañar de El Tiemblo en otoño.",
+        }
+
     return {}
 
 
@@ -1195,6 +1227,66 @@ class BoletusEngine:
                     "coordinates": _rect_coords(-4.50, 40.23, -4.25, 40.37),
                 },
             },
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": "soria_pinar_grande",
+                    "name": "Pinar Grande - Montes de Soria",
+                    "status": "active",
+                    "description": "Parque Micológico Montes de Soria (PMSO-50.001): pinares silvestres de referencia (B. edulis / B. pinophilus).",
+                    "center_lon": -2.88,
+                    "center_lat": 41.825,
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": _rect_coords(-3.02, 41.74, -2.74, 41.90),
+                },
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": "soria_urbion",
+                    "name": "Pinares de Urbión (Vinuesa - Covaleda)",
+                    "status": "active",
+                    "description": "Coto Micológico Pinares de Urbión: pinares montanos y cabecera del Duero (B. pinophilus / B. edulis).",
+                    "center_lon": -2.82,
+                    "center_lat": 41.98,
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": _rect_coords(-2.96, 41.905, -2.68, 42.06),
+                },
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": "segovia_montes",
+                    "name": "Montes de Segovia y Valsaín",
+                    "status": "active",
+                    "description": "Vertiente norte de Guadarrama: pinares de Valsaín (OAPN) y Montes de Segovia (Micocyl).",
+                    "center_lon": -4.08,
+                    "center_lat": 40.89,
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": _rect_coords(-4.22, 40.825, -3.945, 40.96),
+                },
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": "avila_gredos",
+                    "name": "Sierra de Gredos - El Tiemblo (Ávila)",
+                    "status": "active",
+                    "description": "Acotado Micocyl Ávila (AV-50003 / AV-50006): castañares de El Tiemblo, rebollares y pinares de Gredos.",
+                    "center_lon": -4.68,
+                    "center_lat": 40.365,
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": _rect_coords(-4.85, 40.28, -4.51, 40.45),
+                },
+            },
         ]
         return {"type": "FeatureCollection", "features": features}
 
@@ -1389,6 +1481,22 @@ class BoletusEngine:
                     permit_url="https://www.sierradelrincon.org",
                     mask=prohibited_mask,
                 )
+            elif zone_id == "soria_urbion":
+                _add_feature(
+                    name="Circo de la Laguna Negra y Cumbres de Urbión (Prohibido)",
+                    short_name="Laguna Negra / Urbión (Prohibido)",
+                    kind="prohibited",
+                    permit_url="https://pinaresdeurbion.es",
+                    mask=prohibited_mask,
+                )
+            elif zone_id == "avila_gredos":
+                _add_feature(
+                    name="Cumbres Protegidas Sierra de Gredos (Prohibido)",
+                    short_name="Cumbres Gredos (Prohibido)",
+                    kind="prohibited",
+                    permit_url="https://www.micocyl.es",
+                    mask=prohibited_mask,
+                )
             else:
                 _add_feature(
                     name="Parque Nacional Sierra de Guadarrama (Prohibido)",
@@ -1459,6 +1567,38 @@ class BoletusEngine:
                     short_name="Coto Rozas de Pto. Real",
                     kind="coto",
                     permit_url="https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+                    mask=coto_mask,
+                )
+            elif zone_id == "soria_pinar_grande":
+                _add_feature(
+                    name="Parque Micológico Montes de Soria (PMSO-50.001)",
+                    short_name="Montes de Soria",
+                    kind="coto",
+                    permit_url="https://permisos.micologiacyl.es",
+                    mask=coto_mask,
+                )
+            elif zone_id == "soria_urbion":
+                _add_feature(
+                    name="Coto Micológico Pinares de Urbión",
+                    short_name="Pinares de Urbión",
+                    kind="coto",
+                    permit_url="https://pinaresdeurbion.es",
+                    mask=coto_mask,
+                )
+            elif zone_id == "segovia_montes":
+                _add_feature(
+                    name="Montes de Segovia (Micocyl) / Valsaín (OAPN)",
+                    short_name="Montes de Segovia / Valsaín",
+                    kind="coto",
+                    permit_url="https://www.micocyl.es",
+                    mask=coto_mask,
+                )
+            elif zone_id == "avila_gredos":
+                _add_feature(
+                    name="Acotado Micocyl Ávila – Gredos / El Tiemblo",
+                    short_name="Micocyl Ávila – Gredos",
+                    kind="coto",
+                    permit_url="https://www.micocyl.es",
                     mask=coto_mask,
                 )
             else:
@@ -2077,6 +2217,8 @@ class MultiZoneEngine:
         base_elev = 400.0
         w_sum = np.zeros((256, 256), dtype=np.float64)
         delta_sum = np.zeros((256, 256), dtype=np.float64)
+        in_count = np.zeros((256, 256), dtype=np.float64)
+        in_elev_sum = np.zeros((256, 256), dtype=np.float64)
         any_overlap = False
 
         for eng in self.engines.values():
@@ -2085,13 +2227,19 @@ class MultiZoneEngine:
                 continue
             any_overlap = True
             taper, edge_elev = contrib
+            interior = taper >= 0.999
+            if np.any(interior):
+                in_count += interior.astype(np.float64)
+                in_elev_sum += np.where(interior, edge_elev, 0.0)
             w_sum += taper
             delta_sum += taper * (edge_elev - base_elev)
 
         if not any_overlap:
             elev = np.full((256, 256), base_elev, dtype=np.float64)
         else:
-            elev = base_elev + delta_sum / np.maximum(w_sum, 1.0)
+            blended = base_elev + delta_sum / np.maximum(w_sum, 1.0)
+            has_in = in_count > 0.0
+            elev = np.where(has_in, in_elev_sum / np.maximum(in_count, 1.0), blended)
 
         encoded = np.clip(np.rint((elev + 10000.0) * 10.0), 0, 16777215).astype(np.uint32)
         r = ((encoded >> 16) & 0xFF).astype(np.uint8)

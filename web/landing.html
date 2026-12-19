@@ -593,10 +593,35 @@
       margin-top: 16px;
       display: flex;
       justify-content: space-between;
+      align-items: center;
       flex-wrap: wrap;
       gap: 12px;
       font-size: 12px;
       color: #969288;
+    }
+    .footer-social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      text-decoration: none;
+      color: #CBC7BC;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(244, 241, 232, 0.18);
+      background: rgba(20, 33, 25, 0.45);
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .footer-social-link:hover {
+      color: #6EE7B7;
+      border-color: rgba(110, 231, 183, 0.45);
+      background: rgba(20, 33, 25, 0.78);
+    }
+    .footer-social-link svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
     }
 
     @media (max-width: 1100px) {
@@ -710,6 +735,173 @@
       }
       .spot-teaser-cta {
         white-space: normal;
+      }
+    }
+
+    /* Interactive Spain Dot-Matrix Map inside Comarcas section */
+    .spain-dotmap-shell {
+      display: grid;
+      grid-template-columns: 1.32fr 0.68fr;
+      gap: 24px;
+      align-items: center;
+      background: linear-gradient(180deg, #1E3125 0%, #15241B 100%);
+      border: 1px solid rgba(110, 231, 183, 0.20);
+      border-radius: 18px;
+      padding: 24px 28px;
+      margin-bottom: 20px;
+      color: #F4F1E8;
+      box-shadow: 0 18px 40px rgba(20, 33, 25, 0.14);
+    }
+    .spain-dotmap-canvas {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .spain-dotmap-svg {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .spain-dot-base {
+      fill: rgba(214, 220, 212, 0.27);
+    }
+    .spain-dot-zone-ring {
+      fill: rgba(110, 231, 183, 0.22);
+      transition: r 0.2s ease, fill 0.2s ease;
+    }
+    .spain-dot-zone {
+      fill: #FAF9F5;
+      cursor: pointer;
+      transition: r 0.18s ease, fill 0.18s ease;
+    }
+    .spain-dot-zone-group {
+      cursor: pointer;
+      outline: none;
+    }
+    .spain-dot-zone-group.is-active .spain-dot-zone-ring {
+      fill: rgba(110, 231, 183, 0.42);
+    }
+    .spain-dot-zone-group.is-active .spain-dot-zone {
+      fill: #6EE7B7;
+    }
+    .spain-dotmap-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 14px;
+      background: rgba(250, 249, 245, 0.06);
+      border: 1px solid rgba(244, 241, 232, 0.13);
+    }
+    .spain-dotmap-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: #6EE7B7;
+    }
+    .spain-dotmap-kicker-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6EE7B7;
+      box-shadow: 0 0 0 4px rgba(110, 231, 183, 0.22);
+    }
+    .spain-dotmap-prov-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .spain-prov-pill {
+      appearance: none;
+      border: 1px solid rgba(244, 241, 232, 0.2);
+      background: rgba(244, 241, 232, 0.06);
+      color: #DCD8CE;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .spain-prov-pill:hover,
+    .spain-prov-pill.is-active {
+      background: rgba(110, 231, 183, 0.18);
+      border-color: #6EE7B7;
+      color: #FAF9F5;
+    }
+    .spain-dotmap-title {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.22;
+      margin: 0;
+      color: #FAF9F5;
+    }
+    .spain-dotmap-meta {
+      font-size: 12px;
+      color: #A7F3D0;
+      margin: -6px 0 0;
+    }
+    .spain-dotmap-desc {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #CBC7BC;
+      margin: 0;
+    }
+    .spain-dotmap-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      background: #FAF9F5;
+      color: #191918;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      align-self: flex-start;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .spain-dotmap-cta:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    .spain-dotmap-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(244, 241, 232, 0.12);
+      font-size: 11.5px;
+      color: #B4B0A6;
+    }
+    .spain-dotmap-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .spain-dotmap-legend i {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    @media (max-width: 860px) {
+      .spain-dotmap-shell {
+        grid-template-columns: 1fr;
+        padding: 18px;
+        gap: 16px;
       }
     }
 
@@ -1235,11 +1427,44 @@
           <div class="eyebrow">Ámbitos modelados</div>
           <h2>Comarcas piloto activas</h2>
         </div>
+      </div>
+
+      <!-- Interactive Spain Dot-Matrix Coverage Map -->
+      <div class="spain-dotmap-shell" aria-label="Mapa de puntos de España con las comarcas piloto activas de Boletaria">
+        <div class="spain-dotmap-canvas">
+          <svg
+            id="spainDotMapSvg"
+            class="spain-dotmap-svg"
+            viewBox="0 0 560 400"
+            role="img"
+            aria-label="Mapa de España con 7 comarcas piloto activas en Madrid, Soria y Segovia"
+          ></svg>
+        </div>
+        <div class="spain-dotmap-panel" id="spainDotMapPanel" aria-live="polite">
+          <div class="spain-dotmap-kicker">
+            <span class="spain-dotmap-kicker-dot" aria-hidden="true"></span>
+            <span>8 comarcas activas · 4 provincias</span>
+          </div>
+          <div class="spain-dotmap-prov-pills" role="group" aria-label="Filtrar provincia en el mapa">
+            <button type="button" class="spain-prov-pill is-active" data-dot-prov="Madrid">Madrid (4)</button>
+            <button type="button" class="spain-prov-pill" data-dot-prov="Soria">Soria (2)</button>
+            <button type="button" class="spain-prov-pill" data-dot-prov="Segovia">Segovia (1)</button>
+            <button type="button" class="spain-prov-pill" data-dot-prov="Ávila">Ávila (1)</button>
+          </div>
+          <h3 class="spain-dotmap-title" id="dotMapZoneTitle">Lozoya – Morcuera – Canencia</h3>
+          <p class="spain-dotmap-meta" id="dotMapZoneMeta">Madrid · 1.050–2.260 m · B. edulis · B. pinophilus</p>
+          <p class="spain-dotmap-desc" id="dotMapZoneDesc">Pinares silvestres y melojares sobre sustratos graníticos en Rascafría, Lozoya y Miraflores.</p>
+          <a class="spain-dotmap-cta" id="dotMapZoneCta" href="/login?next=%2Fmapa%3Fzone%3Dguadarrama_lozoya" data-studio-href="/mapa?zone=guadarrama_lozoya">Abrir en Boletaria Studio &rarr;</a>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;margin:0 0 10px">
         <div class="comarcas-nav" role="group" aria-label="Desplazar comarcas piloto">
           <button type="button" class="comarcas-arrow-btn" id="comarcasPrevBtn" aria-label="Comarca anterior">&#8249;</button>
           <button type="button" class="comarcas-arrow-btn" id="comarcasNextBtn" aria-label="Comarca siguiente">&#8250;</button>
         </div>
       </div>
+
       <div class="comarcas-strip" id="comarcasStrip" aria-label="Carrusel horizontal de comarcas piloto de Boletaria">
         <div class="comarcas-track" id="comarcasTrack">
           <!-- Set 1 -->
@@ -1291,6 +1516,54 @@
               <span class="comarca-pill-cta">Studio &rarr;</span>
             </div>
           </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dsoria_pinar_grande" data-studio-href="/mapa?zone=soria_pinar_grande">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Soria · CyL</span>
+              <span class="comarca-pill-alt">1.040–1.520 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Pinar Grande – Montes de Soria</h3>
+            <p class="comarca-pill-desc">Parque Micológico Montes de Soria · Navaleno y Cabrejas.</p>
+            <div class="comarca-pill-foot">
+              <span>B. edulis · B. pinophilus</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dsoria_urbion" data-studio-href="/mapa?zone=soria_urbion">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Soria · CyL</span>
+              <span class="comarca-pill-alt">1.120–2.228 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Pinares de Urbión</h3>
+            <p class="comarca-pill-desc">Coto Pinares de Urbión · Vinuesa, Covaleda y Duruelo.</p>
+            <div class="comarca-pill-foot">
+              <span>B. pinophilus · B. edulis</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dsegovia_montes" data-studio-href="/mapa?zone=segovia_montes">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Segovia · CyL</span>
+              <span class="comarca-pill-alt">883–2.421 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Montes de Segovia y Valsaín</h3>
+            <p class="comarca-pill-desc">Umbría de Guadarrama · Valsaín, La Granja y Revenga.</p>
+            <div class="comarca-pill-foot">
+              <span>B. edulis · B. pinophilus</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Davila_gredos" data-studio-href="/mapa?zone=avila_gredos">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Ávila · CyL</span>
+              <span class="comarca-pill-alt">680–1.950 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Sierra de Gredos – El Tiemblo</h3>
+            <p class="comarca-pill-desc">Castañares, rebollares y pinares · El Tiemblo y Navaluenga.</p>
+            <div class="comarca-pill-foot">
+              <span>B. edulis · B. aereus · B. reticulatus</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
           <!-- Set 2 (duplicate for seamless infinite marquee) -->
           <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dguadarrama_lozoya" data-studio-href="/mapa?zone=guadarrama_lozoya" aria-hidden="true" tabindex="-1">
             <div class="comarca-pill-top">
@@ -1337,6 +1610,54 @@
             <p class="comarca-pill-desc">Encinares, castañar y jarales sobre suelo silíceo cálido.</p>
             <div class="comarca-pill-foot">
               <span>B. aereus</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dsoria_pinar_grande" data-studio-href="/mapa?zone=soria_pinar_grande" aria-hidden="true" tabindex="-1">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Soria · CyL</span>
+              <span class="comarca-pill-alt">1.040–1.520 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Pinar Grande – Montes de Soria</h3>
+            <p class="comarca-pill-desc">Parque Micológico Montes de Soria · Navaleno y Cabrejas.</p>
+            <div class="comarca-pill-foot">
+              <span>B. edulis · B. pinophilus</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dsoria_urbion" data-studio-href="/mapa?zone=soria_urbion" aria-hidden="true" tabindex="-1">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Soria · CyL</span>
+              <span class="comarca-pill-alt">1.120–2.228 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Pinares de Urbión</h3>
+            <p class="comarca-pill-desc">Coto Pinares de Urbión · Vinuesa, Covaleda y Duruelo.</p>
+            <div class="comarca-pill-foot">
+              <span>B. pinophilus · B. edulis</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Dsegovia_montes" data-studio-href="/mapa?zone=segovia_montes" aria-hidden="true" tabindex="-1">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Segovia · CyL</span>
+              <span class="comarca-pill-alt">883–2.421 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Montes de Segovia y Valsaín</h3>
+            <p class="comarca-pill-desc">Umbría de Guadarrama · Valsaín, La Granja y Revenga.</p>
+            <div class="comarca-pill-foot">
+              <span>B. edulis · B. pinophilus</span>
+              <span class="comarca-pill-cta">Studio &rarr;</span>
+            </div>
+          </a>
+          <a class="comarca-pill-card" href="/login?next=%2Fmapa%3Fzone%3Davila_gredos" data-studio-href="/mapa?zone=avila_gredos" aria-hidden="true" tabindex="-1">
+            <div class="comarca-pill-top">
+              <span class="comarca-pill-region">Ávila · CyL</span>
+              <span class="comarca-pill-alt">680–1.950 m</span>
+            </div>
+            <h3 class="comarca-pill-name">Sierra de Gredos – El Tiemblo</h3>
+            <p class="comarca-pill-desc">Castañares, rebollares y pinares · El Tiemblo y Navaluenga.</p>
+            <div class="comarca-pill-foot">
+              <span>B. edulis · B. aereus · B. reticulatus</span>
               <span class="comarca-pill-cta">Studio &rarr;</span>
             </div>
           </a>
@@ -1463,6 +1784,14 @@
       </div>
       <div class="footer-bottom">
         <span>&copy; 2026 Boletaria. Todos los derechos reservados.</span>
+        <a class="footer-social-link" href="https://www.instagram.com/boletaria.es/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Boletaria">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+          <span>Instagram</span>
+        </a>
       </div>
     </div>
   </footer>
@@ -1517,6 +1846,210 @@
 
       prevBtn.addEventListener("click", function () { stepBy(-STEP_PX); });
       nextBtn.addEventListener("click", function () { stepBy(STEP_PX); });
+    })();
+
+    (function () {
+      var svg = document.getElementById("spainDotMapSvg");
+      if (!svg) return;
+      var NS = "http://www.w3.org/2000/svg";
+
+      // Simplified accurate geographic outlines [lon, lat] for Peninsula + Balearic Islands
+      var SPAIN_POLYS = [
+        // Mainland Spain (including Portugal coast gap excluded cleanly along Spanish border)
+        [
+          [-9.25, 42.95], [-8.85, 43.35], [-7.85, 43.78], [-6.80, 43.58], [-5.65, 43.62],
+          [-4.55, 43.42], [-3.50, 43.48], [-1.78, 43.38], [-0.70, 42.90], [0.75, 42.78],
+          [2.05, 42.45], [3.32, 42.32], [3.15, 41.80], [2.15, 41.35], [1.15, 41.05],
+          [0.85, 40.70], [0.25, 40.20], [-0.30, 39.45], [0.22, 38.75], [-0.48, 38.30],
+          [-0.72, 37.60], [-1.85, 37.15], [-2.20, 36.72], [-3.65, 36.72], [-4.45, 36.68],
+          [-5.45, 36.02], [-6.35, 36.55], [-6.95, 37.15], [-7.42, 37.20], [-7.35, 38.05],
+          [-7.02, 38.85], [-7.45, 39.55], [-6.95, 40.25], [-6.85, 41.05], [-6.55, 41.75],
+          [-7.35, 41.95], [-8.18, 42.08], [-8.88, 41.90], [-9.05, 42.45]
+        ],
+        // Mallorca
+        [[2.35, 39.62], [3.05, 39.92], [3.48, 39.72], [3.22, 39.32], [2.62, 39.45]],
+        // Menorca
+        [[3.82, 40.02], [4.30, 40.06], [4.32, 39.82], [3.85, 39.88]],
+        // Ibiza
+        [[1.22, 38.98], [1.62, 39.08], [1.56, 38.84], [1.24, 38.88]]
+      ];
+
+      var ACTIVE_ZONES = [
+        {
+          id: "guadarrama_lozoya",
+          province: "Madrid",
+          name: "Lozoya – Morcuera – Canencia",
+          meta: "Madrid · 1.050–2.260 m · B. edulis · B. pinophilus",
+          desc: "Pinares silvestres y melojares sobre sustratos graníticos en Rascafría, Lozoya y Miraflores.",
+          lon: -3.82, lat: 40.88
+        },
+        {
+          id: "alto_guadarrama",
+          province: "Madrid",
+          name: "Alto Guadarrama – Fuenfría",
+          meta: "Madrid · 1.150–2.180 m · B. pinophilus · B. edulis",
+          desc: "Pinares montanos y umbrías de altura en el entorno de Cercedilla, Navacerrada y Fuenfría.",
+          lon: -4.05, lat: 40.68
+        },
+        {
+          id: "sierra_rincon",
+          province: "Madrid",
+          name: "Sierra del Rincón",
+          meta: "Madrid · 1.050–1.920 m · B. reticulatus · B. edulis",
+          desc: "Robledales y castañares húmedos en Montejo y Puebla de la Sierra.",
+          lon: -3.42, lat: 41.10
+        },
+        {
+          id: "sierra_oeste",
+          province: "Madrid",
+          name: "Cenicientos – Rozas (Sierra Oeste)",
+          meta: "Madrid · 550–1.250 m · B. aereus",
+          desc: "Encinares, castañar y jarales sobre suelo silíceo cálido en el suroeste madrileño.",
+          lon: -4.42, lat: 40.26
+        },
+        {
+          id: "soria_pinar_grande",
+          province: "Soria",
+          name: "Pinar Grande – Montes de Soria",
+          meta: "Soria · 985–1.485 m · B. edulis · B. pinophilus",
+          desc: "Parque Micológico Montes de Soria (PMSO-50.001) en Navaleno, Cabrejas y Pinar Grande.",
+          lon: -2.86, lat: 41.78
+        },
+        {
+          id: "soria_urbion",
+          province: "Soria",
+          name: "Pinares de Urbión",
+          meta: "Soria · 1.080–2.202 m · B. pinophilus · B. edulis",
+          desc: "Coto Pinares de Urbión en Vinuesa, Covaleda y Duruelo con relieve alpino real del IGN.",
+          lon: -2.80, lat: 42.04
+        },
+        {
+          id: "segovia_montes",
+          province: "Segovia",
+          name: "Montes de Segovia y Valsaín",
+          meta: "Segovia · 883–2.421 m · B. edulis · B. pinophilus",
+          desc: "Vertiente norte (umbría) de Guadarrama: pinares de Valsaín (OAPN) y Montes de Segovia (Micocyl).",
+          lon: -4.16, lat: 40.96
+        },
+        {
+          id: "avila_gredos",
+          province: "Ávila",
+          name: "Sierra de Gredos – El Tiemblo",
+          meta: "Ávila · 680–1.950 m · B. edulis · B. aereus · B. reticulatus",
+          desc: "Acotados Micocyl Ávila (AV-50003 / AV-50006): castañares de El Tiemblo, rebollares y pinares de Gredos.",
+          lon: -4.74, lat: 40.36
+        }
+      ];
+
+      function pointInPoly(lon, lat, poly) {
+        var inside = false;
+        for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          var xi = poly[i][0], yi = poly[i][1];
+          var xj = poly[j][0], yj = poly[j][1];
+          var intersect = ((yi > lat) !== (yj > lat)) && (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function inSpain(lon, lat) {
+        for (var p = 0; p < SPAIN_POLYS.length; p++) {
+          if (pointInPoly(lon, lat, SPAIN_POLYS[p])) return true;
+        }
+        return false;
+      }
+
+      var MIN_LON = -9.6, MAX_LON = 4.6;
+      var MIN_LAT = 35.8, MAX_LAT = 43.95;
+      var PAD_X = 24, PAD_Y = 20, W = 560, H = 400;
+
+      function project(lon, lat) {
+        var x = PAD_X + ((lon - MIN_LON) / (MAX_LON - MIN_LON)) * (W - PAD_X * 2);
+        var y = PAD_Y + ((MAX_LAT - lat) / (MAX_LAT - MIN_LAT)) * (H - PAD_Y * 2);
+        return [x, y];
+      }
+
+      var baseGroup = document.createElementNS(NS, "g");
+      var STEP = 11.5;
+      for (var gy = PAD_Y; gy <= H - PAD_Y; gy += STEP) {
+        for (var gx = PAD_X; gx <= W - PAD_X; gx += STEP) {
+          var lon = MIN_LON + ((gx - PAD_X) / (W - PAD_X * 2)) * (MAX_LON - MIN_LON);
+          var lat = MAX_LAT - ((gy - PAD_Y) / (H - PAD_Y * 2)) * (MAX_LAT - MIN_LAT);
+          if (!inSpain(lon, lat)) continue;
+          var c = document.createElementNS(NS, "circle");
+          c.setAttribute("cx", gx.toFixed(1));
+          c.setAttribute("cy", gy.toFixed(1));
+          c.setAttribute("r", "2.65");
+          c.setAttribute("class", "spain-dot-base");
+          baseGroup.appendChild(c);
+        }
+      }
+      svg.appendChild(baseGroup);
+
+      var activeGroup = document.createElementNS(NS, "g");
+      var dotNodes = {};
+
+      function selectZone(z) {
+        Object.keys(dotNodes).forEach(function (id) {
+          dotNodes[id].classList.toggle("is-active", id === z.id);
+        });
+        document.querySelectorAll(".spain-prov-pill").forEach(function (b) {
+          b.classList.toggle("is-active", b.getAttribute("data-dot-prov") === z.province);
+        });
+        var tEl = document.getElementById("dotMapZoneTitle");
+        var mEl = document.getElementById("dotMapZoneMeta");
+        var dEl = document.getElementById("dotMapZoneDesc");
+        var ctaEl = document.getElementById("dotMapZoneCta");
+        if (tEl) tEl.textContent = z.name;
+        if (mEl) mEl.textContent = z.meta;
+        if (dEl) dEl.textContent = z.desc;
+        if (ctaEl) {
+          var targetPath = "/mapa?zone=" + encodeURIComponent(z.id);
+          ctaEl.setAttribute("data-studio-href", targetPath);
+          var signedIn = document.body && document.body.classList.contains("is-signed-in");
+          ctaEl.setAttribute("href", signedIn ? targetPath : "/login?next=" + encodeURIComponent(targetPath));
+        }
+      }
+
+      ACTIVE_ZONES.forEach(function (z) {
+        var pt = project(z.lon, z.lat);
+        var g = document.createElementNS(NS, "g");
+        g.setAttribute("class", "spain-dot-zone-group");
+        g.setAttribute("tabindex", "0");
+        g.setAttribute("role", "button");
+        g.setAttribute("aria-label", z.name + " (" + z.province + ")");
+
+        var ring = document.createElementNS(NS, "circle");
+        ring.setAttribute("cx", pt[0].toFixed(1));
+        ring.setAttribute("cy", pt[1].toFixed(1));
+        ring.setAttribute("r", "8.5");
+        ring.setAttribute("class", "spain-dot-zone-ring");
+
+        var dot = document.createElementNS(NS, "circle");
+        dot.setAttribute("cx", pt[0].toFixed(1));
+        dot.setAttribute("cy", pt[1].toFixed(1));
+        dot.setAttribute("r", "4.0");
+        dot.setAttribute("class", "spain-dot-zone");
+
+        g.appendChild(ring);
+        g.appendChild(dot);
+        g.addEventListener("mouseenter", function () { selectZone(z); });
+        g.addEventListener("focus", function () { selectZone(z); });
+        g.addEventListener("click", function () { selectZone(z); });
+        activeGroup.appendChild(g);
+        dotNodes[z.id] = g;
+      });
+      svg.appendChild(activeGroup);
+
+      document.querySelectorAll(".spain-prov-pill").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var prov = btn.getAttribute("data-dot-prov");
+          var match = ACTIVE_ZONES.find(function (z) { return z.province === prov; });
+          if (match) selectZone(match);
+        });
+      });
+
+      selectZone(ACTIVE_ZONES[0]);
     })();
 
     (function () {

@@ -437,6 +437,121 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
         ],
         "prohibited": "Fincas particulares no autorizadas y cruce a Ávila sin permiso Micocyl AV-50.006.",
     },
+    "soria_pinar_grande": {
+        "zone_name": "Pinar Grande – Montes de Soria",
+        "summary": (
+            "Integrado en el Parque Micológico Montes de Soria (PMSO-50.001, ~170.000 ha), la mayor superficie regulada continua de Castilla y León. "
+            "Permiso obligatorio antes de recolectar."
+        ),
+        "cotos": [
+            {
+                "id": "montes_de_soria",
+                "name": "Parque Micológico Montes de Soria (PMSO-50.001)",
+                "aliases": ("pinar grande", "montes de soria", "navaleno", "san leonardo", "cabrejas", "abejar", "amogable", "soria"),
+                "channel": "Online inmediato en permisos.micologiacyl.es o asociacionmontesdesoria.com (también puntos físicos locales).",
+                "fees": "10 € (2 días consecutivos recreativo foráneo) · 3 € (temporada local) · 10 € (temporada vinculado recreativo).",
+                "quota": "Máx. 5 kg/persona/día en modalidad recreativa (autoconsumo).",
+                "portal": "https://permisos.micologiacyl.es",
+                "steps": (
+                    "1) Entra en permisos.micologiacyl.es o asociacionmontesdesoria.com; "
+                    "2) Selecciona Parque Micológico Montes de Soria (PMSO-50.001) y tu modalidad; "
+                    "3) Descarga el justificante digital/PDF y llévalo siempre junto al DNI en el monte."
+                ),
+                "caveat": "El permiso de Montes de Soria NO sirve en el Coto Pinares de Urbión (gestión independiente).",
+            },
+        ],
+        "prohibited": "Recolección sin permiso vigente, uso de rastrillos, bolsas de plástico o recogida nocturna (Decreto 31/2017 CyL).",
+    },
+    "soria_urbion": {
+        "zone_name": "Pinares de Urbión (Vinuesa – Covaleda)",
+        "summary": (
+            "Coto micológico propio (>24.000 ha) gestionado por los ayuntamientos de Covaleda, Duruelo, Vinuesa, Molinos de Duero, Salduero y Montenegro de Cameros, "
+            "independiente de Montes de Soria."
+        ),
+        "cotos": [
+            {
+                "id": "pinares_urbion",
+                "name": "Coto Micológico Pinares de Urbión",
+                "aliases": ("urbion", "pinares de urbion", "vinuesa", "covaleda", "duruelo", "molinos de duero", "salduero", "laguna negra"),
+                "channel": "Online y puntos locales autorizados desde pinaresdeurbion.es.",
+                "fees": "Tarifa independiente de Montes de Soria según modalidad (consultar campaña vigente en pinaresdeurbion.es).",
+                "quota": "Máx. 5 kg/persona/día en modalidad recreativa.",
+                "portal": "https://pinaresdeurbion.es",
+                "steps": (
+                    "1) Entra en pinaresdeurbion.es y comprueba que tu rodal entra en los MUP del coto; "
+                    "2) Adquiere el pase correspondiente (diario, de fin de semana o vinculado); "
+                    "3) Respeta las zonas de máxima protección del Parque Natural Laguna Negra."
+                ),
+                "caveat": "No se admite el permiso de Montes de Soria dentro del Coto Pinares de Urbión.",
+            },
+        ],
+        "prohibited": "Circo glaciar de la Laguna Negra, zonas de reserva y cumbres de alta montaña de Urbión.",
+    },
+    "segovia_montes": {
+        "zone_name": "Montes de Segovia y Valsaín",
+        "summary": (
+            "Doble gestión en la vertiente norte de Guadarrama: Acotado Micocyl Montes de Segovia (SG-50002 / SG-50005) "
+            "y Montes de Valsaín (gestión propia OAPN / Parques Nacionales)."
+        ),
+        "cotos": [
+            {
+                "id": "micocyl_segovia",
+                "name": "Montes de Segovia (Micocyl SG-50002 / SG-50005)",
+                "aliases": ("segovia", "montes de segovia", "navafria", "el espinar", "micocyl"),
+                "channel": "Online inmediato en micocyl.es (reconocimiento mutuo SG-50002 y SG-50005).",
+                "fees": "5 € (1 día) · 8 € (2 días) · 40 € (temporada foráneo) · 15 € (provincial/vinculado) · 5 € (local).",
+                "quota": "Máx. 5 kg/persona/día recreativo (50 kg/día comercial).",
+                "portal": "https://www.micocyl.es",
+                "steps": (
+                    "1) Entra en micocyl.es → Expedición de permisos; "
+                    "2) Selecciona Montes de Segovia (SG-50002); "
+                    "3) Descarga el permiso con código QR y llévalo junto al DNI."
+                ),
+                "caveat": "El permiso Micocyl NO es válido en Montes de Valsaín ni en Zonas de Reserva del Parque Nacional.",
+            },
+            {
+                "id": "valsain_oapn",
+                "name": "Montes de Valsaín (OAPN — Parques Nacionales)",
+                "aliases": ("valsain", "la granja", "san ildefonso", "balsaín", "oapn"),
+                "channel": "Central de Reservas de Parques Nacionales (reservasparquesnacionales.es) o Centro Montes de Valsaín.",
+                "fees": "Pase de 1 o 2 días para visitantes foráneos; temporada para empadronados en Segovia (consultar campaña vigente).",
+                "quota": "Autoconsumo según resolución anual OAPN.",
+                "portal": "https://www.reservasparquesnacionales.es",
+                "steps": (
+                    "1) Accede a reservasparquesnacionales.es → Montes de Valsaín; "
+                    "2) Verifica cupo y zonas excluidas (Umbría de Siete Picos y zonas de reserva); "
+                    "3) Lleva siempre el permiso nominativo junto al DNI."
+                ),
+                "caveat": "Gestión totalmente independiente de Micocyl.",
+            },
+        ],
+        "prohibited": "Zonas de Reserva del Parque Nacional Sierra de Guadarrama y Umbría de Siete Picos.",
+    },
+    "avila_gredos": {
+        "zone_name": "Sierra de Gredos – El Tiemblo (Ávila)",
+        "summary": (
+            "Integrado en los acotados Micocyl de Ávila (AV-50003 Gredos y AV-50006 El Tiemblo / Valle del Alberche) bajo Decreto 31/2017 CyL. "
+            "Mosaico de castañares, rebollares y pinares con alta diversidad de las 4 especies de Boletus."
+        ),
+        "cotos": [
+            {
+                "id": "micocyl_avila_gredos",
+                "name": "Acotados Micocyl Ávila (AV-50003 / AV-50006 — Gredos y El Tiemblo)",
+                "aliases": ("avila", "ávila", "gredos", "el tiemblo", "tiemblo", "casillas", "navaluenga", "burgohondo", "hoyocasero", "alberche"),
+                "channel": "Online inmediato en micocyl.es o puntos físicos locales autorizados.",
+                "fees": "5 € (1 día recreativo foráneo) · 30 € (temporada recreativa foráneo); tarifas reducidas para locales/vinculados.",
+                "quota": "Máx. 5 kg/persona/día en modalidad recreativa (autoconsumo).",
+                "portal": "https://www.micocyl.es",
+                "steps": (
+                    "1) Entra en micocyl.es → Expedición de permisos; "
+                    "2) Selecciona Ávila (AV-50003 Gredos / AV-50006 El Tiemblo); "
+                    "3) Descarga el justificante con QR y llévalo junto al DNI; en otoño revisa el control de acceso al Castañar de El Tiemblo."
+                ),
+                "caveat": "Prohibida la recolección nocturna, rastrillos y bolsas de plástico (Decreto 31/2017 CyL).",
+            },
+        ],
+        "prohibited": "Zonas de reserva / alta montaña de la Sierra de Gredos y fincas privadas no incluidas en el acotado.",
+    },
 }
 
 

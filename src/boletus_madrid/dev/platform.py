@@ -24,6 +24,10 @@ ZONE_AEMET_STATIONS: Dict[str, Dict[str, str]] = {
     "alto_guadarrama": {"idema": "2462", "name": "Puerto de Navacerrada", "zone_name": "Alto Guadarrama (Navacerrada)"},
     "sierra_rincon": {"idema": "3110C", "name": "Buitrago del Lozoya", "zone_name": "Sierra del Rincón"},
     "sierra_oeste": {"idema": "3200", "name": "Robledo de Chavela", "zone_name": "Sierra Oeste"},
+    "soria_pinar_grande": {"idema": "2030", "name": "Soria", "zone_name": "Pinar Grande – Montes de Soria"},
+    "soria_urbion": {"idema": "2005Y", "name": "Vinuesa-Quintanarejo", "zone_name": "Pinares de Urbión"},
+    "segovia_montes": {"idema": "2465", "name": "Segovia", "zone_name": "Montes de Segovia y Valsaín"},
+    "avila_gredos": {"idema": "2444", "name": "Ávila", "zone_name": "Sierra de Gredos – El Tiemblo"},
 }
 
 MONTH_SHORT_ES = [

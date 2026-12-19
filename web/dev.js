@@ -7,6 +7,10 @@
     { id: "alto_guadarrama", name: "Alto Guadarrama (Navacerrada)", center: [-4.025, 40.785] },
     { id: "sierra_rincon", name: "Sierra del Rincón (Buitrago)", center: [-3.515, 41.055] },
     { id: "sierra_oeste", name: "Sierra Oeste (Robledo)", center: [-4.225, 40.485] },
+    { id: "soria_pinar_grande", name: "Pinar Grande – Montes de Soria", center: [-2.88, 41.825] },
+    { id: "soria_urbion", name: "Pinares de Urbión (Vinuesa)", center: [-2.82, 41.98] },
+    { id: "segovia_montes", name: "Montes de Segovia y Valsaín", center: [-4.08, 40.89] },
+    { id: "avila_gredos", name: "Sierra de Gredos – El Tiemblo (Ávila)", center: [-4.68, 40.365] },
   ];
 
   const SPECIES = [

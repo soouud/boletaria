@@ -1583,6 +1583,10 @@
                   <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
                   <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
                   <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+                  <option value="soria_pinar_grande">Pinar Grande – Montes de Soria</option>
+                  <option value="soria_urbion">Pinares de Urbión (Vinuesa – Covaleda)</option>
+                  <option value="segovia_montes">Montes de Segovia y Valsaín</option>
+                  <option value="avila_gredos">Sierra de Gredos – El Tiemblo (Ávila)</option>
                   <optgroup id="profileCustomZonesGroup" label="Mis zonas favoritas" hidden></optgroup>
                 </select>
               </div>
@@ -1760,6 +1764,9 @@
           <label for="calCategory">Categoría</label>
           <select id="calCategory">
             <option value="madrid">Madrid</option>
+            <option value="soria">Soria</option>
+            <option value="segovia">Segovia</option>
+            <option value="avila">Ávila</option>
             <option value="favoritos">Mis zonas favoritas</option>
           </select>
         </div>
@@ -1770,6 +1777,10 @@
             <option value="alto_guadarrama">Alto Guadarrama (Navacerrada)</option>
             <option value="sierra_rincon">Sierra del Rincón (Montejo)</option>
             <option value="sierra_oeste">Sierra Oeste (Cenicientos)</option>
+            <option value="soria_pinar_grande">Pinar Grande – Montes de Soria</option>
+            <option value="soria_urbion">Pinares de Urbión (Vinuesa – Covaleda)</option>
+            <option value="segovia_montes">Montes de Segovia y Valsaín</option>
+            <option value="avila_gredos">Sierra de Gredos – El Tiemblo (Ávila)</option>
             <optgroup id="calCustomZonesGroup" label="Mis zonas favoritas" hidden></optgroup>
           </select>
         </div>
@@ -1845,6 +1856,10 @@
                   <option value="alto_guadarrama">Alto Guadarrama</option>
                   <option value="sierra_rincon">Sierra del Rincón</option>
                   <option value="sierra_oeste">Sierra Oeste</option>
+                  <option value="soria_pinar_grande">Pinar Grande – Montes de Soria</option>
+                  <option value="soria_urbion">Pinares de Urbión</option>
+                  <option value="segovia_montes">Montes de Segovia y Valsaín</option>
+                  <option value="avila_gredos">Sierra de Gredos – El Tiemblo (Ávila)</option>
                 </select>
               </div>
               <div class="form-field full">
@@ -3190,6 +3205,10 @@
           alto_guadarrama: "Alto Guadarrama",
           sierra_rincon: "Sierra del Rincón",
           sierra_oeste: "Sierra Oeste",
+          soria_pinar_grande: "Pinar Grande",
+          soria_urbion: "Pinares de Urbión",
+          segovia_montes: "Montes de Segovia",
+          avila_gredos: "Gredos – Ávila",
         };
         list.innerHTML = items.map((h) => {
           const kgTxt = Number(h.kg || 0).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " kg";
@@ -3220,6 +3239,10 @@
         alto_guadarrama: { center: [-4.03, 40.775], zoom: 11.0 },
         sierra_rincon: { center: [-3.48, 41.06], zoom: 10.9 },
         sierra_oeste: { center: [-4.375, 40.30], zoom: 10.9 },
+        soria_pinar_grande: { center: [-2.88, 41.825], zoom: 10.6 },
+        soria_urbion: { center: [-2.82, 41.98], zoom: 10.6 },
+        segovia_montes: { center: [-4.08, 40.89], zoom: 10.7 },
+        avila_gredos: { center: [-4.68, 40.365], zoom: 10.6 },
       };
       let harvestMap = null;
       let harvestMarker = null;
@@ -3419,6 +3442,30 @@
         { id: "sierra_rincon", label: "Sierra del Rincón (Montejo)" },
         { id: "sierra_oeste", label: "Sierra Oeste (Cenicientos)" },
       ];
+      const SORIA_BASE_ZONES = [
+        { id: "soria_pinar_grande", label: "Pinar Grande – Montes de Soria" },
+        { id: "soria_urbion", label: "Pinares de Urbión (Vinuesa – Covaleda)" },
+      ];
+      const SEGOVIA_BASE_ZONES = [
+        { id: "segovia_montes", label: "Montes de Segovia y Valsaín" },
+      ];
+      const AVILA_BASE_ZONES = [
+        { id: "avila_gredos", label: "Sierra de Gredos – El Tiemblo (Ávila)" },
+      ];
+      function categoryForZoneId(zid) {
+        const s = String(zid || "");
+        if (s.startsWith("cz-")) return "favoritos";
+        if (s.startsWith("soria_")) return "soria";
+        if (s.startsWith("segovia_")) return "segovia";
+        if (s.startsWith("avila_")) return "avila";
+        return "madrid";
+      }
+      function baseZonesForCategory(cat) {
+        if (cat === "soria") return SORIA_BASE_ZONES;
+        if (cat === "segovia") return SEGOVIA_BASE_ZONES;
+        if (cat === "avila") return AVILA_BASE_ZONES;
+        return MADRID_BASE_ZONES;
+      }
       let lastCalendarZoneRendered = "";
       let calNoticeHideTimer = null;
 
@@ -3512,16 +3559,17 @@
             }
           }
         } else {
-          MADRID_BASE_ZONES.forEach((b) => {
+          const baseList = baseZonesForCategory(cat);
+          baseList.forEach((b) => {
             const opt = document.createElement("option");
             opt.value = b.id;
             opt.textContent = b.label;
             calSel.appendChild(opt);
           });
-          if (prev && MADRID_BASE_ZONES.some((b) => b.id === prev)) {
+          if (prev && baseList.some((b) => b.id === prev)) {
             calSel.value = prev;
           } else {
-            calSel.value = MADRID_BASE_ZONES[0].id;
+            calSel.value = baseList[0].id;
           }
         }
       }
@@ -3560,7 +3608,7 @@
           const data = await resp.json();
           if (!resp.ok) { showToast(data.error || "No se pudo fijar la zona favorita.", true); return; }
           const catSel = document.getElementById("calCategory");
-          if (catSel) catSel.value = String(zoneId).startsWith("cz-") ? "favoritos" : "madrid";
+          if (catSel) catSel.value = categoryForZoneId(zoneId);
           syncCalendarCategoryOptions(data.custom_zones || [], zoneId);
           applyAccountState(data);
           if (activeTab === "calendario") loadCalendar({ announceZone: true });
@@ -3599,6 +3647,10 @@
           alto_guadarrama: "Alto Guadarrama",
           sierra_rincon: "Sierra del Rincón",
           sierra_oeste: "Sierra Oeste",
+          soria_pinar_grande: "Pinar Grande – Montes de Soria",
+          soria_urbion: "Pinares de Urbión",
+          segovia_montes: "Montes de Segovia y Valsaín",
+          avila_gredos: "Sierra de Gredos – El Tiemblo (Ávila)",
         };
         listEl.innerHTML = zones.map((z) => {
           const isFav = z.id === favoriteZoneId;
@@ -3641,7 +3693,7 @@
         if (!calPrefsSeeded && signedIn) {
           calPrefsSeeded = true;
           const favZ = user.favorite_zone || "guadarrama_lozoya";
-          if (catSel) catSel.value = String(favZ).startsWith("cz-") ? "favoritos" : "madrid";
+          if (catSel) catSel.value = categoryForZoneId(favZ);
           syncCalendarCategoryOptions(customZones, favZ);
           if (user.favorite_species) document.getElementById("calSpecies").value = user.favorite_species;
           if (activeTab === "calendario") loadCalendar();
@@ -3695,7 +3747,7 @@
           if (data.user && data.user.favorite_zone) {
             const favZ = data.user.favorite_zone;
             const catSel = document.getElementById("calCategory");
-            if (catSel) catSel.value = String(favZ).startsWith("cz-") ? "favoritos" : "madrid";
+            if (catSel) catSel.value = categoryForZoneId(favZ);
             syncCalendarCategoryOptions(data.custom_zones || [], favZ);
           }
           if (data.user && data.user.favorite_species) {
