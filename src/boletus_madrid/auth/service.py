@@ -242,19 +242,149 @@ def verify_jwt(
 
 
 class AuthStore:
-    """SQLite persistence store for auth users, push tokens, and calendar watches."""
+    """Multi-user auth store backed by Supabase Auth (cloud) or SQLite (local/dev)."""
 
     def __init__(
         self,
         db_path: Optional[Path] = None,
         jwt_secret: Optional[str] = None,
         supabase_jwt_secret: Optional[str] = None,
+        supabase_url: Optional[str] = None,
+        supabase_service_key: Optional[str] = None,
+        auth_backend: Optional[str] = None,
     ):
         self.db_path = Path(db_path) if db_path is not None else (DATA_DIR / "auth.db")
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._jwt_secret = jwt_secret
         self._supabase_jwt_secret = supabase_jwt_secret
+        self._supabase_url = (
+            supabase_url if supabase_url is not None else os.environ.get("SUPABASE_URL", "")
+        ).strip().rstrip("/")
+        self._supabase_service_key = (
+            supabase_service_key
+            if supabase_service_key is not None
+            else os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "")
+        ).strip()
+
+        raw_backend = (
+            auth_backend
+            if auth_backend is not None
+            else os.environ.get("BOLETARIA_AUTH_BACKEND", "")
+        ).strip().lower()
+        if raw_backend == "supabase":
+            self._use_supabase_auth = bool(self._supabase_url and self._supabase_service_key)
+        elif raw_backend in {"local", "sqlite"}:
+            self._use_supabase_auth = False
+        else:
+            storage_backend = os.environ.get("BOLETARIA_STORAGE_BACKEND", "").strip().lower()
+            self._use_supabase_auth = (
+                storage_backend == "supabase"
+                and bool(self._supabase_url and self._supabase_service_key)
+            )
         self._init_db()
+
+    @property
+    def backend_name(self) -> str:
+        return "supabase" if self._use_supabase_auth else "sqlite"
+
+    def _supabase_headers(self) -> Dict[str, str]:
+        headers = {
+            "apikey": self._supabase_service_key,
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
+        # New opaque sb_secret_ / sb_publishable_ keys must only be sent in `apikey`
+        # (Supabase gateway rejects them in Authorization: Bearer). Legacy JWT keys use both.
+        if self._supabase_service_key and not self._supabase_service_key.startswith(("sb_secret_", "sb_publishable_")):
+            headers["Authorization"] = f"Bearer {self._supabase_service_key}"
+        return headers
+
+    def _supabase_request(
+        self,
+        method: str,
+        path: str,
+        body: Optional[Dict[str, Any]] = None,
+    ) -> Tuple[int, Any]:
+        url = f"{self._supabase_url}{path}"
+        data = json.dumps(body).encode("utf-8") if body is not None else None
+        req = urllib.request.Request(
+            url,
+            data=data,
+            headers=self._supabase_headers(),
+            method=method.upper(),
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                parsed = json.loads(raw) if raw.strip() else {}
+                return int(resp.status), parsed
+        except urllib.error.HTTPError as exc:
+            raw = exc.read().decode("utf-8", errors="replace") if exc.fp else ""
+            try:
+                parsed = json.loads(raw) if raw.strip() else {}
+            except ValueError:
+                parsed = {"message": raw}
+            return int(exc.code), parsed
+        except Exception as exc:
+            raise AuthError(f"Error de conexión con Supabase Auth: {exc}") from exc
+
+    def _cache_user_locally(self, user: Dict[str, Any]) -> None:
+        uid = str(user.get("user_id") or "").strip()
+        email = str(user.get("email") or "").strip().lower()
+        if not uid or not email:
+            return
+        now = _utc_now_iso()
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO auth_users (user_id, email, name, password_hash, provider, google_sub, created_at, updated_at)
+                VALUES (?, ?, ?, '', ?, ?, ?, ?)
+                ON CONFLICT(user_id) DO UPDATE SET
+                    email = excluded.email,
+                    name = excluded.name,
+                    provider = excluded.provider,
+                    google_sub = excluded.google_sub,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    uid,
+                    email,
+                    str(user.get("name") or ""),
+                    str(user.get("provider") or "email"),
+                    str(user.get("google_sub") or ""),
+                    str(user.get("created_at") or now),
+                    str(user.get("updated_at") or now),
+                ),
+            )
+            conn.commit()
+
+    def _supabase_user_to_dict(
+        self,
+        raw: Dict[str, Any],
+        default_provider: str = "email",
+    ) -> Dict[str, Any]:
+        uid = str(raw.get("id") or "").strip()
+        email = str(raw.get("email") or "").strip().lower()
+        user_meta = raw.get("user_metadata") if isinstance(raw.get("user_metadata"), dict) else {}
+        app_meta = raw.get("app_metadata") if isinstance(raw.get("app_metadata"), dict) else {}
+        name = (
+            str(user_meta.get("name") or user_meta.get("full_name") or "").strip()
+            or (_infer_name_from_email(email) if email else "")
+        )
+        provider = str(app_meta.get("provider") or default_provider or "email")
+        google_sub = str(user_meta.get("google_sub") or "")
+        now = _utc_now_iso()
+        user = {
+            "user_id": uid,
+            "email": email,
+            "name": name,
+            "provider": provider,
+            "google_sub": google_sub,
+            "created_at": str(raw.get("created_at") or now),
+            "updated_at": str(raw.get("updated_at") or now),
+        }
+        self._cache_user_locally(user)
+        return user
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path))
@@ -348,8 +478,34 @@ class AuthStore:
         name: Optional[str] = None,
     ) -> Dict[str, Any]:
         clean_email = _normalize_email(email)
-        pw_hash = hash_password(password)
         clean_name = str(name or "").strip()[:120] or _infer_name_from_email(clean_email)
+
+        if self._use_supabase_auth:
+            if not isinstance(password, str) or len(password) < 6:
+                raise AuthError("La contraseña debe tener al menos 6 caracteres.")
+            status, data = self._supabase_request(
+                "POST",
+                "/auth/v1/admin/users",
+                {
+                    "email": clean_email,
+                    "password": password,
+                    "email_confirm": True,
+                    "user_metadata": {"name": clean_name},
+                },
+            )
+            if status in (200, 201) and isinstance(data, dict) and data.get("id"):
+                return self._supabase_user_to_dict(data, default_provider="email")
+            err_msg = str(
+                (data.get("msg") or data.get("message") or data.get("error_description") or "")
+                if isinstance(data, dict)
+                else ""
+            ).lower()
+            err_code = str(data.get("error_code") or "" if isinstance(data, dict) else "").lower()
+            if status == 422 or "already" in err_msg or "exists" in err_code or "email_exists" in err_code:
+                raise EmailAlreadyExistsError("Ya existe una cuenta registrada con ese correo electrónico.")
+            raise AuthError(f"No se pudo registrar la cuenta ({status}).")
+
+        pw_hash = hash_password(password)
         now = _utc_now_iso()
         user_id = f"usr_{secrets.token_hex(12)}"
 
@@ -378,6 +534,21 @@ class AuthStore:
         clean_email = _normalize_email(email)
         if not isinstance(password, str) or not password:
             raise InvalidCredentialsError("Introduce tu contraseña.")
+
+        if self._use_supabase_auth:
+            status, data = self._supabase_request(
+                "POST",
+                "/auth/v1/token?grant_type=password",
+                {
+                    "email": clean_email,
+                    "password": password,
+                },
+            )
+            if status == 200 and isinstance(data, dict) and isinstance(data.get("user"), dict):
+                return self._supabase_user_to_dict(data["user"], default_provider="email")
+            if status in (400, 401):
+                raise InvalidCredentialsError("Correo o contraseña incorrectos.")
+            raise AuthError(f"No se pudo iniciar sesión ({status}).")
 
         with self._connect() as conn:
             row = conn.execute(
@@ -469,6 +640,34 @@ class AuthStore:
         if not resolved_name:
             resolved_name = _infer_name_from_email(resolved_email)
 
+        if self._use_supabase_auth:
+            existing = self.get_user_by_email(resolved_email)
+            if existing is not None:
+                if google_sub and existing.get("google_sub") != google_sub:
+                    self._supabase_request(
+                        "PUT",
+                        f"/auth/v1/admin/users/{existing['user_id']}",
+                        {"user_metadata": {"name": existing.get("name") or resolved_name, "google_sub": google_sub}},
+                    )
+                    existing["google_sub"] = google_sub
+                    self._cache_user_locally(existing)
+                return existing
+
+            status, data = self._supabase_request(
+                "POST",
+                "/auth/v1/admin/users",
+                {
+                    "email": resolved_email,
+                    "password": secrets.token_urlsafe(32),
+                    "email_confirm": True,
+                    "user_metadata": {"name": resolved_name, "google_sub": google_sub},
+                    "app_metadata": {"provider": "google"},
+                },
+            )
+            if status in (200, 201) and isinstance(data, dict) and data.get("id"):
+                return self._supabase_user_to_dict(data, default_provider="google")
+            raise AuthError(f"No se pudo completar el acceso con Google ({status}).")
+
         now = _utc_now_iso()
         with self._connect() as conn:
             row = None
@@ -526,7 +725,13 @@ class AuthStore:
                 "SELECT * FROM auth_users WHERE user_id = ?",
                 (uid,),
             ).fetchone()
-        return self._row_to_user(row) if row is not None else None
+        if row is not None:
+            return self._row_to_user(row)
+        if self._use_supabase_auth:
+            status, data = self._supabase_request("GET", f"/auth/v1/admin/users/{uid}")
+            if status == 200 and isinstance(data, dict) and data.get("id"):
+                return self._supabase_user_to_dict(data)
+        return None
 
     def get_user_by_email(self, email: str) -> Optional[Dict[str, Any]]:
         try:
@@ -538,18 +743,40 @@ class AuthStore:
                 "SELECT * FROM auth_users WHERE email = ?",
                 (clean_email,),
             ).fetchone()
-        return self._row_to_user(row) if row is not None else None
+        if row is not None:
+            return self._row_to_user(row)
+        if self._use_supabase_auth:
+            for page in range(1, 11):
+                status, data = self._supabase_request(
+                    "GET",
+                    f"/auth/v1/admin/users?page={page}&per_page=100",
+                )
+                if status != 200:
+                    break
+                users = data.get("users") if isinstance(data, dict) else (data if isinstance(data, list) else [])
+                if not isinstance(users, list) or not users:
+                    break
+                for item in users:
+                    if isinstance(item, dict) and str(item.get("email") or "").strip().lower() == clean_email:
+                        return self._supabase_user_to_dict(item)
+                if len(users) < 100:
+                    break
+        return None
 
     def delete_user(self, user_id: str) -> bool:
         uid = str(user_id or "").strip()
         if not uid:
             return False
+        deleted_remote = False
+        if self._use_supabase_auth:
+            status, _ = self._supabase_request("DELETE", f"/auth/v1/admin/users/{uid}")
+            deleted_remote = status in (200, 204)
         with self._connect() as conn:
             conn.execute("DELETE FROM push_tokens WHERE user_id = ?", (uid,))
             conn.execute("DELETE FROM calendar_watches WHERE user_id = ?", (uid,))
             cur = conn.execute("DELETE FROM auth_users WHERE user_id = ?", (uid,))
             conn.commit()
-            return cur.rowcount > 0
+            return deleted_remote or (cur.rowcount > 0)
 
     # ------------------------------------------------------------------ push tokens
     def register_push_token(

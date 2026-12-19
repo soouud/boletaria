@@ -636,3 +636,81 @@ def test_invite_only_registration_gate(tmp_path, monkeypatch):
     )
     assert r_ok.status_code == 201
 
+
+def test_supabase_auth_backend_headers_and_cold_start(tmp_path, monkeypatch):
+    # Verify opaque sb_secret_ keys do NOT send Authorization: Bearer (Supabase gateway rule)
+    store = AuthStore(
+        db_path=tmp_path / "auth.db",
+        jwt_secret="test-secret-supa",
+        supabase_url="https://demo.supabase.co",
+        supabase_service_key="sb_secret_demo_key_123",
+        auth_backend="supabase",
+    )
+    assert store.backend_name == "supabase"
+    hdrs = store._supabase_headers()
+    assert hdrs["apikey"] == "sb_secret_demo_key_123"
+    assert "Authorization" not in hdrs
+
+    # Legacy JWT service_role keys send both apikey and Authorization: Bearer
+    legacy_store = AuthStore(
+        db_path=tmp_path / "auth_legacy.db",
+        jwt_secret="test-secret-supa",
+        supabase_url="https://demo.supabase.co",
+        supabase_service_key="eyJhbGciOiJIUzI1NiJ9.payload.sig",
+        auth_backend="supabase",
+    )
+    legacy_hdrs = legacy_store._supabase_headers()
+    assert legacy_hdrs["apikey"] == "eyJhbGciOiJIUzI1NiJ9.payload.sig"
+    assert legacy_hdrs["Authorization"] == "Bearer eyJhbGciOiJIUzI1NiJ9.payload.sig"
+
+    # Mock Supabase Auth REST API for register, login, and cold-start get_user_by_id
+    supa_uid = "11111111-2222-3333-4444-555555555555"
+    remote_users = {}
+
+    def fake_request(method, path, body=None):
+        if method == "POST" and path == "/auth/v1/admin/users":
+            email = body["email"]
+            if any(u["email"] == email for u in remote_users.values()):
+                return 422, {"error_code": "email_exists", "msg": "User already registered"}
+            rec = {
+                "id": supa_uid,
+                "email": email,
+                "user_metadata": body.get("user_metadata") or {},
+                "app_metadata": body.get("app_metadata") or {"provider": "email"},
+                "created_at": "2026-12-19T17:00:00Z",
+                "updated_at": "2026-12-19T17:00:00Z",
+            }
+            remote_users[supa_uid] = rec
+            return 200, rec
+        if method == "POST" and path == "/auth/v1/token?grant_type=password":
+            if body["email"] == "acorrochanon@gmail.com" and body["password"] == "correct-pass":
+                return 200, {"access_token": "supa-tok", "user": remote_users[supa_uid]}
+            return 400, {"error": "invalid_grant"}
+        if method == "GET" and path == f"/auth/v1/admin/users/{supa_uid}":
+            return (200, remote_users[supa_uid]) if supa_uid in remote_users else (404, {})
+        return 404, {}
+
+    monkeypatch.setattr(store, "_supabase_request", fake_request)
+
+    reg = store.register_email("acorrochanon@gmail.com", "correct-pass", name="Alejandro")
+    assert reg["user_id"] == supa_uid
+    assert reg["email"] == "acorrochanon@gmail.com"
+
+    logged = store.login_email("acorrochanon@gmail.com", "correct-pass")
+    assert logged["user_id"] == supa_uid
+
+    # Simulate Cloud Run cold start: wipe local SQLite cache and verify get_user_by_id recovers from Supabase
+    cold_store = AuthStore(
+        db_path=tmp_path / "fresh_cold_start.db",
+        jwt_secret="test-secret-supa",
+        supabase_url="https://demo.supabase.co",
+        supabase_service_key="sb_secret_demo_key_123",
+        auth_backend="supabase",
+    )
+    monkeypatch.setattr(cold_store, "_supabase_request", fake_request)
+    recovered = cold_store.get_user_by_id(supa_uid)
+    assert recovered is not None
+    assert recovered["email"] == "acorrochanon@gmail.com"
+    assert recovered["name"] == "Alejandro"
+
+
