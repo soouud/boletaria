@@ -260,19 +260,20 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 8px 16px;
+      padding: 10px 20px;
       border-radius: 999px;
-      background: var(--ed-ink);
-      border: 1px solid var(--ed-ink);
-      color: #FAF9F5;
-      font-size: 13px;
+      background: linear-gradient(180deg, #3B5B46 0%, #2C4635 100%);
+      border: 1px solid rgba(59, 91, 70, 0.85);
+      color: #F4F1E8;
+      font-size: 14px;
       font-weight: 600;
       text-decoration: none;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      box-shadow: 0 4px 12px rgba(44, 70, 53, 0.16);
+      transition: filter 0.15s ease, transform 0.15s ease;
     }
     .header-login-link:hover {
-      background: var(--ed-moss);
-      border-color: var(--ed-moss);
+      filter: brightness(1.07);
+      transform: translateY(-1px);
     }
     .header-login-link[hidden] { display: none !important; }
     .pro-unlock-card {
@@ -4196,9 +4197,9 @@
 
     <div class="studio-mode-bar" id="view3dModeBar">
       <span class="studio-mode-label">Relieve</span>
-      <div class="studio-mode-switch" id="view3dModeToggle" role="group" aria-label="Alternar vista 3D o Cenital">
+      <div class="studio-mode-switch" id="view3dModeToggle" role="group" aria-label="Alternar vista 2D o 3D">
+        <button type="button" class="studio-mode-btn" id="toggleCenital" data-view-3d="false" aria-pressed="false" title="Vista 2D plana desde arriba">2D</button>
         <button type="button" class="studio-mode-btn active" id="toggle3d" data-view-3d="true" aria-pressed="true" title="Vista 3D inclinada con relieve">3D</button>
-        <button type="button" class="studio-mode-btn" id="toggleCenital" data-view-3d="false" aria-pressed="false" title="Vista cenital plana desde arriba">Cenital</button>
       </div>
     </div>
   </div>

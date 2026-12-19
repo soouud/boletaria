@@ -355,11 +355,12 @@
   </header>
 
   <div class="hero">
+    <a href="/" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;margin-bottom:14px">&larr; Volver a la portada</a>
     <div class="hero-split chest-hero">
       <div class="hero-split-copy">
-        <div class="hero-eyebrow">Guía pública · Mi Boletáculo&reg; Privado</div>
+        <div class="hero-eyebrow">Guía interactiva · Mi Boletáculo&reg; Privado</div>
         <h1>Tus setales son un tesoro. No salen de tu cuenta, pero afinan todo tu mapa.</h1>
-        <p>Sabemos mejor que nadie que un buen setal se guarda bajo llave. Por eso tu <strong>Boletáculo&reg; privado</strong> está diseñado para que <strong>solo tú</strong> veas tus puntos y <strong>solo tú</strong> aproveches lo que el modelo aprende de ellos.</p>
+        <p>Tu <strong>Boletáculo&reg; privado</strong> está diseñado para que <strong>solo tú</strong> veas tus puntos y <strong>solo tú</strong> aproveches lo que el modelo aprende de ellos.</p>
       </div>
       <figure class="hero-split-media">
         <img src="/static/images/boletaculo_cofre_setal.png" alt="Ilustración de un cofre del tesoro abierto con un haz de luz dorada iluminando una ladera de pinar con un boletus" />
@@ -367,17 +368,11 @@
     </div>
   </div>
 
-  <div class="layout">
-    <nav class="toc">
-      <h2>Contenido</h2>
-      <a href="#simulador">1. Cómo funciona y demostración</a>
-      <a href="#cuando-conviene">2. Consejos prácticos</a>
-    </nav>
-
+  <div class="layout" style="grid-template-columns:minmax(0,1fr);max-width:1060px">
     <main>
       <section id="simulador">
-        <h2>1. Pruébalo paso a paso: qué ocurre cuando guardas un setal</h2>
-        <p>Pulsa en los botones para ver cómo un solo hallazgo real (o una salida sin éxito) cambia tanto <strong>tu rodal exacto</strong> como otras <strong>laderas con condiciones muy similares</strong> — siempre únicamente dentro de tu mapa:</p>
+        <h2>Pruébalo paso a paso: qué ocurre cuando guardas un setal</h2>
+        <p>Pulsa en los botones para ver cómo un hallazgo real (o una salida sin éxito) afina tanto <strong>tu rodal</strong> como otras <strong>laderas parecidas</strong> — siempre únicamente en tu mapa:</p>
 
         <div class="sim-shell" id="privateSim">
           <div class="sim-steps-bar" role="group" aria-label="Pasos de la demostración interactiva">
@@ -525,68 +520,21 @@
           </div>
         </div>
 
-        <h3 style="margin-top:28px">Qué aprende tu Boletáculo&reg; privado en dos niveles</h3>
-        <p>El modelo base lee el relieve, los árboles, las lluvias acumuladas y la temperatura del suelo de toda la sierra. Pero el monte siempre guarda matices locales que ningún satélite ve del todo: una vaguada que retiene el rocío dos días más o un micelio especialmente generoso.</p>
-        <div class="predict-trio">
+        <div class="predict-trio" style="margin-top:26px">
           <div class="predict-pill">
-            <span class="predict-kicker">Nivel 1 · Tu propio rodal</span>
-            <strong>Memoria local del rodal</strong>
-            <p>Refuerza o corrige la probabilidad alrededor del punto exacto que conoces, suavizando el efecto a medida que te alejas de ese rodal.</p>
+            <span class="predict-kicker">Privacidad estricta</span>
+            <strong>Solo visible en tu cuenta</strong>
+            <p>Tus coordenadas nunca aparecen en el mapa ni en los sectores de ningún otro usuario, y puedes borrarlas al instante.</p>
           </div>
           <div class="predict-pill">
-            <span class="predict-kicker">Nivel 2 · Laderas hermanas</span>
-            <strong>Condiciones parecidas</strong>
-            <p>Si tu setal brotó hoy con cierta altitud, humedad y sombra, tu mapa aplica un ajuste proporcional y contenido en rincones con ese mismo perfil, sin alterar laderas distintas.</p>
+            <span class="predict-kicker">Laderas hermanas</span>
+            <strong>Aprende de tu monte</strong>
+            <p>A partir de pocos setales (aciertos o salidas sin éxito), afina tu propio rodal y rincones con el mismo microclima.</p>
           </div>
           <div class="predict-pill">
             <span class="predict-kicker">Memoria viva</span>
-            <strong>Ventana de brotación activa</strong>
-            <p>El impulso por brote activo pesa más durante las semanas en que el micelio está despierto, y se atenúa cuando cambia la estación o llega una helada.</p>
-          </div>
-        </div>
-
-        <h3 style="margin-top:28px">Por qué tus setales siguen siendo solo tuyos</h3>
-        <p>Ningún setero con experiencia va a marcar su rincón favorito si sospecha que al fin de semana siguiente aparecerá en el mapa de otros veinte usuarios. En Boletaria esa regla es innegociable:</p>
-        <table class="trust-table">
-          <thead>
-            <tr>
-              <th>Qué ocurre cuando guardas un setal</th>
-              <th>Qué NO ocurre jamás</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Queda guardado únicamente en tu espacio personal y se dibuja solo cuando entras con tu cuenta.</td>
-              <td>Nunca aparece en el mapa ni en los «Mejores sectores» de ningún otro usuario.</td>
-            </tr>
-            <tr>
-              <td>Ajusta el porcentaje de probabilidad únicamente en <strong>tu</strong> vista de Boletaria Studio.</td>
-              <td>Nunca se venden, exportan ni agrupan tus coordenadas en rankings públicos.</td>
-            </tr>
-            <tr>
-              <td>Puedes borrar cualquier setal con un clic y su efecto desaparece al instante de tu mapa.</td>
-              <td>No guardamos copias ocultas ni mantenemos su influencia tras eliminarlo.</td>
-            </tr>
-          </tbody>
-        </table>
-      </section>
-
-      <section id="cuando-conviene">
-        <h2>2. Consejos rápidos para sacarle el máximo partido</h2>
-        <ul>
-          <li><strong>No hace falta marcar decenas de puntos:</strong> con 3 a 5 setales bien elegidos (incluyendo alguna salida sin éxito) tu mapa ya nota una diferencia clara.</li>
-          <li><strong>Guarda tanto aciertos como descartes:</strong> saber dónde <em>no</em> ha brotado con unas condiciones concretas es igual de valioso para afinar tus salidas.</li>
-          <li><strong>Úsalo como tu cuaderno de campo privado:</strong> cada setal guarda fecha, especie y notas propias para que recuerdes al año siguiente en qué semana exacta despertó cada monte.</li>
-        </ul>
-
-        <div class="cta-banner">
-          <div>
-            <strong style="display:block;font-size:16px;margin-bottom:4px">¿Listo para calibrar tu propio mapa?</strong>
-            <span style="font-size:13.5px;color:#55534C">Abre Boletaria Studio o revisa tus setales guardados desde tu espacio personal.</span>
-          </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <a class="btn-primary" href="/studio">Abrir Boletaria Studio</a>
-            <a class="btn-secondary" href="/cuenta">Ir a mi cuenta</a>
+            <strong>Cuaderno de campo</strong>
+            <p>Guarda fecha, especie y notas para recordar cada otoño en qué semana exacta despierta cada ladera.</p>
           </div>
         </div>
       </section>

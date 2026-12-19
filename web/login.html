@@ -73,7 +73,12 @@
       justify-content: center;
       padding: 36px 20px 68px;
       gap: 20px;
-      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), gap 1.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.mode-loading .stage,
+    body.mode-checking .stage {
+      gap: 0;
     }
 
     body.is-fading-out .stage {
@@ -87,7 +92,7 @@
       align-items: center;
       justify-content: center;
       text-align: center;
-      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 1.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .voxel-wrap {
@@ -96,7 +101,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: width 0.48s cubic-bezier(0.22, 1, 0.36, 1), height 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 1.45s cubic-bezier(0.22, 1, 0.36, 1), height 1.45s cubic-bezier(0.22, 1, 0.36, 1), transform 1.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     body.mode-loading .voxel-wrap,
@@ -121,7 +126,7 @@
       line-height: 1.1;
       color: var(--ivory);
       user-select: none;
-      transition: font-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), margin-top 0.45s ease;
+      transition: font-size 1.45s cubic-bezier(0.22, 1, 0.36, 1), margin-top 1.45s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     body.mode-loading .wordmark,
@@ -166,10 +171,11 @@
       display: block;
     }
 
-    /* Glassmorphic login card */
+    /* Glassmorphic login card — smooth 1.45s reveal without layout snap */
     .auth-card {
       width: 100%;
       max-width: 372px;
+      max-height: 560px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 20px;
@@ -180,14 +186,46 @@
       display: flex;
       flex-direction: column;
       gap: 11px;
-      animation: fadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      opacity: 1;
+      transform: translateY(0);
+      overflow: hidden;
+      transition:
+        max-height 1.45s cubic-bezier(0.22, 1, 0.36, 1),
+        padding 1.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.2s,
+        transform 1.45s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 1.2s ease,
+        box-shadow 1.2s ease;
     }
 
     body.mode-loading .auth-card,
-    body.mode-checking .auth-card,
+    body.mode-checking .auth-card {
+      max-height: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+      opacity: 0;
+      transform: translateY(20px);
+      border-color: transparent;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    .back-link {
+      max-height: 40px;
+      opacity: 1;
+      overflow: hidden;
+      transition:
+        max-height 1.45s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 1.1s ease 0.25s,
+        color 0.15s ease,
+        background 0.15s ease;
+    }
+
     body.mode-loading .back-link,
     body.mode-checking .back-link {
-      display: none;
+      max-height: 0;
+      opacity: 0;
+      pointer-events: none;
     }
 
     @keyframes fadeUp {
@@ -421,6 +459,41 @@
       font-weight: 700;
     }
 
+    .switch-btn[hidden] {
+      display: none !important;
+    }
+
+    .invite-note {
+      font-size: 12px;
+      line-height: 1.48;
+      color: var(--text-muted);
+      text-align: center;
+      margin: 2px 0 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(14, 22, 18, 0.28);
+      border: 1px solid rgba(244, 241, 232, 0.10);
+    }
+
+    .invite-badge {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #A7F3D0;
+      background: rgba(59, 91, 70, 0.38);
+      border: 1px solid rgba(110, 231, 183, 0.34);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .invite-badge.is-visible {
+      display: flex;
+    }
+
     .error-banner {
       display: none;
       align-items: center;
@@ -557,6 +630,7 @@
 
       <!-- Main email + Google entry panel -->
       <div class="email-panel" id="emailPanel">
+        <div class="invite-badge" id="inviteBadge" role="status">Invitación válida · Crea tu cuenta de acceso</div>
         <button type="button" class="btn-google" id="openGoogleBtn">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
@@ -635,9 +709,12 @@
           <button type="submit" class="btn-primary" id="emailSubmitBtn">Iniciar sesión</button>
         </form>
 
-        <button type="button" class="switch-btn" id="switchModeBtn">
+        <button type="button" class="switch-btn" id="switchModeBtn" hidden>
           ¿Primera vez en Boletaria? <strong>Crear cuenta</strong>
         </button>
+        <p class="invite-note" id="inviteOnlyNote">
+          Acceso privado por invitación. Si has recibido nuestro correo, entra desde tu enlace personal para crear tu cuenta.
+        </p>
       </div>
 
       <div class="error-banner" id="errorBanner" role="alert">
@@ -995,10 +1072,14 @@
       var eyeHideIcon = document.getElementById("eyeHideIcon");
       var emailSubmitBtn = document.getElementById("emailSubmitBtn");
       var switchModeBtn = document.getElementById("switchModeBtn");
+      var inviteBadge = document.getElementById("inviteBadge");
+      var inviteOnlyNote = document.getElementById("inviteOnlyNote");
 
       var errorBanner = document.getElementById("errorBanner");
       var errorText = document.getElementById("errorText");
 
+      var inviteCode = (params.get("invite") || "").trim();
+      var canRegister = false;
       var isRegister = false;
       var isSubmitting = false;
 
@@ -1073,12 +1154,22 @@
       }
 
       function updateModeUI() {
+        if (!canRegister) {
+          isRegister = false;
+        }
         nameFieldWrap.classList.toggle("is-hidden", !isRegister);
         passwordInput.setAttribute("autocomplete", isRegister ? "new-password" : "current-password");
         emailSubmitBtn.textContent = isRegister ? "Crear cuenta" : "Iniciar sesión";
+        switchModeBtn.hidden = !canRegister;
+        if (inviteOnlyNote) {
+          inviteOnlyNote.hidden = canRegister;
+        }
+        if (inviteBadge) {
+          inviteBadge.classList.toggle("is-visible", canRegister && Boolean(inviteCode));
+        }
         switchModeBtn.innerHTML = isRegister
           ? "¿Ya tienes cuenta? <strong>Inicia sesión</strong>"
-          : "¿Primera vez en Boletaria? <strong>Crear cuenta</strong>";
+          : "¿Tienes invitación? <strong>Crear cuenta</strong>";
         showError("");
       }
 
@@ -1190,7 +1281,8 @@
           postAuth("/api/auth/register", {
             email: cleanEmail,
             password: cleanPwd,
-            name: cleanName
+            name: cleanName,
+            invite_code: inviteCode || undefined
           }, "email");
         } else {
           postAuth("/api/auth/login", {
@@ -1209,13 +1301,49 @@
           googleEmailInput.focus();
           return;
         }
-        postAuth("/api/auth/google", { email: cleanGoogle }, "google");
+        postAuth("/api/auth/google", {
+          email: cleanGoogle,
+          invite_code: inviteCode || undefined
+        }, "google");
       });
 
+      async function checkInviteAccess() {
+        try {
+          var qs = inviteCode ? "?code=" + encodeURIComponent(inviteCode) : "";
+          var r = await fetch("/api/auth/invite" + qs, { headers: { Accept: "application/json" } });
+          if (r.ok) {
+            var info = await r.json();
+            if (info && info.valid) {
+              canRegister = true;
+              if (inviteCode) {
+                isRegister = true;
+              }
+              updateModeUI();
+              return;
+            }
+          }
+        } catch (_invErr) {
+          /* default to invite-only login */
+        }
+        canRegister = false;
+        isRegister = false;
+        updateModeUI();
+        if (inviteCode) {
+          showError("El enlace de invitación no es válido o ha caducado.");
+        }
+      }
+
       // Check existing session unless ?force=1
+      function revealLoginSmoothly() {
+        window.setTimeout(function () {
+          setPageMode("login");
+        }, 160);
+      }
+
       (async function checkSession() {
         if (forceLogin) {
-          setPageMode("login");
+          await checkInviteAccess();
+          revealLoginSmoothly();
           return;
         }
         try {
@@ -1230,7 +1358,8 @@
         } catch (_err) {
           /* fall through to login card */
         }
-        setPageMode("login");
+        await checkInviteAccess();
+        revealLoginSmoothly();
       })();
     })();
   </script>

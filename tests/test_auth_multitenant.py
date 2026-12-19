@@ -2,6 +2,7 @@
 
 import io
 import json
+import os
 import sqlite3
 import time
 import urllib.request
@@ -22,6 +23,7 @@ from boletus_madrid.storage import MediaStorage, MediaStorageError
 
 
 def _make_app_client(tmp_path):
+    os.environ.setdefault("BOLETARIA_INVITE_ONLY", "0")
     cfg = load_pilot_config()
     cfg.resolution_m = 150.0
     pilot_dir = tmp_path / "pilot"
@@ -599,3 +601,38 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
     assert bearer_only.get("/ayuda/modelo", headers=_auth_hdr(founder_tok)).status_code == 200
     assert bearer_only.get("/static/docs/boletaria_paper_long.pdf", headers=_auth_hdr(founder_tok)).status_code == 200
     assert bearer_only.get("/static/docs/boletaria_plan_negocio.pdf", headers=_auth_hdr(founder_tok)).status_code == 200
+
+
+def test_invite_only_registration_gate(tmp_path, monkeypatch):
+    monkeypatch.setenv("BOLETARIA_JWT_SECRET", "invite-test-secret-2026")
+    monkeypatch.setenv("BOLETARIA_INVITE_ONLY", "1")
+    monkeypatch.setenv("BOLETARIA_INVITE_CODES", "BOLETARIA-BETA-2027")
+    client, _, _, _ = _make_app_client(tmp_path)
+
+    # Without invite code: blocked
+    assert client.get("/api/auth/invite").get_json() == {"invite_only": True, "valid": False}
+    r_blocked = client.post(
+        "/api/auth/register",
+        json={"email": "newuser@example.com", "password": "password123", "name": "Nuevo"},
+    )
+    assert r_blocked.status_code == 403
+
+    r_google_blocked = client.post(
+        "/api/auth/google",
+        json={"email": "stranger@gmail.com"},
+    )
+    assert r_google_blocked.status_code == 403
+
+    # With valid invite code: allowed
+    assert client.get("/api/auth/invite?code=BOLETARIA-BETA-2027").get_json() == {"invite_only": True, "valid": True}
+    r_ok = client.post(
+        "/api/auth/register",
+        json={
+            "email": "invited@example.com",
+            "password": "password123",
+            "name": "Invitado",
+            "invite_code": "BOLETARIA-BETA-2027",
+        },
+    )
+    assert r_ok.status_code == 201
+

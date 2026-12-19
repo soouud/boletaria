@@ -636,9 +636,43 @@ def create_app(
         )
 
     # ------------------------------------------------------------ Multi-user Auth (JWT)
+    def _is_invite_only_registration() -> bool:
+        raw = str(os.environ.get("BOLETARIA_INVITE_ONLY", "1") or "1").strip().lower()
+        return raw not in {"0", "false", "no", "off"}
+
+    def _valid_invite_codes() -> set:
+        raw = str(os.environ.get("BOLETARIA_INVITE_CODES", "") or "")
+        return {c.strip().lower() for c in raw.split(",") if c.strip()}
+
+    def _is_valid_invite_code(code: Optional[str]) -> bool:
+        clean = str(code or "").strip().lower()
+        if not clean:
+            return False
+        return clean in _valid_invite_codes()
+
+    @app.route("/api/auth/invite", methods=["GET"])
+    def auth_invite_check():
+        code = request.args.get("code") or request.args.get("invite") or ""
+        invite_only = _is_invite_only_registration()
+        valid = (not invite_only) or _is_valid_invite_code(code)
+        return jsonify({
+            "invite_only": invite_only,
+            "valid": valid,
+        })
+
     @app.route("/api/auth/register", methods=["POST"])
     def auth_register():
         payload = request.get_json(silent=True) or {}
+        if _is_invite_only_registration():
+            invite_code = payload.get("invite_code") or payload.get("invite") or ""
+            email_raw = str(payload.get("email") or "").strip().lower()
+            priv = get_privileged_access(email_raw)
+            is_priv = bool(priv.get("can_view_investors") or priv.get("can_view_technology"))
+            if not _is_valid_invite_code(invite_code) and not is_priv:
+                return jsonify({
+                    "error": "El registro está disponible únicamente mediante invitación. Si has recibido nuestro correo, accede desde tu enlace personal.",
+                    "code": "INVITE_REQUIRED",
+                }), 403
         try:
             user = auth.register_email(
                 email=payload.get("email", ""),
@@ -705,6 +739,17 @@ def create_app(
     def auth_google():
         payload = request.get_json(silent=True) or {}
         id_token = payload.get("id_token") or payload.get("idToken")
+        if _is_invite_only_registration():
+            email_raw = str(payload.get("email") or "").strip().lower()
+            invite_code = payload.get("invite_code") or payload.get("invite") or ""
+            existing = auth.get_user_by_email(email_raw) if email_raw else None
+            priv = get_privileged_access(email_raw) if email_raw else {}
+            is_priv = bool(priv.get("can_view_investors") or priv.get("can_view_technology"))
+            if existing is None and not is_priv and not _is_valid_invite_code(invite_code):
+                return jsonify({
+                    "error": "El registro está disponible únicamente mediante invitación. Si has recibido nuestro correo, accede desde tu enlace personal.",
+                    "code": "INVITE_REQUIRED",
+                }), 403
         try:
             user = auth.login_google(
                 id_token=id_token,

@@ -137,9 +137,9 @@
 
 .forest-stage-arrow {
   position: absolute;
-  top: 50%;
+  top: 38%;
   transform: translateY(-50%);
-  z-index: 6;
+  z-index: 12;
   width: 40px;
   height: 40px;
   border-radius: 50%;
@@ -223,13 +223,13 @@
   box-shadow: 0 0 0 3px rgba(59, 91, 70, 0.18);
 }
 
-/* Narrative Caption Card (bottom-left on desktop) */
+/* Narrative Caption Card (bottom-left on desktop, clear of prev arrow) */
 .forest-caption-wrap {
   position: absolute;
-  left: 18px;
+  left: 64px;
   bottom: 18px;
   z-index: 6;
-  width: min(390px, calc(100% - 36px));
+  width: min(370px, calc(100% - 128px));
   pointer-events: auto;
 }
 
@@ -295,15 +295,15 @@
   text-decoration: underline;
 }
 
-/* Step 2: Twin 5-Axis Star Graph Comparison Panel (right side on desktop) */
+/* Step 2: Twin 5-Axis Star Graph Comparison Panel (right side on desktop, clear of next arrow) */
 .forest-radar-panel {
   position: absolute;
   top: 16px;
-  right: 16px;
+  right: 64px;
   bottom: 18px;
   z-index: 5;
-  width: min(470px, calc(100% - 430px));
-  min-width: 390px;
+  width: min(460px, calc(100% - 500px));
+  min-width: 370px;
   display: flex;
   align-items: flex-end;
   pointer-events: none;

@@ -220,10 +220,24 @@ def test_flask_api_and_tiles(tmp_path):
         assert r_login_page.status_code == 200
         assert b"Boletar" in r_login_page.data
 
-    # Non-allowlisted signed-in user STILL receives 403 on confidential pages & PDFs
-    r_reg_guest = client.post(
+    # Public registration without invite code is blocked (403)
+    r_reg_blocked = client.post(
         "/api/auth/register",
         json={"email": "visitante@boletaria.es", "password": "password123", "name": "Visitante"},
+    )
+    assert r_reg_blocked.status_code == 403
+
+    # Non-allowlisted invited user can register, and STILL receives 403 on confidential pages & PDFs
+    import os
+    os.environ["BOLETARIA_INVITE_CODES"] = "INV-TEST-2027"
+    r_reg_guest = client.post(
+        "/api/auth/register",
+        json={
+            "email": "visitante@boletaria.es",
+            "password": "password123",
+            "name": "Visitante",
+            "invite_code": "INV-TEST-2027",
+        },
     )
     assert r_reg_guest.status_code == 201
     guest_tok = r_reg_guest.get_json()["access_token"]
