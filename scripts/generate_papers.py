@@ -47,39 +47,61 @@ ACTIVE_EDITION = "public"
 # Ordered sanitization rules for public edition (strips exact primary sources,
 # proprietary model/architecture names, and calibrated internal constants).
 _PUBLIC_TEXT_RULES: List[Tuple[re.Pattern, str]] = [
-    (re.compile(r"Google\s+DeepMind\s+WeatherNext\s*3", re.I), "modelos meteorológicos probabilísticos avanzados"),
-    (re.compile(r"DeepMind\s+WeatherNext\s*3", re.I), "modelos meteorológicos probabilísticos avanzados"),
+    # Pre-composed phrase rules to prevent redundant wording & bloated lines in public edition
+    (re.compile(r"Satélite\s+Sentinel-2", re.I), "Satélite multiespectral"),
+    (re.compile(r"Aprendizaje\s+federado\s+DP-FedAvg", re.I), "Aprendizaje federado privado"),
+    (re.compile(r"Canal\s+federado\s+DP-FedAvg", re.I), "Canal federado privado"),
+    (re.compile(r"Federado\s+DP-FedAvg", re.I), "Federado privado"),
+    (re.compile(r"SQLite\s+privad[oa]", re.I), "Almacenamiento privado"),
+    (re.compile(r"Station\s+heads\s+0,05°\s*\+\s*IMERG", re.I), "Cabezales 0,05° + satélite"),
+    (re.compile(r"AEMET\s*\+\s*SAIH\s*\+\s*SIAR", re.I), "estaciones y redes oficiales"),
+    (re.compile(r"AEMET\s+y\s+SAIH", re.I), "estaciones y redes oficiales"),
+    (re.compile(r"cabeceras\s+hidrográficas\s+SAIH", re.I), "cabeceras hidrográficas oficiales"),
+    (re.compile(r"estaciones\s+agroclimáticas\s+SIAR", re.I), "estaciones agroclimáticas oficiales"),
+    (re.compile(r"SatWeave\s*/\s*IMERG", re.I), "asimilación satelital"),
+    (re.compile(r"parcelas\s+Cesefor\s*/\s*Micocyl", re.I), "parcelas micológicas de referencia"),
+    (re.compile(r"Cobertura\s+copas\s+FCC", re.I), "Cobertura de copas"),
+    (re.compile(r"Humedad\s+topográfica\s*\(\s*TWI\s*\)", re.I), "Humedad topográfica"),
+    (re.compile(r"Lluvia\s+acumulada\s*\(\s*API-?25\s*\)", re.I), "Lluvia acumulada"),
+    (re.compile(r"Fusión\s+AEMET\s*\+\s*ERA5", re.I), "Fusión oficial + reanálisis"),
+    (re.compile(r"σ\s*=\s*180\s*m", re.I), "σ local"),
+    (re.compile(r"citas\s+GBIF(?:\s+España)?", re.I), "citas científicas verificadas"),
+    (re.compile(r"MDT0[25]\s+IGN|IGN\s+MDT0[25]\s*/\s*MDT0[25]|IGN\s+MDT0[25]\s+y\s+MDT0[25]|IGN\s+MDT0[25]", re.I), "relieve oficial de alta resolución"),
+    (re.compile(r"MFE25/GESFOR\s+IDECyL|IDEM\s+MFE25-IFN4|IDEM\s+MFE25|MITECO\s+MFE25|MFE25-IFN4", re.I), "cartografía forestal oficial"),
+    (re.compile(r"The\s+ERA5\s+global\s+reanalysis", re.I), "Global climate reanalysis"),
+    (re.compile(r"Google\s+DeepMind\s+WeatherNext\s*3", re.I), "modelos probabilísticos avanzados"),
+    (re.compile(r"DeepMind\s+WeatherNext\s*3", re.I), "modelos probabilísticos avanzados"),
     (re.compile(r"WeatherNext\s*3", re.I), "previsión probabilística avanzada"),
-    (re.compile(r"Google\s+DeepMind|DeepMind", re.I), "modelos atmosféricos de nueva generación"),
+    (re.compile(r"Google\s+DeepMind|DeepMind", re.I), "modelos atmosféricos avanzados"),
     (re.compile(r"Google\s+Earth\s+Engine|Earth\s+Engine", re.I), "plataforma satelital geoespacial"),
-    (re.compile(r"AEMET\s+OpenData", re.I), "redes meteorológicas oficiales de sierra"),
-    (re.compile(r"AEMET[–—-]ERA5(?:-Land)?", re.I), "observación oficial y reanálisis climático"),
+    (re.compile(r"AEMET\s+OpenData", re.I), "redes meteorológicas oficiales"),
+    (re.compile(r"AEMET[–—-]ERA5(?:-Land)?", re.I), "estaciones oficiales y reanálisis"),
     (re.compile(r"ERA5-Land|ECMWF\s+ERA5(?:-Land)?|ECMWF|ERA5", re.I), "reanálisis climático global"),
-    (re.compile(r"\bAEMET\b", re.I), "estaciones meteorológicas oficiales"),
-    (re.compile(r"Open-Meteo", re.I), "modelos meteorológicos de previsión"),
-    (re.compile(r"Redes\s+SAIH|SAIH\s*/\s*SIAR|SAIH\s+y\s+SIAR|\bSAIH\b", re.I), "redes hidrológicas de cuenca"),
+    (re.compile(r"\bAEMET\b", re.I), "estaciones oficiales"),
+    (re.compile(r"Open-Meteo", re.I), "modelos de previsión"),
+    (re.compile(r"Redes\s+SAIH|SAIH\s*/\s*SIAR|SAIH\s+y\s+SIAR|\bSAIH\b", re.I), "redes hidrológicas oficiales"),
     (re.compile(r"Red\s+SIAR|\bSIAR\b", re.I), "redes agroclimáticas oficiales"),
-    (re.compile(r"IGN/CNIG|IGN\s+MDT0[25]\s*/\s*MDT0[25]|IGN\s+MDT0[25]\s+y\s+MDT0[25]|IGN\s+MDT0[25]", re.I), "cartografía topográfica oficial de alta resolución"),
-    (re.compile(r"MDT02/05|MDT05/MDT02|MDT05|MDT02", re.I), "modelo digital oficial de elevaciones"),
-    (re.compile(r"\bIGN\b", re.I), "organismo cartográfico oficial"),
-    (re.compile(r"IDEM/MITECO|IDEM\s+MFE25-IFN4|IDEM\s+MFE25|MITECO\s+MFE25|MFE25-IFN4|MFE25|IFN4|\bIDEM\b|\bMITECO\b", re.I), "inventario forestal oficial"),
-    (re.compile(r"PNOA-LiDAR\s*2024|PNOA-LiDAR|PNOA", re.I), "teledetección forestal 3D oficial"),
+    (re.compile(r"IGN/CNIG", re.I), "cartografía topográfica oficial"),
+    (re.compile(r"MDT02/05|MDT05/MDT02|MDT05|MDT02", re.I), "relieve oficial"),
+    (re.compile(r"\bIGN\b", re.I), "cartografía oficial"),
+    (re.compile(r"IDEM/MITECO|MFE25|IFN4|\bIDEM\b|\bMITECO\b", re.I), "inventario forestal oficial"),
+    (re.compile(r"PNOA-LiDAR\s*2024|PNOA-LiDAR|PNOA", re.I), "teledetección forestal 3D"),
     (re.compile(r"IGME-CSIC|IGME\s+MAGNA\s*50\.000|IGME|MAGNA", re.I), "cartografía litológica oficial"),
-    (re.compile(r"Copernicus\s+Sentinel-2|Sentinel-2|Copernicus", re.I), "teledetección satelital multiespectral"),
-    (re.compile(r"Cesefor\s*/\s*Micocyl|Cesefor|Micocyl", re.I), "parcelas micológicas científicas de referencia"),
-    (re.compile(r"GBIF\s+España|GBIF\s*/\s*iNaturalist(?:\s*/\s*Biodiversidad\s+Virtual)?|GBIF,\s*iNaturalist\s+y\s+BV|\bGBIF\b", re.I), "registros micológicos científicos verificados"),
-    (re.compile(r"iNaturalist\s+Research-Grade|iNaturalist\s+y\s+BV|iNaturalist|Biodiversidad\s+Virtual", re.I), "ciencia ciudadana micológica verificada"),
+    (re.compile(r"Copernicus\s+Sentinel-2|Sentinel-2|Copernicus", re.I), "satélite multiespectral"),
+    (re.compile(r"Cesefor\s*/\s*Micocyl|Cesefor|Micocyl", re.I), "parcelas micológicas de referencia"),
+    (re.compile(r"GBIF\s+España|GBIF\s*/\s*iNaturalist(?:\s*/\s*Biodiversidad\s+Virtual)?|GBIF,\s*iNaturalist\s+y\s+BV|\bGBIF\b", re.I), "registros micológicos verificados"),
+    (re.compile(r"iNaturalist\s+Research-Grade|iNaturalist\s+y\s+BV|iNaturalist|Biodiversidad\s+Virtual", re.I), "ciencia ciudadana verificada"),
     (re.compile(r"BVRA/convnext_base\.in1k_ft_fungitastic_224", re.I), "arquitectura visual base propietaria"),
-    (re.compile(r"ConvNeXt-Base|ConvNeXt", re.I), "red convolucional profunda base"),
-    (re.compile(r"FungiTastic", re.I), "modelo visual micológico base"),
-    (re.compile(r"Atlas\s+of\s+Danish\s+Fungi", re.I), "atlas micológico nórdico de referencia"),
-    (re.compile(r"IberianAdapterHead", re.I), "cabeza adaptadora ibérica propietaria"),
-    (re.compile(r"dual-l2sp|L2-SP", re.I), "adaptación regularizada anti-olvido"),
-    (re.compile(r"DP-FedAvg|FedAvg", re.I), "aprendizaje federado con privacidad diferencial"),
-    (re.compile(r"OpenFold\s*/\s*Melloddy|OpenFold|MELLODDY|Melloddy", re.I), "literatura de aprendizaje federado científico"),
+    (re.compile(r"ConvNeXt-Base|ConvNeXt", re.I), "red convolucional profunda"),
+    (re.compile(r"FungiTastic", re.I), "modelo visual base"),
+    (re.compile(r"Atlas\s+of\s+Danish\s+Fungi", re.I), "atlas micológico nórdico"),
+    (re.compile(r"IberianAdapterHead", re.I), "cabeza adaptadora ibérica"),
+    (re.compile(r"dual-l2sp|L2-SP", re.I), "adaptación anti-olvido"),
+    (re.compile(r"DP-FedAvg|FedAvg", re.I), "federado privado"),
+    (re.compile(r"OpenFold\s*/\s*Melloddy|OpenFold|MELLODDY|Melloddy", re.I), "aprendizaje federado científico"),
     (re.compile(r"SatWeave|IMERG/PARDIG|IMERG|PARDIG|station\s+heads", re.I), "asimilación atmosférica de alta resolución"),
-    (re.compile(r"Tobler\s*\(1993\)|Tobler", re.I), "modelo propietario de accesibilidad peatonal"),
-    (re.compile(r"Quinn\s*\(1991\)|Quinn\s+TWI|Quinn", re.I), "hidrología topográfica multidireccional"),
+    (re.compile(r"Tobler\s*\(1993\)|Tobler", re.I), "modelo de accesibilidad peatonal"),
+    (re.compile(r"Quinn\s*\(1991\)|Quinn\s+TWI|Quinn", re.I), "hidrología topográfica"),
     (re.compile(r"\bSQLite\b", re.I), "almacenamiento privado aislado"),
     (re.compile(r"\bLiDAR\b", re.I), "teledetección 3D"),
     (re.compile(r"\bAPI-25\b|\bAPI25\b", re.I), "lluvia acumulada ponderada"),
@@ -90,15 +112,15 @@ _PUBLIC_TEXT_RULES: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"(?<!\d\.)(?<!\d)180\s*m\b", re.I), "entorno local del rodal"),
     (re.compile(r"(?<!\d\.)(?<!\d)150\s*m\b", re.I), "ventana local"),
     (re.compile(r"\b4,5\s*km\b", re.I), "horizonte orográfico"),
-    (re.compile(r"\b20\s*bytes(?:/ronda)?\b", re.I), "pequeño paquete anónimo"),
-    (re.compile(r"ε\s*=\s*8(?:,0|\.0)?|eps\s*=\s*8(?:,0|\.0)?", re.I), "presupuesto de privacidad certificado"),
+    (re.compile(r"\b20\s*bytes(?:/ronda)?\b", re.I), "paquete anónimo compacto"),
+    (re.compile(r"ε\s*=\s*8(?:,0|\.0)?|eps\s*=\s*8(?:,0|\.0)?", re.I), "privacidad certificada"),
     (re.compile(r"τ(?:_danger)?\s*=\s*0[,.]35", re.I), "umbral calibrado de seguridad"),
     (re.compile(r"T\s*=\s*0[,.]91[0-9]*", re.I), "temperatura calibrada"),
     (re.compile(r"15[–-]45\s*%"), "banda de revisión"),
     (re.compile(r"(?<!\d)45\s*%"), "umbral de cuarentena"),
-    (re.compile(r"dHash\s*\(Hamming\s*<=?\s*[46]\)|dHash", re.I), "deduplicación perceptual de imágenes"),
-    (re.compile(r"data/validation/\*\.json", re.I), "registros internos de validación auditados"),
-    (re.compile(r"Picek\s+et\s+al\.,?\s*2024", re.I), "literatura de referencia en visión micológica"),
+    (re.compile(r"dHash\s*\(Hamming\s*<=?\s*[46]\)|dHash", re.I), "deduplicación perceptual"),
+    (re.compile(r"data/validation/\*\.json", re.I), "registros internos de validación"),
+    (re.compile(r"Picek\s+et\s+al\.,?\s*2024", re.I), "literatura de visión micológica"),
 ]
 
 
@@ -162,19 +184,63 @@ def _sanitize_figure_for_public(fig) -> None:
                     for t, nr in zip(labels, new_strs):
                         t.set_text(nr)
 
+    # Final layout guard on the full-page axis: shrink any single-line sanitized table cell
+    # or header that would collide with the next column on the same row or exceed right margin.
+    if fig.axes:
+        main_ax = fig.axes[0]
+        fig.canvas.draw()
+        renderer = fig.canvas.get_renderer()
+        inv = main_ax.transData.inverted()
+        items = []
+        for t in main_ax.texts:
+            s = (t.get_text() or "").strip()
+            if not s or "\n" in s:
+                continue
+            bb = t.get_window_extent(renderer)
+            if bb.width <= 0 or bb.height <= 0:
+                continue
+            (x0, y0), (x1, y1) = inv.transform([[bb.x0, bb.y0], [bb.x1, bb.y1]])
+            items.append((t, x0, y0, x1, y1, 0.5 * (y0 + y1)))
+
+        for i, (ta, ax0, ay0, ax1, ay1, aym) in enumerate(items):
+            if ta.get_ha() != "left" or ta.get_fontsize() >= 18.0:
+                continue
+            # Find closest text to the right on the same horizontal row
+            next_x0 = 0.930
+            for j, (tb, bx0, by0, bx1, by1, bym) in enumerate(items):
+                if i == j:
+                    continue
+                if abs(aym - bym) < 0.011 and bx0 > ax0 + 0.015:
+                    if bx0 < next_x0:
+                        next_x0 = bx0
+            max_allowed_x1 = next_x0 - 0.008
+            if ax1 > max_allowed_x1 and (ax1 - ax0) > 0.01:
+                avail = max(0.02, max_allowed_x1 - ax0)
+                cur_w = ax1 - ax0
+                new_fs = max(4.4, ta.get_fontsize() * (avail / cur_w) * 0.97)
+                ta.set_fontsize(new_fs)
+
 
 def _draw_nda_formula_placeholder(ax, y: float, h: float, title: str, summary: str, border_color: Optional[str] = None):
     """Draw a clean public-edition conceptual card replacing exact proprietary equations."""
     edge = border_color or BORDER
     draw_card(ax, 0.068, y - h, 0.864, h, facecolor=WARM, edgecolor=edge, lw=0.85, radius=0.010)
-    ax.text(0.086, y - 0.011, title, fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=TERRACOTTA, va="top")
+    ax.text(0.086, y - 0.011, _sanitize_public_text(title), fontfamily=_sans_family("bold"), fontsize=6.8, fontweight="bold", color=TERRACOTTA, va="top")
+    avail_h = max(0.030, h - 0.034 - 0.028)
+    fs, ls = 7.25, 1.28
+    for cand_fs, cand_ls in ((7.25, 1.28), (6.75, 1.22), (6.30, 1.18), (5.85, 1.15)):
+        if measure_wrapped_height(summary, 0.828, fontsize=cand_fs, linespacing=cand_ls) <= avail_h:
+            fs, ls = cand_fs, cand_ls
+            break
+    else:
+        fs, ls = 5.85, 1.15
     draw_wrapped(
-        ax, 0.086, y - 0.034,
+        ax, 0.086, y - 0.032,
         summary,
-        max_width=0.828, fontsize=7.25, color=SOFT, linespacing=1.28,
+        max_width=0.828, fontsize=fs, color=SOFT, linespacing=ls,
     )
     ax.text(
-        0.50, y - h + 0.016,
+        0.50, y - h + 0.014,
         "Propiedad intelectual de Boletaria · Ecuaciones exactas, pesos calibrados e hiperparámetros disponibles exclusivamente bajo NDA.",
         fontfamily=_sans_family("bold"), fontsize=6.35, fontweight="bold", color=MOSS, ha="center", va="center",
     )
@@ -338,9 +404,10 @@ def measure_wrapped_height(
     is_sans: bool = False,
 ) -> float:
     """Pre-compute exact vertical height consumed by draw_wrapped in normalized page units."""
+    text = _sanitize_public_text(text)
     if family is None:
         family = _sans_family(weight, style) if is_sans else _serif_family(weight, style)
-    max_pt = max_width * (A4_W * 72.0) * 0.99
+    max_pt = max_width * (A4_W * 72.0) * 0.96
     blocks = text.split("\n")
     line_h = (fontsize * linespacing * 1.04) / (A4_H * 72.0)
     total_h = 0.0
@@ -457,18 +524,33 @@ def draw_running_chrome(ax, page_num: int, total_pages: int, section_label: str)
     )
 
 
+def _fit_fontsize(text: str, max_width: float, family: str, fontsize: float, weight: str = "normal", style: str = "normal", min_fontsize: float = 4.6) -> float:
+    """Shrink single- or multi-line text fontsize if sanitized string exceeds max_width."""
+    max_pt = max_width * (A4_W * 72.0) * 0.94
+    lines = text.split("\n") if text else [""]
+    cur_w = max((_measure_pt(ln, family, fontsize, weight, style) for ln in lines), default=0.0)
+    if cur_w <= max_pt or cur_w <= 0:
+        return fontsize
+    scaled = fontsize * (max_pt / cur_w)
+    return max(min_fontsize, scaled)
+
+
 def draw_section_head(ax, y: float, num: str, title: str, eyebrow: Optional[str] = None) -> float:
     if eyebrow:
+        ey = _sanitize_public_text(eyebrow)
+        ey_fs = _fit_fontsize(ey, 0.864, _sans_family("bold"), 7.0, weight="bold")
         ax.text(
-            0.068, y, eyebrow,
-            fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold",
+            0.068, y, ey,
+            fontfamily=_sans_family("bold"), fontsize=ey_fs, fontweight="bold",
             color=TERRACOTTA, va="top",
         )
         y -= 0.0155
-    label = f"{num}.  {title}" if num else title
+    clean_title = _sanitize_public_text(title)
+    label = f"{num}.  {clean_title}" if num else clean_title
+    lbl_fs = _fit_fontsize(label, 0.864, _serif_family("bold"), 12.8, weight="bold", min_fontsize=7.6)
     ax.text(
         0.068, y, label,
-        fontfamily=_serif_family("bold"), fontsize=12.8, fontweight="bold",
+        fontfamily=_serif_family("bold"), fontsize=lbl_fs, fontweight="bold",
         color=INK, va="top",
     )
     y -= 0.0250
@@ -478,9 +560,11 @@ def draw_section_head(ax, y: float, num: str, title: str, eyebrow: Optional[str]
 
 
 def draw_subhead(ax, x: float, y: float, title: str, color: str = MOSS) -> float:
+    clean_title = _sanitize_public_text(title)
+    fs = _fit_fontsize(clean_title, max(0.20, 0.932 - x), _sans_family("bold"), 8.0, weight="bold", min_fontsize=6.4)
     ax.text(
-        x, y, title,
-        fontfamily=_sans_family("bold"), fontsize=8.0, fontweight="bold",
+        x, y, clean_title,
+        fontfamily=_sans_family("bold"), fontsize=fs, fontweight="bold",
         color=color, va="top",
     )
     return y - 0.0165
@@ -503,12 +587,13 @@ def draw_wrapped(
     is_sans: bool = False,
 ) -> float:
     """Wrap text cleanly to exact container width using proportional FT2Font metrics."""
+    text = _sanitize_public_text(text)
     if family is None:
         family = _sans_family(weight, style) if is_sans else _serif_family(weight, style)
     if max_width is None:
         max_width = max(0.10, 0.932 - x)
 
-    max_pt = max_width * (A4_W * 72.0) * 0.99
+    max_pt = max_width * (A4_W * 72.0) * 0.96
     blocks = text.split("\n")
     line_h = (fontsize * linespacing * 1.04) / (A4_H * 72.0)
     cur_y = y
@@ -2360,12 +2445,12 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
         ax.text(0.562, ky - 0.021, lbl, fontfamily=_sans_family("bold"), fontsize=7.0, fontweight="bold", color=INK, va="top")
         ax.text(0.562, ky - 0.036, sub, fontfamily=_sans_family(), fontsize=6.3, color=MUTED, va="top")
         ky -= 0.0575
-    ax.plot([0.562, 0.912], [0.112, 0.112], color=RULE, linewidth=0.6)
-    ax.text(
-        0.562, 0.103,
-        "Piloto: Lozoya · Alto Guadarrama · Rincón · Sierra Oeste\n"
-        "Datos reales: 91 citas GBIF · 12.766 d AEMET · 3.950 fotos CV",
-        fontfamily=_sans_family(), fontsize=6.25, color=MUTED, linespacing=1.35, va="top",
+    ax.plot([0.562, 0.912], [0.114, 0.114], color=RULE, linewidth=0.6)
+    draw_wrapped(
+        ax, 0.562, 0.108,
+        "Comarcas activas: Madrid (4) · Soria (2) · Segovia · Ávila\n"
+        "Datos reales: 91+68 citas GBIF · 16 años AEMET · 3.950 fotos CV",
+        max_width=0.352, fontsize=5.85, color=MUTED, is_sans=True, linespacing=1.24, para_gap=0.002,
     )
 
     ax.plot([0.068, 0.932], [0.056, 0.056], color=RULE, linewidth=0.6)
@@ -2788,7 +2873,8 @@ def build_short_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Opti
     bot_y = 0.288
     card_h5 = 0.214
     draw_card(ax, 0.068, bot_y - card_h5, 0.422, card_h5, facecolor=WARM, edgecolor=MOSS, lw=0.85, radius=0.010)
-    ax.text(0.084, bot_y - 0.013, "Pasado reciente (0 a -25 días): AEMET y SAIH", fontfamily=_sans_family("bold"), fontsize=6.9, fontweight="bold", color=MOSS, va="top")
+    t_pas = _sanitize_public_text("Pasado reciente (0 a -25 días): AEMET y SAIH")
+    ax.text(0.084, bot_y - 0.013, t_pas, fontfamily=_sans_family("bold"), fontsize=_fit_fontsize(t_pas, 0.390, _sans_family("bold"), 6.9, weight="bold"), fontweight="bold", color=MOSS, va="top")
     ax.plot([0.084, 0.474], [bot_y - 0.030, bot_y - 0.030], color=RULE, lw=0.6)
     draw_wrapped(
         ax, 0.084, bot_y - 0.040,
@@ -3186,10 +3272,13 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     y -= 0.004
     ax.text(0.068, y, f"{AUTHOR_OFFICIAL} · {YEAR_OFFICIAL} · Marco ETRS89 UTM 30N (EPSG:25830 · 50 m)",
             fontfamily=_sans_family("bold"), fontsize=7.5, fontweight="bold", color=SOFT, va="top")
-    y -= 0.016
-    ax.text(0.068, y, "Palabras clave: Boletáculo® · Boletaria Studio · Quinn TWI · AEMET · WeatherNext 3 · DP-FedAvg · FungiTastic · Active Learning",
-            fontfamily=_sans_family("normal", "italic"), fontstyle="italic", fontsize=6.85, color=MUTED, va="top")
-    y -= 0.019
+    y -= 0.014
+    y = draw_wrapped(
+        ax, 0.068, y,
+        "Palabras clave: Boletáculo® · Boletaria Studio · Quinn TWI · AEMET · WeatherNext 3 · DP-FedAvg · FungiTastic · Active Learning",
+        max_width=0.864, fontsize=6.6, color=MUTED, is_sans=True, style="italic", linespacing=1.22,
+    )
+    y -= 0.006
 
     abs_h = 0.348
     draw_card(ax, 0.068, y - abs_h, 0.864, abs_h, facecolor=CARD, edgecolor=BORDER, lw=0.85, radius=0.010)
@@ -3218,7 +3307,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     cover_kpis = [
         ("0,792", "ROC-AUC anual LOYO", "FN baja 54,9 % -> 22,0 %", MOSS),
         ("0,715 -> 0,751", "GPS bayesiano local", "N = 64 chinchetas (0 B nube)", OCEAN),
-        ("0,691 -> 0,734", "Federado DP-FedAvg", "ε = 8 · 0,749 esp. · 18,8 % FN", TERRACOTTA),
+        ("0,691 -> 0,734", "Federado DP-FedAvg", "Privacidad DP · 0,749 esp. · 18,8 % FN" if edition == "public" else "ε = 8 · 0,749 esp. · 18,8 % FN", TERRACOTTA),
         ("0 % -> 91,1 %", "Boletáculo® Vision v1.0", "Top-1 85,3 % · 98,9–99,4 % tóx.", CRIMSON),
     ]
     for ik, (kv, kl, ks, kc) in enumerate(cover_kpis):
@@ -3226,8 +3315,12 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         draw_card(ax, kx, y - kpi_h, kpi_w, kpi_h, facecolor=WARM, edgecolor=BORDER, lw=0.75, radius=0.008)
         ax.add_patch(Rectangle((kx, y - 0.006), kpi_w, 0.006, facecolor=kc, edgecolor="none"))
         ax.text(kx + 0.012, y - 0.014, kv, fontfamily=_serif_family("bold"), fontsize=10.0, fontweight="bold", color=kc, va="top")
-        ax.text(kx + 0.012, y - 0.036, kl, fontfamily=_sans_family("bold"), fontsize=6.2, fontweight="bold", color=INK, va="top")
-        ax.text(kx + 0.012, y - 0.051, ks, fontfamily=_sans_family(), fontsize=5.6, color=MUTED, va="top")
+        clean_kl = _sanitize_public_text(kl)
+        clean_ks = _sanitize_public_text(ks)
+        kl_fs = _fit_fontsize(clean_kl, kpi_w - 0.022, _sans_family("bold"), 6.2, weight="bold")
+        ks_fs = _fit_fontsize(clean_ks, kpi_w - 0.022, _sans_family(), 5.6)
+        ax.text(kx + 0.012, y - 0.036, clean_kl, fontfamily=_sans_family("bold"), fontsize=kl_fs, fontweight="bold", color=INK, va="top")
+        ax.text(kx + 0.012, y - 0.051, clean_ks, fontfamily=_sans_family(), fontsize=ks_fs, color=MUTED, va="top")
     y -= (kpi_h + 0.018)
 
     ax.text(0.068, y, "Tabla ejecutiva · Progresión de regímenes experimentales (n = 91, validación de 16 años)",
@@ -3639,16 +3732,18 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
 
     diag_y0 = diag_card_bot + 0.022
     boxes_a = [
-        (0.088, diag_y0 + 0.092, 0.215, 0.052, "1A. Capas estáticas (50 m)\nMDT05 · MFE25 · LiDAR · pH", WARM, MOSS),
-        (0.088, diag_y0 + 0.014, 0.215, 0.052, "1B. Clima fusionado y sol 3D\nAEMET + ERA5 + sombras 4,5 km", WARM, OCEAN),
-        (0.355, diag_y0 + 0.092, 0.205, 0.052, "2A. Hábitat H_est\nCoseno C1 + Liebig + TWI", CARD, MOSS),
-        (0.355, diag_y0 + 0.014, 0.205, 0.052, "2B. Fructificación F_din\nAPI-25 + choque térmico", CARD, TERRACOTTA),
-        (0.612, diag_y0 + 0.053, 0.145, 0.052, "3. Prior I = H × F\nBase física [0..1]", WARM, INK),
-        (0.785, diag_y0 + 0.053, 0.128, 0.052, "4. Bayes GPS\nSQLite privado", CARD, BOLETUS_BROWN),
+        (0.088, diag_y0 + 0.092, 0.215, 0.056, "1A. Capas estáticas (50 m)\nRelieve · bosque · 3D · pH" if edition == "public" else "1A. Capas estáticas (50 m)\nMDT05 · MFE25 · LiDAR · pH", WARM, MOSS),
+        (0.088, diag_y0 + 0.012, 0.215, 0.056, "1B. Clima fusionado y sol 3D\nEstaciones · reanálisis · sombras" if edition == "public" else "1B. Clima fusionado y sol 3D\nAEMET + ERA5 + sombras 4,5 km", WARM, OCEAN),
+        (0.355, diag_y0 + 0.092, 0.205, 0.056, "2A. Hábitat H_est\nCoseno C1 + Liebig + TWI", CARD, MOSS),
+        (0.355, diag_y0 + 0.012, 0.205, 0.056, "2B. Fructificación F_din\nAPI-25 + choque térmico", CARD, TERRACOTTA),
+        (0.612, diag_y0 + 0.053, 0.145, 0.056, "3. Prior I = H × F\nBase física [0..1]", WARM, INK),
+        (0.785, diag_y0 + 0.053, 0.128, 0.056, "4. Bayes GPS\nSQLite privado", CARD, BOLETUS_BROWN),
     ]
     for bx, by, bw, bh, blbl, bbg, bed in boxes_a:
         draw_card(ax, bx, by, bw, bh, facecolor=bbg, edgecolor=bed, lw=1.0, radius=0.006)
-        ax.text(bx + bw / 2, by + bh / 2, blbl, fontfamily=_sans_family("bold"), fontsize=6.05, fontweight="bold", color=INK, ha="center", va="center", linespacing=1.22)
+        clean_blbl = _sanitize_public_text(blbl)
+        bfs = _fit_fontsize(clean_blbl, bw - 0.014, _sans_family("bold"), 6.05, weight="bold", min_fontsize=4.3)
+        ax.text(bx + bw / 2, by + bh / 2, clean_blbl, fontfamily=_sans_family("bold"), fontsize=bfs, fontweight="bold", color=INK, ha="center", va="center", linespacing=1.22)
     ax.annotate("", xy=(0.352, diag_y0 + 0.118), xytext=(0.306, diag_y0 + 0.118), arrowprops=dict(arrowstyle="->", color=MOSS, lw=1.1))
     ax.annotate("", xy=(0.352, diag_y0 + 0.040), xytext=(0.306, diag_y0 + 0.040), arrowprops=dict(arrowstyle="->", color=OCEAN, lw=1.1))
     ax.annotate("", xy=(0.610, diag_y0 + 0.088), xytext=(0.563, diag_y0 + 0.116), arrowprops=dict(arrowstyle="->", color=MOSS, lw=1.1))
@@ -4568,7 +4663,9 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         ax.text(cx_cl[2], ry, fmt_es(cau), fontfamily=_sans_family(wt), fontsize=6.5, fontweight=wt, color=ccol, va="center")
         ax.text(cx_cl[3], ry, fmt_es(ccp), fontfamily=_sans_family(wt), fontsize=6.5, fontweight=wt, color=SOFT, va="center")
         ax.text(cx_cl[4], ry, f"{fmt_es(cfn, 1)} %", fontfamily=_sans_family("bold"), fontsize=6.5, fontweight="bold", color=CRIMSON if cfn >= 24.0 else MOSS, va="center")
-        ax.text(cx_cl[5], ry, ceq, fontfamily=_sans_family(), fontsize=6.2, color=MUTED, va="center")
+        clean_ceq = _sanitize_public_text(ceq)
+        ceq_fs = _fit_fontsize(clean_ceq, 0.924 - cx_cl[5], _sans_family(), 6.2)
+        ax.text(cx_cl[5], ry, clean_ceq, fontfamily=_sans_family(), fontsize=ceq_fs, color=MUTED, va="center")
         ry -= 0.0285
     y -= (tbl_c_h + 0.018)
 
@@ -4576,7 +4673,8 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     y = draw_subhead(ax, 0.068, y, "Arquitectura climática dual adoptada en Boletáculo® v0.4 y v1.0", color=MOSS)
     dual_h = 0.220
     draw_card(ax, 0.068, y - dual_h, 0.422, dual_h, facecolor=WARM, edgecolor=MOSS, lw=0.9, radius=0.010)
-    ax.text(0.086, y - 0.014, "Ventana pasada (0 a -25 días): AEMET + SAIH + SIAR", fontfamily=_sans_family("bold"), fontsize=6.9, fontweight="bold", color=MOSS, va="top")
+    t_vp = _sanitize_public_text("Ventana pasada (0 a -25 días): AEMET + SAIH + SIAR")
+    ax.text(0.086, y - 0.014, t_vp, fontfamily=_sans_family("bold"), fontsize=_fit_fontsize(t_vp, 0.386, _sans_family("bold"), 6.9, weight="bold"), fontweight="bold", color=MOSS, va="top")
     ax.plot([0.086, 0.472], [y - 0.032, y - 0.032], color=RULE, lw=0.6)
     draw_wrapped(
         ax, 0.086, y - 0.042,
@@ -4701,7 +4799,9 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
     ]
     for bx, by, bw, bh, blbl, bbg, bed in d_boxes_l:
         draw_card(ax, bx, by, bw, bh, facecolor=bbg, edgecolor=bed, lw=1.0, radius=0.007)
-        ax.text(bx + bw / 2, by + bh / 2, blbl, fontfamily=_sans_family("bold"), fontsize=6.3, fontweight="bold", color=INK, ha="center", va="center", linespacing=1.30)
+        clean_blbl = _sanitize_public_text(blbl)
+        bfs = _fit_fontsize(clean_blbl, bw - 0.016, _sans_family("bold"), 6.3, weight="bold", min_fontsize=4.6)
+        ax.text(bx + bw / 2, by + bh / 2, clean_blbl, fontfamily=_sans_family("bold"), fontsize=bfs, fontweight="bold", color=INK, ha="center", va="center", linespacing=1.30)
     ax.annotate("", xy=(0.374, by_box + bh_box / 2), xytext=(0.335, by_box + bh_box / 2), arrowprops=dict(arrowstyle="->", color=OCEAN, lw=1.4))
     ax.annotate("", xy=(0.666, by_box + bh_box / 2), xytext=(0.627, by_box + bh_box / 2), arrowprops=dict(arrowstyle="->", color=TERRACOTTA, lw=1.4))
 
@@ -5934,13 +6034,16 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
          "Validación zero-shot CyL (4 comarcas con MDT05 IGN + MFE25/GESFOR IDECyL, n = 68 citas GBIF): ROC-AUC 0,794 · PR-AUC 0,503 (Urbión 0,827 · Pinar Grande 0,819 · Segovia 0,813 · Gredos/Ávila 0,683; B. pinophilus 0,845, B. edulis 0,838; AUC espacial 0,656).", CRIMSON),
     ]
     for tag, title_p, desc_p, col_p in phases:
-        ch = 0.053
+        desc_h = measure_wrapped_height(desc_p, 0.864 - 0.036, fontsize=6.7, linespacing=1.18)
+        ch = max(0.050, 0.023 + desc_h + 0.008)
         draw_card(ax, 0.068, y - ch, 0.864, ch, facecolor=CARD, edgecolor=BORDER, lw=0.75, radius=0.008)
         ax.add_patch(Rectangle((0.068, y - ch), 0.008, ch, facecolor=col_p, edgecolor="none"))
-        ax.text(0.088, y - 0.007, tag, fontfamily=_sans_family("bold"), fontsize=5.95, fontweight="bold", color=col_p, va="top")
-        ax.text(0.295, y - 0.0055, title_p, fontfamily=_serif_family("bold"), fontsize=7.65, fontweight="bold", color=INK, va="top")
-        draw_wrapped(ax, 0.088, y - 0.0225, desc_p, max_width=0.864 - 0.036, fontsize=6.9, color=SOFT, linespacing=1.18)
-        y -= (ch + 0.006)
+        ax.text(0.088, y - 0.007, _sanitize_public_text(tag), fontfamily=_sans_family("bold"), fontsize=5.95, fontweight="bold", color=col_p, va="top")
+        clean_tp = _sanitize_public_text(title_p)
+        tp_fs = _fit_fontsize(clean_tp, 0.920 - 0.295, _serif_family("bold"), 7.55, weight="bold", min_fontsize=4.9)
+        ax.text(0.295, y - 0.0055, clean_tp, fontfamily=_serif_family("bold"), fontsize=tp_fs, fontweight="bold", color=INK, va="top")
+        draw_wrapped(ax, 0.088, y - 0.022, desc_p, max_width=0.864 - 0.036, fontsize=6.7, color=SOFT, linespacing=1.18)
+        y -= (ch + 0.0055)
     pages.append(fig)
 
     # -------------------------------------------------------------------------
