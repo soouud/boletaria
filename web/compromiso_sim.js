@@ -116,10 +116,10 @@
     const gridLines = [0, 25, 50, 75, 100]
       .map((val) => {
         const y = yOf(val).toFixed(1);
-        const dash = val === 100 ? 'stroke-dasharray="5,4" stroke="#3B5B46" stroke-width="1.3"' : 'stroke="#E5E1D6" stroke-width="1"';
+        const dash = val === 100 ? 'stroke-dasharray="5,4" stroke="#3B5B46" stroke-width="1.3"' : 'stroke="#D6D0C2" stroke-width="1"';
         return `
           <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" ${dash} />
-          <text x="${padL - 8}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#7A766E" font-family="Inter, sans-serif">${val}%</text>
+          <text x="${padL - 8}" y="${(Number(y) + 3.5).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#726D64" font-family="Inter, sans-serif">${val}%</text>
         `;
       })
       .join("");
@@ -129,8 +129,8 @@
         const x = xOf(yr).toFixed(1);
         const lbl = yr === 0 ? "Hoy" : `Año ${yr}`;
         return `
-          <line x1="${x}" y1="${yOf(0).toFixed(1)}" x2="${x}" y2="${(yOf(0) + 4).toFixed(1)}" stroke="#CFC7B6" stroke-width="1" />
-          <text x="${x}" y="${(yOf(0) + 17).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="#7A766E" font-family="Inter, sans-serif">${lbl}</text>
+          <line x1="${x}" y1="${yOf(0).toFixed(1)}" x2="${x}" y2="${(yOf(0) + 4).toFixed(1)}" stroke="#B8B1A2" stroke-width="1" />
+          <text x="${x}" y="${(yOf(0) + 17).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="#726D64" font-family="Inter, sans-serif">${lbl}</text>
         `;
       })
       .join("");
@@ -144,8 +144,8 @@
         const yV = yOf(d.vitalityPct).toFixed(1);
         const lblY = d.yieldPct > 88 ? Number(yY) + 15 : Number(yY) - 9;
         return `
-          <circle cx="${x}" cy="${yV}" r="3.4" fill="#3C6E8F" stroke="#FAF9F5" stroke-width="1.2" />
-          <circle cx="${x}" cy="${yY}" r="4.3" fill="${yieldColor}" stroke="#FAF9F5" stroke-width="1.5" />
+          <circle cx="${x}" cy="${yV}" r="3.4" fill="#3C6E8F" stroke="#F3F0E8" stroke-width="1.4" />
+          <circle cx="${x}" cy="${yY}" r="4.3" fill="${yieldColor}" stroke="#F3F0E8" stroke-width="1.6" />
           <text x="${x}" y="${lblY.toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="600" fill="${yieldColor}" font-family="Inter, sans-serif">${Math.round(d.yieldPct)}%</text>
         `;
       })

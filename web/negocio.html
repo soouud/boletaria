@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/help_editorial.css?v=15" />
-  <script src="/static/header_auth.js?v=3" defer></script>
+  <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
+  <script src="/static/header_auth.js?v=5" defer></script>
   <script src="/static/toc_scrollspy.js?v=1" defer></script>
   <style>
     .pricing-badge {
@@ -110,11 +110,16 @@
       <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
       <a href="/qa">Preguntas frecuentes</a>
       <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/planes">Planes</a>
       <a href="/negocio" class="active" data-restricted="investors">Inversores</a>
     </nav>
     <div class="header-actions">
-      <a class="header-auth-btn" id="headerAccountBtn" href="/login">Iniciar sesión</a>
+      <a class="header-recolector-btn" href="/recolector" title="Abrir asistente Recolector+">
+        <span class="rec-pulse-dot" aria-hidden="true"></span>
+        <span>Recolector+</span>
+      </a>
       <a class="btn-primary" href="/studio">Boletaria Studio</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login">Iniciar sesión</a>
     </div>
   </header>
 
@@ -137,7 +142,7 @@
     <main>
       <section id="resumen-economico">
         <h2>1. Visión ejecutiva y métricas auditadas</h2>
-        <p>Todo recolector experimentado conoce las grandes sierras productivas; la diferencia real ocurre <strong>a escala de ladera y vaguada</strong> dentro del monte, respetando siempre la normativa de cada coto y protegiendo la privacidad de los hallazgos. <strong>Boletaria</strong> articula un modelo <strong>SaaS + Servicios de alto margen</strong> —combinando suscripciones para recolectores, la <strong>Cuenta Profesional para Guías y Formación</strong> vinculada a la <strong>pestaña Actividades</strong> y licencias institucionales para cotos y turismo rural— con cobro anual anticipado, cero fricción sanitaria e infraestructura elástica adaptada a la estacionalidad ibérica.</p>
+        <p>Todo recolector experimentado conoce las grandes sierras productivas; la diferencia real ocurre <strong>a escala de ladera y vaguada</strong> dentro del monte, respetando siempre la normativa de cada coto y protegiendo la privacidad de los hallazgos. <strong>Boletaria</strong> articula un modelo <strong>SaaS + Servicios de alto margen</strong> centrado en lanzamiento en cuatro planes claros —<strong>Gratis</strong>, <strong>Pro</strong>, <strong>Pro+</strong> y la cuenta <strong>Guía</strong> vinculada a la <strong>pestaña Actividades</strong>— con cobro anual anticipado, cero fricción sanitaria e infraestructura elástica adaptada a la estacionalidad ibérica, dejando eventuales licencias institucionales para una Fase 2 posterior.</p>
 
         <div class="headline-grid">
           <div class="headline-card">
@@ -335,11 +340,11 @@
           </table>
         </div>
 
-        <h3>Tres motores de ingresos: SaaS B2C, Cuenta Profesional + Actividades e Institucional</h3>
+        <h3>Dos motores de ingresos en lanzamiento: SaaS B2C (Gratis / Pro / Pro+) y Cuenta Guía + Actividades</h3>
         <ul>
-          <li><strong>Suscripciones B2C (motor principal, &gt; 80 % en modalidad anual):</strong> modelo <em>freemium</em> con entrada gratuita en <strong>Explorer</strong> para captación orgánica, conversión contextual hacia <strong>Pro Recolector (44,90 &euro;/año)</strong> al planificar salidas a +10 días, usar Recolector+ o guardar setales ilimitados, y nivel <strong>Pro+ Avanzado (99,00 &euro;/año)</strong> para uso intensivo en campo.</li>
-          <li><strong>Cuenta Profesional · Guías y Formación + Pestaña Actividades (híbrido SaaS + comisión baja):</strong> cuota fija accesible de <strong>199 &euro;/año ex-IVA</strong> (o 24,90 &euro;/mes) —que incluye todas las herramientas técnicas de Studio 3D, Recolector+ y Boletáculo Vision junto con la gestión integral de grupos— más una comisión transparente del <strong>6 % + 0,30 &euro; ex-IVA por inscripción in-app</strong> (pasarela bancaria incluida; tope de <strong>15 &euro;</strong> en reservas de grupo cerrado). Es entre <strong>3x y 4x más económica</strong> que las plataformas generalistas de experiencias (15–30 %), desestacionaliza ingresos con cursos online e impulsa un <strong>efecto red B2B&rarr;B2C con CAC cercano a 0 &euro;</strong> al convertir a cada alumno inscrito en usuario activo de Boletaria.</li>
-          <li><strong>Licencias SaaS B2B Institucional y Micoturismo:</strong> acuerdos anuales estables con <strong>cotos y ayuntamientos (1.800 &euro;/año ex-IVA)</strong> para gestión de perímetros verificados, normativa oficial y analítica agregada anónima de presión recolectora, junto a <strong>alojamientos rurales (390 &euro;/año ex-IVA)</strong> mediante widget de previsión comarcal y pases Pro para huéspedes.</li>
+          <li><strong>Suscripciones B2C (motor principal, &gt; 80 % en modalidad anual):</strong> modelo <em>freemium</em> con entrada en <strong>Gratis</strong> para captación orgánica, conversión contextual hacia <strong>Pro (44,90 &euro;/año objetivo modelado)</strong> al planificar salidas a +10 días, usar Recolector+ o guardar setales ilimitados, y nivel <strong>Pro+ (99,00 &euro;/año objetivo)</strong> para uso intensivo en campo.</li>
+          <li><strong>Plan Guía · Guías y Formación + Pestaña Actividades (híbrido SaaS + comisión baja):</strong> cuota fija accesible modelada en <strong>199 &euro;/año ex-IVA</strong> (o 24,90 &euro;/mes) —que incluye todas las herramientas técnicas de Studio 3D, Recolector+ y Boletáculo Vision junto con la gestión integral de grupos— más una comisión transparente del <strong>6 % + 0,30 &euro; ex-IVA por inscripción in-app</strong> (pasarela bancaria incluida; tope de <strong>15 &euro;</strong> en reservas de grupo cerrado). Es entre <strong>3x y 4x más económica</strong> que las plataformas generalistas de experiencias (15–30 %), desestacionaliza ingresos con cursos online e impulsa un <strong>efecto red B2B&rarr;B2C con CAC cercano a 0 &euro;</strong> al convertir a cada alumno inscrito en usuario activo de Boletaria.</li>
+          <li><strong>Expansión futura (Fase 2 · fuera del lanzamiento inicial):</strong> una vez consolidada la base de recolectores y guías, el modelo permite activar de forma opcional convenios con cotos, ayuntamientos y alojamientos rurales sin añadir complejidad comercial durante la fase inicial.</li>
         </ul>
       </section>
 
@@ -421,21 +426,21 @@
         </div>
 
         <div class="beta-note">
-          <strong>Fase Beta abierta actual:</strong> mientras completamos las pruebas de campo en la Comunidad de Madrid, los usuarios registrados disfrutan temporalmente del acceso piloto <strong>Beta · Recolector+</strong> sin coste. Las tarifas siguientes corresponden al lanzamiento comercial oficial.
+          <strong>Fase Beta privada y precios públicos pendientes de anuncio:</strong> en la página pública <a href="/planes" style="color:inherit;font-weight:700">Planes</a> las tarifas figuran actualmente como <em>«Por anunciar»</em> y se comercializan únicamente los <strong>4 planes troncales (Gratis, Pro, Pro+ y Guía)</strong>, sin cuenta institucional en esta etapa. Las cifras de esta sección reflejan las <strong>tarifas objetivo internas</strong> empleadas en el modelo financiero para inversores.
         </div>
 
-        <div class="pricing-section-label">Suscripciones para recolectores (PVP · IVA incluido)</div>
+        <div class="pricing-section-label">Suscripciones para recolectores (tarifas objetivo modeladas · PVP IVA incl.)</div>
         <div class="pricing-grid-3">
           <div class="pricing-card">
             <div>
-              <div class="pricing-tier">Explorer (Gratis)</div>
+              <div class="pricing-tier">Gratis</div>
               <div class="pricing-price">0 &euro;</div>
               <div class="pricing-sub">Entrada y exploración</div>
               <ul>
-                <li><strong>Boletaria Studio</strong> (Vista Básica y Avanzada, 3D y Cenital) con hábitat base y zonas prohibidas</li>
+                <li><strong>Boletaria Studio</strong> (Vista Básica y Avanzada, 3D y 2D) con hábitat base y zonas prohibidas</li>
                 <li>Calendario con previsión a <strong>+2 días</strong> y consulta de serie histórica</li>
                 <li><strong>3 consultas/mes</strong> de <strong>Recolector+</strong> (informes y permisos)</li>
-                <li><strong>Boletáculo Vision básico</strong> orientativo (uso de prueba limitado con alerta de tóxicas; 5 análisis/mes en lanzamiento general)</li>
+                <li><strong>Boletáculo Vision básico</strong> orientativo con alerta de tóxicas (uso limitado)</li>
                 <li>Hasta <strong>5 chinchetas privadas</strong>, enlaces a cotos oficiales y acceso a la <strong>pestaña Actividades</strong></li>
               </ul>
             </div>
@@ -444,11 +449,11 @@
           <div class="pricing-card featured">
             <div>
               <div class="pricing-badge">Recomendado · Mejor valor</div>
-              <div class="pricing-tier">Pro Recolector</div>
+              <div class="pricing-tier">Pro</div>
               <div class="pricing-price">44,90 &euro; <small>/ año</small></div>
-              <div class="pricing-sub">o 8,99 &euro; / mes &middot; Early-Bird ago–sep: 39 &euro; / año</div>
+              <div class="pricing-sub">Tarifa objetivo · o 8,99 &euro; / mes &middot; Early-Bird: 39 &euro; / año</div>
               <ul>
-                <li><strong>Boletaria Studio completo</strong> (3D/Cenital, Vista Básica y Avanzada, Top 5 sectores y zonas que más mejoran)</li>
+                <li><strong>Boletaria Studio completo</strong> (3D/2D, Vista Básica y Avanzada, Top 5 sectores y balizas de mejora)</li>
                 <li>Calendario completo con previsión a <strong>+10 días</strong>, serie histórica y registro privado de colectas</li>
                 <li><strong>Capa privada Boletáculo&reg; ilimitada</strong> (chinchetas y calibración personal sin compartir coordenadas)</li>
                 <li><strong>50 consultas/mes</strong> de <strong>Recolector+</strong> con salto a Studio 3D y verificación automática de permisos</li>
@@ -460,11 +465,11 @@
 
           <div class="pricing-card">
             <div>
-              <div class="pricing-tier">Pro+ Avanzado</div>
+              <div class="pricing-tier">Pro+</div>
               <div class="pricing-price">99,00 &euro; <small>/ año</small></div>
-              <div class="pricing-sub">o 16,99 &euro; / mes &middot; Uso intensivo en campo</div>
+              <div class="pricing-sub">Tarifa objetivo · o 16,99 &euro; / mes &middot; Uso intensivo en campo</div>
               <ul>
-                <li>Todo lo incluido en <strong>Pro Recolector</strong></li>
+                <li>Todo lo incluido en <strong>Pro</strong></li>
                 <li><strong>200 consultas/mes</strong> de <strong>Recolector+</strong> y <strong>Boletáculo Vision ilimitado</strong></li>
                 <li>Detalle topográfico ampliado y planificación avanzada por cota, orientación y microclima</li>
                 <li>Alertas prioritarias de florada y soporte preferente para aficionados expertos y clubes</li>
@@ -474,49 +479,38 @@
           </div>
         </div>
 
-        <div class="pricing-section-label">Profesionales, formación e instituciones (tarifas B2B ex-IVA)</div>
-        <div class="pricing-grid-2">
+        <div class="pricing-section-label">Plan profesional en lanzamiento (tarifa objetivo B2B ex-IVA)</div>
+        <div class="pricing-grid-2" style="grid-template-columns:1fr">
           <div class="pricing-card pro-featured">
             <div>
               <div class="pricing-badge moss">Guías y escuelas · Pestaña Actividades</div>
-              <div class="pricing-tier">Cuenta Profesional · Guías y Formación</div>
+              <div class="pricing-tier">Guía</div>
               <div class="pricing-price">199 &euro; <small>/ año</small></div>
-              <div class="pricing-sub">ex-IVA (o 24,90 &euro; / mes) + 6 % + 0,30 &euro; por inscripción in-app (pasarela incluida; tope 15 &euro; en grupos)</div>
+              <div class="pricing-sub">Tarifa objetivo ex-IVA (o 24,90 &euro; / mes) + 6 % + 0,30 &euro; por inscripción in-app (pasarela incluida; tope 15 &euro; en grupos)</div>
               <ul>
-                <li>Todo el paquete técnico de <strong>Pro+ Avanzado</strong> (Studio 3D/Cenital, +10 días, <strong>200 consultas/mes</strong> de <strong>Recolector+</strong>, <strong>Boletáculo Vision ilimitado</strong> y exportación GPX/KML)</li>
+                <li>Todo el paquete técnico de <strong>Pro+</strong> (Studio 3D/2D, +10 días, <strong>200 consultas/mes</strong> de <strong>Recolector+</strong>, <strong>Boletáculo Vision ilimitado</strong> y exportación GPX/KML)</li>
                 <li><strong>Perfil verificado y publicación ilimitada</strong> de cursos online, salidas guiadas, talleres y eventos en la <strong>pestaña Actividades</strong></li>
                 <li><strong>Inscripción y cobro integrado in-app</strong> con control de aforo, listas de asistencia y recogida RGPD de nombre, apellidos, correo, teléfono y DNI</li>
                 <li><strong>Aviso dinámico de ubicación exacta</strong> al grupo según la previsión micológica semanal y <strong>amortización rápida</strong> de la cuota fija con solo 5 alumnos de curso (50 &euro;) o 9 plazas de salida (30 &euro;)</li>
               </ul>
             </div>
           </div>
+        </div>
 
-          <div class="pricing-card">
-            <div>
-              <div class="pricing-badge">Entidades y territorios</div>
-              <div class="pricing-tier">Institucional B2B · Cotos y Turismo Rural</div>
-              <div class="pricing-price">390 &euro; <small>/ año</small></div>
-              <div class="pricing-sub">Alojamientos rurales &middot; Cotos y ayuntamientos: 1.800 &euro; / año (ex-IVA)</div>
-              <ul>
-                <li><strong>Cotos y ayuntamientos (1.800 &euro;/año):</strong> integración oficial de perímetros legales, normativa vigente y enlaces de permisos QR</li>
-                <li>Analítica agregada y anónima de presión recolectora y afluencia para la gestión sostenible del monte</li>
-                <li><strong>Turismo rural y hoteles gastronómicos (390 &euro;/año):</strong> widget de estado micológico comarcal para su web</li>
-                <li>Pases Pro para huéspedes, ficha informativa verificada y enlace con salidas guiadas locales en la pestaña Actividades</li>
-              </ul>
-            </div>
-          </div>
+        <div class="callout" style="margin-top:16px">
+          <strong>Nota sobre cuentas institucionales (fuera de lanzamiento):</strong> de momento no se comercializará cuenta institucional (cotos, ayuntamientos o turismo rural) para concentrar el foco comercial y de producto en los cuatro planes principales (<strong>Gratis</strong>, <strong>Pro</strong>, <strong>Pro+</strong> y <strong>Guía</strong>). Queda reservada como línea de expansión opcional para Fase 2.
         </div>
 
         <div class="page-nav-cards">
+          <a class="page-nav-card" href="/planes">
+            <small>Página pública de suscripciones</small>
+            <strong>Planes de Boletaria</strong>
+            <span>Presentación comercial de Gratis, Pro, Pro+ y Guía con comparativa de capacidades y tarifas por anunciar.</span>
+          </a>
           <a class="page-nav-card" href="/ayuda/modelo" data-restricted="technology">
             <small>IA privada y capacidades de campo</small>
             <strong>Nuestra Tecnología</strong>
             <span>Cómo funciona Boletáculo&reg;, Recolector+, la predicción de especies ibéricas y nuestra arquitectura de privacidad.</span>
-          </a>
-          <a class="page-nav-card" href="/qa">
-            <small>Dudas frecuentes</small>
-            <strong>Preguntas frecuentes (Q&amp;A)</strong>
-            <span>Cobertura actual, uso de Boletaria Studio, Calendario, Recolector+, permisos QR, privacidad y planes.</span>
           </a>
         </div>
       </section>
@@ -529,10 +523,31 @@
         <div class="footer-brand">
           <div class="footer-brand-lockup"><img class="brand-mark-footer" src="/static/images/logos/boletaria_mark_light.svg" alt="" aria-hidden="true" /><span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span></div>
           <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+          <div class="footer-stores" aria-label="Próxima disponibilidad en tiendas móviles">
+            <a class="store-badge" href="/login" title="App iOS próximamente en App Store">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.87 1.47-.63.73-1.18 1.9-1.03 3.03 1.09.08 2.21-.55 2.89-1.37z"/>
+              </svg>
+              <span class="store-badge-copy">
+                <span class="store-badge-kicker">Próximamente en</span>
+                <span class="store-badge-title">App Store</span>
+              </span>
+            </a>
+            <a class="store-badge" href="/login" title="App Android próximamente en Google Play">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-1.432V3.246c0-.558.23-1.063.609-1.432zm11.203 11.206l2.49 2.49-10.716 6.136 8.226-8.626zm3.384-1.936c.62.355.986.912.986 1.416 0 .504-.366 1.06-.986 1.416l-1.91 1.094-2.752-2.752 2.752-2.752 1.91 1.094zM6.586 2.354l10.716 6.136-2.49 2.49L6.586 2.354z"/>
+              </svg>
+              <span class="store-badge-copy">
+                <span class="store-badge-kicker">Próximamente en</span>
+                <span class="store-badge-title">Google Play</span>
+              </span>
+            </a>
+          </div>
         </div>
         <div class="footer-col">
           <h3>Plataforma</h3>
-          <a href="/studio">Boletaria Studio</a>
+          <a href="/login?next=%2Fstudio" data-studio-href="/studio">Boletaria Studio</a>
+          <a href="/planes">Planes</a>
           <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
           <a href="/qa">Preguntas frecuentes</a>
           <a href="/negocio" data-restricted="investors">Inversores</a>
@@ -547,11 +562,17 @@
         </div>
       </div>
       <div class="footer-disclaimer">
-        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+        <strong>Aviso legal y seguridad micológica:</strong> Los índices y diagnósticos de Boletaria son orientativos y no sustituyen la determinación presencial de un micólogo antes del consumo. Respeta permisos, cupos y zonas protegidas.
       </div>
       <div class="footer-bottom">
-        <span>Boletaria</span>
-        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+        <span>&copy; 2026 Boletaria. Todos los derechos reservados.</span>
+        <a class="footer-social-link" href="https://www.instagram.com/boletaria.es/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Boletaria" title="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </a>
       </div>
     </div>
   </footer>

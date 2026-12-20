@@ -106,8 +106,8 @@
       verdictStrong: "Poco favorable.",
       verdictRest: "Demasiado sol directo; el mantillo se seca demasiado rápido.",
       axes: { lluvia: 52, humedad: 28, temperatura: 36, orientacion: 22, habitat: 48 },
-      worldX: 3.6,
-      worldZ: 1.2,
+      worldX: 3.4,
+      worldZ: -1.35,
     },
   };
 
@@ -607,8 +607,8 @@
   function buildRadarSvg(svgEl, values, strokeColor, fillColor, animFactor) {
     if (!svgEl) return;
     const cx = 100;
-    const cy = 96;
-    const maxR = 62;
+    const cy = 94;
+    const maxR = 46;
     const count = RADAR_AXES.length;
 
     function pt(idx, radius) {
@@ -648,9 +648,9 @@
         outer[1].toFixed(1) +
         '" stroke="#E5E1D6" stroke-width="0.9" />';
 
-      const lbl = pt(i, maxR + 17);
+      const lbl = pt(i, maxR + 13);
       const anchor = Math.abs(lbl[0] - cx) < 8 ? "middle" : lbl[0] > cx ? "start" : "end";
-      const dy = lbl[1] < cy - 30 ? "0" : lbl[1] > cy + 30 ? "6" : "3";
+      const dy = lbl[1] < cy - 30 ? "-2" : lbl[1] > cy + 30 ? "8" : "3";
       html +=
         '<text x="' +
         lbl[0].toFixed(1) +
@@ -658,7 +658,7 @@
         (lbl[1] + parseFloat(dy)).toFixed(1) +
         '" text-anchor="' +
         anchor +
-        '" font-family="Inter, sans-serif" font-size="9.5" font-weight="500" fill="#4A4843">' +
+        '" font-family="Inter, sans-serif" font-size="8.8" font-weight="500" fill="#4A4843">' +
         RADAR_AXES[i].label +
         "</text>";
     }
@@ -715,13 +715,13 @@
     const k0Fov = 46;
 
     // Keyframe 1 (t = 0.34): Gliding closer over the valley toward the two slopes
-    const k1Pos = [1.5 + swayX * 0.85, 5.15 + swayY * 0.85, 9.5];
-    const k1Tar = [0.15, 0.45, -0.25];
+    const k1Pos = [0.65 + swayX * 0.85, 5.65 + swayY * 0.85, 11.2];
+    const k1Tar = [0.1, -0.85, -0.45];
     const k1Fov = 44;
 
-    // Keyframe 2 (t = 0.62): Framing BOTH Zona A (left) and Zona B (right) cleanly in upper-middle band
-    const k2Pos = [1.35 + swayX * 0.65, 4.35 + swayY * 0.65, 8.15];
-    const k2Tar = [0.2, -0.15, -0.25];
+    // Keyframe 2 (t = 0.62): Framing BOTH Zona A (left) and Zona B (right) cleanly in upper open band above cards
+    const k2Pos = [0.45 + swayX * 0.65, 5.15 + swayY * 0.65, 10.4];
+    const k2Tar = [0.1, -1.35, -0.45];
     const k2Fov = 43;
 
     // Keyframe 3 (t = 1.00): Macro forest-floor reveal right beside the 3D Boletus in Zona A

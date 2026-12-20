@@ -528,6 +528,10 @@ def create_app(
     def compromiso():
         return send_from_directory(str(web_dir), "compromiso.html")
 
+    @app.route("/planes", methods=["GET"])
+    def planes():
+        return send_from_directory(str(web_dir), "planes.html")
+
     @app.route("/cuenta", methods=["GET"])
     def cuenta():
         return send_from_directory(str(web_dir), "cuenta.html")
@@ -1518,13 +1522,38 @@ def create_app(
             },
         })
 
+    def _parse_zones_param() -> Optional[List[str]]:
+        raw = request.args.get("zones")
+        if not raw:
+            return None
+        parsed = [z.strip() for z in raw.split(",") if z.strip()]
+        return parsed or None
+
+    def _filter_geojson_by_zones(fc: dict, raw_zones: Optional[str], id_prop: str = "zone_id") -> dict:
+        if not raw_zones:
+            return fc
+        allowed = {z.strip() for z in raw_zones.split(",") if z.strip()}
+        if not allowed:
+            return fc
+        feats = [
+            f for f in (fc.get("features") or [])
+            if (f.get("properties") or {}).get(id_prop) in allowed
+        ]
+        return {"type": "FeatureCollection", "features": feats}
+
     @app.route("/api/zones", methods=["GET"])
     def zones():
-        return jsonify(eng.get_zones_geojson())
+        zone_ids = _parse_zones_param()
+        if isinstance(eng, MultiZoneEngine):
+            return jsonify(eng.get_zones_geojson(zone_ids=zone_ids))
+        return jsonify(_filter_geojson_by_zones(eng.get_zones_geojson(), request.args.get("zones"), id_prop="id"))
 
     @app.route("/api/cotos", methods=["GET"])
     def cotos():
-        return jsonify(eng.get_cotos_geojson())
+        zone_ids = _parse_zones_param()
+        if isinstance(eng, MultiZoneEngine):
+            return jsonify(eng.get_cotos_geojson(zone_ids=zone_ids))
+        return jsonify(_filter_geojson_by_zones(eng.get_cotos_geojson(), request.args.get("zones"), id_prop="zone_id"))
 
     @app.route("/api/contours", methods=["GET"])
     def contours():
@@ -1533,7 +1562,10 @@ def create_app(
         except ValueError:
             step_m = 100
         step_m = max(25, min(step_m, 500))
-        return jsonify(eng.get_contours_geojson(step_m=step_m))
+        zone_ids = _parse_zones_param()
+        if isinstance(eng, MultiZoneEngine):
+            return jsonify(eng.get_contours_geojson(step_m=step_m, zone_ids=zone_ids))
+        return jsonify(_filter_geojson_by_zones(eng.get_contours_geojson(step_m=step_m), request.args.get("zones"), id_prop="zone_id"))
 
     @app.route("/api/weather_status", methods=["GET"])
     def weather_status():
@@ -1848,7 +1880,11 @@ def create_app(
 
     @app.route("/tiles/terrain/<int:z>/<int:x>/<int:y>.png", methods=["GET"])
     def terrain_tile(z: int, x: int, y: int):
-        png_bytes = eng.render_terrain_rgb_tile(z, x, y)
+        allowed_zones = _parse_zones_param()
+        if isinstance(eng, MultiZoneEngine):
+            png_bytes = eng.render_terrain_rgb_tile(z, x, y, allowed_zones=allowed_zones)
+        else:
+            png_bytes = eng.render_terrain_rgb_tile(z, x, y)
         return Response(png_bytes, mimetype="image/png", headers={"Cache-Control": "public, max-age=3600"})
 
     @app.route("/tiles/layer/<string:layer>/<int:z>/<int:x>/<int:y>.png", methods=["GET"])
@@ -1860,21 +1896,38 @@ def create_app(
         hour_solar = float(request.args.get("hour", "13.0"))
         live = request.args.get("live", "false").lower() == "true"
         hide_prohibited = request.args.get("hide_prohibited", "true").lower() == "true"
+        allowed_zones = _parse_zones_param()
 
         try:
-            png_bytes = eng.render_layer_tile(
-                layer=layer,
-                z=z,
-                x=x,
-                y=y,
-                species=species,
-                target_date=target_date,
-                scenario=scenario,
-                hour_solar=hour_solar,
-                use_live_weather=live,
-                hide_prohibited=hide_prohibited,
-                base_date=base_date,
-            )
+            if isinstance(eng, MultiZoneEngine):
+                png_bytes = eng.render_layer_tile(
+                    layer=layer,
+                    z=z,
+                    x=x,
+                    y=y,
+                    species=species,
+                    target_date=target_date,
+                    scenario=scenario,
+                    hour_solar=hour_solar,
+                    use_live_weather=live,
+                    hide_prohibited=hide_prohibited,
+                    base_date=base_date,
+                    allowed_zones=allowed_zones,
+                )
+            else:
+                png_bytes = eng.render_layer_tile(
+                    layer=layer,
+                    z=z,
+                    x=x,
+                    y=y,
+                    species=species,
+                    target_date=target_date,
+                    scenario=scenario,
+                    hour_solar=hour_solar,
+                    use_live_weather=live,
+                    hide_prohibited=hide_prohibited,
+                    base_date=base_date,
+                )
             return Response(png_bytes, mimetype="image/png", headers={"Cache-Control": "private, max-age=300"})
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400

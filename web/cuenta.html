@@ -13,10 +13,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/help_editorial.css?v=13" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="/static/header_auth.js?v=3"></script>
+  <script src="/static/header_auth.js?v=5"></script>
   <style>
     [data-restricted="investors"],
     [data-restricted="technology"] {
@@ -77,10 +77,12 @@
       display: block;
     }
     .profile-hero-meta h1 {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: clamp(26px, 3vw, 34px);
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-optical-sizing: auto;
+      font-size: clamp(28px, 3.2vw, 38px);
       font-weight: 500;
-      line-height: 1.15;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
       margin: 0 0 6px 0;
       color: var(--text);
     }
@@ -759,9 +761,11 @@
     .cuenta-panel { margin-bottom: 28px; }
     .panel-head { margin-bottom: 18px; }
     .panel-head h2 {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 28px;
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-optical-sizing: auto;
+      font-size: 31px;
       font-weight: 500;
+      letter-spacing: -0.018em;
       margin: 0 0 4px 0;
     }
     .panel-head p { margin: 0; font-size: 14px; color: var(--text-soft); max-width: none; width: 100%; }
@@ -1512,11 +1516,16 @@
       <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
       <a href="/qa">Preguntas frecuentes</a>
       <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/planes">Planes</a>
       <a href="/negocio" data-restricted="investors">Inversores</a>
     </nav>
     <div class="header-actions">
-      <a class="header-auth-btn" id="headerAccountBtn" href="/login?next=/cuenta">Iniciar sesión</a>
+      <a class="header-recolector-btn" href="/recolector" title="Abrir asistente Recolector+">
+        <span class="rec-pulse-dot" aria-hidden="true"></span>
+        <span>Recolector+</span>
+      </a>
       <a class="btn-primary" href="/studio">Boletaria Studio</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login?next=/cuenta">Iniciar sesión</a>
     </div>
   </header>
 
@@ -1543,7 +1552,6 @@
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="permisos" aria-selected="false">Permisos y códigos QR <span class="tab-count" id="tabPermitsCount">0</span></button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="informes" aria-selected="false">Mis informes <span class="tab-count" id="tabReportsCount">0</span></button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="imagenes" aria-selected="false">Imágenes <span class="tab-count" id="tabImagesCount">0</span></button>
-      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="recolector" aria-selected="false">Recolector+ <span class="tab-soon">Piloto</span></button>
     </div>
 
     <div class="cuenta-panel" id="panelPerfil" data-cuenta-panel="perfil" role="tabpanel">
@@ -1679,15 +1687,12 @@
     <section class="plan-section" id="cuentaPlanSection" aria-label="Plan y suscripción" hidden>
       <div class="plan-section-head">
         <div>
-          <h2>Tu plan Boletaria</h2>
-          <p class="ed-card-sub" id="planSectionSubtitle" style="margin:0">Consulta las funciones incluidas en tu suscripción actual.</p>
+          <h2>Tu plan actual</h2>
+          <p class="ed-card-sub" id="planSectionSubtitle" style="margin:0">Ventajas incluidas en tu suscripción activa.</p>
         </div>
         <span class="meta-pill plan-tier-pro" id="planSectionCurrentPill">Pro</span>
       </div>
-      <div class="plan-locked-note" id="planLockedNote" hidden>
-        Para cambiar de plan en producción, contáctanos o gestiona tu suscripción. <a class="ext-link" href="/contacto" style="font-weight:600">Contactar con Boletaria &rarr;</a>
-      </div>
-      <div class="plan-grid" id="cuentaPlanGrid"></div>
+      <div id="cuentaPlanGrid"></div>
     </section>
 
     <section class="avatar-section" aria-label="Galería de avatares Boletus">
@@ -1797,7 +1802,7 @@
       <div id="calUpdateNotice" class="cal-update-notice" role="status" aria-live="polite" hidden></div>
       <div id="calFreePlanNotice" class="cal-free-notice" role="status" hidden>
         <span>Plan Gratis: previsión en tiempo real para hoy; el resto de días se calcula con la serie histórica climatológica.</span>
-        <a class="ext-link" data-goto-tab="perfil" href="#perfil" style="font-weight:600">Ver planes &rarr;</a>
+        <a class="ext-link" href="/planes" style="font-weight:600">Ver todos los planes &rarr;</a>
       </div>
       <div class="cal-layout">
         <section class="ed-card">
@@ -2086,10 +2091,31 @@
         <div class="footer-brand">
           <div class="footer-brand-lockup"><img class="brand-mark-footer" src="/static/images/logos/boletaria_mark_light.svg" alt="" aria-hidden="true" /><span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span></div>
           <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+          <div class="footer-stores" aria-label="Próxima disponibilidad en tiendas móviles">
+            <a class="store-badge" href="/login" title="App iOS próximamente en App Store">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.87 1.47-.63.73-1.18 1.9-1.03 3.03 1.09.08 2.21-.55 2.89-1.37z"/>
+              </svg>
+              <span class="store-badge-copy">
+                <span class="store-badge-kicker">Próximamente en</span>
+                <span class="store-badge-title">App Store</span>
+              </span>
+            </a>
+            <a class="store-badge" href="/login" title="App Android próximamente en Google Play">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-1.432V3.246c0-.558.23-1.063.609-1.432zm11.203 11.206l2.49 2.49-10.716 6.136 8.226-8.626zm3.384-1.936c.62.355.986.912.986 1.416 0 .504-.366 1.06-.986 1.416l-1.91 1.094-2.752-2.752 2.752-2.752 1.91 1.094zM6.586 2.354l10.716 6.136-2.49 2.49L6.586 2.354z"/>
+              </svg>
+              <span class="store-badge-copy">
+                <span class="store-badge-kicker">Próximamente en</span>
+                <span class="store-badge-title">Google Play</span>
+              </span>
+            </a>
+          </div>
         </div>
         <div class="footer-col">
           <h3>Plataforma</h3>
-          <a href="/studio">Boletaria Studio</a>
+          <a href="/login?next=%2Fstudio" data-studio-href="/studio">Boletaria Studio</a>
+          <a href="/planes">Planes</a>
           <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
           <a href="/qa">Preguntas frecuentes</a>
           <a href="/negocio" data-restricted="investors">Inversores</a>
@@ -2104,11 +2130,17 @@
         </div>
       </div>
       <div class="footer-disclaimer">
-        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+        <strong>Aviso legal y seguridad micológica:</strong> Los índices y diagnósticos de Boletaria son orientativos y no sustituyen la determinación presencial de un micólogo antes del consumo. Respeta permisos, cupos y zonas protegidas.
       </div>
       <div class="footer-bottom">
-        <span>Boletaria</span>
-        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+        <span>&copy; 2026 Boletaria. Todos los derechos reservados.</span>
+        <a class="footer-social-link" href="https://www.instagram.com/boletaria.es/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Boletaria" title="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </a>
       </div>
     </div>
   </footer>
@@ -2119,54 +2151,59 @@
       const TOKEN_LS_KEY = "boletaria_access_token";
       const PLAN_OPTIONS = [
         {
-          id: "Explorer",
+          id: "Gratis",
           tier: "free",
           badge: "Gratis",
-          name: "Explorer",
-          price: "Gratis",
-          cadence: "0 €/año",
+          name: "Plan Gratis",
+          subtitle: "Entrada y exploración inicial en Boletaria",
           highlights: [
-            "Studio 3D en capa Idoneidad Boletus y 4 comarcas",
-            "Hoy en tiempo real; resto de días serie histórica",
-            "Boletáculo Vision disponible para fotos",
+            "Boletaria Studio (Vista Básica y Avanzada, 3D y 2D) con hábitat base y zonas prohibidas",
+            "Calendario con previsión a +2 días y consulta de serie histórica",
+            "3 consultas/mes en Recolector+ (informes y permisos)",
+            "Boletáculo Vision básico orientativo con alerta de especies tóxicas",
+            "Hasta 5 setales privados, enlaces a cotos oficiales y acceso a la pestaña Actividades",
           ],
         },
         {
           id: "Pro Recolector",
           tier: "pro",
           badge: "Pro",
-          name: "Pro Recolector",
-          price: "44,90 €",
-          cadence: "/año (o 5,90 €/mes)",
-          tag: "Recomendado",
+          name: "Plan Pro",
+          subtitle: "Planificación microclimática completa durante toda la temporada",
           highlights: [
-            "Todas las capas microclimáticas y proyección +10 días",
-            "Top 5 sectores en mejora en tiempo real",
-            "Chat de Recolector+ y setales privados ilimitados",
+            "Boletaria Studio completo (3D/2D, todas las capas microclimáticas, Top 5 sectores y balizas de mejora)",
+            "Calendario completo con previsión a +10 días, serie histórica y registro privado de colectas",
+            "Capa privada Boletáculo® ilimitada (setales y calibración personal 100 % privada)",
+            "50 consultas/mes en Recolector+ con salto al mapa 3D y verificación automática de permisos",
+            "Boletáculo Vision ilimitado (uso razonable) y galería micológica privada",
+            "Cartera de permisos y códigos QR (PDF/foto) y alertas automáticas de floradas",
           ],
         },
         {
           id: "Pro+ Avanzado",
           tier: "pro_plus",
           badge: "Pro+",
-          name: "Pro+ Avanzado",
-          price: "99,00 €",
-          cadence: "/año",
+          name: "Plan Pro+",
+          subtitle: "Uso intensivo en campo para aficionados expertos y clubes",
           highlights: [
-            "Todo Pro Recolector con mayor cuota diaria y mensual",
-            "Uso intensivo en campo y análisis avanzado",
+            "Todo lo incluido en el Plan Pro",
+            "200 consultas/mes en Recolector+ y Boletáculo Vision ilimitado",
+            "Detalle topográfico ampliado y planificación avanzada por cota, orientación y microclima",
+            "Alertas prioritarias de florada y soporte preferente",
+            "Mapas offline descargables y exportación GPX / KML al desplegar la app móvil",
           ],
         },
         {
           id: "Profesional · Guías y Formación",
           tier: "professional",
-          badge: "Profesional",
-          name: "Profesional · Guías",
-          price: "199 €",
-          cadence: "/año ex-IVA",
+          badge: "Guía",
+          name: "Plan Guía",
+          subtitle: "Herramientas técnicas completas + gestión de cursos y salidas guiadas",
           highlights: [
-            "Herramientas completas Studio 3D + Recolector+",
-            "Pensado para guías micológicos y formación",
+            "Todo el paquete técnico de Pro+ (Studio 3D/2D, +10 días, 200 consultas/mes en Recolector+, Vision ilimitado y GPX/KML)",
+            "Perfil verificado y publicación ilimitada de cursos online, salidas guiadas, talleres y eventos en Actividades",
+            "Inscripción y cobro integrado in-app con control de aforo, listas de asistencia y recogida RGPD",
+            "Aviso dinámico de ubicación exacta al grupo según la previsión micológica semanal",
           ],
         },
       ];
@@ -2236,64 +2273,39 @@
         currentPlanBadge = info.badge;
 
         if (pill) {
-          pill.textContent = currentPlanBadge;
+          pill.textContent = "Plan actual · " + currentPlanBadge;
           pill.className = "meta-pill plan-tier-" + currentPlanTier;
         }
-        if (lockedNote) {
-          lockedNote.hidden = !currentPlanLocked;
-        }
         if (sub) {
-          sub.textContent = currentPlanLocked
-            ? "Plan activo en tu cuenta: " + (user.plan || currentPlanBadge) + "."
-            : "Modo pruebas: selecciona cualquier plan para verificar las funciones de cada nivel.";
+          sub.textContent = "Estas son las ventajas incluidas actualmente en tu cuenta.";
         }
 
-        grid.innerHTML = "";
-        PLAN_OPTIONS.forEach((opt) => {
-          const isActive = opt.tier === currentPlanTier;
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "plan-card" + (isActive ? " active" : "");
-          if (currentPlanLocked && !isActive) {
-            btn.disabled = true;
-          }
-          const topBadge = isActive
-            ? '<span class="plan-card-pill">Activo</span>'
-            : (opt.tag ? '<span class="plan-card-pill">' + esc(opt.tag) + "</span>" : "");
-          const itemsHtml = opt.highlights.map((h) => "<li>" + esc(h) + "</li>").join("");
-          const footTxt = isActive
-            ? "Tu plan actual"
-            : (currentPlanLocked ? "Gestionado en producción" : "Activar " + opt.badge);
-          btn.innerHTML =
-            '<div class="plan-card-top"><span class="plan-card-name">' + esc(opt.name) + "</span>" + topBadge + "</div>" +
-            '<div class="plan-card-price">' + esc(opt.price) + ' <span class="plan-card-cadence">' + esc(opt.cadence) + "</span></div>" +
-            '<ul class="plan-card-list">' + itemsHtml + "</ul>" +
-            '<div class="plan-card-foot">' + esc(footTxt) + "</div>";
-          if (!currentPlanLocked && !isActive) {
-            btn.addEventListener("click", async () => {
-              btn.disabled = true;
-              try {
-                const resp = await fetch("/api/account/profile", {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ plan: opt.id }),
-                });
-                const updated = await resp.json();
-                if (!resp.ok) {
-                  showToast(updated.error || "No se pudo cambiar de plan.", true);
-                  btn.disabled = false;
-                  return;
-                }
-                applyAccountState(updated);
-                showToast("Plan actualizado a " + opt.name + " (" + opt.badge + ").", false);
-              } catch (_) {
-                showToast("Error de conexión al cambiar de plan.", true);
-                btn.disabled = false;
-              }
-            });
-          }
-          grid.appendChild(btn);
-        });
+        const activeOpt = PLAN_OPTIONS.find((opt) => opt.tier === currentPlanTier) || PLAN_OPTIONS[0];
+        const itemsHtml = activeOpt.highlights
+          .map((h) => '<li style="position:relative;padding-left:16px;font-size:13.5px;line-height:1.5;color:#3C3934;"><span style="position:absolute;left:0;top:0;color:#3B5B46;font-size:11px;">&#9642;</span>' + esc(h) + "</li>")
+          .join("");
+
+        grid.innerHTML =
+          '<div style="display:grid;grid-template-columns:minmax(0,1.55fr) minmax(240px,0.85fr);gap:18px;align-items:stretch;">' +
+            '<div style="border:1px solid #191918;background:#FAF8F2;padding:20px 22px;box-shadow:4px 4px 0 rgba(25,25,24,0.10);">' +
+              '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:10px;margin-bottom:12px;border-bottom:1px solid #C8C1B2;">' +
+                '<div>' +
+                  '<div style="font-family:\'Newsreader\',Georgia,serif;font-size:24px;font-weight:500;color:#191918;line-height:1.1;">' + esc(activeOpt.name) + '</div>' +
+                  '<div style="font-size:12.5px;color:#6B665D;margin-top:3px;">' + esc(activeOpt.subtitle) + '</div>' +
+                '</div>' +
+                '<span style="font-family:\'JetBrains Mono\',ui-monospace,monospace;font-size:10px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;padding:4px 9px;background:#3B5B46;color:#F4F1E8;white-space:nowrap;">Plan activo</span>' +
+              '</div>' +
+              '<ul style="list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:9px 18px;">' + itemsHtml + '</ul>' +
+            '</div>' +
+            '<div style="border:1px solid #191918;background:#F3F0E8;padding:20px 20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;">' +
+              '<div>' +
+                '<div style="font-family:\'JetBrains Mono\',ui-monospace,monospace;font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;color:#6B665D;margin-bottom:8px;">Otros planes</div>' +
+                '<div style="font-family:\'Newsreader\',Georgia,serif;font-size:20px;font-weight:500;color:#191918;line-height:1.2;margin-bottom:8px;">¿Quieres conocer todos los planes de Boletaria?</div>' +
+                '<p style="font-size:13px;line-height:1.55;color:#4A4843;margin:0;">Para informarte de otros planes (Gratis, Pro, Pro+ y Guía) y consultar la comparativa completa de ventajas, accede a la página de Planes.</p>' +
+              '</div>' +
+              '<a href="/planes" style="display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;border:1px solid #191918;background:#191918;color:#F3F0E8;text-decoration:none;font-size:12.5px;font-weight:600;letter-spacing:0.02em;">Ver página de Planes &rarr;</a>' +
+            '</div>' +
+          '</div>';
       }
 
       function renderAvatars(avatars, currentId) {
@@ -2507,7 +2519,7 @@
       // ---------------------------------------------------------------
       // Editorial tabs, calendar, permits, reports and Recolector+
       // ---------------------------------------------------------------
-      const TAB_IDS = ["perfil", "calendario", "permisos", "informes", "imagenes", "recolector"];
+      const TAB_IDS = ["perfil", "calendario", "permisos", "informes", "imagenes"];
       const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
       const DOW_ES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
       let activeTab = "perfil";
@@ -2538,6 +2550,10 @@
       }
 
       function activateTab(tab, updateHash) {
+        if (tab === "recolector") {
+          window.location.href = "/recolector";
+          return;
+        }
         if (TAB_IDS.indexOf(tab) < 0) tab = "perfil";
         activeTab = tab;
         document.querySelectorAll("#cuentaTabs .cuenta-tab").forEach((btn) => {

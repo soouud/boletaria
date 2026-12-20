@@ -117,6 +117,365 @@ const CAMERA_PRESETS = {
   avila_gredos: { center: [-4.68, 40.365], zoom: 11.3, pitch: 55, bearing: 10 },
 };
 
+const PROVINCE_CONFIG = {
+  madrid: {
+    label: "Madrid",
+    subtitle: "Valle del Lozoya · Alto Guadarrama · Sierra del Rincón · Sierra Oeste",
+    coords: "40°52′48″N · 03°49′12″W",
+    drift: { pos: "32% 38%", x0: "-3.6%", y0: "-2.4%", x1: "3.4%", y1: "2.2%" },
+    zones: ["guadarrama_lozoya", "alto_guadarrama", "sierra_rincon", "sierra_oeste"],
+    tileBounds: [-4.54, 40.20, -3.34, 41.16],
+    bounds: [[-5.10, 39.85], [-2.90, 41.55]],
+  },
+  soria: {
+    label: "Soria",
+    subtitle: "Pinar Grande · Pinares de Urbión",
+    coords: "41°49′30″N · 02°52′48″W",
+    drift: { pos: "64% 30%", x0: "3.8%", y0: "-2.8%", x1: "-3.2%", y1: "2.6%" },
+    zones: ["soria_pinar_grande", "soria_urbion"],
+    tileBounds: [-3.06, 41.71, -2.64, 42.09],
+    bounds: [[-3.75, 41.28], [-1.98, 42.52]],
+  },
+  segovia: {
+    label: "Segovia",
+    subtitle: "Montes de Segovia y Valsaín",
+    coords: "40°53′24″N · 04°04′48″W",
+    drift: { pos: "46% 56%", x0: "-3.2%", y0: "2.8%", x1: "3.6%", y1: "-2.2%" },
+    zones: ["segovia_montes"],
+    tileBounds: [-4.26, 40.80, -3.91, 40.99],
+    bounds: [[-4.95, 40.42], [-3.22, 41.40]],
+  },
+  avila: {
+    label: "Ávila",
+    subtitle: "Sierra de Gredos · El Tiemblo",
+    coords: "40°21′54″N · 04°40′48″W",
+    drift: { pos: "26% 64%", x0: "3.4%", y0: "2.6%", x1: "-3.6%", y1: "-2.4%" },
+    zones: ["avila_gredos"],
+    tileBounds: [-4.89, 40.25, -4.47, 40.48],
+    bounds: [[-5.55, 39.85], [-3.85, 40.88]],
+  },
+};
+
+const provinceGeoCache = {};
+let provinceLoadSeq = 0;
+let provinceTransitionSeq = 0;
+let isRunningProvinceTransition = false;
+let activeRasterProvinceKey = null;
+
+function dismissProvinceTransition() {
+  const ov = document.getElementById("provinceTransitionOverlay");
+  if (!ov) return;
+  ov.classList.remove("active");
+  ov.setAttribute("aria-hidden", "true");
+}
+
+function getProvinceTileBounds(provKey) {
+  const key = (provKey === "all" || PROVINCE_CONFIG[provKey]) ? provKey : getActiveProvinceKey();
+  return (key !== "all" && PROVINCE_CONFIG[key] && PROVINCE_CONFIG[key].tileBounds)
+    ? PROVINCE_CONFIG[key].tileBounds
+    : STUDY_BOUNDS;
+}
+
+function buildTerrainTileUrl(provKey) {
+  const key = (provKey === "all" || PROVINCE_CONFIG[provKey]) ? provKey : getActiveProvinceKey();
+  const base = `${window.location.origin}/tiles/terrain/{z}/{x}/{y}.png?v=20261219`;
+  if (key !== "all" && PROVINCE_CONFIG[key]) {
+    return `${base}&zones=${encodeURIComponent(PROVINCE_CONFIG[key].zones.join(","))}`;
+  }
+  return base;
+}
+
+function scopeRasterSourcesToProvince(provKey) {
+  if (typeof map === "undefined" || !map || !map.isStyleLoaded || !map.isStyleLoaded()) return;
+  const key = (provKey === "all" || PROVINCE_CONFIG[provKey]) ? provKey : getActiveProvinceKey();
+  if (activeRasterProvinceKey === key) return;
+  activeRasterProvinceKey = key;
+
+  const st = getState();
+  const tb = getProvinceTileBounds(key);
+  const beforeLayer = map.getLayer("focus-mask-fill") ? "focus-mask-fill" : undefined;
+  const inReportMode = Boolean(typeof mapShellEl !== "undefined" && mapShellEl && mapShellEl.classList.contains("report-mode-active"));
+
+  try {
+    map.setTerrain(null);
+  } catch (_) {}
+
+  // Remove old raster/DEM layers & sources to immediately purge previous province GPU textures & tile cache
+  ["boletus-layer", "dem-hillshade", "opentopo-layer", "pnoa-layer", "sat-layer"].forEach((lid) => {
+    if (map.getLayer(lid)) map.removeLayer(lid);
+  });
+  ["boletus-overlay", "local-dem", "opentopo", "pnoa-ortho", "esri-sat"].forEach((sid) => {
+    if (map.getSource(sid)) map.removeSource(sid);
+  });
+
+  // Re-add raster & DEM sources tightly bounded to ONLY the active province so zero off-province tiles are ever fetched
+  map.addSource("local-dem", {
+    type: "raster-dem",
+    tiles: [buildTerrainTileUrl(key)],
+    tileSize: 256,
+    encoding: "mapbox",
+    bounds: tb,
+    minzoom: 6,
+    maxzoom: 13,
+  });
+  map.addSource("esri-sat", {
+    type: "raster",
+    tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
+    tileSize: 256,
+    maxzoom: 17,
+    bounds: tb,
+    attribution: "Satélite © Esri, Maxar, Earthstar Geographics",
+  });
+  map.addSource("pnoa-ortho", {
+    type: "raster",
+    tiles: [
+      "https://www.ign.es/wmts/pnoa-ma?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=OI.OrthoimageCoverage&Style=default&Format=image/jpeg&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
+    ],
+    tileSize: 256,
+    maxzoom: 19,
+    bounds: tb,
+    attribution: "Ortofoto PNOA © IGN España",
+  });
+  map.addSource("opentopo", {
+    type: "raster",
+    tiles: ["https://tile.opentopomap.org/{z}/{x}/{y}.png"],
+    tileSize: 256,
+    maxzoom: 15,
+    bounds: tb,
+    attribution: "© OpenTopoMap (CC-BY-SA)",
+  });
+  map.addSource("boletus-overlay", {
+    type: "raster",
+    tiles: [buildLayerTileUrl(st, key)],
+    tileSize: 256,
+    bounds: tb,
+    minzoom: 5,
+    maxzoom: 13,
+  });
+
+  map.addLayer(
+    {
+      id: "sat-layer",
+      type: "raster",
+      source: "esri-sat",
+      layout: { visibility: "visible" },
+      paint: {
+        "raster-saturation": 0.16,
+        "raster-contrast": 0.12,
+        "raster-brightness-min": 0.03,
+        "raster-brightness-max": 0.96,
+        "raster-fade-duration": 0,
+      },
+    },
+    beforeLayer
+  );
+  map.addLayer(
+    {
+      id: "pnoa-layer",
+      type: "raster",
+      source: "pnoa-ortho",
+      layout: { visibility: "none" },
+      paint: { "raster-saturation": 0.18, "raster-contrast": 0.10, "raster-fade-duration": 0 },
+    },
+    beforeLayer
+  );
+  map.addLayer(
+    {
+      id: "opentopo-layer",
+      type: "raster",
+      source: "opentopo",
+      layout: { visibility: "none" },
+      paint: { "raster-fade-duration": 0 },
+    },
+    beforeLayer
+  );
+  map.addLayer(
+    {
+      id: "dem-hillshade",
+      type: "hillshade",
+      source: "local-dem",
+      layout: { visibility: "none" },
+      paint: {
+        "hillshade-shadow-color": "#0a1614",
+        "hillshade-highlight-color": "#fff7e8",
+        "hillshade-accent-color": "#263630",
+        "hillshade-illumination-direction": 315,
+        "hillshade-illumination-anchor": "map",
+        "hillshade-exaggeration": 0.65,
+      },
+    },
+    beforeLayer
+  );
+  map.addLayer(
+    {
+      id: "boletus-layer",
+      type: "raster",
+      source: "boletus-overlay",
+      paint: { "raster-opacity": 1.0, "raster-resampling": "linear", "raster-fade-duration": 120 },
+    },
+    beforeLayer
+  );
+
+  if (is3D && !inReportMode) {
+    try {
+      map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
+    } catch (_) {}
+  }
+}
+
+function runProvinceTransition(provKey, onSwap) {
+  const ov = document.getElementById("provinceTransitionOverlay");
+  const key = (provKey === "all" || PROVINCE_CONFIG[provKey]) ? provKey : "madrid";
+  if (!ov) {
+    if (typeof map !== "undefined" && map) map.setMaxBounds(null);
+    loadProvinceVectorData(key).then(() => {
+      scopeRasterSourcesToProvince(key);
+      if (typeof onSwap === "function") onSwap();
+      applyBasemapVisibility(getState());
+    });
+    return;
+  }
+
+  const seq = ++provinceTransitionSeq;
+  isRunningProvinceTransition = true;
+
+  const cfg = PROVINCE_CONFIG[key];
+  const titleEl = document.getElementById("provLoaderTitle");
+  const subEl = document.getElementById("provLoaderSub");
+  const coordsEl = document.getElementById("provLoaderCoords");
+  const eyebrowEl = document.getElementById("provLoaderEyebrow");
+  const mapEl = document.getElementById("provLoaderMap");
+  const fillEl = document.getElementById("provLoaderFill");
+
+  if (eyebrowEl) {
+    eyebrowEl.textContent = key === "all"
+      ? "Cargando mapa completo · 3D"
+      : "Cargando cartografía · 3D";
+  }
+  if (titleEl) titleEl.textContent = cfg ? cfg.label : "Todas las provincias";
+  if (subEl) subEl.textContent = cfg ? cfg.subtitle : "Madrid · Soria · Segovia · Ávila";
+  if (coordsEl) coordsEl.textContent = cfg ? cfg.coords : "40°15′–42°10′N · Sistema Central e Ibérico";
+
+  if (mapEl) {
+    const d = (cfg && cfg.drift) || { pos: "50% 48%", x0: "-3.4%", y0: "-2.4%", x1: "3.4%", y1: "2.4%" };
+    mapEl.style.setProperty("--bg-pos", d.pos);
+    mapEl.style.setProperty("--pan-x0", d.x0);
+    mapEl.style.setProperty("--pan-y0", d.y0);
+    mapEl.style.setProperty("--pan-x1", d.x1);
+    mapEl.style.setProperty("--pan-y1", d.y1);
+  }
+
+  // Restart CSS animations cleanly for consecutive province switches
+  ov.classList.remove("active");
+  if (mapEl) {
+    mapEl.style.animation = "none";
+    void mapEl.offsetWidth;
+    mapEl.style.animation = "";
+  }
+  if (fillEl) {
+    fillEl.style.animation = "none";
+    void fillEl.offsetWidth;
+    fillEl.style.animation = "";
+  }
+
+  ov.setAttribute("aria-hidden", "false");
+  ov.classList.add("active");
+
+  // Release maxBounds immediately so jumping to a distant province is never clamped
+  if (typeof map !== "undefined" && map && map.setMaxBounds) {
+    map.setMaxBounds(null);
+  }
+
+  const reducedMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const dataPromise = loadProvinceVectorData(key);
+  const fadeInPromise = new Promise((res) => setTimeout(res, reducedMotion ? 20 : 210));
+  const minDisplayPromise = new Promise((res) => setTimeout(res, reducedMotion ? 160 : 1050));
+
+  // Wait for BOTH fade-in AND focus-mask/vector data before jumping camera so the new province is never covered by the old mask
+  const swapPromise = Promise.all([dataPromise, fadeInPromise]).then(() => {
+    if (seq !== provinceTransitionSeq) return;
+    scopeRasterSourcesToProvince(key);
+    if (typeof onSwap === "function") onSwap();
+    applyBasemapVisibility(getState());
+    if (typeof map !== "undefined" && map && map.once) {
+      return new Promise((res) => {
+        let settled = false;
+        const done = () => {
+          if (settled) return;
+          settled = true;
+          res();
+        };
+        map.once("idle", done);
+        setTimeout(done, 1500);
+      });
+    }
+  });
+
+  Promise.all([minDisplayPromise, swapPromise]).finally(() => {
+    if (seq !== provinceTransitionSeq) return;
+    isRunningProvinceTransition = false;
+    dismissProvinceTransition();
+  });
+}
+
+function getProvinceForZone(zoneId) {
+  let targetId = zoneId;
+  if (targetId && !CAMERA_PRESETS[targetId] && typeof getCustomZoneById === "function") {
+    const cz = getCustomZoneById(targetId);
+    if (cz && cz.base_zone_id) targetId = cz.base_zone_id;
+  }
+  for (const [provKey, cfg] of Object.entries(PROVINCE_CONFIG)) {
+    if (cfg.zones.includes(targetId)) return provKey;
+  }
+  return "madrid";
+}
+
+function getProvinceForCoords(lon, lat) {
+  let bestKey = "madrid";
+  let bestDist = Infinity;
+  for (const [zoneId, preset] of Object.entries(CAMERA_PRESETS)) {
+    const dx = lon - preset.center[0];
+    const dy = lat - preset.center[1];
+    const d2 = dx * dx + dy * dy;
+    if (d2 < bestDist) {
+      bestDist = d2;
+      bestKey = getProvinceForZone(zoneId);
+    }
+  }
+  return bestKey;
+}
+
+function getActiveProvinceKey() {
+  const el = document.getElementById("provinceSelect");
+  const val = el ? el.value : "madrid";
+  return (val === "all" || PROVINCE_CONFIG[val]) ? val : "madrid";
+}
+
+function getActiveProvinceBounds() {
+  const key = getActiveProvinceKey();
+  return (key !== "all" && PROVINCE_CONFIG[key]) ? PROVINCE_CONFIG[key].bounds : STUDY_MAX_BOUNDS;
+}
+
+function getFilteredLandmarksFc(provKey) {
+  const showAll = !provKey || provKey === "all" || !PROVINCE_CONFIG[provKey];
+  if (showAll) return MADRID_LANDMARKS;
+  const allowed = new Set(PROVINCE_CONFIG[provKey].zones);
+  return {
+    type: "FeatureCollection",
+    features: MADRID_LANDMARKS.features.filter((f) => allowed.has((f.properties || {}).zone_id)),
+  };
+}
+
+function filterZoneDropdownByProvince(provKey) {
+  const showAll = !provKey || provKey === "all" || !PROVINCE_CONFIG[provKey];
+  document.querySelectorAll("#zoneDropdownMenu .zone-dd-section-lbl[data-province]").forEach((el) => {
+    el.hidden = !showAll && el.dataset.province !== provKey;
+  });
+  document.querySelectorAll("#zoneDropdownMenu .zone-dd-item[data-province]").forEach((el) => {
+    el.hidden = !showAll && el.dataset.province !== provKey;
+  });
+}
+
 const MADRID_LANDMARKS = {
   type: "FeatureCollection",
   features: [
@@ -238,6 +597,20 @@ if (initZone && CAMERA_PRESETS[initZone]) {
   if (zEl) zEl.value = initZone;
   updateZoneDropdownUi(initZone);
 }
+{
+  let initProvKey = "madrid";
+  if (initZone && CAMERA_PRESETS[initZone]) {
+    initProvKey = getProvinceForZone(initZone);
+  } else if (hasInitCoords) {
+    const inferred = getProvinceForCoords(initLon, initLat);
+    const b = PROVINCE_CONFIG[inferred]?.bounds;
+    const inside = b && initLon >= b[0][0] && initLon <= b[1][0] && initLat >= b[0][1] && initLat <= b[1][1];
+    initProvKey = inside ? inferred : "all";
+  }
+  const provEl = document.getElementById("provinceSelect");
+  if (provEl) provEl.value = initProvKey;
+  filterZoneDropdownByProvince(initProvKey);
+}
 if (initScenario) {
   const scEl = document.getElementById("scenario");
   if (scEl && Array.from(scEl.options).some((opt) => opt.value === initScenario)) {
@@ -288,7 +661,7 @@ function syncForecastAndImprovingVisibility(st) {
     }
     if (typeof map !== "undefined" && map && map.getLayer && map.getLayer("improving-halo")) {
       map.setLayoutProperty("improving-halo", "visibility", "none");
-      map.setLayoutProperty("improving-core", "visibility", "none");
+      if (map.getLayer("improving-core")) map.setLayoutProperty("improving-core", "visibility", "none");
     }
     return false;
   }
@@ -486,7 +859,7 @@ function getState() {
   };
 }
 
-function buildLayerTileUrl(st) {
+function buildLayerTileUrl(st, provKeyOverride) {
   const qs = new URLSearchParams({
     species: st.species,
     date: st.date,
@@ -499,6 +872,10 @@ function buildLayerTileUrl(st) {
   if (forecastBaseDate) {
     qs.set("base_date", forecastBaseDate);
   }
+  const provKey = provKeyOverride || getActiveProvinceKey();
+  if (provKey !== "all" && PROVINCE_CONFIG[provKey]) {
+    qs.set("zones", PROVINCE_CONFIG[provKey].zones.join(","));
+  }
   return `${window.location.origin}/tiles/layer/${st.layer}/{z}/{x}/{y}.png?${qs.toString()}`;
 }
 
@@ -509,6 +886,9 @@ if (typeof maplibregl === "undefined") {
 
 const STUDY_BOUNDS = [-5.05, 40.10, -2.50, 42.20];
 const STUDY_MAX_BOUNDS = [[-5.35, 39.90], [-2.15, 42.45]];
+const INIT_PROVINCE_KEY = getActiveProvinceKey();
+const INIT_TILE_BOUNDS = getProvinceTileBounds(INIT_PROVINCE_KEY);
+activeRasterProvinceKey = INIT_PROVINCE_KEY;
 
 const initMapPreset = (initZone && CAMERA_PRESETS[initZone]) ? CAMERA_PRESETS[initZone] : null;
 const map = new maplibregl.Map({
@@ -517,7 +897,7 @@ const map = new maplibregl.Map({
   zoom: hasInitCoords ? (Number.isFinite(initZoom) ? initZoom : 13.8) : (initMapPreset ? initMapPreset.zoom : 11.4),
   minZoom: 7.2,
   maxZoom: 18.5,
-  maxBounds: STUDY_MAX_BOUNDS,
+  maxBounds: getActiveProvinceBounds(),
   pitch: initMapPreset ? initMapPreset.pitch : 56,
   bearing: initMapPreset ? initMapPreset.bearing : -18,
   maxPitch: 78,
@@ -529,10 +909,10 @@ const map = new maplibregl.Map({
     sources: {
       "local-dem": {
         type: "raster-dem",
-        tiles: [`${window.location.origin}/tiles/terrain/{z}/{x}/{y}.png?v=20261219`],
+        tiles: [buildTerrainTileUrl(INIT_PROVINCE_KEY)],
         tileSize: 256,
         encoding: "mapbox",
-        bounds: STUDY_BOUNDS,
+        bounds: INIT_TILE_BOUNDS,
         minzoom: 6,
         maxzoom: 13,
       },
@@ -541,7 +921,7 @@ const map = new maplibregl.Map({
         tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         tileSize: 256,
         maxzoom: 17,
-        bounds: STUDY_BOUNDS,
+        bounds: INIT_TILE_BOUNDS,
         attribution: "Satélite © Esri, Maxar, Earthstar Geographics",
       },
       "pnoa-ortho": {
@@ -551,7 +931,7 @@ const map = new maplibregl.Map({
         ],
         tileSize: 256,
         maxzoom: 19,
-        bounds: STUDY_BOUNDS,
+        bounds: INIT_TILE_BOUNDS,
         attribution: "Ortofoto PNOA © IGN España",
       },
       "opentopo": {
@@ -559,14 +939,14 @@ const map = new maplibregl.Map({
         tiles: ["https://tile.opentopomap.org/{z}/{x}/{y}.png"],
         tileSize: 256,
         maxzoom: 15,
-        bounds: STUDY_BOUNDS,
+        bounds: INIT_TILE_BOUNDS,
         attribution: "© OpenTopoMap (CC-BY-SA)",
       },
       "boletus-overlay": {
         type: "raster",
-        tiles: [buildLayerTileUrl(getState())],
+        tiles: [buildLayerTileUrl(getState(), INIT_PROVINCE_KEY)],
         tileSize: 256,
-        bounds: STUDY_BOUNDS,
+        bounds: INIT_TILE_BOUNDS,
         minzoom: 5,
         maxzoom: 13,
       },
@@ -588,7 +968,7 @@ const map = new maplibregl.Map({
       },
       "madrid-landmarks": {
         type: "geojson",
-        data: MADRID_LANDMARKS,
+        data: getFilteredLandmarksFc(getActiveProvinceKey()),
       },
       "improving-spots": {
         type: "geojson",
@@ -800,21 +1180,10 @@ const map = new maplibregl.Map({
         type: "circle",
         source: "improving-spots",
         paint: {
-          "circle-radius": 13,
-          "circle-color": "rgba(56, 189, 248, 0.25)",
-          "circle-stroke-width": 2,
-          "circle-stroke-color": "#38bdf8",
-        },
-      },
-      {
-        id: "improving-core",
-        type: "circle",
-        source: "improving-spots",
-        paint: {
-          "circle-radius": 5,
-          "circle-color": "#38bdf8",
-          "circle-stroke-width": 1.5,
-          "circle-stroke-color": "#0f172a",
+          "circle-radius": 17,
+          "circle-color": "rgba(125, 211, 252, 0.08)",
+          "circle-stroke-width": 1,
+          "circle-stroke-color": "rgba(125, 211, 252, 0.42)",
         },
       },
       {
@@ -1019,7 +1388,113 @@ function createHtmlLabels() {
       }
     }
   }
-  MADRID_LANDMARKS.features.forEach((feat) => {
+  if (!map.hasImage("potential-beacon")) {
+    const pc = document.createElement("canvas");
+    pc.width = 64;
+    pc.height = 64;
+    const pctx = pc.getContext("2d");
+    if (pctx) {
+      pctx.clearRect(0, 0, 64, 64);
+      const cx = 32;
+      const cy = 32;
+
+      // Subtle atmospheric glow behind reticle
+      const grad = pctx.createRadialGradient(cx, cy, 4, cx, cy, 29);
+      grad.addColorStop(0, "rgba(125, 211, 252, 0.28)");
+      grad.addColorStop(0.65, "rgba(56, 189, 248, 0.08)");
+      grad.addColorStop(1, "rgba(56, 189, 248, 0)");
+      pctx.fillStyle = grad;
+      pctx.beginPath();
+      pctx.arc(cx, cy, 29, 0, Math.PI * 2);
+      pctx.fill();
+
+      // Cardinal architectural survey tick marks (dark casing + ivory hairline)
+      const drawTicks = (stroke, width) => {
+        pctx.strokeStyle = stroke;
+        pctx.lineWidth = width;
+        pctx.lineCap = "butt";
+        pctx.beginPath();
+        pctx.moveTo(cx, 4); pctx.lineTo(cx, 12);
+        pctx.moveTo(cx, 52); pctx.lineTo(cx, 60);
+        pctx.moveTo(4, cy); pctx.lineTo(12, cy);
+        pctx.moveTo(52, cy); pctx.lineTo(60, cy);
+        pctx.stroke();
+      };
+      drawTicks("rgba(18, 23, 21, 0.90)", 4);
+      drawTicks("#F4F1E8", 1.8);
+
+      // Sharp faceted obsidian diamond body with crisp ivory frame
+      pctx.beginPath();
+      pctx.moveTo(cx, 11);
+      pctx.lineTo(53, cy);
+      pctx.lineTo(cx, 53);
+      pctx.lineTo(11, cy);
+      pctx.closePath();
+      pctx.fillStyle = "rgba(18, 23, 21, 0.94)";
+      pctx.fill();
+      pctx.lineWidth = 2.2;
+      pctx.strokeStyle = "#F4F1E8";
+      pctx.stroke();
+
+      // Inner architectural drafting hairline diamond
+      pctx.beginPath();
+      pctx.moveTo(cx, 17);
+      pctx.lineTo(47, cy);
+      pctx.lineTo(cx, 47);
+      pctx.lineTo(17, cy);
+      pctx.closePath();
+      pctx.lineWidth = 1.1;
+      pctx.strokeStyle = "rgba(125, 211, 252, 0.58)";
+      pctx.stroke();
+
+      // Luminous azure crystal core diamond + bright specular center
+      pctx.beginPath();
+      pctx.moveTo(cx, 22);
+      pctx.lineTo(42, cy);
+      pctx.lineTo(cx, 42);
+      pctx.lineTo(22, cy);
+      pctx.closePath();
+      pctx.fillStyle = "#38BDF8";
+      pctx.fill();
+
+      pctx.beginPath();
+      pctx.moveTo(cx, 27);
+      pctx.lineTo(37, cy);
+      pctx.lineTo(cx, 37);
+      pctx.lineTo(27, cy);
+      pctx.closePath();
+      pctx.fillStyle = "#E0F2FE";
+      pctx.fill();
+
+      const img = pctx.getImageData(0, 0, 64, 64);
+      map.addImage("potential-beacon", { width: 64, height: 64, data: img.data }, { pixelRatio: 2 });
+    }
+  }
+  if (!map.getLayer("improving-core") && map.getLayer("improving-halo")) {
+    map.addLayer(
+      {
+        id: "improving-core",
+        type: "symbol",
+        source: "improving-spots",
+        layout: {
+          "icon-image": "potential-beacon",
+          "icon-allow-overlap": true,
+          "icon-ignore-placement": true,
+          "icon-size": 1,
+        },
+      },
+      map.getLayer("findings-halo") ? "findings-halo" : undefined
+    );
+  }
+  loadProvinceVectorData(getActiveProvinceKey());
+}
+
+function rebuildLandmarksForProvince(provKey) {
+  while (landmarkMarkers.length) landmarkMarkers.pop().remove();
+  const filteredLm = getFilteredLandmarksFc(provKey);
+  const lmSrc = map.getSource("madrid-landmarks");
+  if (lmSrc) lmSrc.setData(filteredLm);
+  (filteredLm.features || []).forEach((feat) => {
     const el = document.createElement("div");
     el.className = `lm-pill ${feat.properties.kind}`;
     el.dataset.landmarkKind = feat.properties.kind || "";
@@ -1029,102 +1504,126 @@ function createHtmlLabels() {
     m._attached = false;
     landmarkMarkers.push(m);
   });
+}
 
-  fetch("/api/zones")
-    .then((r) => r.json())
-    .then((fc) => {
-      const zSrc = map.getSource("study-zones");
-      if (zSrc) zSrc.setData(fc);
-      const holeRings = [];
-      (fc.features || []).forEach((feat) => {
-        const p = feat.properties;
-        const el = document.createElement("div");
-        el.className = `zone-pill ${p.status}`;
-        el.textContent = p.status === "active" ? (p.short_name || p.name) : `Próxima: ${p.short_name || p.name}`;
-        const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
-          .setLngLat([p.center_lon, p.center_lat]);
-        m._attached = false;
-        zoneMarkers.push(m);
-        if (feat.geometry && feat.geometry.coordinates && feat.geometry.coordinates[0]) {
-          // Reverse CCW zone bbox to CW for RFC 7946 inverted mask hole
-          holeRings.push(feat.geometry.coordinates[0].slice().reverse());
-        }
-      });
-      const maskSrc = map.getSource("focus-mask");
-      if (maskSrc && holeRings.length > 0) {
-        const outerIberia = [
-          [-12.0, 34.0],
-          [6.0, 34.0],
-          [6.0, 46.0],
-          [-12.0, 46.0],
-          [-12.0, 34.0],
-        ];
-        maskSrc.setData({
-          type: "FeatureCollection",
-          features: [
-            {
-              type: "Feature",
-              properties: {},
-              geometry: {
-                type: "Polygon",
-                coordinates: [outerIberia, ...holeRings],
-              },
-            },
-          ],
-        });
-      }
-      applyBasemapVisibility(getState());
-    })
-    .catch((err) => console.warn("Could not load zones:", err));
+function applyZonesFc(fc) {
+  const zSrc = map.getSource("study-zones");
+  if (zSrc) zSrc.setData(fc);
+  while (zoneMarkers.length) zoneMarkers.pop().remove();
+  const holeRings = [];
+  (fc.features || []).forEach((feat) => {
+    const p = feat.properties;
+    const el = document.createElement("div");
+    el.className = `zone-pill ${p.status}`;
+    el.textContent = p.status === "active" ? (p.short_name || p.name) : `Próxima: ${p.short_name || p.name}`;
+    const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
+      .setLngLat([p.center_lon, p.center_lat]);
+    m._attached = false;
+    zoneMarkers.push(m);
+    if (feat.geometry && feat.geometry.coordinates && feat.geometry.coordinates[0]) {
+      // Reverse CCW zone bbox to CW for RFC 7946 inverted mask hole
+      holeRings.push(feat.geometry.coordinates[0].slice().reverse());
+    }
+  });
+  const maskSrc = map.getSource("focus-mask");
+  if (maskSrc && holeRings.length > 0) {
+    const outerIberia = [
+      [-12.0, 34.0],
+      [6.0, 34.0],
+      [6.0, 46.0],
+      [-12.0, 46.0],
+      [-12.0, 34.0],
+    ];
+    maskSrc.setData({
+      type: "FeatureCollection",
+      features: [
+        {
+          type: "Feature",
+          properties: {},
+          geometry: {
+            type: "Polygon",
+            coordinates: [outerIberia, ...holeRings],
+          },
+        },
+      ],
+    });
+  }
+}
 
-  fetch("/api/cotos")
-    .then((r) => r.json())
-    .then((fc) => {
-      const cotoSrc = map.getSource("cotos-boundaries");
-      if (cotoSrc) cotoSrc.setData(fc);
-      while (cotoMarkers.length) cotoMarkers.pop().remove();
-      (fc.features || []).forEach((feat) => {
-        const p = feat.properties || {};
-        const coords =
-          p.label_lon !== undefined && p.label_lat !== undefined
-            ? [p.label_lon, p.label_lat]
-            : getGeometryFallbackCentroid(feat.geometry);
-        if (!coords) return;
-        const el = document.createElement("div");
-        el.className = `coto-pill ${p.kind || "coto"}`;
-        const rawCotoLabel = p.short_name || p.name || "Coto";
-        el.textContent = (p.kind === "prohibited")
-          ? rawCotoLabel.replace(/\s*\(\s*prohibido\s*\)\s*/ig, "").trim()
-          : rawCotoLabel;
-        const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
-          .setLngLat(coords);
-        m._attached = false;
-        cotoMarkers.push(m);
-      });
-      applyBasemapVisibility(getState());
-    })
-    .catch((err) => console.warn("Could not load cotos:", err));
+function applyCotosFc(fc) {
+  const cotoSrc = map.getSource("cotos-boundaries");
+  if (cotoSrc) cotoSrc.setData(fc);
+  while (cotoMarkers.length) cotoMarkers.pop().remove();
+  (fc.features || []).forEach((feat) => {
+    const p = feat.properties || {};
+    const coords =
+      p.label_lon !== undefined && p.label_lat !== undefined
+        ? [p.label_lon, p.label_lat]
+        : getGeometryFallbackCentroid(feat.geometry);
+    if (!coords) return;
+    const el = document.createElement("div");
+    el.className = `coto-pill ${p.kind || "coto"}`;
+    const rawCotoLabel = p.short_name || p.name || "Coto";
+    el.textContent = (p.kind === "prohibited")
+      ? rawCotoLabel.replace(/\s*\(\s*prohibido\s*\)\s*/ig, "").trim()
+      : rawCotoLabel;
+    const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
+      .setLngLat(coords);
+    m._attached = false;
+    cotoMarkers.push(m);
+  });
+}
 
-  fetch("/api/contours")
-    .then((r) => r.json())
-    .then((fc) => {
-      const contSrc = map.getSource("elevation-contours");
-      if (contSrc) contSrc.setData(fc);
-      while (contourMarkers.length) contourMarkers.pop().remove();
-      (fc.features || []).forEach((feat) => {
-        if (!feat.geometry || feat.geometry.type !== "Point") return;
-        const p = feat.properties || {};
-        const el = document.createElement("div");
-        el.className = "contour-pill";
-        el.textContent = p.label || `${p.elev_m} m`;
-        const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
-          .setLngLat(feat.geometry.coordinates);
-        m._attached = false;
-        contourMarkers.push(m);
-      });
+function applyContoursFc(fc) {
+  const contSrc = map.getSource("elevation-contours");
+  if (contSrc) contSrc.setData(fc);
+  while (contourMarkers.length) contourMarkers.pop().remove();
+  (fc.features || []).forEach((feat) => {
+    if (!feat.geometry || feat.geometry.type !== "Point") return;
+    const p = feat.properties || {};
+    const el = document.createElement("div");
+    el.className = "contour-pill";
+    el.textContent = p.label || `${p.elev_m} m`;
+    const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
+      .setLngLat(feat.geometry.coordinates);
+    m._attached = false;
+    contourMarkers.push(m);
+  });
+}
+
+function loadProvinceVectorData(provKey) {
+  const key = (provKey === "all" || PROVINCE_CONFIG[provKey]) ? provKey : "madrid";
+  rebuildLandmarksForProvince(key);
+
+  const cached = provinceGeoCache[key];
+  if (cached) {
+    applyZonesFc(cached.zones);
+    applyCotosFc(cached.cotos);
+    applyContoursFc(cached.contours);
+    applyBasemapVisibility(getState());
+    return Promise.resolve(cached);
+  }
+
+  const reqSeq = ++provinceLoadSeq;
+  const q = key === "all" ? "" : `?zones=${encodeURIComponent(PROVINCE_CONFIG[key].zones.join(","))}`;
+  return Promise.all([
+    fetch(`/api/zones${q}`).then((r) => r.json()),
+    fetch(`/api/cotos${q}`).then((r) => r.json()),
+    fetch(`/api/contours${q}`).then((r) => r.json()),
+  ])
+    .then(([zonesFc, cotosFc, contoursFc]) => {
+      provinceGeoCache[key] = { zones: zonesFc, cotos: cotosFc, contours: contoursFc };
+      if (reqSeq !== provinceLoadSeq) return provinceGeoCache[key];
+      applyZonesFc(zonesFc);
+      applyCotosFc(cotosFc);
+      applyContoursFc(contoursFc);
       applyBasemapVisibility(getState());
+      return provinceGeoCache[key];
     })
-    .catch((err) => console.warn("Could not load contours:", err));
+    .catch((err) => {
+      console.warn("Could not load province vector layers:", err);
+      return null;
+    });
 }
 
 function buildGeodesicCircleRing(lon, lat, radiusKm, steps = 72) {
@@ -1410,6 +1909,21 @@ function syncActiveZone(zoneId, opts = {}) {
   if (zoneSel && changed) {
     zoneSel.value = zoneId;
   }
+  const provSel = document.getElementById("provinceSelect");
+  if (provSel && provSel.value !== "all") {
+    const targetProv = getProvinceForZone(zoneId);
+    if (targetProv && provSel.value !== targetProv) {
+      provSel.value = targetProv;
+      filterZoneDropdownByProvince(targetProv);
+      if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+        map.setMaxBounds(null);
+        loadProvinceVectorData(targetProv).then(() => {
+          scopeRasterSourcesToProvince(targetProv);
+          applyBasemapVisibility(getState());
+        });
+      }
+    }
+  }
   updateZoneDropdownUi(zoneId);
   updateCustomZonesMapLayer();
   if (changed && typeof syncRecolectorContextLabels === "function") {
@@ -1428,7 +1942,7 @@ function syncActiveZone(zoneId, opts = {}) {
   return changed;
 }
 
-function flyToPreset(key) {
+function flyToPreset(key, opts = {}) {
   const cz = getCustomZoneById(key);
   const p = cz
     ? {
@@ -1443,13 +1957,21 @@ function flyToPreset(key) {
   if (changed) {
     refreshForecast();
   }
-  map.flyTo({
+  const camTarget = {
     center: p.center,
     zoom: p.zoom,
     pitch: is3D ? p.pitch : 0,
     bearing: is3D ? p.bearing : 0,
-    duration: 950,
-  });
+  };
+  if (opts.instant) {
+    map.jumpTo(camTarget);
+    if (opts.inspectCenter) {
+      selectedCoords = [p.center[0], p.center[1]];
+      inspectCoords(p.center[0], p.center[1], { skipFly: true });
+    }
+  } else {
+    map.flyTo({ ...camTarget, duration: 950 });
+  }
 }
 
 function syncHtmlMarkersToViewport(st) {
@@ -1528,7 +2050,7 @@ function applyBasemapVisibility(st) {
   if (map.getLayer("focus-mask-fill")) {
     map.setLayoutProperty("focus-mask-fill", "visibility", st.focusZonesOnly ? "visible" : "none");
   }
-  map.setMaxBounds(st.focusZonesOnly ? STUDY_MAX_BOUNDS : null);
+  map.setMaxBounds(st.focusZonesOnly ? getActiveProvinceBounds() : null);
   map.setMinZoom(st.focusZonesOnly ? 8.6 : 4.5);
 
   const zVis = st.showZones ? "visible" : "none";
@@ -1560,7 +2082,7 @@ function applyBasemapVisibility(st) {
   const iVis = (!isFreePlan() && st.showImproving && isLiveTenDayWindowActive(st)) ? "visible" : "none";
   if (map.getLayer("improving-halo")) {
     map.setLayoutProperty("improving-halo", "visibility", iVis);
-    map.setLayoutProperty("improving-core", "visibility", iVis);
+    if (map.getLayer("improving-core")) map.setLayoutProperty("improving-core", "visibility", iVis);
   }
   const fVis = st.showFindings ? "visible" : "none";
   if (map.getLayer("findings-pins")) {
@@ -1991,7 +2513,7 @@ async function refreshImprovingSectors() {
           : `Mayor potencial previsto (${rangeTxt})`;
     }
     if (subEl) {
-      subEl.textContent = "Top 5 en la comarca seleccionada · halos azules en el mapa";
+      subEl.textContent = "Top 5 en la comarca seleccionada · balizas azules en el mapa";
     }
 
     // Update map GeoJSON circles
@@ -2456,12 +2978,15 @@ async function inspectCoords(lon, lat, opts = {}) {
   if (reqId !== inspectReqSeq) return;
   const body = document.getElementById("inspectorBody");
 
-  const nextMarkerColor = d.in_bounds ? "#10b981" : "#f59e0b";
+  const nextMarkerColor = d.in_bounds ? "#34d399" : "#f59e0b";
   const prevLL = marker ? marker.getLngLat() : null;
   const samePos = prevLL && Math.abs(prevLL.lng - lon) < 1e-6 && Math.abs(prevLL.lat - lat) < 1e-6;
   if (!marker || !samePos || marker._color !== nextMarkerColor) {
     if (marker) marker.remove();
-    marker = new maplibregl.Marker({ color: nextMarkerColor, opacityWhenCovered: "1" }).setLngLat([lon, lat]).addTo(map);
+    const pinEl = createArchitecturalPinElement(Boolean(d.in_bounds));
+    marker = new maplibregl.Marker({ element: pinEl, anchor: "bottom", offset: [0, 5], opacityWhenCovered: "1" })
+      .setLngLat([lon, lat])
+      .addTo(map);
     marker._color = nextMarkerColor;
   }
 
@@ -3004,6 +3529,30 @@ document.getElementById("czRadiusSlider")?.addEventListener("input", (e) => {
   updateZonePreviewMapLayer();
 });
 document.getElementById("saveCustomZoneBtn")?.addEventListener("click", saveCustomZone);
+
+document.getElementById("provinceTransitionOverlay")?.addEventListener("click", () => {
+  isRunningProvinceTransition = false;
+  dismissProvinceTransition();
+});
+
+document.getElementById("provinceSelect")?.addEventListener("change", (e) => {
+  const provKey = e.target.value || "madrid";
+  filterZoneDropdownByProvince(provKey);
+  runProvinceTransition(provKey, () => {
+    if (provKey !== "all" && PROVINCE_CONFIG[provKey]) {
+      const allowed = PROVINCE_CONFIG[provKey].zones;
+      const curZone = document.getElementById("zoneSelect")?.value || "";
+      const cz = getCustomZoneById(curZone);
+      const baseCur = (cz && cz.base_zone_id) ? cz.base_zone_id : curZone;
+      if (!allowed.includes(baseCur)) {
+        flyToPreset(allowed[0], { instant: true, inspectCenter: true });
+      }
+      showNotice(`Provincia activa: ${PROVINCE_CONFIG[provKey].label} (solo capas y teselas de esta provincia cargadas).`, true);
+    } else {
+      showNotice("Todas las provincias cargadas.", true);
+    }
+  });
+});
 
 document.getElementById("zoneSelect")?.addEventListener("change", (e) => {
   flyToPreset(e.target.value);
@@ -4037,6 +4586,13 @@ function applyAccountState(data, opts = {}) {
   const headerName = document.getElementById("headerUserName");
   const headerVer = document.getElementById("headerVersionTag");
   const chipBtn = document.getElementById("accountChipBtn");
+  const spmName = document.getElementById("spmUserName");
+  const spmMeta = document.getElementById("spmUserMeta");
+  if (spmName) spmName.textContent = (user && user.name) || "Explorador";
+  if (spmMeta) {
+    const emailPart = user && user.email ? ` · ${user.email}` : "";
+    spmMeta.textContent = `Plan ${currentPlanBadge}${emailPart}`;
+  }
   const loginLink = document.getElementById("studioLoginLink");
   if (chipBtn) chipBtn.classList.toggle("signed-in", signedIn);
   if (loginLink) {
@@ -4204,7 +4760,46 @@ async function refreshAccountState(opts = {}) {
   }
 }
 
-document.getElementById("accountChipBtn")?.addEventListener("click", openAccountModal);
+function closeStudioProfileMenu() {
+  const menu = document.getElementById("studioProfileMenu");
+  const btn = document.getElementById("accountChipBtn");
+  if (menu) menu.hidden = true;
+  if (btn) btn.setAttribute("aria-expanded", "false");
+}
+
+document.getElementById("accountChipBtn")?.addEventListener("click", (ev) => {
+  if (!isUserSignedIn) {
+    openAuthGate();
+    return;
+  }
+  ev.stopPropagation();
+  const menu = document.getElementById("studioProfileMenu");
+  const btn = document.getElementById("accountChipBtn");
+  if (!menu) {
+    openAccountModal();
+    return;
+  }
+  const opening = menu.hidden;
+  menu.hidden = !opening;
+  if (btn) btn.setAttribute("aria-expanded", opening ? "true" : "false");
+});
+document.getElementById("spmQuickModalBtn")?.addEventListener("click", () => {
+  closeStudioProfileMenu();
+  openAccountModal();
+});
+document.getElementById("spmLogoutBtn")?.addEventListener("click", () => {
+  closeStudioProfileMenu();
+  document.getElementById("modalLogoutBtn")?.click();
+});
+document.addEventListener("click", (ev) => {
+  const wrap = document.getElementById("studioProfileWrap");
+  if (wrap && !wrap.contains(ev.target)) {
+    closeStudioProfileMenu();
+  }
+});
+document.addEventListener("keydown", (ev) => {
+  if (ev.key === "Escape") closeStudioProfileMenu();
+});
 document.getElementById("closeAccountModalBtn")?.addEventListener("click", closeAccountModal);
 document.getElementById("accountModal")?.addEventListener("click", (ev) => {
   if (ev.target && ev.target.id === "accountModal") closeAccountModal();
@@ -4371,16 +4966,141 @@ function runBrandSplash() {
           if (splashDismissed) return;
           target.classList.add("wiggle");
           if (hand) hand.classList.add("picking");
-          setTimeout(dismissBrandSplash, 1420 + 680);
+          setTimeout(dismissBrandSplash, 1420 + 1050);
         }, 820);
       }, 260);
     });
   });
 
-  setTimeout(dismissBrandSplash, 4200);
+  setTimeout(dismissBrandSplash, 4600);
 }
 
 runBrandSplash();
+
+function createArchitecturalPinElement(inBounds) {
+  const accent = inBounds ? "#34D399" : "#F59E0B";
+  const accentSoft = inBounds ? "rgba(52, 211, 153, 0.36)" : "rgba(245, 158, 11, 0.38)";
+  const wrap = document.createElement("div");
+  wrap.className = `arch-pin ${inBounds ? "arch-pin-in" : "arch-pin-out"}`;
+  wrap.innerHTML = `
+    <div class="arch-pin-inner">
+      <svg viewBox="0 0 36 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <!-- Pulsing survey ring & fine crosshair at exact ground point (18, 43) -->
+        <circle class="arch-pin-pulse" cx="18" cy="43" r="4.5" stroke="${accent}" stroke-width="1.25" fill="${accentSoft}" />
+        <line x1="11.5" y1="43" x2="15.2" y2="43" stroke="#F4F1E8" stroke-width="1.2" />
+        <line x1="20.8" y1="43" x2="24.5" y2="43" stroke="#F4F1E8" stroke-width="1.2" />
+        <circle cx="18" cy="43" r="2.2" fill="${accent}" stroke="#121715" stroke-width="1" />
+        <!-- Architectural plumb-bob / surveyor drafting needle stem -->
+        <line x1="18" y1="27" x2="18" y2="41" stroke="#F4F1E8" stroke-width="2.4" />
+        <line x1="18" y1="27" x2="18" y2="41" stroke="#121715" stroke-width="1.15" />
+        <!-- Sharp faceted architectural diamond head -->
+        <polygon points="18,2 30,14 18,27 6,14" fill="#121715" stroke="#F4F1E8" stroke-width="1.5" stroke-linejoin="miter" />
+        <polygon points="18,6 26,14 18,23 10,14" fill="none" stroke="rgba(244,241,232,0.28)" stroke-width="0.85" />
+        <!-- Glowing surveyor core diamond -->
+        <polygon points="18,9.5 22.5,14 18,18.5 13.5,14" fill="${accent}" />
+      </svg>
+    </div>
+  `;
+  return wrap;
+}
+
+// High-contrast floating tooltip for inspector '?' badges (never clipped by scroll)
+(function initStudioFloatingTooltip() {
+  const tipEl = document.getElementById("studioFloatingTip");
+  if (!tipEl) return;
+  let activeTrigger = null;
+
+  function positionTip(trigger) {
+    if (!trigger) return;
+    const text = trigger.getAttribute("data-tip") || "";
+    if (!text.trim()) {
+      hideTip();
+      return;
+    }
+    tipEl.textContent = text;
+    tipEl.classList.add("visible");
+    tipEl.setAttribute("aria-hidden", "false");
+
+    const rect = trigger.getBoundingClientRect();
+    const tipRect = tipEl.getBoundingClientRect();
+    const margin = 10;
+    const gap = 8;
+
+    let left = rect.left + rect.width / 2 - tipRect.width / 2;
+    left = Math.max(margin, Math.min(window.innerWidth - tipRect.width - margin, left));
+
+    let top = rect.top - tipRect.height - gap;
+    if (top < 62) {
+      top = rect.bottom + gap;
+    }
+    top = Math.max(margin, Math.min(window.innerHeight - tipRect.height - margin, top));
+
+    tipEl.style.left = `${Math.round(left)}px`;
+    tipEl.style.top = `${Math.round(top)}px`;
+  }
+
+  function hideTip() {
+    activeTrigger = null;
+    tipEl.classList.remove("visible");
+    tipEl.setAttribute("aria-hidden", "true");
+  }
+
+  document.addEventListener("mouseover", (ev) => {
+    const t = ev.target && ev.target.closest ? ev.target.closest(".info-tip[data-tip]") : null;
+    if (t) {
+      activeTrigger = t;
+      positionTip(t);
+    } else if (activeTrigger) {
+      hideTip();
+    }
+  });
+  document.addEventListener("mouseout", (ev) => {
+    if (!activeTrigger) return;
+    const rel = ev.relatedTarget;
+    if (!rel || !rel.closest || !rel.closest(".info-tip[data-tip]")) {
+      hideTip();
+    }
+  });
+  document.addEventListener("focusin", (ev) => {
+    const t = ev.target && ev.target.closest ? ev.target.closest(".info-tip[data-tip]") : null;
+    if (t) {
+      activeTrigger = t;
+      positionTip(t);
+    }
+  });
+  document.addEventListener("focusout", () => {
+    if (activeTrigger) hideTip();
+  });
+  document.getElementById("inspectorPanel")?.addEventListener("scroll", hideTip, { passive: true });
+  window.addEventListener("resize", hideTip, { passive: true });
+})();
+
+// Touch/click support for hover-collapsible bottom dock bars (Vista / Relieve)
+(function initCollapsibleDockBars() {
+  const bars = document.querySelectorAll(".studio-mode-bar.is-collapsible");
+  if (!bars.length) return;
+  bars.forEach((bar) => {
+    bar.addEventListener("click", (ev) => {
+      const btn = ev.target && ev.target.closest ? ev.target.closest(".studio-mode-btn") : null;
+      if (btn && !btn.classList.contains("active")) {
+        bar.classList.remove("is-open");
+        return;
+      }
+      const isLabel = ev.target && ev.target.closest && ev.target.closest(".studio-mode-label");
+      if (isLabel || (btn && btn.classList.contains("active"))) {
+        bars.forEach((other) => {
+          if (other !== bar) other.classList.remove("is-open");
+        });
+        bar.classList.toggle("is-open");
+      }
+    });
+  });
+  document.addEventListener("click", (ev) => {
+    if (!ev.target || !ev.target.closest || !ev.target.closest(".studio-mode-bar.is-collapsible")) {
+      bars.forEach((b) => b.classList.remove("is-open"));
+    }
+  });
+})();
 
 renderGateAvatarPicker();
 refreshAccountState({ triggerTourIfReady: true });

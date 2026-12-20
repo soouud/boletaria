@@ -524,7 +524,7 @@ function BoletariaMobileApp() {
 
   // Keep native iOS/Android StatusBar ink synchronized (fixes white status icons after plan Alert/Modal changes)
   useEffect(() => {
-    const useLightIcons = splashVisible || isStudioTab;
+    const useLightIcons = !splashVisible && isStudioTab;
     RNStatusBar.setBarStyle(useLightIcons ? "light-content" : "dark-content", true);
   }, [splashVisible, isStudioTab, account?.user?.plan]);
 
@@ -548,7 +548,7 @@ function BoletariaMobileApp() {
           },
         ]}
       >
-        <StatusBar style={splashVisible || isStudioTab ? "light" : "dark"} />
+        <StatusBar style={!splashVisible && isStudioTab ? "light" : "dark"} />
 
         {/* Editorial light brand header on non-Studio tabs */}
         {!isStudioTab ? (

@@ -1,11 +1,12 @@
 """Unified prediction engine, point diagnostics, and WebMercator 3D/layer tile renderer."""
 
 from collections import OrderedDict
+from collections.abc import Mapping
 from datetime import date, timedelta
 import io
 from pathlib import Path
 import threading
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 import numpy as np
 from PIL import Image
 from scipy.ndimage import (
@@ -677,6 +678,26 @@ class BoletusEngine:
                 self._forecast_cache.popitem(last=False)
         return out
 
+    def _get_wgs84_bbox_mask(self, margin_deg: float = 0.0006) -> np.ndarray:
+        """Boolean grid mask of pixels strictly inside cfg.bbox_wgs84 (excludes tilted UTM corner overhang)."""
+        mask = getattr(self, "_wgs84_bbox_mask_cache", None)
+        if mask is not None:
+            return mask
+        rows = np.arange(self.grid.height, dtype=np.float64)
+        cols = np.arange(self.grid.width, dtype=np.float64)
+        rr, cc = np.meshgrid(rows, cols, indexing="ij")
+        xx, yy = self.grid.rowcol_to_xy(rr, cc)
+        lon_g, lat_g = utm30n_to_wgs84(xx, yy)
+        bb = self.cfg.bbox_wgs84
+        mask = (
+            (lon_g >= bb.min_lon + margin_deg)
+            & (lon_g <= bb.max_lon - margin_deg)
+            & (lat_g >= bb.min_lat + margin_deg)
+            & (lat_g <= bb.max_lat - margin_deg)
+        )
+        self._wgs84_bbox_mask_cache = mask
+        return mask
+
     def find_improving_sectors(
         self,
         species: str = "edulis",
@@ -740,8 +761,9 @@ class BoletusEngine:
         today_suit = grids[0][1]
         future_offs = [o for o in offsets if o > 0]
         step = max(1, int(round(600.0 / self.grid.resolution_m)))
-        # Prefer interior legal pixels (>=1 cell away from prohibited boundaries) so markers never sit on prohibited borders
-        legal_mask_full = legal != 0
+        # Prefer interior legal pixels (>=1 cell away from prohibited boundaries) and strictly inside WGS84 zone bbox
+        bbox_mask = self._get_wgs84_bbox_mask()
+        legal_mask_full = (legal != 0) & bbox_mask
         if area_mask is not None:
             legal_mask_full = legal_mask_full & area_mask
         safe_interior_full = binary_erosion(legal_mask_full, structure=np.ones((3, 3), dtype=bool), border_value=1)
@@ -750,7 +772,7 @@ class BoletusEngine:
         for r0 in range(0, self.grid.height - step, step):
             for c0 in range(0, self.grid.width - step, step):
                 blk_l = legal[r0 : r0 + step, c0 : c0 + step]
-                valid = blk_l != 0
+                valid = (blk_l != 0) & bbox_mask[r0 : r0 + step, c0 : c0 + step]
                 if area_mask is not None:
                     valid = valid & area_mask[r0 : r0 + step, c0 : c0 + step]
                 if not np.any(valid):
@@ -1068,7 +1090,9 @@ class BoletusEngine:
         pixel_ha = (self.grid.resolution_m ** 2) / 10000.0
 
         # Aggregate top sectors on ~500m coarse blocks, selecting the true legal peak pixel
-        # inside each block so recommendations always point to the highest-suitability legal terrain.
+        # strictly inside the active WGS84 zone polygon so pins never fall outside the green border.
+        bbox_mask = self._get_wgs84_bbox_mask()
+        bb = self.cfg.bbox_wgs84
         step = max(1, int(round(500.0 / self.grid.resolution_m)))
         sectors = []
         for r0 in range(0, self.grid.height, step):
@@ -1077,7 +1101,7 @@ class BoletusEngine:
                 c1 = min(self.grid.width, c0 + step)
                 block_s = suit[r0:r1, c0:c1]
                 block_l = legal[r0:r1, c0:c1]
-                valid = block_l != 0
+                valid = (block_l != 0) & bbox_mask[r0:r1, c0:c1]
                 if area_mask is not None:
                     valid = valid & area_mask[r0:r1, c0:c1]
                 if not np.any(valid):
@@ -1101,6 +1125,8 @@ class BoletusEngine:
                     lon_raw, lat_raw = utm30n_to_wgs84(x[0], y[0])
                     lon_out = round(float(lon_raw), 5)
                     lat_out = round(float(lat_raw), 5)
+                    if not (bb.min_lon <= lon_out <= bb.max_lon and bb.min_lat <= lat_out <= bb.max_lat):
+                        continue
                     x_chk, y_chk = wgs84_to_utm30n(lon_out, lat_out)
                     rf_chk, cf_chk = self.grid.xy_to_rowcol(float(x_chk), float(y_chk))
                     r_chk = int(np.clip(np.rint(rf_chk), 0, self.grid.height - 1))
@@ -1942,8 +1968,61 @@ class BoletusEngine:
         return png_bytes
 
 
+class _LazyZoneEngineMap(Mapping):
+    """Dict-like mapping that instantiates each BoletusEngine lazily on first access.
+
+    Keeps RAM and startup CPU proportional to the active province(s) instead of
+    loading all 8 zones' numpy grids at once.
+    """
+
+    def __init__(
+        self,
+        specs: Dict[str, Tuple[Path, ZoneConfig]],
+        findings_store: FindingsStore,
+    ):
+        self._specs: Dict[str, Tuple[Path, ZoneConfig]] = dict(specs)
+        self._findings_store = findings_store
+        self._loaded: Dict[str, BoletusEngine] = {}
+        self._lock = threading.Lock()
+
+    def __getitem__(self, zid: str) -> BoletusEngine:
+        if zid not in self._specs:
+            raise KeyError(zid)
+        eng = self._loaded.get(zid)
+        if eng is not None:
+            return eng
+        with self._lock:
+            eng = self._loaded.get(zid)
+            if eng is None:
+                zdir, zcfg = self._specs[zid]
+                eng = BoletusEngine(
+                    pilot_dir=zdir,
+                    cfg=zcfg,
+                    findings_store=self._findings_store,
+                )
+                self._loaded[zid] = eng
+            return eng
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._specs)
+
+    def __len__(self) -> int:
+        return len(self._specs)
+
+    def __contains__(self, key: object) -> bool:
+        return key in self._specs
+
+    def loaded_values(self) -> List[BoletusEngine]:
+        with self._lock:
+            return list(self._loaded.values())
+
+    def loaded_keys(self) -> List[str]:
+        with self._lock:
+            return list(self._loaded.keys())
+
+
 class MultiZoneEngine:
-    """Manages multiple active BoletusEngine zones across Comunidad de Madrid."""
+    """Manages multiple active BoletusEngine zones with lazy province-scoped loading."""
 
     def __init__(
         self,
@@ -1955,7 +2034,7 @@ class MultiZoneEngine:
         self.zones_root = zones_root or (DATA_DIR / "zones")
         self.profiles = load_species_profiles()
         self.findings_store = findings_store or FindingsStore()
-        self.engines: Dict[str, BoletusEngine] = {}
+        zone_specs: Dict[str, Tuple[Path, ZoneConfig]] = {}
 
         for zid, zcfg in self.zones_cfg.items():
             zdir = self.zones_root / zid
@@ -1965,38 +2044,51 @@ class MultiZoneEngine:
                 if (legacy_dir / "layers.npz").exists():
                     zdir = legacy_dir
             if (zdir / "layers.npz").exists():
-                self.engines[zid] = BoletusEngine(
-                    pilot_dir=zdir,
-                    cfg=zcfg,
-                    findings_store=self.findings_store,
-                )
+                zone_specs[zid] = (zdir, zcfg)
 
-        if not self.engines:
+        if not zone_specs:
             raise RuntimeError(f"No built zones found under {self.zones_root}. Run scripts/build_pilot_layers.py --all-zones.")
 
+        self.engines: _LazyZoneEngineMap = _LazyZoneEngineMap(zone_specs, findings_store=self.findings_store)
+
         self._cache_lock = threading.Lock()
-        self._terrain_tile_cache: "OrderedDict[Tuple[int, int, int], bytes]" = OrderedDict()
+        self._terrain_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
         self._layer_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
         self._improving_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
-        self._cotos_geojson_cache: Optional[Dict[str, Any]] = None
-        self._contours_geojson_cache: Dict[int, Dict[str, Any]] = {}
+        self._cotos_by_zone: Dict[str, List[Dict[str, Any]]] = {}
+        self._contours_by_zone: Dict[Tuple[int, str], List[Dict[str, Any]]] = {}
         self.default_zone_id = "guadarrama_lozoya" if "guadarrama_lozoya" in self.engines else next(iter(self.engines))
         self.cfg = self.engines[self.default_zone_id].cfg
         self.grid = self.engines[self.default_zone_id].grid
+
+    def _resolve_target_zone_ids(self, allowed_zones: Optional[Iterable[str]] = None) -> List[str]:
+        if allowed_zones is None:
+            return list(self.engines.keys())
+        seen = set()
+        out: List[str] = []
+        for zid in allowed_zones:
+            z = str(zid).strip()
+            if z and z in self.engines and z not in seen:
+                seen.add(z)
+                out.append(z)
+        return out if out else list(self.engines.keys())
 
     def invalidate_cache(self) -> None:
         with self._cache_lock:
             self._layer_tile_cache.clear()
             self._improving_cache.clear()
-        for eng in self.engines.values():
+        for eng in self.engines.loaded_values():
             eng.invalidate_cache()
 
     def get_weather_status(self) -> Dict[str, Any]:
         return self.engines[self.default_zone_id].get_weather_status()
 
-    def get_zones_geojson(self) -> Dict[str, Any]:
+    def get_zones_geojson(self, zone_ids: Optional[Iterable[str]] = None) -> Dict[str, Any]:
+        allowed = {str(z).strip() for z in zone_ids if str(z).strip()} if zone_ids is not None else None
         features = []
         for zid, zcfg in self.zones_cfg.items():
+            if allowed is not None and zid not in allowed:
+                continue
             b = zcfg.bbox_wgs84
             is_active = zid in self.engines
             features.append({
@@ -2026,29 +2118,33 @@ class MultiZoneEngine:
             })
         return {"type": "FeatureCollection", "features": features}
 
-    def get_cotos_geojson(self) -> Dict[str, Any]:
-        """Aggregate regulated coto and prohibited reserve contours across all active zones."""
-        if self._cotos_geojson_cache is not None:
-            return self._cotos_geojson_cache
+    def get_cotos_geojson(self, zone_ids: Optional[Iterable[str]] = None) -> Dict[str, Any]:
+        """Aggregate regulated coto and prohibited reserve contours only for requested active zones."""
+        target_ids = self._resolve_target_zone_ids(zone_ids)
         all_features: List[Dict[str, Any]] = []
-        for eng in self.engines.values():
-            fc = eng.get_cotos_geojson()
-            all_features.extend(fc.get("features", []))
-        self._cotos_geojson_cache = {"type": "FeatureCollection", "features": all_features}
-        return self._cotos_geojson_cache
+        for zid in target_ids:
+            feats = self._cotos_by_zone.get(zid)
+            if feats is None:
+                fc = self.engines[zid].get_cotos_geojson()
+                feats = list(fc.get("features", []))
+                self._cotos_by_zone[zid] = feats
+            all_features.extend(feats)
+        return {"type": "FeatureCollection", "features": all_features}
 
-    def get_contours_geojson(self, step_m: int = 100) -> Dict[str, Any]:
-        """Aggregate real elevation contours and elevation labels across all active zones."""
+    def get_contours_geojson(self, step_m: int = 100, zone_ids: Optional[Iterable[str]] = None) -> Dict[str, Any]:
+        """Aggregate elevation contours and labels only for requested active zones (avoids computing other provinces)."""
         step_m = max(25, int(step_m))
-        if step_m in self._contours_geojson_cache:
-            return self._contours_geojson_cache[step_m]
+        target_ids = self._resolve_target_zone_ids(zone_ids)
         all_features: List[Dict[str, Any]] = []
-        for eng in self.engines.values():
-            fc = eng.get_contours_geojson(step_m=step_m)
-            all_features.extend(fc.get("features", []))
-        fc_out = {"type": "FeatureCollection", "features": all_features}
-        self._contours_geojson_cache[step_m] = fc_out
-        return fc_out
+        for zid in target_ids:
+            ckey = (step_m, zid)
+            feats = self._contours_by_zone.get(ckey)
+            if feats is None:
+                fc = self.engines[zid].get_contours_geojson(step_m=step_m)
+                feats = list(fc.get("features", []))
+                self._contours_by_zone[ckey] = feats
+            all_features.extend(feats)
+        return {"type": "FeatureCollection", "features": all_features}
 
     def inspect_point(
         self,
@@ -2072,8 +2168,25 @@ class MultiZoneEngine:
                 pref_res["zone_name"] = pref_eng.cfg.name
                 return pref_res
 
+        # Check zone config bounding boxes first so inspecting in one province never loads other provinces from disk
+        ordered_zids = sorted(
+            self.engines.keys(),
+            key=lambda zid: (
+                0 if (
+                    self.zones_cfg[zid].bbox_wgs84.min_lon - 0.02 <= lon <= self.zones_cfg[zid].bbox_wgs84.max_lon + 0.02
+                    and self.zones_cfg[zid].bbox_wgs84.min_lat - 0.02 <= lat <= self.zones_cfg[zid].bbox_wgs84.max_lat + 0.02
+                ) else 1,
+                (lon - 0.5 * (self.zones_cfg[zid].bbox_wgs84.min_lon + self.zones_cfg[zid].bbox_wgs84.max_lon)) ** 2
+                + (lat - 0.5 * (self.zones_cfg[zid].bbox_wgs84.min_lat + self.zones_cfg[zid].bbox_wgs84.max_lat)) ** 2,
+            ),
+        )
         best_out: Optional[Dict[str, Any]] = None
-        for zid, eng in self.engines.items():
+        for zid in ordered_zids:
+            b = self.zones_cfg[zid].bbox_wgs84
+            near_box = (b.min_lon - 0.02 <= lon <= b.max_lon + 0.02) and (b.min_lat - 0.02 <= lat <= b.max_lat + 0.02)
+            if not near_box and best_out is not None:
+                break
+            eng = self.engines[zid]
             res = eng.inspect_point(
                 lon, lat, species, target_date, scenario, hour_solar, use_live_weather, base_date=base_date
             )
@@ -2137,6 +2250,26 @@ class MultiZoneEngine:
         )
         data["zone_id"] = zid
         return data
+
+    def _get_wgs84_bbox_mask(self, margin_deg: float = 0.0006) -> np.ndarray:
+        """Boolean grid mask of pixels strictly inside cfg.bbox_wgs84 (excludes tilted UTM corner overhang)."""
+        mask = getattr(self, "_wgs84_bbox_mask_cache", None)
+        if mask is not None:
+            return mask
+        rows = np.arange(self.grid.height, dtype=np.float64)
+        cols = np.arange(self.grid.width, dtype=np.float64)
+        rr, cc = np.meshgrid(rows, cols, indexing="ij")
+        xx, yy = self.grid.rowcol_to_xy(rr, cc)
+        lon_g, lat_g = utm30n_to_wgs84(xx, yy)
+        bb = self.cfg.bbox_wgs84
+        mask = (
+            (lon_g >= bb.min_lon + margin_deg)
+            & (lon_g <= bb.max_lon - margin_deg)
+            & (lat_g >= bb.min_lat + margin_deg)
+            & (lat_g <= bb.max_lat - margin_deg)
+        )
+        self._wgs84_bbox_mask_cache = mask
+        return mask
 
     def find_improving_sectors(
         self,
@@ -2210,13 +2343,23 @@ class MultiZoneEngine:
                 self._improving_cache.popitem(last=False)
         return out_mz
 
-    def render_terrain_rgb_tile(self, z: int, x: int, y: int) -> bytes:
-        tkey = (z, x, y)
+    def render_terrain_rgb_tile(
+        self,
+        z: int,
+        x: int,
+        y: int,
+        allowed_zones: Optional[Iterable[str]] = None,
+    ) -> bytes:
+        target_ids = self._resolve_target_zone_ids(allowed_zones)
+        zones_key = tuple(target_ids) if allowed_zones is not None else None
+        tkey = (z, x, y, zones_key)
         with self._cache_lock:
             if tkey in self._terrain_tile_cache:
                 self._terrain_tile_cache.move_to_end(tkey)
                 return self._terrain_tile_cache[tkey]
 
+        tile_min_lon, tile_min_lat, tile_max_lon, tile_max_lat = tile_bounds_wgs84(z, x, y)
+        pad_deg = 0.045
         base_elev = 400.0
         w_sum = np.zeros((256, 256), dtype=np.float64)
         delta_sum = np.zeros((256, 256), dtype=np.float64)
@@ -2224,7 +2367,16 @@ class MultiZoneEngine:
         in_elev_sum = np.zeros((256, 256), dtype=np.float64)
         any_overlap = False
 
-        for eng in self.engines.values():
+        for zid in target_ids:
+            b = self.zones_cfg[zid].bbox_wgs84
+            if (
+                tile_max_lon < b.min_lon - pad_deg
+                or tile_min_lon > b.max_lon + pad_deg
+                or tile_max_lat < b.min_lat - pad_deg
+                or tile_min_lat > b.max_lat + pad_deg
+            ):
+                continue
+            eng = self.engines[zid]
             contrib = eng._zone_terrain_contrib(z, x, y, base_elev=base_elev)
             if contrib is None:
                 continue
@@ -2247,8 +2399,8 @@ class MultiZoneEngine:
         encoded = np.clip(np.rint((elev + 10000.0) * 10.0), 0, 16777215).astype(np.uint32)
         r = ((encoded >> 16) & 0xFF).astype(np.uint8)
         g = ((encoded >> 8) & 0xFF).astype(np.uint8)
-        b = (encoded & 0xFF).astype(np.uint8)
-        png_bytes = BoletusEngine._encode_png(np.stack([r, g, b], axis=-1), "RGB")
+        b_ch = (encoded & 0xFF).astype(np.uint8)
+        png_bytes = BoletusEngine._encode_png(np.stack([r, g, b_ch], axis=-1), "RGB")
 
         with self._cache_lock:
             self._terrain_tile_cache[tkey] = png_bytes
@@ -2269,7 +2421,10 @@ class MultiZoneEngine:
         use_live_weather: bool = False,
         hide_prohibited: bool = True,
         base_date: Optional[str] = None,
+        allowed_zones: Optional[Iterable[str]] = None,
     ) -> bytes:
+        target_ids = self._resolve_target_zone_ids(allowed_zones)
+        zones_key = tuple(target_ids) if allowed_zones is not None else None
         effective_base = BoletusEngine._resolve_effective_base_date(
             target_date,
             use_live_weather=use_live_weather,
@@ -2281,15 +2436,26 @@ class MultiZoneEngine:
             round(float(hour_solar), 1) if layer == "sun_instant" else None,
             bool(hide_prohibited) if layer == "suitability" else False,
             effective_base,
+            zones_key,
         )
         with self._cache_lock:
             if lkey in self._layer_tile_cache:
                 self._layer_tile_cache.move_to_end(lkey)
                 return self._layer_tile_cache[lkey]
 
+        tile_min_lon, tile_min_lat, tile_max_lon, tile_max_lat = tile_bounds_wgs84(z, x, y)
+        pad_deg = 0.015
         canvas = np.zeros((256, 256, 4), dtype=np.uint8)
-        any_hit = False
-        for eng in self.engines.values():
+        for zid in target_ids:
+            b = self.zones_cfg[zid].bbox_wgs84
+            if (
+                tile_max_lon < b.min_lon - pad_deg
+                or tile_min_lon > b.max_lon + pad_deg
+                or tile_max_lat < b.min_lat - pad_deg
+                or tile_min_lat > b.max_lat + pad_deg
+            ):
+                continue
+            eng = self.engines[zid]
             arr = eng._render_layer_rgba(
                 layer=layer, z=z, x=x, y=y, species=species,
                 target_date=target_date, scenario=scenario,
@@ -2299,14 +2465,10 @@ class MultiZoneEngine:
             )
             if arr is None:
                 continue
-            any_hit = True
             mask = arr[:, :, 3] > canvas[:, :, 3]
             canvas[mask] = arr[mask]
 
-        if not any_hit:
-            png_bytes = BoletusEngine._encode_png(canvas, "RGBA")
-        else:
-            png_bytes = BoletusEngine._encode_png(canvas, "RGBA")
+        png_bytes = BoletusEngine._encode_png(canvas, "RGBA")
 
         with self._cache_lock:
             self._layer_tile_cache[lkey] = png_bytes

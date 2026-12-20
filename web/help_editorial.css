@@ -135,6 +135,37 @@ header {
   gap: 10px;
   flex-shrink: 0;
 }
+.header-recolector-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  text-decoration: none;
+  background: #FAF8F2;
+  border: 1px solid rgba(25, 25, 24, 0.28);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.header-recolector-btn:hover,
+.header-recolector-btn.active {
+  border-color: #C96442;
+  background: rgba(201, 100, 66, 0.10);
+  color: var(--text);
+  box-shadow: 0 3px 12px rgba(201, 100, 66, 0.14);
+  transform: translateY(-1px);
+}
+.header-recolector-btn .rec-pulse-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #C96442;
+  box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.22);
+  flex-shrink: 0;
+}
 .header-auth-btn {
   display: inline-flex;
   align-items: center;
@@ -214,11 +245,12 @@ header {
   margin-bottom: 10px;
 }
 .hero h1 {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: clamp(30px, 4vw, 44px);
-  font-weight: 400;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-size: clamp(32px, 4.2vw, 48px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.022em;
   margin: 0 0 14px 0;
   max-width: 760px;
 }
@@ -319,17 +351,19 @@ main section:last-child {
   margin-bottom: 0;
 }
 main h2 {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 28px;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-size: 31px;
   font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.24;
+  letter-spacing: -0.018em;
+  line-height: 1.18;
   margin: 0 0 14px 0;
   color: var(--text);
 }
 main h3 {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 20px;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-size: 22px;
   font-weight: 500;
   margin: 26px 0 8px 0;
   color: var(--text);
@@ -1030,10 +1064,18 @@ a.ext-link:hover { border-bottom-color: var(--accent); }
   .sim-controls, .sim-kpis { grid-template-columns: 1fr; }
 }
 
-/* Global Editorial Footbar — softened forest moss matching Studio CTA */
+/* Global Editorial Footbar — softened forest moss with fine architectural drafting grid */
 footer.site-footer {
-  border-top: 1px solid rgba(110, 231, 183, 0.28);
-  background: linear-gradient(180deg, #3B5B46 0%, #2C4635 100%);
+  border-top: 1px solid rgba(244, 241, 232, 0.24);
+  background-color: #2C4635;
+  background-image:
+    linear-gradient(to right, rgba(244, 241, 232, 0.075) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 241, 232, 0.075) 1px, transparent 1px),
+    linear-gradient(to right, rgba(244, 241, 232, 0.038) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 241, 232, 0.038) 1px, transparent 1px),
+    linear-gradient(180deg, #3B5B46 0%, #2C4635 100%);
+  background-size: 96px 96px, 96px 96px, 24px 24px, 24px 24px, 100% 100%;
+  background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px, 0 0;
   color: #F4F1E8;
   margin-top: 32px;
 }
@@ -1097,10 +1139,78 @@ footer.site-footer .brand-dot {
   margin-top: 16px;
   display: flex;
   justify-content: space-between;
+  align-items: center;
   flex-wrap: wrap;
   gap: 12px;
   font-size: 12px;
   color: #969288;
+}
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  text-decoration: none;
+  color: #CBC7BC;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 232, 0.18);
+  background: rgba(20, 33, 25, 0.45);
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+.footer-social-link:hover {
+  color: #6EE7B7;
+  border-color: rgba(110, 231, 183, 0.45);
+  background: rgba(20, 33, 25, 0.78);
+}
+.footer-social-link svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.footer-stores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+.store-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+  background: rgba(20, 33, 25, 0.72);
+  border: 1px solid rgba(244, 241, 232, 0.24);
+  border-radius: 10px;
+  padding: 7px 13px;
+  color: #F4F1E8;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+.store-badge:hover {
+  border-color: #6EE7B7;
+  background: rgba(20, 33, 25, 0.92);
+  transform: translateY(-1px);
+}
+.store-badge svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+.store-badge-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.store-badge-kicker {
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: #CBC7BC;
+}
+.store-badge-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #F4F1E8;
 }
 @media (max-width: 920px) {
   .footer-inner { padding: 32px 20px 24px; }
@@ -1467,7 +1577,8 @@ footer.site-footer .brand-dot {
   display: none !important;
 }
 
-/* Hide Studio top-bar button when signed out */
+/* Hide Studio & Recolector+ top-bar buttons when signed out */
+body:not(.is-signed-in) header .header-actions a.header-recolector-btn,
 body:not(.is-signed-in) header .header-actions a.btn-primary[href^="/studio"],
 body:not(.is-signed-in) header .header-actions a.btn-primary[data-studio-href^="/studio"],
 body:not(.is-signed-in) header .header-actions a.btn-primary[href^="/login?next=%2Fstudio"],

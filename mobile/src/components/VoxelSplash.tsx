@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Animated,
   Easing,
+  Image,
   Keyboard,
   KeyboardAvoidingView,
   Platform,
@@ -11,13 +12,23 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import Svg, { Defs, G, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from "react-native-svg";
+import Svg, { G, Line, Path } from "react-native-svg";
 import { THEME } from "../theme";
 import { BoletariaWordmark } from "./BoletariaWordmark";
+
+const BLUEPRINT_LEFT = require("../../assets/login_boletus_blueprint_left.png");
+const BLUEPRINT_RIGHT = require("../../assets/login_boletus_blueprint_right.png");
+const PAPER_BEIGE = "#F3F0E8";
+const INK = "#191918";
+const INK_SOFT = "#4A4843";
+const INK_MUTED = "#726D64";
+const RULE_SOFT = "#C8C1B2";
+const INPUT_BORDER = "#B8B1A2";
 
 export interface VoxelSpinnerProps {
   size?: number;
@@ -623,8 +634,15 @@ export function VoxelSplash({
     return null;
   }
 
+  const { width: winWidth, height: winHeight } = useWindowDimensions();
+  const isWideLayout = winWidth >= 900;
   const isLoginMode = mode === "login";
   const showLoadingStatus = mode === "loading" && Boolean(statusText);
+  const blueprintOpacity = isLoginMode ? (isWideLayout ? 0.82 : 0.2) : 0.34;
+  const blueprintWidth = isWideLayout
+    ? Math.min(Math.max(240, (winWidth - 440) / 2), 540)
+    : Math.min(winWidth * 0.62, 280);
+  const blueprintHeight = Math.min(blueprintWidth * (4 / 3), winHeight * 0.92);
 
   return (
     <Animated.View
@@ -636,27 +654,35 @@ export function VoxelSplash({
         },
       ]}
     >
-      {/* Forest Moss vertical gradient backdrop matching Boletaria web & app icon */}
-      <Svg
-        style={StyleSheet.absoluteFill}
-        width="100%"
-        height="100%"
-        preserveAspectRatio="none"
-        viewBox="0 0 100 100"
-      >
-        <Defs>
-          <LinearGradient id="forestMossGrad" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0%" stopColor={THEME.moss} />
-            <Stop offset="100%" stopColor={THEME.mossDark} />
-          </LinearGradient>
-          <RadialGradient id="centerGlow" cx="50%" cy={isLoginMode ? "26%" : "44%"} rx="48%" ry="38%">
-            <Stop offset="0%" stopColor={THEME.ivory} stopOpacity="0.09" />
-            <Stop offset="100%" stopColor={THEME.mossDark} stopOpacity="0" />
-          </RadialGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100" height="100" fill="url(#forestMossGrad)" />
-        <Rect x="0" y="0" width="100" height="100" fill="url(#centerGlow)" />
-      </Svg>
+      {/* Hand-drawn graphite pencil blueprints blended natively onto unified warm beige (#F3F0E8) */}
+      <View style={styles.blueprintLayer} pointerEvents="none">
+        <Image
+          source={BLUEPRINT_LEFT}
+          resizeMode="contain"
+          style={[
+            styles.blueprintSheet,
+            isWideLayout ? styles.blueprintLeftWide : styles.blueprintLeftCompact,
+            {
+              width: blueprintWidth,
+              height: blueprintHeight,
+              opacity: blueprintOpacity,
+            },
+          ]}
+        />
+        <Image
+          source={BLUEPRINT_RIGHT}
+          resizeMode="contain"
+          style={[
+            styles.blueprintSheet,
+            isWideLayout ? styles.blueprintRightWide : styles.blueprintRightCompact,
+            {
+              width: blueprintWidth,
+              height: blueprintHeight,
+              opacity: blueprintOpacity,
+            },
+          ]}
+        />
+      </View>
 
       <KeyboardAvoidingView
         style={styles.kav}
@@ -673,12 +699,12 @@ export function VoxelSplash({
         >
           <Animated.View style={[styles.centerStack, { transform: [{ scale: scaleAnim }] }]}>
             <VoxelSpinner
-              size={isLoginMode ? (keyboardVisible ? 92 : 126) : 172}
-              light
+              size={isLoginMode ? (keyboardVisible ? 88 : 116) : 164}
+              light={false}
             />
 
             <View style={[styles.wordmarkWrap, isLoginMode && styles.wordmarkWrapLogin]}>
-              <BoletariaWordmark size={isLoginMode ? 32 : 38} light showMark={false} />
+              <BoletariaWordmark size={isLoginMode ? 33 : 38} light={false} showMark={false} />
             </View>
 
             {showLoadingStatus ? (
@@ -689,188 +715,193 @@ export function VoxelSplash({
           </Animated.View>
 
           {isLoginMode ? (
-            <View style={styles.authCard}>
-              {googlePromptOpen ? (
-                <View style={styles.googleStepWrap}>
-                  <View style={styles.googleStepHead}>
-                    <GoogleGLogo size={18} />
-                    <Text style={styles.googleStepTitle}>Acceder con Google</Text>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setGooglePromptOpen(false);
-                        setErrorMsg(null);
-                      }}
-                      hitSlop={8}
-                    >
-                      <Ionicons name="close" size={18} color="rgba(244, 241, 232, 0.78)" />
-                    </TouchableOpacity>
-                  </View>
+            <View style={styles.authFrame}>
+              {/* Architectural drafting corner registration hairlines matching web/login.html */}
+              <View style={styles.authCropVertical} pointerEvents="none" />
+              <View style={styles.authCropHorizontal} pointerEvents="none" />
+              <View style={styles.authCard}>
+                {googlePromptOpen ? (
+                  <View style={styles.googleStepWrap}>
+                    <View style={styles.googleStepHead}>
+                      <GoogleGLogo size={18} />
+                      <Text style={styles.googleStepTitle}>Acceder con Google</Text>
+                      <TouchableOpacity
+                        onPress={() => {
+                          setGooglePromptOpen(false);
+                          setErrorMsg(null);
+                        }}
+                        hitSlop={8}
+                      >
+                        <Ionicons name="close" size={18} color={INK_MUTED} />
+                      </TouchableOpacity>
+                    </View>
 
-                  <View style={styles.inputWrap}>
-                    <Ionicons name="logo-google" size={16} color="rgba(244, 241, 232, 0.65)" />
-                    <TextInput
-                      style={styles.authInput}
-                      value={googleEmail}
-                      onChangeText={(t) => {
-                        setGoogleEmail(t);
-                        if (errorMsg) setErrorMsg(null);
-                      }}
-                      placeholder="tu.correo@gmail.com"
-                      placeholderTextColor="rgba(244, 241, 232, 0.45)"
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      autoComplete="email"
-                      returnKeyType="done"
-                      onSubmitEditing={handlePressGoogle}
-                      editable={submitting === null}
-                    />
-                  </View>
-
-                  <TouchableOpacity
-                    style={[styles.googleBtn, submitting !== null && { opacity: 0.65 }]}
-                    onPress={handlePressGoogle}
-                    disabled={submitting !== null}
-                    activeOpacity={0.85}
-                  >
-                    {submitting === "google" ? (
-                      <ActivityIndicator size="small" color="#1A241E" />
-                    ) : (
-                      <>
-                        <GoogleGLogo size={18} />
-                        <Text style={styles.googleBtnText}>Continuar con esta cuenta</Text>
-                      </>
-                    )}
-                  </TouchableOpacity>
-                </View>
-              ) : (
-                <>
-                  <TouchableOpacity
-                    style={[styles.googleBtn, submitting !== null && { opacity: 0.65 }]}
-                    onPress={handlePressGoogle}
-                    disabled={submitting !== null}
-                    activeOpacity={0.85}
-                  >
-                    <GoogleGLogo size={18} />
-                    <Text style={styles.googleBtnText}>Continuar con Google</Text>
-                  </TouchableOpacity>
-
-                  <View style={styles.dividerRow}>
-                    <View style={styles.dividerLine} />
-                    <Text style={styles.dividerText}>o con correo electrónico</Text>
-                    <View style={styles.dividerLine} />
-                  </View>
-
-                  {isRegister ? (
                     <View style={styles.inputWrap}>
-                      <Ionicons name="person-outline" size={17} color="rgba(244, 241, 232, 0.65)" />
+                      <Ionicons name="logo-google" size={16} color={INK_MUTED} />
                       <TextInput
                         style={styles.authInput}
-                        value={name}
+                        value={googleEmail}
                         onChangeText={(t) => {
-                          setName(t);
+                          setGoogleEmail(t);
                           if (errorMsg) setErrorMsg(null);
                         }}
-                        placeholder="Nombre"
-                        placeholderTextColor="rgba(244, 241, 232, 0.48)"
-                        autoCapitalize="words"
+                        placeholder="tu.correo@gmail.com"
+                        placeholderTextColor="#9A958A"
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete="email"
+                        returnKeyType="done"
+                        onSubmitEditing={handlePressGoogle}
+                        editable={submitting === null}
+                      />
+                    </View>
+
+                    <TouchableOpacity
+                      style={[styles.googleBtn, submitting !== null && { opacity: 0.6 }]}
+                      onPress={handlePressGoogle}
+                      disabled={submitting !== null}
+                      activeOpacity={0.85}
+                    >
+                      {submitting === "google" ? (
+                        <ActivityIndicator size="small" color={INK} />
+                      ) : (
+                        <>
+                          <GoogleGLogo size={18} />
+                          <Text style={styles.googleBtnText}>Continuar con esta cuenta</Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+                  </View>
+                ) : (
+                  <>
+                    <TouchableOpacity
+                      style={[styles.googleBtn, submitting !== null && { opacity: 0.6 }]}
+                      onPress={handlePressGoogle}
+                      disabled={submitting !== null}
+                      activeOpacity={0.85}
+                    >
+                      <GoogleGLogo size={18} />
+                      <Text style={styles.googleBtnText}>Continuar con Google</Text>
+                    </TouchableOpacity>
+
+                    <View style={styles.dividerRow}>
+                      <View style={styles.dividerLine} />
+                      <Text style={styles.dividerText}>o con correo electrónico</Text>
+                      <View style={styles.dividerLine} />
+                    </View>
+
+                    {isRegister ? (
+                      <View style={styles.inputWrap}>
+                        <Ionicons name="person-outline" size={17} color={INK_MUTED} />
+                        <TextInput
+                          style={styles.authInput}
+                          value={name}
+                          onChangeText={(t) => {
+                            setName(t);
+                            if (errorMsg) setErrorMsg(null);
+                          }}
+                          placeholder="Nombre"
+                          placeholderTextColor="#9A958A"
+                          autoCapitalize="words"
+                          returnKeyType="next"
+                          editable={submitting === null}
+                        />
+                      </View>
+                    ) : null}
+
+                    <View style={styles.inputWrap}>
+                      <Ionicons name="mail-outline" size={17} color={INK_MUTED} />
+                      <TextInput
+                        style={styles.authInput}
+                        value={email}
+                        onChangeText={(t) => {
+                          setEmail(t);
+                          if (errorMsg) setErrorMsg(null);
+                        }}
+                        placeholder="Correo electrónico"
+                        placeholderTextColor="#9A958A"
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        autoComplete="email"
                         returnKeyType="next"
                         editable={submitting === null}
                       />
                     </View>
-                  ) : null}
 
-                  <View style={styles.inputWrap}>
-                    <Ionicons name="mail-outline" size={17} color="rgba(244, 241, 232, 0.65)" />
-                    <TextInput
-                      style={styles.authInput}
-                      value={email}
-                      onChangeText={(t) => {
-                        setEmail(t);
-                        if (errorMsg) setErrorMsg(null);
-                      }}
-                      placeholder="Correo electrónico"
-                      placeholderTextColor="rgba(244, 241, 232, 0.48)"
-                      keyboardType="email-address"
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      autoComplete="email"
-                      returnKeyType="next"
-                      editable={submitting === null}
-                    />
-                  </View>
-
-                  <View style={styles.inputWrap}>
-                    <Ionicons name="lock-closed-outline" size={17} color="rgba(244, 241, 232, 0.65)" />
-                    <TextInput
-                      style={styles.authInput}
-                      value={password}
-                      onChangeText={(t) => {
-                        setPassword(t);
-                        if (errorMsg) setErrorMsg(null);
-                      }}
-                      placeholder="Contraseña"
-                      placeholderTextColor="rgba(244, 241, 232, 0.48)"
-                      secureTextEntry={!showPassword}
-                      autoCapitalize="none"
-                      autoCorrect={false}
-                      returnKeyType="done"
-                      onSubmitEditing={handleSubmitEmail}
-                      editable={submitting === null}
-                    />
-                    <TouchableOpacity
-                      onPress={() => setShowPassword((v) => !v)}
-                      hitSlop={8}
-                    >
-                      <Ionicons
-                        name={showPassword ? "eye-off-outline" : "eye-outline"}
-                        size={18}
-                        color="rgba(244, 241, 232, 0.65)"
+                    <View style={styles.inputWrap}>
+                      <Ionicons name="lock-closed-outline" size={17} color={INK_MUTED} />
+                      <TextInput
+                        style={styles.authInput}
+                        value={password}
+                        onChangeText={(t) => {
+                          setPassword(t);
+                          if (errorMsg) setErrorMsg(null);
+                        }}
+                        placeholder="Contraseña"
+                        placeholderTextColor="#9A958A"
+                        secureTextEntry={!showPassword}
+                        autoCapitalize="none"
+                        autoCorrect={false}
+                        returnKeyType="done"
+                        onSubmitEditing={handleSubmitEmail}
+                        editable={submitting === null}
                       />
+                      <TouchableOpacity
+                        onPress={() => setShowPassword((v) => !v)}
+                        hitSlop={8}
+                      >
+                        <Ionicons
+                          name={showPassword ? "eye-off-outline" : "eye-outline"}
+                          size={18}
+                          color={INK_MUTED}
+                        />
+                      </TouchableOpacity>
+                    </View>
+
+                    <TouchableOpacity
+                      style={[styles.primaryAuthBtn, submitting !== null && { opacity: 0.6 }]}
+                      onPress={handleSubmitEmail}
+                      disabled={submitting !== null}
+                      activeOpacity={0.86}
+                    >
+                      {submitting === "email" ? (
+                        <ActivityIndicator size="small" color={PAPER_BEIGE} />
+                      ) : (
+                        <Text style={styles.primaryAuthBtnText}>
+                          {isRegister ? "Crear cuenta" : "Iniciar sesión"}
+                        </Text>
+                      )}
                     </TouchableOpacity>
+
+                    <TouchableOpacity
+                      style={styles.switchModeBtn}
+                      onPress={() => {
+                        Haptics.selectionAsync().catch(() => {});
+                        setIsRegister((v) => !v);
+                        setErrorMsg(null);
+                      }}
+                      disabled={submitting !== null}
+                      activeOpacity={0.75}
+                    >
+                      <Text style={styles.switchModeText}>
+                        {isRegister ? "¿Ya tienes cuenta? " : "¿Primera vez en Boletaria? "}
+                        <Text style={styles.switchModeLink}>
+                          {isRegister ? "Inicia sesión" : "Crear cuenta"}
+                        </Text>
+                      </Text>
+                    </TouchableOpacity>
+                  </>
+                )}
+
+                {errorMsg ? (
+                  <View style={styles.errorRow}>
+                    <Ionicons name="alert-circle-outline" size={14} color="#B91C1C" />
+                    <Text style={styles.errorText}>{errorMsg}</Text>
                   </View>
-
-                  <TouchableOpacity
-                    style={[styles.primaryAuthBtn, submitting !== null && { opacity: 0.65 }]}
-                    onPress={handleSubmitEmail}
-                    disabled={submitting !== null}
-                    activeOpacity={0.86}
-                  >
-                    {submitting === "email" ? (
-                      <ActivityIndicator size="small" color={THEME.mossDark} />
-                    ) : (
-                      <Text style={styles.primaryAuthBtnText}>
-                        {isRegister ? "Crear cuenta" : "Iniciar sesión"}
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-
-                  <TouchableOpacity
-                    style={styles.switchModeBtn}
-                    onPress={() => {
-                      Haptics.selectionAsync().catch(() => {});
-                      setIsRegister((v) => !v);
-                      setErrorMsg(null);
-                    }}
-                    disabled={submitting !== null}
-                    activeOpacity={0.75}
-                  >
-                    <Text style={styles.switchModeText}>
-                      {isRegister ? "¿Ya tienes cuenta? " : "¿Primera vez en Boletaria? "}
-                      <Text style={styles.switchModeLink}>
-                        {isRegister ? "Inicia sesión" : "Crear cuenta"}
-                      </Text>
-                    </Text>
-                  </TouchableOpacity>
-                </>
-              )}
-
-              {errorMsg ? (
-                <View style={styles.errorRow}>
-                  <Ionicons name="alert-circle-outline" size={14} color="#FCA5A5" />
-                  <Text style={styles.errorText}>{errorMsg}</Text>
-                </View>
-              ) : null}
+                ) : null}
+              </View>
             </View>
           ) : null}
         </ScrollView>
@@ -896,9 +927,34 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     left: 0,
-    backgroundColor: THEME.moss,
+    backgroundColor: PAPER_BEIGE,
     zIndex: 9999,
     elevation: 9999,
+  },
+  blueprintLayer: {
+    ...StyleSheet.absoluteFillObject,
+    overflow: "hidden",
+  },
+  blueprintSheet: {
+    position: "absolute",
+  },
+  blueprintLeftWide: {
+    left: 0,
+    top: "50%",
+    transform: [{ translateY: -260 }],
+  },
+  blueprintRightWide: {
+    right: 0,
+    top: "50%",
+    transform: [{ translateY: -260 }],
+  },
+  blueprintLeftCompact: {
+    left: -24,
+    top: 18,
+  },
+  blueprintRightCompact: {
+    right: -24,
+    bottom: 24,
   },
   kav: {
     flex: 1,
@@ -914,7 +970,7 @@ const styles = StyleSheet.create({
   },
   scrollInnerLogin: {
     justifyContent: "center",
-    paddingTop: 52,
+    paddingTop: 48,
     paddingBottom: 82,
     gap: 22,
   },
@@ -924,27 +980,51 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   wordmarkWrap: {
-    marginTop: 18,
+    marginTop: 14,
   },
   wordmarkWrapLogin: {
-    marginTop: 10,
+    marginTop: 8,
   },
   statusText: {
     marginTop: 14,
     fontSize: 12.5,
     fontWeight: "500",
     letterSpacing: 0.4,
-    color: "rgba(244, 241, 232, 0.78)",
+    color: INK_SOFT,
     textAlign: "center",
+  },
+  authFrame: {
+    position: "relative",
+    width: "100%",
+    maxWidth: 368,
+  },
+  authCropVertical: {
+    position: "absolute",
+    top: -10,
+    bottom: -10,
+    left: 0,
+    right: 0,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderColor: "rgba(25, 25, 24, 0.24)",
+  },
+  authCropHorizontal: {
+    position: "absolute",
+    left: -10,
+    right: -10,
+    top: 0,
+    bottom: 0,
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: "rgba(25, 25, 24, 0.24)",
   },
   authCard: {
     width: "100%",
-    maxWidth: 360,
-    backgroundColor: "rgba(18, 30, 23, 0.34)",
+    backgroundColor: PAPER_BEIGE,
     borderWidth: 1,
-    borderColor: "rgba(244, 241, 232, 0.16)",
-    borderRadius: 20,
-    padding: 18,
+    borderColor: INK,
+    borderRadius: 0,
+    padding: 22,
     gap: 11,
   },
   googleBtn: {
@@ -952,15 +1032,17 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    backgroundColor: "#FAF9F5",
-    borderRadius: 12,
-    paddingVertical: 12.5,
+    backgroundColor: PAPER_BEIGE,
+    borderWidth: 1,
+    borderColor: INPUT_BORDER,
+    borderRadius: 0,
+    paddingVertical: 12,
     paddingHorizontal: 14,
   },
   googleBtnText: {
-    color: "#1A241E",
-    fontSize: 14,
-    fontWeight: "700",
+    color: INK,
+    fontSize: 13.5,
+    fontWeight: "600",
   },
   googleStepWrap: {
     gap: 11,
@@ -972,7 +1054,7 @@ const styles = StyleSheet.create({
   },
   googleStepTitle: {
     flex: 1,
-    color: "#F4F1E8",
+    color: INK,
     fontSize: 14,
     fontWeight: "700",
   },
@@ -985,10 +1067,10 @@ const styles = StyleSheet.create({
   dividerLine: {
     flex: 1,
     height: 1,
-    backgroundColor: "rgba(244, 241, 232, 0.18)",
+    backgroundColor: RULE_SOFT,
   },
   dividerText: {
-    color: "rgba(244, 241, 232, 0.68)",
+    color: INK_MUTED,
     fontSize: 11.5,
     fontWeight: "500",
   },
@@ -996,59 +1078,61 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 9,
-    backgroundColor: "rgba(16, 25, 20, 0.48)",
+    backgroundColor: PAPER_BEIGE,
     borderWidth: 1,
-    borderColor: "rgba(244, 241, 232, 0.18)",
-    borderRadius: 12,
+    borderColor: INPUT_BORDER,
+    borderRadius: 0,
     paddingHorizontal: 12,
-    height: 45,
+    height: 44,
   },
   authInput: {
     flex: 1,
-    color: "#F4F1E8",
+    color: INK,
     fontSize: 14,
     paddingVertical: 0,
   },
   primaryAuthBtn: {
-    backgroundColor: "#E8E2D2",
-    borderRadius: 12,
+    backgroundColor: INK,
+    borderWidth: 1,
+    borderColor: INK,
+    borderRadius: 0,
     paddingVertical: 13,
     alignItems: "center",
     justifyContent: "center",
     marginTop: 2,
   },
   primaryAuthBtnText: {
-    color: THEME.mossDark,
-    fontSize: 14.5,
-    fontWeight: "800",
-    letterSpacing: 0.2,
+    color: PAPER_BEIGE,
+    fontSize: 14,
+    fontWeight: "600",
+    letterSpacing: 0.3,
   },
   switchModeBtn: {
     paddingVertical: 4,
     alignItems: "center",
   },
   switchModeText: {
-    color: "rgba(244, 241, 232, 0.72)",
+    color: INK_SOFT,
     fontSize: 12.5,
   },
   switchModeLink: {
-    color: "#F4F1E8",
+    color: INK,
     fontWeight: "700",
   },
   errorRow: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    backgroundColor: "rgba(220, 38, 38, 0.22)",
+    backgroundColor: PAPER_BEIGE,
     borderWidth: 1,
-    borderColor: "rgba(248, 113, 113, 0.35)",
-    borderRadius: 10,
+    borderColor: "#B91C1C",
+    borderRadius: 0,
     paddingHorizontal: 10,
     paddingVertical: 8,
   },
   errorText: {
     flex: 1,
-    color: "#FECACA",
+    color: "#991B1B",
     fontSize: 12,
     lineHeight: 16,
   },
@@ -1060,9 +1144,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   bottomVersionText: {
-    fontSize: 12,
-    fontWeight: "600",
-    letterSpacing: 1.1,
-    color: "rgba(244, 241, 232, 0.68)",
+    fontSize: 11.5,
+    fontWeight: "500",
+    letterSpacing: 1.4,
+    textTransform: "uppercase",
+    color: INK_MUTED,
   },
 });

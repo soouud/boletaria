@@ -253,11 +253,12 @@
 }
 
 .forest-caption-card h3 {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 19px;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.02em;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.16;
+  letter-spacing: -0.016em;
   margin: 0 0 8px 0;
   color: var(--text);
 }
@@ -302,8 +303,8 @@
   right: 64px;
   bottom: 18px;
   z-index: 5;
-  width: min(460px, calc(100% - 500px));
-  min-width: 370px;
+  width: min(472px, calc(100% - 468px));
+  min-width: 380px;
   display: flex;
   align-items: flex-end;
   pointer-events: none;
@@ -326,15 +327,16 @@
 }
 
 .forest-spot-card {
-  background: rgba(255, 255, 255, 0.93);
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(14px);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 12px 12px 11px;
+  padding: 11px 12px 10px;
   box-shadow: 0 10px 26px rgba(25, 25, 24, 0.08);
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
+  min-width: 0;
 }
 
 .forest-spot-card--win {
@@ -363,10 +365,11 @@
 }
 
 .forest-spot-name {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 15px;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-size: 17px;
   font-weight: 600;
-  line-height: 1.18;
+  line-height: 1.15;
   color: var(--text);
   margin: 0;
 }
@@ -405,7 +408,7 @@
 .forest-radar-svg {
   width: 100%;
   height: auto;
-  max-height: 158px;
+  max-height: 142px;
   display: block;
   overflow: visible;
 }
@@ -462,8 +465,9 @@
 }
 
 .forest-boletus-badge-title {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 16px;
+  font-family: "Newsreader", Georgia, "Times New Roman", serif;
+  font-optical-sizing: auto;
+  font-size: 18px;
   font-style: italic;
   font-weight: 600;
   color: var(--text);

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#FAF9F5" />
+  <meta name="theme-color" content="#F3F0E8" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Boletaria" />
@@ -16,7 +16,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
   <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-  <script src="/static/header_auth.js?v=3"></script>
+  <script src="/static/header_auth.js?v=5"></script>
   <style>
     [data-restricted="investors"],
     [data-restricted="technology"] {
@@ -29,27 +29,27 @@
       display: revert !important;
     }
     :root {
-      /* Proposal 1: Cartografía Editorial Oscura / Alpine Slate Pro */
+      /* Architectural Cartography Studio — Dark Translucent Default */
       --bg: #111412;
-      --panel: rgba(18, 21, 19, 0.96);
-      --panel-solid: #141816;
-      --surface-2: rgba(29, 34, 31, 0.88);
-      --surface-3: rgba(39, 46, 42, 0.94);
-      --surface-inset: rgba(12, 15, 13, 0.80);
-      --border: rgba(235, 230, 218, 0.13);
-      --border-strong: rgba(235, 230, 218, 0.24);
-      --hairline-top: inset 0 1px 0 rgba(250, 249, 245, 0.06);
+      --panel: rgba(15, 19, 17, 0.88);
+      --panel-solid: #111513;
+      --surface-2: rgba(24, 30, 27, 0.82);
+      --surface-3: rgba(34, 42, 38, 0.90);
+      --surface-inset: rgba(10, 13, 11, 0.72);
+      --border: rgba(244, 241, 232, 0.16);
+      --border-strong: rgba(244, 241, 232, 0.34);
+      --hairline-top: none;
       --text: #F4F1E8;
       --text-soft: #CBC7BC;
-      --muted: #969288;
+      --muted: #989388;
       --accent: #2EA374;
       --accent-bright: #6EE7B7;
       --accent-soft: rgba(46, 163, 116, 0.16);
-      --accent-border: rgba(46, 163, 116, 0.42);
+      --accent-border: rgba(110, 231, 183, 0.44);
       --terra: #C96442;
       --terra-bright: #EEA488;
       --terra-soft: rgba(201, 100, 66, 0.16);
-      --terra-border: rgba(201, 100, 66, 0.46);
+      --terra-border: rgba(238, 164, 136, 0.46);
       --hydro: #58A6D8;
       --hydro-bright: #A8D5F2;
       --warn: #E5A93B;
@@ -60,12 +60,38 @@
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --nav-h: 66px;
-      --ed-bg: #FAF9F5;
-      --ed-border: #E5E1D6;
+      --ed-bg: #F3F0E8;
+      --ed-border: #C8C1B2;
       --ed-ink: #191918;
       --ed-soft: #4A4843;
       --ed-accent: #C96442;
       --ed-moss: #3B5B46;
+    }
+    body.studio-theme-light {
+      --panel: #F3F0E8;
+      --panel-solid: #F3F0E8;
+      --surface-2: #F3F0E8;
+      --surface-3: #EAE5D8;
+      --surface-inset: #EBE6D9;
+      --border: #C8C1B2;
+      --border-strong: #191918;
+      --text: #191918;
+      --text-soft: #4A4843;
+      --muted: #726D64;
+      --accent: #3B5B46;
+      --accent-bright: #2C4635;
+      --accent-soft: rgba(59, 91, 70, 0.10);
+      --accent-border: #3B5B46;
+      --terra: #C96442;
+      --terra-bright: #A84D2F;
+      --terra-soft: rgba(201, 100, 66, 0.10);
+      --terra-border: #C96442;
+      --hydro: #2B5E82;
+      --hydro-bright: #234D6B;
+      --warn: #A16207;
+      --warn-bright: #854D0E;
+      --danger: #B91C1C;
+      --danger-bright: #991B1B;
     }
     * { box-sizing: border-box; }
     html, body {
@@ -1974,11 +2000,18 @@
       justify-content: center;
       margin-top: 1px;
     }
-    .tour-step strong {
+    .tour-step > div > strong {
       display: block;
       font-size: 12.5px;
       color: var(--ed-ink);
       margin-bottom: 2px;
+    }
+    .tour-step p strong,
+    .tour-example-box strong,
+    .tour-human-note strong {
+      display: inline;
+      font-size: inherit;
+      margin-bottom: 0;
     }
     .tour-step p {
       margin: 0;
@@ -2955,24 +2988,47 @@
     }
     #mapNotice {
       position: absolute;
-      bottom: 16px;
+      bottom: 64px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(223, 83, 75, 0.94);
-      color: #fff;
+      background: rgba(15, 20, 18, 0.94);
+      border: 1px solid rgba(248, 113, 113, 0.50);
+      border-left: 3px solid #F87171;
+      color: #F4F1E8;
       padding: 8px 14px;
-      border-radius: 9px;
-      font-size: 12px;
+      border-radius: 0;
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
       z-index: 20;
       display: none;
-      max-width: 80vw;
+      max-width: min(520px, 76vw);
       text-align: center;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.36);
     }
     #mapNotice.ok {
-      background: rgba(46, 163, 116, 0.96);
-      color: #071F15;
-      font-weight: 600;
+      background: rgba(15, 20, 18, 0.94);
+      border: 1px solid rgba(244, 241, 232, 0.28);
+      border-left: 3px solid #6EE7B7;
+      color: #F4F1E8;
+      font-weight: 500;
+    }
+    body.studio-theme-light #mapNotice {
+      background: #F3F0E8;
+      border: 1px solid #B91C1C;
+      border-left: 3px solid #B91C1C;
+      color: #991B1B;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: 4px 4px 0 rgba(25, 25, 24, 0.16);
+    }
+    body.studio-theme-light #mapNotice.ok {
+      background: #F3F0E8;
+      border: 1px solid #191918;
+      border-left: 3px solid #3B5B46;
+      color: #191918;
     }
     .human-disclaimer {
       margin-top: 10px;
@@ -3017,12 +3073,12 @@
       .tour-body { grid-template-columns: 1fr; gap: 12px; }
       .tour-illus img { max-width: 170px; max-height: 165px; margin: 0 auto; }
     }
-    /* Studio Intro Brand Animation (B + dot -> Boletaria) */
+    /* Studio Intro Brand Animation — Uncharted-style drifting architectural cartography */
     #studioBrandSplash {
       position: fixed;
       inset: 0;
       z-index: 9999;
-      background: #FAF9F5;
+      background: #F3F0E8;
       color: #191918;
       display: flex;
       flex-direction: column;
@@ -3030,16 +3086,112 @@
       justify-content: center;
       gap: 12px;
       cursor: pointer;
+      overflow: hidden;
       opacity: 1;
       visibility: visible;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
     }
     #studioBrandSplash.done {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
     }
+    .splash-map-layer {
+      position: absolute;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      background-image: url("/static/images/studio_loading_map.jpg");
+      background-size: cover;
+      background-position: 36% 34%;
+      mix-blend-mode: multiply;
+      opacity: 0.48;
+      pointer-events: none;
+      will-change: transform;
+      animation: splashMapDrift 11s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+    }
+    @keyframes splashMapDrift {
+      0%   { transform: translate3d(-4.5%, -3.2%, 0) scale(1.05); }
+      100% { transform: translate3d(4.0%, 3.0%, 0) scale(1.16); }
+    }
+    .splash-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      background:
+        radial-gradient(ellipse 42% 34% at 50% 49%, rgba(243, 240, 232, 0.90) 0%, rgba(243, 240, 232, 0.45) 62%, rgba(243, 240, 232, 0.12) 100%),
+        linear-gradient(180deg, rgba(243, 240, 232, 0.32) 0%, transparent 18%, transparent 78%, rgba(243, 240, 232, 0.72) 100%);
+    }
+    .splash-frame-corners {
+      position: absolute;
+      inset: 22px;
+      pointer-events: none;
+      z-index: 2;
+      border: 1px solid rgba(25, 25, 24, 0.14);
+    }
+    .splash-frame-corners::before,
+    .splash-frame-corners::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: rgba(25, 25, 24, 0.48);
+      border-style: solid;
+    }
+    .splash-frame-corners::before {
+      top: -1px;
+      left: -1px;
+      border-width: 1.5px 0 0 1.5px;
+    }
+    .splash-frame-corners::after {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 1.5px 1.5px 0;
+    }
+    .splash-hud-bar {
+      position: absolute;
+      left: 38px;
+      right: 38px;
+      bottom: 34px;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      pointer-events: none;
+    }
+    .splash-progress-track {
+      width: min(260px, 56vw);
+      height: 1.5px;
+      background: rgba(25, 25, 24, 0.16);
+      overflow: hidden;
+    }
+    .splash-progress-fill {
+      width: 100%;
+      height: 100%;
+      background: #191918;
+      transform-origin: left center;
+      transform: scaleX(0.06);
+      animation: splashProgressFill 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes splashProgressFill {
+      0%   { transform: scaleX(0.06); }
+      65%  { transform: scaleX(0.78); }
+      100% { transform: scaleX(1); }
+    }
+    .splash-hud-meta {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      font-size: 9.5px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(25, 25, 24, 0.62);
+      text-align: center;
+    }
     .splash-wordmark {
+      position: relative;
+      z-index: 3;
       font-family: "Newsreader", Georgia, "Times New Roman", serif;
       font-size: clamp(46px, 7vw, 72px);
       font-weight: 500;
@@ -3047,7 +3199,6 @@
       line-height: 1;
       display: inline-flex;
       align-items: baseline;
-      position: relative;
       white-space: nowrap;
       will-change: transform;
     }
@@ -3143,10 +3294,12 @@
       line-height: 1.38;
     }
     .splash-sub {
+      position: relative;
+      z-index: 3;
       font-family: "Inter", sans-serif;
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 600;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: #4A4843;
       opacity: 0;
@@ -3158,10 +3311,165 @@
       transform: translateY(0);
     }
     @media (prefers-reduced-motion: reduce) {
+      .splash-map-layer { animation: none !important; transform: scale(1.06) !important; }
+      .splash-progress-fill { animation: none !important; transform: scaleX(1) !important; }
+      .prov-loader-map { animation: none !important; transform: scale(1.06) !important; }
+      .prov-loader-fill { animation: none !important; transform: scaleX(1) !important; }
       .splash-tail { clip-path: none !important; }
       .splash-dot-target { opacity: 1 !important; }
       .splash-dot-target.wiggle { animation: none !important; }
       .splash-sub { opacity: 1 !important; transform: none !important; }
+    }
+
+    /* Province Switch Expedition Map Transition Overlay */
+    .prov-loader {
+      position: absolute;
+      inset: 0;
+      z-index: 38;
+      background: #F3F0E8;
+      color: #191918;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease;
+    }
+    .prov-loader.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+    .prov-loader-map {
+      position: absolute;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      background-image: url("/static/images/studio_loading_map.jpg");
+      background-size: cover;
+      background-position: var(--bg-pos, 45% 42%);
+      mix-blend-mode: multiply;
+      opacity: 0.50;
+      pointer-events: none;
+      will-change: transform;
+    }
+    .prov-loader.active .prov-loader-map {
+      animation: provMapDrift 3.6s cubic-bezier(0.22, 0.12, 0.25, 1) forwards;
+    }
+    @keyframes provMapDrift {
+      0%   { transform: translate3d(var(--pan-x0, -3.5%), var(--pan-y0, -2.5%), 0) scale(1.06); }
+      100% { transform: translate3d(var(--pan-x1, 3.5%), var(--pan-y1, 2.5%), 0) scale(1.15); }
+    }
+    .prov-loader-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 40% 34% at 50% 50%, rgba(243, 240, 232, 0.92) 0%, rgba(243, 240, 232, 0.50) 64%, rgba(243, 240, 232, 0.14) 100%),
+        linear-gradient(180deg, rgba(243, 240, 232, 0.28) 0%, transparent 18%, transparent 80%, rgba(243, 240, 232, 0.56) 100%);
+    }
+    .prov-loader-frame {
+      position: absolute;
+      inset: 20px;
+      z-index: 2;
+      pointer-events: none;
+      border: 1px solid rgba(25, 25, 24, 0.16);
+    }
+    .prov-loader-frame::before,
+    .prov-loader-frame::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-color: rgba(25, 25, 24, 0.52);
+      border-style: solid;
+    }
+    .prov-loader-frame::before {
+      top: -1px;
+      left: -1px;
+      border-width: 1.5px 0 0 1.5px;
+    }
+    .prov-loader-frame::after {
+      bottom: -1px;
+      right: -1px;
+      border-width: 0 1.5px 1.5px 0;
+    }
+    .prov-loader-center {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 20px 28px;
+      max-width: min(460px, 86vw);
+      transform: translateY(6px);
+      opacity: 0;
+      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease;
+    }
+    .prov-loader.active .prov-loader-center {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .prov-loader-eyebrow {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #6B665D;
+      margin-bottom: 8px;
+    }
+    .prov-loader-title {
+      font-family: "Newsreader", Georgia, "Times New Roman", serif;
+      font-size: clamp(34px, 5vw, 52px);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.04;
+      color: #191918;
+    }
+    .prov-loader-sub {
+      margin-top: 8px;
+      font-family: "Inter", sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: #4A4843;
+      letter-spacing: 0.02em;
+    }
+    .prov-loader-track {
+      margin-top: 18px;
+      width: min(220px, 54vw);
+      height: 1.5px;
+      background: rgba(25, 25, 24, 0.18);
+      overflow: hidden;
+    }
+    .prov-loader-fill {
+      width: 100%;
+      height: 100%;
+      background: #191918;
+      transform-origin: left center;
+      transform: scaleX(0.08);
+    }
+    .prov-loader.active .prov-loader-fill {
+      animation: provLoaderFill 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes provLoaderFill {
+      0%   { transform: scaleX(0.08); }
+      65%  { transform: scaleX(0.84); }
+      100% { transform: scaleX(1); }
+    }
+    .prov-loader-coords {
+      margin-top: 10px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(25, 25, 24, 0.58);
     }
     .permit-card.permit-verified {
       background: rgba(16, 185, 129, 0.12);
@@ -3291,35 +3599,135 @@
       font-size: 11px;
       color: var(--text-soft);
     }
-    /* ===== Recolector+ Pilot Button, Calendar CTA & Drawer — Alpine Slate Pro ===== */
+    /* ===== Recolector+ Button, Calendar CTA & Drawer — Refined Terracotta Editorial ===== */
     .recolector-trigger-btn {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 7px 13px;
+      padding: 7px 14px;
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(46, 163, 116, 0.12), rgba(59, 91, 70, 0.15));
-      border: 1px solid rgba(59, 91, 70, 0.42);
+      background: #FAF8F2;
+      border: 1px solid rgba(25, 25, 24, 0.28);
       color: var(--ed-ink);
       font-size: 12.5px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
     }
     .recolector-trigger-btn:hover {
-      border-color: var(--ed-moss);
-      background: rgba(59, 91, 70, 0.20);
-      box-shadow: 0 4px 14px rgba(59, 91, 70, 0.20);
+      border-color: #C96442;
+      background: rgba(201, 100, 66, 0.10);
+      box-shadow: 0 3px 12px rgba(201, 100, 66, 0.14);
       transform: translateY(-1px);
     }
     .rec-pulse-dot {
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 0 3px rgba(46, 163, 116, 0.22);
+      background: #C96442;
+      box-shadow: 0 0 0 3px rgba(201, 100, 66, 0.22);
       flex-shrink: 0;
+    }
+
+    /* Studio top-bar profile dropdown menu (matches editorial header_auth.js dropdown) */
+    .studio-profile-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .studio-profile-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 244px;
+      background: #F3F0E8;
+      border: 1px solid #191918;
+      border-radius: 0;
+      box-shadow: 4px 4px 0 rgba(25, 25, 24, 0.18);
+      z-index: 1200;
+      padding: 6px 0;
+      color: #191918;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .studio-profile-menu[hidden] {
+      display: none !important;
+    }
+    .spm-head {
+      padding: 9px 14px 10px;
+      border-bottom: 1px solid #C8C1B2;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .spm-name {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 17px;
+      font-weight: 500;
+      color: #191918;
+      line-height: 1.15;
+    }
+    .spm-meta {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #6B665D;
+    }
+    .spm-list {
+      display: flex;
+      flex-direction: column;
+      padding: 4px 0;
+    }
+    .spm-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      text-decoration: none;
+      color: #191918;
+      font-size: 13px;
+      font-weight: 500;
+      background: transparent;
+      border: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .spm-item:hover {
+      background: #EAE5D8;
+      color: #191918;
+    }
+    .spm-arrow {
+      font-size: 11px;
+      color: #6B665D;
+    }
+    .spm-sep {
+      height: 1px;
+      background: #C8C1B2;
+      margin: 4px 0;
+    }
+    .spm-logout {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      color: #991B1B;
+      font-size: 13px;
+      font-weight: 600;
+      background: transparent;
+      border: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease;
+    }
+    .spm-logout:hover {
+      background: rgba(185, 28, 28, 0.09);
+      color: #7F1D1D;
     }
     .rec-trigger-tag {
       font-size: 9.5px;
@@ -4078,22 +4486,1008 @@
       }
       .rec-chip, .rec-photo-btn, .rec-send-btn { min-height: 40px; }
     }
+
+    /* =========================================================================
+       Architectural Cartography Studio Skin — Sharp Geometry (Dark Default + Light Mode)
+       Matches login.html & compromiso.html drafting linework
+       ========================================================================= */
+    header.site-header {
+      background: rgba(243, 240, 232, 0.96);
+      border-bottom: 1px solid #C8C1B2;
+    }
+    .map-shell {
+      --panel-space: 332px;
+      --inspector-space: 354px;
+    }
+    .panel,
+    .inspector {
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.28);
+      padding: 14px 16px 16px;
+      scrollbar-color: rgba(244, 241, 232, 0.24) transparent;
+    }
+    .panel {
+      width: 318px;
+    }
+    .inspector {
+      width: 340px;
+    }
+    .panel::-webkit-scrollbar-thumb,
+    .inspector::-webkit-scrollbar-thumb {
+      background: rgba(244, 241, 232, 0.24);
+      border-radius: 0;
+    }
+    .panel::-webkit-scrollbar-thumb:hover,
+    .inspector::-webkit-scrollbar-thumb:hover {
+      background: rgba(244, 241, 232, 0.42);
+    }
+
+    /* Two-tier architectural panel header (prevents "Inspector Microclimático" truncation) */
+    .studio-panel-head {
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-strong);
+    }
+    .studio-panel-util {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 7px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    .studio-panel-eyebrow {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .studio-panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .studio-panel-head h1 {
+      font-family: var(--font-serif);
+      font-optical-sizing: auto;
+      font-size: 22px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      color: var(--text);
+      margin: 0;
+      display: block;
+      white-space: normal;
+      overflow: visible;
+    }
+
+    /* Sharp un-smoothed buttons, toggles, tabs, selects, inputs */
+    .panel-toggle-btn,
+    .help-link {
+      border-radius: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      padding: 3px 8px;
+      font-size: 10.5px;
+    }
+    .panel-toggle-btn:hover,
+    .help-link:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-3);
+      color: var(--text);
+    }
+    .panel-tabs {
+      border-radius: 0;
+      padding: 0;
+      gap: 0;
+      background: var(--surface-inset);
+      border: 1px solid var(--border-strong);
+      margin-bottom: 12px;
+    }
+    .panel-tab {
+      border-radius: 0;
+      border: none;
+      border-right: 1px solid var(--border);
+      padding: 8px 10px;
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+    .panel-tab:last-child {
+      border-right: none;
+    }
+    .panel-tab:hover {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+    .panel-tab.active[data-tab="explore"],
+    .panel-tab.active[data-tab="report"] {
+      background: #F4F1E8;
+      color: #141816;
+      border-color: #F4F1E8;
+    }
+
+    select,
+    input[type="date"],
+    .zone-creator-input,
+    .pin-weight-row input {
+      border-radius: 0;
+      background-color: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    select:hover,
+    input[type="date"]:hover {
+      border-color: var(--border-strong);
+      background-color: var(--surface-3);
+    }
+    select:focus,
+    input[type="date"]:focus {
+      border-color: var(--border-strong);
+    }
+    input[type="range"] {
+      border-radius: 0;
+      height: 3px;
+      background: var(--border);
+      border: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 0;
+      background: #F4F1E8;
+      border: 1px solid #141816;
+      box-shadow: none;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 0;
+      background: #F4F1E8;
+      border: 1px solid #141816;
+      box-shadow: none;
+    }
+
+    /* Inner cards, boxes & disclosures — sharp architectural hairlines */
+    .fc-box,
+    details.tech-details,
+    .sector-btn,
+    .imp-btn,
+    .pin-weight-row,
+    .finding-row,
+    .audit-point-card,
+    .limit-box,
+    .out-box,
+    .simple-guide-card,
+    .pro-unlock-card,
+    .rec-drawer-free-gate,
+    .solar-hour-box,
+    .permit-card {
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .pro-unlock-kicker,
+    .pro-unlock-cta,
+    .boost-pill,
+    .legend-bar,
+    .permit-verified-badge,
+    .species-card img,
+    .audit-validation-error {
+      border-radius: 0;
+    }
+
+    /* 2x2 Architectural stat ledger inside Inspector */
+    .stat-grid {
+      gap: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+    }
+    .stat-card {
+      border-radius: 0;
+      border: none;
+      background: transparent;
+      box-shadow: none;
+      padding: 10px 11px;
+    }
+    .stat-card:nth-child(1),
+    .stat-card:nth-child(3) {
+      border-right: 1px solid var(--border);
+    }
+    .stat-card:nth-child(1),
+    .stat-card:nth-child(2) {
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Sharp action buttons inside panels */
+    .rec-calendar-btn,
+    .pin-btn-ok,
+    .pin-btn-no,
+    .audit-pdf-btn,
+    .btn-3d,
+    .cz-mini-btn,
+    .zone-creator-pick-btn {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    /* Floating map chrome — dark translucent architectural by default */
+    .preset-bar,
+    .studio-mode-bar,
+    .reopen-btn,
+    .map-gps-btn,
+    .map-shell .maplibregl-ctrl-group,
+    .map-shell .maplibregl-ctrl-scale,
+    .zone-dropdown-menu,
+    .zone-creator-card,
+    .audit-banner {
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.28);
+      color: var(--text);
+    }
+    .preset-bar {
+      padding: 4px;
+      gap: 4px;
+    }
+    .studio-bottom-dock {
+      gap: 6px;
+    }
+    .studio-mode-bar {
+      padding: 4px 5px;
+      gap: 4px;
+    }
+    .studio-mode-label {
+      font-size: 9px;
+      padding: 0 3px 0 4px;
+    }
+    .studio-mode-btn {
+      padding: 4px 9px;
+      font-size: 10.5px;
+      border-radius: 0;
+    }
+    .studio-mode-btn.studio-theme-icon-btn {
+      padding: 4px 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .studio-mode-btn.studio-theme-icon-btn svg {
+      width: 13px;
+      height: 13px;
+      display: block;
+    }
+
+    /* Collapsible bottom dock pills (Vista / Relieve): compact active chip at rest, expand on hover */
+    .studio-mode-bar.is-collapsible {
+      cursor: pointer;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .studio-mode-bar.is-collapsible .studio-mode-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      user-select: none;
+    }
+    .studio-mode-bar.is-collapsible .studio-mode-label::after {
+      content: "▸";
+      display: inline-block;
+      font-size: 8px;
+      opacity: 0.65;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .studio-mode-bar.is-collapsible:hover .studio-mode-label::after,
+    .studio-mode-bar.is-collapsible:focus-within .studio-mode-label::after,
+    .studio-mode-bar.is-collapsible.is-open .studio-mode-label::after {
+      transform: rotate(90deg);
+      opacity: 1;
+    }
+    .studio-mode-bar.is-collapsible .studio-mode-switch {
+      gap: 0;
+      transition: gap 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .studio-mode-bar.is-collapsible:hover .studio-mode-switch,
+    .studio-mode-bar.is-collapsible:focus-within .studio-mode-switch,
+    .studio-mode-bar.is-collapsible.is-open .studio-mode-switch {
+      gap: 4px;
+    }
+    .studio-mode-bar.is-collapsible .studio-mode-btn {
+      overflow: hidden;
+      white-space: nowrap;
+      transition: max-width 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 0.18s ease,
+                  padding 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 0.18s ease,
+                  background 0.18s ease,
+                  color 0.18s ease;
+    }
+    .studio-mode-bar.is-collapsible .studio-mode-btn:not(.active) {
+      max-width: 0;
+      opacity: 0;
+      padding-left: 0;
+      padding-right: 0;
+      border-width: 0;
+      pointer-events: none;
+    }
+    .studio-mode-bar.is-collapsible .studio-mode-btn.active {
+      max-width: 110px;
+      opacity: 1;
+    }
+    .studio-mode-bar.is-collapsible:hover .studio-mode-btn:not(.active),
+    .studio-mode-bar.is-collapsible:focus-within .studio-mode-btn:not(.active),
+    .studio-mode-bar.is-collapsible.is-open .studio-mode-btn:not(.active) {
+      max-width: 110px;
+      opacity: 1;
+      padding-left: 9px;
+      padding-right: 9px;
+      border-width: 1px;
+      pointer-events: auto;
+    }
+
+    /* Custom Architectural Surveyor Map Pin (replaces default MapLibre rounded pin) */
+    .arch-pin {
+      width: 36px;
+      height: 48px;
+      pointer-events: none;
+    }
+    .arch-pin-inner {
+      width: 36px;
+      height: 48px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.55));
+      transform-origin: 50% 100%;
+      animation: archPinDrop 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes archPinDrop {
+      0%   { opacity: 0; transform: translateY(-10px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .arch-pin svg {
+      width: 36px;
+      height: 48px;
+      display: block;
+      overflow: visible;
+    }
+    .arch-pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: archPinPulse 2.4s ease-out infinite;
+    }
+    @keyframes archPinPulse {
+      0%   { transform: scale(0.7); opacity: 0.85; }
+      100% { transform: scale(2.15); opacity: 0; }
+    }
+
+    /* High-contrast floating inspector tooltip (never clipped by inspector scroll) */
+    .info-tip {
+      border-radius: 0;
+      width: 15px;
+      height: 15px;
+      font-size: 9.5px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      border: 1px solid rgba(244, 241, 232, 0.34);
+      background: rgba(244, 241, 232, 0.06);
+      color: #F4F1E8;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .info-tip:hover,
+    .info-tip:focus-visible {
+      border-color: #6EE7B7;
+      background: #6EE7B7;
+      color: #111513;
+      outline: none;
+    }
+    .info-tip::after {
+      display: none !important;
+      content: none !important;
+    }
+    #studioFloatingTip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 10060;
+      max-width: 268px;
+      padding: 9px 11px;
+      border-radius: 0;
+      background: #121715;
+      border: 1px solid rgba(244, 241, 232, 0.34);
+      border-left: 2px solid #6EE7B7;
+      color: #F4F1E8;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 11.5px;
+      font-weight: 400;
+      line-height: 1.48;
+      box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.52);
+      pointer-events: none;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+      white-space: normal;
+      word-wrap: break-word;
+    }
+    #studioFloatingTip.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+    body.studio-theme-light .info-tip {
+      border-color: #191918;
+      background: rgba(25, 25, 24, 0.06);
+      color: #191918;
+    }
+    body.studio-theme-light .info-tip:hover,
+    body.studio-theme-light .info-tip:focus-visible {
+      background: #191918;
+      border-color: #191918;
+      color: #F3F0E8;
+    }
+    body.studio-theme-light #studioFloatingTip {
+      background: #191918;
+      border: 1px solid #191918;
+      border-left: 2px solid #C96442;
+      color: #F3F0E8;
+      box-shadow: 4px 4px 0 rgba(25, 25, 24, 0.22);
+    }
+    .preset-btn,
+    .zone-dd-item {
+      border-radius: 0;
+    }
+    .preset-btn.active,
+    .zone-dropdown-trigger.active,
+    .studio-mode-btn.active,
+    .zone-dd-item.active {
+      background: #F4F1E8 !important;
+      border-color: #F4F1E8 !important;
+      color: #141816 !important;
+    }
+    .reopen-btn:hover {
+      background: #F4F1E8;
+      border-color: #F4F1E8;
+      color: #141816;
+    }
+    .map-gps-btn {
+      color: #F4F1E8;
+    }
+    .map-gps-btn:hover {
+      background: var(--surface-3);
+      color: #6EE7B7;
+      transform: none;
+    }
+    .map-shell .maplibregl-ctrl-group button {
+      background-color: transparent;
+      border-color: var(--border);
+    }
+    .map-shell .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+      filter: invert(1) brightness(1.08);
+    }
+    .map-shell .maplibregl-ctrl-group button:hover {
+      background-color: var(--surface-3);
+    }
+    .map-shell .maplibregl-ctrl-scale {
+      color: #F4F1E8;
+      border-color: rgba(244, 241, 232, 0.55);
+      box-shadow: none;
+    }
+
+    /* Guest locked veil — dark translucent architectural by default */
+    #mapShell.studio-guest-locked .guest-panel-veil {
+      background: rgba(14, 18, 16, 0.78);
+      backdrop-filter: blur(6px);
+      border-radius: 0;
+    }
+    .guest-veil-badge {
+      border-radius: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: #F4F1E8;
+    }
+    .guest-veil-cta {
+      border-radius: 0;
+      border: 1px solid #F4F1E8;
+      background: #F4F1E8;
+      color: #141816;
+    }
+    .guest-veil-cta:hover {
+      background: #6EE7B7;
+      border-color: #6EE7B7;
+      color: #111513;
+      transform: none;
+    }
+
+    /* Tour modal & Recolector drawer — sharp architectural corners */
+    .tour-modal,
+    .tour-step,
+    .tour-example-box,
+    .tour-close,
+    .tour-primary-btn,
+    .rec-drawer {
+      border-radius: 0;
+    }
+    .tour-modal {
+      background: #F3F0E8;
+      border: 1px solid #191918;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.34);
+    }
+    .tour-step {
+      background: #F3F0E8;
+      border: 1px solid #C8C1B2;
+    }
+    .tour-step-highlight {
+      background: rgba(59, 91, 70, 0.08);
+      border: 1px solid #191918;
+      box-shadow: none;
+    }
+    .tour-example-box {
+      background: #F3F0E8;
+      border: 1px solid #C8C1B2;
+      border-left: 3px solid #3B5B46;
+    }
+    .rec-drawer {
+      border-left: 1px solid var(--border-strong);
+      box-shadow: -6px 0 0 rgba(0, 0, 0, 0.28);
+    }
+
+    /* Map Labels (Puertos, Cotos, Altitudes, Comarcas) — Architectural Cartography Tags */
+    .lm-pill,
+    .coto-pill,
+    .contour-pill,
+    .zone-pill {
+      border-radius: 0 !important;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.36);
+    }
+    .lm-pill {
+      background: rgba(15, 19, 17, 0.90);
+      color: #F4F1E8;
+      border: 1px solid rgba(244, 241, 232, 0.34);
+      border-left: 2.5px solid #F4F1E8;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.025em;
+    }
+    .lm-pill.pass {
+      border-color: rgba(244, 241, 232, 0.36);
+      border-left-color: #E5A93B;
+      color: #F4F1E8;
+    }
+    .lm-pill.peak {
+      border-color: rgba(244, 241, 232, 0.36);
+      border-left-color: #C96442;
+      color: #F4F1E8;
+    }
+    .lm-pill.city {
+      border-color: rgba(244, 241, 232, 0.32);
+      border-left-color: #58A6D8;
+      color: #F4F1E8;
+    }
+    .coto-pill {
+      background: rgba(15, 19, 17, 0.92);
+      padding: 3px 8px;
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .coto-pill.coto {
+      border: 1px solid rgba(229, 169, 59, 0.52);
+      border-left: 3px solid #E5A93B;
+      color: #F4E6C1;
+    }
+    .coto-pill.prohibited {
+      border: 1px solid rgba(223, 83, 75, 0.65);
+      border-left: 3px solid #DF534B;
+      background: rgba(38, 13, 13, 0.92);
+      color: #FCA5A5;
+    }
+    .contour-pill {
+      background: rgba(15, 19, 17, 0.84);
+      color: #E6E1D4;
+      border: 1px solid rgba(244, 241, 232, 0.32);
+      padding: 1px 5px;
+      font-size: 9px;
+      letter-spacing: 0.04em;
+    }
+    .zone-pill {
+      background: rgba(15, 19, 17, 0.90);
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .zone-pill.active {
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      border-left: 3px solid #6EE7B7;
+      color: #F4F1E8;
+    }
+
+    /* Profile Modal (#accountModal) — Architectural Drafting Plate (Dark Default) */
+    .account-modal-backdrop {
+      background: rgba(8, 10, 9, 0.72);
+      backdrop-filter: blur(6px);
+    }
+    .account-modal {
+      background: rgba(15, 19, 17, 0.95);
+      border: 1px solid var(--border-strong);
+      border-radius: 0;
+      box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .account-modal-head {
+      background: transparent;
+      border-bottom: 1px solid var(--border-strong);
+      padding: 20px 24px 16px;
+    }
+    .account-modal-body {
+      padding: 18px 24px 20px;
+    }
+    .account-modal-avatar-lg {
+      border-radius: 0;
+      border: 1px solid var(--border-strong);
+      box-shadow: none;
+    }
+    .account-modal-close {
+      border-radius: 0;
+      width: 32px;
+      height: 32px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-soft);
+    }
+    .account-modal-close:hover {
+      background: #F4F1E8;
+      border-color: #F4F1E8;
+      color: #141816;
+    }
+    .account-shortcuts {
+      gap: 0;
+      border: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .account-shortcuts a {
+      border-radius: 0;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      padding: 7px 12px;
+      font-size: 11.5px;
+    }
+    .account-shortcuts a:last-child {
+      border-right: none;
+    }
+    .account-shortcuts a:hover {
+      background: var(--surface-3);
+      color: var(--text);
+    }
+    .account-shortcuts .sc-badge {
+      border-radius: 0;
+      border: 1px solid var(--border);
+    }
+    .account-panel-box {
+      border-radius: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      box-shadow: none;
+    }
+    .account-calib-status {
+      border-radius: 0;
+      padding: 3px 8px;
+    }
+    .pm-mini-kpis {
+      gap: 0;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-inset);
+    }
+    .pm-mini-kpi {
+      border-radius: 0;
+      border: none;
+      border-right: 1px solid var(--border);
+      background: transparent;
+    }
+    .pm-mini-kpi:last-child {
+      border-right: none;
+    }
+    .account-input {
+      border-radius: 0;
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+    }
+    .account-input:focus {
+      border-color: var(--border-strong);
+      background: var(--surface-2);
+    }
+    .account-save-btn {
+      border-radius: 0;
+      background: #F4F1E8;
+      border: 1px solid #F4F1E8;
+      color: #141816;
+      font-weight: 700;
+    }
+    .account-save-btn:hover {
+      background: #6EE7B7;
+      border-color: #6EE7B7;
+      color: #111513;
+      transform: none;
+    }
+    .account-full-link,
+    .modal-logout-btn {
+      border-radius: 0 !important;
+    }
+    .account-full-link:hover {
+      background: #F4F1E8;
+      border-color: #F4F1E8;
+      color: #141816;
+    }
+
+    /* -------------------------------------------------------------------------
+       LIGHT MODE OVERRIDES (body.studio-theme-light) — Unified Paper Beige #F3F0E8
+       ------------------------------------------------------------------------- */
+    body.studio-theme-light .panel,
+    body.studio-theme-light .inspector {
+      background: #F3F0E8;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: 4px 4px 0 rgba(25, 25, 24, 0.14);
+      scrollbar-color: rgba(25, 25, 24, 0.25) transparent;
+    }
+    body.studio-theme-light .panel::-webkit-scrollbar-thumb,
+    body.studio-theme-light .inspector::-webkit-scrollbar-thumb {
+      background: rgba(25, 25, 24, 0.24);
+    }
+    body.studio-theme-light .panel-tab.active[data-tab="explore"],
+    body.studio-theme-light .panel-tab.active[data-tab="report"],
+    body.studio-theme-light .preset-btn.active,
+    body.studio-theme-light .zone-dropdown-trigger.active,
+    body.studio-theme-light .studio-mode-btn.active,
+    body.studio-theme-light .zone-dd-item.active {
+      background: #191918 !important;
+      border-color: #191918 !important;
+      color: #F3F0E8 !important;
+    }
+    body.studio-theme-light select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23191918' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+    }
+    body.studio-theme-light input[type="date"] {
+      color-scheme: light;
+    }
+    body.studio-theme-light input[type="range"]::-webkit-slider-thumb {
+      background: #191918;
+      border-color: #F3F0E8;
+    }
+    body.studio-theme-light input[type="range"]::-moz-range-thumb {
+      background: #191918;
+      border-color: #F3F0E8;
+    }
+    body.studio-theme-light .preset-bar,
+    body.studio-theme-light .studio-mode-bar,
+    body.studio-theme-light .reopen-btn,
+    body.studio-theme-light .map-gps-btn,
+    body.studio-theme-light .map-shell .maplibregl-ctrl-group,
+    body.studio-theme-light .map-shell .maplibregl-ctrl-scale,
+    body.studio-theme-light .zone-dropdown-menu,
+    body.studio-theme-light .zone-creator-card,
+    body.studio-theme-light .audit-banner {
+      background: #F3F0E8;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      box-shadow: 3px 3px 0 rgba(25, 25, 24, 0.14);
+      color: #191918;
+    }
+    body.studio-theme-light .map-gps-btn {
+      color: #191918;
+    }
+    body.studio-theme-light .map-gps-btn:hover {
+      background: #EAE5D8;
+      color: #3B5B46;
+    }
+    body.studio-theme-light .map-shell .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+      filter: none;
+    }
+    body.studio-theme-light .map-shell .maplibregl-ctrl-scale {
+      color: #191918;
+      border-color: #191918;
+    }
+    body.studio-theme-light .reopen-btn:hover {
+      background: #191918;
+      border-color: #191918;
+      color: #F3F0E8;
+    }
+    body.studio-theme-light .zone-fav-create-btn {
+      border: 1px solid #9D174D !important;
+      background: #F3F0E8 !important;
+      color: #9D174D !important;
+    }
+    body.studio-theme-light .zone-fav-create-btn:hover,
+    body.studio-theme-light .zone-fav-create-btn.open {
+      background: #9D174D !important;
+      border-color: #9D174D !important;
+      color: #F3F0E8 !important;
+    }
+    body.studio-theme-light .zone-creator-head {
+      color: #9D174D;
+    }
+    body.studio-theme-light .zone-dd-item.is-fav-zone.active {
+      background: #9D174D !important;
+      border-color: #9D174D !important;
+      color: #F3F0E8 !important;
+    }
+    body.studio-theme-light .rec-calendar-btn,
+    body.studio-theme-light .pin-btn-ok {
+      background: #191918;
+      border: 1px solid #191918;
+      color: #F3F0E8;
+    }
+    body.studio-theme-light .rec-calendar-btn:hover,
+    body.studio-theme-light .pin-btn-ok:hover:not(:disabled) {
+      background: #3B5B46;
+      border-color: #3B5B46;
+    }
+    body.studio-theme-light .rec-cal-title {
+      color: #F3F0E8;
+    }
+    body.studio-theme-light .rec-cal-sub {
+      color: rgba(243, 240, 232, 0.78);
+    }
+    body.studio-theme-light .pro-unlock-card {
+      background: #F3F0E8;
+      border: 1px solid #191918;
+    }
+    body.studio-theme-light .pro-unlock-kicker {
+      background: transparent;
+      border: 1px solid #3B5B46;
+      color: #2C4635;
+    }
+    body.studio-theme-light .pro-unlock-cta {
+      background: #191918;
+      color: #F3F0E8;
+    }
+    body.studio-theme-light .pro-unlock-cta:hover {
+      background: #3B5B46;
+    }
+    body.studio-theme-light #mapShell.studio-guest-locked .guest-panel-veil {
+      background: rgba(243, 240, 232, 0.90);
+    }
+    body.studio-theme-light .guest-veil-badge {
+      background: #F3F0E8;
+      border-color: #191918;
+      color: #191918;
+    }
+    body.studio-theme-light .guest-veil-cta {
+      border-color: #191918;
+      background: #191918;
+      color: #F3F0E8;
+    }
+    body.studio-theme-light .guest-veil-cta:hover {
+      background: #3B5B46;
+      border-color: #3B5B46;
+      color: #F3F0E8;
+    }
+    body.studio-theme-light .rec-drawer {
+      background: #F3F0E8;
+      border-left: 1px solid #191918;
+      box-shadow: -6px 0 0 rgba(25, 25, 24, 0.14);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    body.studio-theme-light .rec-drawer-head {
+      background: #F3F0E8;
+      border-bottom: 1px solid #191918;
+    }
+    body.studio-theme-light .lm-pill,
+    body.studio-theme-light .coto-pill,
+    body.studio-theme-light .contour-pill,
+    body.studio-theme-light .zone-pill {
+      background: rgba(243, 240, 232, 0.94);
+      color: #191918;
+      border-color: #191918;
+      box-shadow: 2px 2px 0 rgba(25, 25, 24, 0.18);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    body.studio-theme-light .lm-pill.pass { border-left-color: #A16207; }
+    body.studio-theme-light .lm-pill.peak { border-left-color: #C96442; }
+    body.studio-theme-light .lm-pill.city { border-left-color: #2B5E82; }
+    body.studio-theme-light .coto-pill.coto {
+      border-color: #191918;
+      border-left-color: #A16207;
+      color: #191918;
+    }
+    body.studio-theme-light .coto-pill.prohibited {
+      background: rgba(243, 240, 232, 0.96);
+      border-color: #B91C1C;
+      border-left-color: #B91C1C;
+      color: #991B1B;
+    }
+    body.studio-theme-light .zone-pill.active {
+      border-color: #191918;
+      border-left-color: #3B5B46;
+      color: #191918;
+    }
+    body.studio-theme-light .account-modal {
+      background: #F3F0E8;
+      border: 1px solid #191918;
+      box-shadow: 6px 6px 0 rgba(25, 25, 24, 0.22);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    body.studio-theme-light .account-modal-close:hover {
+      background: #191918;
+      border-color: #191918;
+      color: #F3F0E8;
+    }
+    body.studio-theme-light .account-save-btn {
+      background: #191918;
+      border-color: #191918;
+      color: #F3F0E8;
+    }
+    body.studio-theme-light .account-save-btn:hover {
+      background: #3B5B46;
+      border-color: #3B5B46;
+      color: #F3F0E8;
+    }
+    body.studio-theme-light .account-full-link:hover {
+      background: #191918;
+      border-color: #191918;
+      color: #F3F0E8;
+    }
+    body.studio-theme-light #inspectorBody [style*="color:#94a3b8"],
+    body.studio-theme-light #inspectorBody [style*="color: #94a3b8"],
+    body.studio-theme-light #improvingSectors [style*="color:#94a3b8"],
+    body.studio-theme-light #topSectors [style*="color:#94a3b8"],
+    body.studio-theme-light #findingsList [style*="color:#94a3b8"],
+    body.studio-theme-light #auditPointsList[style*="color:#94a3b8"] {
+      color: #6B665D !important;
+    }
+    body.studio-theme-light #inspectorBody [style*="color:#f8fafc"],
+    body.studio-theme-light #inspectorBody [style*="color: #f8fafc"] {
+      color: #191918 !important;
+    }
+    @media (max-width: 900px) {
+      .panel,
+      .inspector {
+        width: calc(100vw - 24px);
+      }
+    }
   </style>
 </head>
 <body>
   <div id="studioBrandSplash" role="status" aria-label="Cargando Boletaria Studio">
+    <div class="splash-map-layer" aria-hidden="true"></div>
+    <div class="splash-vignette" aria-hidden="true"></div>
+    <div class="splash-frame-corners" aria-hidden="true"></div>
     <div class="splash-wordmark" id="splashWordmark" aria-hidden="true">
       <span class="splash-b" id="splashB">B</span><span class="splash-tail" id="splashTail">oletar<em class="splash-ia"><span class="splash-i"><span class="splash-i-glyph">ı</span><span class="splash-dot-target" id="splashDotTarget"></span><svg class="splash-sketch-hand" id="splashSketchHand" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
         <!-- Minimal hand-drawn ink sketch: thumb & index finger pinching the boletus dot -->
-        <path d="M44 10 C38 12, 33 14, 27 16 C22 17.5, 18 19.5, 14 23 C12.5 24.3, 13.4 26.2, 15.2 25.6 C19 24.2, 23 22.5, 27.5 21.8" stroke="#191918" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#FAF9F5" fill-opacity="0.92"/>
-        <path d="M26 22.5 C22.5 24.5, 19.5 27.2, 16.2 28.4 C14.5 29, 13.6 27.3, 15.1 26.1" stroke="#191918" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#FAF9F5" fill-opacity="0.92"/>
+        <path d="M44 10 C38 12, 33 14, 27 16 C22 17.5, 18 19.5, 14 23 C12.5 24.3, 13.4 26.2, 15.2 25.6 C19 24.2, 23 22.5, 27.5 21.8" stroke="#191918" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#F3F0E8" fill-opacity="0.92"/>
+        <path d="M26 22.5 C22.5 24.5, 19.5 27.2, 16.2 28.4 C14.5 29, 13.6 27.3, 15.1 26.1" stroke="#191918" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" fill="#F3F0E8" fill-opacity="0.92"/>
         <path d="M29.5 22.2 C26.5 26.2, 24.2 29.2, 21.8 30.8 C20.4 31.6, 19.4 30.2, 20.6 28.8" stroke="#191918" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M32.5 23.2 C30.4 26.8, 28.4 29.5, 26.3 30.8 C25.2 31.4, 24.4 30.2, 25.4 29" stroke="#191918" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
         <path d="M45 19 C39.5 21.5, 35.5 24.5, 31 27.5" stroke="#191918" stroke-width="1.55" stroke-linecap="round"/>
         <path d="M37 15.5 C35 17.5, 34 19.8, 34.8 22.5" stroke="#4A4843" stroke-width="1.15" stroke-linecap="round" stroke-dasharray="2 1.8"/>
       </svg></span>a</em></span>
     </div>
-    <div class="splash-sub">Boletaria Studio &middot; Beta v0</div>
+    <div class="splash-sub">Boletaria Studio &middot; Cartografía 3D</div>
+    <div class="splash-hud-bar" aria-hidden="true">
+      <div class="splash-progress-track"><div class="splash-progress-fill"></div></div>
+      <div class="splash-hud-meta">40°52&prime;48&Prime;N &middot; 03°49&prime;12&Prime;W &mdash; Sistema Central &middot; Trazando relieve</div>
+    </div>
   </div>
   <script>
     setTimeout(function () {
@@ -4109,29 +5503,59 @@
       <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
       <a href="/qa">Preguntas frecuentes</a>
       <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/planes">Planes</a>
       <a href="/negocio" data-restricted="investors">Inversores</a>
     </nav>
     <div class="header-right">
-      <button type="button" class="recolector-trigger-btn" id="openRecolectorBtn" title="Abrir asistente Recolector+ (chat piloto e identificación visual)">
+      <button type="button" class="recolector-trigger-btn" id="openRecolectorBtn" title="Abrir asistente Recolector+ (chat e identificación visual)">
         <span class="rec-pulse-dot" aria-hidden="true"></span>
         <span>Recolector+</span>
-        <small class="rec-trigger-tag">Piloto</small>
-      </button>
-      <a class="header-login-link" id="studioLoginLink" href="/login?next=/studio">Iniciar sesión</a>
-      <button type="button" class="account-chip-btn" id="accountChipBtn" title="Abrir Espacio Personal y Mi Boletáculo Privado">
-        <img id="headerAvatarImg" class="account-chip-avatar" src="/static/images/avatars/avatar_01_explorador.png" alt="Avatar de usuario" />
-        <span class="account-chip-text">
-          <strong id="headerUserName">Acceder</strong>
-          <small id="headerVersionTag">Pro</small>
-        </span>
       </button>
       <a class="header-studio-btn" id="headerStudioBtn" href="/studio">Boletaria Studio</a>
+      <a class="header-login-link" id="studioLoginLink" href="/login?next=/studio">Iniciar sesión</a>
+      <div class="studio-profile-wrap" id="studioProfileWrap">
+        <button type="button" class="account-chip-btn" id="accountChipBtn" aria-haspopup="menu" aria-expanded="false" title="Menú de perfil y Espacio Personal">
+          <img id="headerAvatarImg" class="account-chip-avatar" src="/static/images/avatars/avatar_01_explorador.png" alt="Avatar de usuario" />
+          <span class="account-chip-text">
+            <strong id="headerUserName">Acceder</strong>
+            <small id="headerVersionTag">Pro</small>
+          </span>
+        </button>
+        <div class="studio-profile-menu" id="studioProfileMenu" role="menu" hidden>
+          <div class="spm-head">
+            <span class="spm-name" id="spmUserName">Mi cuenta</span>
+            <span class="spm-meta" id="spmUserMeta">Plan Pro</span>
+          </div>
+          <div class="spm-list">
+            <a class="spm-item" role="menuitem" href="/cuenta#perfil"><span>Mi perfil y Mi Boletáculo</span><span class="spm-arrow">&rarr;</span></a>
+            <a class="spm-item" role="menuitem" href="/cuenta#calendario"><span>Calendario</span><span class="spm-arrow">&rarr;</span></a>
+            <a class="spm-item" role="menuitem" href="/cuenta#permisos"><span>Permisos y códigos QR</span><span class="spm-arrow">&rarr;</span></a>
+            <a class="spm-item" role="menuitem" href="/cuenta#informes"><span>Mis informes</span><span class="spm-arrow">&rarr;</span></a>
+            <a class="spm-item" role="menuitem" href="/cuenta#imagenes"><span>Imágenes</span><span class="spm-arrow">&rarr;</span></a>
+            <button type="button" class="spm-item" id="spmQuickModalBtn" role="menuitem"><span>Ajustes rápidos en Studio</span><span class="spm-arrow">&#9881;</span></button>
+          </div>
+          <div class="spm-sep" role="separator"></div>
+          <button type="button" class="spm-logout" id="spmLogoutBtn" role="menuitem"><span>Cerrar sesión</span><span aria-hidden="true">&#8599;</span></button>
+        </div>
+      </div>
     </div>
   </header>
 
   <div class="map-shell" id="mapShell">
   <div id="map"></div>
   <div id="mapNotice"></div>
+  <div id="provinceTransitionOverlay" class="prov-loader" role="status" aria-live="polite" aria-hidden="true">
+    <div class="prov-loader-map" id="provLoaderMap" aria-hidden="true"></div>
+    <div class="prov-loader-vignette" aria-hidden="true"></div>
+    <div class="prov-loader-frame" aria-hidden="true"></div>
+    <div class="prov-loader-center">
+      <div class="prov-loader-eyebrow" id="provLoaderEyebrow">Cargando cartografía · 3D</div>
+      <div class="prov-loader-title" id="provLoaderTitle">Madrid</div>
+      <div class="prov-loader-sub" id="provLoaderSub">Guadarrama · Sierra del Rincón · Sierra Oeste</div>
+      <div class="prov-loader-track"><div class="prov-loader-fill" id="provLoaderFill"></div></div>
+      <div class="prov-loader-coords" id="provLoaderCoords">40°52&prime;48&Prime;N &middot; 03°49&prime;12&Prime;W</div>
+    </div>
+  </div>
 
   <button class="reopen-btn" id="openPanelBtn" title="Mostrar panel de controles">Controles &raquo;</button>
   <button class="reopen-btn" id="openInspectorBtn" title="Mostrar inspector microclimático">&laquo; Inspector</button>
@@ -4144,18 +5568,18 @@
         <span class="zone-dd-caret" aria-hidden="true">&#9662;</span>
       </button>
       <div class="zone-dropdown-menu" id="zoneDropdownMenu" role="listbox" aria-label="Comarcas y Mis zonas favoritas" hidden>
-        <div class="zone-dd-section-lbl">Madrid · Comarcas</div>
-        <button type="button" class="zone-dd-item active" data-preset="guadarrama_lozoya">Valle del Lozoya – Morcuera</button>
-        <button type="button" class="zone-dd-item" data-preset="alto_guadarrama">Alto Guadarrama</button>
-        <button type="button" class="zone-dd-item" data-preset="sierra_rincon">Sierra del Rincón</button>
-        <button type="button" class="zone-dd-item" data-preset="sierra_oeste">Sierra Oeste</button>
-        <div class="zone-dd-section-lbl">Soria · Castilla y León</div>
-        <button type="button" class="zone-dd-item" data-preset="soria_pinar_grande">Pinar Grande – Montes de Soria</button>
-        <button type="button" class="zone-dd-item" data-preset="soria_urbion">Pinares de Urbión</button>
-        <div class="zone-dd-section-lbl">Segovia · Castilla y León</div>
-        <button type="button" class="zone-dd-item" data-preset="segovia_montes">Montes de Segovia y Valsaín</button>
-        <div class="zone-dd-section-lbl">Ávila · Castilla y León</div>
-        <button type="button" class="zone-dd-item" data-preset="avila_gredos">Sierra de Gredos – El Tiemblo</button>
+        <div class="zone-dd-section-lbl" data-province="madrid">Madrid · Comarcas</div>
+        <button type="button" class="zone-dd-item active" data-preset="guadarrama_lozoya" data-province="madrid">Valle del Lozoya – Morcuera</button>
+        <button type="button" class="zone-dd-item" data-preset="alto_guadarrama" data-province="madrid">Alto Guadarrama</button>
+        <button type="button" class="zone-dd-item" data-preset="sierra_rincon" data-province="madrid">Sierra del Rincón</button>
+        <button type="button" class="zone-dd-item" data-preset="sierra_oeste" data-province="madrid">Sierra Oeste</button>
+        <div class="zone-dd-section-lbl" data-province="soria">Soria · Castilla y León</div>
+        <button type="button" class="zone-dd-item" data-preset="soria_pinar_grande" data-province="soria">Pinar Grande – Montes de Soria</button>
+        <button type="button" class="zone-dd-item" data-preset="soria_urbion" data-province="soria">Pinares de Urbión</button>
+        <div class="zone-dd-section-lbl" data-province="segovia">Segovia · Castilla y León</div>
+        <button type="button" class="zone-dd-item" data-preset="segovia_montes" data-province="segovia">Montes de Segovia y Valsaín</button>
+        <div class="zone-dd-section-lbl" data-province="avila">Ávila · Castilla y León</div>
+        <button type="button" class="zone-dd-item" data-preset="avila_gredos" data-province="avila">Sierra de Gredos – El Tiemblo</button>
         <div class="zone-dd-fav-header" id="zoneDropdownFavHeader" hidden>Mis zonas favoritas</div>
         <div id="zoneDropdownFavList"></div>
       </div>
@@ -4186,7 +5610,7 @@
   </div>
 
   <div class="studio-bottom-dock" id="studioBottomDock">
-    <div class="studio-mode-bar" id="studioModeBar">
+    <div class="studio-mode-bar is-collapsible" id="studioModeBar">
       <span class="studio-mode-label">Vista</span>
       <div class="studio-mode-switch" id="studioModeToggle" role="group" aria-label="Modo de vista del Studio">
         <button type="button" class="studio-mode-btn" data-studio-mode="simple" aria-pressed="false">Básica</button>
@@ -4194,11 +5618,22 @@
       </div>
     </div>
 
-    <div class="studio-mode-bar" id="view3dModeBar">
+    <div class="studio-mode-bar is-collapsible" id="view3dModeBar">
       <span class="studio-mode-label">Relieve</span>
       <div class="studio-mode-switch" id="view3dModeToggle" role="group" aria-label="Alternar vista 2D o 3D">
         <button type="button" class="studio-mode-btn" id="toggleCenital" data-view-3d="false" aria-pressed="false" title="Vista 2D plana desde arriba">2D</button>
         <button type="button" class="studio-mode-btn active" id="toggle3d" data-view-3d="true" aria-pressed="true" title="Vista 3D inclinada con relieve">3D</button>
+      </div>
+    </div>
+
+    <div class="studio-mode-bar" id="themeModeBar" title="Cambiar entre modo oscuro y modo claro">
+      <div class="studio-mode-switch" id="themeModeToggle" role="group" aria-label="Alternar modo oscuro o claro">
+        <button type="button" class="studio-mode-btn studio-theme-icon-btn active" data-studio-theme="dark" aria-pressed="true" aria-label="Modo oscuro" title="Modo oscuro translúcido">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+        <button type="button" class="studio-mode-btn studio-theme-icon-btn" data-studio-theme="light" aria-pressed="false" aria-label="Modo claro" title="Modo claro beige">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -4226,9 +5661,14 @@
       <div class="guest-veil-text">Paneles protegidos · Contenido exclusivo para usuarios registrados</div>
       <a class="guest-veil-cta" href="/login?next=/studio" style="text-decoration:none">Iniciar sesión / Registrarse</a>
     </div>
-    <div class="row" style="margin-bottom:8px">
-      <h1 style="margin:0">Boletaria Studio</h1>
-      <button class="panel-toggle-btn" id="hidePanelBtn" title="Ocultar panel izquierdo">&laquo; Ocultar</button>
+    <div class="studio-panel-head">
+      <div class="studio-panel-util">
+        <span class="studio-panel-eyebrow">Control · 3D</span>
+        <div class="studio-panel-actions">
+          <button class="panel-toggle-btn" id="hidePanelBtn" title="Ocultar panel izquierdo">&laquo; Ocultar</button>
+        </div>
+      </div>
+      <h1>Boletaria Studio</h1>
     </div>
 
     <div class="panel-tabs studio-advanced-only" id="panelTabs" role="tablist" aria-label="Modo del panel">
@@ -4237,7 +5677,16 @@
     </div>
 
     <div id="exploreTabPane">
-    <label for="species" style="margin-top:2px">Especie objetivo</label>
+    <label for="provinceSelect" style="margin-top:2px">Provincia</label>
+    <select id="provinceSelect">
+      <option value="madrid" selected>Madrid</option>
+      <option value="soria">Soria</option>
+      <option value="segovia">Segovia</option>
+      <option value="avila">Ávila</option>
+      <option value="all">Todas las provincias</option>
+    </select>
+
+    <label for="species">Especie objetivo</label>
     <select id="species">
       <option value="edulis">Boletus edulis (Hongo blanco / Calabaza)</option>
       <option value="pinophilus">Boletus pinophilus (Hongo rojo / Pinícola)</option>
@@ -4321,7 +5770,7 @@
       <div class="pro-unlock-card" id="forecastProGateCard" hidden>
         <span class="pro-unlock-kicker">Plan Pro Recolector</span>
         <div class="pro-unlock-title">Proyección +10 días y 5 sectores en mejora disponibles en Pro Recolector</div>
-        <div class="pro-unlock-desc">Desbloquea la evolución meteorológica día a día, el deslizador +10d y los halos azules en el mapa 3D.</div>
+        <div class="pro-unlock-desc">Desbloquea la evolución meteorológica día a día, el deslizador +10d y las balizas azules en el mapa 3D.</div>
         <a class="pro-unlock-cta" href="/cuenta">Ver planes &rarr;</a>
       </div>
       <div class="fc-box" id="forecastProContent">
@@ -4343,7 +5792,7 @@
 
     <div class="section" id="improvingSection">
       <label id="impTitle">Zonas que más mejoran (próximos 10 días)</label>
-      <div id="impSubtitle" style="font-size:10.5px;color:var(--muted);margin-bottom:5px">Top 5 en la comarca seleccionada · halos azules en el mapa</div>
+      <div id="impSubtitle" style="font-size:10.5px;color:var(--muted);margin-bottom:5px">Top 5 en la comarca seleccionada · balizas azules en el mapa</div>
       <div id="improvingSectors" style="font-size:12px;color:var(--muted)">Analizando comarca...</div>
     </div>
 
@@ -4363,7 +5812,7 @@
           </div>
           <label class="check-row">
             <input type="checkbox" id="focusZonesOnly" checked />
-            Mostrar solo las 4 comarcas (máxima fluidez)
+            Enfocar solo la provincia activa (máxima fluidez)
           </label>
           <label class="check-row">
             <input type="checkbox" id="showCotos" />
@@ -4484,15 +5933,18 @@
       <div class="guest-veil-text">Paneles protegidos · Contenido exclusivo para usuarios registrados</div>
       <a class="guest-veil-cta" href="/login?next=/studio" style="text-decoration:none">Iniciar sesión / Registrarse</a>
     </div>
-    <div class="row" style="margin-bottom:4px;gap:6px;flex-wrap:nowrap">
-      <h1 style="margin:0;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Inspector Microclimático</h1>
-      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
-        <button type="button" class="panel-toggle-btn inspector-share-btn" id="sharePointBtn" title="Compartir enlace de este punto" aria-label="Compartir enlace de este punto" style="padding:4px 6px" disabled>
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-        </button>
-        <a class="help-link" href="/ayuda#idoneidad-vs-probabilidad" target="_blank" rel="noopener">?</a>
-        <button class="panel-toggle-btn" id="hideInspectorBtn" title="Ocultar inspector">Ocultar &raquo;</button>
+    <div class="studio-panel-head">
+      <div class="studio-panel-util">
+        <span class="studio-panel-eyebrow">Análisis de punto</span>
+        <div class="studio-panel-actions">
+          <button type="button" class="panel-toggle-btn inspector-share-btn" id="sharePointBtn" title="Compartir enlace de este punto" aria-label="Compartir enlace de este punto" style="padding:3px 6px" disabled>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+          </button>
+          <a class="help-link" href="/ayuda#idoneidad-vs-probabilidad" target="_blank" rel="noopener">?</a>
+          <button class="panel-toggle-btn" id="hideInspectorBtn" title="Ocultar inspector">Ocultar &raquo;</button>
+        </div>
       </div>
+      <h1>Inspector Microclimático</h1>
     </div>
     <div class="subtitle">Haz clic dentro del perímetro verde para analizar un punto.</div>
     <div id="inspectorBody" style="font-size:12.5px;color:var(--text-soft);font-variant-numeric:tabular-nums;">
@@ -4699,8 +6151,7 @@
               <div class="pm-mini-kpi"><strong id="modalEmptyCount" style="color:var(--muted)">0</strong><span>Sin éxito</span></div>
             </div>
 
-            <div class="account-meta-mono" style="margin-bottom:5px" id="modalSpeciesBreakdown">B. edulis: 0 · B. pinophilus: 0 · B. aereus: 0 · B. reticulatus: 0</div>
-            <div class="account-meta-mono" style="margin-bottom:10px">Radio privado: <strong id="modalRadiusM">180 m</strong> · Memoria activa: <strong id="modalNicheDays">12 días</strong></div>
+            <div class="account-meta-mono" style="margin-bottom:10px" id="modalSpeciesBreakdown">B. edulis: 0 · B. pinophilus: 0 · B. aereus: 0 · B. reticulatus: 0</div>
             <div>
               <a href="/ayuda/boletaculo-privado" class="account-guide-link">Cómo funciona tu Boletáculo privado (guía y ejemplos) &rarr;</a>
             </div>
@@ -4765,7 +6216,7 @@
       <div class="rec-drawer-top">
         <div class="rec-brand-row">
           <h2 id="recolectorDrawerTitle">Recolector+</h2>
-          <span class="rec-pilot-pill">Piloto &middot; Boletáculo&reg;</span>
+          <span class="rec-pilot-pill">Boletáculo&reg;</span>
         </div>
         <div class="rec-drawer-actions">
           <button type="button" class="rec-open-tab-btn" id="openRecolectorTabBtn" title="Seguir esta conversación en una pestaña independiente">Abrir en pestaña &#8599;</button>
@@ -4854,6 +6305,38 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=78"></script>
+  <script>
+    (function () {
+      var KEY = "boletaria_studio_theme";
+      function applyTheme(mode) {
+        var isLight = mode === "light";
+        document.body.classList.toggle("studio-theme-light", isLight);
+        var btns = document.querySelectorAll("[data-studio-theme]");
+        for (var i = 0; i < btns.length; i++) {
+          var active = btns[i].getAttribute("data-studio-theme") === (isLight ? "light" : "dark");
+          btns[i].classList.toggle("active", active);
+          btns[i].setAttribute("aria-pressed", active ? "true" : "false");
+        }
+        try {
+          window.localStorage.setItem(KEY, isLight ? "light" : "dark");
+        } catch (_err) {}
+      }
+      var saved = "dark";
+      try {
+        saved = window.localStorage.getItem(KEY) || "dark";
+      } catch (_err) {}
+      applyTheme(saved);
+      var toggle = document.getElementById("themeModeToggle");
+      if (toggle) {
+        toggle.addEventListener("click", function (ev) {
+          var btn = ev.target && ev.target.closest ? ev.target.closest("[data-studio-theme]") : null;
+          if (!btn) return;
+          applyTheme(btn.getAttribute("data-studio-theme"));
+        });
+      }
+    })();
+  </script>
+  <div id="studioFloatingTip" role="tooltip" aria-hidden="true"></div>
+  <script src="/static/app.js?v=84"></script>
 </body>
 </html>

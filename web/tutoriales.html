@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/help_editorial.css?v=15" />
-  <script src="/static/header_auth.js?v=3" defer></script>
+  <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
+  <script src="/static/header_auth.js?v=5" defer></script>
   <script src="/static/toc_scrollspy.js?v=1" defer></script>
   <style>
     .tut-steps {
@@ -86,11 +86,16 @@
       <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
       <a href="/qa">Preguntas frecuentes</a>
       <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/planes">Planes</a>
       <a href="/negocio" data-restricted="investors">Inversores</a>
     </nav>
     <div class="header-actions">
-      <a class="header-auth-btn" id="headerAccountBtn" href="/login">Iniciar sesión</a>
+      <a class="header-recolector-btn" href="/recolector" title="Abrir asistente Recolector+">
+        <span class="rec-pulse-dot" aria-hidden="true"></span>
+        <span>Recolector+</span>
+      </a>
       <a class="btn-primary" href="/studio">Boletaria Studio</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login">Iniciar sesión</a>
     </div>
   </header>
 
@@ -201,10 +206,31 @@
         <div class="footer-brand">
           <div class="footer-brand-lockup"><img class="brand-mark-footer" src="/static/images/logos/boletaria_mark_light.svg" alt="" aria-hidden="true" /><span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span></div>
           <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+          <div class="footer-stores" aria-label="Próxima disponibilidad en tiendas móviles">
+            <a class="store-badge" href="/login" title="App iOS próximamente en App Store">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.96 6.32c.68-.83 1.14-1.98 1.01-3.13-.98.04-2.17.65-2.87 1.47-.63.73-1.18 1.9-1.03 3.03 1.09.08 2.21-.55 2.89-1.37z"/>
+              </svg>
+              <span class="store-badge-copy">
+                <span class="store-badge-kicker">Próximamente en</span>
+                <span class="store-badge-title">App Store</span>
+              </span>
+            </a>
+            <a class="store-badge" href="/login" title="App Android próximamente en Google Play">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M3.609 1.814L13.792 12 3.61 22.186a1.99 1.99 0 0 1-.61-1.432V3.246c0-.558.23-1.063.609-1.432zm11.203 11.206l2.49 2.49-10.716 6.136 8.226-8.626zm3.384-1.936c.62.355.986.912.986 1.416 0 .504-.366 1.06-.986 1.416l-1.91 1.094-2.752-2.752 2.752-2.752 1.91 1.094zM6.586 2.354l10.716 6.136-2.49 2.49L6.586 2.354z"/>
+              </svg>
+              <span class="store-badge-copy">
+                <span class="store-badge-kicker">Próximamente en</span>
+                <span class="store-badge-title">Google Play</span>
+              </span>
+            </a>
+          </div>
         </div>
         <div class="footer-col">
           <h3>Plataforma</h3>
-          <a href="/studio">Boletaria Studio</a>
+          <a href="/login?next=%2Fstudio" data-studio-href="/studio">Boletaria Studio</a>
+          <a href="/planes">Planes</a>
           <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
           <a href="/qa">Preguntas frecuentes</a>
           <a href="/negocio" data-restricted="investors">Inversores</a>
@@ -219,11 +245,17 @@
         </div>
       </div>
       <div class="footer-disclaimer">
-        <strong>Aviso legal y seguridad micológica:</strong> Boletaria es una herramienta científica y divulgativa de apoyo a la planificación forestal; sus índices de idoneidad y los diagnósticos de visión computacional son orientativos y <strong>no garantizan ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo</strong>. El recolector es responsable único de cumplir los cupos, tamaños mínimos y permisos municipales de cada coto, respetar la prohibición estricta en Parques Nacionales y reservas integrales, y preservar el monte evitando pisoteo excesivo o remoción del mantillo. Las coordenadas privadas de hallazgos se mantienen aisladas y bajo control exclusivo de cada usuario.
+        <strong>Aviso legal y seguridad micológica:</strong> Los índices y diagnósticos de Boletaria son orientativos y no sustituyen la determinación presencial de un micólogo antes del consumo. Respeta permisos, cupos y zonas protegidas.
       </div>
       <div class="footer-bottom">
-        <span>Boletaria</span>
-        <span>Recolección responsable: cesta de mimbre, navaja limpia y tope de autoconsumo.</span>
+        <span>&copy; 2026 Boletaria. Todos los derechos reservados.</span>
+        <a class="footer-social-link" href="https://www.instagram.com/boletaria.es/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Boletaria" title="Instagram">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
+            <circle cx="12" cy="12" r="4.2"></circle>
+            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </a>
       </div>
     </div>
   </footer>
