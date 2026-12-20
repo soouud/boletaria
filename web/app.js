@@ -521,6 +521,8 @@ const map = new maplibregl.Map({
   pitch: initMapPreset ? initMapPreset.pitch : 56,
   bearing: initMapPreset ? initMapPreset.bearing : -18,
   maxPitch: 78,
+  pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+  maxTileCacheSize: 120,
   attributionControl: false,
   style: {
     version: 8,
@@ -538,24 +540,9 @@ const map = new maplibregl.Map({
         type: "raster",
         tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         tileSize: 256,
-        maxzoom: 16,
+        maxzoom: 17,
         bounds: STUDY_BOUNDS,
         attribution: "Satélite © Esri, Maxar, Earthstar Geographics",
-      },
-      "esri-labels": {
-        type: "raster",
-        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"],
-        tileSize: 256,
-        maxzoom: 16,
-        bounds: STUDY_BOUNDS,
-        attribution: "Etiquetas © Esri",
-      },
-      "esri-roads": {
-        type: "raster",
-        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"],
-        tileSize: 256,
-        maxzoom: 16,
-        bounds: STUDY_BOUNDS,
       },
       "pnoa-ortho": {
         type: "raster",
@@ -567,16 +554,6 @@ const map = new maplibregl.Map({
         bounds: STUDY_BOUNDS,
         attribution: "Ortofoto PNOA © IGN España",
       },
-      "ign-base": {
-        type: "raster",
-        tiles: [
-          "https://www.ign.es/wmts/ign-base?request=GetTile&service=WMTS&VERSION=1.0.0&Layer=IGNBaseTodo&Style=default&Format=image/png&TileMatrixSet=GoogleMapsCompatible&TileMatrix={z}&Row={y}&Col={x}",
-        ],
-        tileSize: 256,
-        maxzoom: 17,
-        bounds: STUDY_BOUNDS,
-        attribution: "Cartografía © IGN España",
-      },
       "opentopo": {
         type: "raster",
         tiles: ["https://tile.opentopomap.org/{z}/{x}/{y}.png"],
@@ -584,14 +561,6 @@ const map = new maplibregl.Map({
         maxzoom: 15,
         bounds: STUDY_BOUNDS,
         attribution: "© OpenTopoMap (CC-BY-SA)",
-      },
-      "osm-base": {
-        type: "raster",
-        tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
-        tileSize: 256,
-        maxzoom: 18,
-        bounds: STUDY_BOUNDS,
-        attribution: "© OpenStreetMap",
       },
       "boletus-overlay": {
         type: "raster",
@@ -639,41 +608,41 @@ const map = new maplibregl.Map({
       },
     },
     layers: [
-      { id: "bg-dark", type: "background", paint: { "background-color": "#0f172a" } },
+      { id: "bg-dark", type: "background", paint: { "background-color": "#0d161b" } },
+      {
+        id: "sat-layer",
+        type: "raster",
+        source: "esri-sat",
+        layout: { visibility: "visible" },
+        paint: {
+          "raster-saturation": 0.16,
+          "raster-contrast": 0.12,
+          "raster-brightness-min": 0.03,
+          "raster-brightness-max": 0.96,
+          "raster-fade-duration": 0,
+        },
+      },
+      { id: "pnoa-layer", type: "raster", source: "pnoa-ortho", layout: { visibility: "none" }, paint: { "raster-saturation": 0.18, "raster-contrast": 0.10, "raster-fade-duration": 0 } },
+      { id: "opentopo-layer", type: "raster", source: "opentopo", layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } },
       {
         id: "dem-hillshade",
         type: "hillshade",
         source: "local-dem",
+        layout: { visibility: "none" },
         paint: {
-          "hillshade-shadow-color": "#020617",
-          "hillshade-highlight-color": "#e2e8f0",
-          "hillshade-accent-color": "#334155",
+          "hillshade-shadow-color": "#0a1614",
+          "hillshade-highlight-color": "#fff7e8",
+          "hillshade-accent-color": "#263630",
+          "hillshade-illumination-direction": 315,
+          "hillshade-illumination-anchor": "map",
           "hillshade-exaggeration": 0.65,
         },
       },
-      { id: "sat-layer", type: "raster", source: "esri-sat", layout: { visibility: "none" } },
-      { id: "pnoa-layer", type: "raster", source: "pnoa-ortho", layout: { visibility: "visible" } },
-      { id: "ign-base-layer", type: "raster", source: "ign-base", layout: { visibility: "none" } },
-      { id: "opentopo-layer", type: "raster", source: "opentopo", layout: { visibility: "none" } },
-      { id: "osm-layer", type: "raster", source: "osm-base", layout: { visibility: "none" } },
       {
         id: "boletus-layer",
         type: "raster",
         source: "boletus-overlay",
-        paint: { "raster-opacity": 1.0, "raster-resampling": "linear" },
-      },
-      {
-        id: "roads-layer",
-        type: "raster",
-        source: "esri-roads",
-        layout: { visibility: "none" },
-        paint: { "raster-opacity": 0.75 },
-      },
-      {
-        id: "labels-layer",
-        type: "raster",
-        source: "esri-labels",
-        layout: { visibility: "none" },
+        paint: { "raster-opacity": 1.0, "raster-resampling": "linear", "raster-fade-duration": 120 },
       },
       {
         id: "focus-mask-fill",
@@ -924,7 +893,7 @@ map.on("error", (e) => {
 });
 
 map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
-map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-right");
+map.addControl(new maplibregl.AttributionControl({ compact: true }), "bottom-left");
 map.addControl(new maplibregl.ScaleControl({ maxWidth: 120, unit: "metric" }), "bottom-left");
 
 const mapShellEl = document.getElementById("mapShell");
@@ -1053,10 +1022,11 @@ function createHtmlLabels() {
   MADRID_LANDMARKS.features.forEach((feat) => {
     const el = document.createElement("div");
     el.className = `lm-pill ${feat.properties.kind}`;
+    el.dataset.landmarkKind = feat.properties.kind || "";
     el.textContent = feat.properties.name;
-    const m = new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8] })
-      .setLngLat(feat.geometry.coordinates)
-      .addTo(map);
+    const m = new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8], opacityWhenCovered: "1" })
+      .setLngLat(feat.geometry.coordinates);
+    m._attached = false;
     landmarkMarkers.push(m);
   });
 
@@ -1071,9 +1041,9 @@ function createHtmlLabels() {
         const el = document.createElement("div");
         el.className = `zone-pill ${p.status}`;
         el.textContent = p.status === "active" ? (p.short_name || p.name) : `Próxima: ${p.short_name || p.name}`;
-        const m = new maplibregl.Marker({ element: el, anchor: "center" })
-          .setLngLat([p.center_lon, p.center_lat])
-          .addTo(map);
+        const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
+          .setLngLat([p.center_lon, p.center_lat]);
+        m._attached = false;
         zoneMarkers.push(m);
         if (feat.geometry && feat.geometry.coordinates && feat.geometry.coordinates[0]) {
           // Reverse CCW zone bbox to CW for RFC 7946 inverted mask hole
@@ -1122,10 +1092,13 @@ function createHtmlLabels() {
         if (!coords) return;
         const el = document.createElement("div");
         el.className = `coto-pill ${p.kind || "coto"}`;
-        el.textContent = p.short_name || p.name || "Coto";
-        const m = new maplibregl.Marker({ element: el, anchor: "center" })
-          .setLngLat(coords)
-          .addTo(map);
+        const rawCotoLabel = p.short_name || p.name || "Coto";
+        el.textContent = (p.kind === "prohibited")
+          ? rawCotoLabel.replace(/\s*\(\s*prohibido\s*\)\s*/ig, "").trim()
+          : rawCotoLabel;
+        const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
+          .setLngLat(coords);
+        m._attached = false;
         cotoMarkers.push(m);
       });
       applyBasemapVisibility(getState());
@@ -1144,9 +1117,9 @@ function createHtmlLabels() {
         const el = document.createElement("div");
         el.className = "contour-pill";
         el.textContent = p.label || `${p.elev_m} m`;
-        const m = new maplibregl.Marker({ element: el, anchor: "center" })
-          .setLngLat(feat.geometry.coordinates)
-          .addTo(map);
+        const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
+          .setLngLat(feat.geometry.coordinates);
+        m._attached = false;
         contourMarkers.push(m);
       });
       applyBasemapVisibility(getState());
@@ -1479,21 +1452,78 @@ function flyToPreset(key) {
   });
 }
 
+function syncHtmlMarkersToViewport(st) {
+  if (!map || !map.getBounds) return;
+  const bounds = map.getBounds();
+  const padLon = 0.06;
+  const padLat = 0.05;
+  const minLon = bounds.getWest() - padLon;
+  const maxLon = bounds.getEast() + padLon;
+  const minLat = bounds.getSouth() - padLat;
+  const maxLat = bounds.getNorth() + padLat;
+  const z = map.getZoom();
+
+  const setAttached = (m, shouldAttach) => {
+    if (shouldAttach) {
+      if (!m._attached) {
+        m.addTo(map);
+        m._attached = true;
+      }
+      const el = m.getElement();
+      if (el && el.style.display === "none") el.style.display = "block";
+    } else if (m._attached) {
+      m.remove();
+      m._attached = false;
+    }
+  };
+
+  const inView = (m) => {
+    const ll = m.getLngLat();
+    return ll.lng >= minLon && ll.lng <= maxLon && ll.lat >= minLat && ll.lat <= maxLat;
+  };
+
+  const showZoneLabels = st.showZones && z < 10.6;
+  zoneMarkers.forEach((m) => setAttached(m, showZoneLabels && inView(m)));
+
+  cotoMarkers.forEach((m) => setAttached(m, inView(m)));
+
+  // Hide surrounding town pills to keep the satellite canvas clean and modern; keep mountain passes.
+  landmarkMarkers.forEach((m) => {
+    const el = m.getElement();
+    const isTown = el && el.dataset.landmarkKind === "town";
+    setAttached(m, st.showLandmarks && !isTown && inView(m));
+  });
+
+  // Cap contour markers in viewport (149 total across 8 zones!) so 3D terrain never runs
+  // hundreds of per-frame terrain elevation queries.
+  const showContourLabels = st.showContours && z >= 11.4;
+  if (!showContourLabels) {
+    contourMarkers.forEach((m) => setAttached(m, false));
+  } else {
+    const visibleCandidates = contourMarkers.filter(inView);
+    const MAX_CONTOUR_PILLS = 14;
+    const stride = visibleCandidates.length > MAX_CONTOUR_PILLS ? Math.ceil(visibleCandidates.length / MAX_CONTOUR_PILLS) : 1;
+    const keepSet = new Set();
+    for (let i = 0; i < visibleCandidates.length; i += stride) {
+      keepSet.add(visibleCandidates[i]);
+    }
+    contourMarkers.forEach((m) => setAttached(m, keepSet.has(m)));
+  }
+}
+
 function applyBasemapVisibility(st) {
-  const showSat = st.basemap === "satellite" || st.basemap === "satellite_hybrid";
   const showPnoa = st.basemap === "pnoa_clean" || st.basemap === "pnoa_hybrid";
-  const showIgnBase = st.basemap === "ign_base";
-  const showTopo = st.basemap === "opentopo";
-  const showOsm = st.basemap === "osm";
-  const showLabels = st.basemap === "satellite_hybrid" || st.basemap === "pnoa_hybrid";
+  const showTopo = st.basemap === "opentopo" || st.basemap === "ign_base" || st.basemap === "osm";
+  const isPureHillshade = st.basemap === "hillshade";
+  const showSat = !showPnoa && !showTopo && !isPureHillshade;
 
   map.setLayoutProperty("sat-layer", "visibility", showSat ? "visible" : "none");
   map.setLayoutProperty("pnoa-layer", "visibility", showPnoa ? "visible" : "none");
-  map.setLayoutProperty("ign-base-layer", "visibility", showIgnBase ? "visible" : "none");
   map.setLayoutProperty("opentopo-layer", "visibility", showTopo ? "visible" : "none");
-  map.setLayoutProperty("osm-layer", "visibility", showOsm ? "visible" : "none");
-  map.setLayoutProperty("roads-layer", "visibility", showLabels ? "visible" : "none");
-  map.setLayoutProperty("labels-layer", "visibility", showLabels ? "visible" : "none");
+
+  if (map.getLayer("dem-hillshade")) {
+    map.setLayoutProperty("dem-hillshade", "visibility", isPureHillshade ? "visible" : "none");
+  }
 
   if (map.getLayer("focus-mask-fill")) {
     map.setLayoutProperty("focus-mask-fill", "visibility", st.focusZonesOnly ? "visible" : "none");
@@ -1516,30 +1546,16 @@ function applyBasemapVisibility(st) {
       map.setLayoutProperty(id, "visibility", (st.showCotos || st.hideProhibited === "true") ? "visible" : "none");
     }
   });
-  cotoMarkers.forEach((m) => {
-    m.getElement().style.display = "block";
-  });
-
   const ctVis = st.showContours ? "visible" : "none";
   ["contours-minor-casing", "contours-minor-line", "contours-major-casing", "contours-major-line"].forEach((id) => {
     if (map.getLayer(id)) {
       map.setLayoutProperty(id, "visibility", ctVis);
     }
   });
-  const showContourLabels = st.showContours && map.getZoom() >= 11.2;
-  contourMarkers.forEach((m) => {
-    m.getElement().style.display = showContourLabels ? "block" : "none";
-  });
-  const showZoneLabels = st.showZones && map.getZoom() < 10.6;
-  zoneMarkers.forEach((m) => {
-    m.getElement().style.display = showZoneLabels ? "block" : "none";
-  });
 
   const lVis = st.showLandmarks ? "visible" : "none";
   map.setLayoutProperty("landmarks-circle", "visibility", lVis);
-  landmarkMarkers.forEach((m) => {
-    m.getElement().style.display = st.showLandmarks ? "block" : "none";
-  });
+  syncHtmlMarkersToViewport(st);
 
   const iVis = (!isFreePlan() && st.showImproving && isLiveTenDayWindowActive(st)) ? "visible" : "none";
   if (map.getLayer("improving-halo")) {
@@ -1899,21 +1915,27 @@ function buildThematicLayerHeroHtml(layerId, d, st, isProhibitedZone) {
 
 function refreshOverlay(opts = {}) {
   const fromForecastSlider = Boolean(opts.fromForecastSlider);
-  overlayRev += 1;
+  const tilesOnly = Boolean(opts.tilesOnly);
+  if (!fromForecastSlider) {
+    overlayRev += 1;
+  }
   const st = getState();
-  syncForecastAndImprovingVisibility(st);
-  renderActiveLayerLegend(st.layer);
-  updateSpeciesCard();
   const src = map.getSource("boletus-overlay");
   if (src) {
     src.setTiles([buildLayerTileUrl(st)]);
   }
-  map.setPaintProperty("boletus-layer", "raster-opacity", st.opacity);
-  applyBasemapVisibility(st);
-  refreshSummary();
+  if (tilesOnly) {
+    return;
+  }
   if (!fromForecastSlider) {
+    syncForecastAndImprovingVisibility(st);
+    renderActiveLayerLegend(st.layer);
+    updateSpeciesCard();
+    map.setPaintProperty("boletus-layer", "raster-opacity", st.opacity);
+    applyBasemapVisibility(st);
     refreshImprovingSectors();
   }
+  refreshSummary();
   if (selectedCoords) {
     inspectCoords(selectedCoords[0], selectedCoords[1], { skipForecast: fromForecastSlider });
   } else if (!fromForecastSlider) {
@@ -2061,7 +2083,51 @@ function updateForecastDayUI(off) {
   }
 }
 
-function applyForecastOffset(off) {
+let fcTileTimer = null;
+let fcCommitTimer = null;
+let fcCommittedOffset = 0;
+let fcPrewarmToken = 0;
+
+function lonLatToTileXY(lon, lat, z) {
+  const n = Math.pow(2, z);
+  const x = Math.floor(((lon + 180) / 360) * n);
+  const latRad = (lat * Math.PI) / 180;
+  const y = Math.floor(((1 - Math.log(Math.tan(latRad) + 1 / Math.cos(latRad)) / Math.PI) / 2) * n);
+  return [x, y];
+}
+
+function prewarmForecastTiles(days) {
+  if (!days || days.length <= 1 || !map || !map.getBounds) return;
+  const token = ++fcPrewarmToken;
+  const stBase = getState();
+  if (stBase.layer !== "suitability" || !isLiveTenDayWindowActive(stBase)) return;
+  const z = Math.max(9, Math.min(13, Math.round(map.getZoom())));
+  const b = map.getBounds();
+  const [x0, y1] = lonLatToTileXY(b.getWest(), b.getSouth(), z);
+  const [x1, y0] = lonLatToTileXY(b.getEast(), b.getNorth(), z);
+  const coords = [];
+  for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {
+    for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) {
+      coords.push([x, y]);
+    }
+  }
+  // Keep background prewarm light (max 12 viewport tiles per day)
+  if (coords.length === 0 || coords.length > 12) return;
+
+  days.slice(1).forEach((dayObj, idx) => {
+    setTimeout(() => {
+      if (token !== fcPrewarmToken) return;
+      const tpl = buildLayerTileUrl({ ...stBase, date: dayObj.date });
+      coords.forEach(([x, y]) => {
+        const url = tpl.replace("{z}", String(z)).replace("{x}", String(x)).replace("{y}", String(y));
+        fetch(url, { credentials: "same-origin", priority: "low" }).catch(() => {});
+      });
+    }, 180 + idx * 130);
+  });
+}
+
+function applyForecastOffset(off, opts = {}) {
+  const commit = opts.commit !== false;
   const baseDate = forecastBaseDate || getTodayIso();
   const d = lastForecast && lastForecast.days && lastForecast.days[off];
   const targetIso = d ? d.date : addDaysIso(baseDate, off);
@@ -2069,9 +2135,21 @@ function applyForecastOffset(off) {
   if (dateInput) {
     dateInput.value = targetIso;
   }
+  const dayChanged = appliedForecastOffset !== off;
   appliedForecastOffset = off;
   updateForecastDayUI(off);
-  refreshOverlay({ fromForecastSlider: true });
+
+  if (!commit) {
+    if (dayChanged) {
+      refreshOverlay({ fromForecastSlider: true, tilesOnly: true });
+    }
+    return;
+  }
+  if (!dayChanged && fcCommittedOffset === off) {
+    return;
+  }
+  fcCommittedOffset = off;
+  refreshOverlay({ fromForecastSlider: true, tilesOnly: false });
 }
 
 async function refreshForecast() {
@@ -2226,6 +2304,8 @@ async function refreshForecast() {
       </svg>
     `;
     updateForecastDayUI(activeOff);
+    fcCommittedOffset = activeOff;
+    prewarmForecastTiles(days);
   } catch (err) {
     console.warn("Forecast fetch failed:", err);
   }
@@ -2376,8 +2456,14 @@ async function inspectCoords(lon, lat, opts = {}) {
   if (reqId !== inspectReqSeq) return;
   const body = document.getElementById("inspectorBody");
 
-  if (marker) marker.remove();
-  marker = new maplibregl.Marker({ color: d.in_bounds ? "#10b981" : "#f59e0b" }).setLngLat([lon, lat]).addTo(map);
+  const nextMarkerColor = d.in_bounds ? "#10b981" : "#f59e0b";
+  const prevLL = marker ? marker.getLngLat() : null;
+  const samePos = prevLL && Math.abs(prevLL.lng - lon) < 1e-6 && Math.abs(prevLL.lat - lat) < 1e-6;
+  if (!marker || !samePos || marker._color !== nextMarkerColor) {
+    if (marker) marker.remove();
+    marker = new maplibregl.Marker({ color: nextMarkerColor, opacityWhenCovered: "1" }).setLngLat([lon, lat]).addTo(map);
+    marker._color = nextMarkerColor;
+  }
 
   if (!d.in_bounds) {
     selectedCoords = null;
@@ -2751,6 +2837,12 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
 }
 
 map.on("load", () => {
+  setTimeout(() => {
+    document.querySelectorAll(".maplibregl-ctrl-attrib.maplibregl-compact-show").forEach((el) => {
+      el.classList.remove("maplibregl-compact-show");
+      el.removeAttribute("open");
+    });
+  }, 50);
   loadSpeciesCatalog();
   updateSpeciesCard();
   if (mapShellEl && mapShellEl.classList.contains("report-mode-active")) {
@@ -2835,17 +2927,8 @@ map.on("click", (e) => {
   inspectCoords(e.lngLat.lng, e.lngLat.lat);
 });
 
-map.on("zoom", () => {
-  const st = getState();
-  const z = map.getZoom();
-  const showZoneLabels = st.showZones && z < 10.6;
-  zoneMarkers.forEach((m) => {
-    m.getElement().style.display = showZoneLabels ? "block" : "none";
-  });
-  const showContourLabels = st.showContours && z >= 11.2;
-  contourMarkers.forEach((m) => {
-    m.getElement().style.display = showContourLabels ? "block" : "none";
-  });
+map.on("moveend", () => {
+  syncHtmlMarkersToViewport(getState());
 });
 
 const zoneDropdownBtnEl = document.getElementById("zoneDropdownBtn");
@@ -2878,19 +2961,28 @@ document.querySelectorAll("#zoneDropdownMenu .zone-dd-item[data-preset]").forEac
 document.getElementById("fcOffset").addEventListener("input", (e) => {
   const off = parseInt(e.target.value, 10) || 0;
   updateForecastDayUI(off);
-  if (fcDebounceTimer) clearTimeout(fcDebounceTimer);
-  fcDebounceTimer = setTimeout(() => {
-    fcDebounceTimer = null;
-    applyForecastOffset(off);
-  }, 140);
+  if (fcTileTimer) clearTimeout(fcTileTimer);
+  fcTileTimer = setTimeout(() => {
+    fcTileTimer = null;
+    applyForecastOffset(off, { commit: false });
+  }, 55);
+  if (fcCommitTimer) clearTimeout(fcCommitTimer);
+  fcCommitTimer = setTimeout(() => {
+    fcCommitTimer = null;
+    applyForecastOffset(off, { commit: true });
+  }, 260);
 });
 document.getElementById("fcOffset").addEventListener("change", (e) => {
   const off = parseInt(e.target.value, 10) || 0;
-  if (fcDebounceTimer) {
-    clearTimeout(fcDebounceTimer);
-    fcDebounceTimer = null;
+  if (fcTileTimer) {
+    clearTimeout(fcTileTimer);
+    fcTileTimer = null;
   }
-  applyForecastOffset(off);
+  if (fcCommitTimer) {
+    clearTimeout(fcCommitTimer);
+    fcCommitTimer = null;
+  }
+  applyForecastOffset(off, { commit: true });
 });
 
 document.getElementById("openZoneCreatorBtn")?.addEventListener("click", () => {
@@ -3296,7 +3388,7 @@ function setPanelTab(tabName) {
   if (isReport) {
     if (!reportPrevViewState) {
       reportPrevViewState = {
-        basemap: basemapEl ? basemapEl.value : "pnoa_clean",
+        basemap: basemapEl ? basemapEl.value : "satellite_pro",
         showContours: contoursEl ? contoursEl.checked : true,
         was3D: is3D,
         pitch: typeof map !== "undefined" && map ? map.getPitch() : 56,
@@ -3304,7 +3396,7 @@ function setPanelTab(tabName) {
       };
     }
     if (basemapEl) {
-      basemapEl.value = "satellite_hybrid";
+      basemapEl.value = "satellite_pro";
     }
     if (contoursEl) {
       contoursEl.checked = false;
@@ -3341,7 +3433,7 @@ document.querySelectorAll("#panelTabs .panel-tab").forEach((btn) => {
 
 const STUDIO_MODE_STORAGE_KEY = "boletaria_studio_mode_v1";
 let currentStudioMode = "advanced";
-let advancedMapPrefs = { basemap: "pnoa_clean", showContours: true };
+let advancedMapPrefs = { basemap: "satellite_pro", showContours: true };
 
 function applyStudioMode(mode, opts = {}) {
   const normalized = mode === "simple" ? "simple" : "advanced";
@@ -3355,7 +3447,7 @@ function applyStudioMode(mode, opts = {}) {
       if (basemapEl) advancedMapPrefs.basemap = basemapEl.value;
       if (contoursEl) advancedMapPrefs.showContours = contoursEl.checked;
     }
-    if (basemapEl) basemapEl.value = "pnoa_hybrid";
+    if (basemapEl) basemapEl.value = "satellite_pro";
     if (contoursEl) contoursEl.checked = false;
     if (layerEl) {
       layerEl.value = "suitability";
@@ -3363,7 +3455,7 @@ function applyStudioMode(mode, opts = {}) {
       renderActiveLayerLegend("suitability");
     }
   } else if (currentStudioMode === "simple" || opts.fromUser) {
-    if (basemapEl) basemapEl.value = advancedMapPrefs.basemap || "pnoa_clean";
+    if (basemapEl) basemapEl.value = advancedMapPrefs.basemap || "satellite_pro";
     if (contoursEl) contoursEl.checked = advancedMapPrefs.showContours !== false;
   }
 
@@ -3455,7 +3547,7 @@ function renderAuditUI() {
       ev.stopPropagation();
       map.flyTo({ center: [pt.lon, pt.lat], zoom: Math.max(map.getZoom(), 13.0), pitch: 0, bearing: 0, duration: 700 });
     });
-    const m = new maplibregl.Marker({ element: el, anchor: "center" })
+    const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
       .setLngLat([pt.lon, pt.lat])
       .addTo(map);
     auditMarkers.push(m);

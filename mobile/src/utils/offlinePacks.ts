@@ -49,6 +49,34 @@ export const OFFLINE_PACK_SPECS: OfflinePackSpec[] = [
     estimatedMb: 12.4,
     areaLabel: "Relieve + 10 días · 4 especies",
   },
+  {
+    zoneId: "soria_pinar_grande",
+    name: "Pinar Grande y Navaleno (Soria)",
+    shortName: "Pinar Grande",
+    estimatedMb: 15.2,
+    areaLabel: "Relieve + 10 días · 4 especies",
+  },
+  {
+    zoneId: "soria_urbion",
+    name: "Pinares de Urbión (Soria)",
+    shortName: "Pinares de Urbión",
+    estimatedMb: 14.6,
+    areaLabel: "Relieve + 10 días · 4 especies",
+  },
+  {
+    zoneId: "segovia_montes",
+    name: "Montes de Segovia y Valsaín",
+    shortName: "Montes de Segovia",
+    estimatedMb: 13.8,
+    areaLabel: "Relieve + 10 días · 4 especies",
+  },
+  {
+    zoneId: "avila_gredos",
+    name: "Sierra de Gredos – El Tiemblo (Ávila)",
+    shortName: "Gredos – El Tiemblo",
+    estimatedMb: 13.4,
+    areaLabel: "Relieve + 10 días · 4 especies",
+  },
 ];
 
 export interface OfflinePackMeta {

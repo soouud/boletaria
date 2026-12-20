@@ -1641,7 +1641,7 @@
         </div>
 
         <div class="callout" style="margin-top:0">
-          <strong>Estado de calibración:</strong> <span id="pmCalibrationStatus">Base (sin setales privados)</span>. Tu capa personal aprende exclusivamente de tus setales en un radio de <strong id="pmRadius">180 m</strong> con memoria climática activa de <strong id="pmNicheDays">12 días</strong>, sin compartir nunca tus coordenadas con otros usuarios.
+          <strong>Estado de calibración:</strong> <span id="pmCalibrationStatus">Base (sin setales privados)</span>. Tu capa personal aprende exclusivamente de tus setales, sin compartir nunca tus coordenadas con otros usuarios.
           <div style="margin-top:8px">
             <a class="ext-link" href="/ayuda/boletaculo-privado" style="font-weight:600">Cómo funciona tu Boletáculo privado (guía y ejemplos) &rarr;</a>
           </div>
@@ -2418,8 +2418,6 @@
         if (pmPrivEl) pmPrivEl.textContent = pm.privacy_mode || "";
         document.getElementById("pmModelVersion").textContent = (pm.model_version || "Boletáculo v0.4 + capa privada (0 chinchetas)").replace(/®/g, "");
         document.getElementById("pmCalibrationStatus").textContent = pm.calibration_status || "Base (sin chinchetas privadas)";
-        document.getElementById("pmRadius").textContent = (pm.radius_m || 180) + " m";
-        document.getElementById("pmNicheDays").textContent = (pm.active_niche_days || 12) + " días";
         document.getElementById("pmTotalPins").textContent = String(pm.total_pins || 0);
         document.getElementById("pmFoundCount").textContent = String(pm.found_count || 0);
         document.getElementById("pmEmptyCount").textContent = String(pm.empty_count || 0);

@@ -1802,10 +1802,12 @@ class BoletusEngine:
         if layer == "suitability":
             lz_grid = np.rint(self.static["legal_zone"])
             src = np.where(lz_grid == 0, 0.0, res["final_suitability"])
-            # Preserve narrow >0% productive patches at distant zoom levels (avoid bilinear undersampling loss)
-            if z <= 10:
-                pool_sz = 3 if z == 10 else (5 if z == 9 else 7)
-                src = np.where(lz_grid == 0, 0.0, maximum_filter(src, size=pool_sz))
+            # Only blend mild dilation at very distant overview zooms (z <= 8, >450m/px)
+            # so zooming in/out across z9..z13 never causes sudden color pop-in/out.
+            if z <= 8:
+                pool_sz = 3 if z == 8 else 5
+                dilated = maximum_filter(src, size=pool_sz)
+                src = np.where(lz_grid == 0, 0.0, 0.35 * dilated + 0.65 * src)
             vals = sample_bilinear(src, row_g, col_g, fill=np.nan)
             rgba = _colorize_lut(np.nan_to_num(vals, nan=0.0), _SUITABILITY_STOPS)
             # Hard-zero exact prohibited pixels so zero probability color ever bleeds into forbidden zones
@@ -1817,9 +1819,10 @@ class BoletusEngine:
         elif layer == "static_habitat":
             lz_grid = np.rint(self.static["legal_zone"])
             src = np.where(lz_grid == 0, 0.0, res["static_habitat"])
-            if z <= 10:
-                pool_sz = 3 if z == 10 else (5 if z == 9 else 7)
-                src = np.where(lz_grid == 0, 0.0, maximum_filter(src, size=pool_sz))
+            if z <= 8:
+                pool_sz = 3 if z == 8 else 5
+                dilated = maximum_filter(src, size=pool_sz)
+                src = np.where(lz_grid == 0, 0.0, 0.35 * dilated + 0.65 * src)
             vals = sample_bilinear(src, row_g, col_g, fill=np.nan)
             rgba = _colorize_lut(np.nan_to_num(vals, nan=0.0), _SUITABILITY_STOPS)
             r_idx = np.clip(np.rint(row_g).astype(np.int64), 0, self.grid.height - 1)

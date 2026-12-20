@@ -102,6 +102,9 @@ function buildMapHtml(apiBaseUrl: string): string {
       border: 3px solid #ffffff;
       box-shadow: 0 0 0 6px rgba(56, 189, 248, 0.28), 0 2px 6px rgba(0,0,0,0.45);
     }
+    .maplibregl-marker {
+      opacity: 1 !important;
+    }
   </style>
 </head>
 <body>
@@ -109,14 +112,14 @@ function buildMapHtml(apiBaseUrl: string): string {
   <script>
     (function () {
       const API_BASE = ${safeBase};
-      const STUDY_BOUNDS = [-4.62, 40.18, -3.32, 41.22];
+      const STUDY_BOUNDS = [-5.05, 40.10, -2.50, 42.20];
       let state = {
         species: "edulis",
         date: new Date().toISOString().slice(0, 10),
         scenario: "climatology",
         live: true,
         layer: "suitability",
-        basemap: "pnoa_clean",
+        basemap: "satellite_pro",
         hourSolar: 13,
         showCotos: false,
         improvingSectors: [],
@@ -174,14 +177,17 @@ function buildMapHtml(apiBaseUrl: string): string {
         pitch: 56,
         bearing: -18,
         maxPitch: 76,
+        pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
+        maxTileCacheSize: 100,
         attributionControl: false,
         style: {
           version: 8,
           sources: {
             "local-dem": {
               type: "raster-dem",
-              tiles: [API_BASE + "/tiles/terrain/{z}/{x}/{y}.png"],
+              tiles: [API_BASE + "/tiles/terrain/{z}/{x}/{y}.png?v=20261219"],
               tileSize: 256,
+              bounds: STUDY_BOUNDS,
               maxzoom: 13,
               encoding: "mapbox",
             },
@@ -199,23 +205,7 @@ function buildMapHtml(apiBaseUrl: string): string {
                 "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
               ],
               tileSize: 256,
-              maxzoom: 16,
-            },
-            "esri-roads": {
-              type: "raster",
-              tiles: [
-                "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"
-              ],
-              tileSize: 256,
-              maxzoom: 16,
-            },
-            "esri-labels": {
-              type: "raster",
-              tiles: [
-                "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}"
-              ],
-              tileSize: 256,
-              maxzoom: 16,
+              maxzoom: 17,
             },
             "opentopo": {
               type: "raster",
@@ -261,39 +251,51 @@ function buildMapHtml(apiBaseUrl: string): string {
             },
           },
           layers: [
-            { id: "bg-dark", type: "background", paint: { "background-color": "#0f172a" } },
+            { id: "bg-dark", type: "background", paint: { "background-color": "#0d161b" } },
+            {
+              id: "sat-layer",
+              type: "raster",
+              source: "esri-sat",
+              layout: { visibility: "visible" },
+              paint: {
+                "raster-saturation": 0.16,
+                "raster-contrast": 0.12,
+                "raster-brightness-min": 0.03,
+                "raster-brightness-max": 0.96,
+                "raster-fade-duration": 0,
+              },
+            },
+            {
+              id: "pnoa-layer",
+              type: "raster",
+              source: "pnoa-ortho",
+              layout: { visibility: "none" },
+              paint: {
+                "raster-saturation": 0.18,
+                "raster-contrast": 0.10,
+                "raster-fade-duration": 0,
+              },
+            },
+            { id: "opentopo-layer", type: "raster", source: "opentopo", layout: { visibility: "none" }, paint: { "raster-fade-duration": 0 } },
             {
               id: "dem-hillshade",
               type: "hillshade",
               source: "local-dem",
+              layout: { visibility: "none" },
               paint: {
-                "hillshade-shadow-color": "#020617",
-                "hillshade-highlight-color": "#e2e8f0",
-                "hillshade-accent-color": "#334155",
-                "hillshade-exaggeration": 0.55,
+                "hillshade-shadow-color": "#0a1614",
+                "hillshade-highlight-color": "#fff7e8",
+                "hillshade-accent-color": "#263630",
+                "hillshade-illumination-direction": 315,
+                "hillshade-illumination-anchor": "map",
+                "hillshade-exaggeration": 0.65,
               },
             },
-            { id: "pnoa-layer", type: "raster", source: "pnoa-ortho", layout: { visibility: "visible" } },
-            { id: "sat-layer", type: "raster", source: "esri-sat", layout: { visibility: "none" } },
-            { id: "opentopo-layer", type: "raster", source: "opentopo", layout: { visibility: "none" } },
             {
               id: "boletus-layer",
               type: "raster",
               source: "boletus-overlay",
-              paint: { "raster-opacity": 0.92, "raster-resampling": "linear" },
-            },
-            {
-              id: "roads-layer",
-              type: "raster",
-              source: "esri-roads",
-              layout: { visibility: "none" },
-              paint: { "raster-opacity": 0.75 },
-            },
-            {
-              id: "labels-layer",
-              type: "raster",
-              source: "esri-labels",
-              layout: { visibility: "none" },
+              paint: { "raster-opacity": 0.92, "raster-resampling": "linear", "raster-fade-duration": 80 },
             },
             {
               id: "zones-planned-line",
@@ -487,15 +489,15 @@ function buildMapHtml(apiBaseUrl: string): string {
       }
 
       function applyBasemap(bm) {
-        state.basemap = bm || "pnoa_clean";
+        state.basemap = bm || "satellite_pro";
         const isPnoa = state.basemap === "pnoa_clean";
-        const isSatHybrid = state.basemap === "satellite_hybrid";
         const isTopo = state.basemap === "opentopo";
+        const isHillshade = state.basemap === "hillshade";
+        const isSat = !isPnoa && !isTopo && !isHillshade;
+        setLayerVis("sat-layer", isSat);
         setLayerVis("pnoa-layer", isPnoa);
-        setLayerVis("sat-layer", isSatHybrid);
-        setLayerVis("roads-layer", isSatHybrid);
-        setLayerVis("labels-layer", isSatHybrid);
         setLayerVis("opentopo-layer", isTopo);
+        setLayerVis("dem-hillshade", isHillshade);
       }
 
       function applyCotosVisibility(show) {
@@ -542,8 +544,11 @@ function buildMapHtml(apiBaseUrl: string): string {
               if (p.label_lon === undefined || p.label_lat === undefined) return;
               const el = document.createElement("div");
               el.className = "coto-pill " + (p.kind || "coto");
-              el.textContent = p.short_name || p.name || "Coto";
-              const m = new maplibregl.Marker({ element: el, anchor: "center" })
+              const rawLbl = p.short_name || p.name || "Coto";
+              el.textContent = (p.kind === "prohibited")
+                ? rawLbl.replace(/\s*\(\s*prohibido\s*\)\s*/ig, "").trim()
+                : rawLbl;
+              const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
                 .setLngLat([p.label_lon, p.label_lat])
                 .addTo(map);
               cotoMarkers.push(m);
@@ -567,8 +572,8 @@ function buildMapHtml(apiBaseUrl: string): string {
           .catch(() => {});
       }
 
-      function refreshOverlay() {
-        state.rev += 1;
+      function refreshOverlay(bumpRev) {
+        if (bumpRev) state.rev += 1;
         const src = map.getSource("boletus-overlay");
         if (src) src.setTiles([buildLayerTileUrl()]);
       }
@@ -750,9 +755,9 @@ function buildMapHtml(apiBaseUrl: string): string {
           state.layer = nextLayer;
           state.hourSolar = nextHour;
           state.pickMode = Boolean(msg.pickMode);
-          if (changed && mapLoaded) refreshOverlay();
+          if (changed && mapLoaded) refreshOverlay(false);
         } else if (msg.type === "setBasemap") {
-          state.basemap = msg.basemap || "pnoa_clean";
+          state.basemap = msg.basemap || "satellite_pro";
           if (mapLoaded) applyBasemap(state.basemap);
         } else if (msg.type === "setShowCotos") {
           state.showCotos = Boolean(msg.showCotos);

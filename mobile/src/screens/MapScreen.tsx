@@ -453,7 +453,7 @@ export function MapScreen({
   const [mapBearing, setMapBearing] = useState<number>(-18);
   const [viewModeMenuOpen, setViewModeMenuOpen] = useState<boolean>(false);
   const [layer, setLayer] = useState<OverlayLayerId>("suitability");
-  const [basemap, setBasemap] = useState<BasemapId>("pnoa_clean");
+  const [basemap, setBasemap] = useState<BasemapId>("satellite_pro");
   const [hourSolar, setHourSolar] = useState<number>(13);
   const [showCotos, setShowCotos] = useState<boolean>(false);
 
@@ -650,7 +650,7 @@ export function MapScreen({
 
   const hasCustomFilterActive =
     layer !== "suitability" ||
-    basemap !== "pnoa_clean" ||
+    basemap !== "satellite_pro" ||
     showCotos ||
     !live ||
     effectiveDate !== getTodayIso();

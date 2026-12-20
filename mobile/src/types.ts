@@ -4,7 +4,11 @@ export type BaseZoneId =
   | "guadarrama_lozoya"
   | "alto_guadarrama"
   | "sierra_rincon"
-  | "sierra_oeste";
+  | "sierra_oeste"
+  | "soria_pinar_grande"
+  | "soria_urbion"
+  | "segovia_montes"
+  | "avila_gredos";
 
 export type OverlayLayerId =
   | "suitability"
@@ -16,7 +20,7 @@ export type OverlayLayerId =
   | "sun_instant"
   | "legal";
 
-export type BasemapId = "pnoa_clean" | "satellite_hybrid" | "opentopo";
+export type BasemapId = "satellite_pro" | "pnoa_clean" | "opentopo" | "hillshade";
 
 export interface CustomZone {
   id: string;
@@ -298,6 +302,42 @@ export const BASE_ZONES: Array<{
     pitch: 54,
     bearing: -10,
   },
+  {
+    id: "soria_pinar_grande",
+    name: "Pinar Grande y Navaleno (Soria)",
+    shortName: "Pinar Grande (Soria)",
+    center: [-2.97, 41.84],
+    zoom: 11.2,
+    pitch: 55,
+    bearing: -14,
+  },
+  {
+    id: "soria_urbion",
+    name: "Pinares de Urbión (Soria)",
+    shortName: "Pinares de Urbión",
+    center: [-2.82, 41.98],
+    zoom: 11.3,
+    pitch: 58,
+    bearing: -15,
+  },
+  {
+    id: "segovia_montes",
+    name: "Montes de Segovia y Valsaín",
+    shortName: "Montes de Segovia",
+    center: [-4.08, 40.89],
+    zoom: 11.4,
+    pitch: 56,
+    bearing: 14,
+  },
+  {
+    id: "avila_gredos",
+    name: "Sierra de Gredos – El Tiemblo (Ávila)",
+    shortName: "Gredos – El Tiemblo",
+    center: [-4.68, 40.365],
+    zoom: 11.3,
+    pitch: 55,
+    bearing: 10,
+  },
 ];
 
 export const SPECIES_OPTIONS: Array<{ id: SpeciesId; name: string; shortName: string }> = [
@@ -319,7 +359,8 @@ export const OVERLAY_LAYERS: Array<{ id: OverlayLayerId; label: string }> = [
 ];
 
 export const BASEMAP_OPTIONS: Array<{ id: BasemapId; label: string }> = [
-  { id: "pnoa_clean", label: "Ortofoto IGN PNOA" },
-  { id: "satellite_hybrid", label: "Satélite Híbrido" },
-  { id: "opentopo", label: "Mapa Topográfico" },
+  { id: "satellite_pro", label: "Satélite" },
+  { id: "pnoa_clean", label: "Ortofoto IGN (alta resolución)" },
+  { id: "opentopo", label: "Topográfico de montaña" },
+  { id: "hillshade", label: "Relieve 3D puro" },
 ];

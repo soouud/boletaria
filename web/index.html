@@ -31,7 +31,7 @@
     :root {
       /* Proposal 1: Cartografía Editorial Oscura / Alpine Slate Pro */
       --bg: #111412;
-      --panel: rgba(19, 22, 20, 0.92);
+      --panel: rgba(18, 21, 19, 0.96);
       --panel-solid: #141816;
       --surface-2: rgba(29, 34, 31, 0.88);
       --surface-3: rgba(39, 46, 42, 0.94);
@@ -980,8 +980,6 @@
       max-height: calc(100% - 24px);
       overflow-y: auto;
       background: var(--panel);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 15px 16px;
@@ -1087,8 +1085,6 @@
       max-height: calc(100% - 24px);
       overflow-y: auto;
       background: var(--panel);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 15px 16px;
@@ -1124,8 +1120,6 @@
       top: 12px;
       z-index: 15;
       background: var(--panel);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 999px;
@@ -1164,6 +1158,9 @@
     .map-shell .maplibregl-ctrl-bottom-left .maplibregl-ctrl {
       margin: 0;
     }
+    .map-shell .maplibregl-marker {
+      opacity: 1 !important;
+    }
     .map-shell .maplibregl-ctrl-group {
       background: rgba(250, 249, 245, 0.96);
       border: 1px solid #E5E1D6;
@@ -1199,8 +1196,6 @@
       justify-content: center;
       max-width: calc(100vw - 700px);
       background: var(--panel);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 5px 7px;
@@ -2933,7 +2928,6 @@
       pointer-events: none;
       white-space: nowrap;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.62);
-      backdrop-filter: blur(4px);
     }
     .coto-pill.coto {
       border: 1.5px solid var(--warn);
@@ -3205,8 +3199,6 @@
       align-items: center;
       gap: 5px;
       background: var(--panel);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
       border: 1px solid var(--border);
       border-radius: 999px;
       padding: 5px 8px;
@@ -4255,14 +4247,10 @@
     <div class="studio-advanced-only">
       <label for="basemap">Vista del Terreno / Mapa Base</label>
       <select id="basemap">
-        <option value="pnoa_clean" selected>Ortofoto IGN PNOA</option>
-        <option value="pnoa_hybrid">Ortofoto IGN PNOA + Etiquetas España</option>
-        <option value="satellite_hybrid">Satélite Híbrido (Satélite + Pueblos/Carreteras)</option>
-        <option value="satellite">Satélite Puro (Esri World Imagery)</option>
-        <option value="opentopo">Mapa Topográfico de Montaña (Curvas y Puertos)</option>
-        <option value="ign_base">Mapa Base IGN (Cartografía Oficial)</option>
-        <option value="osm">OpenStreetMap (Carreteras y Pistas)</option>
-        <option value="hillshade">Relieve 3D Puro (Sin conexión)</option>
+        <option value="satellite_pro" selected>Satélite</option>
+        <option value="pnoa_clean">Ortofoto IGN (alta resolución)</option>
+        <option value="opentopo">Topográfico de montaña</option>
+        <option value="hillshade">Relieve 3D puro (sin conexión)</option>
       </select>
 
       <label for="overlayLayer">Capa</label>
@@ -4496,12 +4484,11 @@
       <div class="guest-veil-text">Paneles protegidos · Contenido exclusivo para usuarios registrados</div>
       <a class="guest-veil-cta" href="/login?next=/studio" style="text-decoration:none">Iniciar sesión / Registrarse</a>
     </div>
-    <div class="row" style="margin-bottom:4px">
-      <h1 style="margin:0">Inspector Microclimático</h1>
-      <div style="display:flex;align-items:center;gap:6px">
-        <button type="button" class="panel-toggle-btn inspector-share-btn" id="sharePointBtn" title="Compartir enlace de este punto" disabled>
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-          <span>Compartir</span>
+    <div class="row" style="margin-bottom:4px;gap:6px;flex-wrap:nowrap">
+      <h1 style="margin:0;font-size:15px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Inspector Microclimático</h1>
+      <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+        <button type="button" class="panel-toggle-btn inspector-share-btn" id="sharePointBtn" title="Compartir enlace de este punto" aria-label="Compartir enlace de este punto" style="padding:4px 6px" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
         </button>
         <a class="help-link" href="/ayuda#idoneidad-vs-probabilidad" target="_blank" rel="noopener">?</a>
         <button class="panel-toggle-btn" id="hideInspectorBtn" title="Ocultar inspector">Ocultar &raquo;</button>
@@ -4867,6 +4854,6 @@
     </form>
   </aside>
 
-  <script src="/static/app.js?v=70"></script>
+  <script src="/static/app.js?v=78"></script>
 </body>
 </html>

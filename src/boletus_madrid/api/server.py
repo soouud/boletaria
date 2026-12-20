@@ -1875,7 +1875,7 @@ def create_app(
                 hide_prohibited=hide_prohibited,
                 base_date=base_date,
             )
-            return Response(png_bytes, mimetype="image/png", headers={"Cache-Control": "no-store"})
+            return Response(png_bytes, mimetype="image/png", headers={"Cache-Control": "private, max-age=300"})
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
