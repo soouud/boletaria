@@ -2,6 +2,7 @@
 
 import base64
 import calendar as _calendar
+from collections import deque
 import hmac
 from html import escape as _html_escape
 import json
@@ -10,6 +11,7 @@ import os
 from datetime import date, timedelta
 from pathlib import Path
 import threading
+import time
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote as _url_quote
 import numpy as np
@@ -44,6 +46,7 @@ from ..model.engine import BoletusEngine, MultiZoneEngine
 from ..model.findings import FindingsStore
 from ..recolector import QuotaExceededError, RecolectorService
 from ..reports import evaluate_audit_points, generate_audit_report_pdf
+from ..weather.open_meteo import load_ai_ensemble_divergence
 
 
 MONTH_NAMES_ES = [
@@ -59,6 +62,13 @@ def _calendar_rating(pct: float) -> str:
     if pct >= 35.0:
         return "favorable"
     return "bajo"
+
+
+def _is_free_calendar_plan(plan_name: Any) -> bool:
+    s = str(plan_name or "").lower().strip()
+    if not s:
+        return True
+    return any(tok in s for tok in ("explorer", "free", "gratis", "básico", "basico"))
 
 
 def create_app(
@@ -444,6 +454,49 @@ def create_app(
         resp.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
         return resp
 
+    def _has_dev_access() -> bool:
+        if _is_admin_or_webhook():
+            return True
+        access = _current_user_access()
+        return bool(access["can_view_technology"] or access["can_view_investors"])
+
+    inspect_rl_lock = threading.Lock()
+    inspect_rl_buckets: Dict[str, deque] = {}
+    INSPECT_RL_WINDOW_S = 60.0
+    try:
+        INSPECT_RL_MAX_REQ = max(1, int(os.environ.get("BOLETARIA_INSPECT_RATE_LIMIT", "45")))
+    except ValueError:
+        INSPECT_RL_MAX_REQ = 45
+
+    def _check_inspect_rate_limit(uid: str) -> Optional[Tuple[Any, int]]:
+        fwd = str(request.headers.get("X-Forwarded-For") or "").split(",", 1)[0].strip()
+        client_ip = fwd or str(request.remote_addr or "local")
+        bucket_key = f"{uid}:{client_ip}"
+        now = time.monotonic()
+        cutoff = now - INSPECT_RL_WINDOW_S
+        with inspect_rl_lock:
+            q = inspect_rl_buckets.get(bucket_key)
+            if q is None:
+                if len(inspect_rl_buckets) > 2048:
+                    stale = [k for k, dq in inspect_rl_buckets.items() if not dq or dq[-1] < cutoff]
+                    for k in stale:
+                        inspect_rl_buckets.pop(k, None)
+                q = deque()
+                inspect_rl_buckets[bucket_key] = q
+            while q and q[0] < cutoff:
+                q.popleft()
+            if len(q) >= INSPECT_RL_MAX_REQ:
+                retry_after = max(1, int(math.ceil(q[0] + INSPECT_RL_WINDOW_S - now)))
+                resp = jsonify({
+                    "error": "Demasiadas consultas al inspector en poco tiempo. Espera unos segundos e inténtalo de nuevo.",
+                    "code": "RATE_LIMITED",
+                    "retry_after_s": retry_after,
+                })
+                resp.headers["Retry-After"] = str(retry_after)
+                return resp, 429
+            q.append(now)
+        return None
+
     @app.before_request
     def _handle_cors_preflight():
         if request.method == "OPTIONS":
@@ -452,6 +505,17 @@ def create_app(
             resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
             resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
             return resp
+        req_path_low = request.path.lower()
+        if req_path_low.startswith("/static/") and req_path_low.endswith(".html"):
+            return jsonify({"error": "Recurso no disponible directamente."}), 404
+        if req_path_low == "/static/dev.js":
+            if not _has_dev_access():
+                return jsonify({"error": "Acceso restringido — Contenido confidencial de Boletaria."}), 403
+        if req_path_low == "/dev" or req_path_low.startswith("/api/dev/"):
+            if not _has_dev_access():
+                if req_path_low.startswith("/api/"):
+                    return jsonify({"error": "Acceso restringido — Consola interna de Boletaria."}), 403
+                return _render_restricted_response(request.path, "Desarrollo interno")
         if request.path.startswith("/static/docs/"):
             rel_doc = request.path[len("/static/docs/"):].lstrip("/").lower()
             if rel_doc != "boletaria_compromiso_sostenibilidad.pdf":
@@ -1319,7 +1383,8 @@ def create_app(
         n_days = _calendar.monthrange(year, month)[1]
         month_start = date(year, month, 1)
         month_end = date(year, month, n_days)
-        fc_end = today + timedelta(days=10)
+        is_free_plan = _is_free_calendar_plan(user.get("plan"))
+        fc_end = today if is_free_plan else (today + timedelta(days=10))
         zone_eng = eng.engines[zone] if multi else eng
         legal_mask = np.rint(zone_eng.static["legal_zone"]).astype(np.int16) != 0
         if custom_circle is not None:
@@ -1329,8 +1394,10 @@ def create_app(
 
         fc: Dict[str, Any] = {}
         fc_days: Dict[str, Dict[str, Any]] = {}
+        live_fc_active = False
+        div_map: Dict[str, Dict[str, Any]] = {}
         try:
-            if not (month_end < today or month_start > fc_end):
+            if not is_free_plan and not (month_end < today or month_start > fc_end):
                 kw: Dict[str, Any] = {"zone_id": zone} if multi else {}
                 if custom_circle is not None:
                     kw["custom_circle"] = custom_circle
@@ -1343,6 +1410,26 @@ def create_app(
                     **kw,
                 )
                 fc_days = {d["date"]: d for d in fc.get("days", [])}
+                fc_src = str(fc.get("weather_source") or "").lower()
+                live_fc_active = bool(
+                    live
+                    and fc_days
+                    and not fc_src.startswith("climatolog")
+                    and not fc_src.startswith("scenario:")
+                )
+                if live_fc_active:
+                    bb = zone_eng.cfg.bbox_wgs84
+                    lat_c = 0.5 * (bb.min_lat + bb.max_lat)
+                    lon_c = 0.5 * (bb.min_lon + bb.max_lon)
+                    if zone_eng._weather_store.is_divergence_cache_fresh(
+                        lat_c, lon_c, today=today, max_age_days=2
+                    ):
+                        div_map = load_ai_ensemble_divergence(
+                            lat=lat_c,
+                            lon=lon_c,
+                            dates=sorted(fc_days.keys()),
+                            today=today,
+                        )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
@@ -1389,8 +1476,29 @@ def create_app(
         for dnum in range(1, n_days + 1):
             d = date(year, month, dnum)
             iso = d.isoformat()
-            fcd = fc_days.get(iso)
-            if fcd is not None:
+            is_today_flag = d == today
+            fcd = None if is_free_plan else fc_days.get(iso)
+
+            if is_free_plan and is_today_flag and live:
+                ev = zone_eng.evaluate(
+                    species=species,
+                    target_date=iso,
+                    scenario="autumn_bloom",
+                    use_live_weather=True,
+                    base_date=today_iso,
+                )
+                w_day = zone_eng._get_weather_for_date(
+                    iso,
+                    scenario="autumn_bloom",
+                    use_live_weather=True,
+                    base_date=today_iso,
+                )
+                day_scenario = "live"
+                precip = float(w_day.precip_mm[-1])
+                is_fc = False
+                is_hist = False
+                day_offset: Optional[int] = 0
+            elif fcd is not None:
                 ev = zone_eng.evaluate(
                     species=species,
                     target_date=iso,
@@ -1401,6 +1509,8 @@ def create_app(
                 day_scenario = "live" if live else "autumn_bloom"
                 precip = float(fcd.get("precip_mm", 0.0))
                 is_fc = True
+                is_hist = False
+                day_offset = (d - today).days
             else:
                 ev = zone_eng.evaluate(
                     species=species,
@@ -1416,8 +1526,37 @@ def create_app(
                 day_scenario = "climatology"
                 precip = float(w_day.precip_mm[-1])
                 is_fc = False
+                is_hist = True if (is_free_plan and not is_today_flag) else bool(d > fc_end)
+                day_offset = 0 if is_today_flag else None
 
             pct, t_lon, t_lat, t_elev = _best_legal_spot(ev)
+
+            conf_level: Optional[str] = None
+            conf_label: Optional[str] = None
+            unc_pct: Optional[float] = None
+            band_lo: Optional[float] = None
+            band_hi: Optional[float] = None
+            if not is_free_plan and is_fc and live_fc_active and day_offset is not None:
+                if day_offset == 0:
+                    conf_level, conf_label = "alta", "Alta"
+                    unc_pct = 0.0
+                    band_lo, band_hi = pct, pct
+                else:
+                    dv = div_map.get(iso)
+                    if dv is not None:
+                        sp = float(dv["spread_pct"])
+                        if pct < 1.5 and dv["confidence_level"] == "alta":
+                            sp = min(sp, 2.5)
+                        unc_pct = round(sp, 1)
+                        band_lo = round(max(0.0, pct - sp), 1)
+                        band_hi = round(min(100.0, pct + sp), 1)
+                        conf_level = str(dv["confidence_level"])
+                        conf_label = str(dv["confidence_label"])
+            elif is_free_plan and is_today_flag and live:
+                conf_level, conf_label = "alta", "Alta"
+                unc_pct = 0.0
+                band_lo, band_hi = pct, pct
+
             day_harvests = harvests_by_date.get(iso, [])
             day_pos_pins = pos_findings_by_date.get(iso, [])
             day_kg = round(sum(float(h.get("kg", 0.0)) for h in day_harvests), 2)
@@ -1427,17 +1566,25 @@ def create_app(
                 f"/studio?zone={req_zone}&species={species}&date={iso}"
                 f"&lon={t_lon:.5f}&lat={t_lat:.5f}&scenario={day_scenario}"
             )
+            if day_scenario == "climatology":
+                studio_url += "&live=0"
             days.append({
                 "date": iso,
                 "day": dnum,
                 "weekday": WEEKDAYS_ES[d.weekday()],
+                "day_offset": day_offset,
                 "suitability_pct": pct,
                 "rating": _calendar_rating(pct),
                 "precip_mm": round(precip, 1),
                 "scenario": day_scenario,
                 "is_forecast": is_fc,
-                "is_historical": bool(d > fc_end),
-                "is_today": d == today,
+                "is_historical": is_hist,
+                "is_today": is_today_flag,
+                "confidence_level": conf_level,
+                "confidence_label": conf_label,
+                "uncertainty_pct": unc_pct,
+                "band_low_pct": band_lo,
+                "band_high_pct": band_hi,
                 "target_lon": t_lon,
                 "target_lat": t_lat,
                 "target_elev_m": t_elev,
@@ -1447,8 +1594,158 @@ def create_app(
                 "has_find": bool(day_harvests or day_pos_pins),
             })
 
+        # Month-scoped forecast confidence summary (strictly over visible +1..+10d days)
+        forecast_confidence_summary: Dict[str, Any] = {"has_confidence": False}
+        vis_fc_conf = [
+            d_item for d_item in days
+            if d_item["is_forecast"]
+            and d_item["day_offset"] is not None
+            and d_item["day_offset"] >= 1
+            and d_item["uncertainty_pct"] is not None
+            and d_item["confidence_level"] is not None
+        ]
+        if not is_free_plan and vis_fc_conf:
+            sps = [float(d_item["uncertainty_pct"]) for d_item in vis_fc_conf]
+            lvls = [str(d_item["confidence_level"]) for d_item in vis_fc_conf]
+            avg_sp = float(np.mean(sps))
+            n_baja = sum(1 for lv in lvls if lv == "baja")
+            n_alta = sum(1 for lv in lvls if lv == "alta")
+            if n_baja >= 2 or avg_sp >= 10.5:
+                ov_lvl, ov_lbl = "baja", "Baja"
+            elif n_alta >= max(1, len(lvls) - 1) and avg_sp <= 4.5:
+                ov_lvl, ov_lbl = "alta", "Alta"
+            else:
+                ov_lvl, ov_lbl = "media", "Media"
+            forecast_confidence_summary = {
+                "has_confidence": True,
+                "level": ov_lvl,
+                "label": ov_lbl,
+                "avg_uncertainty_pct": round(avg_sp, 1),
+                "window_days_in_month": len(vis_fc_conf),
+            }
+
+        # Persist today's live +0..+10d calendar predictions & assemble day-by-day drift history
+        forecast_drift: Dict[str, Any] = {
+            "available": False,
+            "gated_plan": is_free_plan,
+            "has_history": False,
+            "issued_today": today_iso,
+            "targets": [],
+        }
+        if not is_free_plan and live_fc_active:
+            vis_live_fc = [
+                d_item for d_item in days
+                if d_item["is_forecast"] and d_item["day_offset"] is not None and 0 <= d_item["day_offset"] <= 10
+            ]
+            if vis_live_fc:
+                try:
+                    zone_eng._weather_store.upsert_calendar_forecasts(
+                        zone_id=req_zone,
+                        species=species,
+                        issued_date=today_iso,
+                        rows=[
+                            {
+                                "target_date": d_item["date"],
+                                "suitability_pct": d_item["suitability_pct"],
+                                "uncertainty_pct": d_item["uncertainty_pct"],
+                                "confidence_level": d_item["confidence_level"],
+                            }
+                            for d_item in vis_live_fc
+                        ],
+                    )
+                    hist_map = zone_eng._weather_store.load_calendar_forecast_history(
+                        zone_id=req_zone,
+                        species=species,
+                        target_dates=[d_item["date"] for d_item in vis_live_fc],
+                        as_of_date=today_iso,
+                    )
+                except Exception:
+                    hist_map = {}
+
+                yest_iso = (today - timedelta(days=1)).isoformat()
+                drift_targets: List[Dict[str, Any]] = []
+                for d_item in vis_live_fc:
+                    iso = d_item["date"]
+                    raw_pts = list(hist_map.get(iso) or [])
+                    if not any(p["issued_date"] == today_iso for p in raw_pts):
+                        raw_pts.append({
+                            "issued_date": today_iso,
+                            "suitability_pct": d_item["suitability_pct"],
+                            "uncertainty_pct": d_item["uncertainty_pct"],
+                            "confidence_level": d_item["confidence_level"],
+                        })
+                    pts: List[Dict[str, Any]] = []
+                    for p in raw_pts:
+                        try:
+                            p_dt = date.fromisoformat(str(p["issued_date"])[:10])
+                            days_before = max(0, (today - p_dt).days)
+                        except ValueError:
+                            days_before = 0
+                        pts.append({
+                            "issued_date": str(p["issued_date"])[:10],
+                            "days_before_today": days_before,
+                            "suitability_pct": round(float(p["suitability_pct"]), 1),
+                            "uncertainty_pct": round(float(p["uncertainty_pct"]), 1)
+                            if p.get("uncertainty_pct") is not None
+                            else None,
+                            "confidence_level": p.get("confidence_level"),
+                        })
+                    pts.sort(key=lambda x: x["issued_date"])
+                    cur_pct = float(d_item["suitability_pct"])
+                    prior_pts = [p for p in pts if p["issued_date"] < today_iso]
+                    delta_oldest: Optional[float] = None
+                    oldest_days_ago = 0
+                    if prior_pts:
+                        delta_oldest = round(cur_pct - float(prior_pts[0]["suitability_pct"]), 1)
+                        oldest_days_ago = int(prior_pts[0]["days_before_today"])
+                    yest_pt = next((p for p in prior_pts if p["issued_date"] == yest_iso), None)
+                    delta_yest = (
+                        round(cur_pct - float(yest_pt["suitability_pct"]), 1)
+                        if yest_pt is not None
+                        else None
+                    )
+                    drift_targets.append({
+                        "target_date": iso,
+                        "day": d_item["day"],
+                        "weekday": d_item["weekday"],
+                        "day_offset": d_item["day_offset"],
+                        "current_pct": cur_pct,
+                        "uncertainty_pct": d_item["uncertainty_pct"],
+                        "band_low_pct": d_item["band_low_pct"],
+                        "band_high_pct": d_item["band_high_pct"],
+                        "confidence_level": d_item["confidence_level"],
+                        "confidence_label": d_item["confidence_label"],
+                        "points": pts,
+                        "delta_from_oldest_pct": delta_oldest,
+                        "oldest_days_ago": oldest_days_ago,
+                        "delta_from_yesterday_pct": delta_yest,
+                    })
+                forecast_drift = {
+                    "available": bool(drift_targets),
+                    "gated_plan": False,
+                    "has_history": any(len(t["points"]) >= 2 for t in drift_targets),
+                    "issued_today": today_iso,
+                    "targets": drift_targets,
+                }
+
         total_season_kg = round(sum(float(h.get("kg", 0.0)) for h in all_harvests), 2)
-        ranked = sorted(days, key=lambda x: (-x["suitability_pct"], x["date"]))
+        if is_free_plan:
+            live_candidates = [d for d in days if d.get("is_today")]
+        else:
+            live_candidates = [d for d in days if d.get("is_forecast")]
+        future_candidates = [d for d in days if d["date"] >= today_iso]
+
+        if live_candidates:
+            rank_pool = live_candidates
+            rank_scope = "live_window"
+        elif future_candidates:
+            rank_pool = future_candidates
+            rank_scope = "future_month"
+        else:
+            rank_pool = []
+            rank_scope = "past_month"
+
+        ranked = sorted(rank_pool, key=lambda x: (-x["suitability_pct"], x["date"]))
         best_days = [x["date"] for x in ranked[:3] if x["rating"] != "bajo"]
         best_days.sort()
         zone_name = (
@@ -1461,17 +1758,31 @@ def create_app(
         species_name = fc.get("species_name") or eng.profiles[species]["scientific_name"]
         month_name = MONTH_NAMES_ES[month]
         if best_days:
-            best = ranked[0]
-            if best["is_forecast"]:
+            best = next(x for x in ranked if x["rating"] != "bajo")
+            if best["is_today"] and is_free_plan:
+                basis_note = "según la observación meteorológica de hoy"
+            elif best["is_forecast"]:
                 basis_note = "según la previsión meteorológica activa (+10 días)"
             elif best["is_historical"]:
-                basis_note = "estimada con serie histórica climática AEMET (> +10 días; se afinará al entrar en la ventana de 10 días)"
+                basis_note = (
+                    "estimada con serie histórica climática AEMET"
+                    if is_free_plan
+                    else "estimada con serie histórica climática AEMET (> +10 días; se afinará al entrar en la ventana de 10 días)"
+                )
             else:
                 basis_note = "según referencia climática de temporada"
             recommendation = (
                 f"Mejor ventana en {month_name} de {year}: {best['weekday']} {best['day']} "
                 f"({best['suitability_pct']:.0f}% de idoneidad máxima recolectable para {species_name} en {zone_name}, {basis_note})."
             )
+        elif rank_scope == "live_window":
+            recommendation = (
+                f"Sin días óptimos en los próximos 10 días para {species_name} en {zone_name}."
+                if not is_free_plan
+                else f"Hoy no muestra condiciones favorables para {species_name} en {zone_name}."
+            )
+        elif rank_scope == "past_month":
+            recommendation = f"{month_name.capitalize()} de {year} corresponde a un mes pasado."
         else:
             has_hist_only = all(d["is_historical"] for d in days)
             hist_suffix = " (estimación de serie histórica AEMET > +10 días)" if has_hist_only else ""
@@ -1491,11 +1802,14 @@ def create_app(
             "month": month,
             "month_name_es": month_name,
             "today": today_iso,
+            "plan_tier": "free" if is_free_plan else "pro",
             "total_month_kg": round(total_month_kg, 2),
             "total_season_kg": total_season_kg,
             "days": days,
             "best_days": best_days,
             "recommendation": recommendation,
+            "forecast_confidence_summary": forecast_confidence_summary,
+            "forecast_drift": forecast_drift,
         })
 
     @app.route("/api/account/logout", methods=["POST"])
@@ -1722,10 +2036,13 @@ def create_app(
                     top_n=top_n,
                     custom_circle=custom_circle,
                 )
+            resp_data = dict(data)
+            if "weather_source_label" in resp_data:
+                resp_data["weather_source"] = resp_data["weather_source_label"]
             if custom_zone:
-                data["zone_id"] = raw_zone_id
-                data["zone_name"] = custom_zone["name"]
-            return jsonify(data)
+                resp_data["zone_id"] = raw_zone_id
+                resp_data["zone_name"] = custom_zone["name"]
+            return jsonify(resp_data)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
@@ -1771,28 +2088,52 @@ def create_app(
                     lat=lat_f,
                     custom_circle=custom_circle,
                 )
+            resp_data = dict(data)
+            if "weather_source_label" in resp_data:
+                resp_data["weather_source"] = resp_data["weather_source_label"]
             if custom_zone:
-                data["zone_id"] = raw_zone_id
-                data["zone_name"] = custom_zone["name"]
-            return jsonify(data)
+                resp_data["zone_id"] = raw_zone_id
+                resp_data["zone_name"] = custom_zone["name"]
+            return jsonify(resp_data)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
     @app.route("/api/species", methods=["GET"])
     def list_species():
-        return jsonify({
-            k: {
+        def _fmt_es_int(val: float) -> str:
+            return f"{int(round(float(val))):,}".replace(",", ".")
+
+        def _fmt_es_dec(val: float) -> str:
+            f = float(val)
+            if abs(f - round(f)) < 1e-6:
+                return str(int(round(f)))
+            return f"{f:.1f}".replace(".", ",")
+
+        out_species: Dict[str, Any] = {}
+        for k, v in eng.profiles.items():
+            el = v.get("elevation_m") or {}
+            tc = v.get("soil_temp_c") or {}
+            elev_label = (
+                f"{_fmt_es_int(el['opt_low'])}–{_fmt_es_int(el['opt_high'])} m"
+                if "opt_low" in el and "opt_high" in el
+                else ""
+            )
+            temp_label = (
+                f"{_fmt_es_dec(tc['opt_low'])}–{_fmt_es_dec(tc['opt_high'])} °C"
+                if "opt_low" in tc and "opt_high" in tc
+                else ""
+            )
+            out_species[k] = {
                 "scientific_name": v["scientific_name"],
                 "common_name": v["common_name"],
                 "summary": v.get("summary", ""),
                 "season": v.get("season", ""),
                 "habitat": v.get("habitat", ""),
                 "image_url": v.get("image_url", f"/static/images/{k}.png"),
-                "elevation_m": v["elevation_m"],
-                "soil_temp_c": v["soil_temp_c"],
+                "elev_label": elev_label,
+                "temp_label": temp_label,
             }
-            for k, v in eng.profiles.items()
-        })
+        return jsonify(out_species)
 
     @app.route("/api/summary", methods=["GET"])
     def summary():
@@ -1828,12 +2169,15 @@ def create_app(
                     base_date=base_date,
                     custom_circle=custom_circle,
                 )
+            resp_data = dict(data)
+            if "weather_source_label" in resp_data:
+                resp_data["weather_source"] = resp_data["weather_source_label"]
             if custom_zone:
-                data["zone_id"] = raw_zone_id
-                data["pilot_name"] = custom_zone["name"]
-                data["zone_name"] = custom_zone["name"]
-                data["custom_zone"] = custom_zone
-            return jsonify(data)
+                resp_data["zone_id"] = raw_zone_id
+                resp_data["pilot_name"] = custom_zone["name"]
+                resp_data["zone_name"] = custom_zone["name"]
+                resp_data["custom_zone"] = custom_zone
+            return jsonify(resp_data)
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
@@ -1843,6 +2187,9 @@ def create_app(
         if err is not None:
             return err
         assert uid is not None
+        rl_err = _check_inspect_rate_limit(uid)
+        if rl_err is not None:
+            return rl_err
         u_acc = _user_account_store(uid)
         try:
             lon = float(request.args["lon"])
@@ -1872,6 +2219,7 @@ def create_app(
                 hour_solar=hour_solar,
                 use_live_weather=live,
                 base_date=base_date,
+                public_api=True,
                 **inspect_kw,
             )
             return jsonify(data)

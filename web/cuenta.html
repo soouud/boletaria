@@ -1024,6 +1024,421 @@
       box-shadow: 0 0 0 3px var(--accent), 0 4px 12px rgba(201, 100, 66, 0.28);
       border: 2px solid var(--accent);
     }
+    .cal-cell.is-selected {
+      outline: 2.5px solid var(--moss);
+      outline-offset: 1px;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(59, 91, 70, 0.22);
+      z-index: 2;
+    }
+    .cal-cell.is-today.is-selected {
+      outline: 2.5px solid var(--moss);
+      outline-offset: 2px;
+    }
+    .cal-conf-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.88);
+    }
+    .cal-conf-dot.alta { background: #10b981; }
+    .cal-conf-dot.media { background: #f59e0b; }
+    .cal-conf-dot.baja { background: #c96442; }
+    .cal-margin {
+      font-size: 9.5px;
+      font-weight: 500;
+      opacity: 0.82;
+      margin-left: 2px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .cal-conf-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin: 0 0 12px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-warm, #F5F2EA);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-soft);
+    }
+    .cal-conf-strip[hidden] { display: none; }
+    .cal-conf-strip-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cal-conf-strip-right {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    .cal-main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .cal-side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      min-width: 0;
+    }
+    .cal-detail-card {
+      padding: 16px 18px;
+    }
+    .cal-best-card {
+      padding: 15px 18px;
+    }
+    .cal-best-card h2 {
+      font-size: 18px;
+      margin: 0 0 8px;
+    }
+    .cal-best-card .best-days {
+      gap: 6px;
+      margin: 6px 0 10px;
+    }
+    .cal-best-card .best-day {
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+    .cal-detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .cal-detail-head h3 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+      text-transform: capitalize;
+      line-height: 1.25;
+    }
+    .cal-detail-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-soft);
+    }
+    .cal-detail-badge.is-today { background: var(--accent); border-color: var(--accent); color: #FAF9F5; }
+    .cal-detail-badge.is-forecast { background: #FFF7F4; border-color: rgba(201, 100, 66, 0.45); color: #9A4123; }
+    .cal-detail-badge.is-historical { background: #EFF6FF; border-color: rgba(37, 99, 235, 0.35); color: #1D4ED8; }
+    .cal-detail-hero {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin: 6px 0 10px;
+    }
+    .cal-detail-pct {
+      font-size: 32px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--moss);
+      font-variant-numeric: tabular-nums;
+    }
+    .cal-detail-range {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-soft);
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+    .cal-detail-conf {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-warm, #F5F2EA);
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: var(--text-soft);
+    }
+    .cal-detail-conf-top {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cal-detail-drift {
+      font-size: 12px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      background: rgba(59, 91, 70, 0.07);
+      border: 1px solid rgba(59, 91, 70, 0.20);
+      color: var(--text-soft);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .cal-detail-drift.is-down {
+      background: rgba(201, 100, 66, 0.08);
+      border-color: rgba(201, 100, 66, 0.26);
+    }
+    .cal-detail-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .cal-detail-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .best-day-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .best-day-conf {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-soft);
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--surface-warm, #F5F2EA);
+      border: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+    /* Forecast Drift Scatter Plot */
+    .cal-drift-card {
+      margin-top: 16px;
+      padding: 18px 20px;
+    }
+    .cal-drift-card[hidden] { display: none; }
+    .cal-drift-free {
+      margin-top: 16px;
+    }
+    .cal-drift-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      margin-bottom: 10px;
+    }
+    .cal-drift-head h2 { margin: 0 0 2px; font-size: 20px; }
+    .cal-drift-head p { margin: 0; font-size: 12.5px; color: var(--text-soft); }
+    .cal-drift-legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 13px;
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+    .cal-drift-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+    }
+    .drift-line-solid {
+      display: inline-block;
+      width: 18px;
+      height: 2.5px;
+      border-radius: 2px;
+      background: #2F5D46;
+      flex-shrink: 0;
+    }
+    .drift-line-dashed {
+      display: inline-block;
+      width: 18px;
+      height: 0;
+      border-top: 2.5px dashed #2F5D46;
+      flex-shrink: 0;
+    }
+    .drift-swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+    .drift-swatch.age-old { background: #64748b; opacity: 0.72; }
+    .drift-swatch.age-mid { background: #b08948; opacity: 0.85; }
+    .drift-swatch.age-yest { background: #d97706; opacity: 0.92; }
+    .drift-swatch.age-now { background: #2F5D46; box-shadow: 0 0 0 2px #FAF8F2, 0 0 0 3px #2F5D46; width: 8px; height: 8px; }
+    .cal-drift-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-warm, #F5F2EA);
+      font-size: 11.5px;
+      color: var(--text-soft);
+    }
+    .cal-drift-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .cal-drift-nav button {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #FAF8F2;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .cal-drift-nav button:hover:not(:disabled) {
+      border-color: var(--moss);
+      background: rgba(47, 93, 70, 0.08);
+    }
+    .cal-drift-nav button:disabled {
+      opacity: 0.42;
+      cursor: default;
+    }
+    .cal-drift-scrubber {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 210px;
+      max-width: 420px;
+    }
+    .cal-drift-scrubber input[type="range"] {
+      flex: 1;
+      accent-color: #2F5D46;
+      cursor: pointer;
+    }
+    .cal-drift-win-lbl {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .cal-drift-svg-wrap {
+      width: 100%;
+      overflow: hidden;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FAF8F2;
+      position: relative;
+    }
+    .cal-drift-svg-wrap.is-draggable {
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+    .cal-drift-svg-wrap.is-dragging {
+      cursor: grabbing;
+    }
+    .cal-drift-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .informes-divider {
+      margin: 28px 0 18px;
+      padding-top: 22px;
+      border-top: 1px solid var(--border);
+    }
+    .informes-divider h2 {
+      margin: 0 0 4px;
+      font-size: 22px;
+    }
+    .informes-divider p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-soft);
+    }
+    .cal-drift-summary {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--surface-warm, #F5F2EA);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      line-height: 1.45;
+    }
+    .cal-drift-summary strong { color: var(--text); }
+    .drift-delta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .drift-delta-pill.up { background: rgba(16, 185, 129, 0.14); color: #047857; }
+    .drift-delta-pill.down { background: rgba(201, 100, 66, 0.15); color: #9A4123; }
+    .drift-delta-pill.flat { background: rgba(100, 116, 139, 0.12); color: #475569; }
+    .cal-drift-free {
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      background: linear-gradient(135deg, #FAF8F2 0%, #F3EFE4 100%);
+      border: 1px dashed rgba(201, 100, 66, 0.42);
+    }
+    .cal-drift-free[hidden] { display: none; }
+    .cal-drift-free h3 {
+      margin: 0 0 4px;
+      font-size: 17px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cal-drift-free p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-soft);
+      max-width: 620px;
+    }
     .harvest-section { margin-top: 22px; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 22px; align-items: start; }
     .harvest-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
     .harvest-kpi { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
@@ -1490,6 +1905,7 @@
       .report-item { grid-template-columns: 1fr; }
       .report-actions { justify-content: flex-start; }
       .cal-cell { min-height: 52px; padding: 4px 5px; }
+      .cal-margin { display: none; }
       .permit-card { grid-template-columns: 1fr; }
     }
 
@@ -1550,7 +1966,7 @@
       <button type="button" class="cuenta-tab active" role="tab" data-cuenta-tab="perfil" aria-selected="true">Perfil y Mi Boletáculo</button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="calendario" aria-selected="false">Calendario</button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="permisos" aria-selected="false">Permisos y códigos QR <span class="tab-count" id="tabPermitsCount">0</span></button>
-      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="informes" aria-selected="false">Mis informes <span class="tab-count" id="tabReportsCount">0</span></button>
+      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="informes" aria-selected="false">Mis informes y colectas <span class="tab-count" id="tabReportsCount">0</span></button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="imagenes" aria-selected="false">Imágenes <span class="tab-count" id="tabImagesCount">0</span></button>
     </div>
 
@@ -1762,7 +2178,7 @@
     <div class="cuenta-panel" id="panelCalendario" data-cuenta-panel="calendario" role="tabpanel" hidden>
       <div class="panel-head">
         <h2>Calendario y diario de colectas</h2>
-        <p>Cada porcentaje refleja la <strong>idoneidad máxima en zona recolectable</strong> de la comarca para esa especie y fecha. Pulsa un día para abrir Boletaria Studio en ese sector exacto, o usa <strong>+</strong> para anotar tu colecta (con un icono de seta en los días con hallazgo).</p>
+        <p>Cada porcentaje refleja la <strong>idoneidad máxima en zona recolectable</strong> de la comarca para esa especie y fecha. Pulsa un día para ver su detalle, margen de confianza y evolución diaria, o usa <strong>+</strong> para anotar tu colecta (con un icono de seta en los días con hallazgo).</p>
       </div>
       <div class="cuenta-select-row">
         <div class="form-field">
@@ -1805,111 +2221,106 @@
         <a class="ext-link" href="/planes" style="font-weight:600">Ver todos los planes &rarr;</a>
       </div>
       <div class="cal-layout">
-        <section class="ed-card">
-          <div class="cal-toolbar">
-            <button type="button" class="btn-secondary" id="calPrevBtn">‹ Anterior</button>
-            <div class="cal-title" id="calTitle">Mes</div>
-            <button type="button" class="btn-secondary" id="calNextBtn">Siguiente ›</button>
-          </div>
-          <div class="cal-grid" id="calGrid" aria-live="polite"></div>
-          <div class="cal-legend-box" style="margin:14px 0 0" aria-label="Leyenda del calendario">
-            <div class="cal-legend-row">
-              <span><i class="lg-dot lg-real"></i>Hoy / observado</span>
-              <span id="calLegendForecastItem"><i class="lg-dot lg-forecast"></i>Previsión (+1 a +10d)</span>
-              <span id="calLegendHistoricalItem"><i class="lg-dot lg-historical"></i>Serie histórica (&gt;+10d)</span>
+        <div class="cal-main-col">
+          <section class="ed-card">
+            <div class="cal-toolbar">
+              <button type="button" class="btn-secondary" id="calPrevBtn">‹ Anterior</button>
+              <div class="cal-title" id="calTitle">Mes</div>
+              <button type="button" class="btn-secondary" id="calNextBtn">Siguiente ›</button>
             </div>
-          </div>
-        </section>
-        <section class="ed-card">
-          <h2>Mejores días recomendados</h2>
-          <p class="ed-card-sub" id="calRecommendation">Selecciona comarca y especie para ver la recomendación.</p>
-          <div class="best-days" id="calBestDays"></div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
-            <a class="btn-moss" id="calStudioLink" href="/studio">Ver sector óptimo en Boletaria Studio</a>
-            <a class="btn-secondary" id="calRecolectorLink" href="/recolector" target="_blank" rel="noopener">Abrir en Recolector+ &#8599;</a>
-          </div>
-        </section>
+            <div id="calConfStrip" class="cal-conf-strip" hidden>
+              <span class="cal-conf-strip-left">
+                <i id="calConfStripDot" class="cal-conf-dot media" aria-hidden="true"></i>
+                <span id="calConfStripLabel">Confianza previsión (+1 a +10d): Media</span>
+              </span>
+              <span id="calConfStripDelta" class="cal-conf-strip-right">Margen medio ±5%</span>
+            </div>
+            <div class="cal-grid" id="calGrid" aria-live="polite"></div>
+            <div class="cal-legend-box" style="margin:14px 0 0" aria-label="Leyenda del calendario">
+              <div class="cal-legend-row">
+                <span><i class="lg-dot lg-real"></i>Hoy / observado</span>
+                <span id="calLegendForecastItem"><i class="lg-dot lg-forecast"></i>Previsión (+1 a +10d)</span>
+                <span id="calLegendHistoricalItem"><i class="lg-dot lg-historical"></i>Serie histórica (&gt;+10d)</span>
+              </div>
+              <div class="cal-legend-row" id="calLegendConfidenceRow" hidden>
+                <span class="cal-legend-title">Fiabilidad (+1 a +10d)</span>
+                <span><i class="cal-conf-dot alta"></i>Alta</span>
+                <span><i class="cal-conf-dot media"></i>Media</span>
+                <span><i class="cal-conf-dot baja"></i>Baja</span>
+                <span style="color:var(--muted)">±X% margen estimado</span>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="cal-side-col">
+          <section class="ed-card cal-detail-card" id="calDayDetailCard" aria-live="polite">
+            <div class="cal-detail-head">
+              <h3 id="calDetailTitle">Detalle del día</h3>
+              <span class="cal-detail-badge" id="calDetailBadge">—</span>
+            </div>
+            <div class="cal-detail-hero">
+              <span class="cal-detail-pct" id="calDetailPct">—</span>
+              <span class="cal-detail-range" id="calDetailRange" hidden></span>
+            </div>
+            <div class="cal-detail-conf" id="calDetailConf">
+              <span>Selecciona un día del calendario para consultar su detalle, margen de confianza y acceso directo al sector óptimo.</span>
+            </div>
+            <div class="cal-detail-drift" id="calDetailDrift" hidden></div>
+            <div class="cal-detail-meta" id="calDetailMeta"></div>
+            <div class="cal-detail-actions">
+              <a class="btn-moss" id="calDetailStudioBtn" href="/studio">Abrir día en Studio &rarr;</a>
+              <button type="button" class="btn-secondary" id="calDetailHarvestBtn">+ Registrar colecta</button>
+            </div>
+          </section>
+          <section class="ed-card cal-best-card">
+            <h2 id="calBestDaysHeading">Mejores días (próximos 10 días)</h2>
+            <div class="best-days" id="calBestDays"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+              <a class="btn-moss" id="calStudioLink" href="/studio">Ver en Studio</a>
+              <a class="btn-secondary" id="calRecolectorLink" href="/recolector" target="_blank" rel="noopener">Recolector+ &#8599;</a>
+            </div>
+          </section>
+        </div>
       </div>
 
-      <div class="harvest-section">
-        <section class="ed-card" id="harvestFormCard">
-          <h2>Registrar colecta</h2>
-          <p class="ed-card-sub">Anota los kilos y la especie recolectada cada día. Se refleja en el calendario y mantiene la trazabilidad de autoconsumo.</p>
-          <form id="harvestForm">
-            <div class="form-grid">
-              <div class="form-field">
-                <label for="harvestDate">Fecha de salida</label>
-                <input id="harvestDate" type="date" required />
-              </div>
-              <div class="form-field">
-                <label for="harvestKg">Kilos recolectados (kg)</label>
-                <input id="harvestKg" type="number" min="0.1" max="50" step="0.1" value="1.5" required />
-              </div>
-              <div class="form-field">
-                <label for="harvestSpecies">Tipo de Boletus</label>
-                <select id="harvestSpecies">
-                  <option value="edulis">Boletus edulis</option>
-                  <option value="pinophilus">Boletus pinophilus</option>
-                  <option value="aereus">Boletus aereus</option>
-                  <option value="reticulatus">Boletus reticulatus</option>
-                </select>
-              </div>
-              <div class="form-field">
-                <label for="harvestZone">Comarca</label>
-                <select id="harvestZone">
-                  <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
-                  <option value="alto_guadarrama">Alto Guadarrama</option>
-                  <option value="sierra_rincon">Sierra del Rincón</option>
-                  <option value="sierra_oeste">Sierra Oeste</option>
-                  <option value="soria_pinar_grande">Pinar Grande – Montes de Soria</option>
-                  <option value="soria_urbion">Pinares de Urbión</option>
-                  <option value="segovia_montes">Montes de Segovia y Valsaín</option>
-                  <option value="avila_gredos">Sierra de Gredos – El Tiemblo (Ávila)</option>
-                </select>
-              </div>
-              <div class="form-field full">
-                <label for="harvestPinPick">Ubicación exacta (opcional · sincroniza chincheta privada en Studio)</label>
-                <select id="harvestPinPick">
-                  <option value="">Solo comarca (sin punto exacto)</option>
-                  <option value="__map__">Elegir punto haciendo clic en el mapa</option>
-                </select>
-                <div class="harvest-loc-box">
-                  <div id="harvestMiniMap" class="harvest-mini-map" aria-label="Mapa para marcar la ubicación exacta de la colecta"></div>
-                  <div class="harvest-coords-row">
-                    <span>Lat</span>
-                    <input id="harvestLat" type="number" step="0.00001" placeholder="40.86000" />
-                    <span>Lon</span>
-                    <input id="harvestLon" type="number" step="0.00001" placeholder="-3.83000" />
-                    <button type="button" class="btn-secondary harvest-loc-btn" id="harvestGpsBtn">Usar GPS</button>
-                    <button type="button" class="btn-secondary harvest-loc-btn" id="harvestClearLocBtn">Quitar punto</button>
-                  </div>
-                </div>
-              </div>
-              <div class="form-field full">
-                <label for="harvestNotes">Notas de campo (opcional)</label>
-                <input id="harvestNotes" type="text" placeholder="Ej. Dos ejemplares sanos, resto maduros dejados para esporar" />
-              </div>
-            </div>
-            <p class="cal-note" id="harvestQuotaHint" style="margin-top:10px">Tope sostenible recomendado de autoconsumo: 3 kg/persona y día (hasta 5 kg según coto).</p>
-            <div class="form-actions">
-              <button type="submit" class="btn-moss">Guardar colecta</button>
-            </div>
-          </form>
-          <div id="harvestToast" class="status-toast" role="status"></div>
-        </section>
+      <section class="ed-card cal-drift-card" id="calDriftCard" hidden aria-label="Evolución de las previsiones día a día">
+        <div class="cal-drift-head">
+          <div>
+            <h2>Evolución diaria: consolidado vs. previsión</h2>
+            <p>La línea continua muestra los días ya pasados y consolidados; la discontinua proyecta los próximos días y registra los cambios respecto a previsiones anteriores. Arrastra el gráfico para recorrer días previos.</p>
+          </div>
+          <div class="cal-drift-legend">
+            <span><i class="drift-line-solid"></i>Consolidado (≤ Hoy)</span>
+            <span><i class="drift-line-dashed"></i>Previsión (+1 a +10d)</span>
+            <span><i class="drift-swatch age-old"></i>Hace 4+d</span>
+            <span><i class="drift-swatch age-mid"></i>Hace 2–3d</span>
+            <span><i class="drift-swatch age-yest"></i>Ayer</span>
+            <span><i class="drift-swatch age-now"></i>Actual</span>
+          </div>
+        </div>
+        <div class="cal-drift-controls" id="calDriftControls">
+          <div class="cal-drift-nav">
+            <button type="button" id="calDriftPrevWin" title="Ver días anteriores">&lsaquo; Antes</button>
+            <button type="button" id="calDriftTodayWin" title="Centrar en Hoy (-2d a +10d)">Hoy (-2d..+10d)</button>
+            <button type="button" id="calDriftNextWin" title="Ver días posteriores">Después &rsaquo;</button>
+          </div>
+          <div class="cal-drift-scrubber">
+            <span class="cal-drift-win-lbl" id="calDriftWindowLabel">—</span>
+            <input type="range" id="calDriftWindowSlider" min="0" max="0" step="1" value="0" aria-label="Deslizar ventana temporal del gráfico" />
+          </div>
+        </div>
+        <div class="cal-drift-svg-wrap is-draggable" id="calDriftSvgWrap"></div>
+        <div class="cal-drift-summary" id="calDriftSummary"></div>
+      </section>
 
-        <section class="ed-card">
-          <h2>Mi diario de cestas</h2>
-          <div class="harvest-kpis">
-            <div class="harvest-kpi"><strong id="harvMonthKg">0 kg</strong><span>Este mes</span></div>
-            <div class="harvest-kpi"><strong id="harvTotalKg">0 kg</strong><span>Total acumulado</span></div>
-            <div class="harvest-kpi"><strong id="harvCount">0</strong><span>Salidas registradas</span></div>
-          </div>
-          <div class="harvest-list" id="harvestList">
-            <p style="font-size:13px;color:var(--muted);margin:0">Todavía no has anotado ninguna colecta. Selecciona una fecha o pulsa + en el calendario.</p>
-          </div>
-        </section>
-      </div>
+      <section class="ed-card cal-drift-free" id="calDriftFreeCard" hidden>
+        <div>
+          <h3>Evolución diaria de previsiones <span class="meta-pill plan-tier-pro" style="font-size:11px;padding:2px 8px">Pro</span></h3>
+          <p>En el Plan Gratis la predicción en tiempo real solo está activa para hoy (+0d). Desbloquea el Plan Pro para ver la curva completa (+1 a +10d), el margen de confianza y cómo cambia cada previsión día tras día.</p>
+        </div>
+        <a class="btn-moss" href="/planes">Ver Plan Pro &rarr;</a>
+      </section>
     </div>
 
     <!-- Tab 3: Permisos y códigos QR -->
@@ -1992,6 +2403,90 @@
         <a class="btn-secondary" href="/tutoriales#tutorial-informe">Ver tutorial: cómo generar un informe</a>
       </div>
       <div id="reportToast" class="status-toast" role="status"></div>
+
+      <div class="informes-divider">
+        <h2>Mi colecta y diario de cestas</h2>
+        <p>Registra tus salidas, kilos recolectados y ubicación exacta junto a tus informes; cada colecta también aparece reflejada en el calendario.</p>
+      </div>
+      <div class="harvest-section">
+        <section class="ed-card" id="harvestFormCard">
+          <h2>Registrar colecta</h2>
+          <p class="ed-card-sub">Anota los kilos y la especie recolectada cada día. Se refleja en el calendario y mantiene la trazabilidad de autoconsumo.</p>
+          <form id="harvestForm">
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="harvestDate">Fecha de salida</label>
+                <input id="harvestDate" type="date" required />
+              </div>
+              <div class="form-field">
+                <label for="harvestKg">Kilos recolectados (kg)</label>
+                <input id="harvestKg" type="number" min="0.1" max="50" step="0.1" value="1.5" required />
+              </div>
+              <div class="form-field">
+                <label for="harvestSpecies">Tipo de Boletus</label>
+                <select id="harvestSpecies">
+                  <option value="edulis">Boletus edulis</option>
+                  <option value="pinophilus">Boletus pinophilus</option>
+                  <option value="aereus">Boletus aereus</option>
+                  <option value="reticulatus">Boletus reticulatus</option>
+                </select>
+              </div>
+              <div class="form-field">
+                <label for="harvestZone">Comarca</label>
+                <select id="harvestZone">
+                  <option value="guadarrama_lozoya">Valle del Lozoya – Morcuera</option>
+                  <option value="alto_guadarrama">Alto Guadarrama</option>
+                  <option value="sierra_rincon">Sierra del Rincón</option>
+                  <option value="sierra_oeste">Sierra Oeste</option>
+                  <option value="soria_pinar_grande">Pinar Grande – Montes de Soria</option>
+                  <option value="soria_urbion">Pinares de Urbión</option>
+                  <option value="segovia_montes">Montes de Segovia y Valsaín</option>
+                  <option value="avila_gredos">Sierra de Gredos – El Tiemblo (Ávila)</option>
+                </select>
+              </div>
+              <div class="form-field full">
+                <label for="harvestPinPick">Ubicación exacta (opcional · sincroniza chincheta privada en Studio)</label>
+                <select id="harvestPinPick">
+                  <option value="">Solo comarca (sin punto exacto)</option>
+                  <option value="__map__">Elegir punto haciendo clic en el mapa</option>
+                </select>
+                <div class="harvest-loc-box">
+                  <div id="harvestMiniMap" class="harvest-mini-map" aria-label="Mapa para marcar la ubicación exacta de la colecta"></div>
+                  <div class="harvest-coords-row">
+                    <span>Lat</span>
+                    <input id="harvestLat" type="number" step="0.00001" placeholder="40.86000" />
+                    <span>Lon</span>
+                    <input id="harvestLon" type="number" step="0.00001" placeholder="-3.83000" />
+                    <button type="button" class="btn-secondary harvest-loc-btn" id="harvestGpsBtn">Usar GPS</button>
+                    <button type="button" class="btn-secondary harvest-loc-btn" id="harvestClearLocBtn">Quitar punto</button>
+                  </div>
+                </div>
+              </div>
+              <div class="form-field full">
+                <label for="harvestNotes">Notas de campo (opcional)</label>
+                <input id="harvestNotes" type="text" placeholder="Ej. Dos ejemplares sanos, resto maduros dejados para esporar" />
+              </div>
+            </div>
+            <p class="cal-note" id="harvestQuotaHint" style="margin-top:10px">Tope sostenible recomendado de autoconsumo: 3 kg/persona y día (hasta 5 kg según coto).</p>
+            <div class="form-actions">
+              <button type="submit" class="btn-moss">Guardar colecta</button>
+            </div>
+          </form>
+          <div id="harvestToast" class="status-toast" role="status"></div>
+        </section>
+
+        <section class="ed-card">
+          <h2>Mi diario de cestas</h2>
+          <div class="harvest-kpis">
+            <div class="harvest-kpi"><strong id="harvMonthKg">0 kg</strong><span>Este mes</span></div>
+            <div class="harvest-kpi"><strong id="harvTotalKg">0 kg</strong><span>Total acumulado</span></div>
+            <div class="harvest-kpi"><strong id="harvCount">0</strong><span>Salidas registradas</span></div>
+          </div>
+          <div class="harvest-list" id="harvestList">
+            <p style="font-size:13px;color:var(--muted);margin:0">Todavía no has anotado ninguna colecta. Puedes registrarla aquí o pulsando + en cualquier día del calendario.</p>
+          </div>
+        </section>
+      </div>
     </div>
 
     <!-- Tab 5: Imágenes (Boletáculo Vision) -->
@@ -2158,7 +2653,7 @@
           subtitle: "Entrada y exploración inicial en Boletaria",
           highlights: [
             "Boletaria Studio (Vista Básica y Avanzada, 3D y 2D) con hábitat base y zonas prohibidas",
-            "Calendario con previsión a +2 días y consulta de serie histórica",
+            "Calendario con predicción en tiempo real para hoy (+0d) y consulta de serie histórica",
             "3 consultas/mes en Recolector+ (informes y permisos)",
             "Boletáculo Vision básico orientativo con alerta de especies tóxicas",
             "Hasta 5 setales privados, enlaces a cotos oficiales y acceso a la pestaña Actividades",
@@ -2414,8 +2909,14 @@
         renderPlanSection(data);
         updateCalendarPlanNotice();
         if (lastCalendarPayload) {
-          renderCalendarGrid(lastCalendarPayload);
-          renderBestDays(lastCalendarPayload);
+          const expectedTier = currentPlanTier === "free" ? "free" : "pro";
+          if (lastCalendarPayload.plan_tier && lastCalendarPayload.plan_tier !== expectedTier && activeTab === "calendario") {
+            loadCalendar();
+          } else {
+            renderCalendarGrid(lastCalendarPayload);
+            renderBestDays(lastCalendarPayload);
+            renderForecastDrift(lastCalendarPayload);
+          }
         }
 
         if (signedIn) {
@@ -2569,6 +3070,7 @@
         }
         if (tab === "calendario") {
           loadCalendar();
+        } else if (tab === "informes") {
           setTimeout(ensureHarvestMap, 60);
         }
       }
@@ -3084,8 +3586,20 @@
         '<path d="M12 3C6.8 3 3 6.8 3 10.6c0 1.4 1.1 2.4 2.6 2.4h12.8c1.5 0 2.6-1 2.6-2.4C21 6.8 17.2 3 12 3zm-2.4 11.4c-.3 2.4-.8 4.4-1.2 5.6-.3.9.4 1.8 1.4 1.8h4.4c1 0 1.7-.9 1.4-1.8-.4-1.2-.9-3.2-1.2-5.6H9.6z"/>' +
         "</svg>";
 
-      function updateCalendarPlanNotice() {
-        const isFree = currentPlanTier === "free";
+      let selectedCalDate = null;
+
+      function isCalendarFree(data) {
+        return currentPlanTier === "free" || Boolean(data && data.plan_tier === "free");
+      }
+
+      function confidenceHumanCopy(level) {
+        if (level === "alta") return "Alta coincidencia meteorológica en este horizonte.";
+        if (level === "baja") return "Escenario atmosférico incierto; úsalo como tendencia orientativa y confirma 48 h antes.";
+        return "Escenario moderadamente variable; conviene confirmar la previsión 48 h antes de salir.";
+      }
+
+      function updateCalendarPlanNotice(data) {
+        const isFree = isCalendarFree(data);
         const noticeEl = document.getElementById("calFreePlanNotice");
         if (noticeEl) noticeEl.hidden = !isFree;
         const fcLeg = document.getElementById("calLegendForecastItem");
@@ -3096,15 +3610,218 @@
             ? '<i class="lg-dot lg-historical"></i>Serie histórica (resto de días)'
             : '<i class="lg-dot lg-historical"></i>Serie histórica (&gt;+10d)';
         }
+        const summary = (data && data.forecast_confidence_summary) || {};
+        const showConf = !isFree && Boolean(summary.has_confidence);
+        const confLegRow = document.getElementById("calLegendConfidenceRow");
+        if (confLegRow) confLegRow.hidden = !showConf;
+        const strip = document.getElementById("calConfStrip");
+        if (strip) {
+          strip.hidden = !showConf;
+          if (showConf) {
+            const dot = document.getElementById("calConfStripDot");
+            const lbl = document.getElementById("calConfStripLabel");
+            const delta = document.getElementById("calConfStripDelta");
+            if (dot) dot.className = "cal-conf-dot " + (summary.level || "media");
+            if (lbl) lbl.textContent = "Confianza previsión (+1 a +10d): " + (summary.label || "Media");
+            if (delta) {
+              const avgSp = Number(summary.avg_uncertainty_pct || 0);
+              delta.textContent = avgSp > 0 ? "Margen medio ±" + Math.round(avgSp) + "%" : "Consenso alto";
+            }
+          }
+        }
+      }
+
+      function pickDefaultSelectedDate(data) {
+        const days = (data && data.days) || [];
+        if (!days.length) return null;
+        if (selectedCalDate && days.some((d) => d.date === selectedCalDate)) {
+          return selectedCalDate;
+        }
+        const todayItem = days.find((d) => d.is_today);
+        if (todayItem) return todayItem.date;
+        const best = Array.isArray(data.best_days) ? data.best_days : [];
+        if (best.length) {
+          const bIso = typeof best[0] === "string" ? best[0] : best[0].date;
+          if (bIso && days.some((d) => d.date === bIso)) return bIso;
+        }
+        const firstFc = days.find((d) => d.is_forecast);
+        return (firstFc || days[0]).date;
+      }
+
+      function formatShortDayEs(iso) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+        if (!m) return String(iso || "");
+        return Number(m[3]) + " " + MONTHS_ES[Number(m[2]) - 1].slice(0, 3);
+      }
+
+      function formatLongDayEs(iso) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+        if (!m) return String(iso || "");
+        const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        const wd = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"][dt.getDay()];
+        return wd + " " + Number(m[3]) + " " + MONTHS_ES[Number(m[2]) - 1].slice(0, 3);
+      }
+
+      function selectCalendarDay(iso) {
+        if (!lastCalendarPayload || !iso) return;
+        selectedCalDate = iso;
+        const grid = document.getElementById("calGrid");
+        if (grid) {
+          grid.querySelectorAll("[data-cal-date]").forEach((el) => {
+            el.classList.toggle("is-selected", el.dataset.calDate === iso);
+          });
+        }
+        renderDayDetail(lastCalendarPayload, iso);
+        updateDriftSelection(lastCalendarPayload, iso);
+      }
+
+      function renderDayDetail(data, iso) {
+        const days = (data && data.days) || [];
+        const day = days.find((d) => d.date === iso) || days[0];
+        if (!day) return;
+        const isFree = isCalendarFree(data);
+        const forceHistorical = isFree && !day.is_today;
+        const pct = Number(day.suitability_pct);
+        const pctTxt = isNaN(pct) ? "—" : Math.round(pct) + " %";
+
+        const titleEl = document.getElementById("calDetailTitle");
+        const badgeEl = document.getElementById("calDetailBadge");
+        const pctEl = document.getElementById("calDetailPct");
+        const rangeEl = document.getElementById("calDetailRange");
+        const confEl = document.getElementById("calDetailConf");
+        const driftEl = document.getElementById("calDetailDrift");
+        const metaEl = document.getElementById("calDetailMeta");
+        const studioBtn = document.getElementById("calDetailStudioBtn");
+        const harvBtn = document.getElementById("calDetailHarvestBtn");
+
+        if (titleEl) titleEl.textContent = formatLongDayEs(day.date);
+        if (badgeEl) {
+          if (day.is_today) {
+            badgeEl.textContent = "Hoy (+0d)";
+            badgeEl.className = "cal-detail-badge is-today";
+          } else if (!forceHistorical && day.is_forecast) {
+            const off = day.day_offset != null ? "+" + day.day_offset + "d" : "+10d";
+            badgeEl.textContent = "Previsión " + off;
+            badgeEl.className = "cal-detail-badge is-forecast";
+          } else if (forceHistorical || day.is_historical) {
+            badgeEl.textContent = forceHistorical ? "Serie histórica" : "Histórica (>+10d)";
+            badgeEl.className = "cal-detail-badge is-historical";
+          } else {
+            badgeEl.textContent = "Referencia pasada";
+            badgeEl.className = "cal-detail-badge";
+          }
+        }
+        if (pctEl) pctEl.textContent = pctTxt;
+
+        const hasLiveMargin =
+          !forceHistorical &&
+          day.is_forecast &&
+          !day.is_today &&
+          day.uncertainty_pct != null &&
+          Number(day.uncertainty_pct) > 0;
+
+        if (rangeEl) {
+          if (hasLiveMargin && day.band_low_pct != null && day.band_high_pct != null) {
+            rangeEl.hidden = false;
+            rangeEl.textContent =
+              "Rango " + Math.round(Number(day.band_low_pct)) + "–" + Math.round(Number(day.band_high_pct)) +
+              "% (±" + Math.round(Number(day.uncertainty_pct)) + "%)";
+          } else {
+            rangeEl.hidden = true;
+          }
+        }
+
+        if (confEl) {
+          if (day.is_today) {
+            confEl.innerHTML =
+              '<span class="cal-detail-conf-top"><i class="cal-conf-dot alta"></i>Confianza Alta · observación actual</span>' +
+              "<span>Calculado con las condiciones meteorológicas activas de hoy en el mejor sector recolectable.</span>";
+          } else if (forceHistorical) {
+            confEl.innerHTML =
+              '<span class="cal-detail-conf-top">Plan Gratis · Serie histórica climatológica</span>' +
+              '<span>La previsión activa (+1 a +10d) con margen de confianza y evolución diaria está disponible en el <a class="ext-link" href="/planes" style="font-weight:600">Plan Pro &rarr;</a></span>';
+          } else if (day.is_forecast && day.confidence_level) {
+            confEl.innerHTML =
+              '<span class="cal-detail-conf-top"><i class="cal-conf-dot ' + esc(day.confidence_level) + '"></i>Confianza ' +
+              esc(day.confidence_label || "Media") +
+              (hasLiveMargin ? " · Margen ±" + Math.round(Number(day.uncertainty_pct)) + "%" : "") +
+              "</span><span>" + esc(confidenceHumanCopy(day.confidence_level)) + "</span>";
+          } else if (day.is_historical) {
+            confEl.innerHTML =
+              '<span class="cal-detail-conf-top">Referencia climática histórica AEMET (&gt;+10d)</span>' +
+              "<span>Estimación estacional orientativa; se actualizará con previsión y margen al entrar en la ventana de 10 días.</span>";
+          } else {
+            confEl.innerHTML =
+              '<span class="cal-detail-conf-top">Referencia de temporada</span>' +
+              "<span>Jornada anterior a hoy consultable en Boletaria Studio o en tu diario de colectas.</span>";
+          }
+        }
+
+        if (driftEl) {
+          const targets = (!isFree && data.forecast_drift && Array.isArray(data.forecast_drift.targets))
+            ? data.forecast_drift.targets
+            : [];
+          const dt = targets.find((t) => t.target_date === day.date);
+          if (dt && Array.isArray(dt.points) && dt.points.length >= 2 && dt.delta_from_oldest_pct != null) {
+            const dVal = Number(dt.delta_from_oldest_pct);
+            const firstPt = dt.points[0];
+            const arrow = dVal > 0.4 ? "▲ +" : (dVal < -0.4 ? "▼ " : "• ");
+            const daysAgo = Number(dt.oldest_days_ago || firstPt.days_before_today || 1);
+            const agoLbl = daysAgo === 1 ? "ayer" : ("hace " + daysAgo + " días");
+            driftEl.hidden = false;
+            driftEl.className = "cal-detail-drift" + (dVal < -0.4 ? " is-down" : "");
+            driftEl.innerHTML =
+              "<strong>Evolución:</strong> " + esc(agoLbl) + " marcaba <strong>" + Math.round(Number(firstPt.suitability_pct)) +
+              "%</strong> &rarr; hoy <strong>" + Math.round(Number(dt.current_pct)) + "%</strong> (" +
+              esc(arrow + Math.round(dVal) + " pts") + ").";
+          } else {
+            driftEl.hidden = true;
+          }
+        }
+
+        if (metaEl) {
+          const parts = [];
+          if (day.precip_mm != null) parts.push("Lluvia: " + Number(day.precip_mm).toFixed(1) + " mm");
+          if (day.target_elev_m != null && Number(day.target_elev_m) > 0) {
+            parts.push("Cota óptima: " + Math.round(Number(day.target_elev_m)) + " m");
+          }
+          const kg = Number(day.harvests_kg || 0);
+          if (kg > 0) parts.push("Colecta: " + kg.toLocaleString("es-ES") + " kg");
+          metaEl.innerHTML = parts.map((p) => "<span>" + esc(p) + "</span>").join("");
+        }
+
+        if (studioBtn) {
+          let href = day.studio_url || ("/studio?zone=" + encodeURIComponent(data.zone_id || calZone()) + "&species=" + encodeURIComponent(data.species || calSpecies()) + "&date=" + encodeURIComponent(day.date));
+          if (forceHistorical && href.indexOf("scenario=") === -1) {
+            href += (href.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology&live=0";
+          }
+          studioBtn.setAttribute("href", href);
+        }
+        if (harvBtn) {
+          harvBtn.onclick = () => {
+            activateTab("informes", true);
+            document.getElementById("harvestDate").value = day.date;
+            document.getElementById("harvestZone").value = calZone();
+            document.getElementById("harvestSpecies").value = calSpecies();
+            setTimeout(() => {
+              ensureHarvestMap();
+              const kgEl = document.getElementById("harvestKg");
+              if (kgEl) kgEl.focus();
+              const formCard = document.getElementById("harvestFormCard");
+              if (formCard) formCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }, 90);
+          };
+        }
       }
 
       function renderCalendarGrid(data) {
         lastCalendarPayload = data;
-        updateCalendarPlanNotice();
-        const isFree = currentPlanTier === "free";
+        updateCalendarPlanNotice(data);
+        const isFree = isCalendarFree(data);
         const grid = document.getElementById("calGrid");
         const year = data.year || calYear;
         const month = data.month || calMonth;
+        selectedCalDate = pickDefaultSelectedDate(data);
         document.getElementById("calTitle").textContent = (data.month_name_es || MONTHS_ES[month - 1]) + " " + year;
         let html = DOW_ES.map((d) => '<div class="cal-dow">' + d + "</div>").join("");
         const offset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
@@ -3118,6 +3835,14 @@
           if (!forceHistorical && day.is_forecast) cls.push("is-forecast");
           else if (forceHistorical || day.is_historical) cls.push("is-historical");
           if (day.is_today) cls.push("is-today");
+          if (day.date === selectedCalDate) cls.push("is-selected");
+
+          const showConfDot = !forceHistorical && day.is_forecast && !day.is_today && Boolean(day.confidence_level);
+          const uncVal = day.uncertainty_pct != null ? Number(day.uncertainty_pct) : 0;
+          const bandHi = day.band_high_pct != null ? Number(day.band_high_pct) : pctClamped;
+          const isDormant = pctClamped < 2 && bandHi < 5;
+          const showCellMargin = showConfDot && uncVal > 0 && !isDormant;
+
           let studioUrl = day.studio_url || ("/studio?zone=" + encodeURIComponent(data.zone_id || calZone()) + "&species=" + encodeURIComponent(data.species || calSpecies()) + "&date=" + encodeURIComponent(day.date));
           if (forceHistorical && studioUrl.indexOf("scenario=") === -1) {
             studioUrl += (studioUrl.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology&live=0";
@@ -3127,48 +3852,91 @@
           const srcTag = forceHistorical
             ? " · serie histórica climatológica"
             : (day.is_forecast ? " · previsión +10d" : (day.is_historical ? " · serie histórica AEMET (>+10d)" : ""));
-          const tip = day.date + " · " + (isNaN(pct) ? "" : pct.toFixed(0) + " %") + srcTag +
+          const confTip = showConfDot
+            ? " · confianza " + (day.confidence_label || "Media") +
+              (uncVal > 0 && day.band_low_pct != null && day.band_high_pct != null
+                ? " (±" + Math.round(uncVal) + "%, rango " + Math.round(Number(day.band_low_pct)) + "–" + Math.round(Number(day.band_high_pct)) + "%)"
+                : "")
+            : "";
+          const tip = day.date + " · " + (isNaN(pct) ? "" : pct.toFixed(0) + " %") + srcTag + confTip +
             (day.target_lat && day.target_lon ? " · sector " + Number(day.target_lat).toFixed(3) + ", " + Number(day.target_lon).toFixed(3) : "") +
             (day.precip_mm != null ? " · " + day.precip_mm + " mm" : "") +
             (hasFind ? " · hallazgo registrado" + (kg > 0 ? " (" + kg.toLocaleString("es-ES") + " kg)" : "") : "") +
-            " · Clic para abrir en Studio";
-          html += '<a class="' + cls.join(" ") + '" href="' + esc(studioUrl) + '" title="' + esc(tip) + '">' +
+            " · Clic para ver detalle";
+          html += '<a class="' + cls.join(" ") + '" href="' + esc(studioUrl) + '" data-cal-date="' + esc(day.date) + '" title="' + esc(tip) + '">' +
             '<div class="cal-cell-top"><span class="cal-day-wrap"><span class="cal-day">' + esc(day.day) + "</span>" +
-            (day.is_today ? '<span class="cal-today-pill">Hoy</span>' : "") + "</span>" +
+            (day.is_today ? '<span class="cal-today-pill">Hoy</span>' : "") +
+            (showConfDot ? '<span class="cal-conf-dot ' + esc(day.confidence_level) + '" aria-hidden="true"></span>' : "") +
+            "</span>" +
             '<button type="button" class="cal-add-kg" data-pick-date="' + esc(day.date) + '" title="Registrar colecta este día">+</button></div>' +
-            '<div class="cal-cell-bot"><span class="cal-pct">' + (isNaN(pct) ? "—" : pct.toFixed(0) + "%") + "</span>" +
+            '<div class="cal-cell-bot"><span class="cal-pct">' + (isNaN(pct) ? "—" : pct.toFixed(0) + "%") +
+            (showCellMargin ? '<small class="cal-margin">±' + Math.round(uncVal) + "%</small>" : "") +
+            "</span>" +
             (hasFind ? '<span class="cal-found-icon" title="Setas encontradas este día">' + MUSHROOM_SVG + "</span>" : "") +
             "</div></a>";
         });
         grid.innerHTML = html;
+        grid.querySelectorAll("[data-cal-date]").forEach((cell) => {
+          cell.addEventListener("click", (ev) => {
+            if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.button !== 0) return;
+            ev.preventDefault();
+            selectCalendarDay(cell.dataset.calDate);
+          });
+        });
         grid.querySelectorAll("[data-pick-date]").forEach((btn) => {
           btn.addEventListener("click", (ev) => {
             ev.preventDefault();
             ev.stopPropagation();
+            activateTab("informes", true);
             document.getElementById("harvestDate").value = btn.dataset.pickDate;
             document.getElementById("harvestZone").value = calZone();
             document.getElementById("harvestSpecies").value = calSpecies();
-            document.getElementById("harvestKg").focus();
-            document.getElementById("harvestFormCard").scrollIntoView({ behavior: "smooth", block: "nearest" });
+            setTimeout(() => {
+              ensureHarvestMap();
+              const kgEl = document.getElementById("harvestKg");
+              if (kgEl) kgEl.focus();
+              const formCard = document.getElementById("harvestFormCard");
+              if (formCard) formCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+            }, 90);
           });
         });
+        if (selectedCalDate) {
+          renderDayDetail(data, selectedCalDate);
+        }
       }
 
       function renderBestDays(data) {
-        const isFree = currentPlanTier === "free";
-        document.getElementById("calRecommendation").textContent =
-          data.recommendation || "Sin recomendación disponible para este mes.";
+        const isFree = isCalendarFree(data);
+        const days = Array.isArray(data.days) ? data.days : [];
+        const todayIso = String(data.today || "");
+        const hasLiveWindow = isFree
+          ? days.some((d) => d.is_today)
+          : days.some((d) => d.is_forecast);
+        const isPastMonth = Boolean(todayIso && days.length && days.every((d) => d.date < todayIso));
+        const headingEl = document.getElementById("calBestDaysHeading");
+        if (headingEl) {
+          if (hasLiveWindow) {
+            headingEl.textContent = isFree ? "Mejor ventana (hoy)" : "Mejores días (próximos 10 días)";
+          } else if (isPastMonth) {
+            headingEl.textContent = "Mejores días";
+          } else {
+            headingEl.textContent = "Mejores días estimados";
+          }
+        }
         const box = document.getElementById("calBestDays");
         const best = Array.isArray(data.best_days) ? data.best_days : [];
         const dayMap = {};
-        (data.days || []).forEach((d) => { dayMap[d.date] = d; });
+        days.forEach((d) => { dayMap[d.date] = d; });
         if (best.length && dayMap[best[0]] && dayMap[best[0]].studio_url) {
           updateCalStudioLink(dayMap[best[0]].studio_url);
         } else {
           updateCalStudioLink();
         }
         if (!best.length) {
-          box.innerHTML = '<p style="font-size:13px;color:var(--muted);margin:0">No hay días destacados este mes.</p>';
+          const emptyMsg = hasLiveWindow
+            ? (isFree ? "Hoy no supera el umbral favorable." : "Sin días óptimos en los próximos 10 días.")
+            : (isPastMonth ? "Mes pasado · consulta tus colectas abajo." : "Sin días óptimos estimados este mes.");
+          box.innerHTML = '<p style="font-size:12.5px;color:var(--muted);margin:0">' + esc(emptyMsg) + "</p>";
           return;
         }
         box.innerHTML = best.map((b) => {
@@ -3178,7 +3946,7 @@
           const forceHistorical = isFree && !dObj.is_today;
           const extra = forceHistorical
             ? " · serie histórica"
-            : (dObj.is_forecast ? " · previsión +10d" : (dObj.is_historical ? " · serie histórica" : ""));
+            : (dObj.is_forecast ? (dObj.day_offset != null ? " · previsión +" + dObj.day_offset + "d" : " · previsión +10d") : (dObj.is_historical ? " · serie histórica" : ""));
           const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
           let label = iso;
           if (m) {
@@ -3189,9 +3957,487 @@
           if (forceHistorical && href.indexOf("scenario=") === -1) {
             href += (href.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology&live=0";
           }
+          const showBadge = !forceHistorical && dObj.is_forecast && !dObj.is_today && dObj.confidence_level && dObj.uncertainty_pct != null && Number(dObj.uncertainty_pct) > 0;
+          const confPill = showBadge
+            ? '<span class="best-day-conf" title="Confianza ' + esc(dObj.confidence_label || "Media") + '"><i class="cal-conf-dot ' + esc(dObj.confidence_level) + '"></i>±' + Math.round(Number(dObj.uncertainty_pct)) + "%</span>"
+            : "";
           return '<a class="best-day" style="text-decoration:none;color:inherit" href="' + esc(href) + '"><span>' + esc(label) + esc(extra) + "</span>" +
-            (pct != null ? "<strong>" + Number(pct).toFixed(0) + " % &rarr;</strong>" : "") + "</a>";
+            '<span class="best-day-right">' + confPill +
+            (pct != null ? "<strong>" + Number(pct).toFixed(0) + " % &rarr;</strong>" : "") + "</span></a>";
         }).join("");
+      }
+
+      const DRIFT_WINDOW_SIZE = 13; // 2 previous consolidated days + Today + 10 forecast days
+      let driftSeriesCache = [];
+      let driftWindowStart = 0;
+      let driftTodayIso = "";
+      let driftControlsBound = false;
+
+      function buildUnifiedDriftSeries(data) {
+        const days = Array.isArray(data && data.days) ? data.days : [];
+        const drift = data && data.forecast_drift;
+        const todayIso = String((data && data.today) || "");
+        const targetMap = {};
+        if (drift && Array.isArray(drift.targets)) {
+          drift.targets.forEach((t) => { targetMap[t.target_date] = t; });
+        }
+        return days.map((d) => {
+          const t = targetMap[d.date];
+          const isConsolidated = Boolean(todayIso && d.date <= todayIso);
+          const isToday = Boolean(d.is_today || d.date === todayIso);
+          let relOffset = d.day_offset;
+          if (relOffset == null && todayIso) {
+            const dtA = new Date(d.date + "T00:00:00Z");
+            const dtB = new Date(todayIso + "T00:00:00Z");
+            if (!isNaN(dtA) && !isNaN(dtB)) {
+              relOffset = Math.round((dtA - dtB) / 86400000);
+            }
+          }
+          return {
+            target_date: d.date,
+            day: d.day,
+            weekday: d.weekday,
+            day_offset: relOffset,
+            is_today: isToday,
+            is_consolidated: isConsolidated,
+            is_forecast: Boolean(d.is_forecast && !isToday),
+            is_historical: Boolean(d.is_historical),
+            current_pct: t ? Number(t.current_pct) : Number(d.suitability_pct || 0),
+            uncertainty_pct: t ? t.uncertainty_pct : d.uncertainty_pct,
+            band_low_pct: t ? t.band_low_pct : d.band_low_pct,
+            band_high_pct: t ? t.band_high_pct : d.band_high_pct,
+            confidence_level: t ? t.confidence_level : d.confidence_level,
+            confidence_label: t ? t.confidence_label : d.confidence_label,
+            points: t && Array.isArray(t.points) ? t.points : [],
+            delta_from_oldest_pct: t ? t.delta_from_oldest_pct : null,
+            oldest_days_ago: t ? t.oldest_days_ago : 0,
+            delta_from_yesterday_pct: t ? t.delta_from_yesterday_pct : null,
+          };
+        });
+      }
+
+      function computeDefaultDriftWindowStart(series, todayIso) {
+        const maxStart = Math.max(0, series.length - DRIFT_WINDOW_SIZE);
+        if (!series.length) return 0;
+        const todayIdx = series.findIndex((s) => s.is_today || s.target_date === todayIso);
+        if (todayIdx >= 0) {
+          // Include 2 previous consolidated days + Today + up to 10 forecast days
+          return Math.max(0, Math.min(maxStart, todayIdx - 2));
+        }
+        const firstFc = series.findIndex((s) => s.is_forecast);
+        if (firstFc >= 0) {
+          return Math.max(0, Math.min(maxStart, firstFc - 2));
+        }
+        return 0;
+      }
+
+      function buildDriftSummaryHtml(series, drift, selectedIso) {
+        if (!series.length) return "";
+        const target =
+          series.find((t) => t.target_date === selectedIso) ||
+          series.find((t) => t.is_today) ||
+          series[Math.min(2, series.length - 1)] ||
+          series[0];
+        const dateLbl = formatShortDayEs(target.target_date);
+        const offNum = Number(target.day_offset);
+        const offLbl = target.is_today
+          ? "Hoy"
+          : (Number.isFinite(offNum) ? ((offNum > 0 ? "+" : "") + offNum + "d") : "");
+        const curPct = Math.round(Number(target.current_pct || 0));
+        const uncVal = target.uncertainty_pct != null ? Math.round(Number(target.uncertainty_pct)) : 0;
+        const marginTxt = uncVal > 0 ? " · margen ±" + uncVal + "%" : "";
+
+        if (target.is_consolidated && !target.is_today) {
+          return (
+            "<span><strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
+            " · Consolidado:</strong> registro cerrado en <strong>" + curPct +
+            " %</strong> (línea sólida).</span>"
+          );
+        }
+
+        if (Array.isArray(target.points) && target.points.length >= 2 && target.delta_from_oldest_pct != null) {
+          const oldest = target.points[0];
+          const oldPct = Math.round(Number(oldest.suitability_pct));
+          const daysAgo = Number(target.oldest_days_ago || oldest.days_before_today || 1);
+          const agoTxt = daysAgo === 1 ? "ayer" : ("hace " + daysAgo + " días");
+          const dVal = Number(target.delta_from_oldest_pct);
+          const cls = dVal > 0.4 ? "up" : (dVal < -0.4 ? "down" : "flat");
+          const sign = dVal > 0.4 ? "▲ +" : (dVal < -0.4 ? "▼ " : "• ");
+          const deltaTxt = sign + Math.round(dVal) + " pts";
+          return (
+            "<span>Para el <strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
+            "</strong>: " + esc(agoTxt) + " marcaba <strong>" + oldPct + " %</strong> &rarr; hoy marca <strong>" +
+            curPct + " %</strong>" + esc(marginTxt) + ".</span>" +
+            '<span class="drift-delta-pill ' + cls + '">' + esc(deltaTxt) + "</span>"
+          );
+        }
+
+        if (target.is_today) {
+          return (
+            "<span><strong>Hoy (" + esc(dateLbl) + ") · " + curPct + " %:</strong> punto de transición de línea sólida (consolidado) a línea discontinua (previsión +10d).</span>"
+          );
+        }
+
+        if (target.is_historical) {
+          return (
+            "<span><strong>" + esc(dateLbl) + "</strong> · Serie histórica climatológica (&gt;+10d): estimación orientativa de <strong>" + curPct + " %</strong>.</span>"
+          );
+        }
+
+        if (!drift || !drift.has_history) {
+          return (
+            "<span><strong>Seguimiento diario activo desde hoy</strong> (" + esc(dateLbl) + " · " + curPct + "%" + esc(marginTxt) +
+            ") · A medida que pase cada día, la línea discontinua se irá consolidando en sólida y aparecerán aquí las variaciones.</span>"
+          );
+        }
+        return (
+          "<span>Para el <strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
+          "</strong>: previsión actual <strong>" + curPct + " %</strong>" + esc(marginTxt) + ".</span>"
+        );
+      }
+
+      function ensureDriftControlsBound() {
+        if (driftControlsBound) return;
+        driftControlsBound = true;
+        const prevBtn = document.getElementById("calDriftPrevWin");
+        const todayBtn = document.getElementById("calDriftTodayWin");
+        const nextBtn = document.getElementById("calDriftNextWin");
+        const slider = document.getElementById("calDriftWindowSlider");
+        if (prevBtn) {
+          prevBtn.addEventListener("click", () => setDriftWindowStart(driftWindowStart - 3));
+        }
+        if (nextBtn) {
+          nextBtn.addEventListener("click", () => setDriftWindowStart(driftWindowStart + 3));
+        }
+        if (todayBtn) {
+          todayBtn.addEventListener("click", () => {
+            setDriftWindowStart(computeDefaultDriftWindowStart(driftSeriesCache, driftTodayIso));
+          });
+        }
+        if (slider) {
+          slider.addEventListener("input", () => {
+            setDriftWindowStart(parseInt(slider.value, 10) || 0);
+          });
+        }
+      }
+
+      function setDriftWindowStart(nextStart) {
+        if (!lastCalendarPayload || !driftSeriesCache.length) return;
+        const maxStart = Math.max(0, driftSeriesCache.length - DRIFT_WINDOW_SIZE);
+        const clamped = Math.max(0, Math.min(maxStart, Math.round(nextStart)));
+        if (clamped === driftWindowStart && document.querySelector("#calDriftSvgWrap svg")) {
+          syncDriftWindowControls();
+          return;
+        }
+        driftWindowStart = clamped;
+        drawDriftWindowSvg(lastCalendarPayload);
+      }
+
+      function syncDriftWindowControls() {
+        const maxStart = Math.max(0, driftSeriesCache.length - DRIFT_WINDOW_SIZE);
+        const prevBtn = document.getElementById("calDriftPrevWin");
+        const nextBtn = document.getElementById("calDriftNextWin");
+        const todayBtn = document.getElementById("calDriftTodayWin");
+        const slider = document.getElementById("calDriftWindowSlider");
+        const winLbl = document.getElementById("calDriftWindowLabel");
+        if (prevBtn) prevBtn.disabled = driftWindowStart <= 0;
+        if (nextBtn) nextBtn.disabled = driftWindowStart >= maxStart;
+        if (todayBtn) {
+          const hasToday = driftSeriesCache.some((s) => s.is_today || s.target_date === driftTodayIso);
+          todayBtn.hidden = !hasToday;
+        }
+        if (slider) {
+          slider.max = String(maxStart);
+          slider.value = String(driftWindowStart);
+          slider.disabled = maxStart <= 0;
+        }
+        if (winLbl && driftSeriesCache.length) {
+          const endIdx = Math.min(driftSeriesCache.length - 1, driftWindowStart + DRIFT_WINDOW_SIZE - 1);
+          winLbl.textContent =
+            formatShortDayEs(driftSeriesCache[driftWindowStart].target_date) +
+            " – " +
+            formatShortDayEs(driftSeriesCache[endIdx].target_date);
+        }
+      }
+
+      function updateDriftSelection(data, selectedIso) {
+        if (!data || isCalendarFree(data) || !driftSeriesCache.length) return;
+        const selIdx = driftSeriesCache.findIndex((s) => s.target_date === selectedIso);
+        if (selIdx >= 0) {
+          const winEnd = driftWindowStart + DRIFT_WINDOW_SIZE - 1;
+          if (selIdx < driftWindowStart || selIdx > winEnd) {
+            const maxStart = Math.max(0, driftSeriesCache.length - DRIFT_WINDOW_SIZE);
+            driftWindowStart = Math.max(0, Math.min(maxStart, selIdx - 2));
+            drawDriftWindowSvg(data);
+            return;
+          }
+        }
+        const wrap = document.getElementById("calDriftSvgWrap");
+        const sumEl = document.getElementById("calDriftSummary");
+        if (wrap) {
+          wrap.querySelectorAll("[data-drift-col]").forEach((col) => {
+            const isSel = col.dataset.driftCol === selectedIso;
+            col.setAttribute("fill", isSel ? "rgba(47, 93, 70, 0.085)" : "transparent");
+          });
+        }
+        if (sumEl) {
+          sumEl.innerHTML = buildDriftSummaryHtml(driftSeriesCache, data.forecast_drift, selectedIso);
+        }
+      }
+
+      function drawDriftWindowSvg(data) {
+        const wrap = document.getElementById("calDriftSvgWrap");
+        const sumEl = document.getElementById("calDriftSummary");
+        if (!wrap || !driftSeriesCache.length) return;
+
+        syncDriftWindowControls();
+        const slice = driftSeriesCache.slice(driftWindowStart, driftWindowStart + DRIFT_WINDOW_SIZE);
+        const W = 1040;
+        const H = 268;
+        const padL = 48;
+        const padR = 24;
+        const padT = 30;
+        const padB = 46;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const n = slice.length;
+        const stepX = plotW / Math.max(1, n);
+        const xAt = (idx) => padL + stepX * (idx + 0.5);
+        const yAt = (pct) => padT + plotH * (1 - Math.max(0, Math.min(100, Number(pct || 0))) / 100);
+
+        const confColor = { alta: "#10b981", media: "#f59e0b", baja: "#c96442" };
+        const ageColor = (daysBefore) => {
+          if (daysBefore >= 4) return "#64748b";
+          if (daysBefore >= 2) return "#b08948";
+          return "#d97706";
+        };
+
+        let svg = '<svg class="cal-drift-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Evolución diaria consolidada y previsión con variación de pronósticos">';
+
+        // Soft tint over consolidated past region (<= Today)
+        const lastConsolIdx = slice.reduce((acc, item, i) => (item.is_consolidated ? i : acc), -1);
+        if (lastConsolIdx >= 0) {
+          const splitX = lastConsolIdx < n - 1
+            ? (xAt(lastConsolIdx) + xAt(lastConsolIdx + 1)) / 2
+            : (W - padR);
+          svg += '<rect x="' + padL + '" y="' + padT + '" width="' + Math.max(0, splitX - padL).toFixed(1) + '" height="' + plotH + '" fill="rgba(47, 93, 70, 0.045)" pointer-events="none" />';
+          if (lastConsolIdx < n - 1 && slice[lastConsolIdx].is_today) {
+            const todayX = xAt(lastConsolIdx);
+            svg += '<line x1="' + todayX.toFixed(1) + '" y1="' + (padT - 10) + '" x2="' + todayX.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#C96442" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.7" pointer-events="none" />';
+            svg += '<text x="' + (todayX - 7).toFixed(1) + '" y="' + (padT - 13) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="#2F5D46" pointer-events="none">&larr; Consolidado</text>';
+            svg += '<text x="' + (todayX + 7).toFixed(1) + '" y="' + (padT - 13) + '" text-anchor="start" font-size="9.5" font-weight="600" fill="#C96442" pointer-events="none">Previsión &rarr;</text>';
+          }
+        }
+
+        // Horizontal architectural grid lines
+        [0, 25, 50, 75, 100].forEach((val) => {
+          const y = yAt(val).toFixed(1);
+          const stroke = val === 0 ? "#CFC8B7" : "#E5DFD2";
+          svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + stroke + '" stroke-width="' + (val === 0 ? "1.2" : "1") + '"' + (val > 0 ? ' stroke-dasharray="3 3"' : "") + " />";
+          svg += '<text x="' + (padL - 8) + '" y="' + (Number(y) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#7D786E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">' + val + "%</text>";
+        });
+
+        // Subtle confidence area band under dashed forecast segments
+        const bandSegs = [];
+        for (let i = 0; i < n - 1; i++) {
+          const a = slice[i];
+          const b = slice[i + 1];
+          if (b.is_forecast && b.band_high_pct != null && b.band_low_pct != null) {
+            const aHi = a.band_high_pct != null ? a.band_high_pct : a.current_pct;
+            const aLo = a.band_low_pct != null ? a.band_low_pct : a.current_pct;
+            const bHi = b.band_high_pct;
+            const bLo = b.band_low_pct;
+            const col = confColor[b.confidence_level] || "#10b981";
+            const ptsStr = [
+              xAt(i).toFixed(1) + "," + yAt(aHi).toFixed(1),
+              xAt(i + 1).toFixed(1) + "," + yAt(bHi).toFixed(1),
+              xAt(i + 1).toFixed(1) + "," + yAt(bLo).toFixed(1),
+              xAt(i).toFixed(1) + "," + yAt(aLo).toFixed(1),
+            ].join(" ");
+            bandSegs.push('<polygon points="' + ptsStr + '" fill="' + col + '" fill-opacity="0.11" pointer-events="none" />');
+          }
+        }
+        svg += bandSegs.join("");
+
+        // Selection columns & vertical day guides
+        slice.forEach((t, idx) => {
+          const cx = xAt(idx);
+          const colW = Math.max(36, stepX - 4);
+          const isSel = t.target_date === selectedCalDate;
+          svg += '<rect data-drift-col="' + esc(t.target_date) + '" x="' + (cx - colW / 2).toFixed(1) + '" y="' + (padT - 8) + '" width="' + colW.toFixed(1) + '" height="' + (plotH + 14) + '" rx="7" fill="' + (isSel ? "rgba(47, 93, 70, 0.085)" : "transparent") + '" style="cursor:pointer" />';
+          svg += '<line x1="' + cx.toFixed(1) + '" y1="' + padT + '" x2="' + cx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#ECE7DA" stroke-width="1" pointer-events="none" />';
+        });
+
+        // Connecting line segments: SOLID for consolidated past (<= Today), DASHED for forecast (> Today)
+        for (let i = 0; i < n - 1; i++) {
+          const a = slice[i];
+          const b = slice[i + 1];
+          const x1 = xAt(i).toFixed(1);
+          const y1 = yAt(a.current_pct).toFixed(1);
+          const x2 = xAt(i + 1).toFixed(1);
+          const y2 = yAt(b.current_pct).toFixed(1);
+          if (a.is_consolidated && b.is_consolidated) {
+            svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#2F5D46" stroke-width="2.6" stroke-linecap="round" pointer-events="none" />';
+          } else if (b.is_historical && !b.is_forecast) {
+            svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 4" stroke-linecap="round" pointer-events="none" />';
+          } else {
+            svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#2F5D46" stroke-width="2.2" stroke-dasharray="6 4" stroke-linecap="round" pointer-events="none" />';
+          }
+        }
+
+        // Per-day error bars, historical drift scatter dots, current dots, delta pills & X labels
+        slice.forEach((t, idx) => {
+          const cx = xAt(idx);
+          const curY = yAt(t.current_pct);
+          const pts = Array.isArray(t.points) ? t.points : [];
+          const priorPts = pts.filter((p) => Number(p.days_before_today || 0) > 0);
+
+          // Uncertainty ±% bar on future forecast days
+          if (t.is_forecast && t.uncertainty_pct != null && Number(t.uncertainty_pct) > 0 && t.band_low_pct != null && t.band_high_pct != null) {
+            const yLo = yAt(t.band_low_pct);
+            const yHi = yAt(t.band_high_pct);
+            const barStroke = confColor[t.confidence_level] || "#2F5D46";
+            svg += '<line x1="' + cx.toFixed(1) + '" y1="' + yHi.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + yLo.toFixed(1) + '" stroke="' + barStroke + '" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" pointer-events="none" />';
+            svg += '<line x1="' + (cx - 4).toFixed(1) + '" y1="' + yHi.toFixed(1) + '" x2="' + (cx + 4).toFixed(1) + '" y2="' + yHi.toFixed(1) + '" stroke="' + barStroke + '" stroke-opacity="0.6" stroke-width="1.2" pointer-events="none" />';
+            svg += '<line x1="' + (cx - 4).toFixed(1) + '" y1="' + yLo.toFixed(1) + '" x2="' + (cx + 4).toFixed(1) + '" y2="' + yLo.toFixed(1) + '" stroke="' + barStroke + '" stroke-opacity="0.6" stroke-width="1.2" pointer-events="none" />';
+          }
+
+          // Historical forecast snapshot scatter dots + vertical drift trace
+          if (priorPts.length > 0) {
+            const allYs = priorPts.map((p) => yAt(p.suitability_pct)).concat([curY]);
+            const minY = Math.min.apply(null, allYs);
+            const maxY = Math.max.apply(null, allYs);
+            const dVal = Number(t.delta_from_oldest_pct || 0);
+            const lineCol = dVal > 0.4 ? "#2F5D46" : (dVal < -0.4 ? "#C96442" : "#94a3b8");
+            svg += '<line x1="' + cx.toFixed(1) + '" y1="' + minY.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + maxY.toFixed(1) + '" stroke="' + lineCol + '" stroke-width="1.8" stroke-dasharray="2.5 2.5" stroke-opacity="0.72" pointer-events="none" />';
+            priorPts.forEach((p, pIdx) => {
+              const py = yAt(p.suitability_pct);
+              const jitter = priorPts.length > 1 ? (-6 + (pIdx / (priorPts.length - 1)) * 6) : -4;
+              const px = cx + jitter;
+              const daysBefore = Number(p.days_before_today || 1);
+              const fill = ageColor(daysBefore);
+              const agoStr = daysBefore === 1 ? "Ayer" : ("Hace " + daysBefore + " días");
+              svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.3" fill="' + fill + '" fill-opacity="0.84" stroke="#FAF8F2" stroke-width="1.1" style="cursor:pointer" data-drift-pick="' + esc(t.target_date) + '"><title>' +
+                esc(formatShortDayEs(t.target_date) + " · " + agoStr + " (" + p.issued_date + "): " + Math.round(Number(p.suitability_pct)) + "%") + "</title></circle>";
+            });
+          }
+
+          // Primary day dot (solid moss for consolidated <= Today, confidence-colored for forecast)
+          let dotFill = "#2F5D46";
+          let dotR = 5.4;
+          if (t.is_today) {
+            dotFill = "#C96442";
+            dotR = 6.2;
+          } else if (t.is_forecast) {
+            dotFill = confColor[t.confidence_level] || "#2F5D46";
+            dotR = 5.8;
+          } else if (t.is_historical && !t.is_consolidated) {
+            dotFill = "#94a3b8";
+            dotR = 4.6;
+          }
+          const uncTip = t.is_forecast && t.uncertainty_pct != null && Number(t.uncertainty_pct) > 0
+            ? " (±" + Math.round(Number(t.uncertainty_pct)) + "%)"
+            : "";
+          const stateTip = t.is_today
+            ? "Hoy (consolidado)"
+            : (t.is_consolidated ? "Consolidado" : (t.is_forecast ? "Previsión actual" : "Serie histórica"));
+          svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="' + dotR + '" fill="' + dotFill + '" stroke="#FAF8F2" stroke-width="2" style="cursor:pointer" data-drift-pick="' + esc(t.target_date) + '"><title>' +
+            esc(formatShortDayEs(t.target_date) + " · " + stateTip + ": " + Math.round(Number(t.current_pct)) + "%" + uncTip) + "</title></circle>";
+
+          // Delta pill above column when historical drift >= 1 pt
+          if (t.delta_from_oldest_pct != null && Math.abs(Number(t.delta_from_oldest_pct)) >= 1) {
+            const dVal = Number(t.delta_from_oldest_pct);
+            const pillTxt = (dVal > 0 ? "▲ +" : "▼ ") + Math.round(dVal);
+            const pillCol = dVal > 0 ? "#047857" : "#9A4123";
+            const pillBg = dVal > 0 ? "rgba(16, 185, 129, 0.14)" : "rgba(201, 100, 66, 0.14)";
+            svg += '<rect x="' + (cx - 20).toFixed(1) + '" y="4" width="40" height="16" rx="8" fill="' + pillBg + '" pointer-events="none" />';
+            svg += '<text x="' + cx.toFixed(1) + '" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + pillCol + '" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" pointer-events="none">' + esc(pillTxt) + "</text>";
+          }
+
+          // X-axis date & relative offset labels
+          const shortLbl = formatShortDayEs(t.target_date);
+          const offNum = Number(t.day_offset);
+          const offStr = t.is_today
+            ? "Hoy"
+            : (Number.isFinite(offNum) ? ((offNum > 0 ? "+" : "") + offNum + "d") : "");
+          svg += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 18) + '" text-anchor="middle" font-size="11.5" font-weight="' + (t.is_today ? "700" : "600") + '" fill="' + (t.is_today ? "#C96442" : "#2D2B26") + '" style="cursor:pointer" data-drift-pick="' + esc(t.target_date) + '">' + esc(shortLbl) + "</text>";
+          svg += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 33) + '" text-anchor="middle" font-size="9.5" fill="' + (t.is_consolidated && !t.is_today ? "#2F5D46" : "#7D786E") + '" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" pointer-events="none">' + esc(offStr) + "</text>";
+        });
+
+        svg += "</svg>";
+        wrap.innerHTML = svg;
+
+        // Interactive click & horizontal drag panning across the month
+        let dragActive = false;
+        let dragMoved = false;
+        let dragStartX = 0;
+        let dragStartWin = driftWindowStart;
+        const pxPerDay = Math.max(36, (wrap.clientWidth || 800) / DRIFT_WINDOW_SIZE);
+
+        wrap.onpointerdown = (ev) => {
+          if (ev.button !== 0) return;
+          dragActive = true;
+          dragMoved = false;
+          dragStartX = ev.clientX;
+          dragStartWin = driftWindowStart;
+          wrap.classList.add("is-dragging");
+        };
+        wrap.onpointermove = (ev) => {
+          if (!dragActive) return;
+          const dx = ev.clientX - dragStartX;
+          if (Math.abs(dx) > 6) dragMoved = true;
+          const shiftDays = Math.round(-dx / pxPerDay);
+          const maxStart = Math.max(0, driftSeriesCache.length - DRIFT_WINDOW_SIZE);
+          const nextWin = Math.max(0, Math.min(maxStart, dragStartWin + shiftDays));
+          if (nextWin !== driftWindowStart) {
+            driftWindowStart = nextWin;
+            drawDriftWindowSvg(data);
+          }
+        };
+        const endDrag = () => {
+          dragActive = false;
+          wrap.classList.remove("is-dragging");
+        };
+        wrap.onpointerup = endDrag;
+        wrap.onpointercancel = endDrag;
+        wrap.onpointerleave = endDrag;
+
+        wrap.querySelectorAll("[data-drift-col], [data-drift-pick]").forEach((el) => {
+          el.addEventListener("click", () => {
+            if (dragMoved) return;
+            const iso = el.dataset.driftCol || el.dataset.driftPick;
+            if (iso) selectCalendarDay(iso);
+          });
+        });
+
+        if (sumEl) {
+          sumEl.innerHTML = buildDriftSummaryHtml(driftSeriesCache, data.forecast_drift, selectedCalDate);
+        }
+      }
+
+      function renderForecastDrift(data) {
+        const card = document.getElementById("calDriftCard");
+        const freeCard = document.getElementById("calDriftFreeCard");
+        if (!card || !freeCard) return;
+
+        ensureDriftControlsBound();
+        const isFree = isCalendarFree(data);
+        if (isFree) {
+          card.hidden = true;
+          freeCard.hidden = false;
+          return;
+        }
+        freeCard.hidden = true;
+
+        driftTodayIso = String((data && data.today) || "");
+        driftSeriesCache = buildUnifiedDriftSeries(data);
+        if (!driftSeriesCache.length) {
+          card.hidden = true;
+          return;
+        }
+        card.hidden = false;
+        driftWindowStart = computeDefaultDriftWindowStart(driftSeriesCache, driftTodayIso);
+        drawDriftWindowSvg(data);
       }
 
       function renderHarvests(harvests) {
@@ -3524,6 +4770,7 @@
           calLoadedOnce = true;
           renderCalendarGrid(data);
           renderBestDays(data);
+          renderForecastDrift(data);
           const zoneChanged = Boolean(lastCalendarZoneRendered && lastCalendarZoneRendered !== zoneVal);
           lastCalendarZoneRendered = zoneVal;
           if (announceZone || zoneChanged) {

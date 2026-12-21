@@ -37,7 +37,9 @@ from ..weather.open_meteo import (
     build_monthly_climatology_series,
     build_scenario_series,
     fetch_open_meteo_series,
+    load_ai_ensemble_divergence,
 )
+from ..weather.store import WeatherHistoryStore
 from .findings import FindingsStore
 from .suitability import compute_dynamic_fruiting, compute_static_habitat
 
@@ -162,6 +164,69 @@ def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
     return doy, "solar_late_autumn"
 
 
+def _classify_weather_mode(raw_source: str) -> str:
+    """Map internal meteorological source string to a safe, coarse mode enum (no provider/model names)."""
+    s = str(raw_source or "").strip().lower()
+    if not s or "scenario:" in s:
+        return "scenario"
+    if "weather-store-partial" in s:
+        return "partial_offline"
+    if "climatolog" in s:
+        return "climatology"
+    has_aemet = "aemet" in s
+    if "weather-store-cached" in s or "weather-store-observed" in s:
+        return "cache_aemet" if has_aemet else "cache_no_aemet"
+    if "open-meteo" in s or has_aemet or "ai-ensemble" in s:
+        return "live_aemet" if has_aemet else "live_no_aemet"
+    return "climatology"
+
+
+def _public_weather_source_label(raw_source: str) -> str:
+    """Map internal weather tags (e.g. aemet+open-meteo-live+aifs) to a clean public Spanish label."""
+    s = str(raw_source or "").strip().lower()
+    mode = _classify_weather_mode(s)
+    if mode == "live_aemet":
+        return "Estaciones oficiales AEMET + previsión combinada"
+    if mode == "live_no_aemet":
+        return "Previsión meteorológica combinada"
+    if mode == "cache_aemet":
+        return "Histórico observado (AEMET · caché local)"
+    if mode == "cache_no_aemet":
+        return "Histórico observado (caché local)"
+    if mode == "partial_offline":
+        return "Pasado observado + serie climática"
+    if mode == "climatology":
+        return "Serie climática histórica AEMET"
+    if "autumn_bloom" in s:
+        return "Simulación · Otoño óptimo"
+    if "early_warm_storm" in s:
+        return "Simulación · Tormenta de verano"
+    if "dry_windy" in s:
+        return "Simulación · Sequía y viento"
+    if "late_frost" in s:
+        return "Simulación · Helada tardía"
+    return "Simulación meteorológica"
+
+
+def _score_to_tier(score_0_1: float) -> Dict[str, Any]:
+    """Quantize a normalized [0, 1] component score into a 5-tier qualitative state for public API."""
+    pct = float(score_0_1) * 100.0
+    if pct >= 80.0:
+        return {"tier": "Óptimo", "level": 5}
+    if pct >= 60.0:
+        return {"tier": "Alto", "level": 4}
+    if pct >= 40.0:
+        return {"tier": "Medio", "level": 3}
+    if pct >= 20.0:
+        return {"tier": "Límite", "level": 2}
+    return {"tier": "Desfavorable", "level": 1}
+
+
+def _round_to_bin(val: float, step: float = 5.0) -> int:
+    """Round a non-negative physical metric to a coarse bin width (default 5 mm)."""
+    return int(max(0, round(float(val) / step) * step))
+
+
 def _colorize_lut(norm: np.ndarray, stops: List[Tuple[float, Tuple[int, int, int, int]]]) -> np.ndarray:
     """Vectorized RGBA color ramp interpolation for values in [0, 1]."""
     v = np.clip(norm, 0.0, 1.0)
@@ -226,6 +291,7 @@ class BoletusEngine:
         self.findings_store = findings_store
 
         self._cache_lock = threading.Lock()
+        self._weather_store = WeatherHistoryStore()
         self._weather_cache: Dict[str, DailyWeatherSeries] = {}
         self._static_cache: Dict[Tuple[str, str], Dict[str, np.ndarray]] = {}
         self._result_cache: "OrderedDict[Tuple[Any, ...], Dict[str, np.ndarray]]" = OrderedDict()
@@ -358,8 +424,51 @@ class BoletusEngine:
         if use_live_weather:
             lat_c = 0.5 * (self.cfg.bbox_wgs84.min_lat + self.cfg.bbox_wgs84.max_lat)
             lon_c = 0.5 * (self.cfg.bbox_wgs84.min_lon + self.cfg.bbox_wgs84.max_lon)
+            zone_id = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
+            target_dt = date.fromisoformat(target_iso)
+            start_dt = target_dt - timedelta(days=28)
+            end_dt = target_dt + timedelta(days=fc_n)
+            today_dt = date.today()
+            start_iso = start_dt.isoformat()
+            end_iso = end_dt.isoformat()
+
+            # 1) Pure past observed window: serve directly from persistent SQLite with zero API calls
+            if end_dt < today_dt:
+                stored_obs = self._weather_store.load_series(
+                    zone_id, start_iso, end_iso, require_all_observed=True
+                )
+                if stored_obs is not None:
+                    with self._cache_lock:
+                        self._weather_cache[key] = stored_obs
+                    return stored_obs
+
             try:
-                series = fetch_open_meteo_series(lat_c, lon_c, target_iso, forecast_days=fc_n)
+                # 2) Incremental live fetch: if all past observed days (< today) are already stored,
+                #    only ask Open-Meteo for a short 3-day overlap + fresh forward forecast and merge.
+                stored_past: Optional[DailyWeatherSeries] = None
+                req_lookback = 28
+                if end_dt >= today_dt and start_dt < today_dt:
+                    yest_iso = (today_dt - timedelta(days=1)).isoformat()
+                    missing_span = self._weather_store.get_missing_observed_span(zone_id, start_iso, yest_iso)
+                    if missing_span is None:
+                        stored_past = self._weather_store.load_series(
+                            zone_id, start_iso, yest_iso, require_all_observed=True
+                        )
+                        if stored_past is not None:
+                            req_lookback = 3
+
+                series = fetch_open_meteo_series(
+                    lat_c,
+                    lon_c,
+                    target_iso,
+                    lookback_days=req_lookback,
+                    forecast_days=fc_n,
+                )
+                if stored_past is not None:
+                    series = WeatherHistoryStore.merge_series(
+                        stored_past, series, source_label=series.source
+                    )
+
                 ref_station = getattr(self.cfg, "ref_station", None)
                 if not ref_station:
                     stations = self.cfg.data_sources.get("aemet_stations", [])
@@ -367,8 +476,7 @@ class BoletusEngine:
                 if ref_station and AEMETClient().is_configured:
                     aemet_merged = dict(fetch_aemet_daily_summary(ref_station["idema"], target_iso))
                     ine_code = ref_station.get("ine_code")
-                    end_dt = date.fromisoformat(target_iso) + timedelta(days=fc_n)
-                    if fc_n > 0 and ine_code and end_dt >= date.today() - timedelta(days=1):
+                    if fc_n > 0 and ine_code and end_dt >= today_dt - timedelta(days=1):
                         aemet_fc = fetch_aemet_forecast_7d(ine_code)
                         # Preserve actual observed station measurements; only fill missing/future dates from forecast
                         for d_fc, rec_fc in aemet_fc.items():
@@ -379,10 +487,44 @@ class BoletusEngine:
                         aemet_merged,
                         station_elev_m=float(ref_station.get("elev_m", 1159.0)),
                     )
+
+                # Persist observed days permanently & log today's forecast snapshot
+                try:
+                    self._weather_store.upsert_series(zone_id, series)
+                except Exception:
+                    pass
+
                 with self._cache_lock:
                     self._weather_cache[key] = series
                 return series
             except Exception:
+                # 3) Graceful offline degradation: reuse persisted real weather & last forecast snapshot
+                #    before ever falling back to generic monthly climatology.
+                stored_full = self._weather_store.load_series(zone_id, start_iso, end_iso)
+                if stored_full is not None:
+                    with self._cache_lock:
+                        self._weather_cache[key] = stored_full
+                    return stored_full
+
+                ref_station = getattr(self.cfg, "ref_station", None)
+                if not ref_station:
+                    stations = self.cfg.data_sources.get("aemet_stations", [])
+                    ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else {})
+                clim_fallback = build_monthly_climatology_series(
+                    month=target_dt.month,
+                    target_date=target_iso,
+                    station_idema=ref_station.get("idema") if isinstance(ref_station, dict) else None,
+                    ref_elevation_m=float((ref_station or {}).get("elev_m", 1350.0)),
+                    forecast_days=fc_n,
+                )
+                stitched = self._weather_store.load_stitched_with_fallback(
+                    zone_id, clim_fallback, min_stored_days=7
+                )
+                if stitched is not None:
+                    with self._cache_lock:
+                        self._weather_cache[key] = stitched
+                    return stitched
+
                 # Never fall back from live weather to a synthetic optimal scenario (e.g. autumn_bloom);
                 # degrade gracefully to historical monthly climatology for the requested month.
                 scenario = "climatology"
@@ -651,6 +793,65 @@ class BoletusEngine:
                 item["point_suitability_pct"] = round(float(suit[pt_rc[0], pt_rc[1]]) * 100.0, 1)
             timeline.append(item)
 
+        # Attach real AIFS vs IFS ensemble divergence / confidence band (0 extra API calls)
+        confidence_summary: Dict[str, Any] = {"has_ai_spread": False}
+        if use_live_weather and timeline:
+            bb = self.cfg.bbox_wgs84
+            lat_c = 0.5 * (bb.min_lat + bb.max_lat)
+            lon_c = 0.5 * (bb.min_lon + bb.max_lon)
+            div_map = load_ai_ensemble_divergence(
+                lat=lat_c,
+                lon=lon_c,
+                dates=[it["date"] for it in timeline],
+            )
+            if div_map:
+                med_dt: List[float] = []
+                med_dp: List[float] = []
+                med_sp: List[float] = []
+                med_levels: List[str] = []
+                for it in timeline:
+                    dv = div_map.get(it["date"])
+                    if not dv:
+                        continue
+                    prim = (
+                        float(it["point_suitability_pct"])
+                        if "point_suitability_pct" in it
+                        else float(it["mean_suitability_pct"])
+                    )
+                    sp = float(dv["spread_pct"])
+                    # Keep band physically meaningful near 0% when both models agree on dormancy/frost
+                    if prim < 1.5 and dv["confidence_level"] == "alta":
+                        sp = min(sp, 2.5)
+                    it["uncertainty_pct"] = round(sp, 1)
+                    it["band_low_pct"] = round(max(0.0, prim - sp), 1)
+                    it["band_high_pct"] = round(min(100.0, prim + sp), 1)
+                    it["confidence_level"] = dv["confidence_level"]
+                    it["confidence_label"] = dv["confidence_label"]
+                    if int(it["day_offset"]) >= 5:
+                        med_dt.append(float(dv["delta_temp_c"]))
+                        med_dp.append(float(dv["delta_precip_mm"]))
+                        med_sp.append(sp)
+                        med_levels.append(str(dv["confidence_level"]))
+
+                if med_dt:
+                    avg_dt = float(np.mean(med_dt))
+                    avg_dp = float(np.mean(med_dp))
+                    avg_sp = float(np.mean(med_sp)) if med_sp else 0.0
+                    n_baja = sum(1 for lv in med_levels if lv == "baja")
+                    n_alta = sum(1 for lv in med_levels if lv == "alta")
+                    if n_baja >= 2 or avg_dt >= 2.2 or avg_dp >= 5.0:
+                        ov_lvl, ov_lbl = "baja", "Baja"
+                    elif n_alta >= max(1, len(med_levels) - 1) and avg_dt <= 1.0 and avg_dp <= 2.0:
+                        ov_lvl, ov_lbl = "alta", "Alta"
+                    else:
+                        ov_lvl, ov_lbl = "media", "Media"
+                    confidence_summary = {
+                        "has_ai_spread": True,
+                        "level": ov_lvl,
+                        "label": ov_lbl,
+                        "avg_uncertainty_pct": round(avg_sp, 1),
+                    }
+
         delta = timeline[-1]["mean_suitability_pct"] - timeline[0]["mean_suitability_pct"] if len(timeline) >= 2 else 0.0
         if delta >= 3.0:
             trend = f"En ascenso (+{delta:.1f} pts en {len(timeline) - 1} días)"
@@ -666,10 +867,13 @@ class BoletusEngine:
             "species_name": profile["scientific_name"],
             "base_date": base_iso,
             "weather_source": full_series.source,
+            "weather_source_label": _public_weather_source_label(full_series.source),
+            "weather_mode": _classify_weather_mode(full_series.source),
             "point_prohibited": point_prohibited,
             "aemet_active": full_series.source.startswith("aemet+"),
             "trend_label": trend,
             "peak_day": peak,
+            "confidence_summary": confidence_summary,
             "days": timeline,
         }
         with self._cache_lock:
@@ -759,48 +963,36 @@ class BoletusEngine:
             grids[off] = (d_str, suit)
 
         today_suit = grids[0][1]
-        future_offs = [o for o in offsets if o > 0]
         step = max(1, int(round(600.0 / self.grid.resolution_m)))
         # Prefer interior legal pixels (>=1 cell away from prohibited boundaries) and strictly inside WGS84 zone bbox
         bbox_mask = self._get_wgs84_bbox_mask()
+        bb = self.cfg.bbox_wgs84
         legal_mask_full = (legal != 0) & bbox_mask
         if area_mask is not None:
             legal_mask_full = legal_mask_full & area_mask
         safe_interior_full = binary_erosion(legal_mask_full, structure=np.ones((3, 3), dtype=bool), border_value=1)
 
         candidates: List[Dict[str, Any]] = []
-        for r0 in range(0, self.grid.height - step, step):
-            for c0 in range(0, self.grid.width - step, step):
-                blk_l = legal[r0 : r0 + step, c0 : c0 + step]
-                valid = (blk_l != 0) & bbox_mask[r0 : r0 + step, c0 : c0 + step]
+        for r0 in range(0, self.grid.height, step):
+            r1 = min(self.grid.height, r0 + step)
+            for c0 in range(0, self.grid.width, step):
+                c1 = min(self.grid.width, c0 + step)
+                blk_l = legal[r0:r1, c0:c1]
+                valid = (blk_l != 0) & bbox_mask[r0:r1, c0:c1]
                 if area_mask is not None:
-                    valid = valid & area_mask[r0 : r0 + step, c0 : c0 + step]
+                    valid = valid & area_mask[r0:r1, c0:c1]
                 if not np.any(valid):
                     continue
-                blk_safe = safe_interior_full[r0 : r0 + step, c0 : c0 + step] & valid
+                blk_safe = safe_interior_full[r0:r1, c0:c1] & valid
                 pick_mask = blk_safe if np.any(blk_safe) else valid
 
-                blk_t0 = today_suit[r0 : r0 + step, c0 : c0 + step]
-                t0_val = float(np.mean(blk_t0[valid])) * 100.0
-                best_val = t0_val
-                best_off = 0
-                best_date = grids[0][0]
-                best_f_blk = blk_t0
-                for off in future_offs:
-                    d_str, f_grid = grids[off]
-                    f_blk = f_grid[r0 : r0 + step, c0 : c0 + step]
-                    fv = float(np.mean(f_blk[valid])) * 100.0
-                    if fv > best_val:
-                        best_val = fv
-                        best_off = off
-                        best_date = d_str
-                        best_f_blk = f_blk
-                delta = best_val - t0_val
-                if best_val < 5.0 and delta < 1.0:
-                    continue
+                blk_t0 = today_suit[r0:r1, c0:c1]
+                blk_stack = np.stack([grids[o][1][r0:r1, c0:c1] for o in offsets], axis=0)
+                blk_peak = np.max(blk_stack, axis=0)
+                blk_delta = blk_peak - blk_t0
 
-                # Anchor the sector coordinate strictly on the best legal pixel inside this block
-                score_blk = np.where(pick_mask, (best_f_blk - blk_t0) + 0.25 * best_f_blk, -1e9)
+                # Anchor strictly on the best legal pixel inside this block (consistent with get_summary & inspect_point)
+                score_blk = np.where(pick_mask, blk_delta + 0.35 * blk_peak, -1e9)
                 flat_best = int(np.argmax(score_blk))
                 dr, dc = divmod(flat_best, blk_l.shape[1])
                 rc = r0 + dr
@@ -810,25 +1002,42 @@ class BoletusEngine:
 
                 ux, uy = self.grid.rowcol_to_xy(np.array([rc]), np.array([cc]))
                 lon, lat = utm30n_to_wgs84(ux[0], uy[0])
-                # Double-check after 4-decimal rounding that inspect_point resolves strictly to a legal pixel
-                lon_r = round(float(lon), 4)
-                lat_r = round(float(lat), 4)
+                lon_r = round(float(lon), 5)
+                lat_r = round(float(lat), 5)
+                if not (bb.min_lon <= lon_r <= bb.max_lon and bb.min_lat <= lat_r <= bb.max_lat):
+                    continue
                 ux_r, uy_r = wgs84_to_utm30n(lon_r, lat_r)
                 rf_r, cf_r = self.grid.xy_to_rowcol(float(ux_r), float(uy_r))
-                ri_r, ci_r = int(np.rint(rf_r)), int(np.rint(cf_r))
-                if not (0 <= ri_r < self.grid.height and 0 <= ci_r < self.grid.width) or legal[ri_r, ci_r] == 0:
-                    lon_r = round(float(lon), 5)
-                    lat_r = round(float(lat), 5)
+                ri_r = int(np.clip(np.rint(rf_r), 0, self.grid.height - 1))
+                ci_r = int(np.clip(np.rint(cf_r), 0, self.grid.width - 1))
+                if legal[ri_r, ci_r] == 0:
+                    ri_r, ci_r = rc, cc
+
+                # Report exact pixel suitability across the +10d horizon so button percentages match Inspector & Forecast 1:1
+                pt_t0_pct = float(today_suit[ri_r, ci_r]) * 100.0
+                pt_best_pct = pt_t0_pct
+                best_off = 0
+                best_date = grids[0][0]
+                for off in offsets:
+                    d_str, f_grid = grids[off]
+                    fv = float(f_grid[ri_r, ci_r]) * 100.0
+                    if fv > pt_best_pct + 1e-6:
+                        pt_best_pct = fv
+                        best_off = off
+                        best_date = d_str
+                pt_delta = pt_best_pct - pt_t0_pct
+                if pt_best_pct < 5.0 and pt_delta < 1.0:
+                    continue
 
                 candidates.append({
                     "zone_name": self.cfg.name,
                     "short_name": getattr(self.cfg, "short_name", self.cfg.name),
                     "lon": lon_r,
                     "lat": lat_r,
-                    "elev_m": round(float(self.static["dem"][rc, cc]), 0),
-                    "today_pct": round(t0_val, 1),
-                    "future_peak_pct": round(best_val, 1),
-                    "delta_pct": round(delta, 1),
+                    "elev_m": round(float(self.static["dem"][ri_r, ci_r]), 0),
+                    "today_pct": round(pt_t0_pct, 1),
+                    "future_peak_pct": round(pt_best_pct, 1),
+                    "delta_pct": round(pt_delta, 1),
                     "peak_day_offset": best_off,
                     "peak_date": best_date,
                 })
@@ -848,6 +1057,8 @@ class BoletusEngine:
             "zone_name": self.cfg.name,
             "mode": mode,
             "weather_source": full_series.source,
+            "weather_source_label": _public_weather_source_label(full_series.source),
+            "weather_mode": _classify_weather_mode(full_series.source),
             "sectors": chosen,
         }
         with self._cache_lock:
@@ -957,6 +1168,7 @@ class BoletusEngine:
         hour_solar: float = 13.0,
         use_live_weather: bool = False,
         base_date: Optional[str] = None,
+        public_api: bool = False,
     ) -> Dict[str, Any]:
         x, y = wgs84_to_utm30n(lon, lat)
         row_f, col_f = self.grid.xy_to_rowcol(float(x), float(y))
@@ -1007,6 +1219,64 @@ class BoletusEngine:
 
         zone_key = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
         permit_info = _resolve_permit_info(zone_key, lon, lat, legal_id)
+        weather_label = _public_weather_source_label(weather.source)
+        weather_mode = _classify_weather_mode(weather.source)
+
+        if public_api:
+            microclimate_payload: Dict[str, Any] = {
+                "soil_temp_c": round(float(res["soil_temp_c"][r, c]), 1),
+                "api_mm": _round_to_bin(float(res["api_mm"][r, c]), 5.0),
+                "soil_moisture_m3m3": round(float(res["soil_moisture"][r, c]), 2),
+                "effective_wind_kmh": round(float(res["effective_wind_kmh"][r, c]), 1),
+            }
+            out: Dict[str, Any] = {
+                "in_bounds": True,
+                "lon": round(lon, 5),
+                "lat": round(lat, 5),
+                "utm_x": round(float(x), 1),
+                "utm_y": round(float(y), 1),
+                "species": species,
+                "species_name": self.profiles[species]["scientific_name"],
+                "date": target_date,
+                "weather_source": weather_label,
+                "weather_source_label": weather_label,
+                "weather_mode": weather_mode,
+                "terrain": {
+                    "elevation_m": round(float(self.static["dem"][r, c]), 1),
+                    "slope_deg": round(float(self.static["slope_deg"][r, c]), 1),
+                    "aspect_deg": round(float(self.static["aspect_deg"][r, c]), 0),
+                    "twi": round(float(self.static["twi"][r, c]), 2),
+                    "solar_daily_kwh": round(float(res["solar_active"][r, c]), 2),
+                    "instant_sun_illum": round(float(illum[r, c]), 2),
+                    "sun_elev_deg": round(sun_elev, 1),
+                    "sun_az_deg": round(sun_az, 1),
+                },
+                "ecology": {
+                    "host_id": host_id,
+                    "host_label": HOST_LABELS_ES.get(host_id, "Desconocido"),
+                    "fcc_pct": round(float(self.static["fcc_pct"][r, c]), 1),
+                    "soil_ph": round(float(self.static["soil_ph"][r, c]), 2),
+                    "soil_sand_pct": round(float(self.static["soil_sand_pct"][r, c]), 1),
+                },
+                "microclimate": microclimate_payload,
+                "legal": {
+                    "zone_id": legal_id,
+                    "label": LEGAL_LABELS_ES.get(legal_id, "Desconocido"),
+                    "harvest_allowed": legal_id != 0,
+                    **permit_info,
+                },
+            }
+            # Server-side redaction on prohibited zones: never emit suitability or factor breakdowns
+            if legal_id != 0:
+                out["scores"] = {
+                    "static_habitat_pct": int(round(float(res["static_habitat"][r, c]) * 100.0)),
+                    "dynamic_fruiting_pct": int(round(float(res["dynamic_fruiting"][r, c]) * 100.0)),
+                    "final_suitability_pct": int(round(float(res["final_suitability"][r, c]) * 100.0)),
+                    "findings_boost_pct": int(round(float(res["findings_boost_pct"][r, c]))),
+                    "limiting_factor": limiting_factor,
+                    "breakdown_pct": {k: _score_to_tier(v) for k, v in factors.items()},
+                }
+            return out
 
         return {
             "in_bounds": True,
@@ -1018,6 +1288,8 @@ class BoletusEngine:
             "species_name": self.profiles[species]["scientific_name"],
             "date": target_date,
             "weather_source": weather.source,
+            "weather_source_label": weather_label,
+            "weather_mode": weather_mode,
             "terrain": {
                 "elevation_m": round(float(self.static["dem"][r, c]), 1),
                 "slope_deg": round(float(self.static["slope_deg"][r, c]), 1),
@@ -1133,11 +1405,11 @@ class BoletusEngine:
                     c_chk = int(np.clip(np.rint(cf_chk), 0, self.grid.width - 1))
                     if int(legal[r_chk, c_chk]) == 0:
                         r_chk, c_chk = rc, cc
-                    point_pct = round(float(suit[r_chk, c_chk]) * 100.0, 1)
+                    point_pct = int(round(float(suit[r_chk, c_chk]) * 100.0))
                     sectors.append({
                         "lon": lon_out,
                         "lat": lat_out,
-                        "mean_suitability_pct": round(mean_score * 100.0, 1),
+                        "mean_suitability_pct": int(round(mean_score * 100.0)),
                         "point_suitability_pct": point_pct,
                         "elev_m": round(float(self.static["dem"][r_chk, c_chk]), 0),
                     })
@@ -1166,14 +1438,15 @@ class BoletusEngine:
             "species_name": self.profiles[species]["scientific_name"],
             "date": target_date,
             "weather_source": weather.source,
+            "weather_source_label": _public_weather_source_label(weather.source),
+            "weather_mode": _classify_weather_mode(weather.source),
             "mean_precip_25d_mm": round(float(np.sum(weather.precip_mm[-25:])), 1),
-            "ref_soil_temp_c": round(float(weather.soil_temp_c[-1]), 1),
             "stats": {
-                "max_suitability_pct": round(stat_max, 1),
-                "mean_suitability_pct": round(stat_mean, 1),
+                "max_suitability_pct": int(round(stat_max)),
+                "mean_suitability_pct": int(round(stat_mean)),
                 "optimal_harvestable_ha": round(float(np.sum(harvestable_high)) * pixel_ha, 1),
                 "mean_soil_temp_c": round(stat_st, 1),
-                "mean_soil_moisture": round(stat_sm, 3),
+                "mean_soil_moisture": round(stat_sm, 2),
             },
             "top_sectors": sectors[:5],
         }
@@ -2157,11 +2430,13 @@ class MultiZoneEngine:
         use_live_weather: bool = False,
         base_date: Optional[str] = None,
         zone_id: Optional[str] = None,
+        public_api: bool = False,
     ) -> Dict[str, Any]:
         if zone_id and zone_id in self.engines:
             pref_eng = self.engines[zone_id]
             pref_res = pref_eng.inspect_point(
-                lon, lat, species, target_date, scenario, hour_solar, use_live_weather, base_date=base_date
+                lon, lat, species, target_date, scenario, hour_solar, use_live_weather,
+                base_date=base_date, public_api=public_api,
             )
             if pref_res.get("in_bounds"):
                 pref_res["zone_id"] = zone_id
@@ -2188,7 +2463,8 @@ class MultiZoneEngine:
                 break
             eng = self.engines[zid]
             res = eng.inspect_point(
-                lon, lat, species, target_date, scenario, hour_solar, use_live_weather, base_date=base_date
+                lon, lat, species, target_date, scenario, hour_solar, use_live_weather,
+                base_date=base_date, public_api=public_api,
             )
             if res.get("in_bounds"):
                 res["zone_id"] = zid
@@ -2335,6 +2611,8 @@ class MultiZoneEngine:
             "days": days,
             "mode": mode,
             "weather_source": weather_source,
+            "weather_source_label": _public_weather_source_label(weather_source),
+            "weather_mode": _classify_weather_mode(weather_source),
             "sectors": chosen,
         }
         with self._cache_lock:

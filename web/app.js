@@ -108,7 +108,7 @@ const FACTOR_EXPLANATIONS = {
 
 const CAMERA_PRESETS = {
   guadarrama_lozoya: { center: [-3.82, 40.88], zoom: 11.4, pitch: 56, bearing: -18 },
-  alto_guadarrama: { center: [-4.03, 40.775], zoom: 11.8, pitch: 58, bearing: 12 },
+  alto_guadarrama: { center: [-4.03, 40.775], inspectCenter: [-4.035, 40.752], zoom: 11.8, pitch: 58, bearing: 12 },
   sierra_rincon: { center: [-3.48, 41.06], zoom: 11.6, pitch: 56, bearing: -10 },
   sierra_oeste: { center: [-4.375, 40.30], zoom: 11.5, pitch: 52, bearing: 8 },
   soria_pinar_grande: { center: [-2.88, 41.825], zoom: 11.3, pitch: 54, bearing: -12 },
@@ -542,11 +542,45 @@ function addDaysIso(isoStr, offsetDays) {
   return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, "0")}-${String(dt.getUTCDate()).padStart(2, "0")}`;
 }
 
+let lastKnownTodayIso = getTodayIso();
 const dateInputInit = document.getElementById("targetDate");
 if (dateInputInit && !dateInputInit.value) {
-  dateInputInit.value = getTodayIso();
+  dateInputInit.value = lastKnownTodayIso;
 }
-forecastBaseDate = (dateInputInit && dateInputInit.value) || getTodayIso();
+forecastBaseDate = (dateInputInit && dateInputInit.value) || lastKnownTodayIso;
+
+function syncRolloverDateIfNeeded() {
+  const curToday = getTodayIso();
+  if (curToday === lastKnownTodayIso) return;
+  const prevToday = lastKnownTodayIso;
+  lastKnownTodayIso = curToday;
+
+  const dateEl = document.getElementById("targetDate");
+  const scEl = document.getElementById("scenario");
+  const isLive = !scEl || scEl.value === "live";
+  const wasOnPrevToday = Boolean(dateEl && dateEl.value === prevToday);
+  const fellBehindLiveWindow = Boolean(isLive && dateEl && daysFromToday(dateEl.value) < 0);
+
+  if (dateEl && (wasOnPrevToday || fellBehindLiveWindow)) {
+    dateEl.value = curToday;
+    forecastBaseDate = curToday;
+    appliedForecastOffset = 0;
+    const fcSlider = document.getElementById("fcOffset");
+    const fcDayLbl = document.getElementById("fcDayLabel");
+    if (fcSlider) fcSlider.value = "0";
+    if (fcDayLbl) fcDayLbl.textContent = "Hoy (+0d)";
+    if (typeof refreshOverlay === "function") refreshOverlay();
+    if (typeof refreshSummary === "function") refreshSummary();
+    if (typeof refreshImprovingSectors === "function") refreshImprovingSectors();
+    if (typeof refreshForecast === "function") refreshForecast();
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) syncRolloverDateIfNeeded();
+});
+window.addEventListener("focus", syncRolloverDateIfNeeded);
+setInterval(syncRolloverDateIfNeeded, 300000);
 
 const initUrlParams = new URLSearchParams(window.location.search);
 const initZone = initUrlParams.get("zone");
@@ -554,12 +588,31 @@ const initSpecies = initUrlParams.get("species");
 const initDate = initUrlParams.get("date");
 const initScenario = initUrlParams.get("scenario");
 const initLive = initUrlParams.get("live");
+const initLayer = initUrlParams.get("layer");
+const initBasemap = initUrlParams.get("basemap");
+const initClean = initUrlParams.get("clean") === "1";
 const initLon = parseFloat(initUrlParams.get("lon"));
 const initLat = parseFloat(initUrlParams.get("lat"));
 const initZoom = parseFloat(initUrlParams.get("zoom"));
 const initFocus = initUrlParams.get("focus") === "1";
 const initInspect = initUrlParams.get("inspect") === "1" || initFocus;
 const hasInitCoords = Number.isFinite(initLon) && Number.isFinite(initLat);
+
+if (initClean) {
+  document.body.classList.add("studio-clean-preview");
+}
+if (initLayer) {
+  const layerElInit = document.getElementById("overlayLayer");
+  if (layerElInit && Array.from(layerElInit.options).some((o) => o.value === initLayer)) {
+    layerElInit.value = initLayer;
+  }
+}
+if (initBasemap) {
+  const bmElInit = document.getElementById("basemap");
+  if (bmElInit && Array.from(bmElInit.options).some((o) => o.value === initBasemap)) {
+    bmElInit.value = initBasemap;
+  }
+}
 
 let customZonesList = [];
 let initCustomZoneApplied = false;
@@ -1947,15 +2000,19 @@ function flyToPreset(key, opts = {}) {
   const p = cz
     ? {
         center: [cz.center_lon, cz.center_lat],
+        inspectCenter: [cz.center_lon, cz.center_lat],
         zoom: customZoneZoomForRadius(cz.radius_km),
         pitch: 56,
         bearing: -14,
       }
     : CAMERA_PRESETS[key];
   if (!p) return;
+  const inspectPt = p.inspectCenter || p.center;
   const changed = syncActiveZone(key, { refreshSummary: true });
-  if (changed) {
-    refreshForecast();
+  const shouldInspect = changed || Boolean(opts.inspectCenter);
+  if (shouldInspect) {
+    selectedPointProhibited = false;
+    selectedCoords = [inspectPt[0], inspectPt[1]];
   }
   const camTarget = {
     center: p.center,
@@ -1965,12 +2022,11 @@ function flyToPreset(key, opts = {}) {
   };
   if (opts.instant) {
     map.jumpTo(camTarget);
-    if (opts.inspectCenter) {
-      selectedCoords = [p.center[0], p.center[1]];
-      inspectCoords(p.center[0], p.center[1], { skipFly: true });
-    }
   } else {
     map.flyTo({ ...camTarget, duration: 950 });
+  }
+  if (shouldInspect) {
+    inspectCoords(inspectPt[0], inspectPt[1], { skipFly: true });
   }
 }
 
@@ -2123,11 +2179,15 @@ function updateSpeciesCard() {
   const lines = [];
   if (info.season || fallback.season) lines.push(`<strong>Época:</strong> ${info.season || fallback.season}`);
   if (info.habitat || fallback.habitat) lines.push(`<strong>Hábitat:</strong> ${info.habitat || fallback.habitat}`);
-  if (info.elevation_m) {
-    lines.push(`<strong>Altitud óptima:</strong> ${info.elevation_m.opt_low}–${info.elevation_m.opt_high} m (rango ${info.elevation_m.min}–${info.elevation_m.max} m)`);
+  if (info.elev_label) {
+    lines.push(`<strong>Altitud óptima:</strong> ${info.elev_label}`);
+  } else if (info.elevation_m) {
+    lines.push(`<strong>Altitud óptima:</strong> ${info.elevation_m.opt_low}–${info.elevation_m.opt_high} m`);
   }
-  if (info.soil_temp_c) {
-    lines.push(`<strong>Temp. suelo óptima:</strong> ${info.soil_temp_c.opt_low}–${info.soil_temp_c.opt_high} °C (mín. ${info.soil_temp_c.min} °C)`);
+  if (info.temp_label) {
+    lines.push(`<strong>Temp. suelo óptima:</strong> ${info.temp_label}`);
+  } else if (info.soil_temp_c) {
+    lines.push(`<strong>Temp. suelo óptima:</strong> ${info.soil_temp_c.opt_low}–${info.soil_temp_c.opt_high} °C`);
   }
   document.getElementById("speciesMeta").innerHTML = lines.join("<br/>");
 }
@@ -2363,7 +2423,7 @@ function buildThematicLayerHeroHtml(layerId, d, st, isProhibitedZone) {
       valueHtml = `<span class="prohibited-score-pixel"><span class="prohibited-pixel-noise" aria-hidden="true">••%</span></span>`;
       badgeHtml = `<span class="layer-metric-badge danger">Prohibido</span>`;
     } else {
-      const h = Number(d.scores.static_habitat_pct) || 0;
+      const h = Number((d.scores && d.scores.static_habitat_pct) || 0);
       valueHtml = `${h}%`;
       const cls = h >= 70 ? "" : h >= 35 ? "warn" : "danger";
       badgeHtml = `<span class="layer-metric-badge ${cls}">${h >= 70 ? "Hábitat óptimo" : h >= 35 ? "Hábitat medio" : "Hábitat bajo"}</span>`;
@@ -2371,14 +2431,14 @@ function buildThematicLayerHeroHtml(layerId, d, st, isProhibitedZone) {
     }
   } else if (layerId === "soil_moisture") {
     const sm = Number(d.microclimate.soil_moisture_m3m3);
-    valueHtml = `${sm.toFixed(3)} m³/m³`;
+    valueHtml = `${sm.toFixed(2)} m³/m³`;
     let cls = "";
     let lbl = "Humedad óptima";
     if (sm < 0.16) { cls = "danger"; lbl = "Suelo muy seco"; }
     else if (sm < 0.23) { cls = "warn"; lbl = "Seco / moderado"; }
     else if (sm > 0.36) { cls = "cold"; lbl = "Muy húmedo / saturado"; }
     badgeHtml = `<span class="layer-metric-badge ${cls}">${lbl}</span>`;
-    extraLine = `Lluvia acumulada (25d): <strong>${d.microclimate.api_mm} mm</strong> · TWI topográfico: <strong>${d.terrain.twi}</strong>`;
+    extraLine = `Lluvia acumulada (25d): <strong>~${d.microclimate.api_mm} mm</strong> · TWI topográfico: <strong>${d.terrain.twi}</strong>`;
   } else if (layerId === "twi") {
     const twi = Number(d.terrain.twi);
     valueHtml = `TWI ${twi.toFixed(2)}`;
@@ -2435,6 +2495,10 @@ function buildThematicLayerHeroHtml(layerId, d, st, isProhibitedZone) {
   `;
 }
 
+let lastOverlayTileUrl = "";
+let summaryAbortCtrl = null;
+let inspectAbortCtrl = null;
+
 function refreshOverlay(opts = {}) {
   const fromForecastSlider = Boolean(opts.fromForecastSlider);
   const tilesOnly = Boolean(opts.tilesOnly);
@@ -2444,7 +2508,11 @@ function refreshOverlay(opts = {}) {
   const st = getState();
   const src = map.getSource("boletus-overlay");
   if (src) {
-    src.setTiles([buildLayerTileUrl(st)]);
+    const nextUrl = buildLayerTileUrl(st);
+    if (nextUrl !== lastOverlayTileUrl) {
+      lastOverlayTileUrl = nextUrl;
+      src.setTiles([nextUrl]);
+    }
   }
   if (tilesOnly) {
     return;
@@ -2573,10 +2641,16 @@ function updateForecastDayUI(off) {
   if (labelEl) {
     if (d) {
       const v = d.point_suitability_pct !== undefined ? d.point_suitability_pct : d.mean_suitability_pct;
+      const confPart =
+        d.confidence_label && d.uncertainty_pct > 0
+          ? ` ±${d.uncertainty_pct}% · ${d.confidence_label}`
+          : d.confidence_label
+          ? ` · ${d.confidence_label}`
+          : "";
       if (off === 0 && isTodayAnchor) {
-        labelEl.textContent = `Hoy (+0d · ${v}%)`;
+        labelEl.textContent = `Hoy (+0d · ${v}%${confPart})`;
       } else {
-        labelEl.textContent = `${formatShortEsDate(d.date)} (+${off}d · ${v}%)`;
+        labelEl.textContent = `${formatShortEsDate(d.date)} (+${off}d · ${v}%${confPart})`;
       }
     } else if (off === 0 && isTodayAnchor) {
       labelEl.textContent = "Hoy (+0d)";
@@ -2589,10 +2663,11 @@ function updateForecastDayUI(off) {
     chartEl.querySelectorAll(".fc-dot").forEach((dot) => {
       const idx = parseInt(dot.getAttribute("data-day-idx"), 10);
       const active = idx === off;
-      dot.setAttribute("r", active ? "4.8" : "3.0");
-      dot.setAttribute("fill", active ? "#fbbf24" : "#10b981");
-      dot.setAttribute("stroke", active ? "#0f172a" : "none");
-      dot.setAttribute("stroke-width", active ? "1.4" : "0");
+      const baseFill = dot.getAttribute("data-base-fill") || "#10b981";
+      dot.setAttribute("r", active ? "4.8" : "3.1");
+      dot.setAttribute("fill", active ? "#fbbf24" : baseFill);
+      dot.setAttribute("stroke", active ? "#0f172a" : "rgba(15,23,42,0.55)");
+      dot.setAttribute("stroke-width", active ? "1.4" : "0.6");
     });
     const guide = chartEl.querySelector("#fcActiveGuide");
     const activeDot = chartEl.querySelector(`.fc-dot[data-day-idx="${off}"]`);
@@ -2709,6 +2784,10 @@ async function refreshForecast() {
       if (trendEl) trendEl.textContent = "Sin predicción disponible";
       const peakEl = document.getElementById("fcPeak");
       if (peakEl) peakEl.textContent = "Recolección prohibida en este punto";
+      const confRowHide = document.getElementById("fcConfidenceRow");
+      if (confRowHide) confRowHide.hidden = true;
+      const bandLegHide = document.getElementById("fcBandLegend");
+      if (bandLegHide) bandLegHide.hidden = true;
       const chartEl = document.getElementById("fcChart");
       if (chartEl) {
         chartEl.innerHTML = `<div class="fc-prohibited-blank"><span>Zona prohibida · Sin datos de predicción</span></div>`;
@@ -2749,8 +2828,32 @@ async function refreshForecast() {
     document.getElementById("fcPeak").textContent =
       `Mejor día: +${peakDay.day_offset}d (${peakDay.date.slice(5)}) · ${primaryVal(peakDay)}%`;
 
+    const confRow = document.getElementById("fcConfidenceRow");
+    const bandLeg = document.getElementById("fcBandLegend");
+    const confSummary = data.confidence_summary || {};
+    const hasAiBand = Boolean(
+      confSummary.has_ai_spread && days.some((d) => d.band_low_pct !== undefined && d.band_high_pct !== undefined)
+    );
+    if (bandLeg) bandLeg.hidden = !hasAiBand;
+    if (confRow) {
+      if (hasAiBand) {
+        confRow.hidden = false;
+        const dotEl = document.getElementById("fcConfDot");
+        const lblEl = document.getElementById("fcConfLabel");
+        const deltaEl = document.getElementById("fcConfDelta");
+        if (dotEl) dotEl.className = `fc-conf-dot ${confSummary.level || "media"}`;
+        if (lblEl) lblEl.textContent = `Confianza +5–10d: ${confSummary.label || "Media"}`;
+        if (deltaEl) {
+          const avgSp = Number(confSummary.avg_uncertainty_pct || 0);
+          deltaEl.textContent = avgSp > 0 ? `Margen ±${Math.round(avgSp)}%` : "Consenso alto";
+        }
+      } else {
+        confRow.hidden = true;
+      }
+    }
+
     const W = 264;
-    const H = 90;
+    const H = 96;
     const padL = 26;
     const padR = 8;
     const padT = 8;
@@ -2766,6 +2869,45 @@ async function refreshForecast() {
       return [x, y];
     });
     const poly = pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+
+    // Multi-model meteorological uncertainty band (segmented by day confidence: alta/media/baja)
+    let uncertaintyBandSvg = "";
+    if (hasAiBand) {
+      const bandColors = {
+        alta: { fill: "rgba(16,185,129,0.20)", stroke: "rgba(16,185,129,0.55)" },
+        media: { fill: "rgba(245,158,11,0.24)", stroke: "rgba(245,158,11,0.62)" },
+        baja: { fill: "rgba(201,100,66,0.28)", stroke: "rgba(201,100,66,0.68)" },
+      };
+      const hiPts = days.map((d, i) => {
+        const hi = d.band_high_pct !== undefined ? d.band_high_pct : primaryVal(d);
+        return [pts[i][0], padT + innerH * (1 - hi / maxSuit)];
+      });
+      const loPts = days.map((d, i) => {
+        const lo = d.band_low_pct !== undefined ? d.band_low_pct : primaryVal(d);
+        return [pts[i][0], padT + innerH * (1 - lo / maxSuit)];
+      });
+      const segPolys = [];
+      for (let i = 0; i < days.length - 1; i++) {
+        const lvl = days[i + 1].confidence_level || days[i].confidence_level || "media";
+        const pal = bandColors[lvl] || bandColors.media;
+        const coords = [
+          `${hiPts[i][0].toFixed(1)},${hiPts[i][1].toFixed(1)}`,
+          `${hiPts[i + 1][0].toFixed(1)},${hiPts[i + 1][1].toFixed(1)}`,
+          `${loPts[i + 1][0].toFixed(1)},${loPts[i + 1][1].toFixed(1)}`,
+          `${loPts[i][0].toFixed(1)},${loPts[i][1].toFixed(1)}`,
+        ].join(" ");
+        segPolys.push(`<polygon points="${coords}" fill="${pal.fill}" stroke="none" />`);
+      }
+      const hiLine = hiPts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      const loLine = loPts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+      uncertaintyBandSvg = `
+        <g class="fc-uncertainty-band">
+          ${segPolys.join("")}
+          <polyline fill="none" stroke="rgba(148,163,184,0.42)" stroke-width="0.8" stroke-dasharray="2,2" points="${hiLine}" />
+          <polyline fill="none" stroke="rgba(148,163,184,0.42)" stroke-width="0.8" stroke-dasharray="2,2" points="${loLine}" />
+        </g>
+      `;
+    }
 
     const zonePts = days.map((d, i) => {
       const x = padL + (i / Math.max(days.length - 1, 1)) * innerW;
@@ -2792,10 +2934,16 @@ async function refreshForecast() {
       })
       .join("");
 
+    const dotFillByConf = { alta: "#10b981", media: "#f59e0b", baja: "#c96442" };
     const dots = pts
       .map((p, i) => {
         const d = days[i];
-        return `<circle class="fc-dot" data-day-idx="${i}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.0" fill="#10b981"><title>Día +${d.day_offset} (${d.date}): lugar marcado ${primaryVal(d)}% | media zona ${d.mean_suitability_pct}% | lluvia ${d.precip_mm} mm</title></circle>`;
+        const dFill = hasAiBand && d.confidence_level ? (dotFillByConf[d.confidence_level] || "#10b981") : "#10b981";
+        const confTip =
+          hasAiBand && d.confidence_label
+            ? ` | confianza ${d.confidence_label}${d.uncertainty_pct > 0 ? ` (±${d.uncertainty_pct}%)` : ""}`
+            : "";
+        return `<circle class="fc-dot" data-day-idx="${i}" data-base-fill="${dFill}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.1" fill="${dFill}" stroke="rgba(15,23,42,0.55)" stroke-width="0.6" style="cursor:pointer"><title>Día +${d.day_offset} (${d.date}): lugar marcado ${primaryVal(d)}% | media zona ${d.mean_suitability_pct}% | lluvia ${d.precip_mm} mm${confTip}</title></circle>`;
       })
       .join("");
 
@@ -2818,6 +2966,7 @@ async function refreshForecast() {
       <svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block">
         ${gridLines}
         ${bars}
+        ${uncertaintyBandSvg}
         <line id="fcActiveGuide" x1="${activeX}" y1="${padT}" x2="${activeX}" y2="${(padT + innerH).toFixed(1)}" stroke="#fbbf24" stroke-width="1.1" stroke-dasharray="2,2" opacity="0.75" />
         ${zoneLine}
         <polyline fill="none" stroke="#10b981" stroke-width="2" points="${poly}" />
@@ -2825,6 +2974,17 @@ async function refreshForecast() {
         ${xLabels}
       </svg>
     `;
+    document.querySelectorAll("#fcChart .fc-dot").forEach((dotEl) => {
+      dotEl.addEventListener("click", () => {
+        const idx = parseInt(dotEl.getAttribute("data-day-idx"), 10);
+        if (!Number.isFinite(idx)) return;
+        const sl = document.getElementById("fcOffset");
+        if (sl) sl.value = String(idx);
+        if (fcTileTimer) { clearTimeout(fcTileTimer); fcTileTimer = null; }
+        if (fcCommitTimer) { clearTimeout(fcCommitTimer); fcCommitTimer = null; }
+        applyForecastOffset(idx, { commit: true });
+      });
+    });
     updateForecastDayUI(activeOff);
     fcCommittedOffset = activeOff;
     prewarmForecastTiles(days);
@@ -2891,14 +3051,17 @@ async function refreshSummary() {
   }
   let data;
   try {
-    const resp = await fetch(`/api/summary?${qs.toString()}`);
+    if (summaryAbortCtrl) summaryAbortCtrl.abort();
+    summaryAbortCtrl = new AbortController();
+    const resp = await fetch(`/api/summary?${qs.toString()}`, { signal: summaryAbortCtrl.signal });
     data = await resp.json();
     if (reqId !== summaryReqSeq) return;
     if (!resp.ok || data.error) {
       if (st.live === "true") setWeatherBadgeState("offline", "Estado: Desconectado", "#f87171");
       return;
     }
-  } catch (_) {
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
     if (reqId !== summaryReqSeq) return;
     if (st.live === "true") setWeatherBadgeState("offline", "Estado: Desconectado", "#f87171");
     return;
@@ -2908,23 +3071,45 @@ async function refreshSummary() {
   document.getElementById("statMax").textContent = `${data.stats.max_suitability_pct}%`;
   document.getElementById("statRain").textContent = `${data.mean_precip_25d_mm} mm`;
   document.getElementById("statTemp").textContent = `${data.stats.mean_soil_temp_c} °C`;
-  const src = String(data.weather_source || "");
-  const srcLower = src.toLowerCase();
+  const srcLabel = String(data.weather_source_label || data.weather_source || "");
+  const wMode = String(data.weather_mode || "").toLowerCase();
   if (st.live === "true") {
+    const isLiveAemet = wMode === "live_aemet";
+    const isLiveNoAemet = wMode === "live_no_aemet";
+    const isCacheAemet = wMode === "cache_aemet";
+    const isCacheNoAemet = wMode === "cache_no_aemet";
+    const isStorePartial = wMode === "partial_offline";
+    const isStoreFull = isCacheAemet || isCacheNoAemet;
+    const isLiveApi = isLiveAemet || isLiveNoAemet;
+    const aemetActive = Boolean(
+      isLiveAemet ||
+      isCacheAemet ||
+      (weatherStatusInfo && weatherStatusInfo.aemet_configured && !weatherStatusInfo.aemet_is_expired && isLiveApi)
+    );
+    const aemetExpired = Boolean(weatherStatusInfo && weatherStatusInfo.aemet_is_expired);
     const disconnected =
-      (weatherStatusInfo && weatherStatusInfo.aemet_is_expired) ||
-      srcLower.includes("error") ||
-      srcLower.includes("offline") ||
-      srcLower.includes("climatology");
-    if (disconnected) {
-      setWeatherBadgeState("offline", "Estado: Desconectado", "#f87171");
+      !isLiveApi && !isStoreFull && !isStorePartial;
+    if (aemetExpired) {
+      setWeatherBadgeState("offline", "Estado: Clave AEMET caducada", "#f87171");
+    } else if (disconnected) {
+      setWeatherBadgeState("offline", "Estado: Desconectado (climatología)", "#f87171");
+    } else if (isStorePartial) {
+      setWeatherBadgeState("warn", "Estado: Sin red (pasado real + climatología)", "#fbbf24");
+    } else if (isStoreFull) {
+      setWeatherBadgeState(
+        "warn",
+        aemetActive ? "Estado: Caché local (AEMET)" : "Estado: Caché local (sin AEMET)",
+        "#fbbf24"
+      );
+    } else if (!aemetActive) {
+      setWeatherBadgeState("warn", "Estado: Activo (sin AEMET)", "#fbbf24");
     } else if (weatherStatusInfo && weatherStatusInfo.aemet_expiring_soon) {
-      setWeatherBadgeState("active", `Estado: Activo (clave ${weatherStatusInfo.aemet_days_remaining} d)`, "#fbbf24");
+      setWeatherBadgeState("active", `Estado: Activo · AEMET (${weatherStatusInfo.aemet_days_remaining} d)`, "#fbbf24");
     } else {
-      setWeatherBadgeState("active", "Estado: Activo", "#6ee7b7");
+      setWeatherBadgeState("active", "Estado: Activo · AEMET conectada", "#6ee7b7");
     }
   } else {
-    setWeatherBadgeState("", `Fuente activa: ${src}`, "#94a3b8");
+    setWeatherBadgeState("", `Fuente activa: ${srcLabel}`, "#94a3b8");
   }
 
   const secDiv = document.getElementById("topSectors");
@@ -2973,8 +3158,16 @@ async function inspectCoords(lon, lat, opts = {}) {
     qs.set("base_date", forecastBaseDate);
   }
 
-  const resp = await fetch(`/api/inspect?${qs.toString()}`);
-  const d = await resp.json();
+  let d;
+  try {
+    if (inspectAbortCtrl) inspectAbortCtrl.abort();
+    inspectAbortCtrl = new AbortController();
+    const resp = await fetch(`/api/inspect?${qs.toString()}`, { signal: inspectAbortCtrl.signal });
+    d = await resp.json();
+  } catch (err) {
+    if (err && err.name === "AbortError") return;
+    throw err;
+  }
   if (reqId !== inspectReqSeq) return;
   const body = document.getElementById("inspectorBody");
 
@@ -3051,22 +3244,39 @@ async function inspectCoords(lon, lat, opts = {}) {
   const cleanFactorLabel = (name) =>
     String(name || "").replace(/Lluvia antecedente \(API\)/gi, "Lluvia acumulada (25 días)").replace(/\s*\(API(?:-25)?\)/gi, "");
 
-  const breakdownHtml = Object.entries(d.scores.breakdown_pct)
+  const scores = d.scores || {};
+  const tierBarWidth = { 5: 100, 4: 80, 3: 58, 2: 34, 1: 14 };
+  const tierBarColor = { 5: "#10b981", 4: "#10b981", 3: "#f59e0b", 2: "#f59e0b", 1: "#ef4444" };
+  const breakdownHtml = Object.entries(scores.breakdown_pct || {})
     .map(([k, val]) => {
       const displayK = cleanFactorLabel(k);
       const tip = (FACTOR_EXPLANATIONS[displayK] || FACTOR_EXPLANATIONS[k] || "").replace(/"/g, "&quot;");
+      let widthPct = 0;
+      let fillColor = "#ef4444";
+      let valueLabel = "--";
+      if (val && typeof val === "object" && typeof val.level === "number") {
+        const lvl = Math.max(1, Math.min(5, Math.round(val.level)));
+        widthPct = tierBarWidth[lvl] || 14;
+        fillColor = tierBarColor[lvl] || "#ef4444";
+        valueLabel = String(val.tier || "");
+      } else {
+        const num = Number(val) || 0;
+        widthPct = Math.max(0, Math.min(100, num));
+        fillColor = num < 35 ? "#ef4444" : num < 70 ? "#f59e0b" : "#10b981";
+        valueLabel = `${Math.round(num)}%`;
+      }
       return `
       <div class="factor-row">
         <div class="row">
           <span class="factor-name">${displayK}<span class="info-tip" data-tip="${tip}" aria-label="${tip}">?</span></span>
-          <span>${val}%</span>
+          <span>${valueLabel}</span>
         </div>
-        <div class="bar-wrap"><div class="bar-fill" style="width:${val}%;background:${val < 35 ? '#ef4444' : val < 70 ? '#f59e0b' : '#10b981'}"></div></div>
+        <div class="bar-wrap"><div class="bar-fill" style="width:${widthPct}%;background:${fillColor}"></div></div>
       </div>`;
     })
     .join("");
 
-  const limNameRaw = d.scores.limiting_factor;
+  const limNameRaw = scores.limiting_factor || "";
   const limName = cleanFactorLabel(limNameRaw);
   const limDesc = FACTOR_EXPLANATIONS[limName] || FACTOR_EXPLANATIONS[limNameRaw] || "";
 
@@ -3171,7 +3381,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   const habTip = "Calidad estructural del bosque (árbol huésped, altitud, suelo, pendiente, TWI y cobertura). Es fija y no cambia con la meteorología diaria.";
   const fruTip = "Activación meteorológica reciente en este punto (temperatura y humedad del suelo hoy, lluvia de los últimos 25 días y choque térmico).";
 
-  const boostVal = d.scores.findings_boost_pct || 0;
+  const boostVal = scores.findings_boost_pct || 0;
   const boostHtml =
     Math.abs(boostVal) >= 0.2
       ? `<div class="boost-pill">Ajuste por tus setales privados: ${boostVal > 0 ? "+" : ""}${boostVal}%</div>`
@@ -3196,7 +3406,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     "Choque térmico": "falta el contraste suave de lluvia previa y enfriamiento nocturno",
   };
   const simpleLimReason = simpleLimitingMap[limName] || "las condiciones meteorológicas recientes";
-  const pctVal = Number(d.scores.final_suitability_pct) || 0;
+  const pctVal = Number(scores.final_suitability_pct) || 0;
   let simpleCardClass = "simple-guide-card studio-simple-only";
   let simpleHeadline = "";
   let simpleAdvice = "";
@@ -3234,7 +3444,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     speciesName: d.species_name || `Boletus ${st.species || "edulis"}`,
     date: st.date || getTodayIso(),
     isProhibited: isProhibitedZone,
-    suitabilityPct: isProhibitedZone ? null : d.scores.final_suitability_pct,
+    suitabilityPct: isProhibitedZone ? null : (scores.final_suitability_pct ?? null),
     inBounds: true,
   };
   updateSharePointButton();
@@ -3243,14 +3453,14 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
 
   const mainScoreHtml = isProhibitedZone
     ? `<div class="prohibited-score-dim prohibited-score-wrap" aria-label="Porcentaje oculto en zona prohibida"><span class="prohibited-score-pixel" title="Oculto en zona prohibida"><span class="prohibited-pixel-noise" aria-hidden="true">••%</span></span> <span style="font-size:12px;font-weight:600;color:#fca5a5">prohibido recolectar</span></div>`
-    : `<div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px">${d.scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${scoreSubtitle}</span></div>`;
+    : `<div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px">${scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${scoreSubtitle}</span></div>`;
 
   const staticHabScoreTxt = isProhibitedZone
     ? `<span class="prohibited-inline-pixel" aria-label="Oculto">••%</span>`
-    : `<strong>${d.scores.static_habitat_pct}%</strong>`;
+    : `<strong>${scores.static_habitat_pct}%</strong>`;
   const dynamicFruScoreTxt = isProhibitedZone
     ? `<span class="prohibited-inline-pixel" aria-label="Oculto">••%</span>`
-    : `<strong>${d.scores.dynamic_fruiting_pct}%</strong>`;
+    : `<strong>${scores.dynamic_fruiting_pct}%</strong>`;
 
   const privateSetalHtml = isProhibitedZone
     ? ""
@@ -3279,10 +3489,11 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
         <br/>
         <span class="factor-name">Fructificación dinámica<span class="info-tip" data-tip="${fruTip}" aria-label="${fruTip}">?</span>: ${dynamicFruScoreTxt}</span>
       </div>
+      ${isProhibitedZone || !limName ? "" : `
       <div class="limit-box studio-advanced-only">
         <strong>Factor limitante principal: ${limName}</strong>
         <span>${limDesc}</span>
-      </div>
+      </div>`}
     `
     : `
       ${buildThematicLayerHeroHtml(activeLayer, d, st, isProhibitedZone)}
@@ -3312,22 +3523,21 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     </details>
 
     <details class="tech-details studio-advanced-only" data-tech="microclimate" ${openTechSections.has("microclimate") ? "open" : ""}>
-      <summary>Microclima Downscaled (${d.weather_source})</summary>
+      <summary>Microclima local (${d.weather_source_label || d.weather_source || "Boletáculo®"})</summary>
       <div class="tech-body">
-        Temp. suelo: <strong>${d.microclimate.soil_temp_c} °C</strong> · Humedad suelo: <strong>${d.microclimate.soil_moisture_m3m3} m³/m³</strong><br/>
-        Lluvia acumulada (25d): <strong>${d.microclimate.api_mm} mm</strong> · Pulso +10..20d: <strong>${d.microclimate.rain_pulse_10_20d_mm} mm</strong><br/>
-        Viento efectivo sotobosque: <strong>${d.microclimate.effective_wind_kmh} km/h</strong>
+        Temp. suelo: <strong>${d.microclimate.soil_temp_c} °C</strong> · Humedad suelo: <strong>${Number(d.microclimate.soil_moisture_m3m3).toFixed(2)} m³/m³</strong><br/>
+        Lluvia acumulada (25d): <strong>~${d.microclimate.api_mm} mm</strong> · Viento sotobosque: <strong>${d.microclimate.effective_wind_kmh} km/h</strong>
       </div>
     </details>
 
-    ${(isProhibitedZone || !isSuitabilityLayer) ? "" : `
+    ${(isProhibitedZone || !isSuitabilityLayer || !breakdownHtml) ? "" : `
     <div class="section studio-advanced-only">
       <strong>Desglose de Factores</strong>
       <div class="factor-legend">
-        Cercanía al óptimo de la especie (100% = ideal):<br/>
-        <span class="dot" style="background:#10b981"></span>70–100% Óptimo ·
-        <span class="dot" style="background:#f59e0b"></span>35–69% Límite ·
-        <span class="dot" style="background:#ef4444"></span>0–34% Desfavorable
+        Estado de cada factor frente al óptimo de la especie:<br/>
+        <span class="dot" style="background:#10b981"></span>Óptimo / Alto ·
+        <span class="dot" style="background:#f59e0b"></span>Medio / Límite ·
+        <span class="dot" style="background:#ef4444"></span>Desfavorable
       </div>
       ${breakdownHtml}
     </div>
@@ -3408,7 +3618,7 @@ map.on("load", () => {
       showNotice(`Punto cargado en Studio (${initLat.toFixed(4)}° N, ${initLon.toFixed(4)}° E).`, true);
     }
   } else if (initZone && CAMERA_PRESETS[initZone]) {
-    const c = CAMERA_PRESETS[initZone].center;
+    const c = CAMERA_PRESETS[initZone].inspectCenter || CAMERA_PRESETS[initZone].center;
     selectedCoords = [c[0], c[1]];
     refreshSummary();
     refreshImprovingSectors();
@@ -3490,12 +3700,12 @@ document.getElementById("fcOffset").addEventListener("input", (e) => {
   fcTileTimer = setTimeout(() => {
     fcTileTimer = null;
     applyForecastOffset(off, { commit: false });
-  }, 55);
+  }, 115);
   if (fcCommitTimer) clearTimeout(fcCommitTimer);
   fcCommitTimer = setTimeout(() => {
     fcCommitTimer = null;
     applyForecastOffset(off, { commit: true });
-  }, 260);
+  }, 320);
 });
 document.getElementById("fcOffset").addEventListener("change", (e) => {
   const off = parseInt(e.target.value, 10) || 0;

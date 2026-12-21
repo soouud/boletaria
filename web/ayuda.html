@@ -7,10 +7,12 @@
   <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
+  <link rel="stylesheet" href="/static/studio_showcase.css?v=2" />
   <script src="/static/header_auth.js?v=5" defer></script>
   <script src="/static/toc_scrollspy.js?v=1" defer></script>
+  <script src="/static/studio_showcase.js?v=2" defer></script>
 </head>
 <body>
   <header>
@@ -35,193 +37,515 @@
   </header>
 
   <div class="hero">
-    <div class="hero-eyebrow">Guía práctica de la aplicación</div>
+    <div class="hero-eyebrow">Guía interactiva de la aplicación</div>
     <h1>Recorrido por Boletaria Studio</h1>
-    <p>Cómo moverte por las comarcas piloto activas en 3D, entender paso a paso cómo predice <strong>Boletáculo®</strong> (nuestro motor basado en IA), leer las cotas de altitud y cotos, consultar la evolución a 10 días y guardar tus setales privados con GPS.</p>
-    <div class="callout" style="margin-top:18px;margin-bottom:0">
-      <strong>Acceso rápido dentro de Boletaria Studio:</strong> este recorrido guiado también está integrado dentro de <a class="ext-link" href="/studio">Boletaria Studio</a> como pop-up rápido (botón <em>«Recorrido Studio»</em>) para consultarlo sin salir del visor 3D. Aquí conservamos la guía ilustrada completa.
-    </div>
+    <p>Explora en vivo cómo funciona el visor 3D, sus capas térmicas y microclimáticas, el Inspector de ladera y la proyección meteorológica a 10 días de <strong>Motor Boletaria</strong>.</p>
   </div>
+
+  <!-- Expansive Asymmetric Cofounder-Style Interactive Studio Showcase -->
+  <section class="studio-showcase" id="studioShowcase" aria-label="Demostración interactiva de Boletaria Studio" data-scene="forecast" data-layer="suitability">
+    <div class="ss-split">
+      <!-- Left Narrative & Chapter Control Rail -->
+      <aside class="ss-rail">
+        <div>
+          <div class="ss-rail-top">
+            <span class="ss-eyebrow">Boletaria Studio · En vivo</span>
+            <button type="button" class="ss-play-btn" id="ssPlayToggle" aria-pressed="false" title="Pausar o reanudar recorrido automático">
+              <span class="ss-live-dot" aria-hidden="true"></span>
+              <span id="ssPlayLabel">Pausar</span>
+            </button>
+          </div>
+
+          <div class="ss-rail-head">
+            <h2 class="ss-rail-title" id="ssRailTitle">Anticipa el pico a +10 días</h2>
+            <p class="ss-rail-desc" id="ssRailDesc">Mueve el deslizador para ver cómo responde cada ladera tras la lluvia y cómo evoluciona el margen de confianza de Motor Boletaria.</p>
+          </div>
+        </div>
+
+        <div class="ss-tabs" role="tablist" aria-label="Capítulos de Boletaria Studio">
+          <button type="button" class="ss-tab is-active" role="tab" aria-selected="true" data-go="forecast">
+            <span class="ss-num">01</span>
+            <span class="ss-tab-copy">
+              <strong>Proyección +10 días y confianza</strong>
+              <small>Deslizador +0d..+10d, lluvia y banda de margen</small>
+            </span>
+            <span class="ss-progress" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="ss-tab" role="tab" aria-selected="false" data-go="layers">
+            <span class="ss-num">02</span>
+            <span class="ss-tab-copy">
+              <strong>Capas térmicas y microclima 3D</strong>
+              <small>Idoneidad, T° del suelo, humedad TWI y cotos</small>
+            </span>
+            <span class="ss-progress" aria-hidden="true"></span>
+          </button>
+
+          <button type="button" class="ss-tab" role="tab" aria-selected="false" data-go="inspector">
+            <span class="ss-num">03</span>
+            <span class="ss-tab-copy">
+              <strong>Inspector de ladera y normativa</strong>
+              <small>Chincheta 3D, 5 niveles y permisos del coto</small>
+            </span>
+            <span class="ss-progress" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="ss-rail-foot">
+          <a class="btn-primary" href="/studio">Abrir Boletaria Studio &rarr;</a>
+          <a class="ss-rail-anchor" href="#proyeccion-10d">Ver auditoría de Motor Boletaria (600 mapas) &darr;</a>
+        </div>
+      </aside>
+
+      <!-- Right Dark-Framed Expansive 3D Studio Canvas -->
+      <div class="ss-stage">
+        <div class="ss-stage-chip">
+          <span class="ss-stage-chip-dot" aria-hidden="true"></span>
+          <span id="ssStageChipText">Lozoya–Morcuera · Proyección +10d · Boletus edulis</span>
+        </div>
+
+        <div class="ss-map-stack" aria-hidden="true">
+          <img class="ss-map-img is-visible" data-map="suitability" src="/static/images/help/overview_3d.png?v=2026" alt="" decoding="async" />
+          <img class="ss-map-img" data-map="soil_temp" src="/static/images/help/soil_temp_3d.png?v=2026" alt="" decoding="async" />
+          <img class="ss-map-img" data-map="twi" src="/static/images/help/twi_3d.png?v=2026" alt="" decoding="async" />
+          <img class="ss-map-img" data-map="legal" src="/static/images/help/legal_zones.png?v=2026" alt="" decoding="async" />
+        </div>
+
+        <svg class="ss-svg-overlay" viewBox="0 0 1000 562" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <radialGradient id="ssHeatGradMain" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#6EE7B7" stop-opacity="0.68" />
+              <stop offset="50%" stop-color="#2EA374" stop-opacity="0.30" />
+              <stop offset="100%" stop-color="#2EA374" stop-opacity="0" />
+            </radialGradient>
+            <radialGradient id="ssHeatGradSub" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#F8D688" stop-opacity="0.48" />
+              <stop offset="55%" stop-color="#2EA374" stop-opacity="0.20" />
+              <stop offset="100%" stop-color="#2EA374" stop-opacity="0" />
+            </radialGradient>
+            <pattern id="ssLegalHatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="10" stroke="rgba(223, 83, 75, 0.38)" stroke-width="2" />
+            </pattern>
+          </defs>
+
+          <!-- Chapter 1: Map heat glow & +10d beacons -->
+          <g class="ss-svg-heat">
+            <ellipse id="ssHeatBloomMain" class="ss-heat-bloom" cx="520" cy="268" rx="185" ry="118" fill="url(#ssHeatGradMain)" opacity="0.6" />
+            <ellipse id="ssHeatBloomSub" class="ss-heat-bloom" cx="660" cy="316" rx="125" ry="78" fill="url(#ssHeatGradSub)" opacity="0.45" />
+            <g transform="translate(500, 265)">
+              <circle class="ss-beacon-ring" r="16" fill="none" stroke="#58A6D8" stroke-width="2" />
+              <circle r="5" fill="#58A6D8" stroke="#F4F1E8" stroke-width="1.5" />
+            </g>
+            <g transform="translate(648, 314)">
+              <circle class="ss-beacon-ring" r="14" fill="none" stroke="#58A6D8" stroke-width="1.8" style="animation-delay:0.8s" />
+              <circle r="4.5" fill="#58A6D8" stroke="#F4F1E8" stroke-width="1.4" />
+            </g>
+          </g>
+
+          <!-- Chapter 2: 3D elevation contour sweep (every 100 m) -->
+          <g class="ss-svg-contours">
+            <path class="ss-contour-path" d="M 110 198 C 280 165, 420 218, 560 182 C 690 148, 795 194, 920 172" fill="none" stroke="rgba(244,241,232,0.68)" stroke-width="1.4" />
+            <text class="ss-contour-label" x="235" y="176">1.400 m</text>
+            <path class="ss-contour-path ss-contour-path--2" d="M 95 278 C 275 240, 415 304, 575 262 C 705 228, 810 276, 930 250" fill="none" stroke="rgba(244,241,232,0.62)" stroke-width="1.3" />
+            <text class="ss-contour-label" x="425" y="274">1.500 m</text>
+            <path class="ss-contour-path ss-contour-path--3" d="M 115 358 C 300 328, 435 384, 595 344 C 718 312, 820 356, 920 330" fill="none" stroke="rgba(244,241,232,0.58)" stroke-width="1.3" />
+            <text class="ss-contour-label" x="580" y="336">1.600 m</text>
+            <path class="ss-contour-path ss-contour-path--4" d="M 145 436 C 325 408, 468 456, 632 418 C 745 392, 835 426, 910 408" fill="none" stroke="rgba(244,241,232,0.52)" stroke-width="1.2" />
+            <text class="ss-contour-label" x="315" y="422">1.700 m</text>
+          </g>
+
+          <!-- Chapter 2b: Legal boundary trace -->
+          <g class="ss-svg-legal">
+            <polygon points="135,408 380,372 640,422 855,452 840,518 125,490" fill="url(#ssLegalHatch)" stroke="#DF534B" stroke-width="2" class="ss-legal-trace" />
+            <polygon points="235,178 615,165 725,308 555,358 210,328" fill="rgba(229,169,59,0.08)" stroke="#E5A93B" stroke-width="1.8" stroke-dasharray="6 5" />
+          </g>
+
+          <!-- Chapter 3: Architectural surveyor pin drop + concentric ripple + leader -->
+          <g class="ss-svg-pin">
+            <line id="ssPinLeader" x1="508" y1="249" x2="658" y2="130" stroke="rgba(244,241,232,0.58)" stroke-width="1.2" stroke-dasharray="4 4" />
+            <g id="ssPinAnchor" transform="translate(500, 265)">
+              <circle class="ss-pin-ring" r="18" fill="none" stroke="#6EE7B7" stroke-width="1.6" />
+              <circle class="ss-pin-ring ss-pin-ring--2" r="18" fill="none" stroke="#F4F1E8" stroke-width="1.2" />
+              <g id="ssPinHead" class="ss-pin-head">
+                <line x1="0" y1="-34" x2="0" y2="0" stroke="#F4F1E8" stroke-width="2" />
+                <rect x="-7" y="-42" width="14" height="14" transform="rotate(45 0 -35)" fill="#2EA374" stroke="#F4F1E8" stroke-width="1.6" />
+                <circle cx="0" cy="0" r="3.5" fill="#6EE7B7" stroke="#111412" stroke-width="1.4" />
+              </g>
+            </g>
+          </g>
+        </svg>
+
+        <!-- Chapter 3 Interactive Hotspots -->
+        <div class="ss-hotspots">
+          <button type="button" class="ss-hotspot is-active" data-spot="rascafria" style="left:50%;top:47%">
+            <span class="ss-hotspot-dot ok" aria-hidden="true"></span>
+            <span>Pinar Rascafría · 84%</span>
+          </button>
+          <button type="button" class="ss-hotspot" data-spot="sur" style="left:34%;top:65%">
+            <span class="ss-hotspot-dot dry" aria-hidden="true"></span>
+            <span>Solana seca · 28%</span>
+          </button>
+          <button type="button" class="ss-hotspot" data-spot="pn" style="left:64%;top:29%">
+            <span class="ss-hotspot-dot pn" aria-hidden="true"></span>
+            <span>Parque Nacional</span>
+          </button>
+        </div>
+
+        <!-- Chapter 1 Floating KPI Pill (top-right) -->
+        <aside class="ss-card ss-card-kpi-pill" aria-live="polite">
+          <div class="ss-kpi-pill-top">Pico proyectado · Rascafría</div>
+          <div class="ss-kpi-pill-main">
+            <span class="ss-kpi-pill-day" id="ssKpiPillDay">Día +6</span>
+            <span class="ss-kpi-pill-val" id="ssKpiPillVal">84 %</span>
+          </div>
+          <div class="ss-kpi-pill-sub">
+            <span class="ss-conf-dot alta" id="ssKpiPillDot" aria-hidden="true"></span>
+            <span id="ssKpiPillSub">Alta · Margen ±7%</span>
+          </div>
+        </aside>
+
+        <!-- Chapter 1 Floating Forecast Card (bottom-left) -->
+        <article class="ss-card ss-card-forecast" aria-live="polite">
+          <div class="ss-card-eyebrow">
+            <span>Proyección +10 días</span>
+            <span>Motor Boletaria</span>
+          </div>
+          <div class="ss-fc-head">
+            <span class="ss-fc-trend">En ascenso · Pico +6d</span>
+            <span class="ss-fc-score" id="ssFcScore">84%</span>
+          </div>
+          <div class="ss-fc-conf-row" title="Banda de confianza de Motor Boletaria">
+            <span class="ss-fc-conf-badge">
+              <span class="ss-conf-dot alta" id="ssFcConfDot" aria-hidden="true"></span>
+              <span id="ssFcConfLabel">Confianza +6d: Alta</span>
+            </span>
+            <span class="ss-fc-conf-delta" id="ssFcConfDelta">Margen ±7%</span>
+          </div>
+          <div class="ss-fc-chart" id="ssFcChart"></div>
+          <div class="ss-fc-legend">
+            <span class="ss-fc-leg-item"><span class="ss-sw-solid"></span>Lugar (%)</span>
+            <span class="ss-fc-leg-item"><span class="ss-sw-bar"></span>Lluvia (mm)</span>
+            <span class="ss-fc-leg-item"><span class="ss-sw-band"></span>Confianza</span>
+          </div>
+          <div class="ss-fc-slider-row">
+            <label for="ssFcRange">Día proyectado:</label>
+            <strong id="ssFcDayLabel">+6d · 18 oct (Pico)</strong>
+          </div>
+          <input class="ss-fc-range" id="ssFcRange" type="range" min="0" max="10" step="1" value="6" aria-label="Deslizador de proyección de 0 a 10 días" />
+          <a class="ss-fc-link" href="#proyeccion-10d">Cómo calcula Motor Boletaria y auditoría (600 mapas) &rarr;</a>
+        </article>
+
+        <!-- Chapter 2 Floating Thermal & Microclimate Explainer Card (top-right) -->
+        <aside class="ss-card ss-card-legend" aria-live="polite">
+          <div class="ss-card-eyebrow">
+            <span id="ssLegendEyebrow">Potencial de brotación</span>
+            <span>Cotas 100 m</span>
+          </div>
+          <h3 class="ss-card-title" id="ssLegendTitle">Idoneidad Boletáculo® 3D</h3>
+          <div class="ss-legend-ramp" aria-hidden="true"></div>
+          <div class="ss-legend-ticks" id="ssLegendTicks"></div>
+          <div class="ss-legend-signal" id="ssLegendSignal"></div>
+          <p class="ss-legend-desc" id="ssLegendDesc"></p>
+        </aside>
+
+        <!-- Chapter 2 Floating 4-Layer Dock (bottom-center) -->
+        <div class="ss-dock-layers" role="group" aria-label="Cambiar capa temática 3D">
+          <span class="ss-dock-lbl">Capas 3D</span>
+          <button type="button" class="ss-layer-btn is-active" data-layer="suitability" aria-pressed="true">Idoneidad 3D</button>
+          <button type="button" class="ss-layer-btn" data-layer="soil_temp" aria-pressed="false">Temp. suelo (°C)</button>
+          <button type="button" class="ss-layer-btn" data-layer="twi" aria-pressed="false">Humedad (TWI)</button>
+          <button type="button" class="ss-layer-btn" data-layer="legal" aria-pressed="false">Legal y cotos</button>
+        </div>
+
+        <!-- Chapter 3 Secondary Floating Legal Card (bottom-left) -->
+        <aside class="ss-card ss-card-legal-float" aria-live="polite">
+          <div class="ss-card-eyebrow">
+            <span>Normativa del punto</span>
+            <span>Cotos</span>
+          </div>
+          <div class="ss-insp-legal" id="ssInspLegal">Regulado · Coto Municipal Rascafría</div>
+          <p class="ss-legal-meta" id="ssInspLegalMeta">Permiso diario online con QR · Cupo hasta 10 kg/día · Cesta aireada obligatoria.</p>
+        </aside>
+
+        <!-- Chapter 3 Primary Microclimatic Inspector Card (right) -->
+        <article class="ss-card ss-card-inspector" aria-live="polite">
+          <div>
+            <div class="ss-card-eyebrow">
+              <span>Inspector Microclimático</span>
+              <span>Análisis de punto</span>
+            </div>
+            <h3 class="ss-card-title ss-stagger" style="--i:0" id="ssInspTitle">Pinar de Rascafría</h3>
+            <div class="ss-insp-coords ss-stagger" style="--i:1" id="ssInspCoords">Boletus edulis · 40.884°N, -3.821°W · 1.550 m</div>
+          </div>
+
+          <div class="ss-insp-hero ss-stagger" style="--i:2">
+            <div class="ss-insp-pct" id="ssInspPct">84%</div>
+            <div class="ss-insp-hf" id="ssInspHf">Hábitat H: 86%<br/>Impulso F: 82%</div>
+          </div>
+
+          <div class="ss-insp-limit ss-stagger" style="--i:3" id="ssInspLimit">
+            <strong>Condiciones alineadas</strong>
+            Bosque óptimo, humedad edáfica activa y choque térmico reciente sin helada.
+          </div>
+
+          <div class="ss-ledger ss-stagger" style="--i:4" id="ssInspLedger"></div>
+
+          <div class="ss-factors ss-stagger" style="--i:5" id="ssInspFactors"></div>
+        </article>
+      </div>
+    </div>
+  </section>
 
   <div class="layout">
     <nav class="toc">
       <h2>Recorrido</h2>
       <a href="#interfaz">1. Vista general de Boletaria Studio</a>
-      <a href="#idoneidad-vs-probabilidad">2. Cómo predice Boletáculo® (ejemplo real)</a>
-      <a href="#capas-3d">3. Capas temáticas, cotas y relieve 3D</a>
-      <a href="#proyeccion-gps">4. Proyección +10d y chinchetas GPS</a>
-      <a href="#normativa">5. Normativa, cotos y permisos</a>
+      <a href="#proyeccion-10d">2. Cómo funciona la proyección (+10 días)</a>
     </nav>
 
     <main>
       <section id="interfaz">
         <h2>1. Vista general de Boletaria Studio</h2>
-        <p>La pantalla principal de <strong>Boletaria Studio</strong> se organiza en tres bloques pensados para planificar una salida micológica en pocos segundos:</p>
-        <ul>
-          <li><strong>Barra superior de comarcas:</strong> permite saltar en un clic entre las cuatro comarcas piloto activas en 3D: <em>Lozoya–Morcuera</em>, <em>Alto Guadarrama</em>, <em>Sierra del Rincón</em> y <em>Sierra Oeste</em>.</li>
-          <li><strong>Panel izquierdo (Controles y previsión):</strong> selecciona la especie objetivo (con ficha botánica desplegable), el escenario meteorológico (<em>Tiempo Real</em> por defecto), la capa temática, el mapa base (<em>Ortofoto aérea oficial</em> por defecto), los interruptores de <strong>cotas de altitud cada 100 m</strong> y <strong>cotos/reservas</strong>, la gráfica de evolución a +10 días y tus chinchetas guardadas.</li>
-          <li><strong>Panel derecho (Inspector Microclimático):</strong> al hacer clic en cualquier ladera dentro de los perímetros verdes muestra el potencial de brotación calculado por <strong>Boletáculo®</strong>, el <strong>Factor limitante principal</strong>, la normativa del punto, el botón de permiso diario si aplica, 3 bloques técnicos plegables y el desglose visual de factores.</li>
-        </ul>
+        <p><strong>Boletaria Studio</strong> organiza la planificación de cada salida en tres zonas limpias sobre relieve 3D con cotas cada 100 m y delimitación legal:</p>
+
+        <div class="anatomy-trio">
+          <div class="anatomy-card">
+            <div class="anatomy-kicker">Barra superior</div>
+            <strong>Comarcas en un clic</strong>
+            <p>Salta al instante entre las zonas piloto activas en 3D y alterna vista oblicua o cenital.</p>
+          </div>
+          <div class="anatomy-card">
+            <div class="anatomy-kicker">Panel izquierdo</div>
+            <strong>Controles y curva +10d</strong>
+            <p>Especie objetivo, capas térmicas/TWI/legales, deslizador de +10 días y sectores en mejora.</p>
+          </div>
+          <div class="anatomy-card">
+            <div class="anatomy-kicker">Panel derecho</div>
+            <strong>Inspector Microclimático</strong>
+            <p>Potencial de brotación, 5 niveles cualitativos, factor limitante y normativa del coto.</p>
+          </div>
+        </div>
+
         <figure>
-          <a href="/static/images/help/overview_3d.png" target="_blank" rel="noopener">
-            <img src="/static/images/help/overview_3d.png" alt="Vista general 3D de Boletaria Studio" />
+          <a href="/static/images/help/overview_3d.png?v=2026" target="_blank" rel="noopener">
+            <img src="/static/images/help/overview_3d.png?v=2026" alt="Vista general 3D de Boletaria Studio" />
           </a>
           <figcaption>
-            <strong>Anatomía de Boletaria Studio:</strong> puedes rotar e inclinar la montaña arrastrando con el botón derecho (o con <code>Ctrl</code> + arrastrar), hacer zoom con la rueda y alternar entre vista 3D y cenital desde el panel izquierdo.
+            <strong>Anatomía de Boletaria Studio:</strong> rota e inclina la montaña arrastrando con el botón derecho (o <code>Ctrl</code> + arrastrar), haz zoom con la rueda y pulsa cualquier ladera para abrir el Inspector.
           </figcaption>
         </figure>
       </section>
 
-      <section id="idoneidad-vs-probabilidad">
-        <h2>2. Cómo funciona la predicción de Boletáculo®: guía con ejemplo real</h2>
-        <p><strong>Boletáculo®</strong>, nuestro motor basado en IA, evita mezclar factores permanentes con el tiempo de cada semana. En su lugar, separa la predicción en dos preguntas claras y las combina en un <strong>potencial de brotación de 0 a 100 %</strong>:</p>
-        <ul>
-          <li><strong>1. Dónde puede vivir el micelio — Hábitat estático (H, %):</strong> mide la calidad estructural del bosque en cada parcela (árbol huésped compatible, altitud, pH y textura del suelo, pendiente, humedad topográfica y cobertura de copas). No cambia de un día para otro.</li>
-          <li><strong>2. Cuándo el clima dispara la brotación — Impulso climático (F, %):</strong> mide la activación meteorológica reciente sobre esa ladera exacta (lluvia acumulada de las últimas 3–4 semanas, choque térmico de hace 10–20 días, humedad y temperatura del suelo hoy y desecación por viento).</li>
-          <li><strong>Potencial de brotación actual (0–100 %):</strong> combina <strong>H</strong> y <strong>F</strong> en un índice relativo de favorabilidad para priorizar qué laderas tienen mejores condiciones hoy frente a otras.</li>
-        </ul>
+      <section id="proyeccion-10d">
+        <span id="proyeccion-gps" aria-hidden="true"></span>
+        <h2>2. Cómo funciona la proyección (+10 días) y la meteorología</h2>
+        <p>Un brote micológico depende tanto de la lluvia acumulada de las últimas semanas como de las temperaturas de los próximos días. Para resolver el tramo crítico de +4 a +10 días en montaña, <strong>Motor Boletaria</strong> ejecuta cuatro pasos encadenados:</p>
 
-        <h3>Ejemplo real paso a paso: Pinar de Rascafría (1.550 m)</h3>
-        <p>Compara qué calcula <strong>Boletáculo®</strong> sobre exactamente la misma ladera de pino silvestre (<em>Pinus sylvestris</em>) en dos situaciones meteorológicas reales opuestas:</p>
-        <div class="grid-2">
-          <div class="term-card" style="border-left:4px solid #3B5B46">
-            <strong>Escenario A · Día óptimo (18 de octubre)</strong>
-            <p>Tras <strong>42 mm de lluvia real en 15 días</strong> y una <strong>bajada nocturna a 6 °C</strong> (sin helada):</p>
-            <p style="margin-top:8px">
-              · Hábitat estático: <strong>H = 86 %</strong><br/>
-              · Impulso climático: <strong>F = 82 %</strong><br/>
-              · Resultado Boletáculo®: <strong style="color:#2d6a4f">84 % de potencial de brotación</strong>
-            </p>
-            <p style="margin-top:6px;font-size:13px">Ladera prioritaria: tanto el bosque como el pulso húmedo y térmico están alineados para brotación activa.</p>
+        <!-- Visual 4-Step Pipeline -->
+        <div class="proj-pipeline">
+          <div class="proj-pipe-step">
+            <div class="proj-pipe-num">01 · MEMORIA REAL</div>
+            <strong>Últimos 28 días</strong>
+            <p>Lluvia efectiva, enfriamientos y viento observados en cada comarca.</p>
           </div>
-          <div class="term-card" style="border-left:4px solid #C96442">
-            <strong>Escenario B · 3 semanas secas con viento sur</strong>
-            <p>Sobre <strong>la misma ladera</strong> tras 21 días sin lluvia significativa y viento seco del sur:</p>
-            <p style="margin-top:8px">
-              · Hábitat estático: <strong>H = 86 %</strong> (el pinar no cambia)<br/>
-              · Impulso climático: <strong>F = 18 %</strong> (suelo seco)<br/>
-              · Resultado Boletáculo®: <strong style="color:#b45309">28 % de potencial de brotación</strong>
-            </p>
-            <p style="margin-top:6px;font-size:13px">El <strong>Factor limitante</strong> del Inspector señala de inmediato <em>Humedad edáfica</em> / <em>Lluvia antecedente</em>, explicándote exactamente por qué conviene esperar.</p>
+          <div class="proj-pipe-step is-core">
+            <div class="proj-pipe-num">02 · METEOROLOGÍA</div>
+            <strong>Motor Boletaria</strong>
+            <p>Combina modelos atmosféricos físicos e IA por variable a +10 días.</p>
           </div>
+          <div class="proj-pipe-step">
+            <div class="proj-pipe-num">03 · RELIEVE 3D</div>
+            <strong>Microclima ladera</strong>
+            <p>Ajusta temperatura y humedad según cota, pendiente, sol y suelo.</p>
+          </div>
+          <div class="proj-pipe-step">
+            <div class="proj-pipe-num">04 · TRANSPARENCIA</div>
+            <strong>Curva + Confianza</strong>
+            <p>Potencial diario acompañado siempre de margen <em>Alta / Media / Baja</em>.</p>
+          </div>
+        </div>
+
+        <h3>Auditoría en montaña ibérica: previsión estándar vs. Motor Boletaria</h3>
+        <p>Auditado retrospectivamente sobre <strong>2 otoños completos</strong> en <strong>4 sierras ibéricas</strong> (Guadarrama sur, Guadarrama norte, Urbión y Gredos): <strong>1.848 jornadas meteorológicas</strong> y <strong>600 mapas completos</strong> frente a la realidad atmosférica posterior.</p>
+
+        <!-- 4-KPI Highlight Strip -->
+        <div class="proj-kpi-grid">
+          <div class="proj-kpi-card">
+            <div class="proj-kpi-val">&minus;30 %</div>
+            <div class="proj-kpi-title">Error térmico en montaña</div>
+            <p class="proj-kpi-sub">Corrige el sesgo cálido que oculta heladas nocturnas.</p>
+          </div>
+          <div class="proj-kpi-card">
+            <div class="proj-kpi-val">&minus;32 %</div>
+            <div class="proj-kpi-title">Error en lluvia diaria</div>
+            <p class="proj-kpi-sub">&minus;34 % en lluvia acumulada de 3 días.</p>
+          </div>
+          <div class="proj-kpi-card">
+            <div class="proj-kpi-val accent">&minus;52 %</div>
+            <div class="proj-kpi-title">Falsas alarmas de florada</div>
+            <p class="proj-kpi-sub">De 21 a 10 avisos fallidos (&ge;65 %).</p>
+          </div>
+          <div class="proj-kpi-card">
+            <div class="proj-kpi-val">&gt;90 %</div>
+            <div class="proj-kpi-title">Picos fuertes detectados</div>
+            <p class="proj-kpi-sub">92,3 % precisión · 90,2 % cobertura.</p>
+          </div>
+        </div>
+
+        <!-- Inline SVG Visual Charts -->
+        <div class="proj-charts-grid">
+          <!-- Chart 1: Weather Accuracy in Mountain (+5..+7d, N=1,848) -->
+          <div class="proj-chart-card">
+            <div class="proj-chart-head">
+              <span class="proj-chart-eyebrow">Gráfico 1 · +5 a +7 días (N = 1.848)</span>
+              <strong>Precisión meteorológica en montaña (menor error es mejor)</strong>
+            </div>
+            <div class="proj-chart-legend">
+              <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#C8C1B2"></span>Previsión estándar</span>
+              <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#8B9B93"></span>Modelo físico global</span>
+              <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#3B5B46"></span><strong>Motor Boletaria</strong></span>
+            </div>
+            <svg class="proj-chart-svg" viewBox="0 0 380 218" role="img" aria-label="Comparativa de error de temperatura, lluvia diaria y lluvia de 3 días entre previsión estándar, modelo físico global y Motor Boletaria">
+              <!-- Metric 1: Temp MAE (max scale 1.7) -->
+              <text x="0" y="14" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Error medio temperatura (°C)</text>
+              <rect x="0" y="21" width="224" height="12" rx="3" fill="#C8C1B2" />
+              <text x="230" y="31" font-size="10" fill="#7A766E" font-family="JetBrains Mono, monospace">1,49 °C</text>
+              <rect x="0" y="36" width="183" height="12" rx="3" fill="#8B9B93" />
+              <text x="189" y="46" font-size="10" fill="#4A4843" font-family="JetBrains Mono, monospace">1,22 °C</text>
+              <rect x="0" y="51" width="156" height="13" rx="3" fill="#3B5B46" />
+              <text x="162" y="61" font-size="10.5" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">1,04 °C</text>
+              <rect x="318" y="49" width="58" height="16" rx="8" fill="rgba(59,91,70,0.12)" />
+              <text x="347" y="60.5" text-anchor="middle" font-size="10" font-weight="600" fill="#3B5B46" font-family="JetBrains Mono, monospace">−30 %</text>
+
+              <!-- Metric 2: Daily Rain MAE (max scale 3.6) -->
+              <text x="0" y="88" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Error lluvia diaria (mm/día)</text>
+              <rect x="0" y="95" width="224" height="12" rx="3" fill="#C8C1B2" />
+              <text x="230" y="105" font-size="10" fill="#7A766E" font-family="JetBrains Mono, monospace">3,32 mm</text>
+              <rect x="0" y="110" width="182" height="12" rx="3" fill="#8B9B93" />
+              <text x="188" y="120" font-size="10" fill="#4A4843" font-family="JetBrains Mono, monospace">2,70 mm</text>
+              <rect x="0" y="125" width="152" height="13" rx="3" fill="#3B5B46" />
+              <text x="158" y="135" font-size="10.5" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">2,26 mm</text>
+              <rect x="318" y="123" width="58" height="16" rx="8" fill="rgba(59,91,70,0.12)" />
+              <text x="347" y="134.5" text-anchor="middle" font-size="10" font-weight="600" fill="#3B5B46" font-family="JetBrains Mono, monospace">−32 %</text>
+
+              <!-- Metric 3: 3-Day Rain MAE (max scale 8.0) -->
+              <text x="0" y="162" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Error lluvia acumulada 3 días (mm)</text>
+              <rect x="0" y="169" width="224" height="12" rx="3" fill="#C8C1B2" />
+              <text x="230" y="179" font-size="10" fill="#7A766E" font-family="JetBrains Mono, monospace">7,42 mm</text>
+              <rect x="0" y="184" width="188" height="12" rx="3" fill="#8B9B93" />
+              <text x="194" y="194" font-size="10" fill="#4A4843" font-family="JetBrains Mono, monospace">6,23 mm</text>
+              <rect x="0" y="199" width="147" height="13" rx="3" fill="#3B5B46" />
+              <text x="153" y="209" font-size="10.5" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">4,88 mm</text>
+              <rect x="318" y="197" width="58" height="16" rx="8" fill="rgba(59,91,70,0.12)" />
+              <text x="347" y="208.5" text-anchor="middle" font-size="10" font-weight="600" fill="#3B5B46" font-family="JetBrains Mono, monospace">−34 %</text>
+            </svg>
+          </div>
+
+          <!-- Chart 2: Real Outing Impact (+7d, 600 Autumn Maps) -->
+          <div class="proj-chart-card">
+            <div class="proj-chart-head">
+              <span class="proj-chart-eyebrow">Gráfico 2 · +7 días (600 mapas de otoño)</span>
+              <strong>Impacto en salidas reales (picos &ge;65 %, menos fallos es mejor)</strong>
+            </div>
+            <div class="proj-chart-legend">
+              <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#C8C1B2"></span>Previsión estándar</span>
+              <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#8B9B93"></span>Modelo físico global</span>
+              <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#C96442"></span><strong>Motor Boletaria</strong></span>
+            </div>
+            <svg class="proj-chart-svg" viewBox="0 0 380 176" role="img" aria-label="Reducción de falsas alarmas de gran florada de 21 a 10 y de grandes floradas perdidas de 29 a 13 con Motor Boletaria">
+              <!-- Group 1: False Alarms (21 -> 13 -> 10) -->
+              <text x="0" y="16" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Falsas alarmas de gran florada (viajes en balde)</text>
+              <rect x="0" y="24" width="166" height="14" rx="3" fill="#C8C1B2" />
+              <text x="173" y="35" font-size="10.5" fill="#7A766E" font-family="JetBrains Mono, monospace">21</text>
+              <rect x="0" y="42" width="103" height="14" rx="3" fill="#8B9B93" />
+              <text x="110" y="53" font-size="10.5" fill="#4A4843" font-family="JetBrains Mono, monospace">13</text>
+              <rect x="0" y="60" width="79" height="15" rx="3" fill="#C96442" />
+              <text x="86" y="71.5" font-size="11" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">10</text>
+              <rect x="314" y="59" width="62" height="17" rx="8.5" fill="rgba(201,100,66,0.13)" />
+              <text x="345" y="71" text-anchor="middle" font-size="10" font-weight="600" fill="#C96442" font-family="JetBrains Mono, monospace">−52 %</text>
+
+              <!-- Group 2: Missed Flushes (29 -> 19 -> 13) -->
+              <text x="0" y="103" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Grandes floradas perdidas (no detectadas a +7d)</text>
+              <rect x="0" y="111" width="230" height="14" rx="3" fill="#C8C1B2" />
+              <text x="237" y="122" font-size="10.5" fill="#7A766E" font-family="JetBrains Mono, monospace">29</text>
+              <rect x="0" y="129" width="150" height="14" rx="3" fill="#8B9B93" />
+              <text x="157" y="140" font-size="10.5" fill="#4A4843" font-family="JetBrains Mono, monospace">19</text>
+              <rect x="0" y="147" width="103" height="15" rx="3" fill="#C96442" />
+              <text x="110" y="158.5" font-size="11" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">13</text>
+              <rect x="314" y="146" width="62" height="17" rx="8.5" fill="rgba(201,100,66,0.13)" />
+              <text x="345" y="158" text-anchor="middle" font-size="10" font-weight="600" fill="#C96442" font-family="JetBrains Mono, monospace">−55 %</text>
+            </svg>
+            <div class="proj-chart-badge">92,3 % precisión · 90,2 % detección en picos fuertes</div>
+          </div>
+        </div>
+
+        <!-- Compact Zero-Scroll Benchmark Table -->
+        <div class="table-wrap">
+          <table class="bench-table">
+            <thead>
+              <tr>
+                <th>Indicador en montaña (medio plazo)</th>
+                <th class="num">Estándar</th>
+                <th class="num">Físico global</th>
+                <th class="num bench-col-boletaria">Motor Boletaria</th>
+                <th class="num">Mejora</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Error medio de temperatura</td>
+                <td class="num">1,49 °C</td>
+                <td class="num">1,22 °C</td>
+                <td class="num bench-col-boletaria"><strong>1,04 °C</strong></td>
+                <td class="num"><span class="bench-delta">&minus;30 %</span></td>
+              </tr>
+              <tr>
+                <td>Error medio de lluvia diaria</td>
+                <td class="num">3,32 mm/d</td>
+                <td class="num">2,70 mm/d</td>
+                <td class="num bench-col-boletaria"><strong>2,26 mm/d</strong></td>
+                <td class="num"><span class="bench-delta">&minus;32 %</span></td>
+              </tr>
+              <tr>
+                <td>Error mejores sectores (P95)</td>
+                <td class="num">9,76 pts</td>
+                <td class="num">8,70 pts</td>
+                <td class="num bench-col-boletaria"><strong>7,85 pts</strong></td>
+                <td class="num"><span class="bench-delta">&minus;20 %</span></td>
+              </tr>
+              <tr>
+                <td>Error superficie óptima estimada</td>
+                <td class="num">1.676 ha</td>
+                <td class="num">1.413 ha</td>
+                <td class="num bench-col-boletaria"><strong>1.125 ha</strong></td>
+                <td class="num"><span class="bench-delta">&minus;33 %</span></td>
+              </tr>
+              <tr>
+                <td>Falsas alarmas de gran florada</td>
+                <td class="num">21</td>
+                <td class="num">13</td>
+                <td class="num bench-col-boletaria"><strong>10</strong></td>
+                <td class="num"><span class="bench-delta">&minus;52 %</span></td>
+              </tr>
+              <tr>
+                <td>Precisión en picos fuertes</td>
+                <td class="num">83,2 %</td>
+                <td class="num">89,8 %</td>
+                <td class="num bench-col-boletaria"><strong>92,3 %</strong></td>
+                <td class="num"><span class="bench-delta">+9,1 pts</span></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <div class="callout">
-          <strong>Idoneidad biológica vs. factor humano:</strong> en el <strong>Desglose de Factores</strong>, un <code>100 %</code> siempre significa «condición biológica ideal para la especie» (verde: 65–100 % óptimo; ámbar: 35–64 % límite; rojo: 0–34 % desfavorable). Pasa el cursor sobre cualquier icono <code>?</code> para ver su definición al instante. Recuerda además el <strong>factor humano</strong>: aunque Boletáculo® marque condiciones óptimas, la probabilidad real de hallazgo también depende de la afluencia recolectora reciente (especialmente en fines de semana y entornos de aparcamientos).
+          <strong>Nota metodológica:</strong> la auditoría compara previsiones históricas reales emitidas a +5/+7 días frente al reanálisis europeo en las 4 provincias (mejora consistente en 4 de 4). En producción, <strong>Motor Boletaria</strong> extiende la proyección hasta <strong>+10 días</strong> con banda de confianza dinámica y registro diario de deriva. El índice estima idoneidad biológica y no sustituye el criterio en campo.
         </div>
 
-        <p style="margin-top:16px">
-          <a class="btn-primary" href="/studio" style="display:inline-flex;align-items:center;gap:6px;text-decoration:none">Probar este cálculo en Boletaria Studio &rarr;</a>
-        </p>
-      </section>
-
-      <section id="capas-3d">
-        <h2>3. Capas temáticas, cotas de altitud y relieve 3D</h2>
-        <p>En <strong>Boletaria Studio</strong> dispones de curvas de nivel y cotas reales cada 100 m (extraídas de cartografía topográfica oficial de alta resolución, con etiquetas destacadas cada 200 m al acercar el zoom) y perímetros de cotos/reservas con halo de alto contraste. Además, desde <strong>Capa Temática</strong> puedes alternar el mapa de calor principal por variables físicas concretas sobre el terreno 3D:</p>
-        <div class="grid-2">
-          <div class="term-card">
-            <strong>Humedad topográfica</strong>
-            <p>Distingue las vaguadas cóncavas donde se acumula la humedad tras la lluvia (tonos azules y verdes) frente a las lomas o crestas convexas que drenan rápido (ocres).</p>
-          </div>
-          <div class="term-card">
-            <strong>Sombras orográficas en vivo</strong>
-            <p>Desliza la <strong>Hora solar (07:00–19:00)</strong> para observar qué barrancos quedan a la sombra de las cumbres vecinas y cuáles reciben sol directo en esa fecha.</p>
-          </div>
-          <div class="term-card">
-            <strong>Temperatura y humedad del suelo</strong>
-            <p>Muestra el resultado del downscaling microclimático sobre cada ladera para detectar cotas con riesgo de helada (&lt; 4–5 °C) o zonas secas por viento.</p>
-          </div>
-          <div class="term-card">
-            <strong>Zonificación legal</strong>
-            <p>Visualiza en rojo las zonas de prohibición estricta, en ámbar los cotos micológicos municipales regulados y en verde suave el régimen general.</p>
-          </div>
+        <div class="proj-cta-row">
+          <a class="btn-primary" href="/studio">Probar proyección +10d en Boletaria Studio &rarr;</a>
+          <a class="proj-secondary-link" href="/ayuda/evolucion">Simulador interactivo de lluvia, frío y viento &rarr;</a>
         </div>
-        <figure>
-          <a href="/static/images/help/twi_3d.png" target="_blank" rel="noopener">
-            <img src="/static/images/help/twi_3d.png" alt="Capa temática de humedad topográfica sobre relieve 3D" />
-          </a>
-          <figcaption>
-            <strong>Capa de humedad topográfica en 3D:</strong> ideal para localizar vaguadas húmedas y fondos frescos durante los primeros brotes de septiembre y octubre.
-          </figcaption>
-        </figure>
-      </section>
-
-      <section id="proyeccion-gps">
-        <h2>4. Proyección +10 días, zonas en mejora y chinchetas GPS</h2>
-        <ul>
-          <li><strong>Gráfica de evolución (+10 días):</strong> simula día a día el potencial desde la fecha elegida hasta 10 días después. La <strong>línea verde continua</strong> corresponde al lugar que has marcado en el mapa (cada círculo es un día); la <strong>línea gris discontinua</strong> es la media de la comarca; las <strong>barras azules</strong> son la lluvia diaria prevista.</li>
-          <li><strong>Zonas con más potencial / que más mejoran:</strong> escanea automáticamente las 4 comarcas piloto (independientemente de la que estés viendo) y marca con halos azules en el mapa los sectores con mejor evolución e indicando la <strong>fecha exacta del día pico</strong>.</li>
-          <li><strong>Localizar mi GPS y Mis chinchetas privadas:</strong> pulsa <em>Localizar mi posición GPS</em> desde el monte o haz clic en un setal conocido y pulsa <strong>Registrar hallazgo aquí</strong> (o <em>Sin éxito</em>). Tu chincheta privada queda guardada de forma aislada en tu cuenta (nunca se comparte con terceros) y aplica una actualización bayesiana inmediata en <strong>Boletáculo®</strong> (nuestro motor basado en IA; más detalles en <a class="ext-link" href="/qa#preguntas-frecuentes">Preguntas frecuentes (Q&amp;A)</a>).</li>
-        </ul>
-        <figure>
-          <a href="/static/images/help/vista_madrid.png" target="_blank" rel="noopener">
-            <img src="/static/images/help/vista_madrid.png" alt="Vista regional de las 4 comarcas piloto modeladas" />
-          </a>
-          <figcaption>
-            <strong>Vista general de zonas:</strong> el análisis está acotado a las cuatro zonas verdes modeladas. Si haces clic fuera de ellas, el Inspector indica la distancia en kilómetros hasta la zona más cercana y ofrece un botón para centrar la cámara.
-          </figcaption>
-        </figure>
-      </section>
-
-      <section id="normativa">
-        <h2>5. Normativa micológica y permisos locales</h2>
-        <ul>
-          <li><strong>Zonas prohibidas (Rojo):</strong> interior del <strong>Parque Nacional de la Sierra de Guadarrama</strong> (Zonas de Reserva y Uso Restringido) y espacios de protección integral como el <strong>Hayedo de Montejo</strong>.</li>
-          <li><strong>Cotos regulados (Ámbar):</strong> los permisos son <strong>municipales</strong> (válidos únicamente en su término) con cupos habituales de 5 a 10 kg por persona y día.</li>
-          <li><strong>Buenas prácticas obligatorias:</strong> cesta de mimbre o recipiente aireado (nunca bolsas de plástico), navaja sin remover el mantillo y prohibición absoluta de rastrillos.</li>
-        </ul>
-
-        <h3>Enlaces oficiales para tramitar permisos</h3>
-        <table>
-          <thead>
-            <tr>
-              <th>Municipio / Coto</th>
-              <th>Modalidad</th>
-              <th>Enlace oficial</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><strong>Rascafría</strong></td>
-              <td>Permiso diario online con QR (hasta 10 kg/día) o presencial en Oficina de Turismo</td>
-              <td><a class="ext-link" href="https://www.rascafria.org/informacion-micologica/" target="_blank" rel="noopener">rascafria.org/informacion-micologica</a></td>
-            </tr>
-            <tr>
-              <td><strong>Miraflores de la Sierra</strong></td>
-              <td>Foráneos: 5 €/día (hasta 10 kg); telemático o presencial con tarjeta</td>
-              <td><a class="ext-link" href="https://www.mirafloresdelasierra.es" target="_blank" rel="noopener">mirafloresdelasierra.es</a></td>
-            </tr>
-            <tr>
-              <td><strong>Canencia</strong></td>
-              <td>Instancia y tasas en Sede Electrónica municipal (certificado digital)</td>
-              <td><a class="ext-link" href="https://canencia.sedelectronica.es/" target="_blank" rel="noopener">canencia.sedelectronica.es</a></td>
-            </tr>
-            <tr>
-              <td><strong>Lozoya</strong></td>
-              <td>Permiso diario presencial en puntos autorizados del municipio</td>
-              <td><a class="ext-link" href="https://www.lozoya.es" target="_blank" rel="noopener">lozoya.es</a></td>
-            </tr>
-            <tr>
-              <td><strong>La Pedriza y Hoya de San Blas</strong></td>
-              <td>Compra online directa (Soto del Real / Manzanares el Real)</td>
-              <td><a class="ext-link" href="https://setaspedrizasanblas.es" target="_blank" rel="noopener">setaspedrizasanblas.es</a></td>
-            </tr>
-            <tr>
-              <td><strong>Sierra del Rincón / Hayedo de Montejo</strong></td>
-              <td>Recolección prohibida en el Hayedo; consulta normativa de la Reserva</td>
-              <td><a class="ext-link" href="https://www.sierradelrincon.org" target="_blank" rel="noopener">sierradelrincon.org</a></td>
-            </tr>
-          </tbody>
-        </table>
-
-        <figure>
-          <a href="/static/images/help/legal_zones.png" target="_blank" rel="noopener">
-            <img src="/static/images/help/legal_zones.png" alt="Capa de zonificación legal en Guadarrama" />
-          </a>
-          <figcaption>
-            <strong>Capa de Zonificación Legal:</strong> usa la casilla <em>Ocultar Parque Nacional</em> para filtrar directamente del mapa las áreas donde está prohibida la recolección.
-          </figcaption>
-        </figure>
 
         <div class="page-nav-cards">
           <a class="page-nav-card" href="/explorador">

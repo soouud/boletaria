@@ -1322,6 +1322,54 @@
       border-radius: 1px;
       background: rgba(88, 166, 216, 0.62);
     }
+    .sw-band {
+      display: inline-block;
+      width: 12px;
+      height: 8px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.30) 0%, rgba(245, 158, 11, 0.34) 55%, rgba(201, 100, 66, 0.34) 100%);
+      border-top: 1px dashed rgba(16, 185, 129, 0.65);
+      border-bottom: 1px dashed rgba(201, 100, 66, 0.65);
+      border-radius: 1px;
+    }
+    .fc-conf-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 4px 0 6px;
+      padding: 4px 7px;
+      font-size: 10.2px;
+      line-height: 1.3;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(15, 23, 42, 0.28);
+      color: var(--muted);
+    }
+    body.studio-light .fc-conf-row {
+      background: rgba(47, 93, 70, 0.05);
+      border-color: rgba(31, 36, 33, 0.16);
+    }
+    .fc-conf-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .fc-conf-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .fc-conf-dot.alta { background: #10b981; }
+    .fc-conf-dot.media { background: #f59e0b; }
+    .fc-conf-dot.baja { background: #c96442; }
+    .fc-conf-delta {
+      font-family: var(--font-mono);
+      font-size: 9.6px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
     .fc-trend {
       font-size: 12px;
       font-weight: 600;
@@ -2908,9 +2956,44 @@
       box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45);
       animation: weatherPulseActive 2.4s ease-in-out infinite;
     }
+    .weather-dot.warn {
+      background: #fbbf24;
+      box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.24);
+    }
     .weather-dot.offline {
       background: #f87171;
       box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.22);
+    }
+    body.studio-clean-preview header,
+    body.studio-clean-preview .site-header,
+    body.studio-clean-preview .top-nav,
+    body.studio-clean-preview #controlsPanel,
+    body.studio-clean-preview #inspectorPanel,
+    body.studio-clean-preview #mapNotice,
+    body.studio-clean-preview .preset-bar,
+    body.studio-clean-preview .zone-bar-wrap,
+    body.studio-clean-preview .studio-bottom-dock,
+    body.studio-clean-preview .bottom-dock,
+    body.studio-clean-preview .panel-reopen-btn,
+    body.studio-clean-preview #showPanelBtn,
+    body.studio-clean-preview #showInspectorBtn,
+    body.studio-clean-preview .guest-panel-veil,
+    body.studio-clean-preview .maplibregl-ctrl-bottom-right,
+    body.studio-clean-preview .maplibregl-ctrl-bottom-left,
+    body.studio-clean-preview .maplibregl-ctrl-top-right,
+    body.studio-clean-preview #gpsLocateBtn,
+    body.studio-clean-preview #gpsBtn,
+    body.studio-clean-preview .gps-btn,
+    body.studio-clean-preview .gps-fab,
+    body.studio-clean-preview button[title*="GPS"] {
+      display: none !important;
+    }
+    body.studio-clean-preview .map-shell,
+    body.studio-clean-preview #map {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
     }
     @keyframes weatherPulseActive {
       0%, 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.45); }
@@ -5783,6 +5866,11 @@
           <span class="fc-leg-item"><span class="sw-solid"></span>Lugar marcado (%)</span>
           <span class="fc-leg-item"><span class="sw-dashed"></span>Media zona (%)</span>
           <span class="fc-leg-item"><span class="sw-bar"></span>Lluvia (mm)</span>
+          <span class="fc-leg-item" id="fcBandLegend" hidden><span class="sw-band"></span>Confianza</span>
+        </div>
+        <div class="fc-conf-row" id="fcConfidenceRow" hidden title="Banda de confianza de la proyección meteorológica">
+          <span class="fc-conf-badge"><span class="fc-conf-dot alta" id="fcConfDot"></span><span id="fcConfLabel">Confianza +5–10d: Alta</span></span>
+          <span class="fc-conf-delta" id="fcConfDelta">Margen ±--%</span>
         </div>
         <div id="fcChart"></div>
         <label for="fcOffset" style="margin-top:6px">Día proyectado: <span id="fcDayLabel" style="font-family:var(--font-mono);color:var(--text)">Hoy (+0d)</span></label>
@@ -6337,6 +6425,6 @@
     })();
   </script>
   <div id="studioFloatingTip" role="tooltip" aria-hidden="true"></div>
-  <script src="/static/app.js?v=84"></script>
+  <script src="/static/app.js?v=92"></script>
 </body>
 </html>
