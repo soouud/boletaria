@@ -53,52 +53,6 @@
       width: 100%;
       height: auto;
     }
-    .species-niche-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin: 18px 0 18px 0;
-    }
-    .species-niche-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--moss);
-      border-radius: 12px;
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .species-niche-card.pinophilus { border-top-color: var(--blue); }
-    .species-niche-card.reticulatus { border-top-color: var(--accent); }
-    .species-niche-card.aereus { border-top-color: var(--boletus-brown); }
-    .species-niche-meta {
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      font-weight: 600;
-      color: var(--muted);
-    }
-    .species-niche-card h3 {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 19px;
-      font-weight: 500;
-      margin: 0;
-      color: var(--text);
-    }
-    .species-niche-card p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.56;
-      color: var(--text-soft);
-    }
-    .species-niche-tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: auto;
-      padding-top: 8px;
-    }
 
     /* Recolector+ capabilities & editorial showcase */
     .rec-usecases-grid {
@@ -423,11 +377,67 @@
     }
 
     /* Motor Meteorologico de Montana (Section 2) */
+    .meteo-thesis-box {
+      background: linear-gradient(135deg, #F7F4EC 0%, #FCFBF8 100%);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 18px 20px;
+      margin: 14px 0 18px 0;
+    }
+    .meteo-thesis-box p {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--text);
+    }
+    .meteo-thesis-box p + p {
+      margin-top: 8px;
+      font-size: 13.8px;
+      color: var(--text-soft);
+    }
+    .meteo-sensitivity-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0 0 22px 0;
+    }
+    .meteo-sens-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 14px 15px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meteo-sens-metric {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 23px;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .meteo-sens-card.blue .meteo-sens-metric { color: var(--blue); }
+    .meteo-sens-card.moss .meteo-sens-metric { color: var(--moss); }
+    .meteo-sens-card strong {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .meteo-sens-card span:last-child {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
     .meteo-kpi-strip {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-      margin: 18px 0 20px 0;
+      margin: 18px 0 22px 0;
     }
     .meteo-kpi-card {
       background: var(--surface);
@@ -437,136 +447,76 @@
       padding: 14px 15px 13px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
     }
     .meteo-kpi-card.accent { border-top-color: var(--accent); }
     .meteo-kpi-card.blue { border-top-color: var(--blue); }
     .meteo-kpi-card.brown { border-top-color: var(--boletus-brown); }
     .meteo-kpi-val {
       font-family: "Newsreader", Georgia, serif;
-      font-size: 27px;
+      font-size: 29px;
       font-weight: 600;
-      line-height: 1.08;
+      line-height: 1.05;
       letter-spacing: -0.02em;
       color: var(--text);
       font-variant-numeric: tabular-nums;
     }
     .meteo-kpi-label {
-      font-size: 12.5px;
+      font-size: 12.4px;
       font-weight: 600;
       color: var(--text);
-      line-height: 1.3;
+      line-height: 1.28;
     }
     .meteo-kpi-note {
-      font-size: 11.8px;
-      line-height: 1.45;
+      font-size: 11.4px;
+      line-height: 1.4;
       color: var(--muted);
-      margin-top: 2px;
+      margin-top: 1px;
     }
-    .meteo-pillars-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin: 18px 0 22px 0;
-    }
-    .meteo-pillar-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 18px 16px;
-      display: flex;
-      flex-direction: column;
+    .meteo-bench-badge {
+      display: inline-flex;
+      align-items: center;
       gap: 6px;
-    }
-    .meteo-pillar-tag {
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.09em;
-      font-weight: 600;
-      color: var(--moss);
-    }
-    .meteo-pillar-card h3 {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 17.5px;
-      font-weight: 500;
-      line-height: 1.28;
-      margin: 0;
-      color: var(--text);
-    }
-    .meteo-pillar-card p {
-      margin: 0;
-      font-size: 13.5px;
-      line-height: 1.58;
-      color: var(--text-soft);
-    }
-    .meteo-audit-table-wrap {
-      overflow-x: auto;
-      padding: 4px 18px 14px;
-      background: var(--surface);
-    }
-    .meteo-audit-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      color: var(--text-soft);
-    }
-    .meteo-audit-table th {
-      text-align: left;
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.07em;
-      font-weight: 600;
-      color: var(--muted);
-      padding: 10px 10px 9px;
-      border-bottom: 1px solid var(--border);
-      white-space: nowrap;
-    }
-    .meteo-audit-table td {
-      padding: 10px 10px;
-      border-bottom: 1px solid #F1EDE4;
-      vertical-align: top;
-      line-height: 1.45;
-    }
-    .meteo-audit-table tr:last-child td { border-bottom: none; }
-    .meteo-audit-table td strong { color: var(--text); }
-    .meteo-audit-gain {
-      display: inline-block;
-      padding: 2px 8px;
+      padding: 3px 10px;
       border-radius: 999px;
       background: #F4F7F3;
       border: 1px solid rgba(59, 91, 70, 0.28);
       color: var(--moss);
-      font-size: 11.8px;
+      font-size: 11px;
       font-weight: 600;
-      font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+    .meteo-bench-badge.warn {
+      background: #FDF4F1;
+      border-color: rgba(201, 100, 66, 0.30);
+      color: #B25132;
     }
     .meteo-horizons-strip {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
-      padding: 16px 18px 18px;
-      background: var(--surface);
+      margin: 18px 0 18px 0;
     }
     .meteo-horizon-box {
-      background: var(--surface-warm);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px 14px 13px;
+      border-top: 3px solid var(--boletus-brown);
+      border-radius: 11px;
+      padding: 14px 15px 13px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
     .meteo-horizon-box.live {
-      background: #F4F7F3;
-      border-color: rgba(59, 91, 70, 0.34);
+      border-top-color: var(--moss);
+      background: #F8FAF7;
     }
     .meteo-horizon-box.forecast {
-      background: #FCF8F5;
-      border-color: rgba(201, 100, 66, 0.30);
+      border-top-color: var(--accent);
+      background: #FDF9F6;
     }
     .meteo-horizon-kicker {
-      font-size: 10.5px;
+      font-size: 10px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       font-weight: 600;
@@ -575,25 +525,52 @@
     .meteo-horizon-box.live .meteo-horizon-kicker { color: var(--moss); }
     .meteo-horizon-box.forecast .meteo-horizon-kicker { color: var(--accent); }
     .meteo-horizon-box strong {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--text);
       line-height: 1.3;
     }
     .meteo-horizon-box p {
       margin: 0;
+      font-size: 12.4px;
+      line-height: 1.48;
+      color: var(--text-soft);
+    }
+    .meteo-glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: -4px 0 22px 0;
+    }
+    .meteo-glossary-card {
+      background: #FCFBF8;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meteo-glossary-card strong {
       font-size: 12.6px;
-      line-height: 1.5;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .meteo-glossary-card p {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.48;
       color: var(--text-soft);
     }
 
     @media (max-width: 780px) {
-      .species-niche-grid,
       .rec-usecases-grid,
       .rec-mock-grid,
       .mobile-slot-frames,
-      .meteo-pillars-grid,
-      .meteo-horizons-strip {
+      .meteo-sensitivity-strip,
+      .meteo-horizons-strip,
+      .meteo-glossary-grid {
         grid-template-columns: 1fr;
       }
       .meteo-kpi-strip {
@@ -642,11 +619,10 @@
       <h2>Contenido</h2>
       <a href="#motor-boletaculo">1. Qué predice Boletáculo&reg;</a>
       <a href="#motor-meteorologico">2. Motor meteorológico de montaña</a>
-      <a href="#especies-ibericas">3. Especies ibéricas</a>
-      <a href="#recolector-plus">4. Agente Recolector+</a>
-      <a href="#app-movil">5. App móvil (próxima fase)</a>
-      <a href="#privacidad-datos">6. Privacidad y propiedad intelectual</a>
-      <a href="#documentacion-referencia">7. Documentación de referencia</a>
+      <a href="#recolector-plus">3. Agente Recolector+</a>
+      <a href="#app-movil">4. App móvil (próxima fase)</a>
+      <a href="#privacidad-datos">5. Privacidad y propiedad intelectual</a>
+      <a href="#documentacion-referencia">6. Documentación de referencia</a>
     </nav>
 
     <main>
@@ -675,345 +651,589 @@
 
       <section id="motor-meteorologico">
         <h2>2. Motor meteorológico de montaña</h2>
-        <p>En la península ibérica, una previsión meteorológica genérica falla exactamente donde más importa al micólogo: en las sierras. Dos laderas separadas por pocos kilómetros pueden recibir el doble de lluvia según de dónde sople el viento, y un valle abrigado puede helar varios grados por debajo de la temperatura media del día. Por eso hemos construido un <strong>motor meteorológico propio especializado en montaña ibérica</strong> que alimenta tanto a <strong>Boletaria Studio</strong> como al <strong>Calendario de brotación</strong>.</p>
 
-        <figure class="iberian-chart-figure">
-          <div class="iberian-chart-head">
-            <div>
-              <div class="iberian-chart-kicker">Arquitectura meteorológica · Tres horizontes temporales</div>
-              <div class="iberian-chart-title">Del histórico real de montaña a la proyección calibrada a 10 días</div>
-            </div>
-            <span class="rec-showcase-sub">Actualización diaria automatizada</span>
+        <div class="meteo-thesis-box">
+          <p><strong>Por qué la meteorología convencional rompe cualquier modelo micológico:</strong> los <em>Boletus</em> no responden a promedios suaves, sino a <strong>umbrales biológicos extremos</strong>. Si el dato climático de entrada falla en 2 °C al amanecer o en un 35 % de lluvia reciente, el mejor mapa ecológico del mundo recomienda un monte helado o seco.</p>
+          <p>Las previsiones genéricas trabajan en mallas pensadas para ciudades y pierden el microclima real de nuestras sierras. Por eso hemos desarrollado el <strong>Motor Boletaria</strong>: un motor meteorológico específico de montaña ibérica que supera de forma consistente a las previsiones convencionales y a los modelos globales.</p>
+        </div>
+
+        <div class="meteo-sensitivity-strip" aria-label="Sensibilidad biológica de Boletáculo al dato meteorológico">
+          <div class="meteo-sens-card">
+            <span class="meteo-sens-metric">&plusmn;2 &deg;C al alba</span>
+            <strong>Frontera de helada (0 &deg;C)</strong>
+            <span>Un sesgo cálido oculta una madrugada bajo cero que frena un brote en 24 horas.</span>
           </div>
-          <div class="iberian-chart-wrap" style="padding-bottom:6px">
-            <svg viewBox="0 0 760 154" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de los tres horizontes del Motor Meteorológico de Boletaria: serie histórica oficial de 10 años, memoria reciente anclada a estaciones AEMET de montaña y proyección calibrada a 10 días con banda de confianza y downscaling a 50 metros">
-              <!-- Subtle timeline baseline -->
-              <line x1="24" y1="78" x2="736" y2="78" stroke="#DDD7CA" stroke-width="1.5" stroke-dasharray="4 4" />
-
-              <!-- Stage 1: Historical 10y -->
-              <rect x="18" y="22" width="210" height="112" rx="10" fill="#F6F3EC" stroke="#D8D2C5" stroke-width="1.2" />
-              <text x="32" y="42" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="0.08em" fill="#7A766E">PASADO CLIMATOLÓGICO</text>
-              <text x="32" y="62" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#191918">Serie histórica 10 años</text>
-              <text x="32" y="81" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">Referencia real 2 / 5 / 10 años</text>
-              <text x="32" y="97" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">anclada a red oficial AEMET</text>
-              <rect x="32" y="109" width="154" height="16" rx="8" fill="#EAE5DA" />
-              <text x="41" y="120.5" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#5C3A21">98,8 % cobertura · Banda anual</text>
-
-              <!-- Arrow 1 -->
-              <path d="M234 78 L266 78" stroke="#3B5B46" stroke-width="1.8" />
-              <path d="M261 73 L268 78 L261 83" stroke="#3B5B46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-
-              <!-- Stage 2: Observed mountain memory -->
-              <rect x="274" y="22" width="212" height="112" rx="10" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.45" stroke-width="1.3" />
-              <text x="288" y="42" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="0.08em" fill="#3B5B46">MEMORIA HÍDRICA REAL</text>
-              <text x="288" y="62" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#191918">Estaciones de montaña</text>
-              <text x="288" y="81" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">Lluvia real, mínimas nocturnas</text>
-              <text x="288" y="97" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">y humedad edáfica acumulada</text>
-              <rect x="288" y="109" width="174" height="16" rx="8" fill="#3B5B46" fill-opacity="0.14" />
-              <text x="297" y="120.5" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#3B5B46">8 estaciones oficiales · −48 % error</text>
-
-              <!-- Arrow 2 -->
-              <path d="M492 78 L524 78" stroke="#C96442" stroke-width="1.8" />
-              <path d="M519 73 L526 78 L519 83" stroke="#C96442" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-
-              <!-- Stage 3: Calibrated +10d Forecast -->
-              <rect x="532" y="22" width="210" height="112" rx="10" fill="#FCF8F5" stroke="#C96442" stroke-opacity="0.45" stroke-width="1.3" />
-              <text x="546" y="42" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="0.08em" fill="#C96442">PROYECCIÓN +1 A +10 DÍAS</text>
-              <text x="546" y="62" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#191918">Motor Boletaria 50 m</text>
-              <text x="546" y="81" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">Calibración Foehn por viento,</text>
-              <text x="546" y="97" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">alerta helada e incertidumbre</text>
-              <rect x="546" y="109" width="174" height="16" rx="8" fill="#C96442" fill-opacity="0.14" />
-              <text x="555" y="120.5" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#B25132">Banda de confianza · Auto-auditado</text>
-            </svg>
+          <div class="meteo-sens-card blue">
+            <span class="meteo-sens-metric">&plusmn;35 % lluvia</span>
+            <strong>Umbral hídrico del micelio</strong>
+            <span>En 2–3 semanas separa un suelo dormido de una gran florada (o provoca viajes en balde).</span>
           </div>
-          <div class="meteo-horizons-strip">
-            <div class="meteo-horizon-box">
-              <span class="meteo-horizon-kicker">Referencia climatológica</span>
-              <strong>Comparador 2 / 5 / 10 años</strong>
-              <p>Calcula el potencial de <strong>Boletáculo&reg;</strong> sobre observaciones reales pasadas para distinguir si la temporada actual viene adelantada, atrasada o excepcional.</p>
-            </div>
-            <div class="meteo-horizon-box live">
-              <span class="meteo-horizon-kicker">Estado real del suelo</span>
-              <strong>Sin estimaciones en el pasado</strong>
-              <p>Lo que ya llovió y enfrió en el monte no se estima: se consolida diariamente desde estaciones oficiales de montaña en un archivo propio de alta disponibilidad.</p>
-            </div>
-            <div class="meteo-horizon-box forecast">
-              <span class="meteo-horizon-kicker">Ventana de salida</span>
-              <strong>Banda de confianza transparente</strong>
-              <p>Cada día de la curva a 10 días indica si la previsión tiene confianza <em>alta</em>, <em>media</em> o <em>baja</em> según la estabilidad atmosférica del escenario.</p>
-            </div>
-          </div>
-          <figcaption>Flujo meteorológico continuo que alimenta los mapas de 50 m en Boletaria Studio y la curva de evolución diaria del Calendario.</figcaption>
-        </figure>
-
-        <div class="meteo-pillars-grid">
-          <div class="meteo-pillar-card">
-            <span class="meteo-pillar-tag">01 · Observación oficial de montaña</span>
-            <h3>Anclaje directo a la red AEMET</h3>
-            <p>Un brote de <em>Boletus</em> nace de la lluvia acumulada durante las 2 a 4 semanas previas. Anclar esa memoria hídrica a estaciones meteorológicas oficiales de montaña en nuestras comarcas (Navacerrada, Rascafría, Somosierra, Soria, Vinuesa, Segovia, Ávila y Robledo) elimina los errores sistemáticos de los modelos globales sobre relieve escarpado.</p>
-          </div>
-
-          <div class="meteo-pillar-card">
-            <span class="meteo-pillar-tag">02 · Pronóstico multihorizonte</span>
-            <h3>Especialización por variable y horizonte</h3>
-            <p>A corto plazo priorizamos el detalle local; a medio plazo (de +5 a +10 días) nuestro motor propietario combina señales complementarias optimizadas por separado para temperatura media, mínima nocturna, lluvia y viento, reduciendo sesgos cálidos que en previsiones convencionales esconden heladas o anticipan floradas inexistentes.</p>
-          </div>
-
-          <div class="meteo-pillar-card">
-            <span class="meteo-pillar-tag">03 · Física orográfica ibérica</span>
-            <h3>Calibración condicional por régimen de viento</h3>
-            <p>El efecto Foehn transforma radicalmente la lluvia en montaña según el viento dominante: un frente atlántico del suroeste descarga con fuerza en vertientes expuestas mientras deja en sombra otras laderas, y ocurre justo lo contrario con entradas del norte. Nuestra calibración territorial, entrenada sobre 9 años de observaciones reales y validada fuera de muestra, ajusta la precipitación futura según la dirección prevista del viento en cada comarca.</p>
-          </div>
-
-          <div class="meteo-pillar-card">
-            <span class="meteo-pillar-tag">04 · Microclima a 50 metros</span>
-            <h3>Helada nocturna e inversión térmica en valles</h3>
-            <p>Una sola madrugada por debajo de 0 °C puede congelar primordios y frenar un brote en curso. Además de la temperatura media del suelo, el motor modela la temperatura mínima nocturna a escala de 50 m incorporando altitud, orientación y el embolsamiento de aire frío en fondos de valle abrigados, activando alertas dedicadas de helada nocturna en Studio.</p>
+          <div class="meteo-sens-card moss">
+            <span class="meteo-sens-metric">Hasta &plusmn;49 %</span>
+            <strong>Contraste real en sierra</strong>
+            <span>En menos de 25 km, una previsión estándar subestima cumbres y sobreestima valles.</span>
           </div>
         </div>
 
-        <div class="meteo-kpi-strip" aria-label="Principales mejoras verificadas del Motor Meteorológico de Boletaria">
+        <!-- HEADLINE KPI STRIP -->
+        <div class="meteo-kpi-strip" aria-label="Titulares verificados del Motor Boletaria frente a previsiones convencionales">
           <div class="meteo-kpi-card">
-            <span class="meteo-kpi-val">&minus;48 %</span>
-            <span class="meteo-kpi-label">Error en mejores sectores</span>
-            <span class="meteo-kpi-note">Al anclar la memoria climática a estaciones oficiales de montaña frente a modelos sin anclaje local.</span>
+            <span class="meteo-kpi-val">&minus;55 %</span>
+            <span class="meteo-kpi-label">Menos error en mejores sectores</span>
+            <span class="meteo-kpi-note">De 14,0 a 6,4 pts en los mapas reales de Boletáculo&reg; frente a previsión convencional.</span>
           </div>
           <div class="meteo-kpi-card accent">
             <span class="meteo-kpi-val">&minus;52 %</span>
-            <span class="meteo-kpi-label">Falsas alarmas de florada</span>
-            <span class="meteo-kpi-note">Reducción de avisos fallidos a +7 días vista frente a una previsión meteorológica estándar.</span>
+            <span class="meteo-kpi-label">Menos falsas alarmas (+7 d)</span>
+            <span class="meteo-kpi-note">De 21 a 10 viajes en balde y &minus;55 % menos grandes floradas perdidas.</span>
           </div>
           <div class="meteo-kpi-card blue">
             <span class="meteo-kpi-val">+59 %</span>
             <span class="meteo-kpi-label">Detección de heladas reales</span>
-            <span class="meteo-kpi-note">Ganancia fuera de muestra al detectar madrugadas bajo cero (≤ 0 °C) en valles de montaña.</span>
+            <span class="meteo-kpi-note">Mejora global en noches &le; 0 &deg;C (de 3&times; a 6,1&times; en valles fríos de montaña).</span>
           </div>
           <div class="meteo-kpi-card brown">
-            <span class="meteo-kpi-val">&gt;90 %</span>
-            <span class="meteo-kpi-label">Picos fuertes detectados</span>
-            <span class="meteo-kpi-note">Consistencia validada en dos otoños completos y cuatro sierras ibéricas (Guadarrama, Urbión y Gredos).</span>
+            <span class="meteo-kpi-val">94,3 %</span>
+            <span class="meteo-kpi-label">Grandes floradas detectadas</span>
+            <span class="meteo-kpi-note">Frente al 67,0 % de una previsión convencional sobre el mismo periodo real.</span>
           </div>
         </div>
 
+        <!-- CHART 1: WHY CONVENTIONAL FORECASTS FAIL IN OUR MOUNTAINS -->
         <figure class="iberian-chart-figure">
           <div class="iberian-chart-head">
             <div>
-              <div class="iberian-chart-kicker">Validación empírica · Dos otoños completos y auditoría continua</div>
-              <div class="iberian-chart-title">Impacto verificado frente a previsiones estándar en montaña ibérica</div>
+              <div class="iberian-chart-kicker">01 &middot; El reto en montaña ibérica (8 comarcas reales)</div>
+              <div class="iberian-chart-title">Por qué una previsión convencional falla en nuestras sierras</div>
             </div>
-            <span class="rec-showcase-sub">Evaluado sobre mapas reales de Boletáculo&reg;</span>
-          </div>
-          <div class="meteo-audit-table-wrap">
-            <table class="meteo-audit-table">
-              <thead>
-                <tr>
-                  <th>Capa auditada</th>
-                  <th>Qué mide sobre el monte</th>
-                  <th>Resultado verificado</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Anclaje a estaciones AEMET</strong></td>
-                  <td>Reproducción de la idoneidad en los mejores sectores del mapa frente a realidad medida en 8 estaciones oficiales.</td>
-                  <td><span class="meteo-audit-gain">&minus;48 % error P95</span></td>
-                </tr>
-                <tr>
-                  <td><strong>Motor Boletaria (+5 a +7 d)</strong></td>
-                  <td>Error medio térmico y de precipitación acumulada en 4 sierras ibéricas (1.848 jornadas y 600 mapas completos).</td>
-                  <td><span class="meteo-audit-gain">&minus;30 % temp · &minus;34 % lluvia 3 d</span></td>
-                </tr>
-                <tr>
-                  <td><strong>Salidas reales a +7 días</strong></td>
-                  <td>Falsas alarmas de gran florada y picos perdidos frente a una previsión meteorológica convencional.</td>
-                  <td><span class="meteo-audit-gain">&minus;52 % falsas alarmas · &minus;55 % pérdidas</span></td>
-                </tr>
-                <tr>
-                  <td><strong>Calibración Foehn por viento</strong></td>
-                  <td>Validación estrictamente fuera de muestra en 2026: mejora adicional sobre pronóstico sin calibrar en mejores sectores y superficie óptima.</td>
-                  <td><span class="meteo-audit-gain">&minus;11,8 % P95 · &minus;10,4 % ha óptimas</span></td>
-                </tr>
-                <tr>
-                  <td><strong>Mínimas nocturnas en valles</strong></td>
-                  <td>Capacidad real para anticipar noches de helada (≤ 0 °C) en cotas de montaña con inversión térmica.</td>
-                  <td><span class="meteo-audit-gain">+59 % índice F1 de helada</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          <figcaption>Además de las auditorías retrospectivas, Boletaria registra automáticamente una instantánea diaria de cada previsión (+1 a +14 días) y la contrasta cuando llega la fecha real con la observación oficial consolidada para medir y mejorar de forma continua la precisión del sistema.</figcaption>
-        </figure>
-
-        <div class="callout">
-          <strong>Rigor verificable sin comprometer la propiedad intelectual:</strong> las métricas anteriores proceden de auditorías reproducibles sobre observaciones oficiales de montaña y mapas reales de <strong>Boletáculo&reg;</strong>. Las arquitecturas de combinación, ponderaciones por variable y coeficientes territoriales de calibración son propiedad reservada de <strong>Boletaria research group</strong> y se facilitan únicamente bajo acuerdo de confidencialidad (NDA).
-        </div>
-      </section>
-
-      <section id="especies-ibericas">
-        <h2>3. Especies de la península ibérica</h2>
-        <p>En pocos kilómetros de desnivel conviven encinares cálidos, castañares, hayedos y pinares de alta sierra. <strong>Boletáculo&reg;</strong> modela por separado los <strong>cuatro boletus nobles ibéricos</strong>:</p>
-
-        <figure class="iberian-chart-figure">
-          <div class="iberian-chart-head">
-            <div>
-              <div class="iberian-chart-kicker">Nicho ecológico ibérico · Relieve y calendario</div>
-              <div class="iberian-chart-title">Altitud óptima y ventana estacional de los cuatro <em>Boletus</em></div>
-            </div>
-            <span class="rec-showcase-sub">Sistemas montañosos ibéricos</span>
+            <span class="meteo-bench-badge warn">7.112 pronósticos auditados</span>
           </div>
           <div class="iberian-chart-wrap">
-            <svg viewBox="0 0 760 342" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Gráfico editorial del perfil altitudinal y ventana estacional en la península ibérica para Boletus pinophilus, Boletus edulis, Boletus reticulatus y Boletus aereus">
-              <!-- Column headers -->
-              <text x="16" y="24" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#7A766E">ESPECIE Y HOSPEDADOR</text>
-              <text x="218" y="24" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#7A766E">ALTITUD ÓPTIMA (M S.N.M.)</text>
-              <text x="506" y="24" font-family="Inter, sans-serif" font-size="10.5" font-weight="600" letter-spacing="0.08em" fill="#7A766E">VENTANA ESTACIONAL IBÉRICA</text>
+            <svg viewBox="0 0 760 342" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Errores de una previsión convencional en 8 comarcas de montaña: desvíos de lluvia entre +37% y -49% y sesgos cálidos nocturnos de hasta +3,8 grados que dejan escapar hasta el 96% de las heladas">
+              <!-- Panel headers -->
+              <text x="30" y="19" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.07em" fill="#7A766E">LLUVIA REAL VS. PREVISI&Oacute;N CONVENCIONAL</text>
+              <text x="424" y="19" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.07em" fill="#7A766E">HELADAS INVISIBLES EN VALLES DE MONTA&Ntilde;A</text>
+              <line x1="30" y1="29" x2="382" y2="29" stroke="#E5E1D6" stroke-width="1" />
+              <line x1="424" y1="29" x2="744" y2="29" stroke="#E5E1D6" stroke-width="1" />
+              <line x1="398" y1="10" x2="398" y2="332" stroke="#EFECE3" stroke-width="1" />
 
-              <!-- Header divider -->
-              <line x1="16" y1="36" x2="744" y2="36" stroke="#E5E1D6" stroke-width="1" />
+              <!-- LEFT Y-AXIS LABEL (rotated) -->
+              <text x="13" y="164" text-anchor="middle" transform="rotate(-90 13 164)" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#7A766E">Comarca de monta&ntilde;a</text>
 
-              <!-- Altitude vertical gridlines: 500m..2000m across x=218..468 (250px = 1500m => 50px per 300m) -->
-              <line x1="218" y1="48" x2="218" y2="296" stroke="#EFECE3" stroke-width="1" />
-              <line x1="268" y1="48" x2="268" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="318" y1="48" x2="318" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="368" y1="48" x2="368" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="418" y1="48" x2="418" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="468" y1="48" x2="468" y2="296" stroke="#EFECE3" stroke-width="1" />
+              <!-- LEFT PANEL: Diverging bar chart (-50% at x=178, 0% at x=253, +50% at x=328 -> 1.5px/%) -->
+              <line x1="178" y1="42" x2="178" y2="278" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="215.5" y1="42" x2="215.5" y2="278" stroke="#F4F1EA" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="290.5" y1="42" x2="290.5" y2="278" stroke="#F4F1EA" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="328" y1="42" x2="328" y2="278" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="253" y1="40" x2="253" y2="280" stroke="#9B9589" stroke-width="1.2" />
 
-              <!-- Season vertical gridlines: May..Nov across x=506..744 (238px / 7 months = 34px per month) -->
-              <line x1="506" y1="48" x2="506" y2="296" stroke="#EFECE3" stroke-width="1" />
-              <line x1="540" y1="48" x2="540" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="574" y1="48" x2="574" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="608" y1="48" x2="608" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="642" y1="48" x2="642" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="676" y1="48" x2="676" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="710" y1="48" x2="710" y2="296" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="744" y1="48" x2="744" y2="296" stroke="#EFECE3" stroke-width="1" />
+              <text x="247" y="45" text-anchor="end" font-family="Inter, sans-serif" font-size="8.8" font-weight="600" fill="#B25132">&larr; Sobra lluvia prevista</text>
+              <text x="259" y="45" text-anchor="start" font-family="Inter, sans-serif" font-size="8.8" font-weight="600" fill="#3C6E8F">Falta lluvia prevista &rarr;</text>
 
-              <!-- Subtle row dividers -->
-              <line x1="16" y1="112" x2="744" y2="112" stroke="#F1EDE4" stroke-width="1" />
-              <line x1="16" y1="174" x2="744" y2="174" stroke="#F1EDE4" stroke-width="1" />
-              <line x1="16" y1="236" x2="744" y2="236" stroke="#F1EDE4" stroke-width="1" />
+              <!-- 8 Comarcas -->
+              <text x="30" y="70" font-family="Inter, sans-serif" font-size="10.6" font-weight="500" fill="#191918">Alto Guadarrama</text>
+              <rect x="253" y="60" width="55.5" height="12" rx="3" fill="#3C6E8F" />
+              <text x="314" y="70" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#3C6E8F">+37 %</text>
 
-              <!-- ROW 1: Boletus pinophilus (1350-1900m) -->
-              <text x="16" y="76" font-family="Inter, -apple-system, sans-serif" font-size="16" font-style="italic" font-weight="500" fill="#191918">Boletus pinophilus</text>
-              <text x="16" y="94" font-family="Inter, sans-serif" font-size="11.5" fill="#7A766E">Pinar silvestre de alta montaña</text>
-              <rect x="218" y="72" width="250" height="12" rx="6" fill="#F3F0E8" />
-              <rect x="360" y="72" width="91" height="12" rx="6" fill="#3C6E8F" />
-              <text x="405" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#3C6E8F">1.350 – 1.900 m</text>
-              <rect x="506" y="72" width="238" height="12" rx="6" fill="#F3F0E8" />
-              <rect x="518" y="72" width="48" height="12" rx="6" fill="#3C6E8F" fill-opacity="0.48" />
-              <rect x="658" y="72" width="78" height="12" rx="6" fill="#3C6E8F" />
-              <text x="697" y="64" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="500" fill="#4A4843">Prim. / Otoño frío</text>
+              <text x="30" y="98" font-family="Inter, sans-serif" font-size="10.6" font-weight="500" fill="#191918">Lozoya &ndash; Morcuera</text>
+              <rect x="253" y="88" width="52.5" height="12" rx="3" fill="#3C6E8F" />
+              <text x="311" y="98" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#3C6E8F">+35 %</text>
 
-              <!-- ROW 2: Boletus edulis (1050-1650m) -->
-              <text x="16" y="138" font-family="Inter, -apple-system, sans-serif" font-size="16" font-style="italic" font-weight="500" fill="#191918">Boletus edulis</text>
-              <text x="16" y="156" font-family="Inter, sans-serif" font-size="11.5" fill="#7A766E">Rebollar, pinar silvestre y haya</text>
-              <rect x="218" y="134" width="250" height="12" rx="6" fill="#F3F0E8" />
-              <rect x="310" y="134" width="100" height="12" rx="6" fill="#3B5B46" />
-              <text x="360" y="126" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#3B5B46">1.050 – 1.650 m</text>
-              <rect x="506" y="134" width="238" height="12" rx="6" fill="#F3F0E8" />
-              <rect x="642" y="134" width="84" height="12" rx="6" fill="#3B5B46" />
-              <text x="684" y="126" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="500" fill="#4A4843">Pico otoñal principal</text>
+              <text x="30" y="126" font-family="Inter, sans-serif" font-size="10.6" font-weight="500" fill="#191918">Pinares de Urbi&oacute;n</text>
+              <rect x="253" y="116" width="36" height="12" rx="3" fill="#3C6E8F" fill-opacity="0.82" />
+              <text x="295" y="126" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#3C6E8F">+24 %</text>
 
-              <!-- ROW 3: Boletus reticulatus (850-1450m) -->
-              <text x="16" y="200" font-family="Inter, -apple-system, sans-serif" font-size="16" font-style="italic" font-weight="500" fill="#191918">Boletus reticulatus</text>
-              <text x="16" y="218" font-family="Inter, sans-serif" font-size="11.5" fill="#7A766E">Haya, castaño y melojo fresco</text>
-              <rect x="218" y="196" width="250" height="12" rx="6" fill="#F3F0E8" />
-              <rect x="276" y="196" width="100" height="12" rx="6" fill="#C96442" />
-              <text x="326" y="188" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#C96442">850 – 1.450 m</text>
-              <rect x="506" y="196" width="238" height="12" rx="6" fill="#F3F0E8" />
-              <rect x="520" y="196" width="60" height="12" rx="6" fill="#C96442" />
-              <rect x="638" y="196" width="56" height="12" rx="6" fill="#C96442" fill-opacity="0.72" />
-              <text x="588" y="188" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="500" fill="#4A4843">Primavera-verano y otoño temprano</text>
+              <text x="30" y="154" font-family="Inter, sans-serif" font-size="10.6" font-weight="500" fill="#4A4843">Pinar Grande</text>
+              <rect x="250" y="144" width="3" height="12" rx="1.5" fill="#9B9589" />
+              <text x="244" y="154" text-anchor="end" font-family="Inter, sans-serif" font-size="10.2" font-weight="500" fill="#7A766E">&minus;2 %</text>
 
-              <!-- ROW 4: Boletus aereus (650-1200m) -->
-              <text x="16" y="262" font-family="Inter, -apple-system, sans-serif" font-size="16" font-style="italic" font-weight="500" fill="#191918">Boletus aereus</text>
-              <text x="16" y="280" font-family="Inter, sans-serif" font-size="11.5" fill="#7A766E">Encina, castaño, rebollo y jara</text>
-              <rect x="218" y="258" width="250" height="12" rx="6" fill="#F3F0E8" />
-              <rect x="243" y="258" width="92" height="12" rx="6" fill="#5C3A21" />
-              <text x="289" y="250" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#5C3A21">650 – 1.200 m</text>
-              <rect x="506" y="258" width="238" height="12" rx="6" fill="#F3F0E8" />
-              <rect x="524" y="258" width="38" height="12" rx="6" fill="#5C3A21" fill-opacity="0.42" />
-              <rect x="618" y="258" width="84" height="12" rx="6" fill="#5C3A21" />
-              <text x="660" y="250" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="500" fill="#4A4843">Final verano / Otoño templado</text>
+              <text x="30" y="182" font-family="Inter, sans-serif" font-size="10.6" font-weight="500" fill="#191918">Montes de Segovia</text>
+              <rect x="196" y="172" width="57" height="12" rx="3" fill="#C96442" fill-opacity="0.88" />
+              <text x="190" y="182" text-anchor="end" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#B25132">&minus;38 %</text>
 
-              <!-- Bottom Axis Labels -->
-              <line x1="218" y1="296" x2="468" y2="296" stroke="#D8D2C5" stroke-width="1" />
-              <text x="218" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">500 m</text>
-              <text x="268" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">800 m</text>
-              <text x="318" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">1.100 m</text>
-              <text x="368" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">1.400 m</text>
-              <text x="418" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">1.700 m</text>
-              <text x="468" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">2.000 m</text>
+              <text x="30" y="210" font-family="Inter, sans-serif" font-size="10.6" font-weight="500" fill="#191918">Sierra del Rinc&oacute;n</text>
+              <rect x="196" y="200" width="57" height="12" rx="3" fill="#C96442" fill-opacity="0.88" />
+              <text x="190" y="210" text-anchor="end" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#B25132">&minus;38 %</text>
 
-              <line x1="506" y1="296" x2="744" y2="296" stroke="#D8D2C5" stroke-width="1" />
-              <text x="523" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">May</text>
-              <text x="557" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Jun</text>
-              <text x="591" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Jul</text>
-              <text x="625" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Ago</text>
-              <text x="659" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Sep</text>
-              <text x="693" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Oct</text>
-              <text x="727" y="314" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" fill="#7A766E">Nov</text>
+              <text x="30" y="238" font-family="Inter, sans-serif" font-size="10.6" font-weight="500" fill="#191918">Gredos &ndash; &Aacute;vila</text>
+              <rect x="182.5" y="228" width="70.5" height="12" rx="3" fill="#B44332" />
+              <text x="177" y="238" text-anchor="end" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#B44332">&minus;47 %</text>
 
-              <!-- Legend row -->
-              <rect x="506" y="327" width="14" height="7" rx="3.5" fill="#3B5B46" />
-              <text x="525" y="334" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">Ventana principal</text>
-              <rect x="628" y="327" width="14" height="7" rx="3.5" fill="#3C6E8F" fill-opacity="0.45" />
-              <text x="647" y="334" font-family="Inter, sans-serif" font-size="10" fill="#7A766E">Brote secundario</text>
+              <text x="30" y="266" font-family="Inter, sans-serif" font-size="10.6" font-weight="500" fill="#191918">Sierra Oeste</text>
+              <rect x="179.5" y="256" width="73.5" height="12" rx="3" fill="#B44332" />
+              <text x="174" y="266" text-anchor="end" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#B44332">&minus;49 %</text>
+
+              <!-- Left X-axis + explicit X-axis title -->
+              <line x1="178" y1="280" x2="328" y2="280" stroke="#D8D2C5" stroke-width="1" />
+              <text x="178" y="295" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">&minus;50 %</text>
+              <text x="253" y="295" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#4A4843">0 %</text>
+              <text x="328" y="295" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">+50 %</text>
+              <text x="234" y="316" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#4A4843">Desviaci&oacute;n de lluvia real vs. previsi&oacute;n (%)</text>
+
+              <!-- RIGHT Y-AXIS LABEL (rotated) -->
+              <text x="411" y="154" text-anchor="middle" transform="rotate(-90 411 154)" font-family="Inter, sans-serif" font-size="9.5" font-weight="600" fill="#7A766E">Valle de monta&ntilde;a</text>
+
+              <!-- RIGHT PANEL: Valley warm bias bars (0..+4.0 C across x=436..668 => 58px per °C) -->
+              <!-- Card 1: Lozoya (+3.8 C -> 220px) -->
+              <rect x="424" y="42" width="320" height="48" rx="8" fill="#FCFBF8" stroke="#E5E1D6" stroke-width="1" />
+              <text x="436" y="60" font-family="Inter, sans-serif" font-size="10.6" font-weight="600" fill="#191918">Lozoya &ndash; Morcuera &middot; 1.159 m</text>
+              <rect x="640" y="48" width="94" height="17" rx="8.5" fill="#FDF1EE" stroke="#B44332" stroke-opacity="0.35" />
+              <text x="687" y="59.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.2" font-weight="600" fill="#B44332">Solo 6 % heladas</text>
+              <rect x="436" y="71" width="232" height="9" rx="4.5" fill="#F1EDE4" />
+              <rect x="436" y="71" width="220" height="9" rx="4.5" fill="#B44332" />
+              <text x="676" y="79.5" font-family="Inter, sans-serif" font-size="10.8" font-weight="700" fill="#B44332">+3,8 &deg;C</text>
+
+              <!-- Card 2: Urbion (+3.4 C -> 197px) -->
+              <rect x="424" y="98" width="320" height="48" rx="8" fill="#FCFBF8" stroke="#E5E1D6" stroke-width="1" />
+              <text x="436" y="116" font-family="Inter, sans-serif" font-size="10.6" font-weight="600" fill="#191918">Pinares de Urbi&oacute;n &middot; 1.218 m</text>
+              <rect x="640" y="104" width="94" height="17" rx="8.5" fill="#FDF1EE" stroke="#B44332" stroke-opacity="0.35" />
+              <text x="687" y="115.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.2" font-weight="600" fill="#B44332">Solo 10 % heladas</text>
+              <rect x="436" y="127" width="232" height="9" rx="4.5" fill="#F1EDE4" />
+              <rect x="436" y="127" width="197" height="9" rx="4.5" fill="#B44332" fill-opacity="0.88" />
+              <text x="676" y="135.5" font-family="Inter, sans-serif" font-size="10.8" font-weight="700" fill="#B44332">+3,4 &deg;C</text>
+
+              <!-- Card 3: Sierra del Rincon (+3.0 C -> 174px) -->
+              <rect x="424" y="154" width="320" height="48" rx="8" fill="#FCFBF8" stroke="#E5E1D6" stroke-width="1" />
+              <text x="436" y="172" font-family="Inter, sans-serif" font-size="10.6" font-weight="600" fill="#191918">Sierra del Rinc&oacute;n &middot; 998 m</text>
+              <rect x="640" y="160" width="94" height="17" rx="8.5" fill="#FDF1EE" stroke="#B44332" stroke-opacity="0.35" />
+              <text x="687" y="171.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.2" font-weight="600" fill="#B44332">Solo 4 % heladas</text>
+              <rect x="436" y="183" width="232" height="9" rx="4.5" fill="#F1EDE4" />
+              <rect x="436" y="183" width="174" height="9" rx="4.5" fill="#C96442" />
+              <text x="676" y="191.5" font-family="Inter, sans-serif" font-size="10.8" font-weight="700" fill="#C96442">+3,0 &deg;C</text>
+
+              <!-- Card 4: Gredos - Avila (+2.0 C -> 116px) -->
+              <rect x="424" y="210" width="320" height="48" rx="8" fill="#FCFBF8" stroke="#E5E1D6" stroke-width="1" />
+              <text x="436" y="228" font-family="Inter, sans-serif" font-size="10.6" font-weight="600" fill="#191918">Gredos &ndash; &Aacute;vila &middot; 1.130 m</text>
+              <rect x="640" y="216" width="94" height="17" rx="8.5" fill="#FDF4F1" stroke="#C96442" stroke-opacity="0.35" />
+              <text x="687" y="227.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.2" font-weight="600" fill="#B25132">Solo 15 % heladas</text>
+              <rect x="436" y="239" width="232" height="9" rx="4.5" fill="#F1EDE4" />
+              <rect x="436" y="239" width="116" height="9" rx="4.5" fill="#C96442" fill-opacity="0.85" />
+              <text x="676" y="247.5" font-family="Inter, sans-serif" font-size="10.8" font-weight="700" fill="#B25132">+2,0 &deg;C</text>
+
+              <!-- Right X-axis ticks + title -->
+              <line x1="436" y1="268" x2="668" y2="268" stroke="#D8D2C5" stroke-width="1" />
+              <text x="436" y="281" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.2" fill="#7A766E">0 &deg;C</text>
+              <text x="552" y="281" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.2" fill="#7A766E">+2 &deg;C</text>
+              <text x="668" y="281" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.2" fill="#7A766E">+4 &deg;C</text>
+              <text x="584" y="298" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">Sesgo c&aacute;lido nocturno en T m&iacute;n. (&deg;C)</text>
+
+              <!-- Bottom callout inside right panel -->
+              <rect x="424" y="308" width="320" height="25" rx="6" fill="#FDF4F1" stroke="#C96442" stroke-opacity="0.32" />
+              <text x="584" y="324" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" font-weight="600" fill="#8C3623">Prev&eacute; +2 &deg;C mientras el suelo hiela a &minus;1 &deg;C</text>
             </svg>
           </div>
-          <figcaption>Perfiles independientes por especie según altitud, árbol simbionte y enfriamiento estacional.</figcaption>
+          <figcaption>Comparativa de previsiones convencionales frente a observaciones reales en 8 estaciones oficiales de montaña. Sin corrección específica de sierra, se pierden entre el 85 % y el 96 % de las heladas de valle.</figcaption>
         </figure>
 
-        <div class="species-niche-grid">
-          <div class="species-niche-card">
-            <span class="species-niche-meta">Referencia otoñal</span>
-            <h3><em>Boletus edulis</em></h3>
-            <p>Rebollares, pinares silvestres y hayedos tras lluvias sostenidas y bajadas térmicas de otoño.</p>
-            <div class="species-niche-tags">
-              <span class="sp-tag">1.050–1.650 m</span>
-              <span class="sp-tag">Rebollo, pino y haya</span>
+        <!-- CHART 2: LEAD-TIME CURVE +1d TO +7d -->
+        <figure class="iberian-chart-figure">
+          <div class="iberian-chart-head">
+            <div>
+              <div class="iberian-chart-kicker">02 &middot; Precisión meteorológica día a día (+1 a +7 días)</div>
+              <div class="iberian-chart-title">Motor Boletaria vs. previsión convencional y modelo físico global</div>
             </div>
+            <span class="meteo-bench-badge">Menor es mejor &middot; 8 estaciones reales</span>
           </div>
+          <div class="iberian-chart-wrap">
+            <svg viewBox="0 0 760 302" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Curvas de error medio de temperatura y lluvia diaria entre +1 y +7 días comparando previsión convencional, modelo físico global y Motor Boletaria">
+              <!-- Shared Legend -->
+              <line x1="20" y1="18" x2="40" y2="18" stroke="#9B9589" stroke-width="2" stroke-dasharray="4 3" />
+              <circle cx="30" cy="18" r="3" fill="#FFFFFF" stroke="#9B9589" stroke-width="1.5" />
+              <text x="46" y="22" font-family="Inter, sans-serif" font-size="10.6" fill="#4A4843">Previsi&oacute;n convencional</text>
 
-          <div class="species-niche-card pinophilus">
-            <span class="species-niche-meta">Alta montaña</span>
-            <h3><em>Boletus pinophilus</em></h3>
-            <p>Pinares silvestres frescos; activo en primaveras húmedas y otoños fríos de cota alta.</p>
-            <div class="species-niche-tags">
-              <span class="sp-tag">1.350–1.900 m</span>
-              <span class="sp-tag">Pinar de alta sierra</span>
-            </div>
+              <line x1="188" y1="18" x2="208" y2="18" stroke="#6E93AD" stroke-width="2" />
+              <text x="214" y="22" font-family="Inter, sans-serif" font-size="10.6" fill="#4A4843">Modelo f&iacute;sico global</text>
+
+              <line x1="348" y1="18" x2="368" y2="18" stroke="#3B5B46" stroke-width="2.8" />
+              <circle cx="358" cy="18" r="3.5" fill="#3B5B46" />
+              <text x="374" y="22" font-family="Inter, sans-serif" font-size="10.6" font-weight="600" fill="#191918">Motor Boletaria</text>
+
+              <rect x="524" y="11" width="12" height="12" rx="2.5" fill="#3B5B46" fill-opacity="0.14" />
+              <text x="542" y="21" font-family="Inter, sans-serif" font-size="10" fill="#3B5B46" font-weight="500">Ventaja a medio plazo (+4 a +7 d)</text>
+
+              <!-- LEFT Y-AXIS TITLE (rotated) -->
+              <text x="15" y="144" text-anchor="middle" transform="rotate(-90 15 144)" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#4A4843">Error temp. media (&deg;C)</text>
+
+              <!-- LEFT CHART: Temp MAE (1.0..2.2 C -> y=228..56, 143.33px/C; x=60..360) -->
+              <text x="60" y="45" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#7A766E">TEMPERATURA MEDIA EN MONTA&Ntilde;A</text>
+              <rect x="210" y="56" width="150" height="172" fill="#F4F7F3" />
+              <text x="216" y="68" text-anchor="start" font-family="Inter, sans-serif" font-size="8.6" font-weight="600" letter-spacing="0.06em" fill="#3B5B46">MEDIO PLAZO</text>
+              <line x1="60" y1="56" x2="364" y2="56" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="60" y1="99" x2="364" y2="99" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="60" y1="142" x2="364" y2="142" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="60" y1="185" x2="364" y2="185" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="60" y1="228" x2="364" y2="228" stroke="#D8D2C5" stroke-width="1.2" />
+              <text x="53" y="59" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">2,2</text>
+              <text x="53" y="102" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">1,9</text>
+              <text x="53" y="145" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">1,6</text>
+              <text x="53" y="188" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">1,3</text>
+              <text x="53" y="231" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">1,0</text>
+              <!-- Left X ticks + X-axis title -->
+              <text x="60" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">+1d</text>
+              <text x="110" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">+2d</text>
+              <text x="160" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">+3d</text>
+              <text x="210" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">+4d</text>
+              <text x="260" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">+5d</text>
+              <text x="310" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">+6d</text>
+              <text x="360" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">+7d</text>
+              <text x="210" y="264" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#4A4843">Horizonte de previsi&oacute;n (d&iacute;as vista)</text>
+
+              <polygon points="210,170.7 260,113.3 310,84.7 360,89.0 360,106.2 310,132.0 260,139.1 210,176.4" fill="#3B5B46" fill-opacity="0.14" />
+              <polyline points="60,149.2 110,147.7 160,143.4 210,136.3 260,119.1 310,107.6 360,81.8" stroke="#6E93AD" stroke-width="1.8" fill="none" />
+              <polyline points="60,197.9 110,190.7 160,186.4 210,170.7 260,113.3 310,84.7 360,89.0" stroke="#9B9589" stroke-width="2" stroke-dasharray="5 3" fill="none" />
+              <circle cx="260" cy="113.3" r="3" fill="#FFFFFF" stroke="#9B9589" stroke-width="1.5" />
+              <circle cx="310" cy="84.7" r="3" fill="#FFFFFF" stroke="#9B9589" stroke-width="1.5" />
+              <circle cx="360" cy="89.0" r="3" fill="#FFFFFF" stroke="#9B9589" stroke-width="1.5" />
+              <polyline points="60,197.9 110,190.7 160,186.4 210,176.4 260,139.1 310,132.0 360,106.2" stroke="#3B5B46" stroke-width="2.8" fill="none" />
+              <circle cx="60" cy="197.9" r="3.2" fill="#3B5B46" />
+              <circle cx="160" cy="186.4" r="3.2" fill="#3B5B46" />
+              <circle cx="210" cy="176.4" r="3.2" fill="#3B5B46" />
+              <circle cx="260" cy="139.1" r="3.6" fill="#3B5B46" />
+              <circle cx="310" cy="132.0" r="3.6" fill="#3B5B46" />
+              <circle cx="360" cy="106.2" r="3.6" fill="#3B5B46" />
+              <text x="310" y="77" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" font-weight="600" fill="#7A766E">2,00 &deg;C</text>
+              <text x="310" y="148" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="700" fill="#3B5B46">1,67 &deg;C</text>
+              <rect x="224" y="196" width="128" height="22" rx="11" fill="#3B5B46" />
+              <text x="288" y="210.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#FFFFFF">&minus;16,5 % error (+6 d)</text>
+
+              <!-- RIGHT Y-AXIS TITLE (rotated) -->
+              <text x="398" y="144" text-anchor="middle" transform="rotate(-90 398 144)" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#4A4843">Error lluvia diaria (mm/d)</text>
+
+              <!-- RIGHT CHART: Precip MAE (2.0..4.0 mm -> y=228..56, 86px/mm; x=442..742) -->
+              <text x="442" y="45" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="0.06em" fill="#7A766E">PRECIPITACI&Oacute;N DIARIA EN MONTA&Ntilde;A</text>
+              <rect x="592" y="56" width="150" height="172" fill="#F4F7F3" />
+              <text x="598" y="68" text-anchor="start" font-family="Inter, sans-serif" font-size="8.6" font-weight="600" letter-spacing="0.06em" fill="#3B5B46">MEDIO PLAZO</text>
+              <line x1="442" y1="56" x2="746" y2="56" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="442" y1="99" x2="746" y2="99" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="442" y1="142" x2="746" y2="142" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="442" y1="185" x2="746" y2="185" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="442" y1="228" x2="746" y2="228" stroke="#D8D2C5" stroke-width="1.2" />
+              <text x="435" y="59" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">4,0</text>
+              <text x="435" y="102" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">3,5</text>
+              <text x="435" y="145" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">3,0</text>
+              <text x="435" y="188" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">2,5</text>
+              <text x="435" y="231" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">2,0</text>
+              <!-- Right X ticks + X-axis title -->
+              <text x="442" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">+1d</text>
+              <text x="492" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">+2d</text>
+              <text x="542" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">+3d</text>
+              <text x="592" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">+4d</text>
+              <text x="642" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">+5d</text>
+              <text x="692" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">+6d</text>
+              <text x="742" y="245" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">+7d</text>
+              <text x="592" y="264" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#4A4843">Horizonte de previsi&oacute;n (d&iacute;as vista)</text>
+
+              <polygon points="592,159.2 642,130.0 692,106.7 742,79.2 742,157.5 692,170.4 642,181.6 592,168.7" fill="#3B5B46" fill-opacity="0.16" />
+              <polyline points="442,195.3 492,189.3 542,156.6 592,138.6 642,167.8 692,146.3 742,127.4" stroke="#6E93AD" stroke-width="1.8" fill="none" />
+              <polyline points="442,195.3 492,191.9 542,180.7 592,159.2 642,130.0 692,106.7 742,79.2" stroke="#9B9589" stroke-width="2" stroke-dasharray="5 3" fill="none" />
+              <circle cx="642" cy="130.0" r="3" fill="#FFFFFF" stroke="#9B9589" stroke-width="1.5" />
+              <circle cx="692" cy="106.7" r="3" fill="#FFFFFF" stroke="#9B9589" stroke-width="1.5" />
+              <circle cx="742" cy="79.2" r="3" fill="#FFFFFF" stroke="#9B9589" stroke-width="1.5" />
+              <polyline points="442,195.3 492,191.9 542,180.7 592,168.7 642,181.6 692,170.4 742,157.5" stroke="#3B5B46" stroke-width="2.8" fill="none" />
+              <circle cx="442" cy="195.3" r="3.2" fill="#3B5B46" />
+              <circle cx="542" cy="180.7" r="3.2" fill="#3B5B46" />
+              <circle cx="592" cy="168.7" r="3.2" fill="#3B5B46" />
+              <circle cx="642" cy="181.6" r="3.6" fill="#3B5B46" />
+              <circle cx="692" cy="170.4" r="3.6" fill="#3B5B46" />
+              <circle cx="742" cy="157.5" r="3.6" fill="#3B5B46" />
+              <text x="742" y="71" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" font-weight="600" fill="#7A766E">3,73 mm</text>
+              <text x="742" y="175" text-anchor="end" font-family="Inter, sans-serif" font-size="9.6" font-weight="700" fill="#3B5B46">2,82 mm</text>
+              <rect x="604" y="196" width="132" height="22" rx="11" fill="#3B5B46" />
+              <text x="670" y="210.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#FFFFFF">&minus;24,4 % error (+7 d)</text>
+
+              <!-- Bottom note -->
+              <text x="380" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" fill="#7A766E">Medio plazo (+5 a +7 d, N = 1.848): &minus;30 % error t&eacute;rmico y &minus;34 % error en lluvia acumulada de 3 d&iacute;as.</text>
+            </svg>
           </div>
+          <figcaption>A corto plazo (+1 a +3 d) mantiene el máximo detalle local; a partir del cuarto día abre una brecha creciente frente a previsiones convencionales y modelos globales aislados, justo cuando se decide la salida de fin de semana.</figcaption>
+        </figure>
 
-          <div class="species-niche-card aereus">
-            <span class="species-niche-meta">Mediterráneo ibérico</span>
-            <h3><em>Boletus aereus</em></h3>
-            <p>Termófilo de encinares, castañares y jarales con modelado ecológico y visión dedicados.</p>
-            <div class="species-niche-tags">
-              <span class="sp-tag">650–1.200 m</span>
-              <span class="sp-tag">Encina, castaño y jara</span>
+        <!-- CHART 3: DIRECT IMPACT ON BOLETACULO MAPS (UNIFIED MOTOR BOLETARIA VS OTHERS) -->
+        <figure class="iberian-chart-figure">
+          <div class="iberian-chart-head">
+            <div>
+              <div class="iberian-chart-kicker">03 &middot; Impacto real sobre los mapas de Boletáculo&reg; (+7 días)</div>
+              <div class="iberian-chart-title">Más del doble de precisión en los mejores sectores de cada comarca</div>
             </div>
+            <span class="meteo-bench-badge">244 mapas reales de otoño &middot; 4 sierras</span>
           </div>
+          <div class="iberian-chart-wrap">
+            <svg viewBox="0 0 760 338" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparativa directa sobre los mapas de Boletáculo: error medio en mejores sectores de 14,0 puntos con previsión convencional y 13,8 con modelo físico global frente a 6,4 puntos con Motor Boletaria, con mejoras en Ávila, Segovia, Urbión y Madrid">
+              <text x="30" y="19" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.07em" fill="#7A766E">ERROR GLOBAL EN MEJORES SECTORES (P95)</text>
+              <text x="418" y="19" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.07em" fill="#7A766E">CA&Iacute;DA DEL ERROR POR COMARCA (P95)</text>
+              <line x1="30" y1="29" x2="378" y2="29" stroke="#E5E1D6" stroke-width="1" />
+              <line x1="418" y1="29" x2="744" y2="29" stroke="#E5E1D6" stroke-width="1" />
+              <line x1="394" y1="10" x2="394" y2="328" stroke="#EFECE3" stroke-width="1" />
 
-          <div class="species-niche-card reticulatus">
-            <span class="species-niche-meta">Brotes tempranos</span>
-            <h3><em>Boletus reticulatus</em></h3>
-            <p>Frondosas frescas (haya, castaño y melojo) en primaveras y finales de verano favorables.</p>
-            <div class="species-niche-tags">
-              <span class="sp-tag">850–1.450 m</span>
-              <span class="sp-tag">Haya, castaño y melojo</span>
+              <!-- LEFT Y-AXIS TITLE (rotated) -->
+              <text x="14" y="150" text-anchor="middle" transform="rotate(-90 14 150)" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">Error P95 (puntos 0&ndash;100)</text>
+
+              <!-- LEFT PANEL: 3 clean columns (y=236 baseline, 16pts at y=60 -> 11px/pt) -->
+              <line x1="50" y1="60" x2="374" y2="60" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="50" y1="104" x2="374" y2="104" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="50" y1="148" x2="374" y2="148" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="50" y1="192" x2="374" y2="192" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="50" y1="236" x2="374" y2="236" stroke="#D8D2C5" stroke-width="1.2" />
+              <text x="43" y="63" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">16</text>
+              <text x="43" y="107" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">12</text>
+              <text x="43" y="151" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">8</text>
+              <text x="43" y="195" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">4</text>
+              <text x="43" y="239" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">0</text>
+
+              <!-- Bar 1: Prevision convencional (13.99 -> h=153.9, y=82.1) -->
+              <rect x="74" y="82.1" width="68" height="153.9" rx="6" fill="#BDB7AA" />
+              <text x="108" y="74" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#4A4843">14,0 pts</text>
+              <text x="108" y="254" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#4A4843">Previsi&oacute;n</text>
+              <text x="108" y="266" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">convencional</text>
+
+              <!-- Bar 2: Modelo fisico global (13.80 -> h=151.8, y=84.2) -->
+              <rect x="176" y="84.2" width="68" height="151.8" rx="6" fill="#8AA2B2" />
+              <text x="210" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#3C6E8F">13,8 pts</text>
+              <text x="210" y="254" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#4A4843">Modelo f&iacute;sico</text>
+              <text x="210" y="266" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">global</text>
+
+              <!-- Bar 3: Motor Boletaria (6.37 -> h=70.1, y=165.9) -->
+              <rect x="278" y="165.9" width="68" height="70.1" rx="6" fill="#3B5B46" />
+              <text x="312" y="158" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#3B5B46">6,4 pts</text>
+              <rect x="284" y="128" width="56" height="20" rx="10" fill="#3B5B46" />
+              <text x="312" y="141.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#FFFFFF">&minus;55 %</text>
+              <text x="312" y="254" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#191918">Motor</text>
+              <text x="312" y="266" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">Boletaria</text>
+
+              <!-- Left X-axis title + secondary stat pill -->
+              <text x="210" y="286" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#4A4843">Sistema meteorol&oacute;gico evaluado</text>
+              <rect x="34" y="299" width="344" height="26" rx="6" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.26" />
+              <text x="206" y="315.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" font-weight="600" fill="#3B5B46">Superficie &oacute;ptima: &minus;53 % error &middot; Picos detectados: 67 % &rarr; 94 %</text>
+
+              <!-- RIGHT Y-AXIS TITLE (rotated) -->
+              <text x="407" y="150" text-anchor="middle" transform="rotate(-90 407 150)" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">Comarca</text>
+
+              <!-- RIGHT PANEL: 4-province dumbbell (0..20 pts across x=536..736 => 10px/pt) -->
+              <line x1="536" y1="48" x2="536" y2="254" stroke="#D8D2C5" stroke-width="1" />
+              <line x1="586" y1="48" x2="586" y2="254" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="636" y1="48" x2="636" y2="254" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="686" y1="48" x2="686" y2="254" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="736" y1="48" x2="736" y2="254" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+
+              <!-- Row 1: Gredos - Avila (17.91 -> 715.1 | 7.98 -> 615.8) -->
+              <text x="420" y="75" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Gredos &ndash; &Aacute;vila</text>
+              <text x="420" y="89" font-family="Inter, sans-serif" font-size="9.8" font-weight="700" fill="#3B5B46">&minus;55 % error</text>
+              <line x1="615.8" y1="78" x2="715.1" y2="78" stroke="#3B5B46" stroke-width="3.2" stroke-opacity="0.32" />
+              <circle cx="715.1" cy="78" r="5.2" fill="#BDB7AA" stroke="#FFFFFF" stroke-width="1.2" />
+              <circle cx="615.8" cy="78" r="5.8" fill="#3B5B46" stroke="#FFFFFF" stroke-width="1.2" />
+              <text x="715" y="66" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#7A766E">17,9</text>
+              <text x="615" y="66" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">8,0</text>
+
+              <!-- Row 2: Montes de Segovia (15.45 -> 690.5 | 6.43 -> 600.3) -->
+              <line x1="420" y1="106" x2="740" y2="106" stroke="#F4F1EA" stroke-width="1" />
+              <text x="420" y="128" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Montes de Segovia</text>
+              <text x="420" y="142" font-family="Inter, sans-serif" font-size="9.8" font-weight="700" fill="#3B5B46">&minus;58 % error</text>
+              <line x1="600.3" y1="131" x2="690.5" y2="131" stroke="#3B5B46" stroke-width="3.2" stroke-opacity="0.32" />
+              <circle cx="690.5" cy="131" r="5.2" fill="#BDB7AA" stroke="#FFFFFF" stroke-width="1.2" />
+              <circle cx="600.3" cy="131" r="5.8" fill="#3B5B46" stroke="#FFFFFF" stroke-width="1.2" />
+              <text x="691" y="119" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#7A766E">15,5</text>
+              <text x="600" y="119" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">6,4</text>
+
+              <!-- Row 3: Pinares de Urbion (13.12 -> 667.2 | 4.34 -> 579.4) -->
+              <line x1="420" y1="159" x2="740" y2="159" stroke="#F4F1EA" stroke-width="1" />
+              <text x="420" y="181" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Pinares de Urbi&oacute;n</text>
+              <text x="420" y="195" font-family="Inter, sans-serif" font-size="9.8" font-weight="700" fill="#3B5B46">&minus;67 % error</text>
+              <line x1="579.4" y1="184" x2="667.2" y2="184" stroke="#3B5B46" stroke-width="3.2" stroke-opacity="0.32" />
+              <circle cx="667.2" cy="184" r="5.2" fill="#BDB7AA" stroke="#FFFFFF" stroke-width="1.2" />
+              <circle cx="579.4" cy="184" r="5.8" fill="#3B5B46" stroke="#FFFFFF" stroke-width="1.2" />
+              <text x="667" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#7A766E">13,1</text>
+              <text x="579" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">4,3</text>
+
+              <!-- Row 4: Lozoya - Madrid (9.49 -> 630.9 | 6.75 -> 603.5) -->
+              <line x1="420" y1="212" x2="740" y2="212" stroke="#F4F1EA" stroke-width="1" />
+              <text x="420" y="233" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Lozoya &ndash; Madrid</text>
+              <text x="420" y="247" font-family="Inter, sans-serif" font-size="9.8" font-weight="700" fill="#3B5B46">&minus;29 % error</text>
+              <line x1="603.5" y1="236" x2="630.9" y2="236" stroke="#3B5B46" stroke-width="3.2" stroke-opacity="0.32" />
+              <circle cx="630.9" cy="236" r="5.2" fill="#BDB7AA" stroke="#FFFFFF" stroke-width="1.2" />
+              <circle cx="603.5" cy="236" r="5.8" fill="#3B5B46" stroke="#FFFFFF" stroke-width="1.2" />
+              <text x="641" y="226" text-anchor="start" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#7A766E">9,5</text>
+              <text x="593" y="226" text-anchor="end" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">6,8</text>
+
+              <!-- Right X-axis ticks + X-axis title -->
+              <line x1="536" y1="262" x2="736" y2="262" stroke="#D8D2C5" stroke-width="1" />
+              <text x="536" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">0</text>
+              <text x="586" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">5</text>
+              <text x="636" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">10</text>
+              <text x="686" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">15</text>
+              <text x="736" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">20</text>
+              <text x="636" y="294" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">Error P95 (puntos, menor es mejor)</text>
+
+              <!-- Right Legend -->
+              <circle cx="484" cy="316" r="4.5" fill="#BDB7AA" />
+              <text x="494" y="320" font-family="Inter, sans-serif" font-size="9.8" fill="#4A4843">Previsi&oacute;n convencional</text>
+              <circle cx="628" cy="316" r="4.8" fill="#3B5B46" />
+              <text x="638" y="320" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">Motor Boletaria</text>
+            </svg>
+          </div>
+          <figcaption>Comparativa directa sobre el mismo periodo real de otoño (244 mapas completos a +7 días en 4 sierras ibéricas). Sustituir una previsión convencional por otro modelo global apenas mueve el error (14,0 vs. 13,8 pts); el Motor Boletaria lo reduce a menos de la mitad (6,4 pts).</figcaption>
+        </figure>
+
+        <!-- CHART 4: REAL FIELD DECISIONS (+7d) & VALLEY FROST DETECTION -->
+        <figure class="iberian-chart-figure">
+          <div class="iberian-chart-head">
+            <div>
+              <div class="iberian-chart-kicker">04 &middot; Decisiones en campo a +7 días y detección de heladas</div>
+              <div class="iberian-chart-title">La mitad de viajes en balde y hasta 6&times; mejor aviso de helada en valles</div>
             </div>
+            <span class="meteo-bench-badge">600 mapas + 1.758 madrugadas reales</span>
+          </div>
+          <div class="iberian-chart-wrap">
+            <svg viewBox="0 0 760 314" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reducción de falsas alarmas de florada de 21 a 10 y floradas perdidas de 29 a 13 a +7 días, junto a la mejora de 3 a 6 veces en detección de heladas nocturnas en valles de montaña">
+              <text x="30" y="19" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.07em" fill="#7A766E">FALLOS EN SALIDAS A +7 D&Iacute;AS (MENOR ES MEJOR)</text>
+              <text x="424" y="19" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.07em" fill="#7A766E">DETECCI&Oacute;N DE HELADAS &le; 0 &deg;C (MAYOR ES MEJOR)</text>
+              <line x1="30" y1="29" x2="380" y2="29" stroke="#E5E1D6" stroke-width="1" />
+              <line x1="424" y1="29" x2="744" y2="29" stroke="#E5E1D6" stroke-width="1" />
+              <line x1="396" y1="10" x2="396" y2="304" stroke="#EFECE3" stroke-width="1" />
+
+              <!-- LEFT Y-AXIS TITLE (rotated) -->
+              <text x="14" y="148" text-anchor="middle" transform="rotate(-90 14 148)" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">Indicador de salida (+7 d)</text>
+
+              <!-- Group 1: Falsas alarmas (21, 13, 10 -> 7.5px/unit from x=30) -->
+              <text x="30" y="52" font-family="Inter, sans-serif" font-size="11.2" font-weight="600" fill="#191918">Falsas alarmas de gran florada (viajes en balde)</text>
+              <rect x="30" y="59" width="157.5" height="9.5" rx="3" fill="#C7C1B5" />
+              <text x="193" y="67.5" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">21 &middot; Convencional</text>
+              <rect x="30" y="71.5" width="97.5" height="9.5" rx="3" fill="#8AA2B2" />
+              <text x="133" y="80" font-family="Inter, sans-serif" font-size="9.8" fill="#4A4843">13 &middot; F&iacute;sico global</text>
+              <rect x="30" y="84" width="75" height="10.5" rx="3" fill="#3B5B46" />
+              <text x="111" y="93" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3B5B46">10 &middot; Motor Boletaria</text>
+              <rect x="324" y="79" width="54" height="19" rx="9.5" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.38" />
+              <text x="351" y="92" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">&minus;52 %</text>
+
+              <!-- Group 2: Grandes floradas perdidas (29, 19, 13 -> 7.5px/unit) -->
+              <line x1="30" y1="108" x2="378" y2="108" stroke="#F1EDE4" stroke-width="1" />
+              <text x="30" y="125" font-family="Inter, sans-serif" font-size="11.2" font-weight="600" fill="#191918">Grandes floradas perdidas (no avisadas a +7 d)</text>
+              <rect x="30" y="132" width="217.5" height="9.5" rx="3" fill="#C7C1B5" />
+              <text x="253" y="140.5" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">29 &middot; Convencional</text>
+              <rect x="30" y="144.5" width="142.5" height="9.5" rx="3" fill="#8AA2B2" />
+              <text x="178" y="153" font-family="Inter, sans-serif" font-size="9.8" fill="#4A4843">19 &middot; F&iacute;sico global</text>
+              <rect x="30" y="157" width="97.5" height="10.5" rx="3" fill="#3B5B46" />
+              <text x="133" y="166" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3B5B46">13 &middot; Motor Boletaria</text>
+              <rect x="324" y="152" width="54" height="19" rx="9.5" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.38" />
+              <text x="351" y="165" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">&minus;55 %</text>
+
+              <!-- Group 3: Error superficie optima (1676, 1125 ha -> 0.125px/ha) -->
+              <line x1="30" y1="181" x2="378" y2="181" stroke="#F1EDE4" stroke-width="1" />
+              <text x="30" y="198" font-family="Inter, sans-serif" font-size="11.2" font-weight="600" fill="#191918">Error de superficie &oacute;ptima estimada (ha)</text>
+              <rect x="30" y="205" width="210" height="9.5" rx="3" fill="#C7C1B5" />
+              <text x="246" y="213.5" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">1.676 ha &middot; Conv.</text>
+              <rect x="30" y="217.5" width="141" height="10.5" rx="3" fill="#3B5B46" />
+              <text x="177" y="226.5" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3B5B46">1.125 ha &middot; Boletaria</text>
+              <rect x="324" y="213" width="54" height="19" rx="9.5" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.38" />
+              <text x="351" y="226" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">&minus;33 %</text>
+
+              <!-- Left X-axis title + summary pill -->
+              <text x="204" y="254" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">N&ordm; de fallos en 600 mapas de oto&ntilde;o / Error en ha</text>
+              <rect x="30" y="267" width="348" height="26" rx="6" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.28" />
+              <text x="204" y="283.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#3B5B46">92,3 % precisi&oacute;n &middot; 90,2 % cobertura en picos fuertes</text>
+
+              <!-- RIGHT Y-AXIS TITLE (rotated) -->
+              <text x="411" y="160" text-anchor="middle" transform="rotate(-90 411 160)" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">Comarca / Valle</text>
+
+              <!-- RIGHT PANEL: Frost F1 (0.0..0.80 across x=424..684 => 325px per 1.0) -->
+              <rect x="424" y="40" width="10" height="10" rx="2" fill="#C7C1B5" />
+              <text x="439" y="49" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">Previsi&oacute;n convencional</text>
+              <rect x="572" y="40" width="10" height="10" rx="2" fill="#3B5B46" />
+              <text x="587" y="49" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">Motor Boletaria</text>
+
+              <!-- Subtle vertical gridlines for F1: 0.0, 0.2, 0.4, 0.6, 0.8 -> x=424, 489, 554, 619, 684 -->
+              <line x1="424" y1="58" x2="424" y2="262" stroke="#D8D2C5" stroke-width="1" />
+              <line x1="489" y1="58" x2="489" y2="262" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="554" y1="58" x2="554" y2="262" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="619" y1="58" x2="619" y2="262" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <line x1="684" y1="58" x2="684" y2="262" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+
+              <!-- Row 1: Global 8 comarcas (0.389 -> 126.4 | 0.618 -> 200.9) -->
+              <text x="428" y="72" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Global 8 comarcas (+5 a +7 d)</text>
+              <rect x="424" y="78" width="126.4" height="9" rx="3" fill="#C7C1B5" />
+              <text x="556" y="86" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,39</text>
+              <rect x="424" y="89.5" width="200.9" height="10.5" rx="3" fill="#3C6E8F" />
+              <text x="631" y="98" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3C6E8F">0,62</text>
+              <rect x="690" y="84" width="54" height="18" rx="9" fill="#EFF5F9" stroke="#3C6E8F" stroke-opacity="0.38" />
+              <text x="717" y="96.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3C6E8F">+59 %</text>
+
+              <!-- Row 2: Lozoya - Morcuera (0.181 -> 58.8 | 0.623 -> 202.5) -->
+              <text x="428" y="123" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Lozoya &ndash; Morcuera (valle fr&iacute;o)</text>
+              <rect x="424" y="129" width="58.8" height="9" rx="3" fill="#C7C1B5" />
+              <text x="488" y="137" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,18</text>
+              <rect x="424" y="140.5" width="202.5" height="10.5" rx="3" fill="#3B5B46" />
+              <text x="632" y="149" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3B5B46">0,62</text>
+              <rect x="690" y="135" width="54" height="18" rx="9" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.38" />
+              <text x="717" y="147.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">3,4&times;</text>
+
+              <!-- Row 3: Pinares de Urbion (0.091 -> 29.6 | 0.553 -> 179.7) -->
+              <text x="428" y="174" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Pinares de Urbi&oacute;n (inversi&oacute;n t&eacute;rmica)</text>
+              <rect x="424" y="180" width="29.6" height="9" rx="3" fill="#C7C1B5" />
+              <text x="459" y="188" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,09</text>
+              <rect x="424" y="191.5" width="179.7" height="10.5" rx="3" fill="#3B5B46" />
+              <text x="609" y="200" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3B5B46">0,55</text>
+              <rect x="690" y="186" width="54" height="18" rx="9" fill="#3B5B46" />
+              <text x="717" y="198.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">6,1&times;</text>
+
+              <!-- Row 4: Sierra del Rincon (0.103 -> 33.5 | 0.313 -> 101.7) -->
+              <text x="428" y="225" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Sierra del Rinc&oacute;n (valle abrigado)</text>
+              <rect x="424" y="231" width="33.5" height="9" rx="3" fill="#C7C1B5" />
+              <text x="463" y="239" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,10</text>
+              <rect x="424" y="242.5" width="101.7" height="10.5" rx="3" fill="#3C6E8F" />
+              <text x="531" y="251" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3C6E8F">0,31</text>
+              <rect x="690" y="237" width="54" height="18" rx="9" fill="#EFF5F9" stroke="#3C6E8F" stroke-opacity="0.38" />
+              <text x="717" y="249.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3C6E8F">3,0&times;</text>
+
+              <!-- Right X-axis ticks + X-axis title -->
+              <line x1="424" y1="262" x2="684" y2="262" stroke="#D8D2C5" stroke-width="1" />
+              <text x="424" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">0,0</text>
+              <text x="489" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">0,2</text>
+              <text x="554" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">0,4</text>
+              <text x="619" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">0,6</text>
+              <text x="684" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">0,8</text>
+              <text x="580" y="294" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">&Iacute;ndice F1 de helada (0&ndash;1, mayor es mejor)</text>
+            </svg>
+          </div>
+          <figcaption>Izquierda: impacto en salidas reales a +7 días sobre 600 mapas completos de dos otoños. Derecha: mejora en la detección de madrugadas bajo cero (&le; 0 &deg;C) en montaña gracias al modelado nocturno de fondos de valle a 50 m.</figcaption>
+        </figure>
+
+        <!-- CRISP METRIC DEFINITIONS GLOSSARY -->
+        <div class="meteo-glossary-grid" aria-label="Cómo se definen las métricas de validación">
+          <div class="meteo-glossary-card">
+            <strong>¿Qué es una falsa alarma de florada?</strong>
+            <p>Ocurre cuando la previsión a +7 días avisa de un pico fuerte (idoneidad &ge; 65 % en los mejores sectores), pero con el clima real posterior esa florada no llega a producirse: es un <em>viaje en balde</em>.</p>
+          </div>
+          <div class="meteo-glossary-card">
+            <strong>¿Qué es una gran florada perdida?</strong>
+            <p>Es el fallo contrario: el monte alcanza una florada fuerte real (&ge; 65 % en mejores sectores), pero la previsión a +7 días infravalora las condiciones y no avisa a tiempo al recolector.</p>
+          </div>
+          <div class="meteo-glossary-card">
+            <strong>¿Qué miden P95, superficie óptima y F1?</strong>
+            <p><strong>P95</strong> es el error medio (0–100 pts) en el 5 % de laderas más prometedoras; <strong>superficie óptima</strong> mide la desviación en hectáreas activas (&ge; 55 %); y <strong>F1 (0–1)</strong> equilibra acierto y cobertura al anticipar heladas reales (&le; 0 &deg;C).</p>
           </div>
         </div>
 
-        <div class="callout">
-          <strong>Expansión ibérica:</strong> la base biofísica del motor escala de forma natural desde el Sistema Central hacia el resto de grandes sierras de la península. Fichas botánicas completas en la <a class="ext-link" href="/explorador">Guía del Explorador</a>.
+        <!-- COMPACT 3-HORIZON ARCHITECTURE STRIP -->
+        <div class="meteo-horizons-strip" aria-label="Tres horizontes operativos del Motor Boletaria">
+          <div class="meteo-horizon-box">
+            <span class="meteo-horizon-kicker">01 &middot; Referencia 10 años</span>
+            <strong>Comparador histórico 2 / 5 / 10 años</strong>
+            <p>Serie real de montaña (98,8 % cobertura) con banda interanual para saber si la temporada viene adelantada o excepcional.</p>
+          </div>
+          <div class="meteo-horizon-box live">
+            <span class="meteo-horizon-kicker">02 &middot; Memoria hídrica real</span>
+            <strong>Pasado 100 % observado</strong>
+            <p>Consolidación diaria de lluvia y mínimas reales en nuestras 8 comarcas: el estado reciente del suelo nunca se estima con aproximaciones.</p>
+          </div>
+          <div class="meteo-horizon-box forecast">
+            <span class="meteo-horizon-kicker">03 &middot; Proyección +10 d a 50 m</span>
+            <strong>Banda de confianza y auto-auditoría</strong>
+            <p>Incertidumbre transparente (<em>alta / media / baja</em>), alerta dedicada de helada nocturna y auditoría diaria continua sobre cada horizonte.</p>
+          </div>
         </div>
       </section>
 
       <section id="recolector-plus">
-        <h2>4. Recolector+ y Boletáculo Vision</h2>
+        <h2>3. Recolector+ y Boletáculo Vision</h2>
         <p><strong>Recolector+</strong> convierte los mapas 3D de <strong>Boletáculo&reg;</strong>, la normativa de cotos y el análisis fotográfico de <strong>Boletáculo Vision</strong> en un asistente práctico para cada salida.</p>
 
         <div class="rec-usecases-grid">
@@ -1124,7 +1344,7 @@
       </section>
 
       <section id="app-movil">
-        <h2>5. App móvil de campo (próxima fase)</h2>
+        <h2>4. App móvil de campo (próxima fase)</h2>
         <div class="mobile-slot" id="app-movil-preview" style="margin-top:12px" aria-label="Espacio modular reservado para el prototipo de la app móvil">
           <div class="mobile-slot-kicker">Próxima fase · iOS y Android</div>
           <h3>Boletaria en el bolsillo, incluso sin cobertura</h3>
@@ -1151,7 +1371,7 @@
       </section>
 
       <section id="privacidad-datos">
-        <h2>6. Privacidad de setales y propiedad intelectual</h2>
+        <h2>5. Privacidad de setales y propiedad intelectual</h2>
         <div class="grid-2">
           <div class="term-card">
             <strong>Tus setales nunca se comparten</strong>
@@ -1165,7 +1385,7 @@
       </section>
 
       <section id="documentacion-referencia">
-        <h2>7. Documentación técnica de referencia</h2>
+        <h2>6. Documentación técnica de referencia</h2>
 
         <div class="internal-docs-box">
           <span class="internal-docs-label">Documentación técnica de referencia (uso interno — disponible temporalmente para descarga)</span>

@@ -14,6 +14,7 @@ import argparse
 from io import BytesIO
 import json
 from pathlib import Path
+import random
 import sys
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -21,6 +22,13 @@ from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 from PIL import Image
+
+try:
+    import requests
+    from requests.adapters import HTTPAdapter
+except ImportError:  # pragma: no cover - fallback when requests is absent
+    requests = None  # type: ignore
+    HTTPAdapter = None  # type: ignore
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT / "src") not in sys.path:
@@ -40,32 +48,99 @@ INAT_OBS_URL = "https://api.inaturalist.org/v1/observations"
 # Priority place IDs: Spain (6774), Portugal (7122), France (6753), Italy (6973)
 IBERIAN_MED_PLACE_IDS = "6774,7122,6753,6973"
 ALLOWED_LICENSES = "cc0,cc-by,cc-by-nc"
-USER_AGENT = "BoletariaResearchDatasetCurator/1.0 (+https://boletaria.es)"
+USER_AGENT = "BoletariaResearchDatasetCurator/1.1 (+https://boletaria.es)"
+
+_SESSION: Any = None
+
+
+def _get_session() -> Any:
+    """Return a persistent HTTP keep-alive session (avoids per-photo TLS handshakes)."""
+    global _SESSION
+    if requests is None:
+        return None
+    if _SESSION is None:
+        sess = requests.Session()
+        sess.headers.update({
+            "User-Agent": USER_AGENT,
+            "Accept": "*/*",
+            "Connection": "keep-alive",
+        })
+        if HTTPAdapter is not None:
+            adapter = HTTPAdapter(pool_connections=8, pool_maxsize=8)
+            sess.mount("https://", adapter)
+            sess.mount("http://", adapter)
+        _SESSION = sess
+    return _SESSION
+
+
+def _reset_session() -> None:
+    """Close and reset pooled connections after repeated TLS/network stalls."""
+    global _SESSION
+    if _SESSION is not None:
+        try:
+            _SESSION.close()
+        except Exception:
+            pass
+        _SESSION = None
 
 
 def _http_get_bytes(
     url: str,
     params: Optional[Dict[str, Any]] = None,
-    timeout: int = 45,
-    retries: int = 4,
+    timeout: int = 35,
+    retries: int = 5,
 ) -> Tuple[int, bytes]:
-    full_url = f"{url}?{urlencode(params)}" if params else url
-    req = Request(full_url, headers={"User-Agent": USER_AGENT})
+    sess = _get_session()
     for attempt in range(max(1, int(retries))):
+        jitter = random.uniform(0.8, 1.25)
+        if sess is not None:
+            try:
+                # Separate (connect, read) timeouts so TLS handshakes never hang indefinitely
+                resp = sess.get(url, params=params, timeout=(15, timeout))
+                code = int(resp.status_code)
+                if code == 200:
+                    return 200, resp.content
+                if code == 429 or 500 <= code < 600:
+                    retry_after = resp.headers.get("Retry-After")
+                    if retry_after and retry_after.isdigit():
+                        wait_s = max(5.0, float(retry_after))
+                    elif code == 429:
+                        wait_s = min(60.0, (12.0 * (1.6 ** attempt)) * jitter)
+                    elif code == 503:
+                        # S3 Slow Down: give the bucket room to cool down
+                        wait_s = min(45.0, (4.0 * (2 ** attempt)) * jitter)
+                    else:
+                        wait_s = min(30.0, (2.5 * (2 ** attempt)) * jitter)
+                    print(f"  [RETRY] HTTP {code} ({url}); esperando {wait_s:.1f}s (intento {attempt + 1}/{retries})...", flush=True)
+                    time.sleep(wait_s)
+                    continue
+                return code, b""
+            except Exception as exc:
+                wait_s = min(30.0, (3.0 * (2 ** attempt)) * jitter)
+                print(f"  [RETRY] Timeout/red ({exc}); reintento {attempt + 1}/{retries} en {wait_s:.1f}s...", flush=True)
+                if attempt >= 1:
+                    _reset_session()
+                    sess = _get_session()
+                time.sleep(wait_s)
+                continue
+
+        # Fallback without `requests`
+        full_url = f"{url}?{urlencode(params)}" if params else url
+        req = Request(full_url, headers={"User-Agent": USER_AGENT})
         try:
             with urlopen(req, timeout=timeout) as resp:
                 return int(getattr(resp, "status", 200)), resp.read()
         except HTTPError as exc:
             code = int(exc.code)
             if code == 429 or 500 <= code < 600:
-                wait_s = 12.0 if code == 429 else 2.5 * (2 ** attempt)
-                print(f"  [RETRY] HTTP {code} ({url}); esperando {wait_s:.1f}s...")
+                wait_s = (12.0 if code == 429 else 4.0 * (2 ** attempt)) * jitter
+                print(f"  [RETRY] HTTP {code} ({url}); esperando {wait_s:.1f}s...", flush=True)
                 time.sleep(wait_s)
                 continue
             return code, b""
         except (TimeoutError, OSError, URLError) as exc:
-            wait_s = 2.5 * (2 ** attempt)
-            print(f"  [RETRY] Timeout/red ({exc}); reintento {attempt + 1}/{retries} en {wait_s:.1f}s...")
+            wait_s = (3.0 * (2 ** attempt)) * jitter
+            print(f"  [RETRY] Timeout/red ({exc}); reintento {attempt + 1}/{retries} en {wait_s:.1f}s...", flush=True)
             time.sleep(wait_s)
     return 0, b""
 
@@ -197,6 +272,11 @@ def _fetch_class_photos(
         ("global", None),
     ]
 
+    consecutive_errors = 0
+    newly_saved = 0
+    if len(records) > 0:
+        print(f"    [resume] {slug}: {len(records)}/{target_count} ya en disco", flush=True)
+
     for phase_name, place_ids in phases:
         if len(records) >= target_count:
             break
@@ -217,11 +297,11 @@ def _fetch_class_photos(
 
             status, payload_obs = _http_get_json(INAT_OBS_URL, params=params, timeout=25)
             if status == 429:
-                print("  [RATE] iNaturalist 429; sleeping 10s...")
-                time.sleep(10.0)
+                print("  [RATE] iNaturalist 429; sleeping 15s...", flush=True)
+                time.sleep(15.0)
                 continue
             if status != 200:
-                print(f"  [WARN] iNaturalist HTTP {status} on page {per_taxon_page}; stopping phase.")
+                print(f"  [WARN] iNaturalist HTTP {status} on page {per_taxon_page}; stopping phase.", flush=True)
                 break
             obs_list = payload_obs.get("results") or []
             if not obs_list:
@@ -263,11 +343,22 @@ def _fetch_class_photos(
                         continue
 
                     try:
-                        img_status, img_bytes = _http_get_bytes(img_url, timeout=30, retries=3)
+                        img_status, img_bytes = _http_get_bytes(img_url, timeout=25, retries=4)
                         if img_status != 200 or not img_bytes:
+                            consecutive_errors += 1
+                            if consecutive_errors >= 5:
+                                print(
+                                    f"  [COOLDOWN] {consecutive_errors} fallos seguidos en S3 ({slug}); pausa 30s y reinicio de sesión...",
+                                    flush=True,
+                                )
+                                _reset_session()
+                                time.sleep(30.0)
+                                consecutive_errors = 0
                             continue
+                        consecutive_errors = 0
                         pil = Image.open(BytesIO(img_bytes)).convert("RGB")
                     except Exception:
+                        consecutive_errors += 1
                         continue
 
                     if min(pil.width, pil.height) < 224:
@@ -284,6 +375,7 @@ def _fetch_class_photos(
                     tmp_file.replace(out_file)
                     seen_hashes.append(dh)
                     seen_photo_ids.add(pid)
+                    newly_saved += 1
                     records.append({
                         "label": slug,
                         "observation_id": obs_id,
@@ -299,6 +391,11 @@ def _fetch_class_photos(
                         "abs_path": str(out_file),
                         "dhash": dh,
                     })
+                    if newly_saved % 25 == 0 or len(records) == target_count:
+                        print(
+                            f"    [progress] {slug}: {len(records)}/{target_count} (+{newly_saved} nuevas, fase={phase_name})",
+                            flush=True,
+                        )
                     time.sleep(sleep_s)
 
             per_taxon_page += 1
@@ -311,7 +408,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Download Iberian Boletus CV dataset from iNaturalist.")
     parser.add_argument("--out-dir", type=Path, default=DEFAULT_OUT_DIR)
     parser.add_argument("--max-per-class", type=int, default=0, help="Cap images per class (0 = use class target).")
-    parser.add_argument("--sleep", type=float, default=0.30, help="Polite delay between downloads (seconds).")
+    parser.add_argument("--sleep", type=float, default=0.45, help="Polite delay between downloads (seconds).")
     parser.add_argument("--no-retention", action="store_true", help="Skip general FungiTastic retention anchor download.")
     parser.add_argument("--dry-run", action="store_true", help="Query iNaturalist metadata without downloading JPEGs.")
     args = parser.parse_args()
@@ -354,7 +451,7 @@ def main() -> None:
     for idx, cls_spec in enumerate(IBERIAN_CLASSES):
         slug = cls_spec["slug"]
         target_n = int(args.max_per_class) if args.max_per_class > 0 else int(cls_spec["target_images"])
-        print(f"[{idx + 1}/{len(IBERIAN_CLASSES)}] {cls_spec['scientific_name']} ({slug}) -> target {target_n} imgs...")
+        print(f"[{idx + 1}/{len(IBERIAN_CLASSES)}] {cls_spec['scientific_name']} ({slug}) -> target {target_n} imgs...", flush=True)
         recs = _fetch_class_photos(
             slug=slug,
             taxon_names=list(cls_spec["query_taxa"]),
@@ -373,7 +470,7 @@ def main() -> None:
             "unique_observations": len({r["observation_id"] for r in recs}),
         }
         _save_manifest()
-        print(f"    collected {len(recs)} images ({iberia_count} Iberia/Med, {class_summary[slug]['unique_observations']} unique obs)")
+        print(f"    collected {len(recs)} images ({iberia_count} Iberia/Med, {class_summary[slug]['unique_observations']} unique obs)", flush=True)
 
     if not args.no_retention:
         prev_ret: Dict[str, List[Dict[str, Any]]] = {}
