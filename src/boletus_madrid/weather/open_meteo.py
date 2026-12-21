@@ -30,6 +30,7 @@ class DailyWeatherSeries:
     ref_elevation_m: float = 1350.0
     source: str = "scenario"
     temp_min_c: Optional[np.ndarray] = None  # daily min 2m air temp (C) for nocturnal frost risk
+    wind_dir_deg: Optional[np.ndarray] = None  # dominant daily 10m wind direction (deg FROM) for Foehn/orographic calibration
 
 
 def fetch_open_meteo_series(
@@ -129,6 +130,7 @@ def fetch_open_meteo_series(
                 "precipitation_sum",
                 "et0_fao_evapotranspiration",
                 "wind_speed_10m_max",
+                "wind_direction_10m_dominant",
             ]),
             "hourly": "soil_temperature_0_to_7cm,soil_moisture_0_to_7cm",
             "timezone": "Europe/Madrid",
@@ -149,6 +151,7 @@ def fetch_open_meteo_series(
                 "precipitation_sum",
                 "et0_fao_evapotranspiration",
                 "wind_speed_10m_max",
+                "wind_direction_10m_dominant",
             ]),
             "hourly": "soil_temperature_6cm,soil_moisture_1_to_3cm",
             "timezone": "Europe/Madrid",
@@ -252,16 +255,33 @@ def _fetch_ai_ensemble_daily_payload(
     return payload
 
 
-_OROGRAPHIC_CAL_CACHE: Optional[Dict[str, Dict[str, float]]] = None
+_OROGRAPHIC_CAL_CACHE: Optional[Dict[str, Dict[str, Any]]] = None
 
 
-def load_orographic_calibration() -> Dict[str, Dict[str, float]]:
-    """Load validated per-zone orographic rain multipliers & nocturnal T_min offsets."""
+def _classify_wind_regime(deg: Optional[float]) -> Optional[str]:
+    if deg is None:
+        return None
+    try:
+        val = float(deg)
+        if not np.isfinite(val):
+            return None
+    except (TypeError, ValueError):
+        return None
+    d = val % 360.0
+    if 165.0 <= d < 285.0:
+        return "SW_W"
+    if 75.0 <= d < 165.0:
+        return "E_SE"
+    return "NW_N_NE"
+
+
+def load_orographic_calibration() -> Dict[str, Dict[str, Any]]:
+    """Load validated per-zone wind-conditional orographic rain multipliers & nocturnal T_min offsets."""
     global _OROGRAPHIC_CAL_CACHE
     if _OROGRAPHIC_CAL_CACHE is not None:
         return _OROGRAPHIC_CAL_CACHE
     cfg_path = CONFIG_DIR / "orographic_calibration.json"
-    out: Dict[str, Dict[str, float]] = {}
+    out: Dict[str, Dict[str, Any]] = {}
     if cfg_path.exists():
         try:
             raw = json.loads(cfg_path.read_text(encoding="utf-8"))
@@ -269,8 +289,15 @@ def load_orographic_calibration() -> Dict[str, Dict[str, float]]:
             if isinstance(zones_map, dict):
                 for zid, vals in zones_map.items():
                     if isinstance(vals, dict):
+                        reg_map = vals.get("rain_mult_by_regime")
+                        clean_reg = (
+                            {str(rk): float(rv) for rk, rv in reg_map.items()}
+                            if isinstance(reg_map, dict)
+                            else {}
+                        )
                         out[str(zid)] = {
                             "rain_mult": float(vals.get("rain_mult", 1.0)),
+                            "rain_mult_by_regime": clean_reg,
                             "tmin_offset_c": float(vals.get("tmin_offset_c", 0.0)),
                         }
         except (OSError, json.JSONDecodeError, ValueError):
@@ -284,17 +311,19 @@ def apply_orographic_forecast_calibration(
     zone_id: str,
     today_iso: Optional[str] = None,
 ) -> DailyWeatherSeries:
-    """Apply validated out-of-sample orographic rain & valley T_min calibration to FORECAST days only.
+    """Apply validated out-of-sample wind-conditional orographic rain & valley T_min calibration to FORECAST days only.
 
-    Strictly preserves observed past days (< today_iso) untouched. Propagates calibrated
-    precipitation differences into forecast soil moisture for physical consistency.
+    Strictly preserves observed past days (< today_iso) untouched. Uses dominant daily wind direction
+    to pick the SW/W vs. NW/N/NE vs. E/SE Foehn/orographic factor (falling back cleanly to the zone
+    default rain_mult when wind direction is unavailable).
     """
     cal = load_orographic_calibration().get(str(zone_id))
     if not cal:
         return series
-    rain_mult = float(cal.get("rain_mult", 1.0))
+    default_rain_mult = float(cal.get("rain_mult", 1.0))
+    reg_mults = cal.get("rain_mult_by_regime") or {}
     tmin_off = float(cal.get("tmin_offset_c", 0.0))
-    if abs(rain_mult - 1.0) < 1e-4 and abs(tmin_off) < 1e-4:
+    if abs(default_rain_mult - 1.0) < 1e-4 and not reg_mults and abs(tmin_off) < 1e-4:
         return series
 
     cutoff = (today_iso or date.today().isoformat())[:10]
@@ -305,6 +334,7 @@ def apply_orographic_forecast_calibration(
         else (series.temp_2m_c - 4.0).copy()
     )
     soil_moist = series.soil_moisture.copy()
+    wdir_arr = series.wind_dir_deg
 
     sm_delta = 0.0
     changed = False
@@ -312,6 +342,9 @@ def apply_orographic_forecast_calibration(
         if str(d_iso)[:10] < cutoff:
             continue
         changed = True
+        wdeg = float(wdir_arr[idx]) if (wdir_arr is not None and idx < len(wdir_arr)) else None
+        reg = _classify_wind_regime(wdeg)
+        rain_mult = float(reg_mults.get(reg, default_rain_mult)) if reg else default_rain_mult
         old_p = float(precip[idx])
         new_p = max(0.0, old_p * rain_mult)
         precip[idx] = new_p
@@ -335,6 +368,7 @@ def apply_orographic_forecast_calibration(
         ref_elevation_m=series.ref_elevation_m,
         source=new_src,
         temp_min_c=temp_min,
+        wind_dir_deg=series.wind_dir_deg.copy() if series.wind_dir_deg is not None else None,
     )
 
 
@@ -481,6 +515,7 @@ def _maybe_blend_medium_range_ai_ensemble(
         ref_elevation_m=series.ref_elevation_m,
         source=new_source,
         temp_min_c=temp_min,
+        wind_dir_deg=series.wind_dir_deg.copy() if series.wind_dir_deg is not None else None,
     )
 
 
@@ -626,6 +661,13 @@ def _parse_open_meteo_payload(
     else:
         temp_min = temp_2m - 4.0
     wind = np.array([v if v is not None else 10.0 for v in daily["wind_speed_10m_max"]], dtype=np.float64)
+    raw_wdir = daily.get("wind_direction_10m_dominant")
+    if raw_wdir and len(raw_wdir) == n:
+        wind_dir: Optional[np.ndarray] = np.array(
+            [float(v) if v is not None else np.nan for v in raw_wdir], dtype=np.float64
+        )
+    else:
+        wind_dir = None
     et0 = np.array([v if v is not None else 2.0 for v in daily["et0_fao_evapotranspiration"]], dtype=np.float64)
 
     hourly = payload.get("hourly", {})
@@ -658,6 +700,8 @@ def _parse_open_meteo_payload(
             soil_temp = soil_temp[idx]
             soil_moist = soil_moist[idx]
             wind = wind[idx]
+            if wind_dir is not None:
+                wind_dir = wind_dir[idx]
             et0 = et0[idx]
 
     elev = float(payload.get("elevation", ref_elevation_m))
@@ -672,6 +716,7 @@ def _parse_open_meteo_payload(
         ref_elevation_m=elev,
         source=source,
         temp_min_c=temp_min,
+        wind_dir_deg=wind_dir,
     )
 
 

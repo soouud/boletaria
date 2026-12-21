@@ -1,0 +1,575 @@
+{
+  "generated_at": "2026-12-21T16:12:17.447339+00:00",
+  "wind_regimes_9y": {
+    "guadarrama_lozoya": {
+      "rain_mult_default": 1.075,
+      "tmin_offset_c": -2.2,
+      "overall_9y_ratio": 1.074,
+      "rain_mult_by_regime": {
+        "SW_W": 1.089,
+        "NW_N_NE": 1.118,
+        "E_SE": 0.987
+      },
+      "regimes_diag": {
+        "SW_W": {
+          "n_wet_days_9y": 686,
+          "aemet_era5_ratio_9y": 1.097,
+          "relative_to_zone_mean": 1.022,
+          "rain_mult": 1.089
+        },
+        "NW_N_NE": {
+          "n_wet_days_9y": 590,
+          "aemet_era5_ratio_9y": 1.145,
+          "relative_to_zone_mean": 1.066,
+          "rain_mult": 1.118
+        },
+        "E_SE": {
+          "n_wet_days_9y": 234,
+          "aemet_era5_ratio_9y": 0.909,
+          "relative_to_zone_mean": 0.847,
+          "rain_mult": 0.987
+        }
+      }
+    },
+    "alto_guadarrama": {
+      "rain_mult_default": 1.213,
+      "tmin_offset_c": 0.08,
+      "overall_9y_ratio": 1.539,
+      "rain_mult_by_regime": {
+        "SW_W": 1.234,
+        "NW_N_NE": 1.16,
+        "E_SE": 1.251
+      },
+      "regimes_diag": {
+        "SW_W": {
+          "n_wet_days_9y": 438,
+          "aemet_era5_ratio_9y": 1.584,
+          "relative_to_zone_mean": 1.029,
+          "rain_mult": 1.234
+        },
+        "NW_N_NE": {
+          "n_wet_days_9y": 729,
+          "aemet_era5_ratio_9y": 1.43,
+          "relative_to_zone_mean": 0.929,
+          "rain_mult": 1.16
+        },
+        "E_SE": {
+          "n_wet_days_9y": 393,
+          "aemet_era5_ratio_9y": 1.623,
+          "relative_to_zone_mean": 1.054,
+          "rain_mult": 1.251
+        }
+      }
+    },
+    "sierra_rincon": {
+      "rain_mult_default": 0.769,
+      "tmin_offset_c": -1.63,
+      "overall_9y_ratio": 0.639,
+      "rain_mult_by_regime": {
+        "SW_W": 0.736,
+        "NW_N_NE": 0.625,
+        "E_SE": 1.038
+      },
+      "regimes_diag": {
+        "SW_W": {
+          "n_wet_days_9y": 508,
+          "aemet_era5_ratio_9y": 0.592,
+          "relative_to_zone_mean": 0.928,
+          "rain_mult": 0.736
+        },
+        "NW_N_NE": {
+          "n_wet_days_9y": 474,
+          "aemet_era5_ratio_9y": 0.435,
+          "relative_to_zone_mean": 0.681,
+          "rain_mult": 0.625
+        },
+        "E_SE": {
+          "n_wet_days_9y": 244,
+          "aemet_era5_ratio_9y": 1.053,
+          "relative_to_zone_mean": 1.649,
+          "rain_mult": 1.038
+        }
+      }
+    },
+    "sierra_oeste": {
+      "rain_mult_default": 0.763,
+      "tmin_offset_c": 0.86,
+      "overall_9y_ratio": 0.642,
+      "rain_mult_by_regime": {
+        "SW_W": 0.763,
+        "NW_N_NE": 0.767,
+        "E_SE": 0.757
+      },
+      "regimes_diag": {
+        "SW_W": {
+          "n_wet_days_9y": 589,
+          "aemet_era5_ratio_9y": 0.642,
+          "relative_to_zone_mean": 0.999,
+          "rain_mult": 0.763
+        },
+        "NW_N_NE": {
+          "n_wet_days_9y": 354,
+          "aemet_era5_ratio_9y": 0.648,
+          "relative_to_zone_mean": 1.01,
+          "rain_mult": 0.767
+        },
+        "E_SE": {
+          "n_wet_days_9y": 98,
+          "aemet_era5_ratio_9y": 0.63,
+          "relative_to_zone_mean": 0.981,
+          "rain_mult": 0.757
+        }
+      }
+    },
+    "soria_pinar_grande": {
+      "rain_mult_default": 0.862,
+      "tmin_offset_c": -0.07,
+      "overall_9y_ratio": 0.922,
+      "rain_mult_by_regime": {
+        "SW_W": 0.771,
+        "NW_N_NE": 0.724,
+        "E_SE": 1.186
+      },
+      "regimes_diag": {
+        "SW_W": {
+          "n_wet_days_9y": 672,
+          "aemet_era5_ratio_9y": 0.762,
+          "relative_to_zone_mean": 0.826,
+          "rain_mult": 0.771
+        },
+        "NW_N_NE": {
+          "n_wet_days_9y": 394,
+          "aemet_era5_ratio_9y": 0.666,
+          "relative_to_zone_mean": 0.723,
+          "rain_mult": 0.724
+        },
+        "E_SE": {
+          "n_wet_days_9y": 338,
+          "aemet_era5_ratio_9y": 1.534,
+          "relative_to_zone_mean": 1.663,
+          "rain_mult": 1.186
+        }
+      }
+    },
+    "soria_urbion": {
+      "rain_mult_default": 1.066,
+      "tmin_offset_c": -2.2,
+      "overall_9y_ratio": 1.116,
+      "rain_mult_by_regime": {
+        "SW_W": 1.184,
+        "NW_N_NE": 0.72,
+        "E_SE": 1.193
+      },
+      "regimes_diag": {
+        "SW_W": {
+          "n_wet_days_9y": 838,
+          "aemet_era5_ratio_9y": 1.317,
+          "relative_to_zone_mean": 1.18,
+          "rain_mult": 1.184
+        },
+        "NW_N_NE": {
+          "n_wet_days_9y": 579,
+          "aemet_era5_ratio_9y": 0.511,
+          "relative_to_zone_mean": 0.458,
+          "rain_mult": 0.72
+        },
+        "E_SE": {
+          "n_wet_days_9y": 249,
+          "aemet_era5_ratio_9y": 1.362,
+          "relative_to_zone_mean": 1.221,
+          "rain_mult": 1.193
+        }
+      }
+    },
+    "segovia_montes": {
+      "rain_mult_default": 0.752,
+      "tmin_offset_c": -0.41,
+      "overall_9y_ratio": 0.565,
+      "rain_mult_by_regime": {
+        "SW_W": 0.748,
+        "NW_N_NE": 0.62,
+        "E_SE": 1.023
+      },
+      "regimes_diag": {
+        "SW_W": {
+          "n_wet_days_9y": 759,
+          "aemet_era5_ratio_9y": 0.56,
+          "relative_to_zone_mean": 0.991,
+          "rain_mult": 0.748
+        },
+        "NW_N_NE": {
+          "n_wet_days_9y": 326,
+          "aemet_era5_ratio_9y": 0.357,
+          "relative_to_zone_mean": 0.632,
+          "rain_mult": 0.62
+        },
+        "E_SE": {
+          "n_wet_days_9y": 303,
+          "aemet_era5_ratio_9y": 0.93,
+          "relative_to_zone_mean": 1.646,
+          "rain_mult": 1.023
+        }
+      }
+    },
+    "avila_gredos": {
+      "rain_mult_default": 0.752,
+      "tmin_offset_c": -1.0,
+      "overall_9y_ratio": 0.569,
+      "rain_mult_by_regime": {
+        "SW_W": 0.705,
+        "NW_N_NE": 0.877,
+        "E_SE": 0.764
+      },
+      "regimes_diag": {
+        "SW_W": {
+          "n_wet_days_9y": 662,
+          "aemet_era5_ratio_9y": 0.511,
+          "relative_to_zone_mean": 0.897,
+          "rain_mult": 0.705
+        },
+        "NW_N_NE": {
+          "n_wet_days_9y": 339,
+          "aemet_era5_ratio_9y": 0.736,
+          "relative_to_zone_mean": 1.293,
+          "rain_mult": 0.877
+        },
+        "E_SE": {
+          "n_wet_days_9y": 168,
+          "aemet_era5_ratio_9y": 0.587,
+          "relative_to_zone_mean": 1.032,
+          "rain_mult": 0.764
+        }
+      }
+    }
+  },
+  "held_out_2026_l1_1_7d": {
+    "baseline": {
+      "n": 4109,
+      "temp_mean": {
+        "n": 4102,
+        "mae": 1.435,
+        "rmse": 1.859,
+        "bias": -0.347
+      },
+      "temp_min": {
+        "n": 4102,
+        "mae": 2.632,
+        "rmse": 3.371,
+        "bias": 1.685
+      },
+      "frost_le0c": {
+        "n": 4102,
+        "obs_pos": 1197,
+        "tp": 278,
+        "fp": 105,
+        "fn": 919,
+        "precision": 0.726,
+        "recall": 0.232,
+        "f1": 0.352
+      },
+      "precip_mm": {
+        "n": 4109,
+        "mae": 2.828,
+        "rmse": 6.68,
+        "bias": -0.71
+      },
+      "rain_ge3mm": {
+        "n": 4109,
+        "obs_pos": 882,
+        "tp": 597,
+        "fp": 375,
+        "fn": 285,
+        "precision": 0.614,
+        "recall": 0.677,
+        "f1": 0.644
+      },
+      "obs_precip_total_mm": 12996.9,
+      "fc_precip_total_mm": 10080.2,
+      "orographic_rain_ratio": 1.289
+    },
+    "option_a": {
+      "n": 4109,
+      "temp_mean": {
+        "n": 4102,
+        "mae": 1.435,
+        "rmse": 1.859,
+        "bias": -0.347
+      },
+      "temp_min": {
+        "n": 4102,
+        "mae": 2.15,
+        "rmse": 2.666,
+        "bias": 0.537
+      },
+      "frost_le0c": {
+        "n": 4102,
+        "obs_pos": 1197,
+        "tp": 537,
+        "fp": 215,
+        "fn": 660,
+        "precision": 0.714,
+        "recall": 0.449,
+        "f1": 0.551
+      },
+      "precip_mm": {
+        "n": 4109,
+        "mae": 2.683,
+        "rmse": 6.258,
+        "bias": -0.912
+      },
+      "rain_ge3mm": {
+        "n": 4109,
+        "obs_pos": 882,
+        "tp": 569,
+        "fp": 332,
+        "fn": 313,
+        "precision": 0.632,
+        "recall": 0.645,
+        "f1": 0.638
+      },
+      "obs_precip_total_mm": 12996.9,
+      "fc_precip_total_mm": 9249.6,
+      "orographic_rain_ratio": 1.405
+    },
+    "option_b": {
+      "n": 4109,
+      "temp_mean": {
+        "n": 4102,
+        "mae": 1.435,
+        "rmse": 1.859,
+        "bias": -0.347
+      },
+      "temp_min": {
+        "n": 4102,
+        "mae": 2.15,
+        "rmse": 2.666,
+        "bias": 0.537
+      },
+      "frost_le0c": {
+        "n": 4102,
+        "obs_pos": 1197,
+        "tp": 537,
+        "fp": 215,
+        "fn": 660,
+        "precision": 0.714,
+        "recall": 0.449,
+        "f1": 0.551
+      },
+      "precip_mm": {
+        "n": 4109,
+        "mae": 2.675,
+        "rmse": 6.218,
+        "bias": -0.867
+      },
+      "rain_ge3mm": {
+        "n": 4109,
+        "obs_pos": 882,
+        "tp": 577,
+        "fp": 332,
+        "fn": 305,
+        "precision": 0.635,
+        "recall": 0.654,
+        "f1": 0.644
+      },
+      "obs_precip_total_mm": 12996.9,
+      "fc_precip_total_mm": 9435.0,
+      "orographic_rain_ratio": 1.378
+    }
+  },
+  "held_out_2026_l1_5_7d": {
+    "baseline": {
+      "n": 1761,
+      "temp_mean": {
+        "n": 1758,
+        "mae": 1.684,
+        "rmse": 2.131,
+        "bias": -0.69
+      },
+      "temp_min": {
+        "n": 1758,
+        "mae": 2.638,
+        "rmse": 3.339,
+        "bias": 1.24
+      },
+      "frost_le0c": {
+        "n": 1758,
+        "obs_pos": 513,
+        "tp": 142,
+        "fp": 76,
+        "fn": 371,
+        "precision": 0.651,
+        "recall": 0.277,
+        "f1": 0.389
+      },
+      "precip_mm": {
+        "n": 1761,
+        "mae": 3.194,
+        "rmse": 6.871,
+        "bias": -0.753
+      },
+      "rain_ge3mm": {
+        "n": 1761,
+        "obs_pos": 378,
+        "tp": 249,
+        "fp": 229,
+        "fn": 129,
+        "precision": 0.521,
+        "recall": 0.659,
+        "f1": 0.582
+      },
+      "obs_precip_total_mm": 5570.1,
+      "fc_precip_total_mm": 4244.8,
+      "orographic_rain_ratio": 1.312
+    },
+    "option_a": {
+      "n": 1761,
+      "temp_mean": {
+        "n": 1758,
+        "mae": 1.684,
+        "rmse": 2.131,
+        "bias": -0.69
+      },
+      "temp_min": {
+        "n": 1758,
+        "mae": 2.218,
+        "rmse": 2.765,
+        "bias": 0.091
+      },
+      "frost_le0c": {
+        "n": 1758,
+        "obs_pos": 513,
+        "tp": 288,
+        "fp": 131,
+        "fn": 225,
+        "precision": 0.687,
+        "recall": 0.561,
+        "f1": 0.618
+      },
+      "precip_mm": {
+        "n": 1761,
+        "mae": 3.028,
+        "rmse": 6.557,
+        "bias": -0.969
+      },
+      "rain_ge3mm": {
+        "n": 1761,
+        "obs_pos": 378,
+        "tp": 237,
+        "fp": 204,
+        "fn": 141,
+        "precision": 0.537,
+        "recall": 0.627,
+        "f1": 0.579
+      },
+      "obs_precip_total_mm": 5570.1,
+      "fc_precip_total_mm": 3863.2,
+      "orographic_rain_ratio": 1.442
+    },
+    "option_b": {
+      "n": 1761,
+      "temp_mean": {
+        "n": 1758,
+        "mae": 1.684,
+        "rmse": 2.131,
+        "bias": -0.69
+      },
+      "temp_min": {
+        "n": 1758,
+        "mae": 2.218,
+        "rmse": 2.765,
+        "bias": 0.091
+      },
+      "frost_le0c": {
+        "n": 1758,
+        "obs_pos": 513,
+        "tp": 288,
+        "fp": 131,
+        "fn": 225,
+        "precision": 0.687,
+        "recall": 0.561,
+        "f1": 0.618
+      },
+      "precip_mm": {
+        "n": 1761,
+        "mae": 2.993,
+        "rmse": 6.477,
+        "bias": -0.948
+      },
+      "rain_ge3mm": {
+        "n": 1761,
+        "obs_pos": 378,
+        "tp": 239,
+        "fp": 200,
+        "fn": 139,
+        "precision": 0.544,
+        "recall": 0.632,
+        "f1": 0.585
+      },
+      "obs_precip_total_mm": 5570.1,
+      "fc_precip_total_mm": 3900.7,
+      "orographic_rain_ratio": 1.428
+    }
+  },
+  "held_out_2026_l2_boletaculo": {
+    "option_a": {
+      "n_windows": 244,
+      "mean_suit_mae_pts": 3.57,
+      "p95_mae_pts": 6.55,
+      "opt_ha_mae": 1899.5,
+      "peak_tp": 100,
+      "peak_fp": 11,
+      "peak_fn": 6,
+      "peak_precision_pct": 90.1,
+      "peak_recall_pct": 94.3,
+      "peak_f1": 0.922,
+      "by_zone": {
+        "guadarrama_lozoya": {
+          "p95_mae": 6.47,
+          "ha_mae": 1268.8
+        },
+        "soria_urbion": {
+          "p95_mae": 4.67,
+          "ha_mae": 1502.6
+        },
+        "segovia_montes": {
+          "p95_mae": 6.3,
+          "ha_mae": 1334.2
+        },
+        "avila_gredos": {
+          "p95_mae": 8.75,
+          "ha_mae": 3492.4
+        }
+      }
+    },
+    "option_b": {
+      "n_windows": 244,
+      "mean_suit_mae_pts": 3.49,
+      "p95_mae_pts": 6.37,
+      "opt_ha_mae": 1854.0,
+      "peak_tp": 100,
+      "peak_fp": 12,
+      "peak_fn": 6,
+      "peak_precision_pct": 89.3,
+      "peak_recall_pct": 94.3,
+      "peak_f1": 0.917,
+      "by_zone": {
+        "guadarrama_lozoya": {
+          "p95_mae": 6.75,
+          "ha_mae": 1317.8
+        },
+        "soria_urbion": {
+          "p95_mae": 4.34,
+          "ha_mae": 1461.2
+        },
+        "segovia_montes": {
+          "p95_mae": 6.43,
+          "ha_mae": 1440.3
+        },
+        "avila_gredos": {
+          "p95_mae": 7.98,
+          "ha_mae": 3196.4
+        }
+      }
+    }
+  }
+}

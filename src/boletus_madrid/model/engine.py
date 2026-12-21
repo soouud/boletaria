@@ -611,6 +611,11 @@ class BoletusEngine:
             if full_series.temp_min_c is not None
             else None
         )
+        sliced_wdir = (
+            full_series.wind_dir_deg[start_i : end_i + 1]
+            if full_series.wind_dir_deg is not None
+            else None
+        )
         return DailyWeatherSeries(
             dates=full_series.dates[start_i : end_i + 1],
             precip_mm=full_series.precip_mm[start_i : end_i + 1],
@@ -622,6 +627,7 @@ class BoletusEngine:
             ref_elevation_m=full_series.ref_elevation_m,
             source=full_series.source,
             temp_min_c=sliced_tmin,
+            wind_dir_deg=sliced_wdir,
         )
 
     @staticmethod

@@ -422,12 +422,182 @@
       margin: 0 0 14px 0;
     }
 
+    /* Motor Meteorologico de Montana (Section 2) */
+    .meteo-kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 18px 0 20px 0;
+    }
+    .meteo-kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--moss);
+      border-radius: 12px;
+      padding: 14px 15px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .meteo-kpi-card.accent { border-top-color: var(--accent); }
+    .meteo-kpi-card.blue { border-top-color: var(--blue); }
+    .meteo-kpi-card.brown { border-top-color: var(--boletus-brown); }
+    .meteo-kpi-val {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 27px;
+      font-weight: 600;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    .meteo-kpi-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .meteo-kpi-note {
+      font-size: 11.8px;
+      line-height: 1.45;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .meteo-pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 22px 0;
+    }
+    .meteo-pillar-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .meteo-pillar-tag {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      font-weight: 600;
+      color: var(--moss);
+    }
+    .meteo-pillar-card h3 {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 17.5px;
+      font-weight: 500;
+      line-height: 1.28;
+      margin: 0;
+      color: var(--text);
+    }
+    .meteo-pillar-card p {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--text-soft);
+    }
+    .meteo-audit-table-wrap {
+      overflow-x: auto;
+      padding: 4px 18px 14px;
+      background: var(--surface);
+    }
+    .meteo-audit-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+    .meteo-audit-table th {
+      text-align: left;
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 600;
+      color: var(--muted);
+      padding: 10px 10px 9px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .meteo-audit-table td {
+      padding: 10px 10px;
+      border-bottom: 1px solid #F1EDE4;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+    .meteo-audit-table tr:last-child td { border-bottom: none; }
+    .meteo-audit-table td strong { color: var(--text); }
+    .meteo-audit-gain {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #F4F7F3;
+      border: 1px solid rgba(59, 91, 70, 0.28);
+      color: var(--moss);
+      font-size: 11.8px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .meteo-horizons-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      padding: 16px 18px 18px;
+      background: var(--surface);
+    }
+    .meteo-horizon-box {
+      background: var(--surface-warm);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 14px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .meteo-horizon-box.live {
+      background: #F4F7F3;
+      border-color: rgba(59, 91, 70, 0.34);
+    }
+    .meteo-horizon-box.forecast {
+      background: #FCF8F5;
+      border-color: rgba(201, 100, 66, 0.30);
+    }
+    .meteo-horizon-kicker {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .meteo-horizon-box.live .meteo-horizon-kicker { color: var(--moss); }
+    .meteo-horizon-box.forecast .meteo-horizon-kicker { color: var(--accent); }
+    .meteo-horizon-box strong {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.3;
+    }
+    .meteo-horizon-box p {
+      margin: 0;
+      font-size: 12.6px;
+      line-height: 1.5;
+      color: var(--text-soft);
+    }
+
     @media (max-width: 780px) {
       .species-niche-grid,
       .rec-usecases-grid,
       .rec-mock-grid,
-      .mobile-slot-frames {
+      .mobile-slot-frames,
+      .meteo-pillars-grid,
+      .meteo-horizons-strip {
         grid-template-columns: 1fr;
+      }
+      .meteo-kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
   </style>
@@ -471,11 +641,12 @@
     <nav class="toc">
       <h2>Contenido</h2>
       <a href="#motor-boletaculo">1. Qué predice Boletáculo&reg;</a>
-      <a href="#especies-ibericas">2. Especies ibéricas</a>
-      <a href="#recolector-plus">3. Agente Recolector+</a>
-      <a href="#app-movil">4. App móvil (próxima fase)</a>
-      <a href="#privacidad-datos">5. Privacidad y propiedad intelectual</a>
-      <a href="#documentacion-referencia">6. Documentación de referencia</a>
+      <a href="#motor-meteorologico">2. Motor meteorológico de montaña</a>
+      <a href="#especies-ibericas">3. Especies ibéricas</a>
+      <a href="#recolector-plus">4. Agente Recolector+</a>
+      <a href="#app-movil">5. App móvil (próxima fase)</a>
+      <a href="#privacidad-datos">6. Privacidad y propiedad intelectual</a>
+      <a href="#documentacion-referencia">7. Documentación de referencia</a>
     </nav>
 
     <main>
@@ -502,8 +673,184 @@
         </div>
       </section>
 
+      <section id="motor-meteorologico">
+        <h2>2. Motor meteorológico de montaña</h2>
+        <p>En la península ibérica, una previsión meteorológica genérica falla exactamente donde más importa al micólogo: en las sierras. Dos laderas separadas por pocos kilómetros pueden recibir el doble de lluvia según de dónde sople el viento, y un valle abrigado puede helar varios grados por debajo de la temperatura media del día. Por eso hemos construido un <strong>motor meteorológico propio especializado en montaña ibérica</strong> que alimenta tanto a <strong>Boletaria Studio</strong> como al <strong>Calendario de brotación</strong>.</p>
+
+        <figure class="iberian-chart-figure">
+          <div class="iberian-chart-head">
+            <div>
+              <div class="iberian-chart-kicker">Arquitectura meteorológica · Tres horizontes temporales</div>
+              <div class="iberian-chart-title">Del histórico real de montaña a la proyección calibrada a 10 días</div>
+            </div>
+            <span class="rec-showcase-sub">Actualización diaria automatizada</span>
+          </div>
+          <div class="iberian-chart-wrap" style="padding-bottom:6px">
+            <svg viewBox="0 0 760 154" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de los tres horizontes del Motor Meteorológico de Boletaria: serie histórica oficial de 10 años, memoria reciente anclada a estaciones AEMET de montaña y proyección calibrada a 10 días con banda de confianza y downscaling a 50 metros">
+              <!-- Subtle timeline baseline -->
+              <line x1="24" y1="78" x2="736" y2="78" stroke="#DDD7CA" stroke-width="1.5" stroke-dasharray="4 4" />
+
+              <!-- Stage 1: Historical 10y -->
+              <rect x="18" y="22" width="210" height="112" rx="10" fill="#F6F3EC" stroke="#D8D2C5" stroke-width="1.2" />
+              <text x="32" y="42" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="0.08em" fill="#7A766E">PASADO CLIMATOLÓGICO</text>
+              <text x="32" y="62" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#191918">Serie histórica 10 años</text>
+              <text x="32" y="81" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">Referencia real 2 / 5 / 10 años</text>
+              <text x="32" y="97" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">anclada a red oficial AEMET</text>
+              <rect x="32" y="109" width="154" height="16" rx="8" fill="#EAE5DA" />
+              <text x="41" y="120.5" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#5C3A21">98,8 % cobertura · Banda anual</text>
+
+              <!-- Arrow 1 -->
+              <path d="M234 78 L266 78" stroke="#3B5B46" stroke-width="1.8" />
+              <path d="M261 73 L268 78 L261 83" stroke="#3B5B46" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Stage 2: Observed mountain memory -->
+              <rect x="274" y="22" width="212" height="112" rx="10" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.45" stroke-width="1.3" />
+              <text x="288" y="42" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="0.08em" fill="#3B5B46">MEMORIA HÍDRICA REAL</text>
+              <text x="288" y="62" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#191918">Estaciones de montaña</text>
+              <text x="288" y="81" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">Lluvia real, mínimas nocturnas</text>
+              <text x="288" y="97" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">y humedad edáfica acumulada</text>
+              <rect x="288" y="109" width="174" height="16" rx="8" fill="#3B5B46" fill-opacity="0.14" />
+              <text x="297" y="120.5" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#3B5B46">8 estaciones oficiales · −48 % error</text>
+
+              <!-- Arrow 2 -->
+              <path d="M492 78 L524 78" stroke="#C96442" stroke-width="1.8" />
+              <path d="M519 73 L526 78 L519 83" stroke="#C96442" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Stage 3: Calibrated +10d Forecast -->
+              <rect x="532" y="22" width="210" height="112" rx="10" fill="#FCF8F5" stroke="#C96442" stroke-opacity="0.45" stroke-width="1.3" />
+              <text x="546" y="42" font-family="Inter, sans-serif" font-size="10" font-weight="600" letter-spacing="0.08em" fill="#C96442">PROYECCIÓN +1 A +10 DÍAS</text>
+              <text x="546" y="62" font-family="Inter, sans-serif" font-size="14" font-weight="600" fill="#191918">Motor Boletaria 50 m</text>
+              <text x="546" y="81" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">Calibración Foehn por viento,</text>
+              <text x="546" y="97" font-family="Inter, sans-serif" font-size="11.5" fill="#4A4843">alerta helada e incertidumbre</text>
+              <rect x="546" y="109" width="174" height="16" rx="8" fill="#C96442" fill-opacity="0.14" />
+              <text x="555" y="120.5" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#B25132">Banda de confianza · Auto-auditado</text>
+            </svg>
+          </div>
+          <div class="meteo-horizons-strip">
+            <div class="meteo-horizon-box">
+              <span class="meteo-horizon-kicker">Referencia climatológica</span>
+              <strong>Comparador 2 / 5 / 10 años</strong>
+              <p>Calcula el potencial de <strong>Boletáculo&reg;</strong> sobre observaciones reales pasadas para distinguir si la temporada actual viene adelantada, atrasada o excepcional.</p>
+            </div>
+            <div class="meteo-horizon-box live">
+              <span class="meteo-horizon-kicker">Estado real del suelo</span>
+              <strong>Sin estimaciones en el pasado</strong>
+              <p>Lo que ya llovió y enfrió en el monte no se estima: se consolida diariamente desde estaciones oficiales de montaña en un archivo propio de alta disponibilidad.</p>
+            </div>
+            <div class="meteo-horizon-box forecast">
+              <span class="meteo-horizon-kicker">Ventana de salida</span>
+              <strong>Banda de confianza transparente</strong>
+              <p>Cada día de la curva a 10 días indica si la previsión tiene confianza <em>alta</em>, <em>media</em> o <em>baja</em> según la estabilidad atmosférica del escenario.</p>
+            </div>
+          </div>
+          <figcaption>Flujo meteorológico continuo que alimenta los mapas de 50 m en Boletaria Studio y la curva de evolución diaria del Calendario.</figcaption>
+        </figure>
+
+        <div class="meteo-pillars-grid">
+          <div class="meteo-pillar-card">
+            <span class="meteo-pillar-tag">01 · Observación oficial de montaña</span>
+            <h3>Anclaje directo a la red AEMET</h3>
+            <p>Un brote de <em>Boletus</em> nace de la lluvia acumulada durante las 2 a 4 semanas previas. Anclar esa memoria hídrica a estaciones meteorológicas oficiales de montaña en nuestras comarcas (Navacerrada, Rascafría, Somosierra, Soria, Vinuesa, Segovia, Ávila y Robledo) elimina los errores sistemáticos de los modelos globales sobre relieve escarpado.</p>
+          </div>
+
+          <div class="meteo-pillar-card">
+            <span class="meteo-pillar-tag">02 · Pronóstico multihorizonte</span>
+            <h3>Especialización por variable y horizonte</h3>
+            <p>A corto plazo priorizamos el detalle local; a medio plazo (de +5 a +10 días) nuestro motor propietario combina señales complementarias optimizadas por separado para temperatura media, mínima nocturna, lluvia y viento, reduciendo sesgos cálidos que en previsiones convencionales esconden heladas o anticipan floradas inexistentes.</p>
+          </div>
+
+          <div class="meteo-pillar-card">
+            <span class="meteo-pillar-tag">03 · Física orográfica ibérica</span>
+            <h3>Calibración condicional por régimen de viento</h3>
+            <p>El efecto Foehn transforma radicalmente la lluvia en montaña según el viento dominante: un frente atlántico del suroeste descarga con fuerza en vertientes expuestas mientras deja en sombra otras laderas, y ocurre justo lo contrario con entradas del norte. Nuestra calibración territorial, entrenada sobre 9 años de observaciones reales y validada fuera de muestra, ajusta la precipitación futura según la dirección prevista del viento en cada comarca.</p>
+          </div>
+
+          <div class="meteo-pillar-card">
+            <span class="meteo-pillar-tag">04 · Microclima a 50 metros</span>
+            <h3>Helada nocturna e inversión térmica en valles</h3>
+            <p>Una sola madrugada por debajo de 0 °C puede congelar primordios y frenar un brote en curso. Además de la temperatura media del suelo, el motor modela la temperatura mínima nocturna a escala de 50 m incorporando altitud, orientación y el embolsamiento de aire frío en fondos de valle abrigados, activando alertas dedicadas de helada nocturna en Studio.</p>
+          </div>
+        </div>
+
+        <div class="meteo-kpi-strip" aria-label="Principales mejoras verificadas del Motor Meteorológico de Boletaria">
+          <div class="meteo-kpi-card">
+            <span class="meteo-kpi-val">&minus;48 %</span>
+            <span class="meteo-kpi-label">Error en mejores sectores</span>
+            <span class="meteo-kpi-note">Al anclar la memoria climática a estaciones oficiales de montaña frente a modelos sin anclaje local.</span>
+          </div>
+          <div class="meteo-kpi-card accent">
+            <span class="meteo-kpi-val">&minus;52 %</span>
+            <span class="meteo-kpi-label">Falsas alarmas de florada</span>
+            <span class="meteo-kpi-note">Reducción de avisos fallidos a +7 días vista frente a una previsión meteorológica estándar.</span>
+          </div>
+          <div class="meteo-kpi-card blue">
+            <span class="meteo-kpi-val">+59 %</span>
+            <span class="meteo-kpi-label">Detección de heladas reales</span>
+            <span class="meteo-kpi-note">Ganancia fuera de muestra al detectar madrugadas bajo cero (≤ 0 °C) en valles de montaña.</span>
+          </div>
+          <div class="meteo-kpi-card brown">
+            <span class="meteo-kpi-val">&gt;90 %</span>
+            <span class="meteo-kpi-label">Picos fuertes detectados</span>
+            <span class="meteo-kpi-note">Consistencia validada en dos otoños completos y cuatro sierras ibéricas (Guadarrama, Urbión y Gredos).</span>
+          </div>
+        </div>
+
+        <figure class="iberian-chart-figure">
+          <div class="iberian-chart-head">
+            <div>
+              <div class="iberian-chart-kicker">Validación empírica · Dos otoños completos y auditoría continua</div>
+              <div class="iberian-chart-title">Impacto verificado frente a previsiones estándar en montaña ibérica</div>
+            </div>
+            <span class="rec-showcase-sub">Evaluado sobre mapas reales de Boletáculo&reg;</span>
+          </div>
+          <div class="meteo-audit-table-wrap">
+            <table class="meteo-audit-table">
+              <thead>
+                <tr>
+                  <th>Capa auditada</th>
+                  <th>Qué mide sobre el monte</th>
+                  <th>Resultado verificado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Anclaje a estaciones AEMET</strong></td>
+                  <td>Reproducción de la idoneidad en los mejores sectores del mapa frente a realidad medida en 8 estaciones oficiales.</td>
+                  <td><span class="meteo-audit-gain">&minus;48 % error P95</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Motor Boletaria (+5 a +7 d)</strong></td>
+                  <td>Error medio térmico y de precipitación acumulada en 4 sierras ibéricas (1.848 jornadas y 600 mapas completos).</td>
+                  <td><span class="meteo-audit-gain">&minus;30 % temp · &minus;34 % lluvia 3 d</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Salidas reales a +7 días</strong></td>
+                  <td>Falsas alarmas de gran florada y picos perdidos frente a una previsión meteorológica convencional.</td>
+                  <td><span class="meteo-audit-gain">&minus;52 % falsas alarmas · &minus;55 % pérdidas</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Calibración Foehn por viento</strong></td>
+                  <td>Validación estrictamente fuera de muestra en 2026: mejora adicional sobre pronóstico sin calibrar en mejores sectores y superficie óptima.</td>
+                  <td><span class="meteo-audit-gain">&minus;11,8 % P95 · &minus;10,4 % ha óptimas</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Mínimas nocturnas en valles</strong></td>
+                  <td>Capacidad real para anticipar noches de helada (≤ 0 °C) en cotas de montaña con inversión térmica.</td>
+                  <td><span class="meteo-audit-gain">+59 % índice F1 de helada</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <figcaption>Además de las auditorías retrospectivas, Boletaria registra automáticamente una instantánea diaria de cada previsión (+1 a +14 días) y la contrasta cuando llega la fecha real con la observación oficial consolidada para medir y mejorar de forma continua la precisión del sistema.</figcaption>
+        </figure>
+
+        <div class="callout">
+          <strong>Rigor verificable sin comprometer la propiedad intelectual:</strong> las métricas anteriores proceden de auditorías reproducibles sobre observaciones oficiales de montaña y mapas reales de <strong>Boletáculo&reg;</strong>. Las arquitecturas de combinación, ponderaciones por variable y coeficientes territoriales de calibración son propiedad reservada de <strong>Boletaria research group</strong> y se facilitan únicamente bajo acuerdo de confidencialidad (NDA).
+        </div>
+      </section>
+
       <section id="especies-ibericas">
-        <h2>2. Especies de la península ibérica</h2>
+        <h2>3. Especies de la península ibérica</h2>
         <p>En pocos kilómetros de desnivel conviven encinares cálidos, castañares, hayedos y pinares de alta sierra. <strong>Boletáculo&reg;</strong> modela por separado los <strong>cuatro boletus nobles ibéricos</strong>:</p>
 
         <figure class="iberian-chart-figure">
@@ -666,7 +1013,7 @@
       </section>
 
       <section id="recolector-plus">
-        <h2>3. Recolector+ y Boletáculo Vision</h2>
+        <h2>4. Recolector+ y Boletáculo Vision</h2>
         <p><strong>Recolector+</strong> convierte los mapas 3D de <strong>Boletáculo&reg;</strong>, la normativa de cotos y el análisis fotográfico de <strong>Boletáculo Vision</strong> en un asistente práctico para cada salida.</p>
 
         <div class="rec-usecases-grid">
@@ -777,7 +1124,7 @@
       </section>
 
       <section id="app-movil">
-        <h2>4. App móvil de campo (próxima fase)</h2>
+        <h2>5. App móvil de campo (próxima fase)</h2>
         <div class="mobile-slot" id="app-movil-preview" style="margin-top:12px" aria-label="Espacio modular reservado para el prototipo de la app móvil">
           <div class="mobile-slot-kicker">Próxima fase · iOS y Android</div>
           <h3>Boletaria en el bolsillo, incluso sin cobertura</h3>
@@ -804,7 +1151,7 @@
       </section>
 
       <section id="privacidad-datos">
-        <h2>5. Privacidad de setales y propiedad intelectual</h2>
+        <h2>6. Privacidad de setales y propiedad intelectual</h2>
         <div class="grid-2">
           <div class="term-card">
             <strong>Tus setales nunca se comparten</strong>
@@ -818,7 +1165,7 @@
       </section>
 
       <section id="documentacion-referencia">
-        <h2>6. Documentación técnica de referencia</h2>
+        <h2>7. Documentación técnica de referencia</h2>
 
         <div class="internal-docs-box">
           <span class="internal-docs-label">Documentación técnica de referencia (uso interno — disponible temporalmente para descarga)</span>

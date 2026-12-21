@@ -1,39 +1,84 @@
 {
-  "version": "1.0",
-  "calibrated_on": "autumn_2025 (8 physical AEMET stations)",
-  "validated_out_of_sample_on": "autumn_2026 + nov_dec_2026",
+  "version": "2.0-wind",
+  "calibrated_on": "2016-2024 (9-year AEMET wind-regime asymmetries) + autumn_2025 (forecast scale & valley T_min)",
+  "validated_out_of_sample_on": "autumn_2026 + nov_dec_2026 (strictly held-out 2026 across 8 physical AEMET stations)",
   "applies_to": "forecast_days_only (never modifies observed AEMET station days)",
+  "wind_regimes": {
+    "SW_W": "165..285 deg (Atlantic / Abrego)",
+    "E_SE": "75..165 deg (Mediterranean / Levante)",
+    "NW_N_NE": "285..75 deg (Cantabrian / North)"
+  },
   "zones": {
     "guadarrama_lozoya": {
       "rain_mult": 1.075,
+      "rain_mult_by_regime": {
+        "SW_W": 1.089,
+        "NW_N_NE": 1.118,
+        "E_SE": 0.987
+      },
       "tmin_offset_c": -2.2
     },
     "alto_guadarrama": {
       "rain_mult": 1.213,
+      "rain_mult_by_regime": {
+        "SW_W": 1.234,
+        "NW_N_NE": 1.16,
+        "E_SE": 1.251
+      },
       "tmin_offset_c": 0.08
     },
     "sierra_rincon": {
       "rain_mult": 0.769,
+      "rain_mult_by_regime": {
+        "SW_W": 0.736,
+        "NW_N_NE": 0.625,
+        "E_SE": 1.038
+      },
       "tmin_offset_c": -1.63
     },
     "sierra_oeste": {
       "rain_mult": 0.763,
+      "rain_mult_by_regime": {
+        "SW_W": 0.763,
+        "NW_N_NE": 0.767,
+        "E_SE": 0.757
+      },
       "tmin_offset_c": 0.86
     },
     "soria_pinar_grande": {
       "rain_mult": 0.862,
+      "rain_mult_by_regime": {
+        "SW_W": 0.771,
+        "NW_N_NE": 0.724,
+        "E_SE": 1.186
+      },
       "tmin_offset_c": -0.07
     },
     "soria_urbion": {
       "rain_mult": 1.066,
+      "rain_mult_by_regime": {
+        "SW_W": 1.184,
+        "NW_N_NE": 0.72,
+        "E_SE": 1.193
+      },
       "tmin_offset_c": -2.2
     },
     "segovia_montes": {
       "rain_mult": 0.752,
+      "rain_mult_by_regime": {
+        "SW_W": 0.748,
+        "NW_N_NE": 0.62,
+        "E_SE": 1.023
+      },
       "tmin_offset_c": -0.41
     },
     "avila_gredos": {
       "rain_mult": 0.752,
+      "rain_mult_by_regime": {
+        "SW_W": 0.705,
+        "NW_N_NE": 0.877,
+        "E_SE": 0.764
+      },
       "tmin_offset_c": -1.0
     }
   }

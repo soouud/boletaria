@@ -400,4 +400,5 @@ def fuse_aemet_with_open_meteo(
         ref_elevation_m=station_elev_m,
         source=f"aemet+{base_series.source}",
         temp_min_c=temp_min,
+        wind_dir_deg=base_series.wind_dir_deg.copy() if base_series.wind_dir_deg is not None else None,
     )

@@ -402,13 +402,18 @@ class WeatherHistoryStore:
         source_label: Optional[str] = None,
     ) -> DailyWeatherSeries:
         """Merge stored past observed days with fresher API days (fresh takes precedence on overlap)."""
-        by_date: Dict[str, Tuple[float, float, float, float, float, float, float]] = {}
+        by_date: Dict[str, Tuple[float, float, float, float, float, float, float, float]] = {}
         for s in (past_series, fresh_series):
             for i, d_str in enumerate(s.dates):
                 tmin_i = (
                     float(s.temp_min_c[i])
                     if s.temp_min_c is not None and i < len(s.temp_min_c)
                     else float(s.temp_2m_c[i]) - 4.0
+                )
+                wdir_i = (
+                    float(s.wind_dir_deg[i])
+                    if s.wind_dir_deg is not None and i < len(s.wind_dir_deg)
+                    else float("nan")
                 )
                 by_date[str(d_str)[:10]] = (
                     float(s.precip_mm[i]),
@@ -418,8 +423,11 @@ class WeatherHistoryStore:
                     float(s.wind_kmh[i]),
                     float(s.et0_mm[i]),
                     tmin_i,
+                    wdir_i,
                 )
         dates = sorted(by_date.keys())
+        wdir_arr = np.array([by_date[d][7] for d in dates], dtype=np.float64)
+        wind_dir_out = wdir_arr if np.any(np.isfinite(wdir_arr)) else None
         return DailyWeatherSeries(
             dates=dates,
             precip_mm=np.array([by_date[d][0] for d in dates], dtype=np.float64),
@@ -431,6 +439,7 @@ class WeatherHistoryStore:
             ref_elevation_m=float(fresh_series.ref_elevation_m),
             source=source_label or fresh_series.source,
             temp_min_c=np.array([by_date[d][6] for d in dates], dtype=np.float64),
+            wind_dir_deg=wind_dir_out,
         )
 
     def get_stats(self) -> Dict[str, Any]:
