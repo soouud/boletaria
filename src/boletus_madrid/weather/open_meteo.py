@@ -12,7 +12,7 @@ from urllib.parse import urlencode
 import numpy as np
 import requests
 
-from ..config import DATA_DIR
+from ..config import CONFIG_DIR, DATA_DIR
 
 
 _AEMET_HIST_CACHE: Dict[str, Optional[Dict[str, Any]]] = {}
@@ -250,6 +250,92 @@ def _fetch_ai_ensemble_daily_payload(
     except OSError:
         pass
     return payload
+
+
+_OROGRAPHIC_CAL_CACHE: Optional[Dict[str, Dict[str, float]]] = None
+
+
+def load_orographic_calibration() -> Dict[str, Dict[str, float]]:
+    """Load validated per-zone orographic rain multipliers & nocturnal T_min offsets."""
+    global _OROGRAPHIC_CAL_CACHE
+    if _OROGRAPHIC_CAL_CACHE is not None:
+        return _OROGRAPHIC_CAL_CACHE
+    cfg_path = CONFIG_DIR / "orographic_calibration.json"
+    out: Dict[str, Dict[str, float]] = {}
+    if cfg_path.exists():
+        try:
+            raw = json.loads(cfg_path.read_text(encoding="utf-8"))
+            zones_map = raw.get("zones") if isinstance(raw, dict) else None
+            if isinstance(zones_map, dict):
+                for zid, vals in zones_map.items():
+                    if isinstance(vals, dict):
+                        out[str(zid)] = {
+                            "rain_mult": float(vals.get("rain_mult", 1.0)),
+                            "tmin_offset_c": float(vals.get("tmin_offset_c", 0.0)),
+                        }
+        except (OSError, json.JSONDecodeError, ValueError):
+            out = {}
+    _OROGRAPHIC_CAL_CACHE = out
+    return out
+
+
+def apply_orographic_forecast_calibration(
+    series: DailyWeatherSeries,
+    zone_id: str,
+    today_iso: Optional[str] = None,
+) -> DailyWeatherSeries:
+    """Apply validated out-of-sample orographic rain & valley T_min calibration to FORECAST days only.
+
+    Strictly preserves observed past days (< today_iso) untouched. Propagates calibrated
+    precipitation differences into forecast soil moisture for physical consistency.
+    """
+    cal = load_orographic_calibration().get(str(zone_id))
+    if not cal:
+        return series
+    rain_mult = float(cal.get("rain_mult", 1.0))
+    tmin_off = float(cal.get("tmin_offset_c", 0.0))
+    if abs(rain_mult - 1.0) < 1e-4 and abs(tmin_off) < 1e-4:
+        return series
+
+    cutoff = (today_iso or date.today().isoformat())[:10]
+    precip = series.precip_mm.copy()
+    temp_min = (
+        series.temp_min_c.copy()
+        if series.temp_min_c is not None
+        else (series.temp_2m_c - 4.0).copy()
+    )
+    soil_moist = series.soil_moisture.copy()
+
+    sm_delta = 0.0
+    changed = False
+    for idx, d_iso in enumerate(series.dates):
+        if str(d_iso)[:10] < cutoff:
+            continue
+        changed = True
+        old_p = float(precip[idx])
+        new_p = max(0.0, old_p * rain_mult)
+        precip[idx] = new_p
+        temp_min[idx] = float(temp_min[idx]) + tmin_off
+        dp = new_p - old_p
+        sm_delta = 0.86 * sm_delta + 0.0035 * dp
+        soil_moist[idx] = float(np.clip(float(soil_moist[idx]) + sm_delta, 0.06, 0.50))
+
+    if not changed:
+        return series
+
+    new_src = series.source if "+oro" in series.source else f"{series.source}+oro"
+    return DailyWeatherSeries(
+        dates=list(series.dates),
+        precip_mm=precip,
+        temp_2m_c=series.temp_2m_c.copy(),
+        soil_temp_c=series.soil_temp_c.copy(),
+        soil_moisture=soil_moist,
+        wind_kmh=series.wind_kmh.copy(),
+        et0_mm=series.et0_mm.copy(),
+        ref_elevation_m=series.ref_elevation_m,
+        source=new_src,
+        temp_min_c=temp_min,
+    )
 
 
 def _maybe_blend_medium_range_ai_ensemble(

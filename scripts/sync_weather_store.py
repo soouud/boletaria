@@ -22,7 +22,7 @@ if str(PROJECT_ROOT / "src") not in sys.path:
 
 from boletus_madrid.config import load_zones_config
 from boletus_madrid.weather.aemet import AEMETClient, fetch_aemet_daily_summary, fetch_aemet_forecast_7d, fuse_aemet_with_open_meteo
-from boletus_madrid.weather.open_meteo import fetch_open_meteo_series
+from boletus_madrid.weather.open_meteo import apply_orographic_forecast_calibration, fetch_open_meteo_series
 from boletus_madrid.weather.store import WeatherHistoryStore
 
 
@@ -90,6 +90,9 @@ def main() -> None:
                 today_iso,
                 lookback_days=req_lookback,
                 forecast_days=max(0, args.forecast_days),
+            )
+            series = apply_orographic_forecast_calibration(
+                series, zone_id=zid, today_iso=today_iso
             )
             ref_station = getattr(zcfg, "ref_station", None)
             aemet_days = 0

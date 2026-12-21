@@ -186,6 +186,25 @@ El error en mejores sectores (`P95 MAE`) cae de forma contundente en **4 de 4 pr
 
 > **Cómo leer juntas la Sección 4.1 y la Sección 4.2:** ambas cubren los mismos **2 otoños (`2025 + 2026`)**. La **Sección 4.2** aísla *únicamente* la calidad de la previsión `+5..+7 d` partiendo todos los modelos del mismo pasado perfecto sobre ERA5-Land (`7,85 pts`, `10` falsas alarmas, `92,3 %` precisión); la **Sección 4.1** evalúa el **sistema completo (pasado + previsión)** frente a las **estaciones físicas AEMET**, demostrando el salto adicional de anclar los 22 días previos a pluviómetros y termómetros reales (`14,57 → 7,62 pts`, `−60 %` floradas perdidas).
 
+#### Calibración orográfica y de sesgo nocturno `T_min` por comarca (validación estricta fuera de muestra: `2025 → 2026`)
+
+Para corregir el sesgo sistemático de lluvia orográfica y de embolsamiento nocturno en valle sobre los días de **previsión futura** (sin tocar jamás los días pasados ya observados por AEMET), se calibraron factores conservadores y acotados (`config/orographic_calibration.json`, script [calibrate_orographic_aemet.py](file:///Users/bcamposo/.gemini/antigravity/scratch/boletaria/boletaria/scripts/calibrate_orographic_aemet.py)) entrenando **exclusivamente con otoño 2025** y validando **estrictamente fuera de muestra en 2026**:
+
+| Comarca | Factor lluvia previsión (`rain_mult`) | Ajuste `T_min` previsión (`tmin_offset`) | `P95 MAE` Boletáculo® en **2026** *(antes → **después**)* |
+|---|---:|---:|---:|
+| **Alto Guadarrama** (Navacerrada) | `1,213×` | `+0,08 °C` | — |
+| **Lozoya – Morcuera** (Rascafría) | `1,075×` | `−2,20 °C` | `7,20 →` **`6,47 pts`** (**−10,1 %**) |
+| **Pinares de Urbión** (Vinuesa) | `1,066×` | `−2,20 °C` | `5,02 →` **`4,67 pts`** (**−7,0 %**) |
+| **Pinar Grande** (Soria) | `0,862×` | `−0,07 °C` | — |
+| **Sierra del Rincón** (Buitrago) | `0,769×` | `−1,63 °C` | — |
+| **Sierra Oeste** (Robledo) | `0,763×` | `+0,86 °C` | — |
+| **Montes de Segovia** (Segovia) | `0,752×` | `−0,41 °C` | `7,45 →` **`6,30 pts`** (**−15,4 %**) |
+| **Gredos – Ávila** (Ávila) | `0,752×` | `−1,00 °C` | `9,21 →` **`8,75 pts`** (**−5,0 %**) |
+
+**Resultados globales fuera de muestra en 2026 (sin sobreajuste):**
+- **Meteorología (`+5..+7 d`, `n = 1.761` frente a las 8 estaciones AEMET):** `Frost F1 (≤ 0 °C)` salta de `0,389` a **`0,618` (+58,9 % relativo)**, `T_min MAE` baja de `2,638` a **`2,218 °C` (−15,9 %)** y `Precip MAE` baja de `3,194` a **`3,028 mm` (−5,2 %)**.
+- **Boletáculo® en otoño 2026 (`+7 d`, `n = 244` mapas reales):** mejora en **4 de 4 provincias** — `P95 MAE` cae de `7,22` a **`6,55 pts` (−9,3 %)**, superficie óptima MAE baja de `2.070` a **`1.900 ha` (−8,2 %)**, falsas alarmas caen de `13` a **`11` (−15 %)**, precisión en picos fuertes supera el **`90,1 %`** (`88,4 → 90,1 %`), detección alcanza el **`94,3 %`** y `Peak F1` sube a **`0,922`**.
+
 ---
 
 ### 4.2. Estudio Hindcast multitemporada e impacto ecológico en Boletáculo® (`+5..+7 d`)
@@ -249,7 +268,8 @@ Como ningún archivo público guarda previsiones retrospectivas más allá de `+
 | Componente | Archivo | Función |
 |---|---|---|
 | Conector AEMET | [aemet.py](file:///Users/bcamposo/.gemini/antigravity/scratch/boletaria/boletaria/src/boletus_madrid/weather/aemet.py) | Observación diaria, últimas 24 h, previsión municipal 7 d (`tmed`, `tmin`, lluvia, viento), fusión con caché de superconjunto y reintentos ante 429. |
-| Ensemble IA + NWP | [open_meteo.py](file:///Users/bcamposo/.gemini/antigravity/scratch/boletaria/boletaria/src/boletus_madrid/weather/open_meteo.py) | Descarga multi-modelo (`AIFS + IFS`), mezcla diferenciada (`40 % T / 25 % T_min / 75 % P / 50 % V`), cálculo de divergencia de confianza y propagación edáfica. |
+| Calibración orográfica | [orographic_calibration.json](file:///Users/bcamposo/.gemini/antigravity/scratch/boletaria/boletaria/config/orographic_calibration.json), [calibrate_orographic_aemet.py](file:///Users/bcamposo/.gemini/antigravity/scratch/boletaria/boletaria/scripts/calibrate_orographic_aemet.py) | Factores conservadores por comarca (`rain_mult` y `tmin_offset_c`) calibrados en 2025 y validados fuera de muestra en 2026; aplicados solo a previsión futura. |
+| Ensemble IA + NWP | [open_meteo.py](file:///Users/bcamposo/.gemini/antigravity/scratch/boletaria/boletaria/src/boletus_madrid/weather/open_meteo.py) | Descarga multi-modelo (`AIFS + IFS`), mezcla diferenciada (`40 % T / 25 % T_min / 75 % P / 50 % V`), calibración orográfica en previsión, divergencia de confianza y propagación edáfica. |
 | Persistencia `SQLite` | [store.py](file:///Users/bcamposo/.gemini/antigravity/scratch/boletaria/boletaria/src/boletus_madrid/weather/store.py) | Almacén WAL (`daily_weather`, `forecast_snapshots`, `calendar_forecast_history`) con prioridad AEMET y degradación offline. |
 | Microclima e inversión térmica | [downscale.py](file:///Users/bcamposo/.gemini/antigravity/scratch/boletaria/boletaria/src/boletus_madrid/weather/downscale.py) | Bajada física a 50 m (`T_suelo`, `API`, humedad, choque térmico) + `air_temp_min_c` con embolsamiento frío en valles abrigados (`valley_inversion_c`). |
 | Motor geoespacial | [engine.py](file:///Users/bcamposo/.gemini/antigravity/scratch/boletaria/boletaria/src/boletus_madrid/model/engine.py) | Integración en vivo, serie histórica 2/5/10 años con bandas interanuales (`compute_historical_multi_year_bands`), alerta nocturna y etiquetas públicas limpias. |
@@ -268,7 +288,7 @@ Como ningún archivo público guarda previsiones retrospectivas más allá de `+
 3. **Validación biológica final en campo:** el Nivel 2 demuestra una reproducción fiel del mapa Boletáculo® que produciría el clima real, pero el ajuste definitivo de parámetros ecológicos depende del contraste continuo con hallazgos georreferenciados en campo.
 
 ### Hoja de ruta técnica (próximos pasos)
-1. **Calibración orográfica de previsión por comarca y régimen de viento (Impacto alto · Esfuerzo medio):** aplicar factores multiplicativos conservadores (calibrados por régimen SO vs. N/NO a partir de los cocientes ya medidos en la Sección 4.1) sobre la precipitación futura para corregir el efecto Foehn entre Guadarrama Sur y Segovia Norte y el realce en Urbión/Navacerrada.
+1. **Calibración orográfica condicional por dirección de viento / efecto Foehn (Impacto medio-alto · Esfuerzo medio):** extender la calibración orográfica fija por comarca ya desplegada para distinguir regímenes de viento del SO atlántico (descarga en Guadarrama Sur / Gredos) frente a N/NO cantábrico (descarga en Urbión / Segovia Norte).
 2. **Recalibración fina de `+8..+10 d` con auto-auditoría continua (Impacto alto · Esfuerzo bajo):** una vez superados los `≥ 120` pares verificados en `live_forecast_audit.json`, reoptimizar los pesos AIFS/IFS específicamente para los días `+8`, `+9` y `+10` en nuestras 8 estaciones.
 3. **Ensemble multi-IA de 3 vías (Impacto medio · Esfuerzo bajo):** incorporar un segundo feed neuronal operativo (p. ej. ECMWF AIFS-ENS probabilístico o GraphCast/GenCast) cuando disponga de disponibilidad estable 24/7.
 4. **Bucle cerrado de calibración biológica (Impacto estratégico · Largo plazo):** cruzar el histórico inmutable de `weather_history.db` con hallazgos GPS verificados de usuarios (Plan Pro / Guías) y registros GBIF para afinar `lambda_decay`, umbral de choque térmico y desfase fenológico por especie (*edulis*, *pinophilus*, *aereus*, *reticulatus*).

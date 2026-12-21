@@ -37,6 +37,7 @@ from ..weather.aemet import (
 from ..weather.downscale import downscale_microclimate
 from ..weather.open_meteo import (
     DailyWeatherSeries,
+    apply_orographic_forecast_calibration,
     build_monthly_climatology_series,
     build_scenario_series,
     fetch_open_meteo_series,
@@ -495,6 +496,11 @@ class BoletusEngine:
                     series = WeatherHistoryStore.merge_series(
                         stored_past, series, source_label=series.source
                     )
+
+                # Apply validated out-of-sample orographic rain & valley T_min calibration on forecast days
+                series = apply_orographic_forecast_calibration(
+                    series, zone_id=zone_id, today_iso=today_dt.isoformat()
+                )
 
                 ref_station = getattr(self.cfg, "ref_station", None)
                 if not ref_station:

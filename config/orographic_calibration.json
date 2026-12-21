@@ -1,0 +1,40 @@
+{
+  "version": "1.0",
+  "calibrated_on": "autumn_2025 (8 physical AEMET stations)",
+  "validated_out_of_sample_on": "autumn_2026 + nov_dec_2026",
+  "applies_to": "forecast_days_only (never modifies observed AEMET station days)",
+  "zones": {
+    "guadarrama_lozoya": {
+      "rain_mult": 1.075,
+      "tmin_offset_c": -2.2
+    },
+    "alto_guadarrama": {
+      "rain_mult": 1.213,
+      "tmin_offset_c": 0.08
+    },
+    "sierra_rincon": {
+      "rain_mult": 0.769,
+      "tmin_offset_c": -1.63
+    },
+    "sierra_oeste": {
+      "rain_mult": 0.763,
+      "tmin_offset_c": 0.86
+    },
+    "soria_pinar_grande": {
+      "rain_mult": 0.862,
+      "tmin_offset_c": -0.07
+    },
+    "soria_urbion": {
+      "rain_mult": 1.066,
+      "tmin_offset_c": -2.2
+    },
+    "segovia_montes": {
+      "rain_mult": 0.752,
+      "tmin_offset_c": -0.41
+    },
+    "avila_gredos": {
+      "rain_mult": 0.752,
+      "tmin_offset_c": -1.0
+    }
+  }
+}
