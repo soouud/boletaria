@@ -96,6 +96,11 @@ class WeatherHistoryStore:
                         ON calendar_forecast_history (zone_id, species, target_date, issued_date);
                     """
                 )
+                # Safe additive schema migration for daily minimum temperature (nocturnal frost tracking)
+                for tbl in ("daily_weather", "forecast_snapshots"):
+                    cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()}
+                    if "temp_min_c" not in cols:
+                        conn.execute(f"ALTER TABLE {tbl} ADD COLUMN temp_min_c REAL")
 
     @staticmethod
     def _is_real_source(source: str) -> bool:
@@ -138,11 +143,17 @@ class WeatherHistoryStore:
                 continue
             # Strictly past days are observed/immutable; today and future are forecast
             is_obs = 1 if d_dt < today_dt else 0
+            tmin_val = (
+                float(series.temp_min_c[i])
+                if series.temp_min_c is not None and i < len(series.temp_min_c)
+                else float(series.temp_2m_c[i]) - 4.0
+            )
             row = (
                 zone_id,
                 d_iso,
                 float(series.precip_mm[i]),
                 float(series.temp_2m_c[i]),
+                tmin_val,
                 float(series.soil_temp_c[i]),
                 float(series.soil_moisture[i]),
                 float(series.wind_kmh[i]),
@@ -165,6 +176,7 @@ class WeatherHistoryStore:
                             int(lead),
                             float(series.precip_mm[i]),
                             float(series.temp_2m_c[i]),
+                            tmin_val,
                             float(series.soil_temp_c[i]),
                             float(series.soil_moisture[i]),
                             float(series.wind_kmh[i]),
@@ -184,12 +196,13 @@ class WeatherHistoryStore:
                     conn.executemany(
                         """
                         INSERT INTO daily_weather (
-                            zone_id, date, precip_mm, temp_2m_c, soil_temp_c, soil_moisture,
+                            zone_id, date, precip_mm, temp_2m_c, temp_min_c, soil_temp_c, soil_moisture,
                             wind_kmh, et0_mm, ref_elevation_m, source, is_observed, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT(zone_id, date) DO UPDATE SET
                             precip_mm = excluded.precip_mm,
                             temp_2m_c = excluded.temp_2m_c,
+                            temp_min_c = excluded.temp_min_c,
                             soil_temp_c = excluded.soil_temp_c,
                             soil_moisture = excluded.soil_moisture,
                             wind_kmh = excluded.wind_kmh,
@@ -206,12 +219,13 @@ class WeatherHistoryStore:
                     conn.executemany(
                         """
                         INSERT INTO daily_weather (
-                            zone_id, date, precip_mm, temp_2m_c, soil_temp_c, soil_moisture,
+                            zone_id, date, precip_mm, temp_2m_c, temp_min_c, soil_temp_c, soil_moisture,
                             wind_kmh, et0_mm, ref_elevation_m, source, is_observed, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT(zone_id, date) DO UPDATE SET
                             precip_mm = excluded.precip_mm,
                             temp_2m_c = excluded.temp_2m_c,
+                            temp_min_c = excluded.temp_min_c,
                             soil_temp_c = excluded.soil_temp_c,
                             soil_moisture = excluded.soil_moisture,
                             wind_kmh = excluded.wind_kmh,
@@ -231,9 +245,9 @@ class WeatherHistoryStore:
                         """
                         INSERT OR REPLACE INTO forecast_snapshots (
                             zone_id, issued_date, target_date, lead_days,
-                            precip_mm, temp_2m_c, soil_temp_c, soil_moisture,
+                            precip_mm, temp_2m_c, temp_min_c, soil_temp_c, soil_moisture,
                             wind_kmh, et0_mm, ref_elevation_m, source
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         """,
                         snap_rows,
                     )
@@ -245,7 +259,7 @@ class WeatherHistoryStore:
             with self._connect() as conn:
                 cur = conn.execute(
                     """
-                    SELECT date, precip_mm, temp_2m_c, soil_temp_c, soil_moisture,
+                    SELECT date, precip_mm, temp_2m_c, temp_min_c, soil_temp_c, soil_moisture,
                            wind_kmh, et0_mm, ref_elevation_m, source, is_observed, updated_at
                     FROM daily_weather
                     WHERE zone_id = ? AND date >= ? AND date <= ?
@@ -330,6 +344,11 @@ class WeatherHistoryStore:
         n = len(fallback_series.dates)
         precip = fallback_series.precip_mm.copy()
         temp_2m = fallback_series.temp_2m_c.copy()
+        temp_min = (
+            fallback_series.temp_min_c.copy()
+            if fallback_series.temp_min_c is not None
+            else (fallback_series.temp_2m_c - 4.0).copy()
+        )
         soil_temp = fallback_series.soil_temp_c.copy()
         soil_moist = fallback_series.soil_moisture.copy()
         wind = fallback_series.wind_kmh.copy()
@@ -344,6 +363,11 @@ class WeatherHistoryStore:
             matched += 1
             precip[i] = float(rec["precip_mm"])
             temp_2m[i] = float(rec["temp_2m_c"])
+            temp_min[i] = (
+                float(rec["temp_min_c"])
+                if rec.get("temp_min_c") is not None
+                else float(rec["temp_2m_c"]) - 4.0
+            )
             soil_temp[i] = float(rec["soil_temp_c"])
             soil_moist[i] = float(rec["soil_moisture"])
             wind[i] = float(rec["wind_kmh"])
@@ -368,6 +392,7 @@ class WeatherHistoryStore:
             et0_mm=et0,
             ref_elevation_m=ref_elev,
             source=src,
+            temp_min_c=temp_min,
         )
 
     @staticmethod
@@ -377,9 +402,14 @@ class WeatherHistoryStore:
         source_label: Optional[str] = None,
     ) -> DailyWeatherSeries:
         """Merge stored past observed days with fresher API days (fresh takes precedence on overlap)."""
-        by_date: Dict[str, Tuple[float, float, float, float, float, float]] = {}
+        by_date: Dict[str, Tuple[float, float, float, float, float, float, float]] = {}
         for s in (past_series, fresh_series):
             for i, d_str in enumerate(s.dates):
+                tmin_i = (
+                    float(s.temp_min_c[i])
+                    if s.temp_min_c is not None and i < len(s.temp_min_c)
+                    else float(s.temp_2m_c[i]) - 4.0
+                )
                 by_date[str(d_str)[:10]] = (
                     float(s.precip_mm[i]),
                     float(s.temp_2m_c[i]),
@@ -387,6 +417,7 @@ class WeatherHistoryStore:
                     float(s.soil_moisture[i]),
                     float(s.wind_kmh[i]),
                     float(s.et0_mm[i]),
+                    tmin_i,
                 )
         dates = sorted(by_date.keys())
         return DailyWeatherSeries(
@@ -399,6 +430,7 @@ class WeatherHistoryStore:
             et0_mm=np.array([by_date[d][5] for d in dates], dtype=np.float64),
             ref_elevation_m=float(fresh_series.ref_elevation_m),
             source=source_label or fresh_series.source,
+            temp_min_c=np.array([by_date[d][6] for d in dates], dtype=np.float64),
         )
 
     def get_stats(self) -> Dict[str, Any]:
@@ -561,19 +593,32 @@ class WeatherHistoryStore:
         last_rec = rows[dates[-1]]
         all_obs = all(int(rows[d].get("is_observed", 0)) == 1 for d in dates)
         has_aifs = any("+aifs" in str(rows[d].get("source", "")) for d in dates)
-        default_src = (
+        has_aemet = any("aemet" in str(rows[d].get("source", "")).lower() for d in dates)
+        base_src = (
             "weather-store-observed"
             if all_obs
             else ("weather-store-cached+aifs" if has_aifs else "weather-store-cached")
         )
+        default_src = f"aemet+{base_src}" if has_aemet else base_src
+        temp_2m = np.array([float(rows[d]["temp_2m_c"]) for d in dates], dtype=np.float64)
+        temp_min = np.array(
+            [
+                float(rows[d]["temp_min_c"])
+                if rows[d].get("temp_min_c") is not None
+                else float(rows[d]["temp_2m_c"]) - 4.0
+                for d in dates
+            ],
+            dtype=np.float64,
+        )
         return DailyWeatherSeries(
             dates=dates,
             precip_mm=np.array([float(rows[d]["precip_mm"]) for d in dates], dtype=np.float64),
-            temp_2m_c=np.array([float(rows[d]["temp_2m_c"]) for d in dates], dtype=np.float64),
+            temp_2m_c=temp_2m,
             soil_temp_c=np.array([float(rows[d]["soil_temp_c"]) for d in dates], dtype=np.float64),
             soil_moisture=np.array([float(rows[d]["soil_moisture"]) for d in dates], dtype=np.float64),
             wind_kmh=np.array([float(rows[d]["wind_kmh"]) for d in dates], dtype=np.float64),
             et0_mm=np.array([float(rows[d]["et0_mm"]) for d in dates], dtype=np.float64),
             ref_elevation_m=float(last_rec["ref_elevation_m"]),
             source=source_label or default_src,
+            temp_min_c=temp_min,
         )

@@ -1370,6 +1370,36 @@
       color: var(--muted);
       white-space: nowrap;
     }
+    .frost-alert-box {
+      margin: 8px 0;
+      padding: 7px 9px;
+      border-left: 3px solid #60a5fa;
+      background: rgba(56, 189, 248, 0.10);
+      border-top: 1px solid rgba(56, 189, 248, 0.24);
+      border-right: 1px solid rgba(56, 189, 248, 0.24);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.24);
+      font-size: 11px;
+      line-height: 1.4;
+      color: var(--text-soft);
+    }
+    .frost-alert-box.is-high {
+      border-left-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.14);
+    }
+    .frost-alert-box strong {
+      display: block;
+      color: #bae6fd;
+      margin-bottom: 2px;
+      font-size: 11.2px;
+    }
+    body.studio-light .frost-alert-box {
+      background: rgba(14, 116, 144, 0.08);
+      border-color: rgba(14, 116, 144, 0.26);
+      border-left-color: #0284c7;
+    }
+    body.studio-light .frost-alert-box strong {
+      color: #0369a1;
+    }
     .fc-trend {
       font-size: 12px;
       font-weight: 600;
@@ -3375,6 +3405,64 @@
       color: var(--muted);
       margin-top: 4px;
       line-height: 1.38;
+    }
+    .hist-years-box {
+      margin-top: 8px;
+      padding: 8px 9px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.24);
+    }
+    body.studio-theme-light .hist-years-box {
+      background: rgba(244, 240, 230, 0.78);
+    }
+    .hist-years-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 10.5px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .hist-years-head strong {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0;
+    }
+    .hist-years-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .hist-years-bar button {
+      appearance: none;
+      border: 0;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 4px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .hist-years-bar button:last-child { border-right: 0; }
+    .hist-years-bar button:hover {
+      background: rgba(52, 211, 153, 0.12);
+      color: var(--text);
+    }
+    .hist-years-bar button.is-active {
+      background: var(--accent);
+      color: #0b1611;
+    }
+    body.studio-theme-light .hist-years-bar button.is-active {
+      background: #2F5D46;
+      color: #FAF9F5;
     }
     .splash-sub {
       position: relative;
@@ -5610,11 +5698,11 @@
             <span class="spm-meta" id="spmUserMeta">Plan Pro</span>
           </div>
           <div class="spm-list">
-            <a class="spm-item" role="menuitem" href="/cuenta#perfil"><span>Mi perfil y Mi Boletáculo</span><span class="spm-arrow">&rarr;</span></a>
             <a class="spm-item" role="menuitem" href="/cuenta#calendario"><span>Calendario</span><span class="spm-arrow">&rarr;</span></a>
             <a class="spm-item" role="menuitem" href="/cuenta#permisos"><span>Permisos y códigos QR</span><span class="spm-arrow">&rarr;</span></a>
-            <a class="spm-item" role="menuitem" href="/cuenta#informes"><span>Mis informes</span><span class="spm-arrow">&rarr;</span></a>
+            <a class="spm-item" role="menuitem" href="/cuenta#informes"><span>Mis informes y colectas</span><span class="spm-arrow">&rarr;</span></a>
             <a class="spm-item" role="menuitem" href="/cuenta#imagenes"><span>Imágenes</span><span class="spm-arrow">&rarr;</span></a>
+            <a class="spm-item" role="menuitem" href="/cuenta#perfil"><span>Mi perfil y Mi Boletáculo</span><span class="spm-arrow">&rarr;</span></a>
             <button type="button" class="spm-item" id="spmQuickModalBtn" role="menuitem"><span>Ajustes rápidos en Studio</span><span class="spm-arrow">&#9881;</span></button>
           </div>
           <div class="spm-sep" role="separator"></div>
@@ -5802,15 +5890,22 @@
         <div class="solar-hour-hint">Desliza para ajustar la hora solar de las sombras en el relieve.</div>
       </div>
 
-      <label for="scenario">Escenario Meteorológico</label>
+      <label for="scenario">Datos Meteorológicos</label>
       <select id="scenario">
-        <option value="live" selected>Tiempo Real (AEMET + Open-Meteo)</option>
-        <option value="climatology">Climatología histórica (AEMET 2010–2026)</option>
-        <option value="autumn_bloom">Simulación: Otoño óptimo (Lluvias +14d)</option>
-        <option value="early_warm_storm">Simulación: Tormenta fin de verano</option>
-        <option value="dry_windy">Simulación: Sequía + Viento norte</option>
-        <option value="late_frost">Simulación: Helada tardía noviembre</option>
+        <option value="live" selected>Tiempo real (AEMET + previsión)</option>
+        <option value="climatology">Serie histórica (AEMET)</option>
       </select>
+      <div class="hist-years-box" id="histYearsGroup" style="display:none">
+        <div class="hist-years-head">
+          <span>Ventana histórica</span>
+          <strong id="histYearsRange">2016–2025</strong>
+        </div>
+        <div class="hist-years-bar" id="histYearsBar" role="group" aria-label="Ventana de años de la serie histórica">
+          <button type="button" data-hist-years="2">2 años</button>
+          <button type="button" data-hist-years="5">5 años</button>
+          <button type="button" data-hist-years="10" class="is-active">10 años</button>
+        </div>
+      </div>
     </div>
     <div id="weatherBadge" class="weather-status-badge"><span class="weather-dot active" aria-hidden="true"></span><span>Estado: Activo</span></div>
 
@@ -6217,11 +6312,11 @@
 
       <div class="account-modal-body">
         <nav class="account-shortcuts" id="accountShortcuts" aria-label="Accesos rápidos a tu cuenta">
-          <a href="/cuenta#perfil">Perfil</a>
           <a href="/cuenta#calendario">Calendario</a>
           <a href="/cuenta#permisos">Permisos QR <span class="sc-badge" id="scPermitsCount">0</span></a>
-          <a href="/cuenta#informes">Informes <span class="sc-badge" id="scReportsCount">0</span></a>
+          <a href="/cuenta#informes">Informes y colectas <span class="sc-badge" id="scReportsCount">0</span></a>
           <a href="/cuenta#imagenes">Imágenes <span class="sc-badge" id="scImagesCount">0</span></a>
+          <a href="/cuenta#perfil">Perfil y Boletáculo</a>
           <a href="/cuenta#recolector">Recolector+</a>
         </nav>
 
@@ -6425,6 +6520,6 @@
     })();
   </script>
   <div id="studioFloatingTip" role="tooltip" aria-hidden="true"></div>
-  <script src="/static/app.js?v=92"></script>
+  <script src="/static/app.js?v=94"></script>
 </body>
 </html>

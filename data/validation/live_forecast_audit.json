@@ -1,0 +1,160 @@
+{
+  "generated_at": "2026-12-21T14:12:06.250216+00:00",
+  "db_path": "/Users/bcamposo/.gemini/antigravity/scratch/boletaria/boletaria/data/weather_history.db",
+  "lead_range": [
+    1,
+    14
+  ],
+  "inventory": {
+    "total_snapshots": 112,
+    "zones_with_snapshots": 8,
+    "distinct_issue_dates": 1,
+    "first_issued_date": "2026-12-21",
+    "latest_issued_date": "2026-12-21",
+    "furthest_target_date": "2027-01-04",
+    "total_observed_rows": 280,
+    "zones_with_observed": 8,
+    "min_obs_date": "2026-11-16",
+    "max_obs_date": "2026-12-20",
+    "aemet_obs_rows": 280,
+    "aemet_obs_share_pct": 100.0,
+    "obs_rows_with_tmin": 280,
+    "by_lead": {
+      "+1d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+2d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+3d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+4d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+5d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+6d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+7d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+8d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+9d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+10d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+11d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+12d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+13d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      },
+      "+14d": {
+        "total_snapshots": 8,
+        "verified_pairs": 0,
+        "pending_pairs": 8
+      }
+    }
+  },
+  "readiness_extended_8_10d": {
+    "verified_pairs": 0,
+    "recommended_min_pairs": 120,
+    "ready_for_weight_recalibration": false,
+    "note": "Acumulando snapshots diarios: cada día de sincronización consolidará nuevos pares +1..+14 d al llegar su fecha objetivo."
+  },
+  "overall": {
+    "n_pairs": 0,
+    "aemet_obs_share_pct": 0.0,
+    "temp_2m_c": {
+      "n": 0,
+      "mae": null,
+      "rmse": null,
+      "bias": null
+    },
+    "temp_min_c": {
+      "n": 0,
+      "mae": null,
+      "rmse": null,
+      "bias": null
+    },
+    "frost_le0c": {
+      "n": 0,
+      "obs_positives": 0,
+      "pred_positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "precip_mm": {
+      "n": 0,
+      "mae": null,
+      "rmse": null,
+      "bias": null
+    },
+    "rain_ge3mm": {
+      "n": 0,
+      "obs_positives": 0,
+      "pred_positives": 0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 0,
+      "precision": null,
+      "recall": null,
+      "f1": null
+    },
+    "soil_temp_c": {
+      "n": 0,
+      "mae": null,
+      "rmse": null,
+      "bias": null
+    },
+    "soil_moisture": {
+      "n": 0,
+      "mae": null,
+      "rmse": null,
+      "bias": null
+    }
+  },
+  "by_band": {},
+  "by_lead": {},
+  "by_zone": {}
+}

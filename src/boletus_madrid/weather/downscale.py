@@ -1,6 +1,6 @@
 """Physical microclimate downscaling from coarse weather series to the 10-50m terrain grid."""
 
-from typing import Dict
+from typing import Dict, Optional, Tuple
 import numpy as np
 
 from .open_meteo import DailyWeatherSeries
@@ -12,6 +12,7 @@ def downscale_microclimate(
     solar_key: str = "solar_mid_autumn",
     lambda_decay: float = 0.030,
     interception_max: float = 1.2,
+    solar_stats: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, np.ndarray]:
     """Downscale coarse meteorological series to every terrain pixel.
 
@@ -30,8 +31,12 @@ def downscale_microclimate(
     solar = static_layers.get(solar_key, static_layers["solar_mid_autumn"]).astype(np.float64)
 
     # 1. Solar radiation anomaly (centered around mean, normalized)
-    solar_mean = float(np.mean(solar))
-    solar_std = max(float(np.std(solar)), 0.25)
+    if solar_stats is not None:
+        solar_mean = float(solar_stats[0])
+        solar_std = max(float(solar_stats[1]), 0.25)
+    else:
+        solar_mean = float(np.mean(solar))
+        solar_std = max(float(np.std(solar)), 0.25)
     solar_anom = np.clip((solar - solar_mean) / solar_std, -2.5, 2.5)
 
     # 2. Downscaled current & 5-day mean soil temperature
@@ -96,10 +101,25 @@ def downscale_microclimate(
 
     thermal_shock_score = np.clip(rain_trigger * frost_penalty * wind_penalty, 0.0, 1.0)
 
+    # 6. Nocturnal minimum air temperature & valley cold-air pooling (radiative thermal inversion)
+    ref_tmin = (
+        float(weather.temp_min_c[-1])
+        if weather.temp_min_c is not None and len(weather.temp_min_c) > 0
+        else float(weather.temp_2m_c[-1]) - 4.0
+    )
+    calm_factor = float(np.clip(1.0 - max(float(weather.wind_kmh[-1]) - 6.0, 0.0) / 14.0, 0.0, 1.0))
+    # Sheltered, convergent valley bottoms (high TWI, low wind exposure, lower canopy cover) pool cold air
+    valley_hollow = np.clip((twi - 7.4) / 3.2, 0.0, 1.0) * np.clip(1.0 - wind_exp * 1.15, 0.0, 1.0)
+    canopy_buffer = 1.0 - 0.35 * fcc
+    valley_inversion_c = -1.8 * calm_factor * valley_hollow * canopy_buffer
+    air_temp_min_c = ref_tmin + lapse_offset + valley_inversion_c
+
     return {
         "soil_temp_c": t_soil_5d.astype(np.float32),
         "soil_temp_latest_c": t_soil_latest.astype(np.float32),
         "soil_temp_min_5d_c": t_soil_min_5d.astype(np.float32),
+        "air_temp_min_c": air_temp_min_c.astype(np.float32),
+        "valley_inversion_c": valley_inversion_c.astype(np.float32),
         "api_mm": api.astype(np.float32),
         "rain_pulse_10_20d_mm": rain_pulse_window.astype(np.float32),
         "soil_moisture": soil_moisture_local.astype(np.float32),

@@ -664,9 +664,38 @@ if (initZone && CAMERA_PRESETS[initZone]) {
   if (provEl) provEl.value = initProvKey;
   filterZoneDropdownByProvince(initProvKey);
 }
+const STUDIO_HIST_YEAR_RANGES = { 2: "2024–2025", 5: "2021–2025", 10: "2016–2025" };
+let studioHistYears = 10;
+
+function syncHistYearsVisibility() {
+  const scEl = document.getElementById("scenario");
+  const grp = document.getElementById("histYearsGroup");
+  const rngEl = document.getElementById("histYearsRange");
+  const bar = document.getElementById("histYearsBar");
+  const isHist = Boolean(scEl && scEl.value === "climatology");
+  if (grp) grp.style.display = isHist ? "" : "none";
+  if (rngEl) rngEl.textContent = STUDIO_HIST_YEAR_RANGES[studioHistYears] || "2016–2025";
+  if (bar) {
+    bar.querySelectorAll("button[data-hist-years]").forEach((btn) => {
+      const yr = parseInt(btn.dataset.histYears, 10);
+      btn.classList.toggle("is-active", yr === studioHistYears);
+    });
+  }
+}
+
 if (initScenario) {
   const scEl = document.getElementById("scenario");
-  if (scEl && Array.from(scEl.options).some((opt) => opt.value === initScenario)) {
+  const normSc = String(initScenario).toLowerCase();
+  if (normSc === "climatology_2y") {
+    studioHistYears = 2;
+    if (scEl) scEl.value = "climatology";
+  } else if (normSc === "climatology_5y") {
+    studioHistYears = 5;
+    if (scEl) scEl.value = "climatology";
+  } else if (normSc === "climatology_10y" || normSc === "climatology") {
+    studioHistYears = 10;
+    if (scEl) scEl.value = "climatology";
+  } else if (scEl && Array.from(scEl.options).some((opt) => opt.value === initScenario)) {
     scEl.value = initScenario;
   }
 } else if (initLive === "1") {
@@ -674,7 +703,11 @@ if (initScenario) {
   if (scEl && Array.from(scEl.options).some((opt) => opt.value === "live")) {
     scEl.value = "live";
   }
+} else if (initLive === "0") {
+  const scEl = document.getElementById("scenario");
+  if (scEl) scEl.value = "climatology";
 }
+syncHistYearsVisibility();
 if (initSpecies && DEFAULT_SPECIES_INFO[initSpecies]) {
   const spEl = document.getElementById("species");
   if (spEl) spEl.value = initSpecies;
@@ -741,6 +774,7 @@ function enforceFreeDateScenario(chosenDate, opts = {}) {
     if (scEl.value === "live") {
       scEl.value = "climatology";
       autoSwitchedToClimatology = true;
+      syncHistYearsVisibility();
       if (opts.notify !== false) {
         showNotice("Plan Gratis: previsión en tiempo real para hoy; el resto de días se calcula con la serie histórica climatológica.", false);
       }
@@ -751,6 +785,7 @@ function enforceFreeDateScenario(chosenDate, opts = {}) {
   if (autoSwitchedToClimatology && scEl.value === "climatology") {
     scEl.value = "live";
     autoSwitchedToClimatology = false;
+    syncHistYearsVisibility();
     return true;
   }
   return false;
@@ -875,6 +910,7 @@ if (initDate && /^\d{4}-\d{2}-\d{2}$/.test(initDate)) {
   if (diffDays > 10 && scElInit && scElInit.value === "live") {
     scElInit.value = "climatology";
     autoSwitchedToClimatology = true;
+    syncHistYearsVisibility();
   }
   if ((!scElInit || scElInit.value === "live") && diffDays >= 0 && diffDays <= 10) {
     forecastBaseDate = todayIso;
@@ -891,10 +927,14 @@ if (initDate && /^\d{4}-\d{2}-\d{2}$/.test(initDate)) {
 
 function getState() {
   const scenarioVal = document.getElementById("scenario").value;
+  const effectiveScenario =
+    scenarioVal === "live"
+      ? "climatology"
+      : (scenarioVal === "climatology" ? `climatology_${studioHistYears}y` : scenarioVal);
   return {
     zone: document.getElementById("zoneSelect").value,
     species: document.getElementById("species").value,
-    scenario: scenarioVal === "live" ? "climatology" : scenarioVal,
+    scenario: effectiveScenario,
     live: scenarioVal === "live" ? "true" : "false",
     date: document.getElementById("targetDate").value || getTodayIso(),
     hour: document.getElementById("hourSolar").value,
@@ -2647,10 +2687,11 @@ function updateForecastDayUI(off) {
           : d.confidence_label
           ? ` · ${d.confidence_label}`
           : "";
+      const frostPart = d.frost_alert ? " · ❄ Helada" : "";
       if (off === 0 && isTodayAnchor) {
-        labelEl.textContent = `Hoy (+0d · ${v}%${confPart})`;
+        labelEl.textContent = `Hoy (+0d · ${v}%${confPart}${frostPart})`;
       } else {
-        labelEl.textContent = `${formatShortEsDate(d.date)} (+${off}d · ${v}%${confPart})`;
+        labelEl.textContent = `${formatShortEsDate(d.date)} (+${off}d · ${v}%${confPart}${frostPart})`;
       }
     } else if (off === 0 && isTodayAnchor) {
       labelEl.textContent = "Hoy (+0d)";
@@ -2943,7 +2984,13 @@ async function refreshForecast() {
           hasAiBand && d.confidence_label
             ? ` | confianza ${d.confidence_label}${d.uncertainty_pct > 0 ? ` (±${d.uncertainty_pct}%)` : ""}`
             : "";
-        return `<circle class="fc-dot" data-day-idx="${i}" data-base-fill="${dFill}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.1" fill="${dFill}" stroke="rgba(15,23,42,0.55)" stroke-width="0.6" style="cursor:pointer"><title>Día +${d.day_offset} (${d.date}): lugar marcado ${primaryVal(d)}% | media zona ${d.mean_suitability_pct}% | lluvia ${d.precip_mm} mm${confTip}</title></circle>`;
+        const frostTip =
+          d.frost_alert
+            ? ` | Helada nocturna (~${d.temp_min_c}°C)`
+            : d.frost_risk_level === "moderado"
+            ? ` | Posible helada débil (~${d.temp_min_c}°C)`
+            : "";
+        return `<circle class="fc-dot" data-day-idx="${i}" data-base-fill="${dFill}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.1" fill="${dFill}" stroke="rgba(15,23,42,0.55)" stroke-width="0.6" style="cursor:pointer"><title>Día +${d.day_offset} (${d.date}): lugar marcado ${primaryVal(d)}% | media zona ${d.mean_suitability_pct}% | lluvia ${d.precip_mm} mm${confTip}${frostTip}</title></circle>`;
       })
       .join("");
 
@@ -3500,9 +3547,26 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       ${privateSetalHtml}
     `;
 
+  const frostObj = d.microclimate && d.microclimate.night_frost_risk ? d.microclimate.night_frost_risk : null;
+  const frostAlertHtml =
+    frostObj && (frostObj.level === "alto" || frostObj.level === "moderado")
+      ? `
+      <div class="frost-alert-box ${frostObj.level === "alto" ? "is-high" : "is-mod"}">
+        <strong>❄ ${frostObj.label} (~${frostObj.temp_min_c} °C)</strong>
+        <span>${
+          frostObj.valley_inversion
+            ? "Fondo de vaguada abrigada: posible inversión térmica nocturna por acumulación de aire frío."
+            : frostObj.level === "alto"
+            ? "Las heladas nocturnas frenan el crecimiento de primordios y pueden dañar ejemplares emergentes."
+            : "Mínima nocturna cercana a 0 °C; conviene vigilar vaguadas y umbrías altas."
+        }</span>
+      </div>`
+      : "";
+
   body.innerHTML = `
     <div style="font-size:12px;color:#94a3b8">${d.species_name} · ${d.lat}, ${d.lon}</div>
     ${primaryBlockHtml}
+    ${frostAlertHtml}
     ${legalSectionHtml}
 
     <details class="tech-details studio-advanced-only" data-tech="terrain" ${openTechSections.has("terrain") ? "open" : ""}>
@@ -3525,8 +3589,9 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     <details class="tech-details studio-advanced-only" data-tech="microclimate" ${openTechSections.has("microclimate") ? "open" : ""}>
       <summary>Microclima local (${d.weather_source_label || d.weather_source || "Boletáculo®"})</summary>
       <div class="tech-body">
-        Temp. suelo: <strong>${d.microclimate.soil_temp_c} °C</strong> · Humedad suelo: <strong>${Number(d.microclimate.soil_moisture_m3m3).toFixed(2)} m³/m³</strong><br/>
-        Lluvia acumulada (25d): <strong>~${d.microclimate.api_mm} mm</strong> · Viento sotobosque: <strong>${d.microclimate.effective_wind_kmh} km/h</strong>
+        Temp. suelo: <strong>${d.microclimate.soil_temp_c} °C</strong> · Mín. nocturna: <strong>~${d.microclimate.air_temp_min_c ?? "--"} °C</strong><br/>
+        Humedad suelo: <strong>${Number(d.microclimate.soil_moisture_m3m3).toFixed(2)} m³/m³</strong> · Lluvia (25d): <strong>~${d.microclimate.api_mm} mm</strong><br/>
+        Viento sotobosque: <strong>${d.microclimate.effective_wind_kmh} km/h</strong>
       </div>
     </details>
 
@@ -3816,10 +3881,21 @@ if (targetDateEl) {
       if (fcDayLbl) fcDayLbl.textContent = chosenDate;
     }
 
+    syncHistYearsVisibility();
     syncForecastAndImprovingVisibility(getState());
     refreshOverlay({ fromForecastSlider: false });
   });
 }
+
+document.getElementById("histYearsBar")?.querySelectorAll("button[data-hist-years]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const yr = parseInt(btn.dataset.histYears, 10);
+    if (!yr || yr === studioHistYears) return;
+    studioHistYears = yr;
+    syncHistYearsVisibility();
+    refreshOverlay({ fromForecastSlider: false });
+  });
+});
 
 function syncSolarHourVisibility() {
   const grp = document.getElementById("hourSolarGroup");
@@ -3834,6 +3910,7 @@ function syncSolarHourVisibility() {
     el.addEventListener("change", () => {
       if (id === "scenario") {
         autoSwitchedToClimatology = false;
+        syncHistYearsVisibility();
         const stNow = getState();
         const diffNow = daysFromToday(stNow.date);
         if (isFreePlan() && el.value === "live" && diffNow !== 0) {

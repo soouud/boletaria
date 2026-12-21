@@ -8,6 +8,9 @@ data/weather_cache/
 data/weather_history.db
 data/weather_history.db-wal
 data/weather_history.db-shm
+data/weather_sync.log
+scripts/run_daily_weather_job.sh
+*.egg-info/
 data/tile_cache/
 data/findings.db
 data/auth.db

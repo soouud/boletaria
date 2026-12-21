@@ -1,0 +1,149 @@
+{
+  "seasons": "autumn_2025 + autumn_2026 (Sep 22 - Nov 30)",
+  "windows_by_season": {
+    "autumn_2025": 244,
+    "autumn_2026": 244
+  },
+  "zones": [
+    "guadarrama_lozoya",
+    "soria_urbion",
+    "segovia_montes",
+    "avila_gredos"
+  ],
+  "summary": {
+    "V1_standard_no_aemet": {
+      "n_windows": 488,
+      "window_29d_temp_mae_c": 1.147,
+      "window_29d_tmin_mae_c": 2.605,
+      "window_29d_precip_mae_mm": 2.547,
+      "mean_suit_mae_pts": 7.44,
+      "p95_mae_pts": 14.57,
+      "opt_ha_mae": 4019.4,
+      "peak_ge65_tp": 127,
+      "peak_ge65_fp": 35,
+      "peak_ge65_fn": 53,
+      "peak_ge65_precision_pct": 78.4,
+      "peak_ge65_recall_pct": 70.6,
+      "peak_ge65_f1": 0.743
+    },
+    "NWP_ifs_no_aemet": {
+      "n_windows": 488,
+      "window_29d_temp_mae_c": 1.156,
+      "window_29d_tmin_mae_c": 2.485,
+      "window_29d_precip_mae_mm": 2.546,
+      "mean_suit_mae_pts": 7.09,
+      "p95_mae_pts": 14.69,
+      "opt_ha_mae": 3633.0,
+      "peak_ge65_tp": 133,
+      "peak_ge65_fp": 37,
+      "peak_ge65_fn": 47,
+      "peak_ge65_precision_pct": 78.2,
+      "peak_ge65_recall_pct": 73.9,
+      "peak_ge65_f1": 0.76
+    },
+    "V2_motor_no_aemet": {
+      "n_windows": 488,
+      "window_29d_temp_mae_c": 1.127,
+      "window_29d_tmin_mae_c": 2.543,
+      "window_29d_precip_mae_mm": 2.448,
+      "mean_suit_mae_pts": 7.0,
+      "p95_mae_pts": 13.69,
+      "opt_ha_mae": 3750.2,
+      "peak_ge65_tp": 130,
+      "peak_ge65_fp": 37,
+      "peak_ge65_fn": 50,
+      "peak_ge65_precision_pct": 77.8,
+      "peak_ge65_recall_pct": 72.2,
+      "peak_ge65_f1": 0.749
+    },
+    "V3_motor_with_aemet": {
+      "n_windows": 488,
+      "window_29d_temp_mae_c": 0.303,
+      "window_29d_tmin_mae_c": 0.636,
+      "window_29d_precip_mae_mm": 0.847,
+      "mean_suit_mae_pts": 4.39,
+      "p95_mae_pts": 7.62,
+      "opt_ha_mae": 2487.4,
+      "peak_ge65_tp": 159,
+      "peak_ge65_fp": 32,
+      "peak_ge65_fn": 21,
+      "peak_ge65_precision_pct": 83.2,
+      "peak_ge65_recall_pct": 88.3,
+      "peak_ge65_f1": 0.857
+    }
+  },
+  "by_zone": {
+    "guadarrama_lozoya": {
+      "V1_standard_no_aemet": {
+        "p95_mae": 13.66,
+        "ha_mae": 2627.0
+      },
+      "NWP_ifs_no_aemet": {
+        "p95_mae": 11.99,
+        "ha_mae": 2092.5
+      },
+      "V2_motor_no_aemet": {
+        "p95_mae": 11.06,
+        "ha_mae": 1768.3
+      },
+      "V3_motor_with_aemet": {
+        "p95_mae": 8.78,
+        "ha_mae": 1625.9
+      }
+    },
+    "soria_urbion": {
+      "V1_standard_no_aemet": {
+        "p95_mae": 10.57,
+        "ha_mae": 3529.8
+      },
+      "NWP_ifs_no_aemet": {
+        "p95_mae": 8.68,
+        "ha_mae": 2536.5
+      },
+      "V2_motor_no_aemet": {
+        "p95_mae": 9.12,
+        "ha_mae": 3225.3
+      },
+      "V3_motor_with_aemet": {
+        "p95_mae": 5.41,
+        "ha_mae": 2926.0
+      }
+    },
+    "segovia_montes": {
+      "V1_standard_no_aemet": {
+        "p95_mae": 12.42,
+        "ha_mae": 2785.1
+      },
+      "NWP_ifs_no_aemet": {
+        "p95_mae": 14.13,
+        "ha_mae": 3186.9
+      },
+      "V2_motor_no_aemet": {
+        "p95_mae": 12.72,
+        "ha_mae": 2911.0
+      },
+      "V3_motor_with_aemet": {
+        "p95_mae": 7.11,
+        "ha_mae": 1795.1
+      }
+    },
+    "avila_gredos": {
+      "V1_standard_no_aemet": {
+        "p95_mae": 21.63,
+        "ha_mae": 7135.6
+      },
+      "NWP_ifs_no_aemet": {
+        "p95_mae": 23.98,
+        "ha_mae": 6716.2
+      },
+      "V2_motor_no_aemet": {
+        "p95_mae": 21.87,
+        "ha_mae": 7096.0
+      },
+      "V3_motor_with_aemet": {
+        "p95_mae": 9.19,
+        "ha_mae": 3602.7
+      }
+    }
+  }
+}

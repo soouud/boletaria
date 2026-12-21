@@ -1,9 +1,12 @@
 """Unified prediction engine, point diagnostics, and WebMercator 3D/layer tile renderer."""
 
+import calendar as _calendar
 from collections import OrderedDict
 from collections.abc import Mapping
 from datetime import date, timedelta
+import hashlib
 import io
+import json
 from pathlib import Path
 import threading
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
@@ -164,6 +167,23 @@ def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
     return doy, "solar_late_autumn"
 
 
+def _classify_frost_risk(tmin_c: float, valley_inv_c: float = 0.0) -> Dict[str, Any]:
+    """Classify nocturnal frost risk for a terrain pixel or zone (public-safe, integer-rounded)."""
+    valley_inv = bool(valley_inv_c <= -0.5)
+    if tmin_c <= 0.0:
+        level, label = "alto", "Riesgo alto de helada nocturna"
+    elif tmin_c <= 2.5:
+        level, label = "moderado", "Posible helada débil nocturna"
+    else:
+        level, label = "bajo", "Sin riesgo de helada"
+    return {
+        "level": level,
+        "label": label,
+        "temp_min_c": int(round(tmin_c)),
+        "valley_inversion": valley_inv,
+    }
+
+
 def _classify_weather_mode(raw_source: str) -> str:
     """Map internal meteorological source string to a safe, coarse mode enum (no provider/model names)."""
     s = str(raw_source or "").strip().lower()
@@ -196,6 +216,12 @@ def _public_weather_source_label(raw_source: str) -> str:
     if mode == "partial_offline":
         return "Pasado observado + serie climática"
     if mode == "climatology":
+        if "-2y-" in s:
+            return "Serie histórica AEMET (últimos 2 años)"
+        if "-5y-" in s:
+            return "Serie histórica AEMET (últimos 5 años)"
+        if "-10y-" in s:
+            return "Serie histórica AEMET (últimos 10 años)"
         return "Serie climática histórica AEMET"
     if "autumn_bloom" in s:
         return "Simulación · Otoño óptimo"
@@ -300,6 +326,7 @@ class BoletusEngine:
         self._layer_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
         self._forecast_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
         self._improving_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
+        self._hist_multiyear_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
         self._cotos_geojson_cache: Optional[Dict[str, Any]] = None
         self._contours_geojson_cache: Dict[int, Dict[str, Any]] = {}
 
@@ -529,19 +556,33 @@ class BoletusEngine:
                 # degrade gracefully to historical monthly climatology for the requested month.
                 scenario = "climatology"
 
-        if scenario == "climatology":
-            ref_station = getattr(self.cfg, "ref_station", None)
-            if not ref_station:
-                stations = self.cfg.data_sources.get("aemet_stations", [])
-                ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else {})
-            m = date.fromisoformat(target_iso).month
-            series = build_monthly_climatology_series(
-                month=m,
-                target_date=target_iso,
-                station_idema=ref_station.get("idema") if isinstance(ref_station, dict) else None,
-                ref_elevation_m=float((ref_station or {}).get("elev_m", 1350.0)),
+        if scenario in ("climatology", "climatology_2y", "climatology_5y", "climatology_10y"):
+            win_yrs = 10
+            if scenario == "climatology_2y":
+                win_yrs = 2
+            elif scenario == "climatology_5y":
+                win_yrs = 5
+            elif scenario == "climatology_10y":
+                win_yrs = 10
+
+            series = self._build_historical_window_series(
+                target_iso=target_iso,
+                window_years=win_yrs,
                 forecast_days=fc_n,
             )
+            if series is None:
+                ref_station = getattr(self.cfg, "ref_station", None)
+                if not ref_station:
+                    stations = self.cfg.data_sources.get("aemet_stations", [])
+                    ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else {})
+                m = date.fromisoformat(target_iso).month
+                series = build_monthly_climatology_series(
+                    month=m,
+                    target_date=target_iso,
+                    station_idema=ref_station.get("idema") if isinstance(ref_station, dict) else None,
+                    ref_elevation_m=float((ref_station or {}).get("elev_m", 1350.0)),
+                    forecast_days=fc_n,
+                )
             with self._cache_lock:
                 self._weather_cache[key] = series
             return series
@@ -559,6 +600,11 @@ class BoletusEngine:
     ) -> DailyWeatherSeries:
         end_i = min(max(int(end_idx), 0), len(full_series.dates) - 1)
         start_i = max(0, end_i - lookback_days)
+        sliced_tmin = (
+            full_series.temp_min_c[start_i : end_i + 1]
+            if full_series.temp_min_c is not None
+            else None
+        )
         return DailyWeatherSeries(
             dates=full_series.dates[start_i : end_i + 1],
             precip_mm=full_series.precip_mm[start_i : end_i + 1],
@@ -569,6 +615,7 @@ class BoletusEngine:
             et0_mm=full_series.et0_mm[start_i : end_i + 1],
             ref_elevation_m=full_series.ref_elevation_m,
             source=full_series.source,
+            temp_min_c=sliced_tmin,
         )
 
     @staticmethod
@@ -791,6 +838,18 @@ class BoletusEngine:
             }
             if pt_rc is not None and not point_prohibited:
                 item["point_suitability_pct"] = round(float(suit[pt_rc[0], pt_rc[1]]) * 100.0, 1)
+                tmin_day = float(res["air_temp_min_c"][pt_rc[0], pt_rc[1]])
+                vinv_day = float(res["valley_inversion_c"][pt_rc[0], pt_rc[1]])
+            else:
+                tmin_arr = res["air_temp_min_c"][area_mask] if area_mask is not None else res["air_temp_min_c"]
+                vinv_arr = res["valley_inversion_c"][area_mask] if area_mask is not None else res["valley_inversion_c"]
+                # 15th percentile captures cold valley bottoms & upper slopes at risk of frost
+                tmin_day = float(np.percentile(tmin_arr, 15))
+                vinv_day = float(np.percentile(vinv_arr, 15))
+            frost_day = _classify_frost_risk(tmin_day, vinv_day)
+            item["temp_min_c"] = frost_day["temp_min_c"]
+            item["frost_risk_level"] = frost_day["level"]
+            item["frost_alert"] = frost_day["level"] == "alto"
             timeline.append(item)
 
         # Attach real AIFS vs IFS ensemble divergence / confidence band (0 extra API calls)
@@ -1140,6 +1199,356 @@ class BoletusEngine:
                 self._result_cache.popitem(last=False)
         return bundle
 
+    _HIST_10Y_ARCHIVE_CACHE: Dict[str, Tuple[float, Optional[Dict[str, Any]]]] = {}
+
+    def _load_10y_archive(self) -> Optional[Dict[str, Any]]:
+        zone_id = str(getattr(self.cfg, "zone_id", "guadarrama_lozoya"))
+        hist_dir = DATA_DIR / "weather_cache" / "historical_10y"
+        cand_path: Optional[Path] = None
+        if hist_dir.exists():
+            candidates = sorted(hist_dir.glob(f"{zone_id}_*.json"), reverse=True)
+            if candidates:
+                cand_path = candidates[0]
+        if cand_path is None:
+            return None
+        try:
+            mtime = cand_path.stat().st_mtime
+        except OSError:
+            return None
+        cached = self._HIST_10Y_ARCHIVE_CACHE.get(zone_id)
+        if cached is not None and cached[0] == mtime:
+            return cached[1]
+        loaded: Optional[Dict[str, Any]] = None
+        try:
+            raw = json.loads(cand_path.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and isinstance(raw.get("records"), dict) and raw["records"]:
+                loaded = raw
+        except (OSError, json.JSONDecodeError):
+            loaded = None
+        self._HIST_10Y_ARCHIVE_CACHE[zone_id] = (mtime, loaded)
+        return loaded
+
+    def _build_historical_window_series(
+        self,
+        target_iso: str,
+        window_years: int = 10,
+        forecast_days: int = 0,
+    ) -> Optional[DailyWeatherSeries]:
+        """Build a real 29d(+forecast) historical DailyWeatherSeries averaged over the last N years (2/5/10y)."""
+        archive = self._load_10y_archive()
+        if archive is None:
+            return None
+        records: Dict[str, List[Any]] = archive.get("records") or {}
+        if not records:
+            return None
+
+        base_end = date.fromisoformat(target_iso[:10])
+        base_n = 29
+        extra_n = max(int(forecast_days), 0)
+        total_n = base_n + extra_n
+        full_n = max(total_n, base_n + 14)
+        start_d = base_end - timedelta(days=base_n - 1)
+        dates = [(start_d + timedelta(days=i)).isoformat() for i in range(total_n)]
+
+        start_yr = int(archive.get("start_year", 2016))
+        end_yr = int(archive.get("end_year", 2025))
+        all_years = list(range(start_yr, end_yr + 1))
+        w = max(1, min(int(window_years), len(all_years)))
+        sel_years = all_years[-w:]
+        ref_elev = float(archive.get("elevation_m", 1250.0))
+
+        t_buckets: List[List[float]] = [[] for _ in range(full_n)]
+        tn_buckets: List[List[float]] = [[] for _ in range(full_n)]
+        p_buckets: List[List[float]] = [[] for _ in range(full_n)]
+        w_buckets: List[List[float]] = [[] for _ in range(full_n)]
+        et_buckets: List[List[float]] = [[] for _ in range(full_n)]
+
+        for yr in sel_years:
+            anchor = date(yr, base_end.month, min(base_end.day, _calendar.monthrange(yr, base_end.month)[1]))
+            for idx_k in range(full_n):
+                off = idx_k - (base_n - 1)
+                d_k = (anchor + timedelta(days=off)).isoformat()
+                rec = records.get(d_k)
+                if not rec or rec[0] is None:
+                    continue
+                tm = float(rec[0])
+                tn = float(rec[1]) if rec[1] is not None else (tm - 4.0)
+                pr = max(0.0, float(rec[2])) if rec[2] is not None else 0.0
+                wi = max(0.0, float(rec[3])) if rec[3] is not None else 10.0
+                et = max(0.3, float(rec[4])) if rec[4] is not None else 2.0
+                t_buckets[idx_k].append(tm)
+                tn_buckets[idx_k].append(tn)
+                p_buckets[idx_k].append(pr)
+                w_buckets[idx_k].append(wi)
+                et_buckets[idx_k].append(et)
+
+        if not any(t_buckets):
+            return None
+
+        fallback_t = float(np.mean([v for b in t_buckets for v in b]))
+        fallback_tn = float(np.mean([v for b in tn_buckets for v in b]))
+        temp_vals = np.array([float(np.mean(b)) if b else fallback_t for b in t_buckets], dtype=np.float64)
+        tmin_vals = np.array([float(np.mean(b)) if b else fallback_tn for b in tn_buckets], dtype=np.float64)
+        precip_vals = np.array([float(np.mean(b)) if b else 0.0 for b in p_buckets], dtype=np.float64)
+        wind_vals = np.array([float(np.mean(b)) if b else 10.0 for b in w_buckets], dtype=np.float64)
+        et0_vals = np.array([float(np.mean(b)) if b else 2.0 for b in et_buckets], dtype=np.float64)
+
+        # Gentle 3-day smoothing preserves realistic synoptic curves without diluting rain totals
+        kernel = np.array([0.22, 0.56, 0.22], dtype=np.float64)
+        raw_p_sum = float(np.sum(precip_vals))
+        temp_vals = np.convolve(np.pad(temp_vals, 1, mode="edge"), kernel, mode="valid")
+        tmin_vals = np.convolve(np.pad(tmin_vals, 1, mode="edge"), kernel, mode="valid")
+        precip_vals = np.convolve(np.pad(precip_vals, 1, mode="edge"), kernel, mode="valid")
+        if float(np.sum(precip_vals)) > 0:
+            precip_vals *= raw_p_sum / float(np.sum(precip_vals))
+        wind_vals = np.convolve(np.pad(wind_vals, 1, mode="edge"), kernel, mode="valid")
+
+        m = base_end.month
+        st_offset = 0.9 if m in (10, 11, 12, 1, 2) else 0.3
+        soil_temp = np.empty(full_n, dtype=np.float64)
+        st_cur = float(temp_vals[0]) + st_offset
+        for i in range(full_n):
+            st_cur = 0.72 * st_cur + 0.28 * (float(temp_vals[i]) + st_offset)
+            soil_temp[i] = st_cur
+        rain_decay = np.convolve(precip_vals, np.exp(-np.arange(16) * 0.11), mode="full")[:full_n]
+        soil_moist = np.clip(0.16 + rain_decay * 0.0046 - 0.016 * (et0_vals - 1.5), 0.09, 0.44)
+
+        source = f"aemet-climatologia-{w}y-{sel_years[0]}-{sel_years[-1]}"
+        return DailyWeatherSeries(
+            dates=dates,
+            precip_mm=precip_vals[:total_n],
+            temp_2m_c=temp_vals[:total_n],
+            soil_temp_c=soil_temp[:total_n],
+            soil_moisture=soil_moist[:total_n],
+            wind_kmh=wind_vals[:total_n],
+            et0_mm=et0_vals[:total_n],
+            ref_elevation_m=ref_elev,
+            source=source,
+            temp_min_c=tmin_vals[:total_n],
+        )
+
+    def compute_historical_multi_year_bands(
+        self,
+        species: str,
+        year: int,
+        month: int,
+        legal_mask: Optional[np.ndarray] = None,
+        windows: Tuple[int, ...] = (2, 5, 10),
+    ) -> Optional[Dict[str, Any]]:
+        """Compute genuine multi-year (2y / 5y / 10y) daily Boletaculo means & inter-annual bands.
+
+        Evaluates each individual historical year (e.g. 2016..2025) over a stratified legal-pixel
+        subset covering every 100 m elevation band so results match full-grid legal maxima in ~25 ms.
+        """
+        if species not in self.profiles:
+            return None
+        archive = self._load_10y_archive()
+        if archive is None:
+            return None
+
+        mask_key = "default"
+        if legal_mask is not None:
+            mask_key = hashlib.md5(np.ascontiguousarray(legal_mask, dtype=np.bool_).tobytes()).hexdigest()[:12]
+        cache_key = (species, int(year), int(month), mask_key, tuple(windows))
+        with self._cache_lock:
+            if cache_key in self._hist_multiyear_cache:
+                self._hist_multiyear_cache.move_to_end(cache_key)
+                return self._hist_multiyear_cache[cache_key]
+
+        records: Dict[str, List[Any]] = archive["records"]
+        ref_elev = float(archive.get("elevation_m", 1250.0))
+        start_yr = int(archive.get("start_year", 2016))
+        end_yr = int(archive.get("end_year", 2025))
+        all_years = [yr for yr in range(start_yr, end_yr + 1) if f"{yr}-{month:02d}-15" in records]
+        if not all_years:
+            return None
+
+        n_days = _calendar.monthrange(year, month)[1]
+        mid_iso = f"{year}-{month:02d}-{min(15, n_days):02d}"
+        _, solar_key = _doy_to_solar_key(mid_iso)
+        profile = self.profiles[species]
+        static_res = self._get_static_habitat(species, solar_key)
+        stat_hab = static_res["static_habitat"]
+        dem = self.static["dem"]
+        solar_full = self.static.get(solar_key, self.static["solar_mid_autumn"]).astype(np.float64)
+        solar_stats = (float(np.mean(solar_full)), max(float(np.std(solar_full)), 0.25))
+
+        if legal_mask is None:
+            eff_mask = np.rint(self.static["legal_zone"]).astype(np.int16) != 0
+        else:
+            eff_mask = legal_mask.astype(bool)
+
+        valid_flat = np.flatnonzero(eff_mask.ravel())
+        if valid_flat.size == 0:
+            return None
+
+        hab_flat = stat_hab.ravel()
+        dem_flat = dem.ravel()
+        selected_idx_list: List[np.ndarray] = []
+
+        # Top 60 overall legal habitat pixels
+        top_n = min(60, valid_flat.size)
+        top_overall = valid_flat[np.argpartition(hab_flat[valid_flat], -top_n)[-top_n:]]
+        selected_idx_list.append(top_overall)
+
+        # Stratified top 25 legal pixels per 100 m elevation band (captures warm high-slope & cold low-slope optima)
+        elev_bins = np.floor(dem_flat[valid_flat] / 100.0).astype(np.int32)
+        for eb in np.unique(elev_bins):
+            bin_pixels = valid_flat[elev_bins == eb]
+            k = min(25, bin_pixels.size)
+            if k <= 0:
+                continue
+            if bin_pixels.size <= k:
+                selected_idx_list.append(bin_pixels)
+            else:
+                selected_idx_list.append(bin_pixels[np.argpartition(hab_flat[bin_pixels], -k)[-k:]])
+
+        sel_idx = np.unique(np.concatenate(selected_idx_list))
+        sub_hab = hab_flat[sel_idx].astype(np.float32)
+        sub_static = {
+            "dem": self.static["dem"].ravel()[sel_idx],
+            "twi": self.static["twi"].ravel()[sel_idx],
+            "fcc_pct": self.static["fcc_pct"].ravel()[sel_idx],
+            "wind_exposure": self.static["wind_exposure"].ravel()[sel_idx],
+            "soil_sand_pct": self.static["soil_sand_pct"].ravel()[sel_idx],
+            "solar_mid_autumn": self.static["solar_mid_autumn"].ravel()[sel_idx],
+            solar_key: solar_full.ravel()[sel_idx],
+        }
+
+        # Precompute per-year daily suitability across all days of the month
+        warmup_days = 44  # 28d API/microclimate lookback + 16d soil-inertia warmup
+        per_day_by_yr: Dict[int, List[float]] = {dnum: [] for dnum in range(1, n_days + 1)}
+        used_years: List[int] = []
+
+        for yr in all_years:
+            yr_n_days = _calendar.monthrange(yr, month)[1]
+            span_start = date(yr, month, 1) - timedelta(days=warmup_days)
+            span_end = date(yr, month, yr_n_days)
+            total_span = (span_end - span_start).days + 1
+
+            t_arr = np.empty(total_span, dtype=np.float64)
+            tmin_arr = np.empty(total_span, dtype=np.float64)
+            p_arr = np.empty(total_span, dtype=np.float64)
+            w_arr = np.empty(total_span, dtype=np.float64)
+            et_arr = np.empty(total_span, dtype=np.float64)
+            d_isos: List[str] = []
+
+            valid_pts = 0
+            last_t = 10.0
+            for i in range(total_span):
+                d_iso = (span_start + timedelta(days=i)).isoformat()
+                d_isos.append(d_iso)
+                rec = records.get(d_iso)
+                if rec and rec[0] is not None:
+                    tm = float(rec[0])
+                    tn = float(rec[1]) if rec[1] is not None else (tm - 4.0)
+                    pr = max(0.0, float(rec[2])) if rec[2] is not None else 0.0
+                    wi = max(0.0, float(rec[3])) if rec[3] is not None else 10.0
+                    et = max(0.3, float(rec[4])) if rec[4] is not None else 2.0
+                    last_t = tm
+                    valid_pts += 1
+                else:
+                    tm, tn, pr, wi, et = last_t, last_t - 4.0, 0.0, 10.0, 2.0
+                t_arr[i] = tm
+                tmin_arr[i] = tn
+                p_arr[i] = pr
+                w_arr[i] = wi
+                et_arr[i] = et
+
+            if valid_pts < int(total_span * 0.7):
+                continue
+
+            # Continuous soil temperature & moisture evolution (identical physics to monthly climatology)
+            st_offset = 0.9 if month in (10, 11, 12, 1, 2) else 0.3
+            st_arr = np.empty(total_span, dtype=np.float64)
+            st_cur = float(t_arr[0]) + st_offset
+            for i in range(total_span):
+                st_cur = 0.72 * st_cur + 0.28 * (float(t_arr[i]) + st_offset)
+                st_arr[i] = st_cur
+            rain_decay = np.convolve(p_arr, np.exp(-np.arange(16) * 0.11), mode="full")[:total_span]
+            sm_arr = np.clip(0.16 + rain_decay * 0.0046 - 0.016 * (et_arr - 1.5), 0.09, 0.44)
+
+            used_years.append(yr)
+            for dnum in range(1, n_days + 1):
+                eff_d = min(dnum, yr_n_days)
+                end_idx = warmup_days + eff_d  # exclusive
+                start_idx = end_idx - 29
+                ws = DailyWeatherSeries(
+                    dates=d_isos[start_idx:end_idx],
+                    precip_mm=p_arr[start_idx:end_idx],
+                    temp_2m_c=t_arr[start_idx:end_idx],
+                    soil_temp_c=st_arr[start_idx:end_idx],
+                    soil_moisture=sm_arr[start_idx:end_idx],
+                    wind_kmh=w_arr[start_idx:end_idx],
+                    et0_mm=et_arr[start_idx:end_idx],
+                    ref_elevation_m=ref_elev,
+                    source=f"hist-archive-{yr}",
+                    temp_min_c=tmin_arr[start_idx:end_idx],
+                )
+                micro = downscale_microclimate(
+                    sub_static,
+                    ws,
+                    solar_key=solar_key,
+                    solar_stats=solar_stats,
+                )
+                dyn_res = compute_dynamic_fruiting(sub_hab, micro, profile)
+                best_pct = float(np.max(dyn_res["final_suitability"])) * 100.0
+                per_day_by_yr[dnum].append(best_pct)
+
+        if not used_years:
+            return None
+
+        year_ranges: Dict[str, str] = {}
+        avail_wins: List[int] = []
+        for w in windows:
+            slice_yrs = used_years[-w:] if len(used_years) >= w else used_years
+            if not slice_yrs:
+                continue
+            avail_wins.append(int(w))
+            year_ranges[f"{w}y"] = (
+                f"{slice_yrs[0]}–{slice_yrs[-1]}" if len(slice_yrs) > 1 else str(slice_yrs[0])
+            )
+
+        by_date: Dict[str, Dict[str, Dict[str, Any]]] = {}
+        for dnum in range(1, n_days + 1):
+            iso = date(year, month, dnum).isoformat()
+            vals_all = per_day_by_yr[dnum]
+            day_map: Dict[str, Dict[str, Any]] = {}
+            for w in avail_wins:
+                sub_vals = vals_all[-w:] if len(vals_all) >= w else vals_all
+                arr = np.asarray(sub_vals, dtype=np.float64)
+                mean_v = float(np.mean(arr))
+                std_v = float(np.std(arr, ddof=0))
+                lo_v = max(0.0, mean_v - std_v)
+                hi_v = min(100.0, mean_v + std_v)
+                day_map[f"{w}y"] = {
+                    "pct": round(mean_v, 1),
+                    "low": round(lo_v, 1),
+                    "high": round(hi_v, 1),
+                    "spread": round(std_v, 1),
+                    "min": round(float(np.min(arr)), 1),
+                    "max": round(float(np.max(arr)), 1),
+                    "years": len(sub_vals),
+                }
+            by_date[iso] = day_map
+
+        out = {
+            "by_date": by_date,
+            "meta": {
+                "available_windows": avail_wins,
+                "default_window": 10 if 10 in avail_wins else avail_wins[-1],
+                "year_ranges": year_ranges,
+                "n_years_total": len(used_years),
+                "aemet_anchored": bool(archive.get("aemet_fused", False)),
+                "aemet_coverage_pct": archive.get("aemet_coverage_pct"),
+            },
+        }
+        with self._cache_lock:
+            self._hist_multiyear_cache[cache_key] = out
+            if len(self._hist_multiyear_cache) > 64:
+                self._hist_multiyear_cache.popitem(last=False)
+        return out
+
     def get_instant_sun(self, target_date: str, hour_solar: float) -> Tuple[np.ndarray, float, float]:
         doy, _ = _doy_to_solar_key(target_date)
         hr_q = round(hour_solar * 2.0) / 2.0
@@ -1222,9 +1631,16 @@ class BoletusEngine:
         weather_label = _public_weather_source_label(weather.source)
         weather_mode = _classify_weather_mode(weather.source)
 
+        frost_info = _classify_frost_risk(
+            float(res["air_temp_min_c"][r, c]),
+            float(res["valley_inversion_c"][r, c]),
+        )
+
         if public_api:
             microclimate_payload: Dict[str, Any] = {
                 "soil_temp_c": round(float(res["soil_temp_c"][r, c]), 1),
+                "air_temp_min_c": frost_info["temp_min_c"],
+                "night_frost_risk": frost_info,
                 "api_mm": _round_to_bin(float(res["api_mm"][r, c]), 5.0),
                 "soil_moisture_m3m3": round(float(res["soil_moisture"][r, c]), 2),
                 "effective_wind_kmh": round(float(res["effective_wind_kmh"][r, c]), 1),

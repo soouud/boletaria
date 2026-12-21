@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import time
 from typing import Any, Dict, List, Optional
 import numpy as np
 import requests
@@ -112,17 +113,29 @@ class AEMETClient:
         return not exp_info.get("is_expired", False)
 
     def _http_get_bytes(self, url: str, headers: Optional[Dict[str, str]] = None) -> bytes:
-        try:
-            resp = requests.get(url, headers=headers or {}, timeout=self.timeout)
-            resp.raise_for_status()
-            return resp.content
-        except requests.exceptions.SSLError:
-            cmd = ["/usr/bin/curl", "-fsSL", "--max-time", str(int(max(self.timeout, 15)))]
-            for k, v in (headers or {}).items():
-                cmd.extend(["-H", f"{k}: {v}"])
-            cmd.append(url)
-            res = subprocess.run(cmd, check=True, stdout=subprocess.PIPE)
-            return res.stdout
+        last_exc: Optional[Exception] = None
+        for attempt in range(3):
+            try:
+                resp = requests.get(url, headers=headers or {}, timeout=self.timeout)
+                if resp.status_code == 429 and attempt < 2:
+                    time.sleep(2.5 * (attempt + 1))
+                    continue
+                resp.raise_for_status()
+                return resp.content
+            except requests.exceptions.SSLError:
+                cmd = ["/usr/bin/curl", "-fsSL", "--max-time", str(int(max(self.timeout, 15)))]
+                for k, v in (headers or {}).items():
+                    cmd.extend(["-H", f"{k}: {v}"])
+                cmd.append(url)
+                res = subprocess.run(cmd, check=True, stdout=subprocess.PIPE)
+                return res.stdout
+            except requests.exceptions.RequestException as exc:
+                last_exc = exc
+                if attempt < 2:
+                    time.sleep(1.5 * (attempt + 1))
+                    continue
+                raise
+        raise last_exc or RuntimeError(f"Failed to fetch AEMET URL: {url}")
 
     def _get_json(self, path: str) -> Any:
         if not self.is_configured:
@@ -179,6 +192,19 @@ def fetch_aemet_daily_summary(
             except OSError:
                 pass
 
+    # Reuse any wider same-target AEMET cache file (e.g. 35d daily sync covering a 28d request)
+    for cand in sorted(cdir.glob(f"aemet_{idema}_*_{target}.json")):
+        try:
+            parts = cand.stem.split("_")
+            cand_start = parts[-2]
+            if cand_start <= start.isoformat():
+                with open(cand, "r", encoding="utf-8") as f:
+                    data = json.load(f)
+                if isinstance(data, dict) and data:
+                    return {k: v for k, v in data.items() if k >= start.isoformat()}
+        except (OSError, json.JSONDecodeError, ValueError, IndexError):
+            continue
+
     records_by_date: Dict[str, Dict[str, float]] = {}
 
     # 1. Validated daily climatology (typically has ~4-day publication lag)
@@ -190,12 +216,15 @@ def fetch_aemet_daily_summary(
                 continue
             prec = parse_aemet_float(rec.get("prec"))
             tmed = parse_aemet_float(rec.get("tmed"))
+            tmin = parse_aemet_float(rec.get("tmin"))
             vel_ms = parse_aemet_float(rec.get("velmedia"))
             entry: Dict[str, float] = {}
             if prec is not None:
                 entry["precip_mm"] = prec
             if tmed is not None:
                 entry["temp_2m_c"] = tmed
+            if tmin is not None:
+                entry["temp_min_c"] = tmin
             if vel_ms is not None:
                 entry["wind_kmh"] = vel_ms * 3.6
             if entry:
@@ -215,12 +244,21 @@ def fetch_aemet_daily_summary(
             for d_str, rows in grouped.items():
                 precs = [parse_aemet_float(r.get("prec"), 0.0) for r in rows]
                 tas = [parse_aemet_float(r.get("ta")) for r in rows if parse_aemet_float(r.get("ta")) is not None]
+                tmins = [
+                    parse_aemet_float(r.get("tamin"))
+                    if parse_aemet_float(r.get("tamin")) is not None
+                    else parse_aemet_float(r.get("ta"))
+                    for r in rows
+                ]
+                tmins_clean = [t for t in tmins if t is not None]
                 vvs = [parse_aemet_float(r.get("vv")) for r in rows if parse_aemet_float(r.get("vv")) is not None]
                 entry = {}
                 if precs:
                     entry["precip_mm"] = float(sum(p for p in precs if p is not None))
                 if tas:
                     entry["temp_2m_c"] = float(np.mean(tas))
+                if tmins_clean:
+                    entry["temp_min_c"] = float(min(tmins_clean))
                 if vvs:
                     entry["wind_kmh"] = float(np.mean(vvs)) * 3.6
                 if entry:
@@ -275,6 +313,8 @@ def fetch_aemet_forecast_7d(
             tmin = parse_aemet_float(temp.get("minima"))
             if tmax is not None and tmin is not None:
                 entry["temp_2m_c"] = 0.5 * (tmax + tmin)
+            if tmin is not None:
+                entry["temp_min_c"] = tmin
             # Extract max wind speed across day periods
             winds = [parse_aemet_float(v.get("velocidad")) for v in d.get("viento", []) if isinstance(v, dict)]
             winds_clean = [w for w in winds if w is not None]
@@ -309,6 +349,11 @@ def fuse_aemet_with_open_meteo(
 
     precip = base_series.precip_mm.copy()
     temp_2m = base_series.temp_2m_c.copy()
+    temp_min = (
+        base_series.temp_min_c.copy()
+        if base_series.temp_min_c is not None
+        else (base_series.temp_2m_c - 4.0).copy()
+    )
     soil_temp = base_series.soil_temp_c.copy()
     wind = base_series.wind_kmh.copy()
 
@@ -319,6 +364,7 @@ def fuse_aemet_with_open_meteo(
         if not rec:
             # Keep unmatched dates referenced consistently to station_elev_m
             temp_2m[idx] = temp_2m[idx] + lapse_shift
+            temp_min[idx] = temp_min[idx] + lapse_shift
             soil_temp[idx] = soil_temp[idx] + lapse_shift
             continue
         matched += 1
@@ -333,6 +379,10 @@ def fuse_aemet_with_open_meteo(
         else:
             temp_2m[idx] = temp_2m[idx] + lapse_shift
             soil_temp[idx] = soil_temp[idx] + lapse_shift
+        if "temp_min_c" in rec:
+            temp_min[idx] = rec["temp_min_c"]
+        else:
+            temp_min[idx] = temp_min[idx] + lapse_shift
         if "wind_kmh" in rec:
             wind[idx] = rec["wind_kmh"]
 
@@ -349,4 +399,5 @@ def fuse_aemet_with_open_meteo(
         et0_mm=base_series.et0_mm.copy(),
         ref_elevation_m=station_elev_m,
         source=f"aemet+{base_series.source}",
+        temp_min_c=temp_min,
     )

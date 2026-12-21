@@ -1471,6 +1471,26 @@ def create_app(
                 if f_date:
                     pos_findings_by_date.setdefault(f_date, []).append(f_item)
 
+        # Compute genuine multi-year historical baselines & inter-annual confidence bands (2y / 5y / 10y)
+        hist_multi = zone_eng.compute_historical_multi_year_bands(
+            species=species,
+            year=year,
+            month=month,
+            legal_mask=legal_mask,
+            windows=(2, 5, 10),
+        )
+        hist_by_date = hist_multi["by_date"] if hist_multi else {}
+        historical_windows_meta = (
+            hist_multi["meta"]
+            if hist_multi
+            else {
+                "available_windows": [2, 5, 10],
+                "default_window": 10,
+                "year_ranges": {"2y": "2 años", "5y": "5 años", "10y": "10 años"},
+                "n_years_total": 0,
+            }
+        )
+
         days: List[Dict[str, Any]] = []
         total_month_kg = 0.0
         for dnum in range(1, n_days + 1):
@@ -1479,6 +1499,49 @@ def create_app(
             is_today_flag = d == today
             fcd = None if is_free_plan else fc_days.get(iso)
 
+            # Evaluate historical climatology reference for every day (fast, cached) so the chart
+            # can contrast Serie histórica vs. Motor Boletaria cleanly on both Free and Pro plans.
+            ev_hist = zone_eng.evaluate(
+                species=species,
+                target_date=iso,
+                scenario="climatology",
+                use_live_weather=False,
+            )
+            hist_pct, h_lon, h_lat, h_elev = _best_legal_spot(ev_hist)
+            hist_windows_day = hist_by_date.get(iso)
+            if hist_windows_day and "10y" in hist_windows_day:
+                hist_pct = float(hist_windows_day["10y"]["pct"])
+            elif not hist_windows_day:
+                # Graceful fallback if 10y archive is unavailable offline
+                fallback_sp = round(max(4.0, min(14.0, hist_pct * 0.25 + 3.0)), 1)
+                hist_windows_day = {
+                    f"{w}y": {
+                        "pct": hist_pct,
+                        "low": round(max(0.0, hist_pct - fallback_sp), 1),
+                        "high": round(min(100.0, hist_pct + fallback_sp), 1),
+                        "spread": fallback_sp,
+                        "years": w,
+                    }
+                    for w in (2, 5, 10)
+                }
+
+            # Determine whether real observed weather is available for recent past days (d < today)
+            # directly from WeatherHistoryStore (0 extra network calls):
+            # - Free plan: up to 3 previous days (-3d..-1d) + Today (+0d) so the chart contrasts
+            #   Motor Boletaria vs. historical climatology right up to today without leaking future days.
+            # - Pro/Pro+/Guía: all past days in the month covered by SQLite + full +0..+10d forecast.
+            past_days_ago = (today - d).days
+            can_use_past_motor = False
+            if live and past_days_ago >= 1:
+                if (not is_free_plan) or (past_days_ago <= 3):
+                    win_start_iso = (d - timedelta(days=28)).isoformat()
+                    try:
+                        if zone_eng._weather_store.load_series(zone, win_start_iso, iso) is not None:
+                            can_use_past_motor = True
+                    except Exception:
+                        can_use_past_motor = False
+
+            motor_pct: Optional[float] = None
             if is_free_plan and is_today_flag and live:
                 ev = zone_eng.evaluate(
                     species=species,
@@ -1498,6 +1561,8 @@ def create_app(
                 is_fc = False
                 is_hist = False
                 day_offset: Optional[int] = 0
+                pct, t_lon, t_lat, t_elev = _best_legal_spot(ev)
+                motor_pct = pct
             elif fcd is not None:
                 ev = zone_eng.evaluate(
                     species=species,
@@ -1511,13 +1576,34 @@ def create_app(
                 is_fc = True
                 is_hist = False
                 day_offset = (d - today).days
-            else:
+                pct, t_lon, t_lat, t_elev = _best_legal_spot(ev)
+                motor_pct = pct if live else None
+            elif can_use_past_motor:
                 ev = zone_eng.evaluate(
                     species=species,
                     target_date=iso,
-                    scenario="climatology",
-                    use_live_weather=False,
+                    scenario="autumn_bloom",
+                    use_live_weather=True,
                 )
+                w_day = zone_eng._get_weather_for_date(
+                    iso,
+                    scenario="autumn_bloom",
+                    use_live_weather=True,
+                )
+                day_scenario = "live"
+                precip = float(w_day.precip_mm[-1])
+                is_fc = False
+                is_hist = False
+                day_offset = -past_days_ago
+                pct, t_lon, t_lat, t_elev = _best_legal_spot(ev)
+                motor_pct = pct
+                # Keep Free plan calendar cells gated to climatology for non-today dates while
+                # exposing motor_pct strictly for the 3-day past comparison in the chart.
+                if is_free_plan:
+                    day_scenario = "climatology"
+                    is_hist = True
+                    pct, t_lon, t_lat, t_elev = hist_pct, h_lon, h_lat, h_elev
+            else:
                 w_day = zone_eng._get_weather_for_date(
                     iso,
                     scenario="climatology",
@@ -1528,8 +1614,7 @@ def create_app(
                 is_fc = False
                 is_hist = True if (is_free_plan and not is_today_flag) else bool(d > fc_end)
                 day_offset = 0 if is_today_flag else None
-
-            pct, t_lon, t_lat, t_elev = _best_legal_spot(ev)
+                pct, t_lon, t_lat, t_elev = hist_pct, h_lon, h_lat, h_elev
 
             conf_level: Optional[str] = None
             conf_label: Optional[str] = None
@@ -1574,6 +1659,9 @@ def create_app(
                 "weekday": WEEKDAYS_ES[d.weekday()],
                 "day_offset": day_offset,
                 "suitability_pct": pct,
+                "historical_pct": hist_pct,
+                "historical_by_window": hist_windows_day,
+                "motor_pct": motor_pct,
                 "rating": _calendar_rating(pct),
                 "precip_mm": round(precip, 1),
                 "scenario": day_scenario,
@@ -1810,6 +1898,7 @@ def create_app(
             "recommendation": recommendation,
             "forecast_confidence_summary": forecast_confidence_summary,
             "forecast_drift": forecast_drift,
+            "historical_windows_meta": historical_windows_meta,
         })
 
     @app.route("/api/account/logout", methods=["POST"])

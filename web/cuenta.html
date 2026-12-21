@@ -1279,6 +1279,29 @@
       border-top: 2.5px dashed #2F5D46;
       flex-shrink: 0;
     }
+    .drift-line-hist {
+      display: inline-block;
+      width: 18px;
+      height: 0;
+      border-top: 2px dotted #7D8580;
+      flex-shrink: 0;
+    }
+    .cal-drift-free-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(201, 100, 66, 0.34);
+      background: linear-gradient(135deg, rgba(201, 100, 66, 0.07) 0%, rgba(47, 93, 70, 0.05) 100%);
+      font-size: 12.5px;
+      color: var(--text-soft);
+    }
+    .cal-drift-free-banner strong { color: var(--text); }
+    .cal-drift-free-banner[hidden] { display: none; }
     .drift-swatch {
       width: 9px;
       height: 9px;
@@ -1347,6 +1370,84 @@
       font-size: 11px;
       color: var(--text);
       white-space: nowrap;
+    }
+    .cal-drift-opts {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: #FAF8F2;
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+    .cal-drift-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+      font-weight: 500;
+      color: var(--text);
+    }
+    .cal-drift-check input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: #2F5D46;
+      cursor: pointer;
+    }
+    .cal-drift-check.is-disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .cal-drift-seg {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      overflow: hidden;
+      background: #F4F0E6;
+    }
+    .cal-drift-seg.is-disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+    .cal-drift-seg button {
+      border: 0;
+      border-right: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 9px;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .cal-drift-seg button:last-child { border-right: 0; }
+    .cal-drift-seg button:hover { background: rgba(47, 93, 70, 0.08); color: var(--text); }
+    .cal-drift-seg button.is-active {
+      background: #2F5D46;
+      color: #FAF9F5;
+    }
+    .cal-drift-opt-sep {
+      width: 1px;
+      height: 16px;
+      background: var(--border);
+    }
+    .drift-band-hist-swatch {
+      display: inline-block;
+      width: 14px;
+      height: 9px;
+      border-radius: 2px;
+      background: rgba(100, 116, 139, 0.18);
+      border-top: 1px dashed rgba(100, 116, 139, 0.65);
+      border-bottom: 1px dashed rgba(100, 116, 139, 0.65);
+      vertical-align: middle;
+      margin-right: 4px;
     }
     .cal-drift-svg-wrap {
       width: 100%;
@@ -1963,14 +2064,14 @@
     </section>
 
     <div class="cuenta-tabs" id="cuentaTabs" role="tablist" aria-label="Secciones de tu Espacio Personal">
-      <button type="button" class="cuenta-tab active" role="tab" data-cuenta-tab="perfil" aria-selected="true">Perfil y Mi Boletáculo</button>
-      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="calendario" aria-selected="false">Calendario</button>
+      <button type="button" class="cuenta-tab active" role="tab" data-cuenta-tab="calendario" aria-selected="true">Calendario</button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="permisos" aria-selected="false">Permisos y códigos QR <span class="tab-count" id="tabPermitsCount">0</span></button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="informes" aria-selected="false">Mis informes y colectas <span class="tab-count" id="tabReportsCount">0</span></button>
       <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="imagenes" aria-selected="false">Imágenes <span class="tab-count" id="tabImagesCount">0</span></button>
+      <button type="button" class="cuenta-tab" role="tab" data-cuenta-tab="perfil" aria-selected="false">Perfil y Mi Boletáculo</button>
     </div>
 
-    <div class="cuenta-panel" id="panelPerfil" data-cuenta-panel="perfil" role="tabpanel">
+    <div class="cuenta-panel" id="panelPerfil" data-cuenta-panel="perfil" role="tabpanel" hidden>
     <div class="account-grid">
       <section class="ed-card" id="cuentaAuthCard">
         <div id="signedOutPanel">
@@ -2174,11 +2275,11 @@
     </section>
     </div>
 
-    <!-- Tab 2: Calendario -->
-    <div class="cuenta-panel" id="panelCalendario" data-cuenta-panel="calendario" role="tabpanel" hidden>
+    <!-- Tab 1: Calendario -->
+    <div class="cuenta-panel" id="panelCalendario" data-cuenta-panel="calendario" role="tabpanel">
       <div class="panel-head">
-        <h2>Calendario y diario de colectas</h2>
-        <p>Cada porcentaje refleja la <strong>idoneidad máxima en zona recolectable</strong> de la comarca para esa especie y fecha. Pulsa un día para ver su detalle, margen de confianza y evolución diaria, o usa <strong>+</strong> para anotar tu colecta (con un icono de seta en los días con hallazgo).</p>
+        <h2>Calendario</h2>
+        <p>Cada porcentaje refleja la <strong>idoneidad máxima en zona recolectable</strong> de la comarca para esa especie y fecha. Pulsa cualquier día para ver su detalle, margen de confianza y evolución diaria frente a la serie histórica.</p>
       </div>
       <div class="cuenta-select-row">
         <div class="form-field">
@@ -2270,7 +2371,6 @@
             <div class="cal-detail-meta" id="calDetailMeta"></div>
             <div class="cal-detail-actions">
               <a class="btn-moss" id="calDetailStudioBtn" href="/studio">Abrir día en Studio &rarr;</a>
-              <button type="button" class="btn-secondary" id="calDetailHarvestBtn">+ Registrar colecta</button>
             </div>
           </section>
           <section class="ed-card cal-best-card">
@@ -2284,25 +2384,48 @@
         </div>
       </div>
 
-      <section class="ed-card cal-drift-card" id="calDriftCard" hidden aria-label="Evolución de las previsiones día a día">
+      <section class="ed-card cal-drift-card" id="calDriftCard" hidden aria-label="Evolución diaria: Motor Boletaria frente a serie histórica">
         <div class="cal-drift-head">
           <div>
-            <h2>Evolución diaria: consolidado vs. previsión</h2>
-            <p>La línea continua muestra los días ya pasados y consolidados; la discontinua proyecta los próximos días y registra los cambios respecto a previsiones anteriores. Arrastra el gráfico para recorrer días previos.</p>
+            <h2>Evolución diaria: Motor Boletaria vs. serie histórica</h2>
+            <p id="calDriftSubtitle">Compara el potencial estimado con la serie histórica climatológica frente al Motor Boletaria real (línea sólida en días consolidados, discontinua en previsión +10d). Arrastra para ver días anteriores.</p>
           </div>
           <div class="cal-drift-legend">
-            <span><i class="drift-line-solid"></i>Consolidado (≤ Hoy)</span>
-            <span><i class="drift-line-dashed"></i>Previsión (+1 a +10d)</span>
-            <span><i class="drift-swatch age-old"></i>Hace 4+d</span>
-            <span><i class="drift-swatch age-mid"></i>Hace 2–3d</span>
-            <span><i class="drift-swatch age-yest"></i>Ayer</span>
-            <span><i class="drift-swatch age-now"></i>Actual</span>
+            <span id="calDriftLegendHist"><i class="drift-line-hist"></i><span id="calDriftLegendHistText">Serie histórica (10 años)</span></span>
+            <span id="calDriftLegendHistBand" hidden><i class="drift-band-hist-swatch"></i>Banda histórica</span>
+            <span><i class="drift-line-solid"></i>Motor Boletaria (≤ Hoy)</span>
+            <span id="calDriftLegendForecast"><i class="drift-line-dashed"></i>Previsión (+1 a +10d)</span>
+            <span id="calDriftLegendAges" style="display:inline-flex;gap:10px;align-items:center">
+              <span><i class="drift-swatch age-old"></i>Hace 4+d</span>
+              <span><i class="drift-swatch age-mid"></i>Hace 2–3d</span>
+              <span><i class="drift-swatch age-yest"></i>Ayer</span>
+            </span>
           </div>
+        </div>
+        <div class="cal-drift-opts" id="calDriftOpts">
+          <label class="cal-drift-check" title="Mostrar u ocultar la referencia de la serie histórica climática">
+            <input type="checkbox" id="calDriftShowHist" checked />
+            <span>Serie histórica</span>
+          </label>
+          <div class="cal-drift-seg" id="calDriftHistWinSeg" role="group" aria-label="Ventana de años de la serie histórica">
+            <button type="button" data-hist-win="2y">2 años</button>
+            <button type="button" data-hist-win="5y">5 años</button>
+            <button type="button" data-hist-win="10y" class="is-active">10 años</button>
+          </div>
+          <label class="cal-drift-check" id="calDriftHistBandWrap" title="Mostrar la banda de variabilidad interanual (±1 desviación estándar) de la serie histórica">
+            <input type="checkbox" id="calDriftShowHistBand" />
+            <span>Banda histórica</span>
+          </label>
+          <span class="cal-drift-opt-sep" id="calDriftFcBandSep"></span>
+          <label class="cal-drift-check" id="calDriftFcBandWrap" title="Mostrar el margen de confianza de la previsión +10 días del Motor Boletaria">
+            <input type="checkbox" id="calDriftShowFcBand" checked />
+            <span>Banda previsión</span>
+          </label>
         </div>
         <div class="cal-drift-controls" id="calDriftControls">
           <div class="cal-drift-nav">
             <button type="button" id="calDriftPrevWin" title="Ver días anteriores">&lsaquo; Antes</button>
-            <button type="button" id="calDriftTodayWin" title="Centrar en Hoy (-2d a +10d)">Hoy (-2d..+10d)</button>
+            <button type="button" id="calDriftTodayWin" title="Centrar en Hoy (-3d a +10d)">Hoy (-3d..+10d)</button>
             <button type="button" id="calDriftNextWin" title="Ver días posteriores">Después &rsaquo;</button>
           </div>
           <div class="cal-drift-scrubber">
@@ -2312,15 +2435,13 @@
         </div>
         <div class="cal-drift-svg-wrap is-draggable" id="calDriftSvgWrap"></div>
         <div class="cal-drift-summary" id="calDriftSummary"></div>
+        <div class="cal-drift-free-banner" id="calDriftFreeBanner" hidden>
+          <span><strong>Plan Gratis activo:</strong> ves el Motor Boletaria real de los 3 días previos y hoy frente a la serie histórica. Los próximos <strong>+10 días</strong> con previsión real, margen de confianza y seguimiento de cambios son exclusivos del <strong>Plan Pro</strong>.</span>
+          <a class="btn-moss" href="/planes" style="white-space:nowrap">Desbloquear +10d en Plan Pro &rarr;</a>
+        </div>
       </section>
 
-      <section class="ed-card cal-drift-free" id="calDriftFreeCard" hidden>
-        <div>
-          <h3>Evolución diaria de previsiones <span class="meta-pill plan-tier-pro" style="font-size:11px;padding:2px 8px">Pro</span></h3>
-          <p>En el Plan Gratis la predicción en tiempo real solo está activa para hoy (+0d). Desbloquea el Plan Pro para ver la curva completa (+1 a +10d), el margen de confianza y cómo cambia cada previsión día tras día.</p>
-        </div>
-        <a class="btn-moss" href="/planes">Ver Plan Pro &rarr;</a>
-      </section>
+      <section class="ed-card cal-drift-free" id="calDriftFreeCard" hidden></section>
     </div>
 
     <!-- Tab 3: Permisos y códigos QR -->
@@ -3020,10 +3141,10 @@
       // ---------------------------------------------------------------
       // Editorial tabs, calendar, permits, reports and Recolector+
       // ---------------------------------------------------------------
-      const TAB_IDS = ["perfil", "calendario", "permisos", "informes", "imagenes"];
+      const TAB_IDS = ["calendario", "permisos", "informes", "imagenes", "perfil"];
       const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
       const DOW_ES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
-      let activeTab = "perfil";
+      let activeTab = "calendario";
       let calYear = new Date().getFullYear();
       let calMonth = new Date().getMonth() + 1;
       let calLoadedOnce = false;
@@ -3055,7 +3176,7 @@
           window.location.href = "/recolector";
           return;
         }
-        if (TAB_IDS.indexOf(tab) < 0) tab = "perfil";
+        if (TAB_IDS.indexOf(tab) < 0) tab = "calendario";
         activeTab = tab;
         document.querySelectorAll("#cuentaTabs .cuenta-tab").forEach((btn) => {
           const on = btn.dataset.cuentaTab === tab;
@@ -3753,7 +3874,7 @@
           } else {
             confEl.innerHTML =
               '<span class="cal-detail-conf-top">Referencia de temporada</span>' +
-              "<span>Jornada anterior a hoy consultable en Boletaria Studio o en tu diario de colectas.</span>";
+              "<span>Jornada anterior a hoy consultable directamente en Boletaria Studio.</span>";
           }
         }
 
@@ -3867,8 +3988,7 @@
             '<div class="cal-cell-top"><span class="cal-day-wrap"><span class="cal-day">' + esc(day.day) + "</span>" +
             (day.is_today ? '<span class="cal-today-pill">Hoy</span>' : "") +
             (showConfDot ? '<span class="cal-conf-dot ' + esc(day.confidence_level) + '" aria-hidden="true"></span>' : "") +
-            "</span>" +
-            '<button type="button" class="cal-add-kg" data-pick-date="' + esc(day.date) + '" title="Registrar colecta este día">+</button></div>' +
+            "</span></div>" +
             '<div class="cal-cell-bot"><span class="cal-pct">' + (isNaN(pct) ? "—" : pct.toFixed(0) + "%") +
             (showCellMargin ? '<small class="cal-margin">±' + Math.round(uncVal) + "%</small>" : "") +
             "</span>" +
@@ -3967,11 +4087,38 @@
         }).join("");
       }
 
-      const DRIFT_WINDOW_SIZE = 13; // 2 previous consolidated days + Today + 10 forecast days
+      const DRIFT_WINDOW_SIZE = 14; // 3 previous consolidated days + Today + 10 forecast days
       let driftSeriesCache = [];
       let driftWindowStart = 0;
       let driftTodayIso = "";
       let driftControlsBound = false;
+      let driftShowHist = true;
+      let driftHistWindow = "10y";
+      let driftShowHistBand = false;
+      let driftShowFcBand = true;
+      let driftHistMeta = null;
+
+      function getDriftHistLabel() {
+        const yrsNum = driftHistWindow === "2y" ? "2 años" : (driftHistWindow === "5y" ? "5 años" : "10 años");
+        const rng = driftHistMeta && driftHistMeta.year_ranges && driftHistMeta.year_ranges[driftHistWindow];
+        return rng && rng !== yrsNum ? ("Serie histórica (" + yrsNum + " · " + rng + ")") : ("Serie histórica (" + yrsNum + ")");
+      }
+
+      function getDriftHistPoint(item) {
+        const map = item && item.historical_by_window;
+        const rec = map && (map[driftHistWindow] || map["10y"] || map["5y"] || map["2y"]);
+        if (rec && rec.pct != null) {
+          return {
+            pct: Number(rec.pct),
+            low: rec.low != null ? Number(rec.low) : Math.max(0, Number(rec.pct) - 6),
+            high: rec.high != null ? Number(rec.high) : Math.min(100, Number(rec.pct) + 6),
+            spread: rec.spread != null ? Number(rec.spread) : null,
+            years: rec.years != null ? Number(rec.years) : null,
+          };
+        }
+        const fallback = Number((item && item.historical_pct) || 0);
+        return { pct: fallback, low: Math.max(0, fallback - 5), high: Math.min(100, fallback + 5), spread: 5, years: null };
+      }
 
       function buildUnifiedDriftSeries(data) {
         const days = Array.isArray(data && data.days) ? data.days : [];
@@ -3993,6 +4140,8 @@
               relOffset = Math.round((dtA - dtB) / 86400000);
             }
           }
+          const histPct = d.historical_pct != null ? Number(d.historical_pct) : Number(d.suitability_pct || 0);
+          const motorPct = d.motor_pct != null ? Number(d.motor_pct) : (t ? Number(t.current_pct) : null);
           return {
             target_date: d.date,
             day: d.day,
@@ -4002,7 +4151,10 @@
             is_consolidated: isConsolidated,
             is_forecast: Boolean(d.is_forecast && !isToday),
             is_historical: Boolean(d.is_historical),
-            current_pct: t ? Number(t.current_pct) : Number(d.suitability_pct || 0),
+            historical_pct: histPct,
+            historical_by_window: d.historical_by_window || null,
+            motor_pct: motorPct,
+            current_pct: motorPct != null ? motorPct : histPct,
             uncertainty_pct: t ? t.uncertainty_pct : d.uncertainty_pct,
             band_low_pct: t ? t.band_low_pct : d.band_low_pct,
             band_high_pct: t ? t.band_high_pct : d.band_high_pct,
@@ -4021,37 +4173,69 @@
         if (!series.length) return 0;
         const todayIdx = series.findIndex((s) => s.is_today || s.target_date === todayIso);
         if (todayIdx >= 0) {
-          // Include 2 previous consolidated days + Today + up to 10 forecast days
-          return Math.max(0, Math.min(maxStart, todayIdx - 2));
+          // Include 3 previous consolidated days + Today + up to 10 forecast days
+          return Math.max(0, Math.min(maxStart, todayIdx - 3));
         }
         const firstFc = series.findIndex((s) => s.is_forecast);
         if (firstFc >= 0) {
-          return Math.max(0, Math.min(maxStart, firstFc - 2));
+          return Math.max(0, Math.min(maxStart, firstFc - 3));
         }
         return 0;
       }
 
-      function buildDriftSummaryHtml(series, drift, selectedIso) {
+      function buildDriftSummaryHtml(series, drift, selectedIso, isFree) {
         if (!series.length) return "";
         const target =
           series.find((t) => t.target_date === selectedIso) ||
           series.find((t) => t.is_today) ||
-          series[Math.min(2, series.length - 1)] ||
+          series[Math.min(3, series.length - 1)] ||
           series[0];
         const dateLbl = formatShortDayEs(target.target_date);
         const offNum = Number(target.day_offset);
         const offLbl = target.is_today
           ? "Hoy"
           : (Number.isFinite(offNum) ? ((offNum > 0 ? "+" : "") + offNum + "d") : "");
-        const curPct = Math.round(Number(target.current_pct || 0));
+        const histPt = getDriftHistPoint(target);
+        const histPct = Math.round(histPt.pct);
+        const histLbl = getDriftHistLabel();
+        const histBandTxt = driftShowHistBand
+          ? (" [banda " + Math.round(histPt.low) + "–" + Math.round(histPt.high) + " %]")
+          : "";
+        const hasMotor = target.motor_pct != null;
+        const motorPct = hasMotor ? Math.round(Number(target.motor_pct)) : null;
         const uncVal = target.uncertainty_pct != null ? Math.round(Number(target.uncertainty_pct)) : 0;
         const marginTxt = uncVal > 0 ? " · margen ±" + uncVal + "%" : "";
 
-        if (target.is_consolidated && !target.is_today) {
+        if (isFree && !target.is_consolidated) {
+          if (!driftShowHist) {
+            return (
+              "<span><strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
+              ":</strong> activa la casilla <strong>Serie histórica</strong> para comparar o desbloquea la proyección real del <strong>Motor Boletaria</strong> en Plan Pro.</span>"
+            );
+          }
           return (
             "<span><strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
-            " · Consolidado:</strong> registro cerrado en <strong>" + curPct +
-            " %</strong> (línea sólida).</span>"
+            ":</strong> " + esc(histLbl) + " marca <strong>" + histPct +
+            " %</strong>" + esc(histBandTxt) + ". La proyección real del <strong>Motor Boletaria</strong> para los próximos días está bloqueada en Plan Gratis.</span>"
+          );
+        }
+
+        const gapHtml = (hasMotor && driftShowHist)
+          ? (" · " + esc(histLbl) + ": <strong>" + histPct + " %</strong>" + esc(histBandTxt) + " (diferencia " +
+            (motorPct - histPct >= 0 ? "+" : "") + (motorPct - histPct) + " pts)")
+          : "";
+
+        if (target.is_consolidated && !target.is_today) {
+          if (hasMotor) {
+            return (
+              "<span><strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
+              " · Consolidado:</strong> Motor Boletaria cerró en <strong>" + motorPct +
+              " %</strong>" + gapHtml + ".</span>"
+            );
+          }
+          return (
+            "<span><strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
+            " · " + esc(histLbl) + ":</strong> <strong>" + histPct + " %</strong>" + esc(histBandTxt) + ".</span>"
           );
         }
 
@@ -4066,34 +4250,62 @@
           const deltaTxt = sign + Math.round(dVal) + " pts";
           return (
             "<span>Para el <strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
-            "</strong>: " + esc(agoTxt) + " marcaba <strong>" + oldPct + " %</strong> &rarr; hoy marca <strong>" +
-            curPct + " %</strong>" + esc(marginTxt) + ".</span>" +
+            "</strong>: " + esc(agoTxt) + " marcaba <strong>" + oldPct + " %</strong> &rarr; hoy <strong>" +
+            motorPct + " %</strong>" + esc(marginTxt) + gapHtml + ".</span>" +
             '<span class="drift-delta-pill ' + cls + '">' + esc(deltaTxt) + "</span>"
           );
         }
 
         if (target.is_today) {
           return (
-            "<span><strong>Hoy (" + esc(dateLbl) + ") · " + curPct + " %:</strong> punto de transición de línea sólida (consolidado) a línea discontinua (previsión +10d).</span>"
+            "<span><strong>Hoy (" + esc(dateLbl) + "):</strong> Motor Boletaria marca <strong>" +
+            (hasMotor ? motorPct : histPct) + " %</strong>" + gapHtml + ".</span>"
           );
         }
 
-        if (target.is_historical) {
+        if (hasMotor && target.is_forecast) {
           return (
-            "<span><strong>" + esc(dateLbl) + "</strong> · Serie histórica climatológica (&gt;+10d): estimación orientativa de <strong>" + curPct + " %</strong>.</span>"
-          );
-        }
-
-        if (!drift || !drift.has_history) {
-          return (
-            "<span><strong>Seguimiento diario activo desde hoy</strong> (" + esc(dateLbl) + " · " + curPct + "%" + esc(marginTxt) +
-            ") · A medida que pase cada día, la línea discontinua se irá consolidando en sólida y aparecerán aquí las variaciones.</span>"
+            "<span><strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
+            ":</strong> Motor Boletaria proyecta <strong>" + motorPct + " %</strong>" +
+            esc(marginTxt) + gapHtml + ".</span>"
           );
         }
         return (
-          "<span>Para el <strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
-          "</strong>: previsión actual <strong>" + curPct + " %</strong>" + esc(marginTxt) + ".</span>"
+          "<span><strong>" + esc(dateLbl) + "</strong> · Serie histórica climatológica: <strong>" + histPct + " %</strong>.</span>"
         );
+      }
+
+      function syncDriftOptionControls(isFree) {
+        const chkHist = document.getElementById("calDriftShowHist");
+        const seg = document.getElementById("calDriftHistWinSeg");
+        const chkHistBand = document.getElementById("calDriftShowHistBand");
+        const wrapHistBand = document.getElementById("calDriftHistBandWrap");
+        const chkFcBand = document.getElementById("calDriftShowFcBand");
+        const wrapFcBand = document.getElementById("calDriftFcBandWrap");
+        const sepFcBand = document.getElementById("calDriftFcBandSep");
+        const legHist = document.getElementById("calDriftLegendHist");
+        const legHistTxt = document.getElementById("calDriftLegendHistText");
+        const legHistBand = document.getElementById("calDriftLegendHistBand");
+
+        if (chkHist) chkHist.checked = driftShowHist;
+        if (chkHistBand) {
+          chkHistBand.checked = driftShowHistBand;
+          chkHistBand.disabled = !driftShowHist;
+        }
+        if (wrapHistBand) wrapHistBand.classList.toggle("is-disabled", !driftShowHist);
+        if (seg) {
+          seg.classList.toggle("is-disabled", !driftShowHist);
+          seg.querySelectorAll("button[data-hist-win]").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.dataset.histWin === driftHistWindow);
+            btn.disabled = !driftShowHist;
+          });
+        }
+        if (chkFcBand) chkFcBand.checked = driftShowFcBand;
+        if (wrapFcBand) wrapFcBand.hidden = Boolean(isFree);
+        if (sepFcBand) sepFcBand.hidden = Boolean(isFree);
+        if (legHist) legHist.hidden = !driftShowHist;
+        if (legHistTxt) legHistTxt.textContent = getDriftHistLabel();
+        if (legHistBand) legHistBand.hidden = !(driftShowHist && driftShowHistBand);
       }
 
       function ensureDriftControlsBound() {
@@ -4103,6 +4315,10 @@
         const todayBtn = document.getElementById("calDriftTodayWin");
         const nextBtn = document.getElementById("calDriftNextWin");
         const slider = document.getElementById("calDriftWindowSlider");
+        const chkHist = document.getElementById("calDriftShowHist");
+        const chkHistBand = document.getElementById("calDriftShowHistBand");
+        const chkFcBand = document.getElementById("calDriftShowFcBand");
+        const seg = document.getElementById("calDriftHistWinSeg");
         if (prevBtn) {
           prevBtn.addEventListener("click", () => setDriftWindowStart(driftWindowStart - 3));
         }
@@ -4117,6 +4333,34 @@
         if (slider) {
           slider.addEventListener("input", () => {
             setDriftWindowStart(parseInt(slider.value, 10) || 0);
+          });
+        }
+        if (chkHist) {
+          chkHist.addEventListener("change", () => {
+            driftShowHist = Boolean(chkHist.checked);
+            if (lastCalendarPayload) drawDriftWindowSvg(lastCalendarPayload);
+          });
+        }
+        if (chkHistBand) {
+          chkHistBand.addEventListener("change", () => {
+            driftShowHistBand = Boolean(chkHistBand.checked);
+            if (lastCalendarPayload) drawDriftWindowSvg(lastCalendarPayload);
+          });
+        }
+        if (chkFcBand) {
+          chkFcBand.addEventListener("change", () => {
+            driftShowFcBand = Boolean(chkFcBand.checked);
+            if (lastCalendarPayload) drawDriftWindowSvg(lastCalendarPayload);
+          });
+        }
+        if (seg) {
+          seg.querySelectorAll("button[data-hist-win]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const nextWin = btn.dataset.histWin;
+              if (!nextWin || nextWin === driftHistWindow) return;
+              driftHistWindow = nextWin;
+              if (lastCalendarPayload) drawDriftWindowSvg(lastCalendarPayload);
+            });
           });
         }
       }
@@ -4161,13 +4405,14 @@
       }
 
       function updateDriftSelection(data, selectedIso) {
-        if (!data || isCalendarFree(data) || !driftSeriesCache.length) return;
+        if (!data || !driftSeriesCache.length) return;
+        const isFree = isCalendarFree(data);
         const selIdx = driftSeriesCache.findIndex((s) => s.target_date === selectedIso);
         if (selIdx >= 0) {
           const winEnd = driftWindowStart + DRIFT_WINDOW_SIZE - 1;
           if (selIdx < driftWindowStart || selIdx > winEnd) {
             const maxStart = Math.max(0, driftSeriesCache.length - DRIFT_WINDOW_SIZE);
-            driftWindowStart = Math.max(0, Math.min(maxStart, selIdx - 2));
+            driftWindowStart = Math.max(0, Math.min(maxStart, selIdx - 3));
             drawDriftWindowSvg(data);
             return;
           }
@@ -4181,7 +4426,7 @@
           });
         }
         if (sumEl) {
-          sumEl.innerHTML = buildDriftSummaryHtml(driftSeriesCache, data.forecast_drift, selectedIso);
+          sumEl.innerHTML = buildDriftSummaryHtml(driftSeriesCache, data.forecast_drift, selectedIso, isFree);
         }
       }
 
@@ -4190,13 +4435,17 @@
         const sumEl = document.getElementById("calDriftSummary");
         if (!wrap || !driftSeriesCache.length) return;
 
+        const isFree = isCalendarFree(data);
+        syncDriftOptionControls(isFree);
         syncDriftWindowControls();
         const slice = driftSeriesCache.slice(driftWindowStart, driftWindowStart + DRIFT_WINDOW_SIZE);
+        const histPoints = slice.map((t) => getDriftHistPoint(t));
+        const histLbl = getDriftHistLabel();
         const W = 1040;
-        const H = 268;
+        const H = 272;
         const padL = 48;
         const padR = 24;
-        const padT = 30;
+        const padT = 32;
         const padB = 46;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
@@ -4212,9 +4461,10 @@
           return "#d97706";
         };
 
-        let svg = '<svg class="cal-drift-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Evolución diaria consolidada y previsión con variación de pronósticos">';
+        let svg = '<svg class="cal-drift-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Evolución diaria: Motor Boletaria frente a serie histórica">';
+        svg += '<defs><pattern id="freeLockHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="8" stroke="#C96442" stroke-opacity="0.11" stroke-width="2" /></pattern></defs>';
 
-        // Soft tint over consolidated past region (<= Today)
+        // Soft tint over consolidated past region (<= Today) + Pro lock zone on Free (> Today)
         const lastConsolIdx = slice.reduce((acc, item, i) => (item.is_consolidated ? i : acc), -1);
         if (lastConsolIdx >= 0) {
           const splitX = lastConsolIdx < n - 1
@@ -4223,9 +4473,19 @@
           svg += '<rect x="' + padL + '" y="' + padT + '" width="' + Math.max(0, splitX - padL).toFixed(1) + '" height="' + plotH + '" fill="rgba(47, 93, 70, 0.045)" pointer-events="none" />';
           if (lastConsolIdx < n - 1 && slice[lastConsolIdx].is_today) {
             const todayX = xAt(lastConsolIdx);
-            svg += '<line x1="' + todayX.toFixed(1) + '" y1="' + (padT - 10) + '" x2="' + todayX.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#C96442" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.7" pointer-events="none" />';
-            svg += '<text x="' + (todayX - 7).toFixed(1) + '" y="' + (padT - 13) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="#2F5D46" pointer-events="none">&larr; Consolidado</text>';
-            svg += '<text x="' + (todayX + 7).toFixed(1) + '" y="' + (padT - 13) + '" text-anchor="start" font-size="9.5" font-weight="600" fill="#C96442" pointer-events="none">Previsión &rarr;</text>';
+            if (isFree) {
+              const lockW = Math.max(0, (W - padR) - splitX);
+              svg += '<rect x="' + splitX.toFixed(1) + '" y="' + padT + '" width="' + lockW.toFixed(1) + '" height="' + plotH + '" fill="url(#freeLockHatch)" pointer-events="none" />';
+              svg += '<rect x="' + splitX.toFixed(1) + '" y="' + padT + '" width="' + lockW.toFixed(1) + '" height="' + plotH + '" fill="rgba(250, 248, 242, 0.34)" pointer-events="none" />';
+              const lockMidX = splitX + lockW / 2;
+              if (lockW >= 180) {
+                svg += '<rect x="' + (lockMidX - 134).toFixed(1) + '" y="' + (padT + 14) + '" width="268" height="30" rx="15" fill="#FAF8F2" stroke="rgba(201,100,66,0.45)" stroke-width="1" pointer-events="none" />';
+                svg += '<text x="' + lockMidX.toFixed(1) + '" y="' + (padT + 33) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#9A4123" pointer-events="none">Motor Boletaria (+1 a +10d) · Plan Pro</text>';
+              }
+            }
+            svg += '<line x1="' + todayX.toFixed(1) + '" y1="' + (padT - 10) + '" x2="' + todayX.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#C96442" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.72" pointer-events="none" />';
+            svg += '<text x="' + (todayX - 7).toFixed(1) + '" y="' + (padT - 13) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="#2F5D46" pointer-events="none">&larr; Motor real (≤ Hoy)</text>';
+            svg += '<text x="' + (todayX + 7).toFixed(1) + '" y="' + (padT - 13) + '" text-anchor="start" font-size="9.5" font-weight="600" fill="#C96442" pointer-events="none">' + (isFree ? "Solo serie histórica en Gratis &rarr;" : "Previsión Motor Boletaria &rarr;") + "</text>";
           }
         }
 
@@ -4237,27 +4497,45 @@
           svg += '<text x="' + (padL - 8) + '" y="' + (Number(y) + 3.5).toFixed(1) + '" text-anchor="end" font-size="10.5" fill="#7D786E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">' + val + "%</text>";
         });
 
-        // Subtle confidence area band under dashed forecast segments
-        const bandSegs = [];
-        for (let i = 0; i < n - 1; i++) {
-          const a = slice[i];
-          const b = slice[i + 1];
-          if (b.is_forecast && b.band_high_pct != null && b.band_low_pct != null) {
-            const aHi = a.band_high_pct != null ? a.band_high_pct : a.current_pct;
-            const aLo = a.band_low_pct != null ? a.band_low_pct : a.current_pct;
-            const bHi = b.band_high_pct;
-            const bLo = b.band_low_pct;
-            const col = confColor[b.confidence_level] || "#10b981";
-            const ptsStr = [
-              xAt(i).toFixed(1) + "," + yAt(aHi).toFixed(1),
-              xAt(i + 1).toFixed(1) + "," + yAt(bHi).toFixed(1),
-              xAt(i + 1).toFixed(1) + "," + yAt(bLo).toFixed(1),
-              xAt(i).toFixed(1) + "," + yAt(aLo).toFixed(1),
-            ].join(" ");
-            bandSegs.push('<polygon points="' + ptsStr + '" fill="' + col + '" fill-opacity="0.11" pointer-events="none" />');
+        // 1) Historical Climatology Reference Band & Line (optional via checkbox; 2y / 5y / 10y window)
+        if (driftShowHist) {
+          if (driftShowHistBand && n >= 2) {
+            const topPts = histPoints.map((hp, i) => xAt(i).toFixed(1) + "," + yAt(hp.high).toFixed(1));
+            const botPts = histPoints.slice().reverse().map((hp, revI) => {
+              const i = n - 1 - revI;
+              return xAt(i).toFixed(1) + "," + yAt(hp.low).toFixed(1);
+            });
+            svg += '<polygon points="' + topPts.concat(botPts).join(" ") + '" fill="#64748b" fill-opacity="0.13" pointer-events="none" />';
+            svg += '<polyline fill="none" stroke="#64748b" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="2 3" points="' + topPts.join(" ") + '" pointer-events="none" />';
+            svg += '<polyline fill="none" stroke="#64748b" stroke-opacity="0.34" stroke-width="1" stroke-dasharray="2 3" points="' + histPoints.map((hp, i) => xAt(i).toFixed(1) + "," + yAt(hp.low).toFixed(1)).join(" ") + '" pointer-events="none" />';
           }
+          const histPoly = histPoints.map((hp, i) => xAt(i).toFixed(1) + "," + yAt(hp.pct).toFixed(1)).join(" ");
+          svg += '<polyline fill="none" stroke="#8A928C" stroke-width="1.9" stroke-dasharray="2.5 3.5" points="' + histPoly + '" pointer-events="none" />';
         }
-        svg += bandSegs.join("");
+
+        // 2) Subtle confidence area band under dashed Motor Boletaria forecast segments (Pro only)
+        if (!isFree && driftShowFcBand) {
+          const bandSegs = [];
+          for (let i = 0; i < n - 1; i++) {
+            const a = slice[i];
+            const b = slice[i + 1];
+            if (b.is_forecast && b.motor_pct != null && b.band_high_pct != null && b.band_low_pct != null) {
+              const aHi = a.band_high_pct != null ? a.band_high_pct : (a.motor_pct != null ? a.motor_pct : histPoints[i].pct);
+              const aLo = a.band_low_pct != null ? a.band_low_pct : (a.motor_pct != null ? a.motor_pct : histPoints[i].pct);
+              const bHi = b.band_high_pct;
+              const bLo = b.band_low_pct;
+              const col = confColor[b.confidence_level] || "#10b981";
+              const ptsStr = [
+                xAt(i).toFixed(1) + "," + yAt(aHi).toFixed(1),
+                xAt(i + 1).toFixed(1) + "," + yAt(bHi).toFixed(1),
+                xAt(i + 1).toFixed(1) + "," + yAt(bLo).toFixed(1),
+                xAt(i).toFixed(1) + "," + yAt(aLo).toFixed(1),
+              ].join(" ");
+              bandSegs.push('<polygon points="' + ptsStr + '" fill="' + col + '" fill-opacity="0.11" pointer-events="none" />');
+            }
+          }
+          svg += bandSegs.join("");
+        }
 
         // Selection columns & vertical day guides
         slice.forEach((t, idx) => {
@@ -4268,90 +4546,109 @@
           svg += '<line x1="' + cx.toFixed(1) + '" y1="' + padT + '" x2="' + cx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#ECE7DA" stroke-width="1" pointer-events="none" />';
         });
 
-        // Connecting line segments: SOLID for consolidated past (<= Today), DASHED for forecast (> Today)
+        // 3) Motor Boletaria connecting line: SOLID for consolidated past (<= Today), DASHED for Pro forecast (> Today)
         for (let i = 0; i < n - 1; i++) {
           const a = slice[i];
           const b = slice[i + 1];
+          if (a.motor_pct == null || b.motor_pct == null) continue;
           const x1 = xAt(i).toFixed(1);
-          const y1 = yAt(a.current_pct).toFixed(1);
+          const y1 = yAt(a.motor_pct).toFixed(1);
           const x2 = xAt(i + 1).toFixed(1);
-          const y2 = yAt(b.current_pct).toFixed(1);
+          const y2 = yAt(b.motor_pct).toFixed(1);
           if (a.is_consolidated && b.is_consolidated) {
-            svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#2F5D46" stroke-width="2.6" stroke-linecap="round" pointer-events="none" />';
-          } else if (b.is_historical && !b.is_forecast) {
-            svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#94a3b8" stroke-width="1.8" stroke-dasharray="3 4" stroke-linecap="round" pointer-events="none" />';
-          } else {
+            svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#2F5D46" stroke-width="2.7" stroke-linecap="round" pointer-events="none" />';
+          } else if (!isFree) {
             svg += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#2F5D46" stroke-width="2.2" stroke-dasharray="6 4" stroke-linecap="round" pointer-events="none" />';
           }
         }
 
-        // Per-day error bars, historical drift scatter dots, current dots, delta pills & X labels
+        // 4) Per-day historical dots, Motor Boletaria dots, error bars, drift scatter & X labels
         slice.forEach((t, idx) => {
           const cx = xAt(idx);
-          const curY = yAt(t.current_pct);
-          const pts = Array.isArray(t.points) ? t.points : [];
-          const priorPts = pts.filter((p) => Number(p.days_before_today || 0) > 0);
+          const hp = histPoints[idx];
+          const histY = yAt(hp.pct);
+          const hasMotor = t.motor_pct != null;
+          const motorY = hasMotor ? yAt(t.motor_pct) : null;
 
-          // Uncertainty ±% bar on future forecast days
-          if (t.is_forecast && t.uncertainty_pct != null && Number(t.uncertainty_pct) > 0 && t.band_low_pct != null && t.band_high_pct != null) {
-            const yLo = yAt(t.band_low_pct);
-            const yHi = yAt(t.band_high_pct);
-            const barStroke = confColor[t.confidence_level] || "#2F5D46";
-            svg += '<line x1="' + cx.toFixed(1) + '" y1="' + yHi.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + yLo.toFixed(1) + '" stroke="' + barStroke + '" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" pointer-events="none" />';
-            svg += '<line x1="' + (cx - 4).toFixed(1) + '" y1="' + yHi.toFixed(1) + '" x2="' + (cx + 4).toFixed(1) + '" y2="' + yHi.toFixed(1) + '" stroke="' + barStroke + '" stroke-opacity="0.6" stroke-width="1.2" pointer-events="none" />';
-            svg += '<line x1="' + (cx - 4).toFixed(1) + '" y1="' + yLo.toFixed(1) + '" x2="' + (cx + 4).toFixed(1) + '" y2="' + yLo.toFixed(1) + '" stroke="' + barStroke + '" stroke-opacity="0.6" stroke-width="1.2" pointer-events="none" />';
+          if (driftShowHist) {
+            // Subtle vertical difference connector between Historical and Motor Boletaria when both exist
+            if (hasMotor && Math.abs(t.motor_pct - hp.pct) >= 2) {
+              svg += '<line x1="' + cx.toFixed(1) + '" y1="' + histY.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + motorY.toFixed(1) + '" stroke="#94a3b8" stroke-opacity="0.32" stroke-width="1.2" pointer-events="none" />';
+            }
+
+            // Historical climatology dot (small hollow/grey dot)
+            const histBandTip = driftShowHistBand
+              ? (" · Banda interanual: " + Math.round(hp.low) + "–" + Math.round(hp.high) + "%")
+              : "";
+            svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + histY.toFixed(1) + '" r="3.4" fill="#FAF8F2" stroke="#8A928C" stroke-width="1.6" style="cursor:pointer" data-drift-pick="' + esc(t.target_date) + '"><title>' +
+              esc(formatShortDayEs(t.target_date) + " · " + histLbl + ": " + Math.round(hp.pct) + "%" + histBandTip) + "</title></circle>";
           }
 
-          // Historical forecast snapshot scatter dots + vertical drift trace
-          if (priorPts.length > 0) {
-            const allYs = priorPts.map((p) => yAt(p.suitability_pct)).concat([curY]);
-            const minY = Math.min.apply(null, allYs);
-            const maxY = Math.max.apply(null, allYs);
-            const dVal = Number(t.delta_from_oldest_pct || 0);
-            const lineCol = dVal > 0.4 ? "#2F5D46" : (dVal < -0.4 ? "#C96442" : "#94a3b8");
-            svg += '<line x1="' + cx.toFixed(1) + '" y1="' + minY.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + maxY.toFixed(1) + '" stroke="' + lineCol + '" stroke-width="1.8" stroke-dasharray="2.5 2.5" stroke-opacity="0.72" pointer-events="none" />';
-            priorPts.forEach((p, pIdx) => {
-              const py = yAt(p.suitability_pct);
-              const jitter = priorPts.length > 1 ? (-6 + (pIdx / (priorPts.length - 1)) * 6) : -4;
-              const px = cx + jitter;
-              const daysBefore = Number(p.days_before_today || 1);
-              const fill = ageColor(daysBefore);
-              const agoStr = daysBefore === 1 ? "Ayer" : ("Hace " + daysBefore + " días");
-              svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.3" fill="' + fill + '" fill-opacity="0.84" stroke="#FAF8F2" stroke-width="1.1" style="cursor:pointer" data-drift-pick="' + esc(t.target_date) + '"><title>' +
-                esc(formatShortDayEs(t.target_date) + " · " + agoStr + " (" + p.issued_date + "): " + Math.round(Number(p.suitability_pct)) + "%") + "</title></circle>";
-            });
-          }
+          if (hasMotor) {
+            const pts = Array.isArray(t.points) ? t.points : [];
+            const priorPts = !isFree ? pts.filter((p) => Number(p.days_before_today || 0) > 0) : [];
 
-          // Primary day dot (solid moss for consolidated <= Today, confidence-colored for forecast)
-          let dotFill = "#2F5D46";
-          let dotR = 5.4;
-          if (t.is_today) {
-            dotFill = "#C96442";
-            dotR = 6.2;
-          } else if (t.is_forecast) {
-            dotFill = confColor[t.confidence_level] || "#2F5D46";
-            dotR = 5.8;
-          } else if (t.is_historical && !t.is_consolidated) {
-            dotFill = "#94a3b8";
-            dotR = 4.6;
-          }
-          const uncTip = t.is_forecast && t.uncertainty_pct != null && Number(t.uncertainty_pct) > 0
-            ? " (±" + Math.round(Number(t.uncertainty_pct)) + "%)"
-            : "";
-          const stateTip = t.is_today
-            ? "Hoy (consolidado)"
-            : (t.is_consolidated ? "Consolidado" : (t.is_forecast ? "Previsión actual" : "Serie histórica"));
-          svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + curY.toFixed(1) + '" r="' + dotR + '" fill="' + dotFill + '" stroke="#FAF8F2" stroke-width="2" style="cursor:pointer" data-drift-pick="' + esc(t.target_date) + '"><title>' +
-            esc(formatShortDayEs(t.target_date) + " · " + stateTip + ": " + Math.round(Number(t.current_pct)) + "%" + uncTip) + "</title></circle>";
+            // Uncertainty ±% bar on future forecast days (Pro)
+            if (!isFree && driftShowFcBand && t.is_forecast && t.uncertainty_pct != null && Number(t.uncertainty_pct) > 0 && t.band_low_pct != null && t.band_high_pct != null) {
+              const yLo = yAt(t.band_low_pct);
+              const yHi = yAt(t.band_high_pct);
+              const barStroke = confColor[t.confidence_level] || "#2F5D46";
+              svg += '<line x1="' + cx.toFixed(1) + '" y1="' + yHi.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + yLo.toFixed(1) + '" stroke="' + barStroke + '" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" pointer-events="none" />';
+              svg += '<line x1="' + (cx - 4).toFixed(1) + '" y1="' + yHi.toFixed(1) + '" x2="' + (cx + 4).toFixed(1) + '" y2="' + yHi.toFixed(1) + '" stroke="' + barStroke + '" stroke-opacity="0.6" stroke-width="1.2" pointer-events="none" />';
+              svg += '<line x1="' + (cx - 4).toFixed(1) + '" y1="' + yLo.toFixed(1) + '" x2="' + (cx + 4).toFixed(1) + '" y2="' + yLo.toFixed(1) + '" stroke="' + barStroke + '" stroke-opacity="0.6" stroke-width="1.2" pointer-events="none" />';
+            }
 
-          // Delta pill above column when historical drift >= 1 pt
-          if (t.delta_from_oldest_pct != null && Math.abs(Number(t.delta_from_oldest_pct)) >= 1) {
-            const dVal = Number(t.delta_from_oldest_pct);
-            const pillTxt = (dVal > 0 ? "▲ +" : "▼ ") + Math.round(dVal);
-            const pillCol = dVal > 0 ? "#047857" : "#9A4123";
-            const pillBg = dVal > 0 ? "rgba(16, 185, 129, 0.14)" : "rgba(201, 100, 66, 0.14)";
-            svg += '<rect x="' + (cx - 20).toFixed(1) + '" y="4" width="40" height="16" rx="8" fill="' + pillBg + '" pointer-events="none" />';
-            svg += '<text x="' + cx.toFixed(1) + '" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + pillCol + '" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" pointer-events="none">' + esc(pillTxt) + "</text>";
+            // Historical forecast snapshot scatter dots + vertical drift trace (Pro)
+            if (priorPts.length > 0) {
+              const allYs = priorPts.map((p) => yAt(p.suitability_pct)).concat([motorY]);
+              const minY = Math.min.apply(null, allYs);
+              const maxY = Math.max.apply(null, allYs);
+              const dVal = Number(t.delta_from_oldest_pct || 0);
+              const lineCol = dVal > 0.4 ? "#2F5D46" : (dVal < -0.4 ? "#C96442" : "#94a3b8");
+              svg += '<line x1="' + cx.toFixed(1) + '" y1="' + minY.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + maxY.toFixed(1) + '" stroke="' + lineCol + '" stroke-width="1.8" stroke-dasharray="2.5 2.5" stroke-opacity="0.72" pointer-events="none" />';
+              priorPts.forEach((p, pIdx) => {
+                const py = yAt(p.suitability_pct);
+                const jitter = priorPts.length > 1 ? (-6 + (pIdx / (priorPts.length - 1)) * 6) : -4;
+                const px = cx + jitter;
+                const daysBefore = Number(p.days_before_today || 1);
+                const fill = ageColor(daysBefore);
+                const agoStr = daysBefore === 1 ? "Ayer" : ("Hace " + daysBefore + " días");
+                svg += '<circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4.3" fill="' + fill + '" fill-opacity="0.84" stroke="#FAF8F2" stroke-width="1.1" style="cursor:pointer" data-drift-pick="' + esc(t.target_date) + '"><title>' +
+                  esc(formatShortDayEs(t.target_date) + " · " + agoStr + " (" + p.issued_date + "): " + Math.round(Number(p.suitability_pct)) + "%") + "</title></circle>";
+              });
+            }
+
+            // Primary Motor Boletaria dot
+            let dotFill = "#2F5D46";
+            let dotR = 5.4;
+            if (t.is_today) {
+              dotFill = "#C96442";
+              dotR = 6.2;
+            } else if (t.is_forecast) {
+              dotFill = confColor[t.confidence_level] || "#2F5D46";
+              dotR = 5.8;
+            }
+            const uncTip = t.is_forecast && t.uncertainty_pct != null && Number(t.uncertainty_pct) > 0
+              ? " (±" + Math.round(Number(t.uncertainty_pct)) + "%)"
+              : "";
+            const stateTip = t.is_today
+              ? "Motor Boletaria (Hoy)"
+              : (t.is_consolidated ? "Motor Boletaria (Consolidado)" : "Motor Boletaria (Previsión)");
+            const histSuffixTip = driftShowHist
+              ? (" | " + histLbl + ": " + Math.round(hp.pct) + "%")
+              : "";
+            svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + motorY.toFixed(1) + '" r="' + dotR + '" fill="' + dotFill + '" stroke="#FAF8F2" stroke-width="2" style="cursor:pointer" data-drift-pick="' + esc(t.target_date) + '"><title>' +
+              esc(formatShortDayEs(t.target_date) + " · " + stateTip + ": " + Math.round(Number(t.motor_pct)) + "%" + uncTip + histSuffixTip) + "</title></circle>";
+
+            // Delta pill above column when historical drift >= 1 pt (Pro)
+            if (!isFree && t.delta_from_oldest_pct != null && Math.abs(Number(t.delta_from_oldest_pct)) >= 1) {
+              const dVal = Number(t.delta_from_oldest_pct);
+              const pillTxt = (dVal > 0 ? "▲ +" : "▼ ") + Math.round(dVal);
+              const pillCol = dVal > 0 ? "#047857" : "#9A4123";
+              const pillBg = dVal > 0 ? "rgba(16, 185, 129, 0.14)" : "rgba(201, 100, 66, 0.14)";
+              svg += '<rect x="' + (cx - 20).toFixed(1) + '" y="4" width="40" height="16" rx="8" fill="' + pillBg + '" pointer-events="none" />';
+              svg += '<text x="' + cx.toFixed(1) + '" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + pillCol + '" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" pointer-events="none">' + esc(pillTxt) + "</text>";
+            }
           }
 
           // X-axis date & relative offset labels
@@ -4411,25 +4708,33 @@
         });
 
         if (sumEl) {
-          sumEl.innerHTML = buildDriftSummaryHtml(driftSeriesCache, data.forecast_drift, selectedCalDate);
+          sumEl.innerHTML = buildDriftSummaryHtml(driftSeriesCache, data.forecast_drift, selectedCalDate, isFree);
         }
       }
 
       function renderForecastDrift(data) {
         const card = document.getElementById("calDriftCard");
         const freeCard = document.getElementById("calDriftFreeCard");
-        if (!card || !freeCard) return;
+        const freeBanner = document.getElementById("calDriftFreeBanner");
+        const legFc = document.getElementById("calDriftLegendForecast");
+        const legAges = document.getElementById("calDriftLegendAges");
+        const subEl = document.getElementById("calDriftSubtitle");
+        if (!card) return;
 
         ensureDriftControlsBound();
         const isFree = isCalendarFree(data);
-        if (isFree) {
-          card.hidden = true;
-          freeCard.hidden = false;
-          return;
+        if (freeCard) freeCard.hidden = true;
+        if (freeBanner) freeBanner.hidden = !isFree;
+        if (legFc) legFc.style.display = isFree ? "none" : "inline-flex";
+        if (legAges) legAges.style.display = isFree ? "none" : "inline-flex";
+        if (subEl) {
+          subEl.textContent = isFree
+            ? "Compara los 3 días previos y hoy entre el Motor Boletaria real y la serie histórica climatológica. La proyección +10 días está disponible en Plan Pro."
+            : "Compara la serie histórica climatológica frente al Motor Boletaria real (línea sólida hasta hoy, discontinua en previsión +10d). Arrastra para recorrer días anteriores.";
         }
-        freeCard.hidden = true;
 
         driftTodayIso = String((data && data.today) || "");
+        driftHistMeta = (data && data.historical_windows_meta) || null;
         driftSeriesCache = buildUnifiedDriftSeries(data);
         if (!driftSeriesCache.length) {
           card.hidden = true;
@@ -5243,7 +5548,7 @@
           setTimeout(() => zoneEl.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
         }
       } else {
-        activateTab(tabFromHash() || "perfil", false);
+        activateTab(tabFromHash() || "calendario", false);
       }
       loadAccount();
     })();
