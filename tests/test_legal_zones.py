@@ -3,7 +3,7 @@
 import numpy as np
 import pytest
 
-from boletus_madrid.config import DATA_DIR
+from boletus_madrid.config import DATA_DIR, load_zones_config
 from boletus_madrid.geo.legal_official import is_autumn
 from boletus_madrid.model.engine import MultiZoneEngine
 from boletus_madrid.recolector.context_builder import evaluate_permit_access
@@ -52,7 +52,7 @@ def test_restricted_b_is_autumn_only(engines):
 
 
 def test_no_sector_is_recommended_where_picking_is_prohibited(engines):
-    for zone in ("guadarrama_lozoya", "alto_guadarrama", "sierra_rincon", "segovia_montes"):
+    for zone in load_zones_config():
         eng = engines[zone]
         for day in (AUTUMN, SUMMER):
             for s in eng.get_summary(species="edulis", target_date=day)["top_sectors"]:
@@ -63,8 +63,28 @@ def test_no_sector_is_recommended_where_picking_is_prohibited(engines):
 def test_other_zones_do_not_claim_to_be_guadarrama(engines):
     for zone in ("soria_urbion", "avila_gredos"):
         eng = engines[zone]
-        r, c = np.argwhere(eng.legal_grid(AUTUMN) == 0)[0]
-        assert "Guadarrama" not in eng.legal_info(int(r), int(c), AUTUMN)["label"]
+        for r, c in np.argwhere(eng.legal_grid(AUTUMN) == 0)[::97]:
+            info = eng.legal_info(int(r), int(c), AUTUMN)
+            assert "Guadarrama" not in info["label"] and "guadarrama" not in info["permit_url"]
+
+
+@pytest.mark.parametrize("zone, lon, lat, allowed, text", [
+    ("avila_gredos", -4.600, 40.380, False, "Iruelas"),
+    ("avila_gredos", -4.529, 40.378, True, "El Tiemblo"),
+    ("avila_gredos", -4.5914, 40.3409, True, "Casillas"),
+    ("soria_urbion", -2.848, 42.000, False, "Urbión"),  # Laguna Negra
+    ("soria_urbion", -2.863, 41.945, True, "Pinares de Urbión"),
+    ("soria_pinar_grande", -2.904, 41.829, True, "Montes de Soria"),
+])
+def test_castilla_y_leon_places(engines, zone, lon, lat, allowed, text):
+    legal = _legal(engines, zone, lon, lat)["legal"]
+    assert legal["harvest_allowed"] is allowed and text in legal["label"], legal["label"]
+
+
+def test_micocyl_permit_is_not_valid_in_el_tiemblo(engines):
+    legal = _legal(engines, "avila_gredos", -4.529, 40.378)["legal"]
+    permit = {"coto_name": "Micocyl Gredos AV-50.003", "valid_from": "2026-09-01", "valid_to": "2026-12-31"}
+    assert _access(legal, permit)["status"] != "authorized"
 
 
 def test_contours_name_the_real_authority(engines):
@@ -97,6 +117,6 @@ def test_public_forest_without_listed_coto_never_validates_a_permit(engines):
     assert _access(legal, permit)["status"] != "authorized"
 
 
-def test_official_layer_is_present_for_covered_zones():
-    for zone in ("guadarrama_lozoya", "alto_guadarrama", "sierra_rincon", "segovia_montes"):
+def test_official_layer_is_present_for_every_zone():
+    for zone in load_zones_config():
         assert (DATA_DIR / "zones" / zone / "legal.npz").exists()

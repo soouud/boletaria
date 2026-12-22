@@ -1,6 +1,6 @@
 /* Boletaria Studio — Phase 0 PWA Service Worker */
-const SHELL_CACHE = "boletaria-shell-v1";
-const TILE_CACHE = "boletaria-tiles-v1";
+const SHELL_CACHE = "boletaria-shell-v2";
+const TILE_CACHE = "boletaria-tiles-v2";
 const MAX_TILE_ENTRIES = 220;
 
 const SHELL_URLS = [

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Genera la capa legal oficial (`legal.npz`) de las comarcas que cubren las fuentes oficiales.
+"""Genera la capa legal oficial (`legal.npz`) de todas las comarcas.
 
 Fuentes: las de scripts/audit_legal_zones.py, más el límite del Parque Nacional, su zonificación (PRUG) y el
 catálogo de Montes de Utilidad Pública. Escribe también config/legal_refs.json, con el ayuntamiento o gestor
@@ -18,8 +18,8 @@ import re
 
 import numpy as np
 
-from audit_legal_zones import ZONES_COVERED, load_source
-from boletus_madrid.config import CONFIG_DIR, DATA_DIR
+from audit_legal_zones import load_cyl_bans, load_source
+from boletus_madrid.config import CONFIG_DIR, DATA_DIR, load_zones_config
 from boletus_madrid.geo import legal_official as lo
 from boletus_madrid.geo.io import load_raster_stack
 
@@ -86,6 +86,49 @@ def tag_cotos(cotos: dict) -> dict:
     return refs
 
 
+# Titular de cada acotado de Castilla y León en nuestras comarcas, deducido del monte público que ocupa:
+# (nombre, enlace del permiso, nota, textos que debe llevar el permiso además del código)
+CYL_URL = "https://www.micologiacyl.es"
+CYL_ASK = "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar."
+CYL_COTOS = {
+    "PMSO-50001": ("Montes de Soria", "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+                   "Parque micológico. El permiso de Pinares de Urbión no sirve aquí.", ["montes de soria"]),
+    "SO-50001": ("Pinares de Urbión", "https://www.pinaresdeurbion.es/",
+                 "Máximo 5 kg/día. El permiso de Montes de Soria no sirve aquí.", ["pinares de urbion"]),
+    "SO-50002": ("Cidones", CYL_URL, CYL_ASK, ["cidones"]),
+    "SO-50003": ("Junta de Castilla y León en Soria", CYL_URL, CYL_ASK, []),
+    "BU-50013": ("Neila", CYL_URL, CYL_ASK, ["neila"]),
+    "AV-50001": ("El Tiemblo", "https://www.eltiemblo.es",
+                 "Acotado del Ayuntamiento: el permiso se pide allí o en la Oficina de Turismo. No consta que sirva el de Micocyl.",
+                 ["tiemblo"]),
+    "AV-50003": ("Gredos (Micocyl)", "https://www.micocyl.es/areas/gredos",
+                 "5 €/día o 30 €/temporada, máximo 5 kg/día. No entres en montes quemados ni donde trabaje maquinaria: no se permite recolectar.",
+                 ["gredos", "50006", "50.006", "50 006"]),
+    "AV-50004": ("Casillas", CYL_URL, CYL_ASK, ["casillas"]),
+    "AV-50008": ("Gavilanes", CYL_URL, CYL_ASK, ["gavilanes"]),
+}
+
+
+def tag_cyl_cotos(cotos: dict) -> dict:
+    refs = {}
+    for i, f in enumerate(sorted(cotos["features"], key=lambda f: f["properties"]["c_clave_id"]), 201):
+        key = f["properties"]["c_clave_id"]
+        f["properties"]["ref"] = i
+        name, url, note, tokens = CYL_COTOS.get(key, (key, CYL_URL, CYL_ASK, []))
+        prefix, num = key.split("-")
+        full = [f"{prefix}{a}{num[:2]}{b}{num[2:]}".lower() for a in "- " for b in ("", ".", " ")]
+        refs[i] = {
+            "label": f"Regulado — {'Parque' if prefix.startswith('PM') else 'Acotado'} micológico {key}"
+                     f"{'' if name == key else f' ({name})'}. Permiso requerido",
+            "municipality": name,
+            "permit_url": url,
+            "permit_label": f"Consultar permiso — {name}",
+            "permit_note": note,
+            "permit_tokens": tokens + full,
+        }
+    return refs
+
+
 def fixed_refs() -> dict:
     return {
         lo.REF_BANNED: {
@@ -105,6 +148,27 @@ def fixed_refs() -> dict:
             "municipality": "Parque Nacional Sierra de Guadarrama", "permit_url": PARK_URL,
             "permit_label": "Ver cotos autorizados del Parque Nacional",
             "permit_note": "En el Parque solo se puede recolectar en los cotos con plan aprobado.",
+        },
+        lo.REF_URBION_RESERVE: {
+            "label": "No recolectar — Zona de Reserva de la Laguna Negra y Urbión, sin confirmar",
+            "municipality": "Parque Natural Laguna Negra y Urbión",
+            "permit_url": "https://patrimonionatural.org/espacios-naturales/parque-natural/parque-natural-laguna-negra-y-circos-glaciares-de-urbion",
+            "permit_label": "Consultar normativa del Parque Natural",
+            "permit_note": "Es la zona de mayor protección y su plan no aclara si se pueden recolectar setas. Confirma con el Parque antes de hacerlo.",
+        },
+        lo.REF_IRUELAS_RESERVE: {
+            "label": "No recolectar — Zona de Reserva del Valle de Iruelas, sin acceso libre",
+            "municipality": "Reserva Natural Valle de Iruelas",
+            "permit_url": "https://patrimonionatural.org/espacios-naturales/reserva-natural/reserva-natural-valle-de-iruelas",
+            "permit_label": "Consultar normativa de la Reserva Natural",
+            "permit_note": "El plan de la Reserva no permite el acceso libre a esta zona. Confirma con la Reserva antes de entrar.",
+        },
+        lo.REF_IRUELAS_FIRE: {
+            "label": "Prohibido — monte 60 «Valle de Iruelas», cerrado tras el incendio de julio de 2026",
+            "municipality": "Valle de Iruelas (incendio 2026)",
+            "permit_url": "https://www.micocyl.es/noticias/prohibida-la-recoleccion-de-setas-en-el-monte-no-60-valle-de-iruelas-del-acotado-gredos",
+            "permit_label": "Ver aviso oficial",
+            "permit_note": "Recolección prohibida también con permiso. Hay trabajos con maquinaria y riesgo de caída de árboles quemados.",
         },
         lo.REF_UNVERIFIED_BAN: {
             "label": "No recolectar — zona protegida con límite aproximado, sin verificar",
@@ -133,16 +197,18 @@ def main() -> None:
     parser.add_argument("--refresh", action="store_true")
     args = parser.parse_args()
     src = {k: load_source(k, args.refresh) for k in ("cotos", "prohibido", "parque", "enp", "zonificacion", "montes_up")}
-    refs = {**tag_cotos(src["cotos"]), **fixed_refs()}
+    cyl_cotos, cyl_bans = load_source("cyl_cotos", args.refresh), load_cyl_bans(args.refresh)
+    refs = {**tag_cotos(src["cotos"]), **tag_cyl_cotos(cyl_cotos), **fixed_refs()}
     forests = {int(f["properties"]["CD_UP"]): f["properties"] for f in src["montes_up"]["features"]}
 
     used = set()
-    targets = [DATA_DIR / "zones" / z for z in ZONES_COVERED] + [DATA_DIR / "pilot_guadarrama"]
+    targets = [DATA_DIR / "zones" / z for z in load_zones_config()] + [DATA_DIR / "pilot_guadarrama"]
     for zdir in targets:
         grid, _ = load_raster_stack(zdir, official_legal=False)
         old = np.load(zdir / "layers.npz")["legal_zone"]
         out = lo.build_official_legal(
-            grid, old, src["cotos"], src["prohibido"], src["parque"], src["enp"], src["zonificacion"], src["montes_up"])
+            grid, old, src["cotos"], src["prohibido"], src["parque"], src["enp"], src["zonificacion"], src["montes_up"],
+            cyl_cotos, cyl_bans)
         np.savez_compressed(zdir / "legal.npz", **{k: v.astype(np.int16) for k, v in out.items()})
         used |= {int(v) for v in np.unique(out["legal_ref"])}
         pct = [round(100 * float((out["legal_zone"] == v).mean()), 1) for v in (0, 1, 2)]
@@ -161,7 +227,7 @@ def main() -> None:
             }
     payload = {
         "generado": date.today().isoformat(),
-        "fuentes": "Parque Nacional de la Sierra de Guadarrama (mapa de setas, 24-10-2025) e IDEM Comunidad de Madrid",
+        "fuentes": "Parque Nacional de la Sierra de Guadarrama (mapa de setas, 24-10-2025) IDEM Comunidad de Madrid, IDECyL Junta de Castilla y León y avisos de Micocyl",
         "refs": {str(k): refs[k] for k in sorted(refs) if k in used},
     }
     (CONFIG_DIR / "legal_refs.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

@@ -160,8 +160,8 @@
     },
     {
       "id": "cyl-avila-gredos",
-      "nombre": "Acotados Micológicos Sierra de Gredos y El Tiemblo (AV-50003 / AV-50006)",
-      "municipio_coto": "El Tiemblo / Casillas / Navaluenga / Burgohondo / Hoyocasero (Ávila)",
+      "nombre": "Acotado Micológico Gredos (AV-50003)",
+      "municipio_coto": "Navaluenga / Burgohondo / Hoyocasero (Ávila)",
       "comunidad_autonoma": "Castilla y León",
       "provincia": "Ávila",
       "zona_ecologica": "Sierra de Gredos / Valle del Alberche / Castañar de El Tiemblo",
@@ -172,7 +172,7 @@
       "cupo_detalle": "Máx. 5 kg/persona/día recreativo (autoconsumo)",
       "enlace_oficial": "https://www.micocyl.es",
       "fuente_meteo_asociada": "AEMET Ávila (2444) + SAIH Tajo/Duero",
-      "normas_clave": "Permiso nominativo con DNI; revisar regulación de acceso de vehículos al Castañar de El Tiemblo en otoño."
+      "normas_clave": "Permiso nominativo con DNI. No sirve en El Tiemblo (AV-50001) ni Casillas (AV-50004), que son acotados distintos. Monte Valle de Iruelas cerrado tras el incendio de 2026."
     },
     {
       "id": "nav-ultzama",

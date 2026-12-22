@@ -28,6 +28,9 @@ REF_PARK_NO_PLAN = 903  # inside the National Park without an approved picking p
 REF_UNVERIFIED_BAN = 904  # prohibited in the old approximate layer; no official source either way
 REF_UNLISTED = 905  # marked as regulated in the old layer but in no official coto nor public forest
 REF_NO_PERMITS = 906  # official coto that issues no permits at the moment
+REF_URBION_RESERVE = 907  # Natural Park reserve zone: its rules do not mention mushrooms either way
+REF_IRUELAS_RESERVE = 908  # Nature Reserve: its reserve zone has no free access
+REF_IRUELAS_FIRE = 909  # public forest 60, closed after the July 2026 wildfire
 REF_PUBLIC_FOREST = 1000  # + catalogue number: Madrid public forest without a listed picking coto
 
 # The Park's rules say "autumn season" without dates; the astronomical season is the strict reading.
@@ -59,16 +62,22 @@ def build_official_legal(
     protected_areas: Dict,
     zoning: Dict,
     public_forests: Dict,
+    cyl_cotos: Dict,
+    cyl_bans: Dict,
 ) -> Dict[str, np.ndarray]:
     """Combine official polygons. Nothing becomes pickable unless an official coto covers it.
 
-    `cotos` features carry a numeric `ref` property (key in config/legal_refs.json).
+    `cotos`, `cyl_cotos` and `cyl_bans` features carry a numeric `ref` property (key in config/legal_refs.json).
+    The regional coto perimeters (`cyl_cotos`) do not cut out protected areas, so they rank below every ban
+    and below the National Park's own map.
     """
 
     def burn(gj, value_fn, wgs84):
         return rasterize_geojson_polygons(gj, grid, value_fn, 0.0, coords_are_wgs84=wgs84)
 
     coto = np.rint(burn(cotos, lambda p: float(p["ref"]), True)).astype(int)
+    cyl = np.rint(burn(cyl_cotos, lambda p: float(p["ref"]), False)).astype(int)
+    cyl_ban = np.rint(burn(cyl_bans, lambda p: float(p["ref"]), False)).astype(int)
     in_park = burn(park, lambda p: 1.0, True) > 0.5
     ban = burn(banned, lambda p: 1.0, True) > 0.5
     hayedo = burn(
@@ -84,11 +93,13 @@ def build_official_legal(
     ref[in_forest] = REF_PUBLIC_FOREST + forest[in_forest]
     # Order matters: each rule overrides the previous ones, prohibitions last
     for mask, new_zone, new_ref in (
+        (cyl > 0, 1, cyl),
         (in_park, 0, REF_PARK_NO_PLAN),
         (coto > 0, 1, coto),
         (coto == REF_NO_PERMITS, 0, REF_NO_PERMITS),
         (ban, 0, REF_BANNED),
         (hayedo, 0, REF_HAYEDO),
+        (cyl_ban > 0, 0, cyl_ban),
     ):
         zone[mask] = new_zone
         ref[mask] = new_ref[mask] if isinstance(new_ref, np.ndarray) else new_ref

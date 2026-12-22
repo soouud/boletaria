@@ -49,7 +49,7 @@
 - Regenerables en cualquier momento con `python3 scripts/generate_knowledge_pdfs.py` (6 PDFs editoriales completos con 0 advertencias de glifos).
 
 ### 6. Cotos y Licencias — Registro España e Intermediación
-- **Mapa legal corregido (2026-12-22):** la capa servida es `data/zones/*/legal.npz`, hecha solo con límites oficiales (`scripts/build_legal_layers.py`, `scripts/audit_legal_zones.py`). Antes el Hayedo de Montejo salía como permitido y 4.595 ha de cotos de Lozoya como prohibidas. Sierra Oeste, Soria y Ávila siguen sin verificar. Ver `docs/knowledge/meteo/TAREAS_COLABORADOR.md` §0.
+- **Mapa legal corregido (2026-12-22):** la capa servida es `data/zones/*/legal.npz`, hecha solo con límites oficiales (`scripts/build_legal_layers.py`, `scripts/audit_legal_zones.py`). Antes el Hayedo de Montejo salía como permitido y 4.595 ha de cotos de Lozoya como prohibidas. Cubre las 8 comarcas. En Ávila, el monte Valle de Iruelas está cerrado por el incendio de 2026 y el modelo aún no descuenta el arbolado quemado. Ver `docs/knowledge/meteo/TAREAS_COLABORADOR.md` §0.
 - **Bug de ingeniería detectado para próximo sprint:** en `src/boletus_madrid/model/engine.py`, `_resolve_permit_info` enlaza `alto_guadarrama` a `setaspedrizasanblas.es` (Manzanares/Soto), cuando Fuenfría/Cercedilla (PNSG) no vende pases individuales y las alternativas legales cercanas son Valsaín (`reservasparquesnacionales.es`) y El Espinar (`micocyl.es`).
 - **Intermediación de licencias:** descartado scraping por riesgo legal/técnico; **viable vía convenio B2B/API** (Fundación Cesefor/Micocyl, Montes de Soria, pilotos municipales Rascafría/Miraflores/Lozoya) con **Stripe Connect**, *zero-retention* de DNI (criterio AEPD) y factura desglosada en suplido (0 % IVA) + gestión (21 % IVA).
 

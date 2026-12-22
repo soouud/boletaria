@@ -162,10 +162,13 @@ def _resolve_permit_info(zone_id: str, lon: float, lat: float, legal_id: int) ->
     return {}
 
 
-# Zones whose prohibited belt is still an altitude rule and not an official boundary
-_APPROX_BAN_LABELS = {
-    "soria_urbion": "No recolectar — Laguna Negra y cumbres de Urbión (límite aproximado, sin verificar)",
-    "avila_gredos": "No recolectar — cumbres de Gredos (límite aproximado, sin verificar)",
+# Where to ask about pixels without an official source, outside the National Park's surroundings
+_LEGAL_HELP_URLS = {
+    "sierra_rincon": "https://www.sierradelrincon.org",
+    "sierra_oeste": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+    "soria_pinar_grande": "https://www.micologiacyl.es",
+    "soria_urbion": "https://www.micologiacyl.es",
+    "avila_gredos": "https://www.micologiacyl.es",
 }
 
 
@@ -2097,7 +2100,7 @@ class BoletusEngine:
                     "id": "avila_gredos",
                     "name": "Sierra de Gredos - El Tiemblo (Ávila)",
                     "status": "active",
-                    "description": "Acotado Micocyl Ávila (AV-50003 / AV-50006): castañares de El Tiemblo, rebollares y pinares de Gredos.",
+                    "description": "Acotados de Gredos (Micocyl), El Tiemblo y Casillas: castañares, rebollares y pinares. Valle de Iruelas, cerrado por incendio.",
                     "center_lon": -4.68,
                     "center_lat": 40.365,
                 },
@@ -2256,7 +2259,7 @@ class BoletusEngine:
             if v > REF_PUBLIC_FOREST:
                 key = (f"Monte público de {owner} (consultar)", "coto")
             elif np.all(lz[code == v] == 0):
-                key = (f"{owner} (No recolectar)" if v == REF_UNVERIFIED_BAN else f"{owner} (Prohibido)", "prohibited")
+                key = (f"{owner} (No recolectar)" if ref["label"].startswith("No recolectar") else f"{owner} (Prohibido)", "prohibited")
             else:
                 key = (f"Coto {owner}", "coto")
             groups.setdefault(key, (ref["permit_url"], []))[1].append(int(v))
@@ -2310,13 +2313,10 @@ class BoletusEngine:
             x, y = self.grid.rowcol_to_xy(np.array([r]), np.array([c]))
             lon, lat = utm30n_to_wgs84(x[0], y[0])
             info.update(_resolve_permit_info(zone_id, float(lon), float(lat), legal_id))
-            if legal_id == 0 and zone_id in _APPROX_BAN_LABELS:
-                info.update(load_legal_refs().get(str(REF_UNVERIFIED_BAN), {}))
-                info["label"] = _APPROX_BAN_LABELS[zone_id]
             return info
         info.update(ref)
-        if code in (REF_UNVERIFIED_BAN, REF_UNLISTED) and zone_id == "sierra_rincon":
-            info["permit_url"] = "https://www.sierradelrincon.org"
+        if code in (REF_UNVERIFIED_BAN, REF_UNLISTED) and zone_id in _LEGAL_HELP_URLS:
+            info["permit_url"] = _LEGAL_HELP_URLS[zone_id]
         if base_id == 1 and self.static["legal_autumn"][r, c] > 0.5:
             info["autumn_only"] = True
             info["permit_note"] = f"Solo en otoño: Uso Restringido B del Parque Nacional. {ref['permit_note']}"
