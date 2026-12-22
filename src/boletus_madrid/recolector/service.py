@@ -22,7 +22,7 @@ from PIL import Image, ImageOps
 from ..account import AccountStore
 from ..config import DATA_DIR, PROJECT_ROOT
 from ..vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
-from .context_builder import build_zone_context, find_matching_permit_guides
+from .context_builder import build_zone_context, find_matching_permit_guides, find_place_alert
 
 
 SAFETY_DISCLAIMER_ES = (
@@ -1159,6 +1159,18 @@ class RecolectorService:
                 "donde la recolección está estrictamente prohibida."
             )
 
+        alert = find_place_alert(message, ctx["zone_id"])
+        if alert and "ip_shield" not in guardrails:
+            # A named closed place gets that answer alone: the comarca's weather would read as a green light
+            guardrails.append("place_alert")
+            highlights.append("Aviso sobre el lugar consultado")
+            text = (
+                f"{alert['text']}\n- **Fuente oficial:** {alert['url']}\n"
+                f"Si quieres alternativas, pídeme la mejor ubicación de **{ctx['zone_name']}**: "
+                "ahí ya están descontadas las zonas prohibidas y quemadas."
+            )
+            return "\n\n".join([*prefix_parts, text]), highlights
+
         body = ""
         if "ip_shield" in guardrails and not any(k in message.lower() for k in ("sector", "coto", "lluvia", "informe")):
             body = (
@@ -1497,8 +1509,10 @@ class RecolectorService:
 
         reply_text, highlights = self._build_deterministic_reply(clean_msg, intent, ctx_for_reply, guardrails)
         provider = "boletaculo_pilot_engine"
+        if "place_alert" in guardrails:
+            enriched_sectors, map_actions, recommended_spot = [], [], None
 
-        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and "ip_shield" not in guardrails:
+        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert"} & set(guardrails):
             llm_payload = dict(ctx_for_reply)
             if intent == "permits_rules":
                 pt_muni_llm = (ctx_for_reply.get("inspected_point", {}).get("legal") or {}).get("municipality")

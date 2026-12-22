@@ -2407,7 +2407,7 @@ const LAYER_METADATA = {
   legal: {
     title: "Zonificación Legal",
     swatches: [
-      { color: "#22c55e", label: "Verde: Zona libre (normativa general de montes)" },
+      { color: "#22c55e", label: "Verde: Sin coto conocido (si es finca privada, permiso del dueño)" },
       { color: "#f59e0b", label: "Ámbar: Coto micológico regulado (permiso requerido)" },
       { color: "#ef4444", label: "Rojo: Prohibido (Parque Nacional / Reserva)" },
     ],
@@ -2516,7 +2516,7 @@ function buildThematicLayerHeroHtml(layerId, d, st, isProhibitedZone) {
     badgeHtml = `<span class="layer-metric-badge ${inSun ? "warn" : "cold"}">${inSun ? "Sol directo" : "Sombra orográfica"} (${st.hour}h)</span>`;
     extraLine = `Elevación solar: <strong>${d.terrain.sun_elev_deg}°</strong> · Orientación: <strong>${d.terrain.aspect_deg}°</strong>`;
   } else if (layerId === "legal") {
-    const lLbl = d.legal.zone_id === 0 ? "Prohibido" : d.legal.zone_id === 1 ? "Coto regulado" : "Zona libre";
+    const lLbl = d.legal.zone_id === 0 ? "Prohibido" : d.legal.zone_id === 1 ? "Coto regulado" : "Sin coto conocido";
     const cls = d.legal.zone_id === 0 ? "danger" : d.legal.zone_id === 1 ? "warn" : "";
     valueHtml = lLbl;
     badgeHtml = `<span class="layer-metric-badge ${cls}">${d.legal.municipality || d.zone_name || "Madrid"}</span>`;
@@ -3550,7 +3550,11 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
         <br/>
         <span class="factor-name">Fructificación dinámica<span class="info-tip" data-tip="${fruTip}" aria-label="${fruTip}">?</span>: ${dynamicFruScoreTxt}</span>
       </div>
-      ${isProhibitedZone || !limName ? "" : `
+      ${d.fire ? `
+      <div class="limit-box studio-advanced-only">
+        <strong>${d.fire.label}</strong>
+        <span>${d.fire.note}</span>
+      </div>` : isProhibitedZone || !limName ? "" : `
       <div class="limit-box studio-advanced-only">
         <strong>Factor limitante principal: ${limName}</strong>
         <span>${limDesc}</span>
