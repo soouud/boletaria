@@ -9,7 +9,7 @@ Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull reque
 1. **Mira si tu base meteorológica tiene datos inventados, antes de desplegar** (bloque 6).
 2. **Prueba en la app** el Hayedo de Montejo (41.1186, -3.5026): tiene que salir prohibido. Antes salía como coto permitido.
 3. **Pregunta al chat** «¿Puedo ir a la Morcuera el sábado?» y después «¿y el domingo?».
-4. **Comprueba si los datos de los usuarios sobreviven a un despliegue** ([tareas, punto 0 bis](TAREAS_COLABORADOR.md)). Creo que no, y es lo más grave que queda sin arreglar.
+4. **Antes de desplegar, ejecuta `002_app_storage.sql` en Supabase** (bloque 10). Sin él, nadie podrá entrar en su cuenta.
 5. **Lee las decisiones que necesitan tu opinión**, al final.
 
 ## Resumen por bloques
@@ -24,6 +24,8 @@ Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull reque
 | 6 | Pruebas que ensuciaban la base real | `b86ead2` | Alta: tiempo inventado guardado como observado |
 | 7 | Afluencia de gente | `f7e9098` | Media: la cifra del PDF era una fórmula sin datos detrás |
 | 8 | Tiempo habitual de una fecha | `f44f419` | Alta: daba un 99,9 % todos los días de octubre |
+| 9 | Documentos: tesis, plan económico y dosier | `79906db` | Sin código |
+| 10 | Datos de usuario en Supabase | último commit de la rama | **Muy alta:** setales, permisos, fotos y plan se perdían al reiniciar |
 
 ## 1. Meteorología
 
@@ -144,7 +146,24 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 - [`REVISION_PLAN_ECONOMICO.md`](../economics/REVISION_PLAN_ECONOMICO.md): precios, costes, competencia y planes.
 - [`DOSIER_AYUNTAMIENTOS`](../institucional/): borrador en PDF y Word. **No enviarlo todavía**: faltan los datos de contacto y promete cosas por construir.
 
-**Tres fallos que encontré y no he tocado:** datos de usuarios en un disco que se borra, Vision sin modelo en el Docker y calibración personal sin efecto. Están en las [tareas, punto 0 bis](TAREAS_COLABORADOR.md).
+**Dos fallos que encontré y no he tocado:** Vision sin modelo en el Docker y calibración personal sin efecto. Están en las [tareas, punto 0 bis](TAREAS_COLABORADOR.md).
+
+## 10. Datos de usuario en Supabase
+
+**Qué pasaba:** todo lo que guardaba un usuario, menos su acceso, iba al disco del contenedor. Cloud Run lo borra al apagar la instancia. Las tablas de Supabase existían, pero el código no las usaba.
+
+**Qué cambia**
+- Con `BOLETARIA_STORAGE_BACKEND=supabase`, que ya estaba en el despliegue, todo va a Supabase. En desarrollo no cambia nada.
+- **Una caída de Supabase da error, nunca una cuenta vacía.** Si no, el siguiente guardado borraría la cuenta buena.
+- **Dos instancias no se pisan los cambios:** cada cuenta lleva un número de versión, y quien llega tarde repite su cambio sobre lo último.
+- El plan contratado está en una tabla a la que solo entra el servidor.
+- El cupo de consultas y el tope de Gemini cuentan para todas las instancias juntas.
+- Borrar la cuenta borra también fotos, justificantes e informes.
+- Los avisos diarios leen de Supabase.
+
+**Decisión de diseño:** la cuenta se guarda entera en `app_documents`, no repartida en las tablas `permits`, `custom_zones`, `vision_images`, `recolector_usage` y `profiles`. Esas tablas no encajan con lo que guarda la app (faltan colectas, informes y varios campos) y se quedan sin usar.
+
+**Cómo revisarlo:** `tests/test_supabase_storage.py`. Cada prueba abre la app con un disco nuevo, como hace Cloud Run. Las he pasado también contra Postgres 16 y PostgREST 12 reales. **No probado contra un proyecto de Supabase de verdad**: para eso está `scripts/check_supabase.py`.
 
 ## Archivos nuevos que hay que desplegar
 

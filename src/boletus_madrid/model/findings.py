@@ -6,6 +6,7 @@ import sqlite3
 from typing import Any, Dict, List, Optional
 
 from ..config import DATA_DIR
+from ..storage.supabase_data import SupabaseRest, is_uuid
 
 
 class FindingsStore:
@@ -223,3 +224,95 @@ class FindingsStore:
                 for item in items
             ],
         }
+
+
+class SupabaseFindingsStore(FindingsStore):
+    """Findings of signed-in users in `public.findings`.
+
+    Only the anonymous "default" user, who has no account, stays on local disk.
+    Every request filters by user_id: the service key skips the database's own per-user rules.
+    """
+
+    TABLE = "findings"
+    COLUMNS = "num_id,species,found,lon,lat,finding_date,notes,kg,created_at,user_id"
+
+    def __init__(self, rest: SupabaseRest, db_path: Optional[Path] = None):
+        super().__init__(db_path=db_path)
+        self._rest = rest
+
+    @staticmethod
+    def _to_dict(r: Dict[str, Any]) -> Dict[str, Any]:
+        kg = float(r.get("kg") or 0.0)
+        return {
+            "id": int(r["num_id"]),
+            "species": str(r["species"]),
+            "found": bool(r["found"]),
+            "lon": round(float(r["lon"]), 5),
+            "lat": round(float(r["lat"]), 5),
+            "date": str(r["finding_date"]),
+            "notes": str(r.get("notes") or ""),
+            "kg": round(kg, 2) if kg > 0.0 else None,  # the column has no NULL: 0 means "not weighed"
+            "created_at": str(r["created_at"]),
+            "user_id": str(r["user_id"]),
+        }
+
+    def add_finding(
+        self, species: str, lon: float, lat: float, target_date: str, found: bool = True, notes: str = "",
+        kg: Optional[float] = None, user_id: str = "default",
+    ) -> Dict[str, Any]:
+        if not is_uuid(user_id):
+            return super().add_finding(species, lon, lat, target_date, found, notes, kg, user_id)
+        rows = self._rest.request(
+            "POST", self.TABLE, {"select": self.COLUMNS}, prefer="return=representation",
+            body={
+                "user_id": user_id, "species": species, "found": bool(found), "lon": float(lon), "lat": float(lat),
+                "finding_date": target_date, "notes": notes.strip(),
+                "kg": round(float(kg), 2) if kg is not None and float(kg) > 0.0 else 0,
+            },
+        )
+        return self._to_dict(rows[0])
+
+    def list_findings(
+        self, species: Optional[str] = None, user_id: Optional[str] = "default",
+    ) -> List[Dict[str, Any]]:
+        if not is_uuid(user_id):
+            return super().list_findings(species, user_id)
+        params = {"user_id": f"eq.{user_id}", "select": self.COLUMNS, "order": "finding_date.desc,num_id.desc"}
+        if species:
+            params["species"] = f"eq.{species}"
+        return [self._to_dict(r) for r in self._rest.select_all(self.TABLE, params)]
+
+    def count_findings(self, species: Optional[str] = None, user_id: Optional[str] = "default") -> int:
+        if not is_uuid(user_id):
+            return super().count_findings(species, user_id)
+        return len(self.list_findings(species, user_id))
+
+    def update_finding(
+        self, finding_id: int, species: Optional[str] = None, user_id: str = "default",
+    ) -> Optional[Dict[str, Any]]:
+        if not is_uuid(user_id):
+            return super().update_finding(finding_id, species, user_id)
+        if not species:
+            return None
+        rows = self._rest.request(
+            "PATCH", self.TABLE,
+            {"num_id": f"eq.{int(finding_id)}", "user_id": f"eq.{user_id}", "select": self.COLUMNS},
+            body={"species": str(species)}, prefer="return=representation",
+        )
+        return self._to_dict(rows[0]) if rows else None
+
+    def _delete(self, params: Dict[str, str]) -> int:
+        rows = self._rest.request(
+            "DELETE", self.TABLE, {**params, "select": "num_id"}, prefer="return=representation",
+        )
+        return len(rows or [])
+
+    def delete_finding(self, finding_id: int, user_id: str = "default") -> bool:
+        if not is_uuid(user_id):
+            return super().delete_finding(finding_id, user_id)
+        return self._delete({"num_id": f"eq.{int(finding_id)}", "user_id": f"eq.{user_id}"}) > 0
+
+    def delete_user_findings(self, user_id: str) -> int:
+        if not is_uuid(user_id):
+            return super().delete_user_findings(user_id)
+        return self._delete({"user_id": f"eq.{user_id}"})

@@ -15,8 +15,9 @@ import hmac
 import json
 import os
 from pathlib import Path
+import shutil
 import time
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional
 import urllib.error
 from urllib.parse import quote, urlencode
 import urllib.request
@@ -157,6 +158,21 @@ class MediaStorage:
             "configured": bool(self.gcs_bucket),
         }
 
+    @staticmethod
+    def _is_not_found(exc: urllib.error.HTTPError) -> bool:
+        """Supabase Storage answers a missing object with HTTP 400 and the real 404 inside the body."""
+        if exc.code == 404:
+            return True
+        if exc.code != 400:
+            return False
+        try:
+            body = json.loads(exc.read().decode("utf-8", errors="replace"))
+        except ValueError:
+            return False
+        return isinstance(body, dict) and (
+            str(body.get("statusCode")) == "404" or str(body.get("error")).lower() in ("not_found", "nosuchkey")
+        )
+
     # ------------------------------------------------------------------ put
     def put_bytes(
         self,
@@ -263,7 +279,7 @@ class MediaStorage:
                 with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
                     return resp.read()
             except urllib.error.HTTPError as exc:
-                if exc.code == 404:
+                if self._is_not_found(exc):
                     return None
                 raise MediaStorageError(f"Supabase download failed ({exc.code}).") from exc
             except Exception as exc:
@@ -319,7 +335,7 @@ class MediaStorage:
                 with urllib.request.urlopen(req, timeout=self.timeout_seconds):
                     return True
             except urllib.error.HTTPError as exc:
-                if exc.code == 404:
+                if self._is_not_found(exc):
                     return False
                 raise MediaStorageError(f"Supabase delete failed ({exc.code}).") from exc
             except Exception as exc:
@@ -341,6 +357,42 @@ class MediaStorage:
             raise MediaStorageError(f"GCS delete failed ({exc.code}).") from exc
         except Exception as exc:
             raise MediaStorageError(f"GCS delete failed: {exc}") from exc
+
+    def _supabase_list(self, prefix: str) -> List[str]:
+        """Every object key under a folder. Supabase lists one level at a time; folders have no id."""
+        url = f"{self.supabase_url}/storage/v1/object/list/{quote(self.supabase_bucket, safe='')}"
+        keys: List[str] = []
+        offset = 0
+        while True:
+            body = json.dumps({"prefix": prefix, "limit": 100, "offset": offset}).encode("utf-8")
+            req = urllib.request.Request(
+                url, data=body, method="POST", headers=self._supabase_headers(content_type="application/json"),
+            )
+            try:
+                with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
+                    page = json.loads(resp.read().decode("utf-8"))
+            except Exception as exc:
+                raise MediaStorageError(f"Supabase list failed: {type(exc).__name__}") from exc
+            for item in page:
+                full = f"{prefix}/{item['name']}"
+                keys.extend(self._supabase_list(full) if item.get("id") is None else [full])
+            if len(page) < 100:
+                return keys
+            offset += len(page)
+
+    def delete_prefix(self, prefix: str) -> int:
+        """Delete everything under a folder (used when a user deletes their account)."""
+        clean = self.sanitize_key(prefix)
+        if self.backend == "local":
+            root = self._local_path(clean)
+            count = sum(1 for p in root.rglob("*") if p.is_file()) if root.is_dir() else 0
+            shutil.rmtree(root, ignore_errors=True)
+            return count
+        if self.backend == "supabase":
+            self._require_supabase_config()
+            keys = self._supabase_list(clean)
+            return sum(1 for key in keys if self.delete(key))
+        raise MediaStorageError("delete_prefix no está disponible en GCS.")
 
     # ------------------------------------------------------------------ signed URLs
     def get_signed_url(self, key: str, expires_in: int = 3600) -> str:

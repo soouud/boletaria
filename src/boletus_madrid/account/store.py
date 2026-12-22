@@ -11,6 +11,8 @@ from typing import Any, Dict, List, Optional, Tuple
 from uuid import uuid4
 
 from ..config import DATA_DIR
+from ..storage import MediaStorage, MediaStorageError
+from ..storage.supabase_data import StorageUnavailable, SupabaseDocuments, SupabaseRest, is_uuid, retry_on_conflict
 
 PLATFORM_VERSION = "Beta v0"
 ENGINE_NAME = "Boletáculo®"
@@ -200,7 +202,20 @@ class AccountStore:
         reports_dir: Optional[Path] = None,
         images_dir: Optional[Path] = None,
         permit_docs_dir: Optional[Path] = None,
+        *,
+        user_id: Optional[str] = None,
+        documents: Optional[SupabaseDocuments] = None,
+        media: Optional[MediaStorage] = None,
+        contacts: Optional[SupabaseRest] = None,
     ):
+        """Local files by default. With `documents` (and a `user_id`), everything lives in Supabase instead."""
+        if documents is not None and (media is None or not is_uuid(user_id)):
+            raise ValueError("Guardar una cuenta en Supabase exige un usuario suyo y un almacén de archivos.")
+        self.user_id = user_id
+        self._documents = documents
+        self._media = media
+        self._contacts = contacts
+        self._versions = threading.local()
         self.account_path = Path(account_path) if account_path is not None else (DATA_DIR / "user_account.json")
         self.account_path.parent.mkdir(parents=True, exist_ok=True)
         self.reports_dir = Path(reports_dir) if reports_dir is not None else (self.account_path.parent / "user_reports")
@@ -209,8 +224,39 @@ class AccountStore:
             Path(permit_docs_dir) if permit_docs_dir is not None else (self.account_path.parent / "permit_documents")
         )
         self.contacts_path = self.account_path.parent / "contact_messages.json"
-        if not self.account_path.exists():
+        if self._documents is None and not self.account_path.exists():
             self._write_raw(self._default_state())
+
+    @staticmethod
+    def document_key(user_id: str) -> str:
+        return f"account:{user_id}"
+
+    # ------------------------------------------------------------------ files (photos, permits, PDFs)
+    def _media_key(self, folder: Path, name: str) -> str:
+        return f"{self.user_id}/{folder.name}/{name}"
+
+    def _save_file(self, folder: Path, name: str, content: bytes, mime: str) -> None:
+        if self._documents is not None:
+            self._media.put_bytes(self._media_key(folder, name), content, content_type=mime)
+            return
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / name).write_bytes(content)
+
+    def _load_file(self, folder: Path, name: str) -> Optional[bytes]:
+        if self._documents is not None:
+            return self._media.get_bytes(self._media_key(folder, name))
+        path = folder / name
+        return path.read_bytes() if path.exists() else None
+
+    def _remove_file(self, folder: Path, name: str) -> None:
+        """Best effort: the account no longer points to the file, so a leftover is never shown."""
+        try:
+            if self._documents is not None:
+                self._media.delete(self._media_key(folder, name))
+            else:
+                (folder / name).unlink()
+        except (OSError, MediaStorageError):
+            pass
 
     @staticmethod
     def _default_state() -> Dict[str, Any]:
@@ -235,14 +281,20 @@ class AccountStore:
 
     def _read_raw(self) -> Dict[str, Any]:
         default = self._default_state()
-        if not self.account_path.exists():
-            return default
-        try:
-            data = json.loads(self.account_path.read_text(encoding="utf-8"))
-            if not isinstance(data, dict):
+        if self._documents is not None:
+            # A failure raises: returning the default here would let the next write erase the real account
+            data, self._versions.current = self._documents.get(self.document_key(self.user_id))
+            if data is None:
                 return default
-        except (OSError, ValueError):
-            return default
+        else:
+            if not self.account_path.exists():
+                return default
+            try:
+                data = json.loads(self.account_path.read_text(encoding="utf-8"))
+                if not isinstance(data, dict):
+                    return default
+            except (OSError, ValueError):
+                return default
 
         merged = dict(default)
         merged.update(data)
@@ -282,6 +334,11 @@ class AccountStore:
         return merged
 
     def _write_raw(self, data: Dict[str, Any]) -> None:
+        if self._documents is not None:
+            self._versions.current = self._documents.put(
+                self.document_key(self.user_id), data, version=self._versions.current, user_id=self.user_id,
+            )
+            return
         self.account_path.parent.mkdir(parents=True, exist_ok=True)
         tmp_path = self.account_path.with_suffix(self.account_path.suffix + ".tmp")
         tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -315,6 +372,7 @@ class AccountStore:
     def get_user(self) -> Dict[str, Any]:
         return self._enrich(self._read_raw())
 
+    @retry_on_conflict
     def login(
         self,
         email: str,
@@ -342,6 +400,7 @@ class AccountStore:
         self._write_raw(data)
         return self._enrich(data)
 
+    @retry_on_conflict
     def register(
         self,
         name: str,
@@ -372,6 +431,7 @@ class AccountStore:
         self._write_raw(data)
         return self._enrich(data)
 
+    @retry_on_conflict
     def update_profile(
         self,
         name: Optional[str] = None,
@@ -413,6 +473,7 @@ class AccountStore:
         self._write_raw(data)
         return self._enrich(data)
 
+    @retry_on_conflict
     def logout(self) -> Dict[str, Any]:
         data = self._read_raw()
         data["signed_in"] = False
@@ -436,6 +497,7 @@ class AccountStore:
             return ".jpg", "image/jpeg"
         raise ValueError("Formato no soportado. Adjunta un archivo PDF o una imagen (PNG, JPG, WebP).")
 
+    @retry_on_conflict
     def add_permit(
         self,
         coto_name: str,
@@ -488,8 +550,7 @@ class AccountStore:
         }
         if has_doc and document_bytes is not None:
             ext, clean_mime = self._normalize_permit_doc_meta(document_filename, document_mime)
-            self.permit_docs_dir.mkdir(parents=True, exist_ok=True)
-            (self.permit_docs_dir / f"{permit_id}{ext}").write_bytes(document_bytes)
+            self._save_file(self.permit_docs_dir, f"{permit_id}{ext}", document_bytes, clean_mime)
             doc_meta = {
                 "has_document": True,
                 "document_url": f"/api/account/permits/{permit_id}/document",
@@ -518,6 +579,7 @@ class AccountStore:
         self._write_raw(data)
         return dict(permit)
 
+    @retry_on_conflict
     def attach_permit_document(
         self,
         permit_id: str,
@@ -543,12 +605,8 @@ class AccountStore:
             return None
         old_ext = str(target.get("document_ext") or "")
         if old_ext and old_ext != ext:
-            try:
-                (self.permit_docs_dir / f"{pid}{old_ext}").unlink()
-            except OSError:
-                pass
-        self.permit_docs_dir.mkdir(parents=True, exist_ok=True)
-        (self.permit_docs_dir / f"{pid}{ext}").write_bytes(document_bytes)
+            self._remove_file(self.permit_docs_dir, f"{pid}{old_ext}")
+        self._save_file(self.permit_docs_dir, f"{pid}{ext}", document_bytes, clean_mime)
         target["has_document"] = True
         target["document_url"] = f"/api/account/permits/{pid}/document"
         target["document_mime"] = clean_mime
@@ -568,12 +626,11 @@ class AccountStore:
                 ext = str(p.get("document_ext") or "")
                 if not ext:
                     return None
-                path = self.permit_docs_dir / f"{pid}{ext}"
-                if not path.exists():
-                    return None
-                return dict(p), path.read_bytes()
+                content = self._load_file(self.permit_docs_dir, f"{pid}{ext}")
+                return (dict(p), content) if content is not None else None
         return None
 
+    @retry_on_conflict
     def delete_permit(self, permit_id: str) -> bool:
         pid = str(permit_id or "")
         data = self._read_raw()
@@ -588,10 +645,7 @@ class AccountStore:
             for item in removed:
                 ext = str(item.get("document_ext") or "")
                 if ext:
-                    try:
-                        (self.permit_docs_dir / f"{pid}{ext}").unlink()
-                    except OSError:
-                        pass
+                    self._remove_file(self.permit_docs_dir, f"{pid}{ext}")
         return True
 
     # ------------------------------------------------------------------ reports
@@ -630,10 +684,10 @@ class AccountStore:
             "zones": zones,
         }
 
+    @retry_on_conflict
     def save_report(self, audit_data: Dict[str, Any], pdf_bytes: bytes) -> Dict[str, Any]:
         report_id = f"rep-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:6]}"
-        self.reports_dir.mkdir(parents=True, exist_ok=True)
-        (self.reports_dir / f"{report_id}.pdf").write_bytes(pdf_bytes)
+        self._save_file(self.reports_dir, f"{report_id}.pdf", pdf_bytes, "application/pdf")
         meta = {
             "id": report_id,
             "filename": f"Boletaria_Auditoria_Setales_{report_id}.pdf",
@@ -643,10 +697,7 @@ class AccountStore:
         data = self._read_raw()
         reports = [meta] + data["reports"]
         for old in reports[50:]:
-            try:
-                (self.reports_dir / f"{old.get('id')}.pdf").unlink()
-            except OSError:
-                pass
+            self._remove_file(self.reports_dir, f"{old.get('id')}.pdf")
         data["reports"] = reports[:50]
         data["updated_at"] = _utc_now_iso()
         self._write_raw(data)
@@ -658,12 +709,11 @@ class AccountStore:
             return None
         for meta in self._read_raw()["reports"]:
             if str(meta.get("id")) == rid:
-                path = self.reports_dir / f"{rid}.pdf"
-                if not path.exists():
-                    return None
-                return dict(meta), path.read_bytes()
+                content = self._load_file(self.reports_dir, f"{rid}.pdf")
+                return (dict(meta), content) if content is not None else None
         return None
 
+    @retry_on_conflict
     def delete_report(self, report_id: str) -> bool:
         rid = str(report_id or "")
         data = self._read_raw()
@@ -674,13 +724,11 @@ class AccountStore:
         data["updated_at"] = _utc_now_iso()
         self._write_raw(data)
         if rid and "/" not in rid and "\\" not in rid and ".." not in rid:
-            try:
-                (self.reports_dir / f"{rid}.pdf").unlink()
-            except OSError:
-                pass
+            self._remove_file(self.reports_dir, f"{rid}.pdf")
         return True
 
     # ------------------------------------------------------------------ harvests
+    @retry_on_conflict
     def add_harvest(
         self,
         harvest_date: str,
@@ -751,6 +799,7 @@ class AccountStore:
         self._write_raw(data)
         return dict(rec)
 
+    @retry_on_conflict
     def delete_harvest(self, harvest_id: str) -> bool:
         data = self._read_raw()
         kept = [h for h in data["harvests"] if str(h.get("id")) != str(harvest_id)]
@@ -762,6 +811,7 @@ class AccountStore:
         return True
 
     # ------------------------------------------------------------------ vision images (training pool)
+    @retry_on_conflict
     def save_vision_image(
         self,
         image_bytes: bytes,
@@ -792,9 +842,7 @@ class AccountStore:
             else:
                 ext, mime = "jpg", "image/jpeg"
 
-        self.images_dir.mkdir(parents=True, exist_ok=True)
-        out_path = self.images_dir / f"{img_id}.{ext}"
-        out_path.write_bytes(image_bytes)
+        self._save_file(self.images_dir, f"{img_id}.{ext}", image_bytes, mime)
 
         backend = str(result.get("vision_backend") or "pilot_preview_no_torch")
         if backend == "boletaculo_vision_v1":
@@ -841,10 +889,7 @@ class AccountStore:
             old_id = str(old.get("id") or "")
             old_ext = str(old.get("ext") or "jpg")
             if old_id and "/" not in old_id and ".." not in old_id:
-                try:
-                    (self.images_dir / f"{old_id}.{old_ext}").unlink()
-                except OSError:
-                    pass
+                self._remove_file(self.images_dir, f"{old_id}.{old_ext}")
         data["vision_images"] = imgs[:200]
         data["updated_at"] = _utc_now_iso()
         self._write_raw(data)
@@ -857,12 +902,11 @@ class AccountStore:
         for meta in self._read_raw().get("vision_images") or []:
             if str(meta.get("id")) == iid:
                 ext = str(meta.get("ext") or "jpg")
-                path = self.images_dir / f"{iid}.{ext}"
-                if not path.exists():
-                    return None
-                return dict(meta), path.read_bytes()
+                content = self._load_file(self.images_dir, f"{iid}.{ext}")
+                return (dict(meta), content) if content is not None else None
         return None
 
+    @retry_on_conflict
     def delete_vision_image(self, image_id: str) -> bool:
         iid = str(image_id or "")
         data = self._read_raw()
@@ -880,10 +924,7 @@ class AccountStore:
         self._write_raw(data)
         if iid and "/" not in iid and "\\" not in iid and ".." not in iid:
             ext = str(target.get("ext") or "jpg")
-            try:
-                (self.images_dir / f"{iid}.{ext}").unlink()
-            except OSError:
-                pass
+            self._remove_file(self.images_dir, f"{iid}.{ext}")
         return True
 
     # ------------------------------------------------------------------ custom favorite zones
@@ -899,6 +940,7 @@ class AccountStore:
                 return dict(cz)
         return None
 
+    @retry_on_conflict
     def add_custom_zone(
         self,
         name: str,
@@ -973,6 +1015,7 @@ class AccountStore:
         self._write_raw(data)
         return dict(rec)
 
+    @retry_on_conflict
     def delete_custom_zone(self, zone_id: str) -> bool:
         zid = str(zone_id or "").strip()
         data = self._read_raw()
@@ -1014,6 +1057,16 @@ class AccountStore:
             "message": clean_msg[:4000],
             "metadata": dict(metadata or {}),
         }
+        if self._contacts is not None:
+            self._contacts.request(
+                "POST", "contact_messages", prefer="return=minimal",
+                body={
+                    **{k: record[k] for k in ("name", "email", "topic", "subject", "message", "created_at")},
+                    "user_id": self.user_id if is_uuid(self.user_id) else None,
+                    "metadata_json": {**record["metadata"], "ticket_id": ticket_id},
+                },
+            )
+            return record
         existing: List[Dict[str, Any]] = []
         if self.contacts_path.exists():
             try:
@@ -1060,8 +1113,13 @@ class MultiUserAccountManager:
         self,
         default_store: AccountStore,
         users_dir: Optional[Path] = None,
+        *,
+        documents: Optional[SupabaseDocuments] = None,
+        media: Optional[MediaStorage] = None,
     ):
         self.default_store = default_store
+        self._documents = documents
+        self._media = media
         if users_dir is not None:
             self.users_dir = Path(users_dir)
         else:
@@ -1094,13 +1152,19 @@ class MultiUserAccountManager:
             existing = self._stores.get(safe_id)
             if existing is not None:
                 return existing
-            self.users_dir.mkdir(parents=True, exist_ok=True)
+            if self._documents is None:
+                self.users_dir.mkdir(parents=True, exist_ok=True)
+            elif not is_uuid(uid):
+                raise StorageUnavailable("Esta cuenta no es de Supabase: no hay dónde guardar sus datos.")
             assets_dir = self.users_dir / safe_id
             store = AccountStore(
                 account_path=self.users_dir / f"{safe_id}.json",
                 reports_dir=assets_dir / "user_reports",
                 images_dir=assets_dir / "vision_images",
                 permit_docs_dir=assets_dir / "permit_documents",
+                user_id=uid,
+                documents=self._documents,
+                media=self._media,
             )
             self._stores[safe_id] = store
             return store
@@ -1116,6 +1180,10 @@ class MultiUserAccountManager:
             return False
         safe_id = self.safe_user_id(uid)
         removed_any = False
+        if self._documents is not None and is_uuid(uid):
+            removed_any = self._documents.delete(AccountStore.document_key(uid))
+            removed_any = self._documents.delete(f"usage:{uid}") or removed_any
+            removed_any = self._media.delete_prefix(uid) > 0 or removed_any
         with self._lock:
             self._stores.pop(safe_id, None)
             acct_file = self.users_dir / f"{safe_id}.json"

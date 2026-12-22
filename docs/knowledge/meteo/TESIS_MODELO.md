@@ -25,11 +25,10 @@ Escrito el 2026-12-22 para discutirlo en equipo. **No hay ningún cambio de fór
 
 **Mi propuesta:** separar tres preguntas que hoy van mezcladas (¿es la época?, ¿viene bueno el año?, ¿en qué sitio?) y dejar entrar cada pieza solo si gana a la regla simple.
 
-**Cuatro cosas urgentes, que no son de fórmula:**
+**Tres cosas urgentes, que no son de fórmula:**
 
 | Qué | Por qué urge |
 |---|---|
-| Los datos de los usuarios se guardan en el disco del contenedor | Tal como está escrito el despliegue, setales, permisos y fotos **se pierden** al reiniciar. Detalle en [`TAREAS_COLABORADOR.md`](TAREAS_COLABORADOR.md) |
 | Boletáculo Vision no funciona en el Docker y da una respuesta sin valor | Seguridad: nombra especies a partir del color medio de la foto |
 | La «calibración personal» de Pro no hace nada | Se vende y no existe para quien entra con su cuenta |
 | Los textos de Tecnología e Inversores | Afirman como probado lo que no lo está |

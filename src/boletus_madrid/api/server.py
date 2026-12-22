@@ -28,7 +28,8 @@ from ..auth import (
 )
 from ..auth.service import get_privileged_access
 from ..config import PROJECT_ROOT
-from ..storage import MediaStorage
+from ..storage import MediaStorage, MediaStorageError
+from ..storage.supabase_data import StorageUnavailable, UnknownUserError, documents_from_env
 from ..dev import (
     DevPlatformStore,
     build_active_learning,
@@ -43,7 +44,7 @@ from ..dev import (
 )
 from ..geo.crs import utm30n_to_wgs84
 from ..model.engine import BoletusEngine, MultiZoneEngine
-from ..model.findings import FindingsStore
+from ..model.findings import FindingsStore, SupabaseFindingsStore
 from ..recolector import QuotaExceededError, RecolectorService
 from ..reports import evaluate_audit_points, generate_audit_report_pdf
 from ..weather.open_meteo import load_ai_ensemble_divergence
@@ -85,22 +86,35 @@ def create_app(
     web_dir = PROJECT_ROOT / "web"
     app = Flask(__name__, static_folder=str(web_dir), static_url_path="/static")
     app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+    # None in development (local files); in production everything a user saves goes to Supabase
+    documents = documents_from_env()
     store = findings_store
     if engine is not None:
         eng = engine
         if store is None:
-            store = getattr(eng, "findings_store", None) or FindingsStore()
+            store = SupabaseFindingsStore(documents.rest) if documents is not None else (
+                getattr(eng, "findings_store", None) or FindingsStore()
+            )
             eng.findings_store = store
     else:
-        store = store or FindingsStore()
+        store = store or (SupabaseFindingsStore(documents.rest) if documents is not None else FindingsStore())
         try:
             eng = MultiZoneEngine(findings_store=store)
         except Exception:
             eng = BoletusEngine(findings_store=store)
-    acc_store = account_store or AccountStore(account_path=account_path)
-    acc_manager = account_manager or MultiUserAccountManager(default_store=acc_store)
-    auth = auth_store or AuthStore(db_path=acc_store.account_path.parent / "auth.db")
+    acc_store = account_store or AccountStore(
+        account_path=account_path, contacts=documents.rest if documents is not None else None,
+    )
     media_store = media_storage or MediaStorage(local_root=acc_store.account_path.parent / "media")
+    acc_manager = account_manager or MultiUserAccountManager(
+        default_store=acc_store, documents=documents, media=media_store if documents is not None else None,
+    )
+    auth = auth_store or AuthStore(
+        db_path=acc_store.account_path.parent / "auth.db",
+        data_rest=documents.rest if documents is not None else None,
+    )
+    if documents is not None and auth.backend_name != "supabase":
+        raise RuntimeError("Con BOLETARIA_STORAGE_BACKEND=supabase, el acceso de usuarios también debe ser Supabase.")
     d_store = dev_store or DevPlatformStore()
     rec_svc = recolector_service or RecolectorService(engine=eng, account_store=acc_store)
     user_rec_lock = threading.Lock()
@@ -131,6 +145,18 @@ def create_app(
         if webhook_secret and hdr_webhook and hmac.compare_digest(webhook_secret, hdr_webhook):
             return True
         return False
+
+    @app.errorhandler(StorageUnavailable)
+    @app.errorhandler(MediaStorageError)
+    @app.errorhandler(AuthError)  # routes handle the user's own mistakes; what is left is Supabase not answering
+    def _storage_unavailable(exc):
+        app.logger.error("Datos de usuario no disponibles: %s", exc)
+        return jsonify({"error": "Ahora mismo no podemos acceder a tus datos. No se ha perdido nada: "
+                                 "inténtalo de nuevo en unos minutos."}), 503
+
+    @app.errorhandler(UnknownUserError)
+    def _unknown_user(exc):
+        return jsonify({"error": "Sesión inválida o cuenta eliminada."}), 401
 
     AUTH_COOKIE_NAME = "boletaria_token"
 
@@ -417,6 +443,8 @@ def create_app(
                 account_store=u_store,
                 usage_path=u_usage,
                 checkpoint_path=getattr(rec_svc, "checkpoint_path", None),
+                usage_documents=documents,
+                user_id=uid,
             )
             user_rec_svcs[safe_uid] = svc
             return svc
@@ -884,9 +912,10 @@ def create_app(
         assert uid is not None
         if uid == "default":
             return jsonify({"error": "No se puede eliminar la cuenta local por defecto."}), 400
-        auth.delete_user(uid)
+        # The login goes last: if something fails halfway, the user can still come back and try again
         store.delete_user_findings(uid)
         acc_manager.delete_user(uid)
+        auth.delete_user(uid)
         safe_uid = acc_manager.safe_user_id(uid)
         with user_rec_lock:
             removed_svc = user_rec_svcs.pop(safe_uid, None)
@@ -1938,6 +1967,7 @@ def create_app(
     def health():
         return jsonify({
             "status": "ok",
+            "user_data": "supabase" if documents is not None else "local",
             "pilot": eng.cfg.name,
             "grid": {
                 "crs": eng.grid.crs,
@@ -2027,6 +2057,10 @@ def create_app(
             return jsonify({"error": f"Unknown species '{species}'."}), 400
 
         target_date = str(payload.get("date") or date.today().isoformat())[:10]
+        try:
+            date.fromisoformat(target_date)
+        except ValueError:
+            return jsonify({"error": "La fecha debe tener el formato AAAA-MM-DD."}), 400
         found = bool(payload.get("found", True))
         notes = str(payload.get("notes", ""))
 
