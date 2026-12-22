@@ -60,6 +60,44 @@ PYTHONPATH=src python3 scripts/audit_legal_zones.py
 
 La auditoría termina con error si queda alguna zona prohibida marcada como permitida.
 
+## 0 bis. URGENTE: antes de dar acceso a más gente
+
+Encontrado al revisar el despliegue. **No está arreglado**: son decisiones de infraestructura.
+
+**1. Los datos de los usuarios se pierden.** El despliegue descrito en `docs/CLOUD_DEPLOY.md` usa Cloud Run con 0 instancias mínimas, y su disco se borra cada vez que una instancia se apaga.
+
+| Dato | Dónde se guarda hoy | ¿Sobrevive a un reinicio? |
+|---|---|---|
+| Usuario y contraseña | Supabase, si se activa ese modo de acceso | Sí |
+| Setales | `findings.db`, en el contenedor | **No** |
+| Diario, permisos, zonas y ajustes | Ficheros JSON, en el contenedor | **No** |
+| Fotos y justificantes | Ficheros, en el contenedor | **No** |
+| Historial del tiempo y previsiones guardadas | `weather_history.db`, en el contenedor | **No** |
+
+- `deploy/supabase/001_init_schema.sql` crea las tablas, pero ningún código las lee ni las escribe. `MediaStorage` se crea en `server.py` y nunca se usa.
+- Con varias instancias a la vez, cada una tiene su copia: un usuario puede ver sus setales en una visita y no en la siguiente.
+- El tope de 30 consultas diarias a Gemini tampoco se comparte entre instancias.
+- **Compruébalo primero.** No he visto vuestro servicio real; puede que tenga un volumen montado a mano. Guarda un setal, despliega una revisión nueva y mira si sigue.
+- **Arreglo:** leer y escribir esas tablas y usar `MediaStorage` para los ficheros. Mientras tanto, no invitéis a nadie que vaya a guardar datos de verdad.
+
+**2. Boletáculo Vision no funciona en el Docker.** Faltan `torch`, `timm` y los pesos, que `.dockerignore` excluye. La app responde entonces con un sustituto que mira el color medio de la foto: una imagen gris lisa sale como *Rubroboletus satanas*.
+- **Arreglo inmediato:** quitar el sustituto y decir «no disponible».
+- **Después:** un servicio aparte que solo se encienda con cada foto. Vision 2.0 no supera el control de seguridad (3 tóxicas o amargas de 585 dadas por comestibles, con el filtro estricto).
+- La app usa un filtro de 0,15 y el informe recomienda 0,08.
+
+**3. La calibración personal no hace nada.** `engine.py` llama a `list_findings(species=species)` sin usuario, y eso devuelve solo los del usuario «default». Quien entra con su cuenta ve «Modelo privado activo» y el mapa no cambia.
+- **Al arreglarlo, separad la caché de mapas por usuario.** Si no, los setales de uno aparecerán en el mapa de otro.
+
+**4. Permisos de Soria.** Una noticia de 2025 dice que los montes de Cidones (SO-50002) y de la Junta en Soria (SO-50003) pasaban a Montes de Soria. No he podido abrirla. Si es así, hay que cambiar el permiso que indica la app.
+
+**5. Otros puntos del despliegue** (detalle en [`COSTES.md`](../economics/anexos_2026-12/COSTES.md)):
+- **Memoria:** una copia local pasó de 2 GiB al consultar varias especies y fechas. Subid a 4 GiB o reducid la caché.
+- **Avisos diarios:** la tarea de Cloud Run busca `auth.db` en su propio contenedor, donde no está.
+- **Mapas:** el satélite de Esri es el fondo por defecto y se usa sin cuenta. Poned el del IGN (PNOA), y activad las citas en el móvil (`attributionControl: false` en `Map3DCanvas.tsx`).
+- **Open-Meteo:** contratad el plan comercial antes del primer cobro. El código solo conoce las direcciones gratuitas.
+- **Cupos:** la página promete 3, 50 y 200 consultas; el código da 0, 30 y 60, con un tope de 30 al día para todos.
+- **Gemini 2.5 Flash-Lite** puede estar en retirada. Si falla, la app responde sin IA y nadie se entera: comprobadlo.
+
 ## 1. Integrar la rama (imprescindible)
 
 El primer commit (`fb44e68`) es una copia de vuestro arreglo de Sierra Oeste y de la previsión municipal. Si ya está en tu `dev`, tráete solo los siguientes:
