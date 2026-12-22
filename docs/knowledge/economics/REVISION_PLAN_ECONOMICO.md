@@ -69,7 +69,7 @@ Supone cuatro visitas por persona al mes, porque no hay datos reales de uso. En 
 | **Open-Meteo gratuito** | Sus condiciones excluyen las apps con suscripción | Contratar el plan comercial antes del primer cobro |
 | **Satélite de Esri** como fondo por defecto, sin cuenta | Uso comercial dudoso | Poner por defecto la foto aérea del IGN, gratis si se cita |
 | **Vision** no funciona y no supera su control de seguridad | No se puede vender lo que no hay | Retirarlo de los planes hasta que esté |
-| **Calibración personal** sin efecto | Igual | Arreglarla o retirarla |
+| **Calibración personal** sin efecto | Igual | **Hecho en esta rama** |
 | Sin política de privacidad ni permiso para usar las fotos | Obligación legal | Redactarla con un profesional |
 
 Los detalles técnicos están en [`TAREAS_COLABORADOR.md`](../meteo/TAREAS_COLABORADOR.md), punto 0 bis.

@@ -54,7 +54,7 @@ from ..weather.open_meteo import (
 )
 from ..weather.store import WeatherHistoryStore
 from . import crowding
-from .findings import FindingsStore
+from .findings import FindingsStore, active_findings, findings_key
 from .suitability import compute_dynamic_fruiting, compute_static_habitat
 
 
@@ -422,6 +422,9 @@ _SOLAR_STOPS = [
 ]
 
 
+PERSONAL_LAYERS = ("suitability", "static_habitat")  # the only map layers a user's findings change
+
+
 class BoletusEngine:
     """High-level geospatial suitability engine with caching and tile rendering."""
 
@@ -443,6 +446,8 @@ class BoletusEngine:
         self._weather_cache: Dict[str, DailyWeatherSeries] = {}
         self._static_cache: Dict[Tuple[str, str], Dict[str, np.ndarray]] = {}
         self._result_cache: "OrderedDict[Tuple[Any, ...], Dict[str, np.ndarray]]" = OrderedDict()
+        # The personal layer sits on top of the shared result and never replaces it
+        self._personal_cache: "OrderedDict[Tuple[Any, ...], Dict[str, np.ndarray]]" = OrderedDict()
         self._sun_cache: Dict[Tuple[int, float], Tuple[np.ndarray, float, float]] = {}
         self._terrain_tile_cache: "OrderedDict[Tuple[int, int, int], bytes]" = OrderedDict()
         self._layer_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
@@ -455,6 +460,7 @@ class BoletusEngine:
     def invalidate_cache(self) -> None:
         with self._cache_lock:
             self._result_cache.clear()
+            self._personal_cache.clear()
             self._layer_tile_cache.clear()
             self._forecast_cache.clear()
             self._improving_cache.clear()
@@ -465,9 +471,19 @@ class BoletusEngine:
         Image.fromarray(arr, mode=mode).save(buf, format="PNG", compress_level=1)
         return buf.getvalue()
 
+    def _findings_here(self, species: str) -> List[Dict[str, Any]]:
+        """Active findings that fall inside this comarca."""
+        here = []
+        for rec in active_findings(species, self.findings_store):
+            ux, uy = wgs84_to_utm30n(rec["lon"], rec["lat"])
+            rf, cf = self.grid.xy_to_rowcol(float(ux), float(uy))
+            if 0 <= int(np.rint(rf)) < self.grid.height and 0 <= int(np.rint(cf)) < self.grid.width:
+                here.append(rec)
+        return here
+
     def _apply_findings_update(
         self,
-        species: str,
+        records: List[Dict[str, Any]],
         target_date: str,
         static_hab: np.ndarray,
         dyn_fruiting: np.ndarray,
@@ -479,13 +495,6 @@ class BoletusEngine:
            (same host tree, similar elevation & orientation) or gently dampens on absences.
         """
         base_final = np.clip(static_hab * dyn_fruiting, 0.0, 1.0).astype(np.float32)
-        if self.findings_store is None:
-            return static_hab, dyn_fruiting, base_final, np.zeros_like(base_final)
-
-        records = self.findings_store.list_findings(species=species)
-        if not records:
-            return static_hab, dyn_fruiting, base_final, np.zeros_like(base_final)
-
         x_grid, y_grid = self.grid.meshgrid_xy()
         dem = self.static["dem"].astype(np.float64)
         northness = self.static["northness"].astype(np.float64)
@@ -495,21 +504,18 @@ class BoletusEngine:
         local_mycelium = np.zeros_like(dem, dtype=np.float64)
         niche_pos = np.zeros_like(dem, dtype=np.float64)
         niche_neg = np.zeros_like(dem, dtype=np.float64)
-        any_applied = False
+        reach = int(np.ceil(5.0 * 180.0 / self.grid.resolution_m))  # beyond 5 sigma the 180 m kernel is nothing
 
         for rec in records:
             ux, uy = wgs84_to_utm30n(rec["lon"], rec["lat"])
             rf, cf = self.grid.xy_to_rowcol(float(ux), float(uy))
             ri, ci = int(np.rint(rf)), int(np.rint(cf))
-            if not (0 <= ri < self.grid.height and 0 <= ci < self.grid.width):
-                continue
-
-            any_applied = True
-            dist2 = (x_grid - float(ux)) ** 2 + (y_grid - float(uy)) ** 2
+            near = np.s_[max(0, ri - reach):ri + reach + 1, max(0, ci - reach):ci + reach + 1]
+            dist2 = (x_grid[near] - float(ux)) ** 2 + (y_grid[near] - float(uy)) ** 2
             local_k = np.exp(-dist2 / (2.0 * (180.0 ** 2)))
 
             if rec["found"]:
-                local_mycelium = np.maximum(local_mycelium, local_k)
+                local_mycelium[near] = np.maximum(local_mycelium[near], local_k)
 
             # Temporal proximity check (0..12 days before target_date)
             try:
@@ -529,17 +535,17 @@ class BoletusEngine:
                 asp_sim = np.exp(-((northness - rec_north) ** 2) / (2.0 * (0.55 ** 2)))
                 niche_k = np.where(same_host, w_time * elev_sim * asp_sim, 0.0)
                 # Blend strong local signal with niche similarity
-                signal = np.maximum(w_time * local_k, 0.65 * niche_k)
+                signal = 0.65 * niche_k
+                signal[near] = np.maximum(signal[near], w_time * local_k)
                 if rec["found"]:
                     niche_pos = np.maximum(niche_pos, signal)
                 else:
                     niche_neg = np.maximum(niche_neg, signal)
 
-        if not any_applied:
-            return static_hab, dyn_fruiting, base_final, np.zeros_like(base_final)
-
         st_adj = static_hab.astype(np.float64) + (1.0 - static_hab.astype(np.float64)) * (0.45 * local_mycelium)
-        st_adj = np.where(static_hab > 0.01, np.clip(st_adj, 0.0, 1.0), np.where(local_mycelium > 0.3, 0.35 * local_mycelium, 0.0))
+        # A finding can correct the tree map, but an old one does not bring a burnt forest back
+        unmapped = (local_mycelium > 0.3) & (self.static["fire_year"] == 0 if "fire_year" in self.static else True)
+        st_adj = np.where(static_hab > 0.01, np.clip(st_adj, 0.0, 1.0), np.where(unmapped, 0.35 * local_mycelium, 0.0))
 
         dyn_adj = dyn_fruiting.astype(np.float64)
         # Positive Bayesian uplift on confirmed active bloom niche; gentle dampening on recent absences
@@ -879,6 +885,7 @@ class BoletusEngine:
             round(float(lon), 5) if lon is not None else None,
             round(float(lat), 5) if lat is not None else None,
             ckey,
+            findings_key(self._findings_here(species)),
         )
         with self._cache_lock:
             if fc_key in self._forecast_cache:
@@ -1114,7 +1121,8 @@ class BoletusEngine:
         days = max(1, min(int(days), 14))
         base_iso = base_date[:10]
         ckey = self._circle_key(custom_circle)
-        imp_key = (species, base_iso, days, "live" if use_live_weather else scenario, top_n, ckey)
+        imp_key = (species, base_iso, days, "live" if use_live_weather else scenario, top_n, ckey,
+                   findings_key(self._findings_here(species)))
         with self._cache_lock:
             if imp_key in self._improving_cache:
                 self._improving_cache.move_to_end(imp_key)
@@ -1301,6 +1309,36 @@ class BoletusEngine:
             base_date=base_date,
         )
         cache_key = (species, target_iso, "live" if use_live_weather else scenario, effective_base)
+        bundle = self._evaluate_shared(cache_key, species, target_iso, scenario, use_live_weather, effective_base)
+        records = self._findings_here(species)
+        if not records:
+            return bundle
+        personal_key = (*cache_key, findings_key(records))
+        with self._cache_lock:
+            layer = self._personal_cache.get(personal_key)
+            if layer is not None:
+                self._personal_cache.move_to_end(personal_key)
+        if layer is None:
+            st_adj, dyn_adj, final_adj, boost_pct = self._apply_findings_update(
+                records, target_iso, bundle["static_habitat"], bundle["dynamic_fruiting"],
+            )
+            layer = {
+                "static_habitat": st_adj,
+                "dynamic_fruiting": dyn_adj,
+                "final_suitability": final_adj,
+                "findings_boost_pct": boost_pct,
+            }
+            with self._cache_lock:
+                self._personal_cache[personal_key] = layer
+                if len(self._personal_cache) > 24:
+                    self._personal_cache.popitem(last=False)
+        return {**bundle, **layer}
+
+    def _evaluate_shared(
+        self, cache_key: Tuple[Any, ...], species: str, target_iso: str, scenario: str, use_live_weather: bool,
+        effective_base: Optional[str],
+    ) -> Dict[str, np.ndarray]:
+        """The map without anybody's findings, cached for everyone."""
         with self._cache_lock:
             if cache_key in self._result_cache:
                 self._result_cache.move_to_end(cache_key)
@@ -1323,21 +1361,13 @@ class BoletusEngine:
             micro = downscale_microclimate(self.static, weather, solar_key=solar_key)
             dyn_res = compute_dynamic_fruiting(static_res["static_habitat"], micro, profile)
 
-        st_adj, dyn_adj, final_adj, boost_pct = self._apply_findings_update(
-            species,
-            target_iso,
-            static_res["static_habitat"],
-            dyn_res["dynamic_fruiting"],
-        )
-
+        final = np.clip(static_res["static_habitat"] * dyn_res["dynamic_fruiting"], 0.0, 1.0).astype(np.float32)
         bundle = {
             **static_res,
             **micro,
             **dyn_res,
-            "static_habitat": st_adj,
-            "dynamic_fruiting": dyn_adj,
-            "final_suitability": final_adj,
-            "findings_boost_pct": boost_pct,
+            "final_suitability": final,
+            "findings_boost_pct": np.zeros_like(final),
             "solar_active": self.static[solar_key],
         }
         with self._cache_lock:
@@ -2972,6 +3002,7 @@ class BoletusEngine:
             round(float(hour_solar), 1) if layer == "sun_instant" else None,
             bool(hide_prohibited) if layer == "suitability" else False,
             effective_base,
+            findings_key(self._findings_here(species)) if layer in PERSONAL_LAYERS else None,
         )
         with self._cache_lock:
             if lkey in self._layer_tile_cache:
@@ -3316,7 +3347,8 @@ class MultiZoneEngine:
         """Find top improving sectors over the next `days`, scoped to `zone_id` (and optional circle) when given."""
         zid_norm = zone_id if (zone_id and zone_id in self.engines) else None
         ckey = BoletusEngine._circle_key(custom_circle)
-        imp_key = (zid_norm, species, base_date, int(days), "live" if use_live_weather else scenario, int(top_n), ckey)
+        imp_key = (zid_norm, species, base_date, int(days), "live" if use_live_weather else scenario, int(top_n), ckey,
+                   findings_key(active_findings(species, self.findings_store)))
         with self._cache_lock:
             if imp_key in self._improving_cache:
                 self._improving_cache.move_to_end(imp_key)
@@ -3470,6 +3502,7 @@ class MultiZoneEngine:
             bool(hide_prohibited) if layer == "suitability" else False,
             effective_base,
             zones_key,
+            findings_key(active_findings(species, self.findings_store)) if layer in PERSONAL_LAYERS else None,
         )
         with self._cache_lock:
             if lkey in self._layer_tile_cache:

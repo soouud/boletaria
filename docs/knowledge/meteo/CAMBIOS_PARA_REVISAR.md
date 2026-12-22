@@ -25,7 +25,8 @@ Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull reque
 | 7 | Afluencia de gente | `f7e9098` | Media: la cifra del PDF era una fórmula sin datos detrás |
 | 8 | Tiempo habitual de una fecha | `f44f419` | Alta: daba un 99,9 % todos los días de octubre |
 | 9 | Documentos: tesis, plan económico y dosier | `79906db` | Sin código |
-| 10 | Datos de usuario en Supabase | último commit de la rama | **Muy alta:** setales, permisos, fotos y plan se perdían al reiniciar |
+| 10 | Datos de usuario en Supabase | `8089893` | **Muy alta:** setales, permisos, fotos y plan se perdían al reiniciar |
+| 11 | Calibración personal | último commit de la rama | Alta: se vendía y no hacía nada |
 
 ## 1. Meteorología
 
@@ -146,7 +147,7 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 - [`REVISION_PLAN_ECONOMICO.md`](../economics/REVISION_PLAN_ECONOMICO.md): precios, costes, competencia y planes.
 - [`DOSIER_AYUNTAMIENTOS`](../institucional/): borrador en PDF y Word. **No enviarlo todavía**: faltan los datos de contacto y promete cosas por construir.
 
-**Dos fallos que encontré y no he tocado:** Vision sin modelo en el Docker y calibración personal sin efecto. Están en las [tareas, punto 0 bis](TAREAS_COLABORADOR.md).
+**Un fallo que encontré y no he tocado:** Vision sin modelo en el Docker. Está en las [tareas, punto 0 bis](TAREAS_COLABORADOR.md).
 
 ## 10. Datos de usuario en Supabase
 
@@ -164,6 +165,29 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 **Decisión de diseño:** la cuenta se guarda entera en `app_documents`, no repartida en las tablas `permits`, `custom_zones`, `vision_images`, `recolector_usage` y `profiles`. Esas tablas no encajan con lo que guarda la app (faltan colectas, informes y varios campos) y se quedan sin usar.
 
 **Cómo revisarlo:** `tests/test_supabase_storage.py`. Cada prueba abre la app con un disco nuevo, como hace Cloud Run. Las he pasado también contra Postgres 16 y PostgREST 12 reales. **No probado contra un proyecto de Supabase de verdad**: para eso está `scripts/check_supabase.py`.
+
+## 11. Calibración personal
+
+**Qué pasaba:** el motor buscaba los hallazgos del usuario «default», no los de quien había entrado. La cuenta decía «Modelo privado activo» y el mapa no cambiaba.
+
+**Qué cambia**
+- El mapa, la ficha, el resumen, la previsión y las zonas que mejoran usan los hallazgos de cada usuario. En el puerto de la Morcuera, un hallazgo sube la nota de su dueño de 65 a 74, y la de los demás sigue en 65.
+- Guardar un hallazgo ya no vacía la caché de todos los usuarios.
+- Un hallazgo antiguo no devuelve potencial a un bosque quemado.
+
+**Qué no usa tus setales, a propósito**
+- **El calendario:** guarda sus porcentajes para todos los usuarios.
+- **Recolector+:** envía sus mejores puntos a Gemini, y uno podría ser un setal privado. Por eso el chat y la ficha pueden dar notas distintas en el mismo sitio.
+- **El informe PDF y los avisos diarios.**
+- **Quien no tiene cuenta, en producción:** todos los visitantes comparten usuario.
+
+**Cómo se evita mezclar usuarios**
+- La caché se identifica por el contenido de los hallazgos, no por el usuario. Un mapa personal solo puede reutilizarse con exactamente los mismos hallazgos.
+- Una tesela solo es personal si su dirección lleva `pm=`. Esa etiqueta no contiene coordenadas, y con la de otra persona se recibe el mapa común. Así, dos cuentas en un mismo navegador no se ven los mapas.
+
+**Regla para el futuro:** toda petición empieza con el mapa común. Una pantalla nueva solo es personal si llama a `_use_own_findings`.
+
+**Cómo revisarlo:** `tests/test_personal_layer.py`. Probado también en un navegador con dos cuentas. **No probado en un teléfono.**
 
 ## Archivos nuevos que hay que desplegar
 

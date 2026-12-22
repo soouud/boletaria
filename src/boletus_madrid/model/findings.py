@@ -1,12 +1,65 @@
 """SQLite persistence store for private user Boletus GPS findings & outings."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from datetime import datetime, timezone
+import hashlib
 from pathlib import Path
 import sqlite3
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Iterator, List, Optional
 
 from ..config import DATA_DIR
 from ..storage.supabase_data import SupabaseRest, is_uuid
+
+
+_ENGINE_STORE = object()  # outside a web request the engine reads its own store (tests, local scripts)
+_active: ContextVar[Any] = ContextVar("active_findings", default=_ENGINE_STORE)
+
+
+@contextmanager
+def use_findings(records: Optional[List[Dict[str, Any]]]) -> Iterator[None]:
+    """Whose findings adjust the maps computed inside this block. None = nobody's: the map every user shares."""
+    token = _active.set(records or [])
+    try:
+        yield
+    finally:
+        _active.reset(token)
+
+
+def set_findings(records: Optional[List[Dict[str, Any]]]) -> None:
+    """Same as `use_findings`, for the rest of the current web request."""
+    _active.set(records or [])
+
+
+def reset_findings() -> None:
+    _active.set(_ENGINE_STORE)
+
+
+def active_findings(species: str, store: Optional["FindingsStore"]) -> List[Dict[str, Any]]:
+    records = _active.get()
+    if records is _ENGINE_STORE:
+        return store.list_findings(species=species) if store is not None else []
+    return [r for r in records if r["species"] == species]
+
+
+def findings_key(records: List[Dict[str, Any]]) -> Optional[str]:
+    """Cache key made of the findings themselves, never of a user name.
+
+    A cached map can only be reused by someone with exactly the same findings, so it can never reveal
+    someone else's, and it stops being used the moment a finding is added or removed.
+    """
+    if not records:
+        return None
+    rows = sorted((r["species"], r["lon"], r["lat"], r["date"], bool(r["found"])) for r in records)
+    return hashlib.sha256(repr(rows).encode("utf-8")).hexdigest()
+
+
+def findings_version(user_id: str, records: List[Dict[str, Any]]) -> str:
+    """Short tag for map URLs. It carries no coordinates, not even hashed: URLs end up in logs."""
+    if not records:
+        return ""
+    rows = sorted((int(r["id"]), r["species"]) for r in records)
+    return hashlib.sha256(repr((user_id, rows)).encode("utf-8")).hexdigest()[:16]
 
 
 class FindingsStore:

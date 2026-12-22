@@ -2657,7 +2657,7 @@ export function MapScreen({
                       <Ionicons name="sparkles-outline" size={12} color={THEME.accentBright} />
                       <Text style={styles.boostPillText}>
                         Ajuste por tus setales privados: {boostPct > 0 ? "+" : ""}
-                        {boostPct}%
+                        {boostPct} puntos
                       </Text>
                     </View>
                   ) : null}

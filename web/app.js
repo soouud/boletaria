@@ -952,6 +952,8 @@ function getState() {
   };
 }
 
+let personalVersion = "";
+
 function buildLayerTileUrl(st, provKeyOverride) {
   const qs = new URLSearchParams({
     species: st.species,
@@ -964,6 +966,10 @@ function buildLayerTileUrl(st, provKeyOverride) {
   });
   if (forecastBaseDate) {
     qs.set("base_date", forecastBaseDate);
+  }
+  // Ask for the map adjusted to your own findings. Without this tag, the server draws the shared one
+  if (personalVersion && (st.layer === "suitability" || st.layer === "static_habitat")) {
+    qs.set("pm", personalVersion);
   }
   const provKey = provKeyOverride || getActiveProvinceKey();
   if (provKey !== "all" && PROVINCE_CONFIG[provKey]) {
@@ -2237,6 +2243,11 @@ async function refreshFindings() {
     const resp = await fetch("/api/findings");
     const data = await resp.json();
     const items = data.items || [];
+    const nextVersion = resp.ok ? String(data.personal_version || "") : personalVersion;
+    if (nextVersion !== personalVersion) {
+      personalVersion = nextVersion;
+      refreshOverlay({ tilesOnly: true });
+    }
     const cnt = document.getElementById("findingsCount");
     if (cnt) cnt.textContent = String(items.length);
 
@@ -3441,7 +3452,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   const boostVal = scores.findings_boost_pct || 0;
   const boostHtml =
     Math.abs(boostVal) >= 0.2
-      ? `<div class="boost-pill">Ajuste por tus setales privados: ${boostVal > 0 ? "+" : ""}${boostVal}%</div>`
+      ? `<div class="boost-pill">Ajuste por tus setales privados: ${boostVal > 0 ? "+" : ""}${boostVal} puntos</div>`
       : "";
 
   const scoreSubtitle =
@@ -5151,6 +5162,7 @@ document.getElementById("studioAuthForm")?.addEventListener("submit", async (ev)
       tourPromptedAfterSignIn = false;
     }
     applyAccountState(data, { triggerTourIfReady: true });
+    refreshFindings();
     showNotice(`Bienvenido a Boletaria Studio Beta v0, ${data.user.name}.`, true);
   } catch (_) {
     setGateError("No se pudo conectar con el servidor de Boletaria Studio.");
@@ -5178,6 +5190,7 @@ document.getElementById("gateDemoBtn")?.addEventListener("click", async () => {
       tourPromptedAfterSignIn = false;
     }
     applyAccountState(data, { triggerTourIfReady: true });
+    refreshFindings();
     showNotice("Acceso activado con cuenta Beta demo.", true);
   } catch (_) {
     setGateError("No se pudo conectar con el servidor.");
