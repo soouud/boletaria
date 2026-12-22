@@ -386,6 +386,9 @@ def main() -> None:
             sub = [x for x in when if x["sp"] == sp]
             if len(sub) >= 8:
                 A[f"{w}_{sp}"] = _summ(sub, m)
+    if "aemet" in weather:  # lo que se gana, con su margen, por usar estaciones en vez de ERA5
+        out["A_cuando_mismo_dia_otros_anios"]["aemet_vs_era5"] = _summ(when, "boletaculo_aemet", "boletaculo_era5")
+        out["C_todo_el_anio"]["aemet_vs_era5"] = _summ(allyear, "boletaculo_aemet", "boletaculo_era5")
     for tag in ("comarca", "bosque"):
         for patch in ("pixel", "3x3"):
             out["B_donde_misma_fecha"][f"{tag}_{patch}"] = _summ(

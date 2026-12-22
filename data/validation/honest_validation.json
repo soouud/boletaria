@@ -1,6 +1,7 @@
 {
   "generado": "2026-12-22",
   "meteo": [
+    "aemet",
     "era5"
   ],
   "n_citas": 91,
@@ -10,15 +11,15 @@
       "auc": 0.592,
       "ic95": [
         0.507,
-        0.657
+        0.658
       ],
       "citas": 91,
       "anios": 16
     },
     "era5_otono": {
-      "auc": 0.55,
+      "auc": 0.551,
       "ic95": [
-        0.461,
+        0.463,
         0.665
       ],
       "citas": 50,
@@ -37,15 +38,15 @@
       "auc": 0.592,
       "ic95": [
         0.507,
-        0.657
+        0.658
       ],
       "citas": 91,
       "anios": 16,
       "rival": "solo_lluvia_era5",
       "auc_rival": 0.662,
-      "diferencia": -0.071,
+      "diferencia": -0.07,
       "ic95_diferencia": [
-        -0.161,
+        -0.159,
         0.044
       ],
       "supera": false
@@ -60,9 +61,9 @@
       "anios": 11
     },
     "era5_pinophilus": {
-      "auc": 0.595,
+      "auc": 0.6,
       "ic95": [
-        0.443,
+        0.454,
         0.782
       ],
       "citas": 14,
@@ -85,96 +86,210 @@
       ],
       "citas": 32,
       "anios": 11
+    },
+    "aemet_todas": {
+      "auc": 0.626,
+      "ic95": [
+        0.544,
+        0.687
+      ],
+      "citas": 91,
+      "anios": 16
+    },
+    "aemet_otono": {
+      "auc": 0.599,
+      "ic95": [
+        0.485,
+        0.685
+      ],
+      "citas": 50,
+      "anios": 11
+    },
+    "aemet_primavera_verano": {
+      "auc": 0.659,
+      "ic95": [
+        0.547,
+        0.73
+      ],
+      "citas": 41,
+      "anios": 13
+    },
+    "aemet_vs_solo_lluvia": {
+      "auc": 0.626,
+      "ic95": [
+        0.544,
+        0.687
+      ],
+      "citas": 91,
+      "anios": 16,
+      "rival": "solo_lluvia_aemet",
+      "auc_rival": 0.664,
+      "diferencia": -0.038,
+      "ic95_diferencia": [
+        -0.146,
+        0.095
+      ],
+      "supera": false
+    },
+    "aemet_edulis": {
+      "auc": 0.605,
+      "ic95": [
+        0.479,
+        0.721
+      ],
+      "citas": 37,
+      "anios": 11
+    },
+    "aemet_pinophilus": {
+      "auc": 0.646,
+      "ic95": [
+        0.501,
+        0.829
+      ],
+      "citas": 14,
+      "anios": 6
+    },
+    "aemet_aereus": {
+      "auc": 0.578,
+      "ic95": [
+        0.393,
+        0.774
+      ],
+      "citas": 8,
+      "anios": 6
+    },
+    "aemet_reticulatus": {
+      "auc": 0.654,
+      "ic95": [
+        0.522,
+        0.743
+      ],
+      "citas": 32,
+      "anios": 11
+    },
+    "aemet_vs_era5": {
+      "auc": 0.626,
+      "ic95": [
+        0.544,
+        0.687
+      ],
+      "citas": 91,
+      "anios": 16,
+      "rival": "boletaculo_era5",
+      "auc_rival": 0.592,
+      "diferencia": 0.034,
+      "ic95_diferencia": [
+        -0.017,
+        0.073
+      ],
+      "supera": false
     }
   },
   "B_donde_misma_fecha": {
     "comarca_pixel": {
-      "auc": 0.595,
+      "auc": 0.636,
       "ic95": [
-        0.523,
-        0.656
+        0.561,
+        0.697
       ],
       "citas": 91,
       "anios": 16,
       "rival": "solo_arbol_comarca_pixel",
-      "auc_rival": 0.621,
-      "diferencia": -0.026,
+      "auc_rival": 0.65,
+      "diferencia": -0.013,
       "ic95_diferencia": [
-        -0.101,
-        0.031
-      ],
-      "supera": false
-    },
-    "comarca_3x3": {
-      "auc": 0.602,
-      "ic95": [
-        0.558,
-        0.645
-      ],
-      "citas": 91,
-      "anios": 16,
-      "rival": "solo_arbol_comarca_3x3",
-      "auc_rival": 0.617,
-      "diferencia": -0.016,
-      "ic95_diferencia": [
-        -0.078,
+        -0.077,
         0.036
       ],
       "supera": false
     },
-    "bosque_pixel": {
-      "auc": 0.431,
+    "comarca_3x3": {
+      "auc": 0.629,
       "ic95": [
-        0.338,
-        0.511
+        0.572,
+        0.682
+      ],
+      "citas": 91,
+      "anios": 16,
+      "rival": "solo_arbol_comarca_3x3",
+      "auc_rival": 0.62,
+      "diferencia": 0.009,
+      "ic95_diferencia": [
+        -0.045,
+        0.054
+      ],
+      "supera": false
+    },
+    "bosque_pixel": {
+      "auc": 0.477,
+      "ic95": [
+        0.376,
+        0.56
       ],
       "citas": 91,
       "anios": 16,
       "rival": "solo_arbol_bosque_pixel",
-      "auc_rival": 0.454,
-      "diferencia": -0.023,
+      "auc_rival": 0.477,
+      "diferencia": 0.0,
       "ic95_diferencia": [
-        -0.137,
-        0.066
+        -0.104,
+        0.082
       ],
       "supera": false
     },
     "bosque_3x3": {
-      "auc": 0.5,
+      "auc": 0.531,
       "ic95": [
-        0.453,
-        0.551
+        0.469,
+        0.589
       ],
       "citas": 91,
       "anios": 16,
       "rival": "solo_arbol_bosque_3x3",
-      "auc_rival": 0.513,
-      "diferencia": -0.013,
+      "auc_rival": 0.51,
+      "diferencia": 0.021,
       "ic95_diferencia": [
-        -0.095,
-        0.057
+        -0.044,
+        0.078
       ],
       "supera": false
     },
     "comarca_pixel_gps_100m": {
-      "auc": 0.638,
+      "auc": 0.674,
       "ic95": [
-        0.475,
-        0.714
+        0.523,
+        0.743
       ],
       "citas": 26,
       "anios": 7,
       "rival": "solo_arbol_comarca_pixel",
-      "auc_rival": 0.63,
-      "diferencia": 0.008,
+      "auc_rival": 0.661,
+      "diferencia": 0.013,
       "ic95_diferencia": [
-        -0.235,
-        0.084
+        -0.233,
+        0.091
       ],
       "supera": false
     }
   },
   "C_todo_el_anio": {
+    "aemet_vs_era5": {
+      "auc": 0.794,
+      "ic95": [
+        0.724,
+        0.842
+      ],
+      "citas": 91,
+      "anios": 16,
+      "rival": "boletaculo_era5",
+      "auc_rival": 0.772,
+      "diferencia": 0.022,
+      "ic95_diferencia": [
+        -0.017,
+        0.053
+      ],
+      "supera": false
+    },
     "era5_vs_calendario": {
       "auc": 0.772,
       "ic95": [
@@ -189,6 +304,23 @@
       "ic95_diferencia": [
         -0.155,
         -0.005
+      ],
+      "supera": false
+    },
+    "aemet_vs_calendario": {
+      "auc": 0.794,
+      "ic95": [
+        0.724,
+        0.842
+      ],
+      "citas": 91,
+      "anios": 16,
+      "rival": "calendario",
+      "auc_rival": 0.857,
+      "diferencia": -0.063,
+      "ic95_diferencia": [
+        -0.154,
+        0.016
       ],
       "supera": false
     },

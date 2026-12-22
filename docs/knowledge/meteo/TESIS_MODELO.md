@@ -327,7 +327,7 @@ Los puntos 1 a 3 salen de separar la nota del momento por piezas, con 91 citas. 
 - Meter la afluencia dentro del porcentaje. Que haya gente no cambia si hay setas; cambia si te conviene ir.
 
 **Me haría cambiar de opinión:**
-- Que con el histórico de estaciones el motor supere a la lluvia acumulada.
+- Que con el histórico de estaciones el motor supere a la lluvia acumulada. *Probado el 22-12-2026: [no la supera](AEMET_SIRVE.md) (0,63 frente a 0,66).*
 - Que en las salidas los sitios de nota alta ganen a otros con el mismo arbolado.
 - Que el calendario pierda ventaja al corregir el esfuerzo de búsqueda.
 
