@@ -463,6 +463,9 @@ export function RecolectorScreen({
     [activeSessionId]
   );
 
+  const messagesRef = useRef<ChatMessage[]>([]);
+  messagesRef.current = messages;
+
   const handleSendChat = useCallback(
     async (rawText: string, action?: string, pinContext?: PinContext) => {
       const clean = rawText.trim();
@@ -498,6 +501,10 @@ export function RecolectorScreen({
           scenario,
           live,
           action,
+          // A pin inquiry opens a new conversation: nothing to remember yet
+          memory: pinContext
+            ? undefined
+            : [...messagesRef.current].reverse().find((m) => m.chatData?.memory)?.chatData?.memory,
         });
         if (resp.quota) {
           setStatus((prev) => (prev ? { ...prev, quota: resp.quota } : prev));

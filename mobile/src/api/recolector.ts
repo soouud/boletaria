@@ -71,10 +71,13 @@ export interface RecolectorChatBody {
   preset?: string;
   lon?: number;
   lat?: number;
+  /** `memory` of the last answer in this conversation, sent back as it came */
+  memory?: Record<string, unknown>;
 }
 
 export interface RecolectorChatResponse {
   reply: string;
+  memory?: Record<string, unknown>;
   preset_id?: string | null;
   intent?: string;
   structured_highlights?: unknown;

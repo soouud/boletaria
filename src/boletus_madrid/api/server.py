@@ -2697,7 +2697,7 @@ def create_app(
             lat_f = _parse_opt_float(payload.get("lat"))
             result = u_rec.chat(
                 message=str(payload.get("message") or ""),
-                preset_id=payload.get("preset") or payload.get("preset_id") or None,
+                preset_id=payload.get("preset") or payload.get("preset_id") or payload.get("action") or None,
                 zone_id=payload.get("zone") or payload.get("zone_id") or None,
                 date_iso=payload.get("date") or payload.get("date_iso") or None,
                 species=payload.get("species") or None,
@@ -2706,6 +2706,7 @@ def create_app(
                 lon=lon_f,
                 lat=lat_f,
                 plan_override=plan_override,
+                memory=payload.get("memory"),
             )
             return jsonify(result)
         except QuotaExceededError as exc:
