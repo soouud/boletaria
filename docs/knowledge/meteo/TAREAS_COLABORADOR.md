@@ -19,9 +19,14 @@ El mapa anterior mostraba el **Hayedo de Montejo** (prohibido) como coto permiti
 
 **Qué tenéis que hacer**
 
-1. Desplegar, **incluyendo los ficheros `legal.npz`**, y comprobar en la app el Hayedo (41.1186, -3.5026: prohibido) y La Morcuera (40.8480, -3.8515: coto de Rascafría).
+1. Desplegar, **incluyendo los ficheros `legal.npz` y `fire.npz`**, y comprobar en la app el Hayedo (41.1186, -3.5026: prohibido) y La Morcuera (40.8480, -3.8515: coto de Rascafría).
 2. Borrar los paquetes sin conexión del móvil con el mapa antiguo. En la web, la caché ya se renueva sola (`web/sw.js`, v2).
-3. **Incendio de Ávila (julio de 2026, unas 37.800 ha).** El modelo sigue viendo pinares sanos donde ya no los hay. Conseguid el perímetro oficial y poned a cero el arbolado quemado. El monte 60 ya sale prohibido; el 77 (Navaluenga), también afectado, solo lleva un aviso.
+3. **Incendios de julio de 2026: ya descontados.** Fueron dos y quemaron el 51 % del bosque de Gredos – El Tiemblo (22.386 de 43.988 ha) y el 39 % del de Sierra Oeste (7.763 de 20.116 ha). Cada comarca afectada lleva un `fire.npz` que hay que **desplegar con el resto**. Donde ardió, el modelo da 0 y la app lo explica.
+   - Método: perímetros de Copernicus (EFFIS) y satélite Sentinel-2. En Ávila coincide en un 94 % con el [mapa provisional de la Junta](https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284721258244/NotaPrensa/1285672687578/Comunicacion).
+   - Repetidlo antes de cada temporada: `PYTHONPATH=src python3 scripts/build_fire_layers.py` (necesita `pip install rasterio`).
+   - Los estudios sobre años pasados necesitan el bosque de entonces: ejecutadlos con `BOLETARIA_IGNORE_FIRES=1`. `run_honest_validation.py` ya lo hace.
+   - Pendiente: incendios de 2016 a 2024 (por ejemplo, 387 ha en Valsaín en 2019 y 258 ha en Cebreros en 2021). Solo hay que descontarlos si el mapa forestal es anterior; no consta su fecha en Castilla y León.
+   - A revisar en unos años: robles y castaños rebrotan, el pinar tarda décadas.
 4. **Confirmar por teléfono o correo** antes de la temporada:
    - Ayuntamientos de Rascafría, Miraflores y Lozoya: el mapa del Parque es del 24-10-2025.
    - Parque Natural de Urbión: si se pueden coger setas en la Zona de Reserva. El plan no lo aclara, y la app dice «no recolectar» por prudencia (unas 2.100 ha).

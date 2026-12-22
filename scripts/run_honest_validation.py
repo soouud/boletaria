@@ -202,7 +202,7 @@ def _window(s: DailyWeatherSeries, i: int) -> DailyWeatherSeries:
 # --------------------------------------------------------------------------- modelo (código de producción)
 class Zone:
     def __init__(self, zid, profiles):
-        self.grid, self.static = load_raster_stack(DATA_DIR / "zones" / zid)
+        self.grid, self.static = load_raster_stack(DATA_DIR / "zones" / zid, fires=False)
         self.profiles = profiles
         self.solar = {k: (float(np.mean(v)), float(np.std(v))) for k, v in self.static.items() if k.startswith("solar_")}
         self._h = {}
