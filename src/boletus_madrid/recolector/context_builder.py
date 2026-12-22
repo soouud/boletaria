@@ -52,7 +52,8 @@ PLACE_ALERTS: Tuple[Dict[str, Any], ...] = (
         "url": "https://www.micocyl.es/noticias/prohibida-la-recoleccion-de-setas-en-el-monte-no-60-valle-de-iruelas-del-acotado-gredos",
     },
     {
-        "aliases": ("hayedo de montejo", "el hayedo", "al hayedo", "del hayedo"),
+        "aliases": ("hayedo de montejo",),
+        "aliases_in_zone": {"sierra_rincon": ("hayedo",)},
         "text": "**En el Hayedo de Montejo está prohibido recolectar setas**, todo el año y sin excepciones. "
                 "Solo se puede entrar en visita guiada.",
         "url": "https://www.sierradelrincon.org",
@@ -72,6 +73,7 @@ PLACE_ALERTS: Tuple[Dict[str, Any], ...] = (
     },
     {
         "aliases": ("incendio", "quemad", "fuego"),
+        "general": True,  # only when the question names no place: then the map gives a better answer
         "zones": ("avila_gredos", "sierra_oeste"),
         "text": "**Los incendios de julio de 2026 quemaron más de la mitad de la comarca de Gredos – El Tiemblo y un tercio "
                 "de la Sierra Oeste.** No entres en los montes quemados: hay riesgo de caída de árboles y, donde trabaja "
@@ -81,11 +83,14 @@ PLACE_ALERTS: Tuple[Dict[str, Any], ...] = (
 )
 
 
-def find_place_alert(message: str, zone_id: str) -> Optional[Dict[str, Any]]:
-    """Closed or prohibited place named in the question, if any."""
+def find_place_alert(message: str, zone_id: str, general: bool = True) -> Optional[Dict[str, Any]]:
+    """Closed or prohibited place named in the question, if any. `general=False` skips comarca-wide warnings."""
     text = _norm_text(message)
     for alert in PLACE_ALERTS:
-        if zone_id in alert.get("zones", (zone_id,)) and any(a in text for a in alert["aliases"]):
+        if alert.get("general") and not general:
+            continue
+        aliases = (*alert["aliases"], *alert.get("aliases_in_zone", {}).get(zone_id, ()))
+        if zone_id in alert.get("zones", (zone_id,)) and any(a in text for a in aliases):
             return alert
     return None
 
@@ -196,6 +201,7 @@ def evaluate_permit_access(
 
     # Regulated coto (legal_id == 1): cross-check user's saved permits
     matched_active: Optional[Dict[str, Any]] = None
+    only_demo = False
     matched_expired: Optional[Tuple[Dict[str, Any], str]] = None
     for p in user_permits or []:
         if not isinstance(p, dict):
@@ -204,6 +210,9 @@ def evaluate_permit_access(
             if not _permit_covers_official_coto(p, leg["permit_tokens"]):
                 continue
         elif not _permit_matches_coto(p, municipality, zone_id, zone_name):
+            continue
+        if p.get("is_demo"):
+            only_demo = True  # sample permits come with every new account: they authorize nothing
             continue
         ok_date, reason = _is_permit_valid_on_date(p, target_date_iso)
         if ok_date:
@@ -217,7 +226,6 @@ def evaluate_permit_access(
         code = str(matched_active.get("code") or "sin código")
         vt = str(matched_active.get("valid_to") or "")
         quota = float(matched_active.get("daily_quota_kg") or 5.0)
-        demo_suffix = " (permiso de demostración)" if matched_active.get("is_demo") else ""
         vt_txt = f", válido hasta {vt}" if vt else ""
         return {
             "status": "authorized",
@@ -228,7 +236,7 @@ def evaluate_permit_access(
             "label_es": "Permiso vigente en tu cartera",
             "detail_es": (
                 f"Tienes permiso vigente para {coto_label}: «{matched_active.get('coto_name', coto_label)}» "
-                f"(código {code}{vt_txt}, cupo {quota:.0f} kg/día){demo_suffix}."
+                f"(código {code}{vt_txt}, cupo {quota:.0f} kg/día)."
             ),
             "matching_permit": {
                 "coto_name": str(matched_active.get("coto_name") or ""),
@@ -237,7 +245,6 @@ def evaluate_permit_access(
                 "valid_from": str(matched_active.get("valid_from") or ""),
                 "valid_to": vt,
                 "daily_quota_kg": quota,
-                "is_demo": bool(matched_active.get("is_demo")),
             },
         }
 
@@ -266,6 +273,8 @@ def evaluate_permit_access(
         }
 
     note_txt = f" {permit_note}" if permit_note else ""
+    if only_demo:
+        note_txt = f" El que aparece en tu cartera es de demostración y no vale en el monte.{note_txt}"
     url_txt = f" Portal oficial: {permit_url}" if permit_url else ""
     return {
         "status": "permit_required_missing",
@@ -279,6 +288,7 @@ def evaluate_permit_access(
             f"para el {target_date_iso}.{note_txt}{url_txt}"
         ),
         "matching_permit": None,
+        "only_demo": only_demo,
     }
 
 

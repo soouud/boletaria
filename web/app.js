@@ -5438,6 +5438,7 @@ function formatRecSimpleMd(text) {
   return safe
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(/\*(.+?)\*/g, "<em>$1</em>")
+    .replace(/https?:\/\/[^\s<]*[^\s<.,;:)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;overflow-wrap:anywhere">${u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]} &#8599;</a>`)
     .replace(/\n/g, "<br/>");
 }
 
@@ -5851,8 +5852,9 @@ async function sendRecolectorChat(message, presetId = null) {
   } finally {
     recolectorBusy = false;
     if (sendBtn) sendBtn.disabled = false;
+    // Long answers start with whether you can go: show the beginning, not the end
     const box = document.getElementById("recMessages");
-    if (box) box.scrollTop = box.scrollHeight;
+    if (box && loader) box.scrollTop += loader.getBoundingClientRect().top - box.getBoundingClientRect().top - 12;
   }
 }
 

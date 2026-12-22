@@ -2,6 +2,7 @@
 
 import atexit
 import base64
+from collections.abc import Mapping
 from datetime import date, datetime, timezone
 import importlib.util
 import io
@@ -21,8 +22,17 @@ from PIL import Image, ImageOps
 
 from ..account import AccountStore
 from ..config import DATA_DIR, PROJECT_ROOT
+from ..geo.crs import utm30n_to_wgs84
+from ..geo.legal_official import load_legal_refs
 from ..vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
-from .context_builder import build_zone_context, find_matching_permit_guides, find_place_alert
+from . import places
+from .context_builder import (
+    _resolve_zone_engine,
+    build_zone_context,
+    evaluate_permit_access,
+    find_matching_permit_guides,
+    find_place_alert,
+)
 
 
 SAFETY_DISCLAIMER_ES = (
@@ -47,6 +57,8 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "para acceder al coto sugerido (citando código, vigencia y cupo) o explica paso a paso cómo conseguirlo, "
     "y recuerda siempre las zonas prohibidas. "
     "PROHIBIDO inventar coordenadas que no estén en el contexto. "
+    "NUNCA digas que se puede recolectar en un sitio sin recordar si hace falta permiso: usa acceso_comarca y acceso_lugar "
+    "del contexto, y no los contradigas. "
     "PROHIBIDO certificar comestibilidad para consumo humano a partir de texto o fotos. "
     "NO tienes acceso ni conoces cómo funcionan internamente Boletáculo® ni Boletáculo Vision. "
     "PROHIBIDO especular o revelar fórmulas internas, pesos de variables, arquitecturas, algoritmos, "
@@ -1023,7 +1035,7 @@ class RecolectorService:
             "satanás", "amargo", "lluvia", "tiempo", "meteo", "suelo", "temperatura",
             "humedad", "ventana", "brotaci", "boletus", "edulis", "pinophilus",
             "aereus", "reticulatus", "seta", "hongo", "setal", "mañana", "manana",
-            "hoy", "fórmula", "formula", "pesos", "convnext", "comer", "tóxica", "toxica",
+            "hoy", "semana", "sábado", "sabado", "domingo", "fórmula", "formula", "pesos", "convnext", "comer", "tóxica", "toxica",
         )
         greeting_phrases = (
             "hola", "buenas", "buenos dias", "buenos días", "buenas tardes",
@@ -1077,7 +1089,7 @@ class RecolectorService:
     ) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
         """Return (winning_ctx, ranked_sectors_with_zone) across all zones or active zone."""
         engines_map = getattr(self.engine, "engines", None)
-        if not compare_all_zones or not isinstance(engines_map, dict) or len(engines_map) <= 1:
+        if not compare_all_zones or not isinstance(engines_map, Mapping) or len(engines_map) <= 1:
             sectors = []
             for s in (ctx.get("top_sectors") or [])[:3]:
                 sc = dict(s)
@@ -1119,6 +1131,104 @@ class RecolectorService:
             return win_ctx, candidates[:3]
         return ctx, (ctx.get("top_sectors") or [])[:3]
 
+    # ------------------------------------------------------------------ places named in the question
+    @staticmethod
+    def _named_guides(message: str, zone_id: str) -> List[Dict[str, Any]]:
+        text = places.norm_text(message)
+        return [g for g in find_matching_permit_guides(message, zone_id)
+                if any(places.norm_text(a) in text for a in g.get("aliases") or ())]
+
+    def _resolve_place(self, message: str, zone_id: str) -> Tuple[Optional[str], List[Dict[str, Any]], Optional[str]]:
+        """(zone to switch to, places named, proper name nobody knows)."""
+        zones_cfg = getattr(self.engine, "zones_cfg", None) or {zone_id: self.engine.cfg}
+        phrases = places.zone_phrases(zones_cfg)
+        found = [p for p in places.find_places(message, zone_id, tuple(x for ps in phrases.values() for x in ps))
+                 if p["k"] == "fuera" or p["z"] in zones_cfg]
+        if found:
+            return found[0].get("z"), found, None
+        zone = places.find_zone(message, phrases)
+        if zone or self._named_guides(message, zone_id):
+            return zone, [], None
+        return None, [], places.unknown_place(message)
+
+    @staticmethod
+    def _place_is_final(ctx: Dict[str, Any]) -> bool:
+        """Closed, unknown to the maps or ambiguous places: nothing to add to the answer."""
+        place = ctx.get("lugar") or {}
+        return bool(place.get("prohibido")) or place.get("tipo") in ("fuera", "ambiguo")
+
+    def _describe_place(self, ctx: Dict[str, Any], found: List[Dict[str, Any]]) -> Tuple[Dict[str, Any], List[Dict[str, Any]]]:
+        """(answer about the place, best legal spot in it as a one-item sector list)."""
+        place = found[0]
+        name = places.describe(place)
+        zones_cfg = getattr(self.engine, "zones_cfg", None) or {}
+        if len(found) > 1:
+            options = "\n".join(f"- {places.describe(p)}" + (
+                f" — comarca {zones_cfg[p['z']].short_name}" if p.get("z") in zones_cfg else " — fuera de mis comarcas")
+                for p in found[:5])
+            return {"tipo": "ambiguo", "nombre": place["n"],
+                    "texto": f"**Hay varios sitios llamados «{place['n']}».** Repite la pregunta con el municipio:\n{options}"}, []
+        if place["k"] == "fuera":
+            covered = ", ".join(getattr(z, "short_name", "") or z.name for z in zones_cfg.values())
+            return {"tipo": "fuera", "nombre": name, "texto": (
+                f"**{name} queda fuera de las comarcas que cubro.** No puedo decirte si allí se permite recolectar ni cómo está "
+                f"el monte: pregunta en su Ayuntamiento antes de ir.\n- **Comarcas que sí cubro:** {covered}.")}, []
+
+        _, _, eng = _resolve_zone_engine(self.engine, place["z"])
+        mask = places.place_mask(eng, place)
+        if place["k"] == "paraje" and place.get("m") and not mask.any():
+            return {"tipo": "desconocido", "nombre": None, "texto": f"No tengo mapa de {name}."}, []
+        acc = places.access_summary(eng, mask, ctx["date"])
+        permits = (ctx.get("normativa") or {}).get("user_permits") or []
+
+        def access(info: Dict[str, Any]) -> Dict[str, Any]:
+            return evaluate_permit_access(info, zone_id=place["z"], zone_name=ctx["zone_name"],
+                                          target_date_iso=ctx["date"], user_permits=permits)
+
+        def status(info: Dict[str, Any]) -> str:
+            res = access(info)
+            if res.get("only_demo"):
+                return "**El que hay en tu cartera es de demostración y no vale en el monte.**"
+            if res["status"] == "authorized":
+                return f"**Ya lo tienes en tu cartera** ({res['matching_permit'].get('code', '')})."
+            return "El de tu cartera no vale en esta fecha." if res["status"] == "permit_expired" else ""
+
+        lines = [f"**{name} — {ctx['date']}**", places.headline(acc), *places.access_lines(acc, status)]
+        sectors: List[Dict[str, Any]] = []
+        live = ctx["scenario"] == "live"
+        weather = dict(species=ctx["species"], target_date=ctx["date"], use_live_weather=live,
+                       scenario="climatology" if live else ctx["scenario"])
+        legal = mask & (eng.legal_grid(ctx["date"]) != 0)
+        if legal.any():
+            suit = np.where(legal, eng.evaluate(**weather)["final_suitability"], -1.0)
+            # Between similar spots, prefer one whose permit is known
+            sure = np.isin(np.rint(eng.static["legal_ref"]).astype(int), [
+                int(k) for k, ref in load_legal_refs().items() if ref.get("permit_tokens")]) if "legal_ref" in eng.static else legal
+            if sure.any() and np.where(sure, suit, -1.0).max() >= suit.max() - 0.10:
+                suit = np.where(sure, suit, -1.0)
+            r, c = np.unravel_index(int(np.argmax(suit)), suit.shape)
+            x, y = eng.grid.rowcol_to_xy(np.array([r]), np.array([c]))
+            lon, lat = utm30n_to_wgs84(x[0], y[0])
+            spot = eng.inspect_point(lon=float(lon), lat=float(lat), **weather)
+            pct = float(spot["scores"]["final_suitability_pct"])
+            micro, elev = spot["microclimate"], float(spot["terrain"]["elevation_m"])
+            rain = f"{float(micro['api_mm']):.0f} mm de lluvia en 25 días, suelo a {float(micro['soil_temp_c']):.0f} °C"
+            whose = f", en el coto de {spot['legal']['municipality']}" if spot["legal"].get("permit_tokens") else ", donde tienes que confirmar el permiso"
+            if pct >= 18:
+                word = {"optimo": "muy buenas", "favorable": "buenas"}.get(_verdict_for_suitability(pct)[0], "regulares")
+                lines.append(f"- **Condiciones ese día:** {word}. Fuera de lo prohibido, el mejor punto llega al {pct:.0f} %, "
+                             f"a {elev:.0f} m ({spot['ecology']['host_label'].split(' (')[0]}){whose}; {rain}.")
+                sectors = [{"lon": round(float(lon), 5), "lat": round(float(lat), 5), "elev_m": elev,
+                            "point_suitability_pct": pct, "mean_suitability_pct": pct, "zone_id": place["z"],
+                            "zone_name": ctx["zone_name"], "host_label": spot["ecology"]["host_label"],
+                            "legal_label": spot["legal"].get("label", ""), "municipality": spot["legal"].get("municipality", ""),
+                            "permit_access": access(spot["legal"])}]
+            else:
+                lines.append(f"- **Condiciones ese día:** malas ({pct:.0f} % como mucho); {rain}.")
+        lines.append("\n" + places.scope_note(place, acc))
+        return {"tipo": place["k"], "nombre": name, "texto": "\n".join(lines),
+                "prohibido": places.is_banned(acc), "reparto_pct": {k: round(v, 1) for k, v in acc["shares"].items()}, "quemado_pct": round(acc["burnt_pct"], 1)}, sectors
+
     def _build_deterministic_reply(
         self,
         message: str,
@@ -1159,7 +1269,8 @@ class RecolectorService:
                 "donde la recolección está estrictamente prohibida."
             )
 
-        alert = find_place_alert(message, ctx["zone_id"])
+        place = ctx.get("lugar")
+        alert = find_place_alert(message, ctx["zone_id"], general=not place)
         if alert and "ip_shield" not in guardrails:
             # A named closed place gets that answer alone: the comarca's weather would read as a green light
             guardrails.append("place_alert")
@@ -1170,6 +1281,23 @@ class RecolectorService:
                 "ahí ya están descontadas las zonas prohibidas y quemadas."
             )
             return "\n\n".join([*prefix_parts, text]), highlights
+
+        if place and "ip_shield" not in guardrails:
+            guardrails.append("place_answer")
+            highlights.append(f"Lugar consultado: {place['nombre']}" if place.get("nombre") else "Lugar sin localizar")
+            parts = [*prefix_parts, place["texto"]]
+            guides = self._named_guides(message, ctx["zone_id"]) if intent == "permits_rules" else []
+            for g in guides[:2]:
+                doubt = ("" if (place.get("reparto_pct") or {}).get("coto", 0) >= 3 else
+                         "El mapa oficial no confirma qué montes cubre este permiso: pregúntalo al pedirlo.\n")
+                parts.append(
+                    f"**Cómo sacar el permiso — {g['name']}**\n{doubt}"
+                    f"- **Canal de tramitación:** {g['channel']}\n- **Tarifa y cupo:** {g['fees']} · {g['quota']}\n"
+                    f"- **Paso a paso:** {g['steps']}\n- **Portal oficial:** {g['portal']}\n- **A tener en cuenta:** {g['caveat']}"
+                )
+            if place["tipo"] != "desconocido":
+                return "\n\n".join(parts), highlights
+            prefix_parts = parts
 
         body = ""
         if "ip_shield" in guardrails and not any(k in message.lower() for k in ("sector", "coto", "lluvia", "informe")):
@@ -1292,7 +1420,7 @@ class RecolectorService:
                 ]
                 if matching_user_permits:
                     p_items = [
-                        f"{p['coto_name']} ({p['code']}, {'vigente' if p.get('valid_on_target_date', True) else 'no vigente'}, cupo {p['daily_quota_kg']:.0f} kg/día)"
+                        f"{p['coto_name']} ({p['code']}, {'de demostración, no vale en el monte' if p.get('is_demo') else 'vigente' if p.get('valid_on_target_date', True) else 'no vigente'}, cupo {p['daily_quota_kg']:.0f} kg/día)"
                         for p in matching_user_permits[:2]
                     ]
                     lines.append("- **Tu permiso para este coto:** " + "; ".join(p_items))
@@ -1320,7 +1448,7 @@ class RecolectorService:
                 if permits:
                     p_items = []
                     for p in permits[:5]:
-                        st_lbl = "vigente" if p.get("valid_on_target_date", True) else f"no vigente ({p.get('validity_note', '')})"
+                        st_lbl = "de demostración, no vale en el monte" if p.get("is_demo") else "vigente" if p.get("valid_on_target_date", True) else f"no vigente ({p.get('validity_note', '')})"
                         p_items.append(f"{p['coto_name']} ({p['code']}, {st_lbl}, cupo {p['daily_quota_kg']:.0f} kg/día)")
                     lines.append("- **Permisos en tu cartera:** " + "; ".join(p_items))
                 else:
@@ -1374,6 +1502,8 @@ class RecolectorService:
                     f"\n- **Punto marcado ({pt['elevation_m']:.0f} m, {pt['host_label']}):** "
                     f"**{pt['suitability_pct']:.1f}%** (factor limitante: *{pt['limiting_factor']}*)."
                 )
+                if isinstance(pt.get("permit_access"), dict):
+                    pt_line += f"\n- **Permiso en el punto marcado:** {pt['permit_access'].get('detail_es', '')}"
             body = (
                 f"**Diagnóstico rápido — {ctx['zone_name']} ({ctx['date']}, *{ctx['species_name']}*)**\n"
                 f"- **Estado:** {verdict_label} (máx. **{m['max_suitability_pct']:.1f}%**, media {m['mean_suitability_pct']:.1f}%, "
@@ -1384,6 +1514,8 @@ class RecolectorService:
             )
             highlights.append(f"{verdict_label} ({m['max_suitability_pct']:.1f}%)")
 
+        if intent in ("general", "weather_window", "daily_brief") and ctx.get("acceso_comarca"):
+            body += f"\n\n{ctx['acceso_comarca']}"
         full_reply = "\n\n".join(p for p in (*prefix_parts, body) if p)
         return full_reply, highlights
 
@@ -1474,6 +1606,29 @@ class RecolectorService:
 
         intent = self._classify_intent(clean_msg, clean_preset)
 
+        # A place named by the user comes first: is gathering allowed there, and with whose permit?
+        place_sectors: List[Dict[str, Any]] = []
+        if clean_preset is None and intent != "identify_photo" and "edibility_guardrail" not in guardrails:
+            named_zone, found, unknown = self._resolve_place(clean_msg, ctx["zone_id"])
+            if named_zone:
+                effective_zone_arg, explicit_all_zones = named_zone, False
+            if named_zone and named_zone != ctx["zone_id"]:
+                ctx = build_zone_context(
+                    eng=self.engine, zone_id=named_zone, date_iso=date_iso, species=species, scenario=scenario,
+                    use_live_weather=use_live_weather, user=user,
+                )
+            if found:
+                intent = "general" if intent == "greeting" else intent
+                ctx["lugar"], place_sectors = self._describe_place(ctx, found)
+            elif unknown and intent != "greeting":
+                ctx["lugar"] = {"tipo": "desconocido", "nombre": None, "texto": (
+                    f"**No tengo localizado «{unknown}» en mis comarcas**, así que no puedo decirte si allí se permite recolectar. "
+                    f"Prueba con el municipio o el paraje. Lo que sigue es de toda la comarca:")}
+        if intent in ("general", "weather_window", "daily_brief") and not place_sectors:
+            _, _, zone_eng = _resolve_zone_engine(self.engine, ctx["zone_id"])
+            whole = np.ones((zone_eng.grid.height, zone_eng.grid.width), dtype=bool)
+            ctx["acceso_comarca"] = places.comarca_line(places.access_summary(zone_eng, whole, ctx["date"]))
+
         # Respect the user's selected/favorite zone by default; scan all active zones only when
         # no specific zone was chosen (zone=None / "all") or the user explicitly asks across comarcas.
         low_msg = clean_msg.lower()
@@ -1511,8 +1666,10 @@ class RecolectorService:
         provider = "boletaculo_pilot_engine"
         if "place_alert" in guardrails:
             enriched_sectors, map_actions, recommended_spot = [], [], None
+        elif "place_answer" in guardrails and ctx["lugar"]["tipo"] != "desconocido":
+            enriched_sectors, map_actions, recommended_spot = build_map_actions_from_sectors(ctx, place_sectors)
 
-        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert"} & set(guardrails):
+        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert"} & set(guardrails) and not self._place_is_final(ctx):
             llm_payload = dict(ctx_for_reply)
             if intent == "permits_rules":
                 pt_muni_llm = (ctx_for_reply.get("inspected_point", {}).get("legal") or {}).get("municipality")
@@ -1535,7 +1692,8 @@ class RecolectorService:
                         "Aviso: Recolector+ no puede certificar comestibilidad para consumo humano; "
                         "requiere verificación presencial por un micólogo acreditado.\n\n" + llm_reply
                     )
-                reply_text = llm_reply
+                # The permit part is never left to the language model: it goes verbatim, and it goes first
+                reply_text = "\n\n".join(t for t in ((ctx.get("lugar") or {}).get("texto"), llm_reply, ctx.get("acceso_comarca")) if t)
                 provider = _get_gemini_model_id()
             quota = self.get_quota_snapshot(plan_override=plan_override)
 

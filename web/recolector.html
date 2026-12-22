@@ -1373,6 +1373,7 @@
         return esc(text)
           .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
           .replace(/\*([^*]+?)\*/g, "<em>$1</em>")
+          .replace(/https?:\/\/[^\s<]*[^\s<.,;:)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline;overflow-wrap:anywhere">${u.replace(/^https?:\/\/(www\.)?/, "").split("/")[0]} &#8599;</a>`)
           .replace(/\n/g, "<br/>");
       }
 
@@ -1743,7 +1744,9 @@
         const items = loadThread();
         items.push({ role, html, ts: Date.now() });
         saveThread(items);
-        scrollThreadToLatest(true);
+        // Long answers start with whether you can go: show the beginning, not the end
+        div.style.scrollMarginTop = "110px"; // sticky header
+        div.scrollIntoView({ block: "start", behavior: "smooth" });
       }
 
       function getCtx() {
