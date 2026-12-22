@@ -311,8 +311,7 @@ def test_flask_api_and_tiles(tmp_path):
     assert b'<details class="qa-item" open' not in r_qa.data
     assert b"Instrucciones de uso" in r_qa.data
     assert b"envenenamiento" not in r_qa.data
-    assert b"corromper" in r_qa.data
-    assert b"cuarentena" in r_qa.data
+    assert "Aprende reglas, nunca lugares" in r_qa.get_data(as_text=True)
     assert b"WeatherNext 3" not in r_qa.data
     assert b"AEMET" not in r_qa.data
     assert b"MDT05" not in r_qa.data

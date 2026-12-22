@@ -37,3 +37,10 @@ def test_the_investors_page_makes_no_unproven_claims():
     for claim in ("federad", "auditad", "cifrad", "298.000", "145 entidades", "453", "ltv"):
         assert claim not in page, claim
     assert "no se ha comprobado con salidas de campo" in page
+
+
+def test_privacy_promises_match_what_the_code_does():
+    page = text("web/qa.html")
+    for claim in ("federado", "privacidad diferencial", "100 % privados", "cuarentena"):
+        assert claim not in page, claim
+    assert "Ningún otro usuario puede ver tus setales" in page and "Hoy no." in page and "Aprende reglas, nunca lugares" in page

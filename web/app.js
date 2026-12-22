@@ -5016,7 +5016,7 @@ function applyAccountState(data, opts = {}) {
 
   if (elModelVer) elModelVer.textContent = pm.model_version || "Boletáculo® v0.4 + capa privada (0 chinchetas)";
   if (elCalStatus) elCalStatus.textContent = pm.calibration_status || "Base (sin chinchetas privadas)";
-  if (elPriv) elPriv.textContent = pm.privacy_mode || "Aislado en tu cuenta · Zero-leak";
+  if (elPriv) elPriv.textContent = pm.privacy_mode || "Solo en tu cuenta";
   if (elTot) elTot.textContent = String(pm.total_pins || 0);
   if (elFound) elFound.textContent = String(pm.found_count || 0);
   if (elEmpty) elEmpty.textContent = String(pm.empty_count || 0);
