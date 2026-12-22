@@ -63,15 +63,15 @@ Simulación con observadores reales, en la que una parte cambia todos sus «enco
 
 ### Una pregunta de un toque
 
-Al día siguiente de un fin de semana de temporada:
+El lunes, en temporada ([boceto](../../bocetos/PREGUNTA_DEL_LUNES.md)):
 
-> **¿Saliste a por setas?** · Encontré · No encontré nada · No salí
+> **¿Saliste a por boletus la semana pasada?** · Encontré · No encontré nada · No salí
 >
 > ¿Por qué zona? · Lozoya · Pinar Grande · Otra
 
 - **Basta con la comarca y el día.** El modelo de época trabaja por comarca, así que no necesita saber en qué ladera. El setero no revela nada que le importe, y tiene menos motivos para mentir.
 - **Se pregunta igual a todos.** Si solo apunta quien encuentra, el mapa creería que siempre hay setas.
-- **Se da algo a cambio:** «Este fin de semana encontraron 6 de cada 10 en Lozoya», solo si contestan al menos 20 personas.
+- **Se da algo a cambio:** «La semana pasada encontraron 6 de cada 10 en Lozoya», solo si contestan al menos 20 personas.
 
 ### Los setales, aparte
 
