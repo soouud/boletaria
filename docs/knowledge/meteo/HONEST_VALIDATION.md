@@ -14,24 +14,38 @@ Tras desplegar estos cambios hay que reparar la base de datos una vez: `PYTHONPA
 
 ## Prueba honesta
 
-`PYTHONPATH=src python3 scripts/run_honest_validation.py` → `data/validation/honest_validation.json`
+AUC emparejado: 0,5 es azar. IC95 agrupando por años completos, porque las citas de un mismo otoño comparten meteorología. Meteorología ERA5 2010–2026, sin AEMET.
 
-91 citas GBIF de las 4 comarcas de Madrid (80 episodios), meteorología ERA5 2010–2026 sin AEMET. AUC emparejado: 0,5 es azar.
+**1. Citas que el modelo nunca vio** — `scripts/run_external_validation.py`. 223 citas GBIF del centro de España, fuera del fichero de Madrid, terreno neutro.
 
-| Pregunta | Boletáculo | Rival | Diferencia (IC95) |
-|---|---|---|---|
-| Cuándo: mismo sitio y día del año, otros años | 0,592 | lluvia acumulada 29 d: 0,662 | −0,071 (−0,130 a −0,011) |
-| Dónde: misma fecha, otros puntos (píxel) | 0,595 | solo tipo de árbol: 0,621 | −0,026 (−0,072 a +0,018) |
-| Todo el año: mismo sitio, fechas al azar | 0,772 | calendario: 0,857 | −0,085 (−0,141 a −0,029) |
+| Pregunta | Modelo | Rival | Diferencia (IC95) | Lectura |
+|---|---|---|---|---|
+| Cuándo: mismo sitio y fecha, otros años | 0,590 (0,558 a 0,624) | azar: 0,5 | | **Hay señal** |
+| La misma, solo otoño | 0,590 (0,530 a 0,646) | azar: 0,5 | | **Hay señal** |
+| La misma | 0,590 | lluvia de 29 días: 0,622 | −0,032 (−0,116 a +0,056) | Empate |
+| Todo el año | 0,720 | calendario aprendido en Madrid: 0,788 | −0,068 (−0,117 a −0,023) | Pierde |
+| Todo el año, calendario × modelo | 0,784 | el mismo calendario: 0,788 | −0,004 (−0,038 a +0,030) | Empate |
 
-- Contra el azar, el «cuándo» sí tiene señal (IC95 0,524–0,662), pero no en otoño por separado (0,550; 0,459–0,648).
-- No supera a ningún rival. Es peor que la lluvia sola y que el calendario; en el espacio no se distingue del arbolado.
-- Límites: pocas citas, sesgo de observador, sin AEMET, y umbrales del modelo ajustados con estas mismas citas.
+**2. Las 91 citas de Madrid con las que se ajustó** — `scripts/run_honest_validation.py`.
 
-**Criterio para cambiar el modelo:** un cambio se acepta si su IC95 frente al rival queda por encima de 0 en datos no usados para ajustarlo. No reajustar umbrales mirando esta tabla.
+| Pregunta | Modelo | Rival | Diferencia (IC95) | Lectura |
+|---|---|---|---|---|
+| Cuándo: mismo sitio y fecha, otros años | 0,592 (0,507 a 0,657) | lluvia de 29 días: 0,662 | −0,071 (−0,161 a +0,044) | Empate |
+| Dónde: misma fecha, otros puntos (píxel) | 0,595 | solo tipo de árbol: 0,621 | −0,026 (−0,101 a +0,031) | Empate |
+| Todo el año | 0,772 | calendario: 0,857 | −0,085 (−0,155 a −0,005) | Pierde |
 
-## Pendiente
+**Conclusión:** el motor distingue años buenos de malos, también con datos nuevos, pero todavía no demuestra más que sumar la lluvia de un mes. El calendario predice mejor la época.
 
-1. Repetir la prueba con el histórico AEMET en `data/weather_cache/aemet_historical` (el script lo detecta solo si están las 4 estaciones, incluida `3338`).
-2. Recalibrar Sierra Oeste con `3338`; las cifras anteriores usaban `3200`, que es Getafe.
-3. Registrar salidas de campo con hallazgos **y** ausencias, fijando la predicción antes de salir.
+**Corrección:** la primera versión de este documento decía que el modelo era peor que la lluvia y que no tenía señal en otoño. Agrupaba por día y no por año, y con más citas ninguna de las dos cosas se sostiene.
+
+### Por qué no contradice los AUC de 0,79 de los estudios anteriores
+
+La validación LOYO del repo deja un año fuera **al ajustar los parámetros**, y eso está bien hecho. Pero la pregunta que puntúa es distinguir el día de la cita de **días al azar del mismo año**. Acertar que en octubre hay más setas que en febrero ya da una nota alta. Esta prueba obtiene un valor parecido con esa pregunta (0,772), y un calendario sin meteorología saca 0,857. La tabla de modelos no incluía un calendario por especie como rival.
+
+### Límites
+
+Citas de aficionados, con más gente en el campo cuando ya se sabe que hay setas; sin AEMET; fuera de Madrid, sin terreno real; el «dónde» solo se ha probado en Madrid.
+
+**Criterio para cambiar el modelo:** un cambio se acepta si su IC95 frente al rival queda por encima de 0 en datos no usados para ajustarlo. No reajustar umbrales mirando estas tablas: si se usan para ajustar, dejan de servir como prueba.
+
+Tareas pendientes, con órdenes: `TAREAS_COLABORADOR.md`.

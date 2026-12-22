@@ -11,14 +11,15 @@ Tres preguntas, cada una con controles que anulan la respuesta fácil:
                citas de los demás años.
 
 Métrica: AUC emparejado (probabilidad de que la cita puntúe más que uno de sus propios controles).
-IC95 por bootstrap de episodios (comarca + fecha), porque varias citas del mismo día no son independientes.
+IC95 por bootstrap de AÑOS completos: las citas de un mismo otoño comparten meteorología y no son independientes.
 El modelo SUPERA a su rival solo si el IC95 de la diferencia queda entero por encima de 0.
 
 Meteorología: ERA5 (lluvia, viento) y ERA5-Land (temperatura, suelo), leídos del archivo público de
 Open-Meteo en AWS, sin claves. Si existe el histórico de AEMET en disco se evalúa además la fusión.
 
 Límite conocido: los umbrales del modelo se ajustaron con estas mismas citas, así que el resultado es,
-si acaso, optimista. La prueba definitiva son salidas de campo nuevas, con positivos y negativos.
+si acaso, optimista. Para citas no usadas en el ajuste: scripts/run_external_validation.py. La prueba
+definitiva son salidas de campo nuevas, con positivos y negativos.
 
 Uso:  pip install omfiles requests && PYTHONPATH=src python3 scripts/run_honest_validation.py
 """
@@ -238,11 +239,11 @@ def _matched(pos, ctrl) -> float:
 
 
 def _summ(rows, name, rival=None, n_boot=4000):
-    """AUC emparejado medio e IC95 por episodios; con rival, también la diferencia pareada."""
+    """AUC emparejado medio e IC95 por años; con rival, también la diferencia pareada."""
     rows = [r for r in rows if name in r and (rival is None or rival in r)]
     ev = {}
     for r in rows:
-        ev.setdefault(r["event"], []).append((r[name], r[rival] if rival else 0.5))
+        ev.setdefault(r["year"], []).append((r[name], r[rival] if rival else 0.5))
     sums = np.array([np.sum(v, axis=0) for v in ev.values()])
     cnt = np.array([len(v) for v in ev.values()], dtype=float)
     idx = np.random.default_rng(SEED).integers(0, len(cnt), size=(n_boot, len(cnt)))
@@ -252,7 +253,7 @@ def _summ(rows, name, rival=None, n_boot=4000):
     def ci(x):
         return [round(float(q), 3) for q in np.percentile(x, [2.5, 97.5])]
 
-    out = {"auc": round(float(mean[0]), 3), "ic95": ci(boot[:, 0]), "citas": len(rows), "episodios": len(cnt)}
+    out = {"auc": round(float(mean[0]), 3), "ic95": ci(boot[:, 0]), "citas": len(rows), "anios": len(cnt)}
     if rival:
         diff = ci(boot[:, 0] - boot[:, 1])
         out.update(rival=rival, auc_rival=round(float(mean[1]), 3), diferencia=round(float(mean[0] - mean[1]), 3),
@@ -305,7 +306,7 @@ def main() -> None:
     for k, r in enumerate(recs):
         z, sp, iso = zones[r["z"]], r["sp"], r["iso"]
         idx = index[r["z"]]
-        base = dict(event=f"{r['z']}|{iso}", sp=sp, month=int(iso[5:7]), unc=r["unc"], z=r["z"])
+        base = dict(year=int(iso[:4]), sp=sp, month=int(iso[5:7]), unc=r["unc"], z=r["z"])
         rr, cc = np.array([r["rc"][0]]), np.array([r["rc"][1]])
         d = date.fromisoformat(iso)
 
@@ -402,7 +403,7 @@ def main() -> None:
         print(f"\n{sec}")
         for k, v in out[sec].items():
             extra = f" | {v['rival']}={v['auc_rival']:.3f} dif={v['diferencia']:+.3f} {v['ic95_diferencia']} supera={v['supera']}" if "rival" in v else ""
-            print(f"  {k:28s} AUC={v['auc']:.3f} {v['ic95']} n={v['citas']}/{v['episodios']}{extra}")
+            print(f"  {k:28s} AUC={v['auc']:.3f} {v['ic95']} n={v['citas']}/{v['anios']}a{extra}")
 
 
 if __name__ == "__main__":
