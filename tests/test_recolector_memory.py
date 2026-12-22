@@ -149,3 +149,17 @@ def test_mobile_quick_actions_are_recognised(tmp_path, engine, monkeypatch):
     r = client.post("/api/recolector/chat", json={"message": "¿Cuál es la mejor ubicación hoy?", "action": "best_location",
                                                   "zone": "guadarrama_lozoya", "date": "2026-10-20"})
     assert r.status_code == 200 and r.get_json()["context_summary"]["date"] == "2026-10-20" and r.get_json()["memory"]["v"] == 1
+
+
+def test_crowd_questions(talk):
+    first = talk("¿Habrá mucha gente en la Morcuera el sábado?")
+    assert "afluencia alta" in first["reply"] and "estimación" in first["reply"] and "necesitas permiso" in first["reply"]
+    tuesday = talk("¿y el martes?", memory=first["memory"])["reply"]
+    assert "día laborable" in tuesday and "afluencia alta" not in tuesday and "Condiciones" not in tuesday
+    assert "No sé si hay sitio para aparcar" in talk("¿y aparcar?", memory=first["memory"])["reply"]
+    assert "Gente buscando setas" in talk("¿Habrá mucha gente el sábado?")["reply"]
+
+
+def test_closed_place_does_not_mention_crowds(talk):
+    reply = talk("¿Habrá gente en Iruelas?")["reply"]
+    assert "cerrado a la recolección" in reply and "fluencia" not in reply

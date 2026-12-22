@@ -21,6 +21,7 @@ Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull reque
 | 4 | Incendios, árbol y suelo | `a2ab909` `53dc02c` `efd0578` | Alta: recomendaba bosque quemado o inventado |
 | 5 | Recolector+ (chat) | `8b84297` `4fa51f7` `b86ead2` `5d6eabc` `dc8c8fa` | **Muy alta:** animaba a ir a un monte cerrado |
 | 6 | Pruebas que ensuciaban la base real | `b86ead2` | Alta: tiempo inventado guardado como observado |
+| 7 | Afluencia de gente | último commit de la rama | Media: la cifra del PDF era una fórmula sin datos detrás |
 
 ## 1. Meteorología
 
@@ -107,9 +108,18 @@ sqlite3 data/weather_history.db "select count(*) from daily_weather where source
 
 Ahora las pruebas usan una base temporal (`tests/conftest.py`).
 
+## 7. Afluencia de gente
+
+- La ficha, el chat y el informe PDF dicen si cabe esperar **poca, media o mucha gente**, como estimación y **sin tocar el porcentaje**.
+- Se basa en la distancia real a la carretera y en 1.241 visitas de personas que registran setas. Sustituye una fórmula con 10 aparcamientos escritos a mano.
+- El chat responde a «¿habrá mucha gente el sábado?». No sabe si hay sitio para aparcar, y lo dice.
+- Fuentes, límites y borradores para pedir datos: [`AFLUENCIA.md`](AFLUENCIA.md).
+
+**Cómo revisarlo:** `tests/test_crowding.py`. A mano, el puerto de la Morcuera (40.8300, -3.8385): alta el sábado 17 de octubre y media el martes 20.
+
 ## Archivos nuevos que hay que desplegar
 
-`legal.npz`, `fire.npz`, `forest.npz` y `places.npz` de cada comarca, más `config/legal_refs.json` y `config/places.json`. Solo cuatro comarcas tienen `fire.npz`: es normal.
+`legal.npz`, `fire.npz`, `forest.npz`, `places.npz` y `access.npz` de cada comarca, más `config/legal_refs.json` y `config/places.json`. Solo cuatro comarcas tienen `fire.npz`: es normal.
 
 ## Estado de las pruebas
 
@@ -127,4 +137,6 @@ Pasan todas menos 7, **que ya fallaban en `dev`**: 2 de `test_account.py`, 1 de 
 2. **Urbión:** el plan no aclara si se puede recolectar en la Zona de Reserva. Decimos «no recolectar» por prudencia.
 3. **Permisos de demostración:** ¿siguen apareciendo en las cuentas nuevas? Ya no autorizan nada.
 4. **Fechas del «otoño»** en el Parque Nacional: la norma no da días; hemos puesto del 22 de septiembre al 21 de diciembre.
-5. **Cierres temporales:** se actualizan a mano en dos sitios. ¿Quién mira los avisos de Micocyl cada semana?
+5. **Textos del plan de negocio:** presentan la fórmula antigua de afluencia como «modelo validado» y «experimento real». Hay que corregirlos antes de enseñarlos.
+6. **Salto del 1 de octubre:** con el clima habitual de cada mes, el potencial medio de Lozoya pasa del 36 % al 80 % de un día para otro, porque cambia de mes de golpe. Se ha visto en una copia sin el archivo histórico de 10 años: comprobad si os pasa en el servidor. Queda para cuando se refine el modelo.
+7. **Cierres temporales:** se actualizan a mano en dos sitios. ¿Quién mira los avisos de Micocyl cada semana?

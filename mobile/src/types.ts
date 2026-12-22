@@ -196,6 +196,8 @@ export interface InspectResponse {
     municipality?: string;
     notes?: string;
   };
+  /** Gente que cabe esperar: estimación aparte del porcentaje. No llega en zonas prohibidas ni quemadas */
+  crowd?: { level: "baja" | "media" | "alta"; label: string; detail: string; note: string; walk_min: number };
   personal_boost?: {
     active: boolean;
     delta_pct?: number;

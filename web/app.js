@@ -3586,6 +3586,12 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     ${primaryBlockHtml}
     ${frostAlertHtml}
     ${legalSectionHtml}
+    ${d.crowd && !isProhibitedZone ? `
+    <div class="limit-box crowd-box" data-level="${d.crowd.level}">
+      <strong>${d.crowd.label} de gente (estimación)</strong>
+      <span>${d.crowd.detail}</span>
+      <span style="opacity:.75">${d.crowd.note}</span>
+    </div>` : ""}
 
     <details class="tech-details studio-advanced-only" data-tech="terrain" ${openTechSections.has("terrain") ? "open" : ""}>
       <summary>Relieve y Sol 3D</summary>
@@ -3627,7 +3633,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     `}
 
     <div class="human-disclaimer">
-      <strong>Factor humano:</strong> este índice estima condiciones favorables de brotación según Boletáculo® (nuestro motor basado en IA), pero no garantiza hallazgo si la zona ha tenido alta afluencia recolectora reciente (p. ej. fines de semana o entornos de aparcamientos). <a href="/qa#preguntas-frecuentes" target="_blank" rel="noopener">Más en Q&amp;A</a>
+      <strong>Factor humano:</strong> este índice estima condiciones favorables de brotación según Boletáculo® (nuestro motor basado en IA), pero no garantiza hallazgo: el porcentaje no descuenta a quienes hayan pasado antes. La afluencia se estima aparte. <a href="/qa#preguntas-frecuentes" target="_blank" rel="noopener">Más en Q&amp;A</a>
     </div>
   `;
   body.querySelectorAll("details.tech-details").forEach((det) => {

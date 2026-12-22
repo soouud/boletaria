@@ -25,7 +25,7 @@ from PIL import Image
 from ..config import DATA_DIR
 from ..geo.crs import utm30n_to_wgs84, wgs84_to_utm30n
 from ..geo.io import load_raster_stack
-from ..model.integrity import estimate_human_crowding, walking_time_from_nearest_parking
+from ..model import crowding
 
 # =============================================================================
 # Brand Palette & Typography (Matches Boletaria Editorial Papers & Business Plan)
@@ -175,11 +175,15 @@ METRICS_LEGEND_ITEMS: List[Tuple[str, str]] = [
         "previa, clave junto al enfriamiento suave para disparar el choque térmico.",
     ),
     (
-        "8. Afluencia de Fin de Semana",
-        "Probabilidad estimada de hallar el setal sin recolectar en fin de semana según distancia a pie desde el aparcamiento "
-        "más cercano, pendiente y atractivo biológico del sector.",
+        "8. Afluencia (estimación)",
+        "Gente buscando setas que cabe esperar (baja, media o alta) según el mes, el día y los minutos a pie desde la carretera más "
+        "cercana. Calibrada con 1.241 visitas de observadores; no cuenta personas y no está descontada del potencial.",
     ),
 ]
+
+
+def _walk_txt(minutes: Optional[float]) -> str:
+    return "s/d" if minutes is None else "+4 h" if minutes >= 240 else f"{minutes:.0f} min"
 
 
 def _serif_family(weight: str = "normal", style: str = "normal") -> str:
@@ -511,14 +515,15 @@ def evaluate_audit_points(
         habitat_150m_pct = round(float(np.max(aut_eval["static_habitat"][r0:r1, c0:c1])) * 100.0, 1)
 
         slope_deg = float(cur["terrain"]["slope_deg"])
-        pk_name, dist_km, walk_min = walking_time_from_nearest_parking(lon, lat, slope_deg=slope_deg)
-        crowd = estimate_human_crowding(
-            walk_min,
-            day_type="weekend",
-            dgt_traffic_load=0.55,
-            validator_parking_occupancy=0.60,
-            bio_suitability=autumn_150m_pct / 100.0,
-        )
+        month = int(str(cur["date"])[5:7])
+        walk_grid = z_eng.static.get("walk_min")
+        walk_min = float(walk_grid[ri, ci]) if walk_grid is not None else None
+        # Same rule as the app: nothing about crowds where nobody should go
+        crowd = {"weekend": "no procede", "weekday": "no procede"} if cur["legal"]["zone_id"] == 0 or cur.get("fire") else {}
+        if walk_min is not None and not crowd:
+            base = crowding.MONTH_FACTOR[month]
+            crowd = {day: crowding.LEVELS[int(crowding.level_grid(walk_min, base * k))]
+                     for day, k in (("weekend", crowding.NON_WORKING_FACTOR), ("weekday", 1.0))}
 
         # Reliability concordance scored on optimal autumn within 150 m GPS tolerance
         if autumn_150m_pct >= 65.0:
@@ -558,11 +563,9 @@ def evaluate_audit_points(
             "legal": cur["legal"],
             "weather_source": cur["weather_source"],
             "access": {
-                "nearest_parking": pk_name,
-                "dist_km": round(dist_km, 2),
-                "walk_min": round(walk_min, 1),
-                "weekend_survival_pct": round(crowd["unharvested_prob"] * 100.0, 1),
-                "weekend_effective_pct": round(crowd["effective_suitability"] * 100.0, 1),
+                "walk_min": walk_min,
+                "crowd_weekend": crowd.get("weekend", "sin dato"),
+                "crowd_weekday": crowd.get("weekday", "sin dato"),
             },
             **common_time_meta,
         })
@@ -1144,7 +1147,7 @@ def _draw_point_card(ax, y_top: float, card_h: float, pt: Dict[str, Any]) -> flo
         ("OTONO OPTIMO (150 m)", f"{_fmt_es(pt['autumn_150m_pct'], 1)} %", f"Punto exacto: {_fmt_es(pt['autumn_exact_pct'], 1)} %", col_v),
         ("HABITAT ESTATICO (H)", f"{_fmt_es(pt['static_habitat_pct'], 1)} %", f"Radio 150 m: {_fmt_es(pt['habitat_150m_pct'], 1)} %", OCEAN),
         (f"CLIMA DE {pt['month_label'].upper()}", f"{_fmt_es(pt['current_suitability_pct'], 1)} %", f"Fructif. F: {_fmt_es(pt['dynamic_fruiting_pct'], 1)} %", TERRACOTTA),
-        ("AFLUENCIA FIN SEMANA", f"{_fmt_es(pt['access']['weekend_survival_pct'], 1)} % libre", f"{_fmt_es(pt['access']['walk_min'], 0)} min desde parking", MUTED),
+        ("AFLUENCIA EN FINDE (EST.)", pt["access"]["crowd_weekend"].capitalize(), _walk_txt(pt["access"]["walk_min"]) + " desde carretera", MUTED),
     ]
     for k_i, (k_t, k_v, k_s, k_c) in enumerate(kpis):
         kx = 0.088 + k_i * (kpi_w + 0.011)
@@ -1184,7 +1187,7 @@ def _draw_point_card(ax, y_top: float, card_h: float, pt: Dict[str, Any]) -> flo
          f"T. suelo: {_fmt_es(m_info['soil_temp_c'], 1)} C · Hum.: {_fmt_es(m_info['soil_moisture_m3m3'], 3)}\n"
          f"Lluvia 25d: {_fmt_es(m_info['api_mm'], 1)} mm · +10..20d: {_fmt_es(m_info['rain_pulse_10_20d_mm'], 1)} mm\n"
          f"Viento sotobosque: {_fmt_es(m_info['effective_wind_kmh'], 1)} km/h\n"
-         f"Parking: {acc['nearest_parking']} ({_fmt_es(acc['dist_km'], 1)} km)"),
+         f"Carretera: a {_walk_txt(acc['walk_min'])} a pie"),
     ]
     for b_i, (bt, bc, btxt) in enumerate(blocks):
         bx = 0.088 + b_i * (col_w + 0.011)
@@ -1221,7 +1224,7 @@ def _draw_point_card(ax, y_top: float, card_h: float, pt: Dict[str, Any]) -> flo
     ax.plot([0.088, 0.914], [diag_y, diag_y], color=RULE, lw=0.5)
     diag_msg = (
         f"Limitante en {pt['month_label']}: {pt['limiting_factor']}  |  Limitante en otoño óptimo: {pt['autumn_limiting_factor']}  |  "
-        f"Efectiva fin de semana: {_fmt_es(acc['weekend_effective_pct'], 1)} % · {muni}"
+        f"Afluencia estimada: {acc['crowd_weekend']} en finde, {acc['crowd_weekday']} entre semana · {muni}"
     )
     _draw_wrapped(ax, 0.088, diag_y - 0.007, diag_msg, max_width=0.826, fontsize=6.4, color=SOFT, is_sans=True, linespacing=1.22)
     return card_h
@@ -1379,7 +1382,7 @@ def generate_audit_report_pdf(audit_data: Dict[str, Any], preview_dir: Optional[
             ax.add_patch(Rectangle((0.068, tbl_top - 0.024), 0.864, 0.024, facecolor=WARM, edgecolor="none"))
             ax.plot([0.068, 0.932], [tbl_top - 0.024, tbl_top - 0.024], color=BORDER, lw=0.65)
             cols_x = [0.076, 0.106, 0.232, 0.334, 0.468, 0.578, 0.648, 0.722, 0.788, 0.854]
-            hdrs = ["Pin", "Comarca", "Mes / Franja", "Lat, Lon (Cota)", "Huésped", "Hábitat H", "Otoño 150m", "En su mes", "Parking", "Dictamen"]
+            hdrs = ["Pin", "Comarca", "Mes / Franja", "Lat, Lon (Cota)", "Huésped", "Hábitat H", "Otoño 150m", "En su mes", "A pie", "Dictamen"]
             for xc, hc in zip(cols_x, hdrs):
                 ax.text(xc, tbl_top - 0.012, hc, fontfamily=_sans_family("bold"), fontsize=5.5, fontweight="bold", color=INK, va="center")
 
@@ -1406,7 +1409,7 @@ def generate_audit_report_pdf(audit_data: Dict[str, Any], preview_dir: Optional[
                     ax.text(cols_x[5], ry, f"{_fmt_es(pt['static_habitat_pct'], 1)} %", fontfamily=_sans_family(), fontsize=5.7, color=OCEAN, va="center")
                     ax.text(cols_x[6], ry, f"{_fmt_es(pt['autumn_150m_pct'], 1)} %", fontfamily=_sans_family("bold"), fontsize=5.7, fontweight="bold", color=c_ver, va="center")
                     ax.text(cols_x[7], ry, f"{_fmt_es(pt['current_suitability_pct'], 1)} %", fontfamily=_sans_family(), fontsize=5.7, color=TERRACOTTA, va="center")
-                    ax.text(cols_x[8], ry, f"{_fmt_es(pt['access']['walk_min'], 0)} min", fontfamily=_sans_family(), fontsize=5.6, color=SOFT, va="center")
+                    ax.text(cols_x[8], ry, _walk_txt(pt["access"]["walk_min"]), fontfamily=_sans_family(), fontsize=5.6, color=SOFT, va="center")
                     ax.text(cols_x[9], ry, pt["verdict"], fontfamily=_sans_family("bold"), fontsize=5.8, fontweight="bold", color=c_ver, va="center")
                 ry -= 0.0238
 

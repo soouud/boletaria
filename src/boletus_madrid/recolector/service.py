@@ -23,6 +23,7 @@ from PIL import Image, ImageOps
 from ..account import AccountStore
 from ..config import DATA_DIR, PROJECT_ROOT
 from ..geo.crs import utm30n_to_wgs84
+from ..model import crowding
 from ..geo.legal_official import is_autumn, load_legal_refs
 from ..vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
 from . import dates, memory as chat_memory, places
@@ -59,6 +60,7 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "PROHIBIDO inventar coordenadas que no estén en el contexto. "
     "NUNCA digas que se puede recolectar en un sitio sin recordar si hace falta permiso: usa acceso_comarca y acceso_lugar "
     "del contexto, y no los contradigas. "
+    "La afluencia de gente es una estimación (baja, media o alta): no des cifras de personas ni digas si hay aparcamiento. "
     "PROHIBIDO certificar comestibilidad para consumo humano a partir de texto o fotos. "
     "NO tienes acceso ni conoces cómo funcionan internamente Boletáculo® ni Boletáculo Vision. "
     "PROHIBIDO especular o revelar fórmulas internas, pesos de variables, arquitecturas, algoritmos, "
@@ -68,6 +70,9 @@ RECOLECTOR_SYSTEM_PROMPT = (
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite"
 DEFAULT_GLOBAL_DAILY_GEMINI_CAP = 30
 CHAT_CACHE_TTL_SECONDS = 15 * 60.0
+_CROWD_WORDS = re.compile(r"\b(gente|afluencia|masificad\w*|abarrotad\w*|llen[oa]s?|saturad\w*|tranquil\w*|aglomeracion\w*|competencia|aparca\w*|parking|coches)\b")
+_PARKING_WORDS = re.compile(r"\b(aparca\w*|parking|coches?)\b")
+_NO_PARKING_DATA = "No sé si hay sitio para aparcar: ese dato no existe en abierto."
 _PERMIT_WORDS = re.compile(r"\b(permisos?|cotos?|licencias?|normativa|prohibid\w*|multas?|cupos?|pases?|tasas?|cuesta|precio|tarifas?|kilos)\b")
 FORECAST_DAYS = 10  # same limit as the map: beyond it, only what is usual for the season
 _GLOBAL_GEMINI_LOCK = threading.Lock()
@@ -1156,6 +1161,19 @@ class RecolectorService:
         return None, [], places.unknown_place(message)
 
     @staticmethod
+    def _crowd_line(ctx: Dict[str, Any], eng: Any, mask: np.ndarray) -> str:
+        """Expected crowd in the woodland of a place where gathering is not forbidden."""
+        if "walk_min" not in eng.static:
+            return ""
+        wood = mask & (eng.static["host_id"] > 0.5) & (eng.legal_grid(ctx["date"]) != 0)
+        if not wood.any():
+            return ""
+        live = ctx["scenario"] == "live"
+        weather = eng._get_weather_for_date(ctx["date"], scenario="climatology" if live else ctx["scenario"], use_live_weather=live)
+        text = crowding.describe_area(eng.static["walk_min"][wood], ctx["date"], ctx["zone_id"], crowding.known_rain(weather))
+        return f"- **Gente buscando setas (estimación):** {text}"
+
+    @staticmethod
     def _place_is_final(ctx: Dict[str, Any]) -> bool:
         """Closed, unknown to the maps or ambiguous places: nothing to add to the answer."""
         place = ctx.get("lugar") or {}
@@ -1240,8 +1258,13 @@ class RecolectorService:
             else:
                 lines.append(f"- **{when}:** malas ({pct:.0f} % como mucho); {rain}.")
         conditions = lines[-1] if legal.any() else ""
+        crowd = "" if places.is_banned(acc) else self._crowd_line(ctx, eng, mask)
+        if crowd:
+            if sectors and spot.get("crowd"):
+                crowd += f" El mejor punto: {spot['crowd']['label'].lower()}."
+            lines.append(crowd)
         lines.append("\n" + places.scope_note(place, acc))
-        return {"tipo": place["k"], "nombre": name, "texto": "\n".join(lines), "breve": brief, "tiempo": conditions,
+        return {"tipo": place["k"], "nombre": name, "texto": "\n".join(lines), "breve": brief, "tiempo": conditions, "gente": crowd,
                 "gestores": [place["n"]] * (place["k"] == "municipio") + (
                     [g["who"] for g in acc["groups"] if g["kind"] == "coto" and g["pct"] >= 5] or [str(place.get("m") or place["n"])]),
                 "prohibido": places.is_banned(acc), "reparto_pct": {k: round(v, 1) for k, v in acc["shares"].items()}, "quemado_pct": round(acc["burnt_pct"], 1)}, sectors
@@ -1312,6 +1335,9 @@ class RecolectorService:
             text = place["texto"]
             if place.get("heredado") and guides:
                 text = place["breve"]  # already told: go straight to what is being asked now
+            elif ctx.get("pregunta_gente") and place.get("gente"):
+                parking = f"\n{_NO_PARKING_DATA}" if ctx["pregunta_gente"] == "aparcar" else ""
+                text = f"{place['breve']}\n{place['gente']}{parking}"
             elif place.get("heredado") and intent == "weather_window" and place.get("tiempo"):
                 text = f"{place['breve']}\n{place['tiempo']}"
             parts = [*prefix_parts, text]
@@ -1383,6 +1409,8 @@ class RecolectorService:
                 ]
                 if permit_line:
                     lines.append(permit_line)
+                if top.get("crowd"):
+                    lines.append(f"**Gente:** {top['crowd'].lower()} (estimación).")
                 lines.append("Pulsa el botón inferior **«Abrir punto en Studio 3D»** para ir directamente a esas coordenadas con el inspector microclimático abierto.")
                 if len(sectors) > 1:
                     lines.append("**Alternativas destacadas:**")
@@ -1391,7 +1419,7 @@ class RecolectorService:
                         alt_pct = float(alt.get("point_suitability_pct", alt.get("mean_suitability_pct", 0.0)))
                         alt_pa = alt.get("permit_access") if isinstance(alt.get("permit_access"), dict) else None
                         alt_perm_tag = f" · {alt_pa['label_es']}" if alt_pa and alt_pa.get("label_es") else ""
-                        lines.append(f"- **Opción #{idx} ({alt_z}):** cota **{alt['elev_m']:.0f} m** · potencial **{alt_pct:.1f}%**{alt_perm_tag}")
+                        lines.append(f"- **Opción #{idx} ({alt_z}):** cota **{alt['elev_m']:.0f} m** · potencial **{alt_pct:.1f}%**{alt_perm_tag}" + (f" · {alt['crowd'].lower()}" if alt.get("crowd") else ""))
                 body = "\n".join(lines)
                 highlights.append(f"Mejor punto: {top_z} ({top_elev:.0f} m · {top_pct:.1f}%)")
                 if pa and pa.get("label_es"):
@@ -1545,6 +1573,10 @@ class RecolectorService:
             )
             highlights.append(f"{verdict_label} ({m['max_suitability_pct']:.1f}%)")
 
+        if ctx.get("gente_comarca"):
+            parking = f"\n{_NO_PARKING_DATA}" if ctx.get("pregunta_gente") == "aparcar" else ""
+            crowd_txt = f"{ctx['gente_comarca']}{parking}"
+            body = f"{body}\n{crowd_txt}" if intent == "best_location" else f"**{ctx['zone_name']} — {ctx['date']}**\n{crowd_txt}"
         if intent in ("general", "weather_window", "daily_brief") and ctx.get("acceso_comarca"):
             body += f"\n\n{ctx['acceso_comarca']}"
         full_reply = "\n\n".join(p for p in (*prefix_parts, body) if p)
@@ -1669,6 +1701,15 @@ class RecolectorService:
             guardrails.append("ip_shield")
 
         remember = previous or chat_memory.Memory()
+        folded = places.norm_text(clean_msg)
+        if clean_preset is None and _CROWD_WORDS.search(folded) and "edibility_guardrail" not in guardrails:
+            asks_crowd = "aparcar" if _PARKING_WORDS.search(folded) else "gente"
+            if intent != "best_location":
+                intent = "general"
+        elif previous and previous.intent == "gente" and chat_memory.is_follow_up(clean_msg) and not _PERMIT_WORDS.search(folded):
+            asks_crowd = "gente"  # «¿y el martes?»
+        else:
+            asks_crowd = ""
 
         # A place named by the user comes first: is gathering allowed there, and with whose permit?
         place_sectors: List[Dict[str, Any]] = []
@@ -1696,7 +1737,7 @@ class RecolectorService:
                         named_zone = previous.zone or None
                     if named_zone and zones_cfg and named_zone not in zones_cfg:
                         named_zone, found, inherited = None, [], False
-                if (option or follow_up) and previous.intent and not _PERMIT_WORDS.search(places.norm_text(clean_msg)) and (
+                if (option or follow_up) and previous.intent not in ("", "gente") and not _PERMIT_WORDS.search(places.norm_text(clean_msg)) and (
                         intent == "general" or intent == "permits_rules" and found):
                     # «¿Y el domingo?», «¿y en Rascafría?»: same question as before
                     intent = "general" if inherited and previous.intent in ("best_location", "best_sectors") else previous.intent
@@ -1714,6 +1755,8 @@ class RecolectorService:
                     ctx["fecha"] = fecha
                 if aviso:
                     ctx["aviso"] = aviso
+            if asks_crowd:
+                ctx["pregunta_gente"] = asks_crowd
             if found:
                 intent = "general" if intent == "greeting" else intent
                 ctx["lugar"], place_sectors = self._describe_place(ctx, found)
@@ -1735,12 +1778,16 @@ class RecolectorService:
         elif clean_preset is not None:
             remember = chat_memory.Memory()
         if intent not in ("greeting", "identify_photo") and "edibility_guardrail" not in guardrails:
-            remember.intent, remember.question, remember.selected = intent, clean_msg, selected
+            remember.intent = "gente" if ctx.get("pregunta_gente") and intent == "general" else intent
+            remember.question, remember.selected = clean_msg, selected
             remember.day = written.day if written else selected
             remember.start, remember.end = (written.start, written.end) if written else (None, None)
-        if intent in ("general", "weather_window", "daily_brief") and not place_sectors:
+        if intent in ("general", "weather_window", "daily_brief") and not place_sectors or (
+                ctx.get("pregunta_gente") and not ctx.get("lugar")):
             _, _, zone_eng = _resolve_zone_engine(self.engine, ctx["zone_id"])
             whole = np.ones((zone_eng.grid.height, zone_eng.grid.width), dtype=bool)
+            if ctx.get("pregunta_gente"):
+                ctx["gente_comarca"] = self._crowd_line(ctx, zone_eng, whole)
             ctx["acceso_comarca"] = places.comarca_line(places.access_summary(zone_eng, whole, ctx["date"]))
 
         # Respect the user's selected/favorite zone by default; scan all active zones only when
@@ -1809,7 +1856,7 @@ class RecolectorService:
                     )
                 # The permit part is never left to the language model: it goes verbatim, and it goes first
                 reply_text = "\n\n".join(t for t in (
-                    (ctx.get("lugar") or {}).get("texto") or (ctx.get("fecha") or {}).get("nota"), llm_reply, ctx.get("acceso_comarca")) if t)
+                    (ctx.get("lugar") or {}).get("texto") or (ctx.get("fecha") or {}).get("nota"), llm_reply, ctx.get("gente_comarca"), ctx.get("acceso_comarca")) if t)
                 provider = _get_gemini_model_id()
             quota = self.get_quota_snapshot(plan_override=plan_override)
 

@@ -2716,6 +2716,16 @@ export function MapScreen({
                     </View>
                   ) : null}
 
+                  {inspectData.crowd ? (
+                    <View style={styles.limitBox}>
+                      <View style={styles.limitHead}>
+                        <Ionicons name="people-outline" size={15} color="#A8D5F2" />
+                        <Text style={styles.limitTitle}>{inspectData.crowd.label} de gente (estimación)</Text>
+                      </View>
+                      <Text style={styles.limitDesc}>{inspectData.crowd.detail}</Text>
+                    </View>
+                  ) : null}
+
                   {/* Microclimate & terrain compact summary */}
                   <View style={styles.metaGrid}>
                     <View style={styles.metaCell}>

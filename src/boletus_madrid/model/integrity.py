@@ -81,7 +81,9 @@ def estimate_human_crowding(
     tau_walk_min: float = 45.0,
     kappa: float = 0.85,
 ) -> Dict[str, float]:
-    """Estimate normalized human foraging pressure A_hum in [0, 1] and harvest survival.
+    """Superseded by model/crowding.py, which is measured; kept only for the scripts of old documents.
+
+    Estimate normalized human foraging pressure A_hum in [0, 1] and harvest survival.
 
     Grounded in spatial accessibility decay (Tobler 1993; de Frutos et al. 2019; Wood et al. 2013):
       A_hum = clip((access_decay * cal_mult / 2.6) * 0.65 + 0.18 * dgt + 0.17 * val_occ, 0, 1)
