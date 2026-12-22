@@ -1471,6 +1471,82 @@
       width: 100%;
       height: auto;
     }
+    .cal-drift-drawer {
+      margin-top: 12px;
+      padding: 14px 16px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(47, 93, 70, 0.24);
+      background: #FAF8F2;
+    }
+    .cal-drift-drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .cal-drift-drawer-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .cal-drift-drawer-close {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cal-drift-drawer-close:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+    .cal-drift-drawer-svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .cal-drift-drawer-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .cal-drift-drawer-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10.5px;
+    }
+    .cal-drift-drawer-pill.is-hist {
+      background: rgba(138, 146, 140, 0.12);
+      border-style: dashed;
+      color: #4b5563;
+    }
+    .cal-drift-drawer-pill.is-latest {
+      border-color: rgba(47, 93, 70, 0.45);
+      background: rgba(47, 93, 70, 0.08);
+      font-weight: 700;
+    }
     .informes-divider {
       margin: 28px 0 18px;
       padding-top: 22px;
@@ -2435,6 +2511,7 @@
         </div>
         <div class="cal-drift-svg-wrap is-draggable" id="calDriftSvgWrap"></div>
         <div class="cal-drift-summary" id="calDriftSummary"></div>
+        <div class="cal-drift-drawer" id="calDriftDrawer" hidden></div>
         <div class="cal-drift-free-banner" id="calDriftFreeBanner" hidden>
           <span><strong>Plan Gratis activo:</strong> ves el Motor Boletaria real de los 3 días previos y hoy frente a la serie histórica. Los próximos <strong>+10 días</strong> con previsión real, margen de confianza y seguimiento de cambios son exclusivos del <strong>Plan Pro</strong>.</span>
           <a class="btn-moss" href="/planes" style="white-space:nowrap">Desbloquear +10d en Plan Pro &rarr;</a>
@@ -4097,6 +4174,7 @@
       let driftShowHistBand = false;
       let driftShowFcBand = true;
       let driftHistMeta = null;
+      let driftDrawerDate = null;
 
       function getDriftHistLabel() {
         const yrsNum = driftHistWindow === "2y" ? "2 años" : (driftHistWindow === "5y" ? "5 años" : "10 años");
@@ -4442,11 +4520,11 @@
         const histPoints = slice.map((t) => getDriftHistPoint(t));
         const histLbl = getDriftHistLabel();
         const W = 1040;
-        const H = 272;
+        const H = 336;
         const padL = 48;
         const padR = 24;
-        const padT = 32;
-        const padB = 46;
+        const padT = 54;
+        const padB = 48;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
         const n = slice.length;
@@ -4483,9 +4561,9 @@
                 svg += '<text x="' + lockMidX.toFixed(1) + '" y="' + (padT + 33) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#9A4123" pointer-events="none">Motor Boletaria (+1 a +10d) · Plan Pro</text>';
               }
             }
-            svg += '<line x1="' + todayX.toFixed(1) + '" y1="' + (padT - 10) + '" x2="' + todayX.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#C96442" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.72" pointer-events="none" />';
-            svg += '<text x="' + (todayX - 7).toFixed(1) + '" y="' + (padT - 13) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="#2F5D46" pointer-events="none">&larr; Motor real (≤ Hoy)</text>';
-            svg += '<text x="' + (todayX + 7).toFixed(1) + '" y="' + (padT - 13) + '" text-anchor="start" font-size="9.5" font-weight="600" fill="#C96442" pointer-events="none">' + (isFree ? "Solo serie histórica en Gratis &rarr;" : "Previsión Motor Boletaria &rarr;") + "</text>";
+            svg += '<line x1="' + todayX.toFixed(1) + '" y1="22" x2="' + todayX.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#C96442" stroke-width="1.3" stroke-dasharray="3 3" stroke-opacity="0.72" pointer-events="none" />';
+            svg += '<text x="' + (todayX - 7).toFixed(1) + '" y="14" text-anchor="end" font-size="9.8" font-weight="600" fill="#2F5D46" pointer-events="none">&larr; Motor real (≤ Hoy)</text>';
+            svg += '<text x="' + (todayX + 7).toFixed(1) + '" y="14" text-anchor="start" font-size="9.8" font-weight="600" fill="#C96442" pointer-events="none">' + (isFree ? "Solo serie histórica en Gratis &rarr;" : "Previsión Motor Boletaria &rarr;") + "</text>";
           }
         }
 
@@ -4646,8 +4724,8 @@
               const pillTxt = (dVal > 0 ? "▲ +" : "▼ ") + Math.round(dVal);
               const pillCol = dVal > 0 ? "#047857" : "#9A4123";
               const pillBg = dVal > 0 ? "rgba(16, 185, 129, 0.14)" : "rgba(201, 100, 66, 0.14)";
-              svg += '<rect x="' + (cx - 20).toFixed(1) + '" y="4" width="40" height="16" rx="8" fill="' + pillBg + '" pointer-events="none" />';
-              svg += '<text x="' + cx.toFixed(1) + '" y="15" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + pillCol + '" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" pointer-events="none">' + esc(pillTxt) + "</text>";
+              svg += '<rect x="' + (cx - 21).toFixed(1) + '" y="26" width="42" height="16" rx="8" fill="' + pillBg + '" pointer-events="none" />';
+              svg += '<text x="' + cx.toFixed(1) + '" y="37" text-anchor="middle" font-size="9.5" font-weight="700" fill="' + pillCol + '" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" pointer-events="none">' + esc(pillTxt) + "</text>";
             }
           }
 
@@ -4703,12 +4781,175 @@
           el.addEventListener("click", () => {
             if (dragMoved) return;
             const iso = el.dataset.driftCol || el.dataset.driftPick;
-            if (iso) selectCalendarDay(iso);
+            if (!iso) return;
+            driftDrawerDate = (driftDrawerDate === iso) ? null : iso;
+            selectCalendarDay(iso);
+            renderDriftDayDrawer(data, driftDrawerDate);
           });
         });
 
         if (sumEl) {
           sumEl.innerHTML = buildDriftSummaryHtml(driftSeriesCache, data.forecast_drift, selectedCalDate, isFree);
+        }
+        renderDriftDayDrawer(data, driftDrawerDate);
+      }
+
+      function renderDriftDayDrawer(data, targetIso) {
+        const box = document.getElementById("calDriftDrawer");
+        if (!box) return;
+        const isFree = isCalendarFree(data);
+        if (!targetIso || isFree) {
+          box.hidden = true;
+          box.innerHTML = "";
+          return;
+        }
+        const target = driftSeriesCache.find((t) => t.target_date === targetIso);
+        if (!target) {
+          box.hidden = true;
+          box.innerHTML = "";
+          return;
+        }
+
+        const dateLbl = formatShortDayEs(target.target_date);
+        const histPt = getDriftHistPoint(target);
+        const histPct = Math.round(histPt.pct);
+        const histLbl = getDriftHistLabel();
+        const confColor = { alta: "#10b981", media: "#f59e0b", baja: "#c96442" };
+
+        // Map issued snapshots to exact lead slot (10 down to 0 days before target_date)
+        const targetMs = Date.parse(target.target_date + "T00:00:00Z");
+        const slotMap = {};
+        const rawPts = Array.isArray(target.points) ? target.points.slice() : [];
+        if (target.motor_pct != null && !rawPts.some((p) => p.issued_date === driftTodayIso)) {
+          rawPts.push({
+            issued_date: driftTodayIso || target.target_date,
+            suitability_pct: target.motor_pct,
+            uncertainty_pct: target.uncertainty_pct,
+            confidence_level: target.confidence_level,
+          });
+        }
+        rawPts.forEach((p) => {
+          if (!p || !p.issued_date) return;
+          const issMs = Date.parse(p.issued_date + "T00:00:00Z");
+          if (isNaN(issMs) || isNaN(targetMs)) return;
+          const lead = Math.round((targetMs - issMs) / 86400000);
+          if (lead >= 0 && lead <= 10) {
+            slotMap[lead] = {
+              lead: lead,
+              issued_date: p.issued_date,
+              pct: Number(p.suitability_pct),
+              unc: p.uncertainty_pct != null ? Number(p.uncertainty_pct) : 0,
+              conf: p.confidence_level || "media",
+            };
+          }
+        });
+
+        const slots = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+        const recorded = slots.map((l) => slotMap[l]).filter(Boolean);
+
+        // Build clean 11-slot horizontal trajectory SVG (-10d .. Día objetivo) + Historical reference line
+        const W = 980;
+        const H = 196;
+        const padL = 44;
+        const padR = 26;
+        const padT = 26;
+        const padB = 38;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const stepX = plotW / slots.length;
+        const xAt = (idx) => padL + stepX * (idx + 0.5);
+        const yAt = (pct) => padT + plotH * (1 - Math.max(0, Math.min(100, Number(pct || 0))) / 100);
+
+        let svg = '<svg class="cal-drift-drawer-svg" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Trayectoria diaria de la previsión">';
+        [0, 25, 50, 75, 100].forEach((val) => {
+          const y = yAt(val).toFixed(1);
+          svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="' + (val === 0 ? "#CFC8B7" : "#ECE7DA") + '" stroke-width="1"' + (val > 0 ? ' stroke-dasharray="3 3"' : "") + " />";
+          svg += '<text x="' + (padL - 7) + '" y="' + (Number(y) + 3.5).toFixed(1) + '" text-anchor="end" font-size="9.5" fill="#7D786E" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">' + val + "%</text>";
+        });
+
+        // Historical reference line across the whole 10-day window
+        const hy = yAt(histPct);
+        svg += '<line x1="' + padL + '" y1="' + hy.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + hy.toFixed(1) + '" stroke="#8A928C" stroke-width="1.7" stroke-dasharray="4 4" />';
+        const histTagY = hy < padT + 14 ? (hy + 12) : (hy - 5);
+        svg += '<text x="' + (W - padR - 4) + '" y="' + histTagY.toFixed(1) + '" text-anchor="end" font-size="9.5" font-weight="600" fill="#64748b">' + esc(histLbl) + ": " + histPct + "%</text>";
+
+        // Connecting trajectory polyline through recorded snapshots
+        const polyPts = [];
+        slots.forEach((lead, idx) => {
+          const rec = slotMap[lead];
+          if (rec) polyPts.push(xAt(idx).toFixed(1) + "," + yAt(rec.pct).toFixed(1));
+        });
+        if (polyPts.length >= 2) {
+          svg += '<polyline fill="none" stroke="#2F5D46" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" points="' + polyPts.join(" ") + '" />';
+        }
+
+        // Draw each of the 11 horizon slots (-10d .. Día objetivo)
+        slots.forEach((lead, idx) => {
+          const cx = xAt(idx);
+          const rec = slotMap[lead];
+          svg += '<line x1="' + cx.toFixed(1) + '" y1="' + padT + '" x2="' + cx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#F1EDE2" stroke-width="1" />';
+          if (rec) {
+            const cy = yAt(rec.pct);
+            const col = lead === 0 ? "#C96442" : (confColor[rec.conf] || "#2F5D46");
+            if (rec.unc > 0) {
+              const yLo = yAt(Math.max(0, rec.pct - rec.unc));
+              const yHi = yAt(Math.min(100, rec.pct + rec.unc));
+              svg += '<line x1="' + cx.toFixed(1) + '" y1="' + yHi.toFixed(1) + '" x2="' + cx.toFixed(1) + '" y2="' + yLo.toFixed(1) + '" stroke="' + col + '" stroke-opacity="0.45" stroke-width="3" stroke-linecap="round" />';
+            }
+            svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="5.5" fill="' + col + '" stroke="#FFFFFF" stroke-width="1.8"><title>' +
+              esc("Emitido " + formatShortDayEs(rec.issued_date) + " (-" + lead + "d): " + Math.round(rec.pct) + "%" + (rec.unc > 0 ? " (±" + Math.round(rec.unc) + "%)" : "")) + "</title></circle>";
+            const lblY = cy < padT + 16 ? (cy + 16) : (cy - 9);
+            svg += '<text x="' + cx.toFixed(1) + '" y="' + lblY.toFixed(1) + '" text-anchor="middle" font-size="10" font-weight="700" fill="' + col + '" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">' + Math.round(rec.pct) + "%</text>";
+          } else {
+            svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + (padT + plotH).toFixed(1) + '" r="2.6" fill="#E5DFD2" />';
+          }
+          const slotLbl = lead === 0 ? "Día obj." : ("-" + lead + "d");
+          svg += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 16) + '" text-anchor="middle" font-size="10" font-weight="' + (rec ? "700" : "500") + '" fill="' + (rec ? "#2D2B26" : "#9CA3AF") + '" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">' + slotLbl + "</text>";
+          if (rec) {
+            svg += '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 29) + '" text-anchor="middle" font-size="8.8" fill="#7D786E">' + esc(formatShortDayEs(rec.issued_date)) + "</text>";
+          }
+        });
+        svg += "</svg>";
+
+        // Compact numeric strip
+        const pillsHtml = [
+          '<span class="cal-drift-drawer-pill is-hist">' + esc(histLbl) + ": " + histPct + "%</span>",
+        ].concat(
+          recorded.map((rec, i) => {
+            const isLast = i === recorded.length - 1;
+            const lTxt = rec.lead === 0 ? "Día" : ("-" + rec.lead + "d");
+            const uTxt = rec.unc > 0 ? (" ±" + Math.round(rec.unc) + "%") : "";
+            return '<span class="cal-drift-drawer-pill' + (isLast ? " is-latest" : "") + '">' +
+              esc(formatShortDayEs(rec.issued_date) + " (" + lTxt + "): " + Math.round(rec.pct) + "%" + uTxt) + "</span>";
+          })
+        ).join("");
+
+        let deltaBadge = "";
+        if (recorded.length >= 2) {
+          const dTotal = Math.round(recorded[recorded.length - 1].pct - recorded[0].pct);
+          const dCls = dTotal > 0 ? "up" : (dTotal < 0 ? "down" : "flat");
+          const dSign = dTotal > 0 ? "▲ +" : (dTotal < 0 ? "▼ " : "• ");
+          deltaBadge = '<span class="drift-delta-pill ' + dCls + '">' + esc(dSign + dTotal + " pts (" + recorded.length + "/11 días registrados)") + "</span>";
+        } else {
+          deltaBadge = '<span class="drift-delta-pill flat">' + esc(recorded.length + "/11 días registrados · se completará cada día") + "</span>";
+        }
+
+        box.innerHTML =
+          '<div class="cal-drift-drawer-head">' +
+            '<div class="cal-drift-drawer-title"><span>Evolución de la previsión para el ' + esc(dateLbl) + "</span>" + deltaBadge + "</div>" +
+            '<button type="button" class="cal-drift-drawer-close" id="calDriftDrawerClose">Ocultar &times;</button>' +
+          "</div>" +
+          svg +
+          '<div class="cal-drift-drawer-pills">' + pillsHtml + "</div>";
+        box.hidden = false;
+
+        const closeBtn = document.getElementById("calDriftDrawerClose");
+        if (closeBtn) {
+          closeBtn.addEventListener("click", () => {
+            driftDrawerDate = null;
+            box.hidden = true;
+            box.innerHTML = "";
+          });
         }
       }
 

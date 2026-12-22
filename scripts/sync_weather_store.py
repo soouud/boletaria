@@ -33,6 +33,9 @@ def main() -> None:
     parser.add_argument("--zones", type=str, default="", help="Comma-separated zone IDs (default: all configured zones).")
     parser.add_argument("--force-full", action="store_true", help="Force full lookback refresh (e.g., to backfill AEMET or temp_min_c).")
     parser.add_argument("--stats-only", action="store_true", help="Print current store stats without calling external APIs.")
+    parser.add_argument("--skip-calendar", action="store_true", help="Skip pre-recording daily calendar_forecast_history snapshots.")
+    parser.add_argument("--calendar-only", action="store_true", help="Only pre-record today's calendar_forecast_history from stored weather (no API calls).")
+    parser.add_argument("--species", type=str, default="edulis,pinophilus,reticulatus,aereus", help="Comma-separated species for calendar snapshots.")
     args = parser.parse_args()
 
     store = WeatherHistoryStore()
@@ -71,61 +74,158 @@ def main() -> None:
             return False
 
     print(f"Syncing {len(selected)} zones -> {store.db_path} (today={today_iso}, AEMET={aemet_enabled})")
-    ok_count = 0
-    for idx, zid in enumerate(selected):
-        zcfg = zones_cfg.get(zid)
-        if not zcfg:
-            print(f"  [SKIP] Unknown zone_id: {zid}")
-            continue
-        lat_c = 0.5 * (zcfg.bbox_wgs84.min_lat + zcfg.bbox_wgs84.max_lat)
-        lon_c = 0.5 * (zcfg.bbox_wgs84.min_lon + zcfg.bbox_wgs84.max_lon)
+    ok_zones = []
+    if args.calendar_only:
+        ok_zones = [z for z in selected if z in zones_cfg]
+    else:
+        for idx, zid in enumerate(selected):
+            zcfg = zones_cfg.get(zid)
+            if not zcfg:
+                print(f"  [SKIP] Unknown zone_id: {zid}")
+                continue
+            lat_c = 0.5 * (zcfg.bbox_wgs84.min_lat + zcfg.bbox_wgs84.max_lat)
+            lon_c = 0.5 * (zcfg.bbox_wgs84.min_lon + zcfg.bbox_wgs84.max_lon)
 
-        missing_span = store.get_missing_observed_span(zid, start_iso, yest_iso)
-        needs_full = args.force_full or (missing_span is not None) or _needs_backfill(zid)
-        req_lookback = max(7, args.lookback) if needs_full else 4
-        try:
-            series = fetch_open_meteo_series(
-                lat_c,
-                lon_c,
-                today_iso,
-                lookback_days=req_lookback,
-                forecast_days=max(0, args.forecast_days),
-            )
-            series = apply_orographic_forecast_calibration(
-                series, zone_id=zid, today_iso=today_iso
-            )
-            ref_station = getattr(zcfg, "ref_station", None)
-            aemet_days = 0
-            if ref_station and aemet_enabled:
-                aemet_merged = dict(
-                    fetch_aemet_daily_summary(
-                        ref_station["idema"],
-                        today_iso,
-                        lookback_days=req_lookback,
+            missing_span = store.get_missing_observed_span(zid, start_iso, yest_iso)
+            needs_full = args.force_full or (missing_span is not None) or _needs_backfill(zid)
+            req_lookback = max(7, args.lookback) if needs_full else 4
+            try:
+                series = fetch_open_meteo_series(
+                    lat_c,
+                    lon_c,
+                    today_iso,
+                    lookback_days=req_lookback,
+                    forecast_days=max(0, args.forecast_days),
+                )
+                series = apply_orographic_forecast_calibration(
+                    series, zone_id=zid, today_iso=today_iso
+                )
+                ref_station = getattr(zcfg, "ref_station", None)
+                aemet_days = 0
+                if ref_station and aemet_enabled:
+                    aemet_merged = dict(
+                        fetch_aemet_daily_summary(
+                            ref_station["idema"],
+                            today_iso,
+                            lookback_days=req_lookback,
+                        )
                     )
+                    ine_code = ref_station.get("ine_code")
+                    if args.forecast_days > 0 and ine_code:
+                        for d_fc, rec_fc in fetch_aemet_forecast_7d(ine_code).items():
+                            if d_fc not in aemet_merged:
+                                aemet_merged[d_fc] = rec_fc
+                    aemet_days = len(aemet_merged)
+                    series = fuse_aemet_with_open_meteo(
+                        series, aemet_merged, station_elev_m=float(ref_station.get("elev_m", 1159.0))
+                    )
+                n_up = store.upsert_series(zid, series, today_iso=today_iso)
+                ok_zones.append(zid)
+                print(
+                    f"  [OK] {zid:20s} upserted={n_up:2d}d "
+                    f"(lookback={req_lookback}d, aemet_days={aemet_days:2d}, source={series.source})"
                 )
-                ine_code = ref_station.get("ine_code")
-                if args.forecast_days > 0 and ine_code:
-                    for d_fc, rec_fc in fetch_aemet_forecast_7d(ine_code).items():
-                        if d_fc not in aemet_merged:
-                            aemet_merged[d_fc] = rec_fc
-                aemet_days = len(aemet_merged)
-                series = fuse_aemet_with_open_meteo(
-                    series, aemet_merged, station_elev_m=float(ref_station.get("elev_m", 1159.0))
-                )
-            n_up = store.upsert_series(zid, series, today_iso=today_iso)
-            ok_count += 1
-            print(
-                f"  [OK] {zid:20s} upserted={n_up:2d}d "
-                f"(lookback={req_lookback}d, aemet_days={aemet_days:2d}, source={series.source})"
-            )
-        except Exception as exc:
-            print(f"  [ERR] {zid:20s} -> {exc}")
-        if aemet_enabled and idx < len(selected) - 1:
-            time.sleep(1.2)
+            except Exception as exc:
+                print(f"  [ERR] {zid:20s} -> {exc}")
+            if aemet_enabled and idx < len(selected) - 1:
+                time.sleep(1.2)
 
-    print(f"\nSynced {ok_count}/{len(selected)} zones.")
+        print(f"\nSynced {len(ok_zones)}/{len(selected)} zones.")
+
+    if ok_zones and not args.skip_calendar:
+        _prerecord_calendar_snapshots(
+            store=store,
+            zone_ids=ok_zones,
+            species_list=[s.strip() for s in args.species.split(",") if s.strip()],
+            today_dt=today_dt,
+        )
+
     print(json.dumps(store.get_stats(), indent=2, ensure_ascii=False))
+
+
+def _prerecord_calendar_snapshots(
+    store: WeatherHistoryStore,
+    zone_ids: list[str],
+    species_list: list[str],
+    today_dt: date,
+) -> None:
+    """Pre-record daily +0..+10d calendar_forecast_history for all synced zones & species
+    so every comarca accumulates continuous day-by-day forecast drift even without visits."""
+    import numpy as np
+    from boletus_madrid.config import DATA_DIR, load_zones_config
+    from boletus_madrid.model.engine import BoletusEngine, _thermal_cliff_uncertainty
+    from boletus_madrid.weather.open_meteo import load_ai_ensemble_divergence
+
+    zones_cfg = load_zones_config()
+    today_iso = today_dt.isoformat()
+    target_dates = [(today_dt + timedelta(days=k)).isoformat() for k in range(11)]
+    print(f"\nPre-recording calendar snapshots for {len(zone_ids)} zones x {len(species_list)} species (issued={today_iso})...")
+
+    total_rows = 0
+    for zid in zone_ids:
+        try:
+            zcfg = zones_cfg[zid]
+            zeng = BoletusEngine(pilot_dir=DATA_DIR / "zones" / zid, cfg=zcfg)
+            bb = zeng.cfg.bbox_wgs84
+            lat_c = 0.5 * (bb.min_lat + bb.max_lat)
+            lon_c = 0.5 * (bb.min_lon + bb.max_lon)
+            div_map = load_ai_ensemble_divergence(lat=lat_c, lon=lon_c, dates=target_dates)
+            rasters = getattr(zeng, "rasters", None) or getattr(zeng, "_layers", None) or {}
+            legal_arr = rasters.get("legal") if isinstance(rasters, dict) else None
+            legal_mask = (legal_arr != 0) if legal_arr is not None else None
+            for sp_name in species_list:
+                rows_to_save = []
+                for offset, d_iso in enumerate(target_dates):
+                    ev = zeng.evaluate(
+                        species=sp_name,
+                        target_date=d_iso,
+                        scenario="autumn_bloom",
+                        use_live_weather=True,
+                        base_date=today_iso,
+                    )
+                    suit = ev["final_suitability"]
+                    lm = legal_mask if legal_mask is not None else (ev["legal_status"] != 0 if "legal_status" in ev else np.ones(suit.shape, dtype=bool))
+                    if np.any(lm):
+                        pct = round(float(np.max(np.where(lm, suit, -1.0))) * 100.0, 1)
+                    else:
+                        pct = 0.0
+                    pct = max(0.0, pct)
+                    if offset == 0:
+                        unc_pct, conf_lvl = 0.0, "alta"
+                    else:
+                        dv = div_map.get(d_iso)
+                        if dv is not None:
+                            st_val = float(np.mean(ev["soil_temp_c"]))
+                            tm_val = float(np.percentile(ev["air_temp_min_c"], 15))
+                            sp_val, conf_lvl, _ = _thermal_cliff_uncertainty(
+                                base_spread_pct=float(dv["spread_pct"]),
+                                conf_level=str(dv["confidence_level"]),
+                                conf_label=str(dv["confidence_label"]),
+                                soil_temp_c=st_val,
+                                temp_min_c=tm_val,
+                                species=sp_name,
+                                day_offset=offset,
+                                primary_pct=pct,
+                            )
+                            unc_pct = round(sp_val, 1)
+                        else:
+                            unc_pct, conf_lvl = None, None
+                    rows_to_save.append({
+                        "target_date": d_iso,
+                        "suitability_pct": pct,
+                        "uncertainty_pct": unc_pct,
+                        "confidence_level": conf_lvl,
+                    })
+                total_rows += store.upsert_calendar_forecasts(
+                    zone_id=zid,
+                    species=sp_name,
+                    issued_date=today_iso,
+                    rows=rows_to_save,
+                )
+            print(f"  [CAL] {zid:20s} -> {len(species_list) * len(target_dates)} rows saved")
+        except Exception as exc:
+            print(f"  [CAL ERR] {zid:20s} -> {exc}")
+    print(f"Calendar snapshot sync complete: {total_rows} rows upserted.")
 
 
 if __name__ == "__main__":
