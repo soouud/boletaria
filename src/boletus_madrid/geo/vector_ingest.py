@@ -303,6 +303,28 @@ def map_idem_lithology_properties(props: Dict[str, Any]) -> Tuple[float, float, 
     return 5.55, 55.0, False
 
 
+def map_idecyl_lithology(description: str) -> Tuple[float, float]:
+    """(soil_ph, soil_sand_pct) from a Castilla y León geological unit, on the same scale used for Madrid.
+
+    Units list rocks by importance ("Arenas, areniscas y niveles carbonatados"): the first one decides.
+    """
+    text = str(description or "").strip().lower()
+    first = text.split(",")[0].split(" y ")[0]
+    if "agua" in first:
+        return 6.8, 0.0
+    if any(k in first for k in ("caliza", "dolom", "carniola", "marga", "yeso")):
+        return 7.65, 34.0
+    if any(k in first for k in ("neis", "esquist", "pizarr", "cuarcita", "migmat")):
+        return 5.10, 52.0
+    if any(k in first for k in ("biot", "micas", "ídem", "idem", "pórfid", "porfid", "granit", "cuarzo")):
+        return 5.20, 64.0
+    if any(k in first for k in ("aren", "conglomerad", "grava", "canto", "bloque", "alternancia")):
+        return 5.65, 60.0
+    if any(k in first for k in ("arcilla", "limo", "lutita")):
+        return 5.80, 48.0
+    return 5.55, 55.0
+
+
 def ingest_idem_lithology_geojson(
     geojson_path: Path,
     grid: GridSpec,

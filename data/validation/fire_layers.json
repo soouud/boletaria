@@ -3,23 +3,23 @@
   "fuentes": "EFFIS (Copernicus) y Sentinel-2 L2A",
   "comarcas": {
     "guadarrama_lozoya": {
-      "bosque_total_ha": 18712,
+      "bosque_total_ha": 18408,
       "bosque_quemado_ha": 0,
       "incendios": []
     },
     "alto_guadarrama": {
-      "bosque_total_ha": 10026,
+      "bosque_total_ha": 9385,
       "bosque_quemado_ha": 0,
       "incendios": []
     },
     "sierra_rincon": {
-      "bosque_total_ha": 18416,
+      "bosque_total_ha": 17511,
       "bosque_quemado_ha": 0,
       "incendios": []
     },
     "sierra_oeste": {
-      "bosque_total_ha": 20116,
-      "bosque_quemado_ha": 8000,
+      "bosque_total_ha": 18898,
+      "bosque_quemado_ha": 8074,
       "incendios": [
         {
           "fecha": "2025-06-30",
@@ -28,7 +28,7 @@
           "bosque_quemado_ha": 6,
           "bosque_con_dano_grave_ha": 3,
           "bosque_en_perimetro_sin_quemar_ha": 0,
-          "falsa_alarma_bosque_control_pct": 0.65,
+          "falsa_alarma_bosque_control_pct": 0.09,
           "sin_imagen_pct": 0.0,
           "escenas": [
             9,
@@ -38,11 +38,11 @@
         {
           "fecha": "2025-10-09",
           "perimetro_effis_ha": 158,
-          "quemado_ha": 189,
-          "bosque_quemado_ha": 87,
-          "bosque_con_dano_grave_ha": 26,
+          "quemado_ha": 195,
+          "bosque_quemado_ha": 84,
+          "bosque_con_dano_grave_ha": 37,
           "bosque_en_perimetro_sin_quemar_ha": 0,
-          "falsa_alarma_bosque_control_pct": 2.57,
+          "falsa_alarma_bosque_control_pct": 2.41,
           "sin_imagen_pct": 0.0,
           "escenas": [
             9,
@@ -52,11 +52,11 @@
         {
           "fecha": "2026-07-22",
           "perimetro_effis_ha": 10603,
-          "quemado_ha": 10724,
-          "bosque_quemado_ha": 7909,
-          "bosque_con_dano_grave_ha": 5181,
-          "bosque_en_perimetro_sin_quemar_ha": 207,
-          "falsa_alarma_bosque_control_pct": 0.08,
+          "quemado_ha": 10773,
+          "bosque_quemado_ha": 7986,
+          "bosque_con_dano_grave_ha": 5254,
+          "bosque_en_perimetro_sin_quemar_ha": 170,
+          "falsa_alarma_bosque_control_pct": 0.06,
           "sin_imagen_pct": 0.5,
           "escenas": [
             9,
@@ -66,22 +66,22 @@
       ]
     },
     "soria_pinar_grande": {
-      "bosque_total_ha": 36105,
+      "bosque_total_ha": 31614,
       "bosque_quemado_ha": 0,
       "incendios": []
     },
     "soria_urbion": {
-      "bosque_total_ha": 36347,
-      "bosque_quemado_ha": 24,
+      "bosque_total_ha": 34354,
+      "bosque_quemado_ha": 19,
       "incendios": [
         {
           "fecha": "2026-08-26",
           "perimetro_effis_ha": 23,
           "quemado_ha": 24,
-          "bosque_quemado_ha": 24,
-          "bosque_con_dano_grave_ha": 10,
-          "bosque_en_perimetro_sin_quemar_ha": 6,
-          "falsa_alarma_bosque_control_pct": 0.05,
+          "bosque_quemado_ha": 19,
+          "bosque_con_dano_grave_ha": 7,
+          "bosque_en_perimetro_sin_quemar_ha": 3,
+          "falsa_alarma_bosque_control_pct": 0.06,
           "sin_imagen_pct": 0.0,
           "escenas": [
             9,
@@ -91,17 +91,17 @@
       ]
     },
     "segovia_montes": {
-      "bosque_total_ha": 17654,
-      "bosque_quemado_ha": 177,
+      "bosque_total_ha": 13809,
+      "bosque_quemado_ha": 146,
       "incendios": [
         {
           "fecha": "2026-08-09",
           "perimetro_effis_ha": 166,
-          "quemado_ha": 177,
-          "bosque_quemado_ha": 177,
-          "bosque_con_dano_grave_ha": 97,
-          "bosque_en_perimetro_sin_quemar_ha": 9,
-          "falsa_alarma_bosque_control_pct": 0.11,
+          "quemado_ha": 184,
+          "bosque_quemado_ha": 146,
+          "bosque_con_dano_grave_ha": 84,
+          "bosque_en_perimetro_sin_quemar_ha": 4,
+          "falsa_alarma_bosque_control_pct": 0.02,
           "sin_imagen_pct": 0.0,
           "escenas": [
             9,
@@ -111,17 +111,17 @@
       ]
     },
     "avila_gredos": {
-      "bosque_total_ha": 43988,
-      "bosque_quemado_ha": 22602,
+      "bosque_total_ha": 34576,
+      "bosque_quemado_ha": 20125,
       "incendios": [
         {
           "fecha": "2025-07-18",
           "perimetro_effis_ha": 1262,
-          "quemado_ha": 1295,
-          "bosque_quemado_ha": 1295,
-          "bosque_con_dano_grave_ha": 884,
-          "bosque_en_perimetro_sin_quemar_ha": 10,
-          "falsa_alarma_bosque_control_pct": 0.28,
+          "quemado_ha": 1298,
+          "bosque_quemado_ha": 894,
+          "bosque_con_dano_grave_ha": 717,
+          "bosque_en_perimetro_sin_quemar_ha": 3,
+          "falsa_alarma_bosque_control_pct": 0.06,
           "sin_imagen_pct": 0.0,
           "escenas": [
             9,
@@ -131,11 +131,11 @@
         {
           "fecha": "2026-07-22",
           "perimetro_effis_ha": 27571,
-          "quemado_ha": 28333,
-          "bosque_quemado_ha": 21486,
-          "bosque_con_dano_grave_ha": 14516,
-          "bosque_en_perimetro_sin_quemar_ha": 431,
-          "falsa_alarma_bosque_control_pct": 0.16,
+          "quemado_ha": 28412,
+          "bosque_quemado_ha": 19258,
+          "bosque_con_dano_grave_ha": 12742,
+          "bosque_en_perimetro_sin_quemar_ha": 380,
+          "falsa_alarma_bosque_control_pct": 0.1,
           "sin_imagen_pct": 2.1,
           "escenas": [
             9,

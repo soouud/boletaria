@@ -1,0 +1,74 @@
+{
+  "generado": "2026-12-22",
+  "fuentes": "MFE foto_fija_mfe:foto_fija_avance_form_arbolada; IDECyL geolog_cyl_litologia",
+  "comarcas": {
+    "guadarrama_lozoya": {
+      "sustituido_pct": 1.7,
+      "suelo_sustituido_pct": 1.6,
+      "arbol_que_cambia_pct_de_lo_sustituido": 58.3,
+      "bosque_antes_ha": 18712,
+      "bosque_ahora_ha": 18408,
+      "suelo_calizo_ha": 0,
+      "examen_madrid_coincide_pct": 99.6
+    },
+    "alto_guadarrama": {
+      "sustituido_pct": 37.8,
+      "suelo_sustituido_pct": 37.5,
+      "arbol_que_cambia_pct_de_lo_sustituido": 13.3,
+      "bosque_antes_ha": 10026,
+      "bosque_ahora_ha": 9385,
+      "suelo_calizo_ha": 0,
+      "examen_madrid_coincide_pct": 99.2
+    },
+    "sierra_rincon": {
+      "sustituido_pct": 31.7,
+      "suelo_sustituido_pct": 0.0,
+      "arbol_que_cambia_pct_de_lo_sustituido": 68.2,
+      "bosque_antes_ha": 18416,
+      "bosque_ahora_ha": 17511,
+      "suelo_calizo_ha": 0,
+      "examen_madrid_coincide_pct": 98.0
+    },
+    "sierra_oeste": {
+      "sustituido_pct": 23.2,
+      "suelo_sustituido_pct": 7.4,
+      "arbol_que_cambia_pct_de_lo_sustituido": 75.6,
+      "bosque_antes_ha": 20116,
+      "bosque_ahora_ha": 18898,
+      "suelo_calizo_ha": 0,
+      "examen_madrid_coincide_pct": 98.2
+    },
+    "soria_pinar_grande": {
+      "sustituido_pct": 100.0,
+      "suelo_sustituido_pct": 100.0,
+      "arbol_que_cambia_pct_de_lo_sustituido": 35.7,
+      "bosque_antes_ha": 36105,
+      "bosque_ahora_ha": 31614,
+      "suelo_calizo_ha": 8324
+    },
+    "soria_urbion": {
+      "sustituido_pct": 100.0,
+      "suelo_sustituido_pct": 83.3,
+      "arbol_que_cambia_pct_de_lo_sustituido": 21.9,
+      "bosque_antes_ha": 36347,
+      "bosque_ahora_ha": 34354,
+      "suelo_calizo_ha": 5974
+    },
+    "segovia_montes": {
+      "sustituido_pct": 100.0,
+      "suelo_sustituido_pct": 98.0,
+      "arbol_que_cambia_pct_de_lo_sustituido": 35.9,
+      "bosque_antes_ha": 17654,
+      "bosque_ahora_ha": 13809,
+      "suelo_calizo_ha": 2715
+    },
+    "avila_gredos": {
+      "sustituido_pct": 100.0,
+      "suelo_sustituido_pct": 97.3,
+      "arbol_que_cambia_pct_de_lo_sustituido": 52.4,
+      "bosque_antes_ha": 43988,
+      "bosque_ahora_ha": 34576,
+      "suelo_calizo_ha": 0
+    }
+  }
+}

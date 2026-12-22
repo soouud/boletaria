@@ -63,9 +63,11 @@ def save_raster_stack(out_dir: Path, grid: GridSpec, layers: Dict[str, np.ndarra
 
 
 def load_raster_stack(
-    in_dir: Path, official_legal: bool = True, fires: Optional[bool] = None
+    in_dir: Path, official_legal: bool = True, fires: Optional[bool] = None, forest: bool = True
 ) -> Tuple[GridSpec, Dict[str, np.ndarray]]:
     """Load persisted multi-layer raster stack; `legal.npz` (official boundaries), if present, wins.
+
+    `forest.npz` replaces the trees and soil that were made up from altitude with official maps.
 
     `fire.npz` removes the host tree where the forest burnt after the forest map was made. Studies about
     past years need the forest as it was: pass `fires=False` or set BOLETARIA_IGNORE_FIRES=1.
@@ -75,6 +77,18 @@ def load_raster_stack(
     grid = GridSpec(**meta)
     npz = np.load(in_dir / "layers.npz")
     layers = {k: npz[k] for k in npz.files}
+    forest_path = in_dir / "forest.npz"
+    if forest and forest_path.exists():
+        real = np.load(forest_path)
+        if real["host_id"].shape != (grid.height, grid.width):
+            raise ValueError(f"{forest_path} no coincide con la malla: ejecuta scripts/build_forest_layers.py")
+        layers["host_id"] = real["host_id"].astype(np.float32)
+        layers["tree_species"] = real["tree_species"].astype(np.float32)
+        layers["forest_official"] = real["forest_official"].astype(np.float32)
+        # -1 = no official value there: keep the previous one
+        for key, scale in (("fcc_pct", 1.0), ("soil_ph_x100", 0.01), ("soil_sand_pct", 1.0)):
+            name = key.replace("_x100", "")
+            layers[name] = np.where(real[key] >= 0, real[key] * scale, layers[name]).astype(np.float32)
     legal_path = in_dir / "legal.npz"
     if official_legal and legal_path.exists():
         legal = np.load(legal_path)
