@@ -169,6 +169,37 @@ Los detalles técnicos están en [`TAREAS_COLABORADOR.md`](../meteo/TAREAS_COLAB
 | **Pase de temporada** | **24,90 € por 90 días**, sin renovación | Lo mismo que Pro |
 | **Guía** | Prueba con 3 a 5 guías, sin cuota | Publicar salidas; comisión solo si hay cobro |
 
+### El plan Gratis: propuesta para que invite a pagar
+
+**Hoy regala lo más valioso y esconde lo que engancharía.** Quien no paga ve el mapa de hoy entero y con todo el detalle: el sitio exacto. Con eso puede salir al campo sin volver a pensar en Pro. En cambio, no puede probar el agente ni ver qué días vienen.
+
+**La previsión a 2 días tampoco conviene.** Quien la mira el jueves ya tiene el sábado, que es justo cuando se decide pagar.
+
+**La regla que usaría:** Gratis dice **si** merece la pena salir. Pro dice **dónde y qué día**.
+
+| | Ahora en la página | Propuesta para Gratis | Pro |
+|---|---|---|---|
+| Permisos, prohibiciones y cierres | Completos | **Completos, siempre** | Igual |
+| Estado de hoy | Mapa con todo el detalle | **Nivel por comarca**, y el mapa detallado en **una comarca** a elegir | Todas |
+| Próximos días | +2 días con detalle | **Solo la tendencia** de la comarca: mejora, sigue igual o empeora | 10 días, sector a sector |
+| Mejores sectores | No se ven | **Cuántos hay, sin decir dónde**: «7 sectores en buen momento en Lozoya» | Cuáles son |
+| Recolector+ | 3 consultas al mes | **5 de bienvenida**, una sola vez | 50 al mes |
+| Vision | No | **3 fotos de bienvenida**, con su aviso | Incluido |
+| Setales y diario | 5 | **Sin límite** | Sin límite, y el mapa se ajusta a ellos |
+| Probar Pro | No existe | **7 días gratis, cuando la persona quiera** | – |
+
+**Por qué cada cambio:**
+- **Los 7 días los elige la persona.** Si empiezan al registrarse en julio, se gastan sin setas. Sin tarjeta y sin cobro automático.
+- **Setales sin límite.** Guardarlos no cuesta casi nada, quien tiene su diario aquí no se va, y necesitamos sus hallazgos para mejorar el modelo. Lo que se paga es que el mapa aprenda de ellos.
+- **Consultas de bienvenida y no mensuales.** Quien pregunta una vez al mes nunca llegaría al límite.
+- **La seguridad y la ley no se cobran.** Avisar de una prohibición solo a quien paga dañaría la confianza, y también con ayuntamientos.
+
+**Dos límites que respetaría:**
+- El número de sectores que se enseña tiene que ser el real. Si no hay ninguno, se dice: esa sinceridad es lo que hará creíble el aviso bueno.
+- No vender Pro como «encontrarás setas» mientras el modelo no lo haya demostrado.
+
+**Cómo saber si funciona:** en la beta, mirar cuántas personas de Gratis activan los 7 días y cuántas dirían que sí a 44,90 € al acabarlos. Con menos de 100 personas, preguntarles vale más que el porcentaje.
+
 **Mi opinión sobre los 44,90 €.** Prefería 39 €, y el argumento del producto me parece válido: en una afición, el gusto y la confianza también se pagan. Es el mismo precio que Sporas, así que el día del lanzamiento la comparación será directa. Se sostiene si ese día están la app móvil, las especies y las provincias nuevas. Si alguna se retrasa, alargaría Fundadores en vez de bajar el precio.
 
 **Cobrad por la web siempre que podáis.** De 44,90 € quedan unos 36 € por la web y unos 32 € por la tienda de apps.

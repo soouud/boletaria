@@ -215,6 +215,12 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 - **Preguntas frecuentes, Mi cuenta y la app móvil** decían otros precios. Ahora coinciden, y `tests/test_plans_pages.py` lo vigila.
 - El PDF del plan de negocio ya no se enlaza: está anticuado.
 
+## 14. Estudios previos (no cambian la app)
+
+- [Propuesta para Boletáculo](PROPUESTA_BOLETACULO_2.md): un modelo sencillo que aprende de las citas supera al actual en la época, y gana por poco al calendario. Se repite con `scripts/run_learned_model_study.py`.
+- [Modelo base para Vision](../ai-ip/VISION_MODELO_BASE_INVESTIGACION.md): alternativas con licencia comercial. Una de ellas, sin reentrenar, acierta el 68 % (`scripts/study_vision_open_licence.py`). La opción `--ajustar` de ese script está sin probar.
+- [Plan Gratis](../economics/REVISION_PLAN_ECONOMICO.md), apartado 6: propuesta pendiente de decidir. La página no ha cambiado.
+
 ## Archivos nuevos que hay que desplegar
 
 `legal.npz`, `fire.npz`, `forest.npz`, `places.npz` y `access.npz` de cada comarca, más `config/legal_refs.json`, `config/places.json` y la carpeta `data/climate/`. Solo cuatro comarcas tienen `fire.npz`: es normal.
