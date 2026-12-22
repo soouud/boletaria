@@ -1,0 +1,45 @@
+{
+ "_que_es": "Versión 2: aprende de las cosechas dejando un año fuera. Correlación de rangos con la cosecha real en años no vistos",
+ "anios": {
+  "version2": 0.453,
+  "modelo_congelado": 0.395,
+  "app": 0.508,
+  "lluvia": 0.531
+ },
+ "version2_menos_lluvia_ic95": [
+  -0.33,
+  0.15
+ ],
+ "version2_menos_congelado_ic95": [
+  -0.24,
+  0.34
+ ],
+ "semanas": {
+  "version2": 0.52,
+  "modelo_congelado": 0.57,
+  "app": 0.438,
+  "calendario": 0.279
+ },
+ "barajando_cosechas_300_veces": {
+  "nota": "variante fija v1+app",
+  "real": [
+   0.526,
+   0.539
+  ],
+  "percentil95_azar": [
+   0.228,
+   0.393
+  ],
+  "veces_que_el_azar_llega": [
+   0,
+   0.007
+  ]
+ },
+ "probabilidad_de_demostrar_una_mejora_de_0.53_a_0.70_segun_anios": {
+  "28": 0.38,
+  "60": 0.6,
+  "120": 0.9,
+  "250": 1.0
+ },
+ "aceptada": false
+}

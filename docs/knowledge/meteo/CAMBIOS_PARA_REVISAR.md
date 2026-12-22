@@ -239,6 +239,8 @@ Cada comarca mezcla cuatro o cinco estaciones de AEMET. Frente a una sola, el er
 
 **Primer examen con cosechas reales:** medio aprobado. Supera al calendario en las semanas y no a la lluvia en los años, así que sigue sin mostrarse. La fórmula actual empata con la lluvia en los años.
 
+**Versión 2, aprendiendo de esas cosechas:** probada y no aceptada. No cambia nada en la app.
+
 ## Archivos nuevos que hay que desplegar
 
 `legal.npz`, `fire.npz`, `forest.npz`, `places.npz` y `access.npz` de cada comarca, más `config/legal_refs.json`, `config/places.json` y la carpeta `data/climate/`. Solo cuatro comarcas tienen `fire.npz`: es normal.

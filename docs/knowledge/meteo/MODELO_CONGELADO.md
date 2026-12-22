@@ -74,9 +74,36 @@ Hecho el 22-12-2026. Las notas del modelo se calcularon y se sellaron **antes** 
 
 **Límites.** Las parcelas son de toda la región y el tiempo, de dos comarcas de Soria. Las cifras semanales se leyeron de gráficas. El anual usa ERA5, porque en 1995 faltan estaciones. Antes del examen yo ya había visto la serie anual y algunas semanas.
 
-**Este examen ya está gastado.** Una versión 2 puede aprender de él, dejando siempre un año fuera, pero su prueba limpia será otra: el otoño de 2027.
+**Este examen ya está gastado.** Ya se ha usado también para intentar una versión 2, más abajo. La próxima prueba limpia es el otoño de 2027.
 
 Las cifras de Cesefor no están en este repositorio: su aviso legal no permite reproducirlas sin autorización. Consultarlas para esta comprobación interna es otra cosa, aunque no soy abogado. Sí haría falta permiso para publicarlas o usarlas en el producto. Se repite con `scripts/exploracion_boletaculo/x1_…` a `x3_…`; correlaciones en `data/validation/shadow_exam_cesefor.json`.
+
+### Versión 2: aprender de las cosechas. No aceptada
+
+Hecho el 22-12-2026, con las reglas escritas antes de ajustar. **La app no tiene versión 2.**
+
+**Cómo.** Combina hasta tres piezas: este modelo, la fórmula de la app y el agua caída en 75 días. Solo ajusta tres o cuatro números. Cada año se predice sin haber visto ni su total ni sus semanas, y la elección de la variante también se hace sin él.
+
+| Años y semanas no vistos | Versión 2 | Congelado | App | Lluvia |
+|---|---|---|---|---|
+| **Años** 1995–2022 | 0,45 | 0,40 | 0,51 | **0,53** |
+| **Semanas** de 5 otoños | 0,52 | **0,57** | 0,44 | – |
+
+La regla pedía ganar a la lluvia y al congelado en los años, y no empeorar en las semanas. Cumple una de tres.
+
+Las cifras del congelado y la app cambian algo respecto al examen 1 porque aquí se promedia del 1 de septiembre al 20 de diciembre y las semanas usan ERA5.
+
+**Qué hemos aprendido:**
+- **Aprende algo real.** Barajando las cosechas entre años 300 veces, el azar nunca llega a su nota en los años.
+- **Pero no más que la lluvia.** Lo que explica los kilos de un año es sobre todo cuánta agua cae entre mediados de agosto y octubre.
+- **La fórmula de la app es la pieza que más se elige**, junto a este modelo: 25 de 29 veces.
+- **28 años no dan para más.** Aunque un modelo fuera claramente mejor que la lluvia (0,70 frente a 0,53), con 28 años solo habría un 38 % de posibilidades de demostrarlo. Harían falta unos 120.
+
+**No conviene seguir probando variantes con estos 28 años:** alguna acabaría ganando por suerte.
+
+**Lo que sí ayudaría:** las cosechas por parcela o por provincia. Con varias zonas, cada año da varios datos con tiempo distinto. Eso no es público y hay que pedírselo a Cesefor.
+
+Se repite con `x4_…` y `x5_…`; cifras en `data/validation/shadow_v2_leave_one_year_out.json`.
 
 ## 5. Dónde queda registrado
 
