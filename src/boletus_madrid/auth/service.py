@@ -22,6 +22,7 @@ from urllib.parse import urlencode
 import urllib.request
 
 from ..config import DATA_DIR
+from ..storage.supabase_data import StorageUnavailable, SupabaseRest, is_uuid
 
 DEFAULT_DEV_JWT_SECRET = "boletaria-local-dev-jwt-secret-change-in-production"
 DEFAULT_JWT_TTL_SECONDS = 30 * 24 * 3600  # 30 days
@@ -252,7 +253,9 @@ class AuthStore:
         supabase_url: Optional[str] = None,
         supabase_service_key: Optional[str] = None,
         auth_backend: Optional[str] = None,
+        data_rest: Optional[SupabaseRest] = None,
     ):
+        self._data_rest = data_rest  # when set, phones and watched days of real users live in Supabase
         self.db_path = Path(db_path) if db_path is not None else (DATA_DIR / "auth.db")
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._jwt_secret = jwt_secret
@@ -731,6 +734,8 @@ class AuthStore:
             status, data = self._supabase_request("GET", f"/auth/v1/admin/users/{uid}")
             if status == 200 and isinstance(data, dict) and data.get("id"):
                 return self._supabase_user_to_dict(data)
+            if status == 429 or status >= 500:  # not knowing is not the same as "this account was deleted"
+                raise StorageUnavailable("Supabase no ha podido confirmar la cuenta.")
         return None
 
     def get_user_by_email(self, email: str) -> Optional[Dict[str, Any]]:
@@ -771,6 +776,12 @@ class AuthStore:
         if self._use_supabase_auth:
             status, _ = self._supabase_request("DELETE", f"/auth/v1/admin/users/{uid}")
             deleted_remote = status in (200, 204)
+            if not deleted_remote and status != 404:
+                raise StorageUnavailable("Supabase no ha podido borrar la cuenta.")
+        rest = self._remote(uid)
+        if rest is not None:
+            for table in ("push_tokens", "calendar_watches"):
+                rest.request("DELETE", table, {"user_id": f"eq.{uid}"}, prefer="return=minimal")
         with self._connect() as conn:
             conn.execute("DELETE FROM push_tokens WHERE user_id = ?", (uid,))
             conn.execute("DELETE FROM calendar_watches WHERE user_id = ?", (uid,))
@@ -779,6 +790,44 @@ class AuthStore:
             return deleted_remote or (cur.rowcount > 0)
 
     # ------------------------------------------------------------------ push tokens
+    def _remote(self, uid: str) -> Optional[SupabaseRest]:
+        return self._data_rest if self._data_rest is not None and is_uuid(uid) else None
+
+    @staticmethod
+    def _remote_push_token(r: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "id": int(r["num_id"]),
+            "user_id": str(r["user_id"]),
+            "token": str(r["token"]),
+            "platform": str(r.get("platform") or ""),
+            "prefs": r["prefs_json"] if isinstance(r.get("prefs_json"), dict) else {},
+            "updated_at": str(r["updated_at"]),
+        }
+
+    @staticmethod
+    def _remote_watch(r: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "id": int(r["num_id"]),
+            "user_id": str(r["user_id"]),
+            "date": str(r["watch_date"]),
+            "watch_date": str(r["watch_date"]),
+            "zone_id": str(r["zone_id"]),
+            "species": str(r["species"]),
+            "label": str(r.get("label") or ""),
+            "created_at": str(r["created_at"]),
+        }
+
+    def list_alert_targets(self, min_date: str, max_date: str) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+        """Watched days in the range and every registered phone, for the daily alerts job."""
+        if self._data_rest is None:
+            raise AuthError("Los avisos solo se leen de Supabase cuando está configurado.")
+        watches = self._data_rest.select_all("calendar_watches", {
+            "select": "*", "order": "watch_date.asc,num_id.asc",
+            "and": f"(watch_date.gte.{min_date},watch_date.lte.{max_date})",
+        })
+        tokens = self._data_rest.select_all("push_tokens", {"select": "*", "order": "updated_at.desc,num_id.desc"})
+        return [self._remote_watch(r) for r in watches], [self._remote_push_token(r) for r in tokens]
+
     def register_push_token(
         self,
         user_id: str,
@@ -794,6 +843,15 @@ class AuthStore:
         clean_prefs = dict(prefs) if isinstance(prefs, dict) else {}
         prefs_json = json.dumps(clean_prefs, ensure_ascii=False)
         now = _utc_now_iso()
+        rest = self._remote(uid)
+        if rest is not None:
+            rows = rest.request(
+                "POST", "push_tokens", {"on_conflict": "user_id,token"},
+                body={"user_id": uid, "token": clean_token, "platform": clean_platform, "prefs_json": clean_prefs,
+                      "updated_at": now},
+                prefer="resolution=merge-duplicates,return=representation",
+            )
+            return self._remote_push_token(rows[0])
 
         with self._connect() as conn:
             conn.execute(
@@ -833,6 +891,10 @@ class AuthStore:
 
     def list_push_tokens(self, user_id: str) -> List[Dict[str, Any]]:
         uid = str(user_id or "default").strip() or "default"
+        rest = self._remote(uid)
+        if rest is not None:
+            return [self._remote_push_token(r) for r in rest.select_all(
+                "push_tokens", {"user_id": f"eq.{uid}", "select": "*", "order": "updated_at.desc,num_id.desc"})]
         with self._connect() as conn:
             rows = conn.execute(
                 "SELECT * FROM push_tokens WHERE user_id = ? ORDER BY updated_at DESC, id DESC",
@@ -857,6 +919,10 @@ class AuthStore:
 
     def list_watches(self, user_id: str) -> List[Dict[str, Any]]:
         uid = str(user_id or "default").strip() or "default"
+        rest = self._remote(uid)
+        if rest is not None:
+            return [self._remote_watch(r) for r in rest.select_all(
+                "calendar_watches", {"user_id": f"eq.{uid}", "select": "*", "order": "watch_date.asc,num_id.asc"})]
         with self._connect() as conn:
             rows = conn.execute(
                 "SELECT * FROM calendar_watches WHERE user_id = ? ORDER BY watch_date ASC, id ASC",
@@ -887,6 +953,15 @@ class AuthStore:
             raise AuthError("El campo 'species' es obligatorio.")
         clean_label = str(label or "").strip()[:140]
         now = _utc_now_iso()
+        rest = self._remote(uid)
+        if rest is not None:
+            rows = rest.request(
+                "POST", "calendar_watches", {"on_conflict": "user_id,watch_date,zone_id,species"},
+                body={"user_id": uid, "watch_date": clean_date, "zone_id": clean_zone, "species": clean_species,
+                      "label": clean_label},
+                prefer="resolution=merge-duplicates,return=representation",
+            )
+            return self._remote_watch(rows[0])
 
         with self._connect() as conn:
             conn.execute(
@@ -919,6 +994,14 @@ class AuthStore:
         clean_date = str(watch_date or "").strip()[:10]
         if not clean_date:
             return False
+        rest = self._remote(uid)
+        if rest is not None:
+            filters = {"user_id": f"eq.{uid}", "watch_date": f"eq.{clean_date}", "select": "num_id"}
+            if zone_id:
+                filters["zone_id"] = f"eq.{str(zone_id).strip()}"
+            if species:
+                filters["species"] = f"eq.{str(species).strip()}"
+            return bool(rest.request("DELETE", "calendar_watches", filters, prefer="return=representation"))
 
         clauses = ["user_id = ?", "watch_date = ?"]
         params: List[Any] = [uid, clean_date]

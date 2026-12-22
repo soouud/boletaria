@@ -2,7 +2,7 @@
 """Daily Expo push notification worker for Boletaria watched calendar days.
 
 Designed to run via Google Cloud Scheduler / Cloud Run Job or cron.
-Reads `push_tokens` and `calendar_watches` from `DATA_DIR / "auth.db"`, evaluates
+Reads `push_tokens` and `calendar_watches` from Supabase (or `DATA_DIR / "auth.db"` in development), evaluates
 microclimatic suitability using `MultiZoneEngine`, and dispatches concise Spanish
 Expo Push notifications to `https://exp.host/--/api/v2/push/send`.
 """
@@ -24,8 +24,10 @@ from urllib import request as urllib_request
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/matplotlib")
 
+from boletus_madrid.auth import AuthStore
 from boletus_madrid.config import DATA_DIR, load_species_profiles, load_zones_config
 from boletus_madrid.model.engine import MultiZoneEngine
+from boletus_madrid.storage.supabase_data import documents_from_env
 
 EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send"
 EXPO_BATCH_LIMIT = 100
@@ -71,7 +73,17 @@ def load_active_watches_and_tokens(
     ref_date: date,
     horizon_days: int = DEFAULT_HORIZON_DAYS,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, List[Dict[str, Any]]], Optional[str]]:
-    """Safely load active calendar watches and enabled push tokens from SQLite."""
+    """Load active calendar watches and enabled push tokens: Supabase in production, SQLite in development."""
+    documents = documents_from_env()
+    if documents is not None:
+        max_date = ref_date + timedelta(days=max(0, horizon_days))
+        watches, tokens = AuthStore(db_path=db_path, data_rest=documents.rest).list_alert_targets(
+            ref_date.isoformat(), max_date.isoformat())
+        by_user: Dict[str, List[Dict[str, Any]]] = {}
+        for tok in tokens:
+            if tok["token"].strip() and _is_token_enabled(json.dumps(tok["prefs"])):
+                by_user.setdefault(tok["user_id"], []).append(tok)
+        return (watches, by_user, None)
     if not db_path.exists():
         return ([], {}, f"auth_db_not_found:{db_path}")
 

@@ -16,7 +16,7 @@ Revisa `web/negocio.html`, `web/planes.html`, `MARKET_AND_VIABILITY.md` y `SEASO
 4. **No subiría a 44,90 €.** Es el precio de Sporas, que cubre toda la Península.
 5. **No es Amazon, es Google Cloud Run** en Madrid, más Supabase. El plan de negocio y su PDF hay que corregirlos.
 6. **Cuenta institucional: sí, pero gratis al principio.** Sirve para tener datos correctos, no como ingreso.
-7. **Antes de cobrar hay que arreglar tres cosas:** los datos de los usuarios se borran, Open-Meteo gratuito no admite apps de pago y el satélite de Esri se usa sin cuenta.
+7. **Antes de cobrar hay que arreglar tres cosas:** los datos de los usuarios se borraban (ya resuelto en el código, falta activarlo), Open-Meteo gratuito no admite apps de pago y el satélite de Esri se usa sin cuenta.
 
 ---
 
@@ -27,7 +27,7 @@ Revisa `web/negocio.html`, `web/planes.html`, `MARKET_AND_VIABILITY.md` y `SEASO
 | Amazon: Fargate, S3, CloudFront y base de datos RDS | **Google Cloud Run**, región de Madrid |
 | Cloudflare R2 para los mapas | No existe; los mapas los genera la propia app |
 | Modal o RunPod con tarjeta gráfica para las fotos | No existe; Vision no funciona en la nube |
-| Base de datos cifrada | **Supabase** solo para entrar con usuario. Lo demás va al disco del contenedor |
+| Base de datos cifrada | **Supabase**, desde esta rama. Antes, solo para entrar con usuario |
 | 50 y 200 consultas al mes en Pro y Pro+ | El código da **30 y 60** |
 | 3 consultas al mes en Gratis | El código da **0** |
 | — | Tope de **30 consultas a Gemini al día para todos los usuarios juntos** |
@@ -65,14 +65,14 @@ Supone cuatro visitas por persona al mes, porque no hay datos reales de uso. En 
 
 | Problema | Por qué impide cobrar | Arreglo |
 |---|---|---|
-| **Los datos de los usuarios se borran** al apagarse la máquina | También se pierde qué plan ha pagado cada uno | Usar las tablas de Supabase, que ya están diseñadas |
+| **Los datos de los usuarios se borraban** al apagarse la máquina, también el plan pagado | Nadie paga por algo que se pierde | **Hecho en esta rama.** Falta activarlo en vuestro proyecto |
 | **Open-Meteo gratuito** | Sus condiciones excluyen las apps con suscripción | Contratar el plan comercial antes del primer cobro |
 | **Satélite de Esri** como fondo por defecto, sin cuenta | Uso comercial dudoso | Poner por defecto la foto aérea del IGN, gratis si se cita |
 | **Vision** no funciona y no supera su control de seguridad | No se puede vender lo que no hay | Retirarlo de los planes hasta que esté |
 | **Calibración personal** sin efecto | Igual | Arreglarla o retirarla |
 | Sin política de privacidad ni permiso para usar las fotos | Obligación legal | Redactarla con un profesional |
 
-Los avisos diarios de florada tampoco funcionarían en la nube: buscan una base de datos que no está en su contenedor. Los detalles técnicos están en [`TAREAS_COLABORADOR.md`](../meteo/TAREAS_COLABORADOR.md), punto 0 bis.
+Los detalles técnicos están en [`TAREAS_COLABORADOR.md`](../meteo/TAREAS_COLABORADOR.md), punto 0 bis.
 
 ---
 
@@ -209,7 +209,7 @@ El dosier está en [`docs/knowledge/institucional/`](../institucional/). **No lo
 
 ## 10. En qué orden
 
-1. **Ahora:** mirar la factura de Google; guardar los datos en Supabase; retirar Vision y las afirmaciones falsas.
+1. **Ahora:** mirar la factura de Google; activar el guardado en Supabase; retirar Vision y las afirmaciones falsas.
 2. **Primavera de 2027:** beta con gente conocida. Medir cuántos vuelven, sin cobrar.
 3. **Agosto de 2027:** abrir «Fundadores» a 29 €. Que alguien pague es la mejor encuesta.
 4. **Otoño de 2027:** temporada completa, piloto con tres cotos y salidas de campo.

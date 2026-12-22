@@ -10,14 +10,39 @@ Esta guía resume los pasos prácticos para poner en producción el backend geoe
 2. Abre **SQL Editor** en el panel de Supabase y ejecuta íntegro el script idempotente:
    - `deploy/supabase/001_init_schema.sql`
    - Este script crea las tablas multiusuario (`profiles`, `custom_zones`, `permits`, `findings`, `vision_images`, `recolector_usage`, `push_tokens`, `calendar_watches`, `contact_messages`), el trigger de auto-perfil sobre `auth.users` y políticas estrictas de **Row Level Security (`auth.uid() = user_id`)**.
-3. En **Storage**, crea dos buckets **privados** (`Public bucket = OFF`):
-   - `vision-images` (capturas de Recolector+ Vision)
-   - `permit-docs` (justificantes PDF/imagen de permisos micológicos)
-   - Puedes aplicar la política opcional de `storage.objects` incluida al final de `deploy/supabase/001_init_schema.sql` para restringir cada carpeta a `<auth.uid()>/...`.
+3. Ejecuta después `deploy/supabase/002_app_storage.sql` (también se puede repetir sin daño). **Sin él, la app no puede guardar cuentas.** Crea:
+   - la tabla `app_documents` (cuenta, plan, permisos, zonas, colectas, cupos), a la que solo entra el servidor;
+   - los números de identificación de setales, avisos y móviles;
+   - el bucket privado `boletaria-media`, para fotos, justificantes e informes PDF.
+   - Los buckets `vision-images` y `permit-docs` de la 001 no se usan.
 4. Anota las credenciales desde **Project Settings → API**:
    - `SUPABASE_URL` (Project URL)
    - `SUPABASE_JWT_SECRET` (JWT Secret)
    - `SUPABASE_SERVICE_ROLE_KEY` (service_role secret — **solo en servidor**, nunca en la app móvil)
+5. Comprueba el proyecto **antes de desplegar**. Escribe y borra un dato de prueba:
+
+```bash
+SUPABASE_URL="https://TU_REF.supabase.co" SUPABASE_SERVICE_ROLE_KEY="TU_CLAVE" PYTHONPATH=src python3 scripts/check_supabase.py
+```
+
+### Qué se guarda y dónde
+
+El disco de Cloud Run se borra al apagarse cada instancia. Con `BOLETARIA_STORAGE_BACKEND=supabase`:
+
+| Dato | Dónde |
+|---|---|
+| Setales | tabla `findings` |
+| Perfil, plan, permisos, zonas, colectas, listas de fotos e informes | `app_documents`, clave `account:<usuario>` |
+| Cupos de Recolector+ y tope diario de Gemini | `app_documents`, claves `usage:<usuario>` y `gemini_budget` |
+| Fotos, justificantes y PDF | bucket `boletaria-media`, carpeta `<usuario>/` |
+| Móviles y días vigilados | tablas `push_tokens` y `calendar_watches` |
+| Mensajes de contacto | tabla `contact_messages` |
+| Tiempo y mapas calculados | disco del contenedor: se vuelven a pedir o calcular |
+
+- Si faltan las claves, **la app no arranca**. Es a propósito: arrancar sin ellas perdería datos en silencio.
+- Si Supabase no responde, la app contesta con un error 503 y no escribe nada.
+- Sin esa variable (en desarrollo), todo sigue en ficheros locales.
+- Quien navega sin cuenta sigue en el disco del contenedor.
 
 ---
 
@@ -96,7 +121,7 @@ Opción B — Despliegue declarativo con `deploy/cloudrun.yaml`:
 
 ```bash
 SERVICE_URL="$(gcloud run services describe boletaria-api --region=europe-southwest1 --format='value(status.url)')"
-curl -fsS "${SERVICE_URL}/api/health"
+curl -fsS "${SERVICE_URL}/api/health"   # debe decir "user_data": "supabase"
 ```
 
 ---
@@ -165,10 +190,12 @@ gcloud run jobs create boletaria-daily-alerts \
   --max-retries 1 \
   --command python3 \
   --args "scripts/send_daily_alerts.py,--horizon-days,14" \
-  --set-env-vars "BOLETARIA_ENV=production,MPLCONFIGDIR=/tmp/matplotlib" \
-  --set-secrets "AEMET_API_KEY=aemet-api-key:latest"
+  --set-env-vars "BOLETARIA_ENV=production,MPLCONFIGDIR=/tmp/matplotlib,BOLETARIA_STORAGE_BACKEND=supabase,SUPABASE_URL=https://TU_REF.supabase.co" \
+  --set-secrets "AEMET_API_KEY=aemet-api-key:latest,SUPABASE_SERVICE_ROLE_KEY=supabase-service-role-key:latest"
 ```
 
+> Las variables de Supabase son imprescindibles: sin ellas, la tarea busca los avisos en su propio disco vacío y no envía nada.
+>
 > Si usas Expo Access Token en producción, añádelo también como secreto `EXPO_ACCESS_TOKEN=expo-access-token:latest`.
 
 Prueba una ejecución manual del job:

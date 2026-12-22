@@ -62,23 +62,18 @@ La auditoría termina con error si queda alguna zona prohibida marcada como perm
 
 ## 0 bis. URGENTE: antes de dar acceso a más gente
 
-Encontrado al revisar el despliegue. **No está arreglado**: son decisiones de infraestructura.
+Encontrado al revisar el despliegue. El punto 1 ya tiene el código hecho; **el resto no está arreglado**.
 
-**1. Los datos de los usuarios se pierden.** El despliegue descrito en `docs/CLOUD_DEPLOY.md` usa Cloud Run con 0 instancias mínimas, y su disco se borra cada vez que una instancia se apaga.
+**1. Datos de los usuarios: ahora se guardan en Supabase.** Antes, setales, permisos, fotos y plan contratado iban al disco del contenedor, que se borra al reiniciar. Para activarlo, **en este orden**:
 
-| Dato | Dónde se guarda hoy | ¿Sobrevive a un reinicio? |
-|---|---|---|
-| Usuario y contraseña | Supabase, si se activa ese modo de acceso | Sí |
-| Setales | `findings.db`, en el contenedor | **No** |
-| Diario, permisos, zonas y ajustes | Ficheros JSON, en el contenedor | **No** |
-| Fotos y justificantes | Ficheros, en el contenedor | **No** |
-| Historial del tiempo y previsiones guardadas | `weather_history.db`, en el contenedor | **No** |
+1. En el SQL Editor de Supabase, ejecutad `deploy/supabase/001_init_schema.sql` (si no estaba) y después `002_app_storage.sql`.
+2. Pasad `scripts/check_supabase.py` con vuestras claves. Tiene que acabar en «Todo listo».
+3. Desplegad la app. `/api/health` debe decir `"user_data": "supabase"`.
+4. Recread la tarea de avisos diarios con las variables nuevas ([`CLOUD_DEPLOY.md`](../../CLOUD_DEPLOY.md), apartado 4.2).
+5. Guardad un setal, desplegad otra revisión y comprobad que sigue.
 
-- `deploy/supabase/001_init_schema.sql` crea las tablas, pero ningún código las lee ni las escribe. `MediaStorage` se crea en `server.py` y nunca se usa.
-- Con varias instancias a la vez, cada una tiene su copia: un usuario puede ver sus setales en una visita y no en la siguiente.
-- El tope de 30 consultas diarias a Gemini tampoco se comparte entre instancias.
-- **Compruébalo primero.** No he visto vuestro servicio real; puede que tenga un volumen montado a mano. Guarda un setal, despliega una revisión nueva y mira si sigue.
-- **Arreglo:** leer y escribir esas tablas y usar `MediaStorage` para los ficheros. Mientras tanto, no invitéis a nadie que vaya a guardar datos de verdad.
+- **Lo que ya haya en el disco del servidor no se recupera** con este cambio. Si alguna cuenta actual tiene datos que importen, avisad antes de desplegar.
+- **Decisión pendiente:** quien usa la app sin cuenta comparte un mismo usuario, «default». Lo que guarda un anónimo lo ve otro anónimo de la misma instancia. `BOLETARIA_REQUIRE_AUTH=true` lo evita, pero no está puesto en el despliegue y no he probado la web con él.
 
 **2. Boletáculo Vision no funciona en el Docker.** Faltan `torch`, `timm` y los pesos, que `.dockerignore` excluye. La app responde entonces con un sustituto que mira el color medio de la foto: una imagen gris lisa sale como *Rubroboletus satanas*.
 - **Arreglo inmediato:** quitar el sustituto y decir «no disponible».
@@ -92,7 +87,6 @@ Encontrado al revisar el despliegue. **No está arreglado**: son decisiones de i
 
 **5. Otros puntos del despliegue** (detalle en [`COSTES.md`](../economics/anexos_2026-12/COSTES.md)):
 - **Memoria:** una copia local pasó de 2 GiB al consultar varias especies y fechas. Subid a 4 GiB o reducid la caché.
-- **Avisos diarios:** la tarea de Cloud Run busca `auth.db` en su propio contenedor, donde no está.
 - **Mapas:** el satélite de Esri es el fondo por defecto y se usa sin cuenta. Poned el del IGN (PNOA), y activad las citas en el móvil (`attributionControl: false` en `Map3DCanvas.tsx`).
 - **Open-Meteo:** contratad el plan comercial antes del primer cobro. El código solo conoce las direcciones gratuitas.
 - **Cupos:** la página promete 3, 50 y 200 consultas; el código da 0, 30 y 60, con un tope de 30 al día para todos.

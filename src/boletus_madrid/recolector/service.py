@@ -24,6 +24,9 @@ from ..account import AccountStore
 from ..config import DATA_DIR, PROJECT_ROOT
 from ..geo.crs import utm30n_to_wgs84
 from ..model import crowding
+from ..storage.supabase_data import (
+    StorageUnavailable, SupabaseDocuments, documents_from_env, is_uuid, retry_on_conflict,
+)
 from ..geo.legal_official import is_autumn, load_legal_refs
 from ..vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
 from . import dates, memory as chat_memory, places
@@ -69,6 +72,7 @@ RECOLECTOR_SYSTEM_PROMPT = (
 
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite"
 DEFAULT_GLOBAL_DAILY_GEMINI_CAP = 30
+GEMINI_BUDGET_KEY = "gemini_budget"
 CHAT_CACHE_TTL_SECONDS = 15 * 60.0
 _CROWD_WORDS = re.compile(r"\b(gente|afluencia|masificad\w*|abarrotad\w*|llen[oa]s?|saturad\w*|tranquil\w*|aglomeracion\w*|competencia|aparca\w*|parking|coches)\b")
 _PARKING_WORDS = re.compile(r"\b(aparca\w*|parking|coches?)\b")
@@ -441,9 +445,14 @@ class RecolectorService:
         account_store: AccountStore,
         usage_path: Optional[Path] = None,
         checkpoint_path: Optional[Path] = None,
+        usage_documents: Optional[SupabaseDocuments] = None,
+        user_id: Optional[str] = None,
     ):
         self.engine = engine
         self.account_store = account_store
+        self._usage_documents = usage_documents if is_uuid(user_id) else None
+        self._user_id = user_id
+        self._usage_version = 0
         if usage_path is not None:
             self.usage_path = Path(usage_path)
         else:
@@ -491,9 +500,14 @@ class RecolectorService:
         today_iso = date.today().isoformat()
         cap = _get_global_daily_gemini_cap()
         budget_path = _get_gemini_budget_path()
-        with _GLOBAL_GEMINI_LOCK:
-            data = cls._read_global_gemini_budget(budget_path)
-            used = int(data["days"].get(today_iso, 0))
+        documents = documents_from_env()
+        if documents is not None:
+            data, _ = documents.get(GEMINI_BUDGET_KEY)
+            used = int(((data or {}).get("days") or {}).get(today_iso, 0))
+        else:
+            with _GLOBAL_GEMINI_LOCK:
+                data = cls._read_global_gemini_budget(budget_path)
+                used = int(data["days"].get(today_iso, 0))
         return {
             "date": today_iso,
             "used": used,
@@ -502,12 +516,31 @@ class RecolectorService:
             "cap_reached": used >= cap,
         }
 
+    @staticmethod
+    @retry_on_conflict
+    def _reserve_shared_gemini_call(documents: SupabaseDocuments, today_iso: str, cap: int) -> bool:
+        """One counter for every instance. The local file only counts the calls of its own container."""
+        data, version = documents.get(GEMINI_BUDGET_KEY)
+        days = dict((data or {}).get("days") or {})
+        used = int(days.get(today_iso, 0))
+        if used >= cap:
+            return False
+        days[today_iso] = used + 1
+        documents.put(GEMINI_BUDGET_KEY, {"days": dict(sorted(days.items())[-14:])}, version=version)
+        return True
+
     @classmethod
     def _try_reserve_global_gemini_call(cls) -> bool:
         today_iso = date.today().isoformat()
         cap = _get_global_daily_gemini_cap()
         if cap <= 0:
             return False
+        documents = documents_from_env()
+        if documents is not None:
+            try:
+                return cls._reserve_shared_gemini_call(documents, today_iso, cap)
+            except StorageUnavailable:
+                return False  # without the shared counter the spending cap cannot be enforced: answer without AI
         budget_path = _get_gemini_budget_path()
         with _GLOBAL_GEMINI_LOCK:
             data = cls._read_global_gemini_budget(budget_path)
@@ -527,6 +560,10 @@ class RecolectorService:
 
     # ------------------------------------------------------------------ usage & quotas
     def _read_usage(self) -> Dict[str, Any]:
+        """Callers hold `self._lock`, so the version read here is the one the next write replaces."""
+        if self._usage_documents is not None:
+            data, self._usage_version = self._usage_documents.get(f"usage:{self._user_id}")
+            return {"months": {}, "days": {}, "vision_days": {}, **(data or {})}
         if not self.usage_path.exists():
             return {"months": {}, "days": {}, "vision_days": {}}
         try:
@@ -541,6 +578,11 @@ class RecolectorService:
         return {"months": {}, "days": {}, "vision_days": {}}
 
     def _write_usage(self, data: Dict[str, Any]) -> None:
+        if self._usage_documents is not None:
+            self._usage_version = self._usage_documents.put(
+                f"usage:{self._user_id}", data, version=self._usage_version, user_id=self._user_id,
+            )
+            return
         self.usage_path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self.usage_path.with_suffix(".json.tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -617,6 +659,7 @@ class RecolectorService:
             vision_today=vision_today,
         )
 
+    @retry_on_conflict
     def _consume_chat_quota(
         self,
         plan_override: Optional[str] = None,
@@ -721,6 +764,7 @@ class RecolectorService:
         )
         return snap, True
 
+    @retry_on_conflict
     def _record_vision_scan(self) -> int:
         today_iso = date.today().isoformat()
         with self._lock:
