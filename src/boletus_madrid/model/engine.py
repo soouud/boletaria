@@ -168,6 +168,86 @@ def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
     return doy, "solar_late_autumn"
 
 
+def _thermal_cliff_uncertainty(
+    base_spread_pct: float,
+    conf_level: str,
+    conf_label: str,
+    soil_temp_c: float,
+    temp_min_c: float,
+    species: str,
+    day_offset: int,
+    primary_pct: float = 50.0,
+) -> Tuple[float, str, str]:
+    """Widen forecast confidence band when soil_temp or T_min sits on a non-linear
+    physiological cliff (species lower soil-temp cutoff or <=0 C frost threshold).
+
+    Zero effect in mild autumn conditions (e.g. T_soil 11-18 C, T_min > 4 C).
+    """
+    sp = float(base_spread_pct)
+    lvl = str(conf_level)
+    lbl = str(conf_label)
+
+    if day_offset <= 0:
+        return sp, lvl, lbl
+
+    # Typical mountain forecast temperature uncertainty by horizon
+    dt = 0.7 if day_offset <= 3 else 0.9
+
+    # Species lower soil-temp physiological ramp (a = hard zero cutoff, b = optimum start)
+    soil_ramps = {
+        "pinophilus": (4.0, 9.5, 17.5, 22.5),
+        "edulis": (5.0, 11.5, 19.5, 25.0),
+        "reticulatus": (8.5, 14.5, 22.5, 27.0),
+        "aereus": (9.0, 15.5, 23.5, 28.0),
+    }
+    a, b, c, d = soil_ramps.get(species, (5.0, 11.5, 19.5, 25.0))
+
+    def _strap(t: float) -> float:
+        if t <= a or t >= d:
+            return 0.0
+        if t >= b and t <= c:
+            return 1.0
+        if t < b:
+            return 0.5 * (1.0 - float(np.cos(np.pi * (t - a) / (b - a))))
+        return 0.5 * (1.0 - float(np.cos(np.pi * (d - t) / (d - c))))
+
+    # 1. Soil-temp sensitivity (+/- dt) and Liebig cutoff crossing
+    mu_hi = _strap(soil_temp_c + dt)
+    mu_lo = _strap(soil_temp_c - dt)
+    soil_swing_pts = abs(mu_hi - mu_lo) * 22.0
+    if (soil_temp_c - dt) <= a < (soil_temp_c + dt):
+        # Straddling the hard zero physiological gate amplifies non-linear jumps
+        prox = max(0.0, 1.0 - abs(soil_temp_c - a) / max(dt, 0.1))
+        soil_swing_pts = max(soil_swing_pts, 11.0 + 7.0 * prox)
+
+    # 2. Nocturnal frost threshold sensitivity (-1.0 C .. +2.5 C)
+    def _frost_ramp(tm: float) -> float:
+        if tm <= -1.0:
+            return 0.0
+        if tm >= 2.5:
+            return 1.0
+        return (tm + 1.0) / 3.5
+
+    frost_swing_pts = 0.0
+    if -1.5 <= temp_min_c <= 3.2 and (soil_temp_c + dt) > a:
+        frost_swing_pts = abs(_frost_ramp(temp_min_c + dt) - _frost_ramp(temp_min_c - dt)) * 18.0
+        if (temp_min_c - dt) <= 0.0 < (temp_min_c + dt):
+            frost_swing_pts = max(frost_swing_pts, 9.5)
+
+    cliff_pts = max(soil_swing_pts, frost_swing_pts)
+    if cliff_pts >= 3.0:
+        sp = min(28.0, max(sp, cliff_pts, sp + 0.55 * cliff_pts))
+        if sp >= 11.0:
+            lvl, lbl = "baja", "Baja"
+        elif sp >= 6.5 and lvl == "alta":
+            lvl, lbl = "media", "Media"
+    elif primary_pct < 1.5 and lvl == "alta":
+        # Both models agree on deep dormancy/frost well away from thresholds
+        sp = min(sp, 2.5)
+
+    return sp, lvl, lbl
+
+
 def _classify_frost_risk(tmin_c: float, valley_inv_c: float = 0.0) -> Dict[str, Any]:
     """Classify nocturnal frost risk for a terrain pixel or zone (public-safe, integer-rounded)."""
     valley_inv = bool(valley_inv_c <= -0.5)
@@ -889,20 +969,26 @@ class BoletusEngine:
                         if "point_suitability_pct" in it
                         else float(it["mean_suitability_pct"])
                     )
-                    sp = float(dv["spread_pct"])
-                    # Keep band physically meaningful near 0% when both models agree on dormancy/frost
-                    if prim < 1.5 and dv["confidence_level"] == "alta":
-                        sp = min(sp, 2.5)
+                    sp, conf_lv, conf_lb = _thermal_cliff_uncertainty(
+                        base_spread_pct=float(dv["spread_pct"]),
+                        conf_level=str(dv["confidence_level"]),
+                        conf_label=str(dv["confidence_label"]),
+                        soil_temp_c=float(it["soil_temp_c"]),
+                        temp_min_c=float(it["temp_min_c"]),
+                        species=species,
+                        day_offset=int(it["day_offset"]),
+                        primary_pct=prim,
+                    )
                     it["uncertainty_pct"] = round(sp, 1)
                     it["band_low_pct"] = round(max(0.0, prim - sp), 1)
                     it["band_high_pct"] = round(min(100.0, prim + sp), 1)
-                    it["confidence_level"] = dv["confidence_level"]
-                    it["confidence_label"] = dv["confidence_label"]
+                    it["confidence_level"] = conf_lv
+                    it["confidence_label"] = conf_lb
                     if int(it["day_offset"]) >= 5:
                         med_dt.append(float(dv["delta_temp_c"]))
                         med_dp.append(float(dv["delta_precip_mm"]))
                         med_sp.append(sp)
-                        med_levels.append(str(dv["confidence_level"]))
+                        med_levels.append(conf_lv)
 
                 if med_dt:
                     avg_dt = float(np.mean(med_dt))

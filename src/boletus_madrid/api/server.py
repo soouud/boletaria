@@ -1629,14 +1629,22 @@ def create_app(
                 else:
                     dv = div_map.get(iso)
                     if dv is not None:
-                        sp = float(dv["spread_pct"])
-                        if pct < 1.5 and dv["confidence_level"] == "alta":
-                            sp = min(sp, 2.5)
+                        from boletus_madrid.model.engine import _thermal_cliff_uncertainty
+                        st_day = float(fcd.get("soil_temp_c", 12.0)) if fcd is not None else 12.0
+                        tm_day = float(fcd.get("temp_min_c", 8.0)) if fcd is not None else 8.0
+                        sp, conf_level, conf_label = _thermal_cliff_uncertainty(
+                            base_spread_pct=float(dv["spread_pct"]),
+                            conf_level=str(dv["confidence_level"]),
+                            conf_label=str(dv["confidence_label"]),
+                            soil_temp_c=st_day,
+                            temp_min_c=tm_day,
+                            species=species,
+                            day_offset=int(day_offset),
+                            primary_pct=pct,
+                        )
                         unc_pct = round(sp, 1)
                         band_lo = round(max(0.0, pct - sp), 1)
                         band_hi = round(min(100.0, pct + sp), 1)
-                        conf_level = str(dv["confidence_level"])
-                        conf_label = str(dv["confidence_label"])
             elif is_free_plan and is_today_flag and live:
                 conf_level, conf_label = "alta", "Alta"
                 unc_pct = 0.0
