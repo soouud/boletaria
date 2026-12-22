@@ -1244,12 +1244,17 @@ class RecolectorService:
             pct = float(spot["scores"]["final_suitability_pct"])
             micro, elev = spot["microclimate"], float(spot["terrain"]["elevation_m"])
             rain = f"{float(micro['api_mm']):.0f} mm de lluvia en 25 días, suelo a {float(micro['soil_temp_c']):.0f} °C"
-            when = "Condiciones habituales en esas fechas" if ctx["scenario"].startswith("climatology") else "Condiciones ese día"
+            when = "Condiciones habituales en esas fechas" if spot["scores"].get("n_years") else "Condiciones ese día"
             whose = f", en el coto de {spot['legal']['municipality']}" if spot["legal"].get("permit_tokens") else ", donde tienes que confirmar el permiso"
+            if spot["scores"].get("n_years"):
+                rain = f"{rain} de media"
+                years = f" Por esas fechas, ahí fueron óptimas en {spot['scores']['good_years']} de los últimos {spot['scores']['n_years']} años."
+            else:
+                years = ""
             if pct >= 18:
                 word = {"optimo": "muy buenas", "favorable": "buenas"}.get(_verdict_for_suitability(pct)[0], "regulares")
                 lines.append(f"- **{when}:** {word}. Fuera de lo prohibido, el mejor punto llega al {pct:.0f} %, "
-                             f"a {elev:.0f} m ({spot['ecology']['host_label'].split(' (')[0]}){whose}; {rain}.")
+                             f"a {elev:.0f} m ({spot['ecology']['host_label'].split(' (')[0]}){whose}; {rain}.{years}")
                 sectors = [{"lon": round(float(lon), 5), "lat": round(float(lat), 5), "elev_m": elev,
                             "point_suitability_pct": pct, "mean_suitability_pct": pct, "zone_id": place["z"],
                             "zone_name": ctx["zone_name"], "host_label": spot["ecology"]["host_label"],

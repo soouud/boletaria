@@ -171,6 +171,9 @@ export interface InspectResponse {
     dynamic_fruiting_pct: number;
     limiting_factor?: string;
     breakdown_pct?: Record<string, number>;
+    /** Solo con el tiempo habitual: años recientes con condiciones óptimas por esas fechas */
+    good_years?: number;
+    n_years?: number;
   };
   terrain?: {
     elevation_m: number;

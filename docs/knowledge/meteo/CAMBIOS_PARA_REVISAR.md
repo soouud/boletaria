@@ -21,7 +21,8 @@ Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull reque
 | 4 | Incendios, árbol y suelo | `a2ab909` `53dc02c` `efd0578` | Alta: recomendaba bosque quemado o inventado |
 | 5 | Recolector+ (chat) | `8b84297` `4fa51f7` `b86ead2` `5d6eabc` `dc8c8fa` | **Muy alta:** animaba a ir a un monte cerrado |
 | 6 | Pruebas que ensuciaban la base real | `b86ead2` | Alta: tiempo inventado guardado como observado |
-| 7 | Afluencia de gente | último commit de la rama | Media: la cifra del PDF era una fórmula sin datos detrás |
+| 7 | Afluencia de gente | `f7e9098` | Media: la cifra del PDF era una fórmula sin datos detrás |
+| 8 | Tiempo habitual de una fecha | último commit de la rama | Alta: daba un 99,9 % todos los días de octubre |
 
 ## 1. Meteorología
 
@@ -117,9 +118,28 @@ Ahora las pruebas usan una base temporal (`tests/conftest.py`).
 
 **Cómo revisarlo:** `tests/test_crowding.py`. A mano, el puerto de la Morcuera (40.8300, -3.8385): alta el sábado 17 de octubre y media el martes 20.
 
+## 8. Tiempo habitual de una fecha
+
+Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» elegido en el mapa. **No cambia nada cuando hay previsión real.**
+
+**Qué pasaba**
+- Se promediaba el tiempo de 10 años y ese otoño medio se pasaba por el modelo. Un promedio no tiene sequías ni heladas: salía un 99,9 % todos los días de octubre.
+- Sin el archivo de 10 años, se usaba una media fija por mes. El potencial medio de Lozoya saltaba del 36 % al 80 % el 1 de octubre.
+- El archivo guardaba el viento **máximo** del día, cuando el modelo espera la media.
+
+**Qué cambia**
+- Cada año de 2016 a 2025 se pasa por el modelo y se promedian los resultados, mezclando las semanas cercanas a la fecha. El mayor cambio medio de un día a otro es ahora de 1,5 puntos.
+- La ficha y el chat dicen en cuántos de los últimos 10 años hubo condiciones óptimas (55 % o más) por esas fechas.
+- El histórico va en el repositorio (`data/climate/`, ERA5 de Copernicus, licencia CC BY 4.0) y manda sobre el que haya en `weather_cache`. **Si vuestro servidor usaba el fusionado con AEMET, deja de usarlo**: decidid si preferís regenerar `data/climate/` con esas estaciones.
+- La etiqueta ya no dice «AEMET» cuando los datos son de ERA5.
+
+**Lo que no cambia:** el modelo no acierta más la época. Con 223 citas que no había visto, la forma nueva y la antigua empatan (0,728 frente a 0,723). Lo que mejora es que el porcentaje significa algo. No se ha tocado ningún umbral del modelo.
+
+**Cómo revisarlo:** `tests/test_typical_weather.py` y `scripts/run_typical_season_study.py`.
+
 ## Archivos nuevos que hay que desplegar
 
-`legal.npz`, `fire.npz`, `forest.npz`, `places.npz` y `access.npz` de cada comarca, más `config/legal_refs.json` y `config/places.json`. Solo cuatro comarcas tienen `fire.npz`: es normal.
+`legal.npz`, `fire.npz`, `forest.npz`, `places.npz` y `access.npz` de cada comarca, más `config/legal_refs.json`, `config/places.json` y la carpeta `data/climate/`. Solo cuatro comarcas tienen `fire.npz`: es normal.
 
 ## Estado de las pruebas
 
@@ -138,5 +158,4 @@ Pasan todas menos 7, **que ya fallaban en `dev`**: 2 de `test_account.py`, 1 de 
 3. **Permisos de demostración:** ¿siguen apareciendo en las cuentas nuevas? Ya no autorizan nada.
 4. **Fechas del «otoño»** en el Parque Nacional: la norma no da días; hemos puesto del 22 de septiembre al 21 de diciembre.
 5. **Textos del plan de negocio:** presentan la fórmula antigua de afluencia como «modelo validado» y «experimento real». Hay que corregirlos antes de enseñarlos.
-6. **Salto del 1 de octubre:** con el clima habitual de cada mes, el potencial medio de Lozoya pasa del 36 % al 80 % de un día para otro, porque cambia de mes de golpe. Se ha visto en una copia sin el archivo histórico de 10 años: comprobad si os pasa en el servidor. Queda para cuando se refine el modelo.
-7. **Cierres temporales:** se actualizan a mano en dos sitios. ¿Quién mira los avisos de Micocyl cada semana?
+6. **Cierres temporales:** se actualizan a mano en dos sitios. ¿Quién mira los avisos de Micocyl cada semana?
