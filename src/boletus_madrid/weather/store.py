@@ -15,7 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from ..config import DATA_DIR
-from .open_meteo import DailyWeatherSeries
+from .open_meteo import SOIL_MOISTURE_DAILY_MEMORY, SOIL_MOISTURE_PER_MM, DailyWeatherSeries
 
 
 DEFAULT_WEATHER_DB = DATA_DIR / "weather_history.db"
@@ -396,14 +396,39 @@ class WeatherHistoryStore:
         )
 
     @staticmethod
+    def _carry_soil_moisture(past: DailyWeatherSeries, fresh: DailyWeatherSeries) -> np.ndarray:
+        """Fade into the fresh days the rain-driven moisture correction the stored days already carry."""
+        out = fresh.soil_moisture.astype(np.float64).copy()
+        stored = {str(d)[:10]: i for i, d in enumerate(past.dates)}
+        first = next(((j, stored[str(d)[:10]]) for j, d in enumerate(fresh.dates) if str(d)[:10] in stored), None)
+        if first is None:
+            return out
+        j0, i0 = first
+        # The first shared day's own rain gap is left out: the station fusion adds it afterwards
+        delta = (float(past.soil_moisture[i0]) - out[j0]) - SOIL_MOISTURE_PER_MM * (
+            float(past.precip_mm[i0]) - float(fresh.precip_mm[j0])
+        )
+        for j in range(j0, len(out)):
+            out[j] = float(np.clip(out[j] + delta, 0.06, 0.50))
+            delta *= SOIL_MOISTURE_DAILY_MEMORY
+        return out
+
+    @staticmethod
     def merge_series(
         past_series: DailyWeatherSeries,
         fresh_series: DailyWeatherSeries,
         source_label: Optional[str] = None,
     ) -> DailyWeatherSeries:
-        """Merge stored past observed days with fresher API days (fresh takes precedence on overlap)."""
+        """Merge stored past observed days with fresher API days (fresh takes precedence on overlap).
+
+        Stored days sit at the AEMET station elevation and fresh ones at the API grid elevation, so stored
+        temperatures are first moved to the fresh reference: otherwise the later station fusion would apply
+        the lapse rate to them again on every read-and-store cycle.
+        """
+        shift = -0.0065 * (float(fresh_series.ref_elevation_m) - float(past_series.ref_elevation_m))
+        fresh_sm = WeatherHistoryStore._carry_soil_moisture(past_series, fresh_series)
         by_date: Dict[str, Tuple[float, float, float, float, float, float, float, float]] = {}
-        for s in (past_series, fresh_series):
+        for s, dt, sm in ((past_series, shift, past_series.soil_moisture), (fresh_series, 0.0, fresh_sm)):
             for i, d_str in enumerate(s.dates):
                 tmin_i = (
                     float(s.temp_min_c[i])
@@ -417,12 +442,12 @@ class WeatherHistoryStore:
                 )
                 by_date[str(d_str)[:10]] = (
                     float(s.precip_mm[i]),
-                    float(s.temp_2m_c[i]),
-                    float(s.soil_temp_c[i]),
-                    float(s.soil_moisture[i]),
+                    float(s.temp_2m_c[i]) + dt,
+                    float(s.soil_temp_c[i]) + dt,
+                    float(sm[i]),
                     float(s.wind_kmh[i]),
                     float(s.et0_mm[i]),
-                    tmin_i,
+                    tmin_i + dt,
                     wdir_i,
                 )
         dates = sorted(by_date.keys())
@@ -599,7 +624,9 @@ class WeatherHistoryStore:
         dates: List[str],
         source_label: Optional[str] = None,
     ) -> DailyWeatherSeries:
-        last_rec = rows[dates[-1]]
+        ref_elev = float(rows[dates[-1]]["ref_elevation_m"])
+        # Rows saved with and without station data have different reference elevations
+        shift = np.array([-0.0065 * (ref_elev - float(rows[d]["ref_elevation_m"])) for d in dates])
         all_obs = all(int(rows[d].get("is_observed", 0)) == 1 for d in dates)
         has_aifs = any("+aifs" in str(rows[d].get("source", "")) for d in dates)
         has_aemet = any("aemet" in str(rows[d].get("source", "")).lower() for d in dates)
@@ -622,12 +649,12 @@ class WeatherHistoryStore:
         return DailyWeatherSeries(
             dates=dates,
             precip_mm=np.array([float(rows[d]["precip_mm"]) for d in dates], dtype=np.float64),
-            temp_2m_c=temp_2m,
-            soil_temp_c=np.array([float(rows[d]["soil_temp_c"]) for d in dates], dtype=np.float64),
+            temp_2m_c=temp_2m + shift,
+            soil_temp_c=np.array([float(rows[d]["soil_temp_c"]) for d in dates], dtype=np.float64) + shift,
             soil_moisture=np.array([float(rows[d]["soil_moisture"]) for d in dates], dtype=np.float64),
             wind_kmh=np.array([float(rows[d]["wind_kmh"]) for d in dates], dtype=np.float64),
             et0_mm=np.array([float(rows[d]["et0_mm"]) for d in dates], dtype=np.float64),
-            ref_elevation_m=float(last_rec["ref_elevation_m"]),
+            ref_elevation_m=ref_elev,
             source=source_label or default_src,
-            temp_min_c=temp_min,
+            temp_min_c=temp_min + shift,
         )

@@ -1,5 +1,7 @@
 # Boletaria · Arquitectura Meteorológica, Persistencia AEMET y Validación del Ensemble IA + Físico
 
+> ⚠️ **Nota (2026-12-22):** las filas de Sierra Oeste se calcularon con la estación `3200`, que es **Getafe** (~620 m), no Robledo de Chavela (`3338`, 770 m). Sus cifras no son válidas hasta recalcularlas con `3338`; mientras tanto la calibración de esa comarca está neutralizada.
+
 > **Documento técnico de referencia** · Rama `dev` · Fecha: 21 de diciembre de 2026  
 > **Ámbito:** Motor predictivo Boletáculo® (*Boletus edulis* y especies asociadas), red de **8 estaciones oficiales AEMET**, histórico diario de 10 años (`2016–2025`), almacén persistente `SQLite` y previsión híbrida (`+1` a `+14` días) en **Madrid, Soria, Segovia y Ávila**.
 
@@ -90,7 +92,7 @@ Generado con [fuse_aemet_historical_10y.py](file:///Users/bcamposo/.gemini/antig
 | Comarca | Estación AEMET (IDEMA · cota) | Cobertura AEMET (2016–2025) | Días estación / total | Peso archivo |
 |---|---|---:|---:|---:|
 | **Alto Guadarrama** | Puerto de Navacerrada (`2462` · 1.894 m) | **100,0 %** | 3.653 / 3.653 | 135,3 KB |
-| **Sierra Oeste** | Robledo de Chavela (`3200` · 770 m) | **100,0 %** | 3.653 / 3.653 | 135,3 KB |
+| **Sierra Oeste** ⚠️ ver nota | Robledo de Chavela (`3200` · 770 m) | **100,0 %** | 3.653 / 3.653 | 135,3 KB |
 | **Pinar Grande** | Soria (`2030` · 1.082 m) | **100,0 %** | 3.653 / 3.653 | 134,1 KB |
 | **Montes de Segovia** | Segovia (`2465` · 1.005 m) | **100,0 %** | 3.653 / 3.653 | 134,3 KB |
 | **Gredos – Ávila** | Ávila (`2444` · 1.130 m) | **100,0 %** | 3.652 / 3.653 | 134,4 KB |
@@ -155,7 +157,7 @@ El script [run_aemet_retrospective_audit.py](file:///Users/bcamposo/.gemini/anti
 | **Pinar Grande** (`2030` · Soria) | 1,97 → **1,62 °C** | +0,24 °C | 0,649 | 2,71 → **2,17 mm** | **1,04×** (equilibrado) |
 | **Sierra del Rincón** (`3110C` · Buitrago) | 1,77 → **1,25 °C** | **+1,81 °C** (valle frío) | 0,240 | 2,93 → **1,99 mm** | **0,80×** (sotavento) |
 | **Montes de Segovia** (`2465` · Segovia) | 1,86 → **1,57 °C** | +0,53 °C | 0,377 | 2,38 → **2,03 mm** | **0,75×** (sombra N) |
-| **Sierra Oeste** (`3200` · Robledo) | 2,15 → 2,65 °C | −2,46 °C | 0,500 | 2,50 → **1,54 mm** | **0,63×** (vertiente seca) |
+| **Sierra Oeste** ⚠️ (`3200` · Robledo) | 2,15 → 2,65 °C | −2,46 °C | 0,500 | 2,50 → **1,54 mm** | **0,63×** (vertiente seca) |
 | **Gredos – Ávila** (`2444` · Ávila) | 1,73 → 1,75 °C | −0,02 °C | **0,759** | 3,35 → **2,44 mm** | **0,59×** (meseta seca) |
 
 **Cuatro conclusiones clave de esta validación en estación física:**

@@ -21,7 +21,7 @@ if str(PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from boletus_madrid.config import load_zones_config
-from boletus_madrid.weather.aemet import AEMETClient, fetch_aemet_daily_summary, fetch_aemet_forecast_7d, fuse_aemet_with_open_meteo
+from boletus_madrid.weather.aemet import AEMETClient, fetch_aemet_daily_summary, fuse_aemet_with_open_meteo
 from boletus_madrid.weather.open_meteo import apply_orographic_forecast_calibration, fetch_open_meteo_series
 from boletus_madrid.weather.store import WeatherHistoryStore
 
@@ -88,7 +88,8 @@ def main() -> None:
 
             missing_span = store.get_missing_observed_span(zid, start_iso, yest_iso)
             needs_full = args.force_full or (missing_span is not None) or _needs_backfill(zid)
-            req_lookback = max(7, args.lookback) if needs_full else 4
+            # Validated AEMET climatology lands ~4 days late: re-read enough days for it to replace provisional ones
+            req_lookback = max(7, args.lookback) if needs_full else 10
             try:
                 series = fetch_open_meteo_series(
                     lat_c,
@@ -97,6 +98,9 @@ def main() -> None:
                     lookback_days=req_lookback,
                     forecast_days=max(0, args.forecast_days),
                 )
+                stored_past = None if needs_full else store.load_series(zid, start_iso, yest_iso, require_all_observed=True)
+                if stored_past is not None:
+                    series = store.merge_series(stored_past, series, source_label=series.source)
                 ref_station = getattr(zcfg, "ref_station", None)
                 aemet_days = 0
                 if ref_station and aemet_enabled:

@@ -30,7 +30,6 @@ from ..geo.solar import compute_instant_illumination
 from ..weather.aemet import (
     AEMETClient,
     fetch_aemet_daily_summary,
-    fetch_aemet_forecast_7d,
     fuse_aemet_with_open_meteo,
     get_aemet_key_expiry,
 )
@@ -593,7 +592,7 @@ class BoletusEngine:
                     )
 
                 # 2) Apply validated out-of-sample orographic rain (Foehn) & valley T_min calibration
-                #    strictly on future forecast days (> today_iso).
+                #    on forecast days (today included: AEMET never supplies it as an observed day).
                 series = apply_orographic_forecast_calibration(
                     series, zone_id=zone_id, today_iso=today_dt.isoformat()
                 )

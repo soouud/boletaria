@@ -23,7 +23,7 @@ ZONE_AEMET_STATIONS: Dict[str, Dict[str, str]] = {
     "guadarrama_lozoya": {"idema": "3104Y", "name": "Rascafría", "zone_name": "Valle del Lozoya (Rascafría)"},
     "alto_guadarrama": {"idema": "2462", "name": "Puerto de Navacerrada", "zone_name": "Alto Guadarrama (Navacerrada)"},
     "sierra_rincon": {"idema": "3110C", "name": "Buitrago del Lozoya", "zone_name": "Sierra del Rincón"},
-    "sierra_oeste": {"idema": "3200", "name": "Robledo de Chavela", "zone_name": "Sierra Oeste"},
+    "sierra_oeste": {"idema": "3338", "name": "Robledo de Chavela", "zone_name": "Sierra Oeste"},
     "soria_pinar_grande": {"idema": "2030", "name": "Soria", "zone_name": "Pinar Grande – Montes de Soria"},
     "soria_urbion": {"idema": "2005Y", "name": "Vinuesa-Quintanarejo", "zone_name": "Pinares de Urbión"},
     "segovia_montes": {"idema": "2465", "name": "Segovia", "zone_name": "Montes de Segovia y Valsaín"},

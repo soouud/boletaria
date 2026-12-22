@@ -39,7 +39,7 @@ zones:
       idema: "2462"
       name: "Puerto de Navacerrada"
       elev_m: 1894.0
-      ine_code: "28038"
+      ine_code: "28038"  # Cercedilla (~1190 m), not the 1894 m pass: do not mix its forecast with the station
     description: "Pinares montanos de Pinus sylvestris en Fuenfría y Siete Picos. Gran potencial de B. pinophilus y B. edulis."
     camera:
       center: [-4.03, 40.775]
@@ -63,7 +63,7 @@ zones:
       idema: "3110C"
       name: "Buitrago del Lozoya"
       elev_m: 998.0
-      ine_code: "28088"
+      ine_code: "28027"
     description: "Hayedo de Montejo (reserva prohibida), rebollares y castañares húmedos sobre pizarras/gneis. Ideal B. reticulatus y B. edulis."
     camera:
       center: [-3.48, 41.06]
@@ -87,7 +87,7 @@ zones:
       idema: "3338"
       name: "Robledo de Chavela"
       elev_m: 770.0
-      ine_code: "28128"
+      ine_code: "28125"
     description: "Castañares de Rozas, encinares, melojares bajos y jarales de Cistus ladanifer sobre granitos. Hábitat clave de B. aereus."
     camera:
       center: [-4.375, 40.30]
