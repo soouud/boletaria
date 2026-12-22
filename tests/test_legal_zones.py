@@ -120,3 +120,16 @@ def test_public_forest_without_listed_coto_never_validates_a_permit(engines):
 def test_official_layer_is_present_for_every_zone():
     for zone in load_zones_config():
         assert (DATA_DIR / "zones" / zone / "legal.npz").exists()
+
+
+def test_legal_layer_tile_is_filled_not_only_outlined():
+    """Every cell must show its legal colour, so the map matches its legend."""
+    import numpy as np
+    from boletus_madrid.model.engine import MultiZoneEngine
+
+    eng = MultiZoneEngine().engines["avila_gredos"]
+    rgba = eng._render_layer_rgba("legal", 12, 1996, 1545, target_date="2026-10-20")
+    _, row, col = eng._tile_overlap_mask(12, 1996, 1545)
+    inside = (row >= 0) & (row <= eng.grid.height - 1) & (col >= 0) & (col <= eng.grid.width - 1)
+    assert inside.any()
+    assert np.all(rgba[inside, 3] > 0) and np.all(rgba[~inside, 3] == 0)
