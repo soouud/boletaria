@@ -37,13 +37,13 @@
       "tmin_offset_c": -1.63
     },
     "sierra_oeste": {
-      "rain_mult": 0.763,
+      "rain_mult": 1.0,
       "rain_mult_by_regime": {
-        "SW_W": 0.763,
-        "NW_N_NE": 0.767,
-        "E_SE": 0.757
+        "SW_W": 1.0,
+        "NW_N_NE": 1.0,
+        "E_SE": 1.0
       },
-      "tmin_offset_c": 0.86
+      "tmin_offset_c": 0.0
     },
     "soria_pinar_grande": {
       "rain_mult": 0.862,

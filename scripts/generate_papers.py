@@ -118,7 +118,7 @@ _PUBLIC_TEXT_RULES: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"\bFCC\b", re.I), "cobertura de copas"),
     (re.compile(r"\bDGT\b", re.I), "tráfico de accesos"),
     (re.compile(r"rain_mult(?:_by_regime)?|tmin_offset_c?", re.I), "ajuste orográfico calibrado"),
-    (re.compile(r"\b(?:3104Y|2462|3110C|3200|2030|2005Y|2465|2444)\b"), "estación oficial"),
+    (re.compile(r"\b(?:3104Y|2462|3110C|3200|3338|2030|2005Y|2465|2444)\b"), "estación oficial"),
     (re.compile(r"\b12\.766\s*d(?:ías(?:-estación)?)?", re.I), "series históricas de 16 años"),
     (re.compile(r"(?<!\d\.)(?<!\d)180\s*m\b", re.I), "entorno local del rodal"),
     (re.compile(r"(?<!\d\.)(?<!\d)150\s*m\b", re.I), "ventana local"),

@@ -84,7 +84,7 @@ zones:
       max_lat: 40.37
     resolution_m: 50.0
     ref_station:
-      idema: "3200"
+      idema: "3338"
       name: "Robledo de Chavela"
       elev_m: 770.0
       ine_code: "28128"
