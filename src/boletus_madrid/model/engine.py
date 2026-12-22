@@ -50,6 +50,7 @@ from ..weather.open_meteo import (
     load_ai_ensemble_divergence,
 )
 from ..weather.store import WeatherHistoryStore
+from . import crowding
 from .findings import FindingsStore
 from .suitability import compute_dynamic_fruiting, compute_static_habitat
 
@@ -1747,6 +1748,11 @@ class BoletusEngine:
         legal = self.legal_info(r, c, target_date)
         fire = self.fire_info(r, c)
         legal_id = legal["zone_id"]
+        crowd = None
+        # «Few people» must never read as an invitation to a closed or burnt place
+        if "walk_min" in self.static and legal_id != 0 and not fire:
+            crowd = crowding.describe_point(
+                float(self.static["walk_min"][r, c]), target_date, getattr(self.cfg, "zone_id", ""), crowding.known_rain(weather))
 
         factors = {
             "Huésped vegetal": float(res["host_score"][r, c]),
@@ -1811,6 +1817,8 @@ class BoletusEngine:
             }
             if fire:
                 out["fire"] = fire
+            if crowd:
+                out["crowd"] = crowd
             # Server-side redaction on prohibited zones: never emit suitability or factor breakdowns
             if legal_id != 0:
                 out["scores"] = {
@@ -1869,6 +1877,8 @@ class BoletusEngine:
             },
             "legal": legal,
             **({"fire": fire} if fire else {}),
+            **({"crowd": crowd} if crowd else {}),
+            **({"walk_min": float(self.static["walk_min"][r, c])} if "walk_min" in self.static else {}),
         }
 
     def get_summary(

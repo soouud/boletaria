@@ -612,6 +612,8 @@ def build_pin_audit(eng: Any, findings_store: Any, dev_store: DevPlatformStore) 
 
             slope_deg = float(terrain.get("slope_deg", 8.0))
             nearest_parking, _, walk_min = walking_time_from_nearest_parking(lon, lat, slope_deg=slope_deg)
+            if insp.get("walk_min") is not None:
+                nearest_parking, walk_min = "Carretera más cercana", float(insp["walk_min"])
 
             cons_div = 0.08 if final_pct >= 25.0 else (0.35 if found and final_pct < 12.0 else 0.15)
             integrity = score_data_corruption_probability(
@@ -767,6 +769,8 @@ def build_active_learning(
                 nearest_parking, _, walk_min = walking_time_from_nearest_parking(
                     float(lon), float(lat), slope_deg=slope_deg
                 )
+                if "walk_min" in zeng.static:
+                    nearest_parking, walk_min = "Carretera más cercana", float(zeng.static["walk_min"][rc, cc])
                 acq_score = round(
                     min(100.0, 100.0 * (0.50 * boundary_unc + 0.35 * st_mean * sparsity + 0.15 * math.exp(-walk_min / 60.0))),
                     1,

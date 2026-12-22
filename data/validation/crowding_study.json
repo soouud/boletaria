@@ -1,0 +1,78 @@
+{
+ "fuente": "GBIF, citas humanas de hongos 2015-2026 en las 8 comarcas. No se guardan nombres ni coordenadas.",
+ "citas": 6904,
+ "distancia": {
+  "visitas": 1241,
+  "personas": 269,
+  "visitas_por_superficie_de_bosque": {
+   "0-5 min": 3.69,
+   "5-10 min": 1.97,
+   "10-15 min": 1.64,
+   "15-20 min": 1.28,
+   "20-30 min": 0.87,
+   "30-45 min": 0.47,
+   "45-60 min": 0.26,
+   "60-90 min": 0.19,
+   "90-256 min": 0.16
+  },
+  "escala_min": 13.9,
+  "escala_ic95": [
+   10.9,
+   17.5
+  ],
+  "suelo": 0.039,
+  "suelo_ic95": [
+   0.023,
+   0.062
+  ],
+  "visitas_por_comarca": {
+   "guadarrama_lozoya": 324,
+   "alto_guadarrama": 173,
+   "sierra_rincon": 500,
+   "sierra_oeste": 43,
+   "soria_pinar_grande": 21,
+   "soria_urbion": 52,
+   "segovia_montes": 72,
+   "avila_gredos": 56
+  }
+ },
+ "calendario_septiembre_a_diciembre": {
+  "visitas": 2242,
+  "dias": 3621,
+  "por_mes_octubre_noviembre_es_1": {
+   "1": 0.22,
+   "2": 0.21,
+   "3": 0.22,
+   "4": 0.25,
+   "5": 0.44,
+   "6": 0.37,
+   "7": 0.15,
+   "8": 0.1,
+   "9": 0.39,
+   "10": 1.01,
+   "11": 0.99,
+   "12": 0.31
+  },
+  "no_laborable_frente_a_laborable": {
+   "factor": 1.96,
+   "ic95": [
+    1.76,
+    2.19
+   ]
+  },
+  "dia_con_5_mm_o_mas": {
+   "factor": 0.63,
+   "ic95": [
+    0.53,
+    0.75
+   ]
+  }
+ },
+ "contadores_parque_nacional_2025": {
+  "fuente": "Informe anual de uso público PNSG 2025, tabla 2 y gráfica 3",
+  "no_laborable_frente_a_laborable": {
+   "octubre": 2.95,
+   "noviembre": 2.95
+  }
+ }
+}

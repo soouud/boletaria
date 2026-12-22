@@ -986,6 +986,8 @@ def build_zone_context(
                     sec_copy["municipality"] = leg["municipality"]
                 if leg.get("permit_url"):
                     sec_copy["permit_url"] = leg["permit_url"]
+                if s_insp.get("crowd"):
+                    sec_copy["crowd"] = s_insp["crowd"]["label"]
                 sec_copy["permit_access"] = evaluate_permit_access(
                     leg,
                     zone_id=zid,

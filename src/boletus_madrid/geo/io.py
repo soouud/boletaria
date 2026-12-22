@@ -89,6 +89,12 @@ def load_raster_stack(
         for key, scale in (("fcc_pct", 1.0), ("soil_ph_x100", 0.01), ("soil_sand_pct", 1.0)):
             name = key.replace("_x100", "")
             layers[name] = np.where(real[key] >= 0, real[key] * scale, layers[name]).astype(np.float32)
+    access_path = in_dir / "access.npz"
+    if access_path.exists():
+        walk = np.load(access_path)["walk_min"]
+        if walk.shape != (grid.height, grid.width):
+            raise ValueError(f"{access_path} no coincide con la malla: ejecuta scripts/build_access_layers.py")
+        layers["walk_min"] = walk.astype(np.float32)
     legal_path = in_dir / "legal.npz"
     if official_legal and legal_path.exists():
         legal = np.load(legal_path)
