@@ -24,8 +24,7 @@ export interface RecolectorStatusResponse {
   vision?: {
     access?: string;
     consumes_chat_quota?: boolean;
-    backend_available?: string;
-    checkpoint_present?: boolean;
+    available?: boolean;
     policy_note?: string;
   };
   presets?: Array<Record<string, unknown>>;
@@ -178,8 +177,7 @@ export interface RecolectorVisionResponse {
   vision_backend?: string;
   model_name?: string;
   model_version?: string;
-  is_preview?: boolean;
-  backend_note?: string;
+  warning?: string;
   vision_access?: string;
   consumes_chat_quota?: boolean;
   vision_scans_today?: number;

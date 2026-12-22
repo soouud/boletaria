@@ -8,15 +8,26 @@ Revisa `web/negocio.html`, `web/planes.html`, `MARKET_AND_VIABILITY.md` y `SEASO
 
 ---
 
-## 1. Resumen
+## 1. Lo decidido
 
-1. **La infraestructura es barata; el equipo no se paga solo con recolectores.** Mantener la app cobrando cuesta unos 170 € al mes. Con el plan anual a 39 €, eso son 72 clientes. Pagar además a una persona pide unos 1.300, y el equipo que prevé el plan para el año 3, unos 9.500.
-2. **Las previsiones publicadas son demasiado optimistas.** Suponen que renueva el 56 %, cuando la mediana de las apps con versión gratuita es el 28 %. Con cifras de mercado, el año 3 baja de unos 8.200 clientes a unos 3.300.
-3. **Sobran planes.** Propongo Gratis y un solo Pro. Pro+ no tiene hoy nada propio que vender.
-4. **No subiría a 44,90 €.** Es el precio de Sporas, que cubre toda la Península.
-5. **No es Amazon, es Google Cloud Run** en Madrid, más Supabase. El plan de negocio y su PDF hay que corregirlos.
-6. **Cuenta institucional: sí, pero gratis al principio.** Sirve para tener datos correctos, no como ingreso.
-7. **Antes de cobrar hay que arreglar tres cosas:** los datos de los usuarios se borraban (ya resuelto en el código, falta activarlo), Open-Meteo gratuito no admite apps de pago y el satélite de Esri se usa sin cuenta.
+Decisiones de diciembre de 2026, tras leer la primera versión de esta revisión:
+
+| Tema | Decisión |
+|---|---|
+| **Tipo de proyecto** | Individual, al margen del trabajo principal. Sin empleados. Objetivo: **no perder dinero**; lo que sobre es bienvenido |
+| **Calendario** | Beta en primavera de 2027 con gente conocida. **Lanzamiento en otoño de 2027** |
+| **Planes** | Gratis y un solo Pro, más Fundadores, pase de temporada y prueba con guías |
+| **Precio de Pro** | **44,90 € al año.** El producto y el diseño lo sostienen, y para el lanzamiento habrá app móvil, más especies y más provincias |
+| **Cuenta institucional** | Gratuita al principio |
+| **Vision** | Va a producción con un aviso en cada predicción |
+| **Posicionamiento** | No es una app para consultar cotos. La diferencia es la predicción, el agente, Vision, los mapas y el cuidado del producto |
+
+### Lo que sale de esas decisiones
+
+1. **No perder dinero está al alcance.** Con 62 clientes a 44,90 € se paga la infraestructura de un año, sin contar alta, seguro ni gestoría.
+2. **2027 se cubre con unos 49 fundadores.**
+3. **Ya no hacen falta 298.000 € ni un equipo.** Esa parte del plan para inversores sobra.
+4. **Hay un obstáculo para cobrar por Vision que no es técnico: la licencia** (apartado 4).
 
 ---
 
@@ -68,7 +79,8 @@ Supone cuatro visitas por persona al mes, porque no hay datos reales de uso. En 
 | **Los datos de los usuarios se borraban** al apagarse la máquina, también el plan pagado | Nadie paga por algo que se pierde | **Hecho en esta rama.** Falta activarlo en vuestro proyecto |
 | **Open-Meteo gratuito** | Sus condiciones excluyen las apps con suscripción | Contratar el plan comercial antes del primer cobro |
 | **Satélite de Esri** como fondo por defecto, sin cuenta | Uso comercial dudoso | Poner por defecto la foto aérea del IGN, gratis si se cita |
-| **Vision** no funciona y no supera su control de seguridad | No se puede vender lo que no hay | Retirarlo de los planes hasta que esté |
+| **Licencia del modelo base de Vision** | Figura como [CC BY-NC 4.0](https://huggingface.co/BVRA/convnext_base.in1k_ft_fungitastic_224), es decir, **no comercial**. El script de descarga también admite fotos «no comerciales» | Pedir permiso a sus autores, o entrenar con un modelo base y unas fotos que permitan uso comercial |
+| **Vision** no estaba en la nube | Sin el modelo, la app respondía según el color de la foto | **Hecho en esta rama**: servicio aparte y aviso siempre visible. Falta desplegarlo con vuestro modelo |
 | **Calibración personal** sin efecto | Igual | **Hecho en esta rama** |
 | Sin política de privacidad ni permiso para usar las fotos | Obligación legal | Redactarla con un profesional |
 
@@ -101,28 +113,26 @@ Los detalles técnicos están en [`TAREAS_COLABORADOR.md`](../meteo/TAREAS_COLAB
 | Plan actual | Opinión |
 |---|---|
 | **Gratis** | Sí. Añadiría **permisos, prohibiciones y cierres completos, siempre gratis** |
-| **Pro**, 44,90 €/año | Sí el plan, no el precio |
+| **Pro**, 44,90 €/año | Sí. Precio decidido |
 | **Pro**, 8,99 €/mes | No. Casi el doble que Sporas, y anima a pagar octubre y marcharse |
 | **Pro+**, 99 €/año | **No.** El GPX y los mapas sin conexión no existen, y pocos agotarán 50 consultas. Cuesta el doble que Sporas |
 | **Guía**, 199 €/año y 6 % | Todavía no. Es otro negocio: cobros, devoluciones, datos de DNI y seguros |
 
-### Lo que propongo
+### Los planes acordados
 
 | Plan | Precio, IVA incluido | Qué incluye |
 |---|---|---|
 | **Gratis** | 0 € | Mapa, permisos, prohibiciones y cierres, previsión a 2 días, 3 consultas, 5 setales |
-| **Pro** | **39 €/año** | Previsión a 10 días, chat, afluencia, setales sin límite, avisos |
-| **Fundadores** | 29 €/año, primera temporada y plazas limitadas | Lo mismo que Pro. Mantienen el precio mientras renueven |
+| **Pro** | **44,90 €/año** | Previsión a 10 días, agente, Vision, afluencia, capa personal, setales sin límite, avisos |
+| **Fundadores** | **29 €/año**, primera temporada y plazas limitadas | Lo mismo que Pro. Mantienen el precio mientras renueven |
 | **Pase de temporada** | **19,99 € por 90 días**, sin renovación | Lo mismo que Pro |
 | **Guía** | Prueba con 3 a 5 guías, sin cuota | Publicar salidas; comisión solo si hay cobro |
 
-**Por qué así:**
-- Un solo nivel de pago se explica en una frase.
-- El pase recoge a quien solo sale en otoño, sin que tenga que acordarse de darse de baja.
-- 39 € queda por debajo de Sporas y en línea con lo que cobra Mushways por cuatro departamentos.
-- 44,90 € tendría sentido con app móvil, más especies y más provincias.
+**Mi opinión sobre los 44,90 €.** Prefería 39 €, y el argumento del producto me parece válido: en una afición, el gusto y la confianza también se pagan. Es el mismo precio que Sporas, así que el día del lanzamiento la comparación será directa. Se sostiene si ese día están la app móvil, las especies y las provincias nuevas. Si alguna se retrasa, alargaría Fundadores en vez de bajar el precio.
 
-**Cobrad por la web siempre que podáis.** De 39 € quedan unos 31 € por la web y unos 27 € por la tienda de apps.
+**Un ajuste que propongo: el pase a 24,90 €.** Con Pro a 39 €, el pase costaba la mitad. Con Pro a 44,90 € y el pase a 19,99 €, quien solo sale en otoño ahorra 25 € al año si no se suscribe.
+
+**Cobrad por la web siempre que podáis.** De 44,90 € quedan unos 36 € por la web y unos 32 € por la tienda de apps.
 
 **Cuándo recuperar un plan superior:** cuando existan el GPX y los mapas sin conexión, y uno de cada diez clientes pida algo que no tiene.
 
@@ -151,26 +161,34 @@ Con el modelo del repositorio, costes corregidos y sin entidades:
 
 La página habla de 8.680 clientes y de caja positiva en el año 3. **No he podido reproducir ninguna de las dos cosas** con el modelo del repositorio.
 
-### Un plan pequeño que sí se sostiene
+### Las cuentas de un proyecto individual
 
-Mi propuesta de planes, sin sueldos, con 34.000 registrados en tres años y 400 € al mes para seguro, gestoría y varios. **Los 34.000, los 400 € y los 5 € por captar a un cliente son hipótesis mías.**
+**Gasto de 2027:** unos 1.030 €. Son siete meses de beta a 26 € y cinco meses cobrando a 170 €.
 
-| Escenario | Clientes en el año 3 | Ingresos del año 3 | Caja acumulada en tres años |
+**Gasto de un año completo:** unos 2.000 €. Baja a unos 1.300 € al dejar de depender del archivo de Open-Meteo.
+
+**Clientes necesarios para no perder dinero en un año completo:**
+
+| Gasto | A 44,90 € | Solo fundadores, a 29 € |
+|---|---|---|
+| Infraestructura reducida (110 €/mes) | 41 | 63 |
+| **Infraestructura actual (170 €/mes)** | **62** | **96** |
+| Con 100 €/mes más de gastos fijos | 99 | 153 |
+| Con 300 €/mes más | 172 | 266 |
+
+**La línea que más puede cambiar no es la nube.** Es darse de alta para facturar, el seguro de responsabilidad civil y la gestoría. No tengo esas cifras: pide presupuesto a una gestoría contando que ya tienes un trabajo. **Cada 100 € al mes son unos 37 clientes más.**
+
+**¿Cuánta gente hay que atraer?** Si paga el 3,5 %, 62 clientes son unos 1.800 registrados. Si paga el 2,1 %, unos 3.000.
+
+**Tres años**, con 34.000 registrados en total (hipótesis mía), pase a 19,99 € y sin contar alta, seguro ni gestoría:
+
+| Escenario | Clientes en el año 3 | Ingresos del año 3 | Lo que queda en tres años |
 |---|---|---|---|
-| Prudente (2,1 % paga, 28 % renueva) | 425 | 8.600 € | −5.600 € |
-| Central (3,5 % y 36 %) | 733 | 14.700 € | +5.900 € |
-| Bueno (5 % y 45 %) | 1.089 | 21.600 € | +19.100 € |
+| Prudente (paga el 2,1 %, renueva el 28 %) | 425 | 9.600 € | 3.900 € |
+| Central (3,5 % y 36 %) | 733 | 16.400 € | 11.600 € |
+| Bueno (5 % y 45 %) | 1.089 | 24.200 € | 20.500 € |
 
-**Cuántos clientes hacen falta a 39 € al año:**
-
-| Para pagar… | Clientes |
-|---|---|
-| Solo la infraestructura (170 €/mes) | 72 |
-| Más seguro y gestoría (400 €/mes) | 240 |
-| Más una persona (2.500 €/mes de coste total) | 1.288 |
-| El equipo que prevé el plan en el año 3 (22.500 €/mes) | 9.548 |
-
-**Conclusión.** Es un buen proyecto para crecer despacio con dos personas y pocos gastos. **No es todavía un caso para pedir 298.000 €**: primero hace falta una temporada con clientes reales.
+«Lo que queda» son ingresos ya ganados menos infraestructura y 5 € por captar a cada cliente. **El primer año sale en negativo en los tres casos**, entre 700 y 1.500 €: es lo que puede costar intentarlo. Los clientes de Fundadores, a 29 €, bajan un poco estas cifras.
 
 ---
 
@@ -209,14 +227,35 @@ El dosier está en [`docs/knowledge/institucional/`](../institucional/). **No lo
 
 ## 10. En qué orden
 
-1. **Ahora:** mirar la factura de Google; activar el guardado en Supabase; retirar Vision y las afirmaciones falsas.
-2. **Primavera de 2027:** beta con gente conocida. Medir cuántos vuelven, sin cobrar.
-3. **Agosto de 2027:** abrir «Fundadores» a 29 €. Que alguien pague es la mejor encuesta.
-4. **Otoño de 2027:** temporada completa, piloto con tres cotos y salidas de campo.
-5. **Enero de 2028:** con datos propios, decidir precio, planes y si buscar inversión.
+| Cuándo | Producto | Dinero |
+|---|---|---|
+| **Enero a marzo de 2027** | Activar Supabase y desplegar Vision con su aviso. Modelo: época y año ([tesis, fases 1 a 3](../meteo/TESIS_MODELO.md)). Resolver la licencia de Vision | Mirar la factura de Google. Consultar con una gestoría |
+| **Abril a junio: beta** | 20 a 50 personas conocidas. **Aprovechar los boletos de primavera** para las primeras salidas con y sin setas. Medir cuántos vuelven solos | No se cobra |
+| **Julio y agosto** | Especies y provincias nuevas. App móvil en las tiendas | Contratar Open-Meteo. **Abrir Fundadores en agosto** |
+| **Septiembre: lanzamiento** | Temporada completa y piloto con tres cotos | Pro a 44,90 € |
+| **Enero de 2028** | Publicar cuánto acertó el modelo | Decidir con datos propios |
 
-## Decisiones que necesito de vosotros
+**Lo que no puede faltar en septiembre:** los datos en Supabase, la licencia de Vision resuelta, una política de privacidad y Open-Meteo de pago. Si faltan las especies o las provincias, se puede lanzar igual con Fundadores.
 
-1. ¿Un solo plan de pago, o queréis mantener Pro+?
-2. ¿39 € o 44,90 €?
-3. ¿El objetivo es un proyecto que se mantenga solo, o una empresa con sueldos? **Cambia todo lo demás.**
+---
+
+## 11. Cómo contarlo
+
+La idea central no es «sabemos dónde están los cotos». Es **«sabemos cómo está el monte hoy, y te lo explicamos»**. Los permisos van dentro, como garantía de que lo que se recomienda es legal.
+
+| Pilar | Qué lo hace especial | Qué se puede decir hoy | Qué falta para decir más |
+|---|---|---|---|
+| **Predicción** | Une bosque, relieve y tiempo de sierra en cada ladera | «Puntúa las condiciones de cada ladera» | Que gane al calendario y a la lluvia, y salidas de campo. **Es el pilar que más ruido hará y el menos demostrado** |
+| **Agente Recolector+** | Entiende el sitio, la fecha y la pregunta anterior, y sabe de permisos | Casi todo. Es lo más maduro | Subir el tope de 30 consultas diarias |
+| **Vision** | Distingue boletos ibéricos muy parecidos | «Acierta el 82 % entre 11 grupos de setas, y te dice cuándo no está seguro» | Licencia comercial y más especies peligrosas |
+| **Mapas y producto** | Relieve en 3D, legalidad, incendios y afluencia en una sola vista | Todo | App móvil y uso sin conexión |
+
+**La palabra «probabilidad».** Hoy la nota no lo es: un 80 % no significa 8 de cada 10. Hasta comprobarlo con salidas, diría «potencial» o «condiciones». Prometer probabilidad y fallar dañaría justo la confianza que sostiene el precio.
+
+**Lo intangible se protege con detalles.** Un aviso honesto de «no está claro» hace parecer mejor al producto, no peor.
+
+## Decisiones pendientes
+
+1. ¿El pase de temporada a 19,99 o a 24,90 €?
+2. **El acuerdo con el colaborador**, por escrito y antes de cobrar al primer cliente: de quién es el código, quién factura y cómo se reparte lo que quede.
+3. ¿Pedimos permiso a los autores del modelo base de Vision, o entrenamos otro?

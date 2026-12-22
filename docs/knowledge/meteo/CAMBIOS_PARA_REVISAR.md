@@ -26,7 +26,8 @@ Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull reque
 | 8 | Tiempo habitual de una fecha | `f44f419` | Alta: daba un 99,9 % todos los días de octubre |
 | 9 | Documentos: tesis, plan económico y dosier | `79906db` | Sin código |
 | 10 | Datos de usuario en Supabase | `8089893` | **Muy alta:** setales, permisos, fotos y plan se perdían al reiniciar |
-| 11 | Calibración personal | último commit de la rama | Alta: se vendía y no hacía nada |
+| 11 | Calibración personal | `166eff5` | Alta: se vendía y no hacía nada |
+| 12 | Vision en producción | último commit de la rama | **Muy alta:** inventaba la especie según el color de la foto |
 
 ## 1. Meteorología
 
@@ -147,7 +148,6 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 - [`REVISION_PLAN_ECONOMICO.md`](../economics/REVISION_PLAN_ECONOMICO.md): precios, costes, competencia y planes.
 - [`DOSIER_AYUNTAMIENTOS`](../institucional/): borrador en PDF y Word. **No enviarlo todavía**: faltan los datos de contacto y promete cosas por construir.
 
-**Un fallo que encontré y no he tocado:** Vision sin modelo en el Docker. Está en las [tareas, punto 0 bis](TAREAS_COLABORADOR.md).
 
 ## 10. Datos de usuario en Supabase
 
@@ -188,6 +188,23 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 **Regla para el futuro:** toda petición empieza con el mapa común. Una pantalla nueva solo es personal si llama a `_use_own_findings`.
 
 **Cómo revisarlo:** `tests/test_personal_layer.py`. Probado también en un navegador con dos cuentas. **No probado en un teléfono.**
+
+## 12. Vision en producción
+
+**Decisión:** Vision sale con un aviso en cada predicción.
+
+**Qué cambia**
+- El modelo corre en un servicio propio (`Dockerfile.vision`, `vision/server.py`). La app lo llama con una clave compartida.
+- **El aviso aparece siempre, encima del resultado**, en la web y en el móvil. Antes solo salía si había peligro. Dice que no se decida con la foto y que Vision no reconoce las *Amanitas* mortales.
+- Si ninguna especie llega al 55 %, el título lo dice.
+- Desaparece el sustituto por color. Sin modelo, la app responde que no está disponible, no cuenta el intento y no guarda la foto.
+- La 2.0 ya no aparece como «Vista previa piloto».
+
+**Medido** con la arquitectura real y pesos al azar: unos 0,4 segundos por foto con 2 procesadores y 1,6 GB de memoria. El plan suponía 5 segundos.
+
+**No probado:** los pesos reales, la construcción de la imagen y el despliegue.
+
+**Cómo revisarlo:** `tests/test_vision_service.py`.
 
 ## Archivos nuevos que hay que desplegar
 

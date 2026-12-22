@@ -163,6 +163,11 @@ else
   [[ -n "${SUPABASE_URL}" ]] && ENV_PAIRS+=("SUPABASE_URL=${SUPABASE_URL}")
   [[ -n "${APPLE_TEAM_ID}" ]] && ENV_PAIRS+=("BOLETARIA_APPLE_TEAM_ID=${APPLE_TEAM_ID}")
   [[ -n "${ANDROID_SHA256}" ]] && ENV_PAIRS+=("BOLETARIA_ANDROID_SHA256=${ANDROID_SHA256}")
+  # Vision es otro servicio (deploy/deploy_vision.sh). Sin su dirección, la app dice que no está disponible
+  if [[ -z "${VISION_URL:-}" && "${DRY_RUN}" != "true" ]]; then
+    VISION_URL="$(gcloud run services describe boletaria-vision --project="${PROJECT_ID}" --region="${REGION}" --format='value(status.url)' 2>/dev/null || true)"
+  fi
+  [[ -n "${VISION_URL:-}" ]] && ENV_PAIRS+=("BOLETARIA_VISION_URL=${VISION_URL}")
   ENV_STRING="$(IFS=,; echo "${ENV_PAIRS[*]}")"
 
   # Secretos estándar en Secret Manager (solo se adjuntan si existen, o todos en dry-run)
@@ -172,6 +177,7 @@ else
     "SUPABASE_SERVICE_ROLE_KEY:supabase-service-role-key"
     "AEMET_API_KEY:aemet-api-key"
     "GEMINI_API_KEY:gemini-api-key"
+    "BOLETARIA_VISION_KEY:boletaria-vision-key"
   )
   SECRET_PAIRS=()
   for entry in "${SECRET_MAP[@]}"; do

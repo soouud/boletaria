@@ -514,7 +514,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
         assert pil.width >= 256 and pil.height >= 256
 
 
-def test_contact_page_readonly_email_historical_calendar_and_images(tmp_path):
+def test_contact_page_readonly_email_historical_calendar_and_images(tmp_path, vision_answers):
     client, _, _ = _make_test_client(tmp_path)
 
     # 1) Contact page & POST /api/contact persistence

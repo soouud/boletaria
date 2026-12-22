@@ -25,11 +25,10 @@ Escrito el 2026-12-22 para discutirlo en equipo. **No hay ningún cambio de fór
 
 **Mi propuesta:** separar tres preguntas que hoy van mezcladas (¿es la época?, ¿viene bueno el año?, ¿en qué sitio?) y dejar entrar cada pieza solo si gana a la regla simple.
 
-**Dos cosas urgentes, que no son de fórmula:**
+**Lo más urgente, que no es de fórmula:**
 
 | Qué | Por qué urge |
 |---|---|
-| Boletáculo Vision no funciona en el Docker y da una respuesta sin valor | Seguridad: nombra especies a partir del color medio de la foto |
 | Los textos de Tecnología e Inversores | Afirman como probado lo que no lo está |
 
 ## 2. Qué es el modelo hoy
@@ -190,25 +189,11 @@ Lo mismo vale para «viajes en balde» (−52 %) y «grandes floradas perdidas»
 
 **Opinión.** Es la parte más útil y la peor contada. Pondría esto primero.
 
-### 4.9 Boletáculo Vision 🔴
+### 4.9 Boletáculo Vision 🟡
 
-**No funciona en el Docker.** No es un fallo al arrancar, sino que falta todo lo necesario:
+**Qué pasaba.** En la nube no estaba el modelo, y la app respondía según el **color medio** de la foto: una imagen gris lisa salía como *Rubroboletus satanas*. **Arreglado en esta rama**: el modelo real va en un servicio propio y, si falta, la app dice que no está disponible.
 
-1. La imagen no instala `torch` ni `timm`, las librerías del modelo.
-2. `.dockerignore` excluye expresamente el fichero del modelo, que tampoco está en GitHub.
-
-**Qué ve el usuario entonces.** La app usa un sustituto que mira el **color medio** de la foto. Lo he probado con cinco imágenes lisas, sin ninguna seta:
-
-| Imagen | «Candidato principal» |
-|---|---|
-| Marrón liso | *Caloboletus calopus* (15 %) |
-| Azul cielo | *Caloboletus calopus* (18 %) |
-| Verde liso | *Caloboletus calopus* (21 %) |
-| Gris liso | *Rubroboletus satanas*, «ALERTA TÓXICA» (21 %) |
-
-Avisa de que es una vista previa y siempre recomienda no consumir. Aun así, da un nombre científico, un porcentaje de «fiabilidad» y consejos de campo a una pared gris. **Quitaría el sustituto y pondría «La identificación por foto no está disponible»**.
-
-**Y el modelo de verdad, ¿está listo?** Tampoco para el público:
+**Decisión del equipo:** sale a producción con un aviso en cada predicción. Me parece razonable **como orientación**, porque distingue bien boletos muy parecidos. Estas son las cifras que justifican el aviso:
 
 | Vision 2.0, 1.640 fotos de examen | Sin filtro | Filtro de la app | Filtro estricto |
 |---|---|---|---|
@@ -220,9 +205,11 @@ Avisa de que es una vista previa y siempre recomienda no consumir. Aun así, da 
 - Solo distingue 10 especies y un grupo «otras». **No conoce por su nombre ninguna *Amanita* mortal.**
 - El informe de la 2.0 lleva dentro el nombre «Vision v1.0». Hay que aclarar qué fichero es cuál.
 
-**Quitaría del ejemplo de la página** el «91 %» y «Sin indicios de especies tóxicas en esta toma». Esa segunda frase es justo la que no debe decir nunca una app de setas: se lee como permiso para comer.
+**En la página**, el ejemplo decía «Sin indicios de especies tóxicas en esta toma», que se lee como permiso para comer. Ya lo he cambiado por el aviso.
 
-**Cómo ponerlo en marcha, cuando esté listo.** En un servicio aparte de Google Cloud Run, que solo se enciende al llegar una foto. Meterlo en la imagen principal haría más lento y más caro todo lo demás.
+**Qué mejoraría primero:** añadir como especies propias las *Amanitas* mortales y otras setas peligrosas. Hoy caen en «otras», y ese grupo no transmite ningún peligro.
+
+**Licencia.** El modelo base figura como CC BY-NC 4.0, no comercial. Hay que resolverlo antes de cobrar.
 
 ### 4.10 Privacidad 🟡
 
@@ -250,7 +237,7 @@ Avisa de que es una vista previa y siempre recomienda no consumir. Aun así, da 
 ### 4.12 Orden de cambios en la página
 
 1. Quitar el 94,3 %, los «viajes en balde» y «supera de forma consistente».
-2. Quitar «Sin indicios de especies tóxicas» y el 91 %.
+2. Quitar el 91 % del ejemplo de Vision.
 3. Quitar «aprendizaje federado» y «nunca se estima».
 4. Poner delante lo que sí es sólido: legalidad, bosque oficial, incendios, heladas de valle y lluvia medida.
 5. Añadir una frase de límites: «Todavía no hemos comprobado el índice con salidas de campo. Lo haremos en 2027». **Da más confianza que otra cifra.**
@@ -304,7 +291,7 @@ Los puntos 1 a 3 salen de separar la nota del momento por piezas, con 91 citas. 
 
 | Fase | Qué se hace | Se acepta si… |
 |---|---|---|
-| **0. Limpiar** (ya) | Textos de Tecnología y Vision (la capa personal ya está) | Nada publicado contradice los ficheros |
+| **0. Limpiar** (ya) | Textos de Tecnología | Nada publicado contradice los ficheros |
 | **1. Época** | Calendario por especie y altitud con citas de toda España | Gana a los meses fijos en años no usados |
 | **2. Año** | Lluvia de 45 días y humedad como diferencia con lo normal | Gana a la lluvia acumulada, con el margen entero por encima de cero |
 | **3. Unir** | Época × año, en paralelo al modelo actual y sin enseñarlo | Gana al calendario solo |

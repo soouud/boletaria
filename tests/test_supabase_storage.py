@@ -34,7 +34,7 @@ def pilot_dir(tmp_path_factory):
 
 
 @pytest.fixture
-def cloud(monkeypatch):
+def cloud(monkeypatch, vision_answers):
     fake = FakeSupabase()
     for name, value in {
         "BOLETARIA_STORAGE_BACKEND": "supabase", "SUPABASE_URL": fake.url, "SUPABASE_SERVICE_ROLE_KEY": SERVICE_KEY,

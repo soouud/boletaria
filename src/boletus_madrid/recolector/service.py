@@ -7,6 +7,7 @@ from datetime import date, datetime, timezone
 import importlib.util
 import io
 import json
+import logging
 import os
 from pathlib import Path
 import re
@@ -28,7 +29,7 @@ from ..storage.supabase_data import (
     StorageUnavailable, SupabaseDocuments, documents_from_env, is_uuid, retry_on_conflict,
 )
 from ..geo.legal_official import is_autumn, load_legal_refs
-from ..vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
+from ..vision import IBERIAN_CLASSES
 from . import dates, memory as chat_memory, places
 from .context_builder import (
     _resolve_zone_engine,
@@ -39,11 +40,20 @@ from .context_builder import (
 )
 
 
+logger = logging.getLogger("boletus_madrid.recolector")
+
 SAFETY_DISCLAIMER_ES = (
     "Aviso de seguridad micológica: la información de Recolector+ y los porcentajes de "
     "Boletáculo Vision son estrictamente orientativos y no certifican ni sustituyen en ningún "
     "caso la determinación presencial de un micólogo experto antes del consumo humano."
 )
+
+# Vision can give a toxic species as edible, and a deadly Amanita would only come out as "other fungi"
+VISION_WARNING_ES = (
+    "No decidas con esta foto si una seta se come. Vision se equivoca y solo distingue diez boletos: "
+    "no reconoce las Amanitas mortales. Enséñasela a un micólogo antes de consumirla."
+)
+VISION_TIMEOUT_SECONDS = 75.0  # the service switches off when idle, and loading the network takes a while
 
 RECOLECTOR_SYSTEM_PROMPT = (
     "Eres Recolector+, el asistente forestal y micológico de campo de Boletaria. "
@@ -436,6 +446,10 @@ def build_map_actions_from_sectors(
     return enriched, actions, recommended
 
 
+class VisionUnavailable(RuntimeError):
+    """The photo model is not running. The app says so instead of guessing."""
+
+
 class RecolectorService:
     """Core orchestrator for Recolector+ daily briefs, pilot chat, quotas & Vision."""
 
@@ -780,7 +794,9 @@ class RecolectorService:
         quota = self.get_quota_snapshot(plan_override=plan_override)
         llm_configured = bool(os.environ.get("GEMINI_API_KEY", "").strip())
         llm_active = llm_configured and not quota["gemini_daily_cap_reached"]
-        torch_ready = self._can_run_torch_vision() or self._can_run_venv_vision_worker()
+        vision_ready = bool(os.environ.get("BOLETARIA_VISION_URL", "").strip()) or (
+            self._can_run_torch_vision() or self._can_run_venv_vision_worker()
+        )
         return {
             "status": "ok",
             "assistant_name": "Recolector+",
@@ -800,8 +816,7 @@ class RecolectorService:
             "vision": {
                 "access": quota["vision_access"],
                 "consumes_chat_quota": False,
-                "backend_available": "boletaculo_vision_v1" if torch_ready else "pilot_preview_no_torch",
-                "checkpoint_present": self.checkpoint_path.exists(),
+                "available": vision_ready,
                 "policy_note": (
                     "Especie + % de fiabilidad disponible sin bloqueo de pago ni consumo de cuota de chat; "
                     "chat conversacional con cuotas diarias y mensuales en planes activos."
@@ -2103,32 +2118,12 @@ class RecolectorService:
             return None
         try:
             os.environ.setdefault("HF_HUB_OFFLINE", "1")
-            local_hf = DATA_DIR / "models" / "hf_cache"
-            if local_hf.exists():
-                os.environ.setdefault("HF_HUB_CACHE", str(local_hf))
             import torch
-            import timm
+            from ..vision.loader import load_bundle
 
-            ckpt = torch.load(self.checkpoint_path, map_location="cpu", weights_only=False)
-            model = timm.create_model(f"hf-hub:{DEFAULT_BASE_REPO}", pretrained=True).eval()
-            if "stage3_state_dict" in ckpt:
-                model.stages[-1].load_state_dict(ckpt["stage3_state_dict"])
-            data_cfg = timm.data.resolve_model_data_config(model)
-            tf_eval = timm.data.create_transform(**data_cfg, is_training=False)
-
-            comps = build_torch_components()
-            head = comps["IberianAdapterHead"](embed_dim=1024, num_classes=len(IBERIAN_CLASSES), dropout_p=0.30)
-            head.load_state_dict(ckpt["adapter_state_dict"])
-            head.eval()
-
-            model_ver = str(ckpt.get("model_version") or ("v2.0" if "v2.0" in self.checkpoint_path.name else "v1.0"))
+            model, head, transform, version = load_bundle(self.checkpoint_path)
             self._vision_bundle = {
-                "torch": torch,
-                "model": model,
-                "head": head,
-                "transform": tf_eval,
-                "learned_temperature": float(ckpt.get("learned_temperature", 0.9138)),
-                "model_version": model_ver,
+                "torch": torch, "model": model, "head": head, "transform": transform, "model_version": version,
             }
             return self._vision_bundle
         except Exception:
@@ -2192,42 +2187,41 @@ class RecolectorService:
             "safety_alert": safety_alert,
         }
 
+    def _predict_via_vision_service(self, image_bytes: bytes) -> Optional[Tuple[np.ndarray, np.ndarray, str]]:
+        """Ask the separate Vision service. None = it is not configured or did not answer."""
+        url = os.environ.get("BOLETARIA_VISION_URL", "").strip().rstrip("/")
+        if not url:
+            return None
+        req = urllib.request.Request(
+            f"{url}/predict", data=image_bytes, method="POST",
+            headers={
+                "Content-Type": "application/octet-stream",
+                "X-Boletaria-Vision-Key": os.environ.get("BOLETARIA_VISION_KEY", ""),
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=VISION_TIMEOUT_SECONDS) as resp:
+                out = json.loads(resp.read().decode("utf-8"))
+            probs = np.asarray(out["probs"], dtype=np.float64)
+            std = np.asarray(out["std_probs"], dtype=np.float64)
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            logger.error("Boletáculo Vision no responde: %s", type(exc).__name__)
+            return None
+        if probs.shape != (len(IBERIAN_CLASSES),) or std.shape != probs.shape or not np.all(np.isfinite(probs)):
+            logger.error("Boletáculo Vision devolvió una respuesta con otro número de especies.")
+            return None
+        return probs, std, str(out.get("model_version") or "")
+
     @staticmethod
-    def _pilot_preview_probabilities(img_rgb: Image.Image) -> np.ndarray:
-        """Fast deterministic color/texture heuristic for transparent preview mode without torch/timm.
-
-        Produces intentionally conservative probabilities (moderate confidence) so the pilot UI
-        and safety pipeline work end-to-end without ever pretending high neural certainty.
-        """
-        small = img_rgb.resize((64, 64), Image.BILINEAR)
-        arr = np.asarray(small, dtype=np.float32) / 255.0
-        hsv = np.asarray(small.convert("HSV"), dtype=np.float32) / 255.0
-        r_m, g_m, b_m = float(arr[:, :, 0].mean()), float(arr[:, :, 1].mean()), float(arr[:, :, 2].mean())
-        v_m = float(hsv[:, :, 2].mean())
-        s_m = float(hsv[:, :, 1].mean())
-        red_dom = max(0.0, r_m - 0.5 * (g_m + b_m))
-        darkness = 1.0 - v_m
-        warm_brown = max(0.0, (r_m * 0.65 + g_m * 0.35) - b_m)
-
-        # Conservative scores across the 11 IBERIAN_CLASSES
-        scores = np.array([
-            0.95 + 0.8 * warm_brown,                        # 0 boletus_edulis
-            0.70 + 1.4 * red_dom + 0.4 * warm_brown,        # 1 boletus_pinophilus
-            0.65 + 1.5 * darkness + 0.4 * warm_brown,       # 2 boletus_aereus
-            0.75 + 0.6 * v_m + 0.5 * warm_brown,            # 3 boletus_reticulatus
-            0.40 + 1.3 * red_dom + 0.3 * (1.0 - s_m),       # 4 rubroboletus_satanas
-            0.38 + 0.9 * red_dom + 0.5 * s_m,               # 5 caloboletus_calopus
-            0.48 + 0.5 * warm_brown,                        # 6 tylopilus_felleus
-            0.42 + 0.9 * red_dom + 0.6 * darkness,          # 7 neoboletus_erythropus
-            0.40 + 0.8 * red_dom + 0.4 * s_m,               # 8 suillellus_luridus
-            0.62 + 0.7 * darkness + 0.4 * warm_brown,       # 9 imleria_badia
-            0.55 + 0.8 * abs(g_m - r_m) + 0.6 * b_m,        # 10 otra_especie_no_boletus
-        ], dtype=np.float64)
-
-        # Softmax with mild temperature so preview confidence stays realistically conservative (~30-55%)
-        logits = (scores - np.max(scores)) / 0.55
-        probs = np.exp(logits)
-        return probs / float(np.sum(probs))
+    def _vision_warning(parsed: Dict[str, Any]) -> str:
+        """Shown with every prediction, right above it, whatever the result."""
+        if parsed["abstained"]:
+            first = "No está claro qué especie es. "
+        elif parsed["danger_probability_pct"] >= 10.0:  # said about every photo, nobody would read it
+            first = "Entre los resultados hay especies tóxicas o indigestas. "
+        else:
+            first = ""
+        return first + VISION_WARNING_ES
 
     def analyze_photo(
         self,
@@ -2254,12 +2248,12 @@ class RecolectorService:
 
         plan_cfg = self._resolve_plan_cfg(plan_override)
         vision_access = str(plan_cfg["vision_access"])
-        # Record scan counter for telemetry/anti-abuse without touching chat quota
-        scans_today = self._record_vision_scan()
-        quota_snap = self.get_quota_snapshot(plan_override=plan_override)
 
-        bundle = self._load_torch_vision_bundle()
-        if bundle is not None:
+        remote = self._predict_via_vision_service(image_bytes)
+        bundle = self._load_torch_vision_bundle() if remote is None else None
+        if remote is not None:
+            probs_np, std_np, loaded_ver = remote
+        elif bundle is not None:
             torch = bundle["torch"]
             x = bundle["transform"](img_rgb).unsqueeze(0)
             with torch.no_grad():
@@ -2268,36 +2262,20 @@ class RecolectorService:
                 mean_p, std_p = bundle["head"].predict_mc_probs(feats, mc_passes=10)
             probs_np = mean_p[0].cpu().numpy()
             std_np = std_p[0].cpu().numpy()
-            parsed = self._format_vision_candidates(probs_np, std_probs=std_np)
-            loaded_ver = str(bundle.get("model_version") or "v2.0")
-            vision_backend = "boletaculo_vision_v2" if loaded_ver.startswith("v2") else "boletaculo_vision_v1"
-            is_preview = False
-            backend_note = (
-                f"Inferencia ejecutada con Boletáculo Vision {loaded_ver} (calibración térmica + incertidumbre MC Dropout "
-                "y compuerta de seguridad anti-tóxicas)."
-            )
+            loaded_ver = str(bundle["model_version"])
         else:
             worker_out = self._predict_via_venv_worker(image_bytes, mc_passes=10)
-            if worker_out is not None:
-                probs_np, std_np = worker_out
-                parsed = self._format_vision_candidates(probs_np, std_probs=std_np)
-                loaded_ver = "v2.0" if "v2.0" in self.checkpoint_path.name else "v1.0"
-                vision_backend = "boletaculo_vision_v2" if loaded_ver.startswith("v2") else "boletaculo_vision_v1"
-                is_preview = False
-                backend_note = (
-                    f"Inferencia ejecutada con Boletáculo Vision {loaded_ver} (calibración térmica + incertidumbre MC Dropout "
-                    "y compuerta de seguridad anti-tóxicas)."
+            if worker_out is None:
+                # Never guess: without the network there is no species to show
+                raise VisionUnavailable(
+                    "La identificación por foto no está disponible ahora mismo. Inténtalo más tarde."
                 )
-            else:
-                probs_np = self._pilot_preview_probabilities(img_rgb)
-                parsed = self._format_vision_candidates(probs_np, std_probs=None)
-                loaded_ver = "v0.1-preview"
-                vision_backend = "pilot_preview_no_torch"
-                is_preview = True
-                backend_note = (
-                    "Modo vista previa piloto: el entorno de inferencia Boletáculo Vision no está disponible "
-                    "en este servidor. Los porcentajes son orientativos de demostración de interfaz y seguridad."
-                )
+            probs_np, std_np = worker_out
+            loaded_ver = "v2.0" if "v2.0" in self.checkpoint_path.name else "v1.0"
+        parsed = self._format_vision_candidates(probs_np, std_probs=std_np)
+        vision_backend = "boletaculo_vision_v2" if loaded_ver.startswith("v2") else "boletaculo_vision_v1"
+        scans_today = self._record_vision_scan()  # telemetry only, it does not touch the chat quota
+        quota_snap = self.get_quota_snapshot(plan_override=plan_override)
 
         top1 = parsed["top_prediction"]
         if vision_access == "unlimited_paid":
@@ -2321,10 +2299,9 @@ class RecolectorService:
             "filename": str(filename or "campo.jpg")[:120],
             "image_meta": {"width": width, "height": height, "format": img_format},
             "vision_backend": vision_backend,
-            "model_name": "Boletáculo Vision" if not is_preview else "Boletáculo Vision (Piloto)",
+            "model_name": "Boletáculo Vision",
             "model_version": loaded_ver,
-            "is_preview": is_preview,
-            "backend_note": backend_note,
+            "warning": self._vision_warning(parsed),
             "vision_access": vision_access,
             "consumes_chat_quota": False,
             "vision_scans_today": scans_today,

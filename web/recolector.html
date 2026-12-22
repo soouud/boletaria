@@ -2170,18 +2170,15 @@
               </div>
             `;
           }).join("");
-          const safetyHtml = data.safety_alert
-            ? `<div class="rec-safety-box danger">${esc(data.safety_notice || "")}</div>`
-            : "";
           const html = `
-            <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">Diagnóstico visual orientativo (Top-3 fiabilidad)</div>
+            <div class="rec-safety-box danger">${esc(data.warning || data.safety_notice || "")}</div>
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:4px">${data.abstained ? "Ninguna especie destaca lo suficiente" : "Las tres especies más parecidas"}</div>
             ${rows}
             <div class="rec-sec-block">${esc(data.expert_summary || "")}</div>
             <div class="rec-meta-tags">
-              <span class="rec-meta-tag">${data.vision_backend === "boletaculo_vision_v1" ? "Boletáculo Vision v1.0" : "Vista previa piloto"}</span>
+              <span class="rec-meta-tag">${esc(`${data.model_name || "Boletáculo Vision"} ${data.model_version || ""}`.trim())}</span>
               <span class="rec-meta-tag">0 cuota chat consumida</span>
             </div>
-            ${safetyHtml}
           `;
           replaceMessage(loader, "assistant", html);
           const img = document.createElement("img");

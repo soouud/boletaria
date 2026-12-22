@@ -19,36 +19,13 @@ os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
 from PIL import Image, ImageOps
 import torch
-import timm
 
-from boletus_madrid.vision.boletaculo_vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
+from boletus_madrid.vision.loader import load_bundle
 
 
 DEFAULT_CKPT = Path(__file__).resolve().parents[3] / "data" / "models" / "boletaculo_vision_v2.0.pt"
 if not DEFAULT_CKPT.exists():
     DEFAULT_CKPT = Path(__file__).resolve().parents[3] / "data" / "models" / "boletaculo_vision_v1.0.pt"
-
-
-def _load_bundle(checkpoint_path: Path):
-    local_hf = checkpoint_path.parent / "hf_cache"
-    if local_hf.exists():
-        os.environ.setdefault("HF_HUB_CACHE", str(local_hf))
-    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
-    model = timm.create_model(f"hf-hub:{DEFAULT_BASE_REPO}", pretrained=True).eval()
-    if "stage3_state_dict" in ckpt:
-        model.stages[-1].load_state_dict(ckpt["stage3_state_dict"])
-    data_cfg = timm.data.resolve_model_data_config(model)
-    tf_eval = timm.data.create_transform(**data_cfg, is_training=False)
-
-    comps = build_torch_components()
-    head = comps["IberianAdapterHead"](
-        embed_dim=1024,
-        num_classes=len(IBERIAN_CLASSES),
-        dropout_p=0.30,
-    )
-    head.load_state_dict(ckpt["adapter_state_dict"])
-    head.eval()
-    return model, head, tf_eval
 
 
 def main() -> int:
@@ -59,7 +36,7 @@ def main() -> int:
         return 1
 
     try:
-        model, head, tf_eval = _load_bundle(checkpoint_path)
+        model, head, tf_eval, _ = load_bundle(checkpoint_path)
     except Exception as exc:
         print(json.dumps({"status": "error", "error": f"Failed to load vision model: {exc}"}), flush=True)
         return 1
