@@ -1,0 +1,234 @@
+{
+ "SUS setales · todas las citas": {
+  "fórmula de la app": {
+   "auc": 0.506,
+   "ic95": [
+    0.45,
+    0.559
+   ],
+   "mejora": 0.0,
+   "ic95_mejora": [
+    0.0,
+    0.0
+   ],
+   "citas": 352,
+   "personas": 63
+  },
+  "+ cerca de tus setales": {
+   "auc": 0.588,
+   "ic95": [
+    0.534,
+    0.642
+   ],
+   "mejora": 0.082,
+   "ic95_mejora": [
+    0.043,
+    0.126
+   ],
+   "citas": 352,
+   "personas": 63
+  },
+  "+ sitios parecidos a tus setales": {
+   "auc": 0.547,
+   "ic95": [
+    0.488,
+    0.607
+   ],
+   "mejora": 0.041,
+   "ic95_mejora": [
+    0.017,
+    0.069
+   ],
+   "citas": 352,
+   "personas": 63
+  },
+  "+ las dos cosas": {
+   "auc": 0.601,
+   "ic95": [
+    0.546,
+    0.658
+   ],
+   "mejora": 0.096,
+   "ic95_mejora": [
+    0.054,
+    0.142
+   ],
+   "citas": 352,
+   "personas": 63
+  }
+ },
+ "SUS setales · solo sitios nuevos, a >1 km de los conocidos": {
+  "fórmula de la app": {
+   "auc": 0.516,
+   "ic95": [
+    0.459,
+    0.574
+   ],
+   "mejora": 0.0,
+   "ic95_mejora": [
+    0.0,
+    0.0
+   ],
+   "citas": 235,
+   "personas": 49
+  },
+  "+ cerca de tus setales": {
+   "auc": 0.509,
+   "ic95": [
+    0.456,
+    0.564
+   ],
+   "mejora": -0.007,
+   "ic95_mejora": [
+    -0.014,
+    -0.003
+   ],
+   "citas": 235,
+   "personas": 49
+  },
+  "+ sitios parecidos a tus setales": {
+   "auc": 0.533,
+   "ic95": [
+    0.476,
+    0.591
+   ],
+   "mejora": 0.017,
+   "ic95_mejora": [
+    -0.007,
+    0.044
+   ],
+   "citas": 235,
+   "personas": 49
+  },
+  "+ las dos cosas": {
+   "auc": 0.532,
+   "ic95": [
+    0.475,
+    0.592
+   ],
+   "mejora": 0.016,
+   "ic95_mejora": [
+    -0.007,
+    0.045
+   ],
+   "citas": 235,
+   "personas": 49
+  }
+ },
+ "setales de OTRA persona a <25 km · todas las citas": {
+  "fórmula de la app": {
+   "auc": 0.513,
+   "ic95": [
+    0.452,
+    0.569
+   ],
+   "mejora": 0.0,
+   "ic95_mejora": [
+    0.0,
+    0.0
+   ],
+   "citas": 305,
+   "personas": 50
+  },
+  "+ cerca de tus setales": {
+   "auc": 0.53,
+   "ic95": [
+    0.465,
+    0.591
+   ],
+   "mejora": 0.017,
+   "ic95_mejora": [
+    -0.007,
+    0.051
+   ],
+   "citas": 305,
+   "personas": 50
+  },
+  "+ sitios parecidos a tus setales": {
+   "auc": 0.534,
+   "ic95": [
+    0.469,
+    0.603
+   ],
+   "mejora": 0.021,
+   "ic95_mejora": [
+    -0.014,
+    0.065
+   ],
+   "citas": 305,
+   "personas": 50
+  },
+  "+ las dos cosas": {
+   "auc": 0.54,
+   "ic95": [
+    0.476,
+    0.608
+   ],
+   "mejora": 0.028,
+   "ic95_mejora": [
+    -0.011,
+    0.074
+   ],
+   "citas": 305,
+   "personas": 50
+  }
+ },
+ "setales de OTRA persona a <25 km · solo sitios nuevos, a >1 km de los conocidos": {
+  "fórmula de la app": {
+   "auc": 0.513,
+   "ic95": [
+    0.454,
+    0.57
+   ],
+   "mejora": 0.0,
+   "ic95_mejora": [
+    0.0,
+    0.0
+   ],
+   "citas": 273,
+   "personas": 47
+  },
+  "+ cerca de tus setales": {
+   "auc": 0.503,
+   "ic95": [
+    0.446,
+    0.558
+   ],
+   "mejora": -0.01,
+   "ic95_mejora": [
+    -0.015,
+    -0.005
+   ],
+   "citas": 273,
+   "personas": 47
+  },
+  "+ sitios parecidos a tus setales": {
+   "auc": 0.514,
+   "ic95": [
+    0.451,
+    0.574
+   ],
+   "mejora": 0.001,
+   "ic95_mejora": [
+    -0.023,
+    0.024
+   ],
+   "citas": 273,
+   "personas": 47
+  },
+  "+ las dos cosas": {
+   "auc": 0.514,
+   "ic95": [
+    0.452,
+    0.578
+   ],
+   "mejora": 0.001,
+   "ic95_mejora": [
+    -0.024,
+    0.024
+   ],
+   "citas": 273,
+   "personas": 47
+  }
+ }
+}
