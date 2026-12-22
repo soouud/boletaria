@@ -2,7 +2,7 @@
 
 > **Propósito:** Este directorio es la memoria institucional y operativa viva de Boletaria hacia el lanzamiento **v1.0**. Toda investigación, decisión de producto, especificación técnica, modelo financiero, diseño y auditoría generada en sesiones de trabajo debe quedar registrada y actualizada aquí para que cualquier sesión o agente futuro continúe con contexto completo sin partir de cero.
 >
-> **Última actualización:** 2026-12-12 (Rama `dev`)
+> **Última actualización:** 2026-12-22
 
 ---
 
@@ -16,6 +16,7 @@
 | **4. App Móvil (Beta)** | `docs/knowledge/mobile/` | `INFRASTRUCTURE_STUDY.md`, `BETA_ON_PHONE_PLAYBOOK.md`, `OFFLINE_AND_CV_SPEC.md` | Fase 0 PWA implementada en `dev` |
 | **5. IA, IP, Sentinel-2 & CV** | `docs/knowledge/ai-ip/` | `IP_AUDIT_AND_PROTECTION.md`, `SENTINEL2_INTEGRATION_PLAN.md`, `CV_MODEL_EVALUATION.md` | Perímetro web/PDF blindado |
 | **6. Economía y Mercado** | `docs/knowledge/economics/` | `MARKET_AND_VIABILITY.md`, `SEASONALITY_AND_UNIT_ECONOMICS.md`, `unit_economics_model.py`, `scenarios_summary.json` | Modelo 36m reproducible |
+| **7. Meteorología y Validación** | `docs/knowledge/meteo/` | `HONEST_VALIDATION.md` + `scripts/run_honest_validation.py` | Motor corregido; el modelo aún no supera a rivales simples |
 
 ---
 

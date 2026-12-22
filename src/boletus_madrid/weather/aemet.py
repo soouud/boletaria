@@ -13,7 +13,7 @@ import numpy as np
 import requests
 
 from ..config import DATA_DIR, load_dotenv_if_present
-from .open_meteo import DailyWeatherSeries
+from .open_meteo import SOIL_MOISTURE_DAILY_MEMORY, SOIL_MOISTURE_PER_MM, DailyWeatherSeries
 
 
 def get_aemet_key_expiry(api_key: Optional[str] = None) -> Dict[str, Any]:
@@ -164,6 +164,84 @@ class AEMETClient:
         return self._get_json(f"/prediccion/especifica/municipio/diaria/{ine_code}")
 
 
+_AEMET_SETTLE_DAYS = 10
+_AEMET_RECENT_TTL_S = 3 * 3600
+_AEMET_HOURLY_TTL_S = 3600
+# Hours (out of 24) a station must report before a day counts as observed
+_MIN_HOURS_FULL_DAY = 22
+
+
+def _update_hourly_archive(client: "AEMETClient", idema: str, cdir: Path) -> Dict[str, Dict[str, float]]:
+    """Merge the last-24h observations into a small rolling hourly file and return it.
+
+    The API only serves a ~24h window, so a single call never covers a whole calendar day unless
+    it runs around midnight. Accumulating consecutive daily calls completes yesterday.
+    Keys are interval END hours in UTC (`fint`), 'YYYY-MM-DDTHH'.
+    """
+    path = cdir / f"aemet_hourly_{idema}.json"
+    hours: Dict[str, Dict[str, float]] = {}
+    try:
+        loaded = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(loaded, dict):
+            hours = loaded
+            if time.time() - path.stat().st_mtime < _AEMET_HOURLY_TTL_S:
+                return hours
+    except (OSError, json.JSONDecodeError):
+        pass
+    try:
+        rows = client.get_current_observations(idema)
+    except Exception:
+        return hours
+    for rec in rows or []:
+        key = str(rec.get("fint", ""))[:13]
+        if len(key) != 13:
+            continue
+        vals = {k: parse_aemet_float(rec.get(k)) for k in ("prec", "ta", "tamin", "vv")}
+        clean = {k: v for k, v in vals.items() if v is not None}
+        if clean:
+            hours[key] = {**hours.get(key, {}), **clean}
+    floor = (date.today() - timedelta(days=_AEMET_SETTLE_DAYS)).isoformat()
+    hours = {k: v for k, v in sorted(hours.items()) if k >= floor}
+    try:
+        tmp = path.with_suffix(f".tmp.{os.getpid()}")
+        tmp.write_text(json.dumps(hours), encoding="utf-8")
+        os.replace(tmp, path)
+    except OSError:
+        pass
+    return hours
+
+
+def _daily_from_hourly(hours: Dict[str, Dict[str, float]]) -> Dict[str, Dict[str, float]]:
+    """Aggregate hourly records to daily values, variable by variable, for full days only."""
+    by_day: Dict[str, List[Dict[str, float]]] = defaultdict(list)
+    for key, vals in hours.items():
+        try:
+            end = datetime.strptime(key, "%Y-%m-%dT%H")
+        except ValueError:
+            continue
+        # The 00 UTC record closes the previous day
+        by_day[(end - timedelta(hours=1)).date().isoformat()].append(vals)
+
+    out: Dict[str, Dict[str, float]] = {}
+    for d_str, rows in by_day.items():
+        prec = [r["prec"] for r in rows if "prec" in r]
+        ta = [r["ta"] for r in rows if "ta" in r]
+        tmin = [r.get("tamin", r.get("ta")) for r in rows if "tamin" in r or "ta" in r]
+        vv = [r["vv"] for r in rows if "vv" in r]
+        entry: Dict[str, float] = {}
+        if len(prec) >= _MIN_HOURS_FULL_DAY:
+            entry["precip_mm"] = float(sum(prec))
+        if len(ta) >= _MIN_HOURS_FULL_DAY:
+            entry["temp_2m_c"] = float(np.mean(ta))
+        if len(tmin) >= _MIN_HOURS_FULL_DAY:
+            entry["temp_min_c"] = float(min(tmin))
+        if len(vv) >= _MIN_HOURS_FULL_DAY:
+            entry["wind_kmh"] = float(np.mean(vv)) * 3.6
+        if entry:
+            out[d_str] = entry
+    return out
+
+
 def fetch_aemet_daily_summary(
     idema: str,
     target_date: str,
@@ -176,40 +254,49 @@ def fetch_aemet_daily_summary(
     if not client.is_configured:
         return {}
 
-    target = date.fromisoformat(target_date)
-    start = target - timedelta(days=lookback_days)
+    start = date.fromisoformat(target_date) - timedelta(days=lookback_days)
+    target = min(date.fromisoformat(target_date), date.today())
+    if start >= date.today():
+        return {}
+    start_iso = start.isoformat()
+    today_iso = date.today().isoformat()
     cdir = cache_dir or (DATA_DIR / "weather_cache")
     cdir.mkdir(parents=True, exist_ok=True)
-    cache_file = cdir / f"aemet_{idema}_{start}_{target}.json"
+    cache_file = cdir / f"aemetd2_{idema}_{start}_{target}.json"
+    # Validated climatology arrives ~4 days late, so recent windows keep improving: refresh them.
+    is_recent = (date.today() - target).days <= _AEMET_SETTLE_DAYS
 
-    if cache_file.exists():
-        try:
-            with open(cache_file, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except json.JSONDecodeError:
-            try:
-                cache_file.unlink()
-            except OSError:
-                pass
+    def _clean(data: Dict[str, Dict[str, float]]) -> Dict[str, Dict[str, float]]:
+        # Today is never a complete observed day
+        return {k: v for k, v in data.items() if start_iso <= k < today_iso}
 
-    # Reuse any wider same-target AEMET cache file (e.g. 35d daily sync covering a 28d request)
-    for cand in sorted(cdir.glob(f"aemet_{idema}_*_{target}.json")):
+    # "aemetd2": files written before partial days were rejected ("aemet_") are ignored on purpose.
+    # Any same-target file starting on or before `start` is valid (e.g. 35d sync covering a 28d request)
+    stale: Dict[str, Dict[str, float]] = {}
+    for cand in [cache_file] + sorted(cdir.glob(f"aemetd2_{idema}_*_{target}.json")):
         try:
-            parts = cand.stem.split("_")
-            cand_start = parts[-2]
-            if cand_start <= start.isoformat():
-                with open(cand, "r", encoding="utf-8") as f:
-                    data = json.load(f)
-                if isinstance(data, dict) and data:
-                    return {k: v for k, v in data.items() if k >= start.isoformat()}
+            if not cand.exists() or cand.stem.split("_")[-2] > start_iso:
+                continue
+            data = json.loads(cand.read_text(encoding="utf-8"))
+            if not isinstance(data, dict) or not data:
+                continue
+            age_s = time.time() - cand.stat().st_mtime
         except (OSError, json.JSONDecodeError, ValueError, IndexError):
             continue
+        if not is_recent or age_s < _AEMET_RECENT_TTL_S:
+            return _clean(data)
+        stale = stale or _clean(data)
 
     records_by_date: Dict[str, Dict[str, float]] = {}
 
-    # 1. Validated daily climatology (typically has ~4-day publication lag)
+    # 1. Hourly observations: only days whose 24 h are (almost) fully covered
+    if is_recent:
+        hourly = _update_hourly_archive(client, idema, cdir)
+        records_by_date.update(_daily_from_hourly(hourly))
+
+    # 2. Validated daily climatology (~4-day publication lag) always wins over hourly aggregates
     try:
-        daily_raw = client.get_station_daily(idema, start.isoformat(), target.isoformat())
+        daily_raw = client.get_station_daily(idema, start_iso, target.isoformat())
         for rec in daily_raw:
             d_str = rec.get("fecha")
             if not d_str:
@@ -228,50 +315,19 @@ def fetch_aemet_daily_summary(
             if vel_ms is not None:
                 entry["wind_kmh"] = vel_ms * 3.6
             if entry:
-                records_by_date[d_str] = entry
+                records_by_date[d_str] = {**records_by_date.get(d_str, {}), **entry}
     except Exception:
-        pass
+        # Climatology endpoint down: keep what an earlier successful download already had
+        records_by_date = {**records_by_date, **stale}
 
-    # 2. Near-real-time conventional observations (last 24h) if target is recent
-    if abs((date.today() - target).days) <= 2:
-        try:
-            obs_raw = client.get_current_observations(idema)
-            grouped = defaultdict(list)
-            for rec in obs_raw:
-                fint = rec.get("fint", "")
-                if len(fint) >= 10:
-                    grouped[fint[:10]].append(rec)
-            for d_str, rows in grouped.items():
-                precs = [parse_aemet_float(r.get("prec"), 0.0) for r in rows]
-                tas = [parse_aemet_float(r.get("ta")) for r in rows if parse_aemet_float(r.get("ta")) is not None]
-                tmins = [
-                    parse_aemet_float(r.get("tamin"))
-                    if parse_aemet_float(r.get("tamin")) is not None
-                    else parse_aemet_float(r.get("ta"))
-                    for r in rows
-                ]
-                tmins_clean = [t for t in tmins if t is not None]
-                vvs = [parse_aemet_float(r.get("vv")) for r in rows if parse_aemet_float(r.get("vv")) is not None]
-                entry = {}
-                if precs:
-                    entry["precip_mm"] = float(sum(p for p in precs if p is not None))
-                if tas:
-                    entry["temp_2m_c"] = float(np.mean(tas))
-                if tmins_clean:
-                    entry["temp_min_c"] = float(min(tmins_clean))
-                if vvs:
-                    entry["wind_kmh"] = float(np.mean(vvs)) * 3.6
-                if entry:
-                    records_by_date[d_str] = entry
-        except Exception:
-            pass
+    records_by_date = _clean(records_by_date)
+    if not records_by_date:
+        return stale
 
-    if records_by_date:
-        tmp_file = cache_file.with_suffix(f".tmp.{os.getpid()}")
-        with open(tmp_file, "w", encoding="utf-8") as f:
-            json.dump(records_by_date, f)
-        os.replace(tmp_file, cache_file)
-
+    tmp_file = cache_file.with_suffix(f".tmp.{os.getpid()}")
+    with open(tmp_file, "w", encoding="utf-8") as f:
+        json.dump(records_by_date, f)
+    os.replace(tmp_file, cache_file)
     return records_by_date
 
 
@@ -280,7 +336,11 @@ def fetch_aemet_forecast_7d(
     api_key: Optional[str] = None,
     cache_dir: Optional[Path] = None,
 ) -> Dict[str, Dict[str, float]]:
-    """Fetch 7-day AEMET municipal forecast (mean temp, wind, precip probability-weighted estimate)."""
+    """Fetch 7-day AEMET municipal forecast (mean temp, wind, max precip probability).
+
+    Values refer to the TOWN's altitude, not to the zone's reference station (e.g. Cercedilla ~1190 m
+    vs. Puerto de Navacerrada 1894 m, ~4.6 C apart). Never pass them to `fuse_aemet_with_open_meteo`.
+    """
     client = AEMETClient(api_key=api_key)
     if not client.is_configured or not ine_code:
         return {}
@@ -355,12 +415,19 @@ def fuse_aemet_with_open_meteo(
         else (base_series.temp_2m_c - 4.0).copy()
     )
     soil_temp = base_series.soil_temp_c.copy()
+    soil_moist = base_series.soil_moisture.copy()
     wind = base_series.wind_kmh.copy()
 
     lapse_shift = -0.0065 * (station_elev_m - base_series.ref_elevation_m)
     matched = 0
+    sm_delta = 0.0
     for idx, d_str in enumerate(base_series.dates):
         rec = aemet_by_date.get(d_str)
+        # Rain the station measured but the model missed (or invented) wets/dries the soil and fades out,
+        # also into the following forecast days
+        rain_gap = float(rec["precip_mm"]) - float(base_series.precip_mm[idx]) if rec and "precip_mm" in rec else 0.0
+        sm_delta = SOIL_MOISTURE_DAILY_MEMORY * sm_delta + SOIL_MOISTURE_PER_MM * rain_gap
+        soil_moist[idx] = float(np.clip(float(soil_moist[idx]) + sm_delta, 0.06, 0.50))
         if not rec:
             # Keep unmatched dates referenced consistently to station_elev_m
             temp_2m[idx] = temp_2m[idx] + lapse_shift
@@ -394,7 +461,7 @@ def fuse_aemet_with_open_meteo(
         precip_mm=precip,
         temp_2m_c=temp_2m,
         soil_temp_c=soil_temp,
-        soil_moisture=base_series.soil_moisture.copy(),
+        soil_moisture=soil_moist,
         wind_kmh=wind,
         et0_mm=base_series.et0_mm.copy(),
         ref_elevation_m=station_elev_m,

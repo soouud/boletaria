@@ -18,6 +18,13 @@ from ..config import CONFIG_DIR, DATA_DIR
 _AEMET_HIST_CACHE: Dict[str, Optional[Dict[str, Any]]] = {}
 
 
+# Response of topsoil moisture (m3/m3) to rain the source series did not know about, and its daily decay
+SOIL_MOISTURE_PER_MM = 0.0035
+SOIL_MOISTURE_DAILY_MEMORY = 0.86
+# Mean/max ratio of daily 10 m wind in ERA5 2010-2026 over the Madrid zones (0.61-0.63)
+WIND_MEAN_TO_MAX_RATIO = 0.62
+
+
 @dataclass
 class DailyWeatherSeries:
     dates: List[str]
@@ -25,7 +32,7 @@ class DailyWeatherSeries:
     temp_2m_c: np.ndarray          # daily mean 2m air temp (C)
     soil_temp_c: np.ndarray        # daily mean soil temp 0-7cm (C) at ref elevation
     soil_moisture: np.ndarray      # volumetric m3/m3 at ref elevation
-    wind_kmh: np.ndarray           # daily max/mean 10m wind speed (km/h)
+    wind_kmh: np.ndarray           # daily MEAN 10m wind speed (km/h), same definition as AEMET `velmedia`
     et0_mm: np.ndarray             # FAO reference evapotranspiration (mm/day)
     ref_elevation_m: float = 1350.0
     source: str = "scenario"
@@ -129,6 +136,7 @@ def fetch_open_meteo_series(
                 "temperature_2m_min",
                 "precipitation_sum",
                 "et0_fao_evapotranspiration",
+                "wind_speed_10m_mean",
                 "wind_speed_10m_max",
                 "wind_direction_10m_dominant",
             ]),
@@ -150,6 +158,7 @@ def fetch_open_meteo_series(
                 "temperature_2m_min",
                 "precipitation_sum",
                 "et0_fao_evapotranspiration",
+                "wind_speed_10m_mean",
                 "wind_speed_10m_max",
                 "wind_direction_10m_dominant",
             ]),
@@ -224,7 +233,7 @@ def _fetch_ai_ensemble_daily_payload(
         "latitude": lat,
         "longitude": lon,
         "forecast_days": 16,
-        "daily": "temperature_2m_mean,temperature_2m_min,precipitation_sum,wind_speed_10m_max",
+        "daily": "temperature_2m_mean,temperature_2m_min,precipitation_sum,wind_speed_10m_mean,wind_speed_10m_max",
         "models": "ecmwf_aifs025_single,ecmwf_ifs025",
         "timezone": "Europe/Madrid",
     }
@@ -311,7 +320,7 @@ def apply_orographic_forecast_calibration(
     zone_id: str,
     today_iso: Optional[str] = None,
 ) -> DailyWeatherSeries:
-    """Apply validated out-of-sample wind-conditional orographic rain & valley T_min calibration to FORECAST days only.
+    """Apply validated out-of-sample wind-conditional orographic rain & valley T_min calibration to FORECAST days (today included).
 
     Strictly preserves observed past days (< today_iso) untouched. Uses dominant daily wind direction
     to pick the SW/W vs. NW/N/NE vs. E/SE Foehn/orographic factor (falling back cleanly to the zone
@@ -350,7 +359,7 @@ def apply_orographic_forecast_calibration(
         precip[idx] = new_p
         temp_min[idx] = float(temp_min[idx]) + tmin_off
         dp = new_p - old_p
-        sm_delta = 0.86 * sm_delta + 0.0035 * dp
+        sm_delta = SOIL_MOISTURE_DAILY_MEMORY * sm_delta + SOIL_MOISTURE_PER_MM * dp
         soil_moist[idx] = float(np.clip(float(soil_moist[idx]) + sm_delta, 0.06, 0.50))
 
     if not changed:
@@ -414,8 +423,8 @@ def _maybe_blend_medium_range_ai_ensemble(
     ifs_tn = daily.get("temperature_2m_min_ecmwf_ifs025", [])
     aifs_p = daily.get("precipitation_sum_ecmwf_aifs025_single", [])
     ifs_p = daily.get("precipitation_sum_ecmwf_ifs025", [])
-    aifs_w = daily.get("wind_speed_10m_max_ecmwf_aifs025_single", [])
-    ifs_w = daily.get("wind_speed_10m_max_ecmwf_ifs025", [])
+    aifs_w = _daily_mean_wind(daily, len(times), "_ecmwf_aifs025_single")
+    ifs_w = _daily_mean_wind(daily, len(times), "_ecmwf_ifs025")
 
     # Empirically validated variable-specific weights (AIFS share vs IFS share):
     # - Mean temp: 40/60 (MAE 1.042 C, near-zero bias)
@@ -499,7 +508,7 @@ def _maybe_blend_medium_range_ai_ensemble(
             dt_air = float(temp_2m[idx]) - float(series.temp_2m_c[idx])
             dp_rain = float(precip[idx]) - float(series.precip_mm[idx])
             st_delta = 0.72 * st_delta + 0.28 * dt_air
-            sm_delta = 0.86 * sm_delta + 0.0035 * dp_rain
+            sm_delta = SOIL_MOISTURE_DAILY_MEMORY * sm_delta + SOIL_MOISTURE_PER_MM * dp_rain
             soil_temp[idx] = float(series.soil_temp_c[idx]) + st_delta
             soil_moist[idx] = float(np.clip(float(series.soil_moisture[idx]) + sm_delta, 0.06, 0.50))
 
@@ -639,6 +648,19 @@ def load_ai_ensemble_divergence(
     return out
 
 
+def _daily_mean_wind(daily: Dict[str, Any], n: int, suffix: str = "") -> List[Optional[float]]:
+    """Daily mean wind; days or cached payloads that only carry the daily maximum are scaled to a mean."""
+    mean = daily.get(f"wind_speed_10m_mean{suffix}") or []
+    peak = daily.get(f"wind_speed_10m_max{suffix}") or []
+    out: List[Optional[float]] = []
+    for i in range(n):
+        v = mean[i] if i < len(mean) else None
+        if v is None and i < len(peak) and peak[i] is not None:
+            v = WIND_MEAN_TO_MAX_RATIO * float(peak[i])
+        out.append(float(v) if v is not None else None)
+    return out
+
+
 def _parse_open_meteo_payload(
     payload: Dict,
     ref_elevation_m: float,
@@ -660,7 +682,7 @@ def _parse_open_meteo_payload(
         )
     else:
         temp_min = temp_2m - 4.0
-    wind = np.array([v if v is not None else 10.0 for v in daily["wind_speed_10m_max"]], dtype=np.float64)
+    wind = np.array([v if v is not None else 6.0 for v in _daily_mean_wind(daily, n)], dtype=np.float64)
     raw_wdir = daily.get("wind_direction_10m_dominant")
     if raw_wdir and len(raw_wdir) == n:
         wind_dir: Optional[np.ndarray] = np.array(

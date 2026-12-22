@@ -113,16 +113,9 @@ def test_live_auto_anchor_prevents_curve_vs_inspect_divergence(tmp_path, monkeyp
             today_iso: {"precip_mm": 0.0, "temp_mean_c": 12.4, "wind_kmh": 7.5},
         }
 
-    def _fake_aemet_fc(ine_code):
-        return {
-            (today + timedelta(days=1)).isoformat(): {"precip_mm": 12.0, "temp_mean_c": 10.5, "wind_kmh": 11.0},
-            (today + timedelta(days=2)).isoformat(): {"precip_mm": 18.0, "temp_mean_c": 9.8, "wind_kmh": 9.0},
-        }
-
     monkeypatch.setattr(engine_mod, "fetch_open_meteo_series", _fake_open_meteo)
     monkeypatch.setattr(engine_mod, "AEMETClient", _FakeAEMETClient)
     monkeypatch.setattr(engine_mod, "fetch_aemet_daily_summary", _fake_aemet_daily)
-    monkeypatch.setattr(engine_mod, "fetch_aemet_forecast_7d", _fake_aemet_fc)
 
     eng = BoletusEngine(pilot_dir=pilot_dir, cfg=cfg)
     lon, lat = -3.83, 40.86
