@@ -1,6 +1,7 @@
 """Tests for Recolector+ assistant API, quotas, guardrails, Boletáculo Vision & Studio pilot UI."""
 
 import base64
+from datetime import date
 import io
 import json
 import urllib.request
@@ -13,6 +14,7 @@ from boletus_madrid.config import load_pilot_config
 from boletus_madrid.geo.io import save_raster_stack
 from boletus_madrid.geo.pilot_data import build_pilot_static_layers
 from boletus_madrid.model.engine import BoletusEngine
+from boletus_madrid.recolector import dates
 
 
 @pytest.fixture()
@@ -23,6 +25,8 @@ def studio_client(tmp_path, monkeypatch):
     monkeypatch.delenv("RECOLECTOR_GLOBAL_DAILY_GEMINI_CAP", raising=False)
     monkeypatch.delenv("RECOLECTOR_DAILY_USER_LIMIT", raising=False)
     monkeypatch.delenv("RECOLECTOR_BETA_MONTHLY_LIMIT", raising=False)
+    # «hoy» in the questions below is the date they select
+    monkeypatch.setattr(dates, "today_madrid", lambda: date(2026, 10, 18))
 
     cfg = load_pilot_config()
     cfg.resolution_m = 150.0
