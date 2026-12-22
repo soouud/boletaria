@@ -59,33 +59,50 @@ Simulación con observadores reales, en la que una parte cambia todos sus «enco
 
 ## 5. Qué propongo
 
-**Un porcentaje de fiabilidad que decide cuánto pesa el dato, no si se borra.** El hallazgo siempre ajusta el mapa de su dueño.
+**No pedir recorridos ni ubicación continua.** Casi nadie grabaría su paseo como en una app de deporte, y menos un público mayor. Tampoco hace falta: la prueba del apartado 4 aguantó un 20–30 % de mentirosos solo con el tope por persona, sin ninguna ubicación.
 
-| Señal | Qué mide | Por qué ayuda |
-|---|---|---|
-| **Guardado en el sitio** | El móvil estaba a menos de 200 m al marcar | Es la más difícil de falsear sin ir al monte |
-| **Recorrido** | Al menos 30 minutos en la zona | Imprescindible para creer un «no encontré nada» |
-| **Foto con hora y lugar** | Coinciden con lo marcado, y Vision ve una seta parecida | Prueba independiente. Vision solo suma, porque se equivoca |
-| **Historial** | Cuánto coincide con salidas comprobadas de colaboradores de confianza | Se gana con el tiempo |
-| **Ráfagas** | Muchos puntos en minutos, o cuentas creadas a la vez | Va contra las cuentas falsas |
-| **Imposibles** | En un embalse, sin árboles en 300 m, o en una fecha sin ninguna cita conocida | Solo lo claramente imposible |
+### Una pregunta de un toque
 
-**La nota de la app no puede ser una señal.** Como mucho, sirve para mirar un caso con curiosidad.
+Al día siguiente de un fin de semana de temporada:
 
-| Fiabilidad | Mapa de su dueño | Mapa común |
-|---|---|---|
-| Alta | Cuenta | Peso completo, con tope por persona |
-| Media | Cuenta | Medio peso |
-| Baja | Cuenta | No cuenta. No se borra ni se acusa a nadie |
-| «No encontré nada» sin recorrido | Cuenta | No cuenta |
+> **¿Saliste a por setas?** · Encontré · No encontré nada · No salí
+>
+> ¿Por qué zona? · Lozoya · Pinar Grande · Otra
 
-**De momento son puntos, no una probabilidad.** Para decir «90 % de que es verdad» hay que comprobarlo. Hacen falta unas 200 salidas verificadas, por ejemplo de dos personas de confianza en el mismo sitio. En la beta se pueden recoger.
+- **Basta con la comarca y el día.** El modelo de época trabaja por comarca, así que no necesita saber en qué ladera. El setero no revela nada que le importe, y tiene menos motivos para mentir.
+- **Se pregunta igual a todos.** Si solo apunta quien encuentra, el mapa creería que siempre hay setas.
+- **Se da algo a cambio:** «Este fin de semana encontraron 6 de cada 10 en Lozoya», solo si contestan al menos 20 personas.
+
+### Los setales, aparte
+
+Marcar un setal sirve para **su mapa**. Se puede hacer desde casa, tocando el mapa, o en el monte con «guardar aquí», que usa la ubicación una sola vez. Las dos formas valen igual para su dueño.
+
+### Cuánto pesa cada respuesta en el mapa común
+
+| Regla | Qué evita |
+|---|---|
+| **Una persona, un voto por comarca y semana** | Que alguien influya por insistir |
+| **Mínimo de 20 personas por grupo** | Que se adivine quién dijo qué |
+| **Las cuentas nuevas esperan unas semanas** | Las cuentas falsas en masa |
+| **Ráfagas de respuestas iguales, a revisión** | Lo mismo |
+
+**No se penaliza a quien no comparte ubicación.** Hacerlo dejaría fuera justo a los seteros con más experiencia.
+
+### La nota de fiabilidad, solo si hace falta
+
+El porcentaje por hallazgo queda para más adelante, si en la beta se ve que las respuestas no cuadran con las de unas pocas personas de confianza. En ese caso:
+
+- Decide **cuánto pesa** el dato, no si se borra.
+- **No usa la nota de la app** como prueba de verdad.
+- «Guardar aquí» o una foto **pueden sumar; no tenerlos nunca resta.**
+- Son puntos, no una probabilidad, hasta comprobarlos con unas 200 salidas verificadas.
 
 ## 6. Límites
 
 - Son 47 citas: los porcentajes del detector pueden moverse unos 10 puntos. Que ignore «encontré / no encontré» es seguro, porque el código no lo lee.
 - Las citas «verdaderas» se dan por buenas. Alguna puede estar mal puesta.
 - Los mentirosos de la simulación no se coordinan. Contra cuentas falsas en masa harían falta más defensas, como limitar las cuentas nuevas.
-- Un «no encontré nada» falso de alguien que sí ha ido al sitio **no se puede detectar**. Solo se puede limitar su peso.
+- Un «no encontré nada» falso **no se puede detectar**. Solo se puede limitar su peso.
+- **No sabemos cuánta gente contestará** a la pregunta. Es lo primero que hay que medir en la beta.
 
 Scripts `f4_detector_actual.py` y `f5_usuarios_que_mienten.py`; cifras en `data/validation/false_findings_study.json`.
