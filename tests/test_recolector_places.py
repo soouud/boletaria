@@ -115,7 +115,7 @@ def test_date_written_in_the_question_beats_the_selected_one(ask, winter):
     assert july["context_summary"]["date"] == "2027-07-15"
     assert "«en julio» como todo julio de 2027" in july["reply"] and "Solo en otoño" in july["reply"]
     # No forecast for July: typical weather, never today's, and the map opens on that day
-    assert "media de 10 años" in july["reply"] and "Condiciones habituales" in july["reply"]
+    assert "todavía no hay previsión" in july["reply"] and "Condiciones habituales" in july["reply"]
     assert all(a["date"] == "2027-07-15" and "date=2027-07-15" in a["studio_url"] for a in july["map_actions"])
 
 
