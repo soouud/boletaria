@@ -171,9 +171,6 @@ def _prerecord_calendar_snapshots(
             lat_c = 0.5 * (bb.min_lat + bb.max_lat)
             lon_c = 0.5 * (bb.min_lon + bb.max_lon)
             div_map = load_ai_ensemble_divergence(lat=lat_c, lon=lon_c, dates=target_dates)
-            rasters = getattr(zeng, "rasters", None) or getattr(zeng, "_layers", None) or {}
-            legal_arr = rasters.get("legal") if isinstance(rasters, dict) else None
-            legal_mask = (legal_arr != 0) if legal_arr is not None else None
             for sp_name in species_list:
                 rows_to_save = []
                 for offset, d_iso in enumerate(target_dates):
@@ -185,7 +182,7 @@ def _prerecord_calendar_snapshots(
                         base_date=today_iso,
                     )
                     suit = ev["final_suitability"]
-                    lm = legal_mask if legal_mask is not None else (ev["legal_status"] != 0 if "legal_status" in ev else np.ones(suit.shape, dtype=bool))
+                    lm = zeng.legal_grid(d_iso) != 0
                     if np.any(lm):
                         pct = round(float(np.max(np.where(lm, suit, -1.0))) * 100.0, 1)
                     else:

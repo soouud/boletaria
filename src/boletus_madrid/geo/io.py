@@ -61,13 +61,20 @@ def save_raster_stack(out_dir: Path, grid: GridSpec, layers: Dict[str, np.ndarra
             tifffile.imwrite(str(geotiff_dir / f"{key}.tif"), layers[key].astype(np.float32))
 
 
-def load_raster_stack(in_dir: Path) -> Tuple[GridSpec, Dict[str, np.ndarray]]:
-    """Load persisted multi-layer raster stack."""
+def load_raster_stack(in_dir: Path, official_legal: bool = True) -> Tuple[GridSpec, Dict[str, np.ndarray]]:
+    """Load persisted multi-layer raster stack; `legal.npz` (official boundaries), if present, wins."""
     with open(in_dir / "grid_meta.json", "r", encoding="utf-8") as f:
         meta = json.load(f)
     grid = GridSpec(**meta)
     npz = np.load(in_dir / "layers.npz")
     layers = {k: npz[k] for k in npz.files}
+    legal_path = in_dir / "legal.npz"
+    if official_legal and legal_path.exists():
+        legal = np.load(legal_path)
+        for k in legal.files:
+            if legal[k].shape != (grid.height, grid.width):
+                raise ValueError(f"{legal_path} no coincide con la malla: ejecuta scripts/build_legal_layers.py")
+            layers[k] = legal[k].astype(np.float32)
     return grid, layers
 
 

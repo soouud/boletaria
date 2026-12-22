@@ -736,7 +736,7 @@ def build_active_learning(
         res = zeng.evaluate(species=species, target_date=clean_date, scenario="autumn_bloom", use_live_weather=False)
         suit = res["final_suitability"]
         static_hab = res["static_habitat"]
-        legal = np.rint(zeng.static["legal_zone"]).astype(np.int16)
+        legal = zeng.legal_grid(clean_date)
         step = max(1, int(round(500.0 / zeng.grid.resolution_m)))
 
         zone_scores: List[float] = []

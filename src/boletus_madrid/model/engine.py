@@ -25,6 +25,13 @@ from scipy.ndimage import (
 from ..config import DATA_DIR, PilotConfig, ZoneConfig, load_pilot_config, load_species_profiles, load_zones_config
 from ..geo.crs import tile_bounds_wgs84, tile_pixel_lonlat, utm30n_to_wgs84, wgs84_to_utm30n
 from ..geo.io import GridSpec, load_raster_stack, sample_bilinear
+from ..geo.legal_official import (
+    REF_PUBLIC_FOREST,
+    REF_UNLISTED,
+    REF_UNVERIFIED_BAN,
+    is_autumn,
+    load_legal_refs,
+)
 from ..geo.pilot_data import HOST_LABELS_ES, LEGAL_LABELS_ES
 from ..geo.solar import compute_instant_illumination
 from ..weather.aemet import (
@@ -153,6 +160,13 @@ def _resolve_permit_info(zone_id: str, lon: float, lat: float, legal_id: int) ->
         }
 
     return {}
+
+
+# Zones whose prohibited belt is still an altitude rule and not an official boundary
+_APPROX_BAN_LABELS = {
+    "soria_urbion": "No recolectar — Laguna Negra y cumbres de Urbión (límite aproximado, sin verificar)",
+    "avila_gredos": "No recolectar — cumbres de Gredos (límite aproximado, sin verificar)",
+}
 
 
 def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
@@ -846,7 +860,7 @@ class BoletusEngine:
         fc_days = max(10, days)
         full_series = self.get_weather(base_iso, scenario=scenario, use_live_weather=use_live_weather, forecast_days=fc_days)
         profile = self.profiles[species]
-        legal = np.rint(self.static["legal_zone"]).astype(np.int16)
+        legal = self.legal_grid(base_iso)
         pixel_ha = (self.grid.resolution_m ** 2) / 10000.0
         area_mask = (
             self.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
@@ -901,6 +915,7 @@ class BoletusEngine:
                     use_live_weather=False,
                 )
             suit = res["final_suitability"]
+            legal = self.legal_grid(d_str)
             if area_mask is not None:
                 opt_ha = float(np.sum((suit >= 0.55) & (legal != 0) & area_mask)) * pixel_ha
                 mean_suit = float(np.mean(suit[area_mask]))
@@ -925,7 +940,9 @@ class BoletusEngine:
                 "optimal_harvestable_ha": round(opt_ha, 1),
             }
             if pt_rc is not None and not point_prohibited:
-                item["point_suitability_pct"] = round(float(suit[pt_rc[0], pt_rc[1]]) * 100.0, 1)
+                # A day outside the autumn-only season counts as 0: the point cannot be picked then
+                day_ok = legal[pt_rc[0], pt_rc[1]] != 0
+                item["point_suitability_pct"] = round(float(suit[pt_rc[0], pt_rc[1]]) * 100.0, 1) if day_ok else 0.0
                 tmin_day = float(res["air_temp_min_c"][pt_rc[0], pt_rc[1]])
                 vinv_day = float(res["valley_inversion_c"][pt_rc[0], pt_rc[1]])
             else:
@@ -1076,7 +1093,11 @@ class BoletusEngine:
                 return self._improving_cache[imp_key]
 
         full_series = self.get_weather(base_iso, scenario=scenario, use_live_weather=use_live_weather, forecast_days=max(10, days))
-        legal = np.rint(self.static["legal_zone"]).astype(np.int16)
+        # Pickable on both ends of the horizon (some areas are autumn-only)
+        legal = np.minimum(
+            self.legal_grid(base_iso),
+            self.legal_grid((date.fromisoformat(base_iso) + timedelta(days=days)).isoformat()),
+        )
         area_mask = (
             self.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
             if custom_circle is not None
@@ -1468,7 +1489,7 @@ class BoletusEngine:
         solar_stats = (float(np.mean(solar_full)), max(float(np.std(solar_full)), 0.25))
 
         if legal_mask is None:
-            eff_mask = np.rint(self.static["legal_zone"]).astype(np.int16) != 0
+            eff_mask = self.legal_grid(mid_iso) != 0
         else:
             eff_mask = legal_mask.astype(bool)
 
@@ -1706,7 +1727,8 @@ class BoletusEngine:
         )
 
         host_id = int(np.rint(self.static["host_id"][r, c]))
-        legal_id = int(np.rint(self.static["legal_zone"][r, c]))
+        legal = self.legal_info(r, c, target_date)
+        legal_id = legal["zone_id"]
 
         factors = {
             "Huésped vegetal": float(res["host_score"][r, c]),
@@ -1720,8 +1742,6 @@ class BoletusEngine:
         }
         limiting_factor = min(factors, key=factors.get)
 
-        zone_key = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
-        permit_info = _resolve_permit_info(zone_key, lon, lat, legal_id)
         weather_label = _public_weather_source_label(weather.source)
         weather_mode = _classify_weather_mode(weather.source)
 
@@ -1769,12 +1789,7 @@ class BoletusEngine:
                     "soil_sand_pct": round(float(self.static["soil_sand_pct"][r, c]), 1),
                 },
                 "microclimate": microclimate_payload,
-                "legal": {
-                    "zone_id": legal_id,
-                    "label": LEGAL_LABELS_ES.get(legal_id, "Desconocido"),
-                    "harvest_allowed": legal_id != 0,
-                    **permit_info,
-                },
+                "legal": legal,
             }
             # Server-side redaction on prohibited zones: never emit suitability or factor breakdowns
             if legal_id != 0:
@@ -1832,12 +1847,7 @@ class BoletusEngine:
                 "limiting_factor": limiting_factor,
                 "breakdown_pct": {k: round(v * 100.0, 1) for k, v in factors.items()},
             },
-            "legal": {
-                "zone_id": legal_id,
-                "label": LEGAL_LABELS_ES.get(legal_id, "Desconocido"),
-                "harvest_allowed": legal_id != 0,
-                **permit_info,
-            },
+            "legal": legal,
         }
 
     def get_summary(
@@ -1858,7 +1868,7 @@ class BoletusEngine:
         )
 
         suit = res["final_suitability"]
-        legal = np.rint(self.static["legal_zone"]).astype(np.int16)
+        legal = self.legal_grid(target_date)
         area_mask = (
             self.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
             if custom_circle is not None
@@ -2232,6 +2242,33 @@ class BoletusEngine:
             return {"type": "Polygon", "coordinates": polygons[0]}
         return {"type": "MultiPolygon", "coordinates": polygons}
 
+    def _add_official_contours(self, lz: np.ndarray, add: Any) -> None:
+        """One contour per authority, plus the prohibited areas, from the official legal layer."""
+        refs = load_legal_refs()
+        code = np.rint(self.static["legal_ref"]).astype(np.int32)
+        only_autumn = self.static["legal_autumn"] > 0.5
+        groups: "OrderedDict[Tuple[str, str], Tuple[str, List[int]]]" = OrderedDict()
+        for v in np.unique(code):
+            ref = refs.get(str(int(v)))
+            if ref is None or v == REF_UNLISTED:
+                continue
+            owner = ref["municipality"]
+            if v > REF_PUBLIC_FOREST:
+                key = (f"Monte público de {owner} (consultar)", "coto")
+            elif np.all(lz[code == v] == 0):
+                key = (f"{owner} (No recolectar)" if v == REF_UNVERIFIED_BAN else f"{owner} (Prohibido)", "prohibited")
+            else:
+                key = (f"Coto {owner}", "coto")
+            groups.setdefault(key, (ref["permit_url"], []))[1].append(int(v))
+        for (name, kind), (url, codes) in groups.items():
+            mask = np.isin(code, codes)
+            if kind == "prohibited":
+                add(name=name, short_name=name, kind=kind, permit_url=url, mask=mask)
+                continue
+            for sub, suffix in ((mask & ~only_autumn, ""), (mask & only_autumn, " (solo en otoño)")):
+                if np.any(sub):
+                    add(name=name + suffix, short_name=name + suffix, kind=kind, permit_url=url, mask=sub)
+
     def _mask_label_lonlat(self, mask: np.ndarray) -> Optional[Tuple[float, float]]:
         """Find a clean interior label coordinate (pole of inaccessibility of largest component)."""
         if not np.any(mask):
@@ -2248,6 +2285,44 @@ class BoletusEngine:
         ux, uy = self.grid.rowcol_to_xy(np.array([float(r_idx)]), np.array([float(c_idx)]))
         lon, lat = utm30n_to_wgs84(ux[0], uy[0])
         return round(float(lon), 5), round(float(lat), 5)
+
+    def legal_grid(self, date_iso: str) -> np.ndarray:
+        """Legal class per pixel on a date: autumn-only pixels are prohibited the rest of the year."""
+        legal = np.rint(self.static["legal_zone"]).astype(np.int16)
+        only_autumn = self.static.get("legal_autumn")
+        if only_autumn is not None and not is_autumn(date_iso):
+            legal[only_autumn > 0.5] = 0
+        return legal
+
+    def legal_info(self, r: int, c: int, date_iso: str) -> Dict[str, Any]:
+        """Legal status of a pixel on a date, with the authority that issues the permit there."""
+        base_id = int(np.rint(self.static["legal_zone"][r, c]))
+        legal_id = int(self.legal_grid(date_iso)[r, c])
+        zone_id = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
+        code = int(np.rint(self.static["legal_ref"][r, c])) if "legal_ref" in self.static else 0
+        ref = load_legal_refs().get(str(code))
+        info: Dict[str, Any] = {
+            "zone_id": legal_id,
+            "label": LEGAL_LABELS_ES.get(legal_id, "Desconocido"),
+            "harvest_allowed": legal_id != 0,
+        }
+        if ref is None:
+            x, y = self.grid.rowcol_to_xy(np.array([r]), np.array([c]))
+            lon, lat = utm30n_to_wgs84(x[0], y[0])
+            info.update(_resolve_permit_info(zone_id, float(lon), float(lat), legal_id))
+            if legal_id == 0 and zone_id in _APPROX_BAN_LABELS:
+                info.update(load_legal_refs().get(str(REF_UNVERIFIED_BAN), {}))
+                info["label"] = _APPROX_BAN_LABELS[zone_id]
+            return info
+        info.update(ref)
+        if code in (REF_UNVERIFIED_BAN, REF_UNLISTED) and zone_id == "sierra_rincon":
+            info["permit_url"] = "https://www.sierradelrincon.org"
+        if base_id == 1 and self.static["legal_autumn"][r, c] > 0.5:
+            info["autumn_only"] = True
+            info["permit_note"] = f"Solo en otoño: Uso Restringido B del Parque Nacional. {ref['permit_note']}"
+            if legal_id == 0:
+                info["label"] = "Prohibido en esta fecha — aquí solo se permite recolectar en otoño, con permiso"
+        return info
 
     def get_cotos_geojson(self) -> Dict[str, Any]:
         """Return GeoJSON FeatureCollection of regulated coto and prohibited reserve contours."""
@@ -2278,6 +2353,11 @@ class BoletusEngine:
                 "properties": props,
                 "geometry": geom,
             })
+
+        if "legal_ref" in self.static:
+            self._add_official_contours(lz, _add_feature)
+            self._cotos_geojson_cache = {"type": "FeatureCollection", "features": features}
+            return self._cotos_geojson_cache
 
         # Prohibited reserves (legal_zone == 0)
         prohibited_mask = lz == 0
@@ -2609,7 +2689,7 @@ class BoletusEngine:
         res = self.evaluate(species, target_date, scenario, use_live_weather, base_date=base_date)
 
         if layer == "suitability":
-            lz_grid = np.rint(self.static["legal_zone"])
+            lz_grid = self.legal_grid(target_date)
             src = np.where(lz_grid == 0, 0.0, res["final_suitability"])
             # Only blend mild dilation at very distant overview zooms (z <= 8, >450m/px)
             # so zooming in/out across z9..z13 never causes sudden color pop-in/out.
@@ -2626,7 +2706,7 @@ class BoletusEngine:
             prohibited_px = inside & (lz_grid[r_idx, c_idx] == 0)
             rgba[prohibited_px, :] = 0
         elif layer == "static_habitat":
-            lz_grid = np.rint(self.static["legal_zone"])
+            lz_grid = self.legal_grid(target_date)
             src = np.where(lz_grid == 0, 0.0, res["static_habitat"])
             if z <= 8:
                 pool_sz = 3 if z == 8 else 5
@@ -2673,7 +2753,7 @@ class BoletusEngine:
             r_idx = np.clip(np.rint(row_g).astype(np.int64), 0, self.grid.height - 1)
             c_idx = np.clip(np.rint(col_g).astype(np.int64), 0, self.grid.width - 1)
             inside = (row_g >= 0) & (row_g <= self.grid.height - 1) & (col_g >= 0) & (col_g <= self.grid.width - 1)
-            lz = np.rint(self.static["legal_zone"][r_idx, c_idx]).astype(np.int16)
+            lz = self.legal_grid(target_date)[r_idx, c_idx]
             rgba = np.zeros((256, 256, 4), dtype=np.uint8)
             struct = np.ones((5, 5), dtype=bool)
             yy, xx = np.mgrid[0:256, 0:256]
