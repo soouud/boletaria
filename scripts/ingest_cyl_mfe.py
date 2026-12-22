@@ -27,7 +27,7 @@ def main() -> None:
             raise SystemExit(f"No existe {gj_path}")
         zdir = DATA_DIR / "zones" / zid
         t0 = time.perf_counter()
-        grid, layers = load_raster_stack(zdir)
+        grid, layers = load_raster_stack(zdir, official_legal=False, fires=False)
         gj = json.loads(gj_path.read_text(encoding="utf-8"))
 
         # Rasterize real host_id from IDECyL GESFOR/MFE25

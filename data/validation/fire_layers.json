@@ -19,7 +19,7 @@
     },
     "sierra_oeste": {
       "bosque_total_ha": 20116,
-      "bosque_quemado_ha": 7763,
+      "bosque_quemado_ha": 8000,
       "incendios": [
         {
           "fecha": "2025-06-30",
@@ -38,10 +38,10 @@
         {
           "fecha": "2025-10-09",
           "perimetro_effis_ha": 158,
-          "quemado_ha": 161,
-          "bosque_quemado_ha": 70,
-          "bosque_con_dano_grave_ha": 23,
-          "bosque_en_perimetro_sin_quemar_ha": 17,
+          "quemado_ha": 189,
+          "bosque_quemado_ha": 87,
+          "bosque_con_dano_grave_ha": 26,
+          "bosque_en_perimetro_sin_quemar_ha": 0,
           "falsa_alarma_bosque_control_pct": 2.57,
           "sin_imagen_pct": 0.0,
           "escenas": [
@@ -52,10 +52,10 @@
         {
           "fecha": "2026-07-22",
           "perimetro_effis_ha": 10603,
-          "quemado_ha": 10384,
-          "bosque_quemado_ha": 7689,
-          "bosque_con_dano_grave_ha": 5034,
-          "bosque_en_perimetro_sin_quemar_ha": 424,
+          "quemado_ha": 10724,
+          "bosque_quemado_ha": 7909,
+          "bosque_con_dano_grave_ha": 5181,
+          "bosque_en_perimetro_sin_quemar_ha": 207,
           "falsa_alarma_bosque_control_pct": 0.08,
           "sin_imagen_pct": 0.5,
           "escenas": [
@@ -112,15 +112,15 @@
     },
     "avila_gredos": {
       "bosque_total_ha": 43988,
-      "bosque_quemado_ha": 22386,
+      "bosque_quemado_ha": 22602,
       "incendios": [
         {
           "fecha": "2025-07-18",
           "perimetro_effis_ha": 1262,
-          "quemado_ha": 1250,
-          "bosque_quemado_ha": 1250,
-          "bosque_con_dano_grave_ha": 850,
-          "bosque_en_perimetro_sin_quemar_ha": 55,
+          "quemado_ha": 1295,
+          "bosque_quemado_ha": 1295,
+          "bosque_con_dano_grave_ha": 884,
+          "bosque_en_perimetro_sin_quemar_ha": 10,
           "falsa_alarma_bosque_control_pct": 0.28,
           "sin_imagen_pct": 0.0,
           "escenas": [
@@ -131,10 +131,10 @@
         {
           "fecha": "2026-07-22",
           "perimetro_effis_ha": 27571,
-          "quemado_ha": 28038,
-          "bosque_quemado_ha": 21316,
-          "bosque_con_dano_grave_ha": 14418,
-          "bosque_en_perimetro_sin_quemar_ha": 594,
+          "quemado_ha": 28333,
+          "bosque_quemado_ha": 21486,
+          "bosque_con_dano_grave_ha": 14516,
+          "bosque_en_perimetro_sin_quemar_ha": 431,
           "falsa_alarma_bosque_control_pct": 0.16,
           "sin_imagen_pct": 2.1,
           "escenas": [
