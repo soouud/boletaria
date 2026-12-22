@@ -3471,6 +3471,10 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     simpleCardClass += " level-ban";
     simpleHeadline = "Recolección prohibida en este punto";
     simpleAdvice = "Este enclave pertenece a una zona protegida. Elige uno de los mejores sectores legales del panel izquierdo.";
+  } else if (d.fire) {
+    simpleCardClass += " level-ban";
+    simpleHeadline = d.fire.label;
+    simpleAdvice = d.fire.note;
   } else if (pctVal >= 70) {
     simpleHeadline = "Muy buenas condiciones para salir";
     simpleAdvice = "El bosque y la humedad reciente acompañan la brotación. Comprueba el permiso de coto antes de acercarte.";

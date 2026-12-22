@@ -2,8 +2,9 @@
 
 from dataclasses import dataclass, asdict
 import json
+import os
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 import numpy as np
 import tifffile
 
@@ -61,8 +62,14 @@ def save_raster_stack(out_dir: Path, grid: GridSpec, layers: Dict[str, np.ndarra
             tifffile.imwrite(str(geotiff_dir / f"{key}.tif"), layers[key].astype(np.float32))
 
 
-def load_raster_stack(in_dir: Path, official_legal: bool = True) -> Tuple[GridSpec, Dict[str, np.ndarray]]:
-    """Load persisted multi-layer raster stack; `legal.npz` (official boundaries), if present, wins."""
+def load_raster_stack(
+    in_dir: Path, official_legal: bool = True, fires: Optional[bool] = None
+) -> Tuple[GridSpec, Dict[str, np.ndarray]]:
+    """Load persisted multi-layer raster stack; `legal.npz` (official boundaries), if present, wins.
+
+    `fire.npz` removes the host tree where the forest burnt after the forest map was made. Studies about
+    past years need the forest as it was: pass `fires=False` or set BOLETARIA_IGNORE_FIRES=1.
+    """
     with open(in_dir / "grid_meta.json", "r", encoding="utf-8") as f:
         meta = json.load(f)
     grid = GridSpec(**meta)
@@ -75,6 +82,21 @@ def load_raster_stack(in_dir: Path, official_legal: bool = True) -> Tuple[GridSp
             if legal[k].shape != (grid.height, grid.width):
                 raise ValueError(f"{legal_path} no coincide con la malla: ejecuta scripts/build_legal_layers.py")
             layers[k] = legal[k].astype(np.float32)
+    fire_path = in_dir / "fire.npz"
+    if fires is None:
+        fires = os.environ.get("BOLETARIA_IGNORE_FIRES") != "1"
+    if fires and fire_path.exists() and "host_id" in layers:
+        fire = np.load(fire_path)
+        burnt = fire["fire_year"] > 0
+        if burnt.shape != (grid.height, grid.width):
+            raise ValueError(f"{fire_path} no coincide con la malla: ejecuta scripts/build_fire_layers.py")
+        severity = fire["fire_dnbr"].astype(np.float32) / 1000.0
+        layers["fire_year"] = fire["fire_year"].astype(np.float32)
+        layers["fire_dnbr"] = severity
+        layers["host_id"] = np.where(burnt, 0.0, layers["host_id"]).astype(np.float32)
+        if "fcc_pct" in layers:
+            # dNBR 0.66 is the usual threshold for total canopy loss
+            layers["fcc_pct"] = (layers["fcc_pct"] * (1.0 - np.clip(severity / 0.66, 0.0, 1.0))).astype(np.float32)
     return grid, layers
 
 

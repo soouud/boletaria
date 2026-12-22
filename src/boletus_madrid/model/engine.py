@@ -1730,6 +1730,7 @@ class BoletusEngine:
 
         host_id = int(np.rint(self.static["host_id"][r, c]))
         legal = self.legal_info(r, c, target_date)
+        fire = self.fire_info(r, c)
         legal_id = legal["zone_id"]
 
         factors = {
@@ -1785,7 +1786,7 @@ class BoletusEngine:
                 },
                 "ecology": {
                     "host_id": host_id,
-                    "host_label": HOST_LABELS_ES.get(host_id, "Desconocido"),
+                    "host_label": fire["label"] if fire else HOST_LABELS_ES.get(host_id, "Desconocido"),
                     "fcc_pct": round(float(self.static["fcc_pct"][r, c]), 1),
                     "soil_ph": round(float(self.static["soil_ph"][r, c]), 2),
                     "soil_sand_pct": round(float(self.static["soil_sand_pct"][r, c]), 1),
@@ -1793,6 +1794,8 @@ class BoletusEngine:
                 "microclimate": microclimate_payload,
                 "legal": legal,
             }
+            if fire:
+                out["fire"] = fire
             # Server-side redaction on prohibited zones: never emit suitability or factor breakdowns
             if legal_id != 0:
                 out["scores"] = {
@@ -1829,7 +1832,7 @@ class BoletusEngine:
             },
             "ecology": {
                 "host_id": host_id,
-                "host_label": HOST_LABELS_ES.get(host_id, "Desconocido"),
+                "host_label": fire["label"] if fire else HOST_LABELS_ES.get(host_id, "Desconocido"),
                 "fcc_pct": round(float(self.static["fcc_pct"][r, c]), 1),
                 "soil_ph": round(float(self.static["soil_ph"][r, c]), 2),
                 "soil_sand_pct": round(float(self.static["soil_sand_pct"][r, c]), 1),
@@ -1850,6 +1853,7 @@ class BoletusEngine:
                 "breakdown_pct": {k: round(v * 100.0, 1) for k, v in factors.items()},
             },
             "legal": legal,
+            **({"fire": fire} if fire else {}),
         }
 
     def get_summary(
@@ -2295,6 +2299,20 @@ class BoletusEngine:
         if only_autumn is not None and not is_autumn(date_iso):
             legal[only_autumn > 0.5] = 0
         return legal
+
+    def fire_info(self, r: int, c: int) -> Optional[Dict[str, Any]]:
+        """Recent wildfire at a pixel (see scripts/build_fire_layers.py), or None."""
+        year = int(self.static["fire_year"][r, c]) if "fire_year" in self.static else 0
+        if not year:
+            return None
+        severe = float(self.static["fire_dnbr"][r, c]) >= 0.27
+        return {
+            "year": year,
+            "severe": severe,
+            "label": f"Zona quemada en {year}" + ("" if severe else " (daño leve o parcial)"),
+            "note": "No entres a recolectar: puede haber caída de árboles y trabajos con maquinaria. "
+                    "Los boletos dependen de árboles vivos, así que aquí no se estima potencial.",
+        }
 
     def legal_info(self, r: int, c: int, date_iso: str) -> Dict[str, Any]:
         """Legal status of a pixel on a date, with the authority that issues the permit there."""
