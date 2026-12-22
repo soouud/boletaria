@@ -9,167 +9,167 @@
     "era5_todas": {
       "auc": 0.592,
       "ic95": [
-        0.524,
-        0.662
+        0.507,
+        0.657
       ],
       "citas": 91,
-      "episodios": 80
+      "anios": 16
     },
     "era5_otono": {
       "auc": 0.55,
       "ic95": [
-        0.459,
-        0.648
+        0.461,
+        0.665
       ],
       "citas": 50,
-      "episodios": 43
+      "anios": 11
     },
     "era5_primavera_verano": {
       "auc": 0.643,
       "ic95": [
-        0.549,
-        0.733
+        0.488,
+        0.743
       ],
       "citas": 41,
-      "episodios": 37
+      "anios": 13
     },
     "era5_vs_solo_lluvia": {
       "auc": 0.592,
       "ic95": [
-        0.524,
-        0.662
+        0.507,
+        0.657
       ],
       "citas": 91,
-      "episodios": 80,
+      "anios": 16,
       "rival": "solo_lluvia_era5",
       "auc_rival": 0.662,
       "diferencia": -0.071,
       "ic95_diferencia": [
-        -0.13,
-        -0.011
+        -0.161,
+        0.044
       ],
       "supera": false
     },
     "era5_edulis": {
       "auc": 0.53,
       "ic95": [
-        0.432,
-        0.635
+        0.456,
+        0.637
       ],
       "citas": 37,
-      "episodios": 34
+      "anios": 11
     },
     "era5_pinophilus": {
       "auc": 0.595,
       "ic95": [
-        0.458,
-        0.743
+        0.443,
+        0.782
       ],
       "citas": 14,
-      "episodios": 13
+      "anios": 6
     },
     "era5_aereus": {
       "auc": 0.548,
       "ic95": [
-        0.311,
-        0.776
+        0.404,
+        0.767
       ],
       "citas": 8,
-      "episodios": 8
+      "anios": 6
     },
     "era5_reticulatus": {
       "auc": 0.672,
       "ic95": [
-        0.573,
-        0.77
+        0.467,
+        0.809
       ],
       "citas": 32,
-      "episodios": 29
+      "anios": 11
     }
   },
   "B_donde_misma_fecha": {
     "comarca_pixel": {
       "auc": 0.595,
       "ic95": [
-        0.543,
-        0.643
+        0.523,
+        0.656
       ],
       "citas": 91,
-      "episodios": 80,
+      "anios": 16,
       "rival": "solo_arbol_comarca_pixel",
       "auc_rival": 0.621,
       "diferencia": -0.026,
       "ic95_diferencia": [
-        -0.072,
-        0.018
+        -0.101,
+        0.031
       ],
       "supera": false
     },
     "comarca_3x3": {
       "auc": 0.602,
       "ic95": [
-        0.548,
-        0.653
+        0.558,
+        0.645
       ],
       "citas": 91,
-      "episodios": 80,
+      "anios": 16,
       "rival": "solo_arbol_comarca_3x3",
       "auc_rival": 0.617,
       "diferencia": -0.016,
       "ic95_diferencia": [
-        -0.068,
-        0.032
+        -0.078,
+        0.036
       ],
       "supera": false
     },
     "bosque_pixel": {
       "auc": 0.431,
       "ic95": [
-        0.367,
-        0.49
+        0.338,
+        0.511
       ],
       "citas": 91,
-      "episodios": 80,
+      "anios": 16,
       "rival": "solo_arbol_bosque_pixel",
       "auc_rival": 0.454,
       "diferencia": -0.023,
       "ic95_diferencia": [
-        -0.091,
-        0.042
+        -0.137,
+        0.066
       ],
       "supera": false
     },
     "bosque_3x3": {
       "auc": 0.5,
       "ic95": [
-        0.437,
-        0.56
+        0.453,
+        0.551
       ],
       "citas": 91,
-      "episodios": 80,
+      "anios": 16,
       "rival": "solo_arbol_bosque_3x3",
       "auc_rival": 0.513,
       "diferencia": -0.013,
       "ic95_diferencia": [
-        -0.08,
-        0.049
+        -0.095,
+        0.057
       ],
       "supera": false
     },
     "comarca_pixel_gps_100m": {
       "auc": 0.638,
       "ic95": [
-        0.549,
-        0.712
+        0.475,
+        0.714
       ],
       "citas": 26,
-      "episodios": 20,
+      "anios": 7,
       "rival": "solo_arbol_comarca_pixel",
       "auc_rival": 0.63,
       "diferencia": 0.008,
       "ic95_diferencia": [
-        -0.086,
-        0.074
+        -0.235,
+        0.084
       ],
       "supera": false
     }
@@ -178,34 +178,34 @@
     "era5_vs_calendario": {
       "auc": 0.772,
       "ic95": [
-        0.723,
-        0.82
+        0.726,
+        0.809
       ],
       "citas": 91,
-      "episodios": 80,
+      "anios": 16,
       "rival": "calendario",
       "auc_rival": 0.857,
       "diferencia": -0.085,
       "ic95_diferencia": [
-        -0.141,
-        -0.029
+        -0.155,
+        -0.005
       ],
       "supera": false
     },
     "combinado_vs_calendario": {
       "auc": 0.855,
       "ic95": [
-        0.812,
-        0.896
+        0.796,
+        0.893
       ],
       "citas": 91,
-      "episodios": 80,
+      "anios": 16,
       "rival": "calendario",
       "auc_rival": 0.857,
       "diferencia": -0.002,
       "ic95_diferencia": [
-        -0.04,
-        0.033
+        -0.049,
+        0.038
       ],
       "supera": false
     }

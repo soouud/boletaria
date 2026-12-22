@@ -1,0 +1,479 @@
+{
+  "generado": "2026-12-22",
+  "n_citas": 223,
+  "ic95": "bootstrap de años completos",
+  "todas": {
+    "A_vs_azar": {
+      "auc": 0.59,
+      "ic95": [
+        0.558,
+        0.624
+      ],
+      "citas": 223,
+      "anios": 17
+    },
+    "A_vs_lluvia": {
+      "auc": 0.59,
+      "ic95": [
+        0.558,
+        0.624
+      ],
+      "citas": 223,
+      "anios": 17,
+      "rival": "A_lluvia_29d",
+      "auc_rival": 0.622,
+      "diferencia": -0.032,
+      "ic95_diferencia": [
+        -0.116,
+        0.056
+      ],
+      "supera": false
+    },
+    "C_vs_calendario": {
+      "auc": 0.72,
+      "ic95": [
+        0.686,
+        0.752
+      ],
+      "citas": 223,
+      "anios": 17,
+      "rival": "C_calendario",
+      "auc_rival": 0.793,
+      "diferencia": -0.073,
+      "ic95_diferencia": [
+        -0.136,
+        -0.02
+      ],
+      "supera": false
+    },
+    "C_vs_calendario_madrid": {
+      "auc": 0.72,
+      "ic95": [
+        0.686,
+        0.752
+      ],
+      "citas": 223,
+      "anios": 17,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.788,
+      "diferencia": -0.068,
+      "ic95_diferencia": [
+        -0.117,
+        -0.023
+      ],
+      "supera": false
+    },
+    "C_combinado_vs_calendario_madrid": {
+      "auc": 0.784,
+      "ic95": [
+        0.753,
+        0.815
+      ],
+      "citas": 223,
+      "anios": 17,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.788,
+      "diferencia": -0.004,
+      "ic95_diferencia": [
+        -0.038,
+        0.03
+      ],
+      "supera": false
+    }
+  },
+  "otono": {
+    "A_vs_azar": {
+      "auc": 0.59,
+      "ic95": [
+        0.53,
+        0.646
+      ],
+      "citas": 156,
+      "anios": 17
+    },
+    "A_vs_lluvia": {
+      "auc": 0.59,
+      "ic95": [
+        0.53,
+        0.646
+      ],
+      "citas": 156,
+      "anios": 17,
+      "rival": "A_lluvia_29d",
+      "auc_rival": 0.632,
+      "diferencia": -0.042,
+      "ic95_diferencia": [
+        -0.135,
+        0.069
+      ],
+      "supera": false
+    },
+    "C_vs_calendario": {
+      "auc": 0.692,
+      "ic95": [
+        0.653,
+        0.742
+      ],
+      "citas": 156,
+      "anios": 17,
+      "rival": "C_calendario",
+      "auc_rival": 0.864,
+      "diferencia": -0.172,
+      "ic95_diferencia": [
+        -0.217,
+        -0.123
+      ],
+      "supera": false
+    },
+    "C_vs_calendario_madrid": {
+      "auc": 0.692,
+      "ic95": [
+        0.653,
+        0.742
+      ],
+      "citas": 156,
+      "anios": 17,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.843,
+      "diferencia": -0.151,
+      "ic95_diferencia": [
+        -0.194,
+        -0.1
+      ],
+      "supera": false
+    },
+    "C_combinado_vs_calendario_madrid": {
+      "auc": 0.8,
+      "ic95": [
+        0.763,
+        0.844
+      ],
+      "citas": 156,
+      "anios": 17,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.843,
+      "diferencia": -0.044,
+      "ic95_diferencia": [
+        -0.076,
+        0.0
+      ],
+      "supera": false
+    }
+  },
+  "edulis": {
+    "A_vs_azar": {
+      "auc": 0.608,
+      "ic95": [
+        0.532,
+        0.685
+      ],
+      "citas": 88,
+      "anios": 17
+    },
+    "A_vs_lluvia": {
+      "auc": 0.608,
+      "ic95": [
+        0.532,
+        0.685
+      ],
+      "citas": 88,
+      "anios": 17,
+      "rival": "A_lluvia_29d",
+      "auc_rival": 0.629,
+      "diferencia": -0.021,
+      "ic95_diferencia": [
+        -0.133,
+        0.077
+      ],
+      "supera": false
+    },
+    "C_vs_calendario": {
+      "auc": 0.717,
+      "ic95": [
+        0.672,
+        0.754
+      ],
+      "citas": 88,
+      "anios": 17,
+      "rival": "C_calendario",
+      "auc_rival": 0.859,
+      "diferencia": -0.142,
+      "ic95_diferencia": [
+        -0.21,
+        -0.079
+      ],
+      "supera": false
+    },
+    "C_vs_calendario_madrid": {
+      "auc": 0.717,
+      "ic95": [
+        0.672,
+        0.754
+      ],
+      "citas": 88,
+      "anios": 17,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.872,
+      "diferencia": -0.154,
+      "ic95_diferencia": [
+        -0.214,
+        -0.099
+      ],
+      "supera": false
+    },
+    "C_combinado_vs_calendario_madrid": {
+      "auc": 0.858,
+      "ic95": [
+        0.817,
+        0.895
+      ],
+      "citas": 88,
+      "anios": 17,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.872,
+      "diferencia": -0.014,
+      "ic95_diferencia": [
+        -0.045,
+        0.021
+      ],
+      "supera": false
+    }
+  },
+  "pinophilus": {
+    "A_vs_azar": {
+      "auc": 0.542,
+      "ic95": [
+        0.451,
+        0.665
+      ],
+      "citas": 32,
+      "anios": 12
+    },
+    "A_vs_lluvia": {
+      "auc": 0.542,
+      "ic95": [
+        0.451,
+        0.665
+      ],
+      "citas": 32,
+      "anios": 12,
+      "rival": "A_lluvia_29d",
+      "auc_rival": 0.583,
+      "diferencia": -0.041,
+      "ic95_diferencia": [
+        -0.14,
+        0.045
+      ],
+      "supera": false
+    },
+    "C_vs_calendario": {
+      "auc": 0.721,
+      "ic95": [
+        0.622,
+        0.798
+      ],
+      "citas": 32,
+      "anios": 12,
+      "rival": "C_calendario",
+      "auc_rival": 0.772,
+      "diferencia": -0.051,
+      "ic95_diferencia": [
+        -0.194,
+        0.08
+      ],
+      "supera": false
+    },
+    "C_vs_calendario_madrid": {
+      "auc": 0.721,
+      "ic95": [
+        0.622,
+        0.798
+      ],
+      "citas": 32,
+      "anios": 12,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.779,
+      "diferencia": -0.058,
+      "ic95_diferencia": [
+        -0.209,
+        0.084
+      ],
+      "supera": false
+    },
+    "C_combinado_vs_calendario_madrid": {
+      "auc": 0.804,
+      "ic95": [
+        0.723,
+        0.871
+      ],
+      "citas": 32,
+      "anios": 12,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.779,
+      "diferencia": 0.025,
+      "ic95_diferencia": [
+        -0.067,
+        0.096
+      ],
+      "supera": false
+    }
+  },
+  "aereus": {
+    "A_vs_azar": {
+      "auc": 0.608,
+      "ic95": [
+        0.522,
+        0.698
+      ],
+      "citas": 59,
+      "anios": 14
+    },
+    "A_vs_lluvia": {
+      "auc": 0.608,
+      "ic95": [
+        0.522,
+        0.698
+      ],
+      "citas": 59,
+      "anios": 14,
+      "rival": "A_lluvia_29d",
+      "auc_rival": 0.605,
+      "diferencia": 0.003,
+      "ic95_diferencia": [
+        -0.138,
+        0.181
+      ],
+      "supera": false
+    },
+    "C_vs_calendario": {
+      "auc": 0.72,
+      "ic95": [
+        0.629,
+        0.83
+      ],
+      "citas": 59,
+      "anios": 14,
+      "rival": "C_calendario",
+      "auc_rival": 0.769,
+      "diferencia": -0.049,
+      "ic95_diferencia": [
+        -0.17,
+        0.093
+      ],
+      "supera": false
+    },
+    "C_vs_calendario_madrid": {
+      "auc": 0.72,
+      "ic95": [
+        0.629,
+        0.83
+      ],
+      "citas": 59,
+      "anios": 14,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.732,
+      "diferencia": -0.012,
+      "ic95_diferencia": [
+        -0.128,
+        0.113
+      ],
+      "supera": false
+    },
+    "C_combinado_vs_calendario_madrid": {
+      "auc": 0.697,
+      "ic95": [
+        0.61,
+        0.807
+      ],
+      "citas": 59,
+      "anios": 14,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.732,
+      "diferencia": -0.035,
+      "ic95_diferencia": [
+        -0.144,
+        0.089
+      ],
+      "supera": false
+    }
+  },
+  "reticulatus": {
+    "A_vs_azar": {
+      "auc": 0.567,
+      "ic95": [
+        0.493,
+        0.659
+      ],
+      "citas": 44,
+      "anios": 11
+    },
+    "A_vs_lluvia": {
+      "auc": 0.567,
+      "ic95": [
+        0.493,
+        0.659
+      ],
+      "citas": 44,
+      "anios": 11,
+      "rival": "A_lluvia_29d",
+      "auc_rival": 0.661,
+      "diferencia": -0.094,
+      "ic95_diferencia": [
+        -0.176,
+        -0.002
+      ],
+      "supera": false
+    },
+    "C_vs_calendario": {
+      "auc": 0.726,
+      "ic95": [
+        0.69,
+        0.77
+      ],
+      "citas": 44,
+      "anios": 11,
+      "rival": "C_calendario",
+      "auc_rival": 0.711,
+      "diferencia": 0.014,
+      "ic95_diferencia": [
+        -0.062,
+        0.078
+      ],
+      "supera": false
+    },
+    "C_vs_calendario_madrid": {
+      "auc": 0.726,
+      "ic95": [
+        0.69,
+        0.77
+      ],
+      "citas": 44,
+      "anios": 11,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.701,
+      "diferencia": 0.024,
+      "ic95_diferencia": [
+        -0.026,
+        0.078
+      ],
+      "supera": false
+    },
+    "C_combinado_vs_calendario_madrid": {
+      "auc": 0.737,
+      "ic95": [
+        0.694,
+        0.778
+      ],
+      "citas": 44,
+      "anios": 11,
+      "rival": "C_calendario_madrid",
+      "auc_rival": 0.701,
+      "diferencia": 0.036,
+      "ic95_diferencia": [
+        -0.005,
+        0.068
+      ],
+      "supera": false
+    }
+  }
+}
