@@ -229,6 +229,10 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 
 [AEMET_SIRVE.md](AEMET_SIRVE.md): con todas las estaciones de España, el tiempo mejora, el modelo nuevo también, y la fórmula actual no se nota. **Una sola estación por comarca empeora la lluvia lejos de ella; cinco la mejoran.** `run_honest_validation.py` compara ahora AEMET con ERA5 directamente.
 
+## 17. Varias estaciones por comarca ⚠️ cambia los porcentajes
+
+Cada comarca mezcla cuatro o cinco estaciones de AEMET. Frente a una sola, el error baja un 19 % en lluvia, un 18 % en la media y un 16 % en la mínima. **Gredos pasa de usar Ávila capital a recibir un 76 % más de lluvia.** Los factores de previsión se han reajustado por cálculo, sin comprobar contra previsiones archivadas. Todo en [CINCO_ESTACIONES.md](CINCO_ESTACIONES.md); pruebas en `tests/test_station_blend.py`.
+
 ## Archivos nuevos que hay que desplegar
 
 `legal.npz`, `fire.npz`, `forest.npz`, `places.npz` y `access.npz` de cada comarca, más `config/legal_refs.json`, `config/places.json` y la carpeta `data/climate/`. Solo cuatro comarcas tienen `fire.npz`: es normal.

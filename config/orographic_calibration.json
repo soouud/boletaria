@@ -1,7 +1,7 @@
 {
-  "version": "2.0-wind",
+  "version": "2.1-wind-5stations",
   "calibrated_on": "2016-2024 (9-year AEMET wind-regime asymmetries) + autumn_2025 (forecast scale & valley T_min)",
-  "validated_out_of_sample_on": "autumn_2026 + nov_dec_2026 (strictly held-out 2026 across 8 physical AEMET stations)",
+  "validated_out_of_sample_on": "autumn_2026 + nov_dec_2026 (strictly held-out 2026 across 8 physical AEMET stations) (single-station factors, before the rebase)",
   "applies_to": "forecast_days_only (never modifies observed AEMET station days)",
   "wind_regimes": {
     "SW_W": "165..285 deg (Atlantic / Abrego)",
@@ -10,31 +10,31 @@
   },
   "zones": {
     "guadarrama_lozoya": {
-      "rain_mult": 1.075,
+      "rain_mult": 0.913,
       "rain_mult_by_regime": {
-        "SW_W": 1.089,
-        "NW_N_NE": 1.118,
-        "E_SE": 0.987
+        "SW_W": 0.901,
+        "NW_N_NE": 0.927,
+        "E_SE": 0.903
       },
-      "tmin_offset_c": -2.2
+      "tmin_offset_c": -1.04
     },
     "alto_guadarrama": {
-      "rain_mult": 1.213,
+      "rain_mult": 1.139,
       "rain_mult_by_regime": {
-        "SW_W": 1.234,
-        "NW_N_NE": 1.16,
-        "E_SE": 1.251
+        "SW_W": 1.148,
+        "NW_N_NE": 1.061,
+        "E_SE": 1.216
       },
-      "tmin_offset_c": 0.08
+      "tmin_offset_c": -0.08
     },
     "sierra_rincon": {
-      "rain_mult": 0.769,
+      "rain_mult": 1.009,
       "rain_mult_by_regime": {
-        "SW_W": 0.736,
-        "NW_N_NE": 0.625,
-        "E_SE": 1.038
+        "SW_W": 1.11,
+        "NW_N_NE": 0.935,
+        "E_SE": 1.015
       },
-      "tmin_offset_c": -1.63
+      "tmin_offset_c": -0.86
     },
     "sierra_oeste": {
       "rain_mult": 1.0,
@@ -46,40 +46,41 @@
       "tmin_offset_c": 0.0
     },
     "soria_pinar_grande": {
-      "rain_mult": 0.862,
+      "rain_mult": 1.151,
       "rain_mult_by_regime": {
-        "SW_W": 0.771,
-        "NW_N_NE": 0.724,
-        "E_SE": 1.186
+        "SW_W": 1.316,
+        "NW_N_NE": 0.751,
+        "E_SE": 1.096
       },
-      "tmin_offset_c": -0.07
+      "tmin_offset_c": -2.03
     },
     "soria_urbion": {
-      "rain_mult": 1.066,
+      "rain_mult": 1.027,
       "rain_mult_by_regime": {
-        "SW_W": 1.184,
-        "NW_N_NE": 0.72,
-        "E_SE": 1.193
+        "SW_W": 1.115,
+        "NW_N_NE": 0.77,
+        "E_SE": 1.173
       },
       "tmin_offset_c": -2.2
     },
     "segovia_montes": {
-      "rain_mult": 0.752,
+      "rain_mult": 0.95,
       "rain_mult_by_regime": {
-        "SW_W": 0.748,
-        "NW_N_NE": 0.62,
-        "E_SE": 1.023
+        "SW_W": 0.895,
+        "NW_N_NE": 0.662,
+        "E_SE": 1.55
       },
-      "tmin_offset_c": -0.41
+      "tmin_offset_c": -1.16
     },
     "avila_gredos": {
-      "rain_mult": 0.752,
+      "rain_mult": 1.311,
       "rain_mult_by_regime": {
-        "SW_W": 0.705,
-        "NW_N_NE": 0.877,
-        "E_SE": 0.764
+        "SW_W": 1.404,
+        "NW_N_NE": 1.055,
+        "E_SE": 1.352
       },
-      "tmin_offset_c": -1.0
+      "tmin_offset_c": -1.06
     }
-  }
+  },
+  "rebased_on": "2026-12-22: target moved from the single reference station to the station blend (config/madrid_zones.yaml). Each factor was multiplied by blend/reference rain per wind regime (2016-2024) and shifted by the mean T_min difference (2025-2026). NOT re-validated against archived forecasts. sierra_oeste stays neutral: it was never calibrated."
 }

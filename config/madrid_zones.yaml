@@ -16,6 +16,13 @@ zones:
       name: "Rascafría"
       elev_m: 1159.0
       ine_code: "28120"
+    # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
+    stations:
+      - {idema: "3104Y", name: "Rascafría", lat: 40.8897, lon: -3.8883, elev_m: 1159.0}
+      - {idema: "3191E", name: "Colmenar Viejo", lat: 40.6961, lon: -3.765, elev_m: 1004.0}
+      - {idema: "3110C", name: "Buitrago del Lozoya", lat: 41.0069, lon: -3.6139, elev_m: 1030.0}
+      - {idema: "2465", name: "Segovia", lat: 40.9453, lon: -4.1264, elev_m: 1008.0}
+      - {idema: "2182C", name: "Pedraza", lat: 41.1339, lon: -3.7903, elev_m: 1107.0}
     description: "Pinares de pino silvestre, melojares y sustratos graníticos ácidos. Cotos de Rascafría, Lozoya y Canencia."
     camera:
       center: [-3.82, 40.88]
@@ -40,6 +47,13 @@ zones:
       name: "Puerto de Navacerrada"
       elev_m: 1894.0
       ine_code: "28038"  # Cercedilla (~1190 m), not the 1894 m pass: do not mix its forecast with the station
+    # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
+    stations:
+      - {idema: "2462", name: "Puerto de Navacerrada", lat: 40.7933, lon: -4.0108, elev_m: 1892.0}
+      - {idema: "3266A", name: "Alto del León", lat: 40.7064, lon: -4.1414, elev_m: 1530.0}
+      - {idema: "2471Y", name: "San Rafael", lat: 40.7186, lon: -4.2119, elev_m: 1237.0}
+      - {idema: "3104Y", name: "Rascafría", lat: 40.8897, lon: -3.8883, elev_m: 1159.0}
+      - {idema: "3268C", name: "Alpedrete", lat: 40.6597, lon: -4.0175, elev_m: 924.0}
     description: "Pinares montanos de Pinus sylvestris en Fuenfría y Siete Picos. Gran potencial de B. pinophilus y B. edulis."
     camera:
       center: [-4.03, 40.775]
@@ -64,6 +78,13 @@ zones:
       name: "Buitrago del Lozoya"
       elev_m: 998.0
       ine_code: "28027"
+    # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
+    stations:
+      - {idema: "3110C", name: "Buitrago del Lozoya", lat: 41.0069, lon: -3.6139, elev_m: 1030.0}
+      - {idema: "3103", name: "Embalse de El Vado", lat: 41.0036, lon: -3.3019, elev_m: 910.0}
+      - {idema: "3111D", name: "Somosierra", lat: 41.1358, lon: -3.5803, elev_m: 1454.0}
+      - {idema: "2182C", name: "Pedraza", lat: 41.1339, lon: -3.7903, elev_m: 1107.0}
+      - {idema: "2135A", name: "Fresno de Cantespino", lat: 41.3728, lon: -3.5072, elev_m: 993.0}
     description: "Hayedo de Montejo (reserva prohibida), rebollares y castañares húmedos sobre pizarras/gneis. Ideal B. reticulatus y B. edulis."
     camera:
       center: [-3.48, 41.06]
@@ -88,6 +109,12 @@ zones:
       name: "Robledo de Chavela"
       elev_m: 770.0
       ine_code: "28125"
+    # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
+    stations:
+      - {idema: "3338", name: "Robledo de Chavela", lat: 40.4286, lon: -4.2486, elev_m: 770.0}
+      - {idema: "3330Y", name: "Rozas de Puerto Real", lat: 40.3131, lon: -4.4872, elev_m: 890.0}
+      - {idema: "3337U", name: "Cebreros", lat: 40.4675, lon: -4.4558, elev_m: 850.0}
+      - {idema: "3343Y", name: "Valdemorillo", lat: 40.4967, lon: -4.0611, elev_m: 884.0}
     description: "Castañares de Rozas, encinares, melojares bajos y jarales de Cistus ladanifer sobre granitos. Hábitat clave de B. aereus."
     camera:
       center: [-4.375, 40.30]
@@ -112,6 +139,13 @@ zones:
       name: "Soria"
       elev_m: 1082.0
       ine_code: "42173"
+    # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
+    stations:
+      - {idema: "2084Y", name: "Ucero", lat: 41.7219, lon: -3.0469, elev_m: 960.0}
+      - {idema: "2005Y", name: "Vinuesa-Quintanarejo", lat: 41.9678, lon: -2.7828, elev_m: 1197.0}
+      - {idema: "2298", name: "Palacios de la Sierra", lat: 41.9597, lon: -3.1317, elev_m: 1080.0}
+      - {idema: "2092", name: "El Burgo de Osma", lat: 41.5894, lon: -3.0869, elev_m: 932.0}
+      - {idema: "2030", name: "Soria", lat: 41.775, lon: -2.4831, elev_m: 1081.0}
     description: "Parque Micológico Montes de Soria (PMSO-50.001). Extensos pinares de Pinus sylvestris sobre suelos arenosos ácidos en Navaleno, San Leonardo, Cabrejas y Pinar Grande."
     camera:
       center: [-2.88, 41.825]
@@ -136,6 +170,13 @@ zones:
       name: "Vinuesa-Quintanarejo"
       elev_m: 1218.0
       ine_code: "42215"
+    # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
+    stations:
+      - {idema: "2005Y", name: "Vinuesa-Quintanarejo", lat: 41.9678, lon: -2.7828, elev_m: 1197.0}
+      - {idema: "2298", name: "Palacios de la Sierra", lat: 41.9597, lon: -3.1317, elev_m: 1080.0}
+      - {idema: "2017Y", name: "La Póveda de Soria", lat: 41.9958, lon: -2.4942, elev_m: 1260.0}
+      - {idema: "9136X", name: "Valvanera", lat: 42.2308, lon: -2.8711, elev_m: 1006.0}
+      - {idema: "9115X", name: "Valdezcaray", lat: 42.255, lon: -2.9681, elev_m: 1630.0}
     description: "Coto Micológico Pinares de Urbión (independiente de Montes de Soria). Pinares montanos en Covaleda, Duruelo y Vinuesa con reserva en circo de la Laguna Negra."
     camera:
       center: [-2.82, 41.98]
@@ -160,6 +201,13 @@ zones:
       name: "Segovia"
       elev_m: 1005.0
       ine_code: "40194"
+    # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
+    stations:
+      - {idema: "2465", name: "Segovia", lat: 40.9453, lon: -4.1264, elev_m: 1008.0}
+      - {idema: "3104Y", name: "Rascafría", lat: 40.8897, lon: -3.8883, elev_m: 1159.0}
+      - {idema: "2471Y", name: "San Rafael", lat: 40.7186, lon: -4.2119, elev_m: 1237.0}
+      - {idema: "3266A", name: "Alto del León", lat: 40.7064, lon: -4.1414, elev_m: 1530.0}
+      - {idema: "3268C", name: "Alpedrete", lat: 40.6597, lon: -4.0175, elev_m: 924.0}
     description: "Vertiente norte (umbría) de Guadarrama: pinares de Valsaín (OAPN), La Granja y Montes de Segovia (Micocyl SG-50002 / SG-50005), con cumbres protegidas del Parque Nacional."
     camera:
       center: [-4.08, 40.89]
@@ -184,6 +232,13 @@ zones:
       name: "Ávila"
       elev_m: 1130.0
       ine_code: "05019"
+    # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
+    stations:
+      - {idema: "3330Y", name: "Rozas de Puerto Real", lat: 40.3131, lon: -4.4872, elev_m: 890.0}
+      - {idema: "3337U", name: "Cebreros", lat: 40.4675, lon: -4.4558, elev_m: 850.0}
+      - {idema: "3319D", name: "Puerto del Pico", lat: 40.3397, lon: -5.0128, elev_m: 1285.0}
+      - {idema: "2444", name: "Ávila", lat: 40.6592, lon: -4.6797, elev_m: 1130.0}
+      - {idema: "2430Y", name: "Muñotello", lat: 40.5433, lon: -5.0442, elev_m: 1178.0}
     description: "Acotados de Gredos (Micocyl AV-50003), El Tiemblo (AV-50001) y Casillas (AV-50004): castañares de El Tiemblo y Casillas, rebollares y pinares de Gredos. Alta diversidad de B. edulis, B. aereus, B. reticulatus y B. pinophilus."
     camera:
       center: [-4.68, 40.365]
