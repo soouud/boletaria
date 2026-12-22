@@ -1,0 +1,26 @@
+# syntax=docker/dockerfile:1
+# Boletáculo Vision, aparte de la app: ver deploy/deploy_vision.sh
+
+FROM python:3.11-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1 \
+    HF_HUB_CACHE=/app/hf_cache PYTHONPATH=/app/src PORT=8080 \
+    BOLETARIA_VISION_CHECKPOINT=/app/checkpoint/boletaculo_vision_v2.0.pt
+
+RUN groupadd --system vision && useradd --system --gid vision --home-dir /app vision
+WORKDIR /app
+
+# Versión de PyTorch sin tarjeta gráfica: ocupa varias veces menos
+RUN pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu \
+    && pip install timm numpy pillow flask "gunicorn>=22.0"
+
+COPY src ./src
+COPY checkpoint ./checkpoint
+
+# El modelo base se descarga al construir la imagen, para que arrancar no dependa de internet
+RUN python -c "import timm; from boletus_madrid.vision import DEFAULT_BASE_REPO as r; timm.create_model(f'hf-hub:{r}', pretrained=True)"
+
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+USER vision
+EXPOSE 8080
+CMD ["sh", "-c", "exec gunicorn --bind 0.0.0.0:${PORT:-8080} --workers 1 --threads 4 --timeout 120 'boletus_madrid.vision.server:app_from_env()'"]

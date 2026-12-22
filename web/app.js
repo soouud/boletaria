@@ -5997,25 +5997,20 @@ async function uploadRecolectorPhoto(file) {
         </div>
       `;
     }).join("");
-    const backendLabel = data.vision_backend === "boletaculo_vision_v1"
-      ? "Boletáculo Vision v1.0"
-      : "Vista previa piloto (sin runtime CV)";
+    const backendLabel = `${data.model_name || "Boletáculo Vision"} ${data.model_version || ""}`.trim();
     const accessLabel = data.vision_access === "unlimited_paid"
       ? "Visión ilimitada · 0 cuota chat"
       : "Fiabilidad abierta · 0 cuota chat";
-    const safetyHtml = data.safety_alert
-      ? `<div class="rec-safety-box danger">${escapeRecHtml(data.safety_notice || "")}</div>`
-      : "";
     if (loader) {
       const visionHtml = `
-        <div style="font-weight:700;font-size:12.5px;color:#f8fafc">Diagnóstico visual orientativo (Top-3 fiabilidad)</div>
+        <div class="rec-safety-box danger">${escapeRecHtml(data.warning || data.safety_notice || "")}</div>
+        <div style="font-weight:700;font-size:12.5px;color:#f8fafc">${data.abstained ? "Ninguna especie destaca lo suficiente" : "Las tres especies más parecidas"}</div>
         ${rows}
         <div class="rec-sec-block">${escapeRecHtml(data.expert_summary || "")}</div>
         <div class="rec-meta-tags">
           <span class="rec-meta-tag">${escapeRecHtml(backendLabel)}</span>
           <span class="rec-meta-tag">${escapeRecHtml(accessLabel)}</span>
         </div>
-        ${safetyHtml}
       `;
       loader.innerHTML = `<img class="rec-vision-thumb" src="${previewUrl}" alt="Foto analizada por Boletáculo Vision" />` + visionHtml;
       pushSharedRecMessage("assistant", visionHtml);

@@ -1,7 +1,10 @@
 """The suite must never touch the real weather history: some tests feed invented weather to a live engine."""
 
+import numpy as np
 import pytest
 
+from boletus_madrid.recolector import RecolectorService
+from boletus_madrid.vision import IBERIAN_CLASSES
 from boletus_madrid.weather import store
 
 
@@ -20,3 +23,11 @@ def _never_the_real_supabase():
         for name in ("BOLETARIA_STORAGE_BACKEND", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
             mp.delenv(name, raising=False)
         yield
+
+
+@pytest.fixture
+def vision_answers(monkeypatch):
+    """Photos get a fixed answer: B. edulis. The network and its service have their own tests."""
+    n = len(IBERIAN_CLASSES)
+    monkeypatch.setattr(RecolectorService, "_predict_via_vision_service", lambda self, image: (
+        np.array([0.8] + [0.2 / (n - 1)] * (n - 1)), np.zeros(n), "v2.0"))

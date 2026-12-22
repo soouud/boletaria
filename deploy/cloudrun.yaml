@@ -83,6 +83,14 @@ spec:
                 secretKeyRef:
                   name: aemet-api-key
                   key: latest
+            # Vision va en otro servicio: descomenta esto después de deploy/deploy_vision.sh
+            # - name: BOLETARIA_VISION_URL
+            #   value: "https://REPLACE_VISION_URL"
+            # - name: BOLETARIA_VISION_KEY
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: boletaria-vision-key
+            #       key: latest
             - name: GEMINI_API_KEY
               valueFrom:
                 secretKeyRef:

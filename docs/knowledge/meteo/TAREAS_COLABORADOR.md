@@ -62,7 +62,7 @@ La auditoría termina con error si queda alguna zona prohibida marcada como perm
 
 ## 0 bis. URGENTE: antes de dar acceso a más gente
 
-Encontrado al revisar el despliegue. Los puntos 1 y 3 ya tienen el código hecho; **el resto no está arreglado**.
+Encontrado al revisar el despliegue. Los puntos 1, 2 y 3 ya tienen el código hecho; **el resto no está arreglado**.
 
 **1. Datos de los usuarios: ahora se guardan en Supabase.** Antes, setales, permisos, fotos y plan contratado iban al disco del contenedor, que se borra al reiniciar. Para activarlo, **en este orden**:
 
@@ -75,10 +75,22 @@ Encontrado al revisar el despliegue. Los puntos 1 y 3 ya tienen el código hecho
 - **Lo que ya haya en el disco del servidor no se recupera** con este cambio. Si alguna cuenta actual tiene datos que importen, avisad antes de desplegar.
 - **Decisión pendiente:** quien usa la app sin cuenta comparte un mismo usuario, «default». Lo que guarda un anónimo lo ve otro anónimo de la misma instancia. `BOLETARIA_REQUIRE_AUTH=true` lo evita, pero no está puesto en el despliegue y no he probado la web con él.
 
-**2. Boletáculo Vision no funciona en el Docker.** Faltan `torch`, `timm` y los pesos, que `.dockerignore` excluye. La app responde entonces con un sustituto que mira el color medio de la foto: una imagen gris lisa sale como *Rubroboletus satanas*.
-- **Arreglo inmediato:** quitar el sustituto y decir «no disponible».
-- **Después:** un servicio aparte que solo se encienda con cada foto. Vision 2.0 no supera el control de seguridad (3 tóxicas o amargas de 585 dadas por comestibles, con el filtro estricto).
-- La app usa un filtro de 0,15 y el informe recomienda 0,08.
+**2. Boletáculo Vision, preparado para la nube.** Decisión: sale a producción con un aviso en cada predicción.
+- **Hecho:** Vision va en un servicio aparte que se apaga solo. Si no responde, la app dice «no disponible»; ya no inventa una especie según el color.
+- **Falta desplegarlo**, y para eso hace falta vuestro `boletaculo_vision_v2.0.pt`, que no está en GitHub:
+
+```bash
+openssl rand -hex 32 | tr -d '\n' | gcloud secrets create boletaria-vision-key --data-file=-
+```
+
+```bash
+./deploy/deploy_vision.sh --project boletaria-prod --checkpoint data/models/boletaculo_vision_v2.0.pt
+```
+
+- El script acaba dando la orden que conecta los dos servicios.
+- **Comprobad el fichero antes:** el informe de la 2.0 dice por dentro «Vision v1.0» y apunta a `boletaculo_vision_v1.0.pt`. Hay que confirmar que es el modelo del 85,7 %.
+- **Después de desplegar**, pasad 20 fotos conocidas y mirad que el resultado es el esperado. Yo no he podido probar los pesos reales.
+- **Licencia, antes de cobrar:** el modelo base figura como CC BY-NC 4.0, no comercial. O se pide permiso a sus autores, o se entrena el adaptador sobre otro modelo base, solo con fotos CC0 y CC BY (`ALLOWED_LICENSES` en `scripts/download_iberian_boletus_dataset.py` admite ahora `cc-by-nc`).
 
 **3. Calibración personal: arreglada.** Un hallazgo cambia ya el mapa de quien lo guarda, y solo el suyo.
 - **Decisión pendiente:** cuánto debe subir la nota. Los valores ya estaban en el código y nadie los ha comprobado con datos (ver [`TESIS_MODELO.md`](TESIS_MODELO.md)).

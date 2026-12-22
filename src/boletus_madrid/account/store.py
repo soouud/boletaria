@@ -844,13 +844,9 @@ class AccountStore:
 
         self._save_file(self.images_dir, f"{img_id}.{ext}", image_bytes, mime)
 
-        backend = str(result.get("vision_backend") or "pilot_preview_no_torch")
-        if backend == "boletaculo_vision_v1":
-            model_name = "Boletáculo Vision"
-            model_version = "v1.0"
-        else:
-            model_name = "Boletáculo Vision (Piloto)"
-            model_version = "v0.1-preview"
+        backend = str(result.get("vision_backend") or "")
+        model_name = str(result.get("model_name") or "Boletáculo Vision")
+        model_version = str(result.get("model_version") or "")
 
         top_cands = []
         for cand in (result.get("top_candidates") or [])[:3]:

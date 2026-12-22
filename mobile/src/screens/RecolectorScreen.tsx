@@ -1176,25 +1176,22 @@ export function RecolectorScreen({
             />
           ) : null}
 
+          <View style={styles.visionAlertBanner}>
+            <Ionicons name="warning-outline" size={15} color={LIGHT_THEME.danger} />
+            <Text style={styles.visionAlertText}>{v.warning || v.safety_notice}</Text>
+          </View>
+
           <View style={styles.visionHeadRow}>
             <Ionicons name="eye-outline" size={16} color={LIGHT_THEME.moss} />
-            <Text style={styles.visionHeadTitle}>Diagnóstico visual orientativo (Top-3)</Text>
+            <Text style={styles.visionHeadTitle}>
+              {v.abstained ? "Ninguna especie destaca lo suficiente" : "Las tres especies más parecidas"}
+            </Text>
           </View>
 
           {renderVisionCandidates(v.top_candidates || [])}
 
           {v.expert_summary ? (
             <Text style={styles.visionSummaryText}>{v.expert_summary}</Text>
-          ) : null}
-
-          {v.safety_alert ? (
-            <View style={styles.visionAlertBanner}>
-              <Ionicons name="warning-outline" size={15} color={LIGHT_THEME.danger} />
-              <Text style={styles.visionAlertText}>
-                Alerta de precaución o baja fiabilidad: requiere determinación presencial por un
-                micólogo experto.
-              </Text>
-            </View>
           ) : null}
 
           <View style={styles.metaTagsRow}>

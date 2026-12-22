@@ -71,7 +71,7 @@ def test_recolector_status_and_plan_tiers(studio_client):
     assert any(p["id"] == "best_location" for p in data["presets"])
     assert data["vision"]["consumes_chat_quota"] is False
     assert data["vision"]["access"] == "unlimited_paid"
-    assert data["vision"]["backend_available"] in ("boletaculo_vision_v1", "pilot_preview_no_torch")
+    assert isinstance(data["vision"]["available"], bool)
     assert "comarca" in data["presets"][0]["label"].lower()
     assert "micólogo" in data["safety_notice"].lower()
 
@@ -257,7 +257,7 @@ def test_recolector_chat_presets_guardrails_and_quota_limit(studio_client, monke
     assert "límite mensual" in err_m["error"].lower()
 
 
-def test_recolector_vision_open_reliability_without_chat_quota_blocking(studio_client):
+def test_recolector_vision_open_reliability_without_chat_quota_blocking(studio_client, vision_answers):
     # Confirm explorer chat is blocked immediately at 429 (Gratis chat locked)
     blocked = studio_client.post(
         "/api/recolector/chat",
@@ -280,7 +280,7 @@ def test_recolector_vision_open_reliability_without_chat_quota_blocking(studio_c
     assert r_mp.status_code == 200
     v1 = r_mp.get_json()
     assert v1["status"] == "ok"
-    assert v1["vision_backend"] in ("boletaculo_vision_v1", "pilot_preview_no_torch")
+    assert v1["vision_backend"] == "boletaculo_vision_v2" and v1["model_version"] == "v2.0"
     assert v1["vision_access"] == "open_reliability_preview"
     assert v1["consumes_chat_quota"] is False
     assert v1["quota"]["used"] == 0

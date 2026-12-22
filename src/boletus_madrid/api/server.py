@@ -47,7 +47,7 @@ from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine
 from ..model.findings import (
     FindingsStore, SupabaseFindingsStore, findings_version, reset_findings, set_findings,
 )
-from ..recolector import QuotaExceededError, RecolectorService
+from ..recolector import QuotaExceededError, RecolectorService, VisionUnavailable
 from ..reports import evaluate_audit_points, generate_audit_report_pdf
 from ..weather.open_meteo import load_ai_ensemble_divergence
 
@@ -195,6 +195,10 @@ def create_app(
         app.logger.error("Datos de usuario no disponibles: %s", exc)
         return jsonify({"error": "Ahora mismo no podemos acceder a tus datos. No se ha perdido nada: "
                                  "inténtalo de nuevo en unos minutos."}), 503
+
+    @app.errorhandler(VisionUnavailable)
+    def _vision_unavailable(exc):
+        return jsonify({"error": str(exc)}), 503
 
     @app.errorhandler(UnknownUserError)
     def _unknown_user(exc):
