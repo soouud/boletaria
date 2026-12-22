@@ -4,9 +4,11 @@ import calendar as _calendar
 from collections import OrderedDict
 from collections.abc import Mapping
 from datetime import date, timedelta
+import gzip
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 import threading
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
@@ -45,6 +47,7 @@ from ..weather.open_meteo import (
     DailyWeatherSeries,
     apply_orographic_forecast_calibration,
     build_monthly_climatology_series,
+    soil_offset_c,
     build_scenario_series,
     fetch_open_meteo_series,
     load_ai_ensemble_divergence,
@@ -185,6 +188,9 @@ _LEGAL_HELP_URLS = {
     "soria_urbion": "https://www.micologiacyl.es",
     "avila_gredos": "https://www.micologiacyl.es",
 }
+
+
+GOOD_DAY = 0.55  # same threshold as the «optimal hectares» of the summary
 
 
 def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
@@ -328,6 +334,9 @@ def _public_weather_source_label(raw_source: str) -> str:
     if mode == "partial_offline":
         return "Pasado observado + serie climática"
     if mode == "climatology":
+        if s.startswith("era5-"):
+            years = {"-2y-": "2024 y 2025", "-5y-": "de 2021 a 2025"}
+            return f"Años reales {next((v for k, v in years.items() if k in s), 'de 2016 a 2025')} (ERA5, Copernicus)"
         if "-2y-" in s:
             return "Serie histórica AEMET (últimos 2 años)"
         if "-5y-" in s:
@@ -430,6 +439,7 @@ class BoletusEngine:
 
         self._cache_lock = threading.Lock()
         self._weather_store = WeatherHistoryStore()
+        self._typical_cache: "OrderedDict[Tuple[Any, ...], Any]" = OrderedDict()
         self._weather_cache: Dict[str, DailyWeatherSeries] = {}
         self._static_cache: Dict[Tuple[str, str], Dict[str, np.ndarray]] = {}
         self._result_cache: "OrderedDict[Tuple[Any, ...], Dict[str, np.ndarray]]" = OrderedDict()
@@ -1305,8 +1315,12 @@ class BoletusEngine:
         )
 
         static_res = self._get_static_habitat(species, solar_key)
-        micro = downscale_microclimate(self.static, weather, solar_key=solar_key)
-        dyn_res = compute_dynamic_fruiting(static_res["static_habitat"], micro, profile)
+        if _classify_weather_mode(weather.source) == "climatology" and self._load_10y_archive() is not None:
+            window = scenario if scenario in ("climatology_2y", "climatology_5y") else "climatology_10y"
+            micro, dyn_res = self._typical_day(species, target_iso, window, static_res["static_habitat"])
+        else:
+            micro = downscale_microclimate(self.static, weather, solar_key=solar_key)
+            dyn_res = compute_dynamic_fruiting(static_res["static_habitat"], micro, profile)
 
         st_adj, dyn_adj, final_adj, boost_pct = self._apply_findings_update(
             species,
@@ -1335,6 +1349,12 @@ class BoletusEngine:
 
     def _load_10y_archive(self) -> Optional[Dict[str, Any]]:
         zone_id = str(getattr(self.cfg, "zone_id", "guadarrama_lozoya"))
+        # Shipped with the code (scripts/build_climate_archive.py): every machine gives the same answer
+        shipped = DATA_DIR / "climate" / f"{zone_id}_2016_2025.json.gz"
+        if shipped.exists():
+            if zone_id not in self._HIST_10Y_ARCHIVE_CACHE:
+                self._HIST_10Y_ARCHIVE_CACHE[zone_id] = (0.0, json.loads(gzip.decompress(shipped.read_bytes())))
+            return self._HIST_10Y_ARCHIVE_CACHE[zone_id][1]
         hist_dir = DATA_DIR / "weather_cache" / "historical_10y"
         cand_path: Optional[Path] = None
         if hist_dir.exists():
@@ -1359,6 +1379,96 @@ class BoletusEngine:
             loaded = None
         self._HIST_10Y_ARCHIVE_CACHE[zone_id] = (mtime, loaded)
         return loaded
+
+    def _typical_years(self, target_iso: str, scenario: str) -> List[DailyWeatherSeries]:
+        """Real weather of the same 29 days in each of the last 10 (or 5, or 2) years of the archive."""
+        archive = self._load_10y_archive()
+        if archive is None:
+            return []
+        window = {"climatology_2y": 2, "climatology_5y": 5}.get(scenario, 10)
+        records = archive["records"]
+        end = date.fromisoformat(target_iso[:10])
+        warmup, keep = 16, 29
+        out: List[DailyWeatherSeries] = []
+        for yr in range(int(archive["start_year"]), int(archive["end_year"]) + 1)[-window:]:
+            anchor = date(yr, end.month, min(end.day, _calendar.monthrange(yr, end.month)[1]))
+            days = [anchor - timedelta(days=i) for i in range(warmup + keep - 1, -1, -1)]
+            rows = [records.get(d.isoformat()) for d in days]
+            if any(r is None or None in r for r in rows):
+                continue  # the first January lacks its previous December
+            t, tn, rain, wind, et0 = np.array(rows, dtype=np.float64).T
+            soil = np.empty(len(days))
+            cur = t[0] + soil_offset_c(days[0])
+            for i, d in enumerate(days):
+                cur = 0.72 * cur + 0.28 * (t[i] + soil_offset_c(d))
+                soil[i] = cur
+            wet = np.convolve(rain, np.exp(-np.arange(16) * 0.11), mode="full")[: len(days)]
+            moist = np.clip(0.16 + wet * 0.0046 - 0.016 * (np.maximum(et0, 0.3) - 1.5), 0.09, 0.44)
+            cut = slice(warmup, None)
+            out.append(DailyWeatherSeries(
+                dates=[d.isoformat() for d in days[cut]], precip_mm=rain[cut], temp_2m_c=t[cut], soil_temp_c=soil[cut],
+                soil_moisture=moist[cut], wind_kmh=wind[cut], et0_mm=et0[cut],
+                ref_elevation_m=float(archive.get("elevation_m", 1250.0)), source=f"hist-archive-{yr}", temp_min_c=tn[cut]))
+        return out
+
+    def _typical_week(self, species: str, week: int, scenario: str) -> Tuple[Dict[str, np.ndarray], Dict[str, np.ndarray], np.ndarray]:
+        """Model run on the same week of every archived year: (mean microclimate, mean scores, fruiting of each year)."""
+        key = (species, week, scenario)
+        with self._cache_lock:
+            if key in self._typical_cache:
+                self._typical_cache.move_to_end(key)
+                return self._typical_cache[key]
+        day = (date(2025, 1, 4) + timedelta(days=7 * week)).isoformat()
+        solar_key = _doy_to_solar_key(day)[1]
+        habitat = self._get_static_habitat(species, solar_key)["static_habitat"]
+        years = self._typical_years(day, scenario)
+        micro: Dict[str, np.ndarray] = {}
+        dyn: Dict[str, np.ndarray] = {}
+        each = np.empty((len(years), *habitat.shape), dtype=np.float16)
+        for i, w in enumerate(years):
+            m = downscale_microclimate(self.static, w, solar_key=solar_key)
+            d = compute_dynamic_fruiting(habitat, m, self.profiles[species])
+            each[i] = d["dynamic_fruiting"]
+            for total, part in ((micro, m), (dyn, d)):
+                for k, v in part.items():
+                    total[k] = total[k] + v if k in total else v.astype(np.float32)
+        n = np.float32(len(years))
+        out = {k: v / n for k, v in micro.items()}, {k: v / n for k, v in dyn.items()}, each
+        with self._cache_lock:
+            self._typical_cache[key] = out
+            if len(self._typical_cache) > 10:
+                self._typical_cache.popitem(last=False)
+        return out
+
+    def _typical_day(
+        self, species: str, target_iso: str, scenario: str, habitat: np.ndarray
+    ) -> Tuple[Dict[str, np.ndarray], Dict[str, np.ndarray]]:
+        """What is usual around a date: the model run year by year, then averaged over the nearest weeks.
+
+        Averaging the weather first makes an autumn that never happened: drizzle every day, no drought and no frost, which
+        scored 99.9 % on every day of October. `good_years` counts the years with an optimal score (GOOD_DAY) around the date.
+        """
+        doy = min(date.fromisoformat(target_iso[:10]).timetuple().tm_yday, 365)
+        pos = (doy - 4) / 7.0
+        weights: Dict[int, float] = {}
+        for k in range(math.floor(pos) - 1, math.floor(pos) + 3):  # triangle of two weeks at each side
+            w = 1.0 - abs(pos - k) / 2.0
+            if w > 1e-6:
+                weights[k % 52] = weights.get(k % 52, 0.0) + w
+        total = sum(weights.values())
+        micro: Dict[str, np.ndarray] = {}
+        dyn: Dict[str, np.ndarray] = {}
+        each: Any = 0.0
+        for week, w in weights.items():
+            m, d, y = self._typical_week(species, week, scenario)
+            f = np.float32(w / total)
+            each = each + f * y.astype(np.float32)
+            for out, part in ((micro, m), (dyn, d)):
+                for k, v in part.items():
+                    out[k] = out[k] + f * v if k in out else f * v
+        dyn["good_years"] = (each * habitat >= GOOD_DAY).sum(axis=0)
+        dyn["n_years"] = np.array(len(each))
+        return micro, dyn
 
     def _build_historical_window_series(
         self,
@@ -1435,17 +1545,16 @@ class BoletusEngine:
             precip_vals *= raw_p_sum / float(np.sum(precip_vals))
         wind_vals = np.convolve(np.pad(wind_vals, 1, mode="edge"), kernel, mode="valid")
 
-        m = base_end.month
-        st_offset = 0.9 if m in (10, 11, 12, 1, 2) else 0.3
+        offsets = [soil_offset_c(start_d + timedelta(days=i)) for i in range(full_n)]
         soil_temp = np.empty(full_n, dtype=np.float64)
-        st_cur = float(temp_vals[0]) + st_offset
+        st_cur = float(temp_vals[0]) + offsets[0]
         for i in range(full_n):
-            st_cur = 0.72 * st_cur + 0.28 * (float(temp_vals[i]) + st_offset)
+            st_cur = 0.72 * st_cur + 0.28 * (float(temp_vals[i]) + offsets[i])
             soil_temp[i] = st_cur
         rain_decay = np.convolve(precip_vals, np.exp(-np.arange(16) * 0.11), mode="full")[:full_n]
         soil_moist = np.clip(0.16 + rain_decay * 0.0046 - 0.016 * (et0_vals - 1.5), 0.09, 0.44)
 
-        source = f"aemet-climatologia-{w}y-{sel_years[0]}-{sel_years[-1]}"
+        source = f"{'era5' if str(archive.get('source', '')).startswith('ERA5') else 'aemet'}-climatologia-{w}y-{sel_years[0]}-{sel_years[-1]}"
         return DailyWeatherSeries(
             dates=dates,
             precip_mm=precip_vals[:total_n],
@@ -1591,11 +1700,11 @@ class BoletusEngine:
                 continue
 
             # Continuous soil temperature & moisture evolution (identical physics to monthly climatology)
-            st_offset = 0.9 if month in (10, 11, 12, 1, 2) else 0.3
+            offsets = [soil_offset_c(span_start + timedelta(days=i)) for i in range(total_span)]
             st_arr = np.empty(total_span, dtype=np.float64)
-            st_cur = float(t_arr[0]) + st_offset
+            st_cur = float(t_arr[0]) + offsets[0]
             for i in range(total_span):
-                st_cur = 0.72 * st_cur + 0.28 * (float(t_arr[i]) + st_offset)
+                st_cur = 0.72 * st_cur + 0.28 * (float(t_arr[i]) + offsets[i])
                 st_arr[i] = st_cur
             rain_decay = np.convolve(p_arr, np.exp(-np.arange(16) * 0.11), mode="full")[:total_span]
             sm_arr = np.clip(0.16 + rain_decay * 0.0046 - 0.016 * (et_arr - 1.5), 0.09, 0.44)
@@ -1767,6 +1876,8 @@ class BoletusEngine:
 
         weather_label = _public_weather_source_label(weather.source)
         weather_mode = _classify_weather_mode(weather.source)
+        # A future date has no single answer: say in how many recent years that day was good
+        typical = {"good_years": int(res["good_years"][r, c]), "n_years": int(res["n_years"])} if "good_years" in res else {}
 
         frost_info = _classify_frost_risk(
             float(res["air_temp_min_c"][r, c]),
@@ -1827,6 +1938,7 @@ class BoletusEngine:
                     "findings_boost_pct": int(round(float(res["findings_boost_pct"][r, c]))),
                     "limiting_factor": limiting_factor,
                     "breakdown_pct": {k: _score_to_tier(v) for k, v in factors.items()},
+                    **typical,
                 }
             return out
 
@@ -1873,6 +1985,7 @@ class BoletusEngine:
                 "findings_boost_pct": round(float(res["findings_boost_pct"][r, c]), 1),
                 "limiting_factor": limiting_factor,
                 "breakdown_pct": {k: round(v * 100.0, 1) for k, v in factors.items()},
+                **typical,
             },
             "legal": legal,
             **({"fire": fire} if fire else {}),

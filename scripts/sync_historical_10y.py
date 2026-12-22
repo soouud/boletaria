@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Download and cache 10-year daily weather archives (2016-2025) for all Boletaria zones.
+"""Superseded by build_climate_archive.py, whose files ship with the code and win over these.
+
+Download and cache 10-year daily weather archives (2016-2025) for all Boletaria zones.
 
 Uses Open-Meteo ERA5 reanalysis archive (one fast HTTP call per zone) and stores compact
 daily JSON files in `data/weather_cache/historical_10y/{zone_id}_2016_2025.json` so
@@ -45,7 +47,7 @@ def fetch_zone_10y_archive(
             "temperature_2m_min",
             "precipitation_sum",
             "et0_fao_evapotranspiration",
-            "wind_speed_10m_max",
+            "wind_speed_10m_mean",
         ]),
         "timezone": "Europe/Madrid",
     }
@@ -66,7 +68,7 @@ def fetch_zone_10y_archive(
             t_min = daily.get("temperature_2m_min", [])
             precip = daily.get("precipitation_sum", [])
             et0 = daily.get("et0_fao_evapotranspiration", [])
-            wind = daily.get("wind_speed_10m_max", [])
+            wind = daily.get("wind_speed_10m_mean", [])
             records = {}
             for i, d_iso in enumerate(times):
                 tm = t_mean[i] if i < len(t_mean) else None

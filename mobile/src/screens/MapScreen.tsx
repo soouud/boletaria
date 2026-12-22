@@ -2716,6 +2716,13 @@ export function MapScreen({
                     </View>
                   ) : null}
 
+                  {!isProhibited && inspectData.scores?.n_years ? (
+                    <Text style={styles.limitDesc}>
+                      Por esas fechas hubo condiciones óptimas en {inspectData.scores.good_years} de los últimos{" "}
+                      {inspectData.scores.n_years} años.
+                    </Text>
+                  ) : null}
+
                   {inspectData.crowd ? (
                     <View style={styles.limitBox}>
                       <View style={styles.limitHead}>

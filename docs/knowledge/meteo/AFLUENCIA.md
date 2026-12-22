@@ -41,6 +41,8 @@ La fórmula anterior (`estimate_human_crowding`, en `model/integrity.py`) usaba 
 
 ## Borradores para pedir los datos (sin enviar)
 
+**Aplazados:** se enviarán cuando la app sea oficial.
+
 **Al Parque Nacional de la Sierra de Guadarrama (Centro de Investigación, Seguimiento y Evaluación)**
 
 > Asunto: Solicitud de datos diarios de los aforadores para un estudio sobre recolección de setas

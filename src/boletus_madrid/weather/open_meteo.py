@@ -7,7 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlencode
 import numpy as np
 import requests
@@ -881,6 +881,25 @@ _GUADARRAMA_MONTHLY_NORMALS = {
 }
 
 
+def soil_offset_c(day: date) -> float:
+    """Soil minus air temperature: +0.9 °C in the cold half of the year, +0.3 in the warm one, changing over a month."""
+    def ramp(centre: date) -> float:
+        return min(1.0, max(0.0, 0.5 + (day - centre).days / 30.0))
+    if day.month >= 7:
+        return 0.3 + 0.6 * ramp(date(day.year, 10, 1))
+    return 0.9 - 0.6 * ramp(date(day.year, 3, 1))
+
+
+def _normals_on(day: date) -> Tuple[float, float, float, float]:
+    """Monthly normals interpolated between the middle of each month, so nothing jumps on the 1st."""
+    here = day.month if day.day >= 15 else (day.month - 2) % 12 + 1
+    nxt = here % 12 + 1
+    start = date(day.year if day.day >= 15 or day.month > 1 else day.year - 1, here, 15)
+    span = (date(start.year + (nxt == 1), nxt, 15) - start).days
+    t = (day - start).days / span
+    return tuple((1 - t) * a + t * b for a, b in zip(_GUADARRAMA_MONTHLY_NORMALS[here], _GUADARRAMA_MONTHLY_NORMALS[nxt]))  # type: ignore[return-value]
+
+
 def build_monthly_climatology_series(
     month: int,
     target_date: Optional[str] = None,
@@ -906,7 +925,8 @@ def build_monthly_climatology_series(
     temp_vals = np.zeros(full_n, dtype=np.float64)
     precip_vals = np.zeros(full_n, dtype=np.float64)
     wind_vals = np.zeros(full_n, dtype=np.float64)
-    norm_t, norm_p_mo, norm_w, base_et0 = _GUADARRAMA_MONTHLY_NORMALS[m]
+    normals = np.array([_normals_on(start_d + timedelta(days=i)) for i in range(full_n)])
+    norm_w = float(normals[base_n - 1, 2])
     elev_used = float(ref_elevation_m)
 
     raw_hist = _AEMET_HIST_CACHE.get(st_id)
@@ -978,22 +998,18 @@ def build_monthly_climatology_series(
             used_aemet = False
 
     if not used_aemet:
-        lapse_adj = -0.006 * (elev_used - 1350.0)
-        seasonal_slope = {12: -0.05, 1: -0.02, 2: 0.05, 3: 0.09, 4: 0.10, 5: 0.14,
-                          6: 0.12, 7: 0.04, 8: -0.06, 9: -0.14, 10: -0.16, 11: -0.12}[m]
-        offsets = (np.arange(full_n) - (base_n - 1)) + (base_end.day - 15)
-        temp_vals = norm_t + lapse_adj + seasonal_slope * offsets
-        daily_p = norm_p_mo / 30.0
-        precip_vals = np.full(full_n, daily_p, dtype=np.float64)
-        wind_vals = np.full(full_n, norm_w, dtype=np.float64)
+        temp_vals = normals[:, 0] - 0.006 * (elev_used - 1350.0)
+        precip_vals = normals[:, 1] / 30.0
+        wind_vals = normals[:, 2].copy()
 
+    offsets = [soil_offset_c(start_d + timedelta(days=i)) for i in range(full_n)]
     soil_temp = np.empty(full_n, dtype=np.float64)
-    st_cur = float(temp_vals[0]) + (0.9 if m in (10, 11, 12, 1, 2) else 0.3)
+    st_cur = float(temp_vals[0]) + offsets[0]
     for i in range(full_n):
-        st_cur = 0.72 * st_cur + 0.28 * (float(temp_vals[i]) + (0.9 if m in (10, 11, 12, 1, 2) else 0.3))
+        st_cur = 0.72 * st_cur + 0.28 * (float(temp_vals[i]) + offsets[i])
         soil_temp[i] = st_cur
 
-    et0 = np.clip(base_et0 + 0.05 * (temp_vals - norm_t), 0.6, 6.2)
+    et0 = np.clip(normals[:, 3] + 0.05 * (temp_vals - normals[:, 0]), 0.6, 6.2)
     rain_decay = np.convolve(precip_vals, np.exp(-np.arange(16) * 0.11), mode="full")[:full_n]
     soil_moist = np.clip(0.16 + rain_decay * 0.0046 - 0.016 * (et0 - 1.5), 0.09, 0.41)
 

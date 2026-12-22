@@ -3512,6 +3512,11 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   const activeLayer = st.layer || "suitability";
   const isSuitabilityLayer = activeLayer === "suitability";
 
+  // A future date has no single answer: say in how many recent years it was good
+  const typicalHtml = !isProhibitedZone && scores.n_years
+    ? `<div style="font-size:12.5px;margin:0 0 6px">Por esas fechas hubo condiciones óptimas en <strong>${scores.good_years} de los últimos ${scores.n_years} años</strong>.</div>`
+    : "";
+
   const mainScoreHtml = isProhibitedZone
     ? `<div class="prohibited-score-dim prohibited-score-wrap" aria-label="Porcentaje oculto en zona prohibida"><span class="prohibited-score-pixel" title="Oculto en zona prohibida"><span class="prohibited-pixel-noise" aria-hidden="true">••%</span></span> <span style="font-size:12px;font-weight:600;color:#fca5a5">prohibido recolectar</span></div>`
     : `<div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px">${scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${scoreSubtitle}</span></div>`;
@@ -3535,6 +3540,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   const primaryBlockHtml = isSuitabilityLayer
     ? `
       ${mainScoreHtml}
+      ${typicalHtml}
       ${isProhibitedZone ? "" : boostHtml}
       ${simpleRecHtml}
       <div class="legend-bar studio-advanced-only" title="Escala de color del mapa de potencial de brotación"></div>
@@ -3877,7 +3883,7 @@ if (targetDateEl) {
       if (scEl && scEl.value === "live") {
         scEl.value = "climatology";
         autoSwitchedToClimatology = true;
-        showNotice("Fecha posterior a +10 días: escenario cambiado a Climatología histórica (AEMET 2010–2026).", true);
+        showNotice("Fecha posterior a +10 días: todavía no hay previsión. Se muestra lo habitual en esas fechas (años reales 2016–2025).", true);
       }
       forecastBaseDate = chosenDate;
       if (fcSlider) fcSlider.value = "0";
