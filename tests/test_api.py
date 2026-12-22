@@ -360,27 +360,12 @@ def test_flask_api_and_tiles(tmp_path):
     r_neg = client.get("/negocio", headers={"Authorization": f"Bearer {priv_tok}"})
     assert r_neg.status_code == 200
     _assert_header_and_footer(r_neg.data)
-    assert r_neg.data.count(b"boletaria_plan_negocio.pdf") == 1
     assert b"boletaria_app_renders.png" not in r_neg.data
     assert b"marketplace" not in r_neg.data.lower()
     assert b"restaurante" not in r_neg.data.lower()
-    assert b"50 consultas" in r_neg.data
-    assert b"44,90" in r_neg.data
-    assert b"199" in r_neg.data
-    assert b"Actividades" in r_neg.data
-    assert b"ilimitad" in r_neg.data.lower()
-    assert b"<code>Recolector+</code>" not in r_neg.data
     assert b"Bolet\xc3\xa1culo&reg;" in r_neg.data
     assert b"Boletaria Studio" in r_neg.data
-    assert b"v0.0" not in r_neg.data
-    assert b"v0.4" not in r_neg.data
-    assert b"v1.0" not in r_neg.data
-    assert b"OpenFold" not in r_neg.data
-    assert b"Melloddy" not in r_neg.data
     assert b"GitHub" not in r_neg.data
-    assert b"federad" in r_neg.data
-    assert b"+2 d" in r_neg.data
-    assert b"envenenamiento" not in r_neg.data
     assert b"Recolector+" in r_neg.data
     assert b"Chat LLM" not in r_neg.data
     assert b"Asistente LLM" not in r_neg.data

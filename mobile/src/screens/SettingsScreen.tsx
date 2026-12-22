@@ -89,41 +89,31 @@ interface PlanOption {
 const PLAN_OPTIONS: PlanOption[] = [
   {
     id: "Explorer",
-    name: "Explorer",
+    name: "Gratis",
     price: "Gratis",
     cadence: "0 €/año",
     highlights: [
-      "Studio 3D en vista básica y 4 comarcas de Madrid",
-      "Calendario micológico mensual y normativa de cotos",
+      "Studio 3D, permisos, zonas prohibidas y cierres",
+      "Previsión a +2 días y 3 consultas al mes a Recolector+",
     ],
   },
   {
     id: "Pro Recolector",
     name: "Pro Recolector",
     price: "44,90 €",
-    cadence: "/año (o 5,90 €/mes)",
+    cadence: "/año (o pase de 90 días por 24,90 €)",
     badge: "Recomendado",
     highlights: [
       "Proyección +10 días en tiempo real y Top 5 sectores",
-      "50 consultas/mes con Recolector+ y Vision ilimitado",
+      "50 consultas/mes con Recolector+ y Vision con uso razonable",
       "Setales privados y zonas favoritas ilimitadas",
-    ],
-  },
-  {
-    id: "Pro+ Avanzado",
-    name: "Pro+ Avanzado",
-    price: "99,00 €",
-    cadence: "/año",
-    highlights: [
-      "Todo Pro Recolector con uso intensivo en campo",
-      "Capas microclimáticas avanzadas y acceso prioritario",
     ],
   },
   {
     id: "Profesional · Guías y Formación",
     name: "Profesional · Guías",
-    price: "199 €",
-    cadence: "/año ex-IVA",
+    price: "Sin cuota",
+    cadence: "la primera temporada, en pruebas",
     highlights: [
       "Herramientas completas Studio 3D + Recolector+",
       "Gestión de cursos y salidas en la pestaña Actividades",

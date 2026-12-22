@@ -16,7 +16,7 @@ Decisiones de diciembre de 2026, tras leer la primera versión de esta revisión
 |---|---|
 | **Tipo de proyecto** | Individual, al margen del trabajo principal. Sin empleados. Objetivo: **no perder dinero**; lo que sobre es bienvenido |
 | **Calendario** | Beta en primavera de 2027 con gente conocida. **Lanzamiento en otoño de 2027** |
-| **Planes** | Gratis y un solo Pro, más Fundadores, pase de temporada y prueba con guías |
+| **Planes** | Gratis y un solo Pro, más Fundadores a 29 €, pase de 90 días a **24,90 €** y prueba con guías. **Ya están en las páginas** |
 | **Precio de Pro** | **44,90 € al año.** El producto y el diseño lo sostienen, y para el lanzamiento habrá app móvil, más especies y más provincias |
 | **Cuenta institucional** | Gratuita al principio |
 | **Vision** | Va a producción con un aviso en cada predicción |
@@ -79,10 +79,51 @@ Supone cuatro visitas por persona al mes, porque no hay datos reales de uso. En 
 | **Los datos de los usuarios se borraban** al apagarse la máquina, también el plan pagado | Nadie paga por algo que se pierde | **Hecho en esta rama.** Falta activarlo en vuestro proyecto |
 | **Open-Meteo gratuito** | Sus condiciones excluyen las apps con suscripción | Contratar el plan comercial antes del primer cobro |
 | **Satélite de Esri** como fondo por defecto, sin cuenta | Uso comercial dudoso | Poner por defecto la foto aérea del IGN, gratis si se cita |
-| **Licencia del modelo base de Vision** | Figura como [CC BY-NC 4.0](https://huggingface.co/BVRA/convnext_base.in1k_ft_fungitastic_224), es decir, **no comercial**. El script de descarga también admite fotos «no comerciales» | Pedir permiso a sus autores, o entrenar con un modelo base y unas fotos que permitan uso comercial |
+| **Licencia del modelo base de Vision** | **No permite uso comercial.** Detalle debajo de esta tabla | Pedir permiso a sus autores, o entrenar con un modelo base y unas fotos que permitan uso comercial |
 | **Vision** no estaba en la nube | Sin el modelo, la app respondía según el color de la foto | **Hecho en esta rama**: servicio aparte y aviso siempre visible. Falta desplegarlo con vuestro modelo |
 | **Calibración personal** sin efecto | Igual | **Hecho en esta rama** |
 | Sin política de privacidad ni permiso para usar las fotos | Obligación legal | Redactarla con un profesional |
+
+### La licencia de Vision, en detalle
+
+La [licencia BSD de FungiTastic](https://github.com/BohemianVRA/FungiTastic/blob/main/LICENSE) permite uso comercial, pero **es la del código del repositorio**. Vision no usa ese código: usa los **pesos** del modelo, que se publican aparte.
+
+| Qué | Licencia | Dónde |
+|---|---|---|
+| Código de FungiTastic | BSD, permite uso comercial | Su `LICENSE`, leído |
+| **Pesos del modelo** | CC BY-NC 4.0, no comercial | [Hugging Face](https://huggingface.co/BVRA/convnext_base.in1k_ft_fungitastic_224), según el buscador |
+| Fotos de FungiTastic | CC BY-NC-SA 4.0, no comercial | [Kaggle](https://www.kaggle.com/datasets/picekl/fungitastic), según el buscador |
+| Proyecto anterior de los mismos autores | BSD para el código; datos y **modelos**, «only for non-commercial research purposes» | [README de DanishFungi](https://github.com/BohemianVRA/DanishFungiDataset), leído |
+
+El último dice lo mismo que se deduce de los otros: que la licencia BSD no alcanza a los modelos. También dice «research», así que ni una beta gratuita está claramente cubierta. **Escribid a los autores antes de la beta.** No soy abogado; si la respuesta es ambigua, consultadlo.
+
+**Borrador del correo:**
+
+> Dear authors,
+>
+> We are building a small app for mushroom enthusiasts in Spain. For photo identification we trained a light classifier head on top of `BVRA/convnext_base.in1k_ft_fungitastic_224`. The app always warns users not to rely on it to decide whether a mushroom is edible.
+>
+> The code is BSD licensed, but the model card says CC BY-NC 4.0. We plan a free private beta in spring 2027 and a paid plan from autumn 2027.
+>
+> 1. Is a free private beta acceptable under the current licence?
+> 2. Would you grant a commercial licence for these weights, and on what terms?
+>
+> We would credit your work in the app. Thank you.
+
+**El plan B es asumible.** Vision es una capa pequeña sobre un modelo base, y entrenarla tardó 27 segundos una vez extraídos los datos de las fotos. Se puede repetir sobre un modelo base general con licencia abierta y solo con fotos CC0 y CC BY. Lo que no sé es cuánto acierto se pierde: hay que probarlo, y conviene hacerlo este invierno aunque contesten que sí.
+
+### Lo que la página promete y el código aún no hace
+
+| La página dice | El código |
+|---|---|
+| Gratis: 3 consultas al mes | 0: el chat está cerrado en ese plan |
+| Gratis: previsión a 2 días | Solo hoy |
+| Gratis: hasta 5 setales | No hay límite |
+| Pro: 50 consultas al mes | 30, con un tope de 30 al día para todos los usuarios juntos |
+| Pro, pase y Fundadores | **No existe ningún sistema de cobro** |
+| GPX y mapas sin conexión | Por hacer, y así lo dice la página |
+
+Nada de esto afecta a la beta. Sí tiene que estar antes de septiembre.
 
 Los detalles técnicos están en [`TAREAS_COLABORADOR.md`](../meteo/TAREAS_COLABORADOR.md), punto 0 bis.
 
@@ -125,12 +166,10 @@ Los detalles técnicos están en [`TAREAS_COLABORADOR.md`](../meteo/TAREAS_COLAB
 | **Gratis** | 0 € | Mapa, permisos, prohibiciones y cierres, previsión a 2 días, 3 consultas, 5 setales |
 | **Pro** | **44,90 €/año** | Previsión a 10 días, agente, Vision, afluencia, capa personal, setales sin límite, avisos |
 | **Fundadores** | **29 €/año**, primera temporada y plazas limitadas | Lo mismo que Pro. Mantienen el precio mientras renueven |
-| **Pase de temporada** | **19,99 € por 90 días**, sin renovación | Lo mismo que Pro |
+| **Pase de temporada** | **24,90 € por 90 días**, sin renovación | Lo mismo que Pro |
 | **Guía** | Prueba con 3 a 5 guías, sin cuota | Publicar salidas; comisión solo si hay cobro |
 
 **Mi opinión sobre los 44,90 €.** Prefería 39 €, y el argumento del producto me parece válido: en una afición, el gusto y la confianza también se pagan. Es el mismo precio que Sporas, así que el día del lanzamiento la comparación será directa. Se sostiene si ese día están la app móvil, las especies y las provincias nuevas. Si alguna se retrasa, alargaría Fundadores en vez de bajar el precio.
-
-**Un ajuste que propongo: el pase a 24,90 €.** Con Pro a 39 €, el pase costaba la mitad. Con Pro a 44,90 € y el pase a 19,99 €, quien solo sale en otoño ahorra 25 € al año si no se suscribe.
 
 **Cobrad por la web siempre que podáis.** De 44,90 € quedan unos 36 € por la web y unos 32 € por la tienda de apps.
 
@@ -180,15 +219,15 @@ La página habla de 8.680 clientes y de caja positiva en el año 3. **No he podi
 
 **¿Cuánta gente hay que atraer?** Si paga el 3,5 %, 62 clientes son unos 1.800 registrados. Si paga el 2,1 %, unos 3.000.
 
-**Tres años**, con 34.000 registrados en total (hipótesis mía), pase a 19,99 € y sin contar alta, seguro ni gestoría:
+**Tres años**, con 34.000 registrados en total (hipótesis mía), pase a 24,90 € y sin contar alta, seguro ni gestoría:
 
 | Escenario | Clientes en el año 3 | Ingresos del año 3 | Lo que queda en tres años |
 |---|---|---|---|
-| Prudente (paga el 2,1 %, renueva el 28 %) | 425 | 9.600 € | 3.900 € |
-| Central (3,5 % y 36 %) | 733 | 16.400 € | 11.600 € |
-| Bueno (5 % y 45 %) | 1.089 | 24.200 € | 20.500 € |
+| Prudente (2,1 % paga, 28 % renueva) | 425 | 10.100 € | 4.700 € |
+| Central (3,5 % y 36 %) | 733 | 17.200 € | 13.000 € |
+| Bueno (5 % y 45 %) | 1.089 | 25.400 € | 22.500 € |
 
-«Lo que queda» son ingresos ya ganados menos infraestructura y 5 € por captar a cada cliente. **El primer año sale en negativo en los tres casos**, entre 700 y 1.500 €: es lo que puede costar intentarlo. Los clientes de Fundadores, a 29 €, bajan un poco estas cifras.
+«Lo que queda» son ingresos ya ganados menos infraestructura y 5 € por captar a cada cliente. **El primer año sale en negativo en los tres casos**, entre 500 y 1.400 €: es lo que puede costar intentarlo. Los clientes de Fundadores, a 29 €, bajan un poco estas cifras.
 
 ---
 
@@ -256,6 +295,5 @@ La idea central no es «sabemos dónde están los cotos». Es **«sabemos cómo 
 
 ## Decisiones pendientes
 
-1. ¿El pase de temporada a 19,99 o a 24,90 €?
-2. **El acuerdo con el colaborador**, por escrito y antes de cobrar al primer cliente: de quién es el código, quién factura y cómo se reparte lo que quede.
-3. ¿Pedimos permiso a los autores del modelo base de Vision, o entrenamos otro?
+1. **El acuerdo con el colaborador**, por escrito y antes de cobrar al primer cliente: de quién es el código, quién factura y cómo se reparte lo que quede.
+2. ¿Pedimos permiso a los autores del modelo base de Vision, o entrenamos otro?

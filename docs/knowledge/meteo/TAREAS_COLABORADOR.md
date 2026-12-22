@@ -90,7 +90,7 @@ openssl rand -hex 32 | tr -d '\n' | gcloud secrets create boletaria-vision-key -
 - El script acaba dando la orden que conecta los dos servicios.
 - **Comprobad el fichero antes:** el informe de la 2.0 dice por dentro «Vision v1.0» y apunta a `boletaculo_vision_v1.0.pt`. Hay que confirmar que es el modelo del 85,7 %.
 - **Después de desplegar**, pasad 20 fotos conocidas y mirad que el resultado es el esperado. Yo no he podido probar los pesos reales.
-- **Licencia, antes de cobrar:** el modelo base figura como CC BY-NC 4.0, no comercial. O se pide permiso a sus autores, o se entrena el adaptador sobre otro modelo base, solo con fotos CC0 y CC BY (`ALLOWED_LICENSES` en `scripts/download_iberian_boletus_dataset.py` admite ahora `cc-by-nc`).
+- **Licencia, antes de la beta:** los pesos del modelo base no permiten uso comercial; la licencia BSD de su GitHub es solo del código. Hay un borrador de correo para los autores y un plan B en la [revisión económica, apartado 4](../economics/REVISION_PLAN_ECONOMICO.md).
 
 **3. Calibración personal: arreglada.** Un hallazgo cambia ya el mapa de quien lo guarda, y solo el suyo.
 - **Decisión pendiente:** cuánto debe subir la nota. Los valores ya estaban en el código y nadie los ha comprobado con datos (ver [`TESIS_MODELO.md`](TESIS_MODELO.md)).
@@ -101,7 +101,7 @@ openssl rand -hex 32 | tr -d '\n' | gcloud secrets create boletaria-vision-key -
 - **Memoria:** una copia local pasó de 2 GiB al consultar varias especies y fechas. Subid a 4 GiB o reducid la caché.
 - **Mapas:** el satélite de Esri es el fondo por defecto y se usa sin cuenta. Poned el del IGN (PNOA), y activad las citas en el móvil (`attributionControl: false` en `Map3DCanvas.tsx`).
 - **Open-Meteo:** contratad el plan comercial antes del primer cobro. El código solo conoce las direcciones gratuitas.
-- **Cupos:** la página promete 3, 50 y 200 consultas; el código da 0, 30 y 60, con un tope de 30 al día para todos.
+- **Promesas de la página de Planes que el código no cumple todavía** (cupos, previsión y setales de Gratis, cobro): tabla en la [revisión económica, apartado 4](../economics/REVISION_PLAN_ECONOMICO.md).
 - **Gemini 2.5 Flash-Lite** puede estar en retirada. Si falla, la app responde sin IA y nadie se entera: comprobadlo.
 
 ## 1. Integrar la rama (imprescindible)
