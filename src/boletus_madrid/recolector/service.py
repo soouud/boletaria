@@ -1579,8 +1579,8 @@ class RecolectorService:
             if ahead > FORECAST_DAYS or not use_live_weather and scenario == "autumn_bloom":
                 use_live_weather, scenario = False, "climatology_10y"
                 written.notes.append(
-                    "todavía no hay previsión para ese día: el tiempo es el habitual en esas fechas (media de 10 años)."
-                    if ahead > FORECAST_DAYS else "el tiempo es el habitual en esas fechas (media de 10 años).")
+                    "todavía no hay previsión para ese día: el tiempo es el habitual en esas fechas."
+                    if ahead > FORECAST_DAYS else "el tiempo es el habitual en esas fechas.")
         place_msg = written.rest if written else clean_msg
 
         ctx = build_zone_context(
