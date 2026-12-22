@@ -73,13 +73,55 @@ Ocho correcciones sobre un modelo que ya es bueno no añaden nada. En la [propue
 
 **Contra las citas falsas,** el tope por persona ya limita el daño: nadie puede empujar más que otro. No se ha probado con atacantes.
 
-## 6. Qué decir en la web mientras tanto
+## 6. Las tres promesas a quien guarda setales
+
+Los setales son un tesoro para quien los tiene. Esto es lo que se quiere prometer, y qué falta para que sea cierto.
+
+| Promesa | Hoy | Qué falta |
+|---|---|---|
+| **1. Son privados** | Ningún usuario los ve, y no se envían a Gemini. La consola interna no muestra los de las cuentas | Se guardan **sin cifrar** en Supabase: quien tenga las claves del servidor puede leerlos. No se puede decir «ni nosotros» |
+| **2. Ayudan al mapa común sin revelarse** | No se usan para eso | Pedir permiso aparte, y la regla de abajo |
+| **3. Tu mapa es mejor que el de quien no tiene** | **Cierto en tus sitios conocidos.** Sin demostrar para descubrir sitios nuevos | Decirlo con esas palabras |
+
+### La regla que protege el secreto
+
+**El mapa común puede aprender reglas, nunca lugares.** Una regla es «con esta lluvia, los hayedos altos van bien». Un lugar es «esta ladera es buena». Si el mapa de todos subiera la nota justo donde hay setales guardados, los estaría señalando, aunque nadie publicara una coordenada.
+
+- Lo aprendido se aplica por especie, semana, árbol y altitud, nunca por celda del mapa.
+- Cada grupo necesita al menos 20 personas. Un monte con dos seteros no se usa.
+- El permiso es aparte, está apagado al empezar y se puede retirar.
+
+### Lo que se ha medido de la tercera promesa
+
+Se escondió cada cita precisa de una persona y se intentó adivinar su sitio con sus citas anteriores, frente a otros sitios de setas a menos de 25 km. 0,50 es azar.
+
+| | Todas (352 citas, 63 personas) | Solo sitios nuevos, a más de 1 km de los suyos (235 citas, 49 personas) |
+|---|---|---|
+| Fórmula de la app | 0,51 | 0,52 |
+| Más cerca de sus setales | 0,59 | 0,51 |
+| Más los sitios parecidos a sus setales | 0,55 | 0,53 |
+| **Las dos cosas** | **0,60**, mejora clara | 0,53, no demostrada |
+| Lo mismo, con los setales de otra persona de la zona | 0,54 | 0,51 |
+
+- **Tus setales ayudan a tu mapa, y los de otro apenas.** Eso respalda la calibración personal que ya existe.
+- **Casi toda la mejora es que la gente vuelve a sus sitios.** Encontrar sitios nuevos parecidos apunta a favor (+0,02), pero puede ser casualidad.
+- **Una mejora fácil de probar:** hoy el parecido de sitio caduca a los 12 días. En esta prueba se usó sin caducar, y ayudó.
+
+Cifras en `data/validation/own_spots_study.json`; script `f3_setales_propios.py`.
+
+## 7. Qué decir en la web mientras tanto
 
 La web (`/qa`) da por hecho el «aprendizaje federado privado» con «privacidad diferencial». Propuesta:
 
-> **En preparación: aprendizaje colaborativo.** Si nos das permiso, tus salidas ayudarán a comprobar y mejorar el mapa de todos, sin mostrar a nadie dónde están tus setales. Podrás retirarlo cuando quieras.
+> **Tus setales son tuyos.** Ningún otro usuario puede verlos, y no aparecen en ningún mapa que no sea el tuyo.
+>
+> **Tu mapa conoce tus sitios.** Cada setal que guardas, y cada salida sin suerte, ajusta tu mapa y el de nadie más.
+>
+> **En preparación: aprendizaje colaborativo.** Si nos das permiso, tus salidas ayudarán a mejorar el mapa de todos. Aprenderá reglas, como qué lluvia favorece a cada bosque, y nunca lugares. Podrás retirarlo cuando quieras.
 
-## 7. Límites del estudio
+**No conviene decir** «100 % privados» y usarlos sin avisar: si alguien lo descubre, se pierde la confianza que se quiere vender.
+
+## 8. Límites del estudio
 
 - Los «usuarios» son aficionados que ya publican sus citas, no clientes. 282 de los 448 tienen una sola.
 - Las salidas sin hallazgo son simuladas.
