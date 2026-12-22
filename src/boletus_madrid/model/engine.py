@@ -162,6 +162,20 @@ def _resolve_permit_info(zone_id: str, lon: float, lat: float, legal_id: int) ->
     return {}
 
 
+# Official forest-map species codes whose host class label would name a different tree
+_TREE_NAMES_ES = {
+    22: "Pinar de pino negro (Pinus uncinata)",
+    23: "Pinar de pino piñonero (Pinus pinea)",
+    24: "Pinar de pino carrasco (Pinus halepensis)",
+    25: "Pinar de pino laricio (Pinus nigra)",
+    26: "Pinar de pino resinero (Pinus pinaster)",
+    41: "Robledal (Quercus robur)",
+    42: "Robledal (Quercus petraea)",
+    44: "Quejigar (Quercus faginea)",
+    46: "Alcornocal (Quercus suber)",
+}
+
+
 # Where to ask about pixels without an official source, outside the National Park's surroundings
 _LEGAL_HELP_URLS = {
     "sierra_rincon": "https://www.sierradelrincon.org",
@@ -1786,7 +1800,7 @@ class BoletusEngine:
                 },
                 "ecology": {
                     "host_id": host_id,
-                    "host_label": fire["label"] if fire else HOST_LABELS_ES.get(host_id, "Desconocido"),
+                    "host_label": fire["label"] if fire else self._tree_label(r, c, host_id),
                     "fcc_pct": round(float(self.static["fcc_pct"][r, c]), 1),
                     "soil_ph": round(float(self.static["soil_ph"][r, c]), 2),
                     "soil_sand_pct": round(float(self.static["soil_sand_pct"][r, c]), 1),
@@ -1832,7 +1846,7 @@ class BoletusEngine:
             },
             "ecology": {
                 "host_id": host_id,
-                "host_label": fire["label"] if fire else HOST_LABELS_ES.get(host_id, "Desconocido"),
+                "host_label": fire["label"] if fire else self._tree_label(r, c, host_id),
                 "fcc_pct": round(float(self.static["fcc_pct"][r, c]), 1),
                 "soil_ph": round(float(self.static["soil_ph"][r, c]), 2),
                 "soil_sand_pct": round(float(self.static["soil_sand_pct"][r, c]), 1),
@@ -2299,6 +2313,14 @@ class BoletusEngine:
         if only_autumn is not None and not is_autumn(date_iso):
             legal[only_autumn > 0.5] = 0
         return legal
+
+    def _tree_label(self, r: int, c: int, host_id: int) -> str:
+        """Host label; pines other than Scots pine share its class in the model but keep their own name."""
+        if "tree_species" in self.static:
+            name = _TREE_NAMES_ES.get(int(self.static["tree_species"][r, c]))
+            if name:
+                return name
+        return HOST_LABELS_ES.get(host_id, "Desconocido")
 
     def fire_info(self, r: int, c: int) -> Optional[Dict[str, Any]]:
         """Recent wildfire at a pixel (see scripts/build_fire_layers.py), or None."""

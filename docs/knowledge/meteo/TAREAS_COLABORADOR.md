@@ -19,7 +19,7 @@ El mapa anterior mostraba el **Hayedo de Montejo** (prohibido) como coto permiti
 
 **Qué tenéis que hacer**
 
-1. Desplegar, **incluyendo los ficheros `legal.npz` y `fire.npz`**, y comprobar en la app el Hayedo (41.1186, -3.5026: prohibido) y La Morcuera (40.8480, -3.8515: coto de Rascafría).
+1. Desplegar, **incluyendo los ficheros `legal.npz`, `fire.npz` y `forest.npz`**, y comprobar en la app el Hayedo (41.1186, -3.5026: prohibido) y La Morcuera (40.8480, -3.8515: coto de Rascafría).
 2. Borrar los paquetes sin conexión del móvil con el mapa antiguo. En la web, la caché ya se renueva sola (`web/sw.js`, v2).
 3. **Incendios de julio de 2026: ya descontados.** Fueron dos y quemaron el 55 % de la comarca de Gredos – El Tiemblo (29.449 de 53.885 ha) y el 33 % de la de Sierra Oeste (10.982 de 32.864 ha), contando los fuegos menores de 2025. Cada comarca afectada lleva un `fire.npz` que hay que **desplegar con el resto**. Donde ardió, el modelo da 0 y la app lo explica.
    - Método: perímetros de Copernicus (EFFIS) y satélite Sentinel-2. En Ávila coincide en un 94 % con el [mapa provisional de la Junta](https://comunicacion.jcyl.es/web/jcyl/Comunicacion/es/Plantilla100Detalle/1284721258244/NotaPrensa/1285672687578/Comunicacion).
@@ -27,14 +27,19 @@ El mapa anterior mostraba el **Hayedo de Montejo** (prohibido) como coto permiti
    - Los estudios sobre años pasados necesitan el bosque de entonces: ejecutadlos con `BOLETARIA_IGNORE_FIRES=1`. `run_honest_validation.py` ya lo hace.
    - Pendiente: incendios de 2016 a 2024 (por ejemplo, 387 ha en Valsaín en 2019 y 258 ha en Cebreros en 2021). Solo hay que descontarlos si el mapa forestal es anterior; no consta su fecha en Castilla y León.
    - A revisar en unos años: robles y castaños rebrotan, el pinar tarda décadas.
-   - **El mapa forestal de Castilla y León no es real en buena parte.** `ingest_cyl_mfe.py` solo cubre los montes con gestión de la Junta; el resto conserva el árbol inventado por altitud en `geo/pilot_data.py`. Hay «bosque» sobre los cascos de Navaluenga, Burgohondo, Covaleda, Abejar y La Granja, y sobre los embalses de El Burguillo y la Cuerda del Pozo. El pH y la arena del suelo son una fórmula en el 100 % de las cuatro comarcas. Hay que sustituirlo por el Mapa Forestal de España y dejar sin bosque lo que no cubra. Afecta a todas las recomendaciones de Soria, Segovia y Ávila, y a las cifras publicadas de esas comarcas.
+   - **Mapa de árboles y suelo: ya sustituidos por datos oficiales.** En Soria, Segovia y Ávila, y en los bordes de las comarcas madrileñas fuera de Madrid, buena parte del bosque y todo el suelo salían de una fórmula por altitud. Ahora usan el Mapa Forestal de España (servicio abierto del Ministerio) y la litología de la Junta, en un `forest.npz` por comarca que también hay que **desplegar**.
+     - Examen: dentro de Madrid, donde ya había datos reales, los dos mapas coinciden en un 98,0–99,6 %.
+     - Efecto: 26 de los 80 sitios que la app recomendaba en Soria, Segovia y Ávila dejan de valer.
+     - Para repetirlo, en este orden: `build_forest_layers.py`, `build_fire_layers.py`, `build_legal_layers.py` y `audit_legal_zones.py`.
+     - **Las cifras publicadas de Soria, Segovia y Ávila hay que recalcularlas** (`all_8_zones_benchmark.json`, `cyl_gbif_validation.json` y los PDF): se hicieron con el bosque inventado. Al hacerlo, descartad las citas sin precisión: muchas están en el centro del pueblo, y el mapa antiguo ponía bosque allí, así que acertaba por error.
+     - Pendiente: la parte de Guadalajara (Sierra del Rincón) y la de La Rioja (Urbión) siguen con suelo de fórmula. Y el modelo trata igual todos los pinos: el resinero o el piñonero puntúan como el silvestre.
 4. **Confirmar por teléfono o correo** antes de la temporada:
    - Ayuntamientos de Rascafría, Miraflores y Lozoya: el mapa del Parque es del 24-10-2025.
    - Parque Natural de Urbión: si se pueden coger setas en la Zona de Reserva. El plan no lo aclara, y la app dice «no recolectar» por prudencia (unas 2.100 ha).
    - Valle de Iruelas: cuándo se reabre el monte 60.
    - Ayuntamientos de El Tiemblo y Casillas: cómo se pide el permiso.
    - Rozas de Puerto Real, Cenicientos y Cadalso: si hay algún coto. No he encontrado ninguno; la app muestra los montes públicos como «consultar».
-5. **Preguntar a la Junta por su capa de acotados.** Le faltan al menos `SG-50002` y `AV-50006`, que Micocyl sí vende. Por eso la app nunca trata como libre un sitio que no aparezca: dice «sin verificar». En Ávila son unas 37.000 ha.
+5. **Preguntar a la Junta por su capa de acotados.** Le faltan al menos `SG-50002` y `AV-50006`, que Micocyl sí vende. Por eso la app nunca trata como libre un sitio que no aparezca: dice «sin verificar». En Ávila son unas 26.000 ha.
 6. Corregir los textos que sitúan `AV-50006` en El Tiemblo. Es falso: son tres montes fuera de nuestra comarca, y El Tiemblo tiene su propio acotado, `AV-50001`. Ya está corregido en la app y en Recolector+; quedan `data/cotos_registry/es_cyl.json`, `es_madrid.json`, `es_expansion_roadmap.json` y `docs/knowledge/cotos/`.
 7. Cambiar el texto de «Zona libre» y «Acceso libre (sin coto regulado)». Esa clase incluye fincas privadas, donde hace falta permiso del dueño; en Lozoya son unas 12.500 ha. No tenemos la capa de propiedad.
 8. Revisar los avisos de [Micocyl](https://www.micocyl.es/noticias) cada semana en temporada: los cierres temporales no salen en ninguna capa.

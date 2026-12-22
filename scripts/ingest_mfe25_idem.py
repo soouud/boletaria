@@ -19,7 +19,7 @@ def main() -> None:
     args = parser.parse_args()
 
     zone_dir = DATA_DIR / "zones" / args.zone
-    grid, layers = load_raster_stack(zone_dir, official_legal=False, fires=False)
+    grid, layers = load_raster_stack(zone_dir, official_legal=False, fires=False, forest=False)
     is_wgs84 = not args.utm
 
     if args.mfe25:

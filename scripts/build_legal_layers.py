@@ -204,8 +204,12 @@ def main() -> None:
     used = set()
     targets = [DATA_DIR / "zones" / z for z in load_zones_config()] + [DATA_DIR / "pilot_guadarrama"]
     for zdir in targets:
-        grid, _ = load_raster_stack(zdir, official_legal=False)
-        old = np.load(zdir / "layers.npz")["legal_zone"]
+        grid, st = load_raster_stack(zdir, official_legal=False, fires=False)
+        old = st["legal_zone"]
+        if "forest_official" in st:
+            # The old layer marked made-up forest as regulated: redo it with the real one
+            redo = (st["forest_official"] > 0) & (np.rint(old) != 0)
+            old = np.where(redo, np.where(st["host_id"] > 0, 1, 2), old)
         out = lo.build_official_legal(
             grid, old, src["cotos"], src["prohibido"], src["parque"], src["enp"], src["zonificacion"], src["montes_up"],
             cyl_cotos, cyl_bans)

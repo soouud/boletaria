@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Ingest official IDECyL GESFOR/MFE25 forest species (host_id) and canopy cover (fcc_pct) into Soria & Segovia zones."""
+"""Ingest official IDECyL GESFOR/MFE25 forest species (host_id) and canopy cover (fcc_pct) into Soria & Segovia zones.
+
+Superseded by scripts/build_forest_layers.py: GESFOR only covers managed public forests, and everything else
+kept trees made up from altitude. `forest.npz` wins over whatever this script writes.
+"""
 
 from __future__ import annotations
 
@@ -27,7 +31,7 @@ def main() -> None:
             raise SystemExit(f"No existe {gj_path}")
         zdir = DATA_DIR / "zones" / zid
         t0 = time.perf_counter()
-        grid, layers = load_raster_stack(zdir, official_legal=False, fires=False)
+        grid, layers = load_raster_stack(zdir, official_legal=False, fires=False, forest=False)
         gj = json.loads(gj_path.read_text(encoding="utf-8"))
 
         # Rasterize real host_id from IDECyL GESFOR/MFE25
