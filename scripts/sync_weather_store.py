@@ -138,7 +138,34 @@ def main() -> None:
             today_dt=today_dt,
         )
 
+    if ok_zones:
+        _record_shadow_model(store, ok_zones, today_dt)
+
     print(json.dumps(store.get_stats(), indent=2, ensure_ascii=False))
+
+
+def _record_shadow_model(store: WeatherHistoryStore, zone_ids: list[str], today_dt: date) -> None:
+    """Log the frozen parallel model (+0..+10d). Internal only; a failure here must never break the sync."""
+    from boletus_madrid.model import shadow
+
+    if shadow.load_model() is None:
+        print("[shadow] No hay modelo congelado válido: no se registra nada.")
+        return
+    start = (today_dt - timedelta(days=shadow.HISTORY_DAYS)).isoformat()
+    targets = [(today_dt + timedelta(days=k)).isoformat() for k in range(11)]
+    total, short = 0, []
+    for zid in zone_ids:
+        try:
+            series = store.load_series(zid, start, targets[-1])
+            pred = shadow.predict_zone(zid, series, targets) if series is not None else {}
+            total += store.upsert_shadow_predictions(shadow.MODEL_ID, zid, today_dt.isoformat(), pred)
+            if not pred:
+                short.append(zid)
+        except Exception as exc:
+            print(f"[shadow] {zid}: {exc}")
+    print(f"[shadow] {shadow.MODEL_ID}: {total} predicciones registradas (no se muestran).")
+    if short:
+        print(f"[shadow] Sin {shadow.HISTORY_DAYS} días guardados en {', '.join(short)}: usa --force-full --lookback 90 una vez.")
 
 
 def _prerecord_calendar_snapshots(
