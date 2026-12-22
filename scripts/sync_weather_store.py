@@ -21,7 +21,7 @@ if str(PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from boletus_madrid.config import load_zones_config
-from boletus_madrid.weather.aemet import AEMETClient, fetch_aemet_daily_summary, fuse_aemet_with_open_meteo
+from boletus_madrid.weather.aemet import AEMETClient, fetch_zone_station_days, fuse_aemet_with_open_meteo
 from boletus_madrid.weather.open_meteo import apply_orographic_forecast_calibration, fetch_open_meteo_series
 from boletus_madrid.weather.store import WeatherHistoryStore
 
@@ -106,12 +106,9 @@ def main() -> None:
                 if ref_station and aemet_enabled:
                     # Anchor strictly observed past days to official AEMET mountain station measurements;
                     # future (+1..+14d) stays governed by the validated Motor Boletaria ensemble + orographic calibration.
-                    aemet_obs = dict(
-                        fetch_aemet_daily_summary(
-                            ref_station["idema"],
-                            today_iso,
-                            lookback_days=req_lookback,
-                        )
+                    # Two at a time and a pause between zones: AEMET limits requests per minute.
+                    aemet_obs = fetch_zone_station_days(
+                        zcfg, today_iso, max_workers=2, lookback_days=req_lookback
                     )
                     aemet_days = len(aemet_obs)
                     series = fuse_aemet_with_open_meteo(
@@ -129,7 +126,7 @@ def main() -> None:
             except Exception as exc:
                 print(f"  [ERR] {zid:20s} -> {exc}")
             if aemet_enabled and idx < len(selected) - 1:
-                time.sleep(1.2)
+                time.sleep(6.0)
 
         print(f"\nSynced {len(ok_zones)}/{len(selected)} zones.")
 

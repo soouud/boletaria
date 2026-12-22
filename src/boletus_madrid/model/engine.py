@@ -39,6 +39,7 @@ from ..geo.solar import compute_instant_illumination
 from ..weather.aemet import (
     AEMETClient,
     fetch_aemet_daily_summary,
+    fetch_zone_station_days,
     fuse_aemet_with_open_meteo,
     get_aemet_key_expiry,
 )
@@ -632,7 +633,10 @@ class BoletusEngine:
                     stations = self.cfg.data_sources.get("aemet_stations", [])
                     ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else None)
                 if ref_station and AEMETClient().is_configured:
-                    aemet_obs = dict(fetch_aemet_daily_summary(ref_station["idema"], target_iso))
+                    if getattr(self.cfg, "stations", None):
+                        aemet_obs = fetch_zone_station_days(self.cfg, target_iso, fetch=fetch_aemet_daily_summary)
+                    else:
+                        aemet_obs = dict(fetch_aemet_daily_summary(ref_station["idema"], target_iso))
                     series = fuse_aemet_with_open_meteo(
                         series,
                         aemet_obs,

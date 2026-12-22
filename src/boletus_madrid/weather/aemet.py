@@ -2,13 +2,15 @@
 
 import base64
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 import json
 import os
 from pathlib import Path
 import subprocess
+import threading
 import time
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 import numpy as np
 import requests
 
@@ -203,7 +205,7 @@ def _update_hourly_archive(client: "AEMETClient", idema: str, cdir: Path) -> Dic
     floor = (date.today() - timedelta(days=_AEMET_SETTLE_DAYS)).isoformat()
     hours = {k: v for k, v in sorted(hours.items()) if k >= floor}
     try:
-        tmp = path.with_suffix(f".tmp.{os.getpid()}")
+        tmp = path.with_suffix(f".tmp.{os.getpid()}.{threading.get_ident()}")
         tmp.write_text(json.dumps(hours), encoding="utf-8")
         os.replace(tmp, path)
     except OSError:
@@ -324,7 +326,8 @@ def fetch_aemet_daily_summary(
     if not records_by_date:
         return stale
 
-    tmp_file = cache_file.with_suffix(f".tmp.{os.getpid()}")
+    # Several stations are fetched at once and two zones can share one: each thread needs its own file
+    tmp_file = cache_file.with_suffix(f".tmp.{os.getpid()}.{threading.get_ident()}")
     with open(tmp_file, "w", encoding="utf-8") as f:
         json.dump(records_by_date, f)
     os.replace(tmp_file, cache_file)
@@ -396,6 +399,89 @@ def fetch_aemet_forecast_7d(
             json.dump(out, f)
         os.replace(tmp_file, cache_file)
     return out
+
+
+# Station blend. Chosen on 484 mountain cases with the station hidden (docs/knowledge/meteo/CINCO_ESTACIONES.md):
+# against the single reference station, 30-day rain error -19 %, mean temperature -18 %, minimum -16 %.
+_BLEND_POWER = 1.5
+_BLEND_KM_PER_1000M = 30.0  # 1,000 m of altitude difference count as 30 km
+_BLEND_MIN_KM = 3.0
+_BLEND_LAPSE_C_PER_M = {"temp_2m_c": 0.0060, "temp_min_c": 0.0040}  # minimums vary less with altitude
+
+
+def station_weights(stations: List[Dict[str, Any]], lat: float, lon: float, ref_elev_m: float) -> Dict[str, float]:
+    """Relative weight of each station for a zone centre at the reference altitude."""
+    out: Dict[str, float] = {}
+    for st in stations:
+        dy = (float(st["lat"]) - lat) * 111.2
+        dx = (float(st["lon"]) - lon) * 111.2 * float(np.cos(np.radians(lat)))
+        dz = (float(st["elev_m"]) - ref_elev_m) / 1000.0 * _BLEND_KM_PER_1000M
+        out[str(st["idema"])] = max(float(np.sqrt(dx * dx + dy * dy + dz * dz)), _BLEND_MIN_KM) ** -_BLEND_POWER
+    return out
+
+
+def blend_station_days(
+    days_by_station: Dict[str, Dict[str, Dict[str, float]]],
+    stations: List[Dict[str, Any]],
+    lat: float,
+    lon: float,
+    ref_elev_m: float,
+) -> Dict[str, Dict[str, float]]:
+    """One daily record per date from several stations, expressed at the reference altitude.
+
+    Each variable uses the stations that measured it that day, so a gap in one station never
+    becomes a zero nor removes the day.
+    """
+    weights = station_weights(stations, lat, lon, ref_elev_m)
+    elev = {str(st["idema"]): float(st["elev_m"]) for st in stations}
+    acc: Dict[str, Dict[str, List[float]]] = {}
+    for idema, days in days_by_station.items():
+        if idema not in weights:
+            continue
+        for d_str, rec in days.items():
+            for var, val in rec.items():
+                adj = float(val) + _BLEND_LAPSE_C_PER_M.get(var, 0.0) * (elev[idema] - ref_elev_m)
+                if not np.isfinite(adj):
+                    continue
+                tot = acc.setdefault(d_str, {}).setdefault(var, [0.0, 0.0])
+                tot[0] += weights[idema] * adj
+                tot[1] += weights[idema]
+    return {d: {v: s / w for v, (s, w) in vals.items()} for d, vals in sorted(acc.items())}
+
+
+def fetch_zone_station_days(
+    zone_cfg: Any,
+    target_date: str,
+    fetch: Optional[Callable[..., Dict[str, Dict[str, float]]]] = None,
+    max_workers: int = 5,
+    **fetch_kwargs: Any,
+) -> Dict[str, Dict[str, float]]:
+    """Observed days for a zone: blend of its `stations`, or the reference station alone if it has none.
+
+    A station that fails is skipped: the rest still describe the day.
+    """
+    fetch = fetch or fetch_aemet_daily_summary
+    ref = getattr(zone_cfg, "ref_station", None) or {}
+    stations = getattr(zone_cfg, "stations", None) or []
+    if not stations:
+        return dict(fetch(ref["idema"], target_date, **fetch_kwargs)) if ref else {}
+
+    def _one(st: Dict[str, Any]) -> Dict[str, Dict[str, float]]:
+        try:
+            return dict(fetch(str(st["idema"]), target_date, **fetch_kwargs))
+        except Exception:
+            return {}
+
+    with ThreadPoolExecutor(max_workers=max(1, min(max_workers, len(stations)))) as pool:
+        days = dict(zip([str(st["idema"]) for st in stations], pool.map(_one, stations)))
+    bb = zone_cfg.bbox_wgs84
+    return blend_station_days(
+        days,
+        stations,
+        lat=0.5 * (bb.min_lat + bb.max_lat),
+        lon=0.5 * (bb.min_lon + bb.max_lon),
+        ref_elev_m=float(ref.get("elev_m", stations[0]["elev_m"])),
+    )
 
 
 def fuse_aemet_with_open_meteo(

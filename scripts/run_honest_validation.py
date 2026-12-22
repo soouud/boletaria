@@ -44,7 +44,7 @@ from boletus_madrid.geo.crs import wgs84_to_utm30n
 from boletus_madrid.geo.io import load_raster_stack
 from boletus_madrid.model.engine import _doy_to_solar_key
 from boletus_madrid.model.suitability import compute_dynamic_fruiting, compute_static_habitat
-from boletus_madrid.weather.aemet import fuse_aemet_with_open_meteo
+from boletus_madrid.weather.aemet import blend_station_days, fuse_aemet_with_open_meteo
 from boletus_madrid.weather.downscale import downscale_microclimate
 from boletus_madrid.weather.open_meteo import DailyWeatherSeries
 
@@ -266,12 +266,18 @@ def main() -> None:
     profiles = load_species_profiles()
     weather = {"era5": load_weather(zones_cfg)}
     fused = {}
+    hist_dir = DATA_DIR / "weather_cache" / "aemet_historical"
     for z in ZONES:
-        st = zones_cfg[z].ref_station
-        f = DATA_DIR / "weather_cache" / "aemet_historical" / f"aemet_hist_{st['idema']}_2010_2026.json"
-        if f.exists():
-            hist = json.loads(f.read_text(encoding="utf-8"))
-            fused[z] = fuse_aemet_with_open_meteo(weather["era5"][z], hist, station_elev_m=float(st["elev_m"]))
+        cfg, b = zones_cfg[z], zones_cfg[z].bbox_wgs84
+        ref_elev = float(cfg.ref_station["elev_m"])
+        files = {st["idema"]: hist_dir / f"aemet_hist_{st['idema']}_2010_2026.json" for st in cfg.stations}
+        days = {k: json.loads(f.read_text(encoding="utf-8")) for k, f in files.items() if f.exists()}
+        if len(days) == len(files):  # la misma mezcla de estaciones que usa la app
+            # fetch_aemet_historical.py guarda la mínima como «tmin_c»; la app lee «temp_min_c»
+            keep = {"precip_mm": "precip_mm", "temp_2m_c": "temp_2m_c", "tmin_c": "temp_min_c", "temp_min_c": "temp_min_c", "wind_kmh": "wind_kmh"}
+            days = {k: {d: {n: r[v] for v, n in keep.items() if v in r} for d, r in h.items()} for k, h in days.items()}
+            obs = blend_station_days(days, cfg.stations, 0.5 * (b.min_lat + b.max_lat), 0.5 * (b.min_lon + b.max_lon), ref_elev)
+            fused[z] = fuse_aemet_with_open_meteo(weather["era5"][z], obs, station_elev_m=ref_elev)
     if len(fused) == len(ZONES):
         weather["aemet"] = fused
     zones = {z: Zone(z, profiles) for z in ZONES}

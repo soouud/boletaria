@@ -1,6 +1,6 @@
 # ¿Cuánto mejora Boletaria con AEMET?
 
-2026-12-22. Medido con el tiempo diario de **todas** las estaciones de AEMET, 2009–2026: 849 en la península y Baleares, 5,2 millones de registros. La app no ha cambiado.
+2026-12-22. Medido con el tiempo diario de **todas** las estaciones de AEMET, 2009–2026: 849 en la península y Baleares, 5,2 millones de registros. **Actualización:** la app ya usa [varias estaciones por comarca](CINCO_ESTACIONES.md); el resto de este informe describe la versión con una.
 
 ## 1. Respuesta corta
 
@@ -34,7 +34,7 @@ En la sierra la lluvia mejora poco: cambia mucho de un valle a otro. En temperat
 
 ### Una estación por comarca no basta
 
-La app usa hoy una estación de referencia por comarca. En sitios por encima de 900 m:
+La app usaba una estación de referencia por comarca. En sitios del centro por encima de 900 m, con la estación más parecida a unos 18 km:
 
 | Estaciones usadas | Error de la lluvia de 30 días | Error de la mínima |
 |---|---|---|
@@ -43,7 +43,7 @@ La app usa hoy una estación de referencia por comarca. En sitios por encima de 
 | 3 | 20,8 mm | 1,80 °C |
 | **5** | **20,4 mm** | **1,69 °C** |
 
-En la prueba la vecina está a unos 18 km. Cerca de la estación, una sola servirá mejor; lejos, empeora la lluvia. **Usar cinco es la mejora más barata de todo este documento**: los datos ya están y son gratis. Candidatas por comarca, con datos en el último año:
+**Matiz:** en un examen posterior con más casos y distancias más cortas, una sola estación queda empatada con ERA5 en el centro de España y le gana en el conjunto. Lo que se mantiene en los dos es que cinco ganan a una. **Usar cinco es la mejora más barata de todo este documento**: los datos ya están y son gratis. Candidatas por comarca, con datos en el último año:
 
 | Comarca | Hoy | Añadir |
 |---|---|---|
@@ -86,7 +86,7 @@ En negrita, las mejoras cuyo margen de error queda entero por encima de cero. Da
 
 ## 5. Qué haría
 
-1. **Pasar de una estación a cinco por comarca**, con la mezcla por cercanía y altitud de esta prueba.
+1. ✅ **Hecho:** [de una estación a cuatro o cinco por comarca](CINCO_ESTACIONES.md).
 2. **Congelar el modelo nuevo con AEMET** y ponerlo en paralelo durante la beta.
 3. **Cambiar los textos** según el apartado 3.
 4. No retocar la fórmula actual para que aproveche mejor la lluvia: el modelo nuevo ya lo hace.

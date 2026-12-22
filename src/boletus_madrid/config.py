@@ -1,9 +1,9 @@
 """Configuration loading utilities."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import os
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List
 import yaml
 
 
@@ -96,6 +96,7 @@ class ZoneConfig:
     solar_reference_days: Dict[str, int]
     data_sources: Dict[str, Any]
     province: str = "Madrid"
+    stations: List[Dict[str, Any]] = field(default_factory=list)
 
 
 def load_zones_config(path: Path = None) -> Dict[str, ZoneConfig]:
@@ -127,5 +128,6 @@ def load_zones_config(path: Path = None) -> Dict[str, ZoneConfig]:
             solar_reference_days=pilot_cfg.solar_reference_days,
             data_sources=pilot_cfg.data_sources,
             province=str(z.get("province", "Madrid")),
+            stations=list(z.get("stations") or []),
         )
     return out

@@ -152,7 +152,8 @@ PYTHONPATH=src python3 scripts/sync_weather_store.py --force-full --lookback 90
 ```bash
 PYTHONPATH=src:scripts python3 -c "
 from fetch_aemet_historical import AEMETClient, fetch_station_years
-for estacion in ('3104Y', '2462', '3110C', '3338'):
+from boletus_madrid.config import load_zones_config
+for estacion in sorted({s['idema'] for z in load_zones_config().values() for s in z.stations}):
     fetch_station_years(AEMETClient(timeout=25.0), estacion, range(2010, 2027))
 "
 ```
@@ -161,7 +162,7 @@ Comprueba en la salida cuántos días tiene `3338`. Si son pocos, dilo antes de 
 
 ## 4. Repetir la prueba honesta con AEMET ✅ Hecho
 
-**Resultado: no.** Con AEMET la app llega a 0,63 y la lluvia sola a 0,66 (`supera=False`). Detalle en [AEMET_SIRVE.md](AEMET_SIRVE.md). **Tarea nueva que sale de ahí:** usar cinco estaciones por comarca en vez de una.
+**Resultado: no.** Con AEMET la app llega a 0,63 y la lluvia sola a 0,66 (`supera=False`). Detalle en [AEMET_SIRVE.md](AEMET_SIRVE.md). La app ya usa [varias estaciones por comarca](CINCO_ESTACIONES.md). **Tareas nuevas:** rehacer los días guardados al desplegar (apartado 6 de ese documento) y comprobar los factores de previsión contra previsiones archivadas (apartado 4).
 
 ```bash
 pip install omfiles requests

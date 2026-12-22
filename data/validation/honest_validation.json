@@ -88,99 +88,99 @@
       "anios": 11
     },
     "aemet_todas": {
-      "auc": 0.626,
+      "auc": 0.624,
       "ic95": [
-        0.544,
-        0.687
+        0.538,
+        0.685
       ],
       "citas": 91,
       "anios": 16
     },
     "aemet_otono": {
-      "auc": 0.599,
+      "auc": 0.594,
       "ic95": [
-        0.485,
-        0.685
+        0.483,
+        0.686
       ],
       "citas": 50,
       "anios": 11
     },
     "aemet_primavera_verano": {
-      "auc": 0.659,
+      "auc": 0.66,
       "ic95": [
-        0.547,
-        0.73
+        0.533,
+        0.739
       ],
       "citas": 41,
       "anios": 13
     },
     "aemet_vs_solo_lluvia": {
-      "auc": 0.626,
+      "auc": 0.624,
       "ic95": [
-        0.544,
-        0.687
+        0.538,
+        0.685
       ],
       "citas": 91,
       "anios": 16,
       "rival": "solo_lluvia_aemet",
-      "auc_rival": 0.664,
-      "diferencia": -0.038,
+      "auc_rival": 0.68,
+      "diferencia": -0.057,
       "ic95_diferencia": [
-        -0.146,
-        0.095
+        -0.156,
+        0.084
       ],
       "supera": false
     },
     "aemet_edulis": {
-      "auc": 0.605,
+      "auc": 0.587,
       "ic95": [
-        0.479,
-        0.721
+        0.473,
+        0.699
       ],
       "citas": 37,
       "anios": 11
     },
     "aemet_pinophilus": {
-      "auc": 0.646,
+      "auc": 0.641,
       "ic95": [
-        0.501,
-        0.829
+        0.494,
+        0.822
       ],
       "citas": 14,
       "anios": 6
     },
     "aemet_aereus": {
-      "auc": 0.578,
+      "auc": 0.54,
       "ic95": [
-        0.393,
-        0.774
+        0.405,
+        0.744
       ],
       "citas": 8,
       "anios": 6
     },
     "aemet_reticulatus": {
-      "auc": 0.654,
+      "auc": 0.678,
       "ic95": [
-        0.522,
-        0.743
+        0.506,
+        0.799
       ],
       "citas": 32,
       "anios": 11
     },
     "aemet_vs_era5": {
-      "auc": 0.626,
+      "auc": 0.624,
       "ic95": [
-        0.544,
-        0.687
+        0.538,
+        0.685
       ],
       "citas": 91,
       "anios": 16,
       "rival": "boletaculo_era5",
       "auc_rival": 0.592,
-      "diferencia": 0.034,
+      "diferencia": 0.031,
       "ic95_diferencia": [
         -0.017,
-        0.073
+        0.066
       ],
       "supera": false
     }
@@ -276,8 +276,8 @@
     "aemet_vs_era5": {
       "auc": 0.794,
       "ic95": [
-        0.724,
-        0.842
+        0.728,
+        0.836
       ],
       "citas": 91,
       "anios": 16,
@@ -285,8 +285,8 @@
       "auc_rival": 0.772,
       "diferencia": 0.022,
       "ic95_diferencia": [
-        -0.017,
-        0.053
+        -0.013,
+        0.047
       ],
       "supera": false
     },
@@ -310,8 +310,8 @@
     "aemet_vs_calendario": {
       "auc": 0.794,
       "ic95": [
-        0.724,
-        0.842
+        0.728,
+        0.836
       ],
       "citas": 91,
       "anios": 16,
@@ -319,8 +319,8 @@
       "auc_rival": 0.857,
       "diferencia": -0.063,
       "ic95_diferencia": [
-        -0.154,
-        0.016
+        -0.152,
+        0.017
       ],
       "supera": false
     },
