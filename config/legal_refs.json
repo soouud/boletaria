@@ -1,6 +1,6 @@
 {
   "generado": "2026-12-22",
-  "fuentes": "Parque Nacional de la Sierra de Guadarrama (mapa de setas, 24-10-2025) e IDEM Comunidad de Madrid",
+  "fuentes": "Parque Nacional de la Sierra de Guadarrama (mapa de setas, 24-10-2025) IDEM Comunidad de Madrid, IDECyL Junta de Castilla y León y avisos de Micocyl",
   "refs": {
     "1": {
       "label": "Regulado — La Sierra, La Raya, Las Dehesas y otros (MUP 013). Permiso requerido",
@@ -236,6 +236,212 @@
         "50 005"
       ]
     },
+    "201": {
+      "label": "Regulado — Acotado micológico AV-50001 (El Tiemblo). Permiso requerido",
+      "municipality": "El Tiemblo",
+      "permit_url": "https://www.eltiemblo.es",
+      "permit_label": "Consultar permiso — El Tiemblo",
+      "permit_note": "Acotado del Ayuntamiento: el permiso se pide allí o en la Oficina de Turismo. No consta que sirva el de Micocyl.",
+      "permit_tokens": [
+        "tiemblo",
+        "av-50001",
+        "av-50.001",
+        "av-50 001",
+        "av 50001",
+        "av 50.001",
+        "av 50 001"
+      ]
+    },
+    "202": {
+      "label": "Regulado — Acotado micológico AV-50003 (Gredos (Micocyl)). Permiso requerido",
+      "municipality": "Gredos (Micocyl)",
+      "permit_url": "https://www.micocyl.es/areas/gredos",
+      "permit_label": "Consultar permiso — Gredos (Micocyl)",
+      "permit_note": "5 €/día o 30 €/temporada, máximo 5 kg/día. No entres en montes quemados ni donde trabaje maquinaria: no se permite recolectar.",
+      "permit_tokens": [
+        "gredos",
+        "50006",
+        "50.006",
+        "50 006",
+        "av-50003",
+        "av-50.003",
+        "av-50 003",
+        "av 50003",
+        "av 50.003",
+        "av 50 003"
+      ]
+    },
+    "203": {
+      "label": "Regulado — Acotado micológico AV-50004 (Casillas). Permiso requerido",
+      "municipality": "Casillas",
+      "permit_url": "https://www.micologiacyl.es",
+      "permit_label": "Consultar permiso — Casillas",
+      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_tokens": [
+        "casillas",
+        "av-50004",
+        "av-50.004",
+        "av-50 004",
+        "av 50004",
+        "av 50.004",
+        "av 50 004"
+      ]
+    },
+    "206": {
+      "label": "Regulado — Acotado micológico AV-50008 (Gavilanes). Permiso requerido",
+      "municipality": "Gavilanes",
+      "permit_url": "https://www.micologiacyl.es",
+      "permit_label": "Consultar permiso — Gavilanes",
+      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_tokens": [
+        "gavilanes",
+        "av-50008",
+        "av-50.008",
+        "av-50 008",
+        "av 50008",
+        "av 50.008",
+        "av 50 008"
+      ]
+    },
+    "221": {
+      "label": "Regulado — Acotado micológico BU-50013 (Neila). Permiso requerido",
+      "municipality": "Neila",
+      "permit_url": "https://www.micologiacyl.es",
+      "permit_label": "Consultar permiso — Neila",
+      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_tokens": [
+        "neila",
+        "bu-50013",
+        "bu-50.013",
+        "bu-50 013",
+        "bu 50013",
+        "bu 50.013",
+        "bu 50 013"
+      ]
+    },
+    "360": {
+      "label": "Regulado — Parque micológico PMSO-50001 (Montes de Soria). Permiso requerido",
+      "municipality": "Montes de Soria",
+      "permit_url": "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+      "permit_label": "Consultar permiso — Montes de Soria",
+      "permit_note": "Parque micológico. El permiso de Pinares de Urbión no sirve aquí.",
+      "permit_tokens": [
+        "montes de soria",
+        "pmso-50001",
+        "pmso-50.001",
+        "pmso-50 001",
+        "pmso 50001",
+        "pmso 50.001",
+        "pmso 50 001"
+      ]
+    },
+    "387": {
+      "label": "Regulado — Acotado micológico SO-50001 (Pinares de Urbión). Permiso requerido",
+      "municipality": "Pinares de Urbión",
+      "permit_url": "https://www.pinaresdeurbion.es/",
+      "permit_label": "Consultar permiso — Pinares de Urbión",
+      "permit_note": "Máximo 5 kg/día. El permiso de Montes de Soria no sirve aquí.",
+      "permit_tokens": [
+        "pinares de urbion",
+        "so-50001",
+        "so-50.001",
+        "so-50 001",
+        "so 50001",
+        "so 50.001",
+        "so 50 001"
+      ]
+    },
+    "388": {
+      "label": "Regulado — Acotado micológico SO-50002 (Cidones). Permiso requerido",
+      "municipality": "Cidones",
+      "permit_url": "https://www.micologiacyl.es",
+      "permit_label": "Consultar permiso — Cidones",
+      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_tokens": [
+        "cidones",
+        "so-50002",
+        "so-50.002",
+        "so-50 002",
+        "so 50002",
+        "so 50.002",
+        "so 50 002"
+      ]
+    },
+    "389": {
+      "label": "Regulado — Acotado micológico SO-50003 (Junta de Castilla y León en Soria). Permiso requerido",
+      "municipality": "Junta de Castilla y León en Soria",
+      "permit_url": "https://www.micologiacyl.es",
+      "permit_label": "Consultar permiso — Junta de Castilla y León en Soria",
+      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_tokens": [
+        "so-50003",
+        "so-50.003",
+        "so-50 003",
+        "so 50003",
+        "so 50.003",
+        "so 50 003"
+      ]
+    },
+    "391": {
+      "label": "Regulado — Acotado micológico SO-50005. Permiso requerido",
+      "municipality": "SO-50005",
+      "permit_url": "https://www.micologiacyl.es",
+      "permit_label": "Consultar permiso — SO-50005",
+      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_tokens": [
+        "so-50005",
+        "so-50.005",
+        "so-50 005",
+        "so 50005",
+        "so 50.005",
+        "so 50 005"
+      ]
+    },
+    "392": {
+      "label": "Regulado — Acotado micológico SO-50007. Permiso requerido",
+      "municipality": "SO-50007",
+      "permit_url": "https://www.micologiacyl.es",
+      "permit_label": "Consultar permiso — SO-50007",
+      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_tokens": [
+        "so-50007",
+        "so-50.007",
+        "so-50 007",
+        "so 50007",
+        "so 50.007",
+        "so 50 007"
+      ]
+    },
+    "399": {
+      "label": "Regulado — Acotado micológico SO-50014. Permiso requerido",
+      "municipality": "SO-50014",
+      "permit_url": "https://www.micologiacyl.es",
+      "permit_label": "Consultar permiso — SO-50014",
+      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_tokens": [
+        "so-50014",
+        "so-50.014",
+        "so-50 014",
+        "so 50014",
+        "so 50.014",
+        "so 50 014"
+      ]
+    },
+    "403": {
+      "label": "Regulado — Acotado micológico SO-50019. Permiso requerido",
+      "municipality": "SO-50019",
+      "permit_url": "https://www.micologiacyl.es",
+      "permit_label": "Consultar permiso — SO-50019",
+      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_tokens": [
+        "so-50019",
+        "so-50.019",
+        "so-50 019",
+        "so 50019",
+        "so 50.019",
+        "so 50 019"
+      ]
+    },
     "901": {
       "label": "Prohibido — Parque Nacional Sierra de Guadarrama (Reserva o Uso Restringido A)",
       "municipality": "Parque Nacional Sierra de Guadarrama",
@@ -278,6 +484,27 @@
       "permit_url": "https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas",
       "permit_label": "Consultar cotos oficiales",
       "permit_note": "Según el Parque Nacional, este acotado no tiene permisos disponibles en la actualidad."
+    },
+    "907": {
+      "label": "No recolectar — Zona de Reserva de la Laguna Negra y Urbión, sin confirmar",
+      "municipality": "Parque Natural Laguna Negra y Urbión",
+      "permit_url": "https://patrimonionatural.org/espacios-naturales/parque-natural/parque-natural-laguna-negra-y-circos-glaciares-de-urbion",
+      "permit_label": "Consultar normativa del Parque Natural",
+      "permit_note": "Es la zona de mayor protección y su plan no aclara si se pueden recolectar setas. Confirma con el Parque antes de hacerlo."
+    },
+    "908": {
+      "label": "No recolectar — Zona de Reserva del Valle de Iruelas, sin acceso libre",
+      "municipality": "Reserva Natural Valle de Iruelas",
+      "permit_url": "https://patrimonionatural.org/espacios-naturales/reserva-natural/reserva-natural-valle-de-iruelas",
+      "permit_label": "Consultar normativa de la Reserva Natural",
+      "permit_note": "El plan de la Reserva no permite el acceso libre a esta zona. Confirma con la Reserva antes de entrar."
+    },
+    "909": {
+      "label": "Prohibido — monte 60 «Valle de Iruelas», cerrado tras el incendio de julio de 2026",
+      "municipality": "Valle de Iruelas (incendio 2026)",
+      "permit_url": "https://www.micocyl.es/noticias/prohibida-la-recoleccion-de-setas-en-el-monte-no-60-valle-de-iruelas-del-acotado-gredos",
+      "permit_label": "Ver aviso oficial",
+      "permit_note": "Recolección prohibida también con permiso. Hay trabajos con maquinaria y riesgo de caída de árboles quemados."
     },
     "1004": {
       "label": "Monte público — Dehesa del Berrocal y Gargantilla (MUP 4). Consulta si hace falta permiso",
@@ -365,6 +592,70 @@
       "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
       "permit_label": "Consultar normativa — Los Molinos",
       "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Los Molinos si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1047": {
+      "label": "Monte público — Pinar del Concejo (MUP 47). Consulta si hace falta permiso",
+      "municipality": "Cadalso de los Vidrios",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Cadalso de los Vidrios",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Cadalso de los Vidrios si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1049": {
+      "label": "Monte público — Pinar de Cerro Mesa, Barranco del Fresno y Otros (MUP 49). Consulta si hace falta permiso",
+      "municipality": "Navas del Rey",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Navas del Rey",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Navas del Rey si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1051": {
+      "label": "Monte público — Albercas y Alberquillas (MUP 51). Consulta si hace falta permiso",
+      "municipality": "Cenicientos",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Cenicientos",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Cenicientos si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1052": {
+      "label": "Monte público — La Enfermería (MUP 52). Consulta si hace falta permiso",
+      "municipality": "Pelayos de la Presa",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Pelayos de la Presa",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Pelayos de la Presa si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1053": {
+      "label": "Monte público — Dehesa Boyal (MUP 53). Consulta si hace falta permiso",
+      "municipality": "Rozas de Puerto Real",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Rozas de Puerto Real",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Rozas de Puerto Real si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1054": {
+      "label": "Monte público — Nahoncil y Agregados, Las Cabreras y Valle Lorenzo (MUP 54). Consulta si hace falta permiso",
+      "municipality": "San Martín de Valdeiglesias",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — San Martín de Valdeiglesias",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de San Martín de Valdeiglesias si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1055": {
+      "label": "Monte público — Navapozas, Fuenfría, Valdeyerno y Valcaliente (MUP 55). Consulta si hace falta permiso",
+      "municipality": "San Martín de Valdeiglesias",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — San Martín de Valdeiglesias",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de San Martín de Valdeiglesias si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1056": {
+      "label": "Monte público — Cuartel del Norte (MUP 56). Consulta si hace falta permiso",
+      "municipality": "Villa del Prado",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Villa del Prado",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Villa del Prado si se puede recolectar.",
       "permit_tokens": []
     },
     "1059": {
@@ -749,6 +1040,14 @@
       "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
       "permit_label": "Consultar normativa — Horcajo de la Sierra / Robregordo / Somosierra",
       "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Horcajo de la Sierra / Robregordo / Somosierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1174": {
+      "label": "Monte público — Dehesa Alamar (MUP 174). Consulta si hace falta permiso",
+      "municipality": "Villa del Prado",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Villa del Prado",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Villa del Prado si se puede recolectar.",
       "permit_tokens": []
     },
     "1175": {

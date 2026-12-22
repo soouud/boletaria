@@ -32,16 +32,34 @@
       "permiso_de_otro_gestor_ha": {}
     },
     "sierra_oeste": {
-      "comprobada": false,
-      "prohibido_app_ha": null
+      "comprobada": true,
+      "prohibido_app_ha": 0.0,
+      "prohibido_oficial_ha": 0.0,
+      "falso_permitido_ha": 0.0,
+      "de_ello_hayedo_de_montejo_ha": 0.0,
+      "falso_prohibido_ha": 0.0,
+      "falso_prohibido_por_coto_ha": {},
+      "permiso_de_otro_gestor_ha": {}
     },
     "soria_pinar_grande": {
-      "comprobada": false,
-      "prohibido_app_ha": null
+      "comprobada": true,
+      "prohibido_app_ha": 0.0,
+      "prohibido_oficial_ha": 0.0,
+      "falso_permitido_ha": 0.0,
+      "de_ello_hayedo_de_montejo_ha": 0.0,
+      "falso_prohibido_ha": 0.0,
+      "falso_prohibido_por_coto_ha": {},
+      "permiso_de_otro_gestor_ha": {}
     },
     "soria_urbion": {
-      "comprobada": false,
-      "prohibido_app_ha": null
+      "comprobada": true,
+      "prohibido_app_ha": 2664.6,
+      "prohibido_oficial_ha": 2108.8,
+      "falso_permitido_ha": 0.0,
+      "de_ello_hayedo_de_montejo_ha": 0.0,
+      "falso_prohibido_ha": 0.0,
+      "falso_prohibido_por_coto_ha": {},
+      "permiso_de_otro_gestor_ha": {}
     },
     "segovia_montes": {
       "comprobada": true,
@@ -56,8 +74,14 @@
       "permiso_de_otro_gestor_ha": {}
     },
     "avila_gredos": {
-      "comprobada": false,
-      "prohibido_app_ha": null
+      "comprobada": true,
+      "prohibido_app_ha": 6081.2,
+      "prohibido_oficial_ha": 5958.0,
+      "falso_permitido_ha": 0.0,
+      "de_ello_hayedo_de_montejo_ha": 0.0,
+      "falso_prohibido_ha": 0.0,
+      "falso_prohibido_por_coto_ha": {},
+      "permiso_de_otro_gestor_ha": {}
     }
   }
 }

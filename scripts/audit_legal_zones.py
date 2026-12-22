@@ -5,6 +5,10 @@ Fuentes:
   - Parque Nacional de la Sierra de Guadarrama, mapa interactivo de setas: cotos micológicos y zonas de
     recolección prohibida. Cubre su Área de Influencia Socioeconómica, no toda la comarca.
   - Comunidad de Madrid (IDEM), Espacios Naturales Protegidos: Hayedo de Montejo.
+  - Junta de Castilla y León (IDECyL): acotados y parques micológicos, Zonas de Reserva de los espacios
+    naturales y Montes de Utilidad Pública. OJO: a la capa de acotados le faltan al menos SG-50002 y AV-50006,
+    que Micocyl sí vende. Que un punto no aparezca en ella no significa que sea libre.
+  - Micocyl: prohibición de 21-10-2026 en el monte 60, «Valle de Iruelas», tras el incendio de julio.
 
 Errores que busca:
   FALSO PERMITIDO  la app deja recolectar donde está prohibido (el peligroso: puede acabar en multa).
@@ -32,6 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from boletus_madrid.config import DATA_DIR, load_zones_config
+from boletus_madrid.geo.legal_official import REF_IRUELAS_FIRE, REF_IRUELAS_RESERVE, REF_URBION_RESERVE
 from boletus_madrid.geo.vector_ingest import rasterize_geojson_polygons
 from boletus_madrid.model.engine import BoletusEngine
 
@@ -46,7 +51,26 @@ SOURCES = {
     "zonificacion": IDEM + "Zonas:IDEM_MA_PNSG_ZONIFICACION",
     "montes_up": IDEM + "Zonas:IDEM_MA_MONTES_UP",
 }
-ZONES_COVERED = ("guadarrama_lozoya", "alto_guadarrama", "sierra_rincon", "segovia_montes")
+IDECYL = ("https://idecyl.jcyl.es/geoserver/{0}/wfs?service=WFS&version=2.0.0&request=GetFeature"
+          "&outputFormat=application/json&srsName=EPSG:25830&typeNames={0}:{1}")
+SOURCES.update({
+    "cyl_cotos": IDECYL.format("micologia", "mico_cyl_zonas_reguladas_peri"),
+    "cyl_zonas_reserva": IDECYL.format("espaciosnaturales", "en_cyl_porn_zonificacion") + "&cql_filter=c_zona='ZR'",
+    "cyl_montes_incendio": IDECYL.format("montes", "montes_cyl_mup_vw") + "&cql_filter=c_prov='05' AND v_mup IN ('60','77')",
+})
+
+
+def load_cyl_bans(refresh: bool = False) -> dict:
+    """Áreas de Castilla y León donde la app no debe recomendar recolectar, con su `ref`. La última manda."""
+    out = []
+    for f in load_source("cyl_zonas_reserva", refresh)["features"]:
+        area = str(f["properties"]["n_espacio"])
+        ref = REF_URBION_RESERVE if "Urbión" in area else REF_IRUELAS_RESERVE if "Iruelas" in area else None
+        if ref:
+            out.append({**f, "properties": {"ref": ref}})
+    out += [{**f, "properties": {"ref": REF_IRUELAS_FIRE}}
+            for f in load_source("cyl_montes_incendio", refresh)["features"] if f["properties"]["v_mup"] == "60"]
+    return {"type": "FeatureCollection", "features": out}
 # Los límites se dibujan a 50 m por píxel: por debajo de esto son bordes, no errores
 MIN_HA = 20.0
 
@@ -69,7 +93,12 @@ def main() -> int:
     cotos, banned, enp = (load_source(n, args.refresh) for n in ("cotos", "prohibido", "enp"))
     for i, f in enumerate(cotos["features"], 1):
         f["properties"]["idx"] = i
-    owner = {f["properties"]["idx"]: f["properties"] for f in cotos["features"]}
+    cyl, cyl_bans = load_source("cyl_cotos", args.refresh), load_cyl_bans(args.refresh)
+    for i, f in enumerate(cyl["features"], len(cotos["features"]) + 1):
+        code = f["properties"]["c_clave_id"]
+        f["properties"].update(idx=i, Clave=code, Municipio="Castilla y León", Nombre=f["properties"]["n_tip_terreno"])
+    owner = {f["properties"]["idx"]: f["properties"] for f in cotos["features"] + cyl["features"]}
+    park = load_source("parque", args.refresh)
 
     out = {"generado": date.today().isoformat(), "comarcas": {}}
     dangerous = False
@@ -83,10 +112,11 @@ def main() -> int:
             enp, grid, lambda p: 1.0 if "Hayedo de Montejo" in str(p.get("DS_NOMBRE")) else None, 0.0,
             coords_are_wgs84=False) > 0.5
         ban |= hayedo
-        if not (coto.any() or ban.any()):
-            out["comarcas"][zid] = {"comprobada": False, "prohibido_app_ha": None}
-            print(f"\n{zid}: SIN COMPROBAR, estas fuentes no la cubren")
-            continue
+        ban |= rasterize_geojson_polygons(cyl_bans, grid, lambda p: 1.0, 0.0, coords_are_wgs84=False) > 0.5
+        in_park = rasterize_geojson_polygons(park, grid, lambda p: 1.0, 0.0, coords_are_wgs84=True) > 0.5
+        cyl_coto = rasterize_geojson_polygons(cyl, grid, lambda p: float(p["idx"]), 0.0, coords_are_wgs84=False).astype(int)
+        # En el Parque Nacional manda su propio mapa
+        coto = np.where((coto == 0) & ~in_park, cyl_coto, coto)
 
         def ha(mask) -> float:
             return round(float(mask.sum()) * grid.resolution_m ** 2 / 1e4, 1)

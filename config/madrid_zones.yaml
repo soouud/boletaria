@@ -184,7 +184,7 @@ zones:
       name: "Ávila"
       elev_m: 1130.0
       ine_code: "05019"
-    description: "Acotado Micocyl Ávila (AV-50003 / AV-50006): castañares de El Tiemblo y Casillas, rebollares y pinares de Gredos. Alta diversidad de B. edulis, B. aereus, B. reticulatus y B. pinophilus."
+    description: "Acotados de Gredos (Micocyl AV-50003), El Tiemblo (AV-50001) y Casillas (AV-50004): castañares de El Tiemblo y Casillas, rebollares y pinares de Gredos. Alta diversidad de B. edulis, B. aereus, B. reticulatus y B. pinophilus."
     camera:
       center: [-4.68, 40.365]
       zoom: 11.3

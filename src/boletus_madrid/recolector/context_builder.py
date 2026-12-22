@@ -414,7 +414,7 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
         "zone_name": "Sierra Oeste · Castañar de Rozas",
         "summary": (
             "Vertiente madrileña sin coto online unificado (con fuerte presencia de fincas privadas prohibidas) "
-            "y frontera directa con Ávila (Castañar de El Tiemblo, que SÍ exige Micocyl)."
+            "y frontera directa con Ávila (Castañar de El Tiemblo, acotado municipal con permiso propio)."
         ),
         "cotos": [
             {
@@ -428,27 +428,27 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "steps": (
                     "1) Llama o consulta el tablón del Ayuntamiento de Rozas de Puerto Real (91 864 86 47) para verificar zonas públicas abiertas; "
                     "2) Respeta estrictamente cercados y carteles de «Finca Privada / Prohibida la recolección de castañas y setas»; "
-                    "3) No cruces a la provincia de Ávila sin permiso Micocyl."
+                    "3) No cruces a la provincia de Ávila sin el permiso del acotado correspondiente."
                 ),
                 "caveat": "Muchas parcelas del castañar son privadas y requieren permiso expreso del propietario.",
             },
             {
-                "id": "el_tiemblo_micocyl",
-                "name": "Castañar de El Tiemblo — Ávila (colindante · Micocyl AV-50.006)",
+                "id": "el_tiemblo",
+                "name": "Castañar de El Tiemblo — Ávila (colindante · acotado municipal AV-50001)",
                 "aliases": ("tiemblo", "el tiemblo", "avila", "castanar de el tiemblo"),
-                "channel": "Online inmediato 24/7 en micocyl.es (Permiso Acotado AV-50.006).",
-                "fees": "5 € (1 día) · 30 € (temporada recreativa foráneo).",
-                "quota": "Máx. 5 kg/día.",
-                "portal": "https://www.micocyl.es",
+                "channel": "Ayuntamiento de El Tiemblo u Oficina de Turismo: el acotado es municipal. No consta que sirva el permiso de Micocyl.",
+                "fees": "Sin tarifa verificada; consulta en el Ayuntamiento.",
+                "quota": "Sin cupo verificado; consulta en el Ayuntamiento.",
+                "portal": "https://www.eltiemblo.es",
                 "steps": (
-                    "1) Entra en micocyl.es → Expedición de permisos; "
-                    "2) Selecciona el coto de El Tiemblo (AV-50.006, Ávila); "
-                    "3) Paga online con tarjeta, descarga el PDF y llévalo con tu DNI (y ojo con el control de acceso de vehículos en otoño)."
+                    "1) Pregunta en el Ayuntamiento de El Tiemblo cómo se obtiene el permiso del acotado AV-50001; "
+                    "2) No des por válido un permiso de Micocyl; "
+                    "3) Lleva el permiso con tu DNI (y ojo con el control de acceso de vehículos en otoño)."
                 ),
-                "caveat": "Aunque esté a pocos kilómetros de Rozas, pertenece a Castilla y León y exige permiso Micocyl obligatorio.",
+                "caveat": "Aunque esté a pocos kilómetros de Rozas, pertenece a Castilla y León y es un acotado con permiso propio.",
             },
         ],
-        "prohibited": "Fincas particulares no autorizadas y cruce a Ávila sin permiso Micocyl AV-50.006.",
+        "prohibited": "Fincas particulares no autorizadas y cruce a Ávila sin el permiso del acotado correspondiente.",
     },
     "soria_pinar_grande": {
         "zone_name": "Pinar Grande – Montes de Soria",
@@ -543,27 +543,28 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
     "avila_gredos": {
         "zone_name": "Sierra de Gredos – El Tiemblo (Ávila)",
         "summary": (
-            "Integrado en los acotados Micocyl de Ávila (AV-50003 Gredos y AV-50006 El Tiemblo / Valle del Alberche) bajo Decreto 31/2017 CyL. "
+            "Varios acotados distintos bajo el Decreto 31/2017 CyL: Gredos (Micocyl, AV-50003), El Tiemblo (AV-50001, municipal) y Casillas (AV-50004). "
+            "El monte Valle de Iruelas está cerrado a la recolección tras el incendio de julio de 2026. "
             "Mosaico de castañares, rebollares y pinares con alta diversidad de las 4 especies de Boletus."
         ),
         "cotos": [
             {
                 "id": "micocyl_avila_gredos",
-                "name": "Acotados Micocyl Ávila (AV-50003 / AV-50006 — Gredos y El Tiemblo)",
-                "aliases": ("avila", "ávila", "gredos", "el tiemblo", "tiemblo", "casillas", "navaluenga", "burgohondo", "hoyocasero", "alberche"),
+                "name": "Acotado Micocyl Gredos (AV-50003)",
+                "aliases": ("avila", "ávila", "gredos", "navaluenga", "burgohondo", "hoyocasero", "alberche"),
                 "channel": "Online inmediato en micocyl.es o puntos físicos locales autorizados.",
                 "fees": "5 € (1 día recreativo foráneo) · 30 € (temporada recreativa foráneo); tarifas reducidas para locales/vinculados.",
                 "quota": "Máx. 5 kg/persona/día en modalidad recreativa (autoconsumo).",
                 "portal": "https://www.micocyl.es",
                 "steps": (
                     "1) Entra en micocyl.es → Expedición de permisos; "
-                    "2) Selecciona Ávila (AV-50003 Gredos / AV-50006 El Tiemblo); "
-                    "3) Descarga el justificante con QR y llévalo junto al DNI; en otoño revisa el control de acceso al Castañar de El Tiemblo."
+                    "2) Selecciona Ávila, acotado Gredos (AV-50003); "
+                    "3) Descarga el justificante con QR y llévalo junto al DNI. No sirve en El Tiemblo ni en Casillas."
                 ),
                 "caveat": "Prohibida la recolección nocturna, rastrillos y bolsas de plástico (Decreto 31/2017 CyL).",
             },
         ],
-        "prohibited": "Zonas de reserva / alta montaña de la Sierra de Gredos y fincas privadas no incluidas en el acotado.",
+        "prohibited": "Monte 60 Valle de Iruelas (cerrado tras el incendio de 2026), Zona de Reserva del Valle de Iruelas, montes quemados y fincas privadas.",
     },
 }
 

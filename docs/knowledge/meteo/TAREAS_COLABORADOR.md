@@ -6,11 +6,11 @@ Escrito el 2026-12-22. Todo se ejecuta desde la raíz del repo. Contexto y cifra
 
 ## 0. URGENTE: publicar el mapa legal corregido
 
-El mapa anterior mostraba el **Hayedo de Montejo** (prohibido) como coto permitido, 1.335 ha prohibidas de Segovia y 106 ha de Alto Guadarrama como permitidas, y 4.595 ha de cotos oficiales de Lozoya como prohibidas. **Está corregido en esta rama**; falta desplegarlo.
+El mapa anterior mostraba el **Hayedo de Montejo** (prohibido) como coto permitido, 1.335 ha prohibidas de Segovia y 106 ha de Alto Guadarrama como permitidas, 4.595 ha de cotos oficiales de Lozoya como prohibidas, y **5.945 ha del Valle de Iruelas (Ávila) como permitidas**, casi todas en un monte cerrado tras el incendio de julio de 2026. **Está corregido en esta rama, en las 8 comarcas**; falta desplegarlo.
 
 **Cómo funciona ahora**
 
-- Cada comarca cubierta tiene un `legal.npz` pequeño, hecho solo con límites oficiales, que **siempre manda** sobre `layers.npz`. Reconstruir las zonas no puede devolver el error.
+- Cada comarca tiene un `legal.npz` pequeño, hecho solo con límites oficiales, que **siempre manda** sobre `layers.npz`. Reconstruir las zonas no puede devolver el error.
 - `config/legal_refs.json` dice qué ayuntamiento o gestor emite el permiso de cada monte. Ya no se decide por latitud.
 - El Uso Restringido B del Parque Nacional solo aparece como permitido en otoño (22 de septiembre a 21 de diciembre; la norma dice «otoño» sin fechas).
 - Dentro del Parque, lo que no es coto oficial está prohibido, como dice [el propio Parque](https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas).
@@ -20,12 +20,18 @@ El mapa anterior mostraba el **Hayedo de Montejo** (prohibido) como coto permiti
 **Qué tenéis que hacer**
 
 1. Desplegar, **incluyendo los ficheros `legal.npz`**, y comprobar en la app el Hayedo (41.1186, -3.5026: prohibido) y La Morcuera (40.8480, -3.8515: coto de Rascafría).
-2. Borrar las cachés de teselas y los paquetes sin conexión del móvil que tengan el mapa antiguo.
-3. **Confirmar con los ayuntamientos** antes de la temporada: el mapa del Parque es del 24-10-2025.
-4. Conseguir límites oficiales para lo que sigue sin verificar: **Sierra Oeste, Soria (2) y Ávila**. En Urbión y Gredos la zona prohibida es todavía una regla de altitud; la app lo avisa.
-5. Decidir qué hacer con «Sin verificar»: montes que no figuran en ningún coto oficial, casi todos en la vertiente segoviana y en Guadalajara. La app no los prohíbe, pero avisa de que hay que confirmar el titular.
-
-6. Cambiar el texto de «Zona libre» y «Acceso libre (sin coto regulado)». Esa clase incluye fincas privadas, donde hace falta permiso del dueño; en Lozoya son unas 12.500 ha. No tenemos la capa de propiedad.
+2. Borrar los paquetes sin conexión del móvil con el mapa antiguo. En la web, la caché ya se renueva sola (`web/sw.js`, v2).
+3. **Incendio de Ávila (julio de 2026, unas 37.800 ha).** El modelo sigue viendo pinares sanos donde ya no los hay. Conseguid el perímetro oficial y poned a cero el arbolado quemado. El monte 60 ya sale prohibido; el 77 (Navaluenga), también afectado, solo lleva un aviso.
+4. **Confirmar por teléfono o correo** antes de la temporada:
+   - Ayuntamientos de Rascafría, Miraflores y Lozoya: el mapa del Parque es del 24-10-2025.
+   - Parque Natural de Urbión: si se pueden coger setas en la Zona de Reserva. El plan no lo aclara, y la app dice «no recolectar» por prudencia (unas 2.100 ha).
+   - Valle de Iruelas: cuándo se reabre el monte 60.
+   - Ayuntamientos de El Tiemblo y Casillas: cómo se pide el permiso.
+   - Rozas de Puerto Real, Cenicientos y Cadalso: si hay algún coto. No he encontrado ninguno; la app muestra los montes públicos como «consultar».
+5. **Preguntar a la Junta por su capa de acotados.** Le faltan al menos `SG-50002` y `AV-50006`, que Micocyl sí vende. Por eso la app nunca trata como libre un sitio que no aparezca: dice «sin verificar». En Ávila son unas 37.000 ha.
+6. Corregir los textos que sitúan `AV-50006` en El Tiemblo. Es falso: son tres montes fuera de nuestra comarca, y El Tiemblo tiene su propio acotado, `AV-50001`. Ya está corregido en la app y en Recolector+; quedan `data/cotos_registry/es_cyl.json`, `es_madrid.json`, `es_expansion_roadmap.json` y `docs/knowledge/cotos/`.
+7. Cambiar el texto de «Zona libre» y «Acceso libre (sin coto regulado)». Esa clase incluye fincas privadas, donde hace falta permiso del dueño; en Lozoya son unas 12.500 ha. No tenemos la capa de propiedad.
+8. Revisar los avisos de [Micocyl](https://www.micocyl.es/noticias) cada semana en temporada: los cierres temporales no salen en ninguna capa.
 
 Para actualizarlo cuando cambien los límites:
 
