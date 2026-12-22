@@ -96,7 +96,7 @@ Cesefor pesa las setas de parcelas valladas cada semana de otoño. Es el único 
 2. **Después, para aprender.** Se incorporan dejando siempre un año fuera, y se comprueba que mejora en ese año. ✅ *Hecho: [mejora al modelo congelado, pero no a la lluvia](MODELO_CONGELADO.md#versión-2-aprender-de-las-cosechas-no-aceptada).*
 3. **Cada otoño trae un examen nuevo.** El de 2027 será el siguiente que nadie ha visto.
 
-El permiso hace falta para publicar esas cifras o usarlas en el producto; para comprobar el modelo en privado se han consultado los partes públicos.
+Para comprobar el modelo en privado se han consultado los partes públicos. Publicar esas cifras exige permiso. Entrenar con ellas tiene un argumento legal a favor y otro en contra: están en el [informe](../INFORME_PARA_DECIDIR.md#se-pueden-usar-esas-cosechas-para-entrenar).
 
 ## 7. Plan
 

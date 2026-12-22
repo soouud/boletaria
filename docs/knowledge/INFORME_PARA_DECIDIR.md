@@ -181,7 +181,15 @@ Se probó un modelo que combina el nuevo, la fórmula de la app y la lluvia de 7
 
 Aprende algo real: barajando las cosechas 300 veces, el azar nunca alcanzó su nota en los años. Pero 28 años son pocos. Aunque un modelo fuera de verdad mejor (0,70 frente a 0,53), solo habría un 38 % de posibilidades de demostrarlo; con 120 años sería un 90 %.
 
-Las cifras de Cesefor no se reproducen aquí ni en el repositorio: su aviso legal pide autorización.
+### ¿Se pueden usar esas cosechas para entrenar?
+
+**Hay un argumento legal razonable, pero hoy no compensa.** No es asesoramiento legal.
+
+- **A favor:** el [artículo 67 del Real Decreto-ley 24/2021](https://boe.es/buscar/act.php?id=BOE-A-2021-17910) permite analizar datos accesibles de forma legítima sin pedir autorización, y no excluye los fines comerciales.
+- **En contra:** no vale si el titular se ha reservado expresamente ese uso. El aviso legal de Micocyl prohíbe usar o transformar sus contenidos sin autorización, «salvo que resulte legalmente permitido». Si eso basta como reserva es discutible.
+- **No hay una versión con licencia abierta:** el catálogo de datos abiertos de la Junta no tiene ningún conjunto de producción de setas (consultado el 22-12-2026).
+- **Lo que no permite en ningún caso** es publicar sus tablas. Por eso no están aquí ni en el repositorio.
+- **Lo que decide:** la versión 2, entrenada con ellas, no mejoró a la lluvia. No merece la pena asumir el riesgo por algo que no aporta.
 
 ## El sitio
 
@@ -242,15 +250,18 @@ PYTHONPATH=src python3 scripts/sync_weather_store.py --force-full --lookback 90
 
 ## Cifras públicas que habría que cambiar
 
-**Varias cifras de la web comparan el modelo consigo mismo, no con setas encontradas.** Siguen en `web/ayuda_modelo.html` y `web/ayuda.html`.
+**Varias cifras de la web comparan el modelo consigo mismo, no con setas encontradas.** Las más urgentes son las de `/ayuda`, que ve cualquiera. `/ayuda/modelo` («Tecnología») solo la ven las cuentas autorizadas.
 
-| Qué dice la web | Qué mide en realidad | Propuesta |
-|---|---|---|
-| 94,3 % de grandes floradas detectadas | De 106 días en que el modelo daba más de un 65 %, la previsión a 7 días también lo daba en 100 | «Cuando avisamos con 7 días de condiciones muy buenas, 9 de cada 10 veces se mantienen» |
-| −55 % de error en los mejores sectores | El motor frente a un mapa hecho con las mismas estaciones que él usa | Retirarla, o usar la frase de la temperatura mínima |
-| Menos «viajes en balde» | Otra vez, previsión frente al propio modelo | Retirarla |
-| Supera de forma consistente a los modelos globales | A 1–3 días, los modelos europeos sueltos dan mejor mínima y mejor detección de heladas | «Combinamos los mejores modelos europeos y corregimos las mínimas de los valles» |
-| +59 % en detección de heladas | La mejora de un índice a 5–7 días. Detecta el 56 %, frente al 28 % | «Detectamos el doble de heladas de valle que una previsión convencional» |
+| Dónde | Qué dice la web | Qué mide en realidad | Propuesta |
+|---|---|---|---|
+| **Pública**, `/ayuda` | −52 % de falsas alarmas («viajes en balde») y −55 % de grandes floradas perdidas | La previsión a 7 días frente al propio modelo. Nadie comprobó si hubo floradas | Retirarlas |
+| **Pública**, `/ayuda` | Más del 90 % de picos fuertes detectados | Lo mismo | «Cuando avisamos con 7 días de condiciones muy buenas, 9 de cada 10 veces se mantienen» |
+| **Pública**, `/ayuda` | −30 % de error de temperatura | Se compara con ERA5. Con estaciones reales es un 11 % | Usar la cifra con estaciones |
+| **Pública**, `/qa` | «Aprendizaje federado privado» | No existe en el código | Retirarlo |
+| Autorizados, `/ayuda/modelo` | 94,3 % de grandes floradas detectadas | De 106 días en que el modelo daba más de un 65 %, la previsión a 7 días también lo daba en 100 | Retirarla |
+| Autorizados, `/ayuda/modelo` | −55 % de error en los mejores sectores | El motor frente a un mapa hecho con las mismas estaciones que él usa | Retirarla, o usar la frase de la temperatura mínima |
+| Autorizados, `/ayuda/modelo` | Supera de forma consistente a los modelos globales | A 1–3 días, los modelos europeos sueltos dan mejor mínima y mejor detección de heladas | «Combinamos los mejores modelos europeos y corregimos las mínimas de los valles» |
+| Autorizados, `/ayuda/modelo` | +59 % en detección de heladas | La mejora de un índice a 5–7 días. Detecta el 56 %, frente al 28 % | «Detectamos el doble de heladas de valle que una previsión convencional» |
 
 La última es el resultado meteorológico más sólido: se ajustó con 2025 y se comprobó con 2026.
 
