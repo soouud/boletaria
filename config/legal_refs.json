@@ -1,0 +1,819 @@
+{
+  "generado": "2026-12-22",
+  "fuentes": "Parque Nacional de la Sierra de Guadarrama (mapa de setas, 24-10-2025) e IDEM Comunidad de Madrid",
+  "refs": {
+    "1": {
+      "label": "Regulado — La Sierra, La Raya, Las Dehesas y otros (MUP 013). Permiso requerido",
+      "municipality": "Miraflores de la Sierra",
+      "permit_url": "https://www.mirafloresdelasierra.es/producto/autorizacion-para-recoleccion-de-setas/",
+      "permit_label": "Obtener permiso — Miraflores de la Sierra",
+      "permit_note": "Foráneos: 5 €/día (hasta 10 kg). Consulta el calendario de batidas antes de salir.",
+      "permit_tokens": [
+        "miraflores"
+      ]
+    },
+    "2": {
+      "label": "Regulado — Soto Garganta (MUP 085). Permiso requerido",
+      "municipality": "Lozoya",
+      "permit_url": "https://www.lozoya.es/coto-micologico/",
+      "permit_label": "Obtener permiso — Lozoya",
+      "permit_note": "Sin compra online para visitantes: el permiso diario se saca presencialmente en puntos autorizados del municipio.",
+      "permit_tokens": [
+        "lozoya"
+      ]
+    },
+    "3": {
+      "label": "Regulado — La Umbría y otros (MUP 087). Permiso requerido",
+      "municipality": "Lozoya",
+      "permit_url": "https://www.lozoya.es/coto-micologico/",
+      "permit_label": "Obtener permiso — Lozoya",
+      "permit_note": "Sin compra online para visitantes: el permiso diario se saca presencialmente en puntos autorizados del municipio.",
+      "permit_tokens": [
+        "lozoya"
+      ]
+    },
+    "4": {
+      "label": "Regulado — Cantero de la Compuerta (MUP 095). Permiso requerido",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_label": "Obtener permiso — Rascafría",
+      "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+      "permit_tokens": [
+        "rascafria"
+      ]
+    },
+    "5": {
+      "label": "Regulado — Ladera y Dehesa Boyal (MUP 096). Permiso requerido",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_label": "Obtener permiso — Rascafría",
+      "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+      "permit_tokens": [
+        "rascafria"
+      ]
+    },
+    "6": {
+      "label": "Regulado — Tercio de Santa Ana y Otros (MUP 097). Permiso requerido",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_label": "Obtener permiso — Rascafría",
+      "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+      "permit_tokens": [
+        "rascafria"
+      ]
+    },
+    "7": {
+      "label": "Regulado — Dehesa Boyal y Arroturas (MUP 112). Permiso requerido",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_label": "Obtener permiso — Rascafría",
+      "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+      "permit_tokens": [
+        "rascafria"
+      ]
+    },
+    "8": {
+      "label": "Regulado — Los Robledos (MUP 114). Permiso requerido",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_label": "Obtener permiso — Rascafría",
+      "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+      "permit_tokens": [
+        "rascafria"
+      ]
+    },
+    "9": {
+      "label": "Regulado — Soto de Arriba (MUP 115). Permiso requerido",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_label": "Obtener permiso — Rascafría",
+      "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+      "permit_tokens": [
+        "rascafria"
+      ]
+    },
+    "10": {
+      "label": "Regulado — Tras las Suertes (MUP 116). Permiso requerido",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_label": "Obtener permiso — Rascafría",
+      "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+      "permit_tokens": [
+        "rascafria"
+      ]
+    },
+    "12": {
+      "label": "Regulado — Perímetro Aguirre (MUP 140). Permiso requerido",
+      "municipality": "Miraflores de la Sierra",
+      "permit_url": "https://www.mirafloresdelasierra.es/producto/autorizacion-para-recoleccion-de-setas/",
+      "permit_label": "Obtener permiso — Miraflores de la Sierra",
+      "permit_note": "Foráneos: 5 €/día (hasta 10 kg). Consulta el calendario de batidas antes de salir.",
+      "permit_tokens": [
+        "miraflores"
+      ]
+    },
+    "13": {
+      "label": "Regulado — Perímetro Aguirre (MUP 141). Permiso requerido",
+      "municipality": "Manzanares el Real / Soto del Real",
+      "permit_url": "https://setaspedrizasanblas.es/",
+      "permit_label": "Obtener permiso — Manzanares el Real / Soto del Real",
+      "permit_note": "Permiso online. Máximo 5 kg/día.",
+      "permit_tokens": [
+        "pedriza",
+        "san blas",
+        "manzanares el real",
+        "soto del real"
+      ]
+    },
+    "14": {
+      "label": "Regulado — Hueco de San Blas (MUP 142). Permiso requerido",
+      "municipality": "Manzanares el Real / Soto del Real",
+      "permit_url": "https://setaspedrizasanblas.es/",
+      "permit_label": "Obtener permiso — Manzanares el Real / Soto del Real",
+      "permit_note": "Permiso online. Máximo 5 kg/día.",
+      "permit_tokens": [
+        "pedriza",
+        "san blas",
+        "manzanares el real",
+        "soto del real"
+      ]
+    },
+    "15": {
+      "label": "Regulado — El Risco (MUP 143). Permiso requerido",
+      "municipality": "Manzanares el Real / Soto del Real",
+      "permit_url": "https://setaspedrizasanblas.es/",
+      "permit_label": "Obtener permiso — Manzanares el Real / Soto del Real",
+      "permit_note": "Permiso online. Máximo 5 kg/día.",
+      "permit_tokens": [
+        "pedriza",
+        "san blas",
+        "manzanares el real",
+        "soto del real"
+      ]
+    },
+    "16": {
+      "label": "Regulado — La Morcuera (MUP 151). Permiso requerido",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_label": "Obtener permiso — Rascafría",
+      "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+      "permit_tokens": [
+        "rascafria"
+      ]
+    },
+    "17": {
+      "label": "Regulado — Las Calderuelas y otros (MUP 153). Permiso requerido",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_label": "Obtener permiso — Rascafría",
+      "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+      "permit_tokens": [
+        "rascafria"
+      ]
+    },
+    "18": {
+      "label": "Regulado — La Camorza (MUP 163). Permiso requerido",
+      "municipality": "Manzanares el Real / Soto del Real",
+      "permit_url": "https://setaspedrizasanblas.es/",
+      "permit_label": "Obtener permiso — Manzanares el Real / Soto del Real",
+      "permit_note": "Permiso online. Máximo 5 kg/día.",
+      "permit_tokens": [
+        "pedriza",
+        "san blas",
+        "manzanares el real",
+        "soto del real"
+      ]
+    },
+    "19": {
+      "label": "Regulado — El Pinganillo (MUP 176). Permiso requerido",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_label": "Obtener permiso — Rascafría",
+      "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+      "permit_tokens": [
+        "rascafria"
+      ]
+    },
+    "20": {
+      "label": "Regulado — Montes de Valsaín (SG-50001). Permiso requerido",
+      "municipality": "Montes de Valsaín (OAPN)",
+      "permit_url": "https://www.reservasparquesnacionales.es/real/parquesnac/usu/html/detalle-actividad-oapn.aspx?cen=27&act=26",
+      "permit_label": "Obtener permiso — Montes de Valsaín (OAPN)",
+      "permit_note": "Pase propio del Organismo Autónomo Parques Nacionales. El permiso de Micocyl no sirve aquí.",
+      "permit_tokens": [
+        "valsain"
+      ]
+    },
+    "21": {
+      "label": "Regulado — Montes de Segovia (SG-50002). Permiso requerido",
+      "municipality": "Montes de Segovia (Micocyl)",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-de-segovia/",
+      "permit_label": "Obtener permiso — Montes de Segovia (Micocyl)",
+      "permit_note": "Permiso de Micocyl: 5 €/día, máximo 5 kg/día.",
+      "permit_tokens": [
+        "montes de segovia",
+        "50002",
+        "50.002",
+        "50 002",
+        "50005",
+        "50.005",
+        "50 005"
+      ]
+    },
+    "23": {
+      "label": "Regulado — Montes de la Comunidad de Castilla y León en Segovia (SG-50005). Permiso requerido",
+      "municipality": "Montes de la Junta en Segovia (Micocyl)",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-comunidad-castilla-y-leon-en-segovia/",
+      "permit_label": "Obtener permiso — Montes de la Junta en Segovia (Micocyl)",
+      "permit_note": "Permiso de Micocyl: 5 €/día, máximo 5 kg/día.",
+      "permit_tokens": [
+        "montes de segovia",
+        "50002",
+        "50.002",
+        "50 002",
+        "50005",
+        "50.005",
+        "50 005"
+      ]
+    },
+    "901": {
+      "label": "Prohibido — Parque Nacional Sierra de Guadarrama (Reserva o Uso Restringido A)",
+      "municipality": "Parque Nacional Sierra de Guadarrama",
+      "permit_url": "https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas",
+      "permit_label": "Consultar normativa del Parque Nacional",
+      "permit_note": "Recolección prohibida todo el año, también con permiso municipal."
+    },
+    "902": {
+      "label": "Prohibido — Hayedo de Montejo (Sitio Natural de Interés Nacional)",
+      "municipality": "Montejo de la Sierra (Hayedo)",
+      "permit_url": "https://www.sierradelrincon.org",
+      "permit_label": "Consultar normativa Reserva Sierra del Rincón",
+      "permit_note": "Recolección totalmente prohibida en el Hayedo de Montejo."
+    },
+    "903": {
+      "label": "Prohibido — Parque Nacional, terreno sin aprovechamiento micológico aprobado",
+      "municipality": "Parque Nacional Sierra de Guadarrama",
+      "permit_url": "https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas",
+      "permit_label": "Ver cotos autorizados del Parque Nacional",
+      "permit_note": "En el Parque solo se puede recolectar en los cotos con plan aprobado."
+    },
+    "904": {
+      "label": "No recolectar — zona protegida con límite aproximado, sin verificar",
+      "municipality": "Límite sin verificar",
+      "permit_url": "https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas",
+      "permit_label": "Consultar normativa",
+      "permit_note": "No tenemos el límite oficial de esta zona. Confirma con el gestor del monte antes de recolectar."
+    },
+    "905": {
+      "label": "Sin verificar — este punto no figura en ningún acotado oficial consultado",
+      "municipality": "Titular sin verificar",
+      "permit_url": "https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas",
+      "permit_label": "Consultar cotos oficiales",
+      "permit_note": "Puede ser monte privado o de otro gestor. Confirma quién es el titular: un permiso de un coto vecino no sirve.",
+      "permit_tokens": []
+    },
+    "906": {
+      "label": "Prohibido — acotado que ahora no emite permisos",
+      "municipality": "Acotado de Torrecaballeros",
+      "permit_url": "https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas",
+      "permit_label": "Consultar cotos oficiales",
+      "permit_note": "Según el Parque Nacional, este acotado no tiene permisos disponibles en la actualidad."
+    },
+    "1004": {
+      "label": "Monte público — Dehesa del Berrocal y Gargantilla (MUP 4). Consulta si hace falta permiso",
+      "municipality": "Becerril de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Becerril de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Becerril de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1013": {
+      "label": "Monte público — La Sierra, La Raya, Las Dehesas y otros (MUP 13). Consulta si hace falta permiso",
+      "municipality": "Miraflores de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Miraflores de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Miraflores de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1014": {
+      "label": "Monte público — La Dehesilla (MUP 14). Consulta si hace falta permiso",
+      "municipality": "Miraflores de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Miraflores de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Miraflores de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1023": {
+      "label": "Monte público — Dehesa de la Golondrina y Agregados (MUP 23). Consulta si hace falta permiso",
+      "municipality": "Navacerrada",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Navacerrada",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Navacerrada si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1024": {
+      "label": "Monte público — Pinar de la Barranca (MUP 24). Consulta si hace falta permiso",
+      "municipality": "Navacerrada",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Navacerrada",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Navacerrada si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1028": {
+      "label": "Monte público — Dehesa Golondrina y Mesa (MUP 28). Consulta si hace falta permiso",
+      "municipality": "Cercedilla",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Cercedilla",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Cercedilla si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1029": {
+      "label": "Monte público — Dehesilla y Rodeo (MUP 29). Consulta si hace falta permiso",
+      "municipality": "Cercedilla",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Cercedilla",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Cercedilla si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1031": {
+      "label": "Monte público — Mata del Vadillo (MUP 31). Consulta si hace falta permiso",
+      "municipality": "Cercedilla",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Cercedilla",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Cercedilla si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1032": {
+      "label": "Monte público — Pinar y Agregados (MUP 32). Consulta si hace falta permiso",
+      "municipality": "Cercedilla",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Cercedilla",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Cercedilla si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1033": {
+      "label": "Monte público — Pinar Baldío (MUP 33). Consulta si hace falta permiso",
+      "municipality": "Cercedilla",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Cercedilla",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Cercedilla si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1040": {
+      "label": "Monte público — El Pinar (MUP 40). Consulta si hace falta permiso",
+      "municipality": "Los Molinos",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Los Molinos",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Los Molinos si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1059": {
+      "label": "Monte público — La Dehesilla de Alameda del Valle (MUP 59). Consulta si hace falta permiso",
+      "municipality": "Alameda del Valle",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Alameda del Valle",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Alameda del Valle si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1060": {
+      "label": "Monte público — Moroviejo y Santa Ana (MUP 60). Consulta si hace falta permiso",
+      "municipality": "Alameda del Valle",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Alameda del Valle",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Alameda del Valle si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1061": {
+      "label": "Monte público — Las Navazuelas y Agregados (MUP 61). Consulta si hace falta permiso",
+      "municipality": "Alameda del Valle",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Alameda del Valle",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Alameda del Valle si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1062": {
+      "label": "Monte público — Las Suertes (MUP 62). Consulta si hace falta permiso",
+      "municipality": "Alameda del Valle",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Alameda del Valle",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Alameda del Valle si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1066": {
+      "label": "Monte público — Cerro del Pendón y Agregados (MUP 66). Consulta si hace falta permiso",
+      "municipality": "Bustarviejo",
+      "permit_url": "https://www.bustarviejo.org",
+      "permit_label": "Consultar normativa — Bustarviejo",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Bustarviejo si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1068": {
+      "label": "Monte público — Dehesa del Valle (MUP 68). Consulta si hace falta permiso",
+      "municipality": "Bustarviejo",
+      "permit_url": "https://www.bustarviejo.org",
+      "permit_label": "Consultar normativa — Bustarviejo",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Bustarviejo si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1070": {
+      "label": "Monte público — Prado Espartal y su agregado Prado Córdoba (MUP 70). Consulta si hace falta permiso",
+      "municipality": "Bustarviejo",
+      "permit_url": "https://www.bustarviejo.org",
+      "permit_label": "Consultar normativa — Bustarviejo",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Bustarviejo si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1072": {
+      "label": "Monte público — Perímetro de Canencia (MUP 72). Consulta si hace falta permiso",
+      "municipality": "Canencia",
+      "permit_url": "https://canencia.sedelectronica.es/",
+      "permit_label": "Consultar normativa — Canencia",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Canencia si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1073": {
+      "label": "Monte público — La Solana y otros (MUP 73). Consulta si hace falta permiso",
+      "municipality": "Canencia",
+      "permit_url": "https://canencia.sedelectronica.es/",
+      "permit_label": "Consultar normativa — Canencia",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Canencia si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1075": {
+      "label": "Monte público — Cañizuela (MUP 75). Consulta si hace falta permiso",
+      "municipality": "Garganta de los Montes",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Garganta de los Montes",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Garganta de los Montes si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1076": {
+      "label": "Monte público — Dehesa Boyal (MUP 76). Consulta si hace falta permiso",
+      "municipality": "Garganta de los Montes",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Garganta de los Montes",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Garganta de los Montes si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1079": {
+      "label": "Monte público — Dehesa Boyal (MUP 79). Consulta si hace falta permiso",
+      "municipality": "La Hiruela",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — La Hiruela",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de La Hiruela si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1081": {
+      "label": "Monte público — Dehesa Boyal (MUP 81). Consulta si hace falta permiso",
+      "municipality": "Horcajo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Horcajo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Horcajo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1082": {
+      "label": "Monte público — El Plantío (MUP 82). Consulta si hace falta permiso",
+      "municipality": "Horcajo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Horcajo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Horcajo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1083": {
+      "label": "Monte público — Dehesa Boyal (MUP 83). Consulta si hace falta permiso",
+      "municipality": "Horcajuelo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Horcajuelo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Horcajuelo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1084": {
+      "label": "Monte público — Prado Nuevo (MUP 84). Consulta si hace falta permiso",
+      "municipality": "Horcajuelo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Horcajuelo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Horcajuelo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1085": {
+      "label": "Monte público — Peña Hueca, Valdeyerno, Los Cerezos,El Tirón,Los Canales y Otros (MUP 85). Consulta si hace falta permiso",
+      "municipality": "Lozoya",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Lozoya",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Lozoya si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1087": {
+      "label": "Monte público — La Umbría y otros (MUP 87). Consulta si hace falta permiso",
+      "municipality": "Lozoya",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Lozoya",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Lozoya si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1088": {
+      "label": "Monte público — Dehesa Boyal (MUP 88). Consulta si hace falta permiso",
+      "municipality": "Madarcos",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Madarcos",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Madarcos si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1089": {
+      "label": "Monte público — El Chaparral y La Solana (MUP 89). Consulta si hace falta permiso",
+      "municipality": "Montejo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Montejo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Montejo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1090": {
+      "label": "Monte público — Dehesa Boyal (MUP 90). Consulta si hace falta permiso",
+      "municipality": "Montejo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Montejo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Montejo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1091": {
+      "label": "Monte público — La Dehesilla (MUP 91). Consulta si hace falta permiso",
+      "municipality": "Montejo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Montejo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Montejo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1092": {
+      "label": "Monte público — Prado Valledor (MUP 92). Consulta si hace falta permiso",
+      "municipality": "Montejo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Montejo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Montejo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1093": {
+      "label": "Monte público — La Umbría (MUP 93). Consulta si hace falta permiso",
+      "municipality": "Montejo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Montejo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Montejo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1100": {
+      "label": "Monte público — Dehesa Boyal de Pinilla del Valle (MUP 100). Consulta si hace falta permiso",
+      "municipality": "Pinilla del Valle",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Pinilla del Valle",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Pinilla del Valle si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1101": {
+      "label": "Monte público — La Marotera (MUP 101). Consulta si hace falta permiso",
+      "municipality": "Pinilla del Valle",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Pinilla del Valle",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Pinilla del Valle si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1102": {
+      "label": "Monte público — Villanadillas (MUP 102). Consulta si hace falta permiso",
+      "municipality": "Pinilla del Valle",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Pinilla del Valle",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Pinilla del Valle si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1104": {
+      "label": "Monte público — Dehesa de Ana Gutiérrez (MUP 104). Consulta si hace falta permiso",
+      "municipality": "Prádena del Rincón",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Prádena del Rincón",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Prádena del Rincón si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1105": {
+      "label": "Monte público — Dehesa Boyal (MUP 105). Consulta si hace falta permiso",
+      "municipality": "Prádena del Rincón",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Prádena del Rincón",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Prádena del Rincón si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1106": {
+      "label": "Monte público — Dehesa Lomo Peral (MUP 106). Consulta si hace falta permiso",
+      "municipality": "Prádena del Rincón",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Prádena del Rincón",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Prádena del Rincón si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1107": {
+      "label": "Monte público — La Dehesilla (MUP 107). Consulta si hace falta permiso",
+      "municipality": "Prádena del Rincón",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Prádena del Rincón",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Prádena del Rincón si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1109": {
+      "label": "Monte público — Dehesa Boyal (MUP 109). Consulta si hace falta permiso",
+      "municipality": "Puebla de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Puebla de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Puebla de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1110": {
+      "label": "Monte público — Vertientes de Peña La Cabra al Riato (MUP 110). Consulta si hace falta permiso",
+      "municipality": "Puebla de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Puebla de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Puebla de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1111": {
+      "label": "Monte público — Cabeza de Hierro-La Cinta (MUP 111). Consulta si hace falta permiso",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Rascafría",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Rascafría si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1112": {
+      "label": "Monte público — Dehesa Boyal y Arroturas (MUP 112). Consulta si hace falta permiso",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Rascafría",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Rascafría si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1121": {
+      "label": "Monte público — Dehesa Boyal (MUP 121). Consulta si hace falta permiso",
+      "municipality": "Puentes Viejas",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Puentes Viejas",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Puentes Viejas si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1122": {
+      "label": "Monte público — Dehesa Boyal (MUP 122). Consulta si hace falta permiso",
+      "municipality": "Somosierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Somosierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Somosierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1127": {
+      "label": "Monte público — Dehesa de la Hojarasca (MUP 127). Consulta si hace falta permiso",
+      "municipality": "Navacerrada",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Navacerrada",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Navacerrada si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1128": {
+      "label": "Monte público — Prado de Majaserranos (MUP 128). Consulta si hace falta permiso",
+      "municipality": "Navacerrada",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Navacerrada",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Navacerrada si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1129": {
+      "label": "Monte público — Prado de Regidor (MUP 129). Consulta si hace falta permiso",
+      "municipality": "Navacerrada",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Navacerrada",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Navacerrada si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1136": {
+      "label": "Monte público — Cañadillas (MUP 136). Consulta si hace falta permiso",
+      "municipality": "Canencia / Gargantilla del Lozoya y Pinilla de Buitrago",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Canencia / Gargantilla del Lozoya y Pinilla de Buitrago",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Canencia / Gargantilla del Lozoya y Pinilla de Buitrago si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1139": {
+      "label": "Monte público — Prado Concejo y Dehesa del LLano (MUP 139). Consulta si hace falta permiso",
+      "municipality": "Puentes Viejas",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Puentes Viejas",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Puentes Viejas si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1150": {
+      "label": "Monte público — El Peñón y Peñalobo (MUP 150). Consulta si hace falta permiso",
+      "municipality": "Horcajuelo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Horcajuelo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Horcajuelo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1155": {
+      "label": "Monte público — La Morra (MUP 155). Consulta si hace falta permiso",
+      "municipality": "Prádena del rincón",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Prádena del rincón",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Prádena del rincón si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1156": {
+      "label": "Monte público — Sierra Escalva (MUP 156). Consulta si hace falta permiso",
+      "municipality": "Montejo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Montejo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Montejo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1158": {
+      "label": "Monte público — Perímetro de Paredes (MUP 158). Consulta si hace falta permiso",
+      "municipality": "Piñuécar - Gandullas /  Puentes viejas",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Piñuécar - Gandullas /  Puentes viejas",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Piñuécar - Gandullas /  Puentes viejas si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1160": {
+      "label": "Monte público — Perímetro de Alameda (MUP 160). Consulta si hace falta permiso",
+      "municipality": "Alameda del Valle",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Alameda del Valle",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Alameda del Valle si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1162": {
+      "label": "Monte público — Las Cuestas, Cambronales y Reajo Grande (MUP 162). Consulta si hace falta permiso",
+      "municipality": "Horcajo de la Sierra / Robregordo / Somosierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Horcajo de la Sierra / Robregordo / Somosierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Horcajo de la Sierra / Robregordo / Somosierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1175": {
+      "label": "Monte público — Cuarteles del Riato (MUP 175). Consulta si hace falta permiso",
+      "municipality": "Berzosa del Lozoya / Puentes Viejas",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Berzosa del Lozoya / Puentes Viejas",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Berzosa del Lozoya / Puentes Viejas si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1176": {
+      "label": "Monte público — El Pinganillo (MUP 176). Consulta si hace falta permiso",
+      "municipality": "Rascafría",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Rascafría",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Rascafría si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1197": {
+      "label": "Monte público — Los Almorchones (MUP 197). Consulta si hace falta permiso",
+      "municipality": "Navacerrada",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Navacerrada",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Navacerrada si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1198": {
+      "label": "Monte público — Ladera de Matalpino (MUP 198). Consulta si hace falta permiso",
+      "municipality": "El Boalo",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — El Boalo",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de El Boalo si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1202": {
+      "label": "Monte público — La Maleza (MUP 202). Consulta si hace falta permiso",
+      "municipality": "Montejo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Montejo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Montejo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1203": {
+      "label": "Monte público — Río de la Madre (MUP 203). Consulta si hace falta permiso",
+      "municipality": "Montejo de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Montejo de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Montejo de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1204": {
+      "label": "Monte público — Longañuela (MUP 204). Consulta si hace falta permiso",
+      "municipality": "Puebla de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Puebla de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Puebla de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    },
+    "1205": {
+      "label": "Monte público — Perímetro de Puebla (MUP 205). Consulta si hace falta permiso",
+      "municipality": "Puebla de la Sierra",
+      "permit_url": "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales",
+      "permit_label": "Consultar normativa — Puebla de la Sierra",
+      "permit_note": "No figura entre los cotos micológicos consultados. Confirma en el Ayuntamiento de Puebla de la Sierra si se puede recolectar.",
+      "permit_tokens": []
+    }
+  }
+}

@@ -42,6 +42,12 @@ def _is_permit_valid_on_date(permit: Dict[str, Any], target_date_iso: str) -> Tu
     return True, f"vigente hasta {vt_raw}" if vt_raw else "vigente"
 
 
+def _permit_covers_official_coto(permit: Dict[str, Any], tokens: List[str]) -> bool:
+    """A permit is only valid in the coto that issued it: match its own name, never the comarca's."""
+    text = _norm_text(f"{permit.get('coto_name', '')} {permit.get('municipality', '')}").replace("valle del lozoya", "")
+    return any(t in text for t in tokens)
+
+
 def _permit_matches_coto(
     permit: Dict[str, Any],
     municipality: str,
@@ -108,7 +114,11 @@ def evaluate_permit_access(
             "municipality": area,
             "permit_url": permit_url,
             "label_es": "Recolección prohibida",
-            "detail_es": f"Zona estrictamente prohibida ({area}): no se permite recolectar ni siquiera con permiso municipal.",
+            "detail_es": (
+                f"{leg['label']}. {permit_note}"
+                if leg.get("autumn_only")
+                else f"Zona estrictamente prohibida ({area}): no se permite recolectar ni siquiera con permiso municipal."
+            ),
             "matching_permit": None,
         }
 
@@ -130,7 +140,10 @@ def evaluate_permit_access(
     for p in user_permits or []:
         if not isinstance(p, dict):
             continue
-        if not _permit_matches_coto(p, municipality, zone_id, zone_name):
+        if "permit_tokens" in leg:
+            if not _permit_covers_official_coto(p, leg["permit_tokens"]):
+                continue
+        elif not _permit_matches_coto(p, municipality, zone_id, zone_name):
             continue
         ok_date, reason = _is_permit_valid_on_date(p, target_date_iso)
         if ok_date:

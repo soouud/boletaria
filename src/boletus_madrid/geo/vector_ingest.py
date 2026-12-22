@@ -345,7 +345,11 @@ def ingest_idem_legal_layers(
     base_legal: np.ndarray,
     in_madrid_mask: Optional[np.ndarray] = None,
 ) -> np.ndarray:
-    """Apply official IDEM Parque Nacional (0=Prohibido) and Montes de Utilidad Publica (1=Regulado)."""
+    """Apply official IDEM Parque Nacional (0=Prohibido) and Montes de Utilidad Publica (1=Regulado).
+
+    Only a rough base: it bans the whole Park and misses the Hayedo de Montejo. The served layer is
+    `legal.npz`, built on top of this one by scripts/build_legal_layers.py.
+    """
     updated = base_legal.copy()
     if in_madrid_mask is not None:
         # Inside Madrid start from 2 (general regime) before applying official MUP and PN polygons

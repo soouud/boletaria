@@ -3338,6 +3338,8 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   if (!legalInfo || legalInfo.zone_id === 0) return null;
   const permits = (accountState && Array.isArray(accountState.permits)) ? accountState.permits : [];
   if (!permits.length) return null;
+  // Official cotos list what a valid permit must mention; a neighbouring town's permit never counts
+  const official = Array.isArray(legalInfo.permit_tokens) ? legalInfo.permit_tokens : null;
 
   const checkDate = (targetDateIso || getTodayIso()).slice(0, 10);
   const haystack = normalizeTextToken(
@@ -3353,6 +3355,10 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     if (!p || p.is_demo) return false;
     if (p.valid_from && checkDate < String(p.valid_from).slice(0, 10)) return false;
     if (p.valid_to && checkDate > String(p.valid_to).slice(0, 10)) return false;
+    if (official) {
+      const own = normalizeTextToken([p.coto_name, p.municipality].filter(Boolean).join(" ")).replace("valle del lozoya", "");
+      return official.some((t) => own.includes(t));
+    }
     const pText = normalizeTextToken([p.coto_name, p.municipality, p.notes].filter(Boolean).join(" "));
     if (!pText) return false;
     if (tokens.some((t) => pText.includes(t))) return true;
@@ -3364,6 +3370,8 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   const matchedPermit = isUserSignedIn ? findMatchingActivePermit(d.legal, st.date, d.zone_id || st.zone) : null;
   const isProhibitedZone = d.legal.zone_id === 0;
   const isRegulatedCoto = d.legal.zone_id === 1;
+  const cotoUnconfirmed = Array.isArray(d.legal.permit_tokens) && !d.legal.permit_tokens.length;
+  const autumnOnlyHtml = d.legal.autumn_only ? "<div><strong>Aquí solo se permite recolectar en otoño.</strong></div>" : "";
   const cotoDisplayName = d.legal.municipality
     ? `Coto de ${d.legal.municipality}`
     : (d.legal.label || "Coto Micológico Municipal");
@@ -3407,6 +3415,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
         <div class="legal-unified-card verified">
           <div class="legal-unified-title">Regulado — ${cotoDisplayName} · Permiso activo verificado</div>
           <div><strong>${matchedPermit.coto_name}</strong> · Cód. <code>${matchedPermit.code}</code> · ${validTxt} · Cupo ${quotaTxt}</div>
+          ${autumnOnlyHtml}
           <button type="button" class="legal-rec-cta" id="btnAskCotoRecolector">Consultar dudas del coto en Recolector+</button>
           <div><a class="legal-sub-link" href="/cuenta#permisos">Ver permiso y código QR en mi cuenta</a>${docLinkHtml}</div>
         </div>
@@ -3414,8 +3423,9 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     } else {
       legalSectionHtml = `
         <div class="legal-unified-card">
-          <div class="legal-unified-title">Regulado — ${cotoDisplayName}</div>
-          <div>Zona acotada con permiso municipal obligatorio. Para más información sobre cómo conseguir el pase, tarifas y cupos vigentes, consulta Recolector+.</div>
+          <div class="legal-unified-title">${cotoUnconfirmed ? d.legal.label : `Regulado — ${cotoDisplayName}`}</div>
+          <div>${cotoUnconfirmed ? d.legal.permit_note : "Zona acotada con permiso municipal obligatorio. Para más información sobre cómo conseguir el pase, tarifas y cupos vigentes, consulta Recolector+."}</div>
+          ${autumnOnlyHtml}
           <button type="button" class="legal-rec-cta" id="btnAskCotoRecolector">Consultar información del coto en Recolector+</button>
           <div><a class="legal-sub-link" href="/cuenta?${attachQs.toString()}#permisos">Ya tengo licencia · Adjuntar documento</a></div>
         </div>

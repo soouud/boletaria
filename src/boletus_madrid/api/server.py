@@ -1386,7 +1386,8 @@ def create_app(
         is_free_plan = _is_free_calendar_plan(user.get("plan"))
         fc_end = today if is_free_plan else (today + timedelta(days=10))
         zone_eng = eng.engines[zone] if multi else eng
-        legal_mask = np.rint(zone_eng.static["legal_zone"]).astype(np.int16) != 0
+        # Autumn-only areas count for a month only if the whole month is in season
+        legal_mask = (zone_eng.legal_grid(month_start.isoformat()) != 0) & (zone_eng.legal_grid(month_end.isoformat()) != 0)
         if custom_circle is not None:
             cmask = zone_eng.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
             if np.any(cmask):

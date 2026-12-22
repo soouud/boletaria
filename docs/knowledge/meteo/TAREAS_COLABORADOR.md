@@ -4,48 +4,40 @@ Escrito el 2026-12-22. Todo se ejecuta desde la raíz del repo. Contexto y cifra
 
 **Qué trae la rama:** días de AEMET parciales descartados, series convertidas de cota al unirlas, humedad del suelo corregida con la lluvia de la estación, viento siempre como media diaria, códigos INE correctos y dos scripts de validación.
 
-## 0. URGENTE: el mapa legal está mal
+## 0. URGENTE: publicar el mapa legal corregido
 
-Comprobado contra los límites oficiales. Se repite con:
+El mapa anterior mostraba el **Hayedo de Montejo** (prohibido) como coto permitido, 1.335 ha prohibidas de Segovia y 106 ha de Alto Guadarrama como permitidas, y 4.595 ha de cotos oficiales de Lozoya como prohibidas. **Está corregido en esta rama**; falta desplegarlo.
+
+**Cómo funciona ahora**
+
+- Cada comarca cubierta tiene un `legal.npz` pequeño, hecho solo con límites oficiales, que **siempre manda** sobre `layers.npz`. Reconstruir las zonas no puede devolver el error.
+- `config/legal_refs.json` dice qué ayuntamiento o gestor emite el permiso de cada monte. Ya no se decide por latitud.
+- El Uso Restringido B del Parque Nacional solo aparece como permitido en otoño (22 de septiembre a 21 de diciembre; la norma dice «otoño» sin fechas).
+- Dentro del Parque, lo que no es coto oficial está prohibido, como dice [el propio Parque](https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas).
+- Un permiso guardado solo se da por válido en el coto que lo emite. Antes bastaba con que mencionara «Lozoya» o «Guadarrama».
+- El calendario pregrabado ya descarta las zonas prohibidas.
+
+**Qué tenéis que hacer**
+
+1. Desplegar, **incluyendo los ficheros `legal.npz`**, y comprobar en la app el Hayedo (41.1186, -3.5026: prohibido) y La Morcuera (40.8480, -3.8515: coto de Rascafría).
+2. Borrar las cachés de teselas y los paquetes sin conexión del móvil que tengan el mapa antiguo.
+3. **Confirmar con los ayuntamientos** antes de la temporada: el mapa del Parque es del 24-10-2025.
+4. Conseguir límites oficiales para lo que sigue sin verificar: **Sierra Oeste, Soria (2) y Ávila**. En Urbión y Gredos la zona prohibida es todavía una regla de altitud; la app lo avisa.
+5. Decidir qué hacer con «Sin verificar»: montes que no figuran en ningún coto oficial, casi todos en la vertiente segoviana y en Guadalajara. La app no los prohíbe, pero avisa de que hay que confirmar el titular.
+
+6. Cambiar el texto de «Zona libre» y «Acceso libre (sin coto regulado)». Esa clase incluye fincas privadas, donde hace falta permiso del dueño; en Lozoya son unas 12.500 ha. No tenemos la capa de propiedad.
+
+Para actualizarlo cuando cambien los límites:
+
+```bash
+PYTHONPATH=src python3 scripts/build_legal_layers.py --refresh
+```
 
 ```bash
 PYTHONPATH=src python3 scripts/audit_legal_zones.py
 ```
 
-| Comarca | Permitido en la app y **prohibido** de verdad | Prohibido en la app y coto con permiso |
-|---|---|---|
-| Sierra del Rincón | **219 ha: el Hayedo de Montejo** | 0 |
-| Segovia | **1.335 ha** | 458 ha |
-| Alto Guadarrama | **106 ha** | 1.971 ha |
-| Lozoya | 10 ha (bordes) | **4.595 ha** |
-
-Sierra Oeste, Soria (2) y Ávila no están comprobadas: estas fuentes no las cubren. En Soria, Segovia y Ávila las zonas prohibidas salen de una regla de altitud escrita en `geo/pilot_data.py`, no de límites oficiales.
-
-**Causas**
-
-1. **Hayedo:** `ingest_idem_legal_layers` (`geo/vector_ingest.py`) pone todo Madrid a 2, marca los montes públicos como 1 y solo el Parque Nacional como 0. El Hayedo es un monte público (MUP 89), así que queda como coto. La mancha «Hayedo de Montejo (Prohibido)» que se ve en el mapa, 951 ha, cae fuera de él.
-2. **Lozoya y Alto Guadarrama:** la misma función marca como prohibido todo el Parque Nacional.
-
-**Qué dice la norma** ([PRUG](https://www.miteco.gob.es/content/dam/miteco/images/es/cuerpo-normativo_tcm30-437383.pdf), recolección de hongos)
-
-| Zona del Parque | Setas |
-|---|---|
-| Reserva y Uso Restringido A | Prohibido siempre |
-| Uso Restringido B | Solo en otoño, con permiso |
-| Uso Restringido C y Uso Moderado | Todo el año, con permiso |
-| Cualquier zona sin plan de aprovechamiento aprobado | [Prohibido](https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas) |
-
-**Arreglo, en este orden**
-
-1. **Hayedo ya**, sin esperar a lo demás: límite oficial en IDEM, capa `LugaresProtegidos:IDEM_MA_ENP`, «Hayedo de Montejo de la Sierra».
-2. Añadir como prohibida la capa oficial «Zonas de recolección prohibida» del Parque (Segovia y Alto Guadarrama).
-3. **A la vez**, no antes: abrir los cotos oficiales de Lozoya y corregir `_resolve_permit_info`. Hoy decide el ayuntamiento por latitud: 1.844 ha de Rascafría enviarían a sacar el permiso a Miraflores, que no sirve allí. La capa oficial de cotos trae el ayuntamiento y el enlace de cada monte.
-4. En Uso Restringido B, mostrar «solo en otoño» (capa `Zonas:IDEM_MA_PNSG_ZONIFICACION`).
-5. Dentro del Parque, lo que no sea coto oficial sigue prohibido.
-6. No cambiar a «permitido» nada que no salga de una capa oficial. Confirmad con los ayuntamientos antes de publicar: el mapa del Parque lleva fecha de 24-10-2025.
-7. Repetir la auditoría: `falso_permitido_ha` tiene que quedar por debajo de 20 ha en cada comarca comprobada.
-
-Mientras no esté corregido, conviene avisar en la app de que las zonas legales están en revisión.
+La auditoría termina con error si queda alguna zona prohibida marcada como permitida.
 
 ## 1. Integrar la rama (imprescindible)
 
@@ -149,7 +141,3 @@ Antes de cada salida, guardad la predicción. Después, apuntad **también cuand
 `fecha, punto, especie, prediccion_pct, version_modelo, minutos_buscando, encontrada (si/no), numero`
 
 Elegid los puntos antes de mirar el mapa, o la mitad con nota alta y la mitad con nota baja. Las coordenadas exactas no se suben al repo.
-
-## 9. Menor: máscara legal del calendario pregrabado
-
-`_prerecord_calendar_snapshots`, en `scripts/sync_weather_store.py`, busca la máscara en `zeng.rasters` y `zeng._layers`, que no existen, así que el máximo puede incluir zonas prohibidas. En una prueba con las 8 comarcas, 4 especies y un escenario favorable no cambió ningún valor. Arreglo: `legal_mask = np.rint(zeng.static["legal_zone"]) != 0`. Hacedlo después de corregir el mapa (tarea 0).

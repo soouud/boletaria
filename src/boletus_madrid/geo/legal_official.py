@@ -1,0 +1,99 @@
+"""Official legal layer: who may pick mushrooms where, taken only from official boundaries.
+
+Lives in a small `legal.npz` next to each zone's `layers.npz` and always wins over the `legal_zone` stored
+there (see `load_raster_stack`), so rebuilding the terrain stack cannot bring wrong boundaries back.
+
+  legal_zone    0 = prohibited, 1 = regulated (permit), 2 = general regime
+  legal_ref     code of the rule that decides the pixel; text in config/legal_refs.json (0 = no official rule)
+  legal_autumn  1 = Restricted Use B inside the National Park: only compatible in autumn
+
+Regenerate with scripts/build_legal_layers.py.
+"""
+
+from __future__ import annotations
+
+from datetime import date
+import json
+from typing import Any, Dict, Optional
+
+import numpy as np
+
+from ..config import CONFIG_DIR
+from .io import GridSpec
+from .vector_ingest import rasterize_geojson_polygons
+
+REF_BANNED = 901  # reserve / Restricted Use A, from the Park's own "no picking" layer
+REF_HAYEDO = 902
+REF_PARK_NO_PLAN = 903  # inside the National Park without an approved picking plan
+REF_UNVERIFIED_BAN = 904  # prohibited in the old approximate layer; no official source either way
+REF_UNLISTED = 905  # marked as regulated in the old layer but in no official coto nor public forest
+REF_NO_PERMITS = 906  # official coto that issues no permits at the moment
+REF_PUBLIC_FOREST = 1000  # + catalogue number: Madrid public forest without a listed picking coto
+
+# The Park's rules say "autumn season" without dates; the astronomical season is the strict reading.
+AUTUMN_START = (9, 22)
+AUTUMN_END = (12, 21)
+
+_REFS: Optional[Dict[str, Dict[str, Any]]] = None
+
+
+def load_legal_refs() -> Dict[str, Dict[str, Any]]:
+    global _REFS
+    if _REFS is None:
+        path = CONFIG_DIR / "legal_refs.json"
+        _REFS = json.loads(path.read_text(encoding="utf-8"))["refs"] if path.exists() else {}
+    return _REFS
+
+
+def is_autumn(date_iso: str) -> bool:
+    d = date.fromisoformat(str(date_iso)[:10])
+    return AUTUMN_START <= (d.month, d.day) <= AUTUMN_END
+
+
+def build_official_legal(
+    grid: GridSpec,
+    old_legal: np.ndarray,
+    cotos: Dict,
+    banned: Dict,
+    park: Dict,
+    protected_areas: Dict,
+    zoning: Dict,
+    public_forests: Dict,
+) -> Dict[str, np.ndarray]:
+    """Combine official polygons. Nothing becomes pickable unless an official coto covers it.
+
+    `cotos` features carry a numeric `ref` property (key in config/legal_refs.json).
+    """
+
+    def burn(gj, value_fn, wgs84):
+        return rasterize_geojson_polygons(gj, grid, value_fn, 0.0, coords_are_wgs84=wgs84)
+
+    coto = np.rint(burn(cotos, lambda p: float(p["ref"]), True)).astype(int)
+    in_park = burn(park, lambda p: 1.0, True) > 0.5
+    ban = burn(banned, lambda p: 1.0, True) > 0.5
+    hayedo = burn(
+        protected_areas, lambda p: 1.0 if "Hayedo de Montejo" in str(p.get("DS_NOMBRE")) else None, False) > 0.5
+    zone_b = burn(zoning, lambda p: 1.0 if str(p.get("CD_ZONIF")).strip() == "ZUR B" else None, False) > 0.5
+    forest = np.rint(burn(public_forests, lambda p: float(p["CD_UP"]), False)).astype(int)
+
+    zone = np.rint(old_legal).astype(int)
+    ref = np.zeros(zone.shape, dtype=int)
+    ref[zone == 0] = REF_UNVERIFIED_BAN
+    ref[zone == 1] = REF_UNLISTED
+    in_forest = (zone == 1) & (forest > 0)
+    ref[in_forest] = REF_PUBLIC_FOREST + forest[in_forest]
+    # Order matters: each rule overrides the previous ones, prohibitions last
+    for mask, new_zone, new_ref in (
+        (in_park, 0, REF_PARK_NO_PLAN),
+        (coto > 0, 1, coto),
+        (coto == REF_NO_PERMITS, 0, REF_NO_PERMITS),
+        (ban, 0, REF_BANNED),
+        (hayedo, 0, REF_HAYEDO),
+    ):
+        zone[mask] = new_zone
+        ref[mask] = new_ref[mask] if isinstance(new_ref, np.ndarray) else new_ref
+    return {
+        "legal_zone": zone.astype(np.float32),
+        "legal_ref": ref.astype(np.float32),
+        "legal_autumn": (zone_b & in_park & (zone == 1)).astype(np.float32),
+    }
