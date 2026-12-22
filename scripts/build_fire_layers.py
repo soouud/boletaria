@@ -105,7 +105,10 @@ def burnt_mask(d: np.ndarray, inside: np.ndarray, near: np.ndarray, res_m: float
     burnt |= inside & np.isnan(d)  # sin imagen válida: manda el perímetro
     k = max(1, int(round(150 / res_m)))
     disk = np.hypot(*np.mgrid[-k : k + 1, -k : k + 1]) <= k + 0.3
-    return binary_opening(binary_closing(burnt, disk), np.ones((2, 2), bool)) & near
+    # Se prolonga el borde para que el relleno no deje una franja sin quemar en el límite de la comarca
+    wide = np.pad(burnt, k + 2, mode="edge")
+    wide = binary_opening(binary_closing(wide, disk), np.ones((2, 2), bool))
+    return wide[k + 2 : -k - 2, k + 2 : -k - 2] & near
 
 
 def main() -> None:
