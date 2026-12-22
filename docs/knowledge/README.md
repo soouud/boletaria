@@ -15,7 +15,7 @@
 | **3. Recolector+ & Vision** | `docs/knowledge/recolector-plus/` + `src/boletus_madrid/recolector/` | `ARCHITECTURE.md`, `SYSTEM_PROMPTS.md`, `QUOTAS_AND_VISION_TIERING.md` + Piloto funcional en Studio | Piloto operativo en `dev` |
 | **4. App Móvil (Beta)** | `docs/knowledge/mobile/` | `INFRASTRUCTURE_STUDY.md`, `BETA_ON_PHONE_PLAYBOOK.md`, `OFFLINE_AND_CV_SPEC.md` | Fase 0 PWA implementada en `dev` |
 | **5. IA, IP, Sentinel-2 & CV** | `docs/knowledge/ai-ip/` | `IP_AUDIT_AND_PROTECTION.md`, `SENTINEL2_INTEGRATION_PLAN.md`, `CV_MODEL_EVALUATION.md` | Perímetro web/PDF blindado |
-| **6. Economía y Mercado** | `docs/knowledge/economics/` | `MARKET_AND_VIABILITY.md`, `SEASONALITY_AND_UNIT_ECONOMICS.md`, `unit_economics_model.py`, `scenarios_summary.json` | Modelo 36m reproducible |
+| **6. Economía y Mercado** | `docs/knowledge/economics/` | `MARKET_AND_VIABILITY.md`, `SEASONALITY_AND_UNIT_ECONOMICS.md`, `unit_economics_model.py`, `scenarios_summary.json`, **`REVISION_PLAN_ECONOMICO.md`** (diciembre de 2026: léelo primero) | Modelo 36m reproducible; supuestos por corregir |
 | **7. Meteorología y Validación** | `docs/knowledge/meteo/` | `HONEST_VALIDATION.md`, `TESIS_MODELO.md`, `AFLUENCIA.md`, **`CAMBIOS_PARA_REVISAR.md`**, **`TAREAS_COLABORADOR.md`** + `scripts/run_honest_validation.py`, `scripts/run_external_validation.py` | Motor corregido; señal real entre años, aún sin superar a rivales simples |
 
 ---

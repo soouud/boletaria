@@ -9,7 +9,8 @@ Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull reque
 1. **Mira si tu base meteorológica tiene datos inventados, antes de desplegar** (bloque 6).
 2. **Prueba en la app** el Hayedo de Montejo (41.1186, -3.5026): tiene que salir prohibido. Antes salía como coto permitido.
 3. **Pregunta al chat** «¿Puedo ir a la Morcuera el sábado?» y después «¿y el domingo?».
-4. **Lee las decisiones que necesitan tu opinión**, al final.
+4. **Comprueba si los datos de los usuarios sobreviven a un despliegue** ([tareas, punto 0 bis](TAREAS_COLABORADOR.md)). Creo que no, y es lo más grave que queda sin arreglar.
+5. **Lee las decisiones que necesitan tu opinión**, al final.
 
 ## Resumen por bloques
 
@@ -22,7 +23,7 @@ Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull reque
 | 5 | Recolector+ (chat) | `8b84297` `4fa51f7` `b86ead2` `5d6eabc` `dc8c8fa` | **Muy alta:** animaba a ir a un monte cerrado |
 | 6 | Pruebas que ensuciaban la base real | `b86ead2` | Alta: tiempo inventado guardado como observado |
 | 7 | Afluencia de gente | `f7e9098` | Media: la cifra del PDF era una fórmula sin datos detrás |
-| 8 | Tiempo habitual de una fecha | último commit de la rama | Alta: daba un 99,9 % todos los días de octubre |
+| 8 | Tiempo habitual de una fecha | `f44f419` | Alta: daba un 99,9 % todos los días de octubre |
 
 ## 1. Meteorología
 
@@ -137,6 +138,14 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 
 **Cómo revisarlo:** `tests/test_typical_weather.py` y `scripts/run_typical_season_study.py`.
 
+## 9. Documentos nuevos, sin cambios de código
+
+- [`TESIS_MODELO.md`](TESIS_MODELO.md): ampliada. Revisa la página de Tecnología frase por frase y propone un plan por fases para el modelo.
+- [`REVISION_PLAN_ECONOMICO.md`](../economics/REVISION_PLAN_ECONOMICO.md): precios, costes, competencia y planes.
+- [`DOSIER_AYUNTAMIENTOS`](../institucional/): borrador en PDF y Word. **No enviarlo todavía**: faltan los datos de contacto y promete cosas por construir.
+
+**Tres fallos que encontré y no he tocado:** datos de usuarios en un disco que se borra, Vision sin modelo en el Docker y calibración personal sin efecto. Están en las [tareas, punto 0 bis](TAREAS_COLABORADOR.md).
+
 ## Archivos nuevos que hay que desplegar
 
 `legal.npz`, `fire.npz`, `forest.npz`, `places.npz` y `access.npz` de cada comarca, más `config/legal_refs.json`, `config/places.json` y la carpeta `data/climate/`. Solo cuatro comarcas tienen `fire.npz`: es normal.
@@ -157,5 +166,5 @@ Pasan todas menos 7, **que ya fallaban en `dev`**: 2 de `test_account.py`, 1 de 
 2. **Urbión:** el plan no aclara si se puede recolectar en la Zona de Reserva. Decimos «no recolectar» por prudencia.
 3. **Permisos de demostración:** ¿siguen apareciendo en las cuentas nuevas? Ya no autorizan nada.
 4. **Fechas del «otoño»** en el Parque Nacional: la norma no da días; hemos puesto del 22 de septiembre al 21 de diciembre.
-5. **Textos del plan de negocio:** presentan la fórmula antigua de afluencia como «modelo validado» y «experimento real». Hay que corregirlos antes de enseñarlos.
+5. **Textos del plan de negocio y de Tecnología:** ver los documentos del bloque 9. Además, presentan la fórmula antigua de afluencia como «modelo validado» y «experimento real». Hay que corregirlos antes de enseñarlos.
 6. **Cierres temporales:** se actualizan a mano en dos sitios. ¿Quién mira los avisos de Micocyl cada semana?
