@@ -151,3 +151,19 @@ def test_station_and_municipality_codes():
     assert zones["sierra_oeste"].ref_station["ine_code"] == "28125"  # Robledo de Chavela
     for zid, st in ZONE_AEMET_STATIONS.items():
         assert st["idema"] == zones[zid].ref_station["idema"], zid
+
+
+def test_invented_weather_is_removed_from_the_history(tmp_path):
+    """The suite used to leave «open-meteo-mock» days in the real database, marked as observed."""
+    import sqlite3
+    from boletus_madrid.weather.store import WeatherHistoryStore
+
+    db = tmp_path / "w.db"
+    WeatherHistoryStore(db)
+    with sqlite3.connect(db) as conn:
+        for day, source in (("2026-01-01", "aemet+open-meteo-mock+oro"), ("2026-01-02", "open-meteo-live+oro")):
+            conn.execute("INSERT INTO daily_weather (zone_id, date, precip_mm, temp_2m_c, soil_temp_c, soil_moisture, wind_kmh, et0_mm, "
+                         "ref_elevation_m, source, is_observed, updated_at) VALUES ('z', ?, 1, 1, 1, 0.2, 1, 1, 1000, ?, 1, '')", (day, source))
+    WeatherHistoryStore(db)
+    with sqlite3.connect(db) as conn:
+        assert [r[0] for r in conn.execute("SELECT date FROM daily_weather")] == ["2026-01-02"]

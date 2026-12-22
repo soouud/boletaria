@@ -1,12 +1,13 @@
 """Recolector+ must answer about the place it is asked about, and permits come before the weather."""
 
+from datetime import date
 import json
 
 import pytest
 
 from boletus_madrid.account.store import AccountStore
 from boletus_madrid.model.engine import MultiZoneEngine
-from boletus_madrid.recolector import places
+from boletus_madrid.recolector import dates, places
 from boletus_madrid.recolector.context_builder import evaluate_permit_access, find_place_alert
 from boletus_madrid.recolector.service import RecolectorService
 
@@ -102,6 +103,36 @@ def test_burnt_and_uncovered_places(ask):
     out = ask("¿Puedo ir a La Pedriza?")
     assert "fuera de las comarcas" in out["reply"] and "Óptimo" not in out["reply"] and not out["map_actions"]
     assert "No tengo localizado «Matalascañas»" in ask("¿Puedo ir a Matalascañas?")["reply"]
+
+
+@pytest.fixture()
+def winter(monkeypatch):
+    monkeypatch.setattr(dates, "today_madrid", lambda: date(2026, 12, 22))
+
+
+def test_date_written_in_the_question_beats_the_selected_one(ask, winter):
+    july = ask("¿Puedo ir a la Morcuera en julio?")
+    assert july["context_summary"]["date"] == "2027-07-15"
+    assert "«en julio» como todo julio de 2027" in july["reply"] and "Solo en otoño" in july["reply"]
+    # No forecast for July: typical weather, never today's, and the map opens on that day
+    assert "media de 10 años" in july["reply"] and "Condiciones habituales" in july["reply"]
+    assert all(a["date"] == "2027-07-15" and "date=2027-07-15" in a["studio_url"] for a in july["map_actions"])
+
+
+def test_written_date_survives_a_change_of_comarca(ask, winter):
+    out = ask("quiero ir a Casillas el 1 de noviembre")
+    assert out["context_summary"]["zone_id"] == "avila_gredos" and "lunes 1 de noviembre de 2027" in out["reply"]
+
+
+def test_month_across_the_legal_season_is_flagged(ask, winter):
+    assert "Ojo con el día" in ask("¿Puedo ir a la Morcuera en septiembre?")["reply"]
+    assert "Ojo con el día" not in ask("¿Puedo ir a la Morcuera en octubre?")["reply"]
+
+
+def test_quick_buttons_keep_the_selected_date(ask, winter):
+    out = ask("¿Cuál es la mejor ubicación hoy?", preset_id="best_location")
+    assert out["context_summary"]["date"] == "2026-10-20"
+    assert ask("¿Puedo ir hoy a la Morcuera?")["context_summary"]["date"] == "2026-12-22"
 
 
 def test_general_questions_always_mention_permits(ask):

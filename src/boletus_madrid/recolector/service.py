@@ -23,9 +23,9 @@ from PIL import Image, ImageOps
 from ..account import AccountStore
 from ..config import DATA_DIR, PROJECT_ROOT
 from ..geo.crs import utm30n_to_wgs84
-from ..geo.legal_official import load_legal_refs
+from ..geo.legal_official import is_autumn, load_legal_refs
 from ..vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
-from . import places
+from . import dates, places
 from .context_builder import (
     _resolve_zone_engine,
     build_zone_context,
@@ -68,6 +68,7 @@ RECOLECTOR_SYSTEM_PROMPT = (
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite"
 DEFAULT_GLOBAL_DAILY_GEMINI_CAP = 30
 CHAT_CACHE_TTL_SECONDS = 15 * 60.0
+FORECAST_DAYS = 10  # same limit as the map: beyond it, only what is usual for the season
 _GLOBAL_GEMINI_LOCK = threading.Lock()
 
 
@@ -1035,7 +1036,7 @@ class RecolectorService:
             "satanás", "amargo", "lluvia", "tiempo", "meteo", "suelo", "temperatura",
             "humedad", "ventana", "brotaci", "boletus", "edulis", "pinophilus",
             "aereus", "reticulatus", "seta", "hongo", "setal", "mañana", "manana",
-            "hoy", "semana", "sábado", "sabado", "domingo", "fórmula", "formula", "pesos", "convnext", "comer", "tóxica", "toxica",
+            "hoy", "semana", "finde", "sábado", "sabado", "domingo", "fórmula", "formula", "pesos", "convnext", "comer", "tóxica", "toxica",
         )
         greeting_phrases = (
             "hola", "buenas", "buenos dias", "buenos días", "buenas tardes",
@@ -1193,7 +1194,15 @@ class RecolectorService:
                 return f"**Ya lo tienes en tu cartera** ({res['matching_permit'].get('code', '')})."
             return "El de tu cartera no vale en esta fecha." if res["status"] == "permit_expired" else ""
 
-        lines = [f"**{name} — {ctx['date']}**", places.headline(acc), *places.access_lines(acc, status)]
+        fecha = ctx.get("fecha") or {}
+        lines = [f"**{name} — {dates.long_date(date.fromisoformat(ctx['date']))}**", places.headline(acc)]
+        if fecha.get("nota"):
+            lines.append(f"- {fecha['nota']}")
+        lines += places.access_lines(acc, status)
+        only_autumn = eng.static.get("legal_autumn")
+        if fecha and is_autumn(fecha["desde"]) != is_autumn(fecha["hasta"]) and only_autumn is not None and (mask & (only_autumn > 0.5)).any():
+            lines.append("- **Ojo con el día:** aquí hay monte donde solo se puede recolectar del 22 de septiembre al 21 de diciembre, "
+                         "y las fechas que dices quedan a caballo. Pregúntame por el día exacto.")
         sectors: List[Dict[str, Any]] = []
         live = ctx["scenario"] == "live"
         weather = dict(species=ctx["species"], target_date=ctx["date"], use_live_weather=live,
@@ -1213,10 +1222,11 @@ class RecolectorService:
             pct = float(spot["scores"]["final_suitability_pct"])
             micro, elev = spot["microclimate"], float(spot["terrain"]["elevation_m"])
             rain = f"{float(micro['api_mm']):.0f} mm de lluvia en 25 días, suelo a {float(micro['soil_temp_c']):.0f} °C"
+            when = "Condiciones habituales en esas fechas" if ctx["scenario"].startswith("climatology") else "Condiciones ese día"
             whose = f", en el coto de {spot['legal']['municipality']}" if spot["legal"].get("permit_tokens") else ", donde tienes que confirmar el permiso"
             if pct >= 18:
                 word = {"optimo": "muy buenas", "favorable": "buenas"}.get(_verdict_for_suitability(pct)[0], "regulares")
-                lines.append(f"- **Condiciones ese día:** {word}. Fuera de lo prohibido, el mejor punto llega al {pct:.0f} %, "
+                lines.append(f"- **{when}:** {word}. Fuera de lo prohibido, el mejor punto llega al {pct:.0f} %, "
                              f"a {elev:.0f} m ({spot['ecology']['host_label'].split(' (')[0]}){whose}; {rain}.")
                 sectors = [{"lon": round(float(lon), 5), "lat": round(float(lat), 5), "elev_m": elev,
                             "point_suitability_pct": pct, "mean_suitability_pct": pct, "zone_id": place["z"],
@@ -1224,7 +1234,7 @@ class RecolectorService:
                             "legal_label": spot["legal"].get("label", ""), "municipality": spot["legal"].get("municipality", ""),
                             "permit_access": access(spot["legal"])}]
             else:
-                lines.append(f"- **Condiciones ese día:** malas ({pct:.0f} % como mucho); {rain}.")
+                lines.append(f"- **{when}:** malas ({pct:.0f} % como mucho); {rain}.")
         lines.append("\n" + places.scope_note(place, acc))
         return {"tipo": place["k"], "nombre": name, "texto": "\n".join(lines),
                 "prohibido": places.is_banned(acc), "reparto_pct": {k: round(v, 1) for k, v in acc["shares"].items()}, "quemado_pct": round(acc["burnt_pct"], 1)}, sectors
@@ -1244,6 +1254,7 @@ class RecolectorService:
 
         prefix_parts: List[str] = []
         highlights: List[str] = []
+        fecha = ctx.get("fecha") or {}
 
         if "edibility_guardrail" in guardrails:
             prefix_parts.append(
@@ -1299,6 +1310,9 @@ class RecolectorService:
                 return "\n\n".join(parts), highlights
             prefix_parts = parts
 
+        if fecha and intent != "greeting":
+            prefix_parts.append(fecha["nota"] or f"**Fecha:** {fecha['dia']}.")
+
         body = ""
         if "ip_shield" in guardrails and not any(k in message.lower() for k in ("sector", "coto", "lluvia", "informe")):
             body = (
@@ -1346,7 +1360,7 @@ class RecolectorService:
                     permit_line = f"**Permiso y acceso:** {pa.get('detail_es', pa.get('label_es', ''))}"
                 lines = [
                     f"**Mejor ubicación recomendada** ({ctx['date']} · *{ctx['species_name']}*)",
-                    f"Según las condiciones actuales en **Boletáculo®**, el punto legal más prometedor se encuentra en "
+                    f"Según las condiciones {'de esa fecha' if fecha else 'actuales'} en **Boletáculo®**, el punto legal más prometedor se encuentra en "
                     f"**{top_z}** a **{top_elev:.0f} m**{host_str}, con un potencial estimado del **{top_pct:.1f}%** "
                     f"({m['rain_25d_mm']:.1f} mm acumulados en 25 días, suelo a {m['soil_temp_c']:.1f} °C).",
                 ]
@@ -1550,6 +1564,25 @@ class RecolectorService:
         explicit_all_zones = raw_zone_arg.lower() in ("all", "todas", "*")
         effective_zone_arg = None if (not raw_zone_arg or explicit_all_zones) else raw_zone_arg
 
+        # A date typed in the question beats the one selected in the app (quick buttons keep the selected one)
+        written = None
+        if clean_preset is None:
+            today = dates.today_madrid()
+            try:
+                selected = date.fromisoformat(str(date_iso)[:10]) if date_iso else today
+            except ValueError:
+                selected = None  # build_zone_context reports it
+            written = dates.find_date(clean_msg, selected, today) if selected else None
+        if written and written.day != selected:
+            date_iso = written.day.isoformat()
+            ahead = (written.day - today).days
+            if ahead > FORECAST_DAYS or not use_live_weather and scenario == "autumn_bloom":
+                use_live_weather, scenario = False, "climatology_10y"
+                written.notes.append(
+                    "todavía no hay previsión para ese día: el tiempo es el habitual en esas fechas (media de 10 años)."
+                    if ahead > FORECAST_DAYS else "el tiempo es el habitual en esas fechas (media de 10 años).")
+        place_msg = written.rest if written else clean_msg
+
         ctx = build_zone_context(
             eng=self.engine,
             zone_id=effective_zone_arg,
@@ -1587,6 +1620,11 @@ class RecolectorService:
             lat_r,
             permit_sig,
         )
+        if written:
+            ctx["fecha"] = {
+                "dia": dates.long_date(written.day), "desde": written.start.isoformat(), "hasta": written.end.isoformat(),
+                "nota": "**Fecha:** " + " Además, ".join(n.rstrip(".") + "." for n in written.notes) if written.notes else "",
+            }
         now_ts = time.time()
         cached_chat: Optional[Dict[str, Any]] = None
         with self._lock:
@@ -1609,14 +1647,17 @@ class RecolectorService:
         # A place named by the user comes first: is gathering allowed there, and with whose permit?
         place_sectors: List[Dict[str, Any]] = []
         if clean_preset is None and intent != "identify_photo" and "edibility_guardrail" not in guardrails:
-            named_zone, found, unknown = self._resolve_place(clean_msg, ctx["zone_id"])
+            named_zone, found, unknown = self._resolve_place(place_msg, ctx["zone_id"])
             if named_zone:
                 effective_zone_arg, explicit_all_zones = named_zone, False
             if named_zone and named_zone != ctx["zone_id"]:
+                fecha = ctx.get("fecha")
                 ctx = build_zone_context(
                     eng=self.engine, zone_id=named_zone, date_iso=date_iso, species=species, scenario=scenario,
                     use_live_weather=use_live_weather, user=user,
                 )
+                if fecha:
+                    ctx["fecha"] = fecha
             if found:
                 intent = "general" if intent == "greeting" else intent
                 ctx["lugar"], place_sectors = self._describe_place(ctx, found)
@@ -1693,7 +1734,8 @@ class RecolectorService:
                         "requiere verificación presencial por un micólogo acreditado.\n\n" + llm_reply
                     )
                 # The permit part is never left to the language model: it goes verbatim, and it goes first
-                reply_text = "\n\n".join(t for t in ((ctx.get("lugar") or {}).get("texto"), llm_reply, ctx.get("acceso_comarca")) if t)
+                reply_text = "\n\n".join(t for t in (
+                    (ctx.get("lugar") or {}).get("texto") or (ctx.get("fecha") or {}).get("nota"), llm_reply, ctx.get("acceso_comarca")) if t)
                 provider = _get_gemini_model_id()
             quota = self.get_quota_snapshot(plan_override=plan_override)
 

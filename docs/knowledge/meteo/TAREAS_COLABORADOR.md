@@ -46,6 +46,7 @@ El mapa anterior mostraba el **Hayedo de Montejo** (prohibido) como coto permiti
 9. Desplegar también `config/places.json` y `data/zones/*/places.npz`: son los 5.900 lugares que entiende Recolector+. Se regeneran con `scripts/build_places.py`, y solo dicen **dónde** está cada sitio; si se puede recolectar lo lee del mapa en cada pregunta. La lista `FAMOUS_OUTSIDE` de ese script recoge sitios conocidos fuera del mapa (La Pedriza, Cotos…): ampliadla si os preguntan por otros.
 10. Resolver Canencia: la guía de permisos dice que hay coto (5 €/día), pero el mapa oficial no lo recoge. El chat avisa de la duda; hay que confirmarlo con el Ayuntamiento.
 11. Decidir si las cuentas nuevas deben seguir trayendo dos permisos de demostración. Ya no autorizan nada en el chat ni en las recomendaciones, pero siguen viéndose en la cartera.
+12. **Tiempo inventado en la base meteorológica.** Hasta esta rama, ejecutar las pruebas (`test_forecast_consistency.py`) guardaba 28 días falsos de Lozoya en `data/weather_history.db`, marcados como observados. Ahora las pruebas usan una base temporal y la app borra esas filas al arrancar. Mirad si os pasó: `sqlite3 data/weather_history.db "select count(*) from daily_weather where source like '%mock%'"` **antes** de desplegar. Si sale más de 0, las previsiones de Lozoya de esos días estaban mal.
 
 Para actualizarlo cuando cambien los límites:
 

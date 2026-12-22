@@ -98,6 +98,8 @@ class WeatherHistoryStore:
                 )
                 # Safe additive schema migration for daily minimum temperature (nocturnal frost tracking)
                 for tbl in ("daily_weather", "forecast_snapshots"):
+                    # The test suite used to write invented weather here as if it were observed
+                    conn.execute(f"DELETE FROM {tbl} WHERE source LIKE '%mock%'")
                     cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()}
                     if "temp_min_c" not in cols:
                         conn.execute(f"ALTER TABLE {tbl} ADD COLUMN temp_min_c REAL")

@@ -5654,8 +5654,15 @@ function bindRecSectorButtons(container) {
           targetZone = targetZone || (u.searchParams.get("zone") || "");
         } catch (_) {}
       }
+      // The answer may be about another day («en julio»): open the map on that day, not on the one selected
+      const linkDate = (/[?&]date=(\d{4}-\d{2}-\d{2})/.exec(el.getAttribute("href") || "") || [])[1];
+      const dateEl = document.getElementById("targetDate");
       if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
       ev.preventDefault();
+      if (linkDate && dateEl && dateEl.value !== linkDate) {
+        dateEl.value = linkDate;
+        dateEl.dispatchEvent(new Event("change", { bubbles: true }));
+      }
       if (targetZone && (CAMERA_PRESETS[targetZone] || getCustomZoneById(targetZone))) {
         syncActiveZone(targetZone, { refreshSummary: true, refreshImproving: true });
       }
