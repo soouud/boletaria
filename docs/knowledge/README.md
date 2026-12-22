@@ -16,7 +16,7 @@
 | **4. App Móvil (Beta)** | `docs/knowledge/mobile/` | `INFRASTRUCTURE_STUDY.md`, `BETA_ON_PHONE_PLAYBOOK.md`, `OFFLINE_AND_CV_SPEC.md` | Fase 0 PWA implementada en `dev` |
 | **5. IA, IP, Sentinel-2 & CV** | `docs/knowledge/ai-ip/` | `IP_AUDIT_AND_PROTECTION.md`, `SENTINEL2_INTEGRATION_PLAN.md`, `CV_MODEL_EVALUATION.md` | Perímetro web/PDF blindado |
 | **6. Economía y Mercado** | `docs/knowledge/economics/` | `MARKET_AND_VIABILITY.md`, `SEASONALITY_AND_UNIT_ECONOMICS.md`, `unit_economics_model.py`, `scenarios_summary.json` | Modelo 36m reproducible |
-| **7. Meteorología y Validación** | `docs/knowledge/meteo/` | `HONEST_VALIDATION.md`, **`TAREAS_COLABORADOR.md`** + `scripts/run_honest_validation.py`, `scripts/run_external_validation.py` | Motor corregido; señal real entre años, aún sin superar a rivales simples |
+| **7. Meteorología y Validación** | `docs/knowledge/meteo/` | `HONEST_VALIDATION.md`, `TESIS_MODELO.md`, **`TAREAS_COLABORADOR.md`** + `scripts/run_honest_validation.py`, `scripts/run_external_validation.py` | Motor corregido; señal real entre años, aún sin superar a rivales simples |
 
 ---
 
@@ -49,6 +49,7 @@
 - Regenerables en cualquier momento con `python3 scripts/generate_knowledge_pdfs.py` (6 PDFs editoriales completos con 0 advertencias de glifos).
 
 ### 6. Cotos y Licencias — Registro España e Intermediación
+- **⚠️ Error grave detectado (2026-12-22), sin corregir:** el mapa legal muestra el Hayedo de Montejo como coto permitido y marca como prohibidas 4.595 ha de cotos oficiales en Lozoya. Detalle y arreglo en `docs/knowledge/meteo/TAREAS_COLABORADOR.md` §0; se comprueba con `scripts/audit_legal_zones.py`.
 - **Bug de ingeniería detectado para próximo sprint:** en `src/boletus_madrid/model/engine.py`, `_resolve_permit_info` enlaza `alto_guadarrama` a `setaspedrizasanblas.es` (Manzanares/Soto), cuando Fuenfría/Cercedilla (PNSG) no vende pases individuales y las alternativas legales cercanas son Valsaín (`reservasparquesnacionales.es`) y El Espinar (`micocyl.es`).
 - **Intermediación de licencias:** descartado scraping por riesgo legal/técnico; **viable vía convenio B2B/API** (Fundación Cesefor/Micocyl, Montes de Soria, pilotos municipales Rascafría/Miraflores/Lozoya) con **Stripe Connect**, *zero-retention* de DNI (criterio AEPD) y factura desglosada en suplido (0 % IVA) + gestión (21 % IVA).
 

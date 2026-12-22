@@ -1,0 +1,87 @@
+{
+  "generado": "2026-12-22",
+  "comarcas": {
+    "guadarrama_lozoya": {
+      "comprobada": true,
+      "prohibido_app_ha": 6444.8,
+      "prohibido_oficial_ha": 1308.0,
+      "falso_permitido_ha": 9.5,
+      "de_ello_hayedo_de_montejo_ha": 0.0,
+      "falso_prohibido_ha": 4594.8,
+      "falso_prohibido_por_coto_ha": {
+        "Rascafría · La Morcuera (MUP 151)": 2246.5,
+        "Rascafría · Las Calderuelas y otros (MUP 153)": 1561.8,
+        "Rascafría · El Pinganillo (MUP 176)": 426.0,
+        "Miraflores de la Sierra · La Sierra, La Raya, Las Dehesas y otros (MUP 013)": 145.5,
+        "Manzanares el Real · Hueco de San Blas (MUP 142)": 99.8,
+        "Miraflores de la Sierra · Perímetro Aguirre (MUP 140)": 84.0,
+        "Soto del Real · Perímetro Aguirre (MUP 141)": 21.8,
+        "Palazuelos de Eresma · Montes de la Comunidad de Castilla y León en Segovia (SG-50005) (SG-50005)": 6.3
+      },
+      "permiso_de_otro_ayuntamiento_ha": {
+        "Rascafría -> Miraflores de la Sierra (oculto tras otra clase)": 1844.2,
+        "Trescasas -> Rascafría (visible)": 179.2,
+        "Palazuelos de Eresma -> Rascafría (visible)": 113.2,
+        "Manzanares el Real -> Miraflores de la Sierra (oculto tras otra clase)": 99.8,
+        "Trescasas -> Rascafría (oculto tras otra clase)": 83.5,
+        "Palazuelos de Eresma -> Rascafría (oculto tras otra clase)": 83.2,
+        "Soto del Real -> Miraflores de la Sierra (oculto tras otra clase)": 21.8
+      }
+    },
+    "alto_guadarrama": {
+      "comprobada": true,
+      "prohibido_app_ha": 6584.5,
+      "prohibido_oficial_ha": 1549.5,
+      "falso_permitido_ha": 105.8,
+      "de_ello_hayedo_de_montejo_ha": 0.0,
+      "falso_prohibido_ha": 1971.0,
+      "falso_prohibido_por_coto_ha": {
+        "Real Sitio de San Ildelfonso · Montes de Valsaín (SG-50001)": 862.5,
+        "El Espinar · Montes de Segovia (SG-50002) (SG-50002)": 478.8,
+        "Manzanares el Real · El Risco (MUP 143)": 288.5,
+        "Real Sitio de San Ildelfonso · Montes de Segovia (SG-50002) (SG-50002)": 240.8,
+        "Manzanares el Real y El Boalo · La Camorza (MUP 163)": 97.0
+      },
+      "permiso_de_otro_ayuntamiento_ha": {}
+    },
+    "sierra_rincon": {
+      "comprobada": true,
+      "prohibido_app_ha": 950.8,
+      "prohibido_oficial_ha": 219.0,
+      "falso_permitido_ha": 219.0,
+      "de_ello_hayedo_de_montejo_ha": 219.0,
+      "falso_prohibido_ha": 0.0,
+      "falso_prohibido_por_coto_ha": {},
+      "permiso_de_otro_ayuntamiento_ha": {}
+    },
+    "sierra_oeste": {
+      "comprobada": false,
+      "prohibido_app_ha": null
+    },
+    "soria_pinar_grande": {
+      "comprobada": false,
+      "prohibido_app_ha": null
+    },
+    "soria_urbion": {
+      "comprobada": false,
+      "prohibido_app_ha": null
+    },
+    "segovia_montes": {
+      "comprobada": true,
+      "prohibido_app_ha": 912.9,
+      "prohibido_oficial_ha": 1788.2,
+      "falso_permitido_ha": 1335.4,
+      "de_ello_hayedo_de_montejo_ha": 0.0,
+      "falso_prohibido_ha": 457.9,
+      "falso_prohibido_por_coto_ha": {
+        "Real Sitio de San Ildelfonso · Montes de Valsaín (SG-50001)": 301.5,
+        "Real Sitio de San Ildelfonso · Montes de la Comunidad de Castilla y León en Segovia (SG-50005) (SG-50005)": 155.8
+      },
+      "permiso_de_otro_ayuntamiento_ha": {}
+    },
+    "avila_gredos": {
+      "comprobada": false,
+      "prohibido_app_ha": null
+    }
+  }
+}
