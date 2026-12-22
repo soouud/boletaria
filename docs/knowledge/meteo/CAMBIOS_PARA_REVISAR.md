@@ -1,0 +1,130 @@
+# Cambios de la rama `fix/meteo-y-prueba-honesta`, para revisar
+
+Actualizado el 2026-12-22. Este documento explica **qué ha cambiado, por qué y cómo comprobarlo**. Lo que queda por hacer, con las órdenes, está en [`TAREAS_COLABORADOR.md`](TAREAS_COLABORADOR.md).
+
+Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull request.
+
+## Si solo tienes 15 minutos
+
+1. **Mira si tu base meteorológica tiene datos inventados, antes de desplegar** (bloque 6).
+2. **Prueba en la app** el Hayedo de Montejo (41.1186, -3.5026): tiene que salir prohibido. Antes salía como coto permitido.
+3. **Pregunta al chat** «¿Puedo ir a la Morcuera el sábado?» y después «¿y el domingo?».
+4. **Lee las decisiones que necesitan tu opinión**, al final.
+
+## Resumen por bloques
+
+| # | Bloque | Commits | Gravedad de lo que corrige |
+|---|---|---|---|
+| 1 | Meteorología | `fb44e68` `507b334` | Alta: las temperaturas guardadas se desviaban en cada lectura |
+| 2 | Validación del modelo | `507b334` `f0a6d26` `d6233d2` | Media: el acierto publicado no se comparaba con un calendario |
+| 3 | Mapa legal | `d6233d2` `68a3f25` `500cc25` `e9711d3` | **Muy alta:** sitios prohibidos salían como permitidos |
+| 4 | Incendios, árbol y suelo | `a2ab909` `53dc02c` `efd0578` | Alta: recomendaba bosque quemado o inventado |
+| 5 | Recolector+ (chat) | `8b84297` `4fa51f7` `b86ead2` `5d6eabc` `dc8c8fa` | **Muy alta:** animaba a ir a un monte cerrado |
+| 6 | Pruebas que ensuciaban la base real | `b86ead2` | Alta: tiempo inventado guardado como observado |
+
+## 1. Meteorología
+
+**Qué pasaba**
+- Cada relectura de los días guardados volvía a sumar la corrección por altitud: hasta +3,2 °C por lectura en Gredos.
+- Días de AEMET a medias contaban como completos.
+- La lluvia de la estación no corregía la humedad del suelo, y el viento mezclaba medias con máximas.
+- Los códigos INE de Buitrago y Robledo estaban mal.
+
+**Qué cambia:** `weather/aemet.py`, `weather/open_meteo.py`, `weather/store.py`. Un día es «observado» con al menos 22 horas, y las series se pasan a la misma cota antes de unirlas.
+
+**Cómo revisarlo:** `tests/test_weather_fusion.py`. `fb44e68` es una copia de tu propio arreglo de Sierra Oeste.
+
+## 2. Validación del modelo
+
+No cambia el modelo. Son dos pruebas nuevas (`run_honest_validation.py`, `run_external_validation.py`) y dos documentos.
+
+- El modelo **sí distingue años buenos de malos**, también con 223 citas que no había visto.
+- Todavía **empata con sumar la lluvia de un mes** y **pierde contra un calendario por especie**.
+- Detalle en [`HONEST_VALIDATION.md`](HONEST_VALIDATION.md) y opinión en [`TESIS_MODELO.md`](TESIS_MODELO.md).
+
+## 3. Mapa legal
+
+**Qué pasaba**
+- El Hayedo de Montejo y 5.945 ha del Valle de Iruelas salían como permitidos.
+- 4.595 ha de cotos oficiales de Lozoya salían como prohibidas.
+
+**Qué cambia**
+- Cada comarca tiene un `legal.npz` hecho solo con límites oficiales, que **siempre manda** sobre `layers.npz`.
+- `config/legal_refs.json` dice quién emite el permiso de cada monte. Antes se decidía por latitud.
+- El Uso Restringido B del Parque Nacional solo se permite del 22 de septiembre al 21 de diciembre.
+- «Zona libre» pasa a «Sin coto conocido», porque puede ser finca privada.
+- La capa legal se ve coloreada, no solo con bordes.
+
+**Cómo revisarlo:** `scripts/audit_legal_zones.py` termina con error si queda algo prohibido marcado como permitido. Hoy da 0 ha en las 8 comarcas. Pruebas: `tests/test_legal_zones.py`.
+
+## 4. Incendios, árbol y suelo
+
+- **Incendios** (`fire.npz`): en 2025 y 2026 ardió el 55 % de Gredos – El Tiemblo y el 33 % de Sierra Oeste. Ahí el potencial es 0 y la app lo explica. Coincide en un 94 % con el mapa de la Junta.
+- **Árbol y suelo** (`forest.npz`): en Soria, Segovia y Ávila buena parte del bosque y todo el suelo salían de una fórmula por altitud. Ahora vienen de mapas oficiales. **26 de los 80 sitios que recomendábamos allí dejan de valer.**
+- Las cifras publicadas de esas comarcas y de Sierra Oeste hay que recalcularlas.
+
+**Cómo revisarlo:** `tests/test_fire_layers.py`, `tests/test_forest_layers.py`, `data/validation/fire_layers.json` y `forest_layers.json`.
+
+## 5. Recolector+ (chat)
+
+**Qué pasaba**
+- «¿Puedo ir a Valle de Iruelas?» contestaba «Óptimo para salir».
+- Preguntaras por el sitio que preguntaras, daba el parte de toda la comarca.
+- Los permisos de demostración de cada cuenta nueva contaban como válidos.
+- «El mejor sitio en todas las comarcas» solo miraba Lozoya.
+
+**Qué cambia**
+
+| Archivo | Qué hace |
+|---|---|
+| `recolector/places.py` | Reconoce unos 5.900 lugares oficiales y lee en el mapa si allí se puede, con qué permiso y cuánto ardió |
+| `recolector/dates.py` | Entiende las fechas escritas. Mandan sobre la del mapa; a más de 10 días usa el tiempo habitual y lo dice |
+| `recolector/memory.py` | Recuerda lugar, día y tipo de pregunta |
+| `recolector/service.py` | Pone el permiso por delante del tiempo |
+| `recolector/context_builder.py` | Avisos de sitios cerrados (`PLACE_ALERTS`) y permisos de demostración |
+
+**Cómo funciona la memoria:** el servidor no guarda nada. Cada respuesta de `/api/recolector/chat` trae un campo `memory`, la app lo guarda con el mensaje y lo devuelve en la pregunta siguiente. Caduca a las 6 horas. Como llega del cliente, el servidor no se fía: vuelve a buscar los lugares en el índice oficial. **Quien use la API y no lo envíe sigue funcionando igual, sin memoria.**
+
+**Gemini:** no redacta la parte del permiso; va siempre antes y sin cambios. En sitios prohibidos o fuera del mapa ni se le llama. **Solo se ha probado simulado**, sin clave real.
+
+**Cómo revisarlo:** `tests/test_recolector_places.py`, `test_recolector_dates.py` y `test_recolector_memory.py`. A mano, en una misma conversación:
+
+1. «¿Puedo ir a la Morcuera el sábado?»
+2. «¿y el domingo?» → sigue en La Morcuera.
+3. «¿cuánto cuesta el permiso?» → la guía de Rascafría.
+4. «¿y a Casillas?» → cambia de sitio y conserva el domingo.
+5. «+ Nueva conversación» y «¿y el domingo?» → ya no recuerda el lugar.
+
+## 6. Pruebas que ensuciaban la base real
+
+`test_forecast_consistency.py` guardaba 28 días inventados de Lozoya en `data/weather_history.db`, marcados como observados. Con eso, el chat llegó a dar un 98 % para un sábado de diciembre que era un 0 %.
+
+Compruébalo **antes de desplegar**, porque la app borra esas filas al arrancar:
+
+```bash
+sqlite3 data/weather_history.db "select count(*) from daily_weather where source like '%mock%'"
+```
+
+Ahora las pruebas usan una base temporal (`tests/conftest.py`).
+
+## Archivos nuevos que hay que desplegar
+
+`legal.npz`, `fire.npz`, `forest.npz` y `places.npz` de cada comarca, más `config/legal_refs.json` y `config/places.json`. Solo cuatro comarcas tienen `fire.npz`: es normal.
+
+## Estado de las pruebas
+
+Pasan todas menos 7, **que ya fallaban en `dev`**: 2 de `test_account.py`, 1 de `test_api.py`, 3 de `test_dev_platform.py` y 1 de `test_forecast_consistency.py`.
+
+**Probado** en un navegador, en el ordenador y con tamaño de móvil: 12 fichas del mapa, la capa legal y el chat en el panel y en su pestaña.
+
+**No probado:**
+- La app móvil en un teléfono. Sus tipos se han comprobado y queda un error, ajeno a esta rama: `VoxelSplash.tsx`, línea 935, `absoluteFillObject`.
+- Gemini real, AEMET en directo, la identificación de fotos y las fotos de satélite.
+
+## Decisiones que necesitan tu opinión
+
+1. **Canencia:** nuestra guía dice que hay coto (5 €/día) y el mapa oficial no lo recoge. ¿Quién llama al Ayuntamiento?
+2. **Urbión:** el plan no aclara si se puede recolectar en la Zona de Reserva. Decimos «no recolectar» por prudencia.
+3. **Permisos de demostración:** ¿siguen apareciendo en las cuentas nuevas? Ya no autorizan nada.
+4. **Fechas del «otoño»** en el Parque Nacional: la norma no da días; hemos puesto del 22 de septiembre al 21 de diciembre.
+5. **Cierres temporales:** se actualizan a mano en dos sitios. ¿Quién mira los avisos de Micocyl cada semana?

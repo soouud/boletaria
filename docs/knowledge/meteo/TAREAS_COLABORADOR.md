@@ -1,6 +1,6 @@
 # Tareas para el colaborador (rama `fix/meteo-y-prueba-honesta`)
 
-Escrito el 2026-12-22. Todo se ejecuta desde la raíz del repo. Contexto y cifras: [`HONEST_VALIDATION.md`](HONEST_VALIDATION.md).
+Escrito el 2026-12-22. Todo se ejecuta desde la raíz del repo. **Empieza por [`CAMBIOS_PARA_REVISAR.md`](CAMBIOS_PARA_REVISAR.md)**, que resume todo lo que cambia. Contexto y cifras: [`HONEST_VALIDATION.md`](HONEST_VALIDATION.md).
 
 **Qué trae la rama:** días de AEMET parciales descartados, series convertidas de cota al unirlas, humedad del suelo corregida con la lluvia de la estación, viento siempre como media diaria, códigos INE correctos y dos scripts de validación.
 
