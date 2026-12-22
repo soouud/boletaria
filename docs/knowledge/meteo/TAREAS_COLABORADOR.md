@@ -43,6 +43,9 @@ El mapa anterior mostraba el **Hayedo de Montejo** (prohibido) como coto permiti
 6. Corregir los textos que sitúan `AV-50006` en El Tiemblo. Es falso: son tres montes fuera de nuestra comarca, y El Tiemblo tiene su propio acotado, `AV-50001`. Ya está corregido en la app y en Recolector+; quedan `data/cotos_registry/es_cyl.json`, `es_madrid.json`, `es_expansion_roadmap.json` y `docs/knowledge/cotos/`.
 7. Conseguir una capa de propiedad. «Zona libre» y «Acceso libre» ya dicen «Sin coto conocido», porque esa clase incluye fincas privadas, donde hace falta permiso del dueño; en Lozoya son unas 12.500 ha.
 8. Revisar los avisos de [Micocyl](https://www.micocyl.es/noticias) cada semana en temporada: los cierres temporales no salen en ninguna capa. Hay que cambiarlos en dos sitios: `scripts/audit_legal_zones.py` (mapa) y `PLACE_ALERTS` en `recolector/context_builder.py` (respuestas del chat).
+9. Desplegar también `config/places.json` y `data/zones/*/places.npz`: son los 5.900 lugares que entiende Recolector+. Se regeneran con `scripts/build_places.py`, y solo dicen **dónde** está cada sitio; si se puede recolectar lo lee del mapa en cada pregunta. La lista `FAMOUS_OUTSIDE` de ese script recoge sitios conocidos fuera del mapa (La Pedriza, Cotos…): ampliadla si os preguntan por otros.
+10. Resolver Canencia: la guía de permisos dice que hay coto (5 €/día), pero el mapa oficial no lo recoge. El chat avisa de la duda; hay que confirmarlo con el Ayuntamiento.
+11. Decidir si las cuentas nuevas deben seguir trayendo dos permisos de demostración. Ya no autorizan nada en el chat ni en las recomendaciones, pero siguen viéndose en la cartera.
 
 Para actualizarlo cuando cambien los límites:
 
