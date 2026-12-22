@@ -1,0 +1,63 @@
+{
+ "semanas_media": {
+  "modelo": 0.468,
+  "calendario": 0.252,
+  "app": 0.24,
+  "lluvia45": 0.278
+ },
+ "semanas_por_anio": {
+  "2019": {
+   "modelo": 0.27,
+   "calendario": 0.03,
+   "app": 0.2,
+   "lluvia45": 0.38
+  },
+  "2020": {
+   "modelo": 0.65,
+   "calendario": 0.35,
+   "app": 0.52,
+   "lluvia45": 0.83
+  },
+  "2021": {
+   "modelo": 0.58,
+   "calendario": 0.58,
+   "app": 0.3,
+   "lluvia45": -0.77
+  },
+  "2022": {
+   "modelo": 0.12,
+   "calendario": -0.39,
+   "app": 0.46,
+   "lluvia45": 0.49
+  },
+  "2024": {
+   "modelo": 0.71,
+   "calendario": 0.68,
+   "app": -0.28,
+   "lluvia45": 0.47
+  }
+ },
+ "anios": {
+  "modelo": 0.453,
+  "app": 0.528,
+  "lluvia": 0.531
+ },
+ "anios_ic95": {
+  "modelo": [
+   0.13,
+   0.68
+  ],
+  "app": [
+   0.2,
+   0.73
+  ],
+  "lluvia": [
+   0.18,
+   0.78
+  ]
+ },
+ "modelo_menos_lluvia_ic95": [
+  -0.41,
+  0.25
+ ]
+}

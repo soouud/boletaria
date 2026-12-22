@@ -237,6 +237,8 @@ Cada comarca mezcla cuatro o cinco estaciones de AEMET. Frente a una sola, el er
 
 [MODELO_CONGELADO.md](MODELO_CONGELADO.md). Cada sincronización guarda lo que diría el modelo nuevo junto a lo que dijo la app, en la tabla `shadow_predictions`. No cambia nada de lo que ve el usuario y un fallo suyo no detiene la sincronización. Fichero nuevo: `data/models/boletaculo_shadow_v1.npz`. Pruebas en `tests/test_shadow_model.py`.
 
+**Primer examen con cosechas reales:** medio aprobado. Supera al calendario en las semanas y no a la lluvia en los años, así que sigue sin mostrarse. La fórmula actual empata con la lluvia en los años.
+
 ## Archivos nuevos que hay que desplegar
 
 `legal.npz`, `fire.npz`, `forest.npz`, `places.npz` y `access.npz` de cada comarca, más `config/legal_refs.json`, `config/places.json` y la carpeta `data/climate/`. Solo cuatro comarcas tienen `fire.npz`: es normal.

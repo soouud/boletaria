@@ -4,6 +4,8 @@
 
 ## 1. Resumen
 
+> **Actualización:** con la cosecha real de las parcelas de Cesefor, el modelo nuevo ordena mejor las semanas que el calendario y que la app, pero **no** los años: ahí la app y la lluvia quedan algo por delante, sin diferencia clara. Las cifras de abajo son con citas de aficionados.
+
 **Un modelo que aprende de muchas variables supera al de la app y al calendario.** Combina árboles de decisión, una red neuronal pequeña y una regresión, con unas 60 variables: lluvia, humedad del suelo, temperatura, aire, sol, nieve y satélite.
 
 | Pregunta (centro de España, unas 400 citas) | App | Calendario | Sencillo, 6 variables | **Aprendido, 60 variables** |
@@ -94,14 +96,14 @@ Cesefor pesa las setas de parcelas valladas cada semana de otoño. Es el único 
 2. **Después, para aprender.** Se incorporan dejando siempre un año fuera, y se comprueba que mejora en ese año.
 3. **Cada otoño trae un examen nuevo.** El de 2027 será el siguiente que nadie ha visto.
 
-Antes hay que resolver el permiso: su aviso legal pide autorización para reproducir o transformar los datos.
+El permiso hace falta para publicar esas cifras o usarlas en el producto; para comprobar el modelo en privado se han consultado los partes públicos.
 
 ## 7. Plan
 
 | | Qué | Cuándo se acepta |
 |---|---|---|
 | **1** ✅ | **[Hecho](MODELO_CONGELADO.md).** Congelar el modelo aprendido, entrenado solo con citas libres y aplicado con varias estaciones de AEMET | Antes de abrir los datos de Micocyl |
-| **2** | **Examen con las parcelas**, con permiso | Ordena las semanas mejor que el calendario, y los años mejor que la lluvia sola |
+| **2** ⚠️ | **[Hecho: medio aprobado](MODELO_CONGELADO.md#examen-1-resultado).** Gana al calendario en las semanas y no a la lluvia en los años. Examen con las parcelas | Ordena las semanas mejor que el calendario, y los años mejor que la lluvia sola |
 | **3** ✅ | **[Preparado](MODELO_CONGELADO.md).** En la app sin enseñarlo, junto al actual, durante la beta | Se entiende y no hace cosas raras |
 | **4** | **Combinar:** época y año del modelo nuevo, sitio de la fórmula actual | Gana a las dos partes por separado |
 | **5** | **Cambiar lo que se muestra:** «mejor que 8 de cada 10 años en esta fecha» | – |
