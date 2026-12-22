@@ -54,8 +54,8 @@ def service(tmp_path, monkeypatch):
 def test_every_prediction_carries_the_warning(vision, service):
     for probs, start in (
         (scores(boletus_edulis=0.97), "No decidas"),
-        (scores(rubroboletus_satanas=0.9), "Entre los resultados hay especies tóxicas"),
-        (scores(boletus_edulis=0.3, boletus_aereus=0.3), "No está claro"),
+        (scores(rubroboletus_satanas=0.9), "Puede ser una especie tóxica"),
+        (scores(boletus_edulis=0.5, boletus_aereus=0.45), "No está claro"),
         (scores(otra_especie_no_boletus=0.95), None),
     ):
         vision["probs"] = probs
@@ -70,7 +70,7 @@ def test_every_prediction_carries_the_warning(vision, service):
 def test_a_suspicious_edible_is_not_the_first_result(vision, service):
     vision["probs"] = scores(boletus_edulis=0.7, rubroboletus_satanas=0.2)
     out = service.analyze_photo(photo())
-    assert out["warning"].startswith("Entre los resultados")
+    assert out["warning"].startswith("Puede ser una especie tóxica")
     assert out["safety_veto_triggered"] and out["top_prediction"]["slug"] == "rubroboletus_satanas"
 
 

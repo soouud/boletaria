@@ -2215,10 +2215,10 @@ class RecolectorService:
     @staticmethod
     def _vision_warning(parsed: Dict[str, Any]) -> str:
         """Shown with every prediction, right above it, whatever the result."""
-        if parsed["abstained"]:
+        if parsed["danger_probability_pct"] >= 10.0:  # said about every photo, nobody would read it
+            first = "Puede ser una especie tóxica o indigesta. "
+        elif parsed["abstained"]:
             first = "No está claro qué especie es. "
-        elif parsed["danger_probability_pct"] >= 10.0:  # said about every photo, nobody would read it
-            first = "Entre los resultados hay especies tóxicas o indigestas. "
         else:
             first = ""
         return first + VISION_WARNING_ES
