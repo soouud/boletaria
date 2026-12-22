@@ -1,5 +1,7 @@
 # Cambios de la rama `fix/meteo-y-prueba-honesta`, para revisar
 
+**Empieza por el [informe para decidir](../INFORME_PARA_DECIDIR.md):** resume qué funciona, qué no y qué hay que decidir.
+
 Actualizado el 2026-12-22. Este documento explica **qué ha cambiado, por qué y cómo comprobarlo**. Lo que queda por hacer, con las órdenes, está en [`TAREAS_COLABORADOR.md`](TAREAS_COLABORADOR.md).
 
 Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull request.
@@ -28,7 +30,12 @@ Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull reque
 | 10 | Datos de usuario en Supabase | `8089893` | **Muy alta:** setales, permisos, fotos y plan se perdían al reiniciar |
 | 11 | Calibración personal | `166eff5` | Alta: se vendía y no hacía nada |
 | 12 | Vision en producción | `11a1231` `16cab7a` | **Muy alta:** inventaba la especie según el color de la foto |
-| 13 | Páginas de Planes e Inversores | último commit de la rama | Media: precios distintos en cada pantalla |
+| 13 | Páginas de Planes e Inversores | `df59e0e` | Media: precios distintos en cada pantalla |
+| 14 | Estudios: modelo nuevo y Vision libre | `7fd075f` `2e59afc` | No cambian la app |
+| 15 | Plan Gratis nuevo | `2e59afc` | Media: el código aún no cumple lo que dice la página |
+| 16 | Prueba con AEMET | `fae8830` | No cambia la app |
+| 17 | Varias estaciones por comarca | `cff7c20` | **Alta: cambia los porcentajes.** Gredos usaba la lluvia de Ávila capital |
+| 18 | Modelo nuevo en paralelo, su examen y la versión 2 | `86a19c2` `694140f` `0c630cb` | No se muestra al usuario |
 
 ## 1. Meteorología
 
@@ -253,7 +260,9 @@ Pasan todas menos 7, **que ya fallaban en `dev`**: 2 de `test_account.py`, 1 de 
 
 **No probado:**
 - La app móvil en un teléfono. Sus tipos se han comprobado y queda un error, ajeno a esta rama: `VoxelSplash.tsx`, línea 935, `absoluteFillObject`.
-- Gemini real, AEMET en directo, la identificación de fotos y las fotos de satélite.
+- Gemini real, Open-Meteo en directo, la identificación de fotos con los pesos reales y las fotos de satélite.
+
+AEMET en directo sí se ha probado, en las 8 comarcas y sin errores.
 
 ## Decisiones que necesitan tu opinión
 

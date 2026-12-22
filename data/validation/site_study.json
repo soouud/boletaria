@@ -1,0 +1,489 @@
+{
+ "_que_es": "¿Distingue el sitio de la cita? AUC emparejado (0,5 = azar), IC95 por celdas de 0,25°. Citas con <= 250 m de error. La fórmula de la app se reconstruye con árbol, altitud, cobertura y pendiente",
+ "frente_a_otra_seta_de_bosque_a_menos_de_25_km": {
+  "solo si hay árboles": {
+   "España": {
+    "auc": 0.472,
+    "ic95": [
+     0.452,
+     0.492
+    ]
+   },
+   "centro": {
+    "auc": 0.456,
+    "ic95": [
+     0.406,
+     0.495
+    ],
+    "citas": 116
+   }
+  },
+  "tabla de árboles (como la app)": {
+   "España": {
+    "auc": 0.488,
+    "ic95": [
+     0.466,
+     0.514
+    ]
+   },
+   "centro": {
+    "auc": 0.508,
+    "ic95": [
+     0.46,
+     0.565
+    ],
+    "citas": 116
+   }
+  },
+  "fórmula de sitio de la app*": {
+   "España": {
+    "auc": 0.504,
+    "ic95": [
+     0.467,
+     0.548
+    ]
+   },
+   "centro": {
+    "auc": 0.527,
+    "ic95": [
+     0.469,
+     0.585
+    ],
+    "citas": 116
+   }
+  },
+  "especie de árbol, aprendida": {
+   "España": {
+    "auc": 0.533,
+    "ic95": [
+     0.499,
+     0.569
+    ]
+   },
+   "centro": {
+    "auc": 0.555,
+    "ic95": [
+     0.501,
+     0.631
+    ],
+    "citas": 116
+   }
+  },
+  "solo relieve": {
+   "España": {
+    "auc": 0.542,
+    "ic95": [
+     0.512,
+     0.574
+    ]
+   },
+   "centro": {
+    "auc": 0.554,
+    "ic95": [
+     0.483,
+     0.626
+    ],
+    "citas": 116
+   }
+  },
+  "solo clima": {
+   "España": {
+    "auc": 0.553,
+    "ic95": [
+     0.52,
+     0.582
+    ]
+   },
+   "centro": {
+    "auc": 0.521,
+    "ic95": [
+     0.448,
+     0.58
+    ],
+    "citas": 116
+   }
+  },
+  "solo estado del bosque": {
+   "España": {
+    "auc": 0.518,
+    "ic95": [
+     0.479,
+     0.551
+    ]
+   },
+   "centro": {
+    "auc": 0.555,
+    "ic95": [
+     0.5,
+     0.636
+    ],
+    "citas": 116
+   }
+  },
+  "árbol + estado del bosque": {
+   "España": {
+    "auc": 0.521,
+    "ic95": [
+     0.491,
+     0.562
+    ]
+   },
+   "centro": {
+    "auc": 0.544,
+    "ic95": [
+     0.487,
+     0.621
+    ],
+    "citas": 116
+   }
+  },
+  "árbol + relieve": {
+   "España": {
+    "auc": 0.551,
+    "ic95": [
+     0.52,
+     0.58
+    ]
+   },
+   "centro": {
+    "auc": 0.546,
+    "ic95": [
+     0.482,
+     0.616
+    ],
+    "citas": 116
+   }
+  },
+  "árbol + relieve + clima": {
+   "España": {
+    "auc": 0.561,
+    "ic95": [
+     0.533,
+     0.588
+    ]
+   },
+   "centro": {
+    "auc": 0.562,
+    "ic95": [
+     0.502,
+     0.634
+    ],
+    "citas": 116
+   }
+  },
+  "todo": {
+   "España": {
+    "auc": 0.549,
+    "ic95": [
+     0.52,
+     0.583
+    ]
+   },
+   "centro": {
+    "auc": 0.566,
+    "ic95": [
+     0.505,
+     0.639
+    ],
+    "citas": 116
+   }
+  },
+  "todo, con LightGBM": {
+   "España": {
+    "auc": 0.516,
+    "ic95": [
+     0.483,
+     0.563
+    ]
+   },
+   "centro": {
+    "auc": 0.534,
+    "ic95": [
+     0.433,
+     0.651
+    ],
+    "citas": 116
+   }
+  }
+ },
+ "frente_a_un_punto_al_azar_a_menos_de_25_km": {
+  "solo si hay árboles": {
+   "España": {
+    "auc": 0.639,
+    "ic95": [
+     0.615,
+     0.659
+    ]
+   },
+   "centro": {
+    "auc": 0.627,
+    "ic95": [
+     0.591,
+     0.664
+    ],
+    "citas": 120
+   }
+  },
+  "tabla de árboles (como la app)": {
+   "España": {
+    "auc": 0.638,
+    "ic95": [
+     0.613,
+     0.662
+    ]
+   },
+   "centro": {
+    "auc": 0.667,
+    "ic95": [
+     0.626,
+     0.716
+    ],
+    "citas": 120
+   }
+  },
+  "fórmula de sitio de la app*": {
+   "España": {
+    "auc": 0.672,
+    "ic95": [
+     0.643,
+     0.705
+    ]
+   },
+   "centro": {
+    "auc": 0.703,
+    "ic95": [
+     0.659,
+     0.753
+    ],
+    "citas": 120
+   }
+  },
+  "especie de árbol, aprendida": {
+   "España": {
+    "auc": 0.683,
+    "ic95": [
+     0.642,
+     0.714
+    ]
+   },
+   "centro": {
+    "auc": 0.62,
+    "ic95": [
+     0.545,
+     0.694
+    ],
+    "citas": 120
+   }
+  },
+  "solo relieve": {
+   "España": {
+    "auc": 0.588,
+    "ic95": [
+     0.556,
+     0.615
+    ]
+   },
+   "centro": {
+    "auc": 0.56,
+    "ic95": [
+     0.452,
+     0.638
+    ],
+    "citas": 120
+   }
+  },
+  "solo clima": {
+   "España": {
+    "auc": 0.609,
+    "ic95": [
+     0.573,
+     0.643
+    ]
+   },
+   "centro": {
+    "auc": 0.575,
+    "ic95": [
+     0.519,
+     0.637
+    ],
+    "citas": 120
+   }
+  },
+  "solo estado del bosque": {
+   "España": {
+    "auc": 0.658,
+    "ic95": [
+     0.629,
+     0.694
+    ]
+   },
+   "centro": {
+    "auc": 0.679,
+    "ic95": [
+     0.62,
+     0.745
+    ],
+    "citas": 120
+   }
+  },
+  "árbol + estado del bosque": {
+   "España": {
+    "auc": 0.657,
+    "ic95": [
+     0.626,
+     0.684
+    ]
+   },
+   "centro": {
+    "auc": 0.629,
+    "ic95": [
+     0.557,
+     0.7
+    ],
+    "citas": 120
+   }
+  },
+  "árbol + relieve": {
+   "España": {
+    "auc": 0.659,
+    "ic95": [
+     0.62,
+     0.695
+    ]
+   },
+   "centro": {
+    "auc": 0.592,
+    "ic95": [
+     0.526,
+     0.653
+    ],
+    "citas": 120
+   }
+  },
+  "árbol + relieve + clima": {
+   "España": {
+    "auc": 0.673,
+    "ic95": [
+     0.631,
+     0.71
+    ]
+   },
+   "centro": {
+    "auc": 0.59,
+    "ic95": [
+     0.532,
+     0.651
+    ],
+    "citas": 120
+   }
+  },
+  "todo": {
+   "España": {
+    "auc": 0.688,
+    "ic95": [
+     0.651,
+     0.725
+    ]
+   },
+   "centro": {
+    "auc": 0.617,
+    "ic95": [
+     0.558,
+     0.676
+    ],
+    "citas": 120
+   }
+  },
+  "todo, con LightGBM": {
+   "España": {
+    "auc": 0.687,
+    "ic95": [
+     0.661,
+     0.716
+    ]
+   },
+   "centro": {
+    "auc": 0.69,
+    "ic95": [
+     0.638,
+     0.736
+    ],
+    "citas": 120
+   }
+  }
+ },
+ "frente_a_un_punto_al_azar_con_arboles_y_cita_con_arboles": {
+  "tabla de árboles (como la app)": {
+   "España": {
+    "auc": 0.539,
+    "ic95": [
+     0.506,
+     0.582
+    ],
+    "citas": 545
+   },
+   "centro": {
+    "auc": 0.614,
+    "ic95": [
+     0.546,
+     0.709
+    ],
+    "citas": 80
+   }
+  },
+  "fórmula de sitio de la app*": {
+   "España": {
+    "auc": 0.575,
+    "ic95": [
+     0.537,
+     0.623
+    ],
+    "citas": 545
+   },
+   "centro": {
+    "auc": 0.679,
+    "ic95": [
+     0.606,
+     0.781
+    ],
+    "citas": 80
+   }
+  },
+  "árbol + relieve + clima": {
+   "España": {
+    "auc": 0.595,
+    "ic95": [
+     0.547,
+     0.632
+    ],
+    "citas": 545
+   },
+   "centro": {
+    "auc": 0.516,
+    "ic95": [
+     0.439,
+     0.621
+    ],
+    "citas": 80
+   }
+  },
+  "todo": {
+   "España": {
+    "auc": 0.621,
+    "ic95": [
+     0.573,
+     0.666
+    ],
+    "citas": 545
+   },
+   "centro": {
+    "auc": 0.557,
+    "ic95": [
+     0.462,
+     0.68
+    ],
+    "citas": 80
+   }
+  }
+ }
+}
