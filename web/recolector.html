@@ -1738,11 +1738,18 @@
         return div;
       }
 
-      function replaceMessage(div, role, html) {
+      // What the chat remembers (place, day) travels with each answer: a new conversation starts blank
+      function lastMemory() {
+        const items = loadThread();
+        for (let i = items.length - 1; i >= 0; i -= 1) if (items[i].memory) return items[i].memory;
+        return null;
+      }
+
+      function replaceMessage(div, role, html, memory = null) {
         if (!div) return;
         div.innerHTML = html;
         const items = loadThread();
-        items.push({ role, html, ts: Date.now() });
+        items.push({ role, html, ts: Date.now(), ...(memory ? { memory } : {}) });
         saveThread(items);
         // Long answers start with whether you can go: show the beginning, not the end
         div.style.scrollMarginTop = "110px"; // sticky header
@@ -2038,6 +2045,7 @@
               species: ctx.species,
               scenario: ctx.scenario,
               live: ctx.live,
+              memory: lastMemory(),
             }),
           });
           const data = await resp.json();
@@ -2063,7 +2071,7 @@
             ${isGreeting ? "" : renderMapActionsHtml(data.recommended_spot, data.map_actions)}
             ${attachHtml}
           `;
-          replaceMessage(loader, "assistant", html);
+          replaceMessage(loader, "assistant", html, data.memory);
         } catch (_) {
           replaceMessage(loader, "assistant", `<div class="rec-safety-box danger">No se pudo conectar con Recolector+.</div>`);
         } finally {

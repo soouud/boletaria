@@ -25,7 +25,7 @@ from ..config import DATA_DIR, PROJECT_ROOT
 from ..geo.crs import utm30n_to_wgs84
 from ..geo.legal_official import is_autumn, load_legal_refs
 from ..vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
-from . import dates, places
+from . import dates, memory as chat_memory, places
 from .context_builder import (
     _resolve_zone_engine,
     build_zone_context,
@@ -68,6 +68,7 @@ RECOLECTOR_SYSTEM_PROMPT = (
 DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite"
 DEFAULT_GLOBAL_DAILY_GEMINI_CAP = 30
 CHAT_CACHE_TTL_SECONDS = 15 * 60.0
+_PERMIT_WORDS = re.compile(r"\b(permisos?|cotos?|licencias?|normativa|prohibid\w*|multas?|cupos?|pases?|tasas?|cuesta|precio|tarifas?|kilos)\b")
 FORECAST_DAYS = 10  # same limit as the map: beyond it, only what is usual for the season
 _GLOBAL_GEMINI_LOCK = threading.Lock()
 
@@ -1046,7 +1047,9 @@ class RecolectorService:
             "que puedes hacer", "qué puedes hacer", "como funcionas", "cómo funcionas",
             "ayuda",
         )
-        if norm and not any(k in norm for k in field_keywords):
+        # «¿Qué tal la Fuente del Pino?» asks about something; «¿qué tal estás?» does not
+        asks = re.match(r"^(?:hola |buenas )?qu[eé] tal (?!est[aá]s\b|todo\b|va\b|andas\b)\w", norm)
+        if norm and not asks and not any(k in norm for k in field_keywords):
             if norm in greeting_phrases or any(
                 norm == gp or norm.startswith(gp + " ") or norm.endswith(" " + gp)
                 for gp in greeting_phrases
@@ -1063,7 +1066,7 @@ class RecolectorService:
         if any(w in low for w in (
             "permiso", "coto", "normativa", "prohibid", "licencia", "multa", "cupo",
             "cartera", "tramitar", "sacar el pase", "conseguir el pase", "pase de",
-            "tasa", "cuanto cuesta", "cuánto cuesta", "acceder", "acceso",
+            "tasa", "tarifa", "precio", "cuanto cuesta", "cuánto cuesta", "cuántos kilos", "cuantos kilos", "acceder", "acceso",
         )):
             return "permits_rules"
         if any(w in low for w in ("informe", "resumen", "parte", "calendario", "salida")):
@@ -1077,7 +1080,7 @@ class RecolectorService:
             return "permits_rules"
         if any(w in low for w in ("foto", "imagen", "identific", "vision", "visión", "satanas", "amargo")):
             return "identify_photo"
-        if any(w in low for w in ("lluvia", "tiempo", "meteo", "suelo", "temperatura", "humedad", "días", "dias", "ventana")):
+        if any(w in low for w in ("lluvia", "llov", "llueve", "tiempo", "meteo", "suelo", "temperatura", "humedad", "días", "dias", "ventana")):
             return "weather_window"
         return "general"
 
@@ -1168,7 +1171,7 @@ class RecolectorService:
                 f" — comarca {zones_cfg[p['z']].short_name}" if p.get("z") in zones_cfg else " — fuera de mis comarcas")
                 for p in found[:5])
             return {"tipo": "ambiguo", "nombre": place["n"],
-                    "texto": f"**Hay varios sitios llamados «{place['n']}».** Repite la pregunta con el municipio:\n{options}"}, []
+                    "texto": f"**Hay varios sitios llamados «{place['n']}».** ¿Cuál? Dime el municipio:\n{options}"}, []
         if place["k"] == "fuera":
             covered = ", ".join(getattr(z, "short_name", "") or z.name for z in zones_cfg.values())
             return {"tipo": "fuera", "nombre": name, "texto": (
@@ -1198,6 +1201,7 @@ class RecolectorService:
         lines = [f"**{name} — {dates.long_date(date.fromisoformat(ctx['date']))}**", places.headline(acc)]
         if fecha.get("nota"):
             lines.append(f"- {fecha['nota']}")
+        brief = "\n".join(lines)
         lines += places.access_lines(acc, status)
         only_autumn = eng.static.get("legal_autumn")
         if fecha and is_autumn(fecha["desde"]) != is_autumn(fecha["hasta"]) and only_autumn is not None and (mask & (only_autumn > 0.5)).any():
@@ -1235,8 +1239,11 @@ class RecolectorService:
                             "permit_access": access(spot["legal"])}]
             else:
                 lines.append(f"- **{when}:** malas ({pct:.0f} % como mucho); {rain}.")
+        conditions = lines[-1] if legal.any() else ""
         lines.append("\n" + places.scope_note(place, acc))
-        return {"tipo": place["k"], "nombre": name, "texto": "\n".join(lines),
+        return {"tipo": place["k"], "nombre": name, "texto": "\n".join(lines), "breve": brief, "tiempo": conditions,
+                "gestores": [place["n"]] * (place["k"] == "municipio") + (
+                    [g["who"] for g in acc["groups"] if g["kind"] == "coto" and g["pct"] >= 5] or [str(place.get("m") or place["n"])]),
                 "prohibido": places.is_banned(acc), "reparto_pct": {k: round(v, 1) for k, v in acc["shares"].items()}, "quemado_pct": round(acc["burnt_pct"], 1)}, sectors
 
     def _build_deterministic_reply(
@@ -1281,7 +1288,7 @@ class RecolectorService:
             )
 
         place = ctx.get("lugar")
-        alert = find_place_alert(message, ctx["zone_id"], general=not place)
+        alert = find_place_alert(f"{message} {ctx.get('aviso', '')}", ctx["zone_id"], general=not place)
         if alert and "ip_shield" not in guardrails:
             # A named closed place gets that answer alone: the comarca's weather would read as a green light
             guardrails.append("place_alert")
@@ -1296,8 +1303,18 @@ class RecolectorService:
         if place and "ip_shield" not in guardrails:
             guardrails.append("place_answer")
             highlights.append(f"Lugar consultado: {place['nombre']}" if place.get("nombre") else "Lugar sin localizar")
-            parts = [*prefix_parts, place["texto"]]
-            guides = self._named_guides(message, ctx["zone_id"]) if intent == "permits_rules" else []
+            guides = []
+            if intent == "permits_rules":
+                # The permit of whoever manages that place, not of every coto that shares a name
+                for who in place.get("gestores") or ():
+                    guides += [g for g in self._named_guides(who, ctx["zone_id"]) if g not in guides]
+                guides = guides or self._named_guides(message, ctx["zone_id"])
+            text = place["texto"]
+            if place.get("heredado") and guides:
+                text = place["breve"]  # already told: go straight to what is being asked now
+            elif place.get("heredado") and intent == "weather_window" and place.get("tiempo"):
+                text = f"{place['breve']}\n{place['tiempo']}"
+            parts = [*prefix_parts, text]
             for g in guides[:2]:
                 doubt = ("" if (place.get("reparto_pct") or {}).get("coto", 0) >= 3 else
                          "El mapa oficial no confirma qué montes cubre este permiso: pregúntalo al pedirlo.\n")
@@ -1546,6 +1563,7 @@ class RecolectorService:
         lat: Optional[float] = None,
         plan_override: Optional[str] = None,
         allow_llm: bool = True,
+        memory: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         """Process a Recolector+ pilot chat turn with real engine grounding, guardrails & quota."""
         clean_msg = str(message or "").strip()
@@ -1566,13 +1584,20 @@ class RecolectorService:
 
         # A date typed in the question beats the one selected in the app (quick buttons keep the selected one)
         written = None
+        previous = chat_memory.load(memory)
+        intent = self._classify_intent(clean_msg, clean_preset)
+        try:
+            selected = date.fromisoformat(str(date_iso)[:10]) if date_iso else dates.today_madrid()
+        except ValueError:
+            selected = None  # build_zone_context reports it
         if clean_preset is None:
             today = dates.today_madrid()
-            try:
-                selected = date.fromisoformat(str(date_iso)[:10]) if date_iso else today
-            except ValueError:
-                selected = None  # build_zone_context reports it
-            written = dates.find_date(clean_msg, selected, today) if selected else None
+            written = dates.find_date(clean_msg, selected, today, previous.day if previous else None) if selected else None
+            if (not written and previous and previous.day and previous.day != selected and previous.selected == selected
+                    and intent != "greeting"):
+                # Same outing as before, unless the date was changed in the app meanwhile
+                written = dates.WrittenDate(previous.day, previous.start or previous.day, previous.end or previous.day, "", clean_msg,
+                                            [f"sigo con el {dates.long_date(previous.day)}, como en tu pregunta anterior."])
         if written and written.day != selected:
             date_iso = written.day.isoformat()
             ahead = (written.day - today).days
@@ -1619,6 +1644,7 @@ class RecolectorService:
             lon_r,
             lat_r,
             permit_sig,
+            json.dumps({k: v for k, v in chat_memory.dump(previous).items() if k != "t"}, sort_keys=True) if previous else "",
         )
         if written:
             ctx["fecha"] = {
@@ -1642,29 +1668,76 @@ class RecolectorService:
         if _has_any_pattern(clean_msg, _IP_PROBE_PATTERNS):
             guardrails.append("ip_shield")
 
-        intent = self._classify_intent(clean_msg, clean_preset)
+        remember = previous or chat_memory.Memory()
 
         # A place named by the user comes first: is gathering allowed there, and with whose permit?
         place_sectors: List[Dict[str, Any]] = []
         if clean_preset is None and intent != "identify_photo" and "edibility_guardrail" not in guardrails:
             named_zone, found, unknown = self._resolve_place(place_msg, ctx["zone_id"])
+            named_alert = find_place_alert(clean_msg, ctx["zone_id"], general=False)
+            follow_up = previous is not None and chat_memory.is_follow_up(clean_msg)
+            inherited = False
+            if previous:
+                zones_cfg = getattr(self.engine, "zones_cfg", None) or {}
+                option = chat_memory.chosen_option(clean_msg, previous, {z: c.short_name for z, c in zones_cfg.items()})
+                points_back = chat_memory.points_back(clean_msg)
+                if option:
+                    named_zone, found, unknown = option.get("z"), [option], None
+                elif not (found or named_zone or unknown or named_alert) and intent != "greeting":
+                    if chat_memory.keeps_place(clean_msg) and previous.alert:
+                        ctx["aviso"] = previous.alert
+                    elif chat_memory.keeps_place(clean_msg) and len(previous.places) == 1:
+                        found, inherited = previous.places, True
+                    elif points_back and previous.spot:
+                        found, inherited = [previous.spot], True
+                    if found:
+                        named_zone = found[0].get("z")
+                    elif follow_up or points_back:
+                        named_zone = previous.zone or None
+                    if named_zone and zones_cfg and named_zone not in zones_cfg:
+                        named_zone, found, inherited = None, [], False
+                if (option or follow_up) and previous.intent and not _PERMIT_WORDS.search(places.norm_text(clean_msg)) and (
+                        intent == "general" or intent == "permits_rules" and found):
+                    # «¿Y el domingo?», «¿y en Rascafría?»: same question as before
+                    intent = "general" if inherited and previous.intent in ("best_location", "best_sectors") else previous.intent
+            if named_zone and intent == "greeting":
+                intent = "general"  # «¿Qué tal Gredos?»
             if named_zone:
                 effective_zone_arg, explicit_all_zones = named_zone, False
             if named_zone and named_zone != ctx["zone_id"]:
-                fecha = ctx.get("fecha")
+                fecha, aviso = ctx.get("fecha"), ctx.get("aviso")
                 ctx = build_zone_context(
                     eng=self.engine, zone_id=named_zone, date_iso=date_iso, species=species, scenario=scenario,
                     use_live_weather=use_live_weather, user=user,
                 )
                 if fecha:
                     ctx["fecha"] = fecha
+                if aviso:
+                    ctx["aviso"] = aviso
             if found:
                 intent = "general" if intent == "greeting" else intent
                 ctx["lugar"], place_sectors = self._describe_place(ctx, found)
+                if inherited:
+                    ctx["lugar"]["heredado"] = True
+                    ctx["lugar"]["texto"] += f" Sigo con {ctx['lugar']['nombre']}, de tu pregunta anterior."
             elif unknown and intent != "greeting":
                 ctx["lugar"] = {"tipo": "desconocido", "nombre": None, "texto": (
                     f"**No tengo localizado «{unknown}» en mis comarcas**, así que no puedo decirte si allí se permite recolectar. "
                     f"Prueba con el municipio o el paraje. Lo que sigue es de toda la comarca:")}
+            if intent != "greeting":
+                remember = chat_memory.Memory(
+                    places=found if not ("r" in found[0] if found else False) else [],
+                    alert=named_alert["aliases"][0] if named_alert else ctx.get("aviso", ""),
+                    zone=ctx["zone_id"] if named_zone else "",
+                )
+                if found and "r" in found[0]:
+                    remember.spot = previous.spot
+        elif clean_preset is not None:
+            remember = chat_memory.Memory()
+        if intent not in ("greeting", "identify_photo") and "edibility_guardrail" not in guardrails:
+            remember.intent, remember.question, remember.selected = intent, clean_msg, selected
+            remember.day = written.day if written else selected
+            remember.start, remember.end = (written.start, written.end) if written else (None, None)
         if intent in ("general", "weather_window", "daily_brief") and not place_sectors:
             _, _, zone_eng = _resolve_zone_engine(self.engine, ctx["zone_id"])
             whole = np.ones((zone_eng.grid.height, zone_eng.grid.width), dtype=bool)
@@ -1722,8 +1795,9 @@ class RecolectorService:
                     llm_payload["normativa"] = norm_copy
             if recommended_spot:
                 llm_payload["recommended_spot"] = recommended_spot
+            before = f"Pregunta anterior: {previous.question}\n" if previous and previous.question else ""
             llm_user_prompt = (
-                f"Pregunta del recolector: {clean_msg}\n\n"
+                f"{before}Pregunta del recolector: {clean_msg}\n\n"
                 f"Contexto verificado Boletáculo®:\n{json.dumps(llm_payload, ensure_ascii=False)}"
             )
             llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_user_prompt, max_tokens=320)
@@ -1766,8 +1840,12 @@ class RecolectorService:
                     "usando el botón inferior para guardarlo en **Permisos y Códigos QR** (y prepararlo para futuro autorellenado por OCR)."
                 )
 
+        if intent in ("best_location", "best_sectors") and recommended_spot:
+            remember.spot = {"lon": recommended_spot["lon"], "lat": recommended_spot["lat"], "z": recommended_spot["zone_id"],
+                             "m": recommended_spot.get("municipality") or ""}
         result_payload = {
             "reply": reply_text,
+            "memory": chat_memory.dump(remember),
             "preset_id": clean_preset,
             "intent": intent,
             "structured_highlights": highlights,

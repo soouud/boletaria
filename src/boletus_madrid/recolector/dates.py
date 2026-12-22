@@ -89,9 +89,13 @@ def _period(start: date, end: date, day: date) -> Tuple[date, date, date]:
     return day, start, end
 
 
-def _match(t: str, today: date, selected: date) -> Optional[Tuple[re.Match, Tuple[date, date, date], bool]]:
+def _match(t: str, today: date, selected: date, previous: Optional[date] = None) -> Optional[Tuple[re.Match, Tuple[date, date, date], bool]]:
     """(match, (day, start, end), whether the year was guessed). Raises ValueError for days that do not exist."""
     past = bool(_PAST.search(t))
+    if previous:
+        hit = _match_after(t, today, previous)
+        if hit:
+            return hit
 
     m = re.search(r"\b(?:el\s+)?(20\d\d)-(\d{1,2})-(\d{1,2})\b", t)
     if m:
@@ -222,17 +226,45 @@ def _match(t: str, today: date, selected: date) -> Optional[Tuple[re.Match, Tupl
     return None
 
 
+def _match_after(t: str, today: date, previous: date) -> Optional[Tuple[re.Match, Tuple[date, date, date], bool]]:
+    """Dates that only make sense after a previous one: «al día siguiente», «¿y el 25?», «¿y el año que viene?»."""
+    d = None
+    m = re.search(r"\b(?:(?:el|al)\s+)?dia\s+(siguiente|despues|anterior|antes|previo)\b", t)
+    if m:
+        d = previous + timedelta(days=1 if m[1] in ("siguiente", "despues") else -1)
+    if d is None:
+        m = re.search(r"\b(?:(una|dos|tres|\d{1,2})\s+(dias?|semanas?)|la\s+(semana))\s+(despues|siguiente|mas tarde|antes|anterior)\b", t)
+        if m:
+            days = (_number(m[1]) if m[1] else 1) * (1 if (m[2] or "").startswith("dia") else 7)
+            d = previous + timedelta(days=-days if m[4].startswith("ant") else days)
+    if d is None:
+        m = re.search(r"\b(?:el\s+)?(?:(proximo)\s+ano|ano\s+(que viene|siguiente|proximo|pasado|anterior))\b", t)
+        if m:
+            d = _add_months(previous, -12 if m[2] in ("pasado", "anterior") else 12)
+    if d is None:
+        # A bare day belongs to the month being discussed. Not a quantity: «el 25 %», «el 5 de marzo»
+        m = re.search(r"\b(?:el|dia|para el)\s+(\d{1,2})\b(?!\s*(?:%|[/.,-]\d|de\b|del\b|al?\b|y el\b|o el\b|km|kg|kilos|m\b|mm|euros|€))", t)
+        if m:
+            d = previous.replace(day=int(m[1]))
+    if d is None and re.match(r"\W*(?:y|e|pero|entonces)\b", t) and previous > today + timedelta(days=7):
+        # Talking about a far day, «¿y el domingo?» is the Sunday after it, not the next one from today
+        m = re.search(rf"\b(?:el|para el)\s+({_WD})\b(?!\s+(?:que viene|proximo|siguiente|pasado|\d))", t)
+        if m:
+            d = previous + timedelta(days=(WEEKDAYS.index(m[1]) - previous.weekday()) % 7 or 7)
+    return (m, (d, d, d), False) if d else None
+
+
 def _add_months(d: date, n: int) -> date:
     y, m = divmod(d.year * 12 + d.month - 1 + n, 12)
     return date(y, m + 1, min(d.day, monthrange(y, m + 1)[1]))
 
 
-def find_date(message: str, selected: date, today: Optional[date] = None) -> Optional[WrittenDate]:
-    """First date written in the message, or None. `selected` is the date chosen in the app."""
+def find_date(message: str, selected: date, today: Optional[date] = None, previous: Optional[date] = None) -> Optional[WrittenDate]:
+    """First date written in the message, or None. `selected` is the date chosen in the app; `previous`, that of the last question."""
     today = today or today_madrid()
     folded = _fold(message)
     try:
-        hit = _match(folded, today, selected)
+        hit = _match(folded, today, selected, previous)
     except ValueError:
         return WrittenDate(selected, selected, selected, "", message,
                            [f"esa fecha no existe en el calendario, así que respondo para el {long_date(selected)}."])

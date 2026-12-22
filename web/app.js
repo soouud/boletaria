@@ -5591,9 +5591,16 @@ function saveSharedRecThread(items) {
   } catch (_) {}
 }
 
-function pushSharedRecMessage(role, html) {
+// What the chat remembers (place, day) travels with each answer of the conversation: a new one starts blank
+function lastRecMemory() {
   const items = loadSharedRecThread();
-  items.push({ role, html, ts: Date.now() });
+  for (let i = items.length - 1; i >= 0; i -= 1) if (items[i].memory) return items[i].memory;
+  return null;
+}
+
+function pushSharedRecMessage(role, html, memory = null) {
+  const items = loadSharedRecThread();
+  items.push({ role, html, ts: Date.now(), ...(memory ? { memory } : {}) });
   saveSharedRecThread(items);
 }
 
@@ -5823,6 +5830,7 @@ async function sendRecolectorChat(message, presetId = null) {
         live: ctx.live,
         lon: ctx.lon,
         lat: ctx.lat,
+        memory: lastRecMemory(),
       }),
     });
     const data = await resp.json();
@@ -5850,7 +5858,7 @@ async function sendRecolectorChat(message, presetId = null) {
     if (loader) {
       loader.innerHTML = html;
       bindRecSectorButtons(loader);
-      pushSharedRecMessage("assistant", html);
+      pushSharedRecMessage("assistant", html, data.memory);
     }
   } catch (_) {
     if (loader) {

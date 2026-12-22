@@ -64,6 +64,9 @@ _UNKNOWN = re.compile(r"\b(?:a|al|en|por|hacia|hasta|cerca de|cerca del)\s+((?:(
                       r"[A-ZÁÉÍÓÚÑ][\wáéíóúñ]+(?:\s+(?:(?:de|del|la|las|los|el)\s+)*[A-ZÁÉÍÓÚÑ][\wáéíóúñ]+)*)")
 
 
+_NOT_A_SPOT = {"madrid", "castilla", "leon", "espana", "guadarrama", "boletaria", "boletaculo", "recolector", "aemet", "internet"}
+
+
 def norm_text(s: str) -> str:
     txt = unicodedata.normalize("NFKD", str(s or "").lower())
     txt = "".join(ch for ch in txt if not unicodedata.combining(ch))
@@ -133,6 +136,12 @@ def find_places(message: str, active_zone: str, ignore: Tuple[str, ...] = ()) ->
     return []
 
 
+def lookup(ref: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """Place of the index with the same name, kind, comarca and town as a reference kept by the chat."""
+    return next((p for _, p in _index()[0].get(core_key(str(ref.get("n") or "")), ())
+                 if all(str(p.get(k) or "") == str(ref.get(k) or "") for k in ("n", "k", "z", "m", "p"))), None)
+
+
 def _choose(hits: List[Tuple[int, Dict[str, Any]]], active_zone: str) -> List[Dict[str, Any]]:
     # A municipality beats any spot that shares its name; then, whatever is in the comarca on screen
     pool = [h for h in hits if h[0] < 10] or [h for h in hits if h[0] < 20 and h[0] % 10 == 0] or hits
@@ -167,7 +176,8 @@ def _same(a: Dict[str, Any], b: Dict[str, Any]) -> bool:
 def unknown_place(message: str) -> Optional[str]:
     """A proper name after «a/en/por…» that is in no index: better to say so than to answer about something else."""
     for m in _UNKNOWN.finditer(message):
-        if _specific(norm_text(m.group(1)).split()):
+        words = norm_text(m.group(1)).split()
+        if not _NOT_A_SPOT & set(words) and (_specific(words) or sum(w[:1].isupper() for w in m.group(1).split()[1:]) >= 1):
             return m.group(1)
     return None
 
@@ -195,7 +205,7 @@ def place_mask(engine: Any, place: Dict[str, Any]) -> np.ndarray:
     x, y = wgs84_to_utm30n(place["lon"], place["lat"])
     r0, c0 = g.xy_to_rowcol(x, y)
     rr, cc = np.ogrid[0:g.height, 0:g.width]
-    return ((rr - float(r0)) ** 2 + (cc - float(c0)) ** 2) * g.resolution_m ** 2 <= POINT_RADIUS_M ** 2
+    return ((rr - float(r0)) ** 2 + (cc - float(c0)) ** 2) * g.resolution_m ** 2 <= place.get("r", POINT_RADIUS_M) ** 2
 
 
 def access_summary(engine: Any, mask: np.ndarray, date_iso: str) -> Dict[str, Any]:
@@ -327,7 +337,7 @@ def scope_note(place: Dict[str, Any], acc: Dict[str, Any]) -> str:
         return ("He mirado todo el municipio." if part >= 0.97 else
                 f"He mirado la parte del municipio que tengo en el mapa ({_pct(100 * part)}).") + " Dime un paraje y afino más."
     if place["k"] == "paraje":
-        return f"He mirado unos {POINT_RADIUS_M:.0f} m alrededor. El límite exacto está en el mapa."
+        return f"He mirado unos {place.get('r', POINT_RADIUS_M):.0f} m alrededor. El límite exacto está en el mapa."
     if place["k"] == "agua":
         return "He mirado los 800 m de orilla. El límite exacto está en el mapa."
     return "He mirado todo el monte. El límite exacto está en el mapa."
