@@ -1,0 +1,349 @@
+{
+  "generado": "2026-12-22",
+  "citas": 1784,
+  "citas_centro": 402,
+  "variables": [
+    "calendario",
+    "temp_normal",
+    "temp_normal2",
+    "rareza_lluvia45",
+    "rareza_humedad30",
+    "raiz_lluvia45"
+  ],
+  "control_plantas": {
+    "D": {
+      "aprendido_vs_calendario": {
+        "auc": 0.867,
+        "ic95": [
+          0.823,
+          0.905
+        ],
+        "citas": 374,
+        "anios": 17,
+        "rival": "calendario",
+        "auc_rival": 0.847,
+        "diferencia": 0.021,
+        "ic95_diferencia": [
+          0.006,
+          0.032
+        ],
+        "supera": true
+      },
+      "aprendido_vs_calendario+clima": {
+        "auc": 0.867,
+        "ic95": [
+          0.823,
+          0.905
+        ],
+        "citas": 374,
+        "anios": 17,
+        "rival": "calendario+clima",
+        "auc_rival": 0.852,
+        "diferencia": 0.015,
+        "ic95_diferencia": [
+          0.007,
+          0.023
+        ],
+        "supera": true
+      },
+      "aprendido_vs_modelo_app": {
+        "auc": 0.867,
+        "ic95": [
+          0.823,
+          0.905
+        ],
+        "citas": 374,
+        "anios": 17,
+        "rival": "modelo_app",
+        "auc_rival": 0.696,
+        "diferencia": 0.171,
+        "ic95_diferencia": [
+          0.111,
+          0.242
+        ],
+        "supera": true
+      },
+      "por_especie": {
+        "edulis": {
+          "n": 150,
+          "calendario": 0.928,
+          "calendario+clima": 0.916,
+          "calendario+clima+lluvia": 0.923,
+          "modelo_app": 0.654
+        },
+        "pinophilus": {
+          "n": 53,
+          "calendario": 0.794,
+          "calendario+clima": 0.795,
+          "calendario+clima+lluvia": 0.811,
+          "modelo_app": 0.711
+        },
+        "aereus": {
+          "n": 80,
+          "calendario": 0.816,
+          "calendario+clima": 0.815,
+          "calendario+clima+lluvia": 0.841,
+          "modelo_app": 0.698
+        },
+        "reticulatus": {
+          "n": 91,
+          "calendario": 0.77,
+          "calendario+clima": 0.813,
+          "calendario+clima+lluvia": 0.831,
+          "modelo_app": 0.757
+        }
+      }
+    },
+    "A": {
+      "aprendido_vs_calendario": {
+        "auc": 0.668,
+        "ic95": [
+          0.555,
+          0.768
+        ],
+        "citas": 402,
+        "anios": 17,
+        "rival": "calendario",
+        "auc_rival": 0.526,
+        "diferencia": 0.142,
+        "ic95_diferencia": [
+          0.033,
+          0.24
+        ],
+        "supera": true
+      },
+      "aprendido_vs_calendario+clima": {
+        "auc": 0.668,
+        "ic95": [
+          0.555,
+          0.768
+        ],
+        "citas": 402,
+        "anios": 17,
+        "rival": "calendario+clima",
+        "auc_rival": 0.537,
+        "diferencia": 0.131,
+        "ic95_diferencia": [
+          0.025,
+          0.226
+        ],
+        "supera": true
+      },
+      "aprendido_vs_modelo_app": {
+        "auc": 0.668,
+        "ic95": [
+          0.555,
+          0.768
+        ],
+        "citas": 402,
+        "anios": 17,
+        "rival": "modelo_app",
+        "auc_rival": 0.598,
+        "diferencia": 0.071,
+        "ic95_diferencia": [
+          -0.02,
+          0.157
+        ],
+        "supera": false
+      },
+      "por_especie": {
+        "edulis": {
+          "n": 159,
+          "calendario": 0.525,
+          "calendario+clima": 0.54,
+          "calendario+clima+lluvia": 0.63,
+          "modelo_app": 0.584
+        },
+        "pinophilus": {
+          "n": 60,
+          "calendario": 0.516,
+          "calendario+clima": 0.522,
+          "calendario+clima+lluvia": 0.655,
+          "modelo_app": 0.577
+        },
+        "aereus": {
+          "n": 85,
+          "calendario": 0.539,
+          "calendario+clima": 0.547,
+          "calendario+clima+lluvia": 0.703,
+          "modelo_app": 0.62
+        },
+        "reticulatus": {
+          "n": 98,
+          "calendario": 0.524,
+          "calendario+clima": 0.534,
+          "calendario+clima+lluvia": 0.709,
+          "modelo_app": 0.612
+        }
+      }
+    }
+  },
+  "control_setas": {
+    "D": {
+      "aprendido_vs_calendario": {
+        "auc": 0.794,
+        "ic95": [
+          0.764,
+          0.823
+        ],
+        "citas": 398,
+        "anios": 17,
+        "rival": "calendario",
+        "auc_rival": 0.77,
+        "diferencia": 0.025,
+        "ic95_diferencia": [
+          0.014,
+          0.034
+        ],
+        "supera": true
+      },
+      "aprendido_vs_calendario+clima": {
+        "auc": 0.794,
+        "ic95": [
+          0.764,
+          0.823
+        ],
+        "citas": 398,
+        "anios": 17,
+        "rival": "calendario+clima",
+        "auc_rival": 0.779,
+        "diferencia": 0.015,
+        "ic95_diferencia": [
+          0.009,
+          0.024
+        ],
+        "supera": true
+      },
+      "aprendido_vs_modelo_app": {
+        "auc": 0.794,
+        "ic95": [
+          0.764,
+          0.823
+        ],
+        "citas": 398,
+        "anios": 17,
+        "rival": "modelo_app",
+        "auc_rival": 0.656,
+        "diferencia": 0.138,
+        "ic95_diferencia": [
+          0.106,
+          0.183
+        ],
+        "supera": true
+      },
+      "por_especie": {
+        "edulis": {
+          "n": 158,
+          "calendario": 0.8,
+          "calendario+clima": 0.794,
+          "calendario+clima+lluvia": 0.796,
+          "modelo_app": 0.597
+        },
+        "pinophilus": {
+          "n": 60,
+          "calendario": 0.76,
+          "calendario+clima": 0.745,
+          "calendario+clima+lluvia": 0.781,
+          "modelo_app": 0.597
+        },
+        "aereus": {
+          "n": 83,
+          "calendario": 0.673,
+          "calendario+clima": 0.714,
+          "calendario+clima+lluvia": 0.747,
+          "modelo_app": 0.695
+        },
+        "reticulatus": {
+          "n": 97,
+          "calendario": 0.809,
+          "calendario+clima": 0.831,
+          "calendario+clima+lluvia": 0.84,
+          "modelo_app": 0.756
+        }
+      }
+    },
+    "A": {
+      "aprendido_vs_calendario": {
+        "auc": 0.639,
+        "ic95": [
+          0.552,
+          0.716
+        ],
+        "citas": 402,
+        "anios": 17,
+        "rival": "calendario",
+        "auc_rival": 0.536,
+        "diferencia": 0.103,
+        "ic95_diferencia": [
+          0.018,
+          0.178
+        ],
+        "supera": true
+      },
+      "aprendido_vs_calendario+clima": {
+        "auc": 0.639,
+        "ic95": [
+          0.552,
+          0.716
+        ],
+        "citas": 402,
+        "anios": 17,
+        "rival": "calendario+clima",
+        "auc_rival": 0.533,
+        "diferencia": 0.106,
+        "ic95_diferencia": [
+          0.025,
+          0.179
+        ],
+        "supera": true
+      },
+      "aprendido_vs_modelo_app": {
+        "auc": 0.639,
+        "ic95": [
+          0.552,
+          0.716
+        ],
+        "citas": 402,
+        "anios": 17,
+        "rival": "modelo_app",
+        "auc_rival": 0.598,
+        "diferencia": 0.041,
+        "ic95_diferencia": [
+          -0.027,
+          0.106
+        ],
+        "supera": false
+      },
+      "por_especie": {
+        "edulis": {
+          "n": 159,
+          "calendario": 0.544,
+          "calendario+clima": 0.533,
+          "calendario+clima+lluvia": 0.606,
+          "modelo_app": 0.584
+        },
+        "pinophilus": {
+          "n": 60,
+          "calendario": 0.539,
+          "calendario+clima": 0.517,
+          "calendario+clima+lluvia": 0.609,
+          "modelo_app": 0.577
+        },
+        "aereus": {
+          "n": 85,
+          "calendario": 0.531,
+          "calendario+clima": 0.539,
+          "calendario+clima+lluvia": 0.679,
+          "modelo_app": 0.62
+        },
+        "reticulatus": {
+          "n": 98,
+          "calendario": 0.527,
+          "calendario+clima": 0.537,
+          "calendario+clima+lluvia": 0.676,
+          "modelo_app": 0.612
+        }
+      }
+    }
+  }
+}

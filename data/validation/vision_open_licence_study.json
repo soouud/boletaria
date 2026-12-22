@@ -1,0 +1,187 @@
+{
+  "modelo_base": "SigLIP 2 ViT-B/16 224 (Apache 2.0), congelado",
+  "licencia_fotos": "solo CC0 y CC BY, foto a foto",
+  "observaciones": 3590,
+  "fotos": 7384,
+  "autores": 870,
+  "por_foto": {
+    "n": 7384,
+    "acierto": 67.8,
+    "acierto_medio_por_clase": 69.3,
+    "peligrosas": 3625,
+    "dadas_por_comestibles": 340,
+    "dadas_por_comestibles_con_filtro_008": 7,
+    "comestibles_que_el_filtro_deja_sin_respuesta_pct": 61.2
+  },
+  "juntando_fotos_de_la_misma_seta": {
+    "n": 3590,
+    "acierto": 75.3,
+    "acierto_medio_por_clase": 77.4,
+    "peligrosas": 1716,
+    "dadas_por_comestibles": 109,
+    "dadas_por_comestibles_con_filtro_008": 4,
+    "comestibles_que_el_filtro_deja_sin_respuesta_pct": 70.6
+  },
+  "por_clase": {
+    "amanita_mortal": {
+      "observaciones": 207,
+      "acierto": 93.2,
+      "confunde_con": {
+        "otras": 14,
+        "boletus_edulis": 8
+      }
+    },
+    "boletus_aereus": {
+      "observaciones": 94,
+      "acierto": 56.3,
+      "confunde_con": {
+        "boletus_reticulatus": 29,
+        "boletus_edulis": 21
+      }
+    },
+    "boletus_edulis": {
+      "observaciones": 420,
+      "acierto": 51.1,
+      "confunde_con": {
+        "boletus_reticulatus": 98,
+        "tylopilus_felleus": 55
+      }
+    },
+    "boletus_pinophilus": {
+      "observaciones": 100,
+      "acierto": 64.7,
+      "confunde_con": {
+        "boletus_edulis": 22,
+        "imleria_badia": 12
+      }
+    },
+    "boletus_reticulatus": {
+      "observaciones": 420,
+      "acierto": 59.0,
+      "confunde_con": {
+        "boletus_edulis": 91,
+        "boletus_aereus": 79
+      }
+    },
+    "caloboletus_calopus": {
+      "observaciones": 128,
+      "acierto": 71.5,
+      "confunde_con": {
+        "rubroboletus_satanas": 18,
+        "tylopilus_felleus": 14
+      }
+    },
+    "galerina_cortinarius": {
+      "observaciones": 176,
+      "acierto": 95.8,
+      "confunde_con": {
+        "otras": 5,
+        "neoboletus_erythropus": 4
+      }
+    },
+    "imleria_badia": {
+      "observaciones": 420,
+      "acierto": 68.0,
+      "confunde_con": {
+        "boletus_edulis": 48,
+        "boletus_pinophilus": 46
+      }
+    },
+    "neoboletus_erythropus": {
+      "observaciones": 420,
+      "acierto": 68.5,
+      "confunde_con": {
+        "suillellus_luridus": 101,
+        "imleria_badia": 55
+      }
+    },
+    "otras": {
+      "observaciones": 420,
+      "acierto": 61.1,
+      "confunde_con": {
+        "imleria_badia": 69,
+        "amanita_mortal": 54
+      }
+    },
+    "rubroboletus_satanas": {
+      "observaciones": 98,
+      "acierto": 69.1,
+      "confunde_con": {
+        "caloboletus_calopus": 21,
+        "suillellus_luridus": 12
+      }
+    },
+    "suillellus_luridus": {
+      "observaciones": 414,
+      "acierto": 70.7,
+      "confunde_con": {
+        "neoboletus_erythropus": 109,
+        "rubroboletus_satanas": 32
+      }
+    },
+    "tylopilus_felleus": {
+      "observaciones": 273,
+      "acierto": 72.5,
+      "confunde_con": {
+        "boletus_reticulatus": 54,
+        "boletus_edulis": 29
+      }
+    }
+  },
+  "setas_por_clase_para_entrenar": {
+    "10": {
+      "n": 7384,
+      "acierto": 41.0,
+      "acierto_medio_por_clase": 46.1,
+      "peligrosas": 3625,
+      "dadas_por_comestibles": 786,
+      "dadas_por_comestibles_con_filtro_008": 0,
+      "comestibles_que_el_filtro_deja_sin_respuesta_pct": 67.4
+    },
+    "25": {
+      "n": 7384,
+      "acierto": 51.3,
+      "acierto_medio_por_clase": 56.2,
+      "peligrosas": 3625,
+      "dadas_por_comestibles": 568,
+      "dadas_por_comestibles_con_filtro_008": 0,
+      "comestibles_que_el_filtro_deja_sin_respuesta_pct": 71.7
+    },
+    "50": {
+      "n": 7384,
+      "acierto": 57.3,
+      "acierto_medio_por_clase": 61.2,
+      "peligrosas": 3625,
+      "dadas_por_comestibles": 486,
+      "dadas_por_comestibles_con_filtro_008": 2,
+      "comestibles_que_el_filtro_deja_sin_respuesta_pct": 71.4
+    },
+    "100": {
+      "n": 7384,
+      "acierto": 62.6,
+      "acierto_medio_por_clase": 65.7,
+      "peligrosas": 3625,
+      "dadas_por_comestibles": 394,
+      "dadas_por_comestibles_con_filtro_008": 5,
+      "comestibles_que_el_filtro_deja_sin_respuesta_pct": 68.7
+    },
+    "200": {
+      "n": 7384,
+      "acierto": 65.8,
+      "acierto_medio_por_clase": 68.1,
+      "peligrosas": 3625,
+      "dadas_por_comestibles": 361,
+      "dadas_por_comestibles_con_filtro_008": 6,
+      "comestibles_que_el_filtro_deja_sin_respuesta_pct": 65.1
+    },
+    "todas": {
+      "n": 7384,
+      "acierto": 67.8,
+      "acierto_medio_por_clase": 69.3,
+      "peligrosas": 3625,
+      "dadas_por_comestibles": 340,
+      "dadas_por_comestibles_con_filtro_008": 7,
+      "comestibles_que_el_filtro_deja_sin_respuesta_pct": 61.2
+    }
+  }
+}
