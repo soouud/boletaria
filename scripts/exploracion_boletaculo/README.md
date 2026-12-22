@@ -21,3 +21,7 @@ Necesita una clave de AEMET OpenData en la variable `AEMET_API_KEY`, nunca en un
 `x1_tiempo_soria.py`, `x2_predicciones_antes_de_mirar.py` y `x3_examen.py`. Las cosechas no están aquí: se leen de los partes públicos de Micocyl.
 
 Versión 2 (no aceptada): `x1_tiempo_soria.py version2`, `x4_piezas_version2.py` y `x5_version2_un_ano_fuera.py`.
+
+## Aprendizaje federado
+
+`f1_federado_datos.py` y `f2_federado_simulacion.py` (`control` parte solo del calendario; `control pocas`, con 5 rondas). Lectura en [APRENDIZAJE_COLABORATIVO.md](../../docs/knowledge/ai-ip/APRENDIZAJE_COLABORATIVO.md).
