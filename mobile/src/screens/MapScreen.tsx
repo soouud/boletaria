@@ -274,7 +274,7 @@ const LAYER_LEGENDS: Record<OverlayLayerId, LayerLegendSpec> = {
   legal: {
     title: "Zonificación Legal",
     swatches: [
-      { color: "#22C55E", label: "Zona libre (normativa general de montes)" },
+      { color: "#22C55E", label: "Sin coto conocido (si es finca privada, permiso del dueño)" },
       { color: "#F59E0B", label: "Coto regulado (permiso municipal requerido)" },
       { color: "#EF4444", label: "Prohibido (Parque Nacional / Reserva)" },
     ],
@@ -1431,7 +1431,7 @@ export function MapScreen({
       }`;
     } else if (layer === "legal") {
       const zid = inspectData.legal?.zone_id ?? 2;
-      value = zid === 0 ? "Prohibido" : zid === 1 ? "Coto regulado" : "Zona libre";
+      value = zid === 0 ? "Prohibido" : zid === 1 ? "Coto regulado" : "Sin coto conocido";
       badge = inspectData.legal?.municipality || inspectData.zone_name || "Madrid";
       badgeTone = zid === 0 ? "danger" : zid === 1 ? "warn" : "ok";
       detail =

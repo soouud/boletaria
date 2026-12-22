@@ -41,8 +41,8 @@ El mapa anterior mostraba el **Hayedo de Montejo** (prohibido) como coto permiti
    - Rozas de Puerto Real, Cenicientos y Cadalso: si hay algún coto. No he encontrado ninguno; la app muestra los montes públicos como «consultar».
 5. **Preguntar a la Junta por su capa de acotados.** Le faltan al menos `SG-50002` y `AV-50006`, que Micocyl sí vende. Por eso la app nunca trata como libre un sitio que no aparezca: dice «sin verificar». En Ávila son unas 26.000 ha.
 6. Corregir los textos que sitúan `AV-50006` en El Tiemblo. Es falso: son tres montes fuera de nuestra comarca, y El Tiemblo tiene su propio acotado, `AV-50001`. Ya está corregido en la app y en Recolector+; quedan `data/cotos_registry/es_cyl.json`, `es_madrid.json`, `es_expansion_roadmap.json` y `docs/knowledge/cotos/`.
-7. Cambiar el texto de «Zona libre» y «Acceso libre (sin coto regulado)». Esa clase incluye fincas privadas, donde hace falta permiso del dueño; en Lozoya son unas 12.500 ha. No tenemos la capa de propiedad.
-8. Revisar los avisos de [Micocyl](https://www.micocyl.es/noticias) cada semana en temporada: los cierres temporales no salen en ninguna capa.
+7. Conseguir una capa de propiedad. «Zona libre» y «Acceso libre» ya dicen «Sin coto conocido», porque esa clase incluye fincas privadas, donde hace falta permiso del dueño; en Lozoya son unas 12.500 ha.
+8. Revisar los avisos de [Micocyl](https://www.micocyl.es/noticias) cada semana en temporada: los cierres temporales no salen en ninguna capa. Hay que cambiarlos en dos sitios: `scripts/audit_legal_zones.py` (mapa) y `PLACE_ALERTS` en `recolector/context_builder.py` (respuestas del chat).
 
 Para actualizarlo cuando cambien los límites:
 

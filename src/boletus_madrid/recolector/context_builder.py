@@ -42,6 +42,54 @@ def _is_permit_valid_on_date(permit: Dict[str, Any], target_date_iso: str) -> Tu
     return True, f"vigente hasta {vt_raw}" if vt_raw else "vigente"
 
 
+# Named places where the answer must be "no" (or "confirm first") whatever the weather says.
+# Same sources as config/legal_refs.json; review the temporary closures every season.
+PLACE_ALERTS: Tuple[Dict[str, Any], ...] = (
+    {
+        "aliases": ("iruelas",),
+        "text": "**No vayas a recolectar al Valle de Iruelas.** El monte está cerrado a la recolección, también con "
+                "permiso, tras el incendio de julio de 2026: hay trabajos con maquinaria y árboles quemados que pueden caer.",
+        "url": "https://www.micocyl.es/noticias/prohibida-la-recoleccion-de-setas-en-el-monte-no-60-valle-de-iruelas-del-acotado-gredos",
+    },
+    {
+        "aliases": ("hayedo de montejo", "el hayedo", "al hayedo", "del hayedo"),
+        "text": "**En el Hayedo de Montejo está prohibido recolectar setas**, todo el año y sin excepciones. "
+                "Solo se puede entrar en visita guiada.",
+        "url": "https://www.sierradelrincon.org",
+    },
+    {
+        "aliases": ("laguna negra", "circos glaciares", "picos de urbion", "pico urbion"),
+        "text": "**No recolectes en la Zona de Reserva de la Laguna Negra y Urbión sin confirmarlo antes.** Es la zona "
+                "de mayor protección y su plan no aclara si se pueden coger setas. Pregunta en el Parque Natural.",
+        "url": "https://patrimonionatural.org/espacios-naturales/parque-natural/parque-natural-laguna-negra-y-circos-glaciares-de-urbion",
+    },
+    {
+        "aliases": ("penalara", "cuerda larga", "cabezas de hierro", "bola del mundo", "siete picos"),
+        "text": "**En las cumbres del Parque Nacional (Peñalara, Cuerda Larga y las demás zonas de Reserva y Uso "
+                "Restringido A) está prohibido recolectar.** En el resto del Parque solo se puede en los cotos "
+                "autorizados, con su permiso. Mira el punto exacto en el mapa antes de ir.",
+        "url": "https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas",
+    },
+    {
+        "aliases": ("incendio", "quemad", "fuego"),
+        "zones": ("avila_gredos", "sierra_oeste"),
+        "text": "**Los incendios de julio de 2026 quemaron más de la mitad de la comarca de Gredos – El Tiemblo y un tercio "
+                "de la Sierra Oeste.** No entres en los montes quemados: hay riesgo de caída de árboles y, donde trabaja "
+                "maquinaria, no se permite recolectar en Castilla y León. En el mapa esas zonas ya aparecen sin potencial.",
+        "url": "https://www.micocyl.es/noticias/el-monte-quemado-no-es-sitio-para-la-cesta-precauciones-en-la-zona-afectada-por-el-incendio",
+    },
+)
+
+
+def find_place_alert(message: str, zone_id: str) -> Optional[Dict[str, Any]]:
+    """Closed or prohibited place named in the question, if any."""
+    text = _norm_text(message)
+    for alert in PLACE_ALERTS:
+        if zone_id in alert.get("zones", (zone_id,)) and any(a in text for a in alert["aliases"]):
+            return alert
+    return None
+
+
 def _permit_covers_official_coto(permit: Dict[str, Any], tokens: List[str]) -> bool:
     """A permit is only valid in the coto that issued it: match its own name, never the comarca's."""
     text = _norm_text(f"{permit.get('coto_name', '')} {permit.get('municipality', '')}").replace("valle del lozoya", "")
@@ -129,8 +177,20 @@ def evaluate_permit_access(
             "requires_permit": False,
             "municipality": municipality,
             "permit_url": permit_url,
-            "label_es": "Acceso libre (sin coto regulado)",
-            "detail_es": "Terreno fuera de coto regulado de pago; respeta la normativa forestal general y posibles bandos municipales.",
+            "label_es": "Sin coto conocido",
+            "detail_es": "No consta ningún coto de setas aquí. Si es una finca privada necesitas permiso del dueño; respeta la normativa forestal y los bandos municipales.",
+            "matching_permit": None,
+        }
+
+    if leg.get("permit_tokens") == []:
+        return {
+            "status": "unverified",
+            "can_access": False,
+            "requires_permit": True,
+            "municipality": municipality,
+            "permit_url": permit_url,
+            "label_es": "Sin coto confirmado: consulta antes de ir",
+            "detail_es": f"{leg.get('label', '')}. {permit_note}",
             "matching_permit": None,
         }
 
