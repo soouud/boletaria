@@ -217,9 +217,13 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 
 ## 14. Estudios previos (no cambian la app)
 
-- [Propuesta para Boletáculo](PROPUESTA_BOLETACULO_2.md): un modelo sencillo que aprende de las citas supera al actual en la época, y gana por poco al calendario. Se repite con `scripts/run_learned_model_study.py`.
-- [Modelo base para Vision](../ai-ip/VISION_MODELO_BASE_INVESTIGACION.md): alternativas con licencia comercial. Una de ellas, sin reentrenar, acierta el 68 % (`scripts/study_vision_open_licence.py`). La opción `--ajustar` de ese script está sin probar.
-- [Plan Gratis](../economics/REVISION_PLAN_ECONOMICO.md), apartado 6: propuesta pendiente de decidir. La página no ha cambiado.
+- [Propuesta para Boletáculo](PROPUESTA_BOLETACULO_2.md): un modelo que aprende con 60 variables supera al actual y al calendario, también si se entrena solo con citas de licencia libre. La fórmula de sitio de la app aguanta. Se repite con `scripts/exploracion_boletaculo/`.
+- [Modelo base para Vision](../ai-ip/VISION_MODELO_BASE_INVESTIGACION.md) y [cómo entrenarlo en un Mac](../ai-ip/VISION_ENTRENAR_EN_MAC.md) con `scripts/train_vision_open.py`. Probado aquí de principio a fin con pocas fotos y sin tarjeta gráfica; **no probado en un Mac ni con los pesos de DINOv2**.
+
+## 15. Plan Gratis nuevo
+
+- Gratis dice **si** merece la pena salir; Pro, **dónde y qué día**. Cambiado en Planes, Preguntas frecuentes, Inversores, Mi cuenta y la app móvil.
+- **El código todavía no lo cumple.** Lista en la [revisión económica](../economics/REVISION_PLAN_ECONOMICO.md), apartado 4. Tiene que estar antes de abrir al público.
 
 ## Archivos nuevos que hay que desplegar
 

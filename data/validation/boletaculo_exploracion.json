@@ -1,0 +1,3441 @@
+{
+ "_que_es": "AUC emparejado (0,5 = azar), IC95 por años. Nunca se entrena con los años examinados ni con citas del centro. Dp: contra días con gente en el campo; Ds: contra días con buscadores de setas; A: contra la misma fecha de otros años",
+ "con_que_datos": {
+  "España · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.851,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.849,
+      "ic95": [
+       0.806,
+       0.885
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.875,
+      "ic95": [
+       0.848,
+       0.897
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.864,
+      "ic95": [
+       0.826,
+       0.896
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.894,
+      "ic95": [
+       0.873,
+       0.911
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.887,
+      "ic95": [
+       0.857,
+       0.911
+      ],
+      "citas": 373
+     }
+    },
+    "bosque aleatorio": {
+     "resto_de_España": {
+      "auc": 0.89,
+      "ic95": [
+       0.863,
+       0.91
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.883,
+      "ic95": [
+       0.853,
+       0.906
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.893,
+      "ic95": [
+       0.868,
+       0.912
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.886,
+      "ic95": [
+       0.861,
+       0.906
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.895,
+      "ic95": [
+       0.871,
+       0.915
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.884,
+      "ic95": [
+       0.855,
+       0.907
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.528,
+      "ic95": [
+       0.52,
+       0.536
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.537,
+      "ic95": [
+       0.521,
+       0.553
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.529,
+      "ic95": [
+       0.45,
+       0.608
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.617,
+      "ic95": [
+       0.538,
+       0.704
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.627,
+      "ic95": [
+       0.595,
+       0.658
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.659,
+      "ic95": [
+       0.602,
+       0.703
+      ],
+      "citas": 402
+     }
+    },
+    "bosque aleatorio": {
+     "resto_de_España": {
+      "auc": 0.595,
+      "ic95": [
+       0.566,
+       0.627
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.621,
+      "ic95": [
+       0.571,
+       0.663
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.665,
+      "ic95": [
+       0.63,
+       0.694
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.659,
+      "ic95": [
+       0.588,
+       0.72
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.636,
+      "ic95": [
+       0.6,
+       0.671
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.659,
+      "ic95": [
+       0.603,
+       0.709
+      ],
+      "citas": 402
+     }
+    }
+   },
+   "Ds": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.736,
+      "ic95": [
+       0.719,
+       0.754
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.756,
+      "ic95": [
+       0.722,
+       0.786
+      ],
+      "citas": 398
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.747,
+      "ic95": [
+       0.728,
+       0.767
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.778,
+      "ic95": [
+       0.739,
+       0.811
+      ],
+      "citas": 398
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.769,
+      "ic95": [
+       0.756,
+       0.78
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.778,
+      "ic95": [
+       0.744,
+       0.805
+      ],
+      "citas": 398
+     }
+    },
+    "bosque aleatorio": {
+     "resto_de_España": {
+      "auc": 0.772,
+      "ic95": [
+       0.751,
+       0.793
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.782,
+      "ic95": [
+       0.754,
+       0.807
+      ],
+      "citas": 398
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.776,
+      "ic95": [
+       0.763,
+       0.791
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.777,
+      "ic95": [
+       0.735,
+       0.807
+      ],
+      "citas": 398
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.779,
+      "ic95": [
+       0.763,
+       0.793
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.789,
+      "ic95": [
+       0.756,
+       0.816
+      ],
+      "citas": 398
+     }
+    }
+   }
+  },
+  "+ Francia, Italia y Portugal · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.871,
+      "ic95": [
+       0.848,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.852,
+      "ic95": [
+       0.813,
+       0.885
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.876,
+      "ic95": [
+       0.85,
+       0.898
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.867,
+      "ic95": [
+       0.831,
+       0.896
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.894,
+      "ic95": [
+       0.87,
+       0.913
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.892,
+      "ic95": [
+       0.867,
+       0.914
+      ],
+      "citas": 373
+     }
+    },
+    "bosque aleatorio": {
+     "resto_de_España": {
+      "auc": 0.895,
+      "ic95": [
+       0.87,
+       0.915
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.888,
+      "ic95": [
+       0.863,
+       0.909
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.892,
+      "ic95": [
+       0.87,
+       0.911
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.883,
+      "ic95": [
+       0.856,
+       0.907
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.895,
+      "ic95": [
+       0.871,
+       0.914
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.889,
+      "ic95": [
+       0.861,
+       0.911
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.531,
+      "ic95": [
+       0.523,
+       0.536
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.531,
+      "ic95": [
+       0.523,
+       0.539
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.531,
+      "ic95": [
+       0.455,
+       0.611
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.624,
+      "ic95": [
+       0.537,
+       0.718
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.641,
+      "ic95": [
+       0.606,
+       0.673
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.668,
+      "ic95": [
+       0.612,
+       0.716
+      ],
+      "citas": 402
+     }
+    },
+    "bosque aleatorio": {
+     "resto_de_España": {
+      "auc": 0.616,
+      "ic95": [
+       0.585,
+       0.648
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.643,
+      "ic95": [
+       0.592,
+       0.696
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.667,
+      "ic95": [
+       0.625,
+       0.703
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.661,
+      "ic95": [
+       0.589,
+       0.726
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.638,
+      "ic95": [
+       0.601,
+       0.675
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.67,
+      "ic95": [
+       0.612,
+       0.723
+      ],
+      "citas": 402
+     }
+    }
+   },
+   "Ds": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.735,
+      "ic95": [
+       0.715,
+       0.754
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.748,
+      "ic95": [
+       0.713,
+       0.779
+      ],
+      "citas": 398
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.745,
+      "ic95": [
+       0.72,
+       0.769
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.771,
+      "ic95": [
+       0.732,
+       0.806
+      ],
+      "citas": 398
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.782,
+      "ic95": [
+       0.766,
+       0.795
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.788,
+      "ic95": [
+       0.751,
+       0.818
+      ],
+      "citas": 398
+     }
+    },
+    "bosque aleatorio": {
+     "resto_de_España": {
+      "auc": 0.778,
+      "ic95": [
+       0.757,
+       0.797
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.788,
+      "ic95": [
+       0.758,
+       0.813
+      ],
+      "citas": 398
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.771,
+      "ic95": [
+       0.754,
+       0.787
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.769,
+      "ic95": [
+       0.73,
+       0.798
+      ],
+      "citas": 398
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.782,
+      "ic95": [
+       0.763,
+       0.798
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.788,
+      "ic95": [
+       0.749,
+       0.819
+      ],
+      "citas": 398
+     }
+    }
+   }
+  },
+  "+ otras setas · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.851,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.85,
+      "ic95": [
+       0.807,
+       0.886
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.877,
+      "ic95": [
+       0.855,
+       0.896
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.865,
+      "ic95": [
+       0.83,
+       0.895
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.892,
+      "ic95": [
+       0.869,
+       0.909
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.882,
+      "ic95": [
+       0.851,
+       0.91
+      ],
+      "citas": 373
+     }
+    },
+    "bosque aleatorio": {
+     "resto_de_España": {
+      "auc": 0.893,
+      "ic95": [
+       0.867,
+       0.913
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.879,
+      "ic95": [
+       0.847,
+       0.908
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.887,
+      "ic95": [
+       0.862,
+       0.907
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.867,
+      "ic95": [
+       0.83,
+       0.898
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.894,
+      "ic95": [
+       0.87,
+       0.913
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.881,
+      "ic95": [
+       0.85,
+       0.907
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.53,
+      "ic95": [
+       0.522,
+       0.538
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.534,
+      "ic95": [
+       0.524,
+       0.544
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.542,
+      "ic95": [
+       0.478,
+       0.611
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.642,
+      "ic95": [
+       0.553,
+       0.725
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.63,
+      "ic95": [
+       0.589,
+       0.666
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.664,
+      "ic95": [
+       0.597,
+       0.723
+      ],
+      "citas": 402
+     }
+    },
+    "bosque aleatorio": {
+     "resto_de_España": {
+      "auc": 0.588,
+      "ic95": [
+       0.557,
+       0.621
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.649,
+      "ic95": [
+       0.583,
+       0.71
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.655,
+      "ic95": [
+       0.601,
+       0.712
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.67,
+      "ic95": [
+       0.572,
+       0.758
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.633,
+      "ic95": [
+       0.591,
+       0.674
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.676,
+      "ic95": [
+       0.595,
+       0.745
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "todo · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.85,
+       0.892
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.846,
+      "ic95": [
+       0.806,
+       0.88
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.877,
+      "ic95": [
+       0.853,
+       0.897
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.866,
+      "ic95": [
+       0.832,
+       0.894
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.895,
+      "ic95": [
+       0.871,
+       0.913
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.888,
+      "ic95": [
+       0.862,
+       0.912
+      ],
+      "citas": 373
+     }
+    },
+    "bosque aleatorio": {
+     "resto_de_España": {
+      "auc": 0.895,
+      "ic95": [
+       0.871,
+       0.915
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.887,
+      "ic95": [
+       0.858,
+       0.909
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.89,
+      "ic95": [
+       0.866,
+       0.908
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.867,
+      "ic95": [
+       0.832,
+       0.896
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.893,
+      "ic95": [
+       0.871,
+       0.912
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.885,
+      "ic95": [
+       0.856,
+       0.909
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.533,
+      "ic95": [
+       0.526,
+       0.54
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.533,
+      "ic95": [
+       0.521,
+       0.547
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.538,
+      "ic95": [
+       0.469,
+       0.611
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.636,
+      "ic95": [
+       0.548,
+       0.724
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.639,
+      "ic95": [
+       0.599,
+       0.677
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.669,
+      "ic95": [
+       0.603,
+       0.728
+      ],
+      "citas": 402
+     }
+    },
+    "bosque aleatorio": {
+     "resto_de_España": {
+      "auc": 0.601,
+      "ic95": [
+       0.568,
+       0.637
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.65,
+      "ic95": [
+       0.592,
+       0.708
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.656,
+      "ic95": [
+       0.605,
+       0.706
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.67,
+      "ic95": [
+       0.575,
+       0.754
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.634,
+      "ic95": [
+       0.59,
+       0.676
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.677,
+      "ic95": [
+       0.6,
+       0.745
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "solo licencia libre · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.87,
+      "ic95": [
+       0.844,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.843,
+      "ic95": [
+       0.808,
+       0.875
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.869,
+      "ic95": [
+       0.84,
+       0.893
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.862,
+      "ic95": [
+       0.831,
+       0.89
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.884,
+      "ic95": [
+       0.86,
+       0.903
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.874,
+      "ic95": [
+       0.843,
+       0.904
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.885,
+      "ic95": [
+       0.862,
+       0.905
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.886,
+      "ic95": [
+       0.855,
+       0.909
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.884,
+      "ic95": [
+       0.86,
+       0.905
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.884,
+      "ic95": [
+       0.852,
+       0.909
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.522,
+      "ic95": [
+       0.512,
+       0.531
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.519,
+      "ic95": [
+       0.502,
+       0.535
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.536,
+      "ic95": [
+       0.457,
+       0.618
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.615,
+      "ic95": [
+       0.528,
+       0.71
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.613,
+      "ic95": [
+       0.573,
+       0.657
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.645,
+      "ic95": [
+       0.586,
+       0.701
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.643,
+      "ic95": [
+       0.587,
+       0.691
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.642,
+      "ic95": [
+       0.558,
+       0.715
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.618,
+      "ic95": [
+       0.574,
+       0.666
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.653,
+      "ic95": [
+       0.582,
+       0.718
+      ],
+      "citas": 402
+     }
+    }
+   },
+   "Ds": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.722,
+      "ic95": [
+       0.706,
+       0.74
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.746,
+      "ic95": [
+       0.709,
+       0.779
+      ],
+      "citas": 398
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.738,
+      "ic95": [
+       0.715,
+       0.76
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.77,
+      "ic95": [
+       0.731,
+       0.806
+      ],
+      "citas": 398
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.764,
+      "ic95": [
+       0.744,
+       0.78
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.775,
+      "ic95": [
+       0.742,
+       0.805
+      ],
+      "citas": 398
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.751,
+      "ic95": [
+       0.727,
+       0.773
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.762,
+      "ic95": [
+       0.717,
+       0.798
+      ],
+      "citas": 398
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.766,
+      "ic95": [
+       0.745,
+       0.783
+      ],
+      "citas": 1371
+     },
+     "centro": {
+      "auc": 0.783,
+      "ic95": [
+       0.744,
+       0.816
+      ],
+      "citas": 398
+     }
+    }
+   }
+  }
+ },
+ "cuantos_datos": {
+  "España · 0.1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.864,
+      "ic95": [
+       0.839,
+       0.885
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.842,
+      "ic95": [
+       0.806,
+       0.875
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.869,
+      "ic95": [
+       0.844,
+       0.888
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.851,
+      "ic95": [
+       0.813,
+       0.882
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.878,
+      "ic95": [
+       0.853,
+       0.897
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.86,
+      "ic95": [
+       0.822,
+       0.891
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.875,
+      "ic95": [
+       0.847,
+       0.899
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.854,
+      "ic95": [
+       0.821,
+       0.876
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.885,
+      "ic95": [
+       0.86,
+       0.904
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.864,
+      "ic95": [
+       0.828,
+       0.891
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.52,
+      "ic95": [
+       0.51,
+       0.53
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.536,
+      "ic95": [
+       0.525,
+       0.549
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.566,
+      "ic95": [
+       0.502,
+       0.64
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.644,
+      "ic95": [
+       0.567,
+       0.708
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.585,
+      "ic95": [
+       0.56,
+       0.614
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.605,
+      "ic95": [
+       0.564,
+       0.636
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.598,
+      "ic95": [
+       0.552,
+       0.641
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.579,
+      "ic95": [
+       0.54,
+       0.614
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.614,
+      "ic95": [
+       0.586,
+       0.644
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.632,
+      "ic95": [
+       0.58,
+       0.671
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "España · 0.25": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.869,
+      "ic95": [
+       0.847,
+       0.887
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.848,
+      "ic95": [
+       0.813,
+       0.878
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.874,
+      "ic95": [
+       0.851,
+       0.892
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.86,
+      "ic95": [
+       0.82,
+       0.892
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.884,
+      "ic95": [
+       0.86,
+       0.904
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.868,
+      "ic95": [
+       0.834,
+       0.895
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.878,
+      "ic95": [
+       0.853,
+       0.899
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.857,
+      "ic95": [
+       0.826,
+       0.881
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.885,
+      "ic95": [
+       0.862,
+       0.904
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.868,
+      "ic95": [
+       0.835,
+       0.895
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.524,
+      "ic95": [
+       0.517,
+       0.53
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.524,
+      "ic95": [
+       0.514,
+       0.536
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.533,
+      "ic95": [
+       0.474,
+       0.599
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.63,
+      "ic95": [
+       0.551,
+       0.707
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.598,
+      "ic95": [
+       0.572,
+       0.626
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.632,
+      "ic95": [
+       0.585,
+       0.667
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.62,
+      "ic95": [
+       0.59,
+       0.647
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.613,
+      "ic95": [
+       0.554,
+       0.66
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.61,
+      "ic95": [
+       0.58,
+       0.642
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.639,
+      "ic95": [
+       0.586,
+       0.689
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "España · 0.5": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.871,
+      "ic95": [
+       0.848,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.843,
+      "ic95": [
+       0.8,
+       0.878
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.876,
+      "ic95": [
+       0.851,
+       0.897
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.863,
+      "ic95": [
+       0.822,
+       0.897
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.884,
+      "ic95": [
+       0.86,
+       0.905
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.877,
+      "ic95": [
+       0.845,
+       0.903
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.889,
+      "ic95": [
+       0.867,
+       0.908
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.873,
+      "ic95": [
+       0.848,
+       0.896
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.888,
+      "ic95": [
+       0.864,
+       0.908
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.876,
+      "ic95": [
+       0.844,
+       0.902
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.526,
+      "ic95": [
+       0.518,
+       0.535
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.531,
+      "ic95": [
+       0.52,
+       0.542
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.532,
+      "ic95": [
+       0.465,
+       0.604
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.622,
+      "ic95": [
+       0.544,
+       0.704
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.618,
+      "ic95": [
+       0.589,
+       0.648
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.657,
+      "ic95": [
+       0.614,
+       0.692
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.657,
+      "ic95": [
+       0.614,
+       0.696
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.659,
+      "ic95": [
+       0.595,
+       0.712
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.635,
+      "ic95": [
+       0.599,
+       0.666
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.67,
+      "ic95": [
+       0.619,
+       0.711
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "España · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.851,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.849,
+      "ic95": [
+       0.806,
+       0.885
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.875,
+      "ic95": [
+       0.848,
+       0.897
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.864,
+      "ic95": [
+       0.826,
+       0.896
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.894,
+      "ic95": [
+       0.873,
+       0.911
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.887,
+      "ic95": [
+       0.857,
+       0.911
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.893,
+      "ic95": [
+       0.868,
+       0.912
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.886,
+      "ic95": [
+       0.861,
+       0.906
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.895,
+      "ic95": [
+       0.871,
+       0.915
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.883,
+      "ic95": [
+       0.852,
+       0.906
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.528,
+      "ic95": [
+       0.52,
+       0.536
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.537,
+      "ic95": [
+       0.521,
+       0.553
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.529,
+      "ic95": [
+       0.45,
+       0.608
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.617,
+      "ic95": [
+       0.538,
+       0.704
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.627,
+      "ic95": [
+       0.595,
+       0.658
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.659,
+      "ic95": [
+       0.602,
+       0.703
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.665,
+      "ic95": [
+       0.63,
+       0.694
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.659,
+      "ic95": [
+       0.588,
+       0.72
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.637,
+      "ic95": [
+       0.6,
+       0.673
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.666,
+      "ic95": [
+       0.61,
+       0.716
+      ],
+      "citas": 402
+     }
+    }
+   }
+  }
+ },
+ "quitando_un_grupo": {
+  "sin nada · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.851,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.849,
+      "ic95": [
+       0.806,
+       0.885
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.875,
+      "ic95": [
+       0.848,
+       0.897
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.864,
+      "ic95": [
+       0.826,
+       0.896
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.894,
+      "ic95": [
+       0.873,
+       0.911
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.887,
+      "ic95": [
+       0.857,
+       0.911
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.893,
+      "ic95": [
+       0.868,
+       0.912
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.886,
+      "ic95": [
+       0.861,
+       0.906
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.895,
+      "ic95": [
+       0.871,
+       0.915
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.883,
+      "ic95": [
+       0.852,
+       0.906
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.528,
+      "ic95": [
+       0.52,
+       0.536
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.537,
+      "ic95": [
+       0.521,
+       0.553
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.529,
+      "ic95": [
+       0.45,
+       0.608
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.617,
+      "ic95": [
+       0.538,
+       0.704
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.627,
+      "ic95": [
+       0.595,
+       0.658
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.659,
+      "ic95": [
+       0.602,
+       0.703
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.665,
+      "ic95": [
+       0.63,
+       0.694
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.659,
+      "ic95": [
+       0.588,
+       0.72
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.637,
+      "ic95": [
+       0.6,
+       0.673
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.666,
+      "ic95": [
+       0.61,
+       0.716
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "sin lluvia · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.851,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.849,
+      "ic95": [
+       0.806,
+       0.885
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.872,
+      "ic95": [
+       0.846,
+       0.893
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.849,
+      "ic95": [
+       0.811,
+       0.883
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.889,
+      "ic95": [
+       0.865,
+       0.91
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.881,
+      "ic95": [
+       0.852,
+       0.906
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.89,
+      "ic95": [
+       0.862,
+       0.912
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.88,
+      "ic95": [
+       0.855,
+       0.899
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.891,
+      "ic95": [
+       0.865,
+       0.912
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.88,
+      "ic95": [
+       0.851,
+       0.902
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.528,
+      "ic95": [
+       0.52,
+       0.536
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.537,
+      "ic95": [
+       0.521,
+       0.553
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.536,
+      "ic95": [
+       0.454,
+       0.612
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.585,
+      "ic95": [
+       0.515,
+       0.668
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.608,
+      "ic95": [
+       0.58,
+       0.638
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.633,
+      "ic95": [
+       0.584,
+       0.682
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.654,
+      "ic95": [
+       0.624,
+       0.678
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.644,
+      "ic95": [
+       0.572,
+       0.706
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.621,
+      "ic95": [
+       0.573,
+       0.663
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.637,
+      "ic95": [
+       0.587,
+       0.689
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "sin humedad del suelo · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.851,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.849,
+      "ic95": [
+       0.806,
+       0.885
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.88,
+      "ic95": [
+       0.857,
+       0.898
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.865,
+      "ic95": [
+       0.826,
+       0.897
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.891,
+      "ic95": [
+       0.869,
+       0.909
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.886,
+      "ic95": [
+       0.857,
+       0.909
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.894,
+      "ic95": [
+       0.873,
+       0.911
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.885,
+      "ic95": [
+       0.86,
+       0.908
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.895,
+      "ic95": [
+       0.874,
+       0.913
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.885,
+      "ic95": [
+       0.856,
+       0.906
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.528,
+      "ic95": [
+       0.52,
+       0.536
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.537,
+      "ic95": [
+       0.521,
+       0.553
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.573,
+      "ic95": [
+       0.508,
+       0.634
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.665,
+      "ic95": [
+       0.558,
+       0.762
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.626,
+      "ic95": [
+       0.589,
+       0.66
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.658,
+      "ic95": [
+       0.6,
+       0.706
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.666,
+      "ic95": [
+       0.627,
+       0.699
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.655,
+      "ic95": [
+       0.593,
+       0.704
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.65,
+      "ic95": [
+       0.608,
+       0.687
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.674,
+      "ic95": [
+       0.609,
+       0.728
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "sin temperatura del año · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.851,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.849,
+      "ic95": [
+       0.806,
+       0.885
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.875,
+      "ic95": [
+       0.848,
+       0.897
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.864,
+      "ic95": [
+       0.826,
+       0.896
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.891,
+      "ic95": [
+       0.869,
+       0.909
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.877,
+      "ic95": [
+       0.842,
+       0.906
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.89,
+      "ic95": [
+       0.867,
+       0.909
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.879,
+      "ic95": [
+       0.848,
+       0.901
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.89,
+      "ic95": [
+       0.867,
+       0.909
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.88,
+      "ic95": [
+       0.847,
+       0.905
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.528,
+      "ic95": [
+       0.52,
+       0.536
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.537,
+      "ic95": [
+       0.521,
+       0.553
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.529,
+      "ic95": [
+       0.45,
+       0.608
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.617,
+      "ic95": [
+       0.538,
+       0.704
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.614,
+      "ic95": [
+       0.573,
+       0.657
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.635,
+      "ic95": [
+       0.59,
+       0.68
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.646,
+      "ic95": [
+       0.611,
+       0.678
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.634,
+      "ic95": [
+       0.573,
+       0.69
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.623,
+      "ic95": [
+       0.578,
+       0.669
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.643,
+      "ic95": [
+       0.592,
+       0.689
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "sin aire, sol y nieve · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.851,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.849,
+      "ic95": [
+       0.806,
+       0.885
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.875,
+      "ic95": [
+       0.848,
+       0.897
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.864,
+      "ic95": [
+       0.826,
+       0.896
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.895,
+      "ic95": [
+       0.874,
+       0.912
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.888,
+      "ic95": [
+       0.858,
+       0.911
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.89,
+      "ic95": [
+       0.864,
+       0.912
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.883,
+      "ic95": [
+       0.856,
+       0.906
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.892,
+      "ic95": [
+       0.869,
+       0.912
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.888,
+      "ic95": [
+       0.858,
+       0.911
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.528,
+      "ic95": [
+       0.52,
+       0.536
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.537,
+      "ic95": [
+       0.521,
+       0.553
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.529,
+      "ic95": [
+       0.45,
+       0.608
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.617,
+      "ic95": [
+       0.538,
+       0.704
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.616,
+      "ic95": [
+       0.586,
+       0.647
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.646,
+      "ic95": [
+       0.593,
+       0.69
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.645,
+      "ic95": [
+       0.611,
+       0.676
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.644,
+      "ic95": [
+       0.582,
+       0.695
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.623,
+      "ic95": [
+       0.58,
+       0.665
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.652,
+      "ic95": [
+       0.598,
+       0.703
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "sin satélite · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.851,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.849,
+      "ic95": [
+       0.806,
+       0.885
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.875,
+      "ic95": [
+       0.848,
+       0.897
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.864,
+      "ic95": [
+       0.826,
+       0.896
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.893,
+      "ic95": [
+       0.871,
+       0.911
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.885,
+      "ic95": [
+       0.854,
+       0.908
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.891,
+      "ic95": [
+       0.865,
+       0.912
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.885,
+      "ic95": [
+       0.861,
+       0.906
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.894,
+      "ic95": [
+       0.87,
+       0.914
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.885,
+      "ic95": [
+       0.856,
+       0.907
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.528,
+      "ic95": [
+       0.52,
+       0.536
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.537,
+      "ic95": [
+       0.521,
+       0.553
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.529,
+      "ic95": [
+       0.45,
+       0.608
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.617,
+      "ic95": [
+       0.538,
+       0.704
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.624,
+      "ic95": [
+       0.59,
+       0.655
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.654,
+      "ic95": [
+       0.6,
+       0.698
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.659,
+      "ic95": [
+       0.624,
+       0.688
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.658,
+      "ic95": [
+       0.59,
+       0.716
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.633,
+      "ic95": [
+       0.595,
+       0.671
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.664,
+      "ic95": [
+       0.609,
+       0.713
+      ],
+      "citas": 402
+     }
+    }
+   }
+  },
+  "sin clima normal · 1": {
+   "Dp": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.873,
+      "ic95": [
+       0.851,
+       0.891
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.849,
+      "ic95": [
+       0.806,
+       0.885
+      ],
+      "citas": 373
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.872,
+      "ic95": [
+       0.846,
+       0.894
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.864,
+      "ic95": [
+       0.82,
+       0.899
+      ],
+      "citas": 373
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.893,
+      "ic95": [
+       0.871,
+       0.911
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.885,
+      "ic95": [
+       0.854,
+       0.91
+      ],
+      "citas": 373
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.892,
+      "ic95": [
+       0.866,
+       0.913
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.883,
+      "ic95": [
+       0.855,
+       0.907
+      ],
+      "citas": 373
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.893,
+      "ic95": [
+       0.869,
+       0.913
+      ],
+      "citas": 1296
+     },
+     "centro": {
+      "auc": 0.886,
+      "ic95": [
+       0.856,
+       0.91
+      ],
+      "citas": 373
+     }
+    }
+   },
+   "A": {
+    "calendario": {
+     "resto_de_España": {
+      "auc": 0.528,
+      "ic95": [
+       0.52,
+       0.536
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.537,
+      "ic95": [
+       0.521,
+       0.553
+      ],
+      "citas": 402
+     }
+    },
+    "sencillo (6 variables)": {
+     "resto_de_España": {
+      "auc": 0.532,
+      "ic95": [
+       0.458,
+       0.609
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.628,
+      "ic95": [
+       0.539,
+       0.719
+      ],
+      "citas": 402
+     }
+    },
+    "árboles potenciados (LightGBM)": {
+     "resto_de_España": {
+      "auc": 0.627,
+      "ic95": [
+       0.595,
+       0.659
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.652,
+      "ic95": [
+       0.598,
+       0.696
+      ],
+      "citas": 402
+     }
+    },
+    "red neuronal": {
+     "resto_de_España": {
+      "auc": 0.659,
+      "ic95": [
+       0.625,
+       0.689
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.648,
+      "ic95": [
+       0.575,
+       0.712
+      ],
+      "citas": 402
+     }
+    },
+    "mezcla de todos": {
+     "resto_de_España": {
+      "auc": 0.636,
+      "ic95": [
+       0.599,
+       0.672
+      ],
+      "citas": 1381
+     },
+     "centro": {
+      "auc": 0.66,
+      "ic95": [
+       0.599,
+       0.712
+      ],
+      "citas": 402
+     }
+    }
+   }
+  }
+ }
+}

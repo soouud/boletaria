@@ -1,0 +1,13 @@
+# Exploración de Boletáculo (diciembre de 2026)
+
+Código de laboratorio: sirve para repetir las pruebas de la [propuesta](../../docs/knowledge/meteo/PROPUESTA_BOLETACULO_2.md), no para la app.
+
+```bash
+pip install omfiles fsspec aiohttp h5py rasterio lightgbm scikit-learn requests numpy pyyaml
+```
+
+1. **Descargar**, en orden: `p1_citas.py` a `p7_bosque_azar.py`. Unos 45 minutos y 3 GB en `data/raw/exploracion`.
+2. **Montar la tabla:** `p8_tabla.py`, 2 minutos.
+3. **Probar:** `e1_metodos.py`, `e2_mas_datos.py datos 3`, `e2_mas_datos.py curva 1`, `e3_que_aporta.py 2`, `e4_mas_citas_cada_ano.py e2_curva.pkl`, `e5_donde.py`, `e6_donde_azar.py` y `e7_donde_bosque.py`.
+
+Los `e2` tardan entre 10 y 60 minutos. Casi todas las citas españolas son «no comercial»: esto es una evaluación interna.

@@ -3,7 +3,7 @@
 
 - Fotos: iNaturalist vía GBIF, solo CC0 y CC BY comprobadas FOTO A FOTO (la licencia de la ficha no basta).
 - Modelo base: SigLIP 2 ViT-B/16 a 224 px (Google, Apache 2.0), congelado, desde su depósito oficial.
-- Cabeza: regresión logística. La opción --ajustar (reentrenar las 4 últimas capas) está SIN PROBAR. Validación en 5 partes separando por AUTOR: nadie está en los dos lados.
+- Cabeza: regresión logística. Para entrenar de verdad: train_vision_open.py. Validación en 5 partes separando por AUTOR: nadie está en los dos lados.
 
 No es el identificador definitivo: es la medida de partida que hay que superar.
 
@@ -107,76 +107,6 @@ def embed(ids) -> np.ndarray:
     return np.concatenate(out)
 
 
-def finetune(rows, y, n_classes, train, test, epochs, blocks=4, batch=32):
-    """Ajusta los últimos bloques. Los anteriores se calculan una vez y se guardan en memoria (2 GB)."""
-    import math
-    import time
-
-    import timm
-    import torch
-    from torch import nn
-    import torch.nn.functional as F
-
-    torch.manual_seed(0)
-    dev = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
-    cpu = dev == "cpu"
-    amp = lambda: torch.autocast("cpu", dtype=torch.bfloat16, enabled=cpu)  # noqa: E731  (en GPU, precisión completa)
-    m = timm.create_model("vit_base_patch16_siglip_224", pretrained=False, num_classes=0)
-    m.load_pretrained(str(DATA / "siglip2_b16_224.npz"))
-    m.eval().to(dev)
-    first, last = m.blocks[: 12 - blocks], m.blocks[12 - blocks :]
-    use = np.sort(np.concatenate([train, test]))
-    slot = np.full(len(rows), -1)
-    slot[use] = np.arange(len(use))
-    Z = torch.empty(len(use), 196, 768, dtype=torch.bfloat16 if cpu else torch.float16)
-    with torch.inference_mode(), amp():
-        for k in range(0, len(use), batch):
-            x = torch.from_numpy(np.stack([load_photo(rows[i][1]) for i in use[k : k + batch]])).to(dev)
-            x = m.norm_pre(m._pos_embed(m.patch_embed(x)))
-            for b in first:
-                x = b(x)
-            Z[k : k + batch] = x.to(Z.dtype).cpu()
-
-    class Tail(nn.Module):
-        def __init__(self):
-            super().__init__()
-            self.blocks, self.norm, self.pool, self.head = nn.ModuleList(last), m.norm, m.attn_pool, nn.Linear(768, n_classes)
-
-        def forward(self, x):
-            for b in self.blocks:
-                x = b(x)
-            return self.head(F.dropout(self.pool(self.norm(x)), 0.2, self.training))
-
-    net = Tail().to(dev)
-    body = [p for n, p in net.named_parameters() if not n.startswith("head.")]
-    opt = torch.optim.AdamW([{"params": body, "lr": 3e-5}, {"params": net.head.parameters(), "lr": 1e-3}], weight_decay=0.05)
-    keep = len(train) // batch * batch
-    total = max(1, epochs * keep // batch)
-    sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1, (s + 1) / 60) * 0.5 * (1 + math.cos(math.pi * s / total)))
-    w = torch.tensor(1 / np.maximum(1, np.bincount(y[train], minlength=n_classes)), dtype=torch.float32).sqrt()
-    w = (w / w.mean()).to(dev)
-    rng, t0 = np.random.default_rng(0), time.time()
-    for e in range(epochs):
-        net.train()
-        order = rng.permutation(train)[:keep]
-        for k in range(0, keep, batch):
-            j = order[k : k + batch]
-            x = Z[slot[j]].float()[:, torch.rand(196) > 0.25].to(dev)  # quita trozos al azar para que no memorice
-            with amp():
-                o = net(x)
-            loss = F.cross_entropy(o.float(), torch.from_numpy(y[j]).to(dev), weight=w, label_smoothing=0.1)
-            opt.zero_grad()
-            loss.backward()
-            nn.utils.clip_grad_norm_(net.parameters(), 1.0)
-            opt.step()
-            sched.step()
-        print(f"  vuelta {e + 1}/{epochs}: {time.time() - t0:.0f} s", flush=True)
-    net.eval()
-    with torch.inference_mode(), amp():
-        P = [net(Z[slot[test[k : k + 64]]].float().to(dev)).float().softmax(1).cpu().numpy() for k in range(0, len(test), 64)]
-    return np.concatenate(P)
-
-
 def report(P, cl, y) -> dict:
     p = cl[P.argmax(1)]
     danger = np.isin(y, DANGER)
@@ -199,9 +129,7 @@ def main() -> None:
     from sklearn.preprocessing import StandardScaler
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--ajustar", type=int, default=0, metavar="VUELTAS",
-                    help="SIN PROBAR: además, ajusta las 4 últimas capas con estas vueltas y compara en una partición")
-    args = ap.parse_args()
+    ap.parse_args()
     (DATA / "img").mkdir(parents=True, exist_ok=True)
     manifest, feats = DATA / "manifest.json", DATA / "siglip2_b16_224_feats.npz"
     if not manifest.exists():
@@ -252,17 +180,6 @@ def main() -> None:
                       for c in cl},
         "setas_por_clase_para_entrenar": {str(n or "todas"): report(probs[n], cl, y) for n in sizes},
     }
-    if args.ajustar:
-        tr, te = folds[0]
-        # Sin tr/te compartidos: ningún autor del examen aparece en el entrenamiento
-        Q = finetune(rows, np.searchsorted(cl, y), len(cl), tr, te, args.ajustar)
-        ut = np.unique(O[te])
-        yt = np.array([obs[k]["clase"] for k in ut])
-
-        def both(p):
-            return dict(por_foto=report(p, cl, y[te]), juntando_fotos=report(np.array([p[O[te] == k].mean(0) for k in ut]), cl, yt))
-
-        out["ajuste_4_ultimas_capas"] = dict(vueltas=args.ajustar, congelado=both(P[te]), ajustado=both(Q))
     OUT.write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(out, indent=1, ensure_ascii=False))
 
