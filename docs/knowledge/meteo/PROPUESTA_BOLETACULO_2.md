@@ -100,7 +100,7 @@ Antes hay que resolver el permiso: su aviso legal pide autorización para reprod
 
 | | Qué | Cuándo se acepta |
 |---|---|---|
-| **1** | **Congelar** el modelo aprendido, entrenado solo con citas libres | Antes de abrir los datos de Micocyl |
+| **1** | **Congelar** el modelo aprendido, entrenado solo con citas libres y aplicado con varias estaciones de AEMET | Antes de abrir los datos de Micocyl |
 | **2** | **Examen con las parcelas**, con permiso | Ordena las semanas mejor que el calendario, y los años mejor que la lluvia sola |
 | **3** | **En la app sin enseñarlo**, junto al actual, durante la beta | Se entiende y no hace cosas raras |
 | **4** | **Combinar:** época y año del modelo nuevo, sitio de la fórmula actual | Gana a las dos partes por separado |
@@ -117,7 +117,7 @@ Si el paso 2 falla, no se cambia la app.
 - **El centro de España no es un examen virgen.** Lo he mirado muchas veces mientras comparaba métodos. Por eso doy más valor al resto de España y al examen del paso 2.
 - **La mejora frente al calendario es de 3 o 4 centésimas** en la época, y de unas 12 al distinguir años.
 - **Es tiempo ya ocurrido.** Con la previsión a 10 días acertará menos.
-- **La lluvia es la de ERA5**, que suaviza la montaña. Con estaciones podría mejorar.
+- **La lluvia es la de ERA5.** Con estaciones de AEMET el modelo mejora: el año pasa de 0,66 a 0,69. Detalle en [AEMET_SIRVE.md](AEMET_SIRVE.md).
 
 Se repite con `scripts/exploracion_boletaculo/` (todo lo de aquí) y `scripts/run_learned_model_study.py` (el modelo sencillo y el de la app). Cifras en `data/validation/boletaculo_exploracion.json` y `learned_model_study.json`.
 

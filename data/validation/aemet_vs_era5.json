@@ -1,0 +1,456 @@
+{
+ "_que_es": "AUC emparejado (0,5 = azar) con ERA5 y con estaciones de AEMET interpoladas. dif = estaciones menos ERA5, IC95 por años. Dp: contra días con gente; Ds: contra días con buscadores de setas; A: misma fecha de otros años",
+ "modelo_nuevo": {
+  "Dp": {
+   "resto_de_España": {
+    "era5": 0.895,
+    "aemet": 0.9,
+    "dif": 0.005,
+    "ic95_dif": [
+     0.001,
+     0.01
+    ],
+    "citas": 1296
+   },
+   "centro": {
+    "era5": 0.884,
+    "aemet": 0.888,
+    "dif": 0.004,
+    "ic95_dif": [
+     -0.005,
+     0.009
+    ],
+    "citas": 373
+   }
+  },
+  "Ds": {
+   "resto_de_España": {
+    "era5": 0.779,
+    "aemet": 0.794,
+    "dif": 0.015,
+    "ic95_dif": [
+     0.006,
+     0.022
+    ],
+    "citas": 1371
+   },
+   "centro": {
+    "era5": 0.789,
+    "aemet": 0.804,
+    "dif": 0.015,
+    "ic95_dif": [
+     0.005,
+     0.025
+    ],
+    "citas": 398
+   }
+  },
+  "A": {
+   "resto_de_España": {
+    "era5": 0.636,
+    "aemet": 0.663,
+    "dif": 0.027,
+    "ic95_dif": [
+     0.008,
+     0.044
+    ],
+    "citas": 1381
+   },
+   "centro": {
+    "era5": 0.659,
+    "aemet": 0.688,
+    "dif": 0.029,
+    "ic95_dif": [
+     0.008,
+     0.047
+    ],
+    "citas": 402
+   }
+  }
+ },
+ "modelo_nuevo_solo_citas_libres": {
+  "Dp": {
+   "resto_de_España": {
+    "era5": 0.885,
+    "aemet": 0.891,
+    "dif": 0.005,
+    "ic95_dif": [
+     0.0,
+     0.01
+    ],
+    "citas": 1296
+   },
+   "centro": {
+    "era5": 0.884,
+    "aemet": 0.882,
+    "dif": -0.002,
+    "ic95_dif": [
+     -0.008,
+     0.002
+    ],
+    "citas": 373
+   }
+  },
+  "Ds": {
+   "resto_de_España": {
+    "era5": 0.769,
+    "aemet": 0.782,
+    "dif": 0.012,
+    "ic95_dif": [
+     0.005,
+     0.019
+    ],
+    "citas": 1371
+   },
+   "centro": {
+    "era5": 0.782,
+    "aemet": 0.793,
+    "dif": 0.011,
+    "ic95_dif": [
+     0.001,
+     0.022
+    ],
+    "citas": 398
+   }
+  },
+  "A": {
+   "resto_de_España": {
+    "era5": 0.617,
+    "aemet": 0.644,
+    "dif": 0.027,
+    "ic95_dif": [
+     0.004,
+     0.05
+    ],
+    "citas": 1381
+   },
+   "centro": {
+    "era5": 0.653,
+    "aemet": 0.671,
+    "dif": 0.018,
+    "ic95_dif": [
+     -0.006,
+     0.04
+    ],
+    "citas": 402
+   }
+  }
+ },
+ "app_actual": {
+  "Dp": {
+   "resto_de_España": {
+    "era5": 0.625,
+    "aemet": 0.626,
+    "dif": 0.001,
+    "ic95_dif": [
+     -0.021,
+     0.025
+    ],
+    "citas": 1296
+   },
+   "centro": {
+    "era5": 0.672,
+    "aemet": 0.678,
+    "dif": 0.006,
+    "ic95_dif": [
+     -0.016,
+     0.028
+    ],
+    "citas": 373
+   }
+  },
+  "Ds": {
+   "resto_de_España": {
+    "era5": 0.63,
+    "aemet": 0.642,
+    "dif": 0.012,
+    "ic95_dif": [
+     -0.003,
+     0.03
+    ],
+    "citas": 1371
+   },
+   "centro": {
+    "era5": 0.66,
+    "aemet": 0.663,
+    "dif": 0.003,
+    "ic95_dif": [
+     -0.023,
+     0.025
+    ],
+    "citas": 398
+   }
+  },
+  "A": {
+   "resto_de_España": {
+    "era5": 0.566,
+    "aemet": 0.571,
+    "dif": 0.005,
+    "ic95_dif": [
+     -0.019,
+     0.032
+    ],
+    "citas": 1381
+   },
+   "centro": {
+    "era5": 0.586,
+    "aemet": 0.584,
+    "dif": -0.002,
+    "ic95_dif": [
+     -0.042,
+     0.026
+    ],
+    "citas": 402
+   }
+  }
+ },
+ "lluvia_29_dias": {
+  "Dp": {
+   "resto_de_España": {
+    "era5": 0.574,
+    "aemet": 0.579,
+    "dif": 0.005,
+    "ic95_dif": [
+     -0.021,
+     0.025
+    ],
+    "citas": 1296
+   },
+   "centro": {
+    "era5": 0.631,
+    "aemet": 0.666,
+    "dif": 0.036,
+    "ic95_dif": [
+     0.016,
+     0.057
+    ],
+    "citas": 373
+   }
+  },
+  "Ds": {
+   "resto_de_España": {
+    "era5": 0.539,
+    "aemet": 0.536,
+    "dif": -0.004,
+    "ic95_dif": [
+     -0.023,
+     0.013
+    ],
+    "citas": 1371
+   },
+   "centro": {
+    "era5": 0.51,
+    "aemet": 0.516,
+    "dif": 0.005,
+    "ic95_dif": [
+     -0.022,
+     0.037
+    ],
+    "citas": 398
+   }
+  },
+  "A": {
+   "resto_de_España": {
+    "era5": 0.599,
+    "aemet": 0.619,
+    "dif": 0.02,
+    "ic95_dif": [
+     0.0,
+     0.036
+    ],
+    "citas": 1381
+   },
+   "centro": {
+    "era5": 0.64,
+    "aemet": 0.647,
+    "dif": 0.008,
+    "ic95_dif": [
+     -0.022,
+     0.038
+    ],
+    "citas": 402
+   }
+  }
+ },
+ "lluvia_45_dias": {
+  "Dp": {
+   "resto_de_España": {
+    "era5": 0.509,
+    "aemet": 0.516,
+    "dif": 0.007,
+    "ic95_dif": [
+     -0.021,
+     0.028
+    ],
+    "citas": 1296
+   },
+   "centro": {
+    "era5": 0.602,
+    "aemet": 0.652,
+    "dif": 0.05,
+    "ic95_dif": [
+     0.024,
+     0.082
+    ],
+    "citas": 373
+   }
+  },
+  "Ds": {
+   "resto_de_España": {
+    "era5": 0.487,
+    "aemet": 0.49,
+    "dif": 0.003,
+    "ic95_dif": [
+     -0.017,
+     0.02
+    ],
+    "citas": 1371
+   },
+   "centro": {
+    "era5": 0.499,
+    "aemet": 0.495,
+    "dif": -0.004,
+    "ic95_dif": [
+     -0.036,
+     0.029
+    ],
+    "citas": 398
+   }
+  },
+  "A": {
+   "resto_de_España": {
+    "era5": 0.569,
+    "aemet": 0.605,
+    "dif": 0.035,
+    "ic95_dif": [
+     0.013,
+     0.053
+    ],
+    "citas": 1381
+   },
+   "centro": {
+    "era5": 0.666,
+    "aemet": 0.674,
+    "dif": 0.008,
+    "ic95_dif": [
+     -0.026,
+     0.043
+    ],
+    "citas": 402
+   }
+  }
+ },
+ "estacion_escondida": {
+  "España": {
+   "prec 30d": {
+    "era5": 23.3,
+    "aemet_vecinas": 15.918
+   },
+   "r30": {
+    "era5": 0.822,
+    "aemet_vecinas": 0.914
+   },
+   "tmed dia": {
+    "era5": 1.164,
+    "aemet_vecinas": 0.844
+   },
+   "tmin dia": {
+    "era5": 1.96,
+    "aemet_vecinas": 1.311
+   },
+   "helada F1": {
+    "era5": 0.553,
+    "aemet_vecinas": 0.682
+   },
+   "estaciones": 774
+  },
+  "centro": {
+   "prec 30d": {
+    "era5": 18.708,
+    "aemet_vecinas": 15.134
+   },
+   "r30": {
+    "era5": 0.848,
+    "aemet_vecinas": 0.912
+   },
+   "tmed dia": {
+    "era5": 1.161,
+    "aemet_vecinas": 0.863
+   },
+   "tmin dia": {
+    "era5": 1.961,
+    "aemet_vecinas": 1.374
+   },
+   "helada F1": {
+    "era5": 0.664,
+    "aemet_vecinas": 0.783
+   },
+   "estaciones": 159
+  },
+  "centro_mas_de_900_m": {
+   "prec 30d": {
+    "era5": 22.282,
+    "aemet_vecinas": 20.401
+   },
+   "r30": {
+    "era5": 0.845,
+    "aemet_vecinas": 0.893
+   },
+   "tmed dia": {
+    "era5": 1.336,
+    "aemet_vecinas": 1.063
+   },
+   "tmin dia": {
+    "era5": 2.228,
+    "aemet_vecinas": 1.693
+   },
+   "helada F1": {
+    "era5": 0.699,
+    "aemet_vecinas": 0.789
+   },
+   "estaciones": 59
+  }
+ },
+ "indice_app_estacion_escondida": {
+  "estaciones": 59,
+  "casos": 15072,
+  "error_era5_puntos": 12.0,
+  "error_aemet_puntos": 10.0,
+  "cambio_pct": -16,
+  "ic95_pct": [
+   -24,
+   -8
+  ],
+  "dias_65_detectados": {
+   "era5": 0.75,
+   "aemet": 0.76
+  }
+ },
+ "cuantas_estaciones_mas_de_900_m": {
+  "1": {
+   "lluvia_30d_mm": 26.13,
+   "media_c": 1.33,
+   "minima_c": 2.11
+  },
+  "2": {
+   "lluvia_30d_mm": 22.19,
+   "media_c": 1.18,
+   "minima_c": 1.91
+  },
+  "3": {
+   "lluvia_30d_mm": 20.84,
+   "media_c": 1.12,
+   "minima_c": 1.8
+  },
+  "5": {
+   "lluvia_30d_mm": 20.4,
+   "media_c": 1.06,
+   "minima_c": 1.69
+  },
+  "8": {
+   "lluvia_30d_mm": 20.37,
+   "media_c": 1.03,
+   "minima_c": 1.62
+  }
+ }
+}

@@ -11,3 +11,7 @@ pip install omfiles fsspec aiohttp h5py rasterio lightgbm scikit-learn requests 
 3. **Probar:** `e1_metodos.py`, `e2_mas_datos.py datos 3`, `e2_mas_datos.py curva 1`, `e3_que_aporta.py 2`, `e4_mas_citas_cada_ano.py e2_curva.pkl`, `e5_donde.py`, `e6_donde_azar.py` y `e7_donde_bosque.py`.
 
 Los `e2` tardan entre 10 y 60 minutos. Casi todas las citas españolas son «no comercial»: esto es una evaluación interna.
+
+## Con y sin AEMET
+
+Necesita una clave de AEMET OpenData en la variable `AEMET_API_KEY`, nunca en un fichero. En orden: `a1_aemet_descarga.py` a `a8_libres_con_aemet.py`. Resultados y lectura en [AEMET_SIRVE.md](../../docs/knowledge/meteo/AEMET_SIRVE.md).

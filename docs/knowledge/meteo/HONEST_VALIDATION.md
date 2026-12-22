@@ -14,7 +14,7 @@ Tras desplegar estos cambios hay que reparar la base de datos una vez: `PYTHONPA
 
 ## Prueba honesta
 
-AUC emparejado: 0,5 es azar. IC95 agrupando por años completos, porque las citas de un mismo otoño comparten meteorología. Meteorología ERA5 2010–2026, sin AEMET.
+AUC emparejado: 0,5 es azar. IC95 agrupando por años completos, porque las citas de un mismo otoño comparten meteorología. Meteorología ERA5 2010–2026, sin AEMET. Repetida después con AEMET: [resultados](AEMET_SIRVE.md).
 
 **1. Citas que el modelo nunca vio** — `scripts/run_external_validation.py`. 223 citas GBIF del centro de España, fuera del fichero de Madrid, terreno neutro.
 

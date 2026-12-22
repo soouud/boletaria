@@ -225,6 +225,10 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 - Gratis dice **si** merece la pena salir; Pro, **dónde y qué día**. Cambiado en Planes, Preguntas frecuentes, Inversores, Mi cuenta y la app móvil.
 - **El código todavía no lo cumple.** Lista en la [revisión económica](../economics/REVISION_PLAN_ECONOMICO.md), apartado 4. Tiene que estar antes de abrir al público.
 
+## 16. Prueba con AEMET (no cambia la app)
+
+[AEMET_SIRVE.md](AEMET_SIRVE.md): con todas las estaciones de España, el tiempo mejora, el modelo nuevo también, y la fórmula actual no se nota. **Una sola estación por comarca empeora la lluvia lejos de ella; cinco la mejoran.** `run_honest_validation.py` compara ahora AEMET con ERA5 directamente.
+
 ## Archivos nuevos que hay que desplegar
 
 `legal.npz`, `fire.npz`, `forest.npz`, `places.npz` y `access.npz` de cada comarca, más `config/legal_refs.json`, `config/places.json` y la carpeta `data/climate/`. Solo cuatro comarcas tienen `fire.npz`: es normal.

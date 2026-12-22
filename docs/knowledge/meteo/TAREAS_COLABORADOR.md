@@ -143,7 +143,9 @@ PYTHONPATH=src python3 scripts/sync_weather_store.py --force-full --lookback 90
 - Mira el `min_date` que imprime al final. Lo anterior a 90 días no se repara con esta orden.
 - La sincronización diaria tiene que ejecutarse **todos los días**: AEMET solo da las últimas 24 horas y el día completo se forma juntando dos ejecuciones seguidas.
 
-## 3. Descargar el histórico de AEMET (necesario para 4 y 5)
+## 3. Descargar el histórico de AEMET (necesario para 5)
+
+**Hecho en una sesión de pruebas** con todas las estaciones: [resultados](AEMET_SIRVE.md). En tu ordenador hace falta bajarlo de nuevo.
 
 `3338` (Robledo) no se ha descargado nunca: lo que hay guardado como Sierra Oeste es `3200`, Getafe. La prueba compara con todos los años, y `fetch_aemet_historical.py` solo baja los años que tienen citas, así que hay que pedirlos todos:
 
@@ -157,7 +159,9 @@ for estacion in ('3104Y', '2462', '3110C', '3338'):
 
 Comprueba en la salida cuántos días tiene `3338`. Si son pocos, dilo antes de calibrar nada.
 
-## 4. Repetir la prueba honesta con AEMET
+## 4. Repetir la prueba honesta con AEMET ✅ Hecho
+
+**Resultado: no.** Con AEMET la app llega a 0,63 y la lluvia sola a 0,66 (`supera=False`). Detalle en [AEMET_SIRVE.md](AEMET_SIRVE.md). **Tarea nueva que sale de ahí:** usar cinco estaciones por comarca en vez de una.
 
 ```bash
 pip install omfiles requests
