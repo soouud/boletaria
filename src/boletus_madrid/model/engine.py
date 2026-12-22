@@ -2804,6 +2804,8 @@ class BoletusEngine:
                 mask = inside & (lz == val)
                 if not np.any(mask):
                     continue
+                # Soft fill: the official boundaries are too fragmented to read from their edges alone
+                rgba[mask] = [*color[:3], 85]
                 edge = mask ^ binary_erosion(mask, structure=struct, border_value=1)
                 if not np.any(edge):
                     continue
