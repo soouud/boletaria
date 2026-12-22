@@ -15,3 +15,7 @@ Los `e2` tardan entre 10 y 60 minutos. Casi todas las citas españolas son «no 
 ## Con y sin AEMET
 
 Necesita una clave de AEMET OpenData en la variable `AEMET_API_KEY`, nunca en un fichero. En orden: `a1_aemet_descarga.py` a `a8_libres_con_aemet.py`, y `a9_comarcas_ficticias.py` para la mezcla de cinco estaciones. Resultados y lectura en [AEMET_SIRVE.md](../../docs/knowledge/meteo/AEMET_SIRVE.md).
+
+## Examen con las parcelas de Cesefor
+
+`x1_tiempo_soria.py`, `x2_predicciones_antes_de_mirar.py` y `x3_examen.py`. Las cosechas no están aquí: se leen de los partes públicos de Micocyl.

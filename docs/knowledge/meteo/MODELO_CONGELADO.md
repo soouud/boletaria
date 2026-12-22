@@ -39,7 +39,7 @@ Frente al calendario, el margen queda entero por encima de cero en las tres. Las
 
 Queda escrito **antes** de hacerlo, para no elegir después la regla que convenga.
 
-**Examen 1: parcelas de Cesefor**, publicadas por Micocyl, solo *Boletus edulis*. Antes, pedir permiso.
+**Examen 1: parcelas de Cesefor**, publicadas por Micocyl, solo *Boletus edulis*. ✅ Hecho: [resultado](#examen-1-resultado).
 
 | | Semanas | Años |
 |---|---|---|
@@ -54,6 +54,29 @@ Queda escrito **antes** de hacerlo, para no elegir después la regla que conveng
 **Examen 2: la beta.** Comparar los hallazgos y los «no encontré nada» con lo que dijeron ese día la app y este modelo.
 
 **Si suspende el examen 1, no se enseña.**
+
+### Examen 1: resultado
+
+Hecho el 22-12-2026. Las notas del modelo se calcularon y se sellaron **antes** de leer las cosechas. 1 es ordenar perfecto y 0, al azar.
+
+| | Modelo congelado | Rival fijado | App actual | ¿Aprueba? |
+|---|---|---|---|---|
+| **Semanas** de 5 otoños | **0,47** | Calendario, 0,25 | 0,24 | **Sí** |
+| **Años** 1995–2022 | 0,45 (0,13 a 0,68) | **Lluvia, 0,53** | 0,53 | **No** |
+
+**Veredicto: medio aprobado. Según la regla que pusimos, no se enseña.**
+
+- **Semanas:** empata o supera al calendario en los cinco otoños. Pero son cinco, y la app le gana en uno (2022).
+- **Años:** los tres distinguen algo de verdad, y con 28 años **no se puede decir cuál es mejor**: la diferencia con la lluvia va de −0,41 a +0,25.
+- **La fórmula de la app sale mejor parada que con las citas.** Para saber si un año dará muchos kilos, empata con la lluvia y va algo por delante del modelo nuevo. Con citas de aficionados quedaba por detrás.
+- **Por qué puede pasar:** el modelo aprendió de citas, que dicen «hay setas», no «hay muchas». Y mira si llueve más de lo normal, cuando para los kilos parece contar cuánta agua cae en total.
+- **Una pista, no una prueba:** juntando el orden de la lluvia con el del modelo sale 0,55, y con el de la app, 0,58.
+
+**Límites.** Las parcelas son de toda la región y el tiempo, de dos comarcas de Soria. Las cifras semanales se leyeron de gráficas. El anual usa ERA5, porque en 1995 faltan estaciones. Antes del examen yo ya había visto la serie anual y algunas semanas.
+
+**Este examen ya está gastado.** Una versión 2 puede aprender de él, dejando siempre un año fuera, pero su prueba limpia será otra: el otoño de 2027.
+
+Las cifras de Cesefor no están en este repositorio: su aviso legal no permite reproducirlas sin autorización. Consultarlas para esta comprobación interna es otra cosa, aunque no soy abogado. Sí haría falta permiso para publicarlas o usarlas en el producto. Se repite con `scripts/exploracion_boletaculo/x1_…` a `x3_…`; correlaciones en `data/validation/shadow_exam_cesefor.json`.
 
 ## 5. Dónde queda registrado
 
@@ -70,7 +93,7 @@ PYTHONPATH=src python3 scripts/sync_weather_store.py --force-full --lookback 90
 ## 6. Límites
 
 - **Aprendió sobre todo de Francia.** En las pruebas funciona en el centro de España, pero conviene vigilar *aereus* y *pinophilus*, de los que hay menos citas.
-- **Las citas no son kilos.** Por eso hace falta el examen 1.
+- **Las citas no son kilos**, y el examen 1 lo confirma: distingue mejor las semanas que la cosecha del año.
 - **Con previsión acertará menos** que con tiempo ya ocurrido. Aún no está medido.
 - Probado con AEMET en directo y un tiempo base inventado, porque Open-Meteo rechazaba las peticiones de esta red.
 
