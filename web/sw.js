@@ -73,6 +73,8 @@ self.addEventListener("fetch", (event) => {
 
   // Tiles: stale-while-revalidate with bounded LRU size
   if (url.pathname.startsWith("/tiles/")) {
+    // Tiles with your own findings: do not leave a copy on a device others may use
+    if (url.searchParams.has("pm")) return;
     event.respondWith(
       caches.open(TILE_CACHE).then(async (cache) => {
         const cached = await cache.match(req);

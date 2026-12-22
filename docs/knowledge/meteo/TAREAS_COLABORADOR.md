@@ -62,7 +62,7 @@ La auditoría termina con error si queda alguna zona prohibida marcada como perm
 
 ## 0 bis. URGENTE: antes de dar acceso a más gente
 
-Encontrado al revisar el despliegue. El punto 1 ya tiene el código hecho; **el resto no está arreglado**.
+Encontrado al revisar el despliegue. Los puntos 1 y 3 ya tienen el código hecho; **el resto no está arreglado**.
 
 **1. Datos de los usuarios: ahora se guardan en Supabase.** Antes, setales, permisos, fotos y plan contratado iban al disco del contenedor, que se borra al reiniciar. Para activarlo, **en este orden**:
 
@@ -80,8 +80,8 @@ Encontrado al revisar el despliegue. El punto 1 ya tiene el código hecho; **el 
 - **Después:** un servicio aparte que solo se encienda con cada foto. Vision 2.0 no supera el control de seguridad (3 tóxicas o amargas de 585 dadas por comestibles, con el filtro estricto).
 - La app usa un filtro de 0,15 y el informe recomienda 0,08.
 
-**3. La calibración personal no hace nada.** `engine.py` llama a `list_findings(species=species)` sin usuario, y eso devuelve solo los del usuario «default». Quien entra con su cuenta ve «Modelo privado activo» y el mapa no cambia.
-- **Al arreglarlo, separad la caché de mapas por usuario.** Si no, los setales de uno aparecerán en el mapa de otro.
+**3. Calibración personal: arreglada.** Un hallazgo cambia ya el mapa de quien lo guarda, y solo el suyo.
+- **Decisión pendiente:** cuánto debe subir la nota. Los valores ya estaban en el código y nadie los ha comprobado con datos (ver [`TESIS_MODELO.md`](TESIS_MODELO.md)).
 
 **4. Permisos de Soria.** Una noticia de 2025 dice que los montes de Cidones (SO-50002) y de la Junta en Soria (SO-50003) pasaban a Montes de Soria. No he podido abrirla. Si es así, hay que cambiar el permiso que indica la app.
 

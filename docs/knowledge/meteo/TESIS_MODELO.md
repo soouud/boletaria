@@ -25,12 +25,11 @@ Escrito el 2026-12-22 para discutirlo en equipo. **No hay ningún cambio de fór
 
 **Mi propuesta:** separar tres preguntas que hoy van mezcladas (¿es la época?, ¿viene bueno el año?, ¿en qué sitio?) y dejar entrar cada pieza solo si gana a la regla simple.
 
-**Tres cosas urgentes, que no son de fórmula:**
+**Dos cosas urgentes, que no son de fórmula:**
 
 | Qué | Por qué urge |
 |---|---|
 | Boletáculo Vision no funciona en el Docker y da una respuesta sin valor | Seguridad: nombra especies a partir del color medio de la foto |
-| La «calibración personal» de Pro no hace nada | Se vende y no existe para quien entra con su cuenta |
 | Los textos de Tecnología e Inversores | Afirman como probado lo que no lo está |
 
 ## 2. Qué es el modelo hoy
@@ -230,13 +229,16 @@ Avisa de que es una vista previa y siempre recomienda no consumir. Aun así, da 
 | Qué dicen las páginas | | Qué he encontrado |
 |---|---|---|
 | Tus setales no afectan a otros usuarios | ✅ | **Probado con dos cuentas**: lo que guarda una no cambia nada en la otra |
-| «Tu capa personal calibra para ti» | 🔴 | **No hace nada.** El motor busca los hallazgos del usuario «default», no los de quien ha entrado. Guardé un hallazgo y mi nota siguió en 65; con el usuario «default» sube a 74. La cuenta, mientras, dice «Modelo privado activo» |
+| «Tu capa personal calibra para ti» | 🟡 | **Arreglado en esta rama:** antes no hacía nada, y ahora un hallazgo sube la nota de 65 a 74 en su sitio. Cuánto debe subir **no está comprobado con datos** |
 | «Aprendizaje federado» que mejora el motor | 🔴 | No existe en la app. Hay un estudio simulado con 5 usuarios ficticios |
 | «0 bytes GPS compartidos», nunca salen de tu cuenta | 🟡 | No se comparten con usuarios, pero **sí se guardan en vuestro servidor**. Hay que decirlo |
 | «Coordenadas cifradas» (Inversores) | 🔴 | La app no las cifra. Puede que el proveedor cifre el disco, que es otra cosa |
 | — | 🔴 | Cada foto se guarda marcada «para entrenamiento» y no he encontrado dónde se pide permiso. Tampoco hay página de política de privacidad |
 
-**Al arreglar la capa personal, cuidado con la memoria caché.** Los mapas calculados se guardan para reutilizarlos. Si se activa la calibración sin separar esa memoria por usuario, los setales de una persona aparecerían en el mapa de otra. Hoy no pasa porque la función está apagada sin querer.
+**Lo que haría con la capa personal.** Sus reglas tienen sentido: un setal suele repetir, y su efecto llega a unos cientos de metros. Pero los números (180 m, 12 días, cuánto sube) son una estimación. Tres pasos para comprobarlos:
+1. Guardar la nota que daba el mapa **antes** de cada hallazgo.
+2. Tras una temporada, ver si los sitios que la capa personal subió dieron más setas que otros con la misma nota de partida.
+3. Dar menos peso a «no encontré nada» en sitios con mucha gente: puede que ya hubiera pasado alguien.
 
 ### 4.11 Los documentos descargables
 
@@ -302,7 +304,7 @@ Los puntos 1 a 3 salen de separar la nota del momento por piezas, con 91 citas. 
 
 | Fase | Qué se hace | Se acepta si… |
 |---|---|---|
-| **0. Limpiar** (ya) | Textos de Tecnología, capa personal, Vision | Nada publicado contradice los ficheros |
+| **0. Limpiar** (ya) | Textos de Tecnología y Vision (la capa personal ya está) | Nada publicado contradice los ficheros |
 | **1. Época** | Calendario por especie y altitud con citas de toda España | Gana a los meses fijos en años no usados |
 | **2. Año** | Lluvia de 45 días y humedad como diferencia con lo normal | Gana a la lluvia acumulada, con el margen entero por encima de cero |
 | **3. Unir** | Época × año, en paralelo al modelo actual y sin enseñarlo | Gana al calendario solo |

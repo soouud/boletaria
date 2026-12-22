@@ -2,7 +2,7 @@
 
 import base64
 import calendar as _calendar
-from collections import deque
+from collections import OrderedDict, deque
 import hmac
 from html import escape as _html_escape
 import json
@@ -43,8 +43,10 @@ from ..dev import (
     rainfall_history_to_csv,
 )
 from ..geo.crs import utm30n_to_wgs84
-from ..model.engine import BoletusEngine, MultiZoneEngine
-from ..model.findings import FindingsStore, SupabaseFindingsStore
+from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine
+from ..model.findings import (
+    FindingsStore, SupabaseFindingsStore, findings_version, reset_findings, set_findings,
+)
 from ..recolector import QuotaExceededError, RecolectorService
 from ..reports import evaluate_audit_points, generate_audit_report_pdf
 from ..weather.open_meteo import load_ai_ensemble_divergence
@@ -145,6 +147,46 @@ def create_app(
         if webhook_secret and hdr_webhook and hmac.compare_digest(webhook_secret, hdr_webhook):
             return True
         return False
+
+    # ------------------------------------------------------------------ personal calibration
+    # Every request starts with the map everybody shares. Only the screens that call `_use_own_findings` add the
+    # user's own. The calendar, whose percentages are saved for all users, and Recolector+, which sends its best
+    # spots to Gemini, must never call it.
+    findings_lock = threading.Lock()
+    findings_by_user: "OrderedDict[str, Tuple[str, List[Dict[str, Any]]]]" = OrderedDict()
+
+    @app.before_request
+    def _start_with_the_shared_map():
+        set_findings(None)
+
+    @app.teardown_request
+    def _forget_findings(_exc):
+        reset_findings()
+
+    def _own_findings(uid: str) -> Tuple[str, List[Dict[str, Any]]]:
+        """(version, records) of a user, always fresh."""
+        if uid == "default" and documents is not None:
+            return "", []  # visitors without an account share one user: nobody should see another's spots
+        records = store.list_findings(user_id=uid)
+        version = findings_version(uid, records)
+        with findings_lock:
+            findings_by_user[uid] = (version, records)
+            findings_by_user.move_to_end(uid)
+            if len(findings_by_user) > 256:
+                findings_by_user.popitem(last=False)
+        return version, records
+
+    def _use_own_findings(uid: str, version: Optional[str] = None) -> bool:
+        """Adjust the rest of this request to the user's findings. A map tile names the version it expects, so the
+        dozens of tiles of one view read the database once. Returns whether that version is the current one."""
+        found = None
+        if version:
+            with findings_lock:
+                found = findings_by_user.get(uid)
+        if found is None or found[0] != version:
+            found = _own_findings(uid)
+        set_findings(found[1])
+        return found[0] == version
 
     @app.errorhandler(StorageUnavailable)
     @app.errorhandler(MediaStorageError)
@@ -924,6 +966,8 @@ def create_app(
                 removed_svc._shutdown_vision_worker()
             except Exception:
                 pass
+        with findings_lock:
+            findings_by_user.pop(uid, None)
         eng.invalidate_cache()
         resp = make_response(jsonify({"deleted": True, "user_id": uid}), 200)
         return _clear_auth_cookie(resp)
@@ -1361,7 +1405,6 @@ def create_app(
                 kg=created["kg"],
                 user_id=uid,
             )
-            eng.invalidate_cache()
             created["finding_id"] = finding_rec["id"]
 
         return jsonify({**u_acc.build_payload(store.list_findings(user_id=uid)), "harvest": created}), 201
@@ -2034,6 +2077,7 @@ def create_app(
         assert uid is not None
         species = request.args.get("species") or None
         return jsonify({
+            "personal_version": _own_findings(uid)[0],
             "items": store.list_findings(species=species, user_id=uid),
             "geojson": store.to_geojson(species=species, user_id=uid),
         })
@@ -2084,7 +2128,6 @@ def create_app(
             kg=kg_val if found else None,
             user_id=uid,
         )
-        eng.invalidate_cache()
 
         if found and kg_val is not None:
             zone_val = payload.get("zone")
@@ -2129,7 +2172,6 @@ def create_app(
         updated = store.update_finding(finding_id, species=species, user_id=uid)
         if not updated:
             return jsonify({"error": "Finding not found."}), 404
-        eng.invalidate_cache()
         return jsonify(updated)
 
     @app.route("/api/findings/<int:finding_id>", methods=["DELETE"])
@@ -2141,7 +2183,6 @@ def create_app(
         deleted = store.delete_finding(finding_id, user_id=uid)
         if not deleted:
             return jsonify({"error": "Finding not found."}), 404
-        eng.invalidate_cache()
         return jsonify({"deleted": True, "id": finding_id})
 
     @app.route("/api/improving_sectors", methods=["GET"])
@@ -2159,6 +2200,7 @@ def create_app(
         raw_zone_id = request.args.get("zone") or None
         zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id, user_acc=u_acc)
         top_n = max(1, min(int(request.args.get("top_n", "5")), 10))
+        _use_own_findings(uid)
         try:
             if isinstance(eng, MultiZoneEngine):
                 data = eng.find_improving_sectors(
@@ -2209,6 +2251,7 @@ def create_app(
         lat = request.args.get("lat")
         lon_f = float(lon) if lon is not None else None
         lat_f = float(lat) if lat is not None else None
+        _use_own_findings(uid)
         try:
             if isinstance(eng, MultiZoneEngine):
                 data = eng.forecast_evolution(
@@ -2294,6 +2337,7 @@ def create_app(
         raw_zone_id = request.args.get("zone", None)
         zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id, user_acc=u_acc)
         live = request.args.get("live", "false").lower() == "true"
+        _use_own_findings(uid)
         try:
             if isinstance(eng, MultiZoneEngine):
                 data = eng.get_summary(
@@ -2350,6 +2394,7 @@ def create_app(
         live = request.args.get("live", "false").lower() == "true"
         raw_zone = request.args.get("zone") or None
         zone, _, _ = _resolve_custom_zone_param(raw_zone, user_acc=u_acc)
+        _use_own_findings(uid)
 
         try:
             inspect_kw: Dict[str, Any] = {}
@@ -2390,6 +2435,18 @@ def create_app(
         live = request.args.get("live", "false").lower() == "true"
         hide_prohibited = request.args.get("hide_prohibited", "true").lower() == "true"
         allowed_zones = _parse_zones_param()
+        # A tile is personal only when its address says so. Browsers keep tiles by address, and two accounts can
+        # share a computer: the same address must never mean two different maps.
+        cache_control = "private, max-age=300"
+        version = request.args.get("pm", "")
+        if version and layer in PERSONAL_LAYERS:
+            uid, _, err = _resolve_auth_context(allow_default_when_global_required=True)
+            try:
+                current = err is None and uid is not None and _use_own_findings(uid, version)
+            except (StorageUnavailable, AuthError):
+                current = False  # better the shared map than no map
+            if not current:
+                cache_control = "no-store"
 
         try:
             if isinstance(eng, MultiZoneEngine):
@@ -2421,7 +2478,7 @@ def create_app(
                     hide_prohibited=hide_prohibited,
                     base_date=base_date,
                 )
-            return Response(png_bytes, mimetype="image/png", headers={"Cache-Control": "private, max-age=300"})
+            return Response(png_bytes, mimetype="image/png", headers={"Cache-Control": cache_control})
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 

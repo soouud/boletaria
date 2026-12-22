@@ -127,6 +127,7 @@ function buildMapHtml(apiBaseUrl: string): string {
         is3D: true,
         pickMode: false,
         authToken: null,
+        personalVersion: "",
         rev: 1,
       };
       let mapLoaded = false;
@@ -167,6 +168,10 @@ function buildMapHtml(apiBaseUrl: string): string {
           hide_prohibited: "true",
           _v: String(state.rev),
         });
+        // Ask for the map adjusted to your own findings. Without this tag, the server draws the shared one
+        if (state.personalVersion && (state.layer === "suitability" || state.layer === "static_habitat")) {
+          qs.set("pm", state.personalVersion);
+        }
         return API_BASE + "/tiles/layer/" + layerId + "/{z}/{x}/{y}.png?" + qs.toString();
       }
 
@@ -180,6 +185,10 @@ function buildMapHtml(apiBaseUrl: string): string {
         pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5),
         maxTileCacheSize: 100,
         attributionControl: false,
+        transformRequest: (url) =>
+          state.authToken && url.startsWith(API_BASE + "/tiles/layer/") && url.includes("pm=")
+            ? { url, headers: { Authorization: "Bearer " + state.authToken } }
+            : { url },
         style: {
           version: 8,
           sources: {
@@ -568,6 +577,11 @@ function buildMapHtml(apiBaseUrl: string): string {
           .then((d) => {
             const src = map.getSource("user-findings");
             if (src && d && d.geojson) src.setData(d.geojson);
+            const nextVersion = String((d && d.personal_version) || "");
+            if (nextVersion !== state.personalVersion) {
+              state.personalVersion = nextVersion;
+              refreshOverlay(true);
+            }
           })
           .catch(() => {});
       }
