@@ -71,7 +71,7 @@ Ocho correcciones sobre un modelo que ya es bueno no añaden nada. En la [propue
 - **Con pocos usuarios la protección es mala o el aprendizaje no sirve.** Con 50 y privacidad 1, el resultado empeora.
 - **Complica las comprobaciones:** si nadie ve los datos, cuesta más detectar un error o a alguien que miente.
 
-**Contra las citas falsas,** el tope por persona ya limita el daño: nadie puede empujar más que otro. No se ha probado con atacantes.
+**Contra las citas falsas,** el tope por persona limita el daño: con un 20 % de usuarios mintiendo casi no se nota. Prueba y propuesta en [HALLAZGOS_FALSOS.md](HALLAZGOS_FALSOS.md).
 
 ## 6. Las tres promesas a quien guarda setales
 
@@ -111,7 +111,7 @@ Cifras en `data/validation/own_spots_study.json`; script `f3_setales_propios.py`
 
 ## 7. Qué decir en la web mientras tanto
 
-La web (`/qa`) da por hecho el «aprendizaje federado privado» con «privacidad diferencial». Propuesta:
+La web (`/qa`) daba por hecho el «aprendizaje federado privado» con «privacidad diferencial» y un filtro automático de citas falsas. **Ya está corregida** con esta idea:
 
 > **Tus setales son tuyos.** Ningún otro usuario puede verlos, y no aparecen en ningún mapa que no sea el tuyo.
 >

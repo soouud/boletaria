@@ -24,4 +24,4 @@ Versión 2 (no aceptada): `x1_tiempo_soria.py version2`, `x4_piezas_version2.py`
 
 ## Aprendizaje federado
 
-`f1_federado_datos.py` y `f2_federado_simulacion.py` (`control` parte solo del calendario; `control pocas`, con 5 rondas). `f3_setales_propios.py`: si los setales propios mejoran el mapa de su dueño. Lectura en [APRENDIZAJE_COLABORATIVO.md](../../docs/knowledge/ai-ip/APRENDIZAJE_COLABORATIVO.md).
+`f1_federado_datos.py` y `f2_federado_simulacion.py` (`control` parte solo del calendario; `control pocas`, con 5 rondas). `f3_setales_propios.py`: si los setales propios mejoran el mapa de su dueño. `f4_detector_actual.py` y `f5_usuarios_que_mienten.py`: hallazgos falsos. Lectura en [APRENDIZAJE_COLABORATIVO.md](../../docs/knowledge/ai-ip/APRENDIZAJE_COLABORATIVO.md).

@@ -1,0 +1,96 @@
+{
+ "_que_es": "1) build_pin_audit sobre 47 citas reales dentro de las comarcas, las mismas movidas 1-5 km y las mismas como «no encontré». 2) Aprendizaje común simulado con parte de los usuarios mintiendo (AUC emparejado; Ds: frente a días con buscadores, A: frente a otros años)",
+ "detector_actual": {
+  "verdaderas": {
+   "n": 47,
+   "confiable": 45,
+   "revision": 36,
+   "cuarentena": 19,
+   "prob_mediana": 15.4
+  },
+  "movidas 1-5 km": {
+   "n": 47,
+   "confiable": 32,
+   "revision": 47,
+   "cuarentena": 21,
+   "prob_mediana": 20.7
+  },
+  "mismo sitio, dice que no encontró": {
+   "n": 47,
+   "confiable": 45,
+   "revision": 36,
+   "cuarentena": 19,
+   "prob_mediana": 15.4
+  },
+  "auc_movida_vs_verdadera": 0.549,
+  "auc_falso_no_encontre": 0.496
+ },
+ "usuarios_que_mienten": {
+  "media simple": {
+   "0": {
+    "Ds": 0.734,
+    "A": 0.629
+   },
+   "0.1": {
+    "Ds": 0.714,
+    "A": 0.625
+   },
+   "0.2": {
+    "Ds": 0.6,
+    "A": 0.615
+   },
+   "0.3": {
+    "Ds": 0.485,
+    "A": 0.599
+   },
+   "0.4": {
+    "Ds": 0.393,
+    "A": 0.583
+   }
+  },
+  "tope": {
+   "0": {
+    "Ds": 0.735,
+    "A": 0.63
+   },
+   "0.1": {
+    "Ds": 0.734,
+    "A": 0.63
+   },
+   "0.2": {
+    "Ds": 0.727,
+    "A": 0.632
+   },
+   "0.3": {
+    "Ds": 0.702,
+    "A": 0.622
+   },
+   "0.4": {
+    "Ds": 0.625,
+    "A": 0.594
+   }
+  },
+  "tope + consenso": {
+   "0": {
+    "Ds": 0.687,
+    "A": 0.605
+   },
+   "0.1": {
+    "Ds": 0.67,
+    "A": 0.621
+   },
+   "0.2": {
+    "Ds": 0.644,
+    "A": 0.615
+   },
+   "0.3": {
+    "Ds": 0.598,
+    "A": 0.607
+   },
+   "0.4": {
+    "Ds": 0.505,
+    "A": 0.587
+   }
+  }
+ }
+}

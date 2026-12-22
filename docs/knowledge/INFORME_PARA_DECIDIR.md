@@ -257,7 +257,8 @@ PYTHONPATH=src python3 scripts/sync_weather_store.py --force-full --lookback 90
 | **Pública**, `/ayuda` | −52 % de falsas alarmas («viajes en balde») y −55 % de grandes floradas perdidas | La previsión a 7 días frente al propio modelo. Nadie comprobó si hubo floradas | Retirarlas |
 | **Pública**, `/ayuda` | Más del 90 % de picos fuertes detectados | Lo mismo | «Cuando avisamos con 7 días de condiciones muy buenas, 9 de cada 10 veces se mantienen» |
 | **Pública**, `/ayuda` | −30 % de error de temperatura | Se compara con ERA5. Con estaciones reales es un 11 % | Usar la cifra con estaciones |
-| **Pública**, `/qa` | «Aprendizaje federado privado» | No existe en el código todavía | Anunciarlo como «aprendizaje colaborativo, en preparación». [Estudio](ai-ip/APRENDIZAJE_COLABORATIVO.md) |
+| ✅ **Pública**, `/qa` | «Aprendizaje federado privado» y filtro de citas falsas | No existían | Corregido: aprendizaje colaborativo «en preparación». [Estudio](ai-ip/APRENDIZAJE_COLABORATIVO.md) |
+| Informes PDF | «100 % de datos falsos detectados» | Los datos falsos se fabricaron con cara de falsos. Con mentiras realistas acierta como el azar | Retirarla. [Revisión](ai-ip/HALLAZGOS_FALSOS.md) |
 | Autorizados, `/ayuda/modelo` | 94,3 % de grandes floradas detectadas | De 106 días en que el modelo daba más de un 65 %, la previsión a 7 días también lo daba en 100 | Retirarla |
 | Autorizados, `/ayuda/modelo` | −55 % de error en los mejores sectores | El motor frente a un mapa hecho con las mismas estaciones que él usa | Retirarla, o usar la frase de la temperatura mínima |
 | Autorizados, `/ayuda/modelo` | Supera de forma consistente a los modelos globales | A 1–3 días, los modelos europeos sueltos dan mejor mínima y mejor detección de heladas | «Combinamos los mejores modelos europeos y corregimos las mínimas de los valles» |
@@ -292,6 +293,8 @@ La última es el resultado meteorológico más sólido: se ajustó con 2025 y se
 | 6 | ¿Cómo resolvemos la licencia de Vision? | Pedir permiso a los autores y, a la vez, entrenar otro modelo | |
 | 7 | ¿Es correcta la licencia de la litología? El servicio de la Junta de Castilla y León que usa la app declara una licencia no comercial | Preguntarlo antes de cobrar | |
 | 8 | ¿Pedimos a los usuarios que aporten sus salidas, con permiso, para comprobar y mejorar el mapa? | Sí, en la beta. El [aprendizaje federado](ai-ip/APRENDIZAJE_COLABORATIVO.md), más adelante | |
+| 9 | ¿Rehacemos el detector de hallazgos falsos como una nota de fiabilidad que decide el peso, sin borrar nada? | Sí, durante la beta. [Propuesta](ai-ip/HALLAZGOS_FALSOS.md) | |
+| 10 | ¿Ciframos los setales en el servidor? Protege de una filtración, pero si solo el usuario tiene la clave, perderla es perderlos | Decidirlo antes de abrir al público | |
 
 Hay otras seis decisiones, sobre permisos, cotos y textos, al final de [CAMBIOS_PARA_REVISAR.md](meteo/CAMBIOS_PARA_REVISAR.md#decisiones-que-necesitan-tu-opinión).
 
