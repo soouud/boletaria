@@ -31,3 +31,6 @@ data/models/hf_cache/
 mobile/node_modules/
 mobile/.expo/
 mobile/dist/
+
+# Modelos de Vision entrenados en local
+data/models/vision_open/

@@ -27,7 +27,8 @@ def test_every_page_shows_the_same_plans(name):
 @pytest.mark.parametrize("name", (*PAGES, "mobile/src/screens/SettingsScreen.tsx"))
 def test_retired_plans_and_prices_are_gone(name):
     page = text(name) if name.endswith(".html") else (ROOT / name).read_text(encoding="utf-8")
-    for old in ("Pro+", "99,00", "8,99", "16,99", "39,00", "5,90", "199 €", "1.800 €", "390 €", "200 consultas"):
+    for old in ("Pro+", "99,00", "8,99", "16,99", "39,00", "5,90", "199 €", "1.800 €", "390 €", "200 consultas",
+                "+2 días", "3 consultas", "3 al mes", "5 setales"):
         assert old not in page, old
 
 

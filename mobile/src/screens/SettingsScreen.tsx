@@ -93,8 +93,9 @@ const PLAN_OPTIONS: PlanOption[] = [
     price: "Gratis",
     cadence: "0 €/año",
     highlights: [
-      "Studio 3D, permisos, zonas prohibidas y cierres",
-      "Previsión a +2 días y 3 consultas al mes a Recolector+",
+      "Permisos, zonas prohibidas y cierres completos",
+      "Estado y tendencia de cada comarca, y mapa detallado de una",
+      "Setales sin límite y 7 días de Pro para probar",
     ],
   },
   {

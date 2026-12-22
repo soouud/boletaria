@@ -1,76 +1,126 @@
 # Boletáculo 2: propuesta de mejora
 
-2026-12-22. Continúa la [tesis del modelo](TESIS_MODELO.md). **La app no ha cambiado:** esto es una propuesta con una primera prueba. Informes completos: [ciencia](investigacion_2026-12/CIENCIA_BOLETUS.md) y [datos abiertos](investigacion_2026-12/DATOS_ABIERTOS.md).
+2026-12-22, segunda versión. Continúa la [tesis del modelo](TESIS_MODELO.md). **La app no ha cambiado:** esto es una propuesta con pruebas. Informes completos: [ciencia](investigacion_2026-12/CIENCIA_BOLETUS.md) y [datos abiertos](investigacion_2026-12/DATOS_ABIERTOS.md).
 
 ## 1. Resumen
 
-**He probado un modelo mucho más simple que el actual, y acierta más.** Tiene tres piezas: el calendario de cada especie, la temperatura normal del sitio en esa fecha y la lluvia de este año comparada con la habitual. Aprende de las citas en vez de llevar los pesos puestos a mano.
+**Un modelo que aprende de muchas variables supera al de la app y al calendario.** Combina árboles de decisión, una red neuronal pequeña y una regresión, con unas 60 variables: lluvia, humedad del suelo, temperatura, aire, sol, nieve y satélite.
 
-| Pregunta | Modelo de la app | Calendario | **Modelo nuevo** |
-|---|---|---|---|
-| ¿Distingue el día de la cita de otros días en que había gente en el campo? | 0,70 | 0,85 | **0,87** |
-| Lo mismo, si esa gente buscaba setas | 0,66 | 0,77 | **0,79** |
-| ¿Distingue un año bueno de otro en la misma fecha? | 0,60 | 0,53 | **0,64–0,67** |
+| Pregunta (centro de España, unas 400 citas) | App | Calendario | Sencillo, 6 variables | **Aprendido, 60 variables** |
+|---|---|---|---|---|
+| ¿Distingue el día de la cita de otros con gente en el campo? | 0,70 | 0,85 | 0,86 | **0,88** |
+| Lo mismo, si esa gente buscaba setas | 0,66 | 0,76 | 0,78 | **0,79** |
+| ¿Distingue un año bueno de otro, en la misma fecha? | 0,60 | 0,54 | 0,62 | **0,66** |
 
-0,50 es tirar una moneda y 1,00 es perfecto. Se entrenó con España sin el centro, y se examinó en el centro (unas 400 citas, 2010–2026) sin usar nunca el año examinado. Se repite con `scripts/run_learned_model_study.py`; cifras en `data/validation/learned_model_study.json`.
+0,50 es tirar una moneda y 1,00 es perfecto. Nunca se entrena con los años que se examinan ni con citas del centro. Las cifras de la app vienen de una prueba con las mismas citas y otro sorteo de días de comparación.
 
-**Cómo leerlo sin engañarse:**
-- **Frente al modelo actual, la mejora de época es grande y clara.** En la pregunta del año también queda por delante, pero ahí el margen de error aún incluye el empate.
-- **Frente al calendario, gana por poco** (2 puntos), aunque de forma consistente con los dos controles.
-- **En *Boletus edulis* no gana al calendario.** La mejora viene de *aereus*, *reticulatus* y *pinophilus*.
-- **No es un examen virgen.** Probé cinco combinaciones antes de quedarme con esta. Falta confirmarla con datos que no haya visto.
-- **No dice nada de en qué ladera hay setas.** Solo de época y de año.
+**Lo que cambia frente a la primera versión de este documento:**
+- Decía que lo complejo no superaba a lo sencillo. **Era una conclusión precipitada:** lo había probado con 10 variables. Con 60, gana, sobre todo en distinguir años fuera del centro (0,64 frente a 0,53).
+- Decía que la temperatura de este año no aporta. **Sí aporta algo**, cuando el modelo puede combinarla con lo demás.
 
-## 2. Qué he aprendido al probar
+**Lo que sigue igual:** el salto es moderado, el examen son citas de aficionados y no kilos de setas, y no he tocado la app.
 
-| Idea | Resultado |
+## 2. ¿Nos limita tener pocos datos?
+
+**Sí, en precisión. No he visto un sesgo regional grande.**
+
+Acierto al distinguir años en el resto de España, según la parte de las citas españolas que se usa para aprender:
+
+| Citas usadas | 10 % | 25 % | 50 % | 100 % |
+|---|---|---|---|---|
+| Sencillo, 6 variables | 0,57 | 0,53 | 0,53 | 0,53 |
+| Árboles de decisión | 0,59 | 0,60 | 0,62 | **0,63** |
+| Red neuronal | 0,60 | 0,62 | 0,66 | **0,67** |
+
+- **El modelo sencillo ya no puede aprender más. Los otros siguen subiendo:** con más citas mejorarán.
+- **Lo aprendido fuera sirve en el centro.** Acierta allí tanto como en el resto.
+- **No es un efecto de que cada vez haya más citas.** Al compensarlo, el resultado se mantiene (0,69 en el centro).
+
+**Los sesgos que sí tenemos:** las citas dicen dónde y cuándo mira la gente; hay muchas de *edulis* y pocas de *pinophilus*; y una cita no dice si había una seta o cien.
+
+## 3. Qué información aporta
+
+Quitando un grupo de variables cada vez y volviendo a entrenar:
+
+| Grupo | ¿Se nota al quitarlo? |
 |---|---|
-| **Calendario por especie** | Es la pieza más fuerte, y el modelo actual no la tiene |
-| **Lluvia frente a lo normal en ese sitio** | Aporta. Es lo que distingue los años |
-| **Temperatura de este año** | **No aporta nada** una vez se sabe la época. En la app es la pieza con más peso (0,34) |
-| Lluvia de 45 días en vez de 29 | En el centro va algo mejor (0,67 y 0,64); en el resto de España, al revés (0,57 y 0,60). **No hay una ventana ganadora** |
-| Restar la evaporación a la lluvia | No mejora a la lluvia sola |
-| Lluvia desde el 1 de julio | Peor que la de las últimas semanas |
-| Verano fresco | No ayuda. Dato poco fiable: las citas crecen en los últimos años, que son los más cálidos |
-| Árboles de decisión con todas las variables | No superan al modelo sencillo |
+| **Lluvia** | Es lo que más se nota |
+| **Temperatura del año** | Se nota casi igual |
+| **Sequedad del aire, sol y nieve** | Se nota. La app no los usa así |
+| Humedad del suelo calculada | No. Repite lo que ya dicen lluvia y temperatura |
+| Satélite (verdor, 5 km) | No |
 
-Corrijo así dos cosas de la tesis: la ventana de 45 días no está tan clara como parecía, y la rareza de la lluvia sí funciona.
+Cada grupo cambia poco por separado (0,02 como mucho), y con estos datos el orden entre los tres primeros no es seguro.
 
-## 3. Qué dice la ciencia
+## 4. Con qué datos entrenar
 
-- **Manda el agua, y manda el año.** En 19 parcelas de Cataluña, el año explica el 42 % de la variación de la cosecha, y la altitud no influyó ([Alday 2017](https://doi.org/10.1038/srep45824)).
-- **No aparece ningún estudio que respalde la «bajada de temperatura tras la lluvia»**, que en la app pesa 0,22.
-- **Ganar al calendario por poco es lo normal.** Un estudio europeo con *B. edulis* pasó de 0,83 a 0,90 ([Capinha 2019](https://doi.org/10.1007/s00484-019-01714-0)), con una pregunta más fácil que la nuestra.
-- **El verdor del bosque el año anterior** se relacionó con la cosecha en Soria. Es lo único que podría avisar con meses. Solo lo hemos visto en un resumen.
-- **No encontramos ningún sistema en uso que publique cuánto acierta.** Publicarlo nos distinguiría.
+| Citas para aprender | Día, con gente | Día, con buscadores | Año |
+|---|---|---|---|
+| España (1.381) | 0,88 | 0,79 | 0,66 |
+| España, Francia, Italia y Portugal (3.628) | 0,89 | 0,79 | 0,67 |
+| Con otras 9.000 setas de bosque | 0,88 | – | 0,68 |
+| **Solo licencia libre (1.105, casi todas francesas)** | **0,88** | **0,78** | **0,65** |
 
-## 4. El examen que faltaba existe
+**Esto resuelve la duda de licencia de las citas.** Casi todas las españolas son «no comercial», pero entrenando solo con las libres se pierde muy poco. El modelo de un producto de pago puede salir de ahí, y las españolas quedan para evaluar.
 
-**Cesefor pesa las setas de parcelas valladas de Castilla y León cada semana de otoño, y Micocyl publica los resultados.** Hay kilos de *Boletus edulis* por hectárea en 2019–2022 y 2024, con semanas a cero, y una serie anual de 1995 a 2022.
+## 5. ¿Y el sitio?
 
-Es mejor que cualquier cita, porque no depende de cuánta gente sale. Y hace falta: las citas de aficionados **no siguen** esa cosecha (correlación de −0,3, con muy pocos datos).
+Usé 752 citas con menos de 250 metros de error, el Mapa Forestal (especie, edad, cobertura y matorral), relieve y clima.
 
-- **No lo he usado**, a propósito. Solo sirve una vez: si retocamos el modelo después de mirarlo, deja de ser un examen.
-- El aviso legal de Micocyl pide autorización para reproducir los datos. Antes de publicar nada con ellos hay que pedirla.
+| ¿Distingue el sitio de la cita de…? | Fórmula de la app* | Aprendido |
+|---|---|---|
+| un punto al azar a menos de 25 km, centro de España | **0,70** | 0,62–0,69 |
+| un punto al azar **con árboles**, centro de España | **0,68** | 0,52–0,56 |
+| un sitio donde alguien citó **otra seta de bosque**, centro | 0,53 | 0,56 |
 
-## 5. Plan
+\* Reconstruida con árbol, altitud, cobertura y pendiente. Faltan pH y humedad del terreno.
+
+- **La fórmula de sitio de la app funciona en su zona**, y lo aprendido no la mejora. No la cambiaría.
+- **Elegir entre dos buenos bosques no se consigue** con estos datos, ni con la fórmula ni aprendiendo. Ahí el error de la cita y del mapa pesan más que la señal.
+- **Una de cada cinco citas cae donde el mapa dice que no hay árboles**, y ahí la app da casi cero. Puede ser un claro, un borde o el error del GPS. Miraría también el bosque de alrededor.
+
+Para mejorar el sitio hacen falta salidas propias. Ningún algoritmo lo suple.
+
+## 6. Los datos de Micocyl: ¿qué pasa si el modelo los ve?
+
+Cesefor pesa las setas de parcelas valladas cada semana de otoño. Es el único dato que mide **cuántas** hay sin depender de la gente.
+
+**Que el modelo los use no lo estropea.** Lo que se pierde es otra cosa: la posibilidad de saber si acierta. Es como estudiar con el examen delante: puede que hayas aprendido, pero la nota ya no lo demuestra.
+
+**Y son pocos:** una serie de 28 años es como tener 28 citas, y es la media de una región. Sirven para ajustar dos o tres cosas, no 60. Un modelo grande se los aprendería de memoria.
+
+**Propongo aprovecharlos dos veces:**
+1. **Primero, como examen.** Se congela el modelo por escrito y se mira una sola vez.
+2. **Después, para aprender.** Se incorporan dejando siempre un año fuera, y se comprueba que mejora en ese año.
+3. **Cada otoño trae un examen nuevo.** El de 2027 será el siguiente que nadie ha visto.
+
+Antes hay que resolver el permiso: su aviso legal pide autorización para reproducir o transformar los datos.
+
+## 7. Plan
 
 | | Qué | Cuándo se acepta |
 |---|---|---|
-| **1** | **Congelar el modelo nuevo** por escrito: variables, pesos y criterio | Antes de abrir los datos de Micocyl |
-| **2** | **Examen con las parcelas de Cesefor** | Ordena las semanas mejor que el calendario, y los años mejor que la lluvia sola |
-| **3** | **Ponerlo en la app sin enseñarlo**, junto al actual, toda la beta | No falla y se entiende el resultado |
-| **4** | **Cambiar lo que se muestra** | «Mejor que 8 de cada 10 años en esta fecha», en vez de un porcentaje |
-| **5** | **Sitio:** separar el pino silvestre del resinero, y quitar peso a la altitud | Gana a «solo árbol» |
-| **6** | **Más lluvia real:** Barriomartín, San Rafael, La Pinilla y Puerto del Pico (AEMET) | Mejora el examen 2 |
-| **7** | **Verdor del año anterior** y humedad de Copernicus a 1 km | Cada una añade algo a la lluvia |
-| **8** | **Salidas de otoño de 2027**, anotando también los «nada» | Los sitios de nota alta dan más que otros con el mismo árbol |
+| **1** | **Congelar** el modelo aprendido, entrenado solo con citas libres | Antes de abrir los datos de Micocyl |
+| **2** | **Examen con las parcelas**, con permiso | Ordena las semanas mejor que el calendario, y los años mejor que la lluvia sola |
+| **3** | **En la app sin enseñarlo**, junto al actual, durante la beta | Se entiende y no hace cosas raras |
+| **4** | **Combinar:** época y año del modelo nuevo, sitio de la fórmula actual | Gana a las dos partes por separado |
+| **5** | **Cambiar lo que se muestra:** «mejor que 8 de cada 10 años en esta fecha» | – |
+| **6** | **Más citas:** otros países con licencia libre y los hallazgos de los usuarios, con su permiso | La curva del apartado 2 sigue subiendo |
+| **7** | **Salidas de otoño de 2027**, anotando también los «nada» | Los sitios de nota alta dan más que otros con el mismo árbol |
 
-Los pasos 1 a 3 caben antes de la beta. Si el 2 falla, no se cambia la app.
+Si el paso 2 falla, no se cambia la app.
 
-**No haría:** afinar más la bajada de temperatura, usar redes neuronales, medir micelio del suelo, umbrales propios para *aereus* y *reticulatus*, ni prometer kilos por hectárea.
+**Qué no haría ahora:** redes neuronales grandes o modelos de imágenes de satélite. Con unos miles de citas memorizarían, y el verdor a 5 km no ha aportado nada. Con satélite de 10 metros cambiaría el sitio, no la época, y para comprobarlo faltan citas precisas.
 
-## 6. Dos licencias que hay que mirar antes de cobrar
+## 8. Qué fiarse de estas cifras
 
-- **Citas de GBIF.** En España, 2.609 de las 2.753 son «no comercial». Usarlas para evaluar es una cosa; que los pesos de un producto de pago salgan de ellas es otra. Francia tiene 2.787 libres, y se podría reentrenar con esas. **Es una duda para un abogado.**
-- **Litología de la Junta de Castilla y León.** El servicio que usa la app declara una licencia no comercial. Otra ficha dice «uso libre». Hay que preguntarlo.
+- **El centro de España no es un examen virgen.** Lo he mirado muchas veces mientras comparaba métodos. Por eso doy más valor al resto de España y al examen del paso 2.
+- **La mejora frente al calendario es de 3 o 4 centésimas** en la época, y de unas 12 al distinguir años.
+- **Es tiempo ya ocurrido.** Con la previsión a 10 días acertará menos.
+- **La lluvia es la de ERA5**, que suaviza la montaña. Con estaciones podría mejorar.
+
+Se repite con `scripts/exploracion_boletaculo/` (todo lo de aquí) y `scripts/run_learned_model_study.py` (el modelo sencillo y el de la app). Cifras en `data/validation/boletaculo_exploracion.json` y `learned_model_study.json`.
+
+## 9. Licencia de la litología
+
+El servicio de la Junta de Castilla y León que usa la app declara una licencia no comercial, y otra ficha dice «uso libre». Hay que preguntarlo antes de cobrar.

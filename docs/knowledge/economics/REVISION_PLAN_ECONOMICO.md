@@ -116,9 +116,12 @@ El último dice lo mismo que se deduce de los otros: que la licencia BSD no alca
 
 | La página dice | El código |
 |---|---|
-| Gratis: 3 consultas al mes | 0: el chat está cerrado en ese plan |
-| Gratis: previsión a 2 días | Solo hoy |
-| Gratis: hasta 5 setales | No hay límite |
+| Gratis: mapa detallado de **una** comarca | Da las ocho, con todo el detalle de hoy |
+| Gratis: nivel y tendencia por comarca | No existe: los días siguientes salen de la serie histórica |
+| Gratis: cuántos sectores buenos hay | No existe |
+| Gratis: 5 consultas de bienvenida | 0: el chat está cerrado en ese plan |
+| Gratis: 3 fotos de bienvenida en Vision | 5 fotos **al día**, todos los días |
+| Gratis: 7 días de Pro cuando se elija | No existe |
 | Pro: 50 consultas al mes | 30, con un tope de 30 al día para todos los usuarios juntos |
 | Pro, pase y Fundadores | **No existe ningún sistema de cobro** |
 | GPX y mapas sin conexión | Por hacer, y así lo dice la página |
@@ -163,21 +166,23 @@ Los detalles técnicos están en [`TAREAS_COLABORADOR.md`](../meteo/TAREAS_COLAB
 
 | Plan | Precio, IVA incluido | Qué incluye |
 |---|---|---|
-| **Gratis** | 0 € | Mapa, permisos, prohibiciones y cierres, previsión a 2 días, 3 consultas, 5 setales |
+| **Gratis** | 0 € | Permisos, prohibiciones y cierres; estado y tendencia por comarca; mapa detallado de una; setales sin límite; 7 días de Pro para probar |
 | **Pro** | **44,90 €/año** | Previsión a 10 días, agente, Vision, afluencia, capa personal, setales sin límite, avisos |
 | **Fundadores** | **29 €/año**, primera temporada y plazas limitadas | Lo mismo que Pro. Mantienen el precio mientras renueven |
 | **Pase de temporada** | **24,90 € por 90 días**, sin renovación | Lo mismo que Pro |
 | **Guía** | Prueba con 3 a 5 guías, sin cuota | Publicar salidas; comisión solo si hay cobro |
 
-### El plan Gratis: propuesta para que invite a pagar
+### El plan Gratis: decidido, para que invite a pagar
 
-**Hoy regala lo más valioso y esconde lo que engancharía.** Quien no paga ve el mapa de hoy entero y con todo el detalle: el sitio exacto. Con eso puede salir al campo sin volver a pensar en Pro. En cambio, no puede probar el agente ni ver qué días vienen.
+**Aprobado el 22-12-2026 y ya en las páginas. El código todavía no lo cumple** (lista en el apartado 4).
 
-**La previsión a 2 días tampoco conviene.** Quien la mira el jueves ya tiene el sábado, que es justo cuando se decide pagar.
+**La app regala hoy lo más valioso y esconde lo que engancharía.** Quien no paga ve el mapa de hoy entero y con todo el detalle: el sitio exacto. Con eso puede salir al campo sin volver a pensar en Pro. En cambio, no puede probar el agente ni ver qué días vienen.
 
-**La regla que usaría:** Gratis dice **si** merece la pena salir. Pro dice **dónde y qué día**.
+**La previsión a 2 días tampoco convenía.** Quien la mira el jueves ya tiene el sábado, que es justo cuando se decide pagar.
 
-| | Ahora en la página | Propuesta para Gratis | Pro |
+**La regla:** Gratis dice **si** merece la pena salir. Pro dice **dónde y qué día**.
+
+| | Antes en la página | Gratis | Pro |
 |---|---|---|---|
 | Permisos, prohibiciones y cierres | Completos | **Completos, siempre** | Igual |
 | Estado de hoy | Mapa con todo el detalle | **Nivel por comarca**, y el mapa detallado en **una comarca** a elegir | Todas |
