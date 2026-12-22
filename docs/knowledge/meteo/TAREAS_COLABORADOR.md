@@ -4,6 +4,49 @@ Escrito el 2026-12-22. Todo se ejecuta desde la raíz del repo. Contexto y cifra
 
 **Qué trae la rama:** días de AEMET parciales descartados, series convertidas de cota al unirlas, humedad del suelo corregida con la lluvia de la estación, viento siempre como media diaria, códigos INE correctos y dos scripts de validación.
 
+## 0. URGENTE: el mapa legal está mal
+
+Comprobado contra los límites oficiales. Se repite con:
+
+```bash
+PYTHONPATH=src python3 scripts/audit_legal_zones.py
+```
+
+| Comarca | Permitido en la app y **prohibido** de verdad | Prohibido en la app y coto con permiso |
+|---|---|---|
+| Sierra del Rincón | **219 ha: el Hayedo de Montejo** | 0 |
+| Segovia | **1.335 ha** | 458 ha |
+| Alto Guadarrama | **106 ha** | 1.971 ha |
+| Lozoya | 10 ha (bordes) | **4.595 ha** |
+
+Sierra Oeste, Soria (2) y Ávila no están comprobadas: estas fuentes no las cubren. En Soria, Segovia y Ávila las zonas prohibidas salen de una regla de altitud escrita en `geo/pilot_data.py`, no de límites oficiales.
+
+**Causas**
+
+1. **Hayedo:** `ingest_idem_legal_layers` (`geo/vector_ingest.py`) pone todo Madrid a 2, marca los montes públicos como 1 y solo el Parque Nacional como 0. El Hayedo es un monte público (MUP 89), así que queda como coto. La mancha «Hayedo de Montejo (Prohibido)» que se ve en el mapa, 951 ha, cae fuera de él.
+2. **Lozoya y Alto Guadarrama:** la misma función marca como prohibido todo el Parque Nacional.
+
+**Qué dice la norma** ([PRUG](https://www.miteco.gob.es/content/dam/miteco/images/es/cuerpo-normativo_tcm30-437383.pdf), recolección de hongos)
+
+| Zona del Parque | Setas |
+|---|---|
+| Reserva y Uso Restringido A | Prohibido siempre |
+| Uso Restringido B | Solo en otoño, con permiso |
+| Uso Restringido C y Uso Moderado | Todo el año, con permiso |
+| Cualquier zona sin plan de aprovechamiento aprobado | [Prohibido](https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas) |
+
+**Arreglo, en este orden**
+
+1. **Hayedo ya**, sin esperar a lo demás: límite oficial en IDEM, capa `LugaresProtegidos:IDEM_MA_ENP`, «Hayedo de Montejo de la Sierra».
+2. Añadir como prohibida la capa oficial «Zonas de recolección prohibida» del Parque (Segovia y Alto Guadarrama).
+3. **A la vez**, no antes: abrir los cotos oficiales de Lozoya y corregir `_resolve_permit_info`. Hoy decide el ayuntamiento por latitud: 1.844 ha de Rascafría enviarían a sacar el permiso a Miraflores, que no sirve allí. La capa oficial de cotos trae el ayuntamiento y el enlace de cada monte.
+4. En Uso Restringido B, mostrar «solo en otoño» (capa `Zonas:IDEM_MA_PNSG_ZONIFICACION`).
+5. Dentro del Parque, lo que no sea coto oficial sigue prohibido.
+6. No cambiar a «permitido» nada que no salga de una capa oficial. Confirmad con los ayuntamientos antes de publicar: el mapa del Parque lleva fecha de 24-10-2025.
+7. Repetir la auditoría: `falso_permitido_ha` tiene que quedar por debajo de 20 ha en cada comarca comprobada.
+
+Mientras no esté corregido, conviene avisar en la app de que las zonas legales están en revisión.
+
 ## 1. Integrar la rama (imprescindible)
 
 El primer commit (`fb44e68`) es una copia de vuestro arreglo de Sierra Oeste y de la previsión municipal. Si ya está en tu `dev`, tráete solo los siguientes:
@@ -92,6 +135,8 @@ Revisad también las frases que presenten el AUC de 0,79 como acierto de predicc
 
 ## 7. Mejorar el modelo, sin hacernos trampas
 
+Para discutir en equipo, sin prisa: [`TESIS_MODELO.md`](TESIS_MODELO.md).
+
 1. **No reajustar** umbrales ni pesos mirando las citas de estas dos pruebas.
 2. Usar el calendario por especie como base y la meteorología para decir si el año viene mejor o peor de lo normal. Multiplicarlos sin más no mejora al calendario, así que hay que diseñarlo.
 3. Probar ventanas de lluvia más largas que la actual, con otros datos: en estas citas la lluvia de 45 días apunta algo más que la de 29, pero es una pista vista a posteriori.
@@ -107,4 +152,4 @@ Elegid los puntos antes de mirar el mapa, o la mitad con nota alta y la mitad co
 
 ## 9. Menor: máscara legal del calendario pregrabado
 
-`_prerecord_calendar_snapshots`, en `scripts/sync_weather_store.py`, busca la máscara en `zeng.rasters` y `zeng._layers`, que no existen, así que el máximo puede incluir zonas prohibidas. En una prueba con las 8 comarcas, 4 especies y un escenario favorable no cambió ningún valor. Arreglo: `legal_mask = np.rint(zeng.static["legal_zone"]) != 0`.
+`_prerecord_calendar_snapshots`, en `scripts/sync_weather_store.py`, busca la máscara en `zeng.rasters` y `zeng._layers`, que no existen, así que el máximo puede incluir zonas prohibidas. En una prueba con las 8 comarcas, 4 especies y un escenario favorable no cambió ningún valor. Arreglo: `legal_mask = np.rint(zeng.static["legal_zone"]) != 0`. Hacedlo después de corregir el mapa (tarea 0).
