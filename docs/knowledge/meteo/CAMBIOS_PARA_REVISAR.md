@@ -27,7 +27,8 @@ Parte de `dev` (`6099e3e`). No se ha tocado `dev` ni `main`, y no hay pull reque
 | 9 | Documentos: tesis, plan económico y dosier | `79906db` | Sin código |
 | 10 | Datos de usuario en Supabase | `8089893` | **Muy alta:** setales, permisos, fotos y plan se perdían al reiniciar |
 | 11 | Calibración personal | `166eff5` | Alta: se vendía y no hacía nada |
-| 12 | Vision en producción | último commit de la rama | **Muy alta:** inventaba la especie según el color de la foto |
+| 12 | Vision en producción | `11a1231` `16cab7a` | **Muy alta:** inventaba la especie según el color de la foto |
+| 13 | Páginas de Planes e Inversores | último commit de la rama | Media: precios distintos en cada pantalla |
 
 ## 1. Meteorología
 
@@ -205,6 +206,14 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 **No probado:** los pesos reales, la construcción de la imagen y el despliegue.
 
 **Cómo revisarlo:** `tests/test_vision_service.py`.
+
+## 13. Páginas de Planes e Inversores
+
+- **Planes:** Gratis, Pro a 44,90 €, pase de 90 días a 24,90 €, Guía en pruebas y Fundadores a 29 €. **Los precios pasan a ser públicos** en cuanto se despliegue la rama.
+- **Pro+ y la cuota mensual** desaparecen. Las cuentas de la beta que tengan Pro+ siguen funcionando.
+- **Inversores:** reescrita como proyecto individual, con las cuentas reales y un apartado de lo que falta demostrar. Fuera la ronda de 298.000 €, las 145 entidades y el «aprendizaje federado».
+- **Preguntas frecuentes, Mi cuenta y la app móvil** decían otros precios. Ahora coinciden, y `tests/test_plans_pages.py` lo vigila.
+- El PDF del plan de negocio ya no se enlaza: está anticuado.
 
 ## Archivos nuevos que hay que desplegar
 

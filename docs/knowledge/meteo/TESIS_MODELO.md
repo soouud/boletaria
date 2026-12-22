@@ -209,7 +209,7 @@ Lo mismo vale para «viajes en balde» (−52 %) y «grandes floradas perdidas»
 
 **Qué mejoraría primero:** añadir como especies propias las *Amanitas* mortales y otras setas peligrosas. Hoy caen en «otras», y ese grupo no transmite ningún peligro.
 
-**Licencia.** El modelo base figura como CC BY-NC 4.0, no comercial. Hay que resolverlo antes de cobrar.
+**Licencia.** Los pesos del modelo base no permiten uso comercial. Detalle en la [revisión económica](../economics/REVISION_PLAN_ECONOMICO.md), apartado 4.
 
 ### 4.10 Privacidad 🟡
 
