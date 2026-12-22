@@ -3,8 +3,8 @@
 
 Author: Boletaria research group · 2026
 Outputs:
-  1. web/docs/boletaria_paper_short.pdf (11 pages — didactic visual dossier, zero equations, open timeline)
-  2. web/docs/boletaria_paper_long.pdf  (31 pages — full scientific & mathematical paper with rich section intros)
+  1. web/docs/boletaria_paper_short.pdf (13 pages — didactic visual dossier, zero equations, open timeline)
+  2. web/docs/boletaria_paper_long.pdf  (26 pages — full scientific & mathematical paper with rich section intros)
 
 Optional visual QA previews at 150 DPI:
   --preview-dir <dir> creates <dir>/paper_short_qa/page_*.png and <dir>/paper_long_qa/page_*.png
@@ -40,8 +40,8 @@ from boletus_madrid.geo.io import load_raster_stack
 # =============================================================================
 AUTHOR_OFFICIAL = "Boletaria research group"
 YEAR_OFFICIAL = "2026"
-SHORT_TOTAL_PAGES = 12
-LONG_TOTAL_PAGES = 32
+SHORT_TOTAL_PAGES = 13
+LONG_TOTAL_PAGES = 26
 ACTIVE_EDITION = "public"
 
 # Ordered sanitization rules for public edition (strips exact primary sources,
@@ -49,6 +49,8 @@ ACTIVE_EDITION = "public"
 _PUBLIC_TEXT_RULES: List[Tuple[re.Pattern, str]] = [
     # Pre-composed phrase rules to prevent redundant wording & bloated lines in public edition
     (re.compile(r"Satélite\s+Sentinel-2", re.I), "Satélite multiespectral"),
+    (re.compile(r"estaciones\s+AEMET", re.I), "estaciones oficiales de montaña"),
+    (re.compile(r"red\s+AEMET", re.I), "red oficial de montaña"),
     (re.compile(r"Aprendizaje\s+federado\s+DP-FedAvg", re.I), "Aprendizaje federado privado"),
     (re.compile(r"Canal\s+federado\s+DP-FedAvg", re.I), "Canal federado privado"),
     (re.compile(r"Federado\s+DP-FedAvg", re.I), "Federado privado"),
@@ -60,6 +62,7 @@ _PUBLIC_TEXT_RULES: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"estaciones\s+agroclimáticas\s+SIAR", re.I), "estaciones agroclimáticas oficiales"),
     (re.compile(r"SatWeave\s*/\s*IMERG", re.I), "asimilación satelital"),
     (re.compile(r"parcelas\s+Cesefor\s*/\s*Micocyl", re.I), "parcelas micológicas de referencia"),
+    (re.compile(r"Cesefor\s*/\s*Micocyl", re.I), "parcelas micológicas de referencia"),
     (re.compile(r"Cobertura\s+copas\s+FCC", re.I), "Cobertura de copas"),
     (re.compile(r"Humedad\s+topográfica\s*\(\s*TWI\s*\)", re.I), "Humedad topográfica"),
     (re.compile(r"Lluvia\s+acumulada\s*\(\s*API-?25\s*\)", re.I), "Lluvia acumulada"),
@@ -67,28 +70,30 @@ _PUBLIC_TEXT_RULES: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"σ\s*=\s*180\s*m", re.I), "σ local"),
     (re.compile(r"citas\s+GBIF(?:\s+España)?", re.I), "citas científicas verificadas"),
     (re.compile(r"MDT0[25]\s+IGN|IGN\s+MDT0[25]\s*/\s*MDT0[25]|IGN\s+MDT0[25]\s+y\s+MDT0[25]|IGN\s+MDT0[25]", re.I), "relieve oficial de alta resolución"),
-    (re.compile(r"MFE25/GESFOR\s+IDECyL|IDEM\s+MFE25-IFN4|IDEM\s+MFE25|MITECO\s+MFE25|MFE25-IFN4", re.I), "cartografía forestal oficial"),
+    (re.compile(r"MFE25/GESFOR\s+IDECyL|IDECyL\s*/\s*MITECO\s+MFE25[-–—]GESFOR|IDEM\s+MFE25-IFN4|IDEM\s+MFE25|MITECO\s+MFE25|MFE25-IFN4|MFE25[-–—]GESFOR", re.I), "cartografía forestal oficial"),
     (re.compile(r"The\s+ERA5\s+global\s+reanalysis", re.I), "Global climate reanalysis"),
     (re.compile(r"Google\s+DeepMind\s+WeatherNext\s*3", re.I), "modelos probabilísticos avanzados"),
     (re.compile(r"DeepMind\s+WeatherNext\s*3", re.I), "modelos probabilísticos avanzados"),
     (re.compile(r"WeatherNext\s*3", re.I), "previsión probabilística avanzada"),
     (re.compile(r"Google\s+DeepMind|DeepMind", re.I), "modelos atmosféricos avanzados"),
     (re.compile(r"Google\s+Earth\s+Engine|Earth\s+Engine", re.I), "plataforma satelital geoespacial"),
+    (re.compile(r"AIFS\s*/\s*IFS|AIFS\s+y\s+IFS|ECMWF\s+AIFS\s+e?\s*IFS", re.I), "modelos atmosféricos numéricos y neuronales"),
+    (re.compile(r"ecmwf_aifs025_single|ecmwf_ifs025|gfs_graphcast025|AIFS0?25|IFS0?25|\bAIFS\b|\bIFS\b|GraphCast|best_match|Previous\s+Runs", re.I), "modelos atmosféricos de referencia"),
     (re.compile(r"AEMET\s+OpenData", re.I), "redes meteorológicas oficiales"),
     (re.compile(r"AEMET[–—-]ERA5(?:-Land)?", re.I), "estaciones oficiales y reanálisis"),
     (re.compile(r"ERA5-Land|ECMWF\s+ERA5(?:-Land)?|ECMWF|ERA5", re.I), "reanálisis climático global"),
     (re.compile(r"\bAEMET\b", re.I), "estaciones oficiales"),
-    (re.compile(r"Open-Meteo", re.I), "modelos de previsión"),
+    (re.compile(r"Open-?Meteo", re.I), "modelos de previsión"),
     (re.compile(r"Redes\s+SAIH|SAIH\s*/\s*SIAR|SAIH\s+y\s+SIAR|\bSAIH\b", re.I), "redes hidrológicas oficiales"),
     (re.compile(r"Red\s+SIAR|\bSIAR\b", re.I), "redes agroclimáticas oficiales"),
     (re.compile(r"IGN/CNIG", re.I), "cartografía topográfica oficial"),
     (re.compile(r"MDT02/05|MDT05/MDT02|MDT05|MDT02", re.I), "relieve oficial"),
     (re.compile(r"\bIGN\b", re.I), "cartografía oficial"),
-    (re.compile(r"IDEM/MITECO|MFE25|IFN4|\bIDEM\b|\bMITECO\b", re.I), "inventario forestal oficial"),
+    (re.compile(r"IDEM/MITECO|IDECyL|GESFOR|MFE25|IFN4|\bIDEM\b|\bMITECO\b", re.I), "inventario forestal oficial"),
     (re.compile(r"PNOA-LiDAR\s*2024|PNOA-LiDAR|PNOA", re.I), "teledetección forestal 3D"),
     (re.compile(r"IGME-CSIC|IGME\s+MAGNA\s*50\.000|IGME|MAGNA", re.I), "cartografía litológica oficial"),
     (re.compile(r"Copernicus\s+Sentinel-2|Sentinel-2|Copernicus", re.I), "satélite multiespectral"),
-    (re.compile(r"Cesefor\s*/\s*Micocyl|Cesefor|Micocyl", re.I), "parcelas micológicas de referencia"),
+    (re.compile(r"\bCesefor\b", re.I), "centros forestales de referencia"),
     (re.compile(r"GBIF\s+España|GBIF\s*/\s*iNaturalist(?:\s*/\s*Biodiversidad\s+Virtual)?|GBIF,\s*iNaturalist\s+y\s+BV|\bGBIF\b", re.I), "registros micológicos verificados"),
     (re.compile(r"iNaturalist\s+Research-Grade|iNaturalist\s+y\s+BV|iNaturalist|Biodiversidad\s+Virtual", re.I), "ciencia ciudadana verificada"),
     (re.compile(r"BVRA/convnext_base\.in1k_ft_fungitastic_224", re.I), "arquitectura visual base propietaria"),
@@ -96,9 +101,13 @@ _PUBLIC_TEXT_RULES: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"FungiTastic", re.I), "modelo visual base"),
     (re.compile(r"Atlas\s+of\s+Danish\s+Fungi", re.I), "atlas micológico nórdico"),
     (re.compile(r"IberianAdapterHead", re.I), "cabeza adaptadora ibérica"),
+    (re.compile(r"\bhead-only\b", re.I), "adaptador ligero sobre red congelada"),
+    (re.compile(r"\b1024-D\b", re.I), "vector visual profundo"),
     (re.compile(r"dual-l2sp|L2-SP", re.I), "adaptación anti-olvido"),
     (re.compile(r"DP-FedAvg|FedAvg", re.I), "federado privado"),
-    (re.compile(r"OpenFold\s*/\s*Melloddy|OpenFold|MELLODDY|Melloddy", re.I), "aprendizaje federado científico"),
+    (re.compile(r"OpenFold\s*/\s*Melloddy", re.I), "consorcios científicos federados"),
+    (re.compile(r"\bOpenFold\b", re.I), "consorcios de biología estructural"),
+    (re.compile(r"\bMELLODDY\b|\bMelloddy\b", re.I), "consorcios farmacéuticos federados"),
     (re.compile(r"SatWeave|IMERG/PARDIG|IMERG|PARDIG|station\s+heads", re.I), "asimilación atmosférica de alta resolución"),
     (re.compile(r"Tobler\s*\(1993\)|Tobler", re.I), "modelo de accesibilidad peatonal"),
     (re.compile(r"Quinn\s*\(1991\)|Quinn\s+TWI|Quinn", re.I), "hidrología topográfica"),
@@ -108,14 +117,17 @@ _PUBLIC_TEXT_RULES: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"\bTWI\b", re.I), "humedad topográfica"),
     (re.compile(r"\bFCC\b", re.I), "cobertura de copas"),
     (re.compile(r"\bDGT\b", re.I), "tráfico de accesos"),
+    (re.compile(r"rain_mult(?:_by_regime)?|tmin_offset_c?", re.I), "ajuste orográfico calibrado"),
+    (re.compile(r"\b(?:3104Y|2462|3110C|3200|2030|2005Y|2465|2444)\b"), "estación oficial"),
     (re.compile(r"\b12\.766\s*d(?:ías(?:-estación)?)?", re.I), "series históricas de 16 años"),
     (re.compile(r"(?<!\d\.)(?<!\d)180\s*m\b", re.I), "entorno local del rodal"),
     (re.compile(r"(?<!\d\.)(?<!\d)150\s*m\b", re.I), "ventana local"),
     (re.compile(r"\b4,5\s*km\b", re.I), "horizonte orográfico"),
     (re.compile(r"\b20\s*bytes(?:/ronda)?\b", re.I), "paquete anónimo compacto"),
     (re.compile(r"ε\s*=\s*8(?:,0|\.0)?|eps\s*=\s*8(?:,0|\.0)?", re.I), "privacidad certificada"),
-    (re.compile(r"τ(?:_danger)?\s*=\s*0[,.]35", re.I), "umbral calibrado de seguridad"),
-    (re.compile(r"T\s*=\s*0[,.]91[0-9]*", re.I), "temperatura calibrada"),
+    (re.compile(r"τ(?:_danger)?\s*=\s*0[,.]\d+", re.I), "umbral calibrado de seguridad"),
+    (re.compile(r"T\s*=\s*0[,.]\d+", re.I), "temperatura calibrada"),
+    (re.compile(r"penalización\s+asimétrica\s+5×|asimétrica\s+5×|5×\s+asimétrica", re.I), "penalización asimétrica de seguridad"),
     (re.compile(r"15[–-]45\s*%"), "banda de revisión"),
     (re.compile(r"(?<!\d)45\s*%"), "umbral de cuarentena"),
     (re.compile(r"dHash\s*\(Hamming\s*<=?\s*[46]\)|dHash", re.I), "deduplicación perceptual"),
@@ -153,7 +165,7 @@ def _sanitize_figure_for_public(fig) -> None:
             s = txt.get_text()
             if not s:
                 continue
-            if "$" in s and any(tok in s for tok in ("0.30", "0.34", "0.0065", "0.60", "180", "140", "0.65", "0.28", "0.14", "350", "0.45", "ConvNeXt", "Asym", "Tobler", "API", "FCC", "TWI", "AEMET", "ERA5", "0.015", "0.030")):
+            if "$" in s and any(tok in s for tok in ("0.30", "0.34", "0.0065", "0.60", "180", "140", "0.65", "0.28", "0.14", "350", "0.45", "ConvNeXt", "Asym", "Tobler", "API", "FCC", "TWI", "AEMET", "ERA5", "0.015", "0.030", "k_wind", "T_inv", "AIFS", "IFS", "GraphCast", "0.8886")):
                 txt.set_text("[Formulación matemática propietaria reservada — Anexo Técnico bajo NDA]")
                 txt.set_fontsize(min(txt.get_fontsize(), 7.4))
                 txt.set_color(MUTED)
@@ -430,11 +442,19 @@ def load_verified_data() -> Dict[str, object]:
         "v04_studies": DATA_DIR / "validation" / "boletaculo_v04_studies.json",
         "v05_uncertainty": DATA_DIR / "validation" / "boletaculo_v05_uncertainty.json",
         "vision_report": DATA_DIR / "validation" / "boletaculo_vision_v1_report.json",
+        "vision_v2": DATA_DIR / "validation" / "boletaculo_vision_v2_report.json",
         "vision_bench": DATA_DIR / "validation" / "boletaculo_vision_benchmark.json",
         "cv_bench": DATA_DIR / "validation" / "fungitastic_cv_benchmark.json",
         "integrity": DATA_DIR / "validation" / "integrity_and_crowding_study.json",
         "morcuera_demo": DATA_DIR / "validation" / "morcuera_classifier_demo.json",
         "zones_bench": DATA_DIR / "validation" / "all_8_zones_benchmark.json",
+        "v3_aemet": DATA_DIR / "validation" / "boletaculo_v3_aemet_comparison.json",
+        "wind_b": DATA_DIR / "validation" / "orographic_wind_b_study.json",
+        "oro_cal": DATA_DIR / "validation" / "orographic_calibration_study.json",
+        "aemet_audit": DATA_DIR / "validation" / "aemet_retrospective_audit.json",
+        "hindcast": DATA_DIR / "validation" / "weather_ai_hindcast_study.json",
+        "live_audit": DATA_DIR / "validation" / "live_forecast_audit.json",
+        "cotos_cat": DATA_DIR / "cotos_espana_catalogo.json",
         "pdata": DATA_DIR / "validation" / "paper_plot_data.npz",
         "loz_layers_npz": DATA_DIR / "zones" / "guadarrama_lozoya" / "layers.npz",
     }
@@ -450,11 +470,19 @@ def load_verified_data() -> Dict[str, object]:
     v04_studies = json.loads(required["v04_studies"].read_text(encoding="utf-8"))
     v05_uncertainty = json.loads(required["v05_uncertainty"].read_text(encoding="utf-8"))
     vision_report = json.loads(required["vision_report"].read_text(encoding="utf-8"))
+    vision_v2 = json.loads(required["vision_v2"].read_text(encoding="utf-8"))
     vision_bench = json.loads(required["vision_bench"].read_text(encoding="utf-8"))
     cv_bench = json.loads(required["cv_bench"].read_text(encoding="utf-8"))
     integrity = json.loads(required["integrity"].read_text(encoding="utf-8"))
     morcuera_demo = json.loads(required["morcuera_demo"].read_text(encoding="utf-8"))
     zones_bench = json.loads(required["zones_bench"].read_text(encoding="utf-8"))
+    v3_aemet = json.loads(required["v3_aemet"].read_text(encoding="utf-8"))
+    wind_b = json.loads(required["wind_b"].read_text(encoding="utf-8"))
+    oro_cal = json.loads(required["oro_cal"].read_text(encoding="utf-8"))
+    aemet_audit = json.loads(required["aemet_audit"].read_text(encoding="utf-8"))
+    hindcast = json.loads(required["hindcast"].read_text(encoding="utf-8"))
+    live_audit = json.loads(required["live_audit"].read_text(encoding="utf-8"))
+    cotos_cat = json.loads(required["cotos_cat"].read_text(encoding="utf-8"))
     pdata = np.load(required["pdata"], allow_pickle=True)
     loz_grid, loz_layers = load_raster_stack(DATA_DIR / "zones" / "guadarrama_lozoya")
     return {
@@ -466,11 +494,19 @@ def load_verified_data() -> Dict[str, object]:
         "v04_studies": v04_studies,
         "v05_uncertainty": v05_uncertainty,
         "vision_report": vision_report,
+        "vision_v2": vision_v2,
         "vision_bench": vision_bench,
         "cv_bench": cv_bench,
         "integrity": integrity,
         "morcuera_demo": morcuera_demo,
         "zones_bench": zones_bench,
+        "v3_aemet": v3_aemet,
+        "wind_b": wind_b,
+        "oro_cal": oro_cal,
+        "aemet_audit": aemet_audit,
+        "hindcast": hindcast,
+        "live_audit": live_audit,
+        "cotos_cat": cotos_cat,
         "pdata": pdata,
         "loz_grid": loz_grid,
         "loz_layers": loz_layers,
@@ -863,58 +899,58 @@ def draw_tiny_mushroom_vignette(ax, cx: float, cy: float, scale: float = 1.0):
 # Official Data Sources Catalog Table (Shared Helper)
 # =============================================================================
 OFFICIAL_SOURCES_FULL = [
-    ("IGN MDT05 y MDT02", "Relieve digital", "5 m (v0.x) / 2 m (v1.0)", "Altitud, pendiente, orientación, TWI y sombras solares 3D"),
-    ("IDEM MFE25-IFN4", "Mapa forestal", "Escala 1:25.000", "Especies huésped ectomicorrícicas (7 clases funcionales)"),
+    ("IGN MDT05 y MDT02", "Relieve digital", "50 m Mad / 75 m CyL", "Altitud, pendiente, orientación, TWI y sombras solares 3D"),
+    ("IDEM + IDECyL MFE25-GESFOR", "Mapa forestal", "Escala 1:25.000", "Especies huésped ectomicorrícicas en 4 provincias (8 comarcas)"),
     ("PNOA-LiDAR 2024", "Estructura forestal", "0,5–2 pts/m² -> 50 m", "Fracción de cabida cubierta (FCC) y altura dominante"),
-    ("Litología 1:50.000", "Suelo y geología", "IGME-CSIC / IDEM", "Sustrato silíceo frente a calizo y estimación de pH edáfico"),
-    ("PN y Montes UP", "Normativa legal", "Escala 1:10.000", "Delimitación de Parques Nacionales y cotos regulados"),
-    ("AEMET OpenData", "Clima observado", "Diario · 12.766 d", "Lluvia real de montaña, temperatura y viento (2011–2026)"),
-    ("ECMWF ERA5-Land", "Reanálisis clima", "Horario · ~9 km", "Temperatura del suelo (0–7 cm), humedad edáfica y serie base"),
-    ("Redes SAIH", "Pluviometría cuenca", "15 min / 1 h (v1.0)", "Lluvia real de cabeceras hidrográficas (Tajo, Duero, Ebro)"),
-    ("Red SIAR", "Agroclimatología", "> 500 est. (v1.0)", "Temperatura real del suelo, radiación y evapotranspiración ET0"),
-    ("DeepMind WeatherNext 3", "Previsión probabilística", "Horario · ~5 km", "Previsión +1 a +15 d con station heads topográficos e IMERG"),
-    ("GBIF España", "Citas micológicas", "182 citas (91 en 4Z)", "Validación independiente LOYO y curvas ROC (2010–2026)"),
-    ("iNaturalist y BV", "Ciencia ciudadana", "Georreferenciado", "Ampliación fenológica verificada con control fotográfico"),
-    ("Cesefor / Micocyl", "Parcelas campo", "Anual · kg/ha (v1.0)", "Calibración de productividad micológica y modelos zero-inflated"),
+    ("Litología 1:50.000", "Suelo y geología", "IGME-CSIC / IDEM", "Sustrato silíceo frente a calizo y acidez edáfica (pH)"),
+    ("Cotos y Parques Nacionales", "Normativa legal", "19 entidades activas", "Geovallas de PNSG, Hayedo Montejo, PMSO-50.001, Urbión, SG y AV"),
+    ("AEMET OpenData (8 est.)", "Clima observado", "10 años · 98,8 % cob.", "28.888 días reales en sierra (2016–2025) + memoria -29..0 d"),
+    ("Motor Meteorológico Montaña", "Previsión +1..+10 d", "Híbrido AIFS+IFS+Foehn", "Ensamblado por variable, Foehn por viento e inversión heladas"),
+    ("ECMWF ERA5-Land", "Reanálisis clima", "Horario · ~9 km", "Temperatura edáfica base (0–7 cm) y relleno climatológico"),
+    ("GBIF España (8 comarcas)", "Citas micológicas", "169 citas (112+57)", "Validación LOYO 16 años (Madrid) + zero-shot geográfico (CyL)"),
+    ("iNaturalist Curado (CV)", "Visión Vision v2.0", "10.997 imágenes", "Test ciego n = 1.640 · 11 clases + 120 anclas sin olvido"),
+    ("Redes SAIH y SIAR", "Cuenca y suelo", "15 min / diario (v1.x)", "Pluviometría de cabeceras y sensores directos de suelo"),
+    ("Copernicus Sentinel-2", "Satélite óptico", "10 m · 5 días (v1.x)", "Vigor de copas y estrés hídrico del dosel (complemento)"),
+    ("Cesefor / Micocyl", "Parcelas campo", "Anual · kg/ha (v1.x)", "Calibración futura de productividad micológica en peso"),
 ]
 
 OFFICIAL_SOURCES_COMPACT = [
-    ("IGN MDT05 / MDT02", "5 m -> 50 m (2 m v1.0)", "Relieve 3D, pendiente, orientación, vaguadas húmedas y sombras solares"),
-    ("IDEM MFE25 + PNOA-LiDAR 2024", "1:25.000 + LiDAR", "Árboles huésped simbiontes y espesura real de copas (FCC)"),
-    ("Litología 1:50.000 y PN/MUP", "1:50.000 / 1:10.000", "Acidez del suelo (silíceo/calizo) y zonas protegidas o reguladas"),
-    ("AEMET OpenData + ERA5-Land", "12.766 días + ~9 km", "Lluvia real de cumbre (2011–2026) y serie base de humedad y suelo"),
-    ("SAIH y SIAR (cuencas y agro)", "15 min / diario", "Pluviometría de cabeceras de río y sensores directos de suelo (v1.0)"),
-    ("Google DeepMind WeatherNext 3", "Horario · ~5 km", "Previsión probabilística de +1 a +15 días con cabezales topográficos"),
-    ("GBIF, iNaturalist y BV", "182 citas (91 en 4Z)", "Observaciones reales deduplicadas para validar precisión año a año"),
-    ("Cesefor / Micocyl", "Parcelas permanentes", "Referencia española de producción real (kg/ha) para salto a v1.0"),
+    ("IGN MDT05 + MFE25-GESFOR", "50/75 m · 4 provincias", "Relieve 3D, árboles huésped y espesura en 8 comarcas (2.762 km²)"),
+    ("PNOA-LiDAR + Litología 1:50k", "3D + IGME-CSIC", "Cobertura de copas (FCC), sustrato silíceo/calizo y acidez edáfica"),
+    ("Registro legal de cotos y PN", "19 entidades activas", "Geovallas de Parques Nacionales, reservas y cotos (Mad, SO, SG, AV)"),
+    ("AEMET 8 est. + Archivo 10 años", "98,8 % cob. (28.888 d)", "Lluvia/frío real en montaña (-29..0 d) y comparador 2/5/10 años"),
+    ("Motor Meteorológico +10 d", "Híbrido + Foehn + Tmin", "Previsión adaptada a montaña, bandas de confianza y auto-auditoría"),
+    ("GBIF España deduplicado", "169 citas en 8 zonas", "Validación temporal LOYO (16 años) y zero-shot geográfico en CyL"),
+    ("Corpus ibérico Vision v2.0", "10.997 fotos (11 cl.)", "Identificación de especies y Safety Gate (test ciego n = 1.640)"),
+    ("Frontera v1.x (SAIH/SIAR/S2)", "Cuenca · Suelo · 10 m", "Pluviometría hidrográfica, satélite multiespectral y parcelas kg/ha"),
 ]
 
 
 PUBLIC_SOURCES_FULL = [
-    ("Cartografía topográfica oficial", "Relieve digital", "Alta resolución 3D", "Altitud, pendiente, orientación, humedad topográfica y sombras 3D"),
-    ("Inventario forestal oficial", "Mapa forestal", "Escala comarcal", "Árboles huésped ectomicorrícicos y clases funcionales de bosque"),
-    ("Teledetección forestal 3D", "Estructura forestal", "Malla de detalle", "Cobertura del dosel arbóreo y estructura vertical del bosque"),
-    ("Cartografía litológica oficial", "Suelo y geología", "Escala regional", "Tipo de sustrato (silíceo frente a calizo) y acidez edáfica"),
-    ("Cartografía ambiental y cotos", "Normativa legal", "Alta precisión", "Delimitación de Parques Nacionales, reservas y cotos regulados"),
-    ("Redes meteorológicas de sierra", "Clima observado", "Series 16 años", "Lluvia real de montaña, temperatura y viento en cumbres"),
-    ("Reanálisis climático global", "Base climática", "Serie continua", "Temperatura y humedad base del suelo en serie histórica"),
-    ("Redes hidrológicas de cuenca", "Pluviometría cuenca", "Tiempo real (v1.0)", "Precipitación observada en cabeceras de montaña"),
-    ("Redes agroclimáticas oficiales", "Sensores de suelo", "Escala nacional (v1.0)", "Temperatura edáfica, radiación y demanda evaporativa"),
-    ("Modelos probabilísticos avanzados", "Previsión clima", "Horizonte +1..+15 d", "Previsión meteorológica de alta resolución en terreno complejo"),
-    ("Registros micológicos científicos", "Citas verificadas", "Histórico 16 años", "Validación independiente fuera de muestra año a año"),
-    ("Ciencia ciudadana verificada", "Observación campo", "Control fotográfico", "Ampliación fenológica y validación visual de especies"),
-    ("Parcelas científicas de campo", "Productividad", "Escala nacional (v1.0)", "Calibración de productividad micológica y seguimiento ecológico"),
+    ("Cartografía topográfica oficial", "Relieve digital", "50 m Mad / 75 m CyL", "Altitud, pendiente, orientación, humedad topográfica y sombras 3D"),
+    ("Inventario forestal oficial", "Mapa forestal", "Escala comarcal 4 prov.", "Árboles huésped ectomicorrícicos en 8 comarcas activas"),
+    ("Teledetección forestal 3D", "Estructura forestal", "Malla de detalle", "Cobertura real del dosel arbóreo y estructura vertical del bosque"),
+    ("Cartografía litológica oficial", "Suelo y geología", "Escala regional", "Sustrato silíceo frente a calizo y acidez edáfica del terreno"),
+    ("Cartografía ambiental y cotos", "Normativa legal", "19 entidades activas", "Geovallas de Parques Nacionales, reservas y cotos regulados"),
+    ("Red de 8 estaciones de montaña", "Clima observado", "10 años · 98,8 % cob.", "28.888 días reales en sierra (2016–2025) + memoria hídrica -29..0 d"),
+    ("Motor Meteorológico de Montaña", "Previsión +1..+10 d", "Calibrado a relieve", "Física + IA por variable, efecto Foehn por viento e inversión nocturna"),
+    ("Reanálisis climático global", "Base climática", "Serie continua", "Temperatura del suelo y relleno histórico homogéneo"),
+    ("Registros micológicos científicos", "Citas verificadas", "169 citas en 8 zonas", "Validación temporal fuera de muestra (16 años) y zero-shot en CyL"),
+    ("Corpus fotográfico ibérico CV", "Visión Vision v2.0", "10.997 imágenes", "Test ciego n = 1.640 · 11 clases + 120 anclas de control anti-olvido"),
+    ("Redes hidrológicas y de suelo", "Cuenca y agro", "Tiempo real (próxima)", "Pluviometría de cabeceras y sensores directos de suelo"),
+    ("Satélite multiespectral óptico", "Teledetección", "10 m · semanal (próx.)", "Vigor de copas y estrés hídrico del dosel (complemento)"),
+    ("Parcelas científicas de campo", "Productividad", "Seguimiento (próxima)", "Calibración futura de productividad micológica (kg/ha)"),
 ]
 
 PUBLIC_SOURCES_COMPACT = [
-    ("Cartografía topográfica 3D oficial", "Alta resolución", "Relieve 3D, pendiente, orientación, vaguadas húmedas y sombras solares"),
-    ("Inventario y teledetección forestal", "Detalle de ladera", "Árboles huésped simbiontes y cobertura real del dosel arbóreo"),
-    ("Cartografía litológica y normativa", "Oficial actualizada", "Acidez del suelo (silíceo/calizo) y zonas protegidas o reguladas"),
-    ("Redes meteorológicas de montaña", "Series de 16 años", "Lluvia real en sierra y serie continua de humedad y temperatura edáfica"),
-    ("Redes hidrológicas y agroclimáticas", "Tiempo real (v1.0)", "Pluviometría de cabeceras y sensores directos de suelo a escala nacional"),
-    ("Modelos probabilísticos avanzados", "Previsión +1..+15 d", "Previsión atmosférica de nueva generación adaptada a relieve de sierra"),
-    ("Registros micológicos verificados", "Histórico depurado", "Observaciones reales deduplicadas para validar precisión fuera de muestra"),
-    ("Parcelas científicas de referencia", "Seguimiento anual", "Referencia española de productividad micológica para el salto a v1.0"),
+    ("Relieve 3D e inventario forestal", "50/75 m · 4 provincias", "Topografía, árboles huésped y espesura en 8 comarcas (2.762 km²)"),
+    ("Teledetección 3D y litología", "Oficial actualizada", "Cobertura real del dosel, sustrato silíceo/calizo y acidez del suelo"),
+    ("Registro legal de cotos y PN", "19 entidades activas", "Geovallas de Parques Nacionales, reservas y cotos (Mad, SO, SG, AV)"),
+    ("Red de 8 estaciones de montaña", "10 años · 98,8 % cob.", "Lluvia/heladas reales (-29..0 d) y comparador histórico 2/5/10 años"),
+    ("Motor Meteorológico +10 d", "Foehn + inversión Tmin", "Previsión calibrada a montaña, bandas de confianza y auto-auditoría"),
+    ("Registros micológicos verificados", "169 citas en 8 zonas", "Validación temporal año a año (16 años) y zero-shot en Castilla y León"),
+    ("Corpus fotográfico Vision v2.0", "10.997 fotos (11 cl.)", "Identificación de especies y escudo de seguridad (test n = 1.640)"),
+    ("Próxima frontera (Cuenca/Suelo)", "Tiempo real · 10 m", "Pluviometría hidrográfica, satélite multiespectral y parcelas kg/ha"),
 ]
 
 
@@ -1168,7 +1204,8 @@ def plot_gps_learning_curve(fig, rect, data: Dict[str, object], title: str = "A.
     ax.axhline(auc_m[0], color=MUTED, ls=":", lw=0.9, alpha=0.8)
     ax.annotate(
         f"N = 0: {fmt_es(auc_m[0])}", xy=(0, auc_m[0]), xytext=(6, 0.674),
-        fontfamily=_sans_family(), fontsize=6.1, color=MUTED,
+        fontfamily=_sans_family("bold"), fontsize=6.0, fontweight="bold", color=SOFT,
+        bbox=dict(boxstyle="round,pad=0.15", facecolor=BG, edgecolor=BORDER, lw=0.5, alpha=0.92),
         arrowprops=dict(arrowstyle="->", color=MUTED, lw=0.7),
     )
     ax.annotate(
@@ -1480,7 +1517,7 @@ def plot_benchmark_auc_bars(fig, rect, data: Dict[str, object], title: str = "A.
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
     ax.grid(axis="x", color=BORDER, ls="--", lw=0.5, alpha=0.7)
-    ax.legend(frameon=True, facecolor=CARD, edgecolor=BORDER, fontsize=5.1, loc="lower right")
+    ax.legend(frameon=True, facecolor=CARD, edgecolor=BORDER, fontsize=5.1, loc="upper right")
     return ax
 
 
@@ -6435,7 +6472,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generate Boletaria short (11-page) and long (31-page) scientific PDFs.")
+    parser = argparse.ArgumentParser(description="Generate Boletaria short (13-page) and long (26-page) scientific PDFs.")
     parser.add_argument("--which", choices=["both", "short", "long"], default="both")
     parser.add_argument(
         "--edition",
@@ -6466,12 +6503,19 @@ def main():
     short_prev = Path(args.preview_short_dir) if args.preview_short_dir else (base_prev / "paper_short_qa" if base_prev else None)
     long_prev = Path(args.preview_long_dir) if args.preview_long_dir else (base_prev / "paper_long_qa" if base_prev else None)
 
+    scripts_dir = str(Path(__file__).resolve().parent)
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import paper_short_v2
+    import paper_long_v2
+
+    gp_mod = sys.modules[__name__]
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         if args.which in ("both", "short"):
-            build_short_paper(data, out_short, short_prev, edition=args.edition)
+            paper_short_v2.build_short_paper_v2(gp_mod, data, out_short, short_prev, edition=args.edition)
         if args.which in ("both", "long"):
-            build_long_paper(data, out_long, long_prev, edition=args.edition)
+            paper_long_v2.build_long_paper_v2(gp_mod, data, out_long, long_prev, edition=args.edition)
 
         glyph_warns = [str(w.message) for w in caught if "Glyph" in str(w.message) or "missing" in str(w.message).lower()]
         if glyph_warns:

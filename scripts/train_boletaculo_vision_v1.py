@@ -18,7 +18,9 @@ import sys
 import time
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFile
+
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 if "--offline" in sys.argv:
     os.environ["HF_HUB_OFFLINE"] = "1"
@@ -137,6 +139,9 @@ def _extract_split_cache(
 
     model.eval()
     total_passes = max(1, aug_repeats)
+    total_target = len(records) * total_passes
+    processed = 0
+    t_ext = time.time()
     for pass_idx in range(total_passes):
         tf = transform_eval if pass_idx == 0 else transform_aug
         batch_imgs = []
@@ -146,9 +151,12 @@ def _extract_split_cache(
             img_path = data_dir / rec["path"]
             if not img_path.exists():
                 continue
-            with Image.open(img_path) as pil:
-                rgb = pil.convert("RGB")
-                batch_imgs.append(tf(rgb))
+            try:
+                with Image.open(img_path) as pil:
+                    rgb = pil.convert("RGB")
+                    batch_imgs.append(tf(rgb))
+            except Exception:
+                continue
             batch_labels.append(slug_to_idx.get(rec["label"], -1))
             batch_obs.append(str(rec.get("observation_id", "")))
 
@@ -160,7 +168,14 @@ def _extract_split_cache(
                 logits_list.append(lb.cpu())
                 labels_list.extend(batch_labels)
                 obs_ids.extend(batch_obs)
+                processed += len(batch_imgs)
                 batch_imgs, batch_labels, batch_obs = [], [], []
+                if total_target >= 1000 and (processed % (batch_size * 40) == 0 or processed == total_target):
+                    rate = processed / max(0.1, time.time() - t_ext)
+                    print(
+                        f"        [extract] {processed}/{total_target} imgs ({100.0 * processed / max(1, total_target):.1f}%) | {rate:.1f} img/s",
+                        flush=True,
+                    )
 
         if batch_imgs:
             xb = torch.stack(batch_imgs, dim=0).to(device)
@@ -170,6 +185,7 @@ def _extract_split_cache(
             logits_list.append(lb.cpu())
             labels_list.extend(batch_labels)
             obs_ids.extend(batch_obs)
+            processed += len(batch_imgs)
 
     if not feats_list:
         return torch.empty((0, 1024)), torch.empty((0, 2829)), [], []
@@ -243,6 +259,9 @@ def main() -> None:
     parser.add_argument("--lr-stage3", type=float, default=3e-5)
     parser.add_argument("--l2sp-lambda", type=float, default=1e-2)
     parser.add_argument("--kd-alpha", type=float, default=0.35)
+    parser.add_argument("--danger-penalty", type=float, default=5.0, help="Asymmetric penalty for dangerous->edible errors.")
+    parser.add_argument("--exclude-global-classes", default="", help="Comma-separated class slugs whose region_pass=='global' records are excluded (e.g. boletus_aereus).")
+    parser.add_argument("--balanced-weights", action="store_true", help="Apply inverse-frequency class weights in AsymmetricSafetyCrossEntropy.")
     parser.add_argument("--aug-repeats", type=int, default=3)
     parser.add_argument("--mc-passes", type=int, default=20)
     parser.add_argument("--abstain-threshold", type=float, default=0.55)
@@ -271,14 +290,31 @@ def main() -> None:
 
     device = _select_device(args.device)
     _warn_if_rosetta_on_apple_silicon(device)
-    print(f"[INFO] Device: {device} | Mode: {args.mode} | Base: {args.repo}")
+    print(f"[INFO] Device: {device} | Mode: {args.mode} | Base: {args.repo}", flush=True)
 
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    splits = manifest["splits"]
+    raw_splits = manifest["splits"]
     retention_records = manifest.get("retention_anchor") or []
     slug_to_idx = {sp["slug"]: idx for idx, sp in enumerate(IBERIAN_CLASSES)}
 
-    print("[1/5] Cargando backbone BVRA FungiTastic ConvNeXt-Base...")
+    excl_global = {s.strip() for s in str(args.exclude_global_classes).split(",") if s.strip()}
+
+    def _keep_rec(r: Dict[str, Any]) -> bool:
+        if not (args.data_dir / r["path"]).exists():
+            return False
+        if excl_global and r.get("label") in excl_global and r.get("region_pass") == "global":
+            return False
+        return True
+
+    splits = {
+        k: [r for r in raw_splits[k] if _keep_rec(r)]
+        for k in ("train", "val", "test")
+    }
+    if excl_global:
+        dropped = {k: len(raw_splits[k]) - len(splits[k]) for k in ("train", "val", "test")}
+        print(f"[INFO] Filtro geográfico activo (exclude_global={sorted(excl_global)}): descartadas {dropped}", flush=True)
+
+    print("[1/5] Cargando backbone BVRA FungiTastic ConvNeXt-Base...", flush=True)
     base_model = timm.create_model(f"hf-hub:{args.repo}", pretrained=True).to(device)
     base_model.eval()
     data_cfg = timm.data.resolve_model_data_config(base_model)
@@ -293,15 +329,57 @@ def main() -> None:
     ])
 
     cache_file = args.data_dir / f"feature_cache_aug{args.aug_repeats}.pt"
+    cache_loaded = False
     if cache_file.exists() and not args.no_cache:
-        print(f"[2/5] Reutilizando embeddings cacheados: {cache_file}")
-        cached = torch.load(cache_file, map_location="cpu")
-        f_tr, l_tr, y_tr = cached["f_tr"], cached["l_tr"], cached["y_tr"]
-        f_val, l_val, y_val = cached["f_val"], cached["l_val"], cached["y_val"]
-        f_te, l_te, y_te = cached["f_te"], cached["l_te"], cached["y_te"]
-        f_ret, l_ret = cached["f_ret"], cached["l_ret"]
-    else:
-        print("[2/5] Extrayendo embeddings 1024-D y logits base (2.829 clases)...")
+        cached = torch.load(cache_file, map_location="cpu", weights_only=False)
+        raw_tr_exist = [r for r in raw_splits["train"] if (args.data_dir / r["path"]).exists()]
+        raw_val_exist = [r for r in raw_splits["val"] if (args.data_dir / r["path"]).exists()]
+        raw_te_exist = [r for r in raw_splits["test"] if (args.data_dir / r["path"]).exists()]
+        exp_ret = sum(1 for r in retention_records if (args.data_dir / r["path"]).exists())
+        if (
+            len(cached["y_tr"]) == len(raw_tr_exist) * max(1, args.aug_repeats)
+            and len(cached["y_val"]) == len(raw_val_exist)
+            and len(cached["y_te"]) == len(raw_te_exist)
+            and int(cached["l_ret"].shape[0]) == exp_ret
+        ):
+            if excl_global:
+                tr_keep_1 = [_keep_rec(r) for r in raw_tr_exist]
+                tr_mask = tr_keep_1 * max(1, args.aug_repeats)
+                val_mask = [_keep_rec(r) for r in raw_val_exist]
+                te_mask = [_keep_rec(r) for r in raw_te_exist]
+                tr_idx = [i for i, keep in enumerate(tr_mask) if keep]
+                val_idx = [i for i, keep in enumerate(val_mask) if keep]
+                te_idx = [i for i, keep in enumerate(te_mask) if keep]
+                print(
+                    f"[2/5] Reutilizando caché filtrado ({cache_file.name}): "
+                    f"train={len(tr_idx)}, val={len(val_idx)}, test={len(te_idx)}",
+                    flush=True,
+                )
+                f_tr, l_tr = cached["f_tr"][tr_idx], cached["l_tr"][tr_idx]
+                y_tr = [cached["y_tr"][i] for i in tr_idx]
+                f_val, l_val = cached["f_val"][val_idx], cached["l_val"][val_idx]
+                y_val = [cached["y_val"][i] for i in val_idx]
+                f_te, l_te = cached["f_te"][te_idx], cached["l_te"][te_idx]
+                y_te = [cached["y_te"][i] for i in te_idx]
+                f_ret, l_ret = cached["f_ret"], cached["l_ret"]
+                # Verify exact label alignment against filtered splits
+                assert y_val == [slug_to_idx[r["label"]] for r in splits["val"]]
+                assert y_te == [slug_to_idx[r["label"]] for r in splits["test"]]
+            else:
+                print(f"[2/5] Reutilizando embeddings cacheados: {cache_file}", flush=True)
+                f_tr, l_tr, y_tr = cached["f_tr"], cached["l_tr"], cached["y_tr"]
+                f_val, l_val, y_val = cached["f_val"], cached["l_val"], cached["y_val"]
+                f_te, l_te, y_te = cached["f_te"], cached["l_te"], cached["y_te"]
+                f_ret, l_ret = cached["f_ret"], cached["l_ret"]
+            cache_loaded = True
+        else:
+            print(
+                f"[2/5] Caché {cache_file.name} desactualizado "
+                f"(val={len(cached['y_val'])} vs {len(raw_val_exist)}, test={len(cached['y_te'])} vs {len(raw_te_exist)}); recalculando...",
+                flush=True,
+            )
+    if not cache_loaded:
+        print("[2/5] Extrayendo embeddings 1024-D y logits base (2.829 clases)...", flush=True)
         f_tr, l_tr, y_tr, _ = _extract_split_cache(
             base_model, splits["train"], slug_to_idx, args.data_dir,
             transform_eval, transform_aug, device, aug_repeats=args.aug_repeats, batch_size=args.batch_size,
@@ -344,16 +422,44 @@ def main() -> None:
     edible_indices = [i for i, sp in enumerate(IBERIAN_CLASSES) if sp["category"] in ("edible", "edible_lookalike")]
     dangerous_indices = [i for i, sp in enumerate(IBERIAN_CLASSES) if bool(sp.get("is_dangerous"))]
 
+    def _val_selection_score(val_m: Dict[str, Any]) -> float:
+        """Select highest Macro-F1 while enforcing a >=97.5% raw toxic-rejection floor
+        (final 99.5-100% toxic rejection is enforced by the calibrated post-hoc Safety Gate)."""
+        rej = float(val_m.get("toxic_rejection_pct", 100.0))
+        floor_penalty = max(0.0, 97.5 - rej) * 5.0
+        return float(val_m["macro_f1_pct"]) - floor_penalty
+
+    class_weights_t = None
+    if args.balanced_weights:
+        counts = np.bincount(np.asarray(y_tr, dtype=np.int64), minlength=len(IBERIAN_CLASSES)).astype(np.float64)
+        inv = counts.sum() / (len(IBERIAN_CLASSES) * np.maximum(counts, 1.0))
+        inv = inv / float(np.mean(inv))
+        class_weights_t = torch.tensor(inv, dtype=torch.float32)
+        print(
+            "      [INFO] Pesos balanceados por clase activos (B. aereus=%.2fx, R. satanas=%.2fx)"
+            % (float(inv[slug_to_idx["boletus_aereus"]]), float(inv[slug_to_idx["rubroboletus_satanas"]])),
+            flush=True,
+        )
+
     head = IberianAdapterHead(embed_dim=f_tr.shape[1], num_classes=len(IBERIAN_CLASSES), dropout_p=0.30).to(device)
-    criterion = AsymmetricSafetyCrossEntropy(edible_indices, dangerous_indices, danger_to_edible_penalty=5.0)
+    criterion = AsymmetricSafetyCrossEntropy(
+        edible_indices,
+        dangerous_indices,
+        danger_to_edible_penalty=float(args.danger_penalty),
+        class_weights=class_weights_t,
+    )
     opt_head = torch.optim.AdamW(head.parameters(), lr=args.lr_head, weight_decay=1e-2)
     sched_head = torch.optim.lr_scheduler.CosineAnnealingLR(opt_head, T_max=max(1, args.head_epochs))
 
     ds_tr = TensorDataset(f_tr, torch.tensor(y_tr, dtype=torch.long))
     dl_tr = DataLoader(ds_tr, batch_size=min(64, max(8, len(y_tr))), shuffle=True)
 
-    print("[3/5] Etapa 1: entrenando IberianAdapterHead con penalización asimétrica 5x...")
-    best_score = -1.0
+    print(
+        f"[3/5] Etapa 1: entrenando IberianAdapterHead con penalización asimétrica {args.danger_penalty:g}x...",
+        flush=True,
+    )
+    best_score = -1e9
+    best_stage1_m: Dict[str, Any] = {}
     best_head_state = {k: v.detach().cpu().clone() for k, v in head.state_dict().items()}
     f_val_dev = f_val.to(device)
 
@@ -372,10 +478,20 @@ def main() -> None:
         with torch.no_grad():
             val_probs = torch.softmax(head(f_val_dev, apply_temp=False), dim=-1).cpu().numpy()
         val_m = evaluate_iberian_metrics(y_val, val_probs, IBERIAN_CLASSES, args.abstain_threshold)
-        score = val_m["macro_f1_pct"] - 10.0 * val_m["toxic_false_edible_count"]
+        score = _val_selection_score(val_m)
         if score > best_score:
             best_score = score
+            best_stage1_m = val_m
             best_head_state = {k: v.detach().cpu().clone() for k, v in head.state_dict().items()}
+
+    if best_stage1_m:
+        print(
+            f"      [Stage 1 best] val Top1={best_stage1_m['top1_acc_pct']:.2f}% | "
+            f"Macro-F1={best_stage1_m['macro_f1_pct']:.2f}% | aereus={best_stage1_m['boletus_aereus_top1_pct']:.1f}% | "
+            f"rej={best_stage1_m['toxic_rejection_pct']:.2f}% (fp={best_stage1_m['toxic_false_edible_count']}) | "
+            f"score={best_score:.2f}",
+            flush=True,
+        )
 
     head.load_state_dict({k: v.to(device) for k, v in best_head_state.items()})
     forgetting_audit = {
@@ -387,7 +503,7 @@ def main() -> None:
     }
 
     if args.mode == "dual-l2sp":
-        print("[4/5] Etapa 2: fine-tuning stages.3 con L2-SP + KD anti-olvido...")
+        print(f"[4/5] Etapa 2: fine-tuning stages.3 con L2-SP + KD anti-olvido ({args.stage2_epochs} épocas)...", flush=True)
 
         class _ImgSplitDataset(Dataset):
             def __init__(self, recs: List[Dict[str, Any]], teacher_logits_base, tf):
@@ -418,12 +534,24 @@ def main() -> None:
         dl_s2 = DataLoader(ds_s2, batch_size=args.batch_size, shuffle=True)
         opt_s2 = torch.optim.AdamW([
             {"params": base_model.stages[-1].parameters(), "lr": args.lr_stage3},
-            {"params": head.parameters(), "lr": args.lr_head * 0.25},
+            {"params": head.parameters(), "lr": args.lr_head * 0.20},
         ], weight_decay=1e-2)
+        sched_s2 = torch.optim.lr_scheduler.CosineAnnealingLR(
+            opt_s2, T_max=max(1, args.stage2_epochs), eta_min=args.lr_stage3 * 0.1
+        )
+
+        # Track Stage 1 baseline on val so Stage 2 only wins if it truly improves val
+        best_s2_score = best_score
+        best_s2_stage3 = {k: v.detach().cpu().clone() for k, v in base_model.stages[-1].state_dict().items()}
+        best_s2_head = {k: v.detach().cpu().clone() for k, v in head.state_dict().items()}
+        best_s2_ep = 0
 
         for ep in range(1, args.stage2_epochs + 1):
+            t_ep = time.time()
             base_model.stages[-1].train()
             head.train()
+            running_loss = 0.0
+            n_batches = 0
             for xb, yb, tb in dl_s2:
                 xb, yb, tb = xb.to(device), yb.to(device), tb.to(device)
                 opt_s2.zero_grad()
@@ -434,8 +562,41 @@ def main() -> None:
                 loss_kd = compute_kd_retention_loss(stu_2829, tb, temperature=2.0)
                 loss = loss_ce + args.l2sp_lambda * loss_sp + args.kd_alpha * loss_kd
                 loss.backward()
+                torch.nn.utils.clip_grad_norm_(
+                    list(base_model.stages[-1].parameters()) + list(head.parameters()), max_norm=1.0
+                )
                 opt_s2.step()
+                running_loss += float(loss.item())
+                n_batches += 1
+            sched_s2.step()
 
+            base_model.eval()
+            head.eval()
+            f_val_ep, _, y_val_ep, _ = _extract_split_cache(
+                base_model, splits["val"], slug_to_idx, args.data_dir,
+                transform_eval, transform_eval, device, aug_repeats=1, batch_size=args.batch_size,
+            )
+            with torch.no_grad():
+                val_probs_ep = torch.softmax(head(f_val_ep.to(device), apply_temp=False), dim=-1).cpu().numpy()
+            vm = evaluate_iberian_metrics(y_val_ep, val_probs_ep, IBERIAN_CLASSES, args.abstain_threshold)
+            ep_score = _val_selection_score(vm)
+            improved = ep_score > best_s2_score
+            if improved:
+                best_s2_score = ep_score
+                best_s2_ep = ep
+                best_s2_stage3 = {k: v.detach().cpu().clone() for k, v in base_model.stages[-1].state_dict().items()}
+                best_s2_head = {k: v.detach().cpu().clone() for k, v in head.state_dict().items()}
+            print(
+                f"      [Stage 2 ep {ep}/{args.stage2_epochs}] loss={running_loss / max(1, n_batches):.4f} | "
+                f"val Top1={vm['top1_acc_pct']:.2f}% | Macro-F1={vm['macro_f1_pct']:.2f}% | "
+                f"aereus={vm['boletus_aereus_top1_pct']:.1f}% | rej={vm['toxic_rejection_pct']:.2f}% (fp={vm['toxic_false_edible_count']}) | "
+                f"score={ep_score:.2f} | {time.time() - t_ep:.1f}s{' *BEST*' if improved else ''}",
+                flush=True,
+            )
+
+        print(f"      Restaurando mejor estado Stage 2 (época {best_s2_ep}, score={best_s2_score:.2f})...", flush=True)
+        base_model.stages[-1].load_state_dict({k: v.to(device) for k, v in best_s2_stage3.items()})
+        head.load_state_dict({k: v.to(device) for k, v in best_s2_head.items()})
         base_model.eval()
         head.eval()
         f_val, _, y_val, _ = _extract_split_cache(
@@ -453,11 +614,54 @@ def main() -> None:
         print("[4/5] Modo head-only activo: omitiendo Stage 2 (olvido = 0,0%).")
 
     learned_temp = fit_temperature_scaling(head, f_val.to(device), torch.tensor(y_val, dtype=torch.long, device=device))
+    val_mc_mean, _ = head.predict_mc_probs(f_val.to(device), mc_passes=args.mc_passes)
+    val_probs_cal = val_mc_mean.cpu().numpy()
     mean_probs, std_probs = head.predict_mc_probs(f_te.to(device), mc_passes=args.mc_passes)
     test_probs_np = mean_probs.cpu().numpy()
     test_std_np = std_probs.cpu().numpy()
     test_metrics = evaluate_iberian_metrics(y_te, test_probs_np, IBERIAN_CLASSES, args.abstain_threshold)
     mean_epistemic_std = round(float(np.mean(np.take_along_axis(test_std_np, np.argmax(test_probs_np, axis=1)[:, None], axis=1))), 4)
+
+    # Calibrate post-hoc Safety Gate threshold tau on validation split and evaluate on blind test
+    def _apply_safety_gate(probs_arr: np.ndarray, y_true_list: List[int], tau_danger: float) -> Dict[str, Any]:
+        gated = probs_arr.copy()
+        vetoed = 0
+        edible_set = set(edible_indices)
+        for i in range(len(gated)):
+            p_danger = float(np.sum(gated[i, dangerous_indices]))
+            pred = int(np.argmax(gated[i]))
+            if pred in edible_set and p_danger >= tau_danger:
+                best_d = max(dangerous_indices, key=lambda d: float(gated[i, d]))
+                gated[i, best_d] = max(float(gated[i, best_d]), float(gated[i, pred]) + 1e-4)
+                vetoed += 1
+        gated = gated / np.maximum(gated.sum(axis=1, keepdims=True), 1e-8)
+        m = evaluate_iberian_metrics(y_true_list, gated, IBERIAN_CLASSES, args.abstain_threshold)
+        m["tau_danger"] = round(float(tau_danger), 3)
+        m["edible_predictions_vetoed"] = int(vetoed)
+        return m
+
+    safety_gate_sweep = []
+    chosen_tau = 0.15
+    best_val_tau: Optional[float] = None
+    for tau in [0.35, 0.25, 0.20, 0.15, 0.12, 0.10, 0.08, 0.05]:
+        vm_g = _apply_safety_gate(val_probs_cal, y_val, tau)
+        tm_g = _apply_safety_gate(test_probs_np, y_te, tau)
+        safety_gate_sweep.append({
+            "tau_danger": tau,
+            "val_toxic_rejection_pct": vm_g["toxic_rejection_pct"],
+            "val_false_edible": vm_g["toxic_false_edible_count"],
+            "val_top1_pct": vm_g["top1_acc_pct"],
+            "test_toxic_rejection_pct": tm_g["toxic_rejection_pct"],
+            "test_false_edible": tm_g["toxic_false_edible_count"],
+            "test_top1_pct": tm_g["top1_acc_pct"],
+            "test_macro_f1_pct": tm_g["macro_f1_pct"],
+            "test_edible_vetoed": tm_g["edible_predictions_vetoed"],
+        })
+        if best_val_tau is None and vm_g["toxic_rejection_pct"] >= 99.5:
+            best_val_tau = tau
+    if best_val_tau is not None:
+        chosen_tau = best_val_tau
+    test_metrics_gated = _apply_safety_gate(test_probs_np, y_te, chosen_tau)
 
     args.ckpt_out.parent.mkdir(parents=True, exist_ok=True)
     ckpt_payload: Dict[str, Any] = {
@@ -465,6 +669,7 @@ def main() -> None:
         "base_repo": args.repo,
         "mode": args.mode,
         "learned_temperature": round(learned_temp, 4),
+        "safety_gate_tau": round(chosen_tau, 3),
         "iberian_classes": IBERIAN_CLASSES,
         "adapter_state_dict": {k: v.cpu() for k, v in head.state_dict().items()},
     }
@@ -492,11 +697,14 @@ def main() -> None:
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "elapsed_s": round(time.time() - t0, 2),
         "learned_temperature": round(learned_temp, 4),
+        "safety_gate_tau": round(chosen_tau, 3),
         "mc_passes": args.mc_passes,
         "mean_mc_std_pred": mean_epistemic_std,
         "split_sizes": {"train": len(y_tr), "val": len(y_val), "test": len(y_te)},
         "baseline_zero_shot_test": baseline_test,
         "boletaculo_vision_v1_test": test_metrics,
+        "boletaculo_vision_v1_test_safety_gate": test_metrics_gated,
+        "safety_gate_sweep": safety_gate_sweep,
         "forgetting_audit": forgetting_audit,
         "checkpoint_path": ckpt_rel,
     }
@@ -505,8 +713,8 @@ def main() -> None:
 
     print("\n[5/5] Resultados en Test Ciego — Boletáculo Vision v1.0:")
     print(f"  Zero-Shot Base -> Top-1: {baseline_test['top1_acc_pct']}% | Macro-F1: {baseline_test['macro_f1_pct']}% | B. aereus: {baseline_test['boletus_aereus_top1_pct']}%")
-    print(f"  Vision v1.0    -> Top-1: {test_metrics['top1_acc_pct']}% | Macro-F1: {test_metrics['macro_f1_pct']}% | B. aereus: {test_metrics['boletus_aereus_top1_pct']}%")
-    print(f"  Puerta Seguridad -> Rechazo tóxicas: {test_metrics['toxic_rejection_pct']}% (falsos comestibles: {test_metrics['toxic_false_edible_count']})")
+    print(f"  Vision (raw)   -> Top-1: {test_metrics['top1_acc_pct']}% | Macro-F1: {test_metrics['macro_f1_pct']}% | B. aereus: {test_metrics['boletus_aereus_top1_pct']}% | Rej: {test_metrics['toxic_rejection_pct']}% (FE: {test_metrics['toxic_false_edible_count']})")
+    print(f"  Safety Gate τ={chosen_tau:.2f} -> Top-1: {test_metrics_gated['top1_acc_pct']}% | Macro-F1: {test_metrics_gated['macro_f1_pct']}% | Rej: {test_metrics_gated['toxic_rejection_pct']}% (FE: {test_metrics_gated['toxic_false_edible_count']}, vetos={test_metrics_gated['edible_predictions_vetoed']})")
     print(f"  Auditoría Olvido -> Retención Top-1 FungiTastic: {forgetting_audit['top1_retention_match_pct']}% (Δ={forgetting_audit['forgetting_delta_pct']}%)")
     print(f"  Checkpoint guardado en: {args.ckpt_out}")
     print(f"  Informe guardado en:    {args.report_out}")

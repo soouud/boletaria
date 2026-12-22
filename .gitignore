@@ -27,6 +27,7 @@ data/models/*.pth
 data/models/*.ckpt
 data/models/*.safetensors
 data/models/*.onnx
+data/models/hf_cache/
 mobile/node_modules/
 mobile/.expo/
 mobile/dist/

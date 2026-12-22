@@ -342,15 +342,21 @@ def build_torch_components():
             dangerous_indices: Iterable[int],
             danger_to_edible_penalty: float = 5.0,
             label_smoothing: float = 0.05,
+            class_weights: Optional[torch.Tensor] = None,
         ):
             super().__init__()
             self.edible_indices = sorted(set(int(i) for i in edible_indices))
             self.dangerous_indices = set(int(i) for i in dangerous_indices)
             self.penalty = float(danger_to_edible_penalty)
             self.label_smoothing = float(label_smoothing)
+            if class_weights is not None:
+                self.register_buffer("class_weights", class_weights.float())
+            else:
+                self.class_weights = None
 
         def forward(self, logits: torch.Tensor, targets: torch.Tensor) -> torch.Tensor:
-            base = F.cross_entropy(logits, targets, label_smoothing=self.label_smoothing, reduction="none")
+            w = self.class_weights.to(logits.device) if self.class_weights is not None else None
+            base = F.cross_entropy(logits, targets, weight=w, label_smoothing=self.label_smoothing, reduction="none")
             if not self.edible_indices or not self.dangerous_indices or self.penalty <= 1.0:
                 return base.mean()
             probs = F.softmax(logits, dim=-1)

@@ -429,7 +429,11 @@ class RecolectorService:
             self.usage_path = Path(usage_path)
         else:
             self.usage_path = self.account_store.account_path.with_name("recolector_usage.json")
-        self.checkpoint_path = Path(checkpoint_path) if checkpoint_path else (DATA_DIR / "models" / "boletaculo_vision_v1.0.pt")
+        if checkpoint_path:
+            self.checkpoint_path = Path(checkpoint_path)
+        else:
+            v2_ckpt = DATA_DIR / "models" / "boletaculo_vision_v2.0.pt"
+            self.checkpoint_path = v2_ckpt if v2_ckpt.exists() else (DATA_DIR / "models" / "boletaculo_vision_v1.0.pt")
 
         self._lock = threading.Lock()
         self._vision_lock = threading.Lock()
@@ -1711,10 +1715,13 @@ class RecolectorService:
             return None
         try:
             os.environ.setdefault("HF_HUB_OFFLINE", "1")
+            local_hf = DATA_DIR / "models" / "hf_cache"
+            if local_hf.exists():
+                os.environ.setdefault("HF_HUB_CACHE", str(local_hf))
             import torch
             import timm
 
-            ckpt = torch.load(self.checkpoint_path, map_location="cpu")
+            ckpt = torch.load(self.checkpoint_path, map_location="cpu", weights_only=False)
             model = timm.create_model(f"hf-hub:{DEFAULT_BASE_REPO}", pretrained=True).eval()
             if "stage3_state_dict" in ckpt:
                 model.stages[-1].load_state_dict(ckpt["stage3_state_dict"])
@@ -1726,12 +1733,14 @@ class RecolectorService:
             head.load_state_dict(ckpt["adapter_state_dict"])
             head.eval()
 
+            model_ver = str(ckpt.get("model_version") or ("v2.0" if "v2.0" in self.checkpoint_path.name else "v1.0"))
             self._vision_bundle = {
                 "torch": torch,
                 "model": model,
                 "head": head,
                 "transform": tf_eval,
                 "learned_temperature": float(ckpt.get("learned_temperature", 0.9138)),
+                "model_version": model_ver,
             }
             return self._vision_bundle
         except Exception:
@@ -1872,10 +1881,11 @@ class RecolectorService:
             probs_np = mean_p[0].cpu().numpy()
             std_np = std_p[0].cpu().numpy()
             parsed = self._format_vision_candidates(probs_np, std_probs=std_np)
-            vision_backend = "boletaculo_vision_v1"
+            loaded_ver = str(bundle.get("model_version") or "v2.0")
+            vision_backend = "boletaculo_vision_v2" if loaded_ver.startswith("v2") else "boletaculo_vision_v1"
             is_preview = False
             backend_note = (
-                "Inferencia ejecutada con Boletáculo Vision v1.0 (calibración térmica + incertidumbre MC Dropout "
+                f"Inferencia ejecutada con Boletáculo Vision {loaded_ver} (calibración térmica + incertidumbre MC Dropout "
                 "y compuerta de seguridad anti-tóxicas)."
             )
         else:
@@ -1883,19 +1893,21 @@ class RecolectorService:
             if worker_out is not None:
                 probs_np, std_np = worker_out
                 parsed = self._format_vision_candidates(probs_np, std_probs=std_np)
-                vision_backend = "boletaculo_vision_v1"
+                loaded_ver = "v2.0" if "v2.0" in self.checkpoint_path.name else "v1.0"
+                vision_backend = "boletaculo_vision_v2" if loaded_ver.startswith("v2") else "boletaculo_vision_v1"
                 is_preview = False
                 backend_note = (
-                    "Inferencia ejecutada con Boletáculo Vision v1.0 (calibración térmica + incertidumbre MC Dropout "
+                    f"Inferencia ejecutada con Boletáculo Vision {loaded_ver} (calibración térmica + incertidumbre MC Dropout "
                     "y compuerta de seguridad anti-tóxicas)."
                 )
             else:
                 probs_np = self._pilot_preview_probabilities(img_rgb)
                 parsed = self._format_vision_candidates(probs_np, std_probs=None)
+                loaded_ver = "v0.1-preview"
                 vision_backend = "pilot_preview_no_torch"
                 is_preview = True
                 backend_note = (
-                    "Modo vista previa piloto: el entorno de inferencia Boletáculo Vision v1.0 no está disponible "
+                    "Modo vista previa piloto: el entorno de inferencia Boletáculo Vision no está disponible "
                     "en este servidor. Los porcentajes son orientativos de demostración de interfaz y seguridad."
                 )
 
@@ -1921,8 +1933,8 @@ class RecolectorService:
             "filename": str(filename or "campo.jpg")[:120],
             "image_meta": {"width": width, "height": height, "format": img_format},
             "vision_backend": vision_backend,
-            "model_name": "Boletáculo Vision" if vision_backend == "boletaculo_vision_v1" else "Boletáculo Vision (Piloto)",
-            "model_version": "v1.0" if vision_backend == "boletaculo_vision_v1" else "v0.1-preview",
+            "model_name": "Boletáculo Vision" if not is_preview else "Boletáculo Vision (Piloto)",
+            "model_version": loaded_ver,
             "is_preview": is_preview,
             "backend_note": backend_note,
             "vision_access": vision_access,

@@ -1726,21 +1726,34 @@ def create_app(
                 if d_item["is_forecast"] and d_item["day_offset"] is not None and 0 <= d_item["day_offset"] <= 10
             ]
             if vis_live_fc:
+                # Only persist today's calendar snapshot if live weather was actually refreshed today
+                # (avoids duplicating yesterday's percentages when running offline on stale cache).
+                _weather_fresh_today = False
                 try:
-                    zone_eng._weather_store.upsert_calendar_forecasts(
-                        zone_id=req_zone,
-                        species=species,
-                        issued_date=today_iso,
-                        rows=[
-                            {
-                                "target_date": d_item["date"],
-                                "suitability_pct": d_item["suitability_pct"],
-                                "uncertainty_pct": d_item["uncertainty_pct"],
-                                "confidence_level": d_item["confidence_level"],
-                            }
-                            for d_item in vis_live_fc
-                        ],
-                    )
+                    with zone_eng._weather_store._connect() as _wconn:
+                        _row_fresh = _wconn.execute(
+                            "SELECT 1 FROM forecast_snapshots WHERE zone_id = ? AND issued_date = ? LIMIT 1",
+                            (req_zone, today_iso),
+                        ).fetchone()
+                        _weather_fresh_today = _row_fresh is not None
+                except Exception:
+                    _weather_fresh_today = True
+                try:
+                    if _weather_fresh_today:
+                        zone_eng._weather_store.upsert_calendar_forecasts(
+                            zone_id=req_zone,
+                            species=species,
+                            issued_date=today_iso,
+                            rows=[
+                                {
+                                    "target_date": d_item["date"],
+                                    "suitability_pct": d_item["suitability_pct"],
+                                    "uncertainty_pct": d_item["uncertainty_pct"],
+                                    "confidence_level": d_item["confidence_level"],
+                                }
+                                for d_item in vis_live_fc
+                            ],
+                        )
                     hist_map = zone_eng._weather_store.load_calendar_forecast_history(
                         zone_id=req_zone,
                         species=species,

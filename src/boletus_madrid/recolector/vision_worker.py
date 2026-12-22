@@ -24,11 +24,16 @@ import timm
 from boletus_madrid.vision.boletaculo_vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
 
 
-DEFAULT_CKPT = Path(__file__).resolve().parents[3] / "data" / "models" / "boletaculo_vision_v1.0.pt"
+DEFAULT_CKPT = Path(__file__).resolve().parents[3] / "data" / "models" / "boletaculo_vision_v2.0.pt"
+if not DEFAULT_CKPT.exists():
+    DEFAULT_CKPT = Path(__file__).resolve().parents[3] / "data" / "models" / "boletaculo_vision_v1.0.pt"
 
 
 def _load_bundle(checkpoint_path: Path):
-    ckpt = torch.load(checkpoint_path, map_location="cpu")
+    local_hf = checkpoint_path.parent / "hf_cache"
+    if local_hf.exists():
+        os.environ.setdefault("HF_HUB_CACHE", str(local_hf))
+    ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     model = timm.create_model(f"hf-hub:{DEFAULT_BASE_REPO}", pretrained=True).eval()
     if "stage3_state_dict" in ckpt:
         model.stages[-1].load_state_dict(ckpt["stage3_state_dict"])
