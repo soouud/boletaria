@@ -94,6 +94,20 @@ class WeatherHistoryStore:
 
                     CREATE INDEX IF NOT EXISTS idx_cal_fc_hist_lookup
                         ON calendar_forecast_history (zone_id, species, target_date, issued_date);
+
+                    -- Frozen model running in parallel (model/shadow.py). Internal: no endpoint reads it.
+                    CREATE TABLE IF NOT EXISTS shadow_predictions (
+                        model_id TEXT NOT NULL,
+                        zone_id TEXT NOT NULL,
+                        species TEXT NOT NULL,
+                        issued_date TEXT NOT NULL,
+                        target_date TEXT NOT NULL,
+                        score REAL NOT NULL,
+                        better_than_pct REAL NOT NULL,
+                        app_pct REAL,
+                        updated_at TEXT NOT NULL,
+                        PRIMARY KEY (model_id, zone_id, species, issued_date, target_date)
+                    );
                     """
                 )
                 # Safe additive schema migration for daily minimum temperature (nocturnal frost tracking)
@@ -546,6 +560,33 @@ class WeatherHistoryStore:
                     params,
                 )
         return len(params)
+
+    def upsert_shadow_predictions(
+        self,
+        model_id: str,
+        zone_id: str,
+        issued_date: str,
+        by_species: Dict[str, List[Dict[str, Any]]],
+    ) -> int:
+        """Log what the frozen model says next to what the app showed for the same day."""
+        now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        issued = str(issued_date)[:10]
+        n = 0
+        with self._lock:
+            with self._connect() as conn:
+                for species, rows in by_species.items():
+                    for r in rows:
+                        app = conn.execute(
+                            "SELECT suitability_pct FROM calendar_forecast_history "
+                            "WHERE zone_id = ? AND species = ? AND issued_date = ? AND target_date = ?",
+                            (zone_id, species, issued, r["date"]),
+                        ).fetchone()
+                        conn.execute(
+                            "INSERT OR REPLACE INTO shadow_predictions VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                            (model_id, zone_id, species, issued, r["date"], r["score"], r["better_than_pct"], app[0] if app else None, now_utc),
+                        )
+                        n += 1
+        return n
 
     def load_calendar_forecast_history(
         self,

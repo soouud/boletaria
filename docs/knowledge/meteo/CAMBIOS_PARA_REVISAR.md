@@ -233,6 +233,10 @@ Afecta a las fechas sin previsión: a más de 10 días, o con «Lo habitual» el
 
 Cada comarca mezcla cuatro o cinco estaciones de AEMET. Frente a una sola, el error baja un 19 % en lluvia, un 18 % en la media y un 16 % en la mínima. **Gredos pasa de usar Ávila capital a recibir un 76 % más de lluvia.** Los factores de previsión se han reajustado por cálculo, sin comprobar contra previsiones archivadas. Todo en [CINCO_ESTACIONES.md](CINCO_ESTACIONES.md); pruebas en `tests/test_station_blend.py`.
 
+## 18. Modelo nuevo congelado, en paralelo y sin mostrar
+
+[MODELO_CONGELADO.md](MODELO_CONGELADO.md). Cada sincronización guarda lo que diría el modelo nuevo junto a lo que dijo la app, en la tabla `shadow_predictions`. No cambia nada de lo que ve el usuario y un fallo suyo no detiene la sincronización. Fichero nuevo: `data/models/boletaculo_shadow_v1.npz`. Pruebas en `tests/test_shadow_model.py`.
+
 ## Archivos nuevos que hay que desplegar
 
 `legal.npz`, `fire.npz`, `forest.npz`, `places.npz` y `access.npz` de cada comarca, más `config/legal_refs.json`, `config/places.json` y la carpeta `data/climate/`. Solo cuatro comarcas tienen `fire.npz`: es normal.

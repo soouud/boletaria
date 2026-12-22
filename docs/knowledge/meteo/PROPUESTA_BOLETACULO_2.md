@@ -100,9 +100,9 @@ Antes hay que resolver el permiso: su aviso legal pide autorización para reprod
 
 | | Qué | Cuándo se acepta |
 |---|---|---|
-| **1** | **Congelar** el modelo aprendido, entrenado solo con citas libres y aplicado con varias estaciones de AEMET | Antes de abrir los datos de Micocyl |
+| **1** ✅ | **[Hecho](MODELO_CONGELADO.md).** Congelar el modelo aprendido, entrenado solo con citas libres y aplicado con varias estaciones de AEMET | Antes de abrir los datos de Micocyl |
 | **2** | **Examen con las parcelas**, con permiso | Ordena las semanas mejor que el calendario, y los años mejor que la lluvia sola |
-| **3** | **En la app sin enseñarlo**, junto al actual, durante la beta | Se entiende y no hace cosas raras |
+| **3** ✅ | **[Preparado](MODELO_CONGELADO.md).** En la app sin enseñarlo, junto al actual, durante la beta | Se entiende y no hace cosas raras |
 | **4** | **Combinar:** época y año del modelo nuevo, sitio de la fórmula actual | Gana a las dos partes por separado |
 | **5** | **Cambiar lo que se muestra:** «mejor que 8 de cada 10 años en esta fecha» | – |
 | **6** | **Más citas:** otros países con licencia libre y los hallazgos de los usuarios, con su permiso | La curva del apartado 2 sigue subiendo |
