@@ -577,30 +577,26 @@ class BoletusEngine:
                         stored_past, series, source_label=series.source
                     )
 
-                # Apply validated out-of-sample orographic rain & valley T_min calibration on forecast days
-                series = apply_orographic_forecast_calibration(
-                    series, zone_id=zone_id, today_iso=today_dt.isoformat()
-                )
-
+                # 1) Anchor past/observed days to official AEMET physical station measurements only.
+                #    Do NOT overwrite future (+1..+14d) ensemble temperatures with AEMET municipal
+                #    7d integer forecasts, which would erase both the AI+NWP blend and valley T_min calibration.
                 ref_station = getattr(self.cfg, "ref_station", None)
                 if not ref_station:
                     stations = self.cfg.data_sources.get("aemet_stations", [])
                     ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else None)
                 if ref_station and AEMETClient().is_configured:
-                    aemet_merged = dict(fetch_aemet_daily_summary(ref_station["idema"], target_iso))
-                    ine_code = ref_station.get("ine_code")
-                    if fc_n > 0 and ine_code and end_dt >= today_dt - timedelta(days=1):
-                        aemet_fc = fetch_aemet_forecast_7d(ine_code)
-                        # Preserve actual observed station measurements; only fill missing/future dates from forecast
-                        for d_fc, rec_fc in aemet_fc.items():
-                            if d_fc not in aemet_merged:
-                                aemet_merged[d_fc] = rec_fc
+                    aemet_obs = dict(fetch_aemet_daily_summary(ref_station["idema"], target_iso))
                     series = fuse_aemet_with_open_meteo(
                         series,
-                        aemet_merged,
+                        aemet_obs,
                         station_elev_m=float(ref_station.get("elev_m", 1159.0)),
                     )
 
+                # 2) Apply validated out-of-sample orographic rain (Foehn) & valley T_min calibration
+                #    strictly on future forecast days (> today_iso).
+                series = apply_orographic_forecast_calibration(
+                    series, zone_id=zone_id, today_iso=today_dt.isoformat()
+                )
                 # Persist observed days permanently & log today's forecast snapshot
                 try:
                     self._weather_store.upsert_series(zone_id, series)

@@ -97,28 +97,25 @@ def main() -> None:
                     lookback_days=req_lookback,
                     forecast_days=max(0, args.forecast_days),
                 )
-                series = apply_orographic_forecast_calibration(
-                    series, zone_id=zid, today_iso=today_iso
-                )
                 ref_station = getattr(zcfg, "ref_station", None)
                 aemet_days = 0
                 if ref_station and aemet_enabled:
-                    aemet_merged = dict(
+                    # Anchor strictly observed past days to official AEMET mountain station measurements;
+                    # future (+1..+14d) stays governed by the validated Motor Boletaria ensemble + orographic calibration.
+                    aemet_obs = dict(
                         fetch_aemet_daily_summary(
                             ref_station["idema"],
                             today_iso,
                             lookback_days=req_lookback,
                         )
                     )
-                    ine_code = ref_station.get("ine_code")
-                    if args.forecast_days > 0 and ine_code:
-                        for d_fc, rec_fc in fetch_aemet_forecast_7d(ine_code).items():
-                            if d_fc not in aemet_merged:
-                                aemet_merged[d_fc] = rec_fc
-                    aemet_days = len(aemet_merged)
+                    aemet_days = len(aemet_obs)
                     series = fuse_aemet_with_open_meteo(
-                        series, aemet_merged, station_elev_m=float(ref_station.get("elev_m", 1159.0))
+                        series, aemet_obs, station_elev_m=float(ref_station.get("elev_m", 1159.0))
                     )
+                series = apply_orographic_forecast_calibration(
+                    series, zone_id=zid, today_iso=today_iso
+                )
                 n_up = store.upsert_series(zid, series, today_iso=today_iso)
                 ok_zones.append(zid)
                 print(
