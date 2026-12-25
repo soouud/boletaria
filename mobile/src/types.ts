@@ -1,5 +1,19 @@
 export type SpeciesId = "edulis" | "pinophilus" | "aereus" | "reticulatus";
 
+export type StudioThemeMode = "light" | "dark";
+
+export interface NightFrostRiskInfo {
+  level: "alto" | "moderado" | "bajo" | string;
+  label: string;
+  temp_min_c: number;
+  valley_inversion?: boolean;
+}
+
+export interface FactorBreakdownTier {
+  level: number;
+  tier: string;
+}
+
 export type ScenarioId =
   | "live"
   | "climatology"
@@ -170,6 +184,15 @@ export interface InspectResponse {
   in_bounds: boolean;
   lon: number;
   lat: number;
+  utm_x?: number;
+  utm_y?: number;
+  species?: SpeciesId | string;
+  species_name?: string;
+  species_label?: string | null;
+  date?: string;
+  weather_source?: string;
+  weather_source_label?: string;
+  weather_mode?: string;
   zone_id?: string;
   zone_name?: string;
   nearest_zone?: string;
@@ -180,8 +203,11 @@ export interface InspectResponse {
     final_suitability_pct: number;
     static_habitat_pct: number;
     dynamic_fruiting_pct: number;
+    findings_boost_pct?: number;
     limiting_factor?: string;
-    breakdown_pct?: Record<string, number>;
+    breakdown_pct?: Record<string, number | FactorBreakdownTier> | null;
+    habitat_breakdown_pct?: Record<string, number | FactorBreakdownTier> | null;
+    fruiting_breakdown_pct?: Record<string, number | FactorBreakdownTier> | null;
     /** Solo con el tiempo habitual: años recientes con condiciones óptimas por esas fechas */
     good_years?: number;
     n_years?: number;
@@ -191,16 +217,27 @@ export interface InspectResponse {
     slope_deg: number;
     aspect_deg: number;
     twi: number;
+    solar_daily_kwh?: number;
+    instant_sun_illum?: number;
+    sun_elev_deg?: number;
+    sun_az_deg?: number;
   };
   ecology?: {
+    host_id?: number;
     host_label: string;
-    canopy_pct: number;
+    canopy_pct?: number;
+    fcc_pct?: number;
     soil_ph: number;
+    soil_sand_pct?: number;
   };
   microclimate?: {
     soil_temp_c: number;
+    air_temp_min_c?: number | null;
+    night_frost_risk?: NightFrostRiskInfo | string | null;
+    api_mm?: number | null;
+    precip_25d_mm?: number | null;
     soil_moisture_m3m3: number;
-    precip_25d_mm: number;
+    effective_wind_kmh?: number | null;
     solar_daily_kwh_m2?: number;
     sun_instant_lit?: boolean;
   };
@@ -227,6 +264,22 @@ export interface InspectResponse {
     active: boolean;
     delta_pct?: number;
   };
+  // Optional top-level aliases for flat inspector bindings
+  night_frost_risk?: NightFrostRiskInfo | string | boolean | null;
+  night_frost_label?: string | null;
+  air_temp_min_c?: number | null;
+  soil_temp_c?: number | null;
+  soil_moisture_pct?: number | null;
+  precip_25d_mm?: number | null;
+  rain_25d_mm?: number | null;
+  breakdown_pct?: Record<string, number | FactorBreakdownTier> | null;
+  habitat_breakdown_pct?: Record<string, number | FactorBreakdownTier> | null;
+  fruiting_breakdown_pct?: Record<string, number | FactorBreakdownTier> | null;
+  aspect_deg?: number | null;
+  slope_deg?: number | null;
+  elevation_m?: number | null;
+  soil_ph?: number | null;
+  host_label?: string | null;
 }
 
 export interface ForecastDay {

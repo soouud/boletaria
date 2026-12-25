@@ -86,6 +86,7 @@ function BoletariaMobileApp() {
   const [scenario, setScenario] = useState<string>("climatology");
   const [live, setLive] = useState<boolean>(true);
   const [activeZoneId, setActiveZoneId] = useState<string>("guadarrama_lozoya");
+  const [studioTheme, setStudioTheme] = useState<"light" | "dark">("light");
 
   const [account, setAccount] = useState<AccountPayload | null>(null);
   const [findings, setFindings] = useState<FindingRecord[]>([]);
@@ -589,13 +590,15 @@ function BoletariaMobileApp() {
   }, [activeZoneId, customZones]);
 
   const isStudioTab = tab === "map";
+  const isDarkStudio = isStudioTab && studioTheme === "dark";
+  const studioSafeBg = isDarkStudio ? "#0F1311" : "#F3F0E8";
   const planTier = useMemo(() => getPlanTier(account?.user?.plan), [account?.user?.plan]);
 
-  // Keep native iOS/Android StatusBar ink synchronized (fixes white status icons after plan Alert/Modal changes)
+  // Keep native iOS/Android StatusBar ink synchronized with Studio light/dark theme and editorial tabs
   useEffect(() => {
-    const useLightIcons = !splashVisible && isStudioTab;
+    const useLightIcons = !splashVisible && isDarkStudio;
     RNStatusBar.setBarStyle(useLightIcons ? "light-content" : "dark-content", true);
-  }, [splashVisible, isStudioTab, account?.user?.plan]);
+  }, [splashVisible, isDarkStudio, account?.user?.plan]);
 
   const handleUpdateProfile = useCallback(
     async (patch: { avatar_id?: string; plan?: string; name?: string }) => {
@@ -607,17 +610,17 @@ function BoletariaMobileApp() {
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: isStudioTab ? THEME.bg : LIGHT_THEME.panelHeader }]}>
+    <View style={[styles.root, { backgroundColor: isStudioTab ? studioSafeBg : LIGHT_THEME.panelHeader }]}>
       <View
         style={[
           styles.safe,
           {
             paddingTop: insets.top,
-            backgroundColor: isStudioTab ? THEME.bg : LIGHT_THEME.panelHeader,
+            backgroundColor: isStudioTab ? studioSafeBg : LIGHT_THEME.panelHeader,
           },
         ]}
       >
-        <StatusBar style={!splashVisible && isStudioTab ? "light" : "dark"} />
+        <StatusBar style={!splashVisible && isDarkStudio ? "light" : "dark"} />
 
         {/* Editorial light brand header on non-Studio tabs */}
         {!isStudioTab ? (
@@ -681,6 +684,10 @@ function BoletariaMobileApp() {
               activeZoneId={activeZoneId}
               onChangeZoneId={setActiveZoneId}
               customZones={customZones}
+              permits={permits}
+              onOpenPermits={() => setTab("calendar")}
+              studioTheme={studioTheme}
+              onChangeStudioTheme={setStudioTheme}
               signedIn={Boolean(account?.user?.signed_in)}
               connected={connected}
               onAccountUpdated={syncAccount}

@@ -7,6 +7,7 @@ import {
   ImprovingSector,
   OverlayLayerId,
   SpeciesId,
+  StudioThemeMode,
 } from "../types";
 
 const NativeWebView = WebView as unknown as React.ComponentType<any>;
@@ -29,9 +30,10 @@ export interface Map3DCanvasHandle {
   reloadOverlay: () => void;
 }
 
-interface Props {
+export interface Map3DCanvasProps {
   apiBaseUrl: string;
   authToken?: string | null;
+  studioTheme?: StudioThemeMode;
   species: SpeciesId;
   date: string;
   scenario: string;
@@ -76,13 +78,19 @@ function buildMapHtml(apiBaseUrl: string): string {
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <style>
     * { box-sizing: border-box; }
-    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #0f172a; overflow: hidden; }
-    .coto-pill {
+    html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #0f1311; overflow: hidden; }
+    body.studio-theme-light, body.studio-theme-light #map { background: #F3F0E8; }
+
+    /* Architectural sharp cartography map pills (Web Studio parity) */
+    .coto-pill,
+    .lm-pill,
+    .contour-pill {
       background: rgba(15, 19, 17, 0.92);
-      color: #f4f1e8;
-      border: 1px solid rgba(251, 191, 36, 0.52);
-      border-radius: 999px;
-      padding: 3px 8px;
+      color: #F4F1E8;
+      border: 1px solid rgba(229, 169, 59, 0.55);
+      border-left: 3px solid #E5A93B;
+      border-radius: 0;
+      padding: 3px 7px;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
       font-size: 10px;
       font-weight: 600;
@@ -95,18 +103,80 @@ function buildMapHtml(apiBaseUrl: string): string {
       text-overflow: ellipsis;
       pointer-events: none;
       box-sizing: border-box;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.36);
     }
     .coto-pill.prohibited {
-      border-color: rgba(223, 83, 75, 0.68);
+      border-color: rgba(223, 83, 75, 0.65);
+      border-left-color: #DF534B;
       background: rgba(38, 13, 13, 0.92);
-      color: #fca5a5;
+      color: #FCA5A5;
     }
     .coto-pill.burned {
-      border-color: rgba(217, 119, 6, 0.65);
+      border-color: rgba(217, 119, 6, 0.60);
+      border-left-color: #D97706;
       background: rgba(28, 25, 23, 0.92);
-      color: #fcd34d;
+      color: #FCD34D;
     }
+
+    /* Paper-Beige Light Mode cartography pills */
+    body.studio-theme-light .coto-pill,
+    body.studio-theme-light .lm-pill,
+    body.studio-theme-light .contour-pill {
+      background: rgba(243, 240, 232, 0.95);
+      color: #191918;
+      border: 1px solid #191918;
+      border-left: 3px solid #2D5A3D;
+      box-shadow: 2px 2px 0 rgba(25, 25, 24, 0.22);
+    }
+    body.studio-theme-light .coto-pill.prohibited {
+      background: rgba(254, 242, 242, 0.96);
+      color: #991B1B;
+      border-color: #B91C1C;
+      border-left: 3px solid #B91C1C;
+    }
+    body.studio-theme-light .coto-pill.burned {
+      background: rgba(245, 240, 232, 0.96);
+      color: #44403C;
+      border-color: #44403C;
+      border-left: 3px solid #C96442;
+    }
+
+    /* Custom Architectural Surveyor Map Pin (Web Studio .arch-pin parity) */
+    .arch-pin {
+      width: 36px;
+      height: 48px;
+      pointer-events: none;
+    }
+    .arch-pin-inner {
+      width: 36px;
+      height: 48px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.52));
+      transform-origin: 50% 100%;
+      animation: archPinDrop 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes archPinDrop {
+      0%   { opacity: 0; transform: translateY(-10px) scale(0.92); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .arch-pin svg {
+      width: 36px;
+      height: 48px;
+      display: block;
+      overflow: visible;
+    }
+    .arch-pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: archPinPulse 2.4s ease-out infinite;
+    }
+    @keyframes archPinPulse {
+      0%   { transform: scale(0.7); opacity: 0.85; }
+      100% { transform: scale(2.15); opacity: 0; }
+    }
+
     .gps-dot {
       width: 16px;
       height: 16px;
@@ -120,7 +190,7 @@ function buildMapHtml(apiBaseUrl: string): string {
     }
   </style>
 </head>
-<body>
+<body class="studio-theme-light">
   <div id="map"></div>
   <script>
     (function () {
@@ -133,6 +203,7 @@ function buildMapHtml(apiBaseUrl: string): string {
         live: true,
         layer: "suitability",
         basemap: "satellite_pro",
+        studioTheme: "light",
         hourSolar: 13,
         showCotos: false,
         improvingSectors: [],
@@ -809,6 +880,33 @@ function buildMapHtml(apiBaseUrl: string): string {
           .catch(() => {});
       }
 
+      function createArchitecturalPinElement(inBounds) {
+        const accent = inBounds ? "#34D399" : "#C96442";
+        const accentSoft = inBounds ? "rgba(52, 211, 153, 0.36)" : "rgba(201, 100, 66, 0.38)";
+        const wrap = document.createElement("div");
+        wrap.className = "arch-pin " + (inBounds ? "arch-pin-in" : "arch-pin-out");
+        wrap.innerHTML =
+          '<div class="arch-pin-inner">' +
+            '<svg viewBox="0 0 36 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+              '<circle class="arch-pin-pulse" cx="18" cy="43" r="4.5" stroke="' + accent + '" stroke-width="1.25" fill="' + accentSoft + '" />' +
+              '<line x1="11.5" y1="43" x2="15.2" y2="43" stroke="#F4F1E8" stroke-width="1.2" />' +
+              '<line x1="20.8" y1="43" x2="24.5" y2="43" stroke="#F4F1E8" stroke-width="1.2" />' +
+              '<circle cx="18" cy="43" r="2.2" fill="' + accent + '" stroke="#121715" stroke-width="1" />' +
+              '<line x1="18" y1="27" x2="18" y2="41" stroke="#F4F1E8" stroke-width="2.4" />' +
+              '<line x1="18" y1="27" x2="18" y2="41" stroke="#121715" stroke-width="1.15" />' +
+              '<polygon points="18,2 30,14 18,27 6,14" fill="#121715" stroke="#F4F1E8" stroke-width="1.5" stroke-linejoin="miter" />' +
+              '<polygon points="18,6 26,14 18,23 10,14" fill="none" stroke="rgba(244,241,232,0.28)" stroke-width="0.85" />' +
+              '<polygon points="18,9.5 22.5,14 18,18.5 13.5,14" fill="' + accent + '" />' +
+            "</svg>" +
+          "</div>";
+        return wrap;
+      }
+
+      function applyStudioTheme(themeMode) {
+        state.studioTheme = themeMode === "dark" ? "dark" : "light";
+        document.body.classList.toggle("studio-theme-light", state.studioTheme === "light");
+      }
+
       function applySelectedMarker(lon, lat, inBounds) {
         if (selectedMarker) {
           selectedMarker.remove();
@@ -835,8 +933,9 @@ function buildMapHtml(apiBaseUrl: string): string {
           });
         }
         selectedMarker = new maplibregl.Marker({
-          color: inside ? "#10b981" : "#f59e0b",
+          element: createArchitecturalPinElement(inside),
           anchor: "bottom",
+          offset: [0, 5],
         })
           .setLngLat([numLon, numLat])
           .addTo(map);
@@ -961,6 +1060,8 @@ function buildMapHtml(apiBaseUrl: string): string {
         } else if (msg.type === "setBasemap") {
           state.basemap = msg.basemap || "satellite_pro";
           if (mapLoaded) applyBasemap(state.basemap);
+        } else if (msg.type === "setStudioTheme") {
+          applyStudioTheme(msg.studioTheme);
         } else if (msg.type === "setShowCotos") {
           state.showCotos = Boolean(msg.showCotos);
           if (mapLoaded) applyCotosVisibility(state.showCotos);
@@ -1143,11 +1244,12 @@ function buildMapHtml(apiBaseUrl: string): string {
 </html>`;
 }
 
-export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
+export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Map3DCanvasProps>(
   (
     {
       apiBaseUrl,
       authToken,
+      studioTheme = "light",
       species,
       date,
       scenario,
@@ -1175,6 +1277,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
     const gestureSyncIs3DRef = useRef<boolean | null>(null);
     const latestRef = useRef({
       authToken,
+      studioTheme,
       species,
       date,
       scenario,
@@ -1191,6 +1294,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
     });
     latestRef.current = {
       authToken,
+      studioTheme,
       species,
       date,
       scenario,
@@ -1260,6 +1364,11 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
 
     useEffect(() => {
       if (!readyRef.current) return;
+      send({ type: "setStudioTheme", studioTheme });
+    }, [studioTheme]);
+
+    useEffect(() => {
+      if (!readyRef.current) return;
       send({ type: "setShowCotos", showCotos });
     }, [showCotos]);
 
@@ -1305,6 +1414,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
             pickMode: cur.pickMode,
           });
           send({ type: "setAuthToken", authToken: cur.authToken || null });
+          send({ type: "setStudioTheme", studioTheme: cur.studioTheme });
           send({ type: "setBasemap", basemap: cur.basemap });
           send({ type: "setShowCotos", showCotos: cur.showCotos });
           send({ type: "setImprovingSectors", sectors: cur.improvingSectors });
