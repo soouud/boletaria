@@ -503,7 +503,7 @@ export function CalendarPermitsScreen({
       if (pendingAnnounceRef.current || zoneChanged) {
         pendingAnnounceRef.current = false;
         const cleanLabel = stripRadiusSuffix(
-          (data.custom_zone && data.custom_zone.name) || data.zone_name || selectedZoneLabel
+          (data.custom_zone && data.custom_zone.name) || data.zone_name || selectedZoneLabelRef.current
         );
         showUpdateNotice(`Porcentajes del calendario actualizados para «${cleanLabel}».`);
       }
@@ -519,7 +519,7 @@ export function CalendarPermitsScreen({
         setCalLoading(false);
       }
     }
-  }, [apiBaseUrl, calMonth, calYear, selectedSpecies, selectedZoneId, selectedZoneLabel, showUpdateNotice]);
+  }, [apiBaseUrl, calMonth, calYear, selectedSpecies, selectedZoneId, showUpdateNotice]);
 
   useEffect(() => {
     if (segment === "calendario") {

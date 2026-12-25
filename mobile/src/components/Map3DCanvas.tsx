@@ -1208,6 +1208,10 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Props>(
 
     const html = useMemo(() => buildMapHtml(apiBaseUrl), [apiBaseUrl]);
 
+    useEffect(() => {
+      readyRef.current = false;
+    }, [apiBaseUrl]);
+
     const send = (msg: Record<string, unknown>) => {
       if (!webRef.current) return;
       webRef.current.injectJavaScript(

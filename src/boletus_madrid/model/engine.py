@@ -447,6 +447,7 @@ class BoletusEngine:
         self._hist_multiyear_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
         self._cotos_geojson_cache: Optional[Dict[str, Any]] = None
         self._contours_geojson_cache: Dict[int, Dict[str, Any]] = {}
+        self._weather_fetch_lock = threading.Lock()
 
     def invalidate_cache(self) -> None:
         with self._cache_lock:
@@ -563,124 +564,197 @@ class BoletusEngine:
         target_iso = target_date[:10]
         fc_n = max(int(forecast_days), 0)
         key = f"{'live' if use_live_weather else scenario}:{target_iso}:+{fc_n}"
-        with self._cache_lock:
-            if key in self._weather_cache:
-                return self._weather_cache[key]
+
+        def _try_cache_or_slice() -> Optional[DailyWeatherSeries]:
+            with self._cache_lock:
+                hit = self._weather_cache.get(key)
+                if hit is not None:
+                    return hit
+                if use_live_weather and fc_n < 10:
+                    wider = self._weather_cache.get(f"live:{target_iso}:+10")
+                    if wider is not None:
+                        end_iso_local = (date.fromisoformat(target_iso) + timedelta(days=fc_n)).isoformat()
+                        if end_iso_local in wider.dates:
+                            end_idx = wider.dates.index(end_iso_local)
+                            sliced = self._slice_weather_window(wider, end_idx, lookback_days=28 + fc_n)
+                            self._weather_cache[key] = sliced
+                            return sliced
+            return None
+
+        cached_hit = _try_cache_or_slice()
+        if cached_hit is not None:
+            return cached_hit
 
         if use_live_weather:
-            lat_c = 0.5 * (self.cfg.bbox_wgs84.min_lat + self.cfg.bbox_wgs84.max_lat)
-            lon_c = 0.5 * (self.cfg.bbox_wgs84.min_lon + self.cfg.bbox_wgs84.max_lon)
-            zone_id = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
-            target_dt = date.fromisoformat(target_iso)
-            start_dt = target_dt - timedelta(days=28)
-            end_dt = target_dt + timedelta(days=fc_n)
-            today_dt = date.today()
-            start_iso = start_dt.isoformat()
-            end_iso = end_dt.isoformat()
+            # Serialize live weather fetches per zone engine so concurrent mobile requests
+            # (/api/inspect, /api/summary, /api/forecast, /api/improving_sectors) share ONE
+            # upstream fetch instead of firing a 4x Open-Meteo + 5-station AEMET storm.
+            with self._weather_fetch_lock:
+                cached_hit = _try_cache_or_slice()
+                if cached_hit is not None:
+                    return cached_hit
 
-            # 1) Pure past observed window: serve directly from persistent SQLite with zero API calls
-            if end_dt < today_dt:
-                stored_obs = self._weather_store.load_series(
-                    zone_id, start_iso, end_iso, require_all_observed=True
-                )
-                if stored_obs is not None:
-                    with self._cache_lock:
-                        self._weather_cache[key] = stored_obs
-                    return stored_obs
+                lat_c = 0.5 * (self.cfg.bbox_wgs84.min_lat + self.cfg.bbox_wgs84.max_lat)
+                lon_c = 0.5 * (self.cfg.bbox_wgs84.min_lon + self.cfg.bbox_wgs84.max_lon)
+                zone_id = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
+                target_dt = date.fromisoformat(target_iso)
+                start_dt = target_dt - timedelta(days=28)
+                end_dt = target_dt + timedelta(days=fc_n)
+                today_dt = date.today()
+                today_iso = today_dt.isoformat()
+                start_iso = start_dt.isoformat()
+                end_iso = end_dt.isoformat()
 
-            try:
-                # 2) Incremental live fetch: if all past observed days (< today) are already stored,
-                #    only ask Open-Meteo for a short 3-day overlap + fresh forward forecast and merge.
-                stored_past: Optional[DailyWeatherSeries] = None
-                req_lookback = 28
-                if end_dt >= today_dt and start_dt < today_dt:
-                    yest_iso = (today_dt - timedelta(days=1)).isoformat()
-                    missing_span = self._weather_store.get_missing_observed_span(zone_id, start_iso, yest_iso)
-                    if missing_span is None:
-                        stored_past = self._weather_store.load_series(
-                            zone_id, start_iso, yest_iso, require_all_observed=True
-                        )
-                        if stored_past is not None:
-                            req_lookback = 3
-
-                series = fetch_open_meteo_series(
-                    lat_c,
-                    lon_c,
-                    target_iso,
-                    lookback_days=req_lookback,
-                    forecast_days=fc_n,
-                )
-                if stored_past is not None:
-                    series = WeatherHistoryStore.merge_series(
-                        stored_past, series, source_label=series.source
+                # 1) Pure past window: serve directly from persistent SQLite with zero API calls
+                if end_dt < today_dt:
+                    stored_obs = self._weather_store.load_series(
+                        zone_id, start_iso, end_iso, require_all_observed=True
                     )
-
-                # 1) Anchor past/observed days to official AEMET physical station measurements only.
-                #    Do NOT overwrite future (+1..+14d) ensemble temperatures with AEMET municipal
-                #    7d integer forecasts, which would erase both the AI+NWP blend and valley T_min calibration.
-                ref_station = getattr(self.cfg, "ref_station", None)
-                if not ref_station:
-                    stations = self.cfg.data_sources.get("aemet_stations", [])
-                    ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else None)
-                if ref_station and AEMETClient().is_configured:
-                    if getattr(self.cfg, "stations", None):
-                        aemet_obs = fetch_zone_station_days(
-                            self.cfg, target_iso, fetch=fetch_aemet_daily_summary, max_workers=2
+                    if stored_obs is None:
+                        stored_obs = self._weather_store.load_series(
+                            zone_id, start_iso, end_iso, require_all_observed=False
                         )
-                    else:
-                        aemet_obs = dict(fetch_aemet_daily_summary(ref_station["idema"], target_iso))
-                    series = fuse_aemet_with_open_meteo(
-                        series,
-                        aemet_obs,
-                        station_elev_m=float(ref_station.get("elev_m", 1159.0)),
-                    )
+                    if stored_obs is not None:
+                        with self._cache_lock:
+                            self._weather_cache[key] = stored_obs
+                        return stored_obs
 
-                # 2) Apply validated out-of-sample orographic rain (Foehn) & valley T_min calibration
-                #    on forecast days (today included: AEMET never supplies it as an observed day).
-                series = apply_orographic_forecast_calibration(
-                    series, zone_id=zone_id, today_iso=today_dt.isoformat()
-                )
+                # 1b) Fresh today-synced live window in SQLite: avoid repeating slow AEMET/Open-Meteo
+                #     network calls when today's weather & forecast are already stored up to date.
+                if end_dt >= today_dt:
+                    yest_iso_fast = (today_dt - timedelta(days=1)).isoformat()
+                    if (
+                        start_dt >= today_dt
+                        or self._weather_store.get_missing_observed_span(zone_id, start_iso, yest_iso_fast) is None
+                    ):
+                        today_rows = self._weather_store.load_rows(zone_id, today_iso, today_iso)
+                        today_rec = today_rows.get(today_iso)
+                        if today_rec and str(today_rec.get("updated_at") or "")[:10] == today_iso:
+                            fetch_end_iso = (
+                                (target_dt + timedelta(days=max(fc_n, 10))).isoformat()
+                                if target_dt == today_dt
+                                else end_iso
+                            )
+                            stored_today = self._weather_store.load_series(zone_id, start_iso, fetch_end_iso)
+                            if stored_today is None and fetch_end_iso != end_iso:
+                                stored_today = self._weather_store.load_series(zone_id, start_iso, end_iso)
+                            if stored_today is not None:
+                                with self._cache_lock:
+                                    if target_dt == today_dt and fetch_end_iso in stored_today.dates:
+                                        self._weather_cache[f"live:{target_iso}:+{max(fc_n, 10)}"] = stored_today
+                                    if end_iso in stored_today.dates and stored_today.dates[-1] != end_iso:
+                                        end_idx = stored_today.dates.index(end_iso)
+                                        sliced_today = self._slice_weather_window(
+                                            stored_today, end_idx, lookback_days=28 + fc_n
+                                        )
+                                        self._weather_cache[key] = sliced_today
+                                        return sliced_today
+                                    self._weather_cache[key] = stored_today
+                                return stored_today
 
-                # Persist observed days permanently & log today's forecast snapshot
                 try:
-                    self._weather_store.upsert_series(zone_id, series)
+                    # 2) Incremental live fetch: if all past observed days (< today) are already stored,
+                    #    only ask Open-Meteo for a short 3-day overlap + fresh forward forecast and merge.
+                    stored_past: Optional[DailyWeatherSeries] = None
+                    req_lookback = 28
+                    if end_dt >= today_dt and start_dt < today_dt:
+                        yest_iso = (today_dt - timedelta(days=1)).isoformat()
+                        missing_span = self._weather_store.get_missing_observed_span(zone_id, start_iso, yest_iso)
+                        if missing_span is None:
+                            stored_past = self._weather_store.load_series(
+                                zone_id, start_iso, yest_iso, require_all_observed=True
+                            )
+                            if stored_past is not None:
+                                req_lookback = 3
+
+                    fetch_fc_n = max(fc_n, 10) if target_dt == today_dt else fc_n
+                    series = fetch_open_meteo_series(
+                        lat_c,
+                        lon_c,
+                        target_iso,
+                        lookback_days=req_lookback,
+                        forecast_days=fetch_fc_n,
+                    )
+                    if stored_past is not None:
+                        series = WeatherHistoryStore.merge_series(
+                            stored_past, series, source_label=series.source
+                        )
+
+                    # 1) Anchor past/observed days to official AEMET physical station measurements only.
+                    #    Skip redundant 5-station AEMET calls when stored_past already contains AEMET
+                    #    observations up through yesterday (AEMET never supplies today's daily summary).
+                    past_already_aemet = (
+                        stored_past is not None and "aemet" in str(stored_past.source or "").lower()
+                    )
+                    ref_station = getattr(self.cfg, "ref_station", None)
+                    if not ref_station:
+                        stations = self.cfg.data_sources.get("aemet_stations", [])
+                        ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else None)
+                    if ref_station and AEMETClient().is_configured and not past_already_aemet:
+                        if getattr(self.cfg, "stations", None):
+                            aemet_obs = fetch_zone_station_days(
+                                self.cfg, target_iso, fetch=fetch_aemet_daily_summary, max_workers=2
+                            )
+                        else:
+                            aemet_obs = dict(fetch_aemet_daily_summary(ref_station["idema"], target_iso))
+                        series = fuse_aemet_with_open_meteo(
+                            series,
+                            aemet_obs,
+                            station_elev_m=float(ref_station.get("elev_m", 1159.0)),
+                        )
+
+                    # 2) Apply validated out-of-sample orographic rain (Foehn) & valley T_min calibration
+                    #    on forecast days (today included: AEMET never supplies it as an observed day).
+                    series = apply_orographic_forecast_calibration(
+                        series, zone_id=zone_id, today_iso=today_iso
+                    )
+
+                    # Persist observed days permanently & log today's forecast snapshot
+                    try:
+                        self._weather_store.upsert_series(zone_id, series)
+                    except Exception:
+                        pass
+
+                    with self._cache_lock:
+                        self._weather_cache[f"live:{target_iso}:+{fetch_fc_n}"] = series
+                        if fetch_fc_n != fc_n and end_iso in series.dates:
+                            end_idx = series.dates.index(end_iso)
+                            sliced = self._slice_weather_window(series, end_idx, lookback_days=28 + fc_n)
+                            self._weather_cache[key] = sliced
+                            return sliced
+                        self._weather_cache[key] = series
+                    return series
                 except Exception:
-                    pass
+                    # 3) Graceful offline degradation: reuse persisted real weather & last forecast snapshot
+                    #    before ever falling back to generic monthly climatology.
+                    stored_full = self._weather_store.load_series(zone_id, start_iso, end_iso)
+                    if stored_full is not None:
+                        with self._cache_lock:
+                            self._weather_cache[key] = stored_full
+                        return stored_full
 
-                with self._cache_lock:
-                    self._weather_cache[key] = series
-                return series
-            except Exception:
-                # 3) Graceful offline degradation: reuse persisted real weather & last forecast snapshot
-                #    before ever falling back to generic monthly climatology.
-                stored_full = self._weather_store.load_series(zone_id, start_iso, end_iso)
-                if stored_full is not None:
-                    with self._cache_lock:
-                        self._weather_cache[key] = stored_full
-                    return stored_full
+                    ref_station = getattr(self.cfg, "ref_station", None)
+                    if not ref_station:
+                        stations = self.cfg.data_sources.get("aemet_stations", [])
+                        ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else {})
+                    clim_fallback = build_monthly_climatology_series(
+                        month=target_dt.month,
+                        target_date=target_iso,
+                        station_idema=ref_station.get("idema") if isinstance(ref_station, dict) else None,
+                        ref_elevation_m=float((ref_station or {}).get("elev_m", 1350.0)),
+                        forecast_days=fc_n,
+                    )
+                    stitched = self._weather_store.load_stitched_with_fallback(
+                        zone_id, clim_fallback, min_stored_days=7
+                    )
+                    if stitched is not None:
+                        with self._cache_lock:
+                            self._weather_cache[key] = stitched
+                        return stitched
 
-                ref_station = getattr(self.cfg, "ref_station", None)
-                if not ref_station:
-                    stations = self.cfg.data_sources.get("aemet_stations", [])
-                    ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else {})
-                clim_fallback = build_monthly_climatology_series(
-                    month=target_dt.month,
-                    target_date=target_iso,
-                    station_idema=ref_station.get("idema") if isinstance(ref_station, dict) else None,
-                    ref_elevation_m=float((ref_station or {}).get("elev_m", 1350.0)),
-                    forecast_days=fc_n,
-                )
-                stitched = self._weather_store.load_stitched_with_fallback(
-                    zone_id, clim_fallback, min_stored_days=7
-                )
-                if stitched is not None:
-                    with self._cache_lock:
-                        self._weather_cache[key] = stitched
-                    return stitched
-
-                # Never fall back from live weather to a synthetic optimal scenario (e.g. autumn_bloom);
-                # degrade gracefully to historical monthly climatology for the requested month.
-                scenario = "climatology"
+                    # Never fall back from live weather to a synthetic optimal scenario (e.g. autumn_bloom);
+                    # degrade gracefully to historical monthly climatology for the requested month.
+                    scenario = "climatology"
 
         if scenario in ("climatology", "climatology_2y", "climatology_5y", "climatology_10y"):
             win_yrs = 10

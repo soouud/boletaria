@@ -546,7 +546,10 @@ def create_app(
     @app.after_request
     def _add_cors_headers(resp: Response) -> Response:
         resp.headers.setdefault("Access-Control-Allow-Origin", "*")
-        resp.headers.setdefault("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        resp.headers.setdefault(
+            "Access-Control-Allow-Headers",
+            "Content-Type, Authorization, Accept, X-Requested-With, X-Boletaria-Admin-Key",
+        )
         resp.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
         return resp
 
@@ -598,8 +601,11 @@ def create_app(
         if request.method == "OPTIONS":
             resp = app.make_default_options_response()
             resp.headers["Access-Control-Allow-Origin"] = "*"
-            resp.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+            resp.headers["Access-Control-Allow-Headers"] = (
+                "Content-Type, Authorization, Accept, X-Requested-With, X-Boletaria-Admin-Key"
+            )
             resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
+            resp.headers["Access-Control-Max-Age"] = "86400"
             return resp
         req_path_low = request.path.lower()
         if req_path_low.startswith("/static/") and req_path_low.endswith(".html"):

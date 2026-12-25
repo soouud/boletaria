@@ -493,6 +493,7 @@ export function MapScreen({
   // Inspector state
   const [inspecting, setInspecting] = useState<boolean>(false);
   const [inspectData, setInspectData] = useState<InspectResponse | null>(null);
+  const [inspectError, setInspectError] = useState<string | null>(null);
   const [inspectorExpanded, setInspectorExpanded] = useState<boolean>(false);
   const [selectedCoords, setSelectedCoords] = useState<{ lon: number; lat: number } | null>(null);
   const [savingPin, setSavingPin] = useState<boolean>(false);
@@ -500,7 +501,15 @@ export function MapScreen({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [offlinePackAvailable, setOfflinePackAvailable] = useState<boolean>(false);
   const inspectSeqRef = useRef<number>(0);
+  const inspectAbortRef = useRef<AbortController | null>(null);
   const offlineToastShownRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      inspectAbortRef.current?.abort();
+      inspectAbortRef.current = null;
+    };
+  }, []);
 
   const COMPACT_SHEET_PAD = 248;
   const EXPANDED_SHEET_MAX_H = Math.min(470, Math.round(Dimensions.get("window").height * 0.56));
@@ -510,7 +519,12 @@ export function MapScreen({
 
   const closeInspector = useCallback(() => {
     animateFluid();
+    inspectSeqRef.current += 1;
+    inspectAbortRef.current?.abort();
+    inspectAbortRef.current = null;
     inspectorDragY.setValue(0);
+    setInspecting(false);
+    setInspectError(null);
     setInspectData(null);
     setSelectedCoords(null);
     setInspectorExpanded(false);
@@ -697,8 +711,12 @@ export function MapScreen({
       targetZoom?: number
     ) => {
       const reqId = ++inspectSeqRef.current;
+      inspectAbortRef.current?.abort();
+      inspectAbortRef.current = null;
+
       if (!silent) {
         setSelectedCoords({ lon, lat });
+        setInspectError(null);
         setInspecting(true);
         if (!skipAutoFly) {
           setInspectorExpanded(false);
@@ -725,14 +743,35 @@ export function MapScreen({
             hour: String(hourSolar),
             live: live ? "true" : "false",
           });
-          const headers: Record<string, string> = {};
+          const headers: Record<string, string> = {
+            Accept: "application/json",
+          };
           if (authToken) {
             headers.Authorization = `Bearer ${authToken}`;
           }
-          const resp = await fetch(`${api.baseUrl}/api/inspect?${qs.toString()}`, { headers });
-          const raw = await resp.json();
-          if (!resp.ok) throw new Error(raw?.error || `HTTP ${resp.status}`);
-          d = raw as InspectResponse;
+          const controller = new AbortController();
+          inspectAbortRef.current = controller;
+          const timeoutId = setTimeout(() => controller.abort(), 25000);
+          try {
+            const resp = await fetch(`${api.baseUrl}/api/inspect?${qs.toString()}`, {
+              headers,
+              signal: controller.signal,
+            });
+            const text = await resp.text();
+            let raw: any = {};
+            try {
+              raw = text ? JSON.parse(text) : {};
+            } catch {
+              raw = {};
+            }
+            if (!resp.ok) throw new Error(raw?.error || `HTTP ${resp.status}`);
+            d = raw as InspectResponse;
+          } finally {
+            clearTimeout(timeoutId);
+            if (inspectAbortRef.current === controller) {
+              inspectAbortRef.current = null;
+            }
+          }
         } else {
           d = await api.inspectPoint({
             lon,
@@ -746,6 +785,7 @@ export function MapScreen({
         }
         if (reqId !== inspectSeqRef.current) return;
 
+        setInspectError(null);
         setInspectData(d);
         if (!d.in_bounds) {
           setInspectorExpanded(false);
@@ -780,9 +820,22 @@ export function MapScreen({
         }
       } catch (err: any) {
         if (reqId !== inspectSeqRef.current) return;
-        showToast(err?.message || "Sin conexión con el servidor local.");
+        const rawMsg = String(err?.message || "").trim();
+        const isAbort = err?.name === "AbortError" || /aborted|timeout/i.test(rawMsg);
+        const isNetwork = /failed to fetch|network request failed|networkerror|load failed/i.test(rawMsg);
+        const friendlyMsg = isAbort
+          ? "El servidor tardó demasiado en responder. Pulsa Reintentar."
+          : isNetwork
+          ? "No se pudo conectar con el servidor. Comprueba tu conexión o pulsa Reintentar."
+          : rawMsg || "No se pudo consultar el microclima en este punto.";
+        if (!silent) {
+          setInspectData(null);
+          setInspectError(friendlyMsg);
+        }
+        showToast(friendlyMsg);
       } finally {
-        if (!silent && reqId === inspectSeqRef.current) {
+        // Always clear loading spinner for the latest request, even if a silent re-inspect superseded a non-silent one
+        if (reqId === inspectSeqRef.current) {
           setInspecting(false);
         }
       }
@@ -807,11 +860,11 @@ export function MapScreen({
   const prevFilterSigRef = useRef<string>("");
   useEffect(() => {
     const sig = `${species}|${effectiveDate}|${scenario}|${live}|${layer === "sun_instant" ? hourSolar : 13}`;
-    if (prevFilterSigRef.current && prevFilterSigRef.current !== sig && selectedCoords && inspectData) {
+    if (prevFilterSigRef.current && prevFilterSigRef.current !== sig && selectedCoords && (inspectData || inspecting)) {
       handleInspect(selectedCoords.lon, selectedCoords.lat, true, true);
     }
     prevFilterSigRef.current = sig;
-  }, [species, effectiveDate, scenario, live, layer, hourSolar, selectedCoords, inspectData, handleInspect]);
+  }, [species, effectiveDate, scenario, live, layer, hourSolar, selectedCoords, inspectData, inspecting, handleInspect]);
 
   // Sync +10d forecast & Top 5 improving sectors ONLY inside live 10-day window AND non-Free plans
   useEffect(() => {
@@ -992,7 +1045,11 @@ export function MapScreen({
       setForecastSheetOpen(false);
       setForecastExpanded(false);
       setViewModeMenuOpen(false);
+      inspectSeqRef.current += 1;
+      inspectAbortRef.current?.abort();
+      inspectAbortRef.current = null;
       setInspectData(null);
+      setInspectError(null);
       setInspecting(false);
       setInspectorExpanded(false);
       mapRef.current?.setMapPadding(0);
@@ -1892,7 +1949,7 @@ export function MapScreen({
     ) : null;
 
   const currentLegend = LAYER_LEGENDS[layer];
-  const inspectorOpen = Boolean(inspecting || inspectData);
+  const inspectorOpen = Boolean(inspecting || inspectData || inspectError);
 
   return (
     <View style={styles.root}>
@@ -2461,6 +2518,11 @@ export function MapScreen({
                     {activeSpeciesObj.name} · {inspectData.lat.toFixed(4)}° N,{" "}
                     {inspectData.lon.toFixed(4)}° E
                   </Text>
+                ) : selectedCoords ? (
+                  <Text style={styles.inspectorCoords} numberOfLines={1}>
+                    {activeSpeciesObj.name} · {selectedCoords.lat.toFixed(4)}° N,{" "}
+                    {selectedCoords.lon.toFixed(4)}° E
+                  </Text>
                 ) : null}
               </TouchableOpacity>
 
@@ -2501,6 +2563,23 @@ export function MapScreen({
             <View style={styles.inspectLoadingBox}>
               <ActivityIndicator color={THEME.accentBright} />
               <Text style={styles.inspectLoadingText}>Analizando microclima del enclave...</Text>
+            </View>
+          ) : inspectError && !inspectData ? (
+            <View style={styles.inspectErrorCard}>
+              <View style={styles.inspectErrorHead}>
+                <Ionicons name="cloud-offline-outline" size={16} color={THEME.danger} />
+                <Text style={styles.inspectErrorTitle}>No se pudo consultar el enclave</Text>
+              </View>
+              <Text style={styles.outText}>{inspectError}</Text>
+              {selectedCoords ? (
+                <TouchableOpacity
+                  style={styles.outBtn}
+                  onPress={() => handleInspect(selectedCoords.lon, selectedCoords.lat, true, false)}
+                >
+                  <Ionicons name="refresh-outline" size={15} color={THEME.accentBright} />
+                  <Text style={styles.outBtnText}>Reintentar</Text>
+                </TouchableOpacity>
+              ) : null}
             </View>
           ) : inspectData && !inspectData.in_bounds ? (
             <View style={styles.outCard}>
@@ -4116,6 +4195,22 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   inspectLoadingText: { color: THEME.muted, fontSize: 12 },
+
+  inspectErrorCard: {
+    marginTop: 10,
+    backgroundColor: THEME.dangerSoft,
+    borderColor: "rgba(248, 113, 113, 0.36)",
+    borderWidth: 1,
+    borderRadius: 12,
+    padding: 12,
+    gap: 6,
+  },
+  inspectErrorHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
+  inspectErrorTitle: { color: "#FECACA", fontSize: 13, fontWeight: "700" },
 
   outCard: {
     marginTop: 10,

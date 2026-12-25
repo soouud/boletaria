@@ -190,19 +190,22 @@ async function fetchJson<T>(
   baseUrl: string,
   path: string,
   init?: RequestInit,
-  timeoutMs = 12000
+  timeoutMs = 25000
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const cleanBase = normalizeBaseUrl(baseUrl);
   try {
     const authHeaders: Record<string, string> = currentAuthToken
       ? { Authorization: `Bearer ${currentAuthToken}` }
       : {};
-    const resp = await fetch(`${normalizeBaseUrl(baseUrl)}${path}`, {
+    const bodyHeaders: Record<string, string> =
+      init?.body != null ? { "Content-Type": "application/json" } : {};
+    const resp = await fetch(`${cleanBase}${path}`, {
       ...init,
       signal: controller.signal,
       headers: {
-        "Content-Type": "application/json",
+        ...bodyHeaders,
         ...authHeaders,
         ...(init?.headers || {}),
       },
@@ -222,6 +225,18 @@ async function fetchJson<T>(
       throw new ApiHttpError(msg, resp.status, code);
     }
     return data as T;
+  } catch (err: any) {
+    if (err instanceof ApiHttpError) throw err;
+    if (err?.name === "AbortError") {
+      throw new Error("El servidor tardó demasiado en responder. Pulsa Reintentar.");
+    }
+    const rawMsg = String(err?.message || "");
+    if (/failed to fetch|network request failed|load failed/i.test(rawMsg)) {
+      throw new Error(
+        `No se pudo conectar con el servidor (${cleanBase}). Revisa tu conexión o la URL en Cuenta.`
+      );
+    }
+    throw err;
   } finally {
     clearTimeout(timer);
   }
