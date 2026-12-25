@@ -51,3 +51,15 @@ def test_satellite_and_perimeter_agree():
         big = max(data[zone]["incendios"], key=lambda f: f["quemado_ha"])
         assert big["falsa_alarma_bosque_control_pct"] < 1 and big["sin_imagen_pct"] < 5
         assert 0.85 < big["quemado_ha"] / big["perimetro_effis_ha"] < 1.15
+
+
+@pytest.mark.parametrize("zone", ["avila_gredos", "sierra_oeste"])
+def test_burned_areas_emitted_in_cotos_geojson(engines, zone):
+    """Burned forest scars must be emitted as kind='burned' polygons in /api/cotos for Studio map clarity."""
+    fc = engines[zone].get_cotos_geojson()
+    burned = [f for f in fc["features"] if f["properties"].get("kind") == "burned"]
+    assert len(burned) == 1
+    props = burned[0]["properties"]
+    assert props["autumn_only"] is False
+    assert "Zona quemada" in props["name"]
+    assert "incendios" in props.get("permit_info", "").lower()

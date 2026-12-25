@@ -114,7 +114,7 @@ const CAMERA_PRESETS = {
   soria_pinar_grande: { center: [-2.88, 41.825], zoom: 11.3, pitch: 54, bearing: -12 },
   soria_urbion: { center: [-2.82, 41.98], zoom: 11.3, pitch: 58, bearing: -15 },
   segovia_montes: { center: [-4.08, 40.89], zoom: 11.4, pitch: 56, bearing: 14 },
-  avila_gredos: { center: [-4.68, 40.365], zoom: 11.3, pitch: 55, bearing: 10 },
+  avila_gredos: { center: [-4.68, 40.365], inspectCenter: [-4.69642, 40.37591], zoom: 11.3, pitch: 55, bearing: 10 },
 };
 
 const PROVINCE_CONFIG = {
@@ -311,7 +311,7 @@ function scopeRasterSourcesToProvince(provKey) {
       id: "boletus-layer",
       type: "raster",
       source: "boletus-overlay",
-      paint: { "raster-opacity": 1.0, "raster-resampling": "linear", "raster-fade-duration": 120 },
+      paint: { "raster-opacity": st.opacity, "raster-resampling": "linear", "raster-fade-duration": 120 },
     },
     beforeLayer
   );
@@ -1208,6 +1208,28 @@ const map = new maplibregl.Map({
         },
       },
       {
+        id: "cotos-burned-fill",
+        type: "fill",
+        source: "cotos-boundaries",
+        filter: ["==", ["get", "kind"], "burned"],
+        paint: {
+          "fill-color": "#1c1917",
+          "fill-opacity": 0.42,
+        },
+      },
+      {
+        id: "cotos-burned-line",
+        type: "line",
+        source: "cotos-boundaries",
+        filter: ["==", ["get", "kind"], "burned"],
+        paint: {
+          "line-color": "#d97706",
+          "line-width": 1.8,
+          "line-dasharray": [3, 2],
+          "line-opacity": 0.85,
+        },
+      },
+      {
         id: "cotos-prohibited-fill",
         type: "fill",
         source: "cotos-boundaries",
@@ -1452,7 +1474,78 @@ function getGeometryFallbackCentroid(geom) {
   return [sx / ring.length, sy / ring.length];
 }
 
+function isAutumnLegalDate(dateIso) {
+  const s = String(dateIso || "").slice(5, 10);
+  if (s.length !== 5 || s[2] !== "-") return true;
+  return s >= "09-22" && s <= "12-21";
+}
+
+function syncCotosLegalDateFilters(dateIsoOverride) {
+  if (typeof map === "undefined" || !map) return;
+  const activeDate = dateIsoOverride || (typeof getState === "function" ? getState().date : "");
+  const inAutumn = isAutumnLegalDate(activeDate);
+  const prohibitedFilter = inAutumn
+    ? ["==", ["get", "kind"], "prohibited"]
+    : ["any", ["==", ["get", "kind"], "prohibited"], ["==", ["get", "autumn_only"], true]];
+  const regulatedFilter = inAutumn
+    ? ["==", ["get", "kind"], "coto"]
+    : ["all", ["==", ["get", "kind"], "coto"], ["!=", ["get", "autumn_only"], true]];
+
+  ["cotos-prohibited-fill", "cotos-prohibited-hatch", "cotos-prohibited-casing", "cotos-prohibited-line"].forEach((id) => {
+    if (map.getLayer(id)) {
+      map.setFilter(id, prohibitedFilter);
+    }
+  });
+  ["cotos-regulated-casing", "cotos-regulated-line"].forEach((id) => {
+    if (map.getLayer(id)) {
+      map.setFilter(id, regulatedFilter);
+    }
+  });
+  if (Array.isArray(cotoMarkers)) {
+    cotoMarkers.forEach((m) => {
+      const p = m && m._cotoProps;
+      const el = m && typeof m.getElement === "function" ? m.getElement() : null;
+      if (!p || !el || !p.autumn_only) return;
+      el.className = `coto-pill ${inAutumn ? (p.kind || "coto") : "prohibited"}`;
+    });
+  }
+}
+
 function createHtmlLabels() {
+  if (!map.hasImage("burned-hatch")) {
+    const bc = document.createElement("canvas");
+    bc.width = 16;
+    bc.height = 16;
+    const bctx = bc.getContext("2d");
+    if (bctx) {
+      bctx.clearRect(0, 0, 16, 16);
+      bctx.strokeStyle = "rgba(217, 119, 6, 0.52)";
+      bctx.lineWidth = 1.8;
+      bctx.beginPath();
+      bctx.moveTo(-4, 0);
+      bctx.lineTo(16, 20);
+      bctx.moveTo(4, -4);
+      bctx.lineTo(20, 12);
+      bctx.stroke();
+      const bImg = bctx.getImageData(0, 0, 16, 16);
+      map.addImage("burned-hatch", { width: 16, height: 16, data: bImg.data });
+      if (!map.getLayer("cotos-burned-hatch") && map.getLayer("cotos-prohibited-fill")) {
+        map.addLayer(
+          {
+            id: "cotos-burned-hatch",
+            type: "fill",
+            source: "cotos-boundaries",
+            filter: ["==", ["get", "kind"], "burned"],
+            paint: {
+              "fill-pattern": "burned-hatch",
+              "fill-opacity": 0.55,
+            },
+          },
+          "cotos-prohibited-fill"
+        );
+      }
+    }
+  }
   if (!map.hasImage("prohibited-hatch")) {
     const c = document.createElement("canvas");
     c.width = 16;
@@ -1487,6 +1580,7 @@ function createHtmlLabels() {
       }
     }
   }
+  syncCotosLegalDateFilters();
   if (!map.hasImage("potential-beacon")) {
     const pc = document.createElement("canvas");
     pc.width = 64;
@@ -1669,8 +1763,10 @@ function applyCotosFc(fc) {
     const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
       .setLngLat(coords);
     m._attached = false;
+    m._cotoProps = p;
     cotoMarkers.push(m);
   });
+  syncCotosLegalDateFilters();
 }
 
 function applyContoursFc(fc) {
@@ -2165,11 +2261,12 @@ function applyBasemapVisibility(st) {
       map.setLayoutProperty(id, "visibility", cVis);
     }
   });
-  ["cotos-prohibited-fill", "cotos-prohibited-hatch"].forEach((id) => {
+  ["cotos-prohibited-fill", "cotos-prohibited-hatch", "cotos-burned-fill", "cotos-burned-hatch", "cotos-burned-line"].forEach((id) => {
     if (map.getLayer(id)) {
       map.setLayoutProperty(id, "visibility", (st.showCotos || st.hideProhibited === "true") ? "visible" : "none");
     }
   });
+  syncCotosLegalDateFilters(st.date);
   const ctVis = st.showContours ? "visible" : "none";
   ["contours-minor-casing", "contours-minor-line", "contours-major-casing", "contours-major-line"].forEach((id) => {
     if (map.getLayer(id)) {
@@ -2557,6 +2654,7 @@ function refreshOverlay(opts = {}) {
     overlayRev += 1;
   }
   const st = getState();
+  syncCotosLegalDateFilters(st.date);
   const src = map.getSource("boletus-overlay");
   if (src) {
     const nextUrl = buildLayerTileUrl(st);

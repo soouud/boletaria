@@ -147,3 +147,49 @@ def test_no_legacy_synthetic_unverified_bans_remain(engines):
     pil = np.load(DATA_DIR / "pilot_guadarrama" / "legal.npz")
     for k in loz.files:
         np.testing.assert_array_equal(pil[k], loz[k])
+
+
+def test_autumn_only_point_is_tagged_in_cotos_geojson(engines):
+    """(40.92567, -3.91924) in Lozoya Uso Restringido B must be inside an autumn_only=True contour."""
+    from matplotlib.path import Path as MplPath
+
+    fc = engines["guadarrama_lozoya"].get_cotos_geojson()
+    assert all("autumn_only" in f["properties"] for f in fc["features"])
+    lon, lat = -3.91924, 40.92567
+    matched = []
+    for feat in fc["features"]:
+        geom = feat["geometry"]
+        polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+        for poly in polys:
+            if MplPath(poly[0]).contains_point((lon, lat)) and not any(
+                MplPath(h).contains_point((lon, lat)) for h in poly[1:]
+            ):
+                matched.append(feat["properties"])
+    assert any(p["autumn_only"] is True and p["kind"] == "coto" for p in matched), matched
+
+
+def test_narrow_madrid_prohibited_areas_preserved_in_cotos_geojson(engines):
+    """Skipping 3x3 erosion and lowering min_area_px must keep >95% of prohibited Madrid pixels covered."""
+    from matplotlib.path import Path as MplPath
+    from boletus_madrid.geo.crs import utm30n_to_wgs84
+
+    for zone in ("guadarrama_lozoya", "alto_guadarrama"):
+        eng = engines[zone]
+        lz = np.rint(eng.static["legal_zone"]).astype(int)
+        gx, gy = eng.grid.meshgrid_xy()
+        glon, glat = utm30n_to_wgs84(gx, gy)
+        pts = np.column_stack([glon.ravel(), glat.ravel()])
+        in_red = np.zeros(len(pts), dtype=bool)
+        for feat in eng.get_cotos_geojson()["features"]:
+            if feat["properties"]["kind"] != "prohibited":
+                continue
+            geom = feat["geometry"]
+            polys = [geom["coordinates"]] if geom["type"] == "Polygon" else geom["coordinates"]
+            for poly in polys:
+                m = MplPath(poly[0]).contains_points(pts)
+                for h in poly[1:]:
+                    m &= ~MplPath(h).contains_points(pts)
+                in_red |= m
+        prohib = (lz == 0).ravel()
+        coverage = float((prohib & in_red).sum()) / float(prohib.sum())
+        assert coverage > 0.95, (zone, round(coverage, 4))

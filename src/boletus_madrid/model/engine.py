@@ -2333,6 +2333,7 @@ class BoletusEngine:
         mask: np.ndarray,
         min_area_px: float = 40.0,
         rdp_eps: float = 1.0,
+        erode: bool = True,
     ) -> Optional[Dict[str, Any]]:
         """Extract smooth, simplified WGS84 Polygon/MultiPolygon GeoJSON geometry from a boolean raster mask."""
         if not np.any(mask):
@@ -2341,12 +2342,17 @@ class BoletusEngine:
         from matplotlib.path import Path as MplPath
 
         m = np.pad(mask.astype(bool), 1, mode="constant", constant_values=False)
-        m = binary_opening(m, structure=np.ones((3, 3), dtype=bool))
-        m = binary_closing(m, structure=np.ones((5, 5), dtype=bool))
+        if erode:
+            m = binary_opening(m, structure=np.ones((3, 3), dtype=bool))
+            m = binary_closing(m, structure=np.ones((5, 5), dtype=bool))
+            sigma = 0.85
+        else:
+            m = binary_closing(m, structure=np.ones((3, 3), dtype=bool))
+            sigma = 0.65
         if not np.any(m):
             return None
 
-        z = gaussian_filter(m.astype(np.float64), sigma=0.85, mode="constant", cval=0.0)
+        z = gaussian_filter(m.astype(np.float64), sigma=sigma, mode="constant", cval=0.0)
         h, w = z.shape
         xs, ys = np.meshgrid(
             np.arange(w, dtype=np.float64) - 1.0,
@@ -2442,11 +2448,21 @@ class BoletusEngine:
         for (name, kind), (url, codes) in groups.items():
             mask = np.isin(code, codes)
             if kind == "prohibited":
-                add(name=name, short_name=name, kind=kind, permit_url=url, mask=mask)
+                add(name=name, short_name=name, kind=kind, permit_url=url, mask=mask, autumn_only=False)
                 continue
-            for sub, suffix in ((mask & ~only_autumn, ""), (mask & only_autumn, " (solo en otoño)")):
+            for sub, suffix, is_aut in (
+                (mask & ~only_autumn, "", False),
+                (mask & only_autumn, " (solo en otoño)", True),
+            ):
                 if np.any(sub):
-                    add(name=name + suffix, short_name=name + suffix, kind=kind, permit_url=url, mask=sub)
+                    add(
+                        name=name + suffix,
+                        short_name=name + suffix,
+                        kind=kind,
+                        permit_url=url,
+                        mask=sub,
+                        autumn_only=is_aut,
+                    )
 
     def _mask_label_lonlat(self, mask: np.ndarray) -> Optional[Tuple[float, float]]:
         """Find a clean interior label coordinate (pole of inaccessibility of largest component)."""
@@ -2531,8 +2547,21 @@ class BoletusEngine:
         lz = np.rint(self.static["legal_zone"]).astype(np.int16)
         features: List[Dict[str, Any]] = []
 
-        def _add_feature(name: str, short_name: str, kind: str, permit_url: str, mask: np.ndarray) -> None:
-            geom = self._mask_to_geojson_geometry(mask)
+        def _add_feature(
+            name: str,
+            short_name: str,
+            kind: str,
+            permit_url: str,
+            mask: np.ndarray,
+            autumn_only: bool = False,
+            permit_info: Optional[str] = None,
+        ) -> None:
+            if kind == "prohibited" or autumn_only:
+                geom = self._mask_to_geojson_geometry(mask, min_area_px=6.0, rdp_eps=0.8, erode=False)
+            elif kind == "burned":
+                geom = self._mask_to_geojson_geometry(mask, min_area_px=20.0, rdp_eps=1.2, erode=False)
+            else:
+                geom = self._mask_to_geojson_geometry(mask)
             if geom is None:
                 return
             label_pt = self._mask_label_lonlat(mask)
@@ -2540,9 +2569,12 @@ class BoletusEngine:
                 "name": name,
                 "short_name": short_name,
                 "kind": kind,
+                "autumn_only": bool(autumn_only),
                 "zone_id": zone_id,
                 "permit_url": permit_url,
             }
+            if permit_info:
+                props["permit_info"] = permit_info
             if label_pt is not None:
                 props["label_lon"] = label_pt[0]
                 props["label_lat"] = label_pt[1]
@@ -2552,8 +2584,33 @@ class BoletusEngine:
                 "geometry": geom,
             })
 
+        def _add_burned_feature() -> None:
+            fire_arr = self.static.get("fire_year")
+            if fire_arr is None:
+                return
+            fire_mask = fire_arr > 0
+            if not np.any(fire_mask):
+                return
+            years = sorted({int(y) for y in np.unique(fire_arr[fire_mask]) if int(y) > 0})
+            if not years:
+                return
+            yr_label = f"{years[0]}–{years[-1]}" if len(years) > 1 else str(years[0])
+            _add_feature(
+                name=f"Zona quemada (incendios {yr_label})",
+                short_name=f"Zona quemada ({yr_label})",
+                kind="burned",
+                permit_url="",
+                mask=fire_mask,
+                autumn_only=False,
+                permit_info=(
+                    f"Superficie forestal afectada por incendios recientes ({yr_label}). "
+                    "Potencial micológico anulado por seguridad y pérdida de micorrizas."
+                ),
+            )
+
         if "legal_ref" in self.static:
             self._add_official_contours(lz, _add_feature)
+            _add_burned_feature()
             self._cotos_geojson_cache = {"type": "FeatureCollection", "features": features}
             return self._cotos_geojson_cache
 
