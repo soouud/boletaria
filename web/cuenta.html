@@ -3875,7 +3875,8 @@
         if (!day) return;
         const isFree = isCalendarFree(data);
         const forceHistorical = isFree && !day.is_today;
-        const pct = Number(day.suitability_pct);
+        const histAware = getCalDayHistAware(day, isFree);
+        const pct = histAware.pct;
         const pctTxt = isNaN(pct) ? "—" : Math.round(pct) + " %";
 
         const titleEl = document.getElementById("calDetailTitle");
@@ -3920,6 +3921,11 @@
             rangeEl.textContent =
               "Rango " + Math.round(Number(day.band_low_pct)) + "–" + Math.round(Number(day.band_high_pct)) +
               "% (±" + Math.round(Number(day.uncertainty_pct)) + "%)";
+          } else if (histAware.isHistMode && histAware.low != null && histAware.high != null) {
+            rangeEl.hidden = false;
+            rangeEl.textContent =
+              "Banda " + getDriftHistLabel() + ": " + Math.round(histAware.low) + "–" + Math.round(histAware.high) + "%" +
+              (histAware.spread != null ? " (±" + Math.round(histAware.spread) + "%)" : "");
           } else {
             rangeEl.hidden = true;
           }
@@ -3986,8 +3992,8 @@
 
         if (studioBtn) {
           let href = day.studio_url || ("/studio?zone=" + encodeURIComponent(data.zone_id || calZone()) + "&species=" + encodeURIComponent(data.species || calSpecies()) + "&date=" + encodeURIComponent(day.date));
-          if (forceHistorical && href.indexOf("scenario=") === -1) {
-            href += (href.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology&live=0";
+          if ((forceHistorical || histAware.isHistMode) && href.indexOf("scenario=") === -1) {
+            href += (href.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology_" + encodeURIComponent(driftHistWindow) + "&live=0";
           }
           studioBtn.setAttribute("href", href);
         }
@@ -4021,10 +4027,11 @@
         const offset = (new Date(year, month - 1, 1).getDay() + 6) % 7;
         for (let i = 0; i < offset; i++) html += '<div class="cal-cell empty"></div>';
         (data.days || []).forEach((day) => {
-          const pct = Number(day.suitability_pct);
+          const histAware = getCalDayHistAware(day, isFree);
+          const pct = histAware.pct;
           const pctClamped = isNaN(pct) ? 0 : Math.max(0, Math.min(100, pct));
           const decile = pctClamped >= 90 ? 90 : Math.floor(pctClamped / 10) * 10;
-          const cls = ["cal-cell", "r-" + (day.rating || "bajo"), "p-" + decile];
+          const cls = ["cal-cell", "r-" + (histAware.rating || "bajo"), "p-" + decile];
           const forceHistorical = isFree && !day.is_today;
           if (!forceHistorical && day.is_forecast) cls.push("is-forecast");
           else if (forceHistorical || day.is_historical) cls.push("is-historical");
@@ -4038,14 +4045,14 @@
           const showCellMargin = showConfDot && uncVal > 0 && !isDormant;
 
           let studioUrl = day.studio_url || ("/studio?zone=" + encodeURIComponent(data.zone_id || calZone()) + "&species=" + encodeURIComponent(data.species || calSpecies()) + "&date=" + encodeURIComponent(day.date));
-          if (forceHistorical && studioUrl.indexOf("scenario=") === -1) {
-            studioUrl += (studioUrl.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology&live=0";
+          if ((forceHistorical || histAware.isHistMode) && studioUrl.indexOf("scenario=") === -1) {
+            studioUrl += (studioUrl.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology_" + encodeURIComponent(driftHistWindow) + "&live=0";
           }
           const kg = Number(day.harvests_kg || 0);
           const hasFind = Boolean(day.has_find || kg > 0);
           const srcTag = forceHistorical
-            ? " · serie histórica climatológica"
-            : (day.is_forecast ? " · previsión +10d" : (day.is_historical ? " · serie histórica AEMET (>+10d)" : ""));
+            ? (" · " + getDriftHistLabel())
+            : (day.is_forecast ? " · previsión +10d" : (day.is_historical ? (" · " + getDriftHistLabel() + " (>+10d)") : ""));
           const confTip = showConfDot
             ? " · confianza " + (day.confidence_label || "Media") +
               (uncVal > 0 && day.band_low_pct != null && day.band_high_pct != null
@@ -4135,11 +4142,12 @@
         box.innerHTML = best.map((b) => {
           const iso = typeof b === "string" ? b : (b.date || "");
           const dObj = dayMap[iso] || (typeof b === "object" ? b : {});
-          const pct = dObj.suitability_pct;
+          const histAware = getCalDayHistAware(dObj, isFree);
+          const pct = isNaN(histAware.pct) ? dObj.suitability_pct : histAware.pct;
           const forceHistorical = isFree && !dObj.is_today;
           const extra = forceHistorical
-            ? " · serie histórica"
-            : (dObj.is_forecast ? (dObj.day_offset != null ? " · previsión +" + dObj.day_offset + "d" : " · previsión +10d") : (dObj.is_historical ? " · serie histórica" : ""));
+            ? (" · " + getDriftHistLabel())
+            : (dObj.is_forecast ? (dObj.day_offset != null ? " · previsión +" + dObj.day_offset + "d" : " · previsión +10d") : (dObj.is_historical ? (" · " + getDriftHistLabel()) : ""));
           const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
           let label = iso;
           if (m) {
@@ -4147,8 +4155,8 @@
             label = DOW_ES[(dt.getDay() + 6) % 7] + " " + Number(m[3]) + " " + MONTHS_ES[Number(m[2]) - 1].slice(0, 3);
           }
           let href = dObj.studio_url || ("/studio?zone=" + encodeURIComponent(calZone()) + "&date=" + encodeURIComponent(iso));
-          if (forceHistorical && href.indexOf("scenario=") === -1) {
-            href += (href.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology&live=0";
+          if ((forceHistorical || histAware.isHistMode) && href.indexOf("scenario=") === -1) {
+            href += (href.indexOf("?") >= 0 ? "&" : "?") + "scenario=climatology_" + encodeURIComponent(driftHistWindow) + "&live=0";
           }
           const showBadge = !forceHistorical && dObj.is_forecast && !dObj.is_today && dObj.confidence_level && dObj.uncertainty_pct != null && Number(dObj.uncertainty_pct) > 0;
           const confPill = showBadge
@@ -4192,6 +4200,24 @@
         }
         const fallback = Number((item && item.historical_pct) || 0);
         return { pct: fallback, low: Math.max(0, fallback - 5), high: Math.min(100, fallback + 5), spread: 5, years: null };
+      }
+
+      function getCalDayHistAware(day, isFree) {
+        if (!day) return { pct: NaN, rating: "bajo", low: null, high: null, spread: null, isHistMode: false };
+        const isHistMode = Boolean((isFree && !day.is_today) || (!day.is_forecast && day.is_historical));
+        if (isHistMode && day.historical_by_window) {
+          const hp = getDriftHistPoint(day);
+          const r = hp.pct >= 65 ? "optimo" : (hp.pct >= 35 ? "medio" : "bajo");
+          return { pct: hp.pct, rating: r, low: hp.low, high: hp.high, spread: hp.spread, isHistMode: true };
+        }
+        return {
+          pct: Number(day.suitability_pct),
+          rating: day.rating || "bajo",
+          low: null,
+          high: null,
+          spread: null,
+          isHistMode: isHistMode,
+        };
       }
 
       function buildUnifiedDriftSeries(data) {
@@ -4433,7 +4459,11 @@
               const nextWin = btn.dataset.histWin;
               if (!nextWin || nextWin === driftHistWindow) return;
               driftHistWindow = nextWin;
-              if (lastCalendarPayload) drawDriftWindowSvg(lastCalendarPayload);
+              if (lastCalendarPayload) {
+                renderCalendarGrid(lastCalendarPayload);
+                renderBestDays(lastCalendarPayload);
+                drawDriftWindowSvg(lastCalendarPayload);
+              }
             });
           });
         }

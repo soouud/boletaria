@@ -84,3 +84,48 @@ def test_typical_cache_is_compact_and_bounded(engine):
     assert each.dtype == np.uint8
     assert all(v.dtype == np.float16 for v in m.values())
     assert all(v.dtype == np.float16 for v in d.values())
+
+
+def test_calendar_api_historical_series_and_bands_vary_by_year_window(engine, tmp_path):
+    from boletus_madrid.account.store import AccountStore
+    from boletus_madrid.api.server import create_app
+    from boletus_madrid.config import load_pilot_config
+    from boletus_madrid.model.engine import BoletusEngine
+
+    # 1) Single-zone BoletusEngine with zone_id=None still resolves shipped climate archive
+    cfg = load_pilot_config()
+    cfg.zone_id = None
+    assert BoletusEngine(cfg=cfg)._load_10y_archive() is not None
+
+    # 2) /api/account/calendar returns genuinely distinct 2y, 5y, and 10y series AND band widths
+    acc = AccountStore(tmp_path / "user_account.json")
+    app = create_app(engine=engine, account_store=acc)
+    client = app.test_client()
+
+    for year, month in ((2026, 10), (2026, 12)):
+        resp = client.get(
+            f"/api/account/calendar?zone=guadarrama_lozoya&species=edulis&year={year}&month={month}&live=false"
+        )
+        assert resp.status_code == 200
+        payload = resp.get_json()
+        meta = payload["historical_windows_meta"]
+        assert meta["n_years_total"] == 10
+        assert meta["year_ranges"] == {"2y": "2024–2025", "5y": "2021–2025", "10y": "2016–2025"}
+
+        series_by_win = {w: [d["historical_by_window"][w]["pct"] for d in payload["days"]] for w in ("2y", "5y", "10y")}
+        spread_by_win = {w: [d["historical_by_window"][w]["spread"] for d in payload["days"]] for w in ("2y", "5y", "10y")}
+        assert series_by_win["2y"] != series_by_win["5y"]
+        assert series_by_win["5y"] != series_by_win["10y"]
+        assert series_by_win["2y"] != series_by_win["10y"]
+        assert spread_by_win["2y"] != spread_by_win["5y"]
+        assert spread_by_win["5y"] != spread_by_win["10y"]
+        assert spread_by_win["2y"] != spread_by_win["10y"]
+
+    # 3) Studio climatology_2y / 5y / 10y return distinct suitability scores & n_years
+    ze = engine.engines["guadarrama_lozoya"]
+    studio_vals = {}
+    for w, sc in ((2, "climatology_2y"), (5, "climatology_5y"), (10, "climatology_10y")):
+        ev = ze.evaluate("edulis", "2026-10-18", sc)
+        assert int(ev["n_years"]) == w
+        studio_vals[w] = round(float(ev["final_suitability"].mean()) * 100.0, 2)
+    assert len(set(studio_vals.values())) == 3

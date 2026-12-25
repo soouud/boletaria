@@ -1375,7 +1375,7 @@ class BoletusEngine:
     _HIST_10Y_ARCHIVE_CACHE: Dict[str, Tuple[float, Optional[Dict[str, Any]]]] = {}
 
     def _load_10y_archive(self) -> Optional[Dict[str, Any]]:
-        zone_id = str(getattr(self.cfg, "zone_id", "guadarrama_lozoya"))
+        zone_id = str(getattr(self.cfg, "zone_id", None) or "guadarrama_lozoya")
         # Shipped with the code (scripts/build_climate_archive.py): every machine gives the same answer
         shipped = DATA_DIR / "climate" / f"{zone_id}_2016_2025.json.gz"
         if shipped.exists():
