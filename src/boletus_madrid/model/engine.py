@@ -2565,11 +2565,13 @@ class BoletusEngine:
             if geom is None:
                 return
             label_pt = self._mask_label_lonlat(mask)
+            area_ha = round(float(np.count_nonzero(mask)) * (self.grid.resolution_m ** 2) / 1e4, 1)
             props: Dict[str, Any] = {
                 "name": name,
                 "short_name": short_name,
                 "kind": kind,
                 "autumn_only": bool(autumn_only),
+                "area_ha": area_ha,
                 "zone_id": zone_id,
                 "permit_url": permit_url,
             }

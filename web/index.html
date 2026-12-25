@@ -3067,12 +3067,17 @@
     .coto-pill {
       background: rgba(19, 22, 20, 0.92);
       border-radius: 999px;
-      padding: 3px 9px;
-      font-size: 10.5px;
-      font-weight: 700;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      line-height: 1.25;
       letter-spacing: 0.01em;
       pointer-events: none;
+      max-width: 185px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-sizing: border-box;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.62);
     }
     .coto-pill.coto {
@@ -5231,6 +5236,11 @@
       color: #F4F1E8;
       border: 1px solid rgba(244, 241, 232, 0.34);
       border-left: 2.5px solid #F4F1E8;
+      max-width: 165px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      box-sizing: border-box;
       padding: 2px 7px;
       font-size: 10px;
       font-weight: 600;
@@ -5253,11 +5263,18 @@
     }
     .coto-pill {
       background: rgba(15, 19, 17, 0.92);
-      padding: 3px 8px;
-      font-size: 9.5px;
+      padding: 3px 7px;
+      font-size: 10px;
       font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      max-width: 185px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      box-sizing: border-box;
     }
     .coto-pill.coto {
       border: 1px solid rgba(229, 169, 59, 0.52);
@@ -6537,6 +6554,6 @@
     })();
   </script>
   <div id="studioFloatingTip" role="tooltip" aria-hidden="true"></div>
-  <script src="/static/app.js?v=104"></script>
+  <script src="/static/app.js?v=105"></script>
 </body>
 </html>

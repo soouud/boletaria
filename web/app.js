@@ -1480,6 +1480,38 @@ function isAutumnLegalDate(dateIso) {
   return s >= "09-22" && s <= "12-21";
 }
 
+function formatCompactCotoLabel(p, inAutumn) {
+  const kind = p.kind || "coto";
+  const raw = String(p.short_name || p.name || "").trim();
+  const low = raw.toLowerCase();
+
+  if (kind === "burned") {
+    const m = raw.match(/(20\d\d)\s*[–-]\s*20(\d\d)/);
+    if (m) return `Quemado ${m[1]}–${m[2]}`;
+    const y = raw.match(/20\d\d/);
+    return y ? `Quemado ${y[0]}` : "Zona quemada";
+  }
+
+  if (p.autumn_only && !inAutumn) {
+    return "Veda fuera de otoño";
+  }
+
+  if (kind === "prohibited") {
+    if (low.includes("guadarrama")) return "Prohibido · P.N. Guadarrama";
+    if (low.includes("hayedo") || low.includes("montejo")) return "Prohibido · Hayedo de Montejo";
+    if (low.includes("iruelas")) return "Prohibido · Valle de Iruelas";
+    if (low.includes("laguna negra") || low.includes("urbión") || low.includes("urbion")) return "No recolectar · Laguna Negra";
+    if (low.includes("sin permisos")) return "Prohibido · Sin permisos";
+    const clean = raw
+      .replace(/\s*\(\s*(?:prohibido|no recolectar|incendio\s+\d+)\s*\)\s*/ig, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return clean.length > 26 ? `Prohibido · ${clean.slice(0, 23)}…` : `Prohibido · ${clean || "Zona vetada"}`;
+  }
+
+  return "";
+}
+
 function syncCotosLegalDateFilters(dateIsoOverride) {
   if (typeof map === "undefined" || !map) return;
   const activeDate = dateIsoOverride || (typeof getState === "function" ? getState().date : "");
@@ -1505,9 +1537,18 @@ function syncCotosLegalDateFilters(dateIsoOverride) {
     cotoMarkers.forEach((m) => {
       const p = m && m._cotoProps;
       const el = m && typeof m.getElement === "function" ? m.getElement() : null;
-      if (!p || !el || !p.autumn_only) return;
-      el.className = `coto-pill ${inAutumn ? (p.kind || "coto") : "prohibited"}`;
+      if (!p || !el) return;
+      if (p.autumn_only) {
+        m._activeNow = !inAutumn;
+        el.className = "coto-pill prohibited";
+        el.textContent = formatCompactCotoLabel(p, inAutumn);
+      } else {
+        m._activeNow = true;
+      }
     });
+    if (typeof getState === "function") {
+      syncHtmlMarkersToViewport(getState());
+    }
   }
 }
 
@@ -1747,23 +1788,49 @@ function applyCotosFc(fc) {
   const cotoSrc = map.getSource("cotos-boundaries");
   if (cotoSrc) cotoSrc.setData(fc);
   while (cotoMarkers.length) cotoMarkers.pop().remove();
+
+  // Only spawn floating pills for major prohibited, burned, or off-season autumn-only areas.
+  // Regular open regulated cotos are already outlined in amber and detailed in the right-hand panel on click.
+  const bestByKey = new Map();
   (fc.features || []).forEach((feat) => {
     const p = feat.properties || {};
+    const kind = p.kind || "coto";
+    const isAutumnOnly = Boolean(p.autumn_only);
+    if (kind !== "prohibited" && kind !== "burned" && !isAutumnOnly) {
+      return;
+    }
+    const areaHa = Number(p.area_ha);
+    const hasArea = Number.isFinite(areaHa) && areaHa > 0;
+    const minArea = kind === "prohibited" ? 180 : 250;
+    if (hasArea && areaHa < minArea) {
+      return;
+    }
     const coords =
       p.label_lon !== undefined && p.label_lat !== undefined
         ? [p.label_lon, p.label_lat]
         : getGeometryFallbackCentroid(feat.geometry);
     if (!coords) return;
+
+    const label = formatCompactCotoLabel(p, false);
+    if (!label) return;
+    const zoneKey = p.zone_id || "all";
+    const dedupKey = `${zoneKey}::${isAutumnOnly ? "autumn_only" : kind}::${label}`;
+    const prev = bestByKey.get(dedupKey);
+    const rankArea = hasArea ? areaHa : 1;
+    if (!prev || rankArea > prev.areaHa) {
+      bestByKey.set(dedupKey, { props: p, coords, label, areaHa: rankArea });
+    }
+  });
+
+  bestByKey.forEach(({ props: p, coords, label }) => {
     const el = document.createElement("div");
-    el.className = `coto-pill ${p.kind || "coto"}`;
-    const rawCotoLabel = p.short_name || p.name || "Coto";
-    el.textContent = (p.kind === "prohibited")
-      ? rawCotoLabel.replace(/\s*\(\s*prohibido\s*\)\s*/ig, "").trim()
-      : rawCotoLabel;
+    el.className = `coto-pill ${p.autumn_only ? "prohibited" : (p.kind || "prohibited")}`;
+    el.textContent = label;
     const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
       .setLngLat(coords);
     m._attached = false;
     m._cotoProps = p;
+    m._activeNow = !p.autumn_only;
     cotoMarkers.push(m);
   });
   syncCotosLegalDateFilters();
@@ -2205,7 +2272,8 @@ function syncHtmlMarkersToViewport(st) {
   const showZoneLabels = st.showZones && z < 10.6;
   zoneMarkers.forEach((m) => setAttached(m, showZoneLabels && inView(m)));
 
-  cotoMarkers.forEach((m) => setAttached(m, inView(m)));
+  const showLegalPills = st.showCotos || st.hideProhibited === "true";
+  cotoMarkers.forEach((m) => setAttached(m, showLegalPills && m._activeNow !== false && inView(m)));
 
   // Hide surrounding town pills to keep the satellite canvas clean and modern; keep mountain passes.
   landmarkMarkers.forEach((m) => {
@@ -2214,14 +2282,13 @@ function syncHtmlMarkersToViewport(st) {
     setAttached(m, st.showLandmarks && !isTown && inView(m));
   });
 
-  // Cap contour markers in viewport (149 total across 8 zones!) so 3D terrain never runs
-  // hundreds of per-frame terrain elevation queries.
-  const showContourLabels = st.showContours && z >= 11.4;
+  // Cap contour markers in viewport and only show when zoomed in so default view stays uncluttered.
+  const showContourLabels = st.showContours && z >= 12.0;
   if (!showContourLabels) {
     contourMarkers.forEach((m) => setAttached(m, false));
   } else {
     const visibleCandidates = contourMarkers.filter(inView);
-    const MAX_CONTOUR_PILLS = 14;
+    const MAX_CONTOUR_PILLS = 6;
     const stride = visibleCandidates.length > MAX_CONTOUR_PILLS ? Math.ceil(visibleCandidates.length / MAX_CONTOUR_PILLS) : 1;
     const keepSet = new Set();
     for (let i = 0; i < visibleCandidates.length; i += stride) {
