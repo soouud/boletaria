@@ -268,13 +268,18 @@ def fetch_aemet_daily_summary(
     # Validated climatology arrives ~4 days late, so recent windows keep improving: refresh them.
     is_recent = (date.today() - target).days <= _AEMET_SETTLE_DAYS
 
-    def _clean(data: Dict[str, Dict[str, float]]) -> Dict[str, Dict[str, float]]:
+    def _clean(data: Dict[str, Any]) -> Dict[str, Dict[str, float]]:
         # Today is never a complete observed day
-        return {k: v for k, v in data.items() if start_iso <= k < today_iso}
+        return {
+            k: v
+            for k, v in data.items()
+            if isinstance(v, dict) and len(k) == 10 and start_iso <= k < today_iso
+        }
 
     # "aemetd2": files written before partial days were rejected ("aemet_") are ignored on purpose.
     # Any same-target file starting on or before `start` is valid (e.g. 35d sync covering a 28d request)
     stale: Dict[str, Dict[str, float]] = {}
+    stale_validated: set[str] = set()
     for cand in [cache_file] + sorted(cdir.glob(f"aemetd2_{idema}_*_{target}.json")):
         try:
             if not cand.exists() or cand.stem.split("_")[-2] > start_iso:
@@ -287,9 +292,17 @@ def fetch_aemet_daily_summary(
             continue
         if not is_recent or age_s < _AEMET_RECENT_TTL_S:
             return _clean(data)
-        stale = stale or _clean(data)
+        if not stale:
+            stale = _clean(data)
+            raw_val = data.get("_validated_dates")
+            if isinstance(raw_val, list):
+                stale_validated = {str(d) for d in raw_val}
+            else:
+                # Legacy cache without provenance metadata: treat cached entries conservatively as validated
+                stale_validated = set(stale.keys())
 
     records_by_date: Dict[str, Dict[str, float]] = {}
+    validated_dates: set[str] = set()
 
     # 1. Hourly observations: only days whose 24 h are (almost) fully covered
     if is_recent:
@@ -318,9 +331,18 @@ def fetch_aemet_daily_summary(
                 entry["wind_kmh"] = vel_ms * 3.6
             if entry:
                 records_by_date[d_str] = {**records_by_date.get(d_str, {}), **entry}
+                validated_dates.add(d_str)
     except Exception:
-        # Climatology endpoint down: keep what an earlier successful download already had
-        records_by_date = {**records_by_date, **stale}
+        # Climatology endpoint down: preserve previously validated climatology days from stale cache,
+        # while letting fresher hourly aggregates override stale provisional hourly records.
+        merged: Dict[str, Dict[str, float]] = {**stale, **records_by_date}
+        for d_str, srec in stale.items():
+            if d_str in stale_validated:
+                merged[d_str] = {**records_by_date.get(d_str, {}), **srec}
+                validated_dates.add(d_str)
+            elif d_str in records_by_date:
+                merged[d_str] = {**srec, **records_by_date[d_str]}
+        records_by_date = merged
 
     records_by_date = _clean(records_by_date)
     if not records_by_date:
@@ -328,8 +350,10 @@ def fetch_aemet_daily_summary(
 
     # Several stations are fetched at once and two zones can share one: each thread needs its own file
     tmp_file = cache_file.with_suffix(f".tmp.{os.getpid()}.{threading.get_ident()}")
+    payload_to_save: Dict[str, Any] = dict(records_by_date)
+    payload_to_save["_validated_dates"] = sorted(validated_dates & set(records_by_date))
     with open(tmp_file, "w", encoding="utf-8") as f:
-        json.dump(records_by_date, f)
+        json.dump(payload_to_save, f)
     os.replace(tmp_file, cache_file)
     return records_by_date
 
@@ -453,7 +477,7 @@ def fetch_zone_station_days(
     zone_cfg: Any,
     target_date: str,
     fetch: Optional[Callable[..., Dict[str, Dict[str, float]]]] = None,
-    max_workers: int = 5,
+    max_workers: int = 2,
     **fetch_kwargs: Any,
 ) -> Dict[str, Dict[str, float]]:
     """Observed days for a zone: blend of its `stations`, or the reference station alone if it has none.

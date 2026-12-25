@@ -7,11 +7,15 @@ from __future__ import annotations
 
 from calendar import monthrange
 from dataclasses import dataclass, field
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 import re
 from typing import List, Optional, Tuple
 import unicodedata
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+try:
+    from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+except ImportError:  # Python 3.8
+    ZoneInfo = None  # type: ignore[assignment]
+    ZoneInfoNotFoundError = Exception  # type: ignore[assignment,misc]
 
 MONTHS = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 WEEKDAYS = ("lunes", "martes", "miercoles", "jueves", "viernes", "sabado", "domingo")
@@ -19,12 +23,13 @@ _WEEKDAYS_ES = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado",
 _UNITS = ("un", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "once", "doce", "trece", "catorce", "quince",
           "dieciseis", "diecisiete", "dieciocho", "diecinueve", "veinte", "veintiuno", "veintidos", "veintitres", "veinticuatro",
           "veinticinco", "veintiseis", "veintisiete", "veintiocho", "veintinueve", "treinta", "treinta y uno")
-_NUMBERS = {w: i for i, w in enumerate(_UNITS, start=1)} | {"una": 1, "uno": 1, "primero": 1}
+_NUMBERS = {**{w: i for i, w in enumerate(_UNITS, start=1)}, "una": 1, "uno": 1, "primero": 1}
 # Middle of each season, when «en otoño» is all we know
 _SEASONS = {"primavera": ((3, 21), (6, 20), (5, 1)), "verano": ((6, 21), (9, 21), (8, 1)),
             "otono": ((9, 22), (12, 21), (10, 25)), "invierno": ((12, 22), (3, 20), (1, 31))}
 _HOLIDAYS = {"puente del pilar": (10, 12), "dia del pilar": (10, 12), "puente de todos los santos": (11, 1), "todos los santos": (11, 1),
-             "puente de los santos": (11, 1), "puente de la constitucion": (12, 6), "puente de diciembre": (12, 6),
+             "puente de los santos": (11, 1), "puente de noviembre": (11, 1), "puente de mayo": (5, 1),
+             "puente de la constitucion": (12, 6), "puente de diciembre": (12, 6),
              "puente de la inmaculada": (12, 8), "nochebuena": (12, 24), "navidad": (12, 25), "nochevieja": (12, 31),
              "ano nuevo": (1, 1)}
 _PAST = re.compile(r"\b(estaba|estuvo|hubo|habia|fue|fui|fuimos|llovio|nevo|helo|salio|salieron|cogi|cogimos|encontre|encontramos|era|paso|"
@@ -52,11 +57,27 @@ class WrittenDate:
         return self.start != self.end
 
 
+def _last_sunday_utc(year: int, month: int) -> datetime:
+    last_day = monthrange(year, month)[1]
+    d = date(year, month, last_day)
+    d -= timedelta(days=(d.weekday() + 1) % 7)
+    return datetime(d.year, d.month, d.day, 1, 0, tzinfo=timezone.utc)
+
+
+def _madrid_date_fallback() -> date:
+    """EU/Spain DST-aware Europe/Madrid date when zoneinfo/tzdata is unavailable (Py 3.8 or slim Docker)."""
+    now_utc = datetime.now(timezone.utc)
+    dst = _last_sunday_utc(now_utc.year, 3) <= now_utc < _last_sunday_utc(now_utc.year, 10)
+    return (now_utc + timedelta(hours=2 if dst else 1)).date()
+
+
 def today_madrid() -> date:
-    try:
-        return datetime.now(ZoneInfo("Europe/Madrid")).date()
-    except ZoneInfoNotFoundError:  # server without time zone data
-        return date.today()
+    if ZoneInfo is not None:
+        try:
+            return datetime.now(ZoneInfo("Europe/Madrid")).date()
+        except ZoneInfoNotFoundError:  # server without time zone data
+            pass
+    return _madrid_date_fallback()
 
 
 def long_date(d: date, weekday: bool = True) -> str:
@@ -65,7 +86,8 @@ def long_date(d: date, weekday: bool = True) -> str:
 
 
 def _fold(s: str) -> str:
-    """Lowercase without accents and with the same length, so positions match the original text."""
+    """Lowercase without accents and with the same length, so positions match the NFC text."""
+    s = unicodedata.normalize("NFC", s)
     return "".join((unicodedata.normalize("NFKD", ch)[:1] or " ").lower()[:1] or " " for ch in s)
 
 
@@ -198,31 +220,50 @@ def _match(t: str, today: date, selected: date, previous: Optional[date] = None)
         end = ref.replace(day=monthrange(ref.year, ref.month)[1])
         return m, (_period(ref, end, ref.replace(day=15)) if which else _period(today, end, today)), False
 
-    m = re.search(rf"\b(?:(?:en|a|para|durante|por|de|este|mes|del|el|todo|proximo)\s+)*(?:(principios?|primeros|mediados?|finales?|fin(?:es)?|ultimos)\s+de\s+)?"
-                  rf"({'|'.join((*MONTHS, 'setiembre'))})\b{_YEAR}", t)
+    m = re.search(rf"\b(?:(?:en|a|para|durante|por|de|este|mes|del|el|todo|proximo|pasado)\s+)*(?:(principios?|primeros|mediados?|finales?|fin(?:es)?|ultimos)\s+de\s+)?"
+                  rf"({'|'.join((*MONTHS, 'setiembre'))})(?:\s+(pasad[oa]))?\b{_YEAR}", t)
     if m:
-        mo, part = _month(m[2]), m[1] or ""
+        mo, part, month_past = _month(m[2]), m[1] or "", bool(m[3]) or bool(re.search(r"\bpasad[oa]\b", m[0]))
         first = part.startswith(("princ", "prim"))
         last = part.startswith(("fin", "ult"))
-        y = int(m[3]) if m[3] else (today.year if mo == today.month and not part else
-                                   _year_for(mo, 10 if first else 31 if last or not part else 20, today, selected, past))
+        if m[4]:
+            y = int(m[4])
+        elif mo == today.month and not part:
+            y = today.year - 1 if month_past else today.year
+        else:
+            y = _year_for(mo, 10 if first else 31 if last or not part else 20, today, selected, past or month_past)
         n = monthrange(y, mo)[1]
         a, b, mid = (1, 10, 5) if first else (21, n, 25) if last else (11, 20, 15) if part else (1, n, 15)
         start, end, day = date(y, mo, a), date(y, mo, b), date(y, mo, mid)
         if start <= today <= end:
-            start = day = today
-        return m, _period(start, end, day), not m[3]
+            if past or month_past:
+                end, day = today, min(day, today)
+            else:
+                start = day = today
+        return m, _period(start, end, day), not m[4]
 
-    m = re.search(rf"\b(?:(?:en|este|esta|el|la|para|durante|proximo|proxima)\s+)+({'|'.join(_SEASONS)}){_YEAR}\b", t)
+    m = re.search(rf"\b(?:(?:en|este|esta|el|la|para|durante|proximo|proxima|pasado|pasada)\s+)+({'|'.join(_SEASONS)})(?:\s+(pasad[oa]))?{_YEAR}\b", t)
     if m:
         (sm, sd), (em, ed), (mm, md) = _SEASONS[m[1]]
-        y = int(m[2]) if m[2] else today.year
-        for yy in ((y,) if m[2] else (y - 1, y, y + 1)):
+        season_past = past or bool(m[2]) or bool(re.search(r"\bpasad[oa]\b", m[0]))
+        y = int(m[3]) if m[3] else today.year
+        if m[3]:
+            years = (y,)
+        elif season_past:
+            years = (y, y - 1, y - 2)
+        else:
+            years = (y - 1, y, y + 1)
+        for yy in years:
             start = date(yy, sm, sd)
             end = date(yy + (em < sm), em, ed)
             day = date(yy + (mm < sm), mm, md)
-            if m[2] or end >= today:
-                return m, _period(max(start, today) if start <= today <= end else start, end, today if start <= today <= end else day), not m[2]
+            if m[3]:
+                return m, _period(max(start, today) if start <= today <= end else start, end, today if start <= today <= end else day), False
+            if season_past:
+                if end < today or (start <= today <= end and not (m[2] or re.search(r"\bpasad[oa]\b", m[0]))):
+                    return m, _period(start, min(end, today), min(day, today)), True
+            elif end >= today:
+                return m, _period(max(start, today) if start <= today <= end else start, end, today if start <= today <= end else day), True
     return None
 
 
@@ -262,6 +303,7 @@ def _add_months(d: date, n: int) -> date:
 def find_date(message: str, selected: date, today: Optional[date] = None, previous: Optional[date] = None) -> Optional[WrittenDate]:
     """First date written in the message, or None. `selected` is the date chosen in the app; `previous`, that of the last question."""
     today = today or today_madrid()
+    message = unicodedata.normalize("NFC", message)
     folded = _fold(message)
     try:
         hit = _match(folded, today, selected, previous)

@@ -112,10 +112,12 @@ def main() -> None:
     for z, (g, st) in grids.items():
         shape, tr = (g.height, g.width), from_origin(g.min_x, g.max_y, g.resolution_m, g.resolution_m)
 
-        def burn(shapes: list) -> np.ndarray:
+        def burn(shapes: list, all_touched: bool = True) -> np.ndarray:
             if not shapes:
                 return np.zeros(shape, bool)
-            return rasterize([(s, 1) for s in shapes], out_shape=shape, transform=tr, all_touched=True, dtype=np.uint8).astype(bool)
+            return rasterize(
+                [(s, 1) for s in shapes], out_shape=shape, transform=tr, all_touched=all_touched, dtype=np.uint8
+            ).astype(bool)
 
         kinds: dict = {"coche": [], "pie": []}
         for src in ("mad", "cyl", "calles"):
@@ -123,9 +125,13 @@ def main() -> None:
                 k = classify(src, f["properties"])
                 if k:
                     kinds[k].append(f["geometry"])
-        water = burn([f["geometry"] for f in got[f"agua_{z}"] if f["properties"].get("fenomeno") in ("EMBALSE", "LAGUNA", "LAGO")])
-        car, path = burn(kinds["coche"]), burn(kinds["pie"])
-        water &= ~(car | path)
+        # Polygon water masks use all_touched=False and never block forested shoreline pixels
+        water = burn(
+            [f["geometry"] for f in got[f"agua_{z}"] if f["properties"].get("fenomeno") in ("EMBALSE", "LAGUNA", "LAGO")],
+            all_touched=False,
+        )
+        car, path = burn(kinds["coche"], all_touched=True), burn(kinds["pie"], all_touched=True)
+        water &= ~(car | path | (st["host_id"] > 0.5))
         minutes = walking_minutes(st["dem"].astype(float), g.resolution_m, car, path, water)
         np.savez_compressed(DATA_DIR / "zones" / z / "access.npz",
                             walk_min=np.where(np.isfinite(minutes), np.minimum(np.rint(minutes), MAX_MIN), 255).astype(np.uint8))

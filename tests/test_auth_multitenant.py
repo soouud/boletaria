@@ -554,7 +554,7 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
     }
     assert inv_client.get("/api/account").get_json()["access"]["can_view_investors"] is True
     assert inv_client.get("/negocio").status_code == 200
-    assert inv_client.get("/static/docs/boletaria_plan_negocio.pdf").status_code == 200
+    assert inv_client.get("/static/docs/boletaria_plan_negocio.pdf").status_code == 404
     assert inv_client.get("/ayuda/modelo").status_code == 403
     assert inv_client.get("/static/docs/boletaria_paper_short.pdf").status_code == 403
 
@@ -600,7 +600,7 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
     assert bearer_only.get("/negocio", headers=_auth_hdr(founder_tok)).status_code == 200
     assert bearer_only.get("/ayuda/modelo", headers=_auth_hdr(founder_tok)).status_code == 200
     assert bearer_only.get("/static/docs/boletaria_paper_long.pdf", headers=_auth_hdr(founder_tok)).status_code == 200
-    assert bearer_only.get("/static/docs/boletaria_plan_negocio.pdf", headers=_auth_hdr(founder_tok)).status_code == 200
+    assert bearer_only.get("/static/docs/boletaria_plan_negocio.pdf", headers=_auth_hdr(founder_tok)).status_code == 404
 
 
 def test_invite_only_registration_gate(tmp_path, monkeypatch):

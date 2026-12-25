@@ -77,9 +77,9 @@ IBERIAN_CLASSES: List[Dict[str, Any]] = [
     {
         "slug": "neoboletus_erythropus",
         "scientific_name": "Neoboletus erythropus",
-        "common_name": "Boleto de pie rojo (azuleante · cocción obligatoria)",
+        "common_name": "Boleto de pie rojo (azuleante · tóxico en crudo, cocción obligatoria)",
         "category": "bluing_caution",
-        "is_dangerous": False,
+        "is_dangerous": True,
         "query_taxa": ["Neoboletus luridiformis", "Neoboletus erythropus", "Boletus erythropus"],
         "target_images": 300,
     },

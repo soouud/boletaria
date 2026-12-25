@@ -2280,6 +2280,14 @@
       });
 
       window.addEventListener("storage", (ev) => {
+        if (ev.key === "boletaria_access_token" && !ev.newValue) {
+          try { localStorage.removeItem(THREAD_KEY); } catch (_) {}
+          try { localStorage.removeItem(SESSIONS_KEY); } catch (_) {}
+          try { localStorage.removeItem(ACTIVE_SESSION_KEY); } catch (_) {}
+          renderThreadFromStorage();
+          renderHistoryList();
+          return;
+        }
         if (ev.key === THREAD_KEY || ev.key === SESSIONS_KEY) {
           renderThreadFromStorage();
           renderHistoryList();

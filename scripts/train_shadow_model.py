@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Entrena y examina el modelo congelado (src/boletus_madrid/model/shadow.py).
 
-Necesita los datos de scripts/exploracion_boletaculo (p1 a p5, p8, a1 y a3).
+Necesita los datos generados en ``data/raw/exploracion`` (ver ``research/exploracion_2026_12``).
 
     PYTHONPATH=src python3 scripts/train_shadow_model.py examinar   # sin los años examinados ni el centro de España
     PYTHONPATH=src python3 scripts/train_shadow_model.py congelar   # escribe el fichero definitivo
@@ -16,7 +16,9 @@ from __future__ import annotations
 
 from concurrent.futures import ProcessPoolExecutor
 from datetime import date, timedelta
+import glob
 import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -26,7 +28,7 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts" / "exploracion_boletaculo")]
+sys.path[:0] = [str(ROOT / "src")]
 
 from boletus_madrid.model import shadow as sh  # noqa: E402
 
@@ -34,8 +36,64 @@ DATA = Path(os.environ.get("BOLETARIA_EXPLORACION", ROOT / "data" / "raw" / "exp
 OUT = ROOT / "data" / "validation" / "shadow_model_v1.json"
 FOLDS = [(2010, 2011, 2012), (2013, 2014), (2015, 2016), (2017, 2018), (2019, 2020), (2021, 2022), (2023, 2024), (2025, 2026)]
 D0 = date(2009, 1, 1)
+N_DAYS = (date(2027, 1, 1) - D0).days
+E0 = (D0 - date(1970, 1, 1)).days
 C = sh.FEATURES.index
 LINEAR = [C("calendar"), C("normal_temp"), C("rain45"), C("rare_rain45"), C("rare_rain90")]
+
+
+def _gc(la: float, lo: float) -> tuple[int, int]:
+    return (int(round((la - 36) / 0.25)), int(round((lo + 10) / 0.25)))
+
+
+def _dem() -> dict[tuple[int, int], np.ndarray]:
+    import rasterio
+
+    out: dict[tuple[int, int], np.ndarray] = {}
+    for f in glob.glob("dem/*.tif"):
+        la, lo = map(int, f[4:-4].split("_"))
+        with rasterio.open(f) as r:
+            out[la, lo] = r.read(1).astype(np.float32)
+    return out
+
+
+def _topo(D: dict[tuple[int, int], np.ndarray], la: float, lo: float) -> list[float]:
+    t = (math.floor(la), math.floor(lo))
+    a = D.get(t)
+    if a is None:
+        return [float("nan")] * 6
+    h, w = a.shape
+    i = min(h - 1, int((t[0] + 1 - la) * h))
+    j = min(w - 1, int((lo - t[1]) * w))
+    g = lambda k: a[max(0, i - k) : i + k + 1, max(0, j - k) : j + k + 1]
+    s = g(2)
+    dy = 111200 / h
+    dx = 111200 * math.cos(math.radians(la)) / w
+    gy, gx = np.gradient(s, dy, dx)
+    sy, sx = float(gy.mean()), float(gx.mean())
+    sl = math.degrees(math.atan(math.hypot(sx, sy)))
+    asp = math.atan2(-sx, sy)
+    return [float(np.median(g(1))), sl, math.cos(asp) * min(sl, 30) / 30, math.sin(asp) * min(sl, 30) / 30, float(g(1).mean() - g(6).mean()), float(g(6).std())]
+
+
+def _carga(cells: list[tuple[int, int]]) -> dict[str, np.ndarray]:
+    ix = np.array(cells)
+    out: dict[str, np.ndarray] = {}
+    for k, ch in {"p": 1, "t": 3}.items():
+        A = np.full((ch, len(cells), N_DAYS), np.nan, np.float32)
+        for f in glob.glob(f"era/{k}_*.npy"):
+            d = int(f.split("_")[-1][:-4]) - E0
+            a = np.load(f)[:, ix[:, 0], ix[:, 1]]
+            n = a.shape[2]
+            s = max(0, -d)
+            e = min(n, N_DAYS - d)
+            if e > s:
+                b = a[:, :, s:e]
+                dst = A[:, :, d + s : d + e]
+                ok = np.isfinite(b)
+                dst[ok] = b[ok]
+        out[k] = A
+    return dict(P=out["p"][0], T=out["t"][0], TN=out["t"][1])
 
 
 def smooth(days, bw=12.0):
@@ -107,7 +165,6 @@ def fit(X, cited, seeds=3):
 def load():
     """Tabla de citas y días de comparación, con las señales calculadas por el código de la app."""
     os.chdir(DATA)
-    from base import carga, dem, gc, topo  # código de la exploración
 
     meta = json.loads(Path("meta.json").read_text())
     z, pt = np.load("tabla.npz"), np.load("puntos.npz")
@@ -125,11 +182,11 @@ def load():
     ids = np.unique(st_all)
     spain = {int(s): i for i, s in enumerate(pt["sid"])}
     abroad = [i for i in ids if i not in spain]
-    cells = sorted({gc(meta[i]["lat"], meta[i]["lon"]) for i in abroad})
+    cells = sorted({_gc(meta[i]["lat"], meta[i]["lon"]) for i in abroad})
     where = {c: i for i, c in enumerate(cells)}
-    W, D = carga(cells), dem()
+    W, D = _carga(cells), _dem()
     around = [(p, q) for p in (-0.1, 0, 0.1) for q in (-0.1, 0, 0.1)]
-    elc = [np.nanmean([topo(D, 36 + c[0] * 0.25 + p, -10 + c[1] * 0.25 + q)[0] for p, q in around]) for c in cells]
+    elc = [np.nanmean([_topo(D, 36 + c[0] * 0.25 + p, -10 + c[1] * 0.25 + q)[0] for p, q in around]) for c in cells]
     n = W["P"].shape[1]
     A = np.empty((len(ids), 3, n), np.float32)
     for r, i in enumerate(ids):
@@ -137,8 +194,8 @@ def load():
             k = spain[int(i)]
             A[r] = pt["am_P"][k], pt["am_T"][k], pt["am_TN"][k]
         else:
-            c = where[gc(meta[i]["lat"], meta[i]["lon"])]
-            h = topo(D, meta[i]["lat"], meta[i]["lon"])[0]
+            c = where[_gc(meta[i]["lat"], meta[i]["lon"])]
+            h = _topo(D, meta[i]["lat"], meta[i]["lon"])[0]
             dz = sh.LAPSE_C_PER_M * ((h if np.isfinite(h) else elc[c]) - elc[c])
             A[r] = W["P"][c], W["T"][c] + dz, W["TN"][c] + dz
     last = (date(2026, 12, 10) - D0).days

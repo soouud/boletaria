@@ -162,7 +162,7 @@ Comprueba en la salida cuántos días tiene `3338`. Si son pocos, dilo antes de 
 
 ## 4. Repetir la prueba honesta con AEMET ✅ Hecho
 
-**Resultado: no.** Con AEMET la app llega a 0,63 y la lluvia sola a 0,66 (`supera=False`). Detalle en [AEMET_SIRVE.md](AEMET_SIRVE.md). La app ya usa [varias estaciones por comarca](CINCO_ESTACIONES.md). **Tareas nuevas:** rehacer los días guardados al desplegar (apartado 6 de ese documento) y comprobar los factores de previsión contra previsiones archivadas (apartado 4).
+**Resultado: no.** Con AEMET la app llega a 0,624 y la lluvia sola de 29 días a 0,680 (`supera=False`; con ERA5 la lluvia sola da 0,662). Detalle en [AEMET_SIRVE.md](AEMET_SIRVE.md). La app ya usa [varias estaciones por comarca](CINCO_ESTACIONES.md). **Tareas nuevas:** rehacer los días guardados al desplegar (apartado 6 de ese documento) y comprobar los factores de previsión contra previsiones archivadas (apartado 4).
 
 ```bash
 pip install omfiles requests

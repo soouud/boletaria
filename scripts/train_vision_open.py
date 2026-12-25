@@ -291,7 +291,21 @@ def main() -> None:
         print(f"Sigo desde la vuelta {start}", flush=True)
 
     print("3/4 Entrenando…", flush=True)
+    danger_mask = torch.tensor([n in DANGER for n in NAMES], dtype=torch.bool, device=dev)
+    edible_mask = torch.tensor([n in EDIBLE for n in NAMES], dtype=torch.bool, device=dev)
+
+    def safety_loss(logits, targets):
+        # Pérdida asimétrica (×5): penaliza con 5× el peso confundir una especie peligrosa con comestible
+        ce = F.cross_entropy(logits, targets, label_smoothing=0.1, reduction="none")
+        is_danger = danger_mask[targets]
+        if is_danger.any():
+            p_edible = logits.softmax(dim=-1)[:, edible_mask].sum(dim=-1)
+            ce = ce + 4.0 * is_danger.float() * p_edible * ce
+        return ce.mean()
+
     y_adj = [y for _, _, y in parts["ajuste"]]
+    # Selección de mejor vuelta: exige rechazo tóxico >= 99.0 % en ajuste (si ninguna llega, prioriza menos falsos comestibles)
+    best_rank = (-1, -1, -1.0)
     for epoch in range(start, args.vueltas):
         for p in tail_params:
             p.requires_grad_(epoch >= warm)
@@ -302,7 +316,7 @@ def main() -> None:
                 m.train()
         t0, seen, loss_sum = time.time(), 0, 0.0
         for i, (x, y) in enumerate(data["entrenamiento"]):
-            loss = F.cross_entropy(model["cabeza"](model["base"](x.to(dev))), y.to(dev), label_smoothing=0.1)
+            loss = safety_loss(model["cabeza"](model["base"](x.to(dev))), y.to(dev))
             if not torch.isfinite(loss):
                 raise SystemExit("El entrenamiento se ha descontrolado (pérdida no válida). Repite con --lote 16.")
             opt.zero_grad(set_to_none=True)
@@ -318,8 +332,13 @@ def main() -> None:
         history.append(dict(vuelta=epoch + 1, perdida=round(loss_sum / steps, 3), segundos=round(time.time() - t0), **m))
         print(f"    vuelta {epoch + 1}/{args.vueltas}: acierto en ajuste {m['acierto_medio_por_clase_pct']} % "
               f"({m['peligrosas_dadas_por_comestibles']} de {m['peligrosas']} peligrosas dadas por comestibles), {history[-1]['segundos']} s", flush=True)
-        if m["acierto_medio_por_clase_pct"] > best:
-            best = m["acierto_medio_por_clase_pct"]
+        n_danger = max(1, int(m["peligrosas"]))
+        false_edible = int(m["peligrosas_dadas_por_comestibles"])
+        meets_floor = int((1.0 - false_edible / n_danger) >= 0.99)
+        rank = (meets_floor, -false_edible if not meets_floor else 0, float(m["acierto_medio_por_clase_pct"]))
+        if rank > best_rank:
+            best_rank = rank
+            best = float(m["acierto_medio_por_clase_pct"])
             torch.save(dict(modelo=model.state_dict(), base=BASES[args.base][0], clases=NAMES, vuelta=epoch + 1), best_file)
         torch.save(dict(modelo=model.state_dict(), opt=opt.state_dict(), sched=sched.state_dict(), vuelta=epoch + 1, mejor=best, historia=history), half)
 

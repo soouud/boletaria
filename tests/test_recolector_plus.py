@@ -666,3 +666,36 @@ def test_recolector_gemini_flash_lite_cache_and_global_circuit_breaker(studio_cl
     assert st["mode"] == "pilot_deterministic_engine"
     assert st["llm_model"] == "gemini-2.5-flash-lite"
 
+
+def test_vision_v2_tau_danger_alignment(studio_client, monkeypatch):
+    """Vision v2.0 defaults to tau_danger=0.08 so 10% danger vetoes AND warns consistently."""
+    import numpy as np
+    from boletus_madrid.recolector import RecolectorService
+    from boletus_madrid.vision import IBERIAN_CLASSES
+
+    slugs = [c["slug"] for c in IBERIAN_CLASSES]
+    probs = np.full(len(slugs), 0.02 / (len(slugs) - 2), dtype=np.float64)
+    probs[slugs.index("boletus_edulis")] = 0.88
+    probs[slugs.index("rubroboletus_satanas")] = 0.10
+    monkeypatch.setattr(
+        RecolectorService,
+        "_predict_via_vision_service",
+        lambda self, image: (probs, np.zeros(len(slugs)), "v2.0", None),
+    )
+
+    img = Image.new("RGB", (64, 64), color=(140, 95, 55))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    resp = studio_client.post(
+        "/api/recolector/vision",
+        data={"file": (io.BytesIO(buf.getvalue()), "boletus.jpg"), "zone": "guadarrama_lozoya", "plan": "pro"},
+        content_type="multipart/form-data",
+    )
+    assert resp.status_code == 200
+    data = resp.get_json()
+    assert data["safety_gate_tau"] == 0.08
+    assert data["safety_veto_triggered"] is True
+    assert data["top_prediction"]["slug"] == "rubroboletus_satanas"
+    assert data["warning"].startswith("Puede ser una especie tóxica")
+
+

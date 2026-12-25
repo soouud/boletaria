@@ -216,11 +216,15 @@ def _thermal_cliff_uncertainty(
     day_offset: int,
     primary_pct: float = 50.0,
 ) -> Tuple[float, str, str]:
-    """Widen forecast confidence band when soil_temp or T_min sits on a non-linear
-    physiological cliff (species lower soil-temp cutoff or <=0 C frost threshold).
+    """Widen forecast confidence band when soil_temp sits on a non-linear physiological
+    cliff (species soil-temp cutoff ramp in suitability.py).
 
-    Zero effect in mild autumn conditions (e.g. T_soil 11-18 C, T_min > 4 C).
+    Note: `temp_min_c` is retained in the signature for API/caller compatibility, but nocturnal
+    air_temp_min_c is NOT used in suitability.py's fruiting equations and therefore does not
+    artificially widen suitability bands (frost risk is reported separately via `_classify_frost_risk`).
+    Zero effect in mild autumn conditions (e.g. T_soil 11-18 C) or deep dormancy (`primary_pct < 1.5`).
     """
+    _ = temp_min_c  # Frost risk is reported separately; suitability.py uses soil_temp_c only
     sp = float(base_spread_pct)
     lvl = str(conf_level)
     lbl = str(conf_label)
@@ -228,10 +232,14 @@ def _thermal_cliff_uncertainty(
     if day_offset <= 0:
         return sp, lvl, lbl
 
-    # Typical mountain forecast temperature uncertainty by horizon
+    # Deep dormancy / zero-potential winter days must not emit inflated [0%, 18%] bands
+    if primary_pct < 1.5:
+        return min(sp, 2.5), lvl, lbl
+
+    # Typical mountain forecast soil-temperature uncertainty by horizon
     dt = 0.7 if day_offset <= 3 else 0.9
 
-    # Species lower soil-temp physiological ramp (a = hard zero cutoff, b = optimum start)
+    # Species lower/upper soil-temp physiological ramp (a = hard zero cutoff, b = optimum start)
     soil_ramps = {
         "pinophilus": (4.0, 9.5, 17.5, 22.5),
         "edulis": (5.0, 11.5, 19.5, 25.0),
@@ -249,7 +257,7 @@ def _thermal_cliff_uncertainty(
             return 0.5 * (1.0 - float(np.cos(np.pi * (t - a) / (b - a))))
         return 0.5 * (1.0 - float(np.cos(np.pi * (d - t) / (d - c))))
 
-    # 1. Soil-temp sensitivity (+/- dt) and Liebig cutoff crossing
+    # Soil-temp sensitivity (+/- dt) and Liebig cutoff crossing
     mu_hi = _strap(soil_temp_c + dt)
     mu_lo = _strap(soil_temp_c - dt)
     soil_swing_pts = abs(mu_hi - mu_lo) * 22.0
@@ -258,30 +266,12 @@ def _thermal_cliff_uncertainty(
         prox = max(0.0, 1.0 - abs(soil_temp_c - a) / max(dt, 0.1))
         soil_swing_pts = max(soil_swing_pts, 11.0 + 7.0 * prox)
 
-    # 2. Nocturnal frost threshold sensitivity (-1.0 C .. +2.5 C)
-    def _frost_ramp(tm: float) -> float:
-        if tm <= -1.0:
-            return 0.0
-        if tm >= 2.5:
-            return 1.0
-        return (tm + 1.0) / 3.5
-
-    frost_swing_pts = 0.0
-    if -1.5 <= temp_min_c <= 3.2 and (soil_temp_c + dt) > a:
-        frost_swing_pts = abs(_frost_ramp(temp_min_c + dt) - _frost_ramp(temp_min_c - dt)) * 18.0
-        if (temp_min_c - dt) <= 0.0 < (temp_min_c + dt):
-            frost_swing_pts = max(frost_swing_pts, 9.5)
-
-    cliff_pts = max(soil_swing_pts, frost_swing_pts)
-    if cliff_pts >= 3.0:
-        sp = min(28.0, max(sp, cliff_pts, sp + 0.55 * cliff_pts))
+    if soil_swing_pts >= 3.0:
+        sp = min(28.0, max(sp, soil_swing_pts, sp + 0.55 * soil_swing_pts))
         if sp >= 11.0:
             lvl, lbl = "baja", "Baja"
         elif sp >= 6.5 and lvl == "alta":
             lvl, lbl = "media", "Media"
-    elif primary_pct < 1.5 and lvl == "alta":
-        # Both models agree on deep dormancy/frost well away from thresholds
-        sp = min(sp, 2.5)
 
     return sp, lvl, lbl
 
@@ -634,7 +624,9 @@ class BoletusEngine:
                     ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else None)
                 if ref_station and AEMETClient().is_configured:
                     if getattr(self.cfg, "stations", None):
-                        aemet_obs = fetch_zone_station_days(self.cfg, target_iso, fetch=fetch_aemet_daily_summary)
+                        aemet_obs = fetch_zone_station_days(
+                            self.cfg, target_iso, fetch=fetch_aemet_daily_summary, max_workers=2
+                        )
                     else:
                         aemet_obs = dict(fetch_aemet_daily_summary(ref_station["idema"], target_iso))
                     series = fuse_aemet_with_open_meteo(
@@ -1447,7 +1439,11 @@ class BoletusEngine:
         return out
 
     def _typical_week(self, species: str, week: int, scenario: str) -> Tuple[Dict[str, np.ndarray], Dict[str, np.ndarray], np.ndarray]:
-        """Model run on the same week of every archived year: (mean microclimate, mean scores, fruiting of each year)."""
+        """Model run on the same week of every archived year: (mean microclimate, mean scores, fruiting of each year).
+
+        Arrays are cached compactly (float16 for micro/dyn means, uint8 [0..255] for per-year fruiting)
+        with an LRU cap of 4 entries per zone (matching `_typical_day`'s 4-week window) to bound Cloud Run RAM.
+        """
         key = (species, week, scenario)
         with self._cache_lock:
             if key in self._typical_cache:
@@ -1459,19 +1455,23 @@ class BoletusEngine:
         years = self._typical_years(day, scenario)
         micro: Dict[str, np.ndarray] = {}
         dyn: Dict[str, np.ndarray] = {}
-        each = np.empty((len(years), *habitat.shape), dtype=np.float16)
+        each = np.empty((len(years), *habitat.shape), dtype=np.uint8)
         for i, w in enumerate(years):
             m = downscale_microclimate(self.static, w, solar_key=solar_key)
             d = compute_dynamic_fruiting(habitat, m, self.profiles[species])
-            each[i] = d["dynamic_fruiting"]
+            each[i] = np.rint(np.clip(d["dynamic_fruiting"], 0.0, 1.0) * 255.0).astype(np.uint8)
             for total, part in ((micro, m), (dyn, d)):
                 for k, v in part.items():
                     total[k] = total[k] + v if k in total else v.astype(np.float32)
         n = np.float32(len(years))
-        out = {k: v / n for k, v in micro.items()}, {k: v / n for k, v in dyn.items()}, each
+        out = (
+            {k: (v / n).astype(np.float16) for k, v in micro.items()},
+            {k: (v / n).astype(np.float16) for k, v in dyn.items()},
+            each,
+        )
         with self._cache_lock:
             self._typical_cache[key] = out
-            if len(self._typical_cache) > 10:
+            if len(self._typical_cache) > 4:
                 self._typical_cache.popitem(last=False)
         return out
 
@@ -1497,10 +1497,11 @@ class BoletusEngine:
         for week, w in weights.items():
             m, d, y = self._typical_week(species, week, scenario)
             f = np.float32(w / total)
-            each = each + f * y.astype(np.float32)
+            each = each + f * (y.astype(np.float32) / np.float32(255.0))
             for out, part in ((micro, m), (dyn, d)):
                 for k, v in part.items():
-                    out[k] = out[k] + f * v if k in out else f * v
+                    vf = v.astype(np.float32)
+                    out[k] = out[k] + f * vf if k in out else f * vf
         dyn["good_years"] = (each * habitat >= GOOD_DAY).sum(axis=0)
         dyn["n_years"] = np.array(len(each))
         return micro, dyn

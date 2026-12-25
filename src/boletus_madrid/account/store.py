@@ -497,7 +497,6 @@ class AccountStore:
             return ".jpg", "image/jpeg"
         raise ValueError("Formato no soportado. Adjunta un archivo PDF o una imagen (PNG, JPG, WebP).")
 
-    @retry_on_conflict
     def add_permit(
         self,
         coto_name: str,
@@ -534,12 +533,9 @@ class AccountStore:
         if has_doc and document_bytes is not None and len(document_bytes) > 15 * 1024 * 1024:
             raise ValueError("El documento adjunto supera el límite de 15 MB.")
 
-        data = self._read_raw()
-        existing_ids = {str(p.get("id")) for p in data["permits"]}
+        # Mint ID and upload binary once outside the optimistic-lock retry loop so retries never leak orphan files
         permit_id = f"perm-{uuid4().hex[:8]}"
-        while permit_id in existing_ids:
-            permit_id = f"perm-{uuid4().hex[:8]}"
-
+        uploaded_name: Optional[str] = None
         doc_meta: Dict[str, Any] = {
             "has_document": False,
             "document_url": "",
@@ -550,13 +546,14 @@ class AccountStore:
         }
         if has_doc and document_bytes is not None:
             ext, clean_mime = self._normalize_permit_doc_meta(document_filename, document_mime)
-            self._save_file(self.permit_docs_dir, f"{permit_id}{ext}", document_bytes, clean_mime)
+            uploaded_name = f"{permit_id}{ext}"
+            self._save_file(self.permit_docs_dir, uploaded_name, document_bytes, clean_mime)
             doc_meta = {
                 "has_document": True,
                 "document_url": f"/api/account/permits/{permit_id}/document",
                 "document_mime": clean_mime,
                 "document_ext": ext,
-                "document_filename": Path(str(document_filename or f"{permit_id}{ext}")).name,
+                "document_filename": Path(str(document_filename or uploaded_name)).name,
                 "ocr_status": "pending_ocr",
             }
 
@@ -574,12 +571,25 @@ class AccountStore:
             "created_at": _utc_now_iso(),
             **doc_meta,
         }
-        data["permits"].insert(0, permit)
-        data["updated_at"] = _utc_now_iso()
-        self._write_raw(data)
-        return dict(permit)
 
-    @retry_on_conflict
+        @retry_on_conflict
+        def _commit() -> Dict[str, Any]:
+            data = self._read_raw()
+            data["permits"].insert(0, dict(permit))
+            data["updated_at"] = _utc_now_iso()
+            self._write_raw(data)
+            return dict(permit)
+
+        try:
+            return _commit()
+        except Exception:
+            if uploaded_name is not None:
+                try:
+                    self._remove_file(self.permit_docs_dir, uploaded_name)
+                except Exception:
+                    pass
+            raise
+
     def attach_permit_document(
         self,
         permit_id: str,
@@ -595,27 +605,41 @@ class AccountStore:
         if len(document_bytes) > 15 * 1024 * 1024:
             raise ValueError("El documento adjunto supera el límite de 15 MB.")
         ext, clean_mime = self._normalize_permit_doc_meta(document_filename, document_mime)
-        data = self._read_raw()
-        target = None
-        for p in data["permits"]:
-            if str(p.get("id")) == pid:
-                target = p
-                break
-        if target is None:
-            return None
-        old_ext = str(target.get("document_ext") or "")
-        if old_ext and old_ext != ext:
-            self._remove_file(self.permit_docs_dir, f"{pid}{old_ext}")
-        self._save_file(self.permit_docs_dir, f"{pid}{ext}", document_bytes, clean_mime)
-        target["has_document"] = True
-        target["document_url"] = f"/api/account/permits/{pid}/document"
-        target["document_mime"] = clean_mime
-        target["document_ext"] = ext
-        target["document_filename"] = Path(str(document_filename or f"{pid}{ext}")).name
-        target["ocr_status"] = "pending_ocr"
-        data["updated_at"] = _utc_now_iso()
-        self._write_raw(data)
-        return dict(target)
+        uploaded_once = False
+
+        @retry_on_conflict
+        def _commit() -> Tuple[Optional[Dict[str, Any]], Optional[str]]:
+            nonlocal uploaded_once
+            data = self._read_raw()
+            target = None
+            for p in data["permits"]:
+                if str(p.get("id")) == pid:
+                    target = p
+                    break
+            if target is None:
+                return None, None
+            old_ext = str(target.get("document_ext") or "")
+            if not uploaded_once:
+                self._save_file(self.permit_docs_dir, f"{pid}{ext}", document_bytes, clean_mime)
+                uploaded_once = True
+            target["has_document"] = True
+            target["document_url"] = f"/api/account/permits/{pid}/document"
+            target["document_mime"] = clean_mime
+            target["document_ext"] = ext
+            target["document_filename"] = Path(str(document_filename or f"{pid}{ext}")).name
+            target["ocr_status"] = "pending_ocr"
+            data["updated_at"] = _utc_now_iso()
+            self._write_raw(data)
+            stale = f"{pid}{old_ext}" if (old_ext and old_ext != ext) else None
+            return dict(target), stale
+
+        result, stale_name = _commit()
+        if stale_name:
+            try:
+                self._remove_file(self.permit_docs_dir, stale_name)
+            except Exception:
+                pass
+        return result
 
     def get_permit_document(self, permit_id: str) -> Optional[Tuple[Dict[str, Any], bytes]]:
         pid = str(permit_id or "")
@@ -684,23 +708,40 @@ class AccountStore:
             "zones": zones,
         }
 
-    @retry_on_conflict
     def save_report(self, audit_data: Dict[str, Any], pdf_bytes: bytes) -> Dict[str, Any]:
         report_id = f"rep-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:6]}"
-        self._save_file(self.reports_dir, f"{report_id}.pdf", pdf_bytes, "application/pdf")
+        filename = f"{report_id}.pdf"
+        self._save_file(self.reports_dir, filename, pdf_bytes, "application/pdf")
         meta = {
             "id": report_id,
             "filename": f"Boletaria_Auditoria_Setales_{report_id}.pdf",
             "created_at": _utc_now_iso(),
             **self._summarize_audit(audit_data or {}),
         }
-        data = self._read_raw()
-        reports = [meta] + data["reports"]
-        for old in reports[50:]:
-            self._remove_file(self.reports_dir, f"{old.get('id')}.pdf")
-        data["reports"] = reports[:50]
-        data["updated_at"] = _utc_now_iso()
-        self._write_raw(data)
+
+        @retry_on_conflict
+        def _commit() -> List[str]:
+            data = self._read_raw()
+            reports = [dict(meta)] + data["reports"]
+            pruned = [f"{old.get('id')}.pdf" for old in reports[50:] if old.get("id")]
+            data["reports"] = reports[:50]
+            data["updated_at"] = _utc_now_iso()
+            self._write_raw(data)
+            return pruned
+
+        try:
+            pruned_names = _commit()
+        except Exception:
+            try:
+                self._remove_file(self.reports_dir, filename)
+            except Exception:
+                pass
+            raise
+        for old_name in pruned_names:
+            try:
+                self._remove_file(self.reports_dir, old_name)
+            except Exception:
+                pass
         return dict(meta)
 
     def get_report_pdf(self, report_id: str) -> Optional[Tuple[Dict[str, Any], bytes]]:
@@ -811,7 +852,6 @@ class AccountStore:
         return True
 
     # ------------------------------------------------------------------ vision images (training pool)
-    @retry_on_conflict
     def save_vision_image(
         self,
         image_bytes: bytes,
@@ -842,7 +882,8 @@ class AccountStore:
             else:
                 ext, mime = "jpg", "image/jpeg"
 
-        self._save_file(self.images_dir, f"{img_id}.{ext}", image_bytes, mime)
+        stored_name = f"{img_id}.{ext}"
+        self._save_file(self.images_dir, stored_name, image_bytes, mime)
 
         backend = str(result.get("vision_backend") or "")
         model_name = str(result.get("model_name") or "Boletáculo Vision")
@@ -861,7 +902,7 @@ class AccountStore:
 
         meta = {
             "id": img_id,
-            "filename": Path(str(filename or f"{img_id}.{ext}")).name[:120],
+            "filename": Path(str(filename or stored_name)).name[:120],
             "ext": ext,
             "mime": mime,
             "image_url": f"/api/account/images/{img_id}/file",
@@ -879,16 +920,34 @@ class AccountStore:
             "training_pool": True,
         }
 
-        data = self._read_raw()
-        imgs = [meta] + list(data.get("vision_images") or [])
-        for old in imgs[200:]:
-            old_id = str(old.get("id") or "")
-            old_ext = str(old.get("ext") or "jpg")
-            if old_id and "/" not in old_id and ".." not in old_id:
-                self._remove_file(self.images_dir, f"{old_id}.{old_ext}")
-        data["vision_images"] = imgs[:200]
-        data["updated_at"] = _utc_now_iso()
-        self._write_raw(data)
+        @retry_on_conflict
+        def _commit() -> List[str]:
+            data = self._read_raw()
+            imgs = [dict(meta)] + list(data.get("vision_images") or [])
+            pruned: List[str] = []
+            for old in imgs[200:]:
+                old_id = str(old.get("id") or "")
+                old_ext = str(old.get("ext") or "jpg")
+                if old_id and "/" not in old_id and ".." not in old_id:
+                    pruned.append(f"{old_id}.{old_ext}")
+            data["vision_images"] = imgs[:200]
+            data["updated_at"] = _utc_now_iso()
+            self._write_raw(data)
+            return pruned
+
+        try:
+            pruned_names = _commit()
+        except Exception:
+            try:
+                self._remove_file(self.images_dir, stored_name)
+            except Exception:
+                pass
+            raise
+        for old_name in pruned_names:
+            try:
+                self._remove_file(self.images_dir, old_name)
+            except Exception:
+                pass
         return dict(meta)
 
     def get_vision_image_file(self, image_id: str) -> Optional[Tuple[Dict[str, Any], bytes]]:
@@ -1179,7 +1238,8 @@ class MultiUserAccountManager:
         if self._documents is not None and is_uuid(uid):
             removed_any = self._documents.delete(AccountStore.document_key(uid))
             removed_any = self._documents.delete(f"usage:{uid}") or removed_any
-            removed_any = self._media.delete_prefix(uid) > 0 or removed_any
+            if self._media is not None:
+                removed_any = self._media.delete_prefix(uid) > 0 or removed_any
         with self._lock:
             self._stores.pop(safe_id, None)
             acct_file = self.users_dir / f"{safe_id}.json"

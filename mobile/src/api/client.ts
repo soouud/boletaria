@@ -91,7 +91,11 @@ export async function saveAuthSession(session: StoredAuthSession): Promise<void>
 
 export async function clearAuthSession(): Promise<void> {
   setAuthToken(null);
-  await AsyncStorage.multiRemove([AUTH_SESSION_KEY, CACHE_ACCOUNT_KEY]);
+  await AsyncStorage.multiRemove([
+    AUTH_SESSION_KEY,
+    CACHE_ACCOUNT_KEY,
+    "boletaria_recolector_sessions_v1",
+  ]);
 }
 
 const ENV_API_URL =

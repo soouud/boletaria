@@ -124,7 +124,7 @@ def main() -> None:
             zones[zid] / "forest.npz",
             forest_official=replace.astype(np.uint8),
             host_id=after.astype(np.uint8),
-            tree_species=np.where(replace, species, 0).astype(np.int16),
+            tree_species=species.astype(np.int16),
             fcc_pct=np.where(replace, cover, -1).astype(np.int16),
             soil_ph_x100=np.where(soil, np.round(np.nan_to_num(ph) * 100), -1).astype(np.int16),
             soil_sand_pct=np.where(soil, np.nan_to_num(sand), -1).astype(np.int16),

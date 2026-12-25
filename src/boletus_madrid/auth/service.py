@@ -329,7 +329,7 @@ class AuthStore:
                 parsed = {"message": raw}
             return int(exc.code), parsed
         except Exception as exc:
-            raise AuthError(f"Error de conexión con Supabase Auth: {exc}") from exc
+            raise StorageUnavailable(f"Error de conexión con Supabase Auth: {exc}") from exc
 
     def _cache_user_locally(self, user: Dict[str, Any]) -> None:
         uid = str(user.get("user_id") or "").strip()
@@ -506,6 +506,8 @@ class AuthStore:
             err_code = str(data.get("error_code") or "" if isinstance(data, dict) else "").lower()
             if status == 422 or "already" in err_msg or "exists" in err_code or "email_exists" in err_code:
                 raise EmailAlreadyExistsError("Ya existe una cuenta registrada con ese correo electrónico.")
+            if status >= 500:
+                raise StorageUnavailable(f"Supabase Auth no disponible al registrar ({status}).")
             raise AuthError(f"No se pudo registrar la cuenta ({status}).")
 
         pw_hash = hash_password(password)
@@ -551,6 +553,8 @@ class AuthStore:
                 return self._supabase_user_to_dict(data["user"], default_provider="email")
             if status in (400, 401):
                 raise InvalidCredentialsError("Correo o contraseña incorrectos.")
+            if status >= 500:
+                raise StorageUnavailable(f"Supabase Auth no disponible al iniciar sesión ({status}).")
             raise AuthError(f"No se pudo iniciar sesión ({status}).")
 
         with self._connect() as conn:
@@ -669,6 +673,8 @@ class AuthStore:
             )
             if status in (200, 201) and isinstance(data, dict) and data.get("id"):
                 return self._supabase_user_to_dict(data, default_provider="google")
+            if status >= 500:
+                raise StorageUnavailable(f"Supabase Auth no disponible con Google ({status}).")
             raise AuthError(f"No se pudo completar el acceso con Google ({status}).")
 
         now = _utc_now_iso()

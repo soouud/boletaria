@@ -64,7 +64,7 @@ export interface RecolectorScreenProps {
   live: boolean;
   pendingPrompt?: { id: number; text: string; pin?: PinContext } | null;
   onConsumePendingPrompt?: () => void;
-  onJumpToPoint?: (lon: number, lat: number, zoneId?: string) => void;
+  onJumpToPoint?: (lon: number, lat: number, zoneId?: string, dateIso?: string) => void;
   onOpenPlans?: () => void;
   onAccountUpdated?: () => Promise<void>;
 }
@@ -826,10 +826,10 @@ export function RecolectorScreen({
   );
 
   const handleJumpAction = useCallback(
-    (lon: number, lat: number, zoneId?: string) => {
+    (lon: number, lat: number, zoneId?: string, dateIso?: string) => {
       Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
       if (onJumpToPoint) {
-        onJumpToPoint(lon, lat, zoneId);
+        onJumpToPoint(lon, lat, zoneId, dateIso);
       }
     },
     [onJumpToPoint]
@@ -958,7 +958,7 @@ export function RecolectorScreen({
           {onJumpToPoint ? (
             <TouchableOpacity
               style={styles.jumpBtn}
-              onPress={() => handleJumpAction(jump.lon, jump.lat, jump.zoneId)}
+              onPress={() => handleJumpAction(jump.lon, jump.lat, jump.zoneId, jump.date || spot?.date)}
               activeOpacity={0.82}
             >
               <Ionicons name="navigate-outline" size={16} color={LIGHT_THEME.onAccent} />
@@ -974,7 +974,7 @@ export function RecolectorScreen({
               <TouchableOpacity
                 key={`alt-${i}-${alt.lon}-${alt.lat}`}
                 style={styles.altChip}
-                onPress={() => handleJumpAction(alt.lon, alt.lat, alt.zone_id)}
+                onPress={() => handleJumpAction(alt.lon, alt.lat, alt.zone_id, alt.date)}
                 activeOpacity={0.8}
               >
                 <Ionicons name="pin-outline" size={13} color={LIGHT_THEME.moss} />

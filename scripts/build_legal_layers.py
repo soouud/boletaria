@@ -81,7 +81,7 @@ def tag_cotos(cotos: dict) -> dict:
             "permit_url": links[0] if links else PARK_URL,
             "permit_label": f"Obtener permiso — {issuer}",
             "permit_note": NOTES.get(issuer, "Permiso de Micocyl: 5 €/día, máximo 5 kg/día."),
-            "permit_tokens": TOKENS[issuer],
+            "permit_tokens": list(TOKENS.get(issuer, ())),
         }
     return refs
 
@@ -185,7 +185,7 @@ def fixed_refs() -> dict:
         },
         lo.REF_NO_PERMITS: {
             "label": "Prohibido — acotado que ahora no emite permisos",
-            "municipality": "Acotado de Torrecaballeros", "permit_url": PARK_URL,
+            "municipality": "Acotado sin permisos disponibles", "permit_url": PARK_URL,
             "permit_label": "Consultar cotos oficiales",
             "permit_note": "Según el Parque Nacional, este acotado no tiene permisos disponibles en la actualidad.",
         },
@@ -207,9 +207,11 @@ def main() -> None:
         grid, st = load_raster_stack(zdir, official_legal=False, fires=False)
         old = st["legal_zone"]
         if "forest_official" in st:
-            # The old layer marked made-up forest as regulated: redo it with the real one
-            redo = (st["forest_official"] > 0) & (np.rint(old) != 0)
+            # Replace legacy synthetic bans and made-up forest with the official forest mask
+            redo = (st["forest_official"] > 0) | (np.rint(old) == 0)
             old = np.where(redo, np.where(st["host_id"] > 0, 1, 2), old)
+        else:
+            old = np.where(np.rint(old) == 0, np.where(st["host_id"] > 0, 1, 2), old)
         out = lo.build_official_legal(
             grid, old, src["cotos"], src["prohibido"], src["parque"], src["enp"], src["zonificacion"], src["montes_up"],
             cyl_cotos, cyl_bans)

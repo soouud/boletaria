@@ -333,11 +333,7 @@ def main() -> None:
     OUT_PNG.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(OUT_PNG, dpi=220, facecolor=BG)
     plt.close(fig)
-
-    art_dir = Path("/Users/bcamposo/.gemini/antigravity/brain/5ea408a5-c514-4ff8-9aca-71c1caef0f0c/figures")
-    art_dir.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(OUT_PNG, art_dir / OUT_PNG.name)
-    print("SAVED:", OUT_PNG, "and", art_dir / OUT_PNG.name)
+    print("SAVED:", OUT_PNG)
 
 
 if __name__ == "__main__":

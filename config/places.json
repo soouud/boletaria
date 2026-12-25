@@ -5915,5 +5915,10 @@
 {"n":"Bosque de la Herrería","k":"fuera","p":"Madrid"},
 {"n":"Cañón del Río Lobos","k":"fuera","p":"Soria"},
 {"n":"Hayedo de Tejera Negra","k":"fuera","p":"Guadalajara"},
-{"n":"Puerto de Cotos","k":"fuera","p":"Madrid"}
+{"n":"Puerto de Cotos","k":"fuera","p":"Madrid"},
+{"n":"El Espinar","k":"municipio","z":"alto_guadarrama","c":8,"p":"Segovia","part":0.1},
+{"n":"Navas del Rey","k":"municipio","z":"sierra_oeste","c":2,"p":"Madrid","part":0.2},
+{"n":"El Arenal","k":"fuera","p":"Ávila"},
+{"n":"Guadarrama","k":"fuera","p":"Madrid"},
+{"n":"San Rafael","k":"fuera","p":"Segovia"}
 ]}

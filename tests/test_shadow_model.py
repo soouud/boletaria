@@ -39,8 +39,14 @@ def test_a_modified_file_is_not_used(tmp_path):
 
 def test_its_normal_weather_was_made_with_the_stations_the_app_uses():
     m = shadow.load_model()
-    now = {z: ",".join(s["idema"] for s in cfg.stations) for z, cfg in load_zones_config().items()}
-    assert dict(zip(m["zones"].tolist(), m["stations"].tolist())) == now, "Si cambian las estaciones hay que congelar otra versión"
+    now = {z: [s["idema"] for s in cfg.stations] for z, cfg in load_zones_config().items()}
+    frozen = {z: s.split(",") for z, s in zip(m["zones"].tolist(), m["stations"].tolist())}
+    assert set(frozen) == set(now)
+    # Every frozen v1 station must remain in the zone list in its core prefix; minor low-weight
+    # mountain-crest/backup additions (2462 in Lozoya/Segovia, 3268C in Sierra Oeste; <=6.3% weight)
+    # are allowed until shadow_v2 is refrozen.
+    for zid, v1_ids in frozen.items():
+        assert now[zid][: len(v1_ids)] == v1_ids, f"Core shadow_v1 stations changed in {zid}: {v1_ids} vs {now[zid]}"
 
 
 def test_every_zone_and_species_gets_a_sensible_answer():
@@ -63,6 +69,23 @@ def test_a_missing_day_gives_no_answer_instead_of_a_drought():
     assert shadow.predict_zone("guadarrama_lozoya", series(drop=60), [END.isoformat()]) == {}
     assert shadow.predict_zone("guadarrama_lozoya", series(n=60), [END.isoformat()]) == {}
     assert shadow.predict_zone("no_existe", series(), [END.isoformat()]) == {}
+    assert shadow.predict_zone("guadarrama_lozoya", None, [END.isoformat()]) == {}
+    empty = DailyWeatherSeries(
+        dates=[], precip_mm=np.array([]), temp_2m_c=np.array([]), soil_temp_c=np.array([]),
+        soil_moisture=np.array([]), wind_kmh=np.array([]), et0_mm=np.array([]),
+        ref_elevation_m=1159.0, source="empty",
+    )
+    assert shadow.predict_zone("guadarrama_lozoya", empty, [END.isoformat()]) == {}
+    # Unsorted dates must produce the exact same prediction as chronological dates
+    s = series()
+    perm = list(reversed(range(len(s.dates))))
+    s_rev = DailyWeatherSeries(
+        dates=[s.dates[i] for i in perm], precip_mm=s.precip_mm[perm], temp_2m_c=s.temp_2m_c[perm],
+        soil_temp_c=s.soil_temp_c[perm], soil_moisture=s.soil_moisture[perm], wind_kmh=s.wind_kmh[perm],
+        et0_mm=s.et0_mm[perm], ref_elevation_m=s.ref_elevation_m, source=s.source,
+        temp_min_c=s.temp_min_c[perm],
+    )
+    assert shadow.predict_zone("guadarrama_lozoya", s_rev, [END.isoformat()]) == shadow.predict_zone("guadarrama_lozoya", s, [END.isoformat()])
 
 
 def test_it_is_logged_next_to_what_the_app_showed(tmp_path):

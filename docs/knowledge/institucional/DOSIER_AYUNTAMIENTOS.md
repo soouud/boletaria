@@ -26,7 +26,7 @@ Cubre ocho comarcas de Madrid, Segovia, Ávila y Soria: unas 276.000 hectáreas.
 |---|---|
 | Dice si está permitido, si necesita permiso o si está prohibido | Funciona |
 | Muestra qué titular emite el permiso y enlaza a su página oficial, cuando se conoce | Funciona |
-| Marca los montes quemados y no los recomienda | Funciona, con datos hasta 2026 |
+| Marca los montes quemados y no los recomienda | Funciona, con incendios de 2025 y 2026 |
 | Avisa cuando no consta información del monte, en vez de darlo por libre | Funciona |
 | Responde en un chat a preguntas como «¿puedo ir el sábado a Casillas?» | Funciona |
 | Muestra cierres temporales que publica el propio titular | Se prepara para el piloto; hoy los cambiamos a mano |
@@ -91,7 +91,7 @@ Las opciones de pago se contratan por un año y no se renuevan solas.
 ## Datos y privacidad
 
 - No pedimos al ayuntamiento datos de recolectores ni de vecinos.
-- El titular recibirá solo totales por monte y semana. Si hay menos de 20 personas, no se mostrará la cifra.
+- Cuando se active el informe de temporada del piloto (en preparación), el titular recibirá solo totales agregados por monte y semana. Si hay menos de 20 personas, no se mostrará la cifra.
 - Los sitios que guarda un usuario no se enseñan a otros usuarios ni al titular.
 - Cada aviso conservará quién lo publicó, cuándo y hasta qué fecha vale.
 

@@ -5229,6 +5229,9 @@ document.getElementById("modalLogoutBtn")?.addEventListener("click", async () =>
   } catch (_) {}
   try { localStorage.removeItem("boletaria_access_token"); } catch (_) {}
   try { localStorage.removeItem(ACCOUNT_LS_KEY); } catch (_) {}
+  try { localStorage.removeItem(REC_THREAD_STORAGE_KEY); } catch (_) {}
+  try { localStorage.removeItem("boletaria_recolector_sessions_v1"); } catch (_) {}
+  try { localStorage.removeItem("boletaria_recolector_active_session_v1"); } catch (_) {}
   if (window.boletariaAuth && typeof window.boletariaAuth.clearToken === "function") {
     try { window.boletariaAuth.clearToken(); } catch (_) {}
   }

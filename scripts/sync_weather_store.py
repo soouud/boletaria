@@ -156,7 +156,12 @@ def _record_shadow_model(store: WeatherHistoryStore, zone_ids: list[str], today_
     total, short = 0, []
     for zid in zone_ids:
         try:
-            series = store.load_series(zid, start, targets[-1])
+            # Load up to the furthest available forecast day (+10d down to +0d) so missing +10d never drops +0..+9d
+            series = None
+            for end_iso in reversed(targets):
+                series = store.load_series(zid, start, end_iso)
+                if series is not None:
+                    break
             pred = shadow.predict_zone(zid, series, targets) if series is not None else {}
             total += store.upsert_shadow_predictions(shadow.MODEL_ID, zid, today_dt.isoformat(), pred)
             if not pred:

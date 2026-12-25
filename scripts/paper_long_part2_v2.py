@@ -425,7 +425,7 @@ def build_long_part2(
     )
     cap11 = (
         f"Figura 11. (A) Estudio A (n = 600 mapas +7 d): las falsas alarmas (picos >= 65 %) bajan de {hc_bm['strong_bloom_p95_ge65']['fp']} a "
-        f"{hc_hy['strong_bloom_p95_ge65']['fp']} (-52 %) y las grandes floradas perdidas de {hc_bm['strong_bloom_p95_ge65']['fn']} a "
+        f"{hc_hy['strong_bloom_p95_ge65']['fp']} (-52 %) y los picos >=65 % del índice no anticipados de {hc_bm['strong_bloom_p95_ge65']['fn']} a "
         f"{hc_hy['strong_bloom_p95_ge65']['fn']} (-55 %); validación cruzada dejando fuera cada provincia (LOZOCV) mejora en 4/4 provincias. "
         f"(B) Estudio B (n = 488): P95 MAE cae de {gp.fmt_es(v3_s['V1_standard_no_aemet']['p95_mae_pts'], 2)} a "
         f"{gp.fmt_es(v3_s['V3_motor_with_aemet']['p95_mae_pts'], 2)} pts (-48 %): Ávila {gp.fmt_es(v3_z['avila_gredos']['V1_standard_no_aemet']['p95_mae'], 2)}->{gp.fmt_es(v3_z['avila_gredos']['V3_motor_with_aemet']['p95_mae'], 2)}, "
@@ -555,7 +555,7 @@ def build_long_part2(
         "(-29..0 d) y no solo en el pronóstico futuro. Sustituir únicamente el pronóstico +7 d sin estaciones reales "
         "(V1 -> V2) apenas recorta el P95 MAE de 14,57 a 13,69 pts (-6 %). Al anclar esos 29 días previos en las "
         "8 estaciones oficiales de montaña (V2 -> V3), el error 29 d de lluvia cae un -67 % y el de T_min un -76 %, "
-        "desplomando las grandes floradas perdidas un -60 % (53 -> 21) y recortando casi a la mitad el P95 MAE (14,57 -> 7,62 pts)."
+        "reduciendo los picos >=65 % del índice no anticipados un -60 % (53 -> 21, prueba modelo vs. modelo con estaciones, no cosechas reales) y el P95 MAE de 14,57 a 7,62 pts."
     )
     _draw_fitted_body(ax, gp, 0.088, bot16_top - 0.027, 0.826, bot16_h - 0.034, why_p16, preferred_fs=6.95, preferred_ls=1.20, color=gp.SOFT)
     pages.append(fig)
@@ -833,7 +833,7 @@ def build_long_part2(
     y = gp.draw_section_head(
         ax, 0.916, "14",
         "Privacidad absoluta y aprendizaje federado privado",
-        "Arquitectura two-world zero-leak: 0 bytes de coordenadas compartidos y prueba de concepto federada (K = 5)",
+        "Arquitectura two-world: prueba de concepto federada offline (K = 5, no desplegada aún en producción)",
     )
 
     # Math / NDA box (compact)
@@ -1075,7 +1075,7 @@ def build_long_part2(
         )
         ax.text(
             0.50, y - 0.071,
-            r"$\mathcal{L}_{\mathrm{Asym}} = \mathrm{CE}_w(\ell_i, y_i)\cdot\!\left(1 + 4.0\,\mathbb{I}[y_i\in\mathcal{D}\;\wedge\;\hat{y}_i\in\mathcal{E}]\right),\qquad "
+            r"$\mathcal{L}_{\mathrm{Asym}} = \mathrm{CE}_w(\ell_i, y_i) + 4.0\,\mathbb{I}[y_i\in\mathcal{D}]\,(-\log(1 - \sum_{c\in\mathcal{E}} p_{i,c})),\qquad "
             r"T = 0.8886,\quad \mathrm{MC}(20)\;\bar{\sigma}=0.0912$",
             fontsize=7.55, color=gp.CRIMSON, ha="center", va="center",
         )
@@ -1713,7 +1713,7 @@ def build_long_part2(
         "sobre red congelada que logra 85,73 % Top-1 / Macro-F1, eleva B. edulis +22,3 pts (82,08 % F1) y garantiza "
         "0,0 % exacto de olvido en 120 anclas (KL = 0,0).\n"
         "• Safety Gate calibrado en n = 585 peligrosas: 99,32 % de rechazo en producción (4 FE) y 99,49 % en modo "
-        "estricto (0/139 R. satanas, 0/143 C. calopus, 0/156 S. luridus), con abstención automática del 14,3 % por incertidumbre.\n"
+        "estricto (0/139 R. satanas, 0/143 C. calopus, 0/156 S. luridus), con abstención automática del 14,3 % sin puerta (19,7 % en modo estricto τ=0,08).\n"
         "• Arquitectura de privacidad absoluta (0 bytes espaciales compartidos), proyección altitudinal GNSS exacta "
         "(±25 m -> ±0,2 m), modelo de afluencia descontada y agente conectado Recolector+."
     )

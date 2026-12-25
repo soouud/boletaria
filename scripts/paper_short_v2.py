@@ -1269,7 +1269,7 @@ def build_short_paper_v2(
         fig4_bot,
         "Figura 4 · Diagnóstico de sesgos en 8 estaciones físicas de montaña (n = 7.112 pares +1..+7 d)",
         "Figura 4. (A) Desviación porcentual entre lluvia real medida en sierra y previsión convencional: subestima hasta "
-        "+37,1 % en Alto Guadarrama y +34,7 % en Lozoya, y sobreestima en -46,8 % (Ávila) y -48,6 % (Sierra Oeste). "
+        "+37,1 % en Alto Guadarrama y +34,7 % en Lozoya, y sobreestima en -46,8 % en Ávila (Sierra Oeste en recalibración tras actualizar estación 3338). "
         "(B) Sesgo cálido nocturno (+2,0 a +3,8 °C) en valles de sierra que oculta entre el 85 % y el 96 % de las heladas reales.",
         caption_y=0.268,
         accent=gp.OCEAN,
@@ -1346,7 +1346,7 @@ def build_short_paper_v2(
         "Figura 5 · Física Foehn (9 años), salto en heladas (2026), decisiones a +7 d (n = 600) e impacto P95 (n = 488)",
         "Figura 5. (A) Contraste pluviométrico físico por dirección del viento en 9 años (2,6× en Urbión entre SO/O y Norte; "
         "patrón opuesto en Gredos). (B) Salto F1 de heladas en validación estricta 2026 (n = 4.102 en valles y n = 1.758 global +5..+7 d). "
-        "(C) Recorte de viajes en balde (-52 %) y floradas perdidas (-55 %) a +7 d (n = 600 mapas). (D) Error P95 por provincia (n = 488 mapas).",
+        "(C) Estabilidad del propio índice a +7 d: avisos >=65 % no sostenidos y no anticipados (n = 600 mapas modelo vs. modelo, no cosechas). (D) Error P95 del índice por provincia (n = 488 mapas).",
         caption_y=0.274,
         accent=gp.TERRACOTTA,
     )
@@ -1628,13 +1628,13 @@ def build_short_paper_v2(
         (
             "Ningún setero quiere exponer sus rodales privados en un servidor central. Inspirado en consorcios científicos "
             "biomédicos que entrenan modelos compartidos sin intercambiar datos confidenciales, Boletáculo® separa por completo "
-            "tu memoria personal (alojada solo en tu dispositivo) del aprendizaje colectivo anónimo mediante privacidad diferencial."
+            "tu memoria personal (alojada solo en tu cuenta) del aprendizaje colaborativo anónimo (prueba de concepto offline, aún no desplegada en producción)."
         )
         if pub
         else (
             "Ningún setero quiere subir sus setales a un servidor central. Inspirado en consorcios biomédicos federados "
-            "(OpenFold, Nature Methods 2024; MELLODDY, JCIM 2023), Boletáculo® separa el almacenamiento SQLite privado en "
-            "dispositivo (0 bytes GPS enviados) del aprendizaje federado DP-FedAvg con privacidad diferencial."
+            "(OpenFold, Nature Methods 2024; MELLODDY, JCIM 2023), esta prueba de concepto offline (aún no desplegada en producción) "
+            "separa el almacenamiento privado del aprendizaje federado DP-FedAvg con privacidad diferencial."
         )
     )
     y = _draw_wrapped_exact(fig, gp, ax, 0.068, y, intro_p11, max_width=0.864, fontsize=7.8, color=gp.SOFT, linespacing=1.22)
@@ -1732,12 +1732,18 @@ def build_short_paper_v2(
         title="A. Precisión según nivel de privacidad (LOYO)",
         use_math=False,
     )
-    gp.plot_gps_learning_curve(
+    ax_gps_s = gp.plot_gps_learning_curve(
         fig,
         [0.562, p8_y, 0.346, p8_h],
         data,
         title="B. Mejora local por chinchetas GPS privadas",
     )
+    if edition == "public":
+        leg_gs = ax_gps_s.get_legend()
+        if leg_gs is not None:
+            for lt in leg_gs.get_texts():
+                if "350" in lt.get_text():
+                    lt.set_text("Solo nichos gemelos (remotos)")
 
     _draw_takeaway_box(
         fig,
@@ -1747,7 +1753,7 @@ def build_short_paper_v2(
         y_bot=0.072,
         title="Qué demuestra y por qué ocurre · Compromiso señal-ruido y sinergia privado + colectivo",
         body=(
-            "Qué demuestra: es posible mejorar el motor global (0,691 -> 0,734 en la prueba de concepto con K = 5 grupos) "
+            "Qué demuestra: es posible mejorar el motor global en simulación offline (0,691 -> 0,734 en la prueba de concepto con K = 5 grupos; no desplegado aún en producción) "
             "sin transmitir ni un solo byte de coordenadas GPS. Al superponer sobre ese modelo común tu memoria local privada "
             "en el dispositivo (0,715 -> 0,751), el sistema combinado alcanza 0,749 en precisión espacial, 0,720 acoplado y reduce "
             "los falsos negativos al 18,8 %.\n"
@@ -1872,11 +1878,11 @@ def build_short_paper_v2(
         ax,
         0.527,
         mid_top - 0.028,
-        "Qué demuestra: en pruebas unitarias frente a anomalías gruesas, reportes falsos en asfalto (96,0 %), cumbre "
-        "helada (99,8 %) o fotografía manipulada (99,4 %) pasan automáticamente a cuarentena con peso cero. En paralelo, "
-        "el flujo Recolector+ combina reputación verificada con Boletáculo® Vision v2.0 (99,3 % rechazo de tóxicas).\n"
-        "Por qué ocurre: cruzar 7 señales independientes (hábitat, clima de sierra, metadatos, visión y consistencia) "
-        "hace inviable corromper el sistema con errores accidentales o intentos deliberados de engaño.",
+        "Qué demuestra: en pruebas unitarias de laboratorio frente a anomalías sintéticas gruesas (no filtro activo en producción), reportes en asfalto (96,0 %), cumbre "
+        "helada (99,8 %) o fotografía manipulada (99,4 %) pasan a cuarentena con peso cero. En paralelo, "
+        "el flujo Recolector+ combina trazabilidad de permisos con Boletáculo® Vision v2.0 (99,3 % rechazo de tóxicas en τ=0,15).\n"
+        "Por qué ocurre: las reglas heurísticas bloquean anomalías evidentes, pero no bastan contra engaños sutiles "
+        "dentro de bosque apto; en producción el aprendizaje colaborativo exigirá límites por usuario y permiso explícito.",
         max_width=0.392,
         max_height=mid_h - 0.036,
         font_candidates=((7.00, 1.21), (6.65, 1.18), (6.30, 1.16)),

@@ -225,6 +225,7 @@ export interface ResolvedJumpPoint {
   lon: number;
   lat: number;
   zoneId?: string;
+  date?: string;
   spot?: RecolectorMapAction;
 }
 
@@ -279,7 +280,7 @@ export function resolveApiMediaUrl(baseUrl: string, pathOrUrl?: string | null): 
   return `${cleanBase}${cleanPath}`;
 }
 
-export function parseStudioUrlCoords(studioUrl?: string | null): { lon: number; lat: number; zoneId?: string } | null {
+export function parseStudioUrlCoords(studioUrl?: string | null): { lon: number; lat: number; zoneId?: string; date?: string } | null {
   if (!studioUrl) return null;
   const qIdx = studioUrl.indexOf("?");
   if (qIdx < 0) return null;
@@ -291,7 +292,8 @@ export function parseStudioUrlCoords(studioUrl?: string | null): { lon: number; 
   const lat = Number(rawLat);
   if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
   const zoneId = params.get("zone") || undefined;
-  return { lon, lat, zoneId };
+  const date = params.get("date") || undefined;
+  return { lon, lat, zoneId, date };
 }
 
 export function extractJumpPoint(payload: {
@@ -306,10 +308,12 @@ export function extractJumpPoint(payload: {
     (Array.isArray(payload.map_actions) && payload.map_actions.length > 0 ? payload.map_actions[0] : null);
 
   if (spot && Number.isFinite(Number(spot.lon)) && Number.isFinite(Number(spot.lat))) {
+    const parsedUrl = parseStudioUrlCoords(spot.studio_url);
     return {
       lon: Number(spot.lon),
       lat: Number(spot.lat),
-      zoneId: spot.zone_id || parseStudioUrlCoords(spot.studio_url)?.zoneId,
+      zoneId: spot.zone_id || parsedUrl?.zoneId,
+      date: spot.date || parsedUrl?.date,
       spot,
     };
   }
@@ -320,6 +324,7 @@ export function extractJumpPoint(payload: {
       lon: fromUrl.lon,
       lat: fromUrl.lat,
       zoneId: fromUrl.zoneId,
+      date: fromUrl.date,
       spot: spot || undefined,
     };
   }
@@ -358,6 +363,9 @@ export async function sendRecolectorChat(
   }
   if (typeof body.lat === "number" && Number.isFinite(body.lat)) {
     payload.lat = body.lat;
+  }
+  if (body.memory && typeof body.memory === "object") {
+    payload.memory = body.memory;
   }
   return requestJson<RecolectorChatResponse>(
     baseUrl,

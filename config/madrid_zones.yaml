@@ -21,8 +21,9 @@ zones:
       - {idema: "3104Y", name: "Rascafría", lat: 40.8897, lon: -3.8883, elev_m: 1159.0}
       - {idema: "3191E", name: "Colmenar Viejo", lat: 40.6961, lon: -3.765, elev_m: 1004.0}
       - {idema: "3110C", name: "Buitrago del Lozoya", lat: 41.0069, lon: -3.6139, elev_m: 1030.0}
-      - {idema: "2465", name: "Segovia", lat: 40.9453, lon: -4.1264, elev_m: 1008.0}
+      - {idema: "2465", name: "Segovia", lat: 40.9453, lon: -4.1264, elev_m: 1005.0}
       - {idema: "2182C", name: "Pedraza", lat: 41.1339, lon: -3.7903, elev_m: 1107.0}
+      - {idema: "2462", name: "Puerto de Navacerrada", lat: 40.7933, lon: -4.0108, elev_m: 1894.0}
     description: "Pinares de pino silvestre, melojares y sustratos graníticos ácidos. Cotos de Rascafría, Lozoya y Canencia."
     camera:
       center: [-3.82, 40.88]
@@ -49,7 +50,7 @@ zones:
       ine_code: "28038"  # Cercedilla (~1190 m), not the 1894 m pass: do not mix its forecast with the station
     # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
     stations:
-      - {idema: "2462", name: "Puerto de Navacerrada", lat: 40.7933, lon: -4.0108, elev_m: 1892.0}
+      - {idema: "2462", name: "Puerto de Navacerrada", lat: 40.7933, lon: -4.0108, elev_m: 1894.0}
       - {idema: "3266A", name: "Alto del León", lat: 40.7064, lon: -4.1414, elev_m: 1530.0}
       - {idema: "2471Y", name: "San Rafael", lat: 40.7186, lon: -4.2119, elev_m: 1237.0}
       - {idema: "3104Y", name: "Rascafría", lat: 40.8897, lon: -3.8883, elev_m: 1159.0}
@@ -76,7 +77,7 @@ zones:
     ref_station:
       idema: "3110C"
       name: "Buitrago del Lozoya"
-      elev_m: 998.0
+      elev_m: 1030.0
       ine_code: "28027"
     # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
     stations:
@@ -115,6 +116,7 @@ zones:
       - {idema: "3330Y", name: "Rozas de Puerto Real", lat: 40.3131, lon: -4.4872, elev_m: 890.0}
       - {idema: "3337U", name: "Cebreros", lat: 40.4675, lon: -4.4558, elev_m: 850.0}
       - {idema: "3343Y", name: "Valdemorillo", lat: 40.4967, lon: -4.0611, elev_m: 884.0}
+      - {idema: "3268C", name: "Alpedrete", lat: 40.6597, lon: -4.0175, elev_m: 924.0}
     description: "Castañares de Rozas, encinares, melojares bajos y jarales de Cistus ladanifer sobre granitos. Hábitat clave de B. aereus."
     camera:
       center: [-4.375, 40.30]
@@ -145,7 +147,7 @@ zones:
       - {idema: "2005Y", name: "Vinuesa-Quintanarejo", lat: 41.9678, lon: -2.7828, elev_m: 1197.0}
       - {idema: "2298", name: "Palacios de la Sierra", lat: 41.9597, lon: -3.1317, elev_m: 1080.0}
       - {idema: "2092", name: "El Burgo de Osma", lat: 41.5894, lon: -3.0869, elev_m: 932.0}
-      - {idema: "2030", name: "Soria", lat: 41.775, lon: -2.4831, elev_m: 1081.0}
+      - {idema: "2030", name: "Soria", lat: 41.775, lon: -2.4831, elev_m: 1082.0}
     description: "Parque Micológico Montes de Soria (PMSO-50.001). Extensos pinares de Pinus sylvestris sobre suelos arenosos ácidos en Navaleno, San Leonardo, Cabrejas y Pinar Grande."
     camera:
       center: [-2.88, 41.825]
@@ -168,7 +170,7 @@ zones:
     ref_station:
       idema: "2005Y"
       name: "Vinuesa-Quintanarejo"
-      elev_m: 1218.0
+      elev_m: 1197.0
       ine_code: "42215"
     # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
     stations:
@@ -203,11 +205,12 @@ zones:
       ine_code: "40194"
     # Se mezclan por cercanía y altitud: el dato queda siempre a la altitud de ref_station
     stations:
-      - {idema: "2465", name: "Segovia", lat: 40.9453, lon: -4.1264, elev_m: 1008.0}
+      - {idema: "2465", name: "Segovia", lat: 40.9453, lon: -4.1264, elev_m: 1005.0}
       - {idema: "3104Y", name: "Rascafría", lat: 40.8897, lon: -3.8883, elev_m: 1159.0}
       - {idema: "2471Y", name: "San Rafael", lat: 40.7186, lon: -4.2119, elev_m: 1237.0}
       - {idema: "3266A", name: "Alto del León", lat: 40.7064, lon: -4.1414, elev_m: 1530.0}
       - {idema: "3268C", name: "Alpedrete", lat: 40.6597, lon: -4.0175, elev_m: 924.0}
+      - {idema: "2462", name: "Puerto de Navacerrada", lat: 40.7933, lon: -4.0108, elev_m: 1894.0}
     description: "Vertiente norte (umbría) de Guadarrama: pinares de Valsaín (OAPN), La Granja y Montes de Segovia (Micocyl SG-50002 / SG-50005), con cumbres protegidas del Parque Nacional."
     camera:
       center: [-4.08, 40.89]

@@ -499,10 +499,22 @@ def build_overview(data_dir: Path) -> Dict[str, Any]:
     }
 
 
+def list_all_admin_findings(findings_store: Any) -> List[Dict[str, Any]]:
+    """Return all user findings across SQLite or Supabase for internal /api/dev/* admin views."""
+    rest = getattr(findings_store, "_rest", None)
+    table = getattr(findings_store, "TABLE", None)
+    columns = getattr(findings_store, "COLUMNS", None)
+    to_dict = getattr(findings_store, "_to_dict", None)
+    if rest is not None and table and columns and callable(to_dict):
+        rows = rest.select_all(table, {"select": columns, "order": "finding_date.desc,num_id.desc"})
+        return [to_dict(r) for r in rows]
+    return list(findings_store.list_findings())
+
+
 # ----------------------------------------------------------- users & pins KPIs
 def build_users_and_pins(acc_store: Any, findings_store: Any, dev_store: DevPlatformStore) -> Dict[str, Any]:
     """Combine account payload, user findings, and curated internal pins."""
-    findings = findings_store.list_findings()
+    findings = list_all_admin_findings(findings_store)
     acc_payload = acc_store.build_payload(findings)
     user = dict(acc_payload.get("user") or {})
     permits = list(acc_payload.get("permits") or [])
@@ -552,7 +564,7 @@ def build_users_and_pins(acc_store: Any, findings_store: Any, dev_store: DevPlat
 # ------------------------------------------------------------------- pin audit
 def build_pin_audit(eng: Any, findings_store: Any, dev_store: DevPlatformStore) -> Dict[str, Any]:
     """Audit user findings with model inspection, Tobler walk time, and integrity classifier."""
-    findings = findings_store.list_findings()
+    findings = list_all_admin_findings(findings_store)
     decisions = dev_store.get_pin_decisions()
 
     date_counts: Dict[str, int] = {}
@@ -722,7 +734,7 @@ def build_active_learning(
         ),
     }
 
-    all_pins = list(findings_store.list_findings()) + list(dev_store.list_internal_pins())
+    all_pins = list(list_all_admin_findings(findings_store)) + list(dev_store.list_internal_pins())
     pin_xy: List[Tuple[float, float]] = []
     for p in all_pins:
         try:

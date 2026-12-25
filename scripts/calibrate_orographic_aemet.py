@@ -29,6 +29,7 @@ if str(PROJECT_ROOT / "scripts") not in sys.path:
 from boletus_madrid.config import CONFIG_DIR, DATA_DIR, load_species_profiles, load_zones_config
 from boletus_madrid.geo.io import load_raster_stack
 from boletus_madrid.model.suitability import compute_dynamic_fruiting, compute_static_habitat
+from boletus_madrid.weather.aemet import blend_station_days
 from boletus_madrid.weather.downscale import downscale_microclimate
 from boletus_madrid.weather.open_meteo import DailyWeatherSeries
 import run_aemet_retrospective_audit as ra
@@ -57,18 +58,58 @@ def _prod_ensemble_pred(fc_daily: Dict[str, Any], k: int, d_iso: str) -> Dict[st
     return {"temp_2m_c": em_t, "temp_min_c": em_tn, "precip_mm": em_p}
 
 
-def _collect_pairs_for_period(zones_cfg: Dict[str, Any], period_id: str, leads: List[int]) -> Dict[str, List[Dict[str, float]]]:
-    out: Dict[str, List[Dict[str, float]]] = {}
+def _load_zone_blended_ground_truth(zid: str, zcfg: Any) -> Dict[str, Dict[str, float]]:
+    """Load multi-station AEMET blend ground truth when historical files exist, else single ref_station."""
+    st = zcfg.ref_station or {}
+    ref_idema = str(st.get("idema", ""))
+    ref_elev = float(st.get("elev_m", 1159.0))
+    stations = getattr(zcfg, "stations", None) or []
+    if len(stations) >= 2:
+        days_by_station: Dict[str, Dict[str, Dict[str, float]]] = {}
+        for s in stations:
+            sid = str(s.get("idema", ""))
+            if not sid:
+                continue
+            hist_path = bv3.AEMET_HIST_DIR / f"aemet_hist_{sid}_2010_2026.json"
+            if hist_path.exists():
+                raw = json.loads(hist_path.read_text(encoding="utf-8"))
+                norm: Dict[str, Dict[str, float]] = {}
+                for d_iso, rec in raw.items():
+                    if not isinstance(rec, dict):
+                        continue
+                    entry: Dict[str, float] = {}
+                    if rec.get("precip_mm") is not None:
+                        entry["precip_mm"] = max(0.0, float(rec["precip_mm"]))
+                    if rec.get("temp_2m_c") is not None:
+                        entry["temp_2m_c"] = float(rec["temp_2m_c"])
+                    if rec.get("tmin_c") is not None:
+                        entry["temp_min_c"] = float(rec["tmin_c"])
+                    elif rec.get("temp_min_c") is not None:
+                        entry["temp_min_c"] = float(rec["temp_min_c"])
+                    if rec.get("wind_kmh") is not None:
+                        entry["wind_kmh"] = max(0.0, float(rec["wind_kmh"]))
+                    if entry:
+                        norm[d_iso] = entry
+                if norm:
+                    days_by_station[sid] = norm
+        if len(days_by_station) >= 2:
+            lat_c = 0.5 * (zcfg.bbox_wgs84.min_lat + zcfg.bbox_wgs84.max_lat)
+            lon_c = 0.5 * (zcfg.bbox_wgs84.min_lon + zcfg.bbox_wgs84.max_lon)
+            return blend_station_days(days_by_station, stations, lat=lat_c, lon=lon_c, ref_elev_m=ref_elev)
+    return ra._load_aemet_ground_truth(zid, ref_idema)
+
+
+def _collect_pairs_for_period(zones_cfg: Dict[str, Any], period_id: str, leads: List[int]) -> Dict[str, List[Dict[str, Any]]]:
+    out: Dict[str, List[Dict[str, Any]]] = {}
     for zid, zcfg in zones_cfg.items():
         cpath = ra.CACHE_DIR / f"prev17_{zid}_{period_id}.json"
         if not cpath.exists():
             continue
         st = zcfg.ref_station or {}
-        idema = str(st.get("idema", ""))
         st_elev = float(st.get("elev_m", 1159.0))
-        gt_map = ra._load_aemet_ground_truth(zid, idema)
+        gt_map = _load_zone_blended_ground_truth(zid, zcfg)
         fc_daily = ra._aggregate_daily_from_prev_runs(json.loads(cpath.read_text()), station_elev_m=st_elev)
-        rows: List[Dict[str, float]] = []
+        rows: List[Dict[str, Any]] = []
         for k in leads:
             common = (
                 set(fc_daily["best_match"][k])
@@ -79,7 +120,8 @@ def _collect_pairs_for_period(zones_cfg: Dict[str, Any], period_id: str, leads: 
             for d_iso in sorted(common):
                 gt = gt_map[d_iso]
                 pred = _prod_ensemble_pred(fc_daily, k, d_iso)
-                row: Dict[str, float] = {
+                row: Dict[str, Any] = {
+                    "date": d_iso,
                     "lead": float(k),
                     "fc_t": pred["temp_2m_c"],
                     "fc_tn": pred["temp_min_c"],
@@ -93,6 +135,19 @@ def _collect_pairs_for_period(zones_cfg: Dict[str, Any], period_id: str, leads: 
                     row["obs_p"] = gt["precip_mm"]
                 rows.append(row)
         out[zid] = rows
+    return out
+
+
+def _deduplicate_rows(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Deduplicate overlapping forecast evaluation pairs by (lead, date) (e.g. Nov 16-30 overlap)."""
+    seen: set[Tuple[int, str]] = set()
+    out: List[Dict[str, Any]] = []
+    for r in rows:
+        key = (int(r["lead"]), str(r.get("date", "")))
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append(r)
     return out
 
 
@@ -118,16 +173,16 @@ def _fit_zone_calibration(train_rows: List[Dict[str, float]], rain_shrink: float
             best_loss = loss
             best_k = float(k_cand)
 
-    # Blend MAE-optimal k with volume ratio, then apply conservative shrinkage toward 1.0 & safe bounds
-    blended_k = 0.65 * best_k + 0.35 * float(np.clip(raw_ratio, 0.55, 1.85))
+    # Blend volume ratio (65%) with MAE-optimal k (35%) to avoid MAE-minimization dry bias, then shrink toward 1.0
+    blended_k = 0.35 * best_k + 0.65 * float(np.clip(raw_ratio, 0.55, 1.85))
     k_rain = 1.0 + rain_shrink * (blended_k - 1.0)
-    k_rain = float(np.clip(k_rain, 0.68, 1.48))
+    k_rain = float(np.clip(k_rain, 0.72, 1.45))
 
-    # Nocturnal T_min bias correction (valley cold-air pooling / ridge exposure offset)
+    # Residual zone-mean nocturnal T_min bias correction (local valley cold-air pooling is modeled
+    # spatially as a zero-mean anomaly in downscale.py, so clamp tightly to prevent double-counting)
     tn_diffs = [r["fc_tn"] - r["obs_tn"] for r in train_rows if "obs_tn" in r]
     raw_tn_bias = float(np.mean(tn_diffs)) if tn_diffs else 0.0
-    # Subtract shrunk bias from forecast T_min, clamped safely
-    dt_min = float(np.clip(-tmin_shrink * raw_tn_bias, -2.2, 1.4))
+    dt_min = float(np.clip(-0.40 * tmin_shrink * raw_tn_bias, -1.2, 0.8))
 
     return {
         "rain_mult": round(k_rain, 3),
@@ -302,10 +357,10 @@ def main() -> None:
     # 2. Out-of-sample Level 1 test on HELD-OUT 2026 (nov_dec_2026 all 8 zones + autumn_2026 4 zones)
     test_nd26 = _collect_pairs_for_period(zones_cfg, "nov_dec_2026", leads=[1, 2, 3, 4, 5, 6, 7])
     test_au26 = _collect_pairs_for_period(zones_cfg, "autumn_2026", leads=[1, 2, 3, 4, 5, 6, 7])
-    test_2026_all: Dict[str, List[Dict[str, float]]] = {}
-    test_2026_med: Dict[str, List[Dict[str, float]]] = {}
+    test_2026_all: Dict[str, List[Dict[str, Any]]] = {}
+    test_2026_med: Dict[str, List[Dict[str, Any]]] = {}
     for zid in zones_cfg:
-        combined = test_au26.get(zid, []) + test_nd26.get(zid, [])
+        combined = _deduplicate_rows(test_au26.get(zid, []) + test_nd26.get(zid, []))
         if combined:
             test_2026_all[zid] = combined
             test_2026_med[zid] = [r for r in combined if r["lead"] >= 5]

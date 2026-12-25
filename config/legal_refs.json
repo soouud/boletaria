@@ -463,13 +463,6 @@
       "permit_label": "Ver cotos autorizados del Parque Nacional",
       "permit_note": "En el Parque solo se puede recolectar en los cotos con plan aprobado."
     },
-    "904": {
-      "label": "No recolectar — zona protegida con límite aproximado, sin verificar",
-      "municipality": "Límite sin verificar",
-      "permit_url": "https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas",
-      "permit_label": "Consultar normativa",
-      "permit_note": "No tenemos el límite oficial de esta zona. Confirma con el gestor del monte antes de recolectar."
-    },
     "905": {
       "label": "Sin verificar — este punto no figura en ningún acotado oficial consultado",
       "municipality": "Titular sin verificar",
@@ -480,7 +473,7 @@
     },
     "906": {
       "label": "Prohibido — acotado que ahora no emite permisos",
-      "municipality": "Acotado de Torrecaballeros",
+      "municipality": "Acotado sin permisos disponibles",
       "permit_url": "https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas",
       "permit_label": "Consultar cotos oficiales",
       "permit_note": "Según el Parque Nacional, este acotado no tiene permisos disponibles en la actualidad."

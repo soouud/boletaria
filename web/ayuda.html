@@ -365,117 +365,105 @@
           </div>
         </div>
 
-        <h3>Auditoría en montaña ibérica: previsión estándar vs. Motor Boletaria</h3>
-        <p>Auditado retrospectivamente sobre <strong>2 otoños completos</strong> en <strong>4 sierras ibéricas</strong> (Guadarrama sur, Guadarrama norte, Urbión y Gredos): <strong>1.848 jornadas meteorológicas</strong> y <strong>600 mapas completos</strong> frente a la realidad atmosférica posterior.</p>
+        <h3>Auditoría meteorológica en montaña ibérica: previsión estándar vs. Motor Boletaria</h3>
+        <p>Auditado retrospectivamente sobre <strong>2 otoños completos</strong> en <strong>4 sierras ibéricas</strong> (Guadarrama sur, Guadarrama norte, Urbión y Gredos): <strong>1.848 jornadas meteorológicas</strong> y <strong>600 mapas del propio índice</strong> comparando la previsión a +5/+7 días frente al clima observado o reanalizado posterior (consistencia meteorológica del índice, no cosechas medidas en campo).</p>
 
         <!-- 4-KPI Highlight Strip -->
         <div class="proj-kpi-grid">
           <div class="proj-kpi-card">
-            <div class="proj-kpi-val">&minus;30 %</div>
-            <div class="proj-kpi-title">Error térmico en montaña</div>
-            <p class="proj-kpi-sub">Corrige el sesgo cálido que oculta heladas nocturnas.</p>
+            <div class="proj-kpi-val">&minus;24 %</div>
+            <div class="proj-kpi-title">Error en mínimas de sierra</div>
+            <p class="proj-kpi-sub">En estaciones independientes (&gt;900 m) frente a reanálisis estándar.</p>
           </div>
           <div class="proj-kpi-card">
-            <div class="proj-kpi-val">&minus;32 %</div>
-            <div class="proj-kpi-title">Error en lluvia diaria</div>
-            <p class="proj-kpi-sub">&minus;34 % en lluvia acumulada de 3 días.</p>
+            <div class="proj-kpi-val">&minus;11 %</div>
+            <div class="proj-kpi-title">Error térmico a +5/+7 d</div>
+            <p class="proj-kpi-sub">Frente a 8 estaciones físicas oficiales (&minus;22 % en lluvia diaria).</p>
           </div>
           <div class="proj-kpi-card">
-            <div class="proj-kpi-val accent">&minus;52 %</div>
-            <div class="proj-kpi-title">Falsas alarmas de florada</div>
-            <p class="proj-kpi-sub">De 21 a 10 avisos fallidos (&ge;65 %).</p>
+            <div class="proj-kpi-val accent">2&times;</div>
+            <div class="proj-kpi-title">Detección de heladas en valle</div>
+            <p class="proj-kpi-sub">56 % de noches &le; 0 &deg;C detectadas frente al 28 % estándar (+5/+7 d).</p>
           </div>
           <div class="proj-kpi-card">
-            <div class="proj-kpi-val">&gt;90 %</div>
-            <div class="proj-kpi-title">Picos fuertes detectados</div>
-            <p class="proj-kpi-sub">92,3 % precisión · 90,2 % cobertura.</p>
+            <div class="proj-kpi-val">9 de 10</div>
+            <div class="proj-kpi-title">Avisos fuertes que se mantienen</div>
+            <p class="proj-kpi-sub">Cuando avisamos a +7 d de condiciones muy buenas (&ge;65 %), se sostienen al llegar el día.</p>
           </div>
         </div>
 
         <!-- Inline SVG Visual Charts -->
         <div class="proj-charts-grid">
-          <!-- Chart 1: Weather Accuracy in Mountain (+5..+7d, N=1,848) -->
+          <!-- Chart 1: Weather Accuracy in Mountain (+5..+7d vs official stations) -->
           <div class="proj-chart-card">
             <div class="proj-chart-head">
-              <span class="proj-chart-eyebrow">Gráfico 1 · +5 a +7 días (N = 1.848)</span>
+              <span class="proj-chart-eyebrow">Gráfico 1 · +5 a +7 días (frente a estaciones físicas)</span>
               <strong>Precisión meteorológica en montaña (menor error es mejor)</strong>
             </div>
             <div class="proj-chart-legend">
               <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#C8C1B2"></span>Previsión estándar</span>
-              <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#8B9B93"></span>Modelo físico global</span>
               <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#3B5B46"></span><strong>Motor Boletaria</strong></span>
             </div>
-            <svg class="proj-chart-svg" viewBox="0 0 380 218" role="img" aria-label="Comparativa de error de temperatura, lluvia diaria y lluvia de 3 días entre previsión estándar, modelo físico global y Motor Boletaria">
-              <!-- Metric 1: Temp MAE (max scale 1.7) -->
-              <text x="0" y="14" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Error medio temperatura (°C)</text>
-              <rect x="0" y="21" width="224" height="12" rx="3" fill="#C8C1B2" />
-              <text x="230" y="31" font-size="10" fill="#7A766E" font-family="JetBrains Mono, monospace">1,49 °C</text>
-              <rect x="0" y="36" width="183" height="12" rx="3" fill="#8B9B93" />
-              <text x="189" y="46" font-size="10" fill="#4A4843" font-family="JetBrains Mono, monospace">1,22 °C</text>
-              <rect x="0" y="51" width="156" height="13" rx="3" fill="#3B5B46" />
-              <text x="162" y="61" font-size="10.5" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">1,04 °C</text>
-              <rect x="318" y="49" width="58" height="16" rx="8" fill="rgba(59,91,70,0.12)" />
-              <text x="347" y="60.5" text-anchor="middle" font-size="10" font-weight="600" fill="#3B5B46" font-family="JetBrains Mono, monospace">−30 %</text>
+            <svg class="proj-chart-svg" viewBox="0 0 380 218" role="img" aria-label="Comparativa de error de temperatura media, temperatura mínima en sierra y lluvia diaria frente a estaciones oficiales de montaña">
+              <!-- Metric 1: Temp MAE vs physical stations (+5..+7d: 1.92 -> 1.71 C, -11%) -->
+              <text x="0" y="14" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Error temp. media a +5/+7 d (°C)</text>
+              <rect x="0" y="24" width="224" height="13" rx="3" fill="#C8C1B2" />
+              <text x="230" y="34" font-size="10" fill="#7A766E" font-family="JetBrains Mono, monospace">1,92 °C</text>
+              <rect x="0" y="42" width="199" height="14" rx="3" fill="#3B5B46" />
+              <text x="205" y="53" font-size="10.5" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">1,71 °C</text>
+              <rect x="318" y="40" width="58" height="16" rx="8" fill="rgba(59,91,70,0.12)" />
+              <text x="347" y="51.5" text-anchor="middle" font-size="10" font-weight="600" fill="#3B5B46" font-family="JetBrains Mono, monospace">−11 %</text>
 
-              <!-- Metric 2: Daily Rain MAE (max scale 3.6) -->
-              <text x="0" y="88" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Error lluvia diaria (mm/día)</text>
-              <rect x="0" y="95" width="224" height="12" rx="3" fill="#C8C1B2" />
-              <text x="230" y="105" font-size="10" fill="#7A766E" font-family="JetBrains Mono, monospace">3,32 mm</text>
-              <rect x="0" y="110" width="182" height="12" rx="3" fill="#8B9B93" />
-              <text x="188" y="120" font-size="10" fill="#4A4843" font-family="JetBrains Mono, monospace">2,70 mm</text>
-              <rect x="0" y="125" width="152" height="13" rx="3" fill="#3B5B46" />
-              <text x="158" y="135" font-size="10.5" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">2,26 mm</text>
-              <rect x="318" y="123" width="58" height="16" rx="8" fill="rgba(59,91,70,0.12)" />
-              <text x="347" y="134.5" text-anchor="middle" font-size="10" font-weight="600" fill="#3B5B46" font-family="JetBrains Mono, monospace">−32 %</text>
+              <!-- Metric 2: Tmin MAE in mountain (>900m held-out stations: 2.23 -> 1.69 C, -24%) -->
+              <text x="0" y="88" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Error temp. mínima en sierra &gt;900 m (°C)</text>
+              <rect x="0" y="98" width="224" height="13" rx="3" fill="#C8C1B2" />
+              <text x="230" y="108" font-size="10" fill="#7A766E" font-family="JetBrains Mono, monospace">2,23 °C</text>
+              <rect x="0" y="116" width="170" height="14" rx="3" fill="#3B5B46" />
+              <text x="176" y="127" font-size="10.5" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">1,69 °C</text>
+              <rect x="318" y="114" width="58" height="16" rx="8" fill="rgba(59,91,70,0.12)" />
+              <text x="347" y="125.5" text-anchor="middle" font-size="10" font-weight="600" fill="#3B5B46" font-family="JetBrains Mono, monospace">−24 %</text>
 
-              <!-- Metric 3: 3-Day Rain MAE (max scale 8.0) -->
-              <text x="0" y="162" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Error lluvia acumulada 3 días (mm)</text>
-              <rect x="0" y="169" width="224" height="12" rx="3" fill="#C8C1B2" />
-              <text x="230" y="179" font-size="10" fill="#7A766E" font-family="JetBrains Mono, monospace">7,42 mm</text>
-              <rect x="0" y="184" width="188" height="12" rx="3" fill="#8B9B93" />
-              <text x="194" y="194" font-size="10" fill="#4A4843" font-family="JetBrains Mono, monospace">6,23 mm</text>
-              <rect x="0" y="199" width="147" height="13" rx="3" fill="#3B5B46" />
-              <text x="153" y="209" font-size="10.5" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">4,88 mm</text>
-              <rect x="318" y="197" width="58" height="16" rx="8" fill="rgba(59,91,70,0.12)" />
-              <text x="347" y="208.5" text-anchor="middle" font-size="10" font-weight="600" fill="#3B5B46" font-family="JetBrains Mono, monospace">−34 %</text>
+              <!-- Metric 3: Daily Rain MAE vs physical stations (+5..+7d: 3.43 -> 2.68 mm, -22%) -->
+              <text x="0" y="162" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Error lluvia diaria a +5/+7 d (mm/día)</text>
+              <rect x="0" y="172" width="224" height="13" rx="3" fill="#C8C1B2" />
+              <text x="230" y="182" font-size="10" fill="#7A766E" font-family="JetBrains Mono, monospace">3,43 mm</text>
+              <rect x="0" y="190" width="175" height="14" rx="3" fill="#3B5B46" />
+              <text x="181" y="201" font-size="10.5" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">2,68 mm</text>
+              <rect x="318" y="188" width="58" height="16" rx="8" fill="rgba(59,91,70,0.12)" />
+              <text x="347" y="199.5" text-anchor="middle" font-size="10" font-weight="600" fill="#3B5B46" font-family="JetBrains Mono, monospace">−22 %</text>
             </svg>
           </div>
 
-          <!-- Chart 2: Real Outing Impact (+7d, 600 Autumn Maps) -->
+          <!-- Chart 2: Frost Detection & Index Consistency (+5..+7d) -->
           <div class="proj-chart-card">
             <div class="proj-chart-head">
-              <span class="proj-chart-eyebrow">Gráfico 2 · +7 días (600 mapas de otoño)</span>
-              <strong>Impacto en salidas reales (picos &ge;65 %, menos fallos es mejor)</strong>
+              <span class="proj-chart-eyebrow">Gráfico 2 · Heladas reales en valle y estabilidad a +7 d</span>
+              <strong>Avisos de helada (&le; 0 &deg;C) y coherencia del índice a +7 días</strong>
             </div>
             <div class="proj-chart-legend">
               <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#C8C1B2"></span>Previsión estándar</span>
-              <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#8B9B93"></span>Modelo físico global</span>
               <span class="proj-leg-item"><span class="proj-leg-sw" style="background:#C96442"></span><strong>Motor Boletaria</strong></span>
             </div>
-            <svg class="proj-chart-svg" viewBox="0 0 380 176" role="img" aria-label="Reducción de falsas alarmas de gran florada de 21 a 10 y de grandes floradas perdidas de 29 a 13 con Motor Boletaria">
-              <!-- Group 1: False Alarms (21 -> 13 -> 10) -->
-              <text x="0" y="16" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Falsas alarmas de gran florada (viajes en balde)</text>
-              <rect x="0" y="24" width="166" height="14" rx="3" fill="#C8C1B2" />
-              <text x="173" y="35" font-size="10.5" fill="#7A766E" font-family="JetBrains Mono, monospace">21</text>
-              <rect x="0" y="42" width="103" height="14" rx="3" fill="#8B9B93" />
-              <text x="110" y="53" font-size="10.5" fill="#4A4843" font-family="JetBrains Mono, monospace">13</text>
-              <rect x="0" y="60" width="79" height="15" rx="3" fill="#C96442" />
-              <text x="86" y="71.5" font-size="11" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">10</text>
-              <rect x="314" y="59" width="62" height="17" rx="8.5" fill="rgba(201,100,66,0.13)" />
-              <text x="345" y="71" text-anchor="middle" font-size="10" font-weight="600" fill="#C96442" font-family="JetBrains Mono, monospace">−52 %</text>
+            <svg class="proj-chart-svg" viewBox="0 0 380 176" role="img" aria-label="Detección de heladas en valle del 28 % al 56 % y consistencia de avisos fuertes del índice a 7 días">
+              <!-- Group 1: Frost Recall (+5..+7d, 2026 held-out: 27.7% -> 56.1%) -->
+              <text x="0" y="16" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Heladas nocturnas detectadas en valles (+5/+7 d)</text>
+              <rect x="0" y="26" width="83" height="15" rx="3" fill="#C8C1B2" />
+              <text x="90" y="37.5" font-size="10.5" fill="#7A766E" font-family="JetBrains Mono, monospace">28 %</text>
+              <rect x="0" y="47" width="168" height="16" rx="3" fill="#C96442" />
+              <text x="175" y="59" font-size="11" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">56 %</text>
+              <rect x="314" y="46" width="62" height="17" rx="8.5" fill="rgba(201,100,66,0.13)" />
+              <text x="345" y="58" text-anchor="middle" font-size="10" font-weight="600" fill="#C96442" font-family="JetBrains Mono, monospace">2&times; más</text>
 
-              <!-- Group 2: Missed Flushes (29 -> 19 -> 13) -->
-              <text x="0" y="103" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Grandes floradas perdidas (no detectadas a +7d)</text>
-              <rect x="0" y="111" width="230" height="14" rx="3" fill="#C8C1B2" />
-              <text x="237" y="122" font-size="10.5" fill="#7A766E" font-family="JetBrains Mono, monospace">29</text>
-              <rect x="0" y="129" width="150" height="14" rx="3" fill="#8B9B93" />
-              <text x="157" y="140" font-size="10.5" fill="#4A4843" font-family="JetBrains Mono, monospace">19</text>
-              <rect x="0" y="147" width="103" height="15" rx="3" fill="#C96442" />
-              <text x="110" y="158.5" font-size="11" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">13</text>
-              <rect x="314" y="146" width="62" height="17" rx="8.5" fill="rgba(201,100,66,0.13)" />
-              <text x="345" y="158" text-anchor="middle" font-size="10" font-weight="600" fill="#C96442" font-family="JetBrains Mono, monospace">−55 %</text>
+              <!-- Group 2: Index consistency on strong signals (>=65% at +7d vs same index with observed weather) -->
+              <text x="0" y="103" font-size="11" font-weight="600" fill="#191918" font-family="Inter, sans-serif">Estabilidad de avisos fuertes del índice (&ge;65 % a +7 d)</text>
+              <rect x="0" y="113" width="180" height="15" rx="3" fill="#C8C1B2" />
+              <text x="187" y="124.5" font-size="10.5" fill="#7A766E" font-family="JetBrains Mono, monospace">83 %</text>
+              <rect x="0" y="134" width="224" height="16" rx="3" fill="#3B5B46" />
+              <text x="231" y="146" font-size="11" font-weight="600" fill="#191918" font-family="JetBrains Mono, monospace">92 %</text>
+              <rect x="314" y="133" width="62" height="17" rx="8.5" fill="rgba(59,91,70,0.12)" />
+              <text x="345" y="145" text-anchor="middle" font-size="10" font-weight="600" fill="#3B5B46" font-family="JetBrains Mono, monospace">9 de 10</text>
             </svg>
-            <div class="proj-chart-badge">92,3 % precisión · 90,2 % detección en picos fuertes</div>
+            <div class="proj-chart-badge">Heladas medidas en estaciones reales · Estabilidad medida sobre el propio índice</div>
           </div>
         </div>
 
@@ -484,62 +472,49 @@
           <table class="bench-table">
             <thead>
               <tr>
-                <th>Indicador en montaña (medio plazo)</th>
+                <th>Indicador meteorológico en montaña</th>
                 <th class="num">Estándar</th>
-                <th class="num">Físico global</th>
                 <th class="num bench-col-boletaria">Motor Boletaria</th>
-                <th class="num">Mejora</th>
+                <th class="num">Diferencia</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td>Error medio de temperatura</td>
-                <td class="num">1,49 °C</td>
-                <td class="num">1,22 °C</td>
-                <td class="num bench-col-boletaria"><strong>1,04 °C</strong></td>
-                <td class="num"><span class="bench-delta">&minus;30 %</span></td>
+                <td>Error temp. mínima en sierra (&gt;900 m, estación oculta)</td>
+                <td class="num">2,23 °C</td>
+                <td class="num bench-col-boletaria"><strong>1,69 °C</strong></td>
+                <td class="num"><span class="bench-delta">&minus;24 %</span></td>
               </tr>
               <tr>
-                <td>Error medio de lluvia diaria</td>
-                <td class="num">3,32 mm/d</td>
-                <td class="num">2,70 mm/d</td>
-                <td class="num bench-col-boletaria"><strong>2,26 mm/d</strong></td>
-                <td class="num"><span class="bench-delta">&minus;32 %</span></td>
+                <td>Error temp. media a +5/+7 d (estaciones oficiales)</td>
+                <td class="num">1,92 °C</td>
+                <td class="num bench-col-boletaria"><strong>1,71 °C</strong></td>
+                <td class="num"><span class="bench-delta">&minus;11 %</span></td>
               </tr>
               <tr>
-                <td>Error mejores sectores (P95)</td>
-                <td class="num">9,76 pts</td>
-                <td class="num">8,70 pts</td>
-                <td class="num bench-col-boletaria"><strong>7,85 pts</strong></td>
-                <td class="num"><span class="bench-delta">&minus;20 %</span></td>
+                <td>Error lluvia diaria a +5/+7 d (estaciones oficiales)</td>
+                <td class="num">3,43 mm/d</td>
+                <td class="num bench-col-boletaria"><strong>2,68 mm/d</strong></td>
+                <td class="num"><span class="bench-delta">&minus;22 %</span></td>
               </tr>
               <tr>
-                <td>Error superficie óptima estimada</td>
-                <td class="num">1.676 ha</td>
-                <td class="num">1.413 ha</td>
-                <td class="num bench-col-boletaria"><strong>1.125 ha</strong></td>
-                <td class="num"><span class="bench-delta">&minus;33 %</span></td>
+                <td>Heladas nocturnas detectadas en valles (+5/+7 d)</td>
+                <td class="num">28 %</td>
+                <td class="num bench-col-boletaria"><strong>56 %</strong></td>
+                <td class="num"><span class="bench-delta">2&times;</span></td>
               </tr>
               <tr>
-                <td>Falsas alarmas de gran florada</td>
-                <td class="num">21</td>
-                <td class="num">13</td>
-                <td class="num bench-col-boletaria"><strong>10</strong></td>
-                <td class="num"><span class="bench-delta">&minus;52 %</span></td>
-              </tr>
-              <tr>
-                <td>Precisión en picos fuertes</td>
-                <td class="num">83,2 %</td>
-                <td class="num">89,8 %</td>
-                <td class="num bench-col-boletaria"><strong>92,3 %</strong></td>
-                <td class="num"><span class="bench-delta">+9,1 pts</span></td>
+                <td>Índice de montaña en estación oculta (&gt;900 m)</td>
+                <td class="num">12,0 pts</td>
+                <td class="num bench-col-boletaria"><strong>10,0 pts</strong></td>
+                <td class="num"><span class="bench-delta">&minus;16 %</span></td>
               </tr>
             </tbody>
           </table>
         </div>
 
-        <div class="callout">
-          <strong>Nota metodológica:</strong> la auditoría compara previsiones históricas reales emitidas a +5/+7 días frente al reanálisis europeo en las 4 provincias (mejora consistente en 4 de 4). En producción, <strong>Motor Boletaria</strong> extiende la proyección hasta <strong>+10 días</strong> con banda de confianza dinámica y registro diario de deriva. El índice estima idoneidad biológica y no sustituye el criterio en campo.
+        <div class="callout" id="idoneidad-vs-probabilidad">
+          <strong>Idoneidad frente a probabilidad real:</strong> un <strong>84 % de potencial</strong> indica que el bosque, la cota y las condiciones meteorológicas recientes están muy alineados para la especie elegida, no una probabilidad literal del 84 % de llenar la cesta. Las métricas meteorológicas superiores miden error frente a estaciones oficiales independientes y coherencia del propio índice a +7 días; la precisión real de fructificación se comprobará con salidas de campo sistemáticas.
         </div>
 
         <div class="proj-cta-row">

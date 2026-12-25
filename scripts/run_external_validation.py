@@ -59,7 +59,8 @@ def load_citations(species) -> list:
                     days = {p[:10] for p in str(x.get("eventDate", "")).split("/")}
                     if len(days) == 1 and len(min(days)) == 10 and x.get("day"):
                         out.append(dict(gbifID=str(x["key"]), sp=sp, iso=min(days), lat=x["decimalLatitude"],
-                                        lon=x["decimalLongitude"], unc=x.get("coordinateUncertaintyInMeters")))
+                                        lon=x["decimalLongitude"], unc=x.get("coordinateUncertaintyInMeters"),
+                                        elev=x.get("elevation")))
                 offset += 300
                 if j["endOfRecords"]:
                     break
@@ -114,31 +115,42 @@ def load_cells(cells) -> dict:
             raise RuntimeError(f"Faltan {failed} ficheros ERA5")
         d = {v: a.reshape(len(cells), -1, 24) for v, a in hourly.items()}
         wind = np.hypot(d["u"], d["v"]) * 3.6
+        try:
+            elev = np.array(
+                [float(x[0]) for x in hv._read_points("data/copernicus_era5_land/static/HSURF.om", 0.1, cells, static=True)],
+                dtype=np.float32,
+            )
+        except Exception:
+            elev = np.full(len(cells), np.nan, dtype=np.float32)
         ERA5.parent.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(ERA5, cells=names, p=d["p"].sum(2), t=d["t2m"].mean(2), tn=d["t2m"].min(2),
+        np.savez_compressed(ERA5, cells=names, elev=elev, p=d["p"].sum(2), t=d["t2m"].mean(2), tn=d["t2m"].min(2),
                             tx=d["t2m"].max(2), st=d["st"].mean(2), sm=d["sm"].mean(2), w=wind.mean(2))
     z = np.load(ERA5)
     row = {n: i for i, n in enumerate(z["cells"])}
     d = {k: z[k] for k in ("p", "t", "tn", "tx", "st", "sm", "w")}
+    elev_arr = z["elev"] if "elev" in z.files else None
     dates = [(date(hv.Y0, 1, 1) + timedelta(days=i)).isoformat() for i in range(d["t"].shape[1])]
     doys = np.array([_doy(x) for x in dates])
     out = {}
     for c, name in zip(cells, names):
         s = {k: v[row[name]].astype(float) for k, v in d.items()}
         ok = np.isfinite(sum(s.values()))
+        ref_el = float(elev_arr[row[name]]) if elev_arr is not None and np.isfinite(elev_arr[row[name]]) else 0.0
         out[c] = ok, DailyWeatherSeries(
             dates=dates, precip_mm=s["p"], temp_2m_c=s["t"], soil_temp_c=s["st"], soil_moisture=s["sm"],
-            wind_kmh=s["w"], et0_mm=hv._hargreaves(s["t"], s["tn"], s["tx"], c[0], doys), ref_elevation_m=0.0,
+            wind_kmh=s["w"], et0_mm=hv._hargreaves(s["t"], s["tn"], s["tx"], c[0], doys), ref_elevation_m=ref_el,
             source="era5", temp_min_c=s["tn"])
     return out
 
 
-def neutral_terrain(profiles) -> dict:
+def neutral_terrain(profiles) -> tuple[dict, dict, dict]:
     cfg = load_zones_config()
-    zones = {z: hv.Zone(z, profiles) for z in hv.ZONES}
+    zones = {z: hv.Zone(z, profiles) for z in cfg if (DATA_DIR / "zones" / z / "layers.npz").exists()}
     pixels = []
     for r in json.loads(MADRID.read_text(encoding="utf-8")):
         for z in hv.ZONES:
+            if z not in zones:
+                continue
             b = cfg[z].bbox_wgs84
             if b.min_lon <= r["lon"] <= b.max_lon and b.min_lat <= r["lat"] <= b.max_lat:
                 rc = zones[z].rc(r["lon"], r["lat"])
@@ -146,8 +158,26 @@ def neutral_terrain(profiles) -> dict:
                     pixels.append({k: float(v[rc]) for k, v in zones[z].static.items()})
                     break
     st = {k: np.array([np.median([p[k] for p in pixels])]) for k in pixels[0]}
-    st["dem"] = np.zeros(1)  # misma cota que la referencia: sin corrección altitudinal
-    return st
+    return st, zones, cfg
+
+
+def _site_elevation_m(rec: dict, zones: dict, cfg: dict, cell_ref_elev_m: float) -> float:
+    """Resolve true site elevation from local zone DEM rasters or GBIF metadata before falling back to cell elevation."""
+    for zid, zobj in zones.items():
+        b = cfg[zid].bbox_wgs84
+        if b.min_lon <= rec["lon"] <= b.max_lon and b.min_lat <= rec["lat"] <= b.max_lat:
+            rc = zobj.rc(rec["lon"], rec["lat"])
+            if rc:
+                return float(zobj.static["dem"][rc])
+    raw_el = rec.get("elev")
+    if raw_el is not None:
+        try:
+            el = float(raw_el)
+            if 100.0 <= el <= 3000.0:
+                return el
+        except (TypeError, ValueError):
+            pass
+    return float(cell_ref_elev_m)
 
 
 def main() -> None:
@@ -155,7 +185,7 @@ def main() -> None:
     recs = load_citations(profiles)
     wx = load_cells(sorted({r["cell"] for r in recs}))
     index = {d: i for i, d in enumerate(next(iter(wx.values()))[1].dates)}
-    terrain = neutral_terrain(profiles)
+    terrain, zones, cfg = neutral_terrain(profiles)
     madrid = [(r["species_key"], int(r["eventDate"][:4]), _doy(r["eventDate"]))
               for r in json.loads(MADRID.read_text(encoding="utf-8")) if len(r["eventDate"]) >= 10]
     own = [(r["sp"], r["year"], r["doy"]) for r in recs]
@@ -164,10 +194,12 @@ def main() -> None:
         i = index.get(iso, -1)
         return i >= 28 and wx[cell][0][i - 28 : i + 1].all()
 
-    def model(sp, cell, iso):
+    def model(sp, cell, iso, site_elev_m):
         key = _doy_to_solar_key(iso)[1]
         w = hv._window(wx[cell][1], index[iso])
-        micro = downscale_microclimate(terrain, w, solar_key=key, solar_stats=(float(terrain[key][0]), 1.0))
+        st_local = dict(terrain)
+        st_local["dem"] = np.array([float(site_elev_m)], dtype=np.float64)
+        micro = downscale_microclimate(st_local, w, solar_key=key, solar_stats=(float(terrain[key][0]), 1.0))
         return float(compute_dynamic_fruiting(np.ones(1), micro, profiles[sp])["dynamic_fruiting"][0])
 
     def rain(cell, iso):
@@ -185,18 +217,19 @@ def main() -> None:
         sp, cell, iso, yr = r["sp"], r["cell"], r["iso"], r["year"]
         if not usable(cell, iso):
             continue
+        site_elev = _site_elevation_m(r, zones, cfg, wx[cell][1].ref_elevation_m)
         other = [(date(y, 1, 1) + timedelta(days=r["doy"] - 1 + off)).isoformat()
                  for y in range(hv.Y0, hv.Y1 + 1) if y != yr for off in (-7, 0, 7)]
         other = [x for x in other if usable(cell, x)]
         rand = [(date(yr, 1, 1) + timedelta(days=int(k))).isoformat() for k in rng.integers(0, 365, 60)]
         rand = [x for x in rand if usable(cell, x)][:20]
         days = [_doy(x) for x in rand]
-        pos, mod = model(sp, cell, iso), np.array([model(sp, cell, x) for x in rand])
+        pos, mod = model(sp, cell, iso, site_elev), np.array([model(sp, cell, x, site_elev) for x in rand])
         cal0, cal = calendar(own, sp, yr, r["doy"])[0], calendar(own, sp, yr, days)
         mad0, mad = calendar(madrid, sp, yr, r["doy"])[0], calendar(madrid, sp, yr, days)
         rows.append(dict(
             year=yr, month=int(iso[5:7]), sp=sp,
-            A_modelo=hv._matched(pos, [model(sp, cell, x) for x in other]),
+            A_modelo=hv._matched(pos, [model(sp, cell, x, site_elev) for x in other]),
             A_lluvia_29d=hv._matched(rain(cell, iso), [rain(cell, x) for x in other]),
             C_modelo=hv._matched(pos, mod), C_calendario=hv._matched(cal0, cal),
             C_calendario_madrid=hv._matched(mad0, mad), C_calendario_x_modelo=hv._matched(mad0 * pos, mad * mod)))

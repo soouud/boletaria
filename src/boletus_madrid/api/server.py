@@ -3,6 +3,7 @@
 import base64
 import calendar as _calendar
 from collections import OrderedDict, deque
+from contextlib import closing
 import hmac
 from html import escape as _html_escape
 import json
@@ -42,6 +43,7 @@ from ..dev import (
     create_manual_deepmind_snapshot,
     rainfall_history_to_csv,
 )
+from ..dev.platform import list_all_admin_findings
 from ..geo.crs import utm30n_to_wgs84
 from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine
 from ..model.findings import (
@@ -120,7 +122,8 @@ def create_app(
     d_store = dev_store or DevPlatformStore()
     rec_svc = recolector_service or RecolectorService(engine=eng, account_store=acc_store)
     user_rec_lock = threading.Lock()
-    user_rec_svcs: Dict[str, RecolectorService] = {}
+    user_rec_svcs: "OrderedDict[str, RecolectorService]" = OrderedDict()
+    MAX_USER_REC_SVCS = 256
 
     app.extensions["auth_store"] = auth
     app.extensions["account_manager"] = acc_manager
@@ -153,7 +156,8 @@ def create_app(
     # user's own. The calendar, whose percentages are saved for all users, and Recolector+, which sends its best
     # spots to Gemini, must never call it.
     findings_lock = threading.Lock()
-    findings_by_user: "OrderedDict[str, Tuple[str, List[Dict[str, Any]]]]" = OrderedDict()
+    FINDINGS_CACHE_TTL_S = 120.0
+    findings_by_user: "OrderedDict[str, Tuple[float, str, List[Dict[str, Any]]]]" = OrderedDict()
 
     @app.before_request
     def _start_with_the_shared_map():
@@ -163,14 +167,19 @@ def create_app(
     def _forget_findings(_exc):
         reset_findings()
 
+    def _invalidate_user_findings(uid: str) -> None:
+        with findings_lock:
+            findings_by_user.pop(uid, None)
+
     def _own_findings(uid: str) -> Tuple[str, List[Dict[str, Any]]]:
         """(version, records) of a user, always fresh."""
         if uid == "default" and documents is not None:
             return "", []  # visitors without an account share one user: nobody should see another's spots
         records = store.list_findings(user_id=uid)
         version = findings_version(uid, records)
+        now_m = time.monotonic()
         with findings_lock:
-            findings_by_user[uid] = (version, records)
+            findings_by_user[uid] = (now_m, version, records)
             findings_by_user.move_to_end(uid)
             if len(findings_by_user) > 256:
                 findings_by_user.popitem(last=False)
@@ -179,10 +188,13 @@ def create_app(
     def _use_own_findings(uid: str, version: Optional[str] = None) -> bool:
         """Adjust the rest of this request to the user's findings. A map tile names the version it expects, so the
         dozens of tiles of one view read the database once. Returns whether that version is the current one."""
-        found = None
+        found: Optional[Tuple[str, List[Dict[str, Any]]]] = None
         if version:
+            now_m = time.monotonic()
             with findings_lock:
-                found = findings_by_user.get(uid)
+                cached = findings_by_user.get(uid)
+                if cached is not None and (now_m - cached[0]) < FINDINGS_CACHE_TTL_S:
+                    found = (cached[1], cached[2])
         if found is None or found[0] != version:
             found = _own_findings(uid)
         set_findings(found[1])
@@ -478,9 +490,11 @@ def create_app(
         if not uid or uid == "default":
             return rec_svc
         safe_uid = acc_manager.safe_user_id(uid)
+        evicted: Optional[RecolectorService] = None
         with user_rec_lock:
             existing = user_rec_svcs.get(safe_uid)
             if existing is not None:
+                user_rec_svcs.move_to_end(safe_uid)
                 return existing
             u_store = acc_manager.get_store(uid)
             u_usage = acc_manager.user_assets_dir(uid) / "recolector_usage.json"
@@ -493,7 +507,15 @@ def create_app(
                 user_id=uid,
             )
             user_rec_svcs[safe_uid] = svc
-            return svc
+            user_rec_svcs.move_to_end(safe_uid)
+            if len(user_rec_svcs) > MAX_USER_REC_SVCS:
+                _, evicted = user_rec_svcs.popitem(last=False)
+        if evicted is not None:
+            try:
+                evicted._shutdown_vision_worker()
+            except Exception:
+                pass
+        return svc
 
     def _sync_account_for_auth_user(
         auth_user: Dict[str, Any],
@@ -970,9 +992,7 @@ def create_app(
                 removed_svc._shutdown_vision_worker()
             except Exception:
                 pass
-        with findings_lock:
-            findings_by_user.pop(uid, None)
-        eng.invalidate_cache()
+        _invalidate_user_findings(uid)
         resp = make_response(jsonify({"deleted": True, "user_id": uid}), 200)
         return _clear_auth_cookie(resp)
 
@@ -1409,6 +1429,7 @@ def create_app(
                 kg=created["kg"],
                 user_id=uid,
             )
+            _invalidate_user_findings(uid)
             created["finding_id"] = finding_rec["id"]
 
         return jsonify({**u_acc.build_payload(store.list_findings(user_id=uid)), "harvest": created}), 201
@@ -1462,11 +1483,14 @@ def create_app(
         is_free_plan = _is_free_calendar_plan(user.get("plan"))
         fc_end = today if is_free_plan else (today + timedelta(days=10))
         zone_eng = eng.engines[zone] if multi else eng
-        # Autumn-only areas count for a month only if the whole month is in season
+        # Monthly mask for multi-year band summary; individual days evaluate legal_grid(day_iso) != 0
+        # so autumn-only areas match sync_weather_store.py on Sept/Dec boundary days.
         legal_mask = (zone_eng.legal_grid(month_start.isoformat()) != 0) & (zone_eng.legal_grid(month_end.isoformat()) != 0)
+        circle_mask: Optional[np.ndarray] = None
         if custom_circle is not None:
             cmask = zone_eng.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
             if np.any(cmask):
+                circle_mask = cmask
                 legal_mask = legal_mask & cmask
 
         fc: Dict[str, Any] = {}
@@ -1510,18 +1534,21 @@ def create_app(
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
-        def _best_legal_spot(eval_res: Dict[str, Any]):
-            if not np.any(legal_mask):
+        def _best_legal_spot(eval_res: Dict[str, Any], day_iso: str):
+            day_mask = zone_eng.legal_grid(day_iso) != 0
+            if circle_mask is not None:
+                day_mask = day_mask & circle_mask
+            if not np.any(day_mask):
                 c_lon = custom_circle[0] if custom_circle else 0.5 * (zone_eng.cfg.bbox_wgs84.min_lon + zone_eng.cfg.bbox_wgs84.max_lon)
                 c_lat = custom_circle[1] if custom_circle else 0.5 * (zone_eng.cfg.bbox_wgs84.min_lat + zone_eng.cfg.bbox_wgs84.max_lat)
                 return 0.0, round(float(c_lon), 5), round(float(c_lat), 5), 0.0
             suit = eval_res["final_suitability"]
-            masked = np.where(legal_mask, suit, -1.0)
+            masked = np.where(day_mask, suit, -1.0)
             flat_idx = int(np.argmax(masked))
             best_r, best_c = divmod(flat_idx, suit.shape[1])
             best_val = float(suit[best_r, best_c])
             if best_val <= 0.0 and "static_habitat" in eval_res:
-                stat_masked = np.where(legal_mask, eval_res["static_habitat"], -1.0)
+                stat_masked = np.where(day_mask, eval_res["static_habitat"], -1.0)
                 flat_idx = int(np.argmax(stat_masked))
                 best_r, best_c = divmod(flat_idx, suit.shape[1])
                 best_val = float(suit[best_r, best_c])
@@ -1584,7 +1611,7 @@ def create_app(
                 scenario="climatology",
                 use_live_weather=False,
             )
-            hist_pct, h_lon, h_lat, h_elev = _best_legal_spot(ev_hist)
+            hist_pct, h_lon, h_lat, h_elev = _best_legal_spot(ev_hist, iso)
             hist_windows_day = hist_by_date.get(iso)
             if hist_windows_day and "10y" in hist_windows_day:
                 hist_pct = float(hist_windows_day["10y"]["pct"])
@@ -1638,7 +1665,7 @@ def create_app(
                 is_fc = False
                 is_hist = False
                 day_offset: Optional[int] = 0
-                pct, t_lon, t_lat, t_elev = _best_legal_spot(ev)
+                pct, t_lon, t_lat, t_elev = _best_legal_spot(ev, iso)
                 motor_pct = pct
             elif fcd is not None:
                 ev = zone_eng.evaluate(
@@ -1653,7 +1680,7 @@ def create_app(
                 is_fc = True
                 is_hist = False
                 day_offset = (d - today).days
-                pct, t_lon, t_lat, t_elev = _best_legal_spot(ev)
+                pct, t_lon, t_lat, t_elev = _best_legal_spot(ev, iso)
                 motor_pct = pct if live else None
             elif can_use_past_motor:
                 ev = zone_eng.evaluate(
@@ -1672,7 +1699,7 @@ def create_app(
                 is_fc = False
                 is_hist = False
                 day_offset = -past_days_ago
-                pct, t_lon, t_lat, t_elev = _best_legal_spot(ev)
+                pct, t_lon, t_lat, t_elev = _best_legal_spot(ev, iso)
                 motor_pct = pct
                 # Keep Free plan calendar cells gated to climatology for non-today dates while
                 # exposing motor_pct strictly for the 3-day past comparison in the chart.
@@ -1815,14 +1842,14 @@ def create_app(
                 # (avoids duplicating yesterday's percentages when running offline on stale cache).
                 _weather_fresh_today = False
                 try:
-                    with zone_eng._weather_store._connect() as _wconn:
+                    with closing(zone_eng._weather_store._connect()) as _wconn:
                         _row_fresh = _wconn.execute(
                             "SELECT 1 FROM forecast_snapshots WHERE zone_id = ? AND issued_date = ? LIMIT 1",
-                            (req_zone, today_iso),
+                            (zone, today_iso),
                         ).fetchone()
                         _weather_fresh_today = _row_fresh is not None
                 except Exception:
-                    _weather_fresh_today = True
+                    _weather_fresh_today = False
                 try:
                     if _weather_fresh_today:
                         zone_eng._weather_store.upsert_calendar_forecasts(
@@ -1853,7 +1880,7 @@ def create_app(
                 for d_item in vis_live_fc:
                     iso = d_item["date"]
                     raw_pts = list(hist_map.get(iso) or [])
-                    if not any(p["issued_date"] == today_iso for p in raw_pts):
+                    if _weather_fresh_today and not any(p["issued_date"] == today_iso for p in raw_pts):
                         raw_pts.append({
                             "issued_date": today_iso,
                             "suitability_pct": d_item["suitability_pct"],
@@ -2132,6 +2159,7 @@ def create_app(
             kg=kg_val if found else None,
             user_id=uid,
         )
+        _invalidate_user_findings(uid)
 
         if found and kg_val is not None:
             zone_val = payload.get("zone")
@@ -2176,6 +2204,7 @@ def create_app(
         updated = store.update_finding(finding_id, species=species, user_id=uid)
         if not updated:
             return jsonify({"error": "Finding not found."}), 404
+        _invalidate_user_findings(uid)
         return jsonify(updated)
 
     @app.route("/api/findings/<int:finding_id>", methods=["DELETE"])
@@ -2187,6 +2216,7 @@ def create_app(
         deleted = store.delete_finding(finding_id, user_id=uid)
         if not deleted:
             return jsonify({"error": "Finding not found."}), 404
+        _invalidate_user_findings(uid)
         return jsonify({"deleted": True, "id": finding_id})
 
     @app.route("/api/improving_sectors", methods=["GET"])
@@ -2619,7 +2649,7 @@ def create_app(
 
     @app.route("/api/dev/pin-audit/<int:finding_id>/decision", methods=["POST"])
     def dev_pin_audit_decision(finding_id: int):
-        if not any(int(f["id"]) == finding_id for f in store.list_findings()):
+        if not any(int(f["id"]) == finding_id for f in list_all_admin_findings(store)):
             return jsonify({"error": "Hallazgo no encontrado."}), 404
         payload = request.get_json(silent=True) or {}
         try:

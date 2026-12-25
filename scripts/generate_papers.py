@@ -128,8 +128,8 @@ _PUBLIC_TEXT_RULES: List[Tuple[re.Pattern, str]] = [
     (re.compile(r"τ(?:_danger)?\s*=\s*0[,.]\d+", re.I), "umbral calibrado de seguridad"),
     (re.compile(r"T\s*=\s*0[,.]\d+", re.I), "temperatura calibrada"),
     (re.compile(r"penalización\s+asimétrica\s+5×|asimétrica\s+5×|5×\s+asimétrica", re.I), "penalización asimétrica de seguridad"),
-    (re.compile(r"15[–-]45\s*%"), "banda de revisión"),
-    (re.compile(r"(?<!\d)45\s*%"), "umbral de cuarentena"),
+    (re.compile(r"15\s*%?\s*[–-]\s*45\s*%"), "banda de revisión"),
+    (re.compile(r"(?<![\d–-])(?<!\d\s)45\s*%"), "umbral de cuarentena"),
     (re.compile(r"dHash\s*\(Hamming\s*<=?\s*[46]\)|dHash", re.I), "deduplicación perceptual"),
     (re.compile(r"data/validation/\*\.json", re.I), "registros internos de validación"),
     (re.compile(r"Picek\s+et\s+al\.,?\s*2024", re.I), "literatura de visión micológica"),
@@ -1200,7 +1200,8 @@ def plot_gps_learning_curve(fig, rect, data: Dict[str, object], title: str = "A.
 
     ax.fill_between(n_arr, auc_lo, auc_hi, color=MOSS, alpha=0.14, label="Banda p10–p90 (50 particiones)")
     ax.plot(n_arr, auc_m, color=MOSS, lw=2.0, marker="o", markersize=4.0, label="GPS completo (micelio + nicho)")
-    ax.plot(n_arr, auc_ni, color=TERRACOTTA, lw=1.45, ls="--", marker="s", markersize=3.0, label="Solo nichos gemelos (> 350 m)")
+    niche_lbl = "Solo nichos gemelos (remotos)" if ACTIVE_EDITION == "public" else "Solo nichos gemelos (> 350 m)"
+    ax.plot(n_arr, auc_ni, color=TERRACOTTA, lw=1.45, ls="--", marker="s", markersize=3.0, label=niche_lbl)
     ax.axhline(auc_m[0], color=MUTED, ls=":", lw=0.9, alpha=0.8)
     ax.annotate(
         f"N = 0: {fmt_es(auc_m[0])}", xy=(0, auc_m[0]), xytext=(6, 0.674),
@@ -1455,8 +1456,10 @@ def plot_morcuera_corruption_bars(fig, rect, data: Dict[str, object], title: str
             va="center", ha=ha_txt, fontfamily=_sans_family("bold"), fontsize=5.7, fontweight="bold", color=fg_txt, zorder=5,
         )
 
-    ax.text(14.0, len(pins_rev) - 0.35, "15 %", fontfamily=_sans_family("bold"), fontsize=5.5, color=MOSS, ha="right", va="bottom")
-    ax.text(46.0, len(pins_rev) - 0.35, "45 %", fontfamily=_sans_family("bold"), fontsize=5.5, color=CRIMSON, ha="left", va="bottom")
+    low_lbl = "Revisión" if ACTIVE_EDITION == "public" else "15 %"
+    hi_lbl = "Cuarentena" if ACTIVE_EDITION == "public" else "45 %"
+    ax.text(14.0, len(pins_rev) - 0.35, low_lbl, fontfamily=_sans_family("bold"), fontsize=5.5, color=MOSS, ha="right", va="bottom")
+    ax.text(46.0, len(pins_rev) - 0.35, hi_lbl, fontfamily=_sans_family("bold"), fontsize=5.5, color=CRIMSON, ha="left", va="bottom")
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontfamily=_sans_family(), fontsize=6.0, color=INK)
     ax.set_xlim(0.0, 108.0)
@@ -3822,7 +3825,7 @@ def build_long_paper(data: Dict[str, object], pdf_path: Path, preview_dir: Optio
         ("Lozoya–Morcuera–Canencia", "X: 420,7–441,1 · Y: 4518,1–4533,5", "308 × 408", "920–2.129", "3104Y Rascafría (1.159 m)"),
         ("Alto Guadarrama (Navacerrada)", "X: 405,4–420,8 · Y: 4509,4–4519,3", "198 × 307", "1.018–2.324", "2462 Navacerrada (1.894 m)"),
         ("Sierra del Rincón (Montejo)", "X: 451,2–468,2 · Y: 4537,8–4553,3", "310 × 339", "903–1.919", "3110C Buitrago (998 m)"),
-        ("Sierra Oeste (Cenicientos–Rozas)", "X: 372,4–393,9 · Y: 4454,4–4469,6", "305 × 431", "435–1.314", "3200 Robledo (770 m)"),
+        ("Sierra Oeste (Cenicientos–Rozas)", "X: 372,4–393,9 · Y: 4454,4–4469,6", "305 × 431", "435–1.314", "3338 Robledo (770 m)"),
     ]
     ry = t_top - 0.037
     for idx_z, (zn, zb, zg, ze, zs_ref) in enumerate(z_rows):

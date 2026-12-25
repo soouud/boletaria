@@ -163,3 +163,18 @@ def test_crowd_questions(talk):
 def test_closed_place_does_not_mention_crowds(talk):
     reply = talk("¿Habrá gente en Iruelas?")["reply"]
     assert "cerrado a la recolección" in reply and "fluencia" not in reply
+
+
+def test_cross_zone_alert_is_remembered(talk):
+    first = talk("¿Puedo ir al hayedo en Sierra del Rincón?", zone="guadarrama_lozoya")
+    assert "Hayedo de Montejo" in first["reply"] and first["memory"].get("alert")
+    second = talk("¿y mañana?", zone="guadarrama_lozoya", memory=first["memory"])
+    assert "Hayedo de Montejo" in second["reply"] and "prohibido" in second["reply"]
+
+
+def test_all_zones_does_not_collide_with_single_zone_cache(talk):
+    single = talk("¿Cuál es el mejor sitio para ir?", zone="guadarrama_lozoya")
+    assert {s["zone_id"] for s in single["top_sectors"]} == {"guadarrama_lozoya"}
+    all_z = talk("¿Cuál es el mejor sitio para ir?", zone="all")
+    assert all_z["cached"] is False
+    assert len({s["zone_id"] for s in all_z["top_sectors"]}) > 1

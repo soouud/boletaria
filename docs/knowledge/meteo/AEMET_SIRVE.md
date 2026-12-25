@@ -9,14 +9,14 @@
 | Pregunta | Sin AEMET | Con AEMET | ¿Mejora clara? |
 |---|---|---|---|
 | **Tiempo** en un punto de sierra sin estación: error de la temperatura mínima | 2,2 °C | **1,7 °C** | Sí |
-| **App actual**, distinguir años con vuestras 91 citas y vuestras 4 estaciones | 0,59 | 0,63 | No: puede ser casualidad |
+| **App actual**, distinguir años con vuestras 91 citas y vuestras 4 estaciones | 0,59 | 0,62 | No: puede ser casualidad |
 | **App actual**, distinguir años con 402 citas del centro | 0,59 | 0,58 | No |
 | **Modelo nuevo**, distinguir años con las mismas 402 | 0,66 | **0,69** | **Sí** |
 | **Modelo nuevo**, acertar el día frente a otros con buscadores | 0,79 | **0,80** | **Sí** |
 
 En las filas de setas, 0,50 es azar y 1,00 es perfecto.
 
-**La lluvia medida contiene información que la fórmula actual no aprovecha.** La suma de lluvia sin más ya mejora con AEMET fuera del centro (0,57 → 0,61 con 45 días). La fórmula la convierte en una nota de 0 a 1 que se satura, y ahí se pierde.
+**La lluvia medida contiene información que la fórmula actual no aprovecha.** La suma de lluvia sin más ya mejora con AEMET fuera del centro (0,57 → 0,61 con 45 días). La fórmula la convierte en una nota de 0 a 1 que se satura, y ahí se pierde. **Matiz importante en días de campaña (`Ds`, frente a días con buscadores de setas):** ahí la fórmula actual sí aporta estructura fenológica y térmica clara frente a mirar solo la lluvia acumulada de 29 días (`0,663` vs. `0,516` en el centro y `0,642` vs. `0,536` en el resto de España, entre +0,11 y +0,15 de AUC). El límite de la fórmula actual aparece al ordenar años buenos y malos en la misma fecha (`A`), no al distinguir cuándo el monte está en ventana térmica apta.
 
 ## 2. El tiempo: aquí la promesa es cierta
 

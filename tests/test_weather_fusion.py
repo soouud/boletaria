@@ -167,3 +167,87 @@ def test_invented_weather_is_removed_from_the_history(tmp_path):
     WeatherHistoryStore(db)
     with sqlite3.connect(db) as conn:
         assert [r[0] for r in conn.execute("SELECT date FROM daily_weather")] == ["2026-01-02"]
+
+
+def test_outage_fresher_hourly_updates_provisional_without_overwriting_validated(tmp_path, client):
+    yesterday = datetime.combine(TODAY - timedelta(days=1), datetime.min.time())
+    # First call: daily climatology fails, only provisional hourly (22h) exists for yesterday
+    client.hourly = _hours(yesterday + timedelta(hours=1), 22, prec=1.0, ta=9.0)
+    client.daily = RuntimeError("503")
+    first = _summary(tmp_path)
+    assert first[_d(-1)]["precip_mm"] == pytest.approx(22.0)
+    # Second call: cache expires, climatology still down, but 24h hourly now has 2 more hours of rain
+    _expire(tmp_path)
+    client.hourly = _hours(yesterday + timedelta(hours=1), 24, prec=1.0, ta=9.0)
+    second = _summary(tmp_path)
+    assert second[_d(-1)]["precip_mm"] == pytest.approx(24.0)
+
+
+def test_thermal_cliff_ignores_phantom_air_tmin_and_clamps_winter_dormancy():
+    from boletus_madrid.model.engine import _thermal_cliff_uncertainty
+
+    # 1) Mild soil temp (13 C) + 0 C air T_min must NOT widen suitability spread (suitability.py ignores air T_min)
+    sp, lvl, _ = _thermal_cliff_uncertainty(
+        base_spread_pct=4.0, conf_level="alta", conf_label="Alta",
+        soil_temp_c=13.0, temp_min_c=0.0, species="edulis", day_offset=3, primary_pct=60.0,
+    )
+    assert sp == pytest.approx(4.0) and lvl == "alta"
+
+    # 2) Winter dormancy day (primary_pct < 1.5) near soil cutoff must NOT emit [0%, 18%]
+    sp_w, _, _ = _thermal_cliff_uncertainty(
+        base_spread_pct=6.0, conf_level="media", conf_label="Media",
+        soil_temp_c=5.0, temp_min_c=0.0, species="edulis", day_offset=3, primary_pct=0.0,
+    )
+    assert sp_w <= 2.5
+
+
+def test_downscale_valley_inversion_is_zero_mean_spatial_anomaly():
+    from boletus_madrid.config import load_pilot_config
+    from boletus_madrid.geo.pilot_data import build_pilot_static_layers
+    from boletus_madrid.weather.downscale import downscale_microclimate
+    from boletus_madrid.weather.open_meteo import build_scenario_series
+
+    cfg = load_pilot_config()
+    cfg.resolution_m = 150.0
+    _, static = build_pilot_static_layers(cfg)
+    calm_series = build_scenario_series("autumn_bloom", "2026-10-18")
+    calm_series.wind_kmh[:] = 2.0
+    micro = downscale_microclimate(static, calm_series)
+    vinv = micro["valley_inversion_c"]
+    # Zero spatial mean prevents double-subtracting the station/zone T_min anchor
+    assert abs(float(np.mean(vinv))) < 1e-4
+    # Deep calm hollows still pool cold air relative to ridges
+    assert float(np.min(vinv)) < -0.5 and float(np.max(vinv)) > 0.0
+
+
+def test_open_meteo_cache_file_hit_blends_medium_range_ai_ensemble(tmp_path, monkeypatch):
+    import json
+    import boletus_madrid.weather.open_meteo as om
+
+    lat, lon = 40.88, -3.82
+    start = TODAY - timedelta(days=28)
+    end = TODAY + timedelta(days=10)
+    dates = [(start + timedelta(days=i)).isoformat() for i in range((end - start).days + 1)]
+    n = len(dates)
+    cache_file = tmp_path / f"openmeteo_{lat:.3f}_{lon:.3f}_{start.isoformat()}_{end.isoformat()}.json"
+    cache_file.write_text(json.dumps({
+        "elevation": 1200.0,
+        "daily": {
+            "time": dates,
+            "temperature_2m_mean": [10.0] * n,
+            "temperature_2m_min": [4.0] * n,
+            "precipitation_sum": [1.0] * n,
+            "et0_fao_evapotranspiration": [1.5] * n,
+            "wind_speed_10m_mean": [8.0] * n,
+        },
+    }), encoding="utf-8")
+
+    called = {"count": 0}
+
+    def _fake_blend(series, **kwargs):
+        called["count"] += 1
+        return series
+
+    monkeypatch.setattr(om, "_maybe_blend_medium_range_ai_ensemble", _fake_blend)
+    om.fetch_open_meteo_series(lat, lon, TODAY.isoformat(), lookback_days=28, forecast_days=10, cache_dir=tmp_path)
+    assert called["count"] == 1

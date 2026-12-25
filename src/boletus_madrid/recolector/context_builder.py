@@ -83,12 +83,19 @@ PLACE_ALERTS: Tuple[Dict[str, Any], ...] = (
 )
 
 
+_UNBURNED_QUERY = re.compile(
+    r"\b(?:no\s+(?:est[aeo]\w*\s+)?(?:se\s+ha\w*\s+)?|sin\s+|fuera\s+de\w*\s+(?:la\s+zona\s+|lo\s+|los\s+montes\s+)?)"
+    r"(?:zonas?\s+|montes?\s+|sitios?\s+)?(?:quemad|incendio|fuego)"
+)
+
+
 def find_place_alert(message: str, zone_id: str, general: bool = True) -> Optional[Dict[str, Any]]:
     """Closed or prohibited place named in the question, if any. `general=False` skips comarca-wide warnings."""
     text = _norm_text(message)
     for alert in PLACE_ALERTS:
-        if alert.get("general") and not general:
-            continue
+        if alert.get("general"):
+            if not general or _UNBURNED_QUERY.search(text):
+                continue
         aliases = (*alert["aliases"], *alert.get("aliases_in_zone", {}).get(zone_id, ()))
         if zone_id in alert.get("zones", (zone_id,)) and any(a in text for a in aliases):
             return alert

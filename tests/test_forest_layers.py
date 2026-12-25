@@ -59,13 +59,34 @@ def test_madrid_interior_is_untouched():
         np.testing.assert_allclose(new[key][same], old[key][same], atol=0.51 if key == "fcc_pct" else 1e-6)
 
 
-@pytest.mark.parametrize("text, acid", [
-    ("Dolomías, dolomías tableadas y calizas", False),
+@pytest.mark.parametrize("text, pure_karst", [
+    ("Dolomías, dolomías tableadas y calizas", True),
+    ("Calizas y margas", True),
     ("Calizas arenosas, areniscas y margas", False),
-    ("Ortoneises glandulares (a veces +/- migmatizados)", True),
-    ("Facies común Biotíticos de grano grueso-medio +/- porfídicos", True),
-    ("Conglomerados, arenas y niveles margosos", True),
-    ("Pizarras, microconglomerados, areniscas y calizas dolomías intercaladas", True),
+    ("Ortoneises glandulares (a veces +/- migmatizados)", False),
+    ("Facies común Biotíticos de grano grueso-medio +/- porfídicos", False),
+    ("Conglomerados, arenas y niveles margosos", False),
+    ("Pizarras, microconglomerados, areniscas y calizas dolomías intercaladas", False),
 ])
-def test_first_rock_decides_the_soil(text, acid):
-    assert (map_idecyl_lithology(text)[0] < 6.0) is acid
+def test_first_rock_decides_the_soil(text, pure_karst):
+    ph, _ = map_idecyl_lithology(text)
+    assert (ph >= 7.0) is pure_karst
+    if not pure_karst:
+        assert ph < 6.5
+
+
+def test_laguna_negra_and_urbion_forest_have_habitable_ph(engines):
+    """High Sierra de Urbión Purbeck/Weald forests must not be hard-zeroed as pure karst (pH 7.65)."""
+    urb = engines["soria_urbion"]
+    for lon, lat in ((-2.848, 42.000), (-2.930, 42.000)):
+        out = urb.inspect_point(lon, lat, species="edulis", target_date=DAY)
+        assert out["ecology"]["soil_ph"] < 6.5
+
+
+def test_sierra_oeste_madrid_pines_keep_real_species(engines):
+    """Madrid interior pines in Sierra Oeste must retain real species codes (e.g. P. pinea/pinaster)."""
+    st = engines["sierra_oeste"].static
+    mad_pines = (st["forest_official"] == 0) & (np.rint(st["host_id"]) == 1)
+    assert mad_pines.any()
+    codes = set(np.unique(np.rint(st["tree_species"][mad_pines]).astype(int)).tolist())
+    assert 23 in codes or 26 in codes

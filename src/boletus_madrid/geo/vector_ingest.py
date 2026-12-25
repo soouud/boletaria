@@ -307,12 +307,21 @@ def map_idecyl_lithology(description: str) -> Tuple[float, float]:
     """(soil_ph, soil_sand_pct) from a Castilla y León geological unit, on the same scale used for Madrid.
 
     Units list rocks by importance ("Arenas, areniscas y niveles carbonatados"): the first one decides.
+    Mixed sandy/detrital calcareous units ("Calizas arenosas, areniscas y margas", Purbeck/Weald facies)
+    weather into leached neutral-acidic topsoils under montane forest and are kept separate from pure karst
+    limestones and dolomites.
     """
     text = str(description or "").strip().lower()
     first = text.split(",")[0].split(" y ")[0]
     if "agua" in first:
         return 6.8, 0.0
     if any(k in first for k in ("caliza", "dolom", "carniola", "marga", "yeso")):
+        detrital = (
+            "arenos", "arenisca", "arena", "conglomerad", "cuarcit",
+            "pizarr", "cuarzo", "granit", "neis", "esquist", "silic", "lutit",
+        )
+        if "arenos" in first or any(k in text for k in detrital):
+            return 6.15, 48.0
         return 7.65, 34.0
     if any(k in first for k in ("neis", "esquist", "pizarr", "cuarcita", "migmat")):
         return 5.10, 52.0

@@ -64,6 +64,18 @@ def test_every_comarca_has_real_access(engine):
         assert (walk < 3).any() and np.median(walk) < 60, zone
 
 
+def test_shoreline_forest_is_not_trapped_at_255(engine):
+    """Reservoir water masks must not trap forested shoreline pixels right next to roads at 255."""
+    from scipy.ndimage import minimum_filter
+
+    for zone in load_zones_config():
+        st = engine.engines[zone].static
+        walk = st["walk_min"]
+        forest = st["host_id"] > 0.5
+        trapped_near_road = (walk >= 254.5) & forest & (minimum_filter(walk, size=5) < 30.0)
+        assert not np.any(trapped_near_road), (zone, int(trapped_near_road.sum()))
+
+
 def test_morcuera_pass_on_a_saturday(engine):
     # On the M-611: busy on an October Saturday, less so on a Tuesday
     lon, lat = -3.8385, 40.8300

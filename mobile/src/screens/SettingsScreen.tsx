@@ -95,7 +95,7 @@ const PLAN_OPTIONS: PlanOption[] = [
     highlights: [
       "Permisos, zonas prohibidas y cierres completos",
       "Estado y tendencia de cada comarca, y mapa detallado de una",
-      "Setales sin límite y 7 días de Pro para probar",
+      "Setales sin límite (prueba de 7 días de Pro en lanzamiento)",
     ],
   },
   {

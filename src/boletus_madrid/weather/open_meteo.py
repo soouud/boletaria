@@ -110,13 +110,23 @@ def fetch_open_meteo_series(
                 and c_times[-1] >= req_end_cap.isoformat()
                 and "temperature_2m_min" in payload.get("daily", {})
             ):
-                return _parse_open_meteo_payload(
+                parsed_cached = _parse_open_meteo_payload(
                     payload,
                     ref_elevation_m,
                     source="open-meteo-cache",
                     start_iso=start.isoformat(),
                     end_iso=end.isoformat(),
                 )
+                if is_live_window:
+                    return _maybe_blend_medium_range_ai_ensemble(
+                        parsed_cached,
+                        lat=lat,
+                        lon=lon,
+                        today=today,
+                        cache_dir=cdir,
+                        timeout=min(timeout, 8.0),
+                    )
+                return parsed_cached
         except (json.JSONDecodeError, KeyError, ValueError):
             try:
                 cache_file.unlink()

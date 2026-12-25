@@ -1,7 +1,7 @@
 {
-  "version": "2.1-wind-5stations",
-  "calibrated_on": "2016-2024 (9-year AEMET wind-regime asymmetries) + autumn_2025 (forecast scale & valley T_min)",
-  "validated_out_of_sample_on": "autumn_2026 + nov_dec_2026 (strictly held-out 2026 across 8 physical AEMET stations) (single-station factors, before the rebase)",
+  "version": "2.2-conservative-5stations",
+  "calibrated_on": "2016-2025 empirical 5-station AEMET blend vs ERA5-Land centroid ratios (0.35 conservative shrinkage bounded [0.92, 1.18]) + residual zone-mean T_min bias decoupled from downscale.py zero-mean valley cold-air pooling",
+  "validated_out_of_sample_on": "Pending live 5-station forecast snapshot audit via scripts/audit_forecast_snapshots.py (n>=120) or deduplicated 5-station hindcast rerun; replaces unvalidated algebraic v2.1-wind-5stations rebase",
   "applies_to": "forecast_days_only (never modifies observed AEMET station days)",
   "wind_regimes": {
     "SW_W": "165..285 deg (Atlantic / Abrego)",
@@ -10,31 +10,31 @@
   },
   "zones": {
     "guadarrama_lozoya": {
-      "rain_mult": 0.913,
+      "rain_mult": 1.05,
       "rain_mult_by_regime": {
-        "SW_W": 0.901,
-        "NW_N_NE": 0.927,
-        "E_SE": 0.903
+        "SW_W": 1.05,
+        "NW_N_NE": 1.05,
+        "E_SE": 1.05
       },
-      "tmin_offset_c": -1.04
+      "tmin_offset_c": -0.6
     },
     "alto_guadarrama": {
-      "rain_mult": 1.139,
+      "rain_mult": 1.18,
       "rain_mult_by_regime": {
-        "SW_W": 1.148,
-        "NW_N_NE": 1.061,
-        "E_SE": 1.216
+        "SW_W": 1.18,
+        "NW_N_NE": 1.18,
+        "E_SE": 1.18
       },
-      "tmin_offset_c": -0.08
+      "tmin_offset_c": 0.0
     },
     "sierra_rincon": {
-      "rain_mult": 1.009,
+      "rain_mult": 1.03,
       "rain_mult_by_regime": {
-        "SW_W": 1.11,
-        "NW_N_NE": 0.935,
-        "E_SE": 1.015
+        "SW_W": 1.03,
+        "NW_N_NE": 1.03,
+        "E_SE": 1.03
       },
-      "tmin_offset_c": -0.86
+      "tmin_offset_c": -0.5
     },
     "sierra_oeste": {
       "rain_mult": 1.0,
@@ -46,41 +46,41 @@
       "tmin_offset_c": 0.0
     },
     "soria_pinar_grande": {
-      "rain_mult": 1.151,
+      "rain_mult": 1.08,
       "rain_mult_by_regime": {
-        "SW_W": 1.316,
-        "NW_N_NE": 0.751,
-        "E_SE": 1.096
+        "SW_W": 1.08,
+        "NW_N_NE": 1.08,
+        "E_SE": 1.08
       },
-      "tmin_offset_c": -2.03
+      "tmin_offset_c": -0.6
     },
     "soria_urbion": {
-      "rain_mult": 1.027,
+      "rain_mult": 1.07,
       "rain_mult_by_regime": {
-        "SW_W": 1.115,
-        "NW_N_NE": 0.77,
-        "E_SE": 1.173
+        "SW_W": 1.07,
+        "NW_N_NE": 1.07,
+        "E_SE": 1.07
       },
-      "tmin_offset_c": -2.2
+      "tmin_offset_c": -0.8
     },
     "segovia_montes": {
       "rain_mult": 0.95,
       "rain_mult_by_regime": {
-        "SW_W": 0.895,
-        "NW_N_NE": 0.662,
-        "E_SE": 1.55
+        "SW_W": 0.95,
+        "NW_N_NE": 0.95,
+        "E_SE": 0.95
       },
-      "tmin_offset_c": -1.16
+      "tmin_offset_c": -0.5
     },
     "avila_gredos": {
-      "rain_mult": 1.311,
+      "rain_mult": 1.09,
       "rain_mult_by_regime": {
-        "SW_W": 1.404,
-        "NW_N_NE": 1.055,
-        "E_SE": 1.352
+        "SW_W": 1.09,
+        "NW_N_NE": 1.09,
+        "E_SE": 1.09
       },
-      "tmin_offset_c": -1.06
+      "tmin_offset_c": -0.5
     }
   },
-  "rebased_on": "2026-12-22: target moved from the single reference station to the station blend (config/madrid_zones.yaml). Each factor was multiplied by blend/reference rain per wind regime (2016-2024) and shifted by the mean T_min difference (2025-2026). NOT re-validated against archived forecasts. sierra_oeste stays neutral: it was never calibrated."
+  "notes": "Replaces v2.1-wind-5stations unvalidated algebraic rebase (which produced 2x jumps in avila_gredos, clamped 1.55 in segovia_montes, wrong-sign 0.913 in guadarrama_lozoya, and -2.2 C valley double-counting). Wind-regime splits are held isotropic until re-validated out-of-sample against archived multi-station forecasts via calibrate_orographic_wind_b.py or live audit_forecast_snapshots.py (n>=120). Local valley cold-air pooling (-1.5..-1.65 C in hollows) is modeled spatially as a zero-mean anomaly in downscale.py."
 }

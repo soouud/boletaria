@@ -85,9 +85,10 @@ def build_official_legal(
     zone_b = burn(zoning, lambda p: 1.0 if str(p.get("CD_ZONIF")).strip() == "ZUR B" else None, False) > 0.5
     forest = np.rint(burn(public_forests, lambda p: float(p["CD_UP"]), False)).astype(int)
 
+    # Never inherit legacy synthetic bans (0) from pilot_data.py: only official boundaries may prohibit.
     zone = np.rint(old_legal).astype(int)
+    zone = np.where(zone == 0, 2, zone)
     ref = np.zeros(zone.shape, dtype=int)
-    ref[zone == 0] = REF_UNVERIFIED_BAN
     ref[zone == 1] = REF_UNLISTED
     in_forest = (zone == 1) & (forest > 0)
     ref[in_forest] = REF_PUBLIC_FOREST + forest[in_forest]

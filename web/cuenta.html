@@ -2867,7 +2867,7 @@
           highlights: [
             "Boletaria Studio completo (3D/2D, todas las capas microclimáticas, Top 5 sectores y balizas de mejora)",
             "Calendario completo con previsión a +10 días, serie histórica y registro privado de colectas",
-            "Capa privada Boletáculo® ilimitada: tus setales ajustan tu mapa, y ningún otro usuario los ve",
+            "Capa privada Boletáculo ilimitada: tus setales ajustan tu mapa, y ningún otro usuario los ve",
             "50 consultas/mes en Recolector+ con salto al mapa 3D y verificación automática de permisos",
             "Boletáculo Vision con uso razonable y galería privada",
             "Cartera de permisos y códigos QR (PDF/foto) y avisos de florada",
@@ -4814,9 +4814,10 @@
 
         // Map issued snapshots to exact lead slot (10 down to 0 days before target_date)
         const targetMs = Date.parse(target.target_date + "T00:00:00Z");
+        const isPastConsolidated = Boolean(driftTodayIso && target.target_date < driftTodayIso);
         const slotMap = {};
         const rawPts = Array.isArray(target.points) ? target.points.slice() : [];
-        if (target.motor_pct != null && !rawPts.some((p) => p.issued_date === driftTodayIso)) {
+        if (!isPastConsolidated && target.motor_pct != null && !rawPts.some((p) => p.issued_date === driftTodayIso)) {
           rawPts.push({
             issued_date: driftTodayIso || target.target_date,
             suitability_pct: target.motor_pct,
@@ -4842,6 +4843,30 @@
 
         const slots = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
         const recorded = slots.map((l) => slotMap[l]).filter(Boolean);
+
+        if (isPastConsolidated && recorded.length === 0) {
+          const obsTxt = target.motor_pct != null ? (Math.round(Number(target.motor_pct)) + "%") : "Sin dato";
+          box.innerHTML =
+            '<div class="cal-drift-drawer-head">' +
+              '<div class="cal-drift-drawer-title"><span>Día consolidado · ' + esc(dateLbl) + '</span>' +
+              '<span class="drift-delta-pill flat">Observado: ' + esc(obsTxt) + ' · Sin histórico de deriva guardado</span></div>' +
+              '<button type="button" class="cal-drift-drawer-close" id="calDriftDrawerClose">Ocultar &times;</button>' +
+            '</div>' +
+            '<div class="cal-drift-drawer-pills">' +
+              '<span class="cal-drift-drawer-pill is-hist">' + esc(histLbl) + ': ' + histPct + '%</span>' +
+              '<span class="cal-drift-drawer-pill is-latest">Consolidado (' + esc(dateLbl) + '): ' + esc(obsTxt) + '</span>' +
+            '</div>';
+          box.hidden = false;
+          const closePastBtn = document.getElementById("calDriftDrawerClose");
+          if (closePastBtn) {
+            closePastBtn.addEventListener("click", () => {
+              driftDrawerDate = null;
+              box.hidden = true;
+              box.innerHTML = "";
+            });
+          }
+          return;
+        }
 
         // Build clean 11-slot horizontal trajectory SVG (-10d .. Día objetivo) + Historical reference line
         const W = 980;

@@ -19,7 +19,7 @@
 | **5. IA, IP, Sentinel-2 & CV** | `docs/knowledge/ai-ip/` | `IP_AUDIT_AND_PROTECTION.md`, `SENTINEL2_INTEGRATION_PLAN.md`, `CV_MODEL_EVALUATION.md`, `VISION_MODELO_BASE_INVESTIGACION.md`, `VISION_ENTRENAR_EN_MAC.md`, `APRENDIZAJE_COLABORATIVO.md`, `HALLAZGOS_FALSOS.md`, `../bocetos/PREGUNTA_DEL_LUNES.md` | Perímetro web/PDF blindado |
 | **6. Economía y Mercado** | `docs/knowledge/economics/` | `MARKET_AND_VIABILITY.md`, `SEASONALITY_AND_UNIT_ECONOMICS.md`, `unit_economics_model.py`, `scenarios_summary.json`, **`REVISION_PLAN_ECONOMICO.md`** (diciembre de 2026: léelo primero) | Modelo 36m reproducible; supuestos por corregir |
 | **7. Meteorología y Validación** | `docs/knowledge/meteo/` | `HONEST_VALIDATION.md`, `TESIS_MODELO.md`, `AFLUENCIA.md`, `AEMET_SIRVE.md`, `CINCO_ESTACIONES.md`, `PROPUESTA_BOLETACULO_2.md`, `MODELO_CONGELADO.md`, **`CAMBIOS_PARA_REVISAR.md`**, **`TAREAS_COLABORADOR.md`** + `scripts/run_honest_validation.py`, `scripts/run_external_validation.py` | Motor corregido, con 4 o 5 estaciones por comarca. En años empata con la lluvia. Modelo nuevo en paralelo, sin mostrar |
-| **8. Ayuntamientos y cotos** | `docs/knowledge/institucional/` | `DOSIER_AYUNTAMIENTOS.md`, `.pdf` y `.docx` | Borrador; falta el contacto |
+| **8. Ayuntamientos y cotos** | `docs/knowledge/institucional/` | `DOSIER_AYUNTAMIENTOS.md` | Borrador; falta el contacto |
 
 ---
 
@@ -30,15 +30,13 @@
 - Las 7 páginas de libre acceso (`landing`, `ayuda*`, `qa`) y los PDFs públicos (`web/docs/boletaria_paper_*.pdf`) han sido saneados para **no revelar** nombres de fuentes/proveedores primarios, ecuaciones exactas ni hiperparámetros calibrados. `tests/test_api.py` incluye aserciones negativas anti-fuga.
 - **Pendiente para revisión consciente:** aplicar la tabla de 9 puntos de saneamiento sobre `web/negocio.html` documentada en `docs/knowledge/ai-ip/IP_AUDIT_AND_PROTECTION.md` §3.2.
 
-### 2. Boletáculo® Vision v1.0 — Seguridad y Roadmap v1.1
-- **Bloqueante de seguridad antes de abrir Vision a usuarios reales:** en `v1.0` persiste un error de falso comestible crítico (*Caloboletus calopus → Imleria badia*, safety gate `98,88 %` frente al **100 % obligatorio**). Ver análisis completo en `docs/knowledge/ai-ip/CV_MODEL_EVALUATION.md`.
-- **Hallazgo de arquitectura:** `head-only (5×)` supera a `dual-l2sp` en Top-1 (`85,32 %`), Macro-F1 (`85,44 %`), ECE (`0,0267`) y **0,0 % de olvido** (frente a `36,67 %` de olvido en `dual-l2sp`).
-- **Política comercial de Vision (`docs/knowledge/recolector-plus/QUOTAS_AND_VISION_TIERING.md` + `economics`):** la devolución básica de especie + % de fiabilidad + alerta de tóxicas **no bloquea ni consume cuota de chat** (freemium con rate-limit anti-abuso; coste marginal de ~324 €/año en GPU L4 serverless frente a +61 k€ de contribución potencial por conversión), mientras el acceso ilimitado y el análisis experto conversacional viven en planes de pago.
+### 2. Boletáculo® Vision v2.0 — Seguridad y Licencia Comercial
+- **Estado actual y licencia:** Vision v2.0 (`10.997` fotos, `1,6 MB`, adaptador `head-only` congelado sobre `BVRA/convnext_base.in1k_ft_fungitastic_224`) logra `85,7 %` sin puerta (`16/585` falsos comestibles), `81,7 %` con `τ=0,15` (`4/585`) y `78,4 %` en modo estricto `τ=0,08` (`3/585`, `0` tóxicas graves), con `0,0 %` de olvido. **Bloqueante comercial:** los pesos base de FungiTastic son `CC BY-NC 4.0` (no comercial); hay que pedir permiso a sus autores o reentrenar sobre base abierta (`scripts/train_vision_open.py`) antes de cobrar.
+- **Despliegue y aviso fijo:** corre en un servicio aparte (`Dockerfile.vision`, CPU por petición en Cloud Run) con aviso permanente encima de cada resultado, sin sustituto por color. En planes comerciales: `3` fotos de bienvenida en Gratis y uso razonable en Pro sin consumir cuota de chat.
 
-### 3. Viabilidad Económica y Estacionalidad
-- **Corrección crítica detectada (`docs/knowledge/economics/MARKET_AND_VIABILITY.md`):** el plan anterior sobreestimaba el ARPU Pro neto por **2,94x** (asumía `84 €/año` sin descontar IVA 21 %, comisiones App Store/Stripe ni churn estacional de `2,43` meses en plan mensual).
-- **Pricing recomendado (v1):** anclar Pro Mensual en `8,99 €/mes` (o sustituirlo por **Pase de Temporada 90d a `24,90 €`**), subir **Pro Anual a `44,90 €/año`** (con *Early-Bird* `39 €` en ago–sep) y **Pro+ Anual a `99 €/año`**. Esto reduce la necesidad de caja Seed en Base de `314 k€` a `257 k€` y multiplica por `5,3x` el OCF del Año 3.
-- **Picos de tráfico (48 h en octubre):** con arquitectura elástica (Cloudflare R2 + MapLibre + GPU serverless + router Gemini Flash-Lite/Flash + caché comarcal 65 %), un pico de **50.000 usuarios activos** cuesta solo **371,68 €** (`0,0074 €/usuario`).
+### 3. Viabilidad Económica y Planes Acordados (2026-12)
+- **Planes vigentes en las páginas (lanzamiento otoño 2027, cobro y límites en preparación):** **Gratis** (`0 €`, permisos/cierres completos, nivel y tendencia por comarca, mapa detallado de una comarca, setales sin límite, `5` consultas de bienvenida, `3` fotos en Vision y `7` días de Pro), **Pro Anual** (`44,90 €/año`), **Pase de temporada** (`24,90 €` / 90 días sin renovación), **Fundadores** (`29 €/año`, plazas limitadas desde agosto de 2027), **Guía** (sin cuota en pruebas) y **Coto verificado** (`0 €`). Retirados `Pro+` (`99 €`) y la cuota mensual.
+- **Infraestructura real (`docs/knowledge/economics/anexos_2026-12/COSTES.md`):** Google Cloud Run en Madrid (4 GiB recomendados, CPU por petición) + Supabase Pro + Open-Meteo comercial + PNOA (IGN). Gasto estimado cobrando: `~134–172 €/mes` (100–1.000 activos; `~2.000 €/año`, cubierto con `~62` clientes Pro a `44,90 €` sin contar alta fiscal, gestoría ni seguro RC). Ver `docs/knowledge/economics/REVISION_PLAN_ECONOMICO.md`.
 
 ### 4. Recolector+ — Piloto Operativo en Studio
 - Implementado en `src/boletus_madrid/recolector/` + `src/boletus_madrid/api/server.py` + `web/index.html` + `web/app.js` + `tests/test_recolector_plus.py`.
@@ -60,11 +58,11 @@
 
 ## Backlog Priorizado de Próximas Sesiones
 
-1. **[Seguridad CV — Crítico]** Migrar checkpoint de producción a `head-only (5×)` + calibración temperatura + detector OOD (`ViM`/`Energy`) + protocolo multi-foto hasta alcanzar **100 % en safety gate de tóxicas**.
-2. **[Móvil — Quick Win]** Ejecutar Fase 0 de `docs/knowledge/mobile/BETA_ON_PHONE_PLAYBOOK.md` (PWA responsive + HTTPS) para probar Boletaria en el teléfono del fundador.
-3. **[Cotos — Bugfix]** Corregir `_resolve_permit_info` para `alto_guadarrama` en `src/boletus_madrid/model/engine.py` usando `data/cotos_registry/es_madrid.json`.
-4. **[IP — Comercial]** Revisar y aplicar la tabla de saneamiento de `web/negocio.html` (`IP_AUDIT_AND_PROTECTION.md` §3.2) y actualizar sus cifras con el nuevo modelo financiero `docs/knowledge/economics/scenarios_summary.json`.
-5. **[IA — Satélite]** Lanzar experimento piloto Fase 1 de Sentinel-2 (CDSE STAC + `dNBR`/`z-NDMI`) bajo criterio Go/No-Go en `run_ablation_study.py`.
+1. **[Vision — Licencia y despliegue]** Solicitar licencia comercial a los autores de `BVRA/convnext_base.in1k_ft_fungitastic_224` y, en paralelo, entrenar alternativa con licencia abierta (`scripts/train_vision_open.py`) + desplegar `Dockerfile.vision` en Cloud Run.
+2. **[Cobro y límites comerciales]** Implementar cobro de suscripciones, prueba de 7 días de Pro, límites del plan Gratis y subida del tope diario global de Gemini antes del lanzamiento de otoño de 2027.
+3. **[Cotos y datos oficiales]** Confirmar Canencia, Zona de Reserva de Urbión, Cidones/Junta en Soria y automatizar avisos de cierres temporales para el piloto de Coto verificado.
+4. **[Validación de campo — Otoño 2027]** Organizar salidas ciegas con registros de hallazgos y ausencias reales y contrastar el modelo en paralelo (`boletaculo_shadow_v1`) frente a la fórmula actual.
+5. **[Infraestructura comercial]** Contratar Open-Meteo comercial, activar Supabase en producción (`002_app_storage.sql`), cambiar fondo por defecto a PNOA con atribución en móvil y subir memoria de Cloud Run a 4 GiB con CPU por petición.
 6. **[Diseño — v1.0]** Importar `docs/knowledge/design/figma_tokens.json` en Figma y corregir los ratios de contraste WCAG señalados para `--muted` y `--accent` sobre crema.
 
 ---

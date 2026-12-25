@@ -133,3 +133,17 @@ def test_legal_layer_tile_is_filled_not_only_outlined():
     inside = (row >= 0) & (row <= eng.grid.height - 1) & (col >= 0) & (col <= eng.grid.width - 1)
     assert inside.any()
     assert np.all(rgba[inside, 3] > 0) and np.all(rgba[~inside, 3] == 0)
+
+
+def test_no_legacy_synthetic_unverified_bans_remain(engines):
+    """Legacy synthetic pilot_data bans (REF_UNVERIFIED_BAN=904) must not remain in any legal.npz."""
+    for zone in load_zones_config():
+        lref = np.load(DATA_DIR / "zones" / zone / "legal.npz")["legal_ref"]
+        assert not np.any(lref == 904), zone
+    # Old synthetic Montejo circle center in Guadalajara is no longer falsely prohibited
+    assert _legal(engines, "sierra_rincon", -3.4950, 41.1120)["legal"]["harvest_allowed"] is True
+    # Pilot legal.npz matches guadarrama_lozoya exactly
+    loz = np.load(DATA_DIR / "zones" / "guadarrama_lozoya" / "legal.npz")
+    pil = np.load(DATA_DIR / "pilot_guadarrama" / "legal.npz")
+    for k in loz.files:
+        np.testing.assert_array_equal(pil[k], loz[k])

@@ -168,12 +168,10 @@ def test_flask_api_and_tiles(tmp_path):
     r_comp = client.get("/compromiso")
     assert r_comp.status_code == 200
     _assert_header_and_footer(r_comp.data)
-    assert b"boletus_compromiso.png" in r_comp.data
+    assert b"compromiso_micelio_sketch.jpg" in r_comp.data
     assert b"boletaria_compromiso_sostenibilidad.pdf" in r_comp.data
-    assert b"Egli" in r_comp.data
-    assert b"Mart\xc3\xadnez-Pe\xc3\xb1a" in r_comp.data
-    assert b"Decreto 31/2017" in r_comp.data
-    assert b"recolecci\xc3\xb3n masiva" in r_comp.data
+    assert b"sostenib" in r_comp.data.lower()
+    assert b"micelio" in r_comp.data.lower()
     assert b"/ayuda/boletaculo-privado" in r_comp.data
     assert b"gamificaci" in r_comp.data
     assert b"OpenFold" not in r_comp.data
@@ -324,7 +322,7 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"OpenFold" not in r_qa.data
     assert b"Melloddy" not in r_qa.data
     assert b"GitHub" not in r_qa.data
-    assert b"federad" in r_qa.data
+    assert b"federad" not in r_qa.data
     assert b"Bolet\xc3\xa1culo&reg;" in r_qa.data
     assert b"Recolector+" in r_qa.data
     assert b"<code>Recolector+</code>" not in r_qa.data
@@ -364,6 +362,13 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"restaurante" not in r_neg.data.lower()
     assert b"Bolet\xc3\xa1culo&reg;" in r_neg.data
     assert b"Boletaria Studio" in r_neg.data
+    assert b"<code>Recolector+</code>" not in r_neg.data
+    assert b"v0.0" not in r_neg.data
+    assert b"v0.4" not in r_neg.data
+    assert b"v1.0" not in r_neg.data
+    assert b"OpenFold" not in r_neg.data
+    assert b"Melloddy" not in r_neg.data
+    assert b"envenenamiento" not in r_neg.data
     assert b"GitHub" not in r_neg.data
     assert b"Recolector+" in r_neg.data
     assert b"Chat LLM" not in r_neg.data
@@ -376,12 +381,12 @@ def test_flask_api_and_tiles(tmp_path):
     for pdf_url in (
         "/static/docs/boletaria_paper_short.pdf",
         "/static/docs/boletaria_paper_long.pdf",
-        "/static/docs/boletaria_plan_negocio.pdf",
         "/static/docs/boletaria_compromiso_sostenibilidad.pdf",
     ):
         r_pdf = client.get(pdf_url)
         assert r_pdf.status_code == 200
         assert r_pdf.data[:4] == b"%PDF"
+    assert client.get("/static/docs/boletaria_plan_negocio.pdf").status_code == 404
 
     r_sum = client.get("/api/summary?species=pinophilus&scenario=autumn_bloom&date=2026-10-18")
     assert r_sum.status_code == 200

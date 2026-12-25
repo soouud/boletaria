@@ -7,8 +7,21 @@ from typing import Any, Tuple
 from .boletaculo_vision import DEFAULT_BASE_REPO, IBERIAN_CLASSES, build_torch_components
 
 
+def resolve_safety_gate_tau(ckpt: Any, version: str) -> float:
+    """Return calibrated toxic-veto threshold from checkpoint (0.08 for v2, 0.15 for v1)."""
+    raw = ckpt.get("safety_gate_tau") if isinstance(ckpt, dict) else None
+    if raw is not None:
+        try:
+            val = float(raw)
+            if 0.01 <= val <= 0.50:
+                return round(val, 4)
+        except (TypeError, ValueError):
+            pass
+    return 0.08 if str(version).startswith("v2") else 0.15
+
+
 def load_bundle(checkpoint_path: Path) -> Tuple[Any, Any, Any, str]:
-    """(base network, Iberian adapter, image transform, version)"""
+    """(base network, Iberian adapter with `.safety_gate_tau`, image transform, version)"""
     local_hf = checkpoint_path.parent / "hf_cache"
     if local_hf.exists():
         os.environ.setdefault("HF_HUB_CACHE", str(local_hf))
@@ -30,6 +43,10 @@ def load_bundle(checkpoint_path: Path) -> Tuple[Any, Any, Any, str]:
     )
     head.load_state_dict(ckpt["adapter_state_dict"])
     head.eval()
-    # Training writes "v1.0" inside every checkpoint, so the file name is the one that tells versions apart
-    version = str(ckpt.get("model_version") or ("v2.0" if "v2.0" in checkpoint_path.name else "v1.0"))
+    # Training scripts wrote "v1.0" inside v2.0 checkpoints, so a v2.0 filename takes precedence
+    if "v2.0" in checkpoint_path.name:
+        version = "v2.0"
+    else:
+        version = str(ckpt.get("model_version") or "v1.0")
+    head.safety_gate_tau = resolve_safety_gate_tau(ckpt, version)
     return model, head, tf_eval, version

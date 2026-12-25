@@ -73,3 +73,14 @@ def test_study_is_honest_about_what_improved():
     low, high = study["ahora_frente_a_antes"]["ic95_diferencia"]
     assert low < 0 < high  # no better at guessing the season: what changes is the meaning of the number
     assert study["dias_por_encima_de_0_9_pct"]["ahora"] < study["dias_por_encima_de_0_9_pct"]["antes"]
+
+
+def test_typical_cache_is_compact_and_bounded(engine):
+    eng = engine.engines["guadarrama_lozoya"]
+    for day in ("2026-09-15", "2026-10-15", "2026-11-15", "2026-12-15", "2027-01-15"):
+        eng.evaluate("edulis", day, SCENARIO)
+    assert len(eng._typical_cache) <= 4
+    m, d, each = next(iter(eng._typical_cache.values()))
+    assert each.dtype == np.uint8
+    assert all(v.dtype == np.float16 for v in m.values())
+    assert all(v.dtype == np.float16 for v in d.values())

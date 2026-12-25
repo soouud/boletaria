@@ -161,14 +161,11 @@ def _parse_prev_wdir_daily(payload: Dict[str, Any]) -> Dict[int, Dict[str, float
 
 
 def fit_9y_wind_regimes(zones_cfg: Dict[str, Any], base_cal_a: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
-    """Learn physical 9-year (2016-2024) wind-regime orographic ratios per zone against AEMET."""
+    """Learn physical 9-year (2016-2024) wind-regime orographic ratios per zone against AEMET (multi-station blend when cached)."""
     out: Dict[str, Any] = {}
     for zid, zcfg in zones_cfg.items():
-        st = zcfg.ref_station or {}
-        idema = str(st.get("idema", ""))
-        ae_path = bv3.AEMET_HIST_DIR / f"aemet_hist_{idema}_2010_2026.json"
+        ae = cal_a._load_zone_blended_ground_truth(zid, zcfg)
         w_path = WIND_CACHE_DIR / f"era5_wdir_{zid}_2016_2024.json"
-        ae = json.loads(ae_path.read_text())
         era = json.loads(w_path.read_text())["daily"]
 
         sum_ae_all = 0.0
@@ -240,10 +237,11 @@ def evaluate_option_b_vs_a(zones_cfg: Dict[str, Any]) -> None:
             f"E_SE={rm['E_SE']:.3f}x (n={dg['E_SE']['n_wet_days_9y']:3d})"
         )
 
-    # 1. Held-out 2026 Level-1 comparison: Baseline vs Option A vs Option B
+    # 1. Held-out 2026 Level-1 comparison: Baseline vs Option A vs Option B (deduplicated across Nov 16-30 overlap)
     l1_rows_all = {"baseline": [], "option_a": [], "option_b": []}
     l1_rows_med = {"baseline": [], "option_a": [], "option_b": []}
     l1_by_zone = {zid: {"option_a": [], "option_b": []} for zid in zones_cfg}
+    seen_eval_keys: set[Tuple[str, int, str]] = set()
 
     for pid in ("autumn_2026", "nov_dec_2026"):
         for zid, zcfg in zones_cfg.items():
@@ -252,7 +250,7 @@ def evaluate_option_b_vs_a(zones_cfg: Dict[str, Any]) -> None:
             if not (fc_path.exists() and wd_path.exists()):
                 continue
             st = zcfg.ref_station or {}
-            gt_map = ra._load_aemet_ground_truth(zid, str(st.get("idema", "")))
+            gt_map = cal_a._load_zone_blended_ground_truth(zid, zcfg)
             fc_daily = ra._aggregate_daily_from_prev_runs(json.loads(fc_path.read_text()), float(st.get("elev_m", 1159.0)))
             wdir_daily = _parse_prev_wdir_daily(json.loads(wd_path.read_text()))
 
@@ -267,6 +265,10 @@ def evaluate_option_b_vs_a(zones_cfg: Dict[str, Any]) -> None:
                     & set(gt_map)
                 )
                 for d_iso in sorted(common):
+                    eval_key = (zid, k, d_iso)
+                    if eval_key in seen_eval_keys:
+                        continue
+                    seen_eval_keys.add(eval_key)
                     gt = gt_map[d_iso]
                     pred = cal_a._prod_ensemble_pred(fc_daily, k, d_iso)
                     reg = classify_wind_regime(wdir_daily[k].get(d_iso))

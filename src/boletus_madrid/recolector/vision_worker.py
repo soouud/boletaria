@@ -36,12 +36,22 @@ def main() -> int:
         return 1
 
     try:
-        model, head, tf_eval, _ = load_bundle(checkpoint_path)
+        model, head, tf_eval, version = load_bundle(checkpoint_path)
     except Exception as exc:
         print(json.dumps({"status": "error", "error": f"Failed to load vision model: {exc}"}), flush=True)
         return 1
 
-    print(json.dumps({"status": "ready", "backend": "boletaculo_vision_v1"}), flush=True)
+    backend_label = "boletaculo_vision_v2" if str(version).startswith("v2") else "boletaculo_vision_v1"
+    safety_gate_tau = float(getattr(head, "safety_gate_tau", 0.08 if str(version).startswith("v2") else 0.15))
+    print(
+        json.dumps({
+            "status": "ready",
+            "backend": backend_label,
+            "model_version": version,
+            "safety_gate_tau": safety_gate_tau,
+        }),
+        flush=True,
+    )
 
     for raw_line in sys.stdin:
         line = raw_line.strip()
@@ -52,7 +62,7 @@ def main() -> int:
             if req.get("cmd") == "quit":
                 break
             img_b64 = req.get("image_b64") or ""
-            mc_passes = max(1, min(30, int(req.get("mc_passes", 10))))
+            mc_passes = max(1, min(30, int(req.get("mc_passes", 20))))
             img_bytes = base64.b64decode(img_b64)
             with Image.open(io.BytesIO(img_bytes)) as raw_img:
                 img_rgb = ImageOps.exif_transpose(raw_img).convert("RGB")
@@ -63,7 +73,16 @@ def main() -> int:
                 mean_p, std_p = head.predict_mc_probs(feats, mc_passes=mc_passes)
             probs = [float(v) for v in mean_p[0].cpu().numpy().tolist()]
             std_probs = [float(v) for v in std_p[0].cpu().numpy().tolist()]
-            print(json.dumps({"status": "ok", "probs": probs, "std_probs": std_probs}), flush=True)
+            print(
+                json.dumps({
+                    "status": "ok",
+                    "probs": probs,
+                    "std_probs": std_probs,
+                    "model_version": version,
+                    "safety_gate_tau": safety_gate_tau,
+                }),
+                flush=True,
+            )
         except Exception as exc:
             print(json.dumps({"status": "error", "error": str(exc)}), flush=True)
 

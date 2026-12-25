@@ -137,7 +137,7 @@ Lo aprendido fuera del centro de España funciona en el centro, así que no se v
 | Fórmula de la app | 0,59 | 0,58 | No |
 | Modelo de 60 variables | 0,66 | **0,69** | Sí |
 
-En la prueba con las 91 citas de Madrid y las estaciones de la app, la app da 0,59 sin AEMET y 0,62 con AEMET. Sumar la lluvia de 29 días da 0,68. Ninguna de esas diferencias es clara con tan pocas citas.
+En la prueba con las 91 citas de Madrid y las estaciones de la app, la app da 0,592 sin AEMET y 0,624 con AEMET. Sumar la lluvia de 29 días da 0,680. Ninguna de esas diferencias es clara con tan pocas citas.
 
 ## Con kilos reales
 
@@ -179,7 +179,7 @@ Se probó un modelo que combina el nuevo, la fórmula de la app y la lluvia de 7
 
 **No se aceptó**, porque no gana a la lluvia y pierde en las semanas. Las cifras cambian algo respecto a la prueba anterior porque se promedia otro periodo y las semanas usan ERA5.
 
-Aprende algo real: barajando las cosechas 300 veces, el azar nunca alcanzó su nota en los años. Pero 28 años son pocos. Aunque un modelo fuera de verdad mejor (0,70 frente a 0,53), solo habría un 38 % de posibilidades de demostrarlo; con 120 años sería un 90 %.
+Aprende algo real: barajando las cosechas 300 veces sobre la variante fija `v1+app` (0,526 en años), el azar nunca alcanzó su nota en los años. Pero 28 años son pocos. Aunque un modelo fuera de verdad mejor (0,70 frente a 0,53), solo habría un 38 % de posibilidades de demostrarlo; con 120 años sería un 90 %.
 
 ### ¿Se pueden usar esas cosechas para entrenar?
 
@@ -215,13 +215,15 @@ En otra prueba, con las 91 citas de Madrid y el mapa real de la app, el resultad
 
 | Modelo | Acierto por foto | Peligrosas dadas por comestibles | Licencia de la base |
 |---|---|---|---|
-| Vision actual (1.640 fotos de examen) | **85,7 %** | 16 de 585 (2,7 %) | No comercial |
+| Vision actual sin puerta (1.640 fotos, 11 grupos) | **85,7 %** | 16 de 585 (2,7 %) | No comercial |
+| Vision actual con filtro de producción (`τ=0,15`) | **81,7 %** | 4 de 585 (0,7 %) | No comercial |
+| Vision actual en modo estricto (`τ=0,08`) | **78,4 %** | 3 de 585 (0,5 %, 0 tóxicas graves) | No comercial |
 | SigLIP 2, libre y sin reentrenar a fondo (7.384 fotos) | 67,8 % | 340 de 3.625 (9,4 %) | Apache 2.0 |
 | El mismo, juntando las fotos de cada seta (3.590 setas) | 75,3 % | 109 de 1.716 (6,4 %) | Apache 2.0 |
 
-Los exámenes son distintos, así que la comparación es orientativa. Además, los 16 fallos no cuentan los *N. erythropus* dados por comestibles; contándolos, junto con otras setas fuera de lista, serían 23.
+Los exámenes son distintos, así que la comparación es orientativa. Además, los 16 fallos sin puerta no cuentan los *N. erythropus* dados por comestibles; contándolos, junto con otras setas fuera de lista, serían 23.
 
-- **Más fotos no es lo que falta en general:** el modelo actual pasó de 2.756 a unas 11.400 fotos de entrenamiento y el acierto apenas cambió, de 85,3 % a 85,7 %.
+- **Más fotos no es lo que falta en general:** el modelo actual pasó de 2.411 a 7.622 fotos únicas de entrenamiento (3.605 a 10.997 totales en el corpus) y el acierto sin puerta apenas cambió, de 85,3 % a 85,7 %.
 - **Sí faltan fotos libres de dos especies:** unas 95 setas de *B. aereus* y otras tantas de *R. satanas* en iNaturalist.
 - **También afecta a las fotos:** el script de descarga actual acepta imágenes CC BY-NC.
 

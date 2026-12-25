@@ -736,7 +736,7 @@ def build_long_part1(
          _pub_or_int(edition, "Buitrago (998 m) · 92,1 %", "Buitrago 998 m [3110C] · 92,1 %"),
          "Hayedo prohib. + libre", "40", False),
         ("Sierra Oeste", "Madrid", "50 m", "328,6 (131.455)",
-         _pub_or_int(edition, "Robledo (770 m) · 100 %", "Robledo 770 m [3200] · 100 %"),
+         _pub_or_int(edition, "Robledo (770 m) · 100 %", "Robledo 770 m [3338] · 100 %"),
          "Monte abierto / fincas", "2*", False),
         ("Pinar Grande", "Soria", "75 m", "416,4 (74.018)",
          _pub_or_int(edition, "Soria (1.082 m) · 100 %", "Soria 1.082 m [2030] · 100 %"),
@@ -2009,7 +2009,7 @@ def build_long_part1(
         gp, ax, 0.086, fig7_bot + 0.030,
         "Figura 7. (A) El 63 % de los fallos iniciales (31/49) procede de la lluvia estimada en rejilla global. "
         "(B) Auditoría sobre 7.112 pares (+1..+7 d) en las 8 estaciones de montaña: barlovento subestimado hasta "
-        "+37,1 % (Alto Guadarrama) y sotavento sobreestimado hasta -48,6 % (Sierra Oeste) y -46,8 % (Gredos).",
+        "+37,1 % (Alto Guadarrama) y sotavento sobreestimado hasta -46,8 % (Gredos; Sierra Oeste en recalibración con estación 3338).",
         max_width=0.828, fontsize=6.35, color=gp.MUTED, is_sans=True, linespacing=1.15,
     )
 
@@ -2052,7 +2052,7 @@ def build_long_part1(
          "1.005 m", "100,0 %", "Sombra Foehn N/O"),
         ("avila_gredos", _pub_or_int(edition, "Gredos–El Tiemblo · Ávila (AV)", "Gredos–El Tiemblo · Ávila [2444]"),
          "1.130 m", "100,0 %", "Foehn + valle inv."),
-        ("sierra_oeste", _pub_or_int(edition, "Sierra Oeste · Robledo Chavela (M)", "Sierra Oeste · Robledo [3200]"),
+        ("sierra_oeste", _pub_or_int(edition, "Sierra Oeste · Robledo Chavela (M)", "Sierra Oeste · Robledo [3338]"),
          "770 m", "100,0 %", "Sotavento / piedem."),
     ]
     ry = t7_top - 0.034
@@ -2102,8 +2102,8 @@ def build_long_part1(
     lim_txt = (
         "• Asimetría Foehn y consecuencias operativas: al suavizar cordilleras de 2.000 m, las previsiones estándar "
         "subestiman hasta +37 % la lluvia real en cabeceras expuestas (Navacerrada, Lozoya, Urbión) provocando "
-        "grandes floradas no avisadas, mientras sobreestiman 38–49 % a sotavento (Rincón, Segovia, Gredos, Sierra Oeste) "
-        "disparando viajes en balde. En 10.928 días previos de Madrid, Navacerrada llegó a +79 % de lluvia otoñal real.\n"
+        "picos del índice no anticipados, mientras sobreestiman 38–47 % a sotavento (Rincón, Segovia, Gredos; Sierra Oeste en recalibración) "
+        "generando avisos >=65 % no sostenidos. En 10.928 días previos de Madrid, Navacerrada llegó a +79 % de lluvia otoñal real.\n"
         "• Inversión nocturna en cuatro valles (Lozoya, Urbión, Rincón, Gredos): en noches anticiclónicas el aire frío "
         "drena hacia el fondo de valle creando un sesgo cálido de +2,0 a +3,8 °C que oculta el 85–96 % de las heladas "
         "(<= 0 °C) capaces de congelar el brote. Su corrección física (F1 heladas 3,0–6,1×) se valida en la Sección 12.\n"

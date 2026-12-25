@@ -92,7 +92,8 @@ def main() -> int:
     args = parser.parse_args()
     cotos, banned, enp = (load_source(n, args.refresh) for n in ("cotos", "prohibido", "enp"))
     for i, f in enumerate(cotos["features"], 1):
-        f["properties"]["idx"] = i
+        no_permits = "no disponible" in str(f["properties"].get("Responsabl", "")).replace("\xa0", " ")
+        f["properties"]["idx"] = -1 if no_permits else i
     cyl, cyl_bans = load_source("cyl_cotos", args.refresh), load_cyl_bans(args.refresh)
     for i, f in enumerate(cyl["features"], len(cotos["features"]) + 1):
         code = f["properties"]["c_clave_id"]
@@ -106,8 +107,10 @@ def main() -> int:
         engine = BoletusEngine(pilot_dir=DATA_DIR / "zones" / zid, cfg=zcfg)
         grid, st = engine.grid, engine.static
         app = np.rint(st["legal_zone"]).astype(int)
-        coto = rasterize_geojson_polygons(cotos, grid, lambda p: float(p["idx"]), 0.0, coords_are_wgs84=True).astype(int)
+        coto_raw = rasterize_geojson_polygons(cotos, grid, lambda p: float(p["idx"]), 0.0, coords_are_wgs84=True).astype(int)
+        coto = np.where(coto_raw > 0, coto_raw, 0)
         ban = rasterize_geojson_polygons(banned, grid, lambda p: 1.0, 0.0, coords_are_wgs84=True) > 0.5
+        ban |= coto_raw < 0
         hayedo = rasterize_geojson_polygons(
             enp, grid, lambda p: 1.0 if "Hayedo de Montejo" in str(p.get("DS_NOMBRE")) else None, 0.0,
             coords_are_wgs84=False) > 0.5

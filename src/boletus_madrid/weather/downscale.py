@@ -111,8 +111,16 @@ def downscale_microclimate(
     # Sheltered, convergent valley bottoms (high TWI, low wind exposure, lower canopy cover) pool cold air
     valley_hollow = np.clip((twi - 7.4) / 3.2, 0.0, 1.0) * np.clip(1.0 - wind_exp * 1.15, 0.0, 1.0)
     canopy_buffer = 1.0 - 0.35 * fcc
-    valley_inversion_c = -1.8 * calm_factor * valley_hollow * canopy_buffer
-    air_temp_min_c = ref_tmin + lapse_offset + valley_inversion_c
+    valley_inversion_raw = -1.8 * calm_factor * valley_hollow * canopy_buffer
+    # Express spatial cold-air pooling as a zero-mean topographic anomaly across multi-pixel grids so
+    # valley hollows cool relative to exposed ridges without double-subtracting station/zone T_min offsets.
+    if valley_inversion_raw.size > 1:
+        valley_inversion_c = valley_inversion_raw - float(np.mean(valley_inversion_raw))
+    else:
+        valley_inversion_c = valley_inversion_raw
+    # Nocturnal T_min has a shallower vertical lapse rate (-0.45 C / 100 m) than daytime/soil T
+    tmin_lapse_offset = -0.0045 * elev_diff
+    air_temp_min_c = ref_tmin + tmin_lapse_offset + valley_inversion_c
 
     return {
         "soil_temp_c": t_soil_5d.astype(np.float32),

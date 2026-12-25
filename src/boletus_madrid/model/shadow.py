@@ -172,17 +172,20 @@ def predict_zone(zone_id: str, series: Any, targets: Sequence[str]) -> Dict[str,
     a date without its full 90 days: a gap must not look like a drought.
     """
     m = load_model()
-    if m is None or zone_id not in m["zones"]:
+    if m is None or zone_id not in m["zones"] or series is None or not getattr(series, "dates", None) or not targets:
         return {}
     z = int(np.flatnonzero(m["zones"] == zone_id)[0])
-    first = date.fromisoformat(series.dates[0])
-    n = (date.fromisoformat(series.dates[-1]) - first).days + 1
+    parsed = [date.fromisoformat(str(d)[:10]) for d in series.dates]
+    first, last = min(parsed), max(parsed)
+    n = (last - first).days + 1
+    if n <= HISTORY_DAYS:
+        return {}
     days = [(first + timedelta(days=i)).isoformat() for i in range(n)]
     pos = {d: i for i, d in enumerate(days)}
     arr = np.full((3, n), np.nan)
     tmin = series.temp_min_c if series.temp_min_c is not None else np.full(len(series.dates), np.nan)
     for i, d in enumerate(series.dates):
-        arr[:, pos[d]] = series.precip_mm[i], series.temp_2m_c[i], tmin[i]
+        arr[:, pos[str(d)[:10]]] = series.precip_mm[i], series.temp_2m_c[i], tmin[i]
     arr[1:] += LAPSE_C_PER_M * (float(m["zone_elev_m"][z]) - float(series.ref_elevation_m))
     ok = np.isfinite(arr).all(0)
     idx = [pos[t] for t in targets if t in pos and pos[t] >= HISTORY_DAYS and ok[pos[t] - HISTORY_DAYS : pos[t] + 1].all()]

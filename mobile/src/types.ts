@@ -198,6 +198,17 @@ export interface InspectResponse {
     label: string;
     municipality?: string;
     notes?: string;
+    permit_url?: string;
+    permit_note?: string;
+    permit_tokens?: string[];
+    autumn_only?: boolean;
+  };
+  /** Incendio forestal reciente en este punto (2025–2026) */
+  fire?: {
+    year: number;
+    severe: boolean;
+    label: string;
+    note: string;
   };
   /** Gente que cabe esperar: estimación aparte del porcentaje. No llega en zonas prohibidas ni quemadas */
   crowd?: { level: "baja" | "media" | "alta"; label: string; detail: string; note: string; walk_min: number };

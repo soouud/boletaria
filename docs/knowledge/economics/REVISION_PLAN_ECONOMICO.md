@@ -1,6 +1,6 @@
 # Revisión del plan económico
 
-Diciembre de 2026. Documento interno. **No se ha cambiado ningún precio ni ninguna página**: son propuestas para decidir.
+Diciembre de 2026. Documento interno. **Los planes y precios acordados ya están reflejados en las páginas web** para el lanzamiento de otoño de 2027; el cobro y los límites comerciales del código siguen en preparación (ver apartado 4).
 
 Revisa `web/negocio.html`, `web/planes.html`, `MARKET_AND_VIABILITY.md` y `SEASONALITY_AND_UNIT_ECONOMICS.md`. El detalle y las fuentes están en los anexos: [competencia](anexos_2026-12/COMPETENCIA.md), [costes](anexos_2026-12/COSTES.md) y [clientes institucionales](anexos_2026-12/INSTITUCIONAL.md).
 
@@ -282,17 +282,11 @@ El dosier está en [`docs/knowledge/institucional/`](../institucional/). **No lo
 
 ---
 
-## 9. Qué corregir
+## 9. Qué corregir (estado)
 
-**En la página de inversores:**
-1. Quitar «métricas auditadas»: nadie externo las ha auditado.
-2. Quitar las 145 entidades de los ingresos. La misma página dice que ese plan no se vende.
-3. Cambiar conversión, renovación y registrados, o presentar los tres escenarios.
-4. Quitar «aprendizaje federado» y «coordenadas cifradas»: no existen en el código.
-5. Quitar Vision de lo que ya se ofrece.
-6. Cambiar los 25 M€ de micoturismo y las cifras de permisos por datos con año y fuente. Las de Soria son mayores: 24.000 en 2026 y 54.752 en 2024.
+**En la página de inversores (`web/negocio.html`):** ✅ **ya aplicado** en la rama: se retiraron «métricas auditadas», las 145 entidades B2B, «aprendizaje federado», «coordenadas cifradas», la ronda de 298.000 € y los 25 M€ sin fuente; se dejó constancia de que Vision está preparado pendiente de despliegue y licencia, y se retiró el PDF obsoleto `web/docs/boletaria_plan_negocio.pdf`.
 
-**En el plan de negocio y su PDF:** quitar Amazon (`scripts/generate_business_plan.py`, líneas 454, 1538–1613, 1709 y 1775) y regenerar.
+**En `scripts/generate_business_plan.py` (si se vuelve a generar PDF en el futuro):** quitar Amazon (líneas 454, 1538–1613, 1709 y 1775) y actualizar con las cifras del proyecto individual.
 
 **En `unit_economics_model.py`:** suelo fijo de 210 a 85 €; cálculo por usuario de 0,022 a 0,006 €; Open-Meteo a 99 $ desde el primer cobro; consulta de 0,0078 a 0,002 €; una sola tabla de precios. La lista completa está en [costes, apartado 3](anexos_2026-12/COSTES.md).
 
@@ -322,7 +316,7 @@ La idea central no es «sabemos dónde están los cotos». Es **«sabemos cómo 
 |---|---|---|---|
 | **Predicción** | Une bosque, relieve y tiempo de sierra en cada ladera | «Puntúa las condiciones de cada ladera» | Que gane al calendario y a la lluvia, y salidas de campo. **Es el pilar que más ruido hará y el menos demostrado** |
 | **Agente Recolector+** | Entiende el sitio, la fecha y la pregunta anterior, y sabe de permisos | Casi todo. Es lo más maduro | Subir el tope de 30 consultas diarias |
-| **Vision** | Distingue boletos ibéricos muy parecidos | «Acierta el 82 % entre 11 grupos de setas, y te dice cuándo no está seguro» | Licencia comercial y más especies peligrosas |
+| **Vision** | Distingue once grupos de setas ibéricas (diez boletos y otras no boletus) | «Acierta el 81,7 % con filtro de producción (`τ=0,15`; 85,7 % sin filtro; 78,4 % en modo estricto `τ=0,08`) entre 11 grupos, y dice cuándo no está seguro» | Licencia comercial y más especies peligrosas |
 | **Mapas y producto** | Relieve en 3D, legalidad, incendios y afluencia en una sola vista | Todo | App móvil y uso sin conexión |
 
 **La palabra «probabilidad».** Hoy la nota no lo es: un 80 % no significa 8 de cada 10. Hasta comprobarlo con salidas, diría «potencial» o «condiciones». Prometer probabilidad y fallar dañaría justo la confianza que sostiene el precio.

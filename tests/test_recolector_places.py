@@ -187,3 +187,27 @@ def test_sample_permits_authorize_nothing():
     assert evaluate_permit_access(legal, user_permits=[permit], **kw)["can_access"] is True
     sample = evaluate_permit_access(legal, user_permits=[{**permit, "is_demo": True}], **kw)
     assert sample["can_access"] is False and "demostración" in sample["detail_es"]
+
+
+def test_hayedo_and_restored_towns_and_non_places(engine, ask):
+    # «hayedo» must never hijack to Hayedo de Tejera Negra (fuera)
+    assert _names(engine, "¿Hay setas en el hayedo?", "segovia_montes") == []
+    hayedo_reply = ask("¿Puedo ir al hayedo en Sierra del Rincón?", zone=LOZOYA)["reply"]
+    assert "Hayedo de Montejo" in hayedo_reply and "prohibido" in hayedo_reply and "Tejera Negra" not in hayedo_reply
+    # Sentence-initial capitalized place without '¿'
+    assert [n for n, _ in _names(engine, "Rascafría está bien para ir a por boletus?")] == ["Rascafría"]
+    # Restored key municipalities + no false hit on Sierra de Guadarrama
+    for msg, expected in (
+        ("¿Puedo ir a El Espinar?", "El Espinar"),
+        ("¿Puedo ir a Navas del Rey?", "Navas del Rey"),
+        ("¿Puedo ir a El Arenal?", "El Arenal"),
+        ("¿Puedo ir a Guadarrama?", "Guadarrama"),
+        ("¿Puedo ir a San Rafael?", "San Rafael"),
+    ):
+        assert [n for n, _ in _names(engine, msg, "alto_guadarrama")] == [expected]
+    assert _names(engine, "¿Qué tal en la Sierra de Guadarrama?", "alto_guadarrama") == []
+    # Common non-places never trigger unknown_place
+    assert places.unknown_place("¿Puedo ir en Semana Santa?") is None
+    assert places.unknown_place("¿Puedo ir al Parque Nacional?") is None
+    # Asking for unburned spots in Gredos is not blocked by the fire alert
+    assert find_place_alert("¿Cuál es el mejor sitio en Gredos que no esté quemado?", "avila_gredos") is None

@@ -92,10 +92,12 @@ def test_without_a_valid_answer_it_never_guesses(vision, service, monkeypatch, b
 
 def test_the_service_checks_the_key_and_the_file():
     client = create_vision_app(lambda img: ([1.0], [0.0]), "v2.0", "clave").test_client()
+    assert client.get("/health").get_json()["safety_gate_tau"] == 0.08
     assert client.post("/predict", data=photo()).status_code == 401
     key = {"X-Boletaria-Vision-Key": "clave"}
     assert client.post("/predict", data=b"no es una foto", headers=key).status_code == 400
     assert client.post("/predict", data=b"0" * (11 * 1024 * 1024), headers=key).status_code in (400, 413)
-    assert client.post("/predict", data=photo(), headers=key).get_json()["probs"] == [1.0]
+    pred_json = client.post("/predict", data=photo(), headers=key).get_json()
+    assert pred_json["probs"] == [1.0] and pred_json["safety_gate_tau"] == 0.08
     with pytest.raises(RuntimeError):
         create_vision_app(lambda img: ([1.0], [0.0]), "v2.0", "")

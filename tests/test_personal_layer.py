@@ -114,6 +114,20 @@ def test_an_address_never_means_two_maps(app):
     assert old.data not in (shared, personal) and old.headers["Cache-Control"] == "no-store"
 
 
+def test_finding_mutation_immediately_invalidates_tile_cache(app):
+    """Deleting a finding must invalidate the server's per-user cache even before GET /api/findings."""
+    ana = User(app)
+    shared = ana.tile().data
+    pin = ana.save()
+    version = ana.version()
+    personal = ana.tile(version)
+    assert personal.data != shared and personal.headers["Cache-Control"] == "private, max-age=300"
+
+    assert ana.client.delete(f"/api/findings/{pin}", headers=ana.auth).status_code == 200
+    after_delete = ana.tile(version)
+    assert after_delete.data == shared and after_delete.headers["Cache-Control"] == "no-store"
+
+
 def test_what_everybody_shares_ignores_findings(app, monkeypatch):
     ana, beto = User(app), User(app)
     month = "/api/account/calendar?year=2026&month=10&species=edulis&zone=guadarrama_lozoya&live=false"

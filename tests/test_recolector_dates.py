@@ -67,3 +67,21 @@ def test_says_what_it_assumed():
 
 def test_date_is_removed_from_the_place_search():
     assert find_date("¿Puedo ir a Casillas el 1 de noviembre?", TODAY, TODAY).rest.replace(" ,", "").split()[:4] == ["¿Puedo", "ir", "a", "Casillas"]
+
+
+def test_nfd_unicode_past_seasons_and_puentes():
+    import unicodedata
+    from boletus_madrid.recolector.dates import today_madrid
+
+    assert isinstance(today_madrid(), date)
+    for msg, expected in (
+        (unicodedata.normalize("NFD", "¿Qué tal mañana?"), "2026-12-23"),
+        (unicodedata.normalize("NFD", "¿Puedo ir el sábado?"), "2026-12-26"),
+        (unicodedata.normalize("NFD", "¿Puedo ir en otoño?"), "2027-10-25"),
+        ("¿cómo fue el otoño pasado?", "2026-10-25"),
+        ("en diciembre pasado", "2025-12-15"),
+        ("¿qué tal el puente de noviembre?", "2027-11-01"),
+        ("¿qué tal el puente de mayo?", "2027-05-01"),
+    ):
+        got = find_date(msg, TODAY, TODAY)
+        assert got is not None and got.day.isoformat() == expected, (msg, got)

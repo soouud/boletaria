@@ -65,6 +65,9 @@ _UNKNOWN = re.compile(r"\b(?:a|al|en|por|hacia|hasta|cerca de|cerca del)\s+((?:(
 
 
 _NOT_A_SPOT = {"madrid", "castilla", "leon", "espana", "guadarrama", "boletaria", "boletaculo", "recolector", "aemet", "internet"}
+_NOT_A_SPOT_PHRASES = {"semana santa", "parque nacional", "parque natural", "reserva natural", "reserva de la biosfera"}
+# Exact place names whose words appear in _COMMON, kept explicitly so key towns are never dropped
+_KEEP_EXACT = {"el espinar", "el arenal", "navas del rey", "guadarrama", "san rafael"}
 
 
 def norm_text(s: str) -> str:
@@ -79,15 +82,23 @@ def _specific(words: List[str]) -> bool:
 
 def core_key(name: str) -> str:
     """Search key of a name, or '' if it is only everyday words («El Pinar», «La Dehesa»)."""
-    words = [w for w in norm_text(name).split() if w not in _DROPPED]
+    norm = norm_text(name)
+    words = [w for w in norm.split() if w not in _DROPPED]
+    if norm in _KEEP_EXACT:
+        return " ".join(words)
     return " ".join(words) if _specific(words) or (len(words) > 1 and words[0] in _NAMING) else ""
+
+
+_GENERIC_HEADS = set(_GENERIC_RANK) | _NAMING | {"canon", "bosque", "rio", "fuente", "cueva", "puente", "pueblo"}
 
 
 def _short_keys(p: Dict[str, Any], key: str) -> List[Tuple[str, int]]:
     """Shorter ways to say a name, with a penalty: «morcuera», «san leonardo», «la granja»."""
     if p["k"] in ("municipio", "fuera"):
         head = re.split(r" (?:de|del) ", norm_text(p["n"]))[0]
-        return [(k, 5) for k in map(core_key, (head, *_ALIASES.get(p["n"], ()))) if k and k != key]
+        # Never turn «Hayedo de Tejera Negra» -> «hayedo» or «Cañón del Río Lobos» -> «canon»
+        heads = () if head in _GENERIC_HEADS else (head,)
+        return [(k, 5) for k in map(core_key, (*heads, *_ALIASES.get(p["n"], ()))) if k and k != key]
     words = key.split()
     rest = words[1:]
     return [(" ".join(rest), _GENERIC_RANK[words[0]])] if words[0] in _GENERIC_RANK and _specific(rest) else []
@@ -119,13 +130,17 @@ def find_places(message: str, active_zone: str, ignore: Tuple[str, ...] = ()) ->
     raw = text.split()
     pos = [i for i, w in enumerate(raw) if w not in _DROPPED]
     words = [raw[i] for i in pos]
-    capital = {norm_text(w) for w in re.findall(r"(?<=[\s¿¡(«\"])[A-ZÁÉÍÓÚÑ][\wáéíóúñ]+", message)}
+    capital = {norm_text(w) for w in re.findall(r"(?:^|(?<=[\s¿¡(«\"]))[A-ZÁÉÍÓÚÑ][\wáéíóúñ]+", message)}
 
     for size in range(min(longest, len(words)), 0, -1):
         for i in range(len(words) - size + 1):
             key = " ".join(words[i:i + size])
             if key not in idx:
                 continue
+            if key == "guadarrama" and pos[i] > 0:
+                prev_toks = raw[:pos[i]]
+                if prev_toks[-1] in ("de", "del") and len(prev_toks) >= 2 and prev_toks[-2] in ("sierra", "parque"):
+                    continue
             if size == 1 and len(words) > 2:
                 before = raw[:pos[i]]
                 while before and before[-1] in _ARTICLES:
@@ -177,6 +192,9 @@ def unknown_place(message: str) -> Optional[str]:
     """A proper name after «a/en/por…» that is in no index: better to say so than to answer about something else."""
     for m in _UNKNOWN.finditer(message):
         words = norm_text(m.group(1)).split()
+        no_art = " ".join(words[1:] if words and words[0] in _ARTICLES else words)
+        if no_art in _NOT_A_SPOT_PHRASES:
+            continue
         if not _NOT_A_SPOT & set(words) and (_specific(words) or sum(w[:1].isupper() for w in m.group(1).split()[1:]) >= 1):
             return m.group(1)
     return None

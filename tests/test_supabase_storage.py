@@ -275,3 +275,47 @@ def test_development_stays_local(container, monkeypatch):
     assert app.test_client().get("/api/health").get_json()["user_data"] == "local"
     _, _, uid = _register(app, "ana")
     assert (app.disk / "users" / f"{uid}.json").exists()
+
+
+def test_auth_outage_returns_503_on_login_and_register(cloud, container):
+    app = container()
+    client, _, _ = _register(app, "ana")
+    cloud.down = True
+    r_login = client.post("/api/auth/login", json={"email": "ana@example.com", "password": "clave-de-prueba"})
+    r_reg = client.post("/api/auth/register", json={"email": "otra@example.com", "password": "clave-de-prueba"})
+    cloud.down = False
+    assert r_login.status_code == 503 and r_reg.status_code == 503
+
+
+def test_permit_upload_does_not_leak_orphan_on_conflict(cloud, container):
+    app = container()
+    _, _, uid = _register(app, "ana")
+    docs = app.extensions["account_manager"]._documents
+    u_store = app.extensions["account_manager"].get_store(uid)
+    real_put = docs.put
+    seen = {"n": 0}
+
+    def conflict_once(*args, **kwargs):
+        seen["n"] += 1
+        if seen["n"] == 1:
+            raise DocumentConflict("simulated race")
+        return real_put(*args, **kwargs)
+
+    docs.put = conflict_once
+    try:
+        u_store.add_permit(coto_name="Rascafría", code="R-CONFLICT", document_bytes=PDF, document_filename="p.pdf")
+    finally:
+        docs.put = real_put
+    assert len(cloud.files) == 1
+
+
+def test_dev_admin_sees_supabase_findings(cloud, container, monkeypatch):
+    monkeypatch.setenv("BOLETARIA_ADMIN_KEY", "admin-clave-prueba")
+    app = container()
+    client, auth, _ = _register(app, "ana")
+    assert client.post("/api/findings", json=PIN, headers=auth).status_code == 201
+    admin = {"X-Boletaria-Admin-Key": "admin-clave-prueba"}
+    users_pins = client.get("/api/dev/users-pins", headers=admin)
+    pin_audit = client.get("/api/dev/pin-audit", headers=admin)
+    assert users_pins.status_code == 200 and users_pins.get_json()["kpis"]["user_pins_total"] == 1
+    assert pin_audit.status_code == 200 and pin_audit.get_json()["summary"]["total"] == 1

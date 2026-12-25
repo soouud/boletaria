@@ -1251,6 +1251,10 @@ export function MapScreen({
 
   const isProhibited = Boolean(inspectData?.legal && inspectData.legal.zone_id === 0);
   const isRegulatedCoto = Boolean(inspectData?.legal && inspectData.legal.zone_id === 1);
+  const cotoUnconfirmed = Boolean(
+    Array.isArray(inspectData?.legal?.permit_tokens) && inspectData!.legal!.permit_tokens!.length === 0
+  );
+  const isAutumnOnly = Boolean(inspectData?.legal?.autumn_only);
   const isConnected = connected !== false;
 
   // Detect cached offline pack for the active comarca when operating without connection
@@ -1614,16 +1618,25 @@ export function MapScreen({
       <View style={styles.cotoCardHead}>
         <Ionicons name="shield-checkmark-outline" size={16} color={THEME.amber} />
         <Text style={styles.cotoCardTitle} numberOfLines={2}>
-          Coto regulado —{" "}
-          {inspectData?.legal?.municipality
-            ? `Coto de ${inspectData.legal.municipality}`
-            : inspectData?.legal?.label || "Coto micológico"}
+          {cotoUnconfirmed
+            ? inspectData?.legal?.label || "Monte público · Consulta permiso"
+            : `Coto regulado — ${
+                inspectData?.legal?.municipality
+                  ? `Coto de ${inspectData.legal.municipality}`
+                  : inspectData?.legal?.label || "Coto micológico"
+              }`}
         </Text>
       </View>
       <Text style={styles.cotoCardDesc}>
-        Zona acotada con permiso municipal obligatorio. Consulta tarifas, cupos vigentes y cómo
-        obtener el pase.
+        {cotoUnconfirmed && inspectData?.legal?.permit_note
+          ? inspectData.legal.permit_note
+          : "Zona acotada con permiso municipal obligatorio. Consulta tarifas, cupos vigentes y cómo obtener el pase."}
       </Text>
+      {isAutumnOnly ? (
+        <Text style={[styles.cotoCardDesc, { fontWeight: "700", marginTop: 4 }]}>
+          Aquí solo se permite recolectar en otoño.
+        </Text>
+      ) : null}
       <TouchableOpacity style={styles.cotoAskBtn} onPress={handleAskCoto} activeOpacity={0.82}>
         <Ionicons name="chatbubble-ellipses-outline" size={15} color={THEME.text} />
         <Text style={styles.cotoAskBtnText}>Consultar coto en Recolector+</Text>
@@ -2559,10 +2572,13 @@ export function MapScreen({
 
                   <View style={styles.compactFactsRow}>
                     <Text style={styles.compactFactText} numberOfLines={1}>
-                      {Math.round(inspectData.terrain?.elevation_m || 0)} m ·{" "}
-                      {inspectData.ecology?.host_label || "Bosque"} ·{" "}
-                      {inspectData.microclimate?.soil_temp_c ?? "—"} °C
-                      {!isProhibited && limName ? ` · Lim.: ${limName}` : ""}
+                      {inspectData.fire
+                        ? `${inspectData.fire.label} · Sin potencial`
+                        : `${Math.round(inspectData.terrain?.elevation_m || 0)} m · ${
+                            inspectData.ecology?.host_label || "Bosque"
+                          } · ${inspectData.microclimate?.soil_temp_c ?? "—"} °C${
+                            !isProhibited && limName ? ` · Lim.: ${limName}` : ""
+                          }`}
                     </Text>
                   </View>
                 </>
@@ -2703,8 +2719,18 @@ export function MapScreen({
                     </View>
                   </View>
 
-                  {/* Factor limitante principal (slate/blue accent) */}
-                  {limName ? (
+                  {/* Zona quemada / Factor limitante principal */}
+                  {inspectData.fire ? (
+                    <View style={[styles.limitBox, { borderColor: THEME.danger }]}>
+                      <View style={styles.limitHead}>
+                        <Ionicons name="flame-outline" size={15} color={THEME.danger} />
+                        <Text style={[styles.limitTitle, { color: THEME.danger }]}>
+                          {inspectData.fire.label}
+                        </Text>
+                      </View>
+                      <Text style={styles.limitDesc}>{inspectData.fire.note}</Text>
+                    </View>
+                  ) : !isProhibited && limName ? (
                     <View style={styles.limitBox}>
                       <View style={styles.limitHead}>
                         <Ionicons name="information-circle-outline" size={15} color="#A8D5F2" />

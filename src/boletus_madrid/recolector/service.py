@@ -71,8 +71,8 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "para acceder al coto sugerido (citando código, vigencia y cupo) o explica paso a paso cómo conseguirlo, "
     "y recuerda siempre las zonas prohibidas. "
     "PROHIBIDO inventar coordenadas que no estén en el contexto. "
-    "NUNCA digas que se puede recolectar en un sitio sin recordar si hace falta permiso: usa acceso_comarca y acceso_lugar "
-    "del contexto, y no los contradigas. "
+    "NUNCA digas que se puede recolectar en un sitio sin recordar si hace falta permiso: usa acceso_comarca y lugar "
+    "del contexto, y no los contradigas ni repitas el bloque de permisos que ya precede a tu respuesta. "
     "La afluencia de gente es una estimación (baja, media o alta): no des cifras de personas ni digas si hay aparcamiento. "
     "PROHIBIDO certificar comestibilidad para consumo humano a partir de texto o fotos. "
     "NO tienes acceso ni conoces cómo funcionan internamente Boletáculo® ni Boletáculo Vision. "
@@ -1284,6 +1284,7 @@ class RecolectorService:
         if fecha and is_autumn(fecha["desde"]) != is_autumn(fecha["hasta"]) and only_autumn is not None and (mask & (only_autumn > 0.5)).any():
             lines.append("- **Ojo con el día:** aquí hay monte donde solo se puede recolectar del 22 de septiembre al 21 de diciembre, "
                          "y las fechas que dices quedan a caballo. Pregúntame por el día exacto.")
+        permits_block = "\n".join(lines)
         sectors: List[Dict[str, Any]] = []
         live = ctx["scenario"] == "live"
         weather = dict(species=ctx["species"], target_date=ctx["date"], use_live_weather=live,
@@ -1328,7 +1329,7 @@ class RecolectorService:
                 crowd += f" El mejor punto: {spot['crowd']['label'].lower()}."
             lines.append(crowd)
         lines.append("\n" + places.scope_note(place, acc))
-        return {"tipo": place["k"], "nombre": name, "texto": "\n".join(lines), "breve": brief, "tiempo": conditions, "gente": crowd,
+        return {"tipo": place["k"], "nombre": name, "texto": "\n".join(lines), "breve": brief, "permisos": permits_block, "tiempo": conditions, "gente": crowd,
                 "gestores": [place["n"]] * (place["k"] == "municipio") + (
                     [g["who"] for g in acc["groups"] if g["kind"] == "coto" and g["pct"] >= 5] or [str(place.get("m") or place["n"])]),
                 "prohibido": places.is_banned(acc), "reparto_pct": {k: round(v, 1) for k, v in acc["shares"].items()}, "quemado_pct": round(acc["burnt_pct"], 1)}, sectors
@@ -1732,6 +1733,8 @@ class RecolectorService:
         )
         chat_cache_key = (
             ctx["zone_id"],
+            bool(explicit_all_zones),
+            clean_preset or "",
             ctx["species"],
             ctx["date"],
             ctx["scenario"],
@@ -1779,7 +1782,7 @@ class RecolectorService:
         place_sectors: List[Dict[str, Any]] = []
         if clean_preset is None and intent != "identify_photo" and "edibility_guardrail" not in guardrails:
             named_zone, found, unknown = self._resolve_place(place_msg, ctx["zone_id"])
-            named_alert = find_place_alert(clean_msg, ctx["zone_id"], general=False)
+            named_alert = find_place_alert(clean_msg, named_zone or ctx["zone_id"], general=False)
             follow_up = previous is not None and chat_memory.is_follow_up(clean_msg)
             inherited = False
             if previous:
@@ -1897,7 +1900,7 @@ class RecolectorService:
         if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert"} & set(guardrails) and not self._place_is_final(ctx):
             llm_payload = dict(ctx_for_reply)
             if intent == "permits_rules":
-                pt_muni_llm = (ctx_for_reply.get("inspected_point", {}).get("legal") or {}).get("municipality")
+                pt_muni_llm = ((ctx_for_reply.get("point") or {}).get("legal") or {}).get("municipality")
                 matched_llm_guides = find_matching_permit_guides(clean_msg, ctx_for_reply["zone_id"], point_municipality=pt_muni_llm)
                 if len(matched_llm_guides) == 1 and isinstance(llm_payload.get("normativa"), dict):
                     norm_copy = dict(llm_payload["normativa"])
@@ -1918,9 +1921,17 @@ class RecolectorService:
                         "Aviso: Recolector+ no puede certificar comestibilidad para consumo humano; "
                         "requiere verificación presencial por un micólogo acreditado.\n\n" + llm_reply
                     )
-                # The permit part is never left to the language model: it goes verbatim, and it goes first
+                # The permit part is never left to the language model: it goes verbatim, and it goes first,
+                # without duplicating the full weather/crowd paragraphs before the LLM reply.
+                lugar_ctx = ctx.get("lugar") or {}
+                if lugar_ctx.get("tipo") == "desconocido":
+                    lead_parts = [lugar_ctx.get("texto"), (ctx.get("fecha") or {}).get("nota")]
+                elif lugar_ctx:
+                    lead_parts = [lugar_ctx.get("breve") if lugar_ctx.get("heredado") else (lugar_ctx.get("permisos") or lugar_ctx.get("texto"))]
+                else:
+                    lead_parts = [(ctx.get("fecha") or {}).get("nota")]
                 reply_text = "\n\n".join(t for t in (
-                    (ctx.get("lugar") or {}).get("texto") or (ctx.get("fecha") or {}).get("nota"), llm_reply, ctx.get("gente_comarca"), ctx.get("acceso_comarca")) if t)
+                    *lead_parts, llm_reply, ctx.get("gente_comarca"), ctx.get("acceso_comarca")) if t)
                 provider = _get_gemini_model_id()
             quota = self.get_quota_snapshot(plan_override=plan_override)
 
@@ -2121,9 +2132,15 @@ class RecolectorService:
             import torch
             from ..vision.loader import load_bundle
 
-            model, head, transform, version = load_bundle(self.checkpoint_path)
+            loaded = load_bundle(self.checkpoint_path)
+            if len(loaded) >= 5:
+                model, head, transform, version, tau_danger = loaded[:5]
+            else:
+                model, head, transform, version = loaded[:4]
+                tau_danger = getattr(head, "safety_gate_tau", None)
             self._vision_bundle = {
-                "torch": torch, "model": model, "head": head, "transform": transform, "model_version": version,
+                "torch": torch, "model": model, "head": head, "transform": transform,
+                "model_version": version, "safety_gate_tau": tau_danger,
             }
             return self._vision_bundle
         except Exception:
@@ -2183,11 +2200,16 @@ class RecolectorService:
             "reliability_pct": top1["confidence_pct"],
             "abstained": abstained,
             "safety_veto_triggered": safety_veto_triggered,
+            "safety_gate_tau": round(float(tau_danger), 4),
             "danger_probability_pct": round(p_danger_sum * 100.0, 1),
             "safety_alert": safety_alert,
         }
 
-    def _predict_via_vision_service(self, image_bytes: bytes) -> Optional[Tuple[np.ndarray, np.ndarray, str]]:
+    @staticmethod
+    def _default_tau_danger(model_version: str) -> float:
+        return 0.08 if str(model_version or "").startswith("v2") else 0.15
+
+    def _predict_via_vision_service(self, image_bytes: bytes) -> Optional[Tuple[Any, ...]]:
         """Ask the separate Vision service. None = it is not configured or did not answer."""
         url = os.environ.get("BOLETARIA_VISION_URL", "").strip().rstrip("/")
         if not url:
@@ -2210,12 +2232,22 @@ class RecolectorService:
         if probs.shape != (len(IBERIAN_CLASSES),) or std.shape != probs.shape or not np.all(np.isfinite(probs)):
             logger.error("Boletáculo Vision devolvió una respuesta con otro número de especies.")
             return None
-        return probs, std, str(out.get("model_version") or "")
+        raw_tau = out.get("safety_gate_tau") if "safety_gate_tau" in out else out.get("tau_danger")
+        tau_val: Optional[float] = None
+        if raw_tau is not None:
+            try:
+                f = float(raw_tau)
+                if 0.0 < f < 1.0:
+                    tau_val = f
+            except (TypeError, ValueError):
+                tau_val = None
+        return probs, std, str(out.get("model_version") or ""), tau_val
 
     @staticmethod
     def _vision_warning(parsed: Dict[str, Any]) -> str:
         """Shown with every prediction, right above it, whatever the result."""
-        if parsed["danger_probability_pct"] >= 10.0:  # said about every photo, nobody would read it
+        tau_pct = float(parsed.get("safety_gate_tau", 0.08)) * 100.0
+        if parsed.get("safety_veto_triggered") or parsed["danger_probability_pct"] >= tau_pct:
             first = "Puede ser una especie tóxica o indigesta. "
         elif parsed["abstained"]:
             first = "No está claro qué especie es. "
@@ -2251,20 +2283,25 @@ class RecolectorService:
 
         remote = self._predict_via_vision_service(image_bytes)
         bundle = self._load_torch_vision_bundle() if remote is None else None
+        tau_from_backend: Optional[float] = None
         if remote is not None:
-            probs_np, std_np, loaded_ver = remote
+            if len(remote) >= 4:
+                probs_np, std_np, loaded_ver, tau_from_backend = remote[:4]
+            else:
+                probs_np, std_np, loaded_ver = remote[:3]
         elif bundle is not None:
             torch = bundle["torch"]
             x = bundle["transform"](img_rgb).unsqueeze(0)
             with torch.no_grad():
                 fm = bundle["model"].forward_features(x)
                 feats = bundle["model"].forward_head(fm, pre_logits=True)
-                mean_p, std_p = bundle["head"].predict_mc_probs(feats, mc_passes=10)
+                mean_p, std_p = bundle["head"].predict_mc_probs(feats, mc_passes=20)
             probs_np = mean_p[0].cpu().numpy()
             std_np = std_p[0].cpu().numpy()
             loaded_ver = str(bundle["model_version"])
+            tau_from_backend = bundle.get("safety_gate_tau")
         else:
-            worker_out = self._predict_via_venv_worker(image_bytes, mc_passes=10)
+            worker_out = self._predict_via_venv_worker(image_bytes, mc_passes=20)
             if worker_out is None:
                 # Never guess: without the network there is no species to show
                 raise VisionUnavailable(
@@ -2272,7 +2309,8 @@ class RecolectorService:
                 )
             probs_np, std_np = worker_out
             loaded_ver = "v2.0" if "v2.0" in self.checkpoint_path.name else "v1.0"
-        parsed = self._format_vision_candidates(probs_np, std_probs=std_np)
+        tau_danger = float(tau_from_backend) if (tau_from_backend is not None and 0.0 < float(tau_from_backend) < 1.0) else self._default_tau_danger(loaded_ver)
+        parsed = self._format_vision_candidates(probs_np, std_probs=std_np, tau_danger=tau_danger)
         vision_backend = "boletaculo_vision_v2" if loaded_ver.startswith("v2") else "boletaculo_vision_v1"
         scans_today = self._record_vision_scan()  # telemetry only, it does not touch the chat quota
         quota_snap = self.get_quota_snapshot(plan_override=plan_override)

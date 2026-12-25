@@ -458,7 +458,7 @@ def plot_field_decisions_and_v3_impact(fig, rect_dec, rect_p95, gp, data: Dict[s
         ax1.text(xi + w, c + 0.7, f"{c}\n({pct:.0f} %)", ha="center", fontfamily=gp._sans_family("bold"),
                  fontsize=5.4, fontweight="bold", color=gp.TERRACOTTA)
     ax1.set_xticks(x)
-    ax1.set_xticklabels(["Falsas alarmas\n(viajes en balde)", "Grandes floradas\nperdidas (no vistas)"],
+    ax1.set_xticklabels(["Avisos >=65 %\nno sostenidos", "Picos >=65 %\nno anticipados"],
                         fontfamily=gp._sans_family(), fontsize=5.8, color=gp.INK)
     ax1.set_ylim(0, 36.5)
     ax1.set_title(title_a, fontfamily=gp._serif_family(), fontsize=7.4, color=gp.INK, loc="left", pad=5)
@@ -619,7 +619,7 @@ def draw_vision_v2_architecture_diagram(fig, rect, gp, edition: str = "public",
     ad_head = "Adaptador ibérico ligero (1,6 MB) + Safety Gate" if edition == "public" else "IberianAdapterHead (1,6 MB · head-only)"
     ad_sub = ("Penalización asimétrica de seguridad + incertidumbre MC\nCalibración probabilística + veto conservador de tóxicas\n85,7 % Top-1 · B. edulis 82,1 % · 99,3 % rechazo tóxicas"
               if edition == "public"
-              else "LN->256->GELU->MC(20) · 5× asym CE · T=0,889\nSafety Gate post-hoc (τ=0,25 / τ=0,15 prod.)\n85,73 % Top-1 · B. edulis 82,1 % · 99,32 % rechazo")
+              else "LN->384->GELU->MC(20) · 5× asym CE · T=0,889\nSafety Gate post-hoc (τ=0,25 / τ=0,15 prod.)\n85,73 % Top-1 · B. edulis 82,1 % · 99,32 % rechazo")
     _box(0.565, 0.08, 0.42, 0.42, ad_head, ad_sub, "#FCF2EF", gp.CRIMSON, gp.CRIMSON, gp.SOFT)
     return ax
 
