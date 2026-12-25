@@ -319,3 +319,22 @@ def test_dev_admin_sees_supabase_findings(cloud, container, monkeypatch):
     pin_audit = client.get("/api/dev/pin-audit", headers=admin)
     assert users_pins.status_code == 200 and users_pins.get_json()["kpis"]["user_pins_total"] == 1
     assert pin_audit.status_code == 200 and pin_audit.get_json()["summary"]["total"] == 1
+
+
+def test_supabase_login_recovers_from_stale_local_email_cache(cloud, container):
+    app = container()
+    auth_store = app.extensions["auth_store"]
+    # Seed a stale local SQLite row for the same email with an old non-Supabase user_id
+    with auth_store._connect() as conn:
+        conn.execute(
+            """
+            INSERT INTO auth_users (user_id, email, name, password_hash, provider, google_sub, created_at, updated_at)
+            VALUES (?, ?, ?, '', 'email', '', '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')
+            """,
+            ("usr_stale_local", "ana@example.com", "Ana Local"),
+        )
+        conn.commit()
+    client, auth, uid = _register(app, "ana")
+    r_login = client.post("/api/auth/login", json={"email": "ana@example.com", "password": "clave-de-prueba"})
+    assert r_login.status_code == 200 and r_login.get_json()["user_id"] == uid
+    assert client.get("/api/auth/me", headers=auth).status_code == 200

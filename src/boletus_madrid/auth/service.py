@@ -338,6 +338,12 @@ class AuthStore:
             return
         now = _utc_now_iso()
         with self._connect() as conn:
+            # Clear any stale local row for the same email with a different user_id
+            # (e.g. local SQLite -> Supabase UUID migration or re-created Auth account)
+            conn.execute(
+                "DELETE FROM auth_users WHERE email = ? AND user_id != ?",
+                (email, uid),
+            )
             conn.execute(
                 """
                 INSERT INTO auth_users (user_id, email, name, password_hash, provider, google_sub, created_at, updated_at)

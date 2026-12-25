@@ -500,6 +500,7 @@ export function VoxelSplash({
   onLoginGoogle,
   onHidden,
 }: VoxelSplashProps) {
+  const { width: winWidth, height: winHeight } = useWindowDimensions();
   const [shouldRender, setShouldRender] = useState<boolean>(visible);
   const fadeAnim = useRef(new Animated.Value(visible ? 1 : 0)).current;
   const scaleAnim = useRef(new Animated.Value(visible ? 1 : 1.03)).current;
@@ -658,7 +659,6 @@ export function VoxelSplash({
     return null;
   }
 
-  const { width: winWidth, height: winHeight } = useWindowDimensions();
   const isWideLayout = winWidth >= 900;
   const isLoginMode = mode === "login";
   const showLoadingStatus = mode === "loading" && Boolean(statusText);
