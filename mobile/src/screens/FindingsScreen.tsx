@@ -12,10 +12,15 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import * as Haptics from "expo-haptics";
-import { BoletariaApi, getTodayIso } from "../api/client";
+import {
+  BoletariaApi,
+  getTodayIso,
+  isServiceUnavailableError,
+  SERVICE_UNAVAILABLE_MSG,
+} from "../api/client";
 import { BottomSheetModal } from "../components/BottomSheetModal";
 import { BoletusTabIcon } from "../components/TabIcons";
-import { LIGHT_THEME } from "../theme";
+import { LIGHT_THEME, SERIF_FONT } from "../theme";
 import { FindingRecord, PrivateModelSummary, SPECIES_OPTIONS, SpeciesId } from "../types";
 import { playSetalSavedSound } from "../utils/sounds";
 
@@ -43,6 +48,8 @@ export function FindingsScreen({
   onOpenFindingOnMap,
 }: Props) {
   const [savingGps, setSavingGps] = useState(false);
+  const [logFound, setLogFound] = useState<boolean>(true);
+  const [serviceBanner, setServiceBanner] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editingFinding, setEditingFinding] = useState<FindingRecord | null>(null);
   const [updatingSpecies, setUpdatingSpecies] = useState(false);
@@ -54,13 +61,18 @@ export function FindingsScreen({
       return;
     }
     setUpdatingSpecies(true);
+    setServiceBanner(null);
     try {
       await api.updateFindingSpecies(editingFinding, nextSpecies);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       setEditingFinding(null);
       await onRefreshAll();
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "No se pudo actualizar la especie.");
+      if (isServiceUnavailableError(err)) {
+        setServiceBanner(SERVICE_UNAVAILABLE_MSG);
+      } else {
+        Alert.alert("Error", err?.message || "No se pudo actualizar la especie.");
+      }
     } finally {
       setUpdatingSpecies(false);
     }
@@ -68,12 +80,13 @@ export function FindingsScreen({
 
   const handleSaveCurrentGps = async () => {
     setSavingGps(true);
+    setServiceBanner(null);
     try {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
         Alert.alert(
           "Permiso GPS requerido",
-          "Activa la ubicación para registrar un setal en tu posición actual."
+          "Activa la ubicación para registrar un punto en tu posición actual."
         );
         return;
       }
@@ -85,18 +98,26 @@ export function FindingsScreen({
         lat: pos.coords.latitude,
         species,
         date: getTodayIso(),
-        found: true,
-        notes: "Registrado con GPS desde la app móvil",
+        found: logFound,
+        notes: logFound
+          ? "Registrado con GPS desde la app móvil"
+          : "Salida sin éxito registrada con GPS desde la app móvil",
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       playSetalSavedSound();
       await onRefreshAll();
       Alert.alert(
-        "Setal guardado",
-        "Tu Boletáculo Privado se ha recalibrado con este punto."
+        logFound ? "Setal guardado" : "Salida sin éxito guardada",
+        logFound
+          ? "Tu Boletáculo Privado se ha recalibrado con este punto."
+          : "Tu mapa personal ajusta a la baja este sector con esta salida sin éxito."
       );
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "No se pudo guardar el setal por GPS.");
+      if (isServiceUnavailableError(err)) {
+        setServiceBanner(SERVICE_UNAVAILABLE_MSG);
+      } else {
+        Alert.alert("Error", err?.message || "No se pudo guardar el registro por GPS.");
+      }
     } finally {
       setSavingGps(false);
     }
@@ -110,11 +131,16 @@ export function FindingsScreen({
         style: "destructive",
         onPress: async () => {
           setDeletingId(f.id);
+          setServiceBanner(null);
           try {
             await api.deleteFinding(f.id);
             await onRefreshAll();
           } catch (err: any) {
-            Alert.alert("Error", err?.message || "No se pudo eliminar.");
+            if (isServiceUnavailableError(err)) {
+              setServiceBanner(SERVICE_UNAVAILABLE_MSG);
+            } else {
+              Alert.alert("Error", err?.message || "No se pudo eliminar.");
+            }
           } finally {
             setDeletingId(null);
           }
@@ -122,6 +148,11 @@ export function FindingsScreen({
       },
     ]);
   };
+
+  const foundCount =
+    privateModel?.found_count ?? findings.filter((item) => item.found !== false).length;
+  const emptyCount =
+    privateModel?.empty_count ?? findings.filter((item) => item.found === false).length;
 
   return (
     <ScrollView
@@ -146,19 +177,74 @@ export function FindingsScreen({
         </Text>
       </View>
 
+      {serviceBanner ? (
+        <View style={styles.outageBanner}>
+          <Ionicons name="cloud-offline-outline" size={16} color={LIGHT_THEME.amber} />
+          <Text style={styles.outageBannerText}>{serviceBanner}</Text>
+          <TouchableOpacity onPress={() => setServiceBanner(null)} hitSlop={8}>
+            <Ionicons name="close" size={16} color={LIGHT_THEME.textSoft} />
+          </TouchableOpacity>
+        </View>
+      ) : null}
+
       <View style={styles.kpiRow}>
         <View style={styles.kpiCard}>
           <Text style={styles.kpiVal}>{privateModel?.total_pins ?? findings.length}</Text>
           <Text style={styles.kpiLbl}>Setales</Text>
         </View>
         <View style={styles.kpiCard}>
-          <Text style={styles.kpiVal}>{privateModel?.found_count ?? 0}</Text>
+          <Text style={styles.kpiVal}>{foundCount}</Text>
           <Text style={styles.kpiLbl}>Con hallazgo</Text>
+        </View>
+        <View style={styles.kpiCard}>
+          <Text style={[styles.kpiVal, { color: LIGHT_THEME.terracotta }]}>{emptyCount}</Text>
+          <Text style={styles.kpiLbl}>Sin éxito</Text>
         </View>
       </View>
 
+      <View style={styles.outcomeToggleRow}>
+        <TouchableOpacity
+          style={[styles.outcomeBtn, logFound && styles.outcomeBtnFoundActive]}
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            setLogFound(true);
+          }}
+          activeOpacity={0.82}
+        >
+          <Ionicons
+            name="checkmark-circle-outline"
+            size={15}
+            color={logFound ? LIGHT_THEME.mossDark : LIGHT_THEME.muted}
+          />
+          <Text style={[styles.outcomeBtnText, logFound && styles.outcomeBtnTextFound]}>
+            Con hallazgo
+          </Text>
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.outcomeBtn, !logFound && styles.outcomeBtnEmptyActive]}
+          onPress={() => {
+            Haptics.selectionAsync().catch(() => {});
+            setLogFound(false);
+          }}
+          activeOpacity={0.82}
+        >
+          <Ionicons
+            name="close-circle-outline"
+            size={15}
+            color={!logFound ? LIGHT_THEME.terracotta : LIGHT_THEME.muted}
+          />
+          <Text style={[styles.outcomeBtnText, !logFound && styles.outcomeBtnTextEmpty]}>
+            Salida sin éxito
+          </Text>
+        </TouchableOpacity>
+      </View>
+
       <TouchableOpacity
-        style={[styles.gpsSaveCta, savingGps && { opacity: 0.65 }]}
+        style={[
+          styles.gpsSaveCta,
+          !logFound && styles.gpsSaveCtaEmpty,
+          savingGps && { opacity: 0.65 },
+        ]}
         onPress={handleSaveCurrentGps}
         disabled={savingGps}
         activeOpacity={0.85}
@@ -168,7 +254,11 @@ export function FindingsScreen({
         ) : (
           <>
             <Ionicons name="locate" size={18} color={LIGHT_THEME.onAccent} />
-            <Text style={styles.gpsSaveText}>Registrar setal en mi GPS actual</Text>
+            <Text style={styles.gpsSaveText}>
+              {logFound
+                ? "Registrar setal en mi GPS actual"
+                : "Registrar salida sin éxito en mi GPS"}
+            </Text>
           </>
         )}
       </TouchableOpacity>
@@ -195,6 +285,11 @@ export function FindingsScreen({
                   <View style={styles.datePill}>
                     <Text style={styles.datePillText}>{formatDateEs(f.date)}</Text>
                   </View>
+                  {f.found === false ? (
+                    <View style={styles.emptyOutingPill}>
+                      <Text style={styles.emptyOutingPillText}>Sin éxito</Text>
+                    </View>
+                  ) : null}
                   {f.kg != null && f.kg > 0 ? (
                     <View style={styles.kgPill}>
                       <Text style={styles.kgPillText}>{f.kg} kg</Text>
@@ -357,9 +452,83 @@ const styles = StyleSheet.create({
   },
   title: {
     color: LIGHT_THEME.text,
-    fontSize: 24,
+    fontFamily: SERIF_FONT,
+    fontSize: 25,
     fontWeight: "700",
     letterSpacing: -0.3,
+  },
+  outageBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: LIGHT_THEME.amberSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.amberBorder,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  outageBannerText: {
+    flex: 1,
+    color: LIGHT_THEME.text,
+    fontSize: 12.5,
+    lineHeight: 17,
+    fontWeight: "600",
+  },
+  outcomeToggleRow: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  outcomeBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingVertical: 9,
+    paddingHorizontal: 10,
+    borderRadius: 11,
+    backgroundColor: LIGHT_THEME.panel,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+  },
+  outcomeBtnFoundActive: {
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderColor: LIGHT_THEME.accentBorder,
+  },
+  outcomeBtnEmptyActive: {
+    backgroundColor: "rgba(201, 100, 66, 0.12)",
+    borderColor: "rgba(201, 100, 66, 0.42)",
+  },
+  outcomeBtnText: {
+    color: LIGHT_THEME.muted,
+    fontSize: 12.5,
+    fontWeight: "600",
+  },
+  outcomeBtnTextFound: {
+    color: LIGHT_THEME.mossDark,
+    fontWeight: "700",
+  },
+  outcomeBtnTextEmpty: {
+    color: LIGHT_THEME.terracotta,
+    fontWeight: "700",
+  },
+  gpsSaveCtaEmpty: {
+    backgroundColor: LIGHT_THEME.terracotta,
+    borderColor: "#A64D2F",
+  },
+  emptyOutingPill: {
+    backgroundColor: "rgba(201, 100, 66, 0.12)",
+    borderWidth: 1,
+    borderColor: "rgba(201, 100, 66, 0.35)",
+    borderRadius: 7,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+  },
+  emptyOutingPillText: {
+    color: LIGHT_THEME.terracotta,
+    fontSize: 11,
+    fontWeight: "700",
   },
   subtitle: {
     color: LIGHT_THEME.muted,

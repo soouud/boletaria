@@ -18,7 +18,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { BoletariaApi } from "../api/client";
-import { LIGHT_THEME } from "../theme";
+import { LIGHT_THEME, SERIF_FONT } from "../theme";
 import { AccountUser, AvatarCatalogItem, BaseZoneId, getPlanTier } from "../types";
 import { syncNotificationPreferences } from "../utils/notifications";
 import {
@@ -26,6 +26,7 @@ import {
   downloadOfflinePack,
   loadOfflinePackIndex,
   OFFLINE_PACK_SPECS,
+  OFFLINE_SCOPE_NOTE,
   OfflinePackMeta,
 } from "../utils/offlinePacks";
 
@@ -122,6 +123,16 @@ const PLAN_OPTIONS: PlanOption[] = [
   },
 ];
 
+function isServiceUnavailableError(err: any): boolean {
+  const status = Number(err?.status ?? err?.statusCode ?? 0);
+  if (status === 503) return true;
+  const msg = String(err?.message || "");
+  return /\b503\b|service unavailable|temporalmente no disponible/i.test(msg);
+}
+
+const SERVICE_503_MSG =
+  "Servicio de cuentas temporalmente no disponible (HTTP 503). Inténtalo de nuevo en unos minutos.";
+
 function resolveAvatarUrl(serverUrl: string, rawPath?: string): string | null {
   if (!rawPath) return null;
   const raw = String(rawPath).trim();
@@ -163,6 +174,7 @@ export function SettingsScreen({
   const [downloadingZoneId, setDownloadingZoneId] = useState<BaseZoneId | null>(null);
   const [downloadPct, setDownloadPct] = useState<number>(0);
   const [downloadStage, setDownloadStage] = useState<string>("");
+  const [serviceBannerError, setServiceBannerError] = useState<string | null>(null);
 
   const toggleSection = (setter: React.Dispatch<React.SetStateAction<boolean>>) => {
     if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -253,16 +265,19 @@ export function SettingsScreen({
                   onPress: async () => {
                     setDeletingAccount(true);
                     try {
+                      setServiceBannerError(null);
                       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(
                         () => {}
                       );
                       await onDeleteAccount();
                     } catch (err: any) {
-                      Alert.alert(
-                        "No se pudo eliminar la cuenta",
-                        err?.message ||
-                          "Comprueba tu conexión con el servidor de Boletaria e inténtalo de nuevo."
-                      );
+                      const is503 = isServiceUnavailableError(err);
+                      const msg = is503
+                        ? SERVICE_503_MSG
+                        : err?.message ||
+                          "Comprueba tu conexión con el servidor de Boletaria e inténtalo de nuevo.";
+                      if (is503) setServiceBannerError(SERVICE_503_MSG);
+                      Alert.alert("No se pudo eliminar la cuenta", msg);
                     } finally {
                       setDeletingAccount(false);
                     }
@@ -311,6 +326,7 @@ export function SettingsScreen({
     setDownloadPct(5);
     setDownloadStage("Preparando descarga offline...");
     try {
+      setServiceBannerError(null);
       const meta = await downloadOfflinePack({
         baseUrl: serverUrl,
         zoneId,
@@ -322,9 +338,13 @@ export function SettingsScreen({
       setOfflinePacks((prev) => ({ ...prev, [zoneId]: meta }));
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (err: any) {
+      const is503 = isServiceUnavailableError(err);
+      if (is503) setServiceBannerError(SERVICE_503_MSG);
       Alert.alert(
         "No se pudo descargar",
-        err?.message || "Verifica la conexión con el servidor Boletaria para descargar el paquete."
+        is503
+          ? SERVICE_503_MSG
+          : err?.message || "Verifica la conexión con el servidor Boletaria para descargar el paquete."
       );
     } finally {
       setDownloadingZoneId(null);
@@ -364,11 +384,14 @@ export function SettingsScreen({
   const handleSelectAvatar = async (avatarId: string) => {
     if (!onUpdateProfile) return;
     setSavingAvatarId(avatarId);
+    setServiceBannerError(null);
     try {
       await onUpdateProfile({ avatar_id: avatarId });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "No se pudo actualizar tu avatar.");
+      const is503 = isServiceUnavailableError(err);
+      if (is503) setServiceBannerError(SERVICE_503_MSG);
+      Alert.alert("Error", is503 ? SERVICE_503_MSG : err?.message || "No se pudo actualizar tu avatar.");
     } finally {
       setSavingAvatarId(null);
     }
@@ -377,12 +400,15 @@ export function SettingsScreen({
   const handleSelectPlan = async (plan: PlanOption) => {
     if (!onUpdateProfile || isPlanActive(plan)) return;
     setSavingPlanId(plan.id);
+    setServiceBannerError(null);
     try {
       await onUpdateProfile({ plan: plan.id });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       Alert.alert("Plan actualizado", `Tu cuenta ahora tiene activo el plan ${plan.name}.`);
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "No se pudo actualizar el plan.");
+      const is503 = isServiceUnavailableError(err);
+      if (is503) setServiceBannerError(SERVICE_503_MSG);
+      Alert.alert("Error", is503 ? SERVICE_503_MSG : err?.message || "No se pudo actualizar el plan.");
     } finally {
       setSavingPlanId(null);
     }
@@ -390,6 +416,7 @@ export function SettingsScreen({
 
   const handleSaveAndTest = async () => {
     setTesting(true);
+    setServiceBannerError(null);
     try {
       await onSaveServerUrl(draftUrl);
       const testApi = new BoletariaApi(draftUrl);
@@ -398,12 +425,18 @@ export function SettingsScreen({
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       Alert.alert("Conectado", `Servidor Boletaria sincronizado (${res.pilot || "OK"}).`);
     } catch (err: any) {
-      Alert.alert(
-        "No se pudo conectar",
-        `Verifica que el servidor Flask esté lanzado con --host 0.0.0.0 en tu Mac y que ambos dispositivos estén en la misma red Wi-Fi.\n\nDetalle: ${
-          err?.message || "Timeout"
-        }`
-      );
+      const is503 = isServiceUnavailableError(err);
+      if (is503) {
+        setServiceBannerError(SERVICE_503_MSG);
+        Alert.alert("Servicio temporalmente no disponible", SERVICE_503_MSG);
+      } else {
+        Alert.alert(
+          "No se pudo conectar",
+          `Verifica que el servidor Flask esté lanzado con --host 0.0.0.0 en tu Mac y que ambos dispositivos estén en la misma red Wi-Fi.\n\nDetalle: ${
+            err?.message || "Timeout"
+          }`
+        );
+      }
     } finally {
       setTesting(false);
     }
@@ -411,11 +444,14 @@ export function SettingsScreen({
 
   const handleDemo = async () => {
     setLoggingIn(true);
+    setServiceBannerError(null);
     try {
       await onDemoLogin();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "No se pudo iniciar sesión Beta.");
+      const is503 = isServiceUnavailableError(err);
+      if (is503) setServiceBannerError(SERVICE_503_MSG);
+      Alert.alert("Error", is503 ? SERVICE_503_MSG : err?.message || "No se pudo iniciar sesión Beta.");
     } finally {
       setLoggingIn(false);
     }
@@ -434,6 +470,19 @@ export function SettingsScreen({
           tu teléfono.
         </Text>
       </View>
+
+      {serviceBannerError ? (
+        <View style={styles.serviceErrorBanner}>
+          <Ionicons name="cloud-offline-outline" size={17} color={LIGHT_THEME.danger} />
+          <Text style={styles.serviceErrorText}>{serviceBannerError}</Text>
+          <TouchableOpacity
+            onPress={() => setServiceBannerError(null)}
+            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+          >
+            <Ionicons name="close" size={16} color={LIGHT_THEME.danger} />
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
       {/* 1. Perfil y selector de Avatar */}
       <View style={styles.card}>
@@ -576,8 +625,23 @@ export function SettingsScreen({
           <>
             <Text style={styles.bodyText}>
               Consulta lo que incluye tu modalidad actual ({currentPlanLabel}) o cambia de plan
-              cuando lo necesites.
+              cuando lo necesites. La facturación comercial y las cuotas de uso se activarán en
+              otoño de 2027.
             </Text>
+
+            <View style={styles.foundersCallout}>
+              <View style={styles.foundersTopRow}>
+                <View style={styles.foundersTag}>
+                  <Text style={styles.foundersTagText}>FUNDADORES · PLAZAS LIMITADAS</Text>
+                </View>
+                <Text style={styles.foundersPrice}>29 €/año</Text>
+              </View>
+              <Text style={styles.foundersBody}>
+                Tarifa Fundadores disponible desde agosto de 2027 con plazas limitadas para quienes
+                reserven antes del arranque comercial de otoño de 2027. Incluye todas las funciones
+                de Pro Recolector.
+              </Text>
+            </View>
 
             <View style={styles.planList}>
               {PLAN_OPTIONS.map((plan) => {
@@ -681,20 +745,21 @@ export function SettingsScreen({
             <View style={styles.offlineScopeBox}>
               <Text style={styles.offlineScopeTitle}>Qué incluye cada descarga offline:</Text>
               <Text style={styles.offlineScopeItem}>
-                • Predicciones completas del día descargado + 10 días con meteorología actualizada
-                (las 4 especies de Boletus), perímetros de cotos, zonas activas y Top 5 sectores.
+                • {OFFLINE_SCOPE_NOTE} Incluye predicciones +10 días (4 especies de Boletus),
+                perímetros de cotos, zonas activas y Top 5 sectores.
               </Text>
               <Text style={styles.offlineScopeNote}>
                 Se omite la serie climatológica posterior al día +10 para mantener un tamaño ligero.
-                Recolector+ y Boletáculo Vision operan en la nube y requieren conexión de datos.
+                La cartografía base requiere carga previa con conexión; Recolector+ y Boletáculo
+                Vision operan en la nube y requieren datos móviles.
               </Text>
             </View>
 
             {!planTier.canDownloadOffline ? (
               <View style={styles.offlineUpgradeBox}>
                 <Text style={styles.offlineUpgradeText}>
-                  Tu plan actual es Gratis (Explorer). Activa Pro Recolector arriba para descargar
-                  comarcas completas en tu teléfono y consultarlas sin cobertura.
+                  Tu plan actual es Gratis. Activa Pro Recolector arriba para descargar datos +10d
+                  y cotos sin conexión (la cartografía base requiere carga previa).
                 </Text>
               </View>
             ) : (
@@ -1056,9 +1121,64 @@ const styles = StyleSheet.create({
   },
   title: {
     color: LIGHT_THEME.text,
-    fontSize: 24,
+    fontSize: 25,
     fontWeight: "700",
+    fontFamily: SERIF_FONT,
     letterSpacing: -0.3,
+  },
+  serviceErrorBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: LIGHT_THEME.dangerSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.dangerBorder,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  serviceErrorText: {
+    flex: 1,
+    color: LIGHT_THEME.danger,
+    fontSize: 12.5,
+    fontWeight: "600",
+    lineHeight: 17,
+  },
+  foundersCallout: {
+    backgroundColor: LIGHT_THEME.chestnutSoft,
+    borderWidth: 1,
+    borderColor: "rgba(139, 90, 51, 0.28)",
+    borderRadius: 12,
+    padding: 11,
+    gap: 6,
+  },
+  foundersTopRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+  },
+  foundersTag: {
+    backgroundColor: LIGHT_THEME.chestnut,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+  },
+  foundersTagText: {
+    color: LIGHT_THEME.onAccent,
+    fontSize: 9.5,
+    fontWeight: "800",
+    letterSpacing: 0.6,
+  },
+  foundersPrice: {
+    color: LIGHT_THEME.chestnutBright,
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  foundersBody: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 12,
+    lineHeight: 17,
   },
   subtitle: {
     color: LIGHT_THEME.muted,

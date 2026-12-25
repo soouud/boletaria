@@ -11,11 +11,13 @@ import {
   getAuthToken,
   getTodayIso,
   isLiveTenDayWindow,
+  isServiceUnavailableError,
   loadAuthSession,
   loadSavedServerUrl,
   normalizeBaseUrl,
   saveAuthSession,
   saveServerUrl,
+  SERVICE_UNAVAILABLE_MSG,
   setAuthToken,
   StoredAuthSession,
 } from "./src/api/client";
@@ -35,6 +37,7 @@ import {
   CustomZone,
   FindingRecord,
   getPlanTier,
+  ScenarioId,
   SpeciesId,
 } from "./src/types";
 
@@ -97,6 +100,7 @@ function BoletariaMobileApp() {
 
   // Spinning 3D Voxel Splash & persistent Auth session state
   const [authMode, setAuthMode] = useState<VoxelSplashMode | "authenticated">("checking");
+  const [inviteRequired, setInviteRequired] = useState<boolean>(false);
   const [splashVisible, setSplashVisible] = useState<boolean>(true);
   const [splashStatus, setSplashStatus] = useState<string>("Preparando Boletaria Studio 3D...");
   const [minSplashElapsed, setMinSplashElapsed] = useState<boolean>(false);
@@ -214,6 +218,20 @@ function BoletariaMobileApp() {
   }, [syncAll]);
 
   useEffect(() => {
+    if (authMode !== "login") return;
+    let active = true;
+    api
+      .checkInviteRequired()
+      .then((res) => {
+        if (active) setInviteRequired(Boolean(res.invite_only));
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [api, authMode]);
+
+  useEffect(() => {
     if (authMode === "loading" && minSplashElapsed && initialSyncDone) {
       setSplashVisible(false);
       setAuthMode("authenticated");
@@ -308,6 +326,7 @@ function BoletariaMobileApp() {
       password?: string;
       idToken?: string;
       name?: string;
+      inviteCode?: string;
       provider: "google" | "email";
       isRegister?: boolean;
     }) => {
@@ -326,12 +345,14 @@ function BoletariaMobileApp() {
             idToken: params.idToken,
             email: cleanEmail,
             name: derivedName,
+            inviteCode: params.inviteCode,
           });
         } else if (params.isRegister) {
           data = await api.registerWithEmail({
             name: derivedName,
             email: cleanEmail,
             password: params.password || "",
+            inviteCode: params.inviteCode,
           });
         } else {
           data = await api.loginWithEmail({
@@ -342,11 +363,19 @@ function BoletariaMobileApp() {
         }
         setConnected(true);
       } catch (err) {
-        // Surface real server auth/validation errors (wrong password, duplicate email, invalid token)
+        // Surface real server auth/validation errors (wrong password, duplicate email, invite required)
         if (err instanceof ApiHttpError && err.status >= 400 && err.status < 500) {
           throw err;
         }
-        // Offline / local preview fallback so sign-in still persists smoothly without network
+        // Surface Supabase / backend 503 outages honestly — never fabricate a fake Pro session
+        if (isServiceUnavailableError(err) || (err instanceof ApiHttpError && err.status >= 500)) {
+          setConnected(false);
+          throw new ApiHttpError(
+            SERVICE_UNAVAILABLE_MSG,
+            err instanceof ApiHttpError ? err.status : 503
+          );
+        }
+        // Offline / local preview fallback when no server is reachable at all
         setConnected(false);
         data = {
           user: {
@@ -356,13 +385,13 @@ function BoletariaMobileApp() {
             avatar_id: "avatar_01_explorador",
             favorite_zone: activeZoneId,
             favorite_species: species,
-            plan: "Pro Recolector",
+            plan: "Gratis",
           },
           custom_zones: [],
           private_model: {
-            model_version: "Boletáculo v0.4",
+            model_version: "Boletáculo",
             calibration_status: "Sin calibrar",
-            radius_m: 350,
+            radius_m: 180,
             active_niche_days: 0,
             total_pins: 0,
             found_count: 0,
@@ -454,9 +483,19 @@ function BoletariaMobileApp() {
   );
 
   const handleJumpToPointFromRecolector = useCallback(
-    (lon: number, lat: number, zoneId?: string) => {
+    (lon: number, lat: number, zoneId?: string, dateIso?: string) => {
       if (zoneId) {
         setActiveZoneId(zoneId);
+      }
+      if (dateIso && /^\d{4}-\d{2}-\d{2}$/.test(dateIso)) {
+        setDate(dateIso);
+        if (isLiveTenDayWindow(dateIso, true)) {
+          setLive(true);
+          setScenario("climatology");
+        } else {
+          setLive(false);
+          setScenario("climatology");
+        }
       }
       setTab("map");
       setFocusRequest({
@@ -472,19 +511,49 @@ function BoletariaMobileApp() {
   );
 
   const handleOpenDayOnMap = useCallback(
-    (params: {
-      date: string;
-      zoneId: string;
-      species: SpeciesId;
-      lon?: number;
-      lat?: number;
-    }) => {
-      setDate(params.date);
-      setSpecies(params.species);
-      setActiveZoneId(params.zoneId);
+    (
+      first:
+        | {
+            date: string;
+            zoneId: string;
+            species: SpeciesId;
+            lon?: number;
+            lat?: number;
+            scenario?: ScenarioId | string;
+            scenarioOverride?: ScenarioId | string;
+            live?: boolean;
+          }
+        | string,
+      zoneIdArg?: string,
+      scenarioOverrideArg?: ScenarioId | string
+    ) => {
+      const targetDate = typeof first === "string" ? first : first.date;
+      const targetZoneId = typeof first === "string" ? zoneIdArg : first.zoneId;
+      const targetSpecies = typeof first === "string" ? undefined : first.species;
+      const targetLon = typeof first === "string" ? undefined : first.lon;
+      const targetLat = typeof first === "string" ? undefined : first.lat;
+      const explicitScenario =
+        typeof first === "string"
+          ? scenarioOverrideArg
+          : first.scenario ?? first.scenarioOverride;
+      const explicitLive = typeof first === "string" ? undefined : first.live;
 
-      // Enforce the strict +10d Tiempo Real window rule
-      if (isLiveTenDayWindow(params.date, true)) {
+      setDate(targetDate);
+      if (targetSpecies) setSpecies(targetSpecies);
+      if (targetZoneId) setActiveZoneId(targetZoneId);
+
+      if (explicitScenario) {
+        if (explicitScenario === "live") {
+          setLive(isLiveTenDayWindow(targetDate, true));
+          setScenario("climatology");
+        } else {
+          setLive(Boolean(explicitLive && !explicitScenario.startsWith("climatology")));
+          setScenario(explicitScenario);
+        }
+      } else if (typeof explicitLive === "boolean") {
+        setLive(explicitLive && isLiveTenDayWindow(targetDate, true));
+        setScenario("climatology");
+      } else if (isLiveTenDayWindow(targetDate, true)) {
         setLive(true);
         setScenario("climatology");
       } else {
@@ -492,12 +561,12 @@ function BoletariaMobileApp() {
         setScenario("climatology");
       }
 
-      if (typeof params.lon === "number" && typeof params.lat === "number") {
+      if (typeof targetLon === "number" && typeof targetLat === "number") {
         setFocusRequest({
           id: Date.now(),
-          lon: params.lon,
-          lat: params.lat,
-          zoneId: params.zoneId,
+          lon: targetLon,
+          lat: targetLat,
+          zoneId: targetZoneId,
           zoom: 12.6,
           inspect: true,
         });
@@ -864,12 +933,20 @@ function BoletariaMobileApp() {
         visible={splashVisible}
         mode={authMode === "authenticated" ? "loading" : authMode}
         statusText={authMode === "loading" ? splashStatus : undefined}
-        versionText="v0.4 · Beta"
-        onLoginEmail={({ email: em, password: pw, name: nm, isRegister }) =>
-          completeSplashLogin({ email: em, password: pw, name: nm, provider: "email", isRegister })
+        versionText="Beta 2027"
+        inviteRequired={inviteRequired}
+        onLoginEmail={({ email: em, password: pw, name: nm, inviteCode: ic, isRegister }) =>
+          completeSplashLogin({
+            email: em,
+            password: pw,
+            name: nm,
+            inviteCode: ic,
+            provider: "email",
+            isRegister,
+          })
         }
-        onLoginGoogle={({ email: em, name: nm }) =>
-          completeSplashLogin({ email: em, name: nm, provider: "google" })
+        onLoginGoogle={({ email: em, name: nm, inviteCode: ic }) =>
+          completeSplashLogin({ email: em, name: nm, inviteCode: ic, provider: "google" })
         }
       />
     </View>

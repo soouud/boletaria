@@ -1,7 +1,7 @@
 import React from "react";
-import { Platform, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import Svg, { G, Line, Path } from "react-native-svg";
-import { THEME } from "../theme";
+import { SERIF_FONT, THEME } from "../theme";
 
 export interface BoletariaWordmarkProps {
   size?: number;
@@ -13,12 +13,6 @@ export interface BoletariaMarkProps {
   size?: number;
   light?: boolean;
 }
-
-const SERIF_FONT = Platform.select({
-  ios: "Georgia",
-  android: "serif",
-  default: "Georgia",
-});
 
 // Exact Variant 2 Boletaria Voxel SVG paths from web/images/logos/boletaria_mark.svg
 const CAP_DAB_OUTER =

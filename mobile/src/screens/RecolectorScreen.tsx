@@ -7,6 +7,7 @@ import {
   Image,
   Keyboard,
   KeyboardAvoidingView,
+  Linking,
   Modal,
   Platform,
   RefreshControl,
@@ -94,6 +95,9 @@ interface ChatSession {
 }
 
 const CHAT_HISTORY_KEY = "boletaria_recolector_sessions_v1";
+const VISION_DEFAULT_WARNING_ES =
+  "No decidas con esta foto si una seta se come. Vision se equivoca y solo distingue diez boletos: " +
+  "no reconoce las Amanitas mortales. Enséñasela a un micólogo antes de consumirla.";
 
 function buildSessionTitle(msgs: ChatMessage[]): string {
   const firstUser = msgs.find((m) => m.role === "user" && m.text?.trim());
@@ -142,6 +146,7 @@ function formatModelLabel(modelName?: string, modelVersion?: string, visionBacke
     return name.includes(ver) ? name : `${name} ${ver}`;
   }
   if (name) return name;
+  if (visionBackend === "boletaculo_vision_v2") return "Boletáculo Vision v2.0";
   if (visionBackend === "boletaculo_vision_v1") return "Boletáculo Vision v1.0";
   return "Boletáculo Vision";
 }
@@ -152,7 +157,7 @@ function getCandidateBarColor(candidate: RecolectorVisionCandidate): string {
   return LIGHT_THEME.moss;
 }
 
-/** Renders simple markdown (**bold**, *italic*) as native nested Text spans. */
+/** Renders simple markdown (**bold**, *italic*, clickable https:// links) as native nested Text spans. */
 function FormattedMarkdown({ text, isUser = false }: { text: string; isUser?: boolean }) {
   const lines = String(text || "").split("\n");
   const baseStyle = isUser ? styles.userMsgText : styles.assistantMsgText;
@@ -160,7 +165,7 @@ function FormattedMarkdown({ text, isUser = false }: { text: string; isUser?: bo
   const italicStyle = isUser ? styles.userItalic : styles.assistantItalic;
 
   const renderInline = (line: string, lineIdx: number) => {
-    const tokens = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+    const tokens = line.split(/(\*\*[^*]+\*\*|\*[^*]+\*|https?:\/\/[^\s<]*[^\s<.,;:)])/g);
     return (
       <Text key={`ln-${lineIdx}`} style={baseStyle}>
         {tokens.map((tok, i) => {
@@ -175,6 +180,24 @@ function FormattedMarkdown({ text, isUser = false }: { text: string; isUser?: bo
             return (
               <Text key={`i-${i}`} style={italicStyle}>
                 {tok.slice(1, -1)}
+              </Text>
+            );
+          }
+          if (/^https?:\/\//i.test(tok)) {
+            const label = tok.replace(/^https?:\/\/(www\.)?/i, "").split("/")[0] || tok;
+            return (
+              <Text
+                key={`u-${i}`}
+                style={{
+                  textDecorationLine: "underline",
+                  color: isUser ? LIGHT_THEME.onAccent : LIGHT_THEME.mossDark,
+                  fontWeight: "600",
+                }}
+                onPress={() => {
+                  Linking.openURL(tok).catch(() => {});
+                }}
+              >
+                {label} ↗
               </Text>
             );
           }
@@ -230,7 +253,9 @@ export function RecolectorScreen({
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [inputText, setInputText] = useState("");
   const [busy, setBusy] = useState(false);
+  const [allZones, setAllZones] = useState(false);
   const [status, setStatus] = useState<RecolectorStatusResponse | null>(null);
+  const visionAvailable = status?.vision?.available !== false;
 
   // Vision progress animation
   const visionProgressAnim = useRef(new Animated.Value(0.05)).current;
@@ -493,14 +518,17 @@ export function RecolectorScreen({
       scrollToEndSoon();
 
       try {
+        const targetZone = pinContext ? (pinContext.zoneId || activeZoneId) : (allZones ? "all" : activeZoneId);
         const resp = await sendRecolectorChat(apiBaseUrl, {
           message: clean,
-          zone: activeZoneId,
+          zone: targetZone,
           species,
           date,
           scenario,
           live,
           action,
+          lon: pinContext?.lon,
+          lat: pinContext?.lat,
           // A pin inquiry opens a new conversation: nothing to remember yet
           memory: pinContext
             ? undefined
@@ -522,7 +550,10 @@ export function RecolectorScreen({
               : m
           )
         );
-        scrollToEndSoon();
+        // Keep the top legal/permit headline visible on long place answers instead of jumping past it
+        if ((resp.reply || "").length <= 360) {
+          scrollToEndSoon();
+        }
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : "No se pudo conectar con Recolector+.";
         setMessages((prev) =>
@@ -542,7 +573,7 @@ export function RecolectorScreen({
         setBusy(false);
       }
     },
-    [activeZoneId, apiBaseUrl, date, live, scenario, scrollToEndSoon, species]
+    [activeZoneId, allZones, apiBaseUrl, date, live, scenario, scrollToEndSoon, species]
   );
 
   const handleDailyBrief = useCallback(async () => {
@@ -1224,12 +1255,26 @@ export function RecolectorScreen({
       </Text>
       <Text style={styles.welcomeSub}>¿Qué salida preparamos hoy?</Text>
 
-      <View style={styles.contextChip}>
+      <TouchableOpacity
+        style={styles.contextChip}
+        onPress={() => {
+          setAllZones((prev) => !prev);
+          Haptics.selectionAsync().catch(() => {});
+        }}
+        activeOpacity={0.8}
+        accessibilityLabel="Cambiar entre comarca activa y todas las comarcas"
+      >
         <View style={styles.contextDot} />
         <Text style={styles.contextChipText} numberOfLines={1}>
-          {activeZoneLabel} · {date} · B. {species}
+          {allZones ? "Todas las comarcas" : activeZoneLabel} · {date} · B. {species}
         </Text>
-      </View>
+        <Ionicons
+          name={allZones ? "globe-outline" : "swap-horizontal-outline"}
+          size={13}
+          color={LIGHT_THEME.mossDark}
+          style={{ marginLeft: 4 }}
+        />
+      </TouchableOpacity>
 
       <View style={styles.quickGrid}>
         <TouchableOpacity
@@ -1278,7 +1323,7 @@ export function RecolectorScreen({
         </TouchableOpacity>
 
         <TouchableOpacity
-          style={[styles.quickCard, styles.quickCardVision]}
+          style={[styles.quickCard, styles.quickCardVision, !visionAvailable && { opacity: 0.68 }]}
           onPress={() => setPhotoSheetOpen(true)}
           disabled={busy}
           activeOpacity={0.82}
@@ -1288,7 +1333,9 @@ export function RecolectorScreen({
           </View>
           <Text style={styles.quickCardTitle}>Identificar foto</Text>
           <Text style={styles.quickCardDesc}>
-            Cámara o galería con Top-3 orientativo de Boletáculo Vision.
+            {visionAvailable
+              ? "Cámara o galería con Top-3 orientativo de Boletáculo Vision."
+              : "Servicio Vision no disponible ahora mismo. Inténtalo más tarde."}
           </Text>
         </TouchableOpacity>
       </View>
@@ -1599,11 +1646,15 @@ export function RecolectorScreen({
           <View style={styles.composerWrap}>
             <View style={styles.composerRow}>
               <TouchableOpacity
-                style={[styles.cameraBtn, busy && { opacity: 0.5 }]}
+                style={[styles.cameraBtn, (busy || !visionAvailable) && { opacity: 0.5 }]}
                 onPress={() => setPhotoSheetOpen(true)}
                 disabled={busy}
                 activeOpacity={0.8}
-                accessibilityLabel="Analizar foto con Boletáculo Vision"
+                accessibilityLabel={
+                  visionAvailable
+                    ? "Analizar foto con Boletáculo Vision"
+                    : "Boletáculo Vision no disponible ahora mismo"
+                }
               >
                 <Ionicons name="camera-outline" size={20} color={LIGHT_THEME.moss} />
               </TouchableOpacity>
@@ -1678,10 +1729,21 @@ export function RecolectorScreen({
               Top-3 orientativo.
             </Text>
 
+            {!visionAvailable ? (
+              <View style={[styles.visionAlertBanner, { marginBottom: 12 }]}>
+                <Ionicons name="cloud-offline-outline" size={15} color={LIGHT_THEME.danger} />
+                <Text style={styles.visionAlertText}>
+                  La identificación por foto no está disponible ahora mismo. Nunca inventamos
+                  especies sin el modelo activo; inténtalo más tarde.
+                </Text>
+              </View>
+            ) : null}
+
             <View style={styles.sheetActions}>
               <TouchableOpacity
-                style={styles.sheetPrimaryOption}
+                style={[styles.sheetPrimaryOption, !visionAvailable && { opacity: 0.45 }]}
                 onPress={handlePickFromCamera}
+                disabled={!visionAvailable}
                 activeOpacity={0.82}
               >
                 <View style={styles.sheetOptionIcon}>
@@ -1697,8 +1759,9 @@ export function RecolectorScreen({
               </TouchableOpacity>
 
               <TouchableOpacity
-                style={styles.sheetOption}
+                style={[styles.sheetOption, !visionAvailable && { opacity: 0.45 }]}
                 onPress={handlePickFromGallery}
+                disabled={!visionAvailable}
                 activeOpacity={0.82}
               >
                 <View style={styles.sheetOptionIcon}>
@@ -1774,6 +1837,14 @@ export function RecolectorScreen({
                       </Text>
                     </View>
                   ) : null}
+                </View>
+
+                <View style={styles.visionAlertBanner}>
+                  <Ionicons name="warning-outline" size={15} color={LIGHT_THEME.danger} />
+                  <Text style={styles.visionAlertText}>
+                    {(selectedImage as StoredVisionImage & { warning?: string }).warning ||
+                      VISION_DEFAULT_WARNING_ES}
+                  </Text>
                 </View>
 
                 <Text style={styles.detailSectionLabel}>Predicciones Top-3</Text>

@@ -1,5 +1,62 @@
-import { normalizeBaseUrl } from "./client";
+import { ApiHttpError, getAuthToken, normalizeBaseUrl } from "./client";
 import { AccountPayload, CustomZone, PermitRecord, SpeciesId } from "../types";
+
+export { ApiHttpError };
+
+export type HistWindowKey = "2y" | "5y" | "10y";
+
+export interface HistoricalWindowBand {
+  pct: number;
+  low?: number;
+  high?: number;
+  spread?: number;
+  years?: number;
+  n_years?: number;
+}
+
+export interface ForecastDriftPoint {
+  issued_date: string;
+  suitability_pct: number;
+  days_before_today?: number;
+  uncertainty_pct?: number | null;
+  confidence_level?: "alta" | "media" | "baja" | null;
+}
+
+export interface ForecastDriftTarget {
+  target_date: string;
+  day?: number;
+  weekday?: string;
+  day_offset?: number | null;
+  current_pct?: number;
+  motor_pct?: number;
+  historical_pct?: number;
+  uncertainty_pct?: number | null;
+  band_low_pct?: number | null;
+  band_high_pct?: number | null;
+  confidence_level?: "alta" | "media" | "baja" | null;
+  confidence_label?: string | null;
+  delta_from_oldest_pct?: number | null;
+  oldest_days_ago?: number;
+  delta_from_yesterday_pct?: number | null;
+  points: ForecastDriftPoint[];
+}
+
+export interface ForecastConfidenceSummary {
+  has_confidence?: boolean;
+  level?: string;
+  label?: string;
+  detail?: string;
+  avg_uncertainty_pct?: number;
+  window_days_in_month?: number;
+}
+
+export interface ForecastDriftResponse {
+  available?: boolean;
+  gated_plan?: boolean;
+  has_history?: boolean;
+  issued_today?: string;
+  targets?: ForecastDriftTarget[];
+}
 
 export interface CalendarHarvestItem {
   id?: string;
@@ -16,7 +73,16 @@ export interface CalendarDay {
   date: string;
   day: number;
   weekday: string;
+  day_offset?: number | null;
   suitability_pct: number;
+  historical_pct?: number;
+  historical_by_window?: Partial<Record<HistWindowKey, HistoricalWindowBand>>;
+  motor_pct?: number | null;
+  confidence_level?: "alta" | "media" | "baja" | null;
+  confidence_label?: string | null;
+  uncertainty_pct?: number | null;
+  band_low_pct?: number | null;
+  band_high_pct?: number | null;
   rating: "optimo" | "favorable" | "bajo" | string;
   precip_mm: number;
   scenario: string;
@@ -51,6 +117,8 @@ export interface MonthlyCalendarResponse {
   days: CalendarDay[];
   best_days: string[];
   recommendation: string;
+  forecast_confidence_summary?: ForecastConfidenceSummary;
+  forecast_drift?: ForecastDriftResponse;
 }
 
 export interface MonthlyCalendarParams {
@@ -85,17 +153,32 @@ async function requestJson<T>(
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
+    const token = getAuthToken();
+    const authHeaders: Record<string, string> = token
+      ? { Authorization: `Bearer ${token}` }
+      : {};
     const resp = await fetch(`${normalizeBaseUrl(baseUrl)}${path}`, {
       ...init,
       signal: controller.signal,
       headers: {
         "Content-Type": "application/json",
+        ...authHeaders,
         ...(init?.headers || {}),
       },
     });
-    const data = await resp.json();
+    const text = await resp.text();
+    let data: Record<string, unknown> = {};
+    if (text) {
+      try {
+        data = JSON.parse(text) as Record<string, unknown>;
+      } catch {
+        data = { error: text };
+      }
+    }
     if (!resp.ok) {
-      throw new Error(data?.error || `HTTP ${resp.status}`);
+      const msg = typeof data.error === "string" ? data.error : `HTTP ${resp.status}`;
+      const code = typeof data.code === "string" ? data.code : undefined;
+      throw new ApiHttpError(msg, resp.status, code);
     }
     return data as T;
   } finally {

@@ -1,5 +1,14 @@
 export type SpeciesId = "edulis" | "pinophilus" | "aereus" | "reticulatus";
 
+export type ScenarioId =
+  | "live"
+  | "climatology"
+  | "climatology_2y"
+  | "climatology_5y"
+  | "climatology_10y"
+  | "autumn_bloom"
+  | "dry_spell";
+
 export type BaseZoneId =
   | "guadarrama_lozoya"
   | "alto_guadarrama"
@@ -39,6 +48,7 @@ export type PlanTierId = "free" | "pro" | "pro_plus" | "professional";
 export interface PlanTierInfo {
   tier: PlanTierId;
   shortLabel: string;
+  subtitle?: string;
   canUseRecolector: boolean;
   canDownloadOffline: boolean;
 }
@@ -65,6 +75,7 @@ export function getPlanTier(planName?: string | null): PlanTierInfo {
     return {
       tier: "pro_plus",
       shortLabel: "Pro+",
+      subtitle: "Pro (beta)",
       canUseRecolector: true,
       canDownloadOffline: true,
     };
@@ -273,15 +284,18 @@ export interface SummaryResponse {
   }>;
 }
 
-export const BASE_ZONES: Array<{
+export interface ZoneMeta {
   id: BaseZoneId;
   name: string;
   shortName: string;
   center: [number, number];
+  inspectCenter?: [number, number];
   zoom: number;
   pitch: number;
   bearing: number;
-}> = [
+}
+
+export const BASE_ZONES: ZoneMeta[] = [
   {
     id: "guadarrama_lozoya",
     name: "Valle del Lozoya – Morcuera",
@@ -296,6 +310,7 @@ export const BASE_ZONES: Array<{
     name: "Alto Guadarrama (Navacerrada)",
     shortName: "Alto Guadarrama",
     center: [-4.03, 40.79],
+    inspectCenter: [-4.035, 40.752],
     zoom: 11.5,
     pitch: 56,
     bearing: -15,
@@ -350,6 +365,7 @@ export const BASE_ZONES: Array<{
     name: "Sierra de Gredos – El Tiemblo (Ávila)",
     shortName: "Gredos – El Tiemblo",
     center: [-4.68, 40.365],
+    inspectCenter: [-4.69642, 40.37591],
     zoom: 11.3,
     pitch: 55,
     bearing: 10,

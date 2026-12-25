@@ -20,62 +20,65 @@ export interface OfflinePackSpec {
   areaLabel: string;
 }
 
+export const OFFLINE_SCOPE_NOTE =
+  "Datos +10d y cotos sin conexión; cartografía base requiere carga previa.";
+
 export const OFFLINE_PACK_SPECS: OfflinePackSpec[] = [
   {
     zoneId: "guadarrama_lozoya",
     name: "Valle del Lozoya – Morcuera – Canencia",
     shortName: "Lozoya–Morcuera",
     estimatedMb: 14.8,
-    areaLabel: "Relieve + 10 días · 4 especies",
+    areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
   },
   {
     zoneId: "alto_guadarrama",
     name: "Alto Guadarrama – Navacerrada",
     shortName: "Alto Guadarrama",
     estimatedMb: 13.2,
-    areaLabel: "Relieve + 10 días · 4 especies",
+    areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
   },
   {
     zoneId: "sierra_rincon",
     name: "Sierra del Rincón – Montejo",
     shortName: "Sierra del Rincón",
     estimatedMb: 11.6,
-    areaLabel: "Relieve + 10 días · 4 especies",
+    areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
   },
   {
     zoneId: "sierra_oeste",
     name: "Sierra Oeste – Cenicientos",
     shortName: "Sierra Oeste",
     estimatedMb: 12.4,
-    areaLabel: "Relieve + 10 días · 4 especies",
+    areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
   },
   {
     zoneId: "soria_pinar_grande",
     name: "Pinar Grande y Navaleno (Soria)",
     shortName: "Pinar Grande",
     estimatedMb: 15.2,
-    areaLabel: "Relieve + 10 días · 4 especies",
+    areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
   },
   {
     zoneId: "soria_urbion",
     name: "Pinares de Urbión (Soria)",
     shortName: "Pinares de Urbión",
     estimatedMb: 14.6,
-    areaLabel: "Relieve + 10 días · 4 especies",
+    areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
   },
   {
     zoneId: "segovia_montes",
     name: "Montes de Segovia y Valsaín",
     shortName: "Montes de Segovia",
     estimatedMb: 13.8,
-    areaLabel: "Relieve + 10 días · 4 especies",
+    areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
   },
   {
     zoneId: "avila_gredos",
     name: "Sierra de Gredos – El Tiemblo (Ávila)",
     shortName: "Gredos – El Tiemblo",
     estimatedMb: 13.4,
-    areaLabel: "Relieve + 10 días · 4 especies",
+    areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
   },
 ];
 
@@ -206,10 +209,10 @@ export async function downloadOfflinePack(params: {
     return resp.json();
   };
 
-  params.onProgress?.(8, "Descargando límites de comarca y cotos...");
+  params.onProgress?.(8, "Descargando datos de comarca y cotos...");
   const [zonesGeojson, cotosGeojson] = await Promise.all([
     fetchJsonSafe("/api/zones").catch(() => null),
-    fetchJsonSafe("/api/cotos").catch(() => null),
+    fetchJsonSafe(`/api/cotos?date=${encodeURIComponent(anchorDate)}`).catch(() => null),
   ]);
 
   const forecasts: Record<string, ForecastResponse> = {};
@@ -261,7 +264,10 @@ export async function downloadOfflinePack(params: {
     }
   }
 
-  params.onProgress?.(94, "Guardando paquete offline en el dispositivo...");
+  params.onProgress?.(
+    94,
+    "Guardando datos +10d y cotos sin conexión (cartografía base requiere carga previa)..."
+  );
 
   const draftData: OfflinePackData = {
     meta: {

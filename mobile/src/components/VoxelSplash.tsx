@@ -42,13 +42,19 @@ export interface VoxelSplashProps {
   mode?: VoxelSplashMode;
   statusText?: string;
   versionText?: string;
+  inviteRequired?: boolean;
   onLoginEmail?: (params: {
     email: string;
     password: string;
     name?: string;
+    inviteCode?: string;
     isRegister: boolean;
   }) => Promise<void>;
-  onLoginGoogle?: (params: { email: string; name?: string }) => Promise<void>;
+  onLoginGoogle?: (params: {
+    email: string;
+    name?: string;
+    inviteCode?: string;
+  }) => Promise<void>;
   onHidden?: () => void;
 }
 
@@ -488,7 +494,8 @@ export function VoxelSplash({
   visible,
   mode = "loading",
   statusText,
-  versionText = "v0.4 · Beta",
+  versionText = "Beta 2027",
+  inviteRequired = false,
   onLoginEmail,
   onLoginGoogle,
   onHidden,
@@ -506,6 +513,8 @@ export function VoxelSplash({
   const [name, setName] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
+  const [inviteCode, setInviteCode] = useState<string>("");
+  const [showInviteInput, setShowInviteInput] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<"email" | "google" | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -585,6 +594,11 @@ export function VoxelSplash({
       setErrorMsg("Introduce tu nombre para crear la cuenta.");
       return;
     }
+    if (isRegister && inviteRequired && !inviteCode.trim()) {
+      setShowInviteInput(true);
+      setErrorMsg("El registro requiere un código de invitación.");
+      return;
+    }
     setErrorMsg(null);
     setSubmitting("email");
     Haptics.selectionAsync().catch(() => {});
@@ -594,9 +608,13 @@ export function VoxelSplash({
         email: cleanEmail,
         password: password.trim(),
         name: name.trim() || undefined,
+        inviteCode: inviteCode.trim() || undefined,
         isRegister,
       });
     } catch (err: any) {
+      if (err?.status === 403 || err?.code === "INVITE_REQUIRED") {
+        setShowInviteInput(true);
+      }
       setErrorMsg(err?.message || "No se pudo iniciar sesión. Inténtalo de nuevo.");
     } finally {
       setSubmitting(null);
@@ -622,8 +640,14 @@ export function VoxelSplash({
     setSubmitting("google");
     Keyboard.dismiss();
     try {
-      await onLoginGoogle?.({ email: cleanGoogle });
+      await onLoginGoogle?.({
+        email: cleanGoogle,
+        inviteCode: inviteCode.trim() || undefined,
+      });
     } catch (err: any) {
+      if (err?.status === 403 || err?.code === "INVITE_REQUIRED") {
+        setShowInviteInput(true);
+      }
       setErrorMsg(err?.message || "No se pudo completar el acceso con Google.");
     } finally {
       setSubmitting(null);
@@ -810,6 +834,39 @@ export function VoxelSplash({
                       </View>
                     ) : null}
 
+                    {(isRegister && (inviteRequired || showInviteInput)) ? (
+                      <View style={styles.inputWrap}>
+                        <Ionicons name="key-outline" size={17} color={INK_MUTED} />
+                        <TextInput
+                          style={styles.authInput}
+                          value={inviteCode}
+                          onChangeText={(t) => {
+                            setInviteCode(t);
+                            if (errorMsg) setErrorMsg(null);
+                          }}
+                          placeholder={
+                            inviteRequired
+                              ? "Código de invitación"
+                              : "Código de invitación (opcional)"
+                          }
+                          placeholderTextColor="#9A958A"
+                          autoCapitalize="characters"
+                          autoCorrect={false}
+                          returnKeyType="next"
+                          editable={submitting === null}
+                        />
+                      </View>
+                    ) : isRegister ? (
+                      <TouchableOpacity
+                        style={styles.inviteToggleBtn}
+                        onPress={() => setShowInviteInput(true)}
+                        disabled={submitting !== null}
+                        activeOpacity={0.75}
+                      >
+                        <Text style={styles.inviteToggleText}>¿Tienes código de invitación?</Text>
+                      </TouchableOpacity>
+                    ) : null}
+
                     <View style={styles.inputWrap}>
                       <Ionicons name="mail-outline" size={17} color={INK_MUTED} />
                       <TextInput
@@ -932,8 +989,23 @@ const styles = StyleSheet.create({
     elevation: 9999,
   },
   blueprintLayer: {
-    ...StyleSheet.absoluteFillObject,
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     overflow: "hidden",
+  },
+  inviteToggleBtn: {
+    alignSelf: "flex-end",
+    paddingVertical: 2,
+    paddingHorizontal: 2,
+  },
+  inviteToggleText: {
+    color: INK_MUTED,
+    fontSize: 12,
+    fontWeight: "600",
+    textDecorationLine: "underline",
   },
   blueprintSheet: {
     position: "absolute",

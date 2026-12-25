@@ -44,13 +44,26 @@ export interface CalendarWatchRecord {
   created_at?: string;
 }
 
+export const SERVICE_UNAVAILABLE_MSG =
+  "Servicio de cuentas temporalmente no disponible. Inténtalo de nuevo en unos minutos.";
+
 export class ApiHttpError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  code?: string;
+  constructor(message: string, status: number, code?: string) {
     super(message);
     this.name = "ApiHttpError";
     this.status = status;
+    this.code = code;
   }
+}
+
+export function isServiceUnavailableError(err: unknown): boolean {
+  if (err instanceof ApiHttpError) return err.status === 503;
+  if (err && typeof err === "object" && "status" in err) {
+    return (err as { status?: unknown }).status === 503;
+  }
+  return false;
 }
 
 let currentAuthToken: string | null = null;
@@ -94,7 +107,11 @@ export async function clearAuthSession(): Promise<void> {
   await AsyncStorage.multiRemove([
     AUTH_SESSION_KEY,
     CACHE_ACCOUNT_KEY,
+    CACHE_FINDINGS_KEY,
+    "boletaria_watched_calendar_days_v1",
     "boletaria_recolector_sessions_v1",
+    "boletaria_recolector_thread_v1",
+    "boletaria_recolector_active_session_v1",
   ]);
 }
 
@@ -201,7 +218,8 @@ async function fetchJson<T>(
     }
     if (!resp.ok) {
       const msg = typeof data.error === "string" ? data.error : `HTTP ${resp.status}`;
-      throw new ApiHttpError(msg, resp.status);
+      const code = typeof data.code === "string" ? data.code : undefined;
+      throw new ApiHttpError(msg, resp.status, code);
     }
     return data as T;
   } finally {
@@ -241,6 +259,20 @@ export class BoletariaApi {
 
   async checkHealth(): Promise<{ status: string; pilot?: string }> {
     return fetchJson(this.baseUrl, "/api/health", undefined, 5000);
+  }
+
+  async checkInviteRequired(): Promise<{ invite_only: boolean }> {
+    try {
+      const res = await fetchJson<{ invite_only?: boolean }>(
+        this.baseUrl,
+        "/api/auth/invite",
+        undefined,
+        5000
+      );
+      return { invite_only: Boolean(res?.invite_only) };
+    } catch {
+      return { invite_only: false };
+    }
   }
 
   async getAccount(): Promise<AccountPayload> {
@@ -311,18 +343,24 @@ export class BoletariaApi {
     name: string;
     email: string;
     password?: string;
+    inviteCode?: string;
   }): Promise<AuthAccountResponse> {
     const cleanEmail = params.email.trim().toLowerCase();
     const cleanName = params.name.trim() || cleanEmail.split("@")[0];
+    const cleanInvite = (params.inviteCode || "").trim();
 
     try {
+      const body: Record<string, string> = {
+        name: cleanName,
+        email: cleanEmail,
+        password: params.password || "",
+      };
+      if (cleanInvite) {
+        body.invite_code = cleanInvite;
+      }
       const raw = await fetchJson<RawAuthTokenPayload>(this.baseUrl, "/api/auth/register", {
         method: "POST",
-        body: JSON.stringify({
-          name: cleanName,
-          email: cleanEmail,
-          password: params.password || "",
-        }),
+        body: JSON.stringify(body),
       });
       return unwrapAuthPayload(raw);
     } catch (err) {
@@ -361,6 +399,7 @@ export class BoletariaApi {
     idToken?: string;
     email: string;
     name?: string;
+    inviteCode?: string;
   }): Promise<AuthAccountResponse> {
     const cleanEmail = params.email.trim().toLowerCase();
     const fallbackName =
@@ -377,6 +416,9 @@ export class BoletariaApi {
       };
       if (params.idToken) {
         body.id_token = params.idToken;
+      }
+      if (params.inviteCode && params.inviteCode.trim()) {
+        body.invite_code = params.inviteCode.trim();
       }
       const raw = await fetchJson<RawAuthTokenPayload>(this.baseUrl, "/api/auth/google", {
         method: "POST",

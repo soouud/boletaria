@@ -1,3 +1,11 @@
+import { Platform } from "react-native";
+
+export const SERIF_FONT = Platform.select({
+  ios: "Georgia",
+  android: "serif",
+  default: "Georgia",
+});
+
 export const THEME = {
   // Alpine Slate Pro + Forest Moss editorial identity (used by Boletaria Studio 3D)
   bg: "#101513",
@@ -26,6 +34,8 @@ export const THEME = {
   // Warm chestnut dot & alerts
   chestnut: "#8B5A33",
   chestnutBright: "#B87B4B",
+  terracotta: "#DF7A57",
+  historicalSlate: "#6DA1C4",
   amber: "#FBBF24",
   danger: "#F87171",
   dangerSoft: "rgba(248, 113, 113, 0.16)",
@@ -75,6 +85,8 @@ export const LIGHT_THEME = {
   chestnut: "#8B5A33",
   chestnutBright: "#704624",
   chestnutSoft: "rgba(139, 90, 51, 0.10)",
+  terracotta: "#C96442",
+  historicalSlate: "#3C6E8F",
   amber: "#B45309",
   amberSoft: "rgba(217, 119, 6, 0.10)",
   amberBorder: "rgba(217, 119, 6, 0.30)",
@@ -86,3 +98,5 @@ export const LIGHT_THEME = {
   onAccent: "#FAF9F5",
   radius: THEME.radius,
 };
+
+export type ThemeTokens = typeof LIGHT_THEME;

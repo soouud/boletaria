@@ -11,8 +11,12 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import { BoletariaApi } from "../api/client";
-import { LIGHT_THEME } from "../theme";
+import {
+  BoletariaApi,
+  isServiceUnavailableError,
+  SERVICE_UNAVAILABLE_MSG,
+} from "../api/client";
+import { LIGHT_THEME, SERIF_FONT } from "../theme";
 import { BASE_ZONES, CustomZone } from "../types";
 
 interface Props {
@@ -33,15 +37,21 @@ export function ZonesScreen({
   onCreateNewZoneOnMap,
 }: Props) {
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [serviceBanner, setServiceBanner] = useState<string | null>(null);
 
   const handleSetFavorite = async (zone: CustomZone) => {
     setBusyId(zone.id);
+    setServiceBanner(null);
     try {
       await api.setFavoriteZone(zone.id);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       await onRefreshAccount();
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "No se pudo fijar la zona favorita.");
+      if (isServiceUnavailableError(err)) {
+        setServiceBanner(SERVICE_UNAVAILABLE_MSG);
+      } else {
+        Alert.alert("Error", err?.message || "No se pudo fijar la zona favorita.");
+      }
     } finally {
       setBusyId(null);
     }
@@ -58,11 +68,16 @@ export function ZonesScreen({
           style: "destructive",
           onPress: async () => {
             setBusyId(zone.id);
+            setServiceBanner(null);
             try {
               await api.deleteCustomZone(zone.id);
               await onRefreshAccount();
             } catch (err: any) {
-              Alert.alert("Error", err?.message || "No se pudo eliminar.");
+              if (isServiceUnavailableError(err)) {
+                setServiceBanner(SERVICE_UNAVAILABLE_MSG);
+              } else {
+                Alert.alert("Error", err?.message || "No se pudo eliminar.");
+              }
             } finally {
               setBusyId(null);
             }
@@ -85,6 +100,16 @@ export function ZonesScreen({
           micológico.
         </Text>
       </View>
+
+      {serviceBanner ? (
+        <View style={styles.outageBanner}>
+          <Ionicons name="cloud-offline-outline" size={16} color={LIGHT_THEME.amber} />
+          <Text style={styles.outageBannerText}>{serviceBanner}</Text>
+          <TouchableOpacity onPress={() => setServiceBanner(null)} hitSlop={8}>
+            <Ionicons name="close" size={16} color={LIGHT_THEME.textSoft} />
+          </TouchableOpacity>
+        </View>
+      ) : null}
 
       <TouchableOpacity
         style={styles.createCta}
@@ -224,9 +249,28 @@ const styles = StyleSheet.create({
   },
   title: {
     color: LIGHT_THEME.text,
-    fontSize: 24,
+    fontFamily: SERIF_FONT,
+    fontSize: 25,
     fontWeight: "700",
     letterSpacing: -0.3,
+  },
+  outageBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: LIGHT_THEME.amberSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.amberBorder,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  outageBannerText: {
+    flex: 1,
+    color: LIGHT_THEME.text,
+    fontSize: 12.5,
+    lineHeight: 17,
+    fontWeight: "600",
   },
   subtitle: {
     color: LIGHT_THEME.muted,

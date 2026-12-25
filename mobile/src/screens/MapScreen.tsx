@@ -110,37 +110,30 @@ const SCENARIO_OPTIONS: Array<{
 }> = [
   {
     id: "live",
-    label: "Tiempo Real",
-    subtitle: "AEMET + Open-Meteo (ventana +10d)",
+    label: "Tiempo real (AEMET + previsión)",
+    subtitle: "Observación en estaciones + previsión a +10 días",
     scenario: "climatology",
     live: true,
   },
   {
     id: "climatology",
-    label: "Climatología histórica",
-    subtitle: "Serie media AEMET 2010–2026",
+    label: "Lo habitual (10 años · 2016–2025)",
+    subtitle: "Años reales recientes (ERA5, Copernicus)",
     scenario: "climatology",
     live: false,
   },
   {
-    id: "autumn_bloom",
-    label: "Otoño óptimo",
-    subtitle: "Simulación de lluvias +14d",
-    scenario: "autumn_bloom",
+    id: "climatology_5y",
+    label: "Lo habitual (5 años · 2021–2025)",
+    subtitle: "Últimos cinco años reales (ERA5)",
+    scenario: "climatology_5y",
     live: false,
   },
   {
-    id: "dry_windy",
-    label: "Sequía",
-    subtitle: "Simulación seca con viento norte",
-    scenario: "dry_windy",
-    live: false,
-  },
-  {
-    id: "late_frost",
-    label: "Helada tardía",
-    subtitle: "Simulación de enfriamiento brusco",
-    scenario: "late_frost",
+    id: "climatology_2y",
+    label: "Lo habitual (2 años · 2024–2025)",
+    subtitle: "Últimas dos temporadas reales (ERA5)",
+    scenario: "climatology_2y",
     live: false,
   },
 ];
@@ -945,6 +938,11 @@ export function MapScreen({
         pitch: base.pitch,
         bearing: base.bearing,
       });
+      if (inspectData) {
+        const inspectPt =
+          (base as { inspectCenter?: [number, number] }).inspectCenter ?? base.center;
+        handleInspect(inspectPt[0], inspectPt[1], true);
+      }
     }
   };
 
@@ -1145,7 +1143,7 @@ export function MapScreen({
       mapRef.current?.refreshFindings();
       mapRef.current?.reloadOverlay();
       await Promise.all([onFindingsUpdated(), onAccountUpdated()]);
-      showToast("Setal guardado en tu Boletáculo Privado.");
+      showToast("Setal guardado en tu mapa personal.");
     } catch (err: any) {
       Alert.alert("Error", err?.message || "No se pudo guardar el setal.");
     } finally {
@@ -1607,7 +1605,7 @@ export function MapScreen({
       ) : (
         <>
           <Ionicons name="bookmark-outline" size={16} color={THEME.accentBright} />
-          <Text style={styles.saveSetalText}>Guardar setal en Boletáculo Privado</Text>
+          <Text style={styles.saveSetalText}>Guardar setal en mi mapa personal</Text>
         </>
       )}
     </TouchableOpacity>
@@ -2516,8 +2514,12 @@ export function MapScreen({
                   style={styles.outBtn}
                   onPress={() => {
                     flyToZone(inspectData.nearest_zone_id!);
-                    if (inspectData.pilot_center) {
-                      handleInspect(inspectData.pilot_center[0], inspectData.pilot_center[1], true);
+                    const nearBase = BASE_ZONES.find((z) => z.id === inspectData.nearest_zone_id);
+                    const targetPt =
+                      (nearBase as { inspectCenter?: [number, number] } | undefined)?.inspectCenter ??
+                      inspectData.pilot_center;
+                    if (targetPt) {
+                      handleInspect(targetPt[0], targetPt[1], true);
                     }
                   }}
                 >
@@ -2749,13 +2751,18 @@ export function MapScreen({
                     </Text>
                   ) : null}
 
-                  {inspectData.crowd ? (
+                  {!isProhibited && !inspectData.fire && inspectData.crowd ? (
                     <View style={styles.limitBox}>
                       <View style={styles.limitHead}>
                         <Ionicons name="people-outline" size={15} color="#A8D5F2" />
                         <Text style={styles.limitTitle}>{inspectData.crowd.label} de gente (estimación)</Text>
                       </View>
                       <Text style={styles.limitDesc}>{inspectData.crowd.detail}</Text>
+                      {inspectData.crowd.note ? (
+                        <Text style={[styles.limitDesc, { opacity: 0.78, marginTop: 3 }]}>
+                          {inspectData.crowd.note}
+                        </Text>
+                      ) : null}
                     </View>
                   ) : null}
 
@@ -3214,9 +3221,10 @@ export function MapScreen({
           <View style={styles.listGroup}>
             {SCENARIO_OPTIONS.map((opt) => {
               const locked = isFreePlan && !opt.live;
+              const normalizedSc = scenario === "climatology_10y" ? "climatology" : scenario;
               const active =
                 !locked &&
-                ((opt.live && live) || (!opt.live && !live && scenario === opt.scenario));
+                ((opt.live && live) || (!opt.live && !live && normalizedSc === opt.scenario));
               return (
                 <TouchableOpacity
                   key={opt.id}

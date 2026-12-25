@@ -14,23 +14,28 @@ import {
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import Svg, { Path, Rect } from "react-native-svg";
+import Svg, { Circle, Line, Path, Polyline, Rect, Text as SvgText } from "react-native-svg";
 import {
+  ApiHttpError,
   CalendarDay,
   createPermit,
   deletePermit,
+  ForecastDriftTarget,
   getMonthlyCalendar,
+  HistoricalWindowBand,
+  HistWindowKey,
   MonthlyCalendarResponse,
 } from "../api/calendar";
 import { getTodayIso } from "../api/client";
 import { BottomSheetModal } from "../components/BottomSheetModal";
-import { LIGHT_THEME } from "../theme";
+import { LIGHT_THEME, SERIF_FONT } from "../theme";
 import { syncCalendarWatchToggle } from "../utils/notifications";
 import {
   BASE_ZONES,
   CustomZone,
   getPlanTier,
   PermitRecord,
+  ScenarioId,
   SPECIES_OPTIONS,
   SpeciesId,
 } from "../types";
@@ -49,13 +54,96 @@ export interface CalendarPermitsScreenProps {
     species: SpeciesId;
     lon?: number;
     lat?: number;
+    scenario?: ScenarioId;
+    live?: boolean;
   }) => void;
   onOpenPlans?: () => void;
 }
 
 type SegmentTab = "calendario" | "permisos";
-type CategoryKey = "madrid" | "favoritos";
+type CategoryKey = "comarcas" | "favoritos";
 type PickerKind = "category" | "zone" | "species" | null;
+
+const HIST_WINDOW_OPTIONS: Array<{ id: HistWindowKey; label: string; short: string }> = [
+  { id: "2y", label: "2 años", short: "2a" },
+  { id: "5y", label: "5 años", short: "5a" },
+  { id: "10y", label: "10 años", short: "10a" },
+];
+
+const CONFIDENCE_COLORS: Record<string, string> = {
+  alta: "#10B981",
+  media: "#F59E0B",
+  baja: LIGHT_THEME.terracotta,
+};
+
+const SERVICE_503_MSG =
+  "Servicio de cuentas temporalmente no disponible (HTTP 503). Inténtalo de nuevo en unos minutos.";
+
+function isService503(err: unknown): boolean {
+  if (err instanceof ApiHttpError && err.status === 503) return true;
+  const anyErr = err as { status?: number; message?: string } | null;
+  if (Number(anyErr?.status) === 503) return true;
+  return /\b503\b|service unavailable|temporalmente no disponible/i.test(
+    String(anyErr?.message || "")
+  );
+}
+
+function getHistWindowLabel(win: HistWindowKey): string {
+  return HIST_WINDOW_OPTIONS.find((w) => w.id === win)?.label || "10 años";
+}
+
+function getHistWindowScenario(win: HistWindowKey): ScenarioId {
+  if (win === "2y") return "climatology_2y";
+  if (win === "5y") return "climatology_5y";
+  return "climatology_10y";
+}
+
+interface HistAwareDayInfo {
+  displayPct: number;
+  histPct: number;
+  band: HistoricalWindowBand | null;
+  isToday: boolean;
+  isForecast: boolean;
+  isHistorical: boolean;
+  scenario: ScenarioId;
+  live: boolean;
+}
+
+function getHistAwareDay(
+  day: CalendarDay,
+  histWindow: HistWindowKey,
+  isFreePlan: boolean
+): HistAwareDayInfo {
+  const isToday = Boolean(day.is_today);
+  const isForecast = !isFreePlan && Boolean(day.is_forecast && !isToday);
+  const isHistorical = isFreePlan ? !isToday : Boolean(day.is_historical);
+  const band = day.historical_by_window?.[histWindow] ?? null;
+  const rawHist =
+    band && Number.isFinite(Number(band.pct))
+      ? Number(band.pct)
+      : day.historical_pct != null && Number.isFinite(Number(day.historical_pct))
+      ? Number(day.historical_pct)
+      : Number(day.suitability_pct);
+  const rawSuit = Number(day.suitability_pct);
+  const displayPct = isHistorical ? rawHist : rawSuit;
+  return {
+    displayPct: Number.isFinite(displayPct) ? displayPct : 0,
+    histPct: Number.isFinite(rawHist) ? rawHist : 0,
+    band,
+    isToday,
+    isForecast,
+    isHistorical,
+    scenario: isHistorical ? getHistWindowScenario(histWindow) : "climatology",
+    live: !isHistorical,
+  };
+}
+
+function formatShortDayEs(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+  if (!m) return String(iso || "");
+  const monShort = (MONTHS_ES[Number(m[2]) - 1] || "").slice(0, 3);
+  return `${Number(m[3])} ${monShort}`;
+}
 
 const DOW_ES = ["L", "M", "X", "J", "V", "S", "D"];
 const MONTHS_ES = [
@@ -219,7 +307,7 @@ export function CalendarPermitsScreen({
   );
 
   const [category, setCategory] = useState<CategoryKey>(
-    initialIsCustom ? "favoritos" : "madrid"
+    initialIsCustom ? "favoritos" : "comarcas"
   );
   const [selectedZoneId, setSelectedZoneId] = useState<string>(() => {
     if (customZones.some((z) => z.id === favoriteZoneId)) return favoriteZoneId;
@@ -229,6 +317,9 @@ export function CalendarPermitsScreen({
   const [selectedSpecies, setSelectedSpecies] = useState<SpeciesId>(
     favoriteSpecies || "edulis"
   );
+  const [histWindow, setHistWindow] = useState<HistWindowKey>("10y");
+  const [selectedDayDate, setSelectedDayDate] = useState<string | null>(null);
+  const [permit503Error, setPermit503Error] = useState<string | null>(null);
 
   const now = useMemo(() => new Date(), []);
   const [calYear, setCalYear] = useState<number>(now.getFullYear());
@@ -418,7 +509,11 @@ export function CalendarPermitsScreen({
       }
     } catch (err: any) {
       if (reqId !== reqIdRef.current) return;
-      setCalError(err?.message || "No se pudo cargar el calendario desde el servidor.");
+      setCalError(
+        isService503(err)
+          ? SERVICE_503_MSG
+          : err?.message || "No se pudo cargar el calendario desde el servidor."
+      );
     } finally {
       if (reqId === reqIdRef.current) {
         setCalLoading(false);
@@ -431,6 +526,12 @@ export function CalendarPermitsScreen({
       loadCalendar();
     }
   }, [segment, loadCalendar]);
+
+  useEffect(() => {
+    if (!calData || !selectedDayDate) return;
+    const stillExists = (calData.days || []).some((d) => d.date === selectedDayDate);
+    if (!stillExists) setSelectedDayDate(null);
+  }, [calData, selectedDayDate]);
 
   const handleSelectCategory = (nextCat: CategoryKey) => {
     setPickerOpen(null);
@@ -486,18 +587,41 @@ export function CalendarPermitsScreen({
     Haptics.selectionAsync().catch(() => {});
   };
 
-  const handleTapDay = (day: CalendarDay) => {
-    const lon = day.target_lon ?? day.best_lon;
-    const lat = day.target_lat ?? day.best_lat;
+  const handleOpenDayInStudio = useCallback(
+    (day: CalendarDay) => {
+      const lon = day.target_lon ?? day.best_lon;
+      const lat = day.target_lat ?? day.best_lat;
+      const info = getHistAwareDay(day, histWindow, isFreePlan);
+      Haptics.selectionAsync().catch(() => {});
+      onOpenDayOnMap({
+        date: day.date,
+        zoneId: calData?.zone_id || selectedZoneId,
+        species: selectedSpecies,
+        lon,
+        lat,
+        scenario: info.scenario,
+        live: info.live,
+      });
+    },
+    [calData?.zone_id, histWindow, isFreePlan, onOpenDayOnMap, selectedSpecies, selectedZoneId]
+  );
+
+  const handleSelectGridDay = useCallback((day: CalendarDay) => {
     Haptics.selectionAsync().catch(() => {});
-    onOpenDayOnMap({
-      date: day.date,
-      zoneId: calData?.zone_id || selectedZoneId,
-      species: selectedSpecies,
-      lon,
-      lat,
-    });
-  };
+    setSelectedDayDate((prev) => (prev === day.date ? null : day.date));
+  }, []);
+
+  const selectedDay = useMemo(() => {
+    if (!calData || !selectedDayDate) return null;
+    return (calData.days || []).find((d) => d.date === selectedDayDate) || null;
+  }, [calData, selectedDayDate]);
+
+  const selectedDayDriftTarget: ForecastDriftTarget | null = useMemo(() => {
+    if (!selectedDay || !calData?.forecast_drift?.targets) return null;
+    return (
+      calData.forecast_drift.targets.find((t) => t.target_date === selectedDay.date) || null
+    );
+  }, [calData, selectedDay]);
 
   const calendarCells = useMemo(() => {
     const year = calData?.year ?? calYear;
@@ -554,6 +678,7 @@ export function CalendarPermitsScreen({
     }
     const parsedQuota = parseFloat(draftQuota.replace(",", "."));
     setSavingPermit(true);
+    setPermit503Error(null);
     try {
       await createPermit(apiBaseUrl, {
         coto_name: draftCoto.trim(),
@@ -569,7 +694,12 @@ export function CalendarPermitsScreen({
       setAddPermitOpen(false);
       resetPermitForm();
     } catch (err: any) {
-      Alert.alert("Error", err?.message || "No se pudo guardar el permiso.");
+      if (isService503(err)) {
+        setPermit503Error(SERVICE_503_MSG);
+        Alert.alert("Servicio no disponible", SERVICE_503_MSG);
+      } else {
+        Alert.alert("Error", err?.message || "No se pudo guardar el permiso.");
+      }
     } finally {
       setSavingPermit(false);
     }
@@ -586,12 +716,18 @@ export function CalendarPermitsScreen({
           style: "destructive",
           onPress: async () => {
             setDeletingPermitId(permit.id);
+            setPermit503Error(null);
             try {
               await deletePermit(apiBaseUrl, permit.id);
               if (activeQrPermit?.id === permit.id) setActiveQrPermit(null);
               await onRefreshAccount();
             } catch (err: any) {
-              Alert.alert("Error", err?.message || "No se pudo eliminar el permiso.");
+              if (isService503(err)) {
+                setPermit503Error(SERVICE_503_MSG);
+                Alert.alert("Servicio no disponible", SERVICE_503_MSG);
+              } else {
+                Alert.alert("Error", err?.message || "No se pudo eliminar el permiso.");
+              }
             } finally {
               setDeletingPermitId(null);
             }
@@ -686,7 +822,7 @@ export function CalendarPermitsScreen({
                   activeOpacity={0.8}
                 >
                   <Text style={styles.selectValue} numberOfLines={1}>
-                    {category === "madrid" ? "Madrid" : "Mis zonas favoritas"}
+                    {category === "comarcas" ? "Comarcas" : "Mis zonas favoritas"}
                   </Text>
                   <Ionicons name="chevron-down" size={15} color={LIGHT_THEME.muted} />
                 </TouchableOpacity>
@@ -765,6 +901,63 @@ export function CalendarPermitsScreen({
               </TouchableOpacity>
             </View>
 
+            {/* Historical series window selector (2y / 5y / 10y) + Month forecast confidence summary */}
+            <View style={styles.histWindowBar}>
+              <Text style={styles.histWindowLabel}>Serie histórica</Text>
+              <View style={styles.histWindowPills}>
+                {HIST_WINDOW_OPTIONS.map((opt) => {
+                  const active = histWindow === opt.id;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      style={[
+                        styles.histWindowPill,
+                        active && styles.histWindowPillActive,
+                      ]}
+                      onPress={() => {
+                        setHistWindow(opt.id);
+                        Haptics.selectionAsync().catch(() => {});
+                      }}
+                      activeOpacity={0.8}
+                    >
+                      <Text
+                        style={[
+                          styles.histWindowPillText,
+                          active && styles.histWindowPillTextActive,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+
+            {!isFreePlan && calData?.forecast_confidence_summary?.label ? (
+              <View style={styles.monthConfBar}>
+                <View
+                  style={[
+                    styles.confDot,
+                    {
+                      backgroundColor:
+                        CONFIDENCE_COLORS[
+                          String(calData.forecast_confidence_summary.level || "media")
+                        ] || LIGHT_THEME.moss,
+                    },
+                  ]}
+                />
+                <Text style={styles.monthConfText} numberOfLines={2}>
+                  <Text style={styles.monthConfStrong}>
+                    {calData.forecast_confidence_summary.label}
+                  </Text>
+                  {calData.forecast_confidence_summary.detail
+                    ? ` · ${calData.forecast_confidence_summary.detail}`
+                    : ""}
+                </Text>
+              </View>
+            ) : null}
+
             {category === "favoritos" && customZones.length === 0 ? (
               <View style={styles.calStateBox}>
                 <Ionicons name="heart-outline" size={24} color={LIGHT_THEME.muted} />
@@ -813,36 +1006,46 @@ export function CalendarPermitsScreen({
                         if (!day) {
                           return <View key={`empty-${wIdx}-${dIdx}`} style={styles.emptyCell} />;
                         }
-                        const pct = Number(day.suitability_pct);
+                        const info = getHistAwareDay(day, histWindow, isFreePlan);
+                        const pct = info.displayPct;
                         const step = getStepColor(pct);
                         const isOptimal = Number.isFinite(pct) && pct >= 70;
-                        const isToday = Boolean(day.is_today);
-                        // On Gratis plan, all past & future days use historical climatology series
-                        const isForecast = !isFreePlan && Boolean(day.is_forecast && !day.is_today);
-                        const isHistorical = isFreePlan ? !isToday : Boolean(day.is_historical);
+                        const { isToday, isForecast, isHistorical } = info;
                         const hasFind = Boolean(day.has_find || (day.harvests_kg || 0) > 0);
+                        const isSelected = selectedDayDate === day.date;
 
                         let borderColor = step.border;
                         let borderWidth = 1.5;
                         let borderStyle: "solid" | "dashed" = "solid";
 
                         if (isToday) {
-                          borderColor = "#C96442";
+                          borderColor = LIGHT_THEME.terracotta;
                           borderWidth = 2.5;
                           borderStyle = "solid";
                         } else if (isForecast) {
-                          borderColor = isOptimal ? "#F59E0B" : "#C96442";
+                          borderColor = isOptimal ? "#F59E0B" : LIGHT_THEME.terracotta;
                           borderWidth = 2;
                           borderStyle = "dashed";
                         } else if (isHistorical) {
-                          borderColor = isOptimal ? "#93C5FD" : "#2563EB";
-                          borderWidth = 2.5;
+                          borderColor = isOptimal ? "#93B7CC" : LIGHT_THEME.historicalSlate;
+                          borderWidth = 2.2;
                           borderStyle = "solid";
                         }
 
                         const innerHistBorderColor = isOptimal
-                          ? "rgba(147, 197, 253, 0.55)"
-                          : "rgba(37, 99, 235, 0.45)";
+                          ? "rgba(147, 183, 204, 0.55)"
+                          : "rgba(60, 110, 143, 0.38)";
+
+                        const confDotColor =
+                          isForecast && day.confidence_level
+                            ? CONFIDENCE_COLORS[day.confidence_level] || "#F59E0B"
+                            : null;
+                        const uncVal =
+                          isForecast &&
+                          day.uncertainty_pct != null &&
+                          Number(day.uncertainty_pct) > 0
+                            ? Math.round(Number(day.uncertainty_pct))
+                            : null;
 
                         const isWatched = Boolean(watchedDays[dayWatchKey(day.date)]);
 
@@ -853,12 +1056,13 @@ export function CalendarPermitsScreen({
                               styles.dayCell,
                               {
                                 backgroundColor: step.bg,
-                                borderColor,
-                                borderWidth,
-                                borderStyle,
+                                borderColor: isSelected ? LIGHT_THEME.mossDark : borderColor,
+                                borderWidth: isSelected ? 2.6 : borderWidth,
+                                borderStyle: isSelected ? "solid" : borderStyle,
                               },
+                              isSelected && styles.dayCellSelected,
                             ]}
-                            onPress={() => handleTapDay(day)}
+                            onPress={() => handleSelectGridDay(day)}
                             onLongPress={() => handleLongPressDay(day)}
                             delayLongPress={360}
                             activeOpacity={0.78}
@@ -877,32 +1081,481 @@ export function CalendarPermitsScreen({
                               <Text style={[styles.cellDayNum, { color: step.text }]}>
                                 {day.day}
                               </Text>
-                              {isWatched ? (
-                                <Ionicons
-                                  name="notifications"
-                                  size={10}
-                                  color={isOptimal ? "#FAF9F5" : LIGHT_THEME.moss}
-                                />
-                              ) : isToday ? (
-                                <View style={styles.todayDot} />
-                              ) : hasFind ? (
-                                <Ionicons
-                                  name="bookmark"
-                                  size={9}
-                                  color={isOptimal ? "#FAF9F5" : "#5C3A21"}
-                                />
-                              ) : null}
+                              <View style={styles.cellBadgeRow}>
+                                {confDotColor ? (
+                                  <View
+                                    style={[
+                                      styles.cellConfDot,
+                                      { backgroundColor: confDotColor },
+                                    ]}
+                                  />
+                                ) : null}
+                                {isWatched ? (
+                                  <Ionicons
+                                    name="notifications"
+                                    size={10}
+                                    color={isOptimal ? "#FAF9F5" : LIGHT_THEME.moss}
+                                  />
+                                ) : isToday ? (
+                                  <View style={styles.todayDot} />
+                                ) : hasFind ? (
+                                  <Ionicons
+                                    name="bookmark"
+                                    size={9}
+                                    color={isOptimal ? "#FAF9F5" : "#5C3A21"}
+                                  />
+                                ) : null}
+                              </View>
                             </View>
 
-                            <Text style={[styles.cellPctText, { color: step.text }]}>
-                              {Number.isFinite(pct) ? `${Math.round(pct)}%` : "—"}
-                            </Text>
+                            <View style={styles.cellBottomBlock}>
+                              <Text style={[styles.cellPctText, { color: step.text }]}>
+                                {Number.isFinite(pct) ? `${Math.round(pct)}%` : "—"}
+                              </Text>
+                              {uncVal != null ? (
+                                <Text
+                                  style={[
+                                    styles.cellUncText,
+                                    {
+                                      color: isOptimal
+                                        ? "rgba(250, 249, 245, 0.84)"
+                                        : LIGHT_THEME.muted,
+                                    },
+                                  ]}
+                                >
+                                  ±{uncVal}
+                                </Text>
+                              ) : null}
+                            </View>
                           </TouchableOpacity>
                         );
                       })}
                     </View>
                   ))}
                 </View>
+
+                {/* Inline Collapsible Per-Day Detail & Forecast Drift Drawer */}
+                {selectedDay
+                  ? (() => {
+                      const info = getHistAwareDay(selectedDay, histWindow, isFreePlan);
+                      const histLbl = getHistWindowLabel(histWindow);
+                      const todayRef =
+                        calData?.forecast_drift?.issued_today || calData?.today || todayIso;
+                      const isPastConsolidated = Boolean(
+                        todayRef && selectedDay.date < todayRef
+                      );
+                      const targetMs = Date.parse(`${selectedDay.date}T00:00:00Z`);
+                      const slots = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+                      const slotMap: Record<
+                        number,
+                        { lead: number; issued_date: string; pct: number; unc: number; conf: string }
+                      > = {};
+                      const rawPts = Array.isArray(selectedDayDriftTarget?.points)
+                        ? [...selectedDayDriftTarget.points]
+                        : [];
+                      const motorPct =
+                        selectedDayDriftTarget?.motor_pct ??
+                        selectedDay.motor_pct ??
+                        (info.isForecast || info.isToday ? selectedDay.suitability_pct : null);
+                      if (
+                        !isPastConsolidated &&
+                        !info.isHistorical &&
+                        motorPct != null &&
+                        todayRef &&
+                        !rawPts.some((p) => p.issued_date === todayRef)
+                      ) {
+                        rawPts.push({
+                          issued_date: todayRef,
+                          suitability_pct: Number(motorPct),
+                          uncertainty_pct:
+                            selectedDayDriftTarget?.uncertainty_pct ??
+                            selectedDay.uncertainty_pct ??
+                            0,
+                          confidence_level:
+                            selectedDayDriftTarget?.confidence_level ??
+                            selectedDay.confidence_level ??
+                            "media",
+                        });
+                      }
+                      for (const p of rawPts) {
+                        if (!p || !p.issued_date) continue;
+                        const issMs = Date.parse(`${p.issued_date}T00:00:00Z`);
+                        if (Number.isNaN(issMs) || Number.isNaN(targetMs)) continue;
+                        const lead = Math.round((targetMs - issMs) / 86400000);
+                        if (lead >= 0 && lead <= 10) {
+                          slotMap[lead] = {
+                            lead,
+                            issued_date: p.issued_date,
+                            pct: Number(p.suitability_pct),
+                            unc:
+                              p.uncertainty_pct != null ? Number(p.uncertainty_pct) : 0,
+                            conf: String(p.confidence_level || "media"),
+                          };
+                        }
+                      }
+                      const recorded = slots
+                        .map((l) => slotMap[l])
+                        .filter((v): v is NonNullable<typeof v> => Boolean(v));
+                      const watched = Boolean(watchedDays[dayWatchKey(selectedDay.date)]);
+
+                      const sourceTag = info.isToday
+                        ? "Hoy · Tiempo real"
+                        : info.isForecast
+                        ? `Previsión ${
+                            selectedDay.day_offset != null && selectedDay.day_offset > 0
+                              ? `+${selectedDay.day_offset}d`
+                              : "+10d"
+                          }`
+                        : info.isHistorical
+                        ? `Serie histórica · ${histLbl}`
+                        : "Observado";
+
+                      const obsPctNum =
+                        selectedDayDriftTarget?.motor_pct ??
+                        selectedDay.motor_pct ??
+                        selectedDay.suitability_pct;
+                      const obsTxt =
+                        obsPctNum != null && Number.isFinite(Number(obsPctNum))
+                          ? `${Math.round(Number(obsPctNum))}%`
+                          : "Sin dato";
+
+                      // SVG geometry for 11-slot trajectory (-10d .. Día obj.)
+                      const svgW = 340;
+                      const svgH = 148;
+                      const padL = 30;
+                      const padR = 12;
+                      const padT = 18;
+                      const padB = 26;
+                      const plotW = svgW - padL - padR;
+                      const plotH = svgH - padT - padB;
+                      const stepX = plotW / slots.length;
+                      const xAt = (idx: number) => padL + stepX * (idx + 0.5);
+                      const yAt = (v: number) =>
+                        padT + plotH * (1 - Math.max(0, Math.min(100, v)) / 100);
+                      const histY = yAt(info.histPct);
+                      const polyPoints = slots
+                        .map((lead, idx) =>
+                          slotMap[lead]
+                            ? `${xAt(idx).toFixed(1)},${yAt(slotMap[lead].pct).toFixed(1)}`
+                            : null
+                        )
+                        .filter((pt): pt is string => Boolean(pt))
+                        .join(" ");
+
+                      return (
+                        <View style={styles.dayDrawerCard}>
+                          <View style={styles.dayDrawerHead}>
+                            <View style={{ flex: 1, gap: 3 }}>
+                              <Text style={styles.dayDrawerTitle}>
+                                {selectedDay.weekday ? `${selectedDay.weekday} ` : ""}
+                                {formatShortDayEs(selectedDay.date)}
+                              </Text>
+                              <View style={styles.dayDrawerTagRow}>
+                                <View
+                                  style={[
+                                    styles.daySourcePill,
+                                    info.isToday && styles.daySourcePillToday,
+                                    info.isHistorical && styles.daySourcePillHist,
+                                  ]}
+                                >
+                                  <Text
+                                    style={[
+                                      styles.daySourcePillText,
+                                      info.isToday && { color: LIGHT_THEME.terracotta },
+                                      info.isHistorical && {
+                                        color: LIGHT_THEME.historicalSlate,
+                                      },
+                                    ]}
+                                  >
+                                    {sourceTag}
+                                  </Text>
+                                </View>
+                                {info.isForecast && selectedDay.confidence_level ? (
+                                  <View style={styles.dayConfPill}>
+                                    <View
+                                      style={[
+                                        styles.confDot,
+                                        {
+                                          backgroundColor:
+                                            CONFIDENCE_COLORS[selectedDay.confidence_level] ||
+                                            "#F59E0B",
+                                        },
+                                      ]}
+                                    />
+                                    <Text style={styles.dayConfPillText}>
+                                      Confianza {selectedDay.confidence_label || selectedDay.confidence_level}
+                                    </Text>
+                                  </View>
+                                ) : null}
+                              </View>
+                            </View>
+
+                            <View style={styles.dayDrawerRightHead}>
+                              <View style={styles.dayDrawerPctBox}>
+                                <Text style={styles.dayDrawerPctVal}>
+                                  {Math.round(info.displayPct)}%
+                                </Text>
+                              </View>
+                              <TouchableOpacity
+                                style={styles.dayDrawerCloseBtn}
+                                onPress={() => setSelectedDayDate(null)}
+                                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                              >
+                                <Ionicons name="close" size={16} color={LIGHT_THEME.muted} />
+                              </TouchableOpacity>
+                            </View>
+                          </View>
+
+                          {/* Bands, Precip & Harvest summary */}
+                          <View style={styles.dayMetaBox}>
+                            {info.isForecast &&
+                            selectedDay.band_low_pct != null &&
+                            selectedDay.band_high_pct != null ? (
+                              <Text style={styles.dayMetaLine}>
+                                <Text style={styles.dayMetaStrong}>Banda previsión: </Text>
+                                {Math.round(Number(selectedDay.band_low_pct))}–
+                                {Math.round(Number(selectedDay.band_high_pct))}%
+                                {selectedDay.uncertainty_pct != null &&
+                                Number(selectedDay.uncertainty_pct) > 0
+                                  ? ` (±${Math.round(Number(selectedDay.uncertainty_pct))}%)`
+                                  : ""}
+                              </Text>
+                            ) : null}
+
+                            {info.band ? (
+                              <Text style={styles.dayMetaLine}>
+                                <Text style={styles.dayMetaStrong}>
+                                  Banda Serie histórica ({histLbl}):{" "}
+                                </Text>
+                                {Math.round(Number(info.band.low ?? info.histPct))}–
+                                {Math.round(Number(info.band.high ?? info.histPct))}%
+                                {info.band.spread != null
+                                  ? ` (±${Math.round(Number(info.band.spread))}%)`
+                                  : ""}
+                              </Text>
+                            ) : (
+                              <Text style={styles.dayMetaLine}>
+                                <Text style={styles.dayMetaStrong}>
+                                  Serie histórica ({histLbl}):{" "}
+                                </Text>
+                                {Math.round(info.histPct)}%
+                              </Text>
+                            )}
+
+                            <Text style={styles.dayMetaLine}>
+                              <Text style={styles.dayMetaStrong}>Precipitación: </Text>
+                              {Number(selectedDay.precip_mm || 0).toFixed(1)} mm
+                              {selectedDay.harvests_kg && selectedDay.harvests_kg > 0
+                                ? ` · Recolección registrada: ${selectedDay.harvests_kg.toFixed(2)} kg`
+                                : ""}
+                            </Text>
+                          </View>
+
+                          {/* Forecast Evolution / Drift Trajectory Section */}
+                          <View style={styles.driftBox}>
+                            <Text style={styles.driftTitle}>
+                              Evolución de la previsión (-10d a día objetivo)
+                            </Text>
+
+                            {isFreePlan ? (
+                              <Text style={styles.driftEmptyText}>
+                                La evolución diaria de la previsión está disponible en Pro
+                                Recolector. Hoy muestra meteorología actual y el resto serie
+                                histórica ({histLbl}).
+                              </Text>
+                            ) : isPastConsolidated && recorded.length === 0 ? (
+                              <View style={styles.driftPastBox}>
+                                <Text style={styles.driftPastText}>
+                                  Día consolidado · Observado {obsTxt} vs Serie histórica (
+                                  {histLbl}) {Math.round(info.histPct)}% · Sin histórico de deriva
+                                  guardado
+                                </Text>
+                              </View>
+                            ) : info.isHistorical && recorded.length === 0 ? (
+                              <Text style={styles.driftEmptyText}>
+                                Fuera de la ventana de previsión +10 días · Mostrando referencia de
+                                serie histórica ({histLbl}: {Math.round(info.histPct)}%).
+                              </Text>
+                            ) : (
+                              <>
+                                <View style={styles.driftSvgWrap}>
+                                  <Svg width="100%" height={svgH} viewBox={`0 0 ${svgW} ${svgH}`}>
+                                    {[0, 25, 50, 75, 100].map((val) => {
+                                      const y = yAt(val);
+                                      return (
+                                        <React.Fragment key={val}>
+                                          <Line
+                                            x1={padL}
+                                            y1={y}
+                                            x2={svgW - padR}
+                                            y2={y}
+                                            stroke={val === 0 ? "#CFC8B7" : "#ECE7DA"}
+                                            strokeWidth={1}
+                                            strokeDasharray={val > 0 ? "3 3" : undefined}
+                                          />
+                                          <SvgText
+                                            x={padL - 5}
+                                            y={y + 3}
+                                            textAnchor="end"
+                                            fontSize={8.5}
+                                            fill="#7D786E"
+                                          >
+                                            {val}%
+                                          </SvgText>
+                                        </React.Fragment>
+                                      );
+                                    })}
+
+                                    {/* Historical dashed reference line */}
+                                    <Line
+                                      x1={padL}
+                                      y1={histY}
+                                      x2={svgW - padR}
+                                      y2={histY}
+                                      stroke={LIGHT_THEME.historicalSlate}
+                                      strokeWidth={1.5}
+                                      strokeDasharray="4 3"
+                                    />
+                                    <SvgText
+                                      x={svgW - padR - 2}
+                                      y={histY < padT + 12 ? histY + 10 : histY - 4}
+                                      textAnchor="end"
+                                      fontSize={8.5}
+                                      fontWeight="700"
+                                      fill={LIGHT_THEME.historicalSlate}
+                                    >
+                                      Hist. {histLbl}: {Math.round(info.histPct)}%
+                                    </SvgText>
+
+                                    {/* Trajectory polyline */}
+                                    {recorded.length >= 2 ? (
+                                      <Polyline
+                                        fill="none"
+                                        stroke={LIGHT_THEME.moss}
+                                        strokeWidth={2.2}
+                                        strokeLinecap="round"
+                                        strokeLinejoin="round"
+                                        points={polyPoints}
+                                      />
+                                    ) : null}
+
+                                    {/* 11 horizon slots */}
+                                    {slots.map((lead, idx) => {
+                                      const cx = xAt(idx);
+                                      const rec = slotMap[lead];
+                                      const showTick =
+                                        lead === 10 ||
+                                        lead === 8 ||
+                                        lead === 6 ||
+                                        lead === 4 ||
+                                        lead === 2 ||
+                                        lead === 0;
+                                      const col =
+                                        lead === 0
+                                          ? LIGHT_THEME.terracotta
+                                          : CONFIDENCE_COLORS[rec?.conf || "media"] ||
+                                            LIGHT_THEME.moss;
+                                      return (
+                                        <React.Fragment key={lead}>
+                                          <Line
+                                            x1={cx}
+                                            y1={padT}
+                                            x2={cx}
+                                            y2={padT + plotH}
+                                            stroke="#F1EDE2"
+                                            strokeWidth={1}
+                                          />
+                                          {rec ? (
+                                            <>
+                                              {rec.unc > 0 ? (
+                                                <Line
+                                                  x1={cx}
+                                                  y1={yAt(Math.min(100, rec.pct + rec.unc))}
+                                                  x2={cx}
+                                                  y2={yAt(Math.max(0, rec.pct - rec.unc))}
+                                                  stroke={col}
+                                                  strokeOpacity={0.45}
+                                                  strokeWidth={2.5}
+                                                  strokeLinecap="round"
+                                                />
+                                              ) : null}
+                                              <Circle
+                                                cx={cx}
+                                                cy={yAt(rec.pct)}
+                                                r={4.2}
+                                                fill={col}
+                                                stroke="#FFFFFF"
+                                                strokeWidth={1.4}
+                                              />
+                                            </>
+                                          ) : null}
+                                          {showTick ? (
+                                            <SvgText
+                                              x={cx}
+                                              y={padT + plotH + 15}
+                                              textAnchor="middle"
+                                              fontSize={8.5}
+                                              fontWeight={lead === 0 ? "700" : "500"}
+                                              fill={
+                                                lead === 0
+                                                  ? LIGHT_THEME.terracotta
+                                                  : "#7D786E"
+                                              }
+                                            >
+                                              {lead === 0 ? "Día obj." : `-${lead}d`}
+                                            </SvgText>
+                                          ) : null}
+                                        </React.Fragment>
+                                      );
+                                    })}
+                                  </Svg>
+                                </View>
+                                <Text style={styles.driftCaption}>
+                                  {recorded.length}/11 instantáneas registradas · Línea discontinua:
+                                  serie histórica ({histLbl}).
+                                </Text>
+                              </>
+                            )}
+                          </View>
+
+                          {/* Drawer Action CTAs */}
+                          <View style={styles.dayDrawerActions}>
+                            <TouchableOpacity
+                              style={styles.dayDrawerPrimaryBtn}
+                              onPress={() => handleOpenDayInStudio(selectedDay)}
+                              activeOpacity={0.84}
+                            >
+                              <Ionicons name="map-outline" size={15} color={LIGHT_THEME.onAccent} />
+                              <Text style={styles.dayDrawerPrimaryText}>Abrir en Studio 3D</Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                              style={[
+                                styles.dayDrawerWatchBtn,
+                                watched && styles.dayDrawerWatchBtnActive,
+                              ]}
+                              onPress={() => handleToggleDayWatch(selectedDay)}
+                              activeOpacity={0.82}
+                            >
+                              <Ionicons
+                                name={watched ? "notifications" : "notifications-outline"}
+                                size={15}
+                                color={watched ? LIGHT_THEME.mossDark : LIGHT_THEME.textSoft}
+                              />
+                              <Text
+                                style={[
+                                  styles.dayDrawerWatchText,
+                                  watched && { color: LIGHT_THEME.mossDark },
+                                ]}
+                              >
+                                {watched ? "Vigilando" : "Vigilar día"}
+                              </Text>
+                            </TouchableOpacity>
+                          </View>
+                        </View>
+                      );
+                    })()
+                  : null}
 
                 {/* Compact Border Legend placed BELOW the calendar grid */}
                 <View style={styles.legendBox}>
@@ -961,16 +1614,17 @@ export function CalendarPermitsScreen({
             <View style={styles.freeHistCard}>
               <View style={styles.freeHistHead}>
                 <View style={styles.freeHistIcon}>
-                  <Ionicons name="time-outline" size={16} color="#1D4ED8" />
+                  <Ionicons name="time-outline" size={16} color={LIGHT_THEME.historicalSlate} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.freeHistTitle}>
-                    Plan Gratis: hoy en tiempo real, resto serie histórica
+                    Plan Gratis: permisos, cierres y hoy en tiempo real
                   </Text>
                   <Text style={styles.freeHistSub}>
-                    El día de hoy usa la meteorología actual; el resto de días anteriores y
-                    posteriores usan la serie climatológica histórica. Con Pro Recolector
-                    desbloqueas datos observados y previsión real a +10 días.
+                    Los permisos, zonas prohibidas y cierres son siempre gratuitos. Hoy usa
+                    meteorología actual y el resto la serie histórica (2, 5 o 10 años). Con Pro
+                    Recolector desbloqueas datos observados y previsión real a +10 días (los
+                    límites comerciales se activan en otoño de 2027).
                   </Text>
                 </View>
               </View>
@@ -983,7 +1637,7 @@ export function CalendarPermitsScreen({
                   }}
                   activeOpacity={0.84}
                 >
-                  <Text style={styles.freeHistBtnText}>Desbloquear previsión real con Pro</Text>
+                  <Text style={styles.freeHistBtnText}>Ver planes y tarifa Fundadores</Text>
                   <Ionicons name="arrow-forward" size={14} color={LIGHT_THEME.onAccent} />
                 </TouchableOpacity>
               ) : null}
@@ -1005,33 +1659,52 @@ export function CalendarPermitsScreen({
               ) : (
                 <View style={styles.bestList}>
                   {bestDaysDetailed.map((day) => {
+                    const info = getHistAwareDay(day, histWindow, isFreePlan);
                     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(day.date);
                     const dateLabel = m
                       ? `${day.weekday || ""} ${Number(m[3])} ${(
                           MONTHS_ES[Number(m[2]) - 1] || ""
                         ).slice(0, 3)}`.trim()
                       : day.date;
-                    const srcNote = day.is_forecast
+                    const srcNote = info.isToday
+                      ? "hoy"
+                      : info.isForecast
                       ? "previsión +10d"
-                      : day.is_historical
-                      ? "serie histórica"
+                      : info.isHistorical
+                      ? `serie histórica (${getHistWindowLabel(histWindow)})`
                       : "observado";
+                    const confDot =
+                      info.isForecast && day.confidence_level
+                        ? CONFIDENCE_COLORS[day.confidence_level] || "#F59E0B"
+                        : null;
+                    const uncLabel =
+                      info.isForecast &&
+                      day.uncertainty_pct != null &&
+                      Number(day.uncertainty_pct) > 0
+                        ? ` · ±${Math.round(Number(day.uncertainty_pct))}%`
+                        : "";
                     return (
                       <TouchableOpacity
                         key={day.date}
                         style={styles.bestRow}
-                        onPress={() => handleTapDay(day)}
+                        onPress={() => handleOpenDayInStudio(day)}
                         activeOpacity={0.8}
                       >
                         <View style={styles.bestRowLeft}>
-                          <Text style={styles.bestRowDate}>{dateLabel}</Text>
+                          <View style={styles.bestDateRow}>
+                            {confDot ? (
+                              <View style={[styles.confDot, { backgroundColor: confDot }]} />
+                            ) : null}
+                            <Text style={styles.bestRowDate}>{dateLabel}</Text>
+                          </View>
                           <Text style={styles.bestRowMeta}>
-                            {srcNote} · {day.precip_mm.toFixed(1)} mm
+                            {srcNote}
+                            {uncLabel} · {day.precip_mm.toFixed(1)} mm
                           </Text>
                         </View>
                         <View style={styles.bestRowRight}>
                           <Text style={styles.bestRowPct}>
-                            {Math.round(day.suitability_pct)}%
+                            {Math.round(info.displayPct)}%
                           </Text>
                           <Ionicons
                             name="arrow-forward"
@@ -1070,6 +1743,16 @@ export function CalendarPermitsScreen({
               <Text style={styles.addPermitBtnText}>Añadir permiso</Text>
             </TouchableOpacity>
           </View>
+
+          {permit503Error ? (
+            <View style={styles.service503Banner}>
+              <Ionicons name="cloud-offline-outline" size={16} color={LIGHT_THEME.danger} />
+              <Text style={styles.service503Text}>{permit503Error}</Text>
+              <TouchableOpacity onPress={() => setPermit503Error(null)}>
+                <Ionicons name="close" size={15} color={LIGHT_THEME.danger} />
+              </TouchableOpacity>
+            </View>
+          ) : null}
 
           {permits.length === 0 ? (
             <View style={styles.emptyPermitsCard}>
@@ -1161,6 +1844,15 @@ export function CalendarPermitsScreen({
                     </View>
                   </View>
 
+                  {p.is_demo ? (
+                    <View style={styles.demoPermitWarnBox}>
+                      <Ionicons name="warning-outline" size={14} color={LIGHT_THEME.amber} />
+                      <Text style={styles.demoPermitWarnText}>
+                        Permiso de muestra: no es válido en el monte ni autoriza la recolección.
+                      </Text>
+                    </View>
+                  ) : null}
+
                   <View style={styles.permitActionsRow}>
                     <View style={styles.qrInspectHint}>
                       <Ionicons name="expand-outline" size={14} color={LIGHT_THEME.moss} />
@@ -1219,7 +1911,7 @@ export function CalendarPermitsScreen({
           <View style={styles.pickerList}>
             {(
               [
-                { id: "madrid" as CategoryKey, label: "Madrid" },
+                { id: "comarcas" as CategoryKey, label: "Comarcas" },
                 { id: "favoritos" as CategoryKey, label: "Mis zonas favoritas" },
               ] as const
             ).map((item) => {
@@ -1358,6 +2050,15 @@ export function CalendarPermitsScreen({
                     </View>
 
                     <Text style={styles.qrModalCoto}>{activeQrPermit.coto_name}</Text>
+
+                    {activeQrPermit.is_demo ? (
+                      <View style={styles.qrDemoWarnBanner}>
+                        <Ionicons name="warning" size={18} color="#92400E" />
+                        <Text style={styles.qrDemoWarnText}>
+                          Permiso de muestra: no es válido en el monte ni autoriza la recolección.
+                        </Text>
+                      </View>
+                    ) : null}
 
                     <View style={styles.qrFrame}>
                       <DeterministicQrSvg value={qrPayload} pixelSize={236} />
@@ -1567,6 +2268,7 @@ export function CalendarPermitsScreen({
       >
         {dayWatchTarget ? (() => {
           const alreadyWatched = Boolean(watchedDays[dayWatchKey(dayWatchTarget.date)]);
+          const watchInfo = getHistAwareDay(dayWatchTarget, histWindow, isFreePlan);
           return (
             <View style={styles.watchSheetBody}>
               <View style={styles.watchSummaryBox}>
@@ -1579,14 +2281,14 @@ export function CalendarPermitsScreen({
                 </View>
                 <View style={styles.watchPctBadge}>
                   <Text style={styles.watchPctText}>
-                    {Math.round(Number(dayWatchTarget.suitability_pct || 0))}%
+                    {Math.round(watchInfo.displayPct)}%
                   </Text>
                 </View>
               </View>
 
               <Text style={styles.watchDesc}>
-                Recibe una notificación diaria con la evolución de la probabilidad estimada para
-                este día conforme se actualice la meteorología.
+                Recibe una notificación diaria con la evolución de la idoneidad estimada para este
+                día conforme se actualice la meteorología.
               </Text>
 
               <TouchableOpacity
@@ -1616,7 +2318,7 @@ export function CalendarPermitsScreen({
                 onPress={() => {
                   const target = dayWatchTarget;
                   setDayWatchTarget(null);
-                  handleTapDay(target);
+                  handleOpenDayInStudio(target);
                 }}
                 activeOpacity={0.82}
               >
@@ -1803,11 +2505,75 @@ const styles = StyleSheet.create({
   },
   monthTitle: {
     color: LIGHT_THEME.text,
-    fontSize: 17.5,
+    fontSize: 18,
     fontWeight: "700",
+    fontFamily: SERIF_FONT,
     letterSpacing: -0.3,
     textAlign: "center",
     flex: 1,
+  },
+  histWindowBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 8,
+    paddingTop: 2,
+  },
+  histWindowLabel: {
+    color: LIGHT_THEME.muted,
+    fontSize: 11.5,
+    fontWeight: "700",
+  },
+  histWindowPills: {
+    flexDirection: "row",
+    backgroundColor: LIGHT_THEME.panelSoft,
+    borderRadius: 9,
+    padding: 3,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    gap: 3,
+  },
+  histWindowPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 5,
+    borderRadius: 7,
+  },
+  histWindowPillActive: {
+    backgroundColor: LIGHT_THEME.historicalSlate,
+  },
+  histWindowPillText: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 11.5,
+    fontWeight: "700",
+  },
+  histWindowPillTextActive: {
+    color: LIGHT_THEME.onAccent,
+  },
+  monthConfBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: LIGHT_THEME.panelHeader,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  confDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+  },
+  monthConfText: {
+    flex: 1,
+    color: LIGHT_THEME.textSoft,
+    fontSize: 11.5,
+    lineHeight: 15.5,
+  },
+  monthConfStrong: {
+    color: LIGHT_THEME.text,
+    fontWeight: "700",
   },
   inlineLoadingRow: {
     flexDirection: "row",
@@ -1873,13 +2639,16 @@ const styles = StyleSheet.create({
   },
   dayCell: {
     flex: 1,
-    minHeight: 54,
+    minHeight: 56,
     borderRadius: 9,
     paddingHorizontal: 4,
-    paddingVertical: 5,
+    paddingVertical: 4,
     justifyContent: "space-between",
     position: "relative",
     overflow: "hidden",
+  },
+  dayCellSelected: {
+    transform: [{ scale: 1.03 }],
   },
   historicalInnerRing: {
     position: "absolute",
@@ -1895,6 +2664,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
   },
+  cellBadgeRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+  },
+  cellConfDot: {
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+  },
   cellDayNum: {
     fontSize: 11.5,
     fontWeight: "700",
@@ -1903,10 +2682,206 @@ const styles = StyleSheet.create({
     width: 6,
     height: 6,
     borderRadius: 3,
-    backgroundColor: "#C96442",
+    backgroundColor: LIGHT_THEME.terracotta,
+  },
+  cellBottomBlock: {
+    alignItems: "flex-start",
   },
   cellPctText: {
     fontSize: 11,
+    fontWeight: "700",
+  },
+  cellUncText: {
+    fontSize: 8.5,
+    fontWeight: "600",
+    lineHeight: 10,
+  },
+
+  // Inline Per-Day Detail & Forecast Drift Drawer
+  dayDrawerCard: {
+    backgroundColor: LIGHT_THEME.panelHeader,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.borderStrong,
+    borderRadius: 13,
+    padding: 12,
+    gap: 10,
+    marginTop: 4,
+  },
+  dayDrawerHead: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  dayDrawerTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 16.5,
+    fontWeight: "700",
+    fontFamily: SERIF_FONT,
+    textTransform: "capitalize",
+  },
+  dayDrawerTagRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: 6,
+  },
+  daySourcePill: {
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.accentBorder,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  daySourcePillToday: {
+    backgroundColor: "rgba(201, 100, 66, 0.12)",
+    borderColor: "rgba(201, 100, 66, 0.35)",
+  },
+  daySourcePillHist: {
+    backgroundColor: "rgba(60, 110, 143, 0.12)",
+    borderColor: "rgba(60, 110, 143, 0.35)",
+  },
+  daySourcePillText: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 10.5,
+    fontWeight: "700",
+  },
+  dayConfPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 5,
+    backgroundColor: LIGHT_THEME.panel,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  dayConfPillText: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 10.5,
+    fontWeight: "600",
+  },
+  dayDrawerRightHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+  dayDrawerPctBox: {
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.accentBorder,
+    borderRadius: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+  },
+  dayDrawerPctVal: {
+    color: LIGHT_THEME.mossDark,
+    fontSize: 15,
+    fontWeight: "800",
+  },
+  dayDrawerCloseBtn: {
+    width: 26,
+    height: 26,
+    borderRadius: 13,
+    backgroundColor: LIGHT_THEME.panelSoft,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  dayMetaBox: {
+    gap: 4,
+    paddingTop: 4,
+    borderTopWidth: 1,
+    borderTopColor: LIGHT_THEME.border,
+  },
+  dayMetaLine: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 12,
+    lineHeight: 16.5,
+  },
+  dayMetaStrong: {
+    color: LIGHT_THEME.text,
+    fontWeight: "700",
+  },
+  driftBox: {
+    backgroundColor: LIGHT_THEME.panel,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 11,
+    padding: 10,
+    gap: 6,
+  },
+  driftTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 12,
+    fontWeight: "700",
+  },
+  driftSvgWrap: {
+    width: "100%",
+    overflow: "hidden",
+  },
+  driftCaption: {
+    color: LIGHT_THEME.muted,
+    fontSize: 10.5,
+    lineHeight: 14,
+  },
+  driftEmptyText: {
+    color: LIGHT_THEME.muted,
+    fontSize: 11.5,
+    lineHeight: 16.5,
+  },
+  driftPastBox: {
+    backgroundColor: LIGHT_THEME.panelSoft,
+    borderRadius: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  driftPastText: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 11.5,
+    lineHeight: 16.5,
+    fontWeight: "600",
+  },
+  dayDrawerActions: {
+    flexDirection: "row",
+    gap: 8,
+    paddingTop: 2,
+  },
+  dayDrawerPrimaryBtn: {
+    flex: 1.3,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    backgroundColor: LIGHT_THEME.moss,
+    borderRadius: 10,
+    paddingVertical: 10,
+  },
+  dayDrawerPrimaryText: {
+    color: LIGHT_THEME.onAccent,
+    fontSize: 12.5,
+    fontWeight: "700",
+  },
+  dayDrawerWatchBtn: {
+    flex: 1,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 5,
+    backgroundColor: LIGHT_THEME.panel,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.borderStrong,
+    borderRadius: 10,
+    paddingVertical: 10,
+  },
+  dayDrawerWatchBtnActive: {
+    backgroundColor: LIGHT_THEME.accentSoft,
+    borderColor: LIGHT_THEME.accentBorder,
+  },
+  dayDrawerWatchText: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 12.5,
     fontWeight: "700",
   },
 
@@ -1943,7 +2918,7 @@ const styles = StyleSheet.create({
     borderRadius: 4,
     backgroundColor: "#F7F5EE",
     borderWidth: 2.5,
-    borderColor: "#C96442",
+    borderColor: LIGHT_THEME.terracotta,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1951,7 +2926,7 @@ const styles = StyleSheet.create({
     width: 4,
     height: 4,
     borderRadius: 2,
-    backgroundColor: "#C96442",
+    backgroundColor: LIGHT_THEME.terracotta,
   },
   swatchSolid: {
     width: 15,
@@ -1968,15 +2943,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFF7F4",
     borderWidth: 2,
     borderStyle: "dashed",
-    borderColor: "#C96442",
+    borderColor: LIGHT_THEME.terracotta,
   },
   swatchHistorical: {
     width: 15,
     height: 15,
     borderRadius: 4,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "rgba(60, 110, 143, 0.10)",
     borderWidth: 2.2,
-    borderColor: "#2563EB",
+    borderColor: LIGHT_THEME.historicalSlate,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -1985,7 +2960,7 @@ const styles = StyleSheet.create({
     height: 7,
     borderRadius: 1.5,
     borderWidth: 1,
-    borderColor: "rgba(37, 99, 235, 0.55)",
+    borderColor: "rgba(60, 110, 143, 0.50)",
   },
   gradientStripWrap: {
     paddingTop: 8,
@@ -2026,9 +3001,15 @@ const styles = StyleSheet.create({
   },
   bestTitle: {
     color: LIGHT_THEME.text,
-    fontSize: 16.5,
+    fontSize: 17.5,
     fontWeight: "700",
+    fontFamily: SERIF_FONT,
     letterSpacing: -0.2,
+  },
+  bestDateRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
   },
   bestRecText: {
     color: LIGHT_THEME.textSoft,
@@ -2082,9 +3063,65 @@ const styles = StyleSheet.create({
   },
   permitsTitle: {
     color: LIGHT_THEME.text,
-    fontSize: 22,
+    fontSize: 23,
     fontWeight: "700",
+    fontFamily: SERIF_FONT,
     letterSpacing: -0.3,
+  },
+  service503Banner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: LIGHT_THEME.dangerSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.dangerBorder,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  service503Text: {
+    flex: 1,
+    color: LIGHT_THEME.danger,
+    fontSize: 12.5,
+    fontWeight: "600",
+    lineHeight: 17,
+  },
+  demoPermitWarnBox: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 7,
+    backgroundColor: LIGHT_THEME.amberSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.amberBorder,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+  },
+  demoPermitWarnText: {
+    flex: 1,
+    color: LIGHT_THEME.amber,
+    fontSize: 11.5,
+    fontWeight: "700",
+    lineHeight: 16,
+  },
+  qrDemoWarnBanner: {
+    width: "100%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    backgroundColor: "#FFFBEB",
+    borderWidth: 1.5,
+    borderColor: "#F59E0B",
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  qrDemoWarnText: {
+    flex: 1,
+    color: "#92400E",
+    fontSize: 12.5,
+    fontWeight: "700",
+    lineHeight: 17,
   },
   permitsSubtitle: {
     color: LIGHT_THEME.muted,
@@ -2580,7 +3617,7 @@ const styles = StyleSheet.create({
   freeHistCard: {
     backgroundColor: LIGHT_THEME.panel,
     borderWidth: 1,
-    borderColor: "rgba(37, 99, 235, 0.28)",
+    borderColor: "rgba(60, 110, 143, 0.30)",
     borderRadius: 15,
     padding: 13,
     gap: 10,
@@ -2595,7 +3632,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 10,
-    backgroundColor: "rgba(37, 99, 235, 0.10)",
+    backgroundColor: "rgba(60, 110, 143, 0.12)",
     alignItems: "center",
     justifyContent: "center",
   },

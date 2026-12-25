@@ -78,21 +78,34 @@ function buildMapHtml(apiBaseUrl: string): string {
     * { box-sizing: border-box; }
     html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #0f172a; overflow: hidden; }
     .coto-pill {
-      background: rgba(20, 24, 22, 0.86);
+      background: rgba(15, 19, 17, 0.92);
       color: #f4f1e8;
       border: 1px solid rgba(251, 191, 36, 0.52);
       border-radius: 999px;
-      padding: 2px 7px;
+      padding: 3px 8px;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
       font-size: 10px;
       font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+      text-transform: none;
+      max-width: 185px;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
       pointer-events: none;
+      box-sizing: border-box;
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
     }
     .coto-pill.prohibited {
-      border-color: rgba(248, 113, 113, 0.65);
-      color: #fecaca;
+      border-color: rgba(223, 83, 75, 0.68);
+      background: rgba(38, 13, 13, 0.92);
+      color: #fca5a5;
+    }
+    .coto-pill.burned {
+      border-color: rgba(217, 119, 6, 0.65);
+      background: rgba(28, 25, 23, 0.92);
+      color: #fcd34d;
     }
     .gps-dot {
       width: 16px;
@@ -341,6 +354,27 @@ function buildMapHtml(apiBaseUrl: string): string {
               },
             },
             {
+              id: "cotos-burned-fill",
+              type: "fill",
+              source: "cotos-boundaries",
+              filter: ["==", ["get", "kind"], "burned"],
+              layout: { visibility: "visible" },
+              paint: { "fill-color": "#1c1917", "fill-opacity": 0.42 },
+            },
+            {
+              id: "cotos-burned-line",
+              type: "line",
+              source: "cotos-boundaries",
+              filter: ["==", ["get", "kind"], "burned"],
+              layout: { visibility: "visible" },
+              paint: {
+                "line-color": "#d97706",
+                "line-width": 1.8,
+                "line-dasharray": [3, 2],
+                "line-opacity": 0.85,
+              },
+            },
+            {
               id: "cotos-prohibited-fill",
               type: "fill",
               source: "cotos-boundaries",
@@ -509,17 +543,149 @@ function buildMapHtml(apiBaseUrl: string): string {
         setLayerVis("dem-hillshade", isHillshade);
       }
 
+      function isAutumnLegalDate(dateIso) {
+        const s = String(dateIso || "").slice(5, 10);
+        if (s.length !== 5 || s[2] !== "-") return true;
+        return s >= "09-22" && s <= "12-21";
+      }
+
+      function formatCompactCotoLabel(p, inAutumn) {
+        const kind = p.kind || "coto";
+        const raw = String(p.short_name || p.name || "").trim();
+        const low = raw.toLowerCase();
+        if (kind === "burned") {
+          const m = raw.match(/(20\d\d)\s*[–-]\s*20(\d\d)/);
+          if (m) return "Quemado " + m[1] + "–" + m[2];
+          const y = raw.match(/20\d\d/);
+          return y ? "Quemado " + y[0] : "Zona quemada";
+        }
+        if (p.autumn_only && !inAutumn) {
+          return "Veda fuera de otoño";
+        }
+        if (kind === "prohibited") {
+          if (low.includes("guadarrama")) return "Prohibido · P.N. Guadarrama";
+          if (low.includes("hayedo") || low.includes("montejo")) return "Prohibido · Hayedo de Montejo";
+          if (low.includes("iruelas")) return "Prohibido · Valle de Iruelas";
+          if (low.includes("laguna negra") || low.includes("urbión") || low.includes("urbion")) return "No recolectar · Laguna Negra";
+          if (low.includes("sin permisos")) return "Prohibido · Sin permisos";
+          const clean = raw
+            .replace(/\s*\(\s*(?:prohibido|no recolectar|incendio\s+\d+)\s*\)\s*/ig, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+          return clean.length > 26 ? "Prohibido · " + clean.slice(0, 23) + "…" : "Prohibido · " + (clean || "Zona vetada");
+        }
+        return "";
+      }
+
+      function ensureLegalHatchPatterns() {
+        if (!map.hasImage("burned-hatch")) {
+          const bc = document.createElement("canvas");
+          bc.width = 16;
+          bc.height = 16;
+          const bctx = bc.getContext("2d");
+          if (bctx) {
+            bctx.clearRect(0, 0, 16, 16);
+            bctx.strokeStyle = "rgba(217, 119, 6, 0.52)";
+            bctx.lineWidth = 1.8;
+            bctx.beginPath();
+            bctx.moveTo(-4, 0);
+            bctx.lineTo(16, 20);
+            bctx.moveTo(4, -4);
+            bctx.lineTo(20, 12);
+            bctx.stroke();
+            const bImg = bctx.getImageData(0, 0, 16, 16);
+            map.addImage("burned-hatch", { width: 16, height: 16, data: bImg.data });
+            if (!map.getLayer("cotos-burned-hatch") && map.getLayer("cotos-prohibited-fill")) {
+              map.addLayer(
+                {
+                  id: "cotos-burned-hatch",
+                  type: "fill",
+                  source: "cotos-boundaries",
+                  filter: ["==", ["get", "kind"], "burned"],
+                  layout: { visibility: "visible" },
+                  paint: { "fill-pattern": "burned-hatch", "fill-opacity": 0.55 },
+                },
+                "cotos-prohibited-fill"
+              );
+            }
+          }
+        }
+        if (!map.hasImage("prohibited-hatch")) {
+          const c = document.createElement("canvas");
+          c.width = 16;
+          c.height = 16;
+          const ctx = c.getContext("2d");
+          if (ctx) {
+            ctx.clearRect(0, 0, 16, 16);
+            ctx.strokeStyle = "rgba(248, 113, 113, 0.55)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(-4, 16);
+            ctx.lineTo(16, -4);
+            ctx.moveTo(4, 20);
+            ctx.lineTo(20, 4);
+            ctx.stroke();
+            const imgData = ctx.getImageData(0, 0, 16, 16);
+            map.addImage("prohibited-hatch", { width: 16, height: 16, data: imgData.data });
+            if (!map.getLayer("cotos-prohibited-hatch") && map.getLayer("cotos-regulated-casing")) {
+              map.addLayer(
+                {
+                  id: "cotos-prohibited-hatch",
+                  type: "fill",
+                  source: "cotos-boundaries",
+                  filter: ["==", ["get", "kind"], "prohibited"],
+                  layout: { visibility: "visible" },
+                  paint: { "fill-pattern": "prohibited-hatch", "fill-opacity": 0.45 },
+                },
+                "cotos-regulated-casing"
+              );
+            }
+          }
+        }
+      }
+
+      function syncCotosLegalDateFilters() {
+        const inAutumn = isAutumnLegalDate(state.date);
+        const prohibitedFilter = inAutumn
+          ? ["==", ["get", "kind"], "prohibited"]
+          : ["any", ["==", ["get", "kind"], "prohibited"], ["==", ["get", "autumn_only"], true]];
+        const regulatedFilter = inAutumn
+          ? ["==", ["get", "kind"], "coto"]
+          : ["all", ["==", ["get", "kind"], "coto"], ["!=", ["get", "autumn_only"], true]];
+        ["cotos-prohibited-fill", "cotos-prohibited-hatch", "cotos-prohibited-casing", "cotos-prohibited-line"].forEach((id) => {
+          if (map.getLayer(id)) map.setFilter(id, prohibitedFilter);
+        });
+        ["cotos-regulated-casing", "cotos-regulated-line"].forEach((id) => {
+          if (map.getLayer(id)) map.setFilter(id, regulatedFilter);
+        });
+        cotoMarkers.forEach((m) => {
+          const p = m._cotoProps;
+          const el = m.getElement();
+          if (!p || !el) return;
+          if (p.autumn_only) {
+            m._activeNow = !inAutumn;
+            el.className = "coto-pill prohibited";
+            el.textContent = formatCompactCotoLabel(p, inAutumn);
+          } else {
+            m._activeNow = true;
+          }
+          el.style.display = (state.showCotos && m._activeNow !== false) ? "block" : "none";
+        });
+      }
+
       function applyCotosVisibility(show) {
         state.showCotos = Boolean(show);
         setLayerVis("cotos-regulated-casing", state.showCotos);
         setLayerVis("cotos-prohibited-casing", state.showCotos);
         setLayerVis("cotos-regulated-line", state.showCotos);
         setLayerVis("cotos-prohibited-line", state.showCotos);
-        // Prohibited opaque fill and coto pill labels ALWAYS stay visible
+        // Prohibited red mesh and burned fire scars always remain visible for safety
         setLayerVis("cotos-prohibited-fill", true);
-        cotoMarkers.forEach((m) => {
-          m.getElement().style.display = "block";
-        });
+        setLayerVis("cotos-prohibited-hatch", true);
+        setLayerVis("cotos-burned-fill", true);
+        setLayerVis("cotos-burned-hatch", true);
+        setLayerVis("cotos-burned-line", true);
+        syncCotosLegalDateFilters();
       }
 
       function applyImprovingSectors(sectors) {
@@ -548,18 +714,37 @@ function buildMapHtml(apiBaseUrl: string): string {
             const src = map.getSource("cotos-boundaries");
             if (src) src.setData(fc);
             while (cotoMarkers.length) cotoMarkers.pop().remove();
+            // Compact deduplicated pills: only major prohibited, burned, or off-season autumn-only areas
+            // (0 floating pills for open regulated cotos; amber outlines + inspector card show permit info)
+            const bestByKey = new Map();
             (fc.features || []).forEach((feat) => {
               const p = feat.properties || {};
+              const kind = p.kind || "coto";
+              const isAutumnOnly = Boolean(p.autumn_only);
+              if (kind !== "prohibited" && kind !== "burned" && !isAutumnOnly) return;
+              const areaHa = Number(p.area_ha);
+              const hasArea = Number.isFinite(areaHa) && areaHa > 0;
+              const minArea = kind === "prohibited" ? 180 : 250;
+              if (hasArea && areaHa < minArea) return;
               if (p.label_lon === undefined || p.label_lat === undefined) return;
+              const label = formatCompactCotoLabel(p, false);
+              if (!label) return;
+              const dedupKey = (p.zone_id || "all") + "::" + (isAutumnOnly ? "autumn_only" : kind) + "::" + label;
+              const prev = bestByKey.get(dedupKey);
+              const rankArea = hasArea ? areaHa : 1;
+              if (!prev || rankArea > prev.areaHa) {
+                bestByKey.set(dedupKey, { p, label, coords: [p.label_lon, p.label_lat], areaHa: rankArea });
+              }
+            });
+            bestByKey.forEach(({ p, label, coords }) => {
               const el = document.createElement("div");
-              el.className = "coto-pill " + (p.kind || "coto");
-              const rawLbl = p.short_name || p.name || "Coto";
-              el.textContent = (p.kind === "prohibited")
-                ? rawLbl.replace(/\s*\(\s*prohibido\s*\)\s*/ig, "").trim()
-                : rawLbl;
+              el.className = "coto-pill " + (p.autumn_only ? "prohibited" : (p.kind || "prohibited"));
+              el.textContent = label;
               const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
-                .setLngLat([p.label_lon, p.label_lat])
+                .setLngLat(coords)
                 .addTo(map);
+              m._cotoProps = p;
+              m._activeNow = !p.autumn_only;
               cotoMarkers.push(m);
             });
             applyCotosVisibility(state.showCotos);
@@ -659,6 +844,7 @@ function buildMapHtml(apiBaseUrl: string): string {
 
       map.on("load", () => {
         mapLoaded = true;
+        ensureLegalHatchPatterns();
         loadStudyZones();
         loadCotos();
         loadFindings();
@@ -762,6 +948,7 @@ function buildMapHtml(apiBaseUrl: string): string {
             Boolean(msg.live) !== state.live ||
             nextLayer !== state.layer ||
             nextHour !== state.hourSolar;
+          const dateChanged = msg.date !== state.date;
           state.species = msg.species || state.species;
           state.date = msg.date || state.date;
           state.scenario = msg.scenario || state.scenario;
@@ -769,6 +956,7 @@ function buildMapHtml(apiBaseUrl: string): string {
           state.layer = nextLayer;
           state.hourSolar = nextHour;
           state.pickMode = Boolean(msg.pickMode);
+          if (dateChanged && mapLoaded) syncCotosLegalDateFilters();
           if (changed && mapLoaded) refreshOverlay(false);
         } else if (msg.type === "setBasemap") {
           state.basemap = msg.basemap || "satellite_pro";
