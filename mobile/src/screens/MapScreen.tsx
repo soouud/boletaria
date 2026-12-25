@@ -1023,58 +1023,16 @@ export function MapScreen({
         );
       }
       try {
-        let d: InspectResponse;
-        if (layer === "sun_instant" && hourSolar !== 13) {
-          const qs = new URLSearchParams({
-            lon: lon.toFixed(5),
-            lat: lat.toFixed(5),
-            zone: activeZoneId,
-            species,
-            date: effectiveDate,
-            scenario,
-            hour: String(hourSolar),
-            live: live ? "true" : "false",
-          });
-          const headers: Record<string, string> = {
-            Accept: "application/json",
-          };
-          if (authToken) {
-            headers.Authorization = `Bearer ${authToken}`;
-          }
-          const controller = new AbortController();
-          inspectAbortRef.current = controller;
-          const timeoutId = setTimeout(() => controller.abort(), 25000);
-          try {
-            const resp = await fetch(`${api.baseUrl}/api/inspect?${qs.toString()}`, {
-              headers,
-              signal: controller.signal,
-            });
-            const text = await resp.text();
-            let raw: any = {};
-            try {
-              raw = text ? JSON.parse(text) : {};
-            } catch {
-              raw = {};
-            }
-            if (!resp.ok) throw new Error(raw?.error || `HTTP ${resp.status}`);
-            d = raw as InspectResponse;
-          } finally {
-            clearTimeout(timeoutId);
-            if (inspectAbortRef.current === controller) {
-              inspectAbortRef.current = null;
-            }
-          }
-        } else {
-          d = await api.inspectPoint({
-            lon,
-            lat,
-            zone: activeZoneId,
-            species,
-            date: effectiveDate,
-            scenario,
-            live,
-          });
-        }
+        const d: InspectResponse = await api.inspectPoint({
+          lon,
+          lat,
+          zone: activeZoneId,
+          species,
+          date: effectiveDate,
+          scenario,
+          live,
+          hour: layer === "sun_instant" && hourSolar !== 13 ? hourSolar : undefined,
+        });
         if (reqId !== inspectSeqRef.current) return;
 
         setInspectError(null);
@@ -3052,8 +3010,9 @@ export function MapScreen({
                 </Text>
                 {inspectData ? (
                   <Text style={styles.inspectorCoords} numberOfLines={1}>
-                    {activeSpeciesObj.name} · {inspectData.lat.toFixed(4)}° N,{" "}
-                    {inspectData.lon.toFixed(4)}° E
+                    {activeSpeciesObj.name} ·{" "}
+                    {Number(inspectData.lat ?? selectedCoords?.lat ?? 0).toFixed(4)}° N,{" "}
+                    {Number(inspectData.lon ?? selectedCoords?.lon ?? 0).toFixed(4)}° E
                   </Text>
                 ) : selectedCoords ? (
                   <Text style={styles.inspectorCoords} numberOfLines={1}>

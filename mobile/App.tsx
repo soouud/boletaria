@@ -77,6 +77,7 @@ function BoletariaMobileApp() {
   const [zonesSubTab, setZonesSubTab] = useState<ZonesSubTab>("zones");
 
   const [serverUrl, setServerUrl] = useState<string>(DEFAULT_SERVER_URL);
+  const [bootLoaded, setBootLoaded] = useState<boolean>(false);
   const [authToken, setAuthTokenState] = useState<string | null>(null);
   const [connected, setConnected] = useState<boolean>(false);
   const [avatarLoadError, setAvatarLoadError] = useState<boolean>(false);
@@ -139,6 +140,7 @@ function BoletariaMobileApp() {
         }
       }
       setAccount(data);
+      setAuthTokenState(getAuthToken());
       setConnected(true);
     } catch {
       setConnected(false);
@@ -180,6 +182,7 @@ function BoletariaMobileApp() {
         setAuthTokenState(null);
         setAuthMode("login");
       }
+      setBootLoaded(true);
     });
     return () => {
       cancelled = true;
@@ -205,6 +208,7 @@ function BoletariaMobileApp() {
   }, [authMode]);
 
   useEffect(() => {
+    if (!bootLoaded) return;
     let active = true;
     syncAll().finally(() => {
       if (!active) return;
@@ -216,7 +220,7 @@ function BoletariaMobileApp() {
     return () => {
       active = false;
     };
-  }, [syncAll]);
+  }, [bootLoaded, syncAll]);
 
   useEffect(() => {
     if (authMode !== "login") return;

@@ -1699,7 +1699,7 @@ export function CalendarPermitsScreen({
                           </View>
                           <Text style={styles.bestRowMeta}>
                             {srcNote}
-                            {uncLabel} · {day.precip_mm.toFixed(1)} mm
+                            {uncLabel} · {Number(day.precip_mm ?? 0).toFixed(1)} mm
                           </Text>
                         </View>
                         <View style={styles.bestRowRight}>

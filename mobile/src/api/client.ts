@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { NativeModules } from "react-native";
 import {
   AccountPayload,
   CustomZone,
@@ -102,6 +103,22 @@ export async function saveAuthSession(session: StoredAuthSession): Promise<void>
   await AsyncStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
 }
 
+export async function clearStaleAuthToken(): Promise<void> {
+  setAuthToken(null);
+  try {
+    const raw = await AsyncStorage.getItem(AUTH_SESSION_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw) as StoredAuthSession;
+    if (parsed && parsed.accessToken) {
+      const next: StoredAuthSession = { ...parsed };
+      delete next.accessToken;
+      await AsyncStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(next));
+    }
+  } catch {
+    // Best-effort cleanup
+  }
+}
+
 export async function clearAuthSession(): Promise<void> {
   setAuthToken(null);
   await AsyncStorage.multiRemove([
@@ -120,8 +137,51 @@ const ENV_API_URL =
     ? String(process.env.EXPO_PUBLIC_API_URL).trim().replace(/\/+$/, "")
     : "";
 
-// Uses EXPO_PUBLIC_API_URL in EAS builds; falls back to local LAN default for dev
-export const DEFAULT_SERVER_URL = ENV_API_URL || "http://192.168.1.100:8050";
+const LEGACY_DEFAULT_SERVER_URL = "http://192.168.1.100:8050";
+
+function resolveDevServerUrlFromMetro(): string {
+  try {
+    const scriptURL = (NativeModules as any)?.SourceCode?.scriptURL;
+    if (typeof scriptURL !== "string" || !scriptURL) return "";
+    const m = /^https?:\/\/([^/:?#]+)(?::\d+)?\//i.exec(scriptURL.trim());
+    if (!m) return "";
+    const host = m[1].trim();
+    if (!host || /\.(exp\.direct|ngrok\.io|ngrok-free\.app|expo\.dev)$/i.test(host)) {
+      return "";
+    }
+    return `http://${host}:8050`;
+  } catch {
+    return "";
+  }
+}
+
+function isPrivateLanApiUrl(url: string): boolean {
+  return /^http:\/\/(192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|127\.0\.0\.1|localhost)(:\d+)?$/i.test(
+    url.trim()
+  );
+}
+
+async function probeHealthFast(baseUrl: string, timeoutMs = 1800): Promise<boolean> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const resp = await fetch(`${baseUrl.replace(/\/+$/, "")}/api/health`, {
+      method: "GET",
+      signal: controller.signal,
+    });
+    return resp.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export const METRO_DEV_SERVER_URL = resolveDevServerUrlFromMetro();
+
+// Uses EXPO_PUBLIC_API_URL in EAS builds; auto-detects Metro LAN host in dev; falls back to LAN default
+export const DEFAULT_SERVER_URL =
+  ENV_API_URL || METRO_DEV_SERVER_URL || LEGACY_DEFAULT_SERVER_URL;
 
 export function normalizeBaseUrl(raw: string): string {
   const trimmed = (raw || "").trim().replace(/\/+$/, "");
@@ -134,8 +194,27 @@ export function normalizeBaseUrl(raw: string): string {
 
 export async function loadSavedServerUrl(): Promise<string> {
   try {
-    const saved = await AsyncStorage.getItem(SERVER_URL_KEY);
-    return saved ? normalizeBaseUrl(saved) : DEFAULT_SERVER_URL;
+    const savedRaw = await AsyncStorage.getItem(SERVER_URL_KEY);
+    if (!savedRaw) return DEFAULT_SERVER_URL;
+    const saved = normalizeBaseUrl(savedRaw);
+    // If saved URL is an old unreachable LAN IP (e.g. DHCP changed or legacy .100 default),
+    // automatically heal to the active Metro host IP when it answers /api/health.
+    if (
+      !ENV_API_URL &&
+      METRO_DEV_SERVER_URL &&
+      saved !== METRO_DEV_SERVER_URL &&
+      isPrivateLanApiUrl(saved)
+    ) {
+      const savedOk = await probeHealthFast(saved, 1500);
+      if (!savedOk) {
+        const metroOk = await probeHealthFast(METRO_DEV_SERVER_URL, 2000);
+        if (metroOk) {
+          await AsyncStorage.setItem(SERVER_URL_KEY, METRO_DEV_SERVER_URL).catch(() => {});
+          return METRO_DEV_SERVER_URL;
+        }
+      }
+    }
+    return saved;
   } catch {
     return DEFAULT_SERVER_URL;
   }
@@ -190,14 +269,17 @@ async function fetchJson<T>(
   baseUrl: string,
   path: string,
   init?: RequestInit,
-  timeoutMs = 25000
+  timeoutMs = 25000,
+  allowAuthRetry = true
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const cleanBase = normalizeBaseUrl(baseUrl);
+  const sentToken = currentAuthToken;
+  const isReadGet = !init?.method || init.method.toUpperCase() === "GET";
   try {
-    const authHeaders: Record<string, string> = currentAuthToken
-      ? { Authorization: `Bearer ${currentAuthToken}` }
+    const authHeaders: Record<string, string> = sentToken
+      ? { Authorization: `Bearer ${sentToken}` }
       : {};
     const bodyHeaders: Record<string, string> =
       init?.body != null ? { "Content-Type": "application/json" } : {};
@@ -210,6 +292,10 @@ async function fetchJson<T>(
         ...(init?.headers || {}),
       },
     });
+    if (resp.status === 401 && sentToken && isReadGet && allowAuthRetry) {
+      await clearStaleAuthToken();
+      return fetchJson<T>(baseUrl, path, init, timeoutMs, false);
+    }
     const text = await resp.text();
     let data: Record<string, unknown> = {};
     if (text) {
@@ -669,6 +755,7 @@ export class BoletariaApi {
     date: string;
     scenario: string;
     live: boolean;
+    hour?: number;
   }): Promise<InspectResponse> {
     const qs = new URLSearchParams({
       lon: params.lon.toFixed(5),
@@ -679,6 +766,9 @@ export class BoletariaApi {
       scenario: params.scenario,
       live: params.live ? "true" : "false",
     });
+    if (params.hour !== undefined && Number.isFinite(params.hour)) {
+      qs.set("hour", String(params.hour));
+    }
     return fetchJson<InspectResponse>(this.baseUrl, `/api/inspect?${qs.toString()}`);
   }
 

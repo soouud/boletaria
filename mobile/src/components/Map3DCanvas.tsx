@@ -1451,6 +1451,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Map3DCanvasProps>(
     return (
       <View style={styles.container}>
         <NativeWebView
+          key={apiBaseUrl}
           ref={webRef}
           source={{ html, baseUrl: apiBaseUrl }}
           originWhitelist={["*"]}

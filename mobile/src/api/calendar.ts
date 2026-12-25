@@ -1,4 +1,4 @@
-import { ApiHttpError, getAuthToken, normalizeBaseUrl } from "./client";
+import { ApiHttpError, clearStaleAuthToken, getAuthToken, normalizeBaseUrl } from "./client";
 import { AccountPayload, CustomZone, PermitRecord, SpeciesId } from "../types";
 
 export { ApiHttpError };
@@ -148,13 +148,15 @@ async function requestJson<T>(
   baseUrl: string,
   path: string,
   init?: RequestInit,
-  timeoutMs = 25000
+  timeoutMs = 25000,
+  allowAuthRetry = true
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const cleanBase = normalizeBaseUrl(baseUrl);
+  const token = getAuthToken();
+  const isReadGet = !init?.method || init.method.toUpperCase() === "GET";
   try {
-    const token = getAuthToken();
     const authHeaders: Record<string, string> = token
       ? { Authorization: `Bearer ${token}` }
       : {};
@@ -169,6 +171,10 @@ async function requestJson<T>(
         ...(init?.headers || {}),
       },
     });
+    if (resp.status === 401 && token && isReadGet && allowAuthRetry) {
+      await clearStaleAuthToken();
+      return requestJson<T>(baseUrl, path, init, timeoutMs, false);
+    }
     const text = await resp.text();
     let data: Record<string, unknown> = {};
     if (text) {
