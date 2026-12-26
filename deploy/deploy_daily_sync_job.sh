@@ -8,6 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 PROJECT_ID="${GCP_PROJECT_ID:-$(gcloud config get-value project 2>/dev/null || true)}"
 REGION="${GCP_REGION:-europe-southwest1}"
+SCHEDULER_LOCATION="${GCP_SCHEDULER_LOCATION:-}"
 SERVICE_NAME="${CLOUDRUN_SERVICE:-boletaria-api}"
 JOB_NAME="${CLOUDRUN_SYNC_JOB:-boletaria-daily-sync}"
 SCHEDULER_NAME="${CLOUDRUN_SYNC_SCHEDULER:-boletaria-daily-sync-cron}"
@@ -29,7 +30,8 @@ en Cloud Scheduler (${SCHEDULE} ${TIMEZONE}).
 
 Opciones:
   --project ID            GCP Project ID (por defecto: proyecto activo en gcloud)
-  --region REGION         Región Cloud Run / Scheduler (por defecto: europe-southwest1)
+  --region REGION         Región Cloud Run (por defecto: europe-southwest1)
+  --scheduler-location L  Región Cloud Scheduler (por defecto: europe-west1 si --region=europe-southwest1)
   --service NAME          Servicio Cloud Run del que heredar la imagen (por defecto: boletaria-api)
   --job NAME              Nombre del Cloud Run Job (por defecto: boletaria-daily-sync)
   --scheduler NAME        Nombre del Cloud Scheduler job (por defecto: boletaria-daily-sync-cron)
@@ -57,6 +59,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --project) PROJECT_ID="$2"; shift 2 ;;
     --region) REGION="$2"; shift 2 ;;
+    --scheduler-location) SCHEDULER_LOCATION="$2"; shift 2 ;;
     --service) SERVICE_NAME="$2"; shift 2 ;;
     --job) JOB_NAME="$2"; shift 2 ;;
     --scheduler) SCHEDULER_NAME="$2"; shift 2 ;;
@@ -132,11 +135,19 @@ if [[ -z "${SERVICE_ACCOUNT}" ]]; then
   exit 1
 fi
 
+if [[ -z "${SCHEDULER_LOCATION}" ]]; then
+  if [[ "${REGION}" == "europe-southwest1" ]]; then
+    SCHEDULER_LOCATION="europe-west1"
+  else
+    SCHEDULER_LOCATION="${REGION}"
+  fi
+fi
+
 echo "==> Proyecto:        ${PROJECT_ID}"
 echo "==> Región:          ${REGION}"
 echo "==> Imagen:          ${IMAGE_URI}"
 echo "==> Cloud Run Job:   ${JOB_NAME}"
-echo "==> Scheduler:       ${SCHEDULER_NAME} (${SCHEDULE} ${TIMEZONE})"
+echo "==> Scheduler:       ${SCHEDULER_NAME} (${SCHEDULE} ${TIMEZONE}, location=${SCHEDULER_LOCATION})"
 echo "==> Service Account: ${SERVICE_ACCOUNT}"
 
 # 2. Preparar variables de entorno y secretos de Secret Manager
@@ -209,14 +220,14 @@ JOB_RUN_URI="https://run.googleapis.com/v2/projects/${PROJECT_ID}/locations/${RE
 SCHED_ACTION="create"
 if [[ "${DRY_RUN}" != "true" ]] && gcloud scheduler jobs describe "${SCHEDULER_NAME}" \
     --project="${PROJECT_ID}" \
-    --location="${REGION}" >/dev/null 2>&1; then
+    --location="${SCHEDULER_LOCATION}" >/dev/null 2>&1; then
   SCHED_ACTION="update"
 fi
 
-echo "==> Ejecutando gcloud scheduler jobs ${SCHED_ACTION} http ${SCHEDULER_NAME}..."
+echo "==> Ejecutando gcloud scheduler jobs ${SCHED_ACTION} http ${SCHEDULER_NAME} (${SCHEDULER_LOCATION})..."
 run_cmd gcloud scheduler jobs "${SCHED_ACTION}" http "${SCHEDULER_NAME}" \
   --project="${PROJECT_ID}" \
-  --location="${REGION}" \
+  --location="${SCHEDULER_LOCATION}" \
   --schedule="${SCHEDULE}" \
   --time-zone="${TIMEZONE}" \
   --uri="${JOB_RUN_URI}" \
