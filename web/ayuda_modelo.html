@@ -564,13 +564,79 @@
       color: var(--text-soft);
     }
 
+    /* Official geospatial layers & honest validation grids */
+    .layers-official-grid,
+    .validation-split-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 18px 0 22px 0;
+    }
+    .layer-official-card,
+    .val-status-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .layer-official-card strong,
+    .val-status-card h3 {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 15.5px;
+      font-weight: 600;
+      color: var(--text);
+      margin: 0;
+    }
+    .layer-official-card p,
+    .val-status-card p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.54;
+      color: var(--text-soft);
+    }
+    .val-status-card.proved {
+      border-top: 3px solid var(--moss);
+      background: #F8FAF7;
+    }
+    .val-status-card.pending {
+      border-top: 3px solid var(--accent);
+      background: #FDF9F6;
+    }
+    .val-status-card ul {
+      margin: 6px 0 0 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .val-status-card li {
+      font-size: 13px;
+      line-height: 1.52;
+      color: var(--text-soft);
+    }
+    .val-kicker {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--moss);
+    }
+    .val-status-card.pending .val-kicker {
+      color: var(--accent);
+    }
+
     @media (max-width: 780px) {
       .rec-usecases-grid,
       .rec-mock-grid,
       .mobile-slot-frames,
       .meteo-sensitivity-strip,
       .meteo-horizons-strip,
-      .meteo-glossary-grid {
+      .meteo-glossary-grid,
+      .layers-official-grid,
+      .validation-split-grid {
         grid-template-columns: 1fr;
       }
       .meteo-kpi-strip {
@@ -617,34 +683,57 @@
   <div class="layout">
     <nav class="toc">
       <h2>Contenido</h2>
-      <a href="#motor-boletaculo">1. Qué predice Boletáculo&reg;</a>
+      <a href="#motor-boletaculo">1. Boletáculo&reg; y capas oficiales</a>
       <a href="#motor-meteorologico">2. Motor meteorológico de montaña</a>
-      <a href="#recolector-plus">3. Agente Recolector+</a>
-      <a href="#app-movil">4. App móvil (próxima fase)</a>
-      <a href="#privacidad-datos">5. Privacidad y propiedad intelectual</a>
+      <a href="#validacion-honesta">3. Validación honesta y modelo en sombra</a>
+      <a href="#recolector-plus">4. Recolector+ y Boletáculo Vision</a>
+      <a href="#privacidad-datos">5. Capa personal, privacidad y app móvil</a>
       <a href="#documentacion-referencia">6. Documentación de referencia</a>
     </nav>
 
     <main>
       <section id="motor-boletaculo">
-        <h2>1. Qué predice Boletáculo&reg;</h2>
-        <p>Una buena salida responde a dos preguntas a escala de ladera: <strong>dónde puede vivir el micelio</strong> y <strong>cuándo el clima de montaña activa la brotación</strong>. <strong>Boletáculo&reg;</strong> integra ambas dimensiones sobre relieve 3D y lluvia de sierra:</p>
+        <h2>1. Qué predice Boletáculo&reg; y capas oficiales</h2>
+        <p>Una buena salida responde a dos preguntas a escala de ladera: <strong>dónde puede vivir el micelio</strong> y <strong>cuándo el clima de montaña activa la brotación</strong>. <strong>Boletáculo&reg;</strong> integra ambas dimensiones sobre relieve 3D, meteorología multiestación oficial y cartografía oficial en <strong>8 comarcas de Madrid, Segovia, Ávila y Soria (~276.000 ha)</strong>:</p>
 
         <div class="predict-trio">
           <div class="predict-pill">
             <span class="predict-kicker">01 · Hábitat</span>
             <strong>Dónde puede vivir el micelio</strong>
-            <p>Cruza sustrato, arbolado hospedador, relieve 3D, humedad natural del terreno y sombreado.</p>
+            <p>Cruza litología y arbolado hospedador oficial (MFE / IDECyL), relieve 3D, humedad natural del terreno y sombreado.</p>
           </div>
           <div class="predict-pill">
             <span class="predict-kicker">02 · Clima de sierra</span>
             <strong>Cuándo se activa la brotación</strong>
-            <p>Sigue lluvia real de montaña, humedad del suelo y enfriamiento estacional con previsión a varios días.</p>
+            <p>Mezcla 5–6 estaciones meteorológicas oficiales por comarca, serie habitual real 2016–2025 año a año y previsión a +10 días.</p>
           </div>
           <div class="predict-pill coupled">
             <span class="predict-kicker">03 · Lectura en campo</span>
-            <strong>Dónde y cuándo a la vez</strong>
-            <p>Unifica hábitat, clima, normativa de cotos y afluencia estimada en un índice claro dentro de Boletaria Studio.</p>
+            <strong>Dónde, cuándo y si se puede</strong>
+            <p>Muestra hábitat, clima, normativa legal de cotos, zonas quemadas y afluencia estimada (separada del porcentaje).</p>
+          </div>
+        </div>
+
+        <div class="layers-official-grid" aria-label="Capas geoespaciales oficiales integradas en Boletaria Studio">
+          <div class="layer-official-card">
+            <span class="val-kicker">Normativa y vedas dinámicas</span>
+            <strong>Límites legales oficiales y Uso Restringido B</strong>
+            <p>Cruza las capas oficiales del Parque Nacional de la Sierra de Guadarrama (PNSG), IDEM Madrid e IDECyL: marca en malla roja permanente las reservas (como el Hayedo de Montejo o el cierre del Monte 60 «Valle de Iruelas»), distingue acotados independientes (como El Tiemblo <code>AV-50001</code> frente a Micocyl) y aplica automáticamente la ventana estacional de <strong>Uso Restringido B (solo recolectable del 22 de septiembre al 21 de diciembre)</strong>.</p>
+          </div>
+          <div class="layer-official-card">
+            <span class="val-kicker">Seguridad ambiental</span>
+            <strong>Incendios 2025–2026 (EFFIS + Sentinel-2)</strong>
+            <p>Los perímetros quemados recientes (especialmente en Ávila Gredos y Sierra Oeste) se superponen en el mapa 3D y quedan excluidos automáticamente de recomendaciones, mejores sectores y respuestas de Recolector+.</p>
+          </div>
+          <div class="layer-official-card">
+            <span class="val-kicker">Bosque y sustrato</span>
+            <strong>Mapa Forestal (MFE) y litología oficial</strong>
+            <p>Utiliza el arbolado hospedador real y la geología oficial (MFE / IDECyL), diferenciando unidades silíceas y mixtas en áreas complejas como Pinares de Urbión y Laguna Negra para afinar la idoneidad por especie.</p>
+          </div>
+          <div class="layer-official-card">
+            <span class="val-kicker">Presión humana</span>
+            <strong>Afluencia estimada separada del potencial</strong>
+            <p>Estimada mediante accesibilidad vial, cercanía a puertos/pistas y contadores de referencia. <strong>No cuenta personas reales ni descuenta el porcentaje de potencial micológico</strong>: se muestra aparte para ayudarte a evitar zonas masificadas.</p>
           </div>
         </div>
       </section>
@@ -653,8 +742,8 @@
         <h2>2. Motor meteorológico de montaña</h2>
 
         <div class="meteo-thesis-box">
-          <p><strong>Por qué la meteorología convencional rompe cualquier modelo micológico:</strong> los <em>Boletus</em> no responden a promedios suaves, sino a <strong>umbrales biológicos extremos</strong>. Si el dato climático de entrada falla en 2 °C al amanecer o en un 35 % de lluvia reciente, el mejor mapa ecológico del mundo recomienda un monte helado o seco.</p>
-          <p>Las previsiones genéricas trabajan en mallas pensadas para ciudades y pierden el microclima real de nuestras sierras. Por eso hemos desarrollado el <strong>Motor Boletaria</strong>: un motor meteorológico específico de montaña ibérica que supera de forma consistente a las previsiones convencionales y a los modelos globales.</p>
+          <p><strong>Por qué la meteorología convencional rompe cualquier modelo micológico:</strong> los <em>Boletus</em> no responden a promedios suaves, sino a <strong>umbrales biológicos extremos</strong>. Si el dato climático de entrada falla en 2 &deg;C al amanecer o en un 35 % de lluvia reciente, el mejor mapa ecológico del mundo recomienda un monte helado o seco.</p>
+          <p>Las previsiones genéricas trabajan en mallas pensadas para ciudades y pierden el microclima real de nuestras sierras. Con el <strong>Motor Boletaria</strong> combinamos <strong>5–6 estaciones meteorológicas oficiales por comarca</strong> (ponderadas por distancia y altitud, incluyendo Sierra Oeste con <code>3338</code> Robledo + respaldo y sincronización diaria automática en Supabase), aplicamos una <strong>calibración orográfica conservadora</strong> (<code>2.2-conservative-5stations</code>) con <strong>inversión térmica de valle de media cero</strong> (sin doble descuento), y unimos los mejores modelos europeos a corto plazo (+1 a +3 d) con un conjunto híbrido corregido a medio plazo (+4 a +7 d).</p>
         </div>
 
         <div class="meteo-sensitivity-strip" aria-label="Sensibilidad biológica de Boletáculo al dato meteorológico">
@@ -666,12 +755,12 @@
           <div class="meteo-sens-card blue">
             <span class="meteo-sens-metric">&plusmn;35 % lluvia</span>
             <strong>Umbral hídrico del micelio</strong>
-            <span>En 2–3 semanas separa un suelo dormido de una gran florada (o provoca viajes en balde).</span>
+            <span>En 2–3 semanas separa un suelo dormido de una florada favorable (o distorsiona por completo la previsión).</span>
           </div>
           <div class="meteo-sens-card moss">
-            <span class="meteo-sens-metric">Hasta &plusmn;47 %</span>
-            <strong>Contraste real en sierra</strong>
-            <span>En menos de 25 km, una previsión estándar subestima cumbres y sobreestima valles.</span>
+            <span class="meteo-sens-metric">&minus;16 % a &minus;19 %</span>
+            <strong>Ganancia multiestación en sierra</strong>
+            <span>Mezclar 5–6 estaciones oficiales reduce el error de lluvia (&minus;19 %), T media (&minus;18 %) y T mín. (&minus;16 %) en estación oculta.</span>
           </div>
         </div>
 
@@ -679,23 +768,23 @@
         <div class="meteo-kpi-strip" aria-label="Titulares verificados del Motor Boletaria frente a previsiones convencionales">
           <div class="meteo-kpi-card">
             <span class="meteo-kpi-val">&minus;24 %</span>
-            <span class="meteo-kpi-label">Menos error en mínimas de sierra</span>
-            <span class="meteo-kpi-note">De 2,23 a 1,69 &deg;C en 59 estaciones independientes (&gt;900 m) frente a reanálisis estándar.</span>
+            <span class="meteo-kpi-label">Menos error en mínimas (&gt;900 m)</span>
+            <span class="meteo-kpi-note">De 2,23 a 1,69 &deg;C en 59 estaciones independientes frente a reanálisis estándar.</span>
           </div>
           <div class="meteo-kpi-card accent">
+            <span class="meteo-kpi-val">&minus;19 %</span>
+            <span class="meteo-kpi-label">Error de lluvia con 5 estaciones</span>
+            <span class="meteo-kpi-note">De 19,7 a 16,0 mm (lluvia de 30 d en otoño) en 484 comarcas con estación oculta.</span>
+          </div>
+          <div class="meteo-kpi-card blue">
             <span class="meteo-kpi-val">&minus;16 %</span>
             <span class="meteo-kpi-label">Error del índice en estación oculta</span>
             <span class="meteo-kpi-note">De 12,0 a 10,0 pts (IC95: &minus;24 a &minus;8 %) medido sin usar la estación evaluada.</span>
           </div>
-          <div class="meteo-kpi-card blue">
+          <div class="meteo-kpi-card brown">
             <span class="meteo-kpi-val">2&times;</span>
             <span class="meteo-kpi-label">Detección de heladas en valle</span>
             <span class="meteo-kpi-note">Detecta el 56 % de noches &le; 0 &deg;C a +5/+7 d frente al 28 % convencional (hasta 6,1&times; en valles fríos).</span>
-          </div>
-          <div class="meteo-kpi-card brown">
-            <span class="meteo-kpi-val">9 de 10</span>
-            <span class="meteo-kpi-label">Avisos fuertes (+7 d) que se sostienen</span>
-            <span class="meteo-kpi-note">Coherencia meteorológica del propio índice (&ge;65 %) al llegar el día; aún sin validar con cosechas medidas.</span>
           </div>
         </div>
 
@@ -948,27 +1037,27 @@
           <figcaption>A corto plazo (+1 a +3 d) combinamos los mejores modelos europeos y corregimos las mínimas de valle; a partir del cuarto día (+4 a +7 d) el conjunto híbrido reduce el error térmico y de precipitación frente a previsiones convencionales.</figcaption>
         </figure>
 
-        <!-- CHART 3: DIRECT IMPACT ON BOLETACULO MAPS (UNIFIED MOTOR BOLETARIA VS OTHERS) -->
+        <!-- CHART 3: INDEPENDENT HIDDEN-STATION VALIDATION (MULTI-STATION OFFICIAL NETWORK) -->
         <figure class="iberian-chart-figure">
           <div class="iberian-chart-head">
             <div>
-              <div class="iberian-chart-kicker">03 &middot; Coherencia interna sobre mapas de Boletáculo&reg; (+7 días)</div>
-              <div class="iberian-chart-title">Estabilidad del índice en los mejores sectores (modelo frente a modelo con estaciones)</div>
+              <div class="iberian-chart-kicker">03 &middot; Prueba independiente ocultando la estación evaluada (849 estaciones oficiales)</div>
+              <div class="iberian-chart-title">Mezcla de 5–6 estaciones oficiales frente a reanálisis global y estación única</div>
             </div>
-            <span class="meteo-bench-badge">244 mapas de otoño &middot; prueba modelo vs. modelo</span>
+            <span class="meteo-bench-badge">484 comarcas ficticias + 59 estaciones &gt;900 m</span>
           </div>
           <div class="iberian-chart-wrap">
-            <svg viewBox="0 0 760 338" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparativa directa sobre los mapas de Boletáculo: error medio en mejores sectores de 14,0 puntos con previsión convencional y 13,8 con modelo físico global frente a 6,4 puntos con Motor Boletaria, con mejoras en Ávila, Segovia, Urbión y Madrid">
-              <text x="30" y="19" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.07em" fill="#7A766E">ERROR GLOBAL EN MEJORES SECTORES (P95)</text>
-              <text x="418" y="19" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.07em" fill="#7A766E">CA&Iacute;DA DEL ERROR POR COMARCA (P95)</text>
+            <svg viewBox="0 0 760 326" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Reducción verificada de error al usar mezcla multiestación oficial evaluando siempre en una estación oculta: -19% en lluvia de 30 días, -18% en temperatura media, -16% en temperatura mínima frente a 1 estación, -24% en mínimas por encima de 900 m frente a reanálisis estándar y -16% en el error del índice Boletáculo">
+              <text x="30" y="19" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.07em" fill="#7A766E">ERROR DEL &Iacute;NDICE EN ESTACI&Oacute;N OCULTA (&gt;900 M)</text>
+              <text x="418" y="19" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" letter-spacing="0.07em" fill="#7A766E">REDUCCI&Oacute;N VERIFICADA EN MONTA&Ntilde;A (ESTACI&Oacute;N OCULTA)</text>
               <line x1="30" y1="29" x2="378" y2="29" stroke="#E5E1D6" stroke-width="1" />
               <line x1="418" y1="29" x2="744" y2="29" stroke="#E5E1D6" stroke-width="1" />
-              <line x1="394" y1="10" x2="394" y2="328" stroke="#EFECE3" stroke-width="1" />
+              <line x1="394" y1="10" x2="394" y2="316" stroke="#EFECE3" stroke-width="1" />
 
-              <!-- LEFT Y-AXIS TITLE (rotated) -->
-              <text x="14" y="150" text-anchor="middle" transform="rotate(-90 14 150)" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">Error P95 (puntos 0&ndash;100)</text>
+              <!-- LEFT Y-AXIS TITLE -->
+              <text x="14" y="148" text-anchor="middle" transform="rotate(-90 14 148)" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">Error medio (pts 0&ndash;100)</text>
 
-              <!-- LEFT PANEL: 3 clean columns (y=236 baseline, 16pts at y=60 -> 11px/pt) -->
+              <!-- LEFT PANEL: 2 honest bars (Reanalisis 12.0 pts vs Vecinas 10.0 pts; 0..16 pts -> y=236..60) -->
               <line x1="50" y1="60" x2="374" y2="60" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
               <line x1="50" y1="104" x2="374" y2="104" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
               <line x1="50" y1="148" x2="374" y2="148" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
@@ -980,97 +1069,59 @@
               <text x="43" y="195" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">4</text>
               <text x="43" y="239" text-anchor="end" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">0</text>
 
-              <!-- Bar 1: Prevision convencional (13.99 -> h=153.9, y=82.1) -->
-              <rect x="74" y="82.1" width="68" height="153.9" rx="6" fill="#BDB7AA" />
-              <text x="108" y="74" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#4A4843">14,0 pts</text>
-              <text x="108" y="254" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#4A4843">Previsi&oacute;n</text>
-              <text x="108" y="266" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">convencional</text>
+              <!-- Bar 1: Reanalisis estandar sin estaciones (12.0 -> h=132, y=104) -->
+              <rect x="96" y="104" width="84" height="132" rx="6" fill="#BDB7AA" />
+              <text x="138" y="95" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#4A4843">12,0 pts</text>
+              <text x="138" y="254" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" font-weight="600" fill="#4A4843">Rean&aacute;lisis global</text>
+              <text x="138" y="266" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">sin estaciones</text>
 
-              <!-- Bar 2: Modelo fisico global (13.80 -> h=151.8, y=84.2) -->
-              <rect x="176" y="84.2" width="68" height="151.8" rx="6" fill="#8AA2B2" />
-              <text x="210" y="76" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="700" fill="#3C6E8F">13,8 pts</text>
-              <text x="210" y="254" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="600" fill="#4A4843">Modelo f&iacute;sico</text>
-              <text x="210" y="266" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">global</text>
+              <!-- Bar 2: Motor Boletaria multiestacion (10.0 -> h=110, y=126) -->
+              <rect x="234" y="126" width="84" height="110" rx="6" fill="#3B5B46" />
+              <text x="276" y="117" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#3B5B46">10,0 pts</text>
+              <rect x="242" y="83" width="68" height="22" rx="11" fill="#3B5B46" />
+              <text x="276" y="97.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">&minus;16 %</text>
+              <text x="276" y="254" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#191918">Motor Boletaria</text>
+              <text x="276" y="266" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" font-weight="600" fill="#3B5B46">estaciones vecinas</text>
 
-              <!-- Bar 3: Motor Boletaria (6.37 -> h=70.1, y=165.9) -->
-              <rect x="278" y="165.9" width="68" height="70.1" rx="6" fill="#3B5B46" />
-              <text x="312" y="158" text-anchor="middle" font-family="Inter, sans-serif" font-size="12.5" font-weight="700" fill="#3B5B46">6,4 pts</text>
-              <rect x="284" y="128" width="56" height="20" rx="10" fill="#3B5B46" />
-              <text x="312" y="141.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" font-weight="700" fill="#FFFFFF">mismo ref.*</text>
-              <text x="312" y="254" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#191918">Motor</text>
-              <text x="312" y="266" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">Boletaria</text>
+              <rect x="34" y="286" width="344" height="26" rx="6" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.26" />
+              <text x="206" y="302.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.3" font-weight="600" fill="#3B5B46">IC 95 %: &minus;24 % a &minus;8 % &middot; Sin usar la estaci&oacute;n evaluada como dato</text>
 
-              <!-- Left X-axis title + secondary stat pill -->
-              <text x="210" y="286" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#4A4843">Sistema meteorol&oacute;gico evaluado</text>
-              <rect x="34" y="299" width="344" height="26" rx="6" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.26" />
-              <text x="206" y="315.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.2" font-weight="600" fill="#3B5B46">*En estaci&oacute;n independiente (&gt;900 m): &minus;16 % error del &iacute;ndice (12,0 &rarr; 10,0 pts)</text>
+              <!-- RIGHT PANEL: 4 verified hidden-station metrics -->
+              <!-- Row 1: T min > 900 m vs Reanalisis (-24 %) -->
+              <text x="418" y="64" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Temperatura m&iacute;nima (&gt;900 m, vs. rean&aacute;lisis)</text>
+              <text x="418" y="78" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">2,23 &deg;C &rarr; 1,69 &deg;C (59 estaciones ocultas)</text>
+              <rect x="418" y="85" width="256" height="10" rx="5" fill="#EFECE3" />
+              <rect x="418" y="85" width="205" height="10" rx="5" fill="#3B5B46" />
+              <text x="684" y="94" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#3B5B46">&minus;24 %</text>
 
-              <!-- RIGHT Y-AXIS TITLE (rotated) -->
-              <text x="407" y="150" text-anchor="middle" transform="rotate(-90 407 150)" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">Comarca</text>
+              <!-- Row 2: Lluvia 30d otono (5 est vs 1 est: -19 %) -->
+              <line x1="418" y1="108" x2="740" y2="108" stroke="#F4F1EA" stroke-width="1" />
+              <text x="418" y="128" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Lluvia 30 d&iacute;as en oto&ntilde;o (5 est. vs. 1 est.)</text>
+              <text x="418" y="142" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">19,7 mm &rarr; 16,0 mm (IC95: &minus;23 % a &minus;15 %)</text>
+              <rect x="418" y="149" width="256" height="10" rx="5" fill="#EFECE3" />
+              <rect x="418" y="149" width="162" height="10" rx="5" fill="#3C6E8F" />
+              <text x="684" y="158" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#3C6E8F">&minus;19 %</text>
 
-              <!-- RIGHT PANEL: 4-province dumbbell (0..20 pts across x=536..736 => 10px/pt) -->
-              <line x1="536" y1="48" x2="536" y2="254" stroke="#D8D2C5" stroke-width="1" />
-              <line x1="586" y1="48" x2="586" y2="254" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="636" y1="48" x2="636" y2="254" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="686" y1="48" x2="686" y2="254" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
-              <line x1="736" y1="48" x2="736" y2="254" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
+              <!-- Row 3: T media diaria (5 est vs 1 est: -18 %) -->
+              <line x1="418" y1="172" x2="740" y2="172" stroke="#F4F1EA" stroke-width="1" />
+              <text x="418" y="192" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Temperatura media diaria (5 est. vs. 1 est.)</text>
+              <text x="418" y="206" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">1,21 &deg;C &rarr; 0,99 &deg;C (IC95: &minus;20 % a &minus;16 %)</text>
+              <rect x="418" y="213" width="256" height="10" rx="5" fill="#EFECE3" />
+              <rect x="418" y="213" width="154" height="10" rx="5" fill="#3B5B46" fill-opacity="0.86" />
+              <text x="684" y="222" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#3B5B46">&minus;18 %</text>
 
-              <!-- Row 1: Gredos - Avila (17.91 -> 715.1 | 7.98 -> 615.8) -->
-              <text x="420" y="75" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Gredos &ndash; &Aacute;vila</text>
-              <text x="420" y="89" font-family="Inter, sans-serif" font-size="9.8" font-weight="700" fill="#3B5B46">&minus;55 % error</text>
-              <line x1="615.8" y1="78" x2="715.1" y2="78" stroke="#3B5B46" stroke-width="3.2" stroke-opacity="0.32" />
-              <circle cx="715.1" cy="78" r="5.2" fill="#BDB7AA" stroke="#FFFFFF" stroke-width="1.2" />
-              <circle cx="615.8" cy="78" r="5.8" fill="#3B5B46" stroke="#FFFFFF" stroke-width="1.2" />
-              <text x="715" y="66" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#7A766E">17,9</text>
-              <text x="615" y="66" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">8,0</text>
+              <!-- Row 4: T min diaria (5 est vs 1 est: -16 %) -->
+              <line x1="418" y1="236" x2="740" y2="236" stroke="#F4F1EA" stroke-width="1" />
+              <text x="418" y="256" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Temperatura m&iacute;nima diaria (5 est. vs. 1 est.)</text>
+              <text x="418" y="270" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">1,90 &deg;C &rarr; 1,60 &deg;C (IC95: &minus;19 % a &minus;13 %)</text>
+              <rect x="418" y="277" width="256" height="10" rx="5" fill="#EFECE3" />
+              <rect x="418" y="277" width="136" height="10" rx="5" fill="#C96442" />
+              <text x="684" y="286" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#B25132">&minus;16 %</text>
 
-              <!-- Row 2: Montes de Segovia (15.45 -> 690.5 | 6.43 -> 600.3) -->
-              <line x1="420" y1="106" x2="740" y2="106" stroke="#F4F1EA" stroke-width="1" />
-              <text x="420" y="128" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Montes de Segovia</text>
-              <text x="420" y="142" font-family="Inter, sans-serif" font-size="9.8" font-weight="700" fill="#3B5B46">&minus;58 % error</text>
-              <line x1="600.3" y1="131" x2="690.5" y2="131" stroke="#3B5B46" stroke-width="3.2" stroke-opacity="0.32" />
-              <circle cx="690.5" cy="131" r="5.2" fill="#BDB7AA" stroke="#FFFFFF" stroke-width="1.2" />
-              <circle cx="600.3" cy="131" r="5.8" fill="#3B5B46" stroke="#FFFFFF" stroke-width="1.2" />
-              <text x="691" y="119" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#7A766E">15,5</text>
-              <text x="600" y="119" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">6,4</text>
-
-              <!-- Row 3: Pinares de Urbion (13.12 -> 667.2 | 4.34 -> 579.4) -->
-              <line x1="420" y1="159" x2="740" y2="159" stroke="#F4F1EA" stroke-width="1" />
-              <text x="420" y="181" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Pinares de Urbi&oacute;n</text>
-              <text x="420" y="195" font-family="Inter, sans-serif" font-size="9.8" font-weight="700" fill="#3B5B46">&minus;67 % error</text>
-              <line x1="579.4" y1="184" x2="667.2" y2="184" stroke="#3B5B46" stroke-width="3.2" stroke-opacity="0.32" />
-              <circle cx="667.2" cy="184" r="5.2" fill="#BDB7AA" stroke="#FFFFFF" stroke-width="1.2" />
-              <circle cx="579.4" cy="184" r="5.8" fill="#3B5B46" stroke="#FFFFFF" stroke-width="1.2" />
-              <text x="667" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#7A766E">13,1</text>
-              <text x="579" y="172" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">4,3</text>
-
-              <!-- Row 4: Lozoya - Madrid (9.49 -> 630.9 | 6.75 -> 603.5) -->
-              <line x1="420" y1="212" x2="740" y2="212" stroke="#F4F1EA" stroke-width="1" />
-              <text x="420" y="233" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Lozoya &ndash; Madrid</text>
-              <text x="420" y="247" font-family="Inter, sans-serif" font-size="9.8" font-weight="700" fill="#3B5B46">&minus;29 % error</text>
-              <line x1="603.5" y1="236" x2="630.9" y2="236" stroke="#3B5B46" stroke-width="3.2" stroke-opacity="0.32" />
-              <circle cx="630.9" cy="236" r="5.2" fill="#BDB7AA" stroke="#FFFFFF" stroke-width="1.2" />
-              <circle cx="603.5" cy="236" r="5.8" fill="#3B5B46" stroke="#FFFFFF" stroke-width="1.2" />
-              <text x="641" y="226" text-anchor="start" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#7A766E">9,5</text>
-              <text x="593" y="226" text-anchor="end" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">6,8</text>
-
-              <!-- Right X-axis ticks + X-axis title -->
-              <line x1="536" y1="262" x2="736" y2="262" stroke="#D8D2C5" stroke-width="1" />
-              <text x="536" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">0</text>
-              <text x="586" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">5</text>
-              <text x="636" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">10</text>
-              <text x="686" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">15</text>
-              <text x="736" y="275" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">20</text>
-              <text x="636" y="294" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">Error P95 (puntos, menor es mejor)</text>
-
-              <!-- Right Legend -->
-              <circle cx="484" cy="316" r="4.5" fill="#BDB7AA" />
-              <text x="494" y="320" font-family="Inter, sans-serif" font-size="9.8" fill="#4A4843">Previsi&oacute;n convencional</text>
-              <circle cx="628" cy="316" r="4.8" fill="#3B5B46" />
-              <text x="638" y="320" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">Motor Boletaria</text>
+              <text x="580" y="311" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">484 comarcas ficticias de monta&ntilde;a (2009&ndash;2026) &middot; Calibraci&oacute;n 2.2-conservative-5stations</text>
             </svg>
           </div>
-          <figcaption>Comparativa modelo frente a modelo sobre 244 mapas de otoño (+7 días): contrasta el índice pronosticado frente al propio índice alimentado con las estaciones de referencia (no frente a cosechas medidas). En prueba estricta ocultando cada estación (&gt;900 m), la reducción de error del índice es del &minus;16 % (IC95: &minus;24 % a &minus;8 %).</figcaption>
+          <figcaption>Evaluación estricta sin que la estación sea juez y parte: se oculta cada estación de montaña (a 4–10 km) y se estima su clima con las 5–6 vecinas oficiales ponderadas por distancia y altitud. El salto multiestación corrige además los sesgos de lluvia en comarcas antes ligadas a estaciones secas (p. ej. Ávila Gredos: 425 &rarr; 746 mm/año; Pinar Grande: 575 &rarr; 759 mm/año).</figcaption>
         </figure>
 
         <!-- CHART 4: INDEX CONSISTENCY (+7d) & VALLEY FROST DETECTION -->
@@ -1211,50 +1262,77 @@
         <!-- COMPACT 3-HORIZON ARCHITECTURE STRIP -->
         <div class="meteo-horizons-strip" aria-label="Tres horizontes operativos del Motor Boletaria">
           <div class="meteo-horizon-box">
-            <span class="meteo-horizon-kicker">01 &middot; Referencia 10 años</span>
-            <strong>Comparador histórico 2 / 5 / 10 años</strong>
-            <p>Serie histórica de referencia (2016–2025) evaluada año a año para saber si la temporada viene adelantada o excepcional.</p>
+            <span class="meteo-horizon-kicker">01 &middot; Clima habitual 2016&ndash;2025</span>
+            <strong>Evaluación real año a año (2 / 5 / 10 años)</strong>
+            <p>Promediamos la salida del modelo año a año (sin promediar antes el clima, evitando la saturación anterior) y mostramos bandas 2 / 5 / 10 años y «buenos años de 10».</p>
           </div>
           <div class="meteo-horizon-box live">
             <span class="meteo-horizon-kicker">02 &middot; Memoria hídrica real</span>
-            <strong>Pasado observado en sierra</strong>
-            <p>Consolidación diaria mezclando 4–5 estaciones oficiales de montaña por comarca para estimar lluvia y mínimas recientes.</p>
+            <strong>5&ndash;6 estaciones oficiales + Supabase diario</strong>
+            <p>Consolidación diaria automática en Supabase mezclando 5&ndash;6 estaciones oficiales por comarca ponderadas por distancia y altitud, con inversión térmica de media cero.</p>
           </div>
           <div class="meteo-horizon-box forecast">
             <span class="meteo-horizon-kicker">03 &middot; Proyección +10 d a 50 m</span>
-            <strong>Banda de confianza y auto-auditoría</strong>
-            <p>Incertidumbre transparente (<em>alta / media / baja</em>), alerta dedicada de helada nocturna y auditoría diaria continua sobre cada horizonte.</p>
+            <strong>Banda de confianza y evolución diaria</strong>
+            <p>Incertidumbre transparente (<em>alta / media / baja</em>), alerta dedicada de helada nocturna y seguimiento día a día de cómo cambia la previsión.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="validacion-honesta">
+        <h2>3. Validación honesta y modelo en sombra (<code>shadow_v1</code>)</h2>
+        <p>Separamos de forma estricta lo que ya está demostrado con datos independientes de lo que sigue en examen ciego. Todas las pruebas evalúan años o estaciones que el modelo no ha visto durante su ajuste.</p>
+
+        <div class="validation-split-grid" aria-label="Qué está probado hoy frente a qué está en examen ciego">
+          <div class="val-status-card proved">
+            <span class="val-kicker">Probado hoy con datos independientes</span>
+            <h3>Lo que el motor ya demuestra</h3>
+            <ul>
+              <li><strong>Buen terreno frente al azar (AUC 0,70):</strong> la fórmula de hábitat distingue un monte adecuado de un punto al azar a &lt;25 km (<code>0,70</code>) y de otros puntos arbolados (<code>0,68</code>).</li>
+              <li><strong>Ordenación de años cosecheros (r = 0,53):</strong> sobre 28 años de cosechas reales medidas semanalmente por Cesefor (1995&ndash;2022, <em>B. edulis</em>), el modelo ordena los años igual que la lluvia acumulada agosto&ndash;octubre (<code>r = 0,53</code>).</li>
+              <li><strong>Ventaja meteorológica real en sierra:</strong> en prueba de estación oculta (&gt;900 m), <code>&minus;24 %</code> de error en T mín. frente a reanálisis estándar, <code>&minus;16 %</code> a <code>&minus;19 %</code> con 5&ndash;6 estaciones frente a 1, <code>&minus;16 %</code> en el error del índice y <code>2&times;</code> detección de heladas de valle.</li>
+            </ul>
+          </div>
+
+          <div class="val-status-card pending">
+            <span class="val-kicker">En examen ciego · sin afirmar todavía</span>
+            <h3>Lo que todavía no está resuelto</h3>
+            <ul>
+              <li><strong>Ladera frente a ladera dentro de un buen bosque:</strong> distinguir dos puntos igualmente buenos dentro del mismo bosque sigue cerca del azar (<code>0,53</code> frente a otras setas de bosque). Requerirá salidas controladas en otoño de 2027 anotando también salidas sin hallazgos.</li>
+              <li><strong>Modelo en sombra (<code>shadow_v1</code>):</strong> modelo congelado de 60 variables climáticas (entrenado con 1.039 citas de licencia libre) que corre en paralelo sin mostrarse al usuario. Mejoró la ordenación semanal en 5 otoños de Cesefor (<code>r = 0,47</code> vs. <code>0,24</code>), pero empató/quedó debajo en años (<code>0,45</code> vs. <code>0,53</code>), por lo que permanece oculto según nuestra regla previa.</li>
+              <li><strong>Rechazo honesto de <code>v2</code> (N=28 años):</strong> probamos una versión 2 combinada con las cosechas anuales y la descartamos porque no superaba a la lluvia ni mejoraba las semanas.</li>
+            </ul>
           </div>
         </div>
       </section>
 
       <section id="recolector-plus">
-        <h2>3. Recolector+ y Boletáculo Vision</h2>
-        <p><strong>Recolector+</strong> convierte los mapas 3D de <strong>Boletáculo&reg;</strong>, la normativa de cotos y el análisis fotográfico de <strong>Boletáculo Vision</strong> en un asistente práctico para cada salida.</p>
+        <h2>4. Recolector+ y Boletáculo Vision</h2>
+        <p><strong>Recolector+</strong> convierte los mapas 3D de <strong>Boletáculo&reg;</strong>, un nomenclátor de <strong>5.922 lugares oficiales</strong>, la normativa de cotos e incendios y el análisis fotográfico de <strong>Boletáculo Vision</strong> en un asistente práctico para cada salida.</p>
 
         <div class="rec-usecases-grid">
           <div class="rec-usecase-card">
             <span class="rec-usecase-num">01 · Planificación</span>
-            <h3>Informe Diario por comarca</h3>
-            <p>Resume cota y orientación recomendadas, efecto de las lluvias recientes y tendencia para la fecha elegida.</p>
+            <h3>5.922 lugares, fechas y memoria (6 h)</h3>
+            <p>Entiende fechas en lenguaje natural, recuerda la comarca y especie de tu conversación durante 6 horas y resume cota, lluvia reciente y tendencia.</p>
           </div>
 
           <div class="rec-usecase-card">
             <span class="rec-usecase-num">02 · Mapa 3D</span>
             <h3>Mejor punto legal en Studio</h3>
-            <p>Propone sectores legales equilibrando potencial micológico y baja saturación, con salto directo en el mapa 3D.</p>
+            <p>Propone sectores permitidos fuera de zonas quemadas, equilibrando potencial y afluencia estimada, con salto directo a fecha y coordenadas en 3D.</p>
           </div>
 
           <div class="rec-usecase-card">
-            <span class="rec-usecase-num">03 · Normativa</span>
-            <h3>Permisos y cotos regulados</h3>
-            <p>Cruza la zona consultada con tu cartera de permisos, cupos vigentes y límites de Parques Nacionales.</p>
+            <span class="rec-usecase-num">03 · Normativa primero</span>
+            <h3>Guardas legales e incendios por delante</h3>
+            <p>Prioriza prohibiciones, cierres por incendio (como Monte 60 Valle de Iruelas) y permisos requeridos antes de recomendar cualquier salida.</p>
           </div>
 
           <div class="rec-usecase-card">
-            <span class="rec-usecase-num">04 · Visión</span>
-            <h3>Apoyo visual con Boletáculo Vision</h3>
-            <p>Orientación fotográfica en el chat con filtro prioritario frente a especies tóxicas o amargas.</p>
+            <span class="rec-usecase-num">04 · Visión honesta</span>
+            <h3>Boletáculo Vision sin respuestas inventadas</h3>
+            <p>Umbral estricto de seguridad (<code>&tau;=0,08</code>), aviso peligro-primero siempre visible (incl. <em>Amanita</em>) y sin fallback por color si el servicio no está disponible.</p>
           </div>
         </div>
 
@@ -1323,12 +1401,12 @@
               </div>
 
               <div class="rec-safety-gate">
-                <strong>Aviso</strong>
-                No decidas con una foto si una seta se come. Vision se equivoca y no reconoce las Amanitas mortales.
+                <strong>Aviso peligro-primero (&tau;=0,08)</strong>
+                No decidas con una foto si una seta se come. Vision se equivoca, no reconoce las <em>Amanita</em> mortales y nunca improvisa resultados por color si el servicio no está disponible.
               </div>
 
               <div class="rec-vision-note">
-                Apoyo orientativo: nunca certifica comestibilidad ni sustituye a un micólogo experto.
+                En beta privada (prototipo con pesos base no comerciales). Para el lanzamiento comercial de otoño de 2027 estamos entrenando un modelo abierto Apache-2.0 sobre fotografías exclusivamente CC0 / CC-BY.
               </div>
             </div>
           </div>
@@ -1339,43 +1417,39 @@
         </div>
       </section>
 
-      <section id="app-movil">
-        <h2>4. App móvil de campo (próxima fase)</h2>
-        <div class="mobile-slot" id="app-movil-preview" style="margin-top:12px" aria-label="Espacio modular reservado para el prototipo de la app móvil">
-          <div class="mobile-slot-kicker">Próxima fase · iOS y Android</div>
-          <h3>Boletaria en el bolsillo, incluso sin cobertura</h3>
-          <p>En diseño para trabajar bajo dosel forestal, sincronizada con tu cuenta de Boletaria Studio y tus permisos.</p>
-          <div class="mobile-slot-frames">
-            <div class="mobile-frame-card">
-              <span class="mobile-frame-tag">Vista 01 · En diseño</span>
-              <strong>Mapa 3D offline</strong>
-              <p>Comarcas descargables, GPS privado y límites de cotos.</p>
-            </div>
-            <div class="mobile-frame-card">
-              <span class="mobile-frame-tag">Vista 02 · En diseño</span>
-              <strong>Recolector+ y cámara</strong>
-              <p>Asistente de bolsillo y captura guiada para Vision.</p>
-            </div>
-            <div class="mobile-frame-card">
-              <span class="mobile-frame-tag">Vista 03 · En diseño</span>
-              <strong>Permisos QR offline</strong>
-              <p>Licencias locales y alertas de zonas protegidas.</p>
-            </div>
-          </div>
-          <p class="mobile-slot-caption">Espacio preparado para incorporar las capturas definitivas de la app móvil en cuanto se cierre su diseño.</p>
-        </div>
-      </section>
-
       <section id="privacidad-datos">
-        <h2>5. Privacidad de setales y propiedad intelectual</h2>
+        <h2>5. Capa personal, privacidad y app móvil</h2>
         <div class="grid-2">
           <div class="term-card">
-            <strong>Tus setales nunca se comparten</strong>
-            <p>Tus chinchetas y capa personal de aprendizaje viven aisladas en tu cuenta (0 bytes GPS compartidos). <a class="ext-link" href="/ayuda/boletaculo-privado">Explora cómo funciona de forma interactiva en Boletáculo&reg; Privado</a>.</p>
+            <strong>Capa personal aislada en Supabase («Aprende reglas, nunca lugares»)</strong>
+            <p>Tus hallazgos, salidas sin éxito y capa personal (<code>?pm=</code>) se guardan aislados en tu cuenta en Supabase y ajustan solo tu mapa sin compartir tus coordenadas GPS con ningún otro usuario. <a class="ext-link" href="/ayuda/boletaculo-privado">Explora cómo funciona Boletáculo&reg; Privado</a>.</p>
           </div>
           <div class="term-card">
-            <strong>Tecnología propietaria</strong>
-            <p><strong>Boletáculo&reg;</strong>, <strong>Boletáculo Vision</strong> y <strong>Recolector+</strong> pertenecen a <strong>Boletaria research group</strong>. Los detalles internos y calibraciones son confidenciales y solo se facilitan bajo NDA.</p>
+            <strong>Colaboración transparente y sin promesas vacías</strong>
+            <p><strong>Hoy no hay aprendizaje federado (DP-FedAvg) activo</strong> ni enviamos tus setales a ningún modelo global. Cualquier aportación colaborativa futura será siempre voluntaria, con permiso explícito y sin compartir ubicaciones privadas.</p>
+          </div>
+        </div>
+
+        <div class="mobile-slot" id="app-movil" style="margin-top:20px" aria-label="App móvil de campo sincronizada con Supabase">
+          <div class="mobile-slot-kicker">App móvil en desarrollo · iOS y Android</div>
+          <h3>Boletaria en el bolsillo, sincronizada con tu cuenta</h3>
+          <p>En pruebas internas sobre los mismos datos oficiales y cuentas en Supabase que Boletaria Studio web.</p>
+          <div class="mobile-slot-frames">
+            <div class="mobile-frame-card">
+              <span class="mobile-frame-tag">Vista 01 · Studio 3D</span>
+              <strong>Datos +10 d y cotos sin conexión</strong>
+              <p>Descarga de previsiones +10 días, cotos, zonas quemadas y setales privados (la cartografía base requiere carga previa).</p>
+            </div>
+            <div class="mobile-frame-card">
+              <span class="mobile-frame-tag">Vista 02 · Asistente</span>
+              <strong>Recolector+ y Vision</strong>
+              <p>Consultas sobre 5.922 lugares oficiales, enlaces a portales de permisos y captura guiada con aviso peligro-primero.</p>
+            </div>
+            <div class="mobile-frame-card">
+              <span class="mobile-frame-tag">Vista 03 · Campo</span>
+              <strong>Calendario 2/5/10 a y permisos QR</strong>
+              <p>Bandas históricas, evolución diaria de la previsión y cartera de permisos offline con aviso claro en muestras.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -1469,7 +1543,6 @@
           <h3>Campo y Ética</h3>
           <a href="/compromiso">Nuestro compromiso</a>
           <a href="/explorador">Guía del Explorador</a>
-          <a href="/tutoriales">Tutoriales Studio</a>
           <a href="/ayuda">Recorrido por Boletaria Studio</a>
           <a href="/contacto">Contáctanos</a>
         </div>

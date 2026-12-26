@@ -16,7 +16,7 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote as _url_quote
 import numpy as np
-from flask import Flask, Response, jsonify, make_response, request, send_from_directory
+from flask import Flask, Response, jsonify, make_response, redirect, request, send_from_directory
 
 from ..account import AccountStore
 from ..account.store import MultiUserAccountManager, VALID_SPECIES, VALID_ZONES
@@ -707,8 +707,9 @@ def create_app(
         return send_from_directory(str(web_dir), "recolector.html")
 
     @app.route("/tutoriales", methods=["GET"])
+    @app.route("/tutoriales.html", methods=["GET"])
     def tutoriales():
-        return send_from_directory(str(web_dir), "tutoriales.html")
+        return redirect("/ayuda", code=301)
 
     @app.route("/contacto", methods=["GET"])
     def contacto():

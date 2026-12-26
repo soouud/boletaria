@@ -37,9 +37,9 @@
   </header>
 
   <div class="hero">
-    <div class="hero-eyebrow">Guía interactiva de la aplicación</div>
+    <div class="hero-eyebrow">Guía interactiva · 8 Comarcas · 4 Especies de Boletus</div>
     <h1>Recorrido por Boletaria Studio</h1>
-    <p>Explora en vivo cómo funciona el visor 3D, sus capas térmicas y microclimáticas, el Inspector de ladera y la proyección meteorológica a 10 días de <strong>Motor Boletaria</strong>.</p>
+    <p>Explora en vivo cómo funciona el visor 3D (con tema <strong>Claro Papel-Beige / Oscuro</strong> y modo <strong>Simple / Avanzado</strong>), sus capas oficiales de legalidad e incendios, el Inspector de ladera, <strong>Recolector+</strong> y la proyección meteorológica multi-estación de <strong>Motor Boletaria</strong>.</p>
   </div>
 
   <!-- Expansive Asymmetric Cofounder-Style Interactive Studio Showcase -->
@@ -300,29 +300,30 @@
     <nav class="toc">
       <h2>Recorrido</h2>
       <a href="#interfaz">1. Vista general de Boletaria Studio</a>
-      <a href="#proyeccion-10d">2. Cómo funciona la proyección (+10 días)</a>
+      <a href="#proyeccion-10d">2. Proyección (+10 días) y clima real</a>
+      <a href="#ecosistema-recolector">3. Capas oficiales, Recolector+ y Cuenta</a>
     </nav>
 
     <main>
       <section id="interfaz">
         <h2>1. Vista general de Boletaria Studio</h2>
-        <p><strong>Boletaria Studio</strong> organiza la planificación de cada salida en tres zonas limpias sobre relieve 3D con cotas cada 100 m y delimitación legal:</p>
+        <p><strong>Boletaria Studio</strong> cubre <strong>8 comarcas activas</strong> (4 en Madrid y 4 en Castilla y León) y las <strong>4 especies de <em>Boletus</em> ibéricos</strong> sobre relieve 3D con cotas cada 100 m, etiquetas limpias sin saturación y cambio al instante entre tema <strong>Claro Papel-Beige / Oscuro</strong> y modo <strong>Simple / Avanzado</strong>:</p>
 
         <div class="anatomy-trio">
           <div class="anatomy-card">
-            <div class="anatomy-kicker">Barra superior</div>
-            <strong>Comarcas en un clic</strong>
-            <p>Salta al instante entre las zonas piloto activas en 3D y alterna vista oblicua o cenital.</p>
+            <div class="anatomy-kicker">Barra superior y dock</div>
+            <strong>8 comarcas, 3D/2D y tema</strong>
+            <p>Salta entre Madrid, Soria, Segovia y Ávila; alterna vista 3D/Cenital, modo Simple/Avanzado y tema Claro Papel-Beige u Oscuro.</p>
           </div>
           <div class="anatomy-card">
             <div class="anatomy-kicker">Panel izquierdo</div>
-            <strong>Controles y curva +10d</strong>
-            <p>Especie objetivo, capas térmicas/TWI/legales, deslizador de +10 días y sectores en mejora.</p>
+            <strong>Capas oficiales y curva +10d</strong>
+            <p>Especie, clima habitual 2016–2025 (2 / 5 / 10 años), capas térmicas/TWI/legales/incendios, deslizador +10d y banda de confianza.</p>
           </div>
           <div class="anatomy-card">
             <div class="anatomy-kicker">Panel derecho</div>
             <strong>Inspector Microclimático</strong>
-            <p>Potencial de brotación, 5 niveles cualitativos, factor limitante y normativa del coto.</p>
+            <p>Potencial, 5 niveles, helada nocturna, bosque y litología MFE/IDECyL, afluencia estimada aparte y verificación de tus permisos.</p>
           </div>
         </div>
 
@@ -344,24 +345,24 @@
         <!-- Visual 4-Step Pipeline -->
         <div class="proj-pipeline">
           <div class="proj-pipe-step">
-            <div class="proj-pipe-num">01 · MEMORIA REAL</div>
-            <strong>Últimos 28 días</strong>
-            <p>Lluvia efectiva, enfriamientos y viento observados en cada comarca.</p>
+            <div class="proj-pipe-num">01 · MULTI-ESTACIÓN AEMET</div>
+            <strong>5–6 estaciones/comarca</strong>
+            <p>Lluvia, temperaturas y viento observados en estaciones oficiales AEMET ponderadas por cota y distancia.</p>
           </div>
           <div class="proj-pipe-step is-core">
-            <div class="proj-pipe-num">02 · METEOROLOGÍA</div>
-            <strong>Motor Boletaria</strong>
-            <p>Combina modelos atmosféricos físicos e IA por variable a +10 días.</p>
+            <div class="proj-pipe-num">02 · METEOROLOGÍA Y CLIMA</div>
+            <strong>+10d y 2016–2025 real</strong>
+            <p>Previsión a +10 días y clima habitual año a año (bandas de 2, 5 y 10 años) sin medias suavizadas.</p>
           </div>
           <div class="proj-pipe-step">
-            <div class="proj-pipe-num">03 · RELIEVE 3D</div>
-            <strong>Microclima ladera</strong>
-            <p>Ajusta temperatura y humedad según cota, pendiente, sol y suelo.</p>
+            <div class="proj-pipe-num">03 · RELIEVE Y BOSQUE</div>
+            <strong>Microclima MFE/IDECyL</strong>
+            <p>Ajusta suelo, humedad, helada nocturna y radiación según cota, pendiente, bosque y litología oficial.</p>
           </div>
           <div class="proj-pipe-step">
             <div class="proj-pipe-num">04 · TRANSPARENCIA</div>
             <strong>Curva + Confianza</strong>
-            <p>Potencial diario acompañado siempre de margen <em>Alta / Media / Baja</em>.</p>
+            <p>Potencial diario con margen <em>Alta / Media / Baja</em>, evolución diaria en Cuenta y afluencia aparte.</p>
           </div>
         </div>
 
@@ -521,6 +522,29 @@
           <a class="btn-primary" href="/studio">Probar proyección +10d en Boletaria Studio &rarr;</a>
           <a class="proj-secondary-link" href="/ayuda/evolucion">Simulador interactivo de lluvia, frío y viento &rarr;</a>
         </div>
+      </section>
+
+      <section id="ecosistema-recolector">
+        <h2>3. Capas oficiales, Recolector+, Vision y tu Espacio Personal</h2>
+        <p>Además del visor 3D, Boletaria conecta cartografía oficial verificada, asistente conversacional con guardas de legalidad y tu espacio privado sincronizado en la nube:</p>
+
+        <div class="anatomy-trio">
+          <div class="anatomy-card">
+            <div class="anatomy-kicker">Capas oficiales reales</div>
+            <strong>Legalidad, incendios y bosque</strong>
+            <p>Malla roja dinámica en reservas prohibidas y en <strong>Uso Restringido B</strong> fuera del periodo autorizado (22-sep a 21-dic), capa de <strong>incendios 2025–2026</strong> (Ávila y Sierra Oeste), bosque y litología oficial MFE/IDECyL, etiquetas limpias sin ruido y <strong>afluencia estimada separada</strong> del porcentaje.</p>
+          </div>
+          <div class="anatomy-card">
+            <div class="anatomy-kicker">Recolector+ y Vision</div>
+            <strong>5.922 lugares y seguridad primero</strong>
+            <p>Resuelve <strong>5.922 lugares oficiales</strong> en las 8 comarcas, fechas en lenguaje natural, <strong>memoria conversacional de 6 h</strong> y comprueba <strong>legalidad e incendios antes que el tiempo</strong>. <strong>Boletáculo Vision</strong> aplica aviso peligro-primero (incl. <em>Amanita</em>) y nunca inventa especie por color.</p>
+          </div>
+          <div class="anatomy-card">
+            <div class="anatomy-kicker">Espacio Personal en Supabase</div>
+            <strong>Capa personal y evolución diaria</strong>
+            <p>Tus setales calibran tu <strong>capa personal aislada por usuario</strong> guardada en Supabase (nunca visible para otros). En <a class="ext-link" href="/cuenta#calendario">Cuenta</a> dispones de bandas climáticas <strong>2 / 5 / 10 años</strong>, gráfica de <strong>evolución diaria</strong>, cartera de permisos QR y diario de colectas.</p>
+          </div>
+        </div>
 
         <div class="page-nav-cards">
           <a class="page-nav-card" href="/explorador">
@@ -528,10 +552,10 @@
             <strong>Guía del Explorador</strong>
             <span>Láminas esbozadas a mano y fotos reales de <em>Boletus</em>, especies tóxicas y los 6 hospedadores ibéricos clave.</span>
           </a>
-          <a class="page-nav-card" href="/tutoriales">
-            <small>Paso a paso</small>
-            <strong>Tutoriales de Boletaria Studio</strong>
-            <span>Cómo generar informes PDF de tus setales, leer la curva +10d y usar el calendario y permisos QR.</span>
+          <a class="page-nav-card" href="/recolector">
+            <small>Asistente micológico</small>
+            <strong>Abrir Recolector+ y Vision</strong>
+            <span>Pregunta por cualquiera de los 5.922 lugares oficiales, fechas próximas, cotos regulados o analiza una fotografía.</span>
           </a>
         </div>
       </section>
@@ -577,7 +601,6 @@
           <h3>Campo y Ética</h3>
           <a href="/compromiso">Nuestro compromiso</a>
           <a href="/explorador">Guía del Explorador</a>
-          <a href="/tutoriales">Tutoriales Studio</a>
           <a href="/ayuda">Recorrido por Boletaria Studio</a>
           <a href="/contacto">Contáctanos</a>
         </div>

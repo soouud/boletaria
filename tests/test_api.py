@@ -183,10 +183,12 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"simulateScenario" in r_sim_js.data
 
     r_tut = client.get("/tutoriales")
-    assert r_tut.status_code == 200
-    assert b"tutorial-informe" in r_tut.data
-    assert b"Boletaria Studio" in r_tut.data
-    _assert_header_and_footer(r_tut.data)
+    assert r_tut.status_code == 301
+    assert r_tut.headers.get("Location", "").endswith("/ayuda")
+
+    r_tut_html = client.get("/tutoriales.html")
+    assert r_tut_html.status_code == 301
+    assert r_tut_html.headers.get("Location", "").endswith("/ayuda")
 
     # Confidential routes & docs MUST return 403 for anonymous visitors
     r_mod_anon = client.get("/ayuda/modelo")

@@ -6062,7 +6062,6 @@
     <div class="section" style="display:flex;flex-wrap:wrap;gap:6px 8px;font-size:11px;color:var(--muted);padding-top:11px">
       <button type="button" class="help-link" id="openTourBtn" style="cursor:pointer;font-family:inherit" title="Abrir guía rápida de Boletaria Studio">Recorrido Studio</button>
       <a class="help-link" href="/explorador">Guía del Explorador</a>
-      <a class="help-link" href="/tutoriales">Tutoriales</a>
       <a class="help-link" href="/contacto">Contáctanos</a>
       <a class="help-link" href="/compromiso#referencias">Aviso legal</a>
     </div>
@@ -6138,7 +6137,7 @@
           <button class="audit-pdf-btn" id="generateAuditPdfBtn" type="button" disabled style="flex:1">Generar informe PDF</button>
         </div>
         <div style="margin-top:8px">
-          <a class="help-link" href="/tutoriales#tutorial-informe" style="display:inline-block">¿Primera vez? Ver tutorial paso a paso &rarr;</a>
+          <a class="help-link" href="/ayuda" style="display:inline-block">¿Primera vez? Ver recorrido por Boletaria Studio &rarr;</a>
         </div>
       </div>
     </div>
@@ -6194,35 +6193,35 @@
           <div class="tour-step">
             <span class="tour-num">1</span>
             <div>
-              <strong>Vuela entre comarcas en 3D con cotas y cotos</strong>
-              <p>Usa la barra superior para saltar entre las 8 comarcas. Arrastra con el botón derecho (o <code>Ctrl</code> + arrastrar) para inclinar el relieve, leer las <strong>cotas de altitud cada 100 m</strong> y ver los límites de <strong>cotos y reservas</strong>.</p>
+              <strong>8 comarcas en 3D, capas oficiales y tema Claro / Oscuro</strong>
+              <p>Salta entre las <strong>8 comarcas activas</strong> (4 de Madrid y 4 de Castilla y León) y elige entre las <strong>4 especies de <em>Boletus</em></strong>. Alterna entre modo <strong>Simple / Avanzado</strong>, vista <strong>3D / Cenital</strong> y tema <strong>Claro Papel-Beige / Oscuro</strong> desde el dock inferior. Las zonas prohibidas y el <strong>Uso Restringido B</strong> (fuera de 22-sep a 21-dic) se sombrean con malla roja dinámica, junto a la capa de <strong>incendios 2025–2026</strong> y etiquetas limpias sin ruido.</p>
             </div>
           </div>
           <div class="tour-step tour-step-highlight">
             <span class="tour-num">2</span>
             <div>
-              <strong>Cómo calcula la predicción Boletáculo® (con un ejemplo real)</strong>
-              <p><strong>Boletáculo®</strong> (nuestro motor basado en IA) separa <strong>Dónde puede vivir el micelio (Hábitat H)</strong> y <strong>Cuándo el clima dispara la brotación (Clima F)</strong>, y los combina en un potencial de 0 a 100 %.</p>
+              <strong>Cómo calcula la predicción Boletáculo® (meteo multi-estación y clima real)</strong>
+              <p><strong>Boletáculo®</strong> combina <strong>5–6 estaciones oficiales AEMET por comarca</strong>, vegetación y litología oficial (MFE/IDECyL) y el <strong>clima habitual año a año (2016–2025, bandas de 2 / 5 / 10 años)</strong>. Separa <strong>Hábitat H</strong> y <strong>Clima F</strong> en un potencial de 0 a 100 %.</p>
               <div class="tour-example-box">
-                <strong>Ejemplo real — Pinar de Rascafría (1.550 m, 18 de octubre):</strong> tras 42 mm de lluvia real en 15 días y bajada nocturna a 6 °C, el hábitat (<strong>H = 86 %</strong>) y el impulso climático (<strong>F = 82 %</strong>) se combinan en un <strong class="ex-ok">84 % de potencial de brotación</strong>. En la misma ladera tras 3 semanas secas con viento sur, H sigue al <strong>86 %</strong>, pero F cae al <strong>18 %</strong> y el potencial baja al <strong class="ex-low">28 %</strong> (el <em>factor limitante</em> te indica exactamente por qué).
+                <strong>Ejemplo real — Pinar de Rascafría (1.550 m, 18 de octubre):</strong> tras 42 mm de lluvia real en 15 días y bajada nocturna a 6 °C, el hábitat (<strong>H = 86 %</strong>) y el impulso climático (<strong>F = 82 %</strong>) se combinan en un <strong class="ex-ok">84 % de potencial de brotación</strong>. Tras 3 semanas secas con viento sur, H sigue al <strong>86 %</strong>, pero F cae al <strong>18 %</strong> y el potencial baja al <strong class="ex-low">28 %</strong> (el <em>factor limitante</em> te dice exactamente por qué).
               </div>
               <div class="tour-human-note">
-                <strong>Recuerda el factor humano:</strong> el potencial mide condiciones biológicas de brotación, pero no garantiza hallazgo si la zona ha sufrido alta afluencia recolectora (p. ej. fines de semana o entornos de aparcamientos).
+                <strong>Afluencia estimada aparte:</strong> el porcentaje mide condiciones ecológicas y climáticas de brotación; la afluencia esperada se estima por separado según accesibilidad y días de mayor tránsito.
               </div>
             </div>
           </div>
           <div class="tour-step">
             <span class="tour-num">3</span>
             <div>
-              <strong>Inspecciona laderas, proyección +10 días y chinchetas GPS</strong>
-              <p>Haz clic dentro de los perímetros verdes para abrir el <em>Inspector Microclimático</em>, revisar los 8 factores, comprobar permisos del coto, simular capas (Idoneidad, TWI, Sombras) y guardar tus hallazgos privados.</p>
+              <strong>Inspector Microclimático, +10 días y Recolector+</strong>
+              <p>Pulsa cualquier ladera para ver los factores, el riesgo de helada nocturna, la verificación automática de tus <strong>permisos guardados</strong> y la curva <strong>+10 días con banda de confianza</strong>. Guarda tus setales en tu <strong>capa personal aislada en Supabase</strong> o consulta a <strong>Recolector+</strong> (5.922 lugares oficiales, fechas en lenguaje natural, memoria de 6 h, guardas legales/incendio primero y Vision con aviso peligro-primero).</p>
             </div>
           </div>
           <div class="tour-step">
             <span class="tour-num">4</span>
             <div>
-              <strong>Audita tus setales en PDF</strong>
-              <p>Cambia a la pestaña <em>Informe</em>, marca tus setales pasados con su mes estimado y franja horaria, y descarga un dosier A4 con recortes satelitales y dictamen técnico de Boletáculo®.</p>
+              <strong>Calendario, evolución diaria y dosier PDF</strong>
+              <p>Planifica por mes en <a href="/cuenta#calendario" style="color:inherit;text-decoration:underline">Calendario</a> con bandas de 2 / 5 / 10 años y gráfica de evolución diaria, o cambia a la pestaña <em>Informe</em> para descargar un dosier A4 en PDF de tus setales.</p>
             </div>
           </div>
         </div>

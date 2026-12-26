@@ -7,10 +7,508 @@
   <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
   <script src="/static/header_auth.js?v=5" defer></script>
-  <script src="/static/toc_scrollspy.js?v=1" defer></script>
+  <style>
+    :root {
+      --qa-paper: #F3F0E8;
+      --qa-surface: #FAF8F3;
+      --qa-inset: #EAE6DC;
+      --qa-ink: #191918;
+      --qa-ink-soft: #44423C;
+      --qa-muted: #6E6B63;
+      --qa-moss: #3B5B46;
+      --qa-moss-soft: rgba(59, 91, 70, 0.09);
+      --qa-moss-border: rgba(59, 91, 70, 0.36);
+      --qa-terra: #C96442;
+      --qa-terra-soft: rgba(201, 100, 66, 0.10);
+      --qa-line: rgba(25, 25, 24, 0.16);
+      --qa-line-strong: rgba(25, 25, 24, 0.34);
+      --qa-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --qa-serif: "Newsreader", Georgia, serif;
+    }
+
+    body {
+      background: var(--qa-paper);
+      color: var(--qa-ink);
+    }
+
+    /* Compact Editorial Hero */
+    .qa-hero {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 44px 28px 28px;
+      border-bottom: 1px solid var(--qa-line-strong);
+    }
+    .qa-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(240px, 0.72fr);
+      gap: 32px;
+      align-items: center;
+    }
+    .qa-eyebrow {
+      font-family: var(--qa-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--qa-moss);
+      margin-bottom: 10px;
+    }
+    .qa-hero h1 {
+      font-family: var(--qa-serif);
+      font-size: clamp(32px, 4.2vw, 48px);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: var(--qa-ink);
+      margin: 0 0 14px;
+    }
+    .qa-hero p {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--qa-ink-soft);
+      margin: 0 0 20px;
+      max-width: 62ch;
+    }
+    .qa-hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      border: 1px solid var(--qa-line-strong);
+      background: var(--qa-surface);
+      width: fit-content;
+    }
+    .qa-stat-cell {
+      padding: 8px 14px;
+      border-right: 1px solid var(--qa-line);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .qa-stat-cell:last-child {
+      border-right: none;
+    }
+    .qa-stat-val {
+      font-family: var(--qa-mono);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--qa-ink);
+    }
+    .qa-stat-lbl {
+      font-family: var(--qa-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--qa-muted);
+    }
+    .qa-hero-media {
+      margin: 0;
+      border: 1px solid var(--qa-line-strong);
+      background: var(--qa-surface);
+      padding: 10px;
+      box-shadow: 4px 4px 0 rgba(25, 25, 24, 0.12);
+    }
+    .qa-hero-media img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 0;
+    }
+
+    /* Main Container */
+    .qa-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 28px 64px;
+    }
+
+    /* Architectural Search + Filter Control Bar */
+    .qa-controls {
+      background: var(--qa-surface);
+      border: 1px solid var(--qa-line-strong);
+      box-shadow: 3px 3px 0 rgba(25, 25, 24, 0.10);
+      margin-bottom: 24px;
+    }
+    .qa-search-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--qa-line);
+    }
+    .qa-search-icon {
+      color: var(--qa-muted);
+      flex-shrink: 0;
+      display: inline-flex;
+    }
+    .qa-search-input {
+      flex: 1;
+      min-width: 0;
+      border: none;
+      background: transparent;
+      color: var(--qa-ink);
+      font-family: "Inter", sans-serif;
+      font-size: 15px;
+      outline: none;
+    }
+    .qa-search-input::placeholder {
+      color: var(--qa-muted);
+    }
+    .qa-search-clear {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border: 1px solid var(--qa-line-strong);
+      border-radius: 0;
+      background: var(--qa-paper);
+      color: var(--qa-ink);
+      font-family: var(--qa-mono);
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .qa-search-clear.is-visible {
+      display: inline-flex;
+    }
+    .qa-count-badge {
+      font-family: var(--qa-mono);
+      font-size: 11px;
+      color: var(--qa-muted);
+      white-space: nowrap;
+      padding-left: 10px;
+      border-left: 1px solid var(--qa-line);
+    }
+    .qa-expand-all-btn {
+      border: 1px solid var(--qa-line-strong);
+      border-radius: 0;
+      background: var(--qa-paper);
+      color: var(--qa-ink);
+      font-family: var(--qa-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .qa-expand-all-btn:hover {
+      background: var(--qa-ink);
+      color: var(--qa-surface);
+    }
+
+    /* Category Filter Tabs */
+    .qa-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      background: var(--qa-inset);
+    }
+    .qa-tab {
+      appearance: none;
+      border: none;
+      border-right: 1px solid var(--qa-line);
+      border-top: 1px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: var(--qa-ink-soft);
+      font-family: var(--qa-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .qa-tab:hover {
+      background: rgba(25, 25, 24, 0.05);
+      color: var(--qa-ink);
+    }
+    .qa-tab.is-active {
+      background: var(--qa-moss);
+      color: #FAF8F3;
+      border-right-color: var(--qa-moss);
+    }
+
+    /* Numbered Architectural Accordion Ledger */
+    .qa-ledger {
+      border: 1px solid var(--qa-line-strong);
+      background: var(--qa-surface);
+      box-shadow: 4px 4px 0 rgba(25, 25, 24, 0.09);
+    }
+    .qa-ledger .qa-item {
+      border: none;
+      border-radius: 0;
+      border-bottom: 1px solid var(--qa-line);
+      background: var(--qa-surface);
+      margin: 0;
+      transition: background 0.15s ease;
+    }
+    .qa-ledger .qa-item:last-child {
+      border-bottom: none;
+    }
+    .qa-ledger .qa-item[open] {
+      background: #FDFBF7;
+    }
+    .qa-ledger .qa-item.is-hidden {
+      display: none;
+    }
+    .qa-ledger .qa-item summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 20px;
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr) auto 24px;
+      gap: 14px;
+      align-items: center;
+      font-family: var(--qa-serif);
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.3;
+      color: var(--qa-ink);
+    }
+    .qa-ledger .qa-item summary::-webkit-details-marker {
+      display: none;
+    }
+    .qa-ledger .qa-item summary::after {
+      display: none;
+    }
+    .qa-ledger .qa-item summary:hover {
+      background: rgba(59, 91, 70, 0.04);
+    }
+    .qa-num {
+      font-family: var(--qa-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--qa-terra);
+      letter-spacing: 0.05em;
+    }
+    .qa-q-title {
+      color: var(--qa-ink);
+    }
+    .qa-cat-tag {
+      font-family: var(--qa-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--qa-moss);
+      background: var(--qa-moss-soft);
+      border: 1px solid var(--qa-moss-border);
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+    .qa-plus {
+      font-family: var(--qa-mono);
+      font-size: 18px;
+      font-weight: 500;
+      line-height: 1;
+      text-align: center;
+      color: var(--qa-ink-soft);
+      width: 24px;
+      height: 24px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--qa-line-strong);
+      background: var(--qa-paper);
+    }
+    .qa-ledger .qa-item[open] .qa-plus {
+      background: var(--qa-moss);
+      border-color: var(--qa-moss);
+      color: #FAF8F3;
+    }
+    .qa-ledger .qa-item[open] .qa-plus::before {
+      content: "−";
+    }
+    .qa-ledger .qa-item:not([open]) .qa-plus::before {
+      content: "+";
+    }
+
+    .qa-ledger .qa-body {
+      padding: 4px 24px 22px 72px;
+      font-size: 15px;
+      line-height: 1.66;
+      color: var(--qa-ink-soft);
+      border-top: 1px dashed var(--qa-line);
+    }
+    .qa-ledger .qa-body p {
+      margin: 12px 0 0;
+    }
+    .qa-ledger .qa-body ul {
+      margin: 10px 0 0;
+      padding-left: 20px;
+    }
+    .qa-ledger .qa-body li {
+      margin: 6px 0;
+    }
+    .qa-ledger .qa-body strong {
+      color: var(--qa-ink);
+    }
+
+    /* Sharp Architectural Callouts & Tables inside Q&A */
+    .qa-ledger .callout-danger {
+      border-radius: 0;
+      border: 1px solid rgba(185, 28, 28, 0.40);
+      border-left: 3px solid #B91C1C;
+      background: rgba(185, 28, 28, 0.06);
+      color: #7F1D1D;
+      padding: 13px 15px;
+      margin-top: 12px;
+      font-size: 14.5px;
+    }
+    .qa-ledger .callout-danger strong {
+      color: #7F1D1D;
+    }
+    .qa-ledger .table-wrap {
+      margin-top: 14px;
+      border: 1px solid var(--qa-line-strong);
+      border-radius: 0;
+      overflow-x: auto;
+      background: var(--qa-paper);
+    }
+    .qa-ledger table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .qa-ledger th {
+      font-family: var(--qa-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--qa-inset);
+      border-bottom: 1px solid var(--qa-line-strong);
+      color: var(--qa-ink);
+    }
+    .qa-ledger td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--qa-line);
+      vertical-align: top;
+      color: var(--qa-ink-soft);
+    }
+    .qa-ledger tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Empty search state */
+    .qa-empty {
+      display: none;
+      padding: 36px 24px;
+      text-align: center;
+      color: var(--qa-ink-soft);
+    }
+    .qa-empty.is-visible {
+      display: block;
+    }
+    .qa-empty p {
+      margin: 0 0 14px;
+      font-size: 15px;
+    }
+    .qa-reset-btn {
+      border: 1px solid var(--qa-line-strong);
+      border-radius: 0;
+      background: var(--qa-moss);
+      color: #FAF8F3;
+      font-family: var(--qa-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 9px 16px;
+      cursor: pointer;
+    }
+
+    /* Bottom Navigation Strip */
+    .qa-bottom-cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 28px;
+    }
+    .qa-bottom-card {
+      display: block;
+      text-decoration: none;
+      background: var(--qa-surface);
+      border: 1px solid var(--qa-line-strong);
+      border-radius: 0;
+      padding: 18px 20px;
+      box-shadow: 3px 3px 0 rgba(25, 25, 24, 0.09);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .qa-bottom-card:hover {
+      transform: translate(-1px, -1px);
+      border-color: var(--qa-moss);
+    }
+    .qa-bottom-card small {
+      display: block;
+      font-family: var(--qa-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--qa-terra);
+      margin-bottom: 5px;
+    }
+    .qa-bottom-card strong {
+      display: block;
+      font-family: var(--qa-serif);
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--qa-ink);
+      margin-bottom: 4px;
+    }
+    .qa-bottom-card span {
+      display: block;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--qa-ink-soft);
+    }
+
+    @media (max-width: 820px) {
+      .qa-hero {
+        padding: 28px 18px 22px;
+      }
+      .qa-hero-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+      .qa-hero-media {
+        max-width: 320px;
+      }
+      .qa-shell {
+        padding: 20px 18px 48px;
+      }
+      .qa-search-row {
+        flex-wrap: wrap;
+      }
+      .qa-count-badge {
+        border-left: none;
+        padding-left: 0;
+      }
+      .qa-ledger .qa-item summary {
+        grid-template-columns: 32px minmax(0, 1fr) 24px;
+        padding: 15px 14px;
+        font-size: 17px;
+      }
+      .qa-cat-tag {
+        display: none;
+      }
+      .qa-ledger .qa-body {
+        padding: 4px 16px 18px 16px;
+      }
+      .qa-bottom-cards {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
 <body>
   <header>
@@ -34,357 +532,343 @@
     </div>
   </header>
 
-  <div class="hero">
-    <div class="hero-split">
-      <div class="hero-split-copy">
-        <div class="hero-eyebrow">Preguntas frecuentes · Plataforma, Campo y Privacidad</div>
+  <section class="qa-hero">
+    <div class="qa-hero-grid">
+      <div>
+        <div class="qa-eyebrow">Preguntas frecuentes · Plataforma, Campo y Privacidad</div>
         <h1>Todo lo que necesitas saber sobre Boletaria</h1>
-        <p>Respuestas claras y transparentes sobre la cobertura actual, el uso de <strong>Boletaria Studio</strong>, el <strong>Calendario</strong>, el asistente <strong>Recolector+</strong> y <strong>Boletáculo Vision</strong>, la cartera de permisos, tu privacidad, los planes y las buenas prácticas en el monte.</p>
+        <p>Respuestas claras y honestas sobre las <strong>8 comarcas activas</strong>, el visor 3D de <strong>Boletaria Studio</strong>, el <strong>Calendario</strong>, el asistente <strong>Recolector+</strong> y <strong>Boletáculo Vision</strong>, la cartera de permisos, tu privacidad y los planes.</p>
+        <div class="qa-hero-stats" aria-label="Resumen de cobertura actual">
+          <div class="qa-stat-cell">
+            <span class="qa-stat-val">8 comarcas</span>
+            <span class="qa-stat-lbl">Madrid + CyL</span>
+          </div>
+          <div class="qa-stat-cell">
+            <span class="qa-stat-val">4 especies</span>
+            <span class="qa-stat-lbl">Boletus ibéricos</span>
+          </div>
+          <div class="qa-stat-cell">
+            <span class="qa-stat-val">5.922 lugares</span>
+            <span class="qa-stat-lbl">Recolector+</span>
+          </div>
+        </div>
       </div>
-      <figure class="hero-split-media">
+      <figure class="qa-hero-media">
         <img src="/static/images/boletaria_cesta_qa.png?v=2" alt="Ilustración editorial de cesta de mimbre con manual Boletaria · Instrucciones de uso, teléfono con mapa topográfico y navaja micológica" />
       </figure>
     </div>
-  </div>
+  </section>
 
-  <div class="layout">
-    <nav class="toc" aria-label="Índice de preguntas frecuentes">
-      <h2>Temas Q&amp;A</h2>
-      <a href="#preguntas-frecuentes">1. Cobertura y Boletáculo&reg;</a>
-      <a href="#boletaria-studio">2. Boletaria Studio</a>
-      <a href="#calendario-colectas">3. Calendario y colectas</a>
-      <a href="#recolector-vision">4. Recolector+ y Vision</a>
-      <a href="#permisos-privacidad">5. Permisos y privacidad</a>
-      <a href="#planes-precios">6. Planes y precios</a>
-      <a href="#campo-sostenibilidad">7. Campo y sostenibilidad</a>
-    </nav>
+  <main class="qa-shell" id="preguntas-frecuentes">
+    <div class="qa-controls" role="region" aria-label="Buscador y filtros de preguntas frecuentes">
+      <div class="qa-search-row">
+        <span class="qa-search-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input class="qa-search-input" id="qaSearchInput" type="search" placeholder="Buscar por tema: comarcas, cotos, incendios, Vision, privacidad, precios..." aria-label="Buscar en preguntas frecuentes" />
+        <button type="button" class="qa-search-clear" id="qaSearchClear" aria-label="Limpiar búsqueda">&times;</button>
+        <span class="qa-count-badge" id="qaCountBadge">14 de 14</span>
+        <button type="button" class="qa-expand-all-btn" id="qaExpandAllBtn" aria-pressed="false">Abrir todas</button>
+      </div>
+      <div class="qa-tabs" role="tablist" aria-label="Filtrar por categoría">
+        <button type="button" class="qa-tab is-active" role="tab" aria-selected="true" data-cat="all">Todas</button>
+        <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="modelo">Modelo y meteo</button>
+        <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="mapas">Mapas y legal</button>
+        <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="recolector">Recolector+ y Vision</button>
+        <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="privacidad">Privacidad y cuenta</button>
+        <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="planes">Planes</button>
+      </div>
+    </div>
 
-    <main>
-      <section id="preguntas-frecuentes">
-        <h2>1. Cobertura, especies y Boletáculo&reg;</h2>
-        <p>Qué territorios y especies abarca hoy la plataforma, cómo evoluciona la expansión ibérica y cómo estima <strong>Boletáculo&reg;</strong> el potencial de brotación.</p>
-
-        <div class="qa-list">
-          <details class="qa-item">
-            <summary>¿Por qué se llama «Boletaria»?</summary>
-            <div class="qa-body">
-              <p><strong>Raíz latina:</strong> el nombre une <em>boletus</em> (el término latino con el que los autores clásicos ya designaban a los hongos más apreciados) con el sufijo locativo y colectivo <em>-aria</em> («lugar donde abunda algo» o «repertorio y atlas dedicado a», como en <em>herbaria</em> o <em>silvaria</em>). Literalmente significa <strong>«el territorio o atlas de los boletus»</strong>.</p>
-              <p><strong>El guiño visual a la IA (Boletar<em>ia</em>):</strong> las dos últimas letras en negrita cursiva, rematadas con el punto marrón del sombrero del <em>Boletus</em>, resumen nuestra misión: unir el conocimiento micológico de campo con <strong>Boletáculo&reg;</strong>, nuestro motor de inteligencia artificial geoespacial, para planificar salidas con rigor y respeto al monte.</p>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Qué comarcas y especies cubre actualmente Boletaria y cuál es la expansión prevista?</summary>
-            <div class="qa-body">
-              <p>En la versión actual, Boletaria ofrece cartografía de alta resolución y seguimiento meteorológico diario en <strong>4 comarcas activas de la Comunidad de Madrid</strong>:</p>
-              <ul>
-                <li><strong>Valle del Lozoya – Morcuera – Canencia</strong> (Sierra de Guadarrama): pinares de pino silvestre, melojares y cotos regulados de Rascafría, Lozoya y Canencia.</li>
-                <li><strong>Alto Guadarrama (Navacerrada – Fuenfría):</strong> pinares montanos de alta cota en el entorno de Fuenfría y vertientes autorizadas fuera del Parque Nacional.</li>
-                <li><strong>Sierra del Rincón (Montejo – Puebla):</strong> rebollares, castañares húmedos y entornos serranos sobre pizarras y gneis (excluyendo estrictamente la reserva prohibida del Hayedo de Montejo).</li>
-                <li><strong>Sierra Oeste (Cenicientos – Cadalso – Rozas):</strong> castañares, encinares, melojares bajos y jarales silíceos.</li>
-              </ul>
-              <p>La plataforma modela las <strong>4 especies principales de <em>Boletus</em> ibéricos</strong>: <em>Boletus edulis</em> (hongo blanco o calabaza), <em>Boletus pinophilus</em> (hongo rojo o pinícola), <em>Boletus aereus</em> (hongo negro o suro) y <em>Boletus reticulatus</em> (hongo de verano).</p>
-              <p><strong>Expansión futura:</strong> la arquitectura cartográfica y climática está diseñada para escalar progresivamente a otras grandes comarcas micológicas de la península ibérica —como las sierras de Castilla y León (Soria, Ávila, Segovia, Burgos), el Sistema Ibérico, la Cordillera Cantábrica y los Pirineos— manteniendo la misma resolución y el control estricto de cotos y reservas. Si quieres sugerir una nueva comarca prioritaria, puedes escribirnos desde <a class="ext-link" href="/contacto">Contáctanos</a>.</p>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Cómo funciona Boletáculo&reg; y en qué se diferencia de una app del tiempo convencional?</summary>
-            <div class="qa-body">
-              <p>Una aplicación meteorológica convencional ofrece un pronóstico general por municipio, pero dentro de un mismo valle una ladera sombría a 1.500 m puede estar en plena brotación mientras otra expuesta al sur y al viento permanece seca.</p>
-              <p><strong>Boletáculo&reg;</strong>, nuestro motor basado en IA, combina cartografía topográfica 3D de alta resolución, vegetación hospedadora, características del suelo, radiación solar con sombras de montaña, lluvias medidas en estaciones oficiales de sierra y modelos meteorológicos probabilísticos de nueva generación. Así distingue entre <strong>dónde</strong> existe hábitat adecuado para el micelio y <strong>cuándo</strong> la humedad y el enfriamiento del suelo activan la brotación en cada ladera.</p>
-              <p data-restricted="technology">Puedes conocer más detalles divulgativos en nuestra página de <a class="ext-link" href="/ayuda/modelo" data-restricted="technology">Tecnología</a>.</p>
-            </div>
-          </details>
+    <div class="qa-ledger" id="qaLedger">
+      <details class="qa-item" data-cat="modelo" id="nombre-boletaria">
+        <summary>
+          <span class="qa-num">01</span>
+          <span class="qa-q-title">¿Por qué se llama «Boletaria»?</span>
+          <span class="qa-cat-tag">Modelo y meteo</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p><strong>Raíz latina:</strong> el nombre une <em>boletus</em> (el término latino con el que los autores clásicos ya designaban a los hongos más apreciados) con el sufijo locativo y colectivo <em>-aria</em> («lugar donde abunda algo» o «repertorio y atlas dedicado a», como en <em>herbaria</em> o <em>silvaria</em>). Literalmente significa <strong>«el territorio o atlas de los boletus»</strong>.</p>
+          <p><strong>El guiño visual a la IA (Boletar<em>ia</em>):</strong> las dos últimas letras en negrita cursiva, rematadas con el punto marrón del sombrero del <em>Boletus</em>, resumen nuestra misión: unir el conocimiento micológico de campo con <strong>Boletáculo&reg;</strong>, nuestro motor de inteligencia artificial geoespacial, para planificar salidas con rigor y respeto al monte.</p>
         </div>
-      </section>
+      </details>
 
-      <section id="boletaria-studio">
-        <h2>2. Uso de Boletaria Studio</h2>
-        <p>Cómo sacar el máximo partido al mapa interactivo de <a class="ext-link" href="/studio">Boletaria Studio</a>: modos de vista, relieve, sectores destacados y respeto estricto a las zonas prohibidas.</p>
-
-        <div class="qa-list">
-          <details class="qa-item">
-            <summary>¿Qué diferencia hay entre la Vista Básica y la Vista Avanzada en Boletaria Studio?</summary>
-            <div class="qa-body">
-              <p>En la barra inferior flotante de Boletaria Studio puedes cambiar al instante entre dos modos pensados para distintos niveles de detalle:</p>
-              <ul>
-                <li><strong>Vista Básica:</strong> diseñada para consultar rápido y sin distracciones. Muestra el mapa con una leyenda sencilla de colores (las zonas verdes indican mayor probabilidad de brotación), selector de comarca, especie y fecha, acceso directo al informe de Recolector+, tus chinchetas privadas y el <strong>Top 5 de mejores sectores</strong> de la comarca. Al pulsar cualquier ladera ofrece una recomendación clara en lenguaje directo.</li>
-                <li><strong>Vista Avanzada:</strong> despliega el conjunto completo de herramientas de análisis. Añade escenarios meteorológicos (tiempo real, climatología histórica y simulaciones), cambio de mapa base (ortofoto IGN PNOA, satélite, topográfico de montaña, mapa oficial IGN, OpenStreetMap o relieve puro), capas temáticas (Idoneidad, Hábitat estático, Humedad del suelo, Índice Topográfico de Humedad, Temperatura del suelo, Radiación solar, Sombras orográficas en vivo y Zonificación legal), resumen cuantitativo de la comarca, curva de evolución a +10 días, zonas que más mejoran y el menú de opciones de visualización.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Cuándo conviene usar la vista 3D y cuándo la vista Cenital?</summary>
-            <div class="qa-body">
-              <p>Junto al selector de Vista en la barra inferior de Studio tienes el conmutador de <strong>Relieve (3D / Cenital)</strong>:</p>
-              <ul>
-                <li><strong>Vista 3D:</strong> inclina el terreno para percibir de un vistazo pendientes, vaguadas, collados, umbrías y cambios de cota. Es ideal para preparar el recorrido de una ladera y entender cómo caen las sombras de la sierra.</li>
-                <li><strong>Vista Cenital:</strong> coloca la cámara completamente plana desde arriba. Resulta muy práctica para orientarte con rapidez, leer las curvas de nivel cada 100 m, verificar límites exactos de cotos y reservas o ubicar tu posición con el botón flotante de GPS.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Cómo funcionan los mejores sectores (Top 5) y las zonas que más mejoran por comarca?</summary>
-            <div class="qa-body">
-              <p>Para evitar que tengas que recorrer el mapa a ciegas, Boletaria Studio calcula automáticamente dos listas para la comarca y la especie que tengas seleccionadas:</p>
-              <ul>
-                <li><strong>Mejores sectores hoy (Top 5):</strong> identifica las 5 cuadrículas legales de 500 m con mayor potencial de brotación en la fecha seleccionada dentro de tu comarca activa, excluyendo siempre cualquier zona prohibida. Al pulsar un sector, la cámara vuela directamente hasta él.</li>
-                <li><strong>Zonas que más mejoran en los próximos 10 días (Vista Avanzada):</strong> compara el potencial actual con la evolución prevista en los próximos 10 días para señalar los 5 sectores de la comarca con mayor repunte (marcados con halos azules en el mapa), ayudándote a anticipar dónde arrancará la siguiente florada.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Por qué las zonas prohibidas aparecen opacas y con datos ocultos? ¿Cómo aviso si hay un error de delimitación?</summary>
-            <div class="qa-body">
-              <p>En Parques Nacionales y reservas integrales donde la recolección de setas está terminantemente prohibida —como el Parque Nacional de la Sierra de Guadarrama o el Hayedo de Montejo— <strong>Boletaria oculta por completo el potencial sobre el mapa mediante una capa opaca de zona prohibida</strong>. Si haces clic dentro de una de estas áreas, el Inspector Microclimático mantiene el porcentaje pixelado, omite el desglose de factores y bloquea la curva de previsión, porque nuestra plataforma nunca incentiva ni facilita entradas en terreno protegido.</p>
-              <p><strong>¿Detectas un posible error de límite o un bando actualizado?</strong> Dentro de la propia tarjeta del Inspector de cualquier zona prohibida encontrarás el botón <strong>«Notificar error / Contáctanos»</strong>. Al pulsarlo se abre el formulario de <a class="ext-link" href="/contacto">Contáctanos</a> con la comarca, el enclave, las coordenadas exactas, la especie y la fecha ya precargados. Nuestro equipo contrasta cada aviso con los bandos y boletines oficiales vigentes y corrige la geovalla en caso necesario.</p>
-            </div>
-          </details>
+      <details class="qa-item" data-cat="modelo" id="comarcas-especies">
+        <summary>
+          <span class="qa-num">02</span>
+          <span class="qa-q-title">¿Qué comarcas y especies cubre actualmente Boletaria?</span>
+          <span class="qa-cat-tag">Modelo y meteo</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p>Actualmente Boletaria ofrece cartografía 3D de alta resolución y seguimiento meteorológico diario en <strong>8 comarcas micológicas activas</strong> (4 en la Comunidad de Madrid y 4 en Castilla y León):</p>
+          <ul>
+            <li><strong>Comunidad de Madrid (4 comarcas):</strong> <em>Valle del Lozoya – Morcuera – Canencia</em>, <em>Alto Guadarrama (Navacerrada – Fuenfría)</em>, <em>Sierra del Rincón (Montejo – Puebla)</em> y <em>Sierra Oeste (Cenicientos – Cadalso – Rozas)</em>.</li>
+            <li><strong>Castilla y León (4 comarcas):</strong> <em>Pinar Grande – Montes de Soria</em>, <em>Pinares de Urbión</em>, <em>Montes de Segovia y Valsaín</em> y <em>Sierra de Gredos – El Tiemblo (Ávila)</em>.</li>
+          </ul>
+          <p>La plataforma modela las <strong>4 especies principales de <em>Boletus</em> ibéricos</strong>: <em>Boletus edulis</em> (hongo blanco o calabaza), <em>Boletus pinophilus</em> (hongo rojo o pinícola), <em>Boletus aereus</em> (hongo negro o suro) y <em>Boletus reticulatus</em> (hongo de verano). Si quieres proponer nuevas sierras prioritarias, escríbenos desde <a class="ext-link" href="/contacto">Contáctanos</a>.</p>
         </div>
-      </section>
+      </details>
 
-      <section id="calendario-colectas">
-        <h2>3. Calendario y diario de colectas</h2>
-        <p>Cómo interpretar el <a class="ext-link" href="/cuenta#calendario">Calendario de tu Espacio Personal</a> para elegir el mejor día de salida y llevar el registro privado de tus cestas.</p>
-
-        <div class="qa-list">
-          <details class="qa-item">
-            <summary>¿Cómo se leen el gradiente de colores y los bordes del Calendario?</summary>
-            <div class="qa-body">
-              <p>Cada casilla del calendario muestra el <strong>porcentaje máximo de idoneidad en zona legal recolectable</strong> para tu comarca y especie elegidas. Combina dos señales visuales muy claras:</p>
-              <ul>
-                <li><strong>Color de fondo (gradiente en 10 escalones de 0 % a 100 %):</strong> recorre diez tramos de 10 en 10 puntos porcentuales, desde tonos piedra y crema suaves en días de potencial muy bajo, pasando por tonos ocres y verdes claros en días moderados o favorables, hasta verde bosque intenso entre el 70 % y el 100 % (ventana óptima).</li>
-                <li><strong>Tipo de borde (fuente del dato):</strong>
-                  <ul>
-                    <li><strong>Borde continuo:</strong> datos meteorológicos observados en montaña (días pasados y día actual, resaltado además con el distintivo «Hoy»).</li>
-                    <li><strong>Borde discontinuo naranja:</strong> previsión meteorológica a corto y medio plazo (<strong>+1 a +10 días</strong> en Pro; en Gratis solo verás si la comarca mejora o empeora).</li>
-                    <li><strong>Borde doble azul:</strong> <strong>serie histórica</strong> (más allá de +10 días), calculada sobre el comportamiento climático histórico de las estaciones de montaña para orientar tu planificación mensual o estacional.</li>
-                  </ul>
-                </li>
-              </ul>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Por qué los días pasados del Calendario son fijos?</summary>
-            <div class="qa-body">
-              <p>Una vez que un día ha transcurrido, Boletaria conserva sus <strong>mediciones meteorológicas observadas</strong> y fija definitivamente su puntuación en el calendario. De ese modo, los días pasados no se alteran cuando entran nuevas previsiones y te permiten consultar un histórico fiable para comparar qué condiciones reales coincidieron con tus mejores salidas.</p>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Cómo registro mis colectas y cómo se conectan con Boletaria Studio?</summary>
-            <div class="qa-body">
-              <p>En la pestaña <a class="ext-link" href="/cuenta#calendario">Calendario</a> puedes hacer dos acciones directamente sobre cualquier fecha:</p>
-              <ul>
-                <li><strong>Saltar a Boletaria Studio:</strong> haz clic en cualquier casilla del calendario (o en la lista de mejores días recomendados) para abrir Boletaria Studio centrado en el sector legal más prometedor para esa fecha y especie.</li>
-                <li><strong>Anotar tu colecta:</strong> pulsa el botón <strong>+</strong> de la casilla para rellenar fecha, kilos recolectados, especie, comarca y notas de campo. De forma opcional, puedes marcar la ubicación exacta en el minimapa o usar el GPS para sincronizarla como chincheta privada en Studio. Los días con colecta o hallazgo registrado muestran un discreto icono de seta y actualizan automáticamente tu <strong>Diario de cestas</strong> (kilos del mes, acumulado total y salidas registradas), ayudándote a mantener la trazabilidad de autoconsumo.</li>
-              </ul>
-            </div>
-          </details>
+      <details class="qa-item" data-cat="modelo" id="como-funciona-boletaculo">
+        <summary>
+          <span class="qa-num">03</span>
+          <span class="qa-q-title">¿Cómo funciona Boletáculo&reg; y qué está probado hoy con honestidad?</span>
+          <span class="qa-cat-tag">Modelo y meteo</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p>Una app del tiempo general da un único dato por municipio, pero en montaña una umbría húmeda a 1.500 m puede estar en plena brotación mientras una solana cercana permanece seca.</p>
+          <p><strong>Boletáculo&reg;</strong> combina relieve 3D, cartografía forestal y litológica oficial, radiación solar con sombras de montaña, <strong>5–6 estaciones oficiales de montaña por comarca</strong> (ponderadas por cota y distancia) y <strong>modelos meteorológicos probabilísticos de nueva generación</strong>. Para fechas futuras lejanas usa el <strong>clima habitual real año a año (2016–2025)</strong> en bandas de 2, 5 y 10 años, evitando las medias suavizadas que inflaban artificialmente las notas.</p>
+          <p><strong>Qué está comprobado hoy y qué sigue en prueba:</strong> tenemos verificada la reducción del error meteorológico de sierra frente a estaciones oficiales, la detección de terreno adecuado frente al azar y la ordenación de años cosecheros comparable a la lluvia acumulada; en cambio, la precisión fina ladera-contra-ladera dentro de buen bosque sigue en validación ciega con salidas de campo sistemáticas.</p>
+          <p data-restricted="technology">Tienes todo el detalle técnico y las pruebas de validación en <a class="ext-link" href="/ayuda/modelo" data-restricted="technology">Tecnología</a>.</p>
         </div>
-      </section>
+      </details>
 
-      <section id="recolector-vision">
-        <h2>4. Recolector+ y Boletáculo Vision</h2>
-        <p>Qué ofrece el asistente micológico <a class="ext-link" href="/recolector">Recolector+</a>, cómo verifica tus permisos y cómo funciona el reconocimiento fotográfico orientativo de <strong>Boletáculo Vision</strong>.</p>
-
-        <div class="qa-list">
-          <details class="qa-item">
-            <summary>¿Qué puede hacer Recolector+ por mí antes y durante una salida?</summary>
-            <div class="qa-body">
-              <p><strong>Recolector+</strong> está disponible tanto en su propia página (<a class="ext-link" href="/recolector">/recolector</a>) como en el panel lateral integrado dentro de Boletaria Studio, con conversaciones sincronizadas e historial guardado. Sus funciones principales son:</p>
-              <ul>
-                <li><strong>Informes diarios por comarca y fecha:</strong> genera un parte estructurado con el estado de brotación, lluvia acumulada, temperatura del suelo, hectáreas óptimas legales, ventana de los próximos días, normativa de cotos y estrategia de campo.</li>
-                <li><strong>Mejor ubicación con salto directo a Studio 3D:</strong> al preguntarle cuál es el mejor sitio hoy (en tu comarca favorita o comparando las 4 comarcas de Madrid), devuelve el punto legal más favorable y dos alternativas con enlace directo para abrir la cámara en Boletaria Studio 3D sobre esas coordenadas exactas.</li>
-                <li><strong>Verificación automática de permisos:</strong> cruza el sector recomendado con tu cartera digital de permisos en <a class="ext-link" href="/cuenta#permisos">Espacio Personal</a> para indicarte al instante si ya dispones de licencia vigente para ese coto, si necesitas tramitarla o si es zona prohibida, e incluye acceso directo para adjuntar tu documento si aún no lo has guardado.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Cómo funciona Boletáculo Vision y dónde puedo ver mis fotografías analizadas?</summary>
-            <div class="qa-body">
-              <p><strong>Boletáculo Vision</strong> analiza fotografías de setas que subas desde el chat de Recolector+, desde el panel lateral de Studio o directamente desde la pestaña <a class="ext-link" href="/cuenta#imagenes">Imágenes</a> de tu Espacio Personal (seleccionando un archivo, arrastrándolo al recuadro o pegándolo desde el portapapeles).</p>
-              <p>En pocos segundos devuelve un <strong>Top-3 de especies candidatas</strong> con su porcentaje de fiabilidad orientativo, destaca las especies de <em>Boletus</em> ibéricos y activa alertas prioritarias si detecta similitud con especies tóxicas o amargas de riesgo (como <em>Rubroboletus satanas</em>, <em>Caloboletus calopus</em> o <em>Tylopilus felleus</em>). Cada foto analizada se guarda en tu <strong>galería privada de Imágenes</strong> con su fecha y ficha completa de resultados, y puedes eliminar cualquier imagen cuando desees.</p>
-              <p>Además, los análisis de Boletáculo Vision <strong>no descuentan cuota de consultas de chat</strong> de Recolector+.</p>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Certifica Boletáculo Vision que una seta sea comestible?</summary>
-            <div class="qa-body">
-              <div class="callout-danger">
-                <strong>No. Nunca consumas una seta basándote únicamente en una fotografía o en un resultado de IA.</strong> Tanto Boletáculo Vision como Recolector+ son herramientas estrictamente orientativas de apoyo divulgativo y de campo; factores como la luz, el ángulo, la madurez del ejemplar o la falta de visión de poros y corte pueden inducir a error. <strong>Ningún diagnóstico digital garantiza comestibilidad ni sustituye la determinación presencial de un micólogo experto acreditado antes del consumo.</strong>
-              </div>
-            </div>
-          </details>
+      <details class="qa-item" data-cat="mapas" id="studio-modos-temas">
+        <summary>
+          <span class="qa-num">04</span>
+          <span class="qa-q-title">¿Qué diferencia hay entre el modo Simple y Avanzado, temas Claro/Oscuro y vista 3D/2D en Studio?</span>
+          <span class="qa-cat-tag">Mapas y legal</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p>En <a class="ext-link" href="/studio">Boletaria Studio</a> (tanto en web como en la app móvil) puedes adaptar el visor en un clic:</p>
+          <ul>
+            <li><strong>Modo Simple:</strong> recomendación clara tipo semáforo, 4 datos clave del enclave, verificación directa de permiso y Top 5 mejores sectores legales sin ruido visual.</li>
+            <li><strong>Modo Avanzado:</strong> despliega capas temáticas (Idoneidad, Hábitat estático, Humedad del suelo, TWI, Temperatura del suelo, Radiación solar, Sombras 3D en vivo y Zonificación legal), escenarios meteorológicos (tiempo real y bandas de 2 / 5 / 10 años), desglose completo de factores, alerta de helada nocturna y zonas que más mejoran a +10 días.</li>
+            <li><strong>Tema Claro Papel-Beige / Oscuro y Relieve 3D / Cenital:</strong> alterna entre cartografía editorial clara u oscura según la luz exterior, y entre relieve 3D (para leer pendientes y vaguadas) o vista cenital 2D (para comprobar cotas cada 100 m y lindes exactos de cotos). Las etiquetas del mapa están filtradas para mantener el relieve limpio y legible.</li>
+          </ul>
         </div>
-      </section>
+      </details>
 
-      <section id="permisos-privacidad">
-        <h2>5. Permisos, códigos QR y privacidad</h2>
-        <p>Cómo gestionar tus licencias de coto en el móvil y cómo blindamos la privacidad absoluta de tus setales, fotos y registros.</p>
-
-        <div class="qa-list">
-          <details class="qa-item">
-            <summary>¿Cómo funciona la cartera de permisos y códigos QR? ¿Puedo adjuntar mi licencia en PDF o foto?</summary>
-            <div class="qa-body">
-              <p>En la pestaña <a class="ext-link" href="/cuenta#permisos">Permisos y códigos QR</a> de tu Espacio Personal puedes centralizar todas tus licencias de cotos regulados y certificados micológicos:</p>
-              <ul>
-                <li><strong>Adjunto de documento oficial (PDF o foto):</strong> al añadir un permiso (o sobre uno ya guardado) puedes adjuntar el archivo PDF descargado del Ayuntamiento o del portal del coto, o una fotografía de la licencia, para previsualizarlo o abrirlo al instante desde tu perfil.</li>
-                <li><strong>Código QR y vigencia automática:</strong> cada permiso genera un código visual único en tu navegador y muestra de un vistazo si está vigente o caducado, junto al municipio, titular y cupo diario en kilos. Recolector+ consulta esta cartera para verificar tu acceso a los cotos recomendados.</li>
-                <li><strong>Cartera preparada para futuro OCR:</strong> la subida de documentos ya está estructurada para que, en próximas actualizaciones, nuestro motor OCR lea automáticamente tu PDF o foto y rellene por ti los campos de coto, código y fechas de vigencia.</li>
-                <li><strong>Consulta de normativa:</strong> tanto el Inspector de Boletaria Studio como Recolector+ te muestran los enlaces oficiales y reglas de cada coto. Recuerda que la tarjeta QR de la cartera es una herramienta de organización personal y <strong>no sustituye al documento oficial</strong> cuando te lo requiera la guardería forestal.</li>
-              </ul>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Quién puede ver mis chinchetas, mi diario de colectas o mi capa privada de Boletáculo&reg;?</summary>
-            <div class="qa-body">
-              <p><strong>Tus setales son tuyos.</strong> En micología nadie quiere que sus sitios aparezcan en el mapa de otro. Ningún otro usuario puede ver tus setales, tus salidas sin éxito, tu diario, tus permisos ni tus fotos. Tampoco hacemos mapas de calor ni listas de zonas con hallazgos.</p>
-              <p><strong>Tu mapa conoce tus sitios.</strong> Cada setal que guardas y cada salida sin suerte ajustan tu mapa, y el de nadie más. Puedes ver cómo en la <a class="ext-link" href="/ayuda/boletaculo-privado">guía de Boletáculo&reg; Privado</a>.</p>
-              <p>Se guardan en nuestros servidores, dentro de tu cuenta, para que no los pierdas si cambias de móvil. Guárdalos siempre con la sesión iniciada: sin cuenta no podemos separarlos de los de otras visitas. No los vendemos ni los usamos para nada más sin preguntarte antes.</p>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Usaréis mis setales para mejorar el mapa de todos?</summary>
-            <div class="qa-body">
-              <p><strong>Hoy no.</strong> Estamos preparando un aprendizaje colaborativo, y solo participará quien dé permiso. Estas son sus reglas:</p>
-              <ul>
-                <li><strong>Tú decides.</strong> El permiso va aparte, está desactivado al empezar y podrás retirarlo cuando quieras.</li>
-                <li><strong>Aprende reglas, nunca lugares.</strong> Por ejemplo, qué lluvia favorece a cada tipo de bosque. El mapa de todos no subirá la nota de una ladera porque tú tengas allí un setal: eso sería señalarlo.</li>
-                <li><strong>Siempre en grupo.</strong> Nada se usará si en ese grupo hay menos de 20 personas.</li>
-                <li><strong>¿Y si alguien miente?</strong> Nadie podrá influir más que otra persona, por muchas salidas que apunte. Y un setal inventado no puede atraer a nadie, porque los setales nunca se muestran.</li>
-              </ul>
-            </div>
-          </details>
+      <details class="qa-item" data-cat="mapas" id="zonas-prohibidas-incendios">
+        <summary>
+          <span class="qa-num">05</span>
+          <span class="qa-q-title">¿Cómo funcionan las zonas prohibidas, el Uso Restringido B estacional y la capa de incendios?</span>
+          <span class="qa-cat-tag">Mapas y legal</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p>La legalidad y el estado real del monte mandan siempre por delante de la meteorología:</p>
+          <ul>
+            <li><strong>Zonas prohibidas permanentes:</strong> en parques nacionales y reservas integrales (como el Parque Nacional de la Sierra de Guadarrama o el Hayedo de Montejo), Boletaria cubre el perímetro con una <strong>malla roja</strong> y oculta el porcentaje, los factores y la curva de previsión.</li>
+            <li><strong>Uso Restringido B (estacional):</strong> en enclaves donde la recolección solo está autorizada en otoño (del <strong>22 de septiembre al 21 de diciembre</strong>), la malla roja se activa automáticamente en cualquier fecha fuera de ese periodo y pasa a regulación abierta durante la ventana legal.</li>
+            <li><strong>Incendios forestales 2025–2026:</strong> las superficies quemadas recientes (como los sectores afectados en Ávila y Sierra Oeste) aparecen señalizadas con su propia capa y con potencial anulado, para no recomendar monte dañado.</li>
+          </ul>
+          <p>¿Detectas un límite o bando actualizado? Pulsa <strong>«Notificar error / Contáctanos»</strong> en el Inspector para abrir <a class="ext-link" href="/contacto">Contáctanos</a> con las coordenadas y la fecha precargadas.</p>
         </div>
-      </section>
+      </details>
 
-      <section id="planes-precios">
-        <h2>6. Planes, precios y acceso Beta</h2>
-        <p>Planes desde el lanzamiento y condiciones de la beta actual.</p>
-
-        <div class="qa-list">
-          <details class="qa-item">
-            <summary>¿Qué planes y precios ofrece Boletaria y qué incluye cada uno?</summary>
-            <div class="qa-body">
-              <p>La beta es gratuita. Estos son los precios, con IVA, desde el lanzamiento en otoño de 2027:</p>
-              <div class="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Plan</th>
-                      <th>Precio</th>
-                      <th>Prestaciones principales</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td><strong>Gratis</strong></td>
-                      <td><strong>0 &euro;</strong></td>
-                      <td>Permisos, zonas prohibidas y cierres completos; cómo está hoy cada comarca y si mejora o empeora; <strong>mapa detallado de una comarca</strong>; setales y diario sin límite; de bienvenida, <strong>5 consultas</strong> a Recolector+ y <strong>3 fotos</strong> en Vision; <strong>7 días de Pro</strong> cuando elijas, sin tarjeta.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Pro</strong></td>
-                      <td><strong>44,90 &euro; al año</strong></td>
-                      <td>Todo lo de Gratis, con el mapa detallado de todas las comarcas; previsión a <strong>+10 días</strong> y mejores sectores; <strong>50 consultas al mes</strong> a Recolector+; Vision con uso razonable; un mapa que se ajusta a tus setales; cartera de permisos y avisos de florada. GPX y mapas sin conexión, cuando salga la app móvil.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Pase de temporada</strong></td>
-                      <td><strong>24,90 &euro; por 90 días</strong><br />Un pago, sin renovación</td>
-                      <td>Todo lo de Pro durante 90 días.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Fundadores</strong></td>
-                      <td><strong>29 &euro; al año</strong><br />Plazas limitadas, desde agosto de 2027</td>
-                      <td>Lo mismo que Pro. Mantienes el precio mientras renueves.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Guía</strong></td>
-                      <td><strong>Sin cuota</strong> la primera temporada</td>
-                      <td>En pruebas con pocos guías. Todo lo de Pro y publicación de salidas y cursos. Comisión solo si cobras en la app.</td>
-                    </tr>
-                    <tr>
-                      <td><strong>Ayuntamientos y cotos</strong></td>
-                      <td><strong>0 &euro;</strong></td>
-                      <td>«Coto verificado»: el titular confirma sus límites y avisa de cierres. En preparación.</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-              <p style="margin-top:12px" data-restricted="investors">Puedes consultar el desglose estratégico completo en nuestra página de <a class="ext-link" href="/negocio" data-restricted="investors">Inversores y Plan de Negocio</a>.</p>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Qué incluye la fase Beta actual y cómo se contabilizan las cuotas?</summary>
-            <div class="qa-body">
-              <p>Durante la <strong>fase Beta actual</strong>, las cuentas piloto operan bajo la modalidad <strong>Beta · Recolector+</strong> con acceso abierto para pruebas de campo, permitiendo explorar Boletaria Studio, el Calendario, la cartera de permisos, Recolector+ y Boletáculo Vision para ayudarnos a afinar la experiencia antes del lanzamiento general.</p>
-              <p>En los planes comerciales (a partir del lanzamiento de pago en otoño de 2027; actualmente en preparación), las consultas de <strong>Recolector+</strong> (5 de bienvenida en Gratis y 50 al mes en Pro) se aplican a las consultas conversacionales e informes recién generados (los informes diarios en caché para la misma comarca y fecha no consumen cuota adicional). Por su parte, los análisis fotográficos de <strong>Boletáculo Vision</strong> no descuentan nunca consultas del chat: son 3 de bienvenida en Gratis y, en Pro, solo hay un límite de uso razonable.</p>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Cómo puedo acceder desde el móvil y sincronizar mi Espacio Personal?</summary>
-            <div class="qa-body">
-              <p>Boletaria funciona directamente desde el navegador de tu teléfono y puede añadirse a la pantalla de inicio como aplicación web progresiva (PWA), con paneles adaptados a pantalla móvil y captura directa con la cámara para <strong>Boletáculo Vision</strong>.</p>
-              <p>Al iniciar sesión en tu <a class="ext-link" href="/cuenta">Espacio Personal</a>, tus preferencias (comarca y especie favoritas, avatar), tu cartera de permisos QR, tu diario de colectas, tu galería de imágenes analizadas y tus chinchetas privadas quedan sincronizados entre el ordenador y el móvil.</p>
-            </div>
-          </details>
+      <details class="qa-item" data-cat="mapas" id="factor-humano-afluencia">
+        <summary>
+          <span class="qa-num">06</span>
+          <span class="qa-q-title">¿Por qué un potencial del 80 % no garantiza encontrar boletus? (Afluencia y factor humano)</span>
+          <span class="qa-cat-tag">Mapas y legal</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p><strong>Boletáculo&reg; mide las condiciones ecológicas y climáticas de brotación, pero no puede ver si otro recolector ya ha recorrido esa misma ladera unas horas antes.</strong></p>
+          <p>Para no distorsionar el modelo biológico, la <strong>afluencia esperada se estima por separado</strong> a partir de la accesibilidad a pie, la cercanía a aparcamientos o pistas y los días de mayor tránsito (fines de semana y festivos), mostrándose como un indicador aparte del porcentaje de idoneidad.</p>
         </div>
-      </section>
+      </details>
 
-      <section id="campo-sostenibilidad">
-        <h2>7. Factor humano y buenas prácticas micológicas</h2>
-        <p>Qué esperar sobre el terreno cuando el potencial es alto y cómo protegemos juntos la salud del micelio a largo plazo.</p>
-
-        <div class="qa-list">
-          <details class="qa-item">
-            <summary>¿Por qué un potencial del 80 % no garantiza encontrar boletus? (Factor humano)</summary>
-            <div class="qa-body">
-              <p><strong>Boletáculo&reg; mide las condiciones ecológicas y climáticas de brotación, pero no puede ver si otro recolector ya ha recorrido esa misma ladera unas horas antes.</strong></p>
-              <p>La probabilidad real en campo depende también de la <strong>presión recolectora humana</strong>, especialmente en fines de semana, festivos y sectores muy cercanos a puertos de montaña, aparcamientos o pistas principales. Por ello integramos factores de accesibilidad y afluencia para contextualizar mejor las zonas con mayor tránsito y ayudarte a repartir tus salidas hacia sectores amplios con menor presión.</p>
-            </div>
-          </details>
-
-          <details class="qa-item">
-            <summary>¿Qué buenas prácticas micológicas promueve Boletaria en cada salida?</summary>
-            <div class="qa-body">
-              <p>La evidencia forestal demuestra que el pisoteo intensivo y el rastrillado del mantillo dañan gravemente la producción futura de los pinares. En <a class="ext-link" href="/compromiso">Nuestro Compromiso</a> resumimos cuatro reglas esenciales para cada salida:</p>
-              <ul>
-                <li><strong>Autoconsumo prudente y cupo legal:</strong> respeta siempre el tope legal de cada coto y muévete en un objetivo responsable de 2 a 4 kg por persona y día.</li>
-                <li><strong>Talla mínima y banco de esporas:</strong> no recojas botones inmaduros menores de 4 cm y deja entre un 20 % y un 30 % de ejemplares maduros en el monte para asegurar la esporulación.</li>
-                <li><strong>Cesta rígida transpirable y navaja limpia:</strong> utiliza siempre cesta de mimbre o recipiente aireado (nunca bolsas de plástico cerradas) para permitir la dispersión de esporas mientras caminas.</li>
-                <li><strong>Cero rastrillado del mantillo:</strong> nunca remuevas la pinocha ni el humus; corta o extrae con limpieza y vuelve a cubrir suavemente el hueco con pinocha para proteger el micelio.</li>
-              </ul>
-              <p>Además, Boletaria rechaza de forma permanente cualquier gamificación extractiva: jamás publicaremos rankings de kilos recolectados ni retos de capturas.</p>
-            </div>
-          </details>
+      <details class="qa-item" data-cat="mapas" id="calendario-evolucion">
+        <summary>
+          <span class="qa-num">07</span>
+          <span class="qa-q-title">¿Cómo se leen el Calendario, las bandas históricas 2 / 5 / 10 años y la evolución diaria?</span>
+          <span class="qa-cat-tag">Mapas y legal</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p>En <a class="ext-link" href="/cuenta#calendario">Calendario</a> cada casilla muestra el potencial máximo en terreno legal recolectable para tu comarca y especie:</p>
+          <ul>
+            <li><strong>Días observados (borde continuo):</strong> datos reales ya medidos en montaña; una vez pasado el día, su puntuación queda fija para consultar un histórico fiable.</li>
+            <li><strong>Previsión +1 a +10 días (borde discontinuo naranja):</strong> evolución diaria prevista en Pro (con gráfica de <strong>evolución diaria</strong> en tu cuenta y salto directo a Studio 3D). En Gratis verás la tendencia de si la comarca mejora o empeora.</li>
+            <li><strong>Serie histórica real año a año (borde doble azul):</strong> para fechas lejanas puedes comparar <strong>bandas de 2, 5 o 10 años</strong> (2016–2025) y ver en cuántos años recientes hubo buenas condiciones por esas fechas.</li>
+          </ul>
+          <p>Además, puedes pulsar <strong>+</strong> en cualquier día para registrar tus kilos y notas en el <strong>Diario de cestas</strong> y sincronizar opcionalmente el punto como setal privado en Studio.</p>
         </div>
+      </details>
 
-        <div class="page-nav-cards" data-restricted-group="confidential">
-          <a class="page-nav-card" href="/ayuda/modelo" data-restricted="technology">
-            <small>IA y ciencia forestal</small>
-            <strong>Nuestra Tecnología</strong>
-            <span>Cómo funciona Boletáculo&reg;, el asistente Recolector+ y la predicción de especies ibéricas sobre relieve 3D.</span>
-          </a>
-          <a class="page-nav-card" href="/negocio" data-restricted="investors">
-            <small>Modelo SaaS</small>
-            <strong>Planes y Plan de Negocio</strong>
-            <span>Qué es Boletaria, qué funciona hoy, planes y cuentas.</span>
-          </a>
+      <details class="qa-item" data-cat="recolector" id="que-hace-recolector">
+        <summary>
+          <span class="qa-num">08</span>
+          <span class="qa-q-title">¿Qué puede hacer Recolector+ antes y durante una salida?</span>
+          <span class="qa-cat-tag">Recolector+ y Vision</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p><strong>Recolector+</strong> está disponible en <a class="ext-link" href="/recolector">/recolector</a>, en el panel lateral de Studio y en la app móvil. Está conectado directamente a los datos reales del motor:</p>
+          <ul>
+            <li><strong>5.922 lugares oficiales:</strong> reconoce parajes, montes, puertos, pueblos y cotos de las 8 comarcas y te abre el punto exacto en Studio 3D.</li>
+            <li><strong>Fechas en lenguaje natural y memoria de 6 horas:</strong> entiende expresiones como «este finde», «el sábado que viene» o «puente de noviembre», y recuerda el contexto de tu conversación durante 6 horas de forma aislada para tu usuario.</li>
+            <li><strong>Guardas legales y de incendio primero:</strong> antes de mirar la meteorología comprueba si el enclave está prohibido, fuera del periodo autorizado en Uso Restringido B o afectado por incendios recientes.</li>
+            <li><strong>Verificación de permisos reales:</strong> cruza el coto con los permisos vigentes de tu cartera (sin contar nunca permisos de ejemplo) para decirte si ya tienes licencia o cómo tramitarla.</li>
+          </ul>
         </div>
-      </section>
-    </main>
-  </div>
+      </details>
+
+      <details class="qa-item" data-cat="recolector" id="boletaculo-vision">
+        <summary>
+          <span class="qa-num">09</span>
+          <span class="qa-q-title">¿Cómo funciona Boletáculo Vision y certifica que una seta sea comestible?</span>
+          <span class="qa-cat-tag">Recolector+ y Vision</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p><strong>Boletáculo Vision</strong> analiza fotografías subidas desde Recolector+, Studio o la pestaña <a class="ext-link" href="/cuenta#imagenes">Imágenes</a> de tu cuenta. Aplica un umbral de confianza estricto —si el modelo no tiene certeza suficiente o la foto no es clara, lo dice abiertamente sin inventar especies por color— y muestra un <strong>aviso peligro-primero</strong> ante posibles confusiones con especies tóxicas o amargas (como <em>Amanita</em>, <em>Rubroboletus satanas</em>, <em>Caloboletus calopus</em> o <em>Tylopilus felleus</em>).</p>
+          <p>Los análisis de Boletáculo Vision <strong>no descuentan consultas de chat</strong> de Recolector+, y tus imágenes se guardan únicamente en tu galería privada.</p>
+          <div class="callout-danger">
+            <strong>No. Nunca consumas una seta basándote únicamente en una fotografía o en un resultado de IA.</strong> Tanto Boletáculo Vision como Recolector+ son herramientas estrictamente orientativas; factores como la luz, el ángulo, la madurez del ejemplar o la falta de visión de poros y corte pueden inducir a error. <strong>Ningún diagnóstico digital garantiza comestibilidad ni sustituye la determinación presencial de un micólogo experto acreditado antes del consumo.</strong>
+          </div>
+        </div>
+      </details>
+
+      <details class="qa-item" data-cat="privacidad" id="permisos-qr">
+        <summary>
+          <span class="qa-num">10</span>
+          <span class="qa-q-title">¿Cómo funciona la cartera de permisos y códigos QR?</span>
+          <span class="qa-cat-tag">Privacidad y cuenta</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p>En <a class="ext-link" href="/cuenta#permisos">Permisos y códigos QR</a> centralizas tus licencias de cotos regulados con adjunto en <strong>PDF o fotografía</strong>, fechas de vigencia, código y cupo diario.</p>
+          <p>Tanto el Inspector de Boletaria Studio como Recolector+ comprueban automáticamente si ya tienes un permiso activo para el coto que estás mirando y muestran el distintivo de <strong>«Permiso activo verificado»</strong>. Recuerda que la tarjeta QR de la cartera es una ayuda de organización personal y <strong>no sustituye al documento oficial</strong> cuando te lo solicite la guardería forestal.</p>
+        </div>
+      </details>
+
+      <details class="qa-item" data-cat="privacidad" id="quien-ve-mis-setales">
+        <summary>
+          <span class="qa-num">11</span>
+          <span class="qa-q-title">¿Quién puede ver mis chinchetas, mi diario de colectas o mi capa privada de Boletáculo&reg;?</span>
+          <span class="qa-cat-tag">Privacidad y cuenta</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p><strong>Tus setales son tuyos.</strong> En micología nadie quiere que sus sitios aparezcan en el mapa de otro. <strong>Ningún otro usuario puede ver tus setales</strong>, tus salidas sin éxito, tu diario, tus permisos ni tus fotos. Tampoco hacemos mapas de calor ni listas públicas de zonas con hallazgos.</p>
+          <p><strong>Tu mapa conoce tus sitios.</strong> Cada setal que guardas y cada salida sin suerte ajustan tu capa personal aislada por usuario, y la de nadie más. Puedes ver cómo en la <a class="ext-link" href="/ayuda/boletaculo-privado">guía de Boletáculo&reg; Privado</a>.</p>
+          <p>Los datos de tu cuenta se almacenan en nuestros servidores en la nube (Supabase) asociados únicamente a tu sesión para que los conserves sincronizados entre web y móvil. No los vendemos ni los usamos para otros fines sin preguntarte antes.</p>
+        </div>
+      </details>
+
+      <details class="qa-item" data-cat="privacidad" id="aprendizaje-colaborativo">
+        <summary>
+          <span class="qa-num">12</span>
+          <span class="qa-q-title">¿Usaréis mis setales para mejorar el mapa de todos?</span>
+          <span class="qa-cat-tag">Privacidad y cuenta</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p><strong>Hoy no.</strong> Estamos diseñando un aprendizaje colaborativo futuro en el que solo participará quien dé permiso explícito. Estas son sus reglas:</p>
+          <ul>
+            <li><strong>Tú decides:</strong> el permiso va aparte, empieza desactivado y podrás retirarlo cuando quieras.</li>
+            <li><strong>Aprende reglas, nunca lugares:</strong> por ejemplo, qué lluvia favorece a cada tipo de bosque. El mapa de todos jamás subirá la nota de una ladera porque tú tengas allí un setal.</li>
+            <li><strong>Siempre en grupo:</strong> nada se utilizará si en ese grupo hay menos de 20 personas.</li>
+            <li><strong>Protección frente a datos falsos:</strong> nadie podrá influir más que otra persona por muchas salidas que apunte, y un setal inventado nunca puede atraer a nadie porque los setales no se muestran jamás.</li>
+          </ul>
+        </div>
+      </details>
+
+      <details class="qa-item" data-cat="planes" id="planes-y-precios">
+        <summary>
+          <span class="qa-num">13</span>
+          <span class="qa-q-title">¿Qué planes y precios ofrece Boletaria y cómo funciona la fase Beta?</span>
+          <span class="qa-cat-tag">Planes</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p>La beta actual es gratuita. Estos son los precios, con IVA, desde el lanzamiento comercial en <strong>otoño de 2027</strong>:</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Plan</th>
+                  <th>Precio</th>
+                  <th>Prestaciones principales</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Gratis</strong></td>
+                  <td><strong>0 &euro;</strong></td>
+                  <td>Permisos, zonas prohibidas y cierres completos; cómo está hoy cada comarca y si mejora o empeora; <strong>mapa detallado de una comarca</strong>; setales y diario sin límite; de bienvenida, <strong>5 consultas</strong> a Recolector+ y <strong>3 fotos</strong> en Vision; <strong>7 días de Pro</strong> cuando elijas, sin tarjeta.</td>
+                </tr>
+                <tr>
+                  <td><strong>Pro</strong></td>
+                  <td><strong>44,90 &euro; al año</strong></td>
+                  <td>Todo lo de Gratis, con el mapa detallado de todas las comarcas; previsión a <strong>+10 días</strong> y mejores sectores; <strong>50 consultas al mes</strong> a Recolector+; Vision con uso razonable; un mapa que se ajusta a tus setales; cartera de permisos y avisos de florada. GPX y mapas sin conexión, cuando salga la app móvil.</td>
+                </tr>
+                <tr>
+                  <td><strong>Pase de temporada</strong></td>
+                  <td><strong>24,90 &euro; por 90 días</strong><br />Un pago, sin renovación</td>
+                  <td>Todo lo de Pro durante 90 días.</td>
+                </tr>
+                <tr>
+                  <td><strong>Fundadores</strong></td>
+                  <td><strong>29 &euro; al año</strong><br />Plazas limitadas, desde agosto de 2027</td>
+                  <td>Lo mismo que Pro. Mantienes el precio mientras renueves.</td>
+                </tr>
+                <tr>
+                  <td><strong>Guía</strong></td>
+                  <td><strong>Sin cuota</strong> la primera temporada</td>
+                  <td>En pruebas con pocos guías. Todo lo de Pro y publicación de salidas y cursos. Comisión solo si cobras en la app.</td>
+                </tr>
+                <tr>
+                  <td><strong>Ayuntamientos y cotos</strong></td>
+                  <td><strong>0 &euro;</strong></td>
+                  <td>«Coto verificado»: el titular confirma sus límites y avisa de cierres. En preparación.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Las cuotas de chat de <strong>Recolector+</strong> (5 de bienvenida en Gratis y <strong>50 consultas</strong> al mes en Pro) no se consumen nunca con los análisis fotográficos de <strong>Boletáculo Vision</strong>. Consulta todos los detalles en <a class="ext-link" href="/planes">Planes</a>.</p>
+          <p data-restricted="investors">También puedes revisar las cuentas y el modelo completo en <a class="ext-link" href="/negocio" data-restricted="investors">Inversores y Plan de Negocio</a>.</p>
+        </div>
+      </details>
+
+      <details class="qa-item" data-cat="privacidad" id="movil-y-buenas-practicas">
+        <summary>
+          <span class="qa-num">14</span>
+          <span class="qa-q-title">¿Cómo accedo desde el móvil y qué buenas prácticas micológicas promueve Boletaria?</span>
+          <span class="qa-cat-tag">Privacidad y cuenta</span>
+          <span class="qa-plus" aria-hidden="true"></span>
+        </summary>
+        <div class="qa-body">
+          <p><strong>Web móvil y sincronización:</strong> puedes usar Boletaria directamente desde el navegador de tu teléfono o añadirla a la pantalla de inicio como PWA (y próximamente en App Store y Google Play). Con tu sesión en <a class="ext-link" href="/cuenta">Espacio Personal</a>, tus zonas favoritas, permisos QR, diario de colectas, fotos y setales privados permanecen sincronizados.</p>
+          <p><strong>Cuatro reglas esenciales en el monte</strong> (recogidas en <a class="ext-link" href="/compromiso">Nuestro Compromiso</a>):</p>
+          <ul>
+            <li><strong>Autoconsumo prudente y cupo legal:</strong> respeta siempre el tope de cada coto y muévete en un objetivo responsable de 2 a 4 kg por persona y día.</li>
+            <li><strong>Talla mínima y banco de esporas:</strong> no recojas botones inmaduros menores de 4 cm y deja entre un 20 % y un 30 % de ejemplares maduros para asegurar la esporulación.</li>
+            <li><strong>Cesta rígida transpirable y navaja limpia:</strong> usa siempre cesta aireada (nunca bolsas de plástico cerradas) para dispersar esporas al caminar.</li>
+            <li><strong>Cero rastrillado del mantillo:</strong> extrae con limpieza y vuelve a cubrir suavemente el hueco con pinocha para proteger el micelio. Boletaria jamás incluirá rankings de kilos ni retos de capturas.</li>
+          </ul>
+        </div>
+      </details>
+
+      <div class="qa-empty" id="qaEmptyState">
+        <p>No hemos encontrado preguntas que coincidan con tu búsqueda.</p>
+        <button type="button" class="qa-reset-btn" id="qaResetBtn">Mostrar todas las preguntas</button>
+      </div>
+    </div>
+
+    <div class="qa-bottom-cards" data-restricted-group="confidential">
+      <a class="qa-bottom-card" href="/ayuda/modelo" data-restricted="technology">
+        <small>IA y ciencia forestal</small>
+        <strong>Nuestra Tecnología</strong>
+        <span>Cómo funciona Boletáculo&reg;, el asistente Recolector+ y la predicción de especies ibéricas sobre relieve 3D.</span>
+      </a>
+      <a class="qa-bottom-card" href="/negocio" data-restricted="investors">
+        <small>Modelo SaaS</small>
+        <strong>Planes y Plan de Negocio</strong>
+        <span>Qué es Boletaria, qué funciona hoy, planes y cuentas.</span>
+      </a>
+    </div>
+  </main>
 
   <footer class="site-footer">
     <div class="footer-inner">
@@ -425,7 +909,6 @@
           <h3>Campo y Ética</h3>
           <a href="/compromiso">Nuestro compromiso</a>
           <a href="/explorador">Guía del Explorador</a>
-          <a href="/tutoriales">Tutoriales Studio</a>
           <a href="/ayuda">Recorrido por Boletaria Studio</a>
           <a href="/contacto">Contáctanos</a>
         </div>
@@ -445,5 +928,113 @@
       </div>
     </div>
   </footer>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById("qaSearchInput");
+      const searchClear = document.getElementById("qaSearchClear");
+      const countBadge = document.getElementById("qaCountBadge");
+      const expandAllBtn = document.getElementById("qaExpandAllBtn");
+      const emptyState = document.getElementById("qaEmptyState");
+      const resetBtn = document.getElementById("qaResetBtn");
+      const tabs = Array.from(document.querySelectorAll(".qa-tab"));
+      const items = Array.from(document.querySelectorAll("#qaLedger .qa-item"));
+
+      let activeCat = "all";
+      let allExpanded = false;
+
+      function norm(str) {
+        return String(str || "")
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+      }
+
+      const indexed = items.map((el) => ({
+        el,
+        cat: el.getAttribute("data-cat") || "all",
+        haystack: norm(el.textContent),
+      }));
+
+      function applyFilters() {
+        const q = norm(searchInput ? searchInput.value.trim() : "");
+        if (searchClear) {
+          searchClear.classList.toggle("is-visible", q.length > 0);
+        }
+        let visibleCount = 0;
+        indexed.forEach(({ el, cat, haystack }) => {
+          const catOk = activeCat === "all" || cat === activeCat;
+          const qOk = !q || haystack.includes(q);
+          const show = catOk && qOk;
+          el.classList.toggle("is-hidden", !show);
+          if (show) {
+            visibleCount += 1;
+            if (q) el.open = true;
+          }
+        });
+        if (countBadge) {
+          countBadge.textContent = `${visibleCount} de ${items.length}`;
+        }
+        if (emptyState) {
+          emptyState.classList.toggle("is-visible", visibleCount === 0);
+        }
+      }
+
+      tabs.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeCat = btn.getAttribute("data-cat") || "all";
+          tabs.forEach((t) => {
+            const on = t === btn;
+            t.classList.toggle("is-active", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          applyFilters();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener("input", applyFilters);
+      }
+      if (searchClear) {
+        searchClear.addEventListener("click", () => {
+          searchInput.value = "";
+          searchInput.focus();
+          applyFilters();
+        });
+      }
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          activeCat = "all";
+          if (searchInput) searchInput.value = "";
+          tabs.forEach((t) => {
+            const on = t.getAttribute("data-cat") === "all";
+            t.classList.toggle("is-active", on);
+            t.setAttribute("aria-selected", on ? "true" : "false");
+          });
+          applyFilters();
+        });
+      }
+      if (expandAllBtn) {
+        expandAllBtn.addEventListener("click", () => {
+          allExpanded = !allExpanded;
+          indexed.forEach(({ el }) => {
+            if (!el.classList.contains("is-hidden")) {
+              el.open = allExpanded;
+            }
+          });
+          expandAllBtn.setAttribute("aria-pressed", allExpanded ? "true" : "false");
+          expandAllBtn.textContent = allExpanded ? "Cerrar todas" : "Abrir todas";
+        });
+      }
+
+      // If opened via hash anchor targeting a specific Q&A item, expand it automatically
+      if (window.location.hash && window.location.hash.length > 1) {
+        const target = document.getElementById(window.location.hash.slice(1));
+        if (target && target.tagName === "DETAILS") {
+          target.open = true;
+        }
+      }
+    })();
+  </script>
 </body>
 </html>
