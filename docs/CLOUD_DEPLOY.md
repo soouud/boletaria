@@ -1,6 +1,6 @@
 # Guía de Despliegue en Producción — Boletaria (Cloud Run + Supabase)
 
-Esta guía resume los pasos prácticos para poner en producción el backend geoespacial 3D de **Boletaria** en **Google Cloud Run (`europe-southwest1`, Madrid)** con base de datos y almacenamiento privado en **Supabase**, dominio personalizado **`boletaria.es`** con Universal Links / App Links y alertas diarias vía **Cloud Scheduler**.
+Esta guía resume los pasos prácticos para poner en producción el backend geoespacial 3D de **Boletaria** en **Google Cloud Run (`europe-west1`, Bélgica — compatible con Domain Mappings y Cloud Scheduler)** con base de datos y almacenamiento privado en **Supabase**, dominio personalizado **`boletaria.es`** con Universal Links / App Links y alertas diarias vía **Cloud Scheduler**.
 
 ---
 
@@ -48,13 +48,13 @@ El disco de Cloud Run se borra al apagarse cada instancia. Con `BOLETARIA_STORAG
 
 ---
 
-## 2. Despliegue en Google Cloud Run (`europe-southwest1`, Madrid)
+## 2. Despliegue en Google Cloud Run (`europe-west1`, Bélgica)
 
 ### 2.1. Prerrequisitos y APIs de GCP
 
 ```bash
 export PROJECT_ID="boletaria-prod"
-export REGION="europe-southwest1"
+export REGION="europe-west1"
 
 gcloud config set project "${PROJECT_ID}"
 gcloud services enable \
@@ -98,7 +98,7 @@ Opción A — Script automatizado (`deploy/deploy_cloudrun.sh`):
 ```bash
 ./deploy/deploy_cloudrun.sh \
   --project "${PROJECT_ID}" \
-  --region europe-southwest1 \
+  --region europe-west1 \
   --service boletaria-api \
   --service-account "boletaria-run-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
   --supabase-url "https://TU_REF.supabase.co" \
@@ -122,7 +122,7 @@ Opción B — Despliegue declarativo con `deploy/cloudrun.yaml`:
 ### 2.4. Verificación de salud
 
 ```bash
-SERVICE_URL="$(gcloud run services describe boletaria-api --region=europe-southwest1 --format='value(status.url)')"
+SERVICE_URL="$(gcloud run services describe boletaria-api --region=europe-west1 --format='value(status.url)')"
 curl -fsS "${SERVICE_URL}/api/health"   # debe decir "user_data": "supabase"
 ```
 
@@ -139,12 +139,12 @@ curl -fsS "${SERVICE_URL}/api/health"   # debe decir "user_data": "supabase"
 gcloud beta run domain-mappings create \
   --service boletaria-api \
   --domain api.boletaria.es \
-  --region europe-southwest1
+  --region europe-west1
 
 gcloud beta run domain-mappings create \
   --service boletaria-api \
   --domain boletaria.es \
-  --region europe-southwest1
+  --region europe-west1
 ```
 
 3. Crea en tu proveedor DNS los registros `A`/`AAAA` (para el ápice `boletaria.es`) y `CNAME` (`ghs.googlehosted.com.` para `api.boletaria.es` y `www.boletaria.es`) que te devuelva `gcloud beta run domain-mappings describe`.
@@ -175,15 +175,15 @@ El worker `scripts/send_daily_alerts.py` evalúa los días vigilados en `calenda
 PYTHONPATH=src python3 scripts/send_daily_alerts.py --dry-run
 ```
 
-### 4.2. Crear Cloud Run Job diario en Madrid
+### 4.2. Crear Cloud Run Job diario (`europe-west1`)
 
 Reutiliza la misma imagen Docker ya construida en Artifact Registry:
 
 ```bash
-export IMAGE_URI="europe-southwest1-docker.pkg.dev/${PROJECT_ID}/boletaria/boletaria-api:latest"
+export IMAGE_URI="europe-west1-docker.pkg.dev/${PROJECT_ID}/boletaria/boletaria-api:latest"
 
 gcloud run jobs create boletaria-daily-alerts \
-  --region europe-southwest1 \
+  --region europe-west1 \
   --image "${IMAGE_URI}" \
   --service-account "boletaria-run-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
   --cpu 2 \
@@ -203,7 +203,7 @@ gcloud run jobs create boletaria-daily-alerts \
 Prueba una ejecución manual del job:
 
 ```bash
-gcloud run jobs execute boletaria-daily-alerts --region europe-southwest1 --wait
+gcloud run jobs execute boletaria-daily-alerts --region europe-west1 --wait
 ```
 
 ### 4.3. Programar Cloud Scheduler (07:30 hora de Madrid)
@@ -213,15 +213,15 @@ gcloud iam service-accounts create boletaria-scheduler-sa \
   --display-name="Boletaria Cloud Scheduler Invoker"
 
 gcloud run jobs add-iam-policy-binding boletaria-daily-alerts \
-  --region europe-southwest1 \
+  --region europe-west1 \
   --member="serviceAccount:boletaria-scheduler-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
   --role="roles/run.invoker"
 
 gcloud scheduler jobs create http boletaria-daily-alerts-cron \
-  --location europe-southwest1 \
+  --location europe-west1 \
   --schedule "30 7 * * *" \
   --time-zone "Europe/Madrid" \
-  --uri "https://europe-southwest1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/${PROJECT_ID}/jobs/boletaria-daily-alerts:run" \
+  --uri "https://europe-west1-run.googleapis.com/apis/run.googleapis.com/v1/namespaces/${PROJECT_ID}/jobs/boletaria-daily-alerts:run" \
   --http-method POST \
   --oauth-service-account-email "boletaria-scheduler-sa@${PROJECT_ID}.iam.gserviceaccount.com"
 ```
@@ -235,7 +235,7 @@ Para que las observaciones diarias (AEMET + Open-Meteo), las instantáneas de pr
 ```bash
 ./deploy/deploy_daily_sync_job.sh \
   --project "${PROJECT_ID}" \
-  --region europe-southwest1 \
+  --region europe-west1 \
   --service boletaria-api \
   --supabase-url "https://TU_REF.supabase.co" \
   --service-account "boletaria-run-sa@${PROJECT_ID}.iam.gserviceaccount.com" \

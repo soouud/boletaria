@@ -7,7 +7,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 PROJECT_ID="${GCP_PROJECT_ID:-$(gcloud config get-value project 2>/dev/null || true)}"
-REGION="${GCP_REGION:-europe-southwest1}"
+REGION="${GCP_REGION:-europe-west1}"
 SCHEDULER_LOCATION="${GCP_SCHEDULER_LOCATION:-}"
 SERVICE_NAME="${CLOUDRUN_SERVICE:-boletaria-api}"
 JOB_NAME="${CLOUDRUN_SYNC_JOB:-boletaria-daily-sync}"
@@ -30,7 +30,7 @@ en Cloud Scheduler (${SCHEDULE} ${TIMEZONE}).
 
 Opciones:
   --project ID            GCP Project ID (por defecto: proyecto activo en gcloud)
-  --region REGION         Región Cloud Run (por defecto: europe-southwest1)
+  --region REGION         Región Cloud Run (por defecto: europe-west1)
   --scheduler-location L  Región Cloud Scheduler (por defecto: europe-west1 si --region=europe-southwest1)
   --service NAME          Servicio Cloud Run del que heredar la imagen (por defecto: boletaria-api)
   --job NAME              Nombre del Cloud Run Job (por defecto: boletaria-daily-sync)
@@ -47,7 +47,7 @@ Opciones:
 Ejemplo:
   ./deploy/deploy_daily_sync_job.sh \\
     --project gen-lang-client-0672791012 \\
-    --region europe-southwest1 \\
+    --region europe-west1 \\
     --service boletaria-api \\
     --supabase-url https://toxvhyrpeolsisjdnzkx.supabase.co \\
     --service-account 166055848528-compute@developer.gserviceaccount.com \\
@@ -97,7 +97,7 @@ run_cmd() {
 # 1. Resolver imagen desplegada, SUPABASE_URL y Service Account desde el servicio Cloud Run si no se pasaron
 if [[ -z "${IMAGE_URI}" ]]; then
   if [[ "${DRY_RUN}" == "true" ]]; then
-    IMAGE_URI="europe-southwest1-docker.pkg.dev/${PROJECT_ID}/boletaria/${SERVICE_NAME}:latest"
+    IMAGE_URI="europe-west1-docker.pkg.dev/${PROJECT_ID}/boletaria/${SERVICE_NAME}:latest"
   else
     IMAGE_URI="$(gcloud run services describe "${SERVICE_NAME}" \
       --project="${PROJECT_ID}" \

@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Boletaria — Build con Cloud Build y despliegue en Google Cloud Run (europe-southwest1 / Madrid)
+# Boletaria — Build con Cloud Build y despliegue en Google Cloud Run (europe-west1 / Bélgica)
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
 PROJECT_ID="${GCP_PROJECT_ID:-$(gcloud config get-value project 2>/dev/null || true)}"
-REGION="${GCP_REGION:-europe-southwest1}"
+REGION="${GCP_REGION:-europe-west1}"
 SERVICE_NAME="${CLOUDRUN_SERVICE:-boletaria-api}"
 AR_REPO="${CLOUDRUN_REPO:-boletaria}"
 IMAGE_TAG="${IMAGE_TAG:-$(git -C "${PROJECT_ROOT}" rev-parse --short HEAD 2>/dev/null || date +%Y%m%d%H%M%S)}"
@@ -27,11 +27,11 @@ usage() {
 Uso: $(basename "$0") [opciones]
 
 Construye la imagen Docker con Google Cloud Build y despliega Boletaria API en Cloud Run
-en la región de Madrid (europe-southwest1).
+en la región europea (europe-west1, compatible con Domain Mappings y Cloud Scheduler).
 
 Opciones:
   --project ID            GCP Project ID (por defecto: proyecto activo en gcloud)
-  --region REGION         Región Cloud Run (por defecto: europe-southwest1)
+  --region REGION         Región Cloud Run (por defecto: europe-west1)
   --service NAME          Nombre del servicio Cloud Run (por defecto: boletaria-api)
   --repo NAME             Repositorio Artifact Registry (por defecto: boletaria)
   --tag TAG               Etiqueta de imagen (por defecto: git short SHA o timestamp)
@@ -50,7 +50,7 @@ Opciones:
 Ejemplo:
   ./deploy/deploy_cloudrun.sh \\
     --project boletaria-prod \\
-    --region europe-southwest1 \\
+    --region europe-west1 \\
     --supabase-url https://abcdef123456.supabase.co \\
     --min-instances 1
 EOF
@@ -100,7 +100,7 @@ run_cmd() {
 }
 
 echo "==> Proyecto:  ${PROJECT_ID}"
-echo "==> Región:    ${REGION} (Madrid)"
+echo "==> Región:    ${REGION}"
 echo "==> Servicio:  ${SERVICE_NAME}"
 echo "==> Imagen:    ${IMAGE_URI}"
 
