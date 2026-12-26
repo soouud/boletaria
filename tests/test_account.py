@@ -375,8 +375,9 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     assert b"Inversores" in nav_block
     assert b"/explorador" not in nav_block
 
-    for tab_key in (b"perfil", b"calendario", b"permisos", b"informes", b"imagenes", b"recolector"):
+    for tab_key in (b"perfil", b"calendario", b"permisos", b"informes", b"imagenes"):
         assert (b'data-cuenta-tab="' + tab_key + b'"') in body_c
+    assert b'href="/recolector"' in body_c
     assert b"Recolector+" in body_c
     assert b"cal-found-icon" in body_c
     assert b"harvestMiniMap" in body_c
@@ -501,7 +502,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     assert b"cotos-prohibited-fill" in r_appjs.data
     assert b"prohibited-score-pixel" in r_appjs.data
     assert b"fc-prohibited-blank" in r_appjs.data
-    assert b"${(isProhibitedZone || !isSuitabilityLayer) ? \"\" : `" in r_appjs.data
+    assert b"${(isProhibitedZone || !isSuitabilityLayer || !breakdownHtml) ? \"\" : `" in r_appjs.data
     for emo in (b"\xf0\x9f\x9a\xab", b"\xf0\x9f\x93\x84", b"\xe2\x9a\xa0"):
         assert emo not in r_appjs.data
     assert b"#${idx + 1}" not in r_appjs.data

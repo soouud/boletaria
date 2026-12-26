@@ -53,27 +53,18 @@ def main() -> None:
 
     def _needs_backfill(zid: str) -> bool:
         try:
-            with sqlite3.connect(str(store.db_path)) as conn:
-                row = conn.execute(
-                    """
-                    SELECT
-                        SUM(CASE WHEN temp_min_c IS NULL THEN 1 ELSE 0 END),
-                        SUM(CASE WHEN LOWER(source) LIKE '%aemet%' THEN 1 ELSE 0 END),
-                        COUNT(*)
-                    FROM daily_weather
-                    WHERE zone_id = ? AND date >= ? AND date <= ? AND is_observed = 1
-                    """,
-                    (zid, start_iso, yest_iso),
-                ).fetchone()
-                if not row or (row[2] or 0) == 0:
-                    return True
-                missing_tmin = (row[0] or 0) > 0
-                missing_aemet = aemet_enabled and (row[1] or 0) == 0
-                return missing_tmin or missing_aemet
+            rows = store.load_rows(zid, start_iso, yest_iso)
+            obs_rows = [r for r in rows.values() if int(r.get("is_observed", 0)) == 1]
+            if not obs_rows:
+                return True
+            missing_tmin = any(r.get("temp_min_c") is None for r in obs_rows)
+            missing_aemet = aemet_enabled and not any("aemet" in str(r.get("source", "")).lower() for r in obs_rows)
+            return missing_tmin or missing_aemet
         except Exception:
             return False
 
-    print(f"Syncing {len(selected)} zones -> {store.db_path} (today={today_iso}, AEMET={aemet_enabled})")
+    target_desc = "supabase" if store.backend == "supabase" else str(store.db_path)
+    print(f"Syncing {len(selected)} zones -> {store.backend} ({target_desc}) (today={today_iso}, AEMET={aemet_enabled})")
     ok_zones = []
     if args.calendar_only:
         ok_zones = [z for z in selected if z in zones_cfg]

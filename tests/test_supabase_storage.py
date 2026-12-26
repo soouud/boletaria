@@ -338,3 +338,150 @@ def test_supabase_login_recovers_from_stale_local_email_cache(cloud, container):
     r_login = client.post("/api/auth/login", json={"email": "ana@example.com", "password": "clave-de-prueba"})
     assert r_login.status_code == 200 and r_login.get_json()["user_id"] == uid
     assert client.get("/api/auth/me", headers=auth).status_code == 200
+
+
+def test_weather_history_store_supabase_round_trip_and_preservation(cloud, tmp_path):
+    from datetime import date, timedelta
+    import numpy as np
+    from boletus_madrid.weather.open_meteo import DailyWeatherSeries
+    from boletus_madrid.weather.store import WeatherHistoryStore
+
+    # Explicit db_path must stay on SQLite even when BOLETARIA_STORAGE_BACKEND=supabase
+    local_store = WeatherHistoryStore(tmp_path / "local.db")
+    assert local_store.backend == "sqlite"
+
+    # Default WeatherHistoryStore() uses Supabase
+    writer = WeatherHistoryStore()
+    assert writer.backend == "supabase"
+
+    today = date.today()
+    today_iso = today.isoformat()
+    start = today - timedelta(days=29)
+    dates = [(start + timedelta(days=i)).isoformat() for i in range(40)]
+    n = len(dates)
+
+    def _mk_series(precip_val: float, source: str) -> DailyWeatherSeries:
+        return DailyWeatherSeries(
+            dates=dates,
+            precip_mm=np.full(n, precip_val, dtype=np.float64),
+            temp_2m_c=np.full(n, 11.5, dtype=np.float64),
+            soil_temp_c=np.full(n, 12.0, dtype=np.float64),
+            soil_moisture=np.full(n, 0.28, dtype=np.float64),
+            wind_kmh=np.full(n, 8.0, dtype=np.float64),
+            et0_mm=np.full(n, 1.7, dtype=np.float64),
+            ref_elevation_m=1159.0,
+            source=source,
+            temp_min_c=np.full(n, 5.5, dtype=np.float64),
+        )
+
+    # 1) Upsert AEMET-fused observed + forecast series & snapshots
+    up_n = writer.upsert_series("guadarrama_lozoya", _mk_series(14.0, "aemet+open-meteo-live"), today_iso=today_iso)
+    assert up_n == n
+    assert writer.has_forecast_snapshot_today("guadarrama_lozoya", today_iso) is True
+    assert writer.has_forecast_snapshot_today("guadarrama_lozoya", (today - timedelta(days=1)).isoformat()) is False
+
+    # 2) Non-AEMET upsert must NOT overwrite observed past AEMET days, while updating future forecast days
+    writer.upsert_series("guadarrama_lozoya", _mk_series(2.0, "open-meteo-live"), today_iso=today_iso)
+
+    # Brand-new store instance simulates a fresh Cloud Run container
+    reader = WeatherHistoryStore()
+    loaded = reader.load_series("guadarrama_lozoya", dates[0], dates[-1])
+    assert loaded is not None and loaded.dates == dates
+    past_idx = dates.index((today - timedelta(days=1)).isoformat())
+    fc_idx = dates.index((today + timedelta(days=2)).isoformat())
+    assert loaded.precip_mm[past_idx] == pytest.approx(14.0)
+    assert loaded.precip_mm[fc_idx] == pytest.approx(2.0)
+
+    # 3) Calendar drift history: multi-day upsert, cache hit, and cache invalidation on write
+    t_iso = (today + timedelta(days=3)).isoformat()
+    d_m2 = (today - timedelta(days=2)).isoformat()
+    d_m1 = (today - timedelta(days=1)).isoformat()
+    assert writer.upsert_calendar_forecasts("guadarrama_lozoya", "edulis", d_m2, [{"target_date": t_iso, "suitability_pct": 42.0, "uncertainty_pct": 9.5, "confidence_level": "media"}]) == 1
+    assert writer.upsert_calendar_forecasts("guadarrama_lozoya", "edulis", d_m1, [{"target_date": t_iso, "suitability_pct": 55.0, "uncertainty_pct": 6.0, "confidence_level": "media"}]) == 1
+
+    calls_before = cloud.calls
+    hist1 = reader.load_calendar_forecast_history("guadarrama_lozoya", "edulis", [t_iso], as_of_date=today_iso)
+    assert [p["suitability_pct"] for p in hist1[t_iso]] == [42.0, 55.0]
+    calls_after_first = cloud.calls
+    assert calls_after_first > calls_before
+    # Second identical read hits short in-memory TTL cache (0 extra PostgREST calls)
+    hist2 = reader.load_calendar_forecast_history("guadarrama_lozoya", "edulis", [t_iso], as_of_date=today_iso)
+    assert hist2 == hist1 and cloud.calls == calls_after_first
+
+    # Writing through the same store invalidates its cache immediately
+    assert reader.upsert_calendar_forecasts("guadarrama_lozoya", "edulis", today_iso, [{"target_date": t_iso, "suitability_pct": 63.0, "uncertainty_pct": 4.0, "confidence_level": "alta"}]) == 1
+    hist3 = reader.load_calendar_forecast_history("guadarrama_lozoya", "edulis", [t_iso], as_of_date=today_iso)
+    assert [p["suitability_pct"] for p in hist3[t_iso]] == [42.0, 55.0, 63.0]
+
+    # 4) Shadow predictions join app_pct from calendar_forecast_history & persist across instances
+    row = {"date": t_iso, "score": 0.61, "better_than_pct": 78.5}
+    assert writer.upsert_shadow_predictions("shadow-v1", "guadarrama_lozoya", today_iso, {"edulis": [row], "aereus": [row]}) == 2
+    sh_rows = reader.load_shadow_predictions("guadarrama_lozoya", model_id="shadow-v1", issued_date=today_iso)
+    by_sp = {r["species"]: r for r in sh_rows}
+    assert by_sp["edulis"]["app_pct"] == pytest.approx(63.0)
+    assert by_sp["aereus"]["app_pct"] is None
+
+    # 5) Stats summary works on Supabase
+    stats = reader.get_stats()
+    assert stats["backend"] == "supabase" and stats["forecast_snapshot_rows"] >= 10
+    assert stats["zones"][0]["zone_id"] == "guadarrama_lozoya" and stats["zones"][0]["total_days"] == n
+
+
+def test_calendar_evolution_drift_survives_new_cloud_run_container(cloud, container):
+    from datetime import date, timedelta
+    import numpy as np
+    from boletus_madrid.weather.open_meteo import DailyWeatherSeries
+    from boletus_madrid.weather.store import WeatherHistoryStore
+
+    today = date.today()
+    today_iso = today.isoformat()
+    start = today - timedelta(days=34)
+    dates = [(start + timedelta(days=i)).isoformat() for i in range(46)]
+    n = len(dates)
+
+    # Simulate Cloud Run Job populating Supabase with observed + 11d forecast + multi-day calendar drift
+    job_store = WeatherHistoryStore()
+    series = DailyWeatherSeries(
+        dates=dates,
+        precip_mm=np.full(n, 4.0, dtype=np.float64),
+        temp_2m_c=np.full(n, 12.0, dtype=np.float64),
+        soil_temp_c=np.full(n, 12.5, dtype=np.float64),
+        soil_moisture=np.full(n, 0.30, dtype=np.float64),
+        wind_kmh=np.full(n, 7.0, dtype=np.float64),
+        et0_mm=np.full(n, 1.5, dtype=np.float64),
+        ref_elevation_m=1159.0,
+        source="aemet+open-meteo-live",
+        temp_min_c=np.full(n, 6.0, dtype=np.float64),
+    )
+    job_store.upsert_series("guadarrama_lozoya", series, today_iso=today_iso)
+    target_day = (today + timedelta(days=1)).isoformat() if (today + timedelta(days=1)).month == today.month else today_iso
+    job_store.upsert_calendar_forecasts(
+        "guadarrama_lozoya",
+        "edulis",
+        (today - timedelta(days=2)).isoformat(),
+        [{"target_date": target_day, "suitability_pct": 48.0, "uncertainty_pct": 8.0, "confidence_level": "media"}],
+    )
+    job_store.upsert_calendar_forecasts(
+        "guadarrama_lozoya",
+        "edulis",
+        (today - timedelta(days=1)).isoformat(),
+        [{"target_date": target_day, "suitability_pct": 54.0, "uncertainty_pct": 5.0, "confidence_level": "alta"}],
+    )
+
+    # Start a brand-new Cloud Run container (fresh ephemeral disk) and query /api/account/calendar
+    app = container()
+    client, auth, _ = _register(app, "ana")
+    assert client.post("/api/account/profile", json={"plan": "Pro Recolector"}, headers=auth).status_code == 200
+    resp = client.get(
+        f"/api/account/calendar?zone=guadarrama_lozoya&species=edulis&year={today.year}&month={today.month}&live=true",
+        headers=auth,
+    )
+    assert resp.status_code == 200
+    payload = resp.get_json()
+    drift = payload["forecast_drift"]
+    assert drift["available"] is True and drift["has_history"] is True
+    tgt = next(t for t in drift["targets"] if t["target_date"] == target_day)
+    issued_dates = [p["issued_date"] for p in tgt["points"]]
+    assert (today - timedelta(days=2)).isoformat() in issued_dates
+    assert (today - timedelta(days=1)).isoformat() in issued_dates
+    assert today_iso in issued_dates

@@ -15,11 +15,12 @@ Esta guía resume los pasos prácticos para poner en producción el backend geoe
    - los números de identificación de setales, avisos y móviles;
    - el bucket privado `boletaria-media`, para fotos, justificantes e informes PDF.
    - Los buckets `vision-images` y `permit-docs` de la 001 no se usan.
-4. Anota las credenciales desde **Project Settings → API**:
+4. Ejecuta también `deploy/supabase/003_weather_history.sql` (idempotente). Crea las 4 tablas persistentes de meteorología y evolución del calendario (`daily_weather`, `forecast_snapshots`, `calendar_forecast_history`, `shadow_predictions`) con RLS cerrado solo al `service_role`. Sin este script, la gráfica diaria de evolución de previsión en Cloud Run no persiste entre reinicios de contenedor.
+5. Anota las credenciales desde **Project Settings → API**:
    - `SUPABASE_URL` (Project URL)
    - `SUPABASE_JWT_SECRET` (JWT Secret)
    - `SUPABASE_SERVICE_ROLE_KEY` (service_role secret — **solo en servidor**, nunca en la app móvil)
-5. Comprueba el proyecto **antes de desplegar**. Escribe y borra un dato de prueba:
+6. Comprueba el proyecto **antes de desplegar**. Escribe y borra un dato de prueba:
 
 ```bash
 SUPABASE_URL="https://TU_REF.supabase.co" SUPABASE_SERVICE_ROLE_KEY="TU_CLAVE" PYTHONPATH=src python3 scripts/check_supabase.py
@@ -37,7 +38,8 @@ El disco de Cloud Run se borra al apagarse cada instancia. Con `BOLETARIA_STORAG
 | Fotos, justificantes y PDF | bucket `boletaria-media`, carpeta `<usuario>/` |
 | Móviles y días vigilados | tablas `push_tokens` y `calendar_watches` |
 | Mensajes de contacto | tabla `contact_messages` |
-| Tiempo y mapas calculados | disco del contenedor: se vuelven a pedir o calcular |
+| Meteorología diaria, instantáneas de previsión, evolución del calendario y modelo sombra | tablas `daily_weather`, `forecast_snapshots`, `calendar_forecast_history`, `shadow_predictions` (`003_weather_history.sql`) |
+| Caché de teselas y mapas calculados | disco del contenedor: se vuelven a generar bajo demanda |
 
 - Si faltan las claves, **la app no arranca**. Es a propósito: arrancar sin ellas perdería datos en silencio.
 - Si Supabase no responde, la app contesta con un error 503 y no escribe nada.
@@ -225,3 +227,21 @@ gcloud scheduler jobs create http boletaria-daily-alerts-cron \
 ```
 
 Con esto, todos los días a las **07:30 (Europe/Madrid)** se recalcula la idoneidad de las comarcas vigiladas y se envían las alertas push a los dispositivos registrados.
+
+### 4.4. Sincronización diaria de meteorología y evolución del calendario (`boletaria-daily-sync`)
+
+Para que las observaciones diarias (AEMET + Open-Meteo), las instantáneas de previsión y la gráfica de **evolución diaria del calendario** (`calendar_forecast_history`) se actualicen cada mañana en Supabase antes de las alertas push (y se compartan entre todas las instancias de Cloud Run), despliega el Cloud Run Job **`boletaria-daily-sync`** y su disparo de Cloud Scheduler (**06:30 Europe/Madrid**) con el script idempotente `deploy/deploy_daily_sync_job.sh` (reutiliza la imagen ya desplegada de `boletaria-api` sin recompilar Docker):
+
+```bash
+./deploy/deploy_daily_sync_job.sh \
+  --project "${PROJECT_ID}" \
+  --region europe-southwest1 \
+  --service boletaria-api \
+  --supabase-url "https://TU_REF.supabase.co" \
+  --service-account "boletaria-run-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
+  --run-now
+```
+
+- Requiere haber ejecutado previamente `deploy/supabase/003_weather_history.sql` en Supabase.
+- Configura `2 vCPU / 4 GiB RAM`, timeout `900s`, `BOLETARIA_STORAGE_BACKEND=supabase` y los secretos de Secret Manager (`supabase-service-role-key`, `aemet-api-key`, `gemini-api-key`).
+- Con `--run-now` lanza una primera ejecución inmediata con `--wait` para verificar el llenado de `daily_weather`, `forecast_snapshots` y `calendar_forecast_history`.

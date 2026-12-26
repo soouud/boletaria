@@ -251,3 +251,16 @@ def test_open_meteo_cache_file_hit_blends_medium_range_ai_ensemble(tmp_path, mon
     monkeypatch.setattr(om, "_maybe_blend_medium_range_ai_ensemble", _fake_blend)
     om.fetch_open_meteo_series(lat, lon, TODAY.isoformat(), lookback_days=28, forecast_days=10, cache_dir=tmp_path)
     assert called["count"] == 1
+
+
+def test_sqlite_has_forecast_snapshot_today_and_shadow_readback(tmp_path):
+    store = WeatherHistoryStore(tmp_path / "w.db")
+    assert store.backend == "sqlite"
+    today_iso = TODAY.isoformat()
+    assert store.has_forecast_snapshot_today("guadarrama_lozoya", today_iso) is False
+    store.upsert_series("guadarrama_lozoya", _series(-10, 5), today_iso=today_iso)
+    assert store.has_forecast_snapshot_today("guadarrama_lozoya", today_iso) is True
+    assert store.has_forecast_snapshot_today("guadarrama_lozoya", _d(-1)) is False
+    store.upsert_shadow_predictions("m1", "guadarrama_lozoya", today_iso, {"edulis": [{"date": today_iso, "score": 0.4, "better_than_pct": 70.0}]})
+    rows = store.load_shadow_predictions("guadarrama_lozoya", model_id="m1", issued_date=today_iso)
+    assert len(rows) == 1 and rows[0]["species"] == "edulis" and rows[0]["better_than_pct"] == pytest.approx(70.0)

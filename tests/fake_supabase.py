@@ -21,6 +21,10 @@ UNIQUE = {
     "app_documents": [("key",)],
     "push_tokens": [("user_id", "token")],
     "calendar_watches": [("user_id", "watch_date", "zone_id", "species")],
+    "daily_weather": [("zone_id", "date_iso")],
+    "forecast_snapshots": [("zone_id", "issued_date", "target_date")],
+    "calendar_forecast_history": [("zone_id", "species", "issued_date", "target_date")],
+    "shadow_predictions": [("zone_id", "species", "issued_date", "target_date", "model_version")],
 }
 
 
@@ -131,8 +135,36 @@ class FakeSupabase:
             if col == "and":
                 for part in cond.strip("()").split(","):
                     name, op, value = part.split(".", 2)
-                    if not (row[name] >= value if op == "gte" else row[name] <= value):
+                    val = str(row.get(name, ""))
+                    if op == "gte" and not (val >= value):
                         return False
+                    elif op == "lte" and not (val <= value):
+                        return False
+                    elif op == "gt" and not (val > value):
+                        return False
+                    elif op == "lt" and not (val < value):
+                        return False
+                    elif op == "eq" and val != value:
+                        return False
+            elif cond.startswith("eq."):
+                if str(row.get(col)) != cond[3:]:
+                    return False
+            elif cond.startswith("gte."):
+                if str(row.get(col, "")) < cond[4:]:
+                    return False
+            elif cond.startswith("lte."):
+                if str(row.get(col, "")) > cond[4:]:
+                    return False
+            elif cond.startswith("gt."):
+                if str(row.get(col, "")) <= cond[3:]:
+                    return False
+            elif cond.startswith("lt."):
+                if str(row.get(col, "")) >= cond[3:]:
+                    return False
+            elif cond.startswith("in.(") and cond.endswith(")"):
+                allowed = {x.strip().strip('"') for x in cond[4:-1].split(",") if x.strip()}
+                if str(row.get(col, "")) not in allowed:
+                    return False
             elif str(row.get(col)) != cond[len("eq."):]:
                 return False
         return True
@@ -148,21 +180,37 @@ class FakeSupabase:
             start = int(params.get("offset", 0))
             return 200, hits[start:start + min(1000, int(params.get("limit", 1000)))]
         if method == "POST":
-            uid = body.get("user_id")
-            if uid is not None and uid not in self.users:
-                return 409, {"code": "23503"}
-            for cols in UNIQUE.get(table, []):
-                same = next((r for r in rows if all(r[c] == body[c] for c in cols)), None)
-                if same is not None:
+            items = body if isinstance(body, list) else [body]
+            conflict_cols = []
+            if params.get("on_conflict"):
+                conflict_cols.append(tuple(c.strip() for c in params["on_conflict"].split(",") if c.strip()))
+            conflict_cols.extend(UNIQUE.get(table, []))
+            out_rows = []
+            any_created = False
+            for item in items:
+                uid = item.get("user_id")
+                if uid is not None and uid not in self.users:
+                    return 409, {"code": "23503"}
+                matched = None
+                for cols in conflict_cols:
+                    same = next((r for r in rows if all(r.get(c) == item.get(c) for c in cols)), None)
+                    if same is not None:
+                        matched = same
+                        break
+                if matched is not None:
                     if "merge-duplicates" not in prefer:
                         return 409, {"code": "23505"}
-                    same.update(body)
-                    return 200, [same]
-            self._ids += 1
-            row = {"num_id": self._ids, "created_at": "2026-12-22T00:00:00+00:00",
-                   "updated_at": "2026-12-22T00:00:00+00:00", **body}
-            rows.append(row)
-            return 201, [row] if "representation" in prefer else None
+                    matched.update(item)
+                    out_rows.append(dict(matched))
+                else:
+                    self._ids += 1
+                    row = {"num_id": self._ids, "created_at": "2026-12-22T00:00:00+00:00",
+                           "updated_at": "2026-12-22T00:00:00+00:00", **item}
+                    rows.append(row)
+                    out_rows.append(dict(row))
+                    any_created = True
+            status = 201 if any_created else 200
+            return status, out_rows if "representation" in prefer else None
         if method == "PATCH":
             for r in hits:
                 r.update(body)

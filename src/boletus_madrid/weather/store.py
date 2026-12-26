@@ -7,28 +7,105 @@ external weather APIs are temporarily unreachable.
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from datetime import date, datetime, timedelta, timezone
+import os
 from pathlib import Path
 import sqlite3
 import threading
+import time
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
 from ..config import DATA_DIR
+from ..storage.supabase_data import SupabaseRest, supabase_enabled
 from .open_meteo import SOIL_MOISTURE_DAILY_MEMORY, SOIL_MOISTURE_PER_MM, DailyWeatherSeries
 
 
 DEFAULT_WEATHER_DB = DATA_DIR / "weather_history.db"
+_PG_UPSERT_CHUNK = 200
+_READ_CACHE_TTL_S = 60.0
+_READ_CACHE_MAX_ENTRIES = 128
 
 
 class WeatherHistoryStore:
-    """Thread-safe persistent daily weather archive & forecast snapshot store."""
+    """Thread-safe persistent daily weather archive & forecast snapshot store.
 
-    def __init__(self, db_path: Optional[Path] = None):
-        self.db_path = Path(db_path) if db_path else DEFAULT_WEATHER_DB
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+    Uses Supabase Postgres (PostgREST via service role key) when `BOLETARIA_STORAGE_BACKEND=supabase`
+    and no explicit `db_path` override was provided; otherwise uses local SQLite.
+    """
+
+    def __init__(
+        self,
+        db_path: Optional[Path] = None,
+        rest: Optional[SupabaseRest] = None,
+        cache_ttl_seconds: float = _READ_CACHE_TTL_S,
+    ):
         self._lock = threading.Lock()
-        self._init_schema()
+        self._cache_ttl_s = max(0.0, float(cache_ttl_seconds))
+        self._read_cache: "OrderedDict[Tuple[Any, ...], Tuple[float, Any]]" = OrderedDict()
+
+        if rest is not None:
+            self._rest: Optional[SupabaseRest] = rest
+        elif db_path is None and supabase_enabled():
+            self._rest = SupabaseRest(
+                os.environ.get("SUPABASE_URL", ""),
+                os.environ.get("SUPABASE_SERVICE_ROLE_KEY", ""),
+            )
+        else:
+            self._rest = None
+
+        self.backend = "supabase" if self._rest is not None else "sqlite"
+        self.db_path = Path(db_path) if db_path else DEFAULT_WEATHER_DB
+        if self._rest is None:
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+            self._init_schema()
+
+    def _cache_get(self, key: Tuple[Any, ...]) -> Tuple[bool, Any]:
+        if self._cache_ttl_s <= 0.0:
+            return False, None
+        with self._lock:
+            entry = self._read_cache.get(key)
+            if entry is None:
+                return False, None
+            ts, val = entry
+            if (time.monotonic() - ts) > self._cache_ttl_s:
+                self._read_cache.pop(key, None)
+                return False, None
+            self._read_cache.move_to_end(key)
+            return True, val
+
+    def _cache_set(self, key: Tuple[Any, ...], val: Any) -> None:
+        if self._cache_ttl_s <= 0.0:
+            return
+        with self._lock:
+            self._read_cache[key] = (time.monotonic(), val)
+            self._read_cache.move_to_end(key)
+            while len(self._read_cache) > _READ_CACHE_MAX_ENTRIES:
+                self._read_cache.popitem(last=False)
+
+    def _cache_invalidate(self, kind: str, zone_id: Optional[str] = None, species: Optional[str] = None) -> None:
+        with self._lock:
+            drop = [
+                k for k in self._read_cache
+                if k[0] == kind
+                and (zone_id is None or (len(k) > 1 and k[1] == zone_id))
+                and (species is None or (len(k) > 2 and k[2] == species))
+            ]
+            for k in drop:
+                self._read_cache.pop(k, None)
+
+    def _pg_upsert(self, table: str, rows: List[Dict[str, Any]], on_conflict: str) -> None:
+        assert self._rest is not None
+        for i in range(0, len(rows), _PG_UPSERT_CHUNK):
+            chunk = rows[i : i + _PG_UPSERT_CHUNK]
+            self._rest.request(
+                "POST",
+                table,
+                params={"on_conflict": on_conflict},
+                body=chunk,
+                prefer="resolution=merge-duplicates,return=minimal",
+            )
 
     def _connect(self) -> sqlite3.Connection:
         conn = sqlite3.connect(str(self.db_path), timeout=15.0)
@@ -205,6 +282,63 @@ class WeatherHistoryStore:
         if not daily_rows:
             return 0
 
+        if self._rest is not None:
+            dates_in = [r[1] for r in daily_rows]
+            existing = self.load_rows(zone_id, min(dates_in), max(dates_in))
+            pg_daily: List[Dict[str, Any]] = []
+            for r in daily_rows:
+                d_iso = r[1]
+                inc_obs = int(r[11])
+                prev = existing.get(d_iso)
+                if prev is not None and int(prev.get("is_observed", 0)) == 1:
+                    if inc_obs == 0:
+                        continue
+                    if not is_aemet_fused and "aemet" in str(prev.get("source", "")).lower():
+                        continue
+                eff_obs = max(int(prev.get("is_observed", 0)), inc_obs) if prev is not None else inc_obs
+                pg_daily.append(
+                    {
+                        "zone_id": r[0],
+                        "date_iso": d_iso,
+                        "precip_mm": r[2],
+                        "temp_2m_c": r[3],
+                        "temp_min_c": r[4],
+                        "soil_temp_c": r[5],
+                        "soil_moisture": r[6],
+                        "wind_kmh": r[7],
+                        "et0_mm": r[8],
+                        "ref_elevation_m": r[9],
+                        "source": r[10],
+                        "is_observed": eff_obs,
+                        "updated_at": r[12],
+                    }
+                )
+            if pg_daily:
+                self._pg_upsert("daily_weather", pg_daily, on_conflict="zone_id,date_iso")
+                self._cache_invalidate("rows", zone_id=zone_id)
+            if snap_rows:
+                pg_snaps = [
+                    {
+                        "zone_id": s[0],
+                        "issued_date": s[1],
+                        "target_date": s[2],
+                        "lead_days": s[3],
+                        "precip_mm": s[4],
+                        "temp_2m_c": s[5],
+                        "temp_min_c": s[6],
+                        "soil_temp_c": s[7],
+                        "soil_moisture": s[8],
+                        "wind_kmh": s[9],
+                        "et0_mm": s[10],
+                        "ref_elevation_m": s[11],
+                        "source": s[12],
+                    }
+                    for s in snap_rows
+                ]
+                self._pg_upsert("forecast_snapshots", pg_snaps, on_conflict="zone_id,issued_date,target_date")
+                self._cache_invalidate("snap_today", zone_id=zone_id)
+            return len(pg_daily)
+
         with self._lock:
             with self._connect() as conn:
                 # Preserve existing observed AEMET-fused rows unless incoming is also observed & AEMET-fused
@@ -267,10 +401,71 @@ class WeatherHistoryStore:
                         """,
                         snap_rows,
                     )
+        self._cache_invalidate("rows", zone_id=zone_id)
+        if snap_rows:
+            self._cache_invalidate("snap_today", zone_id=zone_id)
         return len(daily_rows)
+
+    def has_forecast_snapshot_today(self, zone_id: str, issued_date: Optional[str] = None) -> bool:
+        """Return True if at least one forecast_snapshot exists for (zone_id, issued_date)."""
+        if not zone_id:
+            return False
+        issued_iso = (issued_date or date.today().isoformat())[:10]
+        cache_key = ("snap_today", str(zone_id), issued_iso)
+        hit, cached = self._cache_get(cache_key)
+        if hit:
+            return bool(cached)
+        if self._rest is not None:
+            rows = self._rest.request(
+                "GET",
+                "forecast_snapshots",
+                params={
+                    "zone_id": f"eq.{zone_id}",
+                    "issued_date": f"eq.{issued_iso}",
+                    "select": "target_date",
+                    "limit": "1",
+                },
+            )
+            found = bool(isinstance(rows, list) and rows)
+            self._cache_set(cache_key, found)
+            return found
+        with self._lock:
+            with self._connect() as conn:
+                row = conn.execute(
+                    "SELECT 1 FROM forecast_snapshots WHERE zone_id = ? AND issued_date = ? LIMIT 1",
+                    (str(zone_id), issued_iso),
+                ).fetchone()
+                found = row is not None
+        self._cache_set(cache_key, found)
+        return found
 
     def load_rows(self, zone_id: str, start_iso: str, end_iso: str) -> Dict[str, Dict[str, Any]]:
         """Load stored daily rows for [start_iso..end_iso] keyed by YYYY-MM-DD."""
+        s_iso, e_iso = start_iso[:10], end_iso[:10]
+        cache_key = ("rows", str(zone_id), s_iso, e_iso)
+        hit, cached = self._cache_get(cache_key)
+        if hit:
+            return {k: dict(v) for k, v in cached.items()}
+        if self._rest is not None:
+            raw = self._rest.select_all(
+                "daily_weather",
+                {
+                    "zone_id": f"eq.{zone_id}",
+                    "and": f"(date_iso.gte.{s_iso},date_iso.lte.{e_iso})",
+                    "select": "date_iso,precip_mm,temp_2m_c,temp_min_c,soil_temp_c,soil_moisture,wind_kmh,et0_mm,ref_elevation_m,source,is_observed,updated_at",
+                    "order": "date_iso.asc",
+                },
+            )
+            out: Dict[str, Dict[str, Any]] = {}
+            for r in raw:
+                d_iso = str(r.get("date_iso") or r.get("date") or "")[:10]
+                if not d_iso:
+                    continue
+                rec = dict(r)
+                rec["date"] = d_iso
+                out[d_iso] = rec
+            self._cache_set(cache_key, {k: dict(v) for k, v in out.items()})
+            return out
         with self._lock:
             with self._connect() as conn:
                 cur = conn.execute(
@@ -281,9 +476,11 @@ class WeatherHistoryStore:
                     WHERE zone_id = ? AND date >= ? AND date <= ?
                     ORDER BY date ASC
                     """,
-                    (zone_id, start_iso[:10], end_iso[:10]),
+                    (zone_id, s_iso, e_iso),
                 )
-                return {str(r["date"]): dict(r) for r in cur.fetchall()}
+                out = {str(r["date"]): dict(r) for r in cur.fetchall()}
+        self._cache_set(cache_key, {k: dict(v) for k, v in out.items()})
+        return out
 
     def get_missing_observed_span(
         self,
@@ -485,6 +682,46 @@ class WeatherHistoryStore:
 
     def get_stats(self) -> Dict[str, Any]:
         """Return per-zone coverage summary (observed days, forecast days, snapshots)."""
+        if self._rest is not None:
+            dw_rows = self._rest.select_all(
+                "daily_weather",
+                {"select": "zone_id,date_iso,is_observed,updated_at", "order": "zone_id.asc,date_iso.asc"},
+            )
+            snaps = self._rest.select_all(
+                "forecast_snapshots",
+                {"select": "zone_id,issued_date,target_date", "order": "zone_id.asc,issued_date.asc,target_date.asc"},
+            )
+            by_zone: Dict[str, Dict[str, Any]] = {}
+            for r in dw_rows:
+                zid = str(r["zone_id"])
+                d_iso = str(r["date_iso"])
+                upd = str(r.get("updated_at") or "")
+                obs = 1 if int(r.get("is_observed", 0)) == 1 else 0
+                acc = by_zone.get(zid)
+                if acc is None:
+                    by_zone[zid] = {
+                        "zone_id": zid,
+                        "total_days": 1,
+                        "observed_days": obs,
+                        "min_date": d_iso,
+                        "max_date": d_iso,
+                        "last_updated": upd,
+                    }
+                else:
+                    acc["total_days"] += 1
+                    acc["observed_days"] += obs
+                    if d_iso < acc["min_date"]:
+                        acc["min_date"] = d_iso
+                    if d_iso > acc["max_date"]:
+                        acc["max_date"] = d_iso
+                    if upd > acc["last_updated"]:
+                        acc["last_updated"] = upd
+            return {
+                "backend": "supabase",
+                "db_path": "supabase://daily_weather",
+                "forecast_snapshot_rows": len(snaps),
+                "zones": [by_zone[z] for z in sorted(by_zone)],
+            }
         with self._lock:
             with self._connect() as conn:
                 rows = conn.execute(
@@ -502,6 +739,7 @@ class WeatherHistoryStore:
                 ).fetchall()
                 snap_count = conn.execute("SELECT COUNT(*) FROM forecast_snapshots").fetchone()[0]
         return {
+            "backend": "sqlite",
             "db_path": str(self.db_path),
             "forecast_snapshot_rows": int(snap_count),
             "zones": [dict(r) for r in rows],
@@ -543,6 +781,27 @@ class WeatherHistoryStore:
             )
         if not params:
             return 0
+        if self._rest is not None:
+            pg_rows = [
+                {
+                    "zone_id": p[0],
+                    "species": p[1],
+                    "issued_date": p[2],
+                    "target_date": p[3],
+                    "suitability_pct": p[4],
+                    "uncertainty_pct": p[5],
+                    "confidence_level": p[6],
+                    "updated_at": p[7],
+                }
+                for p in params
+            ]
+            self._pg_upsert(
+                "calendar_forecast_history",
+                pg_rows,
+                on_conflict="zone_id,species,issued_date,target_date",
+            )
+            self._cache_invalidate("cal_hist", zone_id=str(zone_id), species=str(species))
+            return len(pg_rows)
         with self._lock:
             with self._connect() as conn:
                 conn.executemany(
@@ -559,6 +818,7 @@ class WeatherHistoryStore:
                     """,
                     params,
                 )
+        self._cache_invalidate("cal_hist", zone_id=str(zone_id), species=str(species))
         return len(params)
 
     def upsert_shadow_predictions(
@@ -571,6 +831,45 @@ class WeatherHistoryStore:
         """Log what the frozen model says next to what the app showed for the same day."""
         now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         issued = str(issued_date)[:10]
+        if self._rest is not None:
+            cal_rows = self._rest.select_all(
+                "calendar_forecast_history",
+                {
+                    "zone_id": f"eq.{zone_id}",
+                    "issued_date": f"eq.{issued}",
+                    "select": "species,target_date,suitability_pct",
+                    "order": "species.asc,target_date.asc",
+                },
+            )
+            app_by_key = {
+                (str(c["species"]), str(c["target_date"])[:10]): float(c["suitability_pct"])
+                for c in cal_rows
+                if c.get("suitability_pct") is not None
+            }
+            pg_rows: List[Dict[str, Any]] = []
+            for species, rows in by_species.items():
+                for r in rows:
+                    t_iso = str(r["date"])[:10]
+                    pg_rows.append(
+                        {
+                            "zone_id": str(zone_id),
+                            "species": str(species),
+                            "issued_date": issued,
+                            "target_date": t_iso,
+                            "model_version": str(model_id),
+                            "score": float(r["score"]),
+                            "better_than_pct": float(r["better_than_pct"]),
+                            "app_pct": app_by_key.get((str(species), t_iso)),
+                            "updated_at": now_utc,
+                        }
+                    )
+            if pg_rows:
+                self._pg_upsert(
+                    "shadow_predictions",
+                    pg_rows,
+                    on_conflict="zone_id,species,issued_date,target_date,model_version",
+                )
+            return len(pg_rows)
         n = 0
         with self._lock:
             with self._connect() as conn:
@@ -588,6 +887,48 @@ class WeatherHistoryStore:
                         n += 1
         return n
 
+    def load_shadow_predictions(
+        self,
+        zone_id: str,
+        model_id: Optional[str] = None,
+        issued_date: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Load internal shadow model predictions (never exposed on public endpoints)."""
+        if not zone_id:
+            return []
+        if self._rest is not None:
+            params: Dict[str, str] = {
+                "zone_id": f"eq.{zone_id}",
+                "select": "zone_id,species,issued_date,target_date,model_version,score,better_than_pct,app_pct,updated_at",
+                "order": "issued_date.asc,species.asc,target_date.asc",
+            }
+            if model_id:
+                params["model_version"] = f"eq.{model_id}"
+            if issued_date:
+                params["issued_date"] = f"eq.{str(issued_date)[:10]}"
+            rows = self._rest.select_all("shadow_predictions", params)
+            out: List[Dict[str, Any]] = []
+            for r in rows:
+                rec = dict(r)
+                rec["model_id"] = str(r.get("model_version") or "")
+                out.append(rec)
+            return out
+        sql = (
+            "SELECT model_id, zone_id, species, issued_date, target_date, score, better_than_pct, app_pct, updated_at "
+            "FROM shadow_predictions WHERE zone_id = ?"
+        )
+        args: List[Any] = [str(zone_id)]
+        if model_id:
+            sql += " AND model_id = ?"
+            args.append(str(model_id))
+        if issued_date:
+            sql += " AND issued_date = ?"
+            args.append(str(issued_date)[:10])
+        sql += " ORDER BY issued_date ASC, species ASC, target_date ASC"
+        with self._lock:
+            with self._connect() as conn:
+                return [dict(r) for r in conn.execute(sql, args).fetchall()]
+
     def load_calendar_forecast_history(
         self,
         zone_id: str,
@@ -599,6 +940,48 @@ class WeatherHistoryStore:
         clean_targets = sorted({str(d)[:10] for d in target_dates if d})
         if not zone_id or not species or not clean_targets:
             return {}
+        as_of_iso = str(as_of_date)[:10] if as_of_date else None
+        cache_key = ("cal_hist", str(zone_id), str(species), tuple(clean_targets), as_of_iso)
+        hit, cached = self._cache_get(cache_key)
+        if hit:
+            return {k: [dict(p) for p in v] for k, v in cached.items()}
+
+        grouped: Dict[str, List[Dict[str, Any]]] = {d: [] for d in clean_targets}
+        if self._rest is not None:
+            target_set = set(clean_targets)
+            params: Dict[str, str] = {
+                "zone_id": f"eq.{zone_id}",
+                "species": f"eq.{species}",
+                "and": f"(target_date.gte.{clean_targets[0]},target_date.lte.{clean_targets[-1]})",
+                "select": "issued_date,target_date,suitability_pct,uncertainty_pct,confidence_level,updated_at",
+                "order": "target_date.asc,issued_date.asc",
+            }
+            if as_of_iso:
+                params["issued_date"] = f"lte.{as_of_iso}"
+            raw_rows = self._rest.select_all("calendar_forecast_history", params)
+            for row in raw_rows:
+                t_iso = str(row["target_date"])[:10]
+                iss_iso = str(row["issued_date"])[:10]
+                if t_iso not in target_set or iss_iso > t_iso:
+                    continue
+                if as_of_iso and iss_iso > as_of_iso:
+                    continue
+                grouped.setdefault(t_iso, []).append(
+                    {
+                        "issued_date": iss_iso,
+                        "suitability_pct": round(float(row["suitability_pct"]), 1),
+                        "uncertainty_pct": round(float(row["uncertainty_pct"]), 1)
+                        if row.get("uncertainty_pct") is not None
+                        else None,
+                        "confidence_level": str(row["confidence_level"])
+                        if row.get("confidence_level") is not None
+                        else None,
+                        "updated_at": str(row.get("updated_at") or ""),
+                    }
+                )
+            self._cache_set(cache_key, {k: [dict(p) for p in v] for k, v in grouped.items()})
+            return grouped
+
         placeholders = ",".join("?" for _ in clean_targets)
         sql = (
             "SELECT issued_date, target_date, suitability_pct, uncertainty_pct, confidence_level, updated_at "
@@ -607,12 +990,11 @@ class WeatherHistoryStore:
             "AND issued_date <= target_date "
         )
         args: List[Any] = [str(zone_id), str(species), *clean_targets]
-        if as_of_date:
+        if as_of_iso:
             sql += "AND issued_date <= ? "
-            args.append(str(as_of_date)[:10])
+            args.append(as_of_iso)
         sql += "ORDER BY target_date ASC, issued_date ASC"
 
-        grouped: Dict[str, List[Dict[str, Any]]] = {d: [] for d in clean_targets}
         with self._lock:
             with self._connect() as conn:
                 cur = conn.execute(sql, args)
@@ -631,6 +1013,7 @@ class WeatherHistoryStore:
                             "updated_at": str(row["updated_at"]),
                         }
                     )
+        self._cache_set(cache_key, {k: [dict(p) for p in v] for k, v in grouped.items()})
         return grouped
 
     @staticmethod

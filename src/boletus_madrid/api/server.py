@@ -1848,12 +1848,9 @@ def create_app(
                 # (avoids duplicating yesterday's percentages when running offline on stale cache).
                 _weather_fresh_today = False
                 try:
-                    with closing(zone_eng._weather_store._connect()) as _wconn:
-                        _row_fresh = _wconn.execute(
-                            "SELECT 1 FROM forecast_snapshots WHERE zone_id = ? AND issued_date = ? LIMIT 1",
-                            (zone, today_iso),
-                        ).fetchone()
-                        _weather_fresh_today = _row_fresh is not None
+                    _weather_fresh_today = zone_eng._weather_store.has_forecast_snapshot_today(
+                        zone, today_iso
+                    )
                 except Exception:
                     _weather_fresh_today = False
                 try:

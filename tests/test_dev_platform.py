@@ -11,7 +11,11 @@ from boletus_madrid.model.engine import BoletusEngine
 from boletus_madrid.model.findings import FindingsStore
 
 
-def _make_dev_test_client(tmp_path: Path):
+DEV_ADMIN_KEY = "test-dev-admin-key-boletaria"
+
+
+def _make_dev_test_client(tmp_path: Path, monkeypatch, *, authorized: bool = True):
+    monkeypatch.setenv("BOLETARIA_ADMIN_KEY", DEV_ADMIN_KEY)
     cfg = load_pilot_config()
     cfg.resolution_m = 150.0
     pilot_dir = tmp_path / "pilot"
@@ -39,11 +43,24 @@ def _make_dev_test_client(tmp_path: Path):
         account_store=account_store,
         dev_store=dev_store,
     )
-    return app.test_client(), account_store, findings_store, dev_store
+    client = app.test_client()
+    if authorized:
+        client.environ_base["HTTP_X_BOLETARIA_ADMIN_KEY"] = DEV_ADMIN_KEY
+    return client, account_store, findings_store, dev_store
 
 
-def test_dev_console_ui_and_overview(tmp_path):
-    client, _, _, _ = _make_dev_test_client(tmp_path)
+def test_dev_console_blocks_unauthenticated_requests(tmp_path, monkeypatch):
+    client, _, _, _ = _make_dev_test_client(tmp_path, monkeypatch, authorized=False)
+
+    assert client.get("/dev").status_code == 403
+    assert client.get("/static/dev.js").status_code == 403
+    r_ov = client.get("/api/dev/overview")
+    assert r_ov.status_code == 403
+    assert "error" in r_ov.get_json()
+
+
+def test_dev_console_ui_and_overview(tmp_path, monkeypatch):
+    client, _, _, _ = _make_dev_test_client(tmp_path, monkeypatch)
 
     r_html = client.get("/dev")
     assert r_html.status_code == 200
@@ -73,8 +90,8 @@ def test_dev_console_ui_and_overview(tmp_path):
     assert "metrics_summary" in ov
 
 
-def test_dev_users_internal_pins_and_confidence_audit(tmp_path):
-    client, _, findings_store, _ = _make_dev_test_client(tmp_path)
+def test_dev_users_internal_pins_and_confidence_audit(tmp_path, monkeypatch):
+    client, _, findings_store, _ = _make_dev_test_client(tmp_path, monkeypatch)
     r_reg = client.post("/api/account/register", json={"name": "Tester Dev", "email": "dev@boletaria.es"})
     assert r_reg.status_code == 201
 
@@ -139,8 +156,8 @@ def test_dev_users_internal_pins_and_confidence_audit(tmp_path):
     assert r_del.get_json()["deleted"] is True
 
 
-def test_dev_active_learning_rainfall_and_deepmind_archive(tmp_path):
-    client, _, _, _ = _make_dev_test_client(tmp_path)
+def test_dev_active_learning_rainfall_and_deepmind_archive(tmp_path, monkeypatch):
+    client, _, _, _ = _make_dev_test_client(tmp_path, monkeypatch)
 
     # 1. Active learning priority regions
     r_al = client.get("/api/dev/active-learning?species=edulis&date=2026-10-18")
@@ -168,7 +185,7 @@ def test_dev_active_learning_rainfall_and_deepmind_archive(tmp_path):
     real_aemet = DATA_DIR / "weather_cache" / "aemet_historical"
     if real_aemet.exists():
         real_rain = build_rainfall_history(DATA_DIR, zone_id="all")
-        assert len(real_rain["stations"]) == 4
+        assert len(real_rain["stations"]) == 8
         assert len(real_rain["annual_series"]) >= 10
 
     # 3. DeepMind WeatherNext snapshots (capture + manual + delete)
