@@ -264,3 +264,42 @@ def test_sqlite_has_forecast_snapshot_today_and_shadow_readback(tmp_path):
     store.upsert_shadow_predictions("m1", "guadarrama_lozoya", today_iso, {"edulis": [{"date": today_iso, "score": 0.4, "better_than_pct": 70.0}]})
     rows = store.load_shadow_predictions("guadarrama_lozoya", model_id="m1", issued_date=today_iso)
     assert len(rows) == 1 and rows[0]["species"] == "edulis" and rows[0]["better_than_pct"] == pytest.approx(70.0)
+
+
+def test_fresh_today_store_fast_path_is_live_aemet_while_offline_fallback_is_cache_aemet(tmp_path, monkeypatch):
+    import sqlite3
+    import boletus_madrid.model.engine as engine_mod
+    from boletus_madrid.config import load_pilot_config
+    from boletus_madrid.geo.io import save_raster_stack
+    from boletus_madrid.geo.pilot_data import build_pilot_static_layers
+    from boletus_madrid.model.engine import BoletusEngine, _classify_weather_mode
+
+    cfg = load_pilot_config()
+    cfg.resolution_m = 300.0
+    pilot_dir = tmp_path / "pilot"
+    save_raster_stack(pilot_dir, *build_pilot_static_layers(cfg))
+
+    store = WeatherHistoryStore(tmp_path / "weather.db")
+    today_iso = TODAY.isoformat()
+    fresh = _series(-28, 10)
+    fresh.source = "aemet+open-meteo-live+aifs"
+    store.upsert_series("guadarrama_lozoya", fresh, today_iso=today_iso)
+
+    eng = BoletusEngine(pilot_dir=pilot_dir, cfg=cfg)
+    eng._weather_store = store
+    # Block external network calls to prove both paths come strictly from WeatherHistoryStore
+    monkeypatch.setattr(
+        engine_mod, "fetch_open_meteo_series", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("offline"))
+    )
+
+    # 1) Fast-path 1b: today_rec.updated_at == today_iso -> classified as live_aemet (green AEMET badge)
+    live_series = eng.get_weather(today_iso, use_live_weather=True, forecast_days=10)
+    assert _classify_weather_mode(live_series.source) == "live_aemet"
+
+    # 2) Genuine offline fallback: stale updated_at forces network attempt -> fails -> falls back to cache_aemet
+    with sqlite3.connect(store.db_path) as conn:
+        conn.execute("UPDATE daily_weather SET updated_at = '2025-01-01T00:00:00Z'")
+    eng._weather_cache.clear()
+    eng._weather_store._read_cache.clear()
+    fallback_series = eng.get_weather(today_iso, use_live_weather=True, forecast_days=10)
+    assert _classify_weather_mode(fallback_series.source) == "cache_aemet"

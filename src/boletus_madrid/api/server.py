@@ -596,6 +596,51 @@ def create_app(
             q.append(now)
         return None
 
+    def _is_dev_mode() -> bool:
+        return os.environ.get("BOLETARIA_ENV", "").strip().lower() != "production"
+
+    def _is_private_gate_enabled() -> bool:
+        raw = os.environ.get("BOLETARIA_PRIVATE_GATE")
+        if raw is not None and raw.strip() != "":
+            low = raw.strip().lower()
+            if low in ("1", "true", "yes", "on"):
+                return True
+            if low in ("0", "false", "no", "off"):
+                return False
+        return not _is_dev_mode()
+
+    def _is_authenticated_request() -> bool:
+        if _is_admin_or_webhook():
+            return True
+        uid, _, err = _resolve_auth_context(require_auth=True)
+        return err is None and bool(uid) and uid != "default"
+
+    def _is_private_gate_public_path(path_low: str) -> bool:
+        if path_low.startswith("/static/docs/"):
+            return False
+        if path_low in (
+            "/cuenta",
+            "/cuenta.html",
+            "/api/health",
+            "/api/account/logout",
+            "/manifest.webmanifest",
+            "/sw.js",
+            "/robots.txt",
+        ):
+            return True
+        if path_low.startswith(
+            (
+                "/api/auth/",
+                "/static/",
+                "/assets/",
+                "/favicon",
+                "/icon",
+                "/.well-known/",
+            )
+        ):
+            return True
+        return False
+
     @app.before_request
     def _handle_cors_preflight():
         if request.method == "OPTIONS":
@@ -610,6 +655,16 @@ def create_app(
         req_path_low = request.path.lower()
         if req_path_low.startswith("/static/") and req_path_low.endswith(".html"):
             return jsonify({"error": "Recurso no disponible directamente."}), 404
+        if _is_private_gate_enabled() and not _is_private_gate_public_path(req_path_low):
+            if not _is_authenticated_request():
+                if req_path_low.startswith("/api/") or req_path_low.startswith("/tiles/"):
+                    return jsonify({"error": "authentication_required"}), 401
+                raw_path = request.path or "/"
+                if raw_path in ("/", "/cuenta", "/cuenta.html", "/login", "/acceso"):
+                    return redirect("/cuenta", code=302)
+                if raw_path.startswith("/") and not raw_path.startswith("//"):
+                    return redirect(f"/cuenta?next={_url_quote(raw_path, safe='/_-.~')}", code=302)
+                return redirect("/cuenta", code=302)
         if req_path_low == "/static/dev.js":
             if not _has_dev_access():
                 return jsonify({"error": "Acceso restringido — Contenido confidencial de Boletaria."}), 403
@@ -699,7 +754,14 @@ def create_app(
         return send_from_directory(str(web_dir), "planes.html")
 
     @app.route("/cuenta", methods=["GET"])
+    @app.route("/cuenta.html", methods=["GET"])
     def cuenta():
+        if _is_private_gate_enabled() and not _is_authenticated_request():
+            html = (web_dir / "cuenta.html").read_text(encoding="utf-8")
+            html = html.replace("<body>", '<body class="private-gate-locked">', 1)
+            resp = Response(html, mimetype="text/html; charset=utf-8")
+            resp.headers["Cache-Control"] = "no-store"
+            return resp
         return send_from_directory(str(web_dir), "cuenta.html")
 
     @app.route("/recolector", methods=["GET"])
@@ -829,6 +891,8 @@ def create_app(
         return jsonify({
             "invite_only": invite_only,
             "valid": valid,
+            "private_gate": _is_private_gate_enabled(),
+            "google_dev_login": _is_dev_mode(),
         })
 
     @app.route("/api/auth/register", methods=["POST"])

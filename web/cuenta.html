@@ -2098,6 +2098,127 @@
       .form-grid { grid-template-columns: 1fr; }
       .model-kpi-grid { grid-template-columns: 1fr; }
     }
+
+    /* Closed-Beta Private Gate (unauthenticated visitors see only clean login form) */
+    .private-gate-shell {
+      display: none;
+      max-width: 440px;
+      margin: 48px auto 72px;
+      padding: 28px 26px;
+      background: #FAF8F3;
+      border: 1px solid #191918;
+      box-shadow: 4px 4px 0 rgba(25, 25, 24, 0.14);
+    }
+    .private-gate-eyebrow {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--moss-dark);
+      background: var(--moss-soft);
+      border: 1px solid rgba(59, 91, 70, 0.35);
+      padding: 3px 8px;
+      margin-bottom: 12px;
+    }
+    .private-gate-shell h1 {
+      margin: 0 0 8px;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 28px;
+      font-weight: 500;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+    .private-gate-lead {
+      margin: 0 0 20px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+    .private-gate-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 13px;
+    }
+    .private-gate-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .private-gate-field input {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #F3F0E8;
+      border: 1px solid #B8B1A2;
+      border-radius: 0;
+    }
+    .private-gate-field input:focus {
+      outline: none;
+      border-color: #191918;
+      background: #FFFFFF;
+    }
+    .private-gate-err {
+      margin: 0 0 12px;
+      padding: 9px 11px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #991B1B;
+      background: rgba(185, 28, 28, 0.08);
+      border: 1px solid rgba(185, 28, 28, 0.35);
+    }
+    .private-gate-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 18px 0 14px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .private-gate-divider::before,
+    .private-gate-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: #D6D0C4;
+    }
+    .private-gate-google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      background: #F3F0E8;
+      border: 1px solid #191918;
+      border-radius: 0;
+      cursor: pointer;
+    }
+    .private-gate-google-btn:hover {
+      background: #EAE5D8;
+    }
+    body.private-gate-locked header {
+      justify-content: center;
+    }
+    body.private-gate-locked header .nav-links,
+    body.private-gate-locked header .header-actions,
+    body.private-gate-locked .profile-hero-card,
+    body.private-gate-locked .cuenta-tabs,
+    body.private-gate-locked .cuenta-panel,
+    body.private-gate-locked footer.site-footer {
+      display: none !important;
+    }
+    body.private-gate-locked #privateGateLoginPanel {
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -2123,6 +2244,33 @@
   </header>
 
   <div class="account-wrap">
+    <section class="private-gate-shell" id="privateGateLoginPanel" aria-label="Acceso privado a Boletaria">
+      <span class="private-gate-eyebrow">Acceso privado · Beta cerrada</span>
+      <h1>Inicia sesión para continuar</h1>
+      <p class="private-gate-lead">Acceso privado — inicia sesión con tu cuenta autorizada para entrar en Boletaria.</p>
+      <div id="privateGateError" class="private-gate-err" role="alert" hidden></div>
+      <form id="privateGateEmailForm" novalidate>
+        <div class="private-gate-field">
+          <label for="privateGateEmail">Correo electrónico</label>
+          <input id="privateGateEmail" type="email" autocomplete="email" placeholder="nombre@ejemplo.com" required />
+        </div>
+        <div class="private-gate-field">
+          <label for="privateGatePassword">Contraseña</label>
+          <input id="privateGatePassword" type="password" autocomplete="current-password" placeholder="Tu contraseña" required />
+        </div>
+        <button type="submit" class="btn-moss" id="privateGateSubmitBtn" style="width:100%;justify-content:center;border-radius:0">Entrar con correo</button>
+      </form>
+      <div class="private-gate-divider" id="privateGateGoogleDivider" hidden>o bien</div>
+      <button type="button" class="private-gate-google-btn" id="privateGateGoogleToggle" hidden>Continuar con Google</button>
+      <form id="privateGateGoogleForm" style="margin-top:12px" hidden novalidate>
+        <div class="private-gate-field">
+          <label for="privateGateGoogleEmail">Cuenta de Google</label>
+          <input id="privateGateGoogleEmail" type="email" autocomplete="email" placeholder="tu.cuenta@gmail.com" required />
+        </div>
+        <button type="submit" class="btn-moss" id="privateGateGoogleSubmitBtn" style="width:100%;justify-content:center;border-radius:0">Acceder con Google</button>
+      </form>
+    </section>
+
     <section class="profile-hero-card" aria-label="Resumen de tu cuenta">
       <img id="heroAvatarImg" class="profile-avatar-xl" src="/static/images/avatars/avatar_01_explorador.png" alt="Avatar de usuario Boletaria" />
       <div class="profile-hero-meta">
@@ -5571,11 +5719,157 @@
         if (signedIn && holder && !holder.value) holder.value = user.name || "";
       }
 
+      let privateGateActive = document.body.classList.contains("private-gate-locked");
+      let cuentaTabsInitialized = false;
+
+      function setPrivateGateGoogleVisible(show) {
+        const div = document.getElementById("privateGateGoogleDivider");
+        const btn = document.getElementById("privateGateGoogleToggle");
+        const frm = document.getElementById("privateGateGoogleForm");
+        if (div) div.hidden = !show;
+        if (btn) btn.hidden = !show;
+        if (frm && !show) frm.hidden = true;
+      }
+
+      async function fetchPrivateGateConfig() {
+        try {
+          const inviteResp = await fetch("/api/auth/invite", { headers: { Accept: "application/json" } });
+          if (inviteResp && inviteResp.ok) {
+            const inv = await inviteResp.json().catch(() => null);
+            if (inv && typeof inv.private_gate === "boolean") {
+              privateGateActive = inv.private_gate;
+            }
+            setPrivateGateGoogleVisible(Boolean(inv && inv.google_dev_login === true));
+            return inv;
+          }
+        } catch (_) {}
+        setPrivateGateGoogleVisible(false);
+        return null;
+      }
+
+      function sanitizePrivateGateNext(raw) {
+        if (!raw || typeof raw !== "string") return "";
+        const trimmed = raw.trim();
+        if (!trimmed.startsWith("/") || trimmed.startsWith("//")) return "";
+        if (trimmed === "/cuenta" || trimmed === "/cuenta.html" || trimmed === "/login" || trimmed === "/acceso") return "";
+        return trimmed;
+      }
+
+      function setPrivateGateLocked(locked) {
+        document.body.classList.toggle("private-gate-locked", Boolean(locked));
+        const brandLink = document.querySelector("header a.brand");
+        if (brandLink) {
+          brandLink.setAttribute("href", locked ? "/cuenta" : "/");
+        }
+      }
+
+      function showPrivateGateError(msg) {
+        const box = document.getElementById("privateGateError");
+        if (!box) return;
+        if (!msg) {
+          box.hidden = true;
+          box.textContent = "";
+          return;
+        }
+        box.textContent = msg;
+        box.hidden = false;
+      }
+
+      async function completePrivateGateLogin(url, payload, btnId) {
+        showPrivateGateError("");
+        const btn = document.getElementById(btnId);
+        if (btn) btn.disabled = true;
+        try {
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (!resp.ok) {
+            showPrivateGateError(data.error || "No se pudo iniciar sesión. Revisa tus credenciales.");
+            return;
+          }
+          if (data.access_token && window.BoletariaAuth && typeof window.BoletariaAuth.setToken === "function") {
+            window.BoletariaAuth.setToken(data.access_token);
+          }
+          const nextUrl = sanitizePrivateGateNext(new URLSearchParams(window.location.search).get("next"));
+          if (nextUrl) {
+            window.location.replace(nextUrl);
+            return;
+          }
+          setPrivateGateLocked(false);
+          if (!cuentaTabsInitialized) {
+            initCuentaTabs();
+          }
+          if (data.account) {
+            applyAccountState(data.account);
+          } else {
+            await loadAccount();
+          }
+        } catch (_) {
+          showPrivateGateError("Error de conexión al iniciar sesión.");
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      }
+
+      const pgEmailForm = document.getElementById("privateGateEmailForm");
+      if (pgEmailForm) {
+        pgEmailForm.addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const email = (document.getElementById("privateGateEmail").value || "").trim().toLowerCase();
+          const password = document.getElementById("privateGatePassword").value || "";
+          if (!email || !password) {
+            showPrivateGateError("Introduce tu correo electrónico y contraseña.");
+            return;
+          }
+          completePrivateGateLogin("/api/auth/login", { email, password }, "privateGateSubmitBtn");
+        });
+      }
+
+      const pgGoogleToggle = document.getElementById("privateGateGoogleToggle");
+      const pgGoogleForm = document.getElementById("privateGateGoogleForm");
+      if (pgGoogleToggle && pgGoogleForm) {
+        pgGoogleToggle.addEventListener("click", () => {
+          pgGoogleForm.hidden = !pgGoogleForm.hidden;
+          if (!pgGoogleForm.hidden) {
+            const inp = document.getElementById("privateGateGoogleEmail");
+            if (inp) inp.focus();
+          }
+        });
+        pgGoogleForm.addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const email = (document.getElementById("privateGateGoogleEmail").value || "").trim().toLowerCase();
+          if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            showPrivateGateError("Introduce tu cuenta de Google (ej. nombre@gmail.com).");
+            return;
+          }
+          completePrivateGateLogin("/api/auth/google", { email }, "privateGateGoogleSubmitBtn");
+        });
+      }
+
       async function loadAccount() {
         try {
+          await fetchPrivateGateConfig();
+          if (document.body.classList.contains("private-gate-locked")) {
+            return;
+          }
           const resp = await fetch("/api/account");
+          if (resp.status === 401) {
+            if (privateGateActive) setPrivateGateLocked(true);
+            return;
+          }
           const data = await resp.json();
-          if (resp.ok) applyAccountState(data);
+          if (resp.ok) {
+            const signedIn = Boolean(data && data.user && data.user.signed_in);
+            if (privateGateActive && !signedIn) {
+              setPrivateGateLocked(true);
+              return;
+            }
+            setPrivateGateLocked(false);
+            applyAccountState(data);
+          }
         } catch (err) {
           console.warn("No se pudo cargar /api/account:", err);
         }
@@ -5827,20 +6121,30 @@
         if (currentDetailImageId) deleteVisionImage(currentDetailImageId);
       });
 
-      const pageQs = new URLSearchParams(window.location.search);
-      if (pageQs.get("adjuntar") === "1" || pageQs.get("coto")) {
-        if (pageQs.get("coto")) document.getElementById("permitCoto").value = pageQs.get("coto");
-        if (pageQs.get("municipio")) document.getElementById("permitMunicipality").value = pageQs.get("municipio");
-        activateTab("permisos", false);
-        const zoneEl = document.getElementById("permitAttachZone");
-        if (zoneEl) {
-          zoneEl.classList.add("highlight");
-          setTimeout(() => zoneEl.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+      function initCuentaTabs() {
+        cuentaTabsInitialized = true;
+        const pageQs = new URLSearchParams(window.location.search);
+        if (pageQs.get("adjuntar") === "1" || pageQs.get("coto")) {
+          if (pageQs.get("coto")) document.getElementById("permitCoto").value = pageQs.get("coto");
+          if (pageQs.get("municipio")) document.getElementById("permitMunicipality").value = pageQs.get("municipio");
+          activateTab("permisos", false);
+          const zoneEl = document.getElementById("permitAttachZone");
+          if (zoneEl) {
+            zoneEl.classList.add("highlight");
+            setTimeout(() => zoneEl.scrollIntoView({ behavior: "smooth", block: "center" }), 250);
+          }
+        } else {
+          activateTab(tabFromHash() || "calendario", false);
         }
-      } else {
-        activateTab(tabFromHash() || "calendario", false);
       }
-      loadAccount();
+
+      if (document.body.classList.contains("private-gate-locked")) {
+        setPrivateGateLocked(true);
+        fetchPrivateGateConfig();
+      } else {
+        initCuentaTabs();
+        loadAccount();
+      }
     })();
   </script>
 </body>

@@ -639,6 +639,13 @@ class BoletusEngine:
                             if stored_today is None and fetch_end_iso != end_iso:
                                 stored_today = self._weather_store.load_series(zone_id, start_iso, end_iso)
                             if stored_today is not None:
+                                # Today's synced live weather + forecast is fresh (updated today), so mark it as live
+                                # rather than offline cache while preserving `aemet+` and `+aifs` markers.
+                                stored_today.source = (
+                                    stored_today.source
+                                    .replace("weather-store-cached", "open-meteo-live")
+                                    .replace("weather-store-observed", "open-meteo-live")
+                                )
                                 with self._cache_lock:
                                     if target_dt == today_dt and fetch_end_iso in stored_today.dates:
                                         self._weather_cache[f"live:{target_iso}:+{max(fc_n, 10)}"] = stored_today

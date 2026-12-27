@@ -2,10 +2,12 @@ import io
 from PIL import Image
 
 from boletus_madrid.api.server import create_app
+from boletus_madrid.auth import AuthStore
 from boletus_madrid.config import load_pilot_config
 from boletus_madrid.geo.io import save_raster_stack
 from boletus_madrid.geo.pilot_data import build_pilot_static_layers
 from boletus_madrid.model.engine import BoletusEngine
+from boletus_madrid.model.findings import FindingsStore
 
 
 def test_flask_api_and_tiles(tmp_path):
@@ -495,3 +497,96 @@ def test_flask_api_and_tiles(tmp_path):
     assert audit_json["points"][0]["time_slot"] == "manana"
     assert audit_json["points"][1]["month"] == 11
     assert audit_json["points"][1]["time_slot"] == "noche"
+
+
+def test_closed_beta_private_gate(tmp_path, monkeypatch):
+    monkeypatch.setenv("BOLETARIA_PRIVATE_GATE", "1")
+    monkeypatch.delenv("BOLETARIA_INVITE_CODES", raising=False)
+
+    cfg = load_pilot_config()
+    cfg.resolution_m = 150.0
+    pilot_dir = tmp_path / "pilot_gate"
+    grid, layers = build_pilot_static_layers(cfg)
+    save_raster_stack(pilot_dir, grid, layers)
+
+    store = FindingsStore(db_path=tmp_path / "findings_gate.db")
+    engine = BoletusEngine(pilot_dir=pilot_dir, cfg=cfg, findings_store=store)
+    app = create_app(
+        engine=engine,
+        findings_store=store,
+        account_path=tmp_path / "account_gate.json",
+        auth_store=AuthStore(db_path=tmp_path / "auth_gate.db"),
+    )
+    client = app.test_client()
+
+    # 1. Unauthenticated public pages redirect 302 -> /cuenta
+    r_root = client.get("/")
+    assert r_root.status_code == 302
+    assert r_root.headers.get("Location", "").endswith("/cuenta")
+
+    for gated_path in (
+        "/studio",
+        "/planes",
+        "/ayuda",
+        "/qa",
+        "/negocio",
+        "/recolector",
+        "/login",
+        "/acceso",
+        "/static/docs/boletaria_compromiso_sostenibilidad.pdf",
+    ):
+        r_gated = client.get(gated_path)
+        assert r_gated.status_code == 302, f"Expected 302 on {gated_path}, got {r_gated.status_code}"
+        loc = r_gated.headers.get("Location", "")
+        assert "/cuenta" in loc
+
+    # 2. Allowlisted pages & endpoints remain accessible without auth
+    r_cuenta = client.get("/cuenta")
+    assert r_cuenta.status_code == 200
+    assert b'class="private-gate-locked"' in r_cuenta.data
+    assert b"privateGateLoginPanel" in r_cuenta.data
+
+    assert client.get("/api/health").status_code == 200
+
+    r_inv = client.get("/api/auth/invite")
+    assert r_inv.status_code == 200
+    inv_json = r_inv.get_json()
+    assert inv_json["private_gate"] is True
+    assert inv_json["google_dev_login"] is True
+
+    monkeypatch.setenv("BOLETARIA_ENV", "production")
+    r_inv_prod = client.get("/api/auth/invite")
+    assert r_inv_prod.status_code == 200
+    assert r_inv_prod.get_json()["google_dev_login"] is False
+    monkeypatch.delenv("BOLETARIA_ENV", raising=False)
+
+    # 3. Protected API endpoints (including legacy /api/account/login & register) return 401 when unauthenticated
+    for api_path in ("/api/zones", "/api/forecast?species=edulis&scenario=climatology", "/api/inspect?lon=-3.83&lat=40.86"):
+        r_api = client.get(api_path)
+        assert r_api.status_code == 401, f"Expected 401 on {api_path}, got {r_api.status_code}"
+        assert r_api.get_json() == {"error": "authentication_required"}
+
+    r_legacy_login = client.post("/api/account/login", json={"email": "hacker@example.com"})
+    assert r_legacy_login.status_code == 401
+    assert r_legacy_login.get_json() == {"error": "authentication_required"}
+
+    r_legacy_reg = client.post("/api/account/register", json={"email": "hacker@example.com", "name": "H"})
+    assert r_legacy_reg.status_code == 401
+    assert r_legacy_reg.get_json() == {"error": "authentication_required"}
+
+    # 4. Authenticated user (session cookie from /api/auth/register -> allowlisted owner) gets full access
+    r_reg = client.post(
+        "/api/auth/register",
+        json={"email": "acorrochanon@gmail.com", "password": "password123", "name": "Owner Boletaria"},
+    )
+    assert r_reg.status_code == 201
+
+    for ok_path in ("/", "/studio", "/ayuda", "/qa", "/planes", "/cuenta"):
+        r_ok = client.get(ok_path)
+        assert r_ok.status_code == 200, f"Expected 200 on {ok_path} after auth, got {r_ok.status_code}"
+        if ok_path == "/cuenta":
+            assert b'class="private-gate-locked"' not in r_ok.data
+
+    assert client.get("/api/zones").status_code == 200
+    assert client.get("/api/forecast?species=edulis&scenario=climatology").status_code == 200
+
