@@ -600,7 +600,7 @@ def test_recolector_gemini_flash_lite_cache_and_global_circuit_breaker(studio_cl
     d1 = r1.get_json()
     assert len(calls) == 1
     assert "gemini-2.5-flash-lite:generateContent" in calls[0][0]
-    assert calls[0][1]["generationConfig"]["maxOutputTokens"] == 320
+    assert calls[0][1]["generationConfig"]["maxOutputTokens"] == 700
     assert d1["provider"] == "gemini-2.5-flash-lite"
     assert d1["cached"] is False
     assert d1["quota"]["gemini_daily_cap_reached"] is False

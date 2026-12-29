@@ -47,6 +47,7 @@ from ..dev.platform import list_all_admin_findings
 from ..geo.crs import utm30n_to_wgs84
 from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine
 from ..model.suitability import is_off_season
+from ..model.weekend import build_weekend
 from ..model.findings import (
     FindingsStore, SupabaseFindingsStore, findings_version, reset_findings, set_findings,
 )
@@ -765,6 +766,26 @@ def create_app(
             resp.headers["Cache-Control"] = "no-store"
             return resp
         return send_from_directory(str(web_dir), "cuenta.html")
+
+    @app.route("/finde", methods=["GET"])
+    def weekend_page():
+        return send_from_directory(str(web_dir), "finde.html")
+
+    weekend_lock = threading.Lock()
+    weekend_cache: Dict[str, Any] = {}
+    WEEKEND_TTL_S = 3 * 3600.0
+
+    @app.route("/api/weekend", methods=["GET"])
+    def weekend():
+        """The same for everybody: no personal spots and no percentages."""
+        today = date.today()
+        with weekend_lock:  # one visitor computes it, the rest wait for that answer
+            hit = weekend_cache.get("hit")
+            if not hit or hit[0] != today or time.monotonic() - hit[1] > WEEKEND_TTL_S:
+                engines = eng.engines if isinstance(eng, MultiZoneEngine) else {
+                    str(getattr(eng.cfg, "zone_id", None) or VALID_ZONES[0]): eng}
+                hit = weekend_cache["hit"] = (today, time.monotonic(), build_weekend(engines, today))
+        return jsonify(hit[2])
 
     @app.route("/recolector", methods=["GET"])
     def recolector_page():

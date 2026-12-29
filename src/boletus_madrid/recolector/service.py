@@ -49,6 +49,20 @@ SAFETY_DISCLAIMER_ES = (
     "caso la determinación presencial de un micólogo experto antes del consumo humano."
 )
 
+# Fixed text, before quotas, engines and Gemini: this answer cannot fail nor wait
+EMERGENCY_REPLY_ES = (
+    "**Llama ya al 112**, o al Servicio de Información Toxicológica: **91 562 04 20** (24 horas). "
+    "Hazlo aunque los síntomas sean leves o se hayan pasado: las setas más peligrosas dan una mejoría falsa.\n\n"
+    "- **No esperes** a ver si se pasa ni provoques el vómito por tu cuenta.\n"
+    "- **Guarda restos** de las setas, crudas o cocinadas, y llévalos al hospital.\n"
+    "- **Apunta** a qué hora se comieron y a qué hora empezó el malestar.\n"
+    "- **Avisa a todos los que comieron**, aunque se encuentren bien."
+)
+_ATE = r"\b(comi|comio|comimos|comieron|comido|cene|cenamos|cenado|probe|probado|tome|tomado|tragado)\b"
+_UNWELL = (r"\b(mal|vomit\w*|diarrea|nausea\w*|mareo?s?|maread\w*|dolor\w*|duele|retortij\w*|calambre\w*|sudor\w*|"
+           r"enferm\w*|sintoma\w*|fiebre|alucin\w*)\b")
+_POISONED = re.compile(rf"{_ATE}.*{_UNWELL}|{_UNWELL}.*{_ATE}|\b(intoxicad\w*|envenenad\w*|me he intoxicado|intoxicacion por)\b")
+
 # Vision can give a toxic species as edible, and a deadly Amanita would only come out as "other fungi"
 VISION_WARNING_ES = (
     "No decidas con esta foto si una seta se come. Vision se equivoca y solo distingue diez boletos: "
@@ -69,9 +83,12 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "oficiales y trampas fronterizas). Cuando el usuario pregunte por un coto o municipio concreto (p. ej. Rascafría, "
     "Canencia, Miraflores o Lozoya), responde EXCLUSIVAMENTE sobre ese coto concreto y NO enumeres otros cotos distintos "
     "salvo que el usuario lo pida expresamente. Indica siempre de forma clara si el usuario YA dispone de un permiso vigente "
-    "para acceder al coto sugerido (citando código, vigencia y cupo) o explica paso a paso cómo conseguirlo, "
+    "para acceder al coto sugerido (citando el coto, la vigencia y el cupo) o explica paso a paso cómo conseguirlo, "
     "y recuerda siempre las zonas prohibidas. "
-    "PROHIBIDO inventar coordenadas que no estén en el contexto. "
+    "PROHIBIDO inventar coordenadas o cifras que no estén en el contexto. "
+    "Los porcentajes dicen cuánto acompañan el bosque y el tiempo: NUNCA los llames probabilidad de encontrar setas. "
+    "Si temporada.fuera_de_temporada es true, eso ya se dice antes de tu respuesta: no lo repitas ni animes a salir a por esa especie. "
+    "Habla en castellano llano, sin siglas ni términos técnicos, en frases cortas. "
     "NUNCA digas que se puede recolectar en un sitio sin recordar si hace falta permiso: usa acceso_comarca y lugar "
     "del contexto, y no los contradigas ni repitas el bloque de permisos que ya precede a tu respuesta. "
     "La afluencia de gente es una estimación (baja, media o alta): no des cifras de personas ni digas si hay aparcamiento. "
@@ -352,6 +369,14 @@ def _estimate_tokens(text_in: str, text_out: str) -> Dict[str, Any]:
         "total_tokens_est": in_tok + out_tok,
         "estimated_cost_eur_flash_lite": round(cost_eur, 6),
     }
+
+
+def _whole_sentences(text: str) -> str:
+    """Drop the sentence that was cut in half when the answer reached its limit."""
+    cut = max(text.rfind(c) for c in (". ", ".\n", "!", "?", ":\n"))
+    if text.rstrip().endswith((".", "!", "?")):
+        return text.rstrip()
+    return text[: cut + 1].rstrip() if cut > 0 else ""
 
 
 def _has_any_pattern(text: str, patterns: Tuple[str, ...]) -> bool:
@@ -805,6 +830,7 @@ class RecolectorService:
             "mode": "gemini_hybrid" if llm_active else "pilot_deterministic_engine",
             "llm_provider": "gemini" if llm_active else "boletaculo_pilot_engine",
             "llm_model": quota["llm_model"],
+            "llm_working": llm_active and not self.last_llm_error,
             "chat_enabled": quota["chat_enabled"],
             "daily_used": quota["daily_used"],
             "daily_limit": quota["daily_limit"],
@@ -829,18 +855,30 @@ class RecolectorService:
 
     # ------------------------------------------------------------------ optional LLM hook
     @staticmethod
-    def _call_gemini_text(system_prompt: str, user_prompt: str, max_tokens: int = 320) -> Optional[str]:
-        """Optional hook to call Gemini generateContent if GEMINI_API_KEY is configured and under daily cap."""
+    def _context_for_llm(ctx: Dict[str, Any]) -> Dict[str, Any]:
+        """What leaves for Google: no permit codes nor holder, and no names of internal sources."""
+        private = {"code", "holder", "holder_name", "weather_source"}
+
+        def clean(value: Any) -> Any:
+            if isinstance(value, dict):
+                return {k: clean(v) for k, v in value.items() if k not in private}
+            return [clean(v) for v in value] if isinstance(value, (list, tuple)) else value
+
+        return clean(ctx)
+
+    # Reason why the last call to Gemini failed, or "" if it worked. Without it a retired model or a wrong key
+    # looks like a normal day: the app answers with its own text and nobody notices.
+    last_llm_error: str = ""
+
+    @staticmethod
+    def _call_gemini_text(system_prompt: str, user_prompt: str, max_tokens: int = 700) -> Optional[str]:
+        """Ask Gemini, if there is a key and calls left for today. None means «answer with our own text»."""
         api_key = os.environ.get("GEMINI_API_KEY", "").strip()
         if not api_key:
             return None
         if not RecolectorService._try_reserve_global_gemini_call():
             return None
         model_id = _get_gemini_model_id()
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{model_id}:generateContent?key={api_key}"
-        )
         body = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -850,22 +888,34 @@ class RecolectorService:
             },
         }
         req = urllib.request.Request(
-            url,
+            f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent",
             data=json.dumps(body).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
+            # In a header, not in the address: addresses end up in logs
+            headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
             method="POST",
         )
+        text, error = "", ""
         try:
-            with urllib.request.urlopen(req, timeout=12) as resp:
+            with urllib.request.urlopen(req, timeout=20) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
-            candidates = payload.get("candidates") or []
-            if not candidates:
-                return None
-            parts = (candidates[0].get("content") or {}).get("parts") or []
-            text = "".join(str(p.get("text") or "") for p in parts).strip()
-            return text or None
-        except (urllib.error.URLError, TimeoutError, ValueError, KeyError, OSError):
-            return None
+            candidate = (payload.get("candidates") or [{}])[0]
+            parts = (candidate.get("content") or {}).get("parts") or []
+            text = "".join(str(p.get("text") or "") for p in parts if not p.get("thought")).strip()
+            finish = str(candidate.get("finishReason") or "")
+            if finish == "MAX_TOKENS":
+                text = _whole_sentences(text)
+            if not text:
+                error = f"respuesta vacía ({finish or (payload.get('promptFeedback') or {}).get('blockReason') or 'sin motivo'})"
+        except urllib.error.HTTPError as exc:
+            hint = {400: "petición o clave no válida", 401: "clave no válida", 403: "clave sin permiso",
+                    404: f"el modelo {model_id} ya no existe", 429: "sin cupo en Google"}.get(exc.code, "fallo de Google")
+            error = f"HTTP {exc.code}: {hint}"
+        except (urllib.error.URLError, TimeoutError, ValueError, KeyError, OSError) as exc:
+            error = f"sin conexión o respuesta ilegible ({type(exc).__name__})"
+        RecolectorService.last_llm_error = error
+        if error:
+            logger.error("Recolector+ contesta sin Gemini: %s", error)
+        return text or None
 
     # ------------------------------------------------------------------ daily brief
     def _synthesize_deterministic_brief(self, ctx: Dict[str, Any]) -> Dict[str, Any]:
@@ -1058,9 +1108,9 @@ class RecolectorService:
             llm_prompt = (
                 f"Redacta un resumen ejecutivo de campo (máx. 170 palabras) para el Informe Diario "
                 f"de {ctx['zone_name']} ({ctx['date']}, {ctx['species_name']}) basándote SOLO en este JSON:\n"
-                f"{json.dumps(ctx, ensure_ascii=False)}"
+                f"{json.dumps(self._context_for_llm(ctx), ensure_ascii=False)}"
             )
-            llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_prompt, max_tokens=320)
+            llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_prompt)
             if llm_reply:
                 brief["summary_markdown"] = llm_reply
                 provider = _get_gemini_model_id()
@@ -1124,6 +1174,7 @@ class RecolectorService:
         if any(w in low for w in (
             "mejor ubicacion", "mejor ubicación", "mejor sitio", "mejor punto",
             "mejor comarca", "donde ir", "dónde ir", "donde buscar", "dónde buscar",
+            "donde voy", "dónde voy", "adonde voy", "adónde voy", "donde vamos", "dónde vamos", "donde salgo", "dónde salgo",
             "llevame", "llévame", "coordenadas", "punto concreto", "punto exacto",
             "condiciones actuales",
         )):
@@ -1138,6 +1189,8 @@ class RecolectorService:
             return "daily_brief"
         if any(w in low for w in ("sector", "donde", "dónde", "sitio", "ladera", "cota", "estrategia")):
             return "best_sectors"
+        if re.search(r"\b(llov\w*|lluvias?|llueve|temperaturas?|heladas?|nieve|nevado|previsi[oó]n)\b", low):
+            return "weather_window"
         if any(w in low for w in (
             "rascafria", "rascafría", "miraflores", "lozoya", "canencia",
             "valsain", "valsaín", "micocyl", "hayedo", "tiemblo", "rozas", "fuenfria", "fuenfría",
@@ -1206,6 +1259,40 @@ class RecolectorService:
         text = places.norm_text(message)
         return [g for g in find_matching_permit_guides(message, zone_id)
                 if any(places.norm_text(a) in text for a in g.get("aliases") or ())]
+
+    def _emergency_reply(self, ctx: Dict[str, Any], plan_override: Optional[str]) -> Dict[str, Any]:
+        m = ctx["metrics"]
+        return {
+            "reply": EMERGENCY_REPLY_ES, "memory": chat_memory.dump(chat_memory.Memory()), "preset_id": None, "intent": "emergency",
+            "structured_highlights": [], "top_sectors": [], "map_actions": [], "recommended_spot": None, "permit_upload_action": None,
+            "context_summary": {
+                **{k: ctx[k] for k in ("zone_id", "zone_name", "date", "species", "species_name")},
+                **{k: m[k] for k in ("max_suitability_pct", "rain_25d_mm", "soil_temp_c")},
+            },
+            "guardrails_triggered": ["emergency"], "safety_notice": SAFETY_DISCLAIMER_ES, "provider": "boletaculo_pilot_engine",
+            "cached": False, "quota": self.get_quota_snapshot(plan_override=plan_override),
+            "token_estimate": _estimate_tokens("", EMERGENCY_REPLY_ES),
+        }
+
+    def _pick_in_province(self, province: str, options: Tuple[str, ...], ctx: Dict[str, Any]) -> Tuple[str, str]:
+        """«¿Hay níscalos en Soria?»: the comarca of that province that looks better that day, saying which one it is."""
+        live = ctx["scenario"] == "live"
+
+        def best(zone: str) -> float:
+            _, _, eng = _resolve_zone_engine(self.engine, zone)
+            res = eng.evaluate(species=ctx["species"], target_date=ctx["date"], use_live_weather=live,
+                               scenario="climatology" if live else ctx["scenario"])
+            allowed = eng.legal_grid(ctx["date"]) != 0
+            return float(np.percentile(res["final_suitability"][allowed], 95)) if allowed.any() else 0.0
+
+        zones_cfg = getattr(self.engine, "zones_cfg", None) or {}
+        names = [getattr(zones_cfg[z], "short_name", "") or z for z in options]
+        zone = max(options, key=best) if len(options) > 1 else options[0]
+        name = names[options.index(zone)]
+        if len(options) == 1:
+            return zone, f"De la provincia de {province} solo cubro **{name}**."
+        others = f"{', '.join(names[:-1])} y {names[-1]}"
+        return zone, f"De {province} cubro {others}. Te hablo de **{name}**, la que mejor pinta ese día."
 
     def _resolve_place(self, message: str, zone_id: str) -> Tuple[Optional[str], List[Dict[str, Any]], Optional[str]]:
         """(zone to switch to, places named, proper name nobody knows)."""
@@ -1742,6 +1829,9 @@ class RecolectorService:
             user=user,
         )
 
+        if clean_preset is None and _POISONED.search(places.norm_text(clean_msg)):
+            return self._emergency_reply(ctx, plan_override)
+
         # Enforce daily & monthly quota before generating or serving cached replies
         quota, _ = self._consume_chat_quota(plan_override=plan_override)
 
@@ -1805,6 +1895,8 @@ class RecolectorService:
 
         # A place named by the user comes first: is gathering allowed there, and with whose permit?
         place_sectors: List[Dict[str, Any]] = []
+        zone_note = ""
+        effective_zone_arg_named = False
         if clean_preset is None and intent != "identify_photo" and "edibility_guardrail" not in guardrails:
             named_zone, found, unknown = self._resolve_place(place_msg, ctx["zone_id"])
             named_alert = find_place_alert(clean_msg, named_zone or ctx["zone_id"], general=False)
@@ -1833,10 +1925,15 @@ class RecolectorService:
                         intent == "general" or intent == "permits_rules" and found):
                     # «¿Y el domingo?», «¿y en Rascafría?»: same question as before
                     intent = "general" if inherited and previous.intent in ("best_location", "best_sectors") else previous.intent
+            if not (named_zone or found or unknown):
+                province, options = places.find_province(place_msg, getattr(self.engine, "zones_cfg", None) or {})
+                if options:
+                    named_zone, zone_note = self._pick_in_province(province, options, ctx)
             if named_zone and intent == "greeting":
                 intent = "general"  # «¿Qué tal Gredos?»
             if named_zone:
                 effective_zone_arg, explicit_all_zones = named_zone, False
+                effective_zone_arg_named = True
             if named_zone and named_zone != ctx["zone_id"]:
                 fecha, aviso = ctx.get("fecha"), ctx.get("aviso")
                 ctx = build_zone_context(
@@ -1876,7 +1973,8 @@ class RecolectorService:
             remember.question, remember.selected = clean_msg, selected
             remember.day = written.day if written else selected
             remember.start, remember.end = (written.start, written.end) if written else (None, None)
-        if intent in ("general", "weather_window", "daily_brief") and not place_sectors or (
+        place_known = (ctx.get("lugar") or {}).get("tipo") not in (None, "desconocido")
+        if intent in ("general", "weather_window", "daily_brief") and not place_known and "edibility_guardrail" not in guardrails or (
                 ctx.get("pregunta_gente") and not ctx.get("lugar")):
             _, _, zone_eng = _resolve_zone_engine(self.engine, ctx["zone_id"])
             whole = np.ones((zone_eng.grid.height, zone_eng.grid.width), dtype=bool)
@@ -1890,7 +1988,7 @@ class RecolectorService:
         explicit_multi_phrase = any(k in low_msg for k in (
             "todas las comarcas", "cualquier comarca", "mejor comarca",
             "qué comarca", "que comarca", "en todo madrid", "de madrid",
-        ))
+        )) or not effective_zone_arg_named and any(k in low_msg for k in ("donde voy", "dónde voy", "donde vamos", "dónde vamos"))
         compare_all = intent == "best_location" and (
             explicit_all_zones
             or effective_zone_arg is None
@@ -1925,7 +2023,7 @@ class RecolectorService:
             enriched_sectors, map_actions, recommended_spot = build_map_actions_from_sectors(ctx, place_sectors)
 
         if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert"} & set(guardrails) and not self._place_is_final(ctx):
-            llm_payload = dict(ctx_for_reply)
+            llm_payload = self._context_for_llm(ctx_for_reply)
             if intent == "permits_rules":
                 pt_muni_llm = ((ctx_for_reply.get("point") or {}).get("legal") or {}).get("municipality")
                 matched_llm_guides = find_matching_permit_guides(clean_msg, ctx_for_reply["zone_id"], point_municipality=pt_muni_llm)
@@ -1941,7 +2039,7 @@ class RecolectorService:
                 f"{before}Pregunta del recolector: {clean_msg}\n\n"
                 f"Contexto verificado Boletáculo®:\n{json.dumps(llm_payload, ensure_ascii=False)}"
             )
-            llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_user_prompt, max_tokens=320)
+            llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_user_prompt)
             if llm_reply:
                 if "edibility_guardrail" in guardrails and "micólogo" not in llm_reply.lower():
                     llm_reply = (
@@ -1988,6 +2086,15 @@ class RecolectorService:
                     + "\n\n**¿Ya tienes tu documento o licencia del coto?** Puedes adjuntar directamente el PDF o foto "
                     "usando el botón inferior para guardarlo en **Permisos y Códigos QR** (y prepararlo para futuro autorellenado por OCR)."
                 )
+
+        notes = [zone_note]
+        if ctx_for_reply["temporada"]["fuera_de_temporada"] and intent not in ("greeting", "permits_rules", "identify_photo") and not (
+                {"edibility_guardrail", "ip_shield"} & set(guardrails)):
+            season = str(ctx_for_reply.get("species_season") or "")
+            notes.append(f"**{ctx_for_reply['species_name']} está fuera de temporada en esa fecha.** Lo normal es que salga en: "
+                         f"{season[:1].lower()}{season[1:]}.")
+        if "place_alert" not in guardrails:
+            reply_text = "\n\n".join(t for t in (*notes, reply_text) if t)
 
         if intent in ("best_location", "best_sectors") and recommended_spot:
             remember.spot = {"lon": recommended_spot["lon"], "lat": recommended_spot["lat"], "z": recommended_spot["zone_id"],

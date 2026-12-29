@@ -8,6 +8,7 @@ import unicodedata
 
 from ..account.store import VALID_SPECIES, VALID_ZONES
 from ..model.engine import BoletusEngine, MultiZoneEngine
+from ..model.suitability import is_off_season
 from .species_nlp import species_legal_cue
 
 
@@ -1047,6 +1048,8 @@ def build_zone_context(
         "species_common_name": profile.get("common_name", resolved_species),
         "species_habitat": profile.get("habitat", ""),
         "species_season": profile.get("season", ""),
+        "temporada": {"fuera_de_temporada": is_off_season(dt.timetuple().tm_yday, profile),
+                      "en_pruebas": profile.get("validation_stage") == "modelo_ecologico"},
         "min_cap_cm": profile.get("min_cap_cm"),
         "species_legal_cue": sp_legal_cue,
         "scenario": "live" if live_flag else clean_scenario,

@@ -1,0 +1,103 @@
+"""«¿Dónde voy este fin de semana?»: which weekend, which order, and what it must not reveal."""
+
+from datetime import date, timedelta
+import json
+
+import numpy as np
+import pytest
+
+from boletus_madrid.api.server import create_app
+from boletus_madrid.model import weekend as wk
+from boletus_madrid.model.engine import MultiZoneEngine
+
+
+@pytest.mark.parametrize("today, expected, title", [
+    (date(2026, 11, 11), ["2026-11-14", "2026-11-15"], "Sábado 14 y domingo 15 de noviembre"),
+    (date(2026, 11, 14), ["2026-11-14", "2026-11-15"], "Sábado 14 y domingo 15 de noviembre"),
+    (date(2026, 11, 15), ["2026-11-15"], "Domingo 15 de noviembre"),
+    (date(2026, 10, 30), ["2026-10-31", "2026-11-01"], "Sábado 31 de octubre y domingo 1 de noviembre"),
+])
+def test_which_weekend(today, expected, title):
+    days = wk.weekend_days(today)
+    assert [d.isoformat() for d in days] == expected and wk.title_text(days) == title
+
+
+@pytest.fixture(scope="module")
+def november():
+    """A November without forecast: the engine answers with what is usual."""
+    engines = MultiZoneEngine().engines
+    with pytest.MonkeyPatch.context() as mp:
+        for eng in engines.values():
+            def usual(species, target_date, use_live_weather=False, base_date=None, _eval=eng.evaluate, **kw):
+                return _eval(species=species, target_date=target_date, **kw)
+            mp.setattr(eng, "evaluate", usual)
+            mp.setattr(eng, "_get_weather_for_date", lambda *a, _w=eng.get_weather, **k: _w("2026-11-14", scenario="climatology"))
+        yield wk.build_weekend({k: engines[k] for k in ("guadarrama_lozoya", "sierra_oeste", "soria_urbion")}, date(2026, 11, 11))
+
+
+def test_order_words_and_permits(november):
+    assert november["in_season"] and not november["from_forecast"]
+    order = [k for _, k, _ in wk.LEVELS] + ["fuera"]
+    ranks = [order.index(z["level"]) for z in november["zones"]]
+    assert ranks == sorted(ranks) and len(ranks) == 3
+    by_id = {z["zone_id"]: z for z in november["zones"]}
+    assert by_id["soria_urbion"]["access"].startswith("Necesitas permiso.")
+    assert "finca privada" in by_id["sierra_oeste"]["access"] and "ardido" in by_id["sierra_oeste"]["warnings"][0]
+    assert all(z["compared"] == "" for z in november["zones"])  # nothing to compare without a forecast
+
+
+def test_no_percentages_are_sent(november):
+    text = json.dumps(november, ensure_ascii=False)
+    assert "_pct" not in text and "suitability" not in text
+    assert "%" not in "".join(z["level_label"] + z["compared"] + z["access"] for z in november["zones"])
+
+
+def _fake_zone(scores):
+    class Zone:
+        profiles = {k: {"scientific_name": k, "common_name": k, "group": "boletus", "season_windows": [[1, 366]],
+                        "validation_stage": "modelo_ecologico" if k == "nueva" else "ok"} for k in scores}
+        grid = type("G", (), {"height": 30, "width": 30, "resolution_m": 50.0, "rowcol_to_xy": staticmethod(lambda r, c: (r * 0 + 440000.0, c * 0 + 4520000.0))})()
+        cfg = type("C", (), {"short_name": "Prueba"})()
+        static = {"host_id": np.ones((30, 30))}
+
+        def evaluate(self, species, target_date, **_):
+            v = np.full((30, 30), scores[species] / 100.0)
+            return {"final_suitability": v, "static_habitat": np.ones((30, 30))}
+
+        def legal_grid(self, _):
+            return np.full((30, 30), 2)
+
+        def legal_info(self, *_a, **_k):
+            return {"zone_id": 2}
+
+        def _get_weather_for_date(self, *_a, **_k):
+            return type("W", (), {"source": "aemet+open-meteo-live"})()
+
+    return Zone()
+
+
+def test_a_species_on_trial_does_not_lead_within_the_same_level():
+    days, today = [date(2026, 11, 14)], date(2026, 11, 12)
+    z = wk.zone_weekend("x", _fake_zone({"nueva": 95, "edulis": 75}), days, today)
+    assert z["species"] == "edulis" and z["others"] == ["nueva"] and not z["trial"]
+    z = wk.zone_weekend("x", _fake_zone({"nueva": 75, "edulis": 55}), days, today)
+    assert z["species"] == "nueva" and z["trial"]
+
+
+def test_out_of_season_says_what_comes_next():
+    zone = _fake_zone({"edulis": 90})
+    zone.profiles["edulis"]["season_windows"] = [[166, 334]]
+    out = wk.build_weekend({"x": zone}, date(2027, 2, 16))
+    assert not out["in_season"] and out["zones"][0]["level"] == "fuera"
+    assert out["next_season"] == {"species_name": "edulis", "month": "junio"}
+
+
+def test_page_and_api_compute_once(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr("boletus_madrid.api.server.build_weekend", lambda *_: calls.append(1) or {"zones": []})
+    client = create_app(account_path=tmp_path / "account.json").test_client()
+    assert "¿Dónde voy este fin de semana?" in client.get("/finde").get_data(as_text=True)
+    assert client.get("/api/weekend").status_code == client.get("/api/weekend").status_code == 200
+    assert len(calls) == 1
+    monkeypatch.setenv("BOLETARIA_PRIVATE_GATE", "1")
+    assert client.get("/api/weekend").status_code == 401  # the closed beta stays closed

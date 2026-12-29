@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>¿Dónde voy este fin de semana? · Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
+  <script src="/static/header_auth.js?v=5"></script>
+  <style>
+    .finde { max-width: 760px; margin: 0 auto; padding: 36px 20px 64px; font-size: 18px; line-height: 1.5; }
+    .finde h1 { font-size: clamp(32px, 7vw, 44px); line-height: 1.1; margin: 0 0 8px; }
+    .finde-when { font-size: 21px; font-weight: 600; margin: 0 0 6px; }
+    .finde-lead { color: var(--text-soft); margin: 0 0 26px; }
+    .finde-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+    .finde-card { background: var(--surface); border: 1px solid var(--border); border-left: 7px solid #A9A395; border-radius: 14px; padding: 18px 20px 20px; }
+    .finde-card.bueno { border-left-color: var(--moss); }
+    .finde-card.regular { border-left-color: #C08A2E; }
+    .finde-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px 16px; flex-wrap: wrap; }
+    .finde-card h2 { font-size: 25px; line-height: 1.2; margin: 0; }
+    .finde-level { font-weight: 700; color: #5E594F; white-space: nowrap; }
+    .bueno .finde-level { color: var(--moss); }
+    .regular .finde-level { color: #7D5410; }
+    .finde p { font-size: 18px; line-height: 1.5; }
+    .finde p.finde-when { font-size: 21px; }
+    .finde-card p { margin: 6px 0 0; }
+    .finde-soft { color: var(--text-soft); }
+    .finde-warn { font-weight: 600; color: #8C2F20; }
+    .finde-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+    .finde-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 20px; border-radius: 12px; border: 1px solid var(--moss); color: var(--moss); font-weight: 600; font-size: 17px; text-decoration: none; background: none; font-family: inherit; cursor: pointer; }
+    .finde-btn.main { background: var(--moss); color: #FAF9F5; }
+    .finde-btn:focus-visible { outline: 3px solid #B87B4B; outline-offset: 2px; }
+    .finde-off { padding: 14px 20px; }
+    .finde-note { margin-top: 26px; color: var(--text-soft); }
+    @media (max-width: 480px) { .finde-actions .finde-btn { width: 100%; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/planes">Planes</a>
+      <a href="/negocio" data-restricted="investors">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-recolector-btn" href="/recolector" title="Abrir asistente Recolector+">
+        <span class="rec-pulse-dot" aria-hidden="true"></span>
+        <span>Recolector+</span>
+      </a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login?next=%2Fcuenta">Iniciar sesión</a>
+    </div>
+  </header>
+
+  <main class="finde">
+    <h1>¿Dónde voy este fin de semana?</h1>
+    <p class="finde-when" id="findeWhen" hidden></p>
+    <p class="finde-lead" id="findeLead" aria-live="polite">Mirando el tiempo de las comarcas…</p>
+    <ol class="finde-list" id="findeList"></ol>
+    <p class="finde-note" id="findeNote" hidden>Miramos el bosque de toda la comarca y el tiempo de las últimas semanas. Es una orientación: no asegura que haya setas.</p>
+  </main>
+
+  <script>
+    (function () {
+      var list = document.getElementById("findeList"), lead = document.getElementById("findeLead"), when = document.getElementById("findeWhen");
+
+      function el(tag, cls, text) {
+        var node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text) node.textContent = text;
+        return node;
+      }
+
+      function link(href, text, main, outside) {
+        var a = el("a", "finde-btn" + (main ? " main" : ""), text);
+        a.href = href;
+        if (outside) { a.target = "_blank"; a.rel = "noopener"; }
+        return a;
+      }
+
+      function card(z) {
+        var li = el("li", "finde-card " + z.level), top = el("div", "finde-top");
+        top.append(el("h2", "", z.zone_name), el("span", "finde-level", z.level_label));
+        li.append(top);
+        if (!z.species) { li.classList.add("finde-off"); return li; }
+        var what = el("p");
+        what.append(el("strong", "", z.species_name + (z.trial ? " (en pruebas)" : "")));
+        if (z.compared) what.append(document.createTextNode(". " + z.compared + "."));
+        li.append(what);
+        if (z.others.length) li.append(el("p", "finde-soft", "También: " + z.others.join(", ") + "."));
+        li.append(el("p", "", z.access));
+        z.warnings.forEach(function (w) { li.append(el("p", "finde-warn", w)); });
+        var act = el("div", "finde-actions");
+        act.append(link(z.studio_url, "Ver en el mapa", true));
+        if (z.permit) act.append(link(z.permit.url, "Permiso de " + z.permit.where, false, true));
+        li.append(act);
+        return li;
+      }
+
+      function load() {
+        lead.textContent = "Mirando el tiempo de las comarcas…";
+        list.replaceChildren();
+        fetch("/api/weekend").then(function (r) {
+          if (!r.ok) throw new Error(r.status);
+          return r.json();
+        }).then(function (d) {
+          when.textContent = d.title;
+          when.hidden = false;
+          if (!d.in_season) {
+            lead.textContent = "Ahora no es temporada en ninguna comarca." +
+              (d.next_season ? " Lo próximo en salir suele ser " + d.next_season.species_name + ", en " + d.next_season.month + "." : "");
+            return;
+          }
+          var poor = d.zones.every(function (z) { return z.level === "flojo" || z.level === "fuera"; });
+          lead.textContent = !d.from_forecast ? "Ahora mismo no tenemos la previsión. Esto es lo habitual en estas fechas."
+            : poor ? "Ninguna comarca destaca este fin de semana. Van de mejor a peor."
+            : "De mejor a peor, con la previsión de hoy.";
+          d.zones.forEach(function (z) { list.append(card(z)); });
+          document.getElementById("findeNote").hidden = false;
+        }).catch(function () {
+          lead.textContent = "No hemos podido cargar las comarcas. ";
+          var again = el("button", "finde-btn", "Probar otra vez");
+          again.type = "button";
+          again.onclick = load;
+          list.replaceChildren(again);
+        });
+      }
+      load();
+    })();
+  </script>
+</body>
+</html>

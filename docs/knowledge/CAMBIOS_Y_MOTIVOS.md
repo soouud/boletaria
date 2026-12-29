@@ -16,7 +16,7 @@ Documento vivo de la rama `feat/niscalo-y-cardo`. Parte del `dev` del 29 de dici
 - **Motivo:** fallaba según el ordenador, con el mapa idéntico.
 
 ### 1.3 Los boletus ya tienen temporada
-- **Qué:** fuera de estas fechas la nota baja a cero, con dos semanas de subida y otras dos de bajada.
+- **Qué:** fuera de estas fechas la nota se queda como mucho en un 10 %, con dos semanas de subida y otras dos de bajada. Dentro, mandan el tiempo y el terreno, como hasta ahora.
 
 | Especie | Temporada |
 |---|---|
@@ -26,8 +26,8 @@ Documento vivo de la rama `feat/niscalo-y-cardo`. Parte del `dev` del 29 de dici
 | *Boletus reticulatus* | 1 de mayo a 15 de noviembre |
 
 - **Motivo:** la app daba a *edulis* un 81 % en un 15 de mayo típico del Lozoya, más que en octubre (58 %). De 159 citas del centro de España, ninguna es de mayo.
-- **Resultado:** frente a días con buscadores de setas, de 0,65 a **0,70**; en *edulis*, de 0,63 a **0,73**. Frente a días con gente en el campo, de 0,69 a **0,78**. **En temporada alta la nota no cambia.**
-- **Lo que cuesta:** 9 de las 402 citas reales del centro caen fuera y ahora saldrían con un 0 %. Los setales propios siguen subiendo la nota de su dueño.
+- **Resultado:** frente a días con buscadores de setas, de 0,65 a **0,69**. Frente a días con gente en el campo, de 0,69 a **0,77**. **En temporada alta la nota no cambia.**
+- **Por qué no es cero:** fuera de temporada es muy raro, no imposible. De las 402 citas reales del centro, 9 caen fuera. Los setales propios siguen subiendo la nota de su dueño.
 - **De dónde salen las fechas:** de las épocas que ya anunciaba la app y de citas libres de montaña fuera del centro, redondeadas a quincenas y tirando a abiertas. Las libres son pocas (entre 5 y 30 por especie), así que **conviene que las revise alguien que conozca el monte.**
 - **Además:** el calendario dice «Fuera de temporada» en vez de un 0 % sin explicación.
 - **Dónde:** `season_windows` en `config/species_profiles.yaml`. Usa la función que tu versión ya tenía para el níscalo.
@@ -47,6 +47,34 @@ Documento vivo de la rama `feat/niscalo-y-cardo`. Parte del `dev` del 29 de dici
 - **Motivo:** se podían probar contraseñas sin fin.
 - **Límite conocido:** cada servidor lleva su propia cuenta. Y alguien podría bloquear 15 minutos la cuenta de otro a base de fallos; con la beta por invitación parece aceptable.
 
+### 1.7 Pantalla «¿Dónde voy este fin de semana?»
+- **Qué:** página `/finde` con las 8 comarcas de mejor a peor, en palabras: «Buen momento», «Regular», «Flojo» o «Fuera de temporada». Dice qué especie, si está mejor o peor de lo normal, si hace falta permiso y si ha ardido. Se entra desde la cuenta.
+- **Cómo se ve** (con el tiempo de noviembre de 2023, como ejemplo): [captura](../figures/pantalla_finde.png).
+- **Motivo:** es la pregunta real del setero, y hasta ahora había que mirar comarca por comarca.
+- **Sin porcentajes,** porque se leen como probabilidad de encontrar setas.
+- **Mira toda la comarca, no su mejor rincón.** Con el mejor rincón, en un buen otoño salían las ocho iguales. Por eso puede no coincidir con el calendario, que sí mira el mejor sitio.
+- **Las especies en pruebas** (níscalo y seta de cardo) no salen las primeras si hay otra ya contrastada al mismo nivel.
+- **No lleva setales de nadie.** Es igual para todos, y se guarda 3 horas: la primera visita tarda unos 6 segundos y las demás, nada.
+- **Dónde:** `model/weekend.py`, `/api/weekend` y `web/finde.html`. **Falta llevarla a la app del móvil.**
+
+### 1.8 Recolector+: conexión con Gemini y respuestas
+La conexión está bien montada, pero **no se ha probado con Gemini de verdad**: aquí no hay clave. Al revisarla salieron estos fallos, ya corregidos:
+
+| Fallo | Ahora |
+|---|---|
+| **A «he comido setas y me encuentro mal» contestaba con el parte del monte** | Respuesta fija: 112 y Toxicología. No depende de la IA ni del cupo |
+| **Si Gemini fallaba, nadie se enteraba:** la app contestaba con su propio texto | Queda en el registro con el motivo, y `/api/recolector/status` lo dice (`llm_working`) |
+| Preguntabas por **Soria, Segovia o Ávila** y hablaba del Lozoya | Va a la comarca de esa provincia y dice cuál es |
+| Las respuestas se cortaban a media frase | Más espacio, y si aun así se corta, quita la frase incompleta |
+| No sabía si la especie estaba fuera de temporada | Lo dice lo primero |
+| Se enviaba a Google el **código de los permisos** del usuario | Ya no sale de la app |
+| La clave iba en la dirección, que acaba en los registros | Va en una cabecera |
+| «¿Cuánto ha llovido en el Lozoya?» se tomaba por una pregunta de permisos | Habla del tiempo |
+
+- **Batería lista:** `scripts/run_recolector_battery.py` hace 27 preguntas y busca cifras y enlaces inventados, consejos peligrosos y comarcas equivocadas. Deja un informe para leer. Sin Gemini pasan las 27.
+- **Modelo:** usa `gemini-2.5-flash-lite`. Google retira otros modelos 2.5 en estas fechas. Conviene mirar su página oficial, porque desde aquí no se ha podido abrir.
+- **Para la política de privacidad:** las preguntas del chat y las comarcas consultadas se envían a Google.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.
@@ -63,7 +91,7 @@ Falta decidirlas. Cada una lleva la prueba que la motiva.
 
 | | Idea | Para qué |
 |---|---|---|
-| **H** | **«¿Dónde voy este fin de semana?»** Una pantalla de inicio con las 8 comarcas ordenadas, una frase por cada una y si se puede recoger | Es la pregunta real del setero. Hoy hay que ir comarca por comarca. Letra grande y sin mapa |
+| **H** | **Recolector+ en castellano llano** cuando contesta sin Gemini | Hoy suelta «Diagnóstico rápido», «ha óptimas legales» o «0,280 m³/m³». Un setero mayor no lo entiende |
 | **I** | **La pregunta del lunes** ([boceto](../bocetos/PREGUNTA_DEL_LUNES.md)) | Saber si la app acierta. Convendría ampliarla al níscalo |
 | **J** | **Aviso «esta semana mejora tu zona»** | Traer de vuelta a la gente en temporada. Ya se pueden vigilar fechas; faltaría hacerlo por comarca |
 | **K** | **Menos letra pequeña y menos botones en el móvil** | En el mapa web hay unos 50 textos de menos de 11 puntos y 28 botones pequeños. La cabecera no cabe en 390 puntos de ancho |

@@ -278,6 +278,22 @@ def find_zone(message: str, phrases: Dict[str, Tuple[str, ...]]) -> Optional[str
     return max(hits)[1] if hits else None
 
 
+# A province is not a comarca: these are the ones the app covers in each
+_PROVINCES = {
+    "soria": ("soria_pinar_grande", "soria_urbion"), "segovia": ("segovia_montes",), "avila": ("avila_gredos",),
+    "madrid": ("guadarrama_lozoya", "alto_guadarrama", "sierra_rincon", "sierra_oeste"),
+}
+
+
+def find_province(message: str, zones_cfg: Dict[str, Any]) -> Tuple[str, Tuple[str, ...]]:
+    """(province as people write it, comarcas of the app in it), or ("", ())."""
+    words = norm_text(message).split()
+    for name, zones in _PROVINCES.items():
+        if name in words:
+            return {"avila": "Ávila"}.get(name, name.capitalize()), tuple(z for z in zones if z in zones_cfg)
+    return "", ()
+
+
 def _pct(v: float) -> str:
     return "menos del 1 %" if v < 1 else f"{v:.0f} %"
 

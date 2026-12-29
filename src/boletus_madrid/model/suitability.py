@@ -245,7 +245,7 @@ def is_off_season(doy: int, profile: Dict[str, Any]) -> bool:
     """Whether the calendar alone rules the species out on that day, whatever the weather."""
     rule = profile.get("fruiting_rule")
     if rule:
-        return season_curve(doy, rule["season_peaks"]) < 0.05
+        return season_curve(doy, rule["season_peaks"]) < 0.1
     return compute_season_gate(doy, profile.get("season_windows")) <= 0.0
 
 
@@ -318,7 +318,8 @@ def compute_dynamic_fruiting(
     dynamic_fruiting = np.where((temp_score <= 0.02) | (moisture_score <= 0.02), 0.0, dynamic_fruiting)
 
     season_windows = profile.get("season_windows")
-    season_gate = compute_season_gate(doy, season_windows)
+    rare = float(profile.get("off_season_factor") or 0.0)
+    season_gate = rare + (1.0 - rare) * compute_season_gate(doy, season_windows)
     if season_windows and doy is not None:
         dynamic_fruiting = dynamic_fruiting * season_gate
 
