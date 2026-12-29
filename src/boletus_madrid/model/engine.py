@@ -3,6 +3,7 @@
 import calendar as _calendar
 from collections import OrderedDict
 from collections.abc import Mapping
+from dataclasses import replace
 from datetime import date, timedelta
 import gzip
 import hashlib
@@ -231,6 +232,7 @@ _LEGAL_HELP_URLS = {
 
 
 GOOD_DAY = 0.55  # same threshold as the «optimal hectares» of the summary
+PRIOR_RAIN_DAYS = 16  # rain kept before the 29-day window: together, the 45 days níscalo responds to
 
 
 def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
@@ -870,6 +872,9 @@ class BoletusEngine:
             if full_series.wind_dir_deg is not None
             else None
         )
+        before = full_series.precip_mm[:start_i]
+        if full_series.prior_precip_mm is not None:
+            before = np.concatenate([full_series.prior_precip_mm, before])
         return DailyWeatherSeries(
             dates=full_series.dates[start_i : end_i + 1],
             precip_mm=full_series.precip_mm[start_i : end_i + 1],
@@ -882,7 +887,26 @@ class BoletusEngine:
             source=full_series.source,
             temp_min_c=sliced_tmin,
             wind_dir_deg=sliced_wdir,
+            prior_precip_mm=before[-PRIOR_RAIN_DAYS:] if len(before) else None,
         )
+
+    def _with_prior_rain(self, series: DailyWeatherSeries) -> DailyWeatherSeries:
+        """Add the stored rain of the days before the window. Species with a short memory never need it."""
+        have = 0 if series.prior_precip_mm is None else len(series.prior_precip_mm)
+        missing = PRIOR_RAIN_DAYS - have
+        if missing <= 0:
+            return series
+        end = date.fromisoformat(series.dates[0]) - timedelta(days=have + 1)
+        days = [(end - timedelta(days=i)).isoformat() for i in range(missing - 1, -1, -1)]
+        try:
+            rows = self._weather_store.load_rows(getattr(self.cfg, "zone_id", "guadarrama_lozoya"), days[0], days[-1])
+        except Exception:
+            return series
+        rain = [(rows.get(d) or {}).get("precip_mm") for d in days]
+        if any(r is None for r in rain):
+            return series
+        older = np.array(rain, dtype=np.float64)
+        return replace(series, prior_precip_mm=older if have == 0 else np.concatenate([older, series.prior_precip_mm]))
 
     @staticmethod
     def _resolve_effective_base_date(
@@ -1484,6 +1508,9 @@ class BoletusEngine:
             base_date=effective_base,
         )
 
+        if use_live_weather and int((profile.get("fruiting_rule") or {}).get("rain_days", 0)) > len(weather.dates):
+            weather = self._with_prior_rain(weather)
+
         static_res = self._get_static_habitat(species, solar_key)
         if _classify_weather_mode(weather.source) == "climatology" and self._load_10y_archive() is not None:
             window = scenario if scenario in ("climatology_2y", "climatology_5y") else "climatology_10y"
@@ -1550,7 +1577,7 @@ class BoletusEngine:
         window = {"climatology_2y": 2, "climatology_5y": 5}.get(scenario, 10)
         records = archive["records"]
         end = date.fromisoformat(target_iso[:10])
-        warmup, keep = 16, 29
+        warmup, keep = PRIOR_RAIN_DAYS, 29
         out: List[DailyWeatherSeries] = []
         for yr in range(int(archive["start_year"]), int(archive["end_year"]) + 1)[-window:]:
             anchor = date(yr, end.month, min(end.day, _calendar.monthrange(yr, end.month)[1]))
@@ -1570,7 +1597,8 @@ class BoletusEngine:
             out.append(DailyWeatherSeries(
                 dates=[d.isoformat() for d in days[cut]], precip_mm=rain[cut], temp_2m_c=t[cut], soil_temp_c=soil[cut],
                 soil_moisture=moist[cut], wind_kmh=wind[cut], et0_mm=et0[cut],
-                ref_elevation_m=float(archive.get("elevation_m", 1250.0)), source=f"hist-archive-{yr}", temp_min_c=tn[cut]))
+                ref_elevation_m=float(archive.get("elevation_m", 1250.0)), source=f"hist-archive-{yr}", temp_min_c=tn[cut],
+                prior_precip_mm=rain[:warmup]))
         return out
 
     def _typical_week(self, species: str, week: int, scenario: str) -> Tuple[Dict[str, np.ndarray], Dict[str, np.ndarray], np.ndarray]:
@@ -1897,6 +1925,7 @@ class BoletusEngine:
                     ref_elevation_m=ref_elev,
                     source=f"hist-archive-{yr}",
                     temp_min_c=tmin_arr[start_idx:end_idx],
+                    prior_precip_mm=p_arr[start_idx - PRIOR_RAIN_DAYS : start_idx],
                 )
                 micro = downscale_microclimate(
                     sub_static,
@@ -2055,11 +2084,15 @@ class BoletusEngine:
             "Altitud": float(res["elev_score"][r, c]),
             "Cobertura dosel (FCC)": float(res["fcc_score"][r, c]),
             "pH suelo": float(res["ph_score"][r, c]),
-            "Humedad edáfica": float(res["moisture_score"][r, c]),
-            "Temperatura suelo": float(res["temp_score"][r, c]),
-            "Lluvia acumulada (25 días)": float(res["api_score"][r, c]),
-            "Choque térmico": float(res["shock_score"][r, c]),
         }
+        if profile.get("fruiting_rule"):
+            factors["Lluvia de las últimas semanas"] = float(res["api_score"][r, c])
+            factors["Temperatura de las últimas semanas"] = float(res["temp_score"][r, c])
+        else:
+            factors["Humedad edáfica"] = float(res["moisture_score"][r, c])
+            factors["Temperatura suelo"] = float(res["temp_score"][r, c])
+            factors["Lluvia acumulada (25 días)"] = float(res["api_score"][r, c])
+            factors["Choque térmico"] = float(res["shock_score"][r, c])
         if "season_score" in res:
             factors["Estacionalidad"] = float(res["season_score"][r, c])
         limiting_factor = min(factors, key=factors.get)

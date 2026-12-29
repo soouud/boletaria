@@ -232,6 +232,8 @@ const SIMPLE_LIMITING_MAP: Record<string, string> = {
   "Lluvia acumulada (25 días)": "ha llovido poco durante las últimas 3 semanas",
   "Lluvia antecedente (API)": "ha llovido poco durante las últimas 3 semanas",
   "Choque térmico": "falta el contraste suave de lluvia previa y enfriamiento nocturno",
+  "Lluvia de las últimas semanas": "ha llovido poco en las últimas semanas",
+  "Temperatura de las últimas semanas": "las últimas semanas han sido demasiado frías o demasiado cálidas",
 };
 
 function normalizeTextToken(str?: string | null): string {
@@ -404,6 +406,10 @@ const FACTOR_EXPLANATIONS: Record<string, string> = {
     "Precipitación acumulada ponderada de las últimas 3–4 semanas necesaria para activar la brotación.",
   "Choque térmico":
     "Combina un episodio de lluvia relevante hace 10–20 días con un enfriamiento suave posterior.",
+  "Lluvia de las últimas semanas":
+    "Lluvia del último mes y medio (níscalo) o del último mes (seta de cardo). Cuanta más, mejor.",
+  "Temperatura de las últimas semanas":
+    "Media de los últimos 20 días. Estas especies salen mejor con unos 11 °C; el frío intenso y el calor las frenan.",
   Estacionalidad:
     "Ventana fenológica habitual de fructificación de la especie en el centro peninsular.",
 };

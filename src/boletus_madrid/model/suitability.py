@@ -226,6 +226,46 @@ def compute_static_habitat(
     }
 
 
+def season_curve(doy: Optional[int], peaks: Sequence[Sequence[float]]) -> float:
+    """How usual the species is on a day of the year, in [0, 1]. Each peak: [day, days before, days after, height]."""
+    if doy is None:
+        return 1.0
+
+    def total(day: float) -> float:
+        out = 0.0
+        for center, before, after, height in peaks:
+            z = (day - center + 183.0) % 366.0 - 183.0
+            out += height * float(np.exp(-(z**2) / (2.0 * (before if z < 0 else after) ** 2)))
+        return out
+
+    return min(total(float(doy)) / max(total(float(p[0])) for p in peaks), 1.0)
+
+
+def _fitted_fruiting(
+    static_habitat: np.ndarray, microclimate: Dict[str, np.ndarray], profile: Dict[str, Any], doy: Optional[int]
+) -> Dict[str, np.ndarray]:
+    """Season x rain x temperature, fitted to dated citations (docs/knowledge/meteo/NISCALO_Y_CARDO.md).
+
+    Unlike the Boletus formula it never lowers the score for being too wet: that part ranked days no better than chance.
+    """
+    rule = profile["fruiting_rule"]
+    season = (season_curve(doy, rule["season_peaks"]) + 0.01) ** float(rule["season_power"])
+    rain_mm = np.maximum(microclimate["rule_rain_mm"].astype(np.float64), 0.0)
+    rain = np.exp(float(rule["rain_weight"]) * (np.sqrt(rain_mm) - np.sqrt(float(rule["rain_full_mm"]))))
+    rain = rain * np.clip(rain_mm / float(rule["rain_min_mm"]), 0.0, 1.0)  # weeks without a drop: nothing comes up
+    temp = np.exp(-((microclimate["rule_temp_c"].astype(np.float64) - float(rule["temp_best_c"])) ** 2) / (2.0 * float(rule["temp_spread_c"]) ** 2))
+    # A dry autumn on the best date would still read `floor`: stretch the scale so that it reads close to zero
+    floor = float(rule["floor"])
+    fruiting = np.clip((season * rain * temp - floor) / (1.0 - floor), 0.0, 1.0)
+    return {
+        "dynamic_fruiting": fruiting.astype(np.float32),
+        "final_suitability": np.clip(static_habitat * fruiting, 0.0, 1.0).astype(np.float32),
+        "temp_score": temp.astype(np.float32),
+        "api_score": np.clip(rain, 0.0, 1.0).astype(np.float32),
+        "season_score": np.full_like(rain, min(season, 1.0), dtype=np.float32),
+    }
+
+
 def compute_dynamic_fruiting(
     static_habitat: np.ndarray,
     microclimate: Dict[str, np.ndarray],
@@ -233,6 +273,8 @@ def compute_dynamic_fruiting(
     doy: Optional[int] = None,
 ) -> Dict[str, np.ndarray]:
     """Compute dynamic fruiting index F(x, y, t) and final species suitability."""
+    if profile.get("fruiting_rule"):
+        return _fitted_fruiting(static_habitat, microclimate, profile, doy)
     t_soil = microclimate["soil_temp_c"]
     api = microclimate["api_mm"]
     sm = microclimate["soil_moisture"]

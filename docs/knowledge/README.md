@@ -19,6 +19,7 @@
 | **5. IA, IP, Sentinel-2 & CV** | `docs/knowledge/ai-ip/` | `IP_AUDIT_AND_PROTECTION.md`, `SENTINEL2_INTEGRATION_PLAN.md`, `CV_MODEL_EVALUATION.md`, `VISION_MODELO_BASE_INVESTIGACION.md`, `VISION_ENTRENAR_EN_MAC.md`, `APRENDIZAJE_COLABORATIVO.md`, `HALLAZGOS_FALSOS.md`, `../bocetos/PREGUNTA_DEL_LUNES.md` | Perímetro web/PDF blindado |
 | **6. Economía y Mercado** | `docs/knowledge/economics/` | `MARKET_AND_VIABILITY.md`, `SEASONALITY_AND_UNIT_ECONOMICS.md`, `unit_economics_model.py`, `scenarios_summary.json`, **`REVISION_PLAN_ECONOMICO.md`** (diciembre de 2026: léelo primero) | Modelo 36m reproducible; supuestos por corregir |
 | **7. Meteorología y Validación** | `docs/knowledge/meteo/` | `HONEST_VALIDATION.md`, `TESIS_MODELO.md`, `AFLUENCIA.md`, `AEMET_SIRVE.md`, `CINCO_ESTACIONES.md`, `PROPUESTA_BOLETACULO_2.md`, `MODELO_CONGELADO.md`, **`CAMBIOS_PARA_REVISAR.md`**, **`TAREAS_COLABORADOR.md`** + `scripts/run_honest_validation.py`, `scripts/run_external_validation.py` | Motor corregido, con 4 o 5 estaciones por comarca. En años empata con la lluvia. Modelo nuevo en paralelo, sin mostrar |
+| **7b. Níscalo y seta de cardo** | `docs/knowledge/meteo/` | `NISCALO_Y_CARDO.md` | Regla nueva de época, lluvia y temperatura (2026-12-29); en validación |
 | **8. Ayuntamientos y cotos** | `docs/knowledge/institucional/` | `DOSIER_AYUNTAMIENTOS.md` | Borrador; falta el contacto |
 
 ---

@@ -214,6 +214,8 @@ function getSimpleLimitingReason(factorName, spKey) {
     "Lluvia antecedente (API)": "ha llovido poco durante las últimas 3 semanas",
     "Choque térmico": "falta el contraste suave de lluvia previa y enfriamiento nocturno",
     "Estacionalidad": "la fecha queda fuera de la época habitual de fructificación",
+    "Lluvia de las últimas semanas": "ha llovido poco en las últimas semanas",
+    "Temperatura de las últimas semanas": "las últimas semanas han sido demasiado frías o demasiado cálidas",
   };
   return baseMap[factorName] || "las condiciones meteorológicas recientes";
 }
@@ -244,6 +246,10 @@ const FACTOR_EXPLANATIONS = {
     "Precipitación acumulada ponderada de las últimas 3–4 semanas. Hacen falta lluvias previas suficientes para activar la brotación.",
   "Lluvia antecedente (API)":
     "Precipitación acumulada ponderada de las últimas 3–4 semanas. Hacen falta lluvias previas suficientes para activar la brotación.",
+  "Lluvia de las últimas semanas":
+    "Lluvia caída en el último mes y medio (níscalo) o en el último mes (seta de cardo). Cuanta más, mejor: estas especies no salen peor por un otoño muy lluvioso.",
+  "Temperatura de las últimas semanas":
+    "Temperatura media de los últimos 20 días. Estas especies salen mejor con unos 11 °C de media; el frío intenso y el calor las frenan.",
   "Choque térmico":
     "Detonante biológico que combina un episodio de lluvia relevante hace 10–20 días con un posterior enfriamiento suave sin heladas ni viento seco.",
 };

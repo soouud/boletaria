@@ -139,7 +139,7 @@ def downscale_microclimate(
     tmin_lapse_offset = -0.0045 * elev_diff
     air_temp_min_c = ref_tmin + tmin_lapse_offset + valley_inversion_c
 
-    return {
+    out = {
         "soil_temp_c": t_soil_5d.astype(np.float32),
         "soil_temp_latest_c": t_soil_latest.astype(np.float32),
         "soil_temp_min_5d_c": t_soil_min_5d.astype(np.float32),
@@ -151,3 +151,19 @@ def downscale_microclimate(
         "effective_wind_kmh": effective_wind.astype(np.float32),
         "thermal_shock_score": thermal_shock_score.astype(np.float32),
     }
+
+    # 7. Plain signals for species with a fitted `fruiting_rule` (níscalo, seta de cardo)
+    rule = (profile or {}).get("fruiting_rule")
+    if rule:
+        out["rule_rain_mm"] = (_rain_sum(weather, int(rule["rain_days"])) * orographic_factor).astype(np.float32)
+        out["rule_temp_c"] = (float(np.mean(weather.temp_2m_c[-20:])) + lapse_offset).astype(np.float32)
+    return out
+
+
+def _rain_sum(weather: DailyWeatherSeries, days: int) -> float:
+    """Rain of the last `days` days. Days older than the window come from `prior_precip_mm`; any still missing
+    count as the average day of what is known, never as dry."""
+    prior = weather.prior_precip_mm
+    known = np.asarray(weather.precip_mm if prior is None else np.concatenate([prior, weather.precip_mm]), dtype=np.float64)
+    recent = known[-days:]
+    return float(np.sum(recent)) * days / max(len(recent), 1)

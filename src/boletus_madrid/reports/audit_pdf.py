@@ -125,6 +125,9 @@ FACTOR_ORDER = [
     "Temperatura suelo",
     "Lluvia acumulada (25 días)",
     "Choque térmico",
+    "Estacionalidad",
+    "Lluvia de las últimas semanas",  # níscalo and seta de cardo use these two instead of the four weather factors above
+    "Temperatura de las últimas semanas",
 ]
 
 FACTOR_SHORT = {
@@ -136,6 +139,9 @@ FACTOR_SHORT = {
     "Temperatura suelo": "T. suelo",
     "Lluvia acumulada (25 días)": "Lluvia 25d",
     "Choque térmico": "Choque T.",
+    "Estacionalidad": "Época",
+    "Lluvia de las últimas semanas": "Lluvia sem.",
+    "Temperatura de las últimas semanas": "Temp. sem.",
 }
 
 METRICS_LEGEND_ITEMS: List[Tuple[str, str]] = [
@@ -580,7 +586,9 @@ def evaluate_audit_points(
     n_concordant = sum(1 for p in in_pts if p["autumn_150m_pct"] >= 50.0)
     mean_factor_pct = {}
     for fk in FACTOR_ORDER:
-        mean_factor_pct[fk] = round(float(np.mean([p["breakdown_pct"][fk] for p in in_pts])), 1) if n_in else 0.0
+        vals = [p["breakdown_pct"][fk] for p in in_pts if fk in p["breakdown_pct"]]
+        if vals or (not n_in and fk in FACTOR_ORDER[:8]):
+            mean_factor_pct[fk] = round(float(np.mean(vals)), 1) if vals else 0.0
 
     summary = {
         "n_total": len(evaluated),
@@ -1083,7 +1091,7 @@ def _plot_mean_factors(fig: Figure, rect: List[float], mean_factors: Dict[str, f
         ax.axis("off")
         return ax
 
-    names = list(reversed(FACTOR_ORDER))
+    names = [k for k in reversed(FACTOR_ORDER) if k in mean_factors]
     vals = [mean_factors.get(k, 0.0) for k in names]
     short_lbls = [FACTOR_SHORT.get(k, k) for k in names]
     cols = [MOSS if v >= 65.0 else (OCHRE if v >= 35.0 else CRIMSON) for v in vals]
@@ -1207,7 +1215,7 @@ def _draw_point_card(ax, y_top: float, card_h: float, pt: Dict[str, Any]) -> flo
     bd_cur = pt["breakdown_pct"]
     bd_aut = pt["autumn_breakdown_pct"]
     row_top = fac_y - 0.017
-    for idx_f, fk in enumerate(FACTOR_ORDER):
+    for idx_f, fk in enumerate([k for k in FACTOR_ORDER if k in bd_cur][:8]):
         col_i = idx_f // 4
         row_i = idx_f % 4
         fx = 0.088 + col_i * 0.418

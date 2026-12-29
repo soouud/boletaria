@@ -1,0 +1,187 @@
+{
+ "_que_es": "AUC emparejado por cita (0,5 azar), con el año examinado y el centro de España siempre fuera del ajuste. Dp: días con gente en el campo; Ds: días con buscadores de setas; A: misma fecha de otros años",
+ "cuando": {
+  "niscalo": {
+   "centro": {
+    "Dp": {
+     "antes": 0.845,
+     "ahora": 0.933,
+     "mejora": 0.088,
+     "ic95": [
+      0.025,
+      0.193
+     ],
+     "citas": 347
+    },
+    "Ds": {
+     "antes": 0.68,
+     "ahora": 0.758,
+     "mejora": 0.078,
+     "ic95": [
+      0.019,
+      0.131
+     ],
+     "citas": 360
+    },
+    "A": {
+     "antes": 0.537,
+     "ahora": 0.659,
+     "mejora": 0.123,
+     "ic95": [
+      -0.004,
+      0.274
+     ],
+     "citas": 363
+    }
+   },
+   "España": {
+    "Dp": {
+     "antes": 0.857,
+     "ahora": 0.934,
+     "mejora": 0.077,
+     "ic95": [
+      0.038,
+      0.138
+     ],
+     "citas": 1376
+    },
+    "Ds": {
+     "antes": 0.706,
+     "ahora": 0.762,
+     "mejora": 0.056,
+     "ic95": [
+      0.026,
+      0.089
+     ],
+     "citas": 1466
+    },
+    "A": {
+     "antes": 0.557,
+     "ahora": 0.642,
+     "mejora": 0.086,
+     "ic95": [
+      0.009,
+      0.176
+     ],
+     "citas": 1475
+    }
+   }
+  },
+  "cardo": {
+   "centro": {
+    "Dp": {
+     "antes": 0.672,
+     "ahora": 0.825,
+     "mejora": 0.153,
+     "ic95": [
+      0.081,
+      0.253
+     ],
+     "citas": 194
+    },
+    "Ds": {
+     "antes": 0.605,
+     "ahora": 0.672,
+     "mejora": 0.067,
+     "ic95": [
+      0.014,
+      0.114
+     ],
+     "citas": 209
+    },
+    "A": {
+     "antes": 0.552,
+     "ahora": 0.659,
+     "mejora": 0.107,
+     "ic95": [
+      -0.002,
+      0.259
+     ],
+     "citas": 211
+    }
+   },
+   "España": {
+    "Dp": {
+     "antes": 0.664,
+     "ahora": 0.818,
+     "mejora": 0.154,
+     "ic95": [
+      0.087,
+      0.244
+     ],
+     "citas": 349
+    },
+    "Ds": {
+     "antes": 0.611,
+     "ahora": 0.675,
+     "mejora": 0.064,
+     "ic95": [
+      0.019,
+      0.111
+     ],
+     "citas": 399
+    },
+    "A": {
+     "antes": 0.56,
+     "ahora": 0.647,
+     "mejora": 0.087,
+     "ic95": [
+      0.003,
+      0.204
+     ],
+     "citas": 407
+    }
+   }
+  }
+ },
+ "cosechas_niscalo_correlacion_de_rangos": {
+  "_nota": "con la regla antes de redondear y de estirar la escala",
+  "semanas_media_5_otoños": {
+   "antes": 0.3,
+   "ahora": 0.48
+  },
+  "años_1997_2022": {
+   "antes": 0.49,
+   "ahora": 0.36,
+   "diferencia": -0.13,
+   "ic95": [
+    -0.38,
+    0.08
+   ]
+  }
+ },
+ "piezas_de_la_formula_antigua_niscalo_centro_Ds": {
+  "temperatura": 0.613,
+  "humedad del suelo": 0.48,
+  "lluvia": 0.513,
+  "choque": 0.529
+ },
+ "citas_libres_del_ajuste": {
+  "niscalo": 416,
+  "cardo": 40
+ },
+ "donde": {
+  "niscalo": {
+   "app_frente_a_otras_setas": [
+    0.61,
+    0.56,
+    0.65
+   ],
+   "app_dentro_del_pinar_frente_a_otras_setas": [
+    0.54,
+    0.51,
+    0.58
+   ],
+   "app_dentro_del_pinar_frente_al_azar": [
+    0.55,
+    0.51,
+    0.62
+   ]
+  },
+  "cardo": {
+   "pastizal_en_las_citas_pct": 18,
+   "pastizal_al_azar_pct": 6,
+   "citas_precisas": 121
+  }
+ }
+}

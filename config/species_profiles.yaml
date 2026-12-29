@@ -246,6 +246,18 @@ species:
       opt_low: 4.8
       opt_high: 7.8
       max: 8.4
+    # Cuándo sale: época x lluvia x temperatura, ajustado con citas de licencia libre (docs/knowledge/meteo/NISCALO_Y_CARDO.md).
+    # Sustituye a soil_temp_c, api_mm y soil_moisture_opt, que aquí ya no puntúan.
+    fruiting_rule:
+      season_peaks: [[327, 40, 29, 1.0]]  # día del pico, días que tarda en subir, en bajar, altura
+      season_power: 0.54
+      rain_days: 45
+      rain_min_mm: 10  # con menos, la nota cae hasta cero
+      rain_full_mm: 159
+      rain_weight: 0.122
+      temp_best_c: 11.0
+      temp_spread_c: 5.2
+      floor: 0.1
     soil_temp_c:
       min: 3.0
       opt_low: 7.5
@@ -316,6 +328,17 @@ species:
       opt_high: 8.0
       max: 8.6
     twi_range: [3.0, 4.5, 8.0, 10.5]
+    # Cuándo sale: misma regla que el níscalo, con dos temporadas y memoria de lluvia más corta
+    fruiting_rule:
+      season_peaks: [[330, 39, 38, 1.0], [124, 22, 24, 0.46]]
+      season_power: 0.54
+      rain_days: 29
+      rain_min_mm: 10  # con menos, la nota cae hasta cero
+      rain_full_mm: 80
+      rain_weight: 0.122
+      temp_best_c: 11.0
+      temp_spread_c: 5.2
+      floor: 0.1
     soil_temp_c:
       min: 4.5
       opt_low: 9.0

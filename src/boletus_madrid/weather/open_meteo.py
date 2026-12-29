@@ -38,6 +38,7 @@ class DailyWeatherSeries:
     source: str = "scenario"
     temp_min_c: Optional[np.ndarray] = None  # daily min 2m air temp (C) for nocturnal frost risk
     wind_dir_deg: Optional[np.ndarray] = None  # dominant daily 10m wind direction (deg FROM) for Foehn/orographic calibration
+    prior_precip_mm: Optional[np.ndarray] = None  # daily rain of the days just before dates[0], for species that look further back
 
 
 def fetch_open_meteo_series(
