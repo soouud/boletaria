@@ -8,6 +8,7 @@ import unicodedata
 
 from ..account.store import VALID_SPECIES, VALID_ZONES
 from ..model.engine import BoletusEngine, MultiZoneEngine
+from .species_nlp import species_legal_cue
 
 
 def _norm_text(s: str) -> str:
@@ -157,6 +158,7 @@ def evaluate_permit_access(
     zone_name: str,
     target_date_iso: str,
     user_permits: List[Dict[str, Any]],
+    species: Optional[str] = None,
 ) -> Dict[str, Any]:
     """Evaluate whether the user's saved permits authorize access to a specific terrain point."""
     leg = legal_info or {}
@@ -182,7 +184,15 @@ def evaluate_permit_access(
             "matching_permit": None,
         }
 
+    sp_cue = species_legal_cue(species, legal_zone_id=legal_id)
+
     if legal_id != 1:
+        detail = (
+            "No consta ningún coto de setas aquí. Si es una finca privada necesitas permiso del dueño; "
+            "respeta la normativa forestal y los bandos municipales."
+        )
+        if sp_cue:
+            detail = f"{detail} {sp_cue}"
         return {
             "status": "free_access",
             "can_access": True,
@@ -190,7 +200,7 @@ def evaluate_permit_access(
             "municipality": municipality,
             "permit_url": permit_url,
             "label_es": "Sin coto conocido",
-            "detail_es": "No consta ningún coto de setas aquí. Si es una finca privada necesitas permiso del dueño; respeta la normativa forestal y los bandos municipales.",
+            "detail_es": detail,
             "matching_permit": None,
         }
 
@@ -950,6 +960,7 @@ def build_zone_context(
                     zone_name=insp.get("zone_name") or zone_name,
                     target_date_iso=clean_date,
                     user_permits=raw_user_permits,
+                    species=resolved_species,
                 ),
             }
         else:
@@ -1001,6 +1012,7 @@ def build_zone_context(
                     zone_name=zone_name,
                     target_date_iso=clean_date,
                     user_permits=raw_user_permits,
+                    species=resolved_species,
                 )
                 top_sectors[s_idx] = sec_copy
         except Exception:
@@ -1019,6 +1031,11 @@ def build_zone_context(
         for d in (forecast.get("days") or [])
     ]
 
+    sp_legal_cue = species_legal_cue(resolved_species, profile=profile)
+    if sp_legal_cue:
+        normativa = dict(normativa)
+        normativa["species_rule"] = sp_legal_cue
+
     return {
         "zone_id": zid,
         "zone_name": zone_name,
@@ -1030,6 +1047,8 @@ def build_zone_context(
         "species_common_name": profile.get("common_name", resolved_species),
         "species_habitat": profile.get("habitat", ""),
         "species_season": profile.get("season", ""),
+        "min_cap_cm": profile.get("min_cap_cm"),
+        "species_legal_cue": sp_legal_cue,
         "scenario": "live" if live_flag else clean_scenario,
         "weather_source": summary.get("weather_source", clean_scenario),
         "metrics": {

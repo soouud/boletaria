@@ -180,6 +180,45 @@ _TREE_NAMES_ES = {
     46: "Alcornocal (Quercus suber)",
 }
 
+_OPEN_HABITAT_FALLBACK_LABELS_ES = {
+    0: "No apto (urbano, agua, roquedo, regadío o bosque cerrado)",
+    1: "Pastizal seco / herbazal (hábitat óptimo de Eryngium campestre)",
+    2: "Pastizal-matorral / erial / barbecho abierto",
+    3: "Dehesa o arbolado claro (FCC < 35 %)",
+    4: "Prado fresco / pastizal subalpino",
+}
+
+_SPECIES_SOIL_RAMPS_CACHE: Optional[Dict[str, Tuple[float, float, float, float]]] = None
+
+
+def _get_species_soil_ramps() -> Dict[str, Tuple[float, float, float, float]]:
+    """Load soil-temperature trapezoidal ramps (min, opt_low, opt_high, max) for all configured species."""
+    global _SPECIES_SOIL_RAMPS_CACHE
+    if _SPECIES_SOIL_RAMPS_CACHE is not None:
+        return _SPECIES_SOIL_RAMPS_CACHE
+    fallback: Dict[str, Tuple[float, float, float, float]] = {
+        "pinophilus": (4.0, 9.5, 17.5, 22.5),
+        "edulis": (5.0, 11.5, 19.5, 25.0),
+        "reticulatus": (8.5, 14.5, 22.5, 27.0),
+        "aereus": (9.0, 15.5, 23.5, 28.0),
+    }
+    try:
+        profiles = load_species_profiles()
+        ramps: Dict[str, Tuple[float, float, float, float]] = dict(fallback)
+        for sp_key, prof in profiles.items():
+            st = prof.get("soil_temp_c") or {}
+            if all(k in st for k in ("min", "opt_low", "opt_high", "max")):
+                ramps[sp_key] = (
+                    float(st["min"]),
+                    float(st["opt_low"]),
+                    float(st["opt_high"]),
+                    float(st["max"]),
+                )
+        _SPECIES_SOIL_RAMPS_CACHE = ramps
+        return ramps
+    except Exception:
+        return fallback
+
 
 # Where to ask about pixels without an official source, outside the National Park's surroundings
 _LEGAL_HELP_URLS = {
@@ -197,7 +236,7 @@ GOOD_DAY = 0.55  # same threshold as the «optimal hectares» of the summary
 def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
     d = date.fromisoformat(target_date)
     doy = d.timetuple().tm_yday
-    if 130 <= doy <= 210:
+    if 65 <= doy <= 210:
         return doy, "solar_spring_late"
     if 211 <= doy <= 269:
         return doy, "solar_early_autumn"
@@ -240,12 +279,7 @@ def _thermal_cliff_uncertainty(
     dt = 0.7 if day_offset <= 3 else 0.9
 
     # Species lower/upper soil-temp physiological ramp (a = hard zero cutoff, b = optimum start)
-    soil_ramps = {
-        "pinophilus": (4.0, 9.5, 17.5, 22.5),
-        "edulis": (5.0, 11.5, 19.5, 25.0),
-        "reticulatus": (8.5, 14.5, 22.5, 27.0),
-        "aereus": (9.0, 15.5, 23.5, 28.0),
-    }
+    soil_ramps = _get_species_soil_ramps()
     a, b, c, d = soil_ramps.get(species, (5.0, 11.5, 19.5, 25.0))
 
     def _strap(t: float) -> float:
@@ -479,18 +513,29 @@ class BoletusEngine:
         target_date: str,
         static_hab: np.ndarray,
         dyn_fruiting: np.ndarray,
+        guild: str = "ectomycorrhizal_mixed",
     ) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
         """Apply two-level Bayesian update from recorded user GPS findings.
 
         1) Perennial local mycelium memory (180 m Gaussian around confirmed findings).
         2) Active-bloom niche signal (last 12 days): reinforces ecologically twin slopes
-           (same host tree, similar elevation & orientation) or gently dampens on absences.
+           (same host tree or open-habitat class, similar elevation & orientation) or gently dampens on absences.
         """
         base_final = np.clip(static_hab * dyn_fruiting, 0.0, 1.0).astype(np.float32)
         x_grid, y_grid = self.grid.meshgrid_xy()
         dem = self.static["dem"].astype(np.float64)
         northness = self.static["northness"].astype(np.float64)
-        host_id = np.rint(self.static["host_id"]).astype(np.int16)
+        is_grassland = guild == "grassland_eryngium"
+        if is_grassland:
+            open_hab_arr = (
+                np.rint(self.static["open_habitat_id"]).astype(np.int16)
+                if "open_habitat_id" in self.static
+                else None
+            )
+            host_id = open_hab_arr
+        else:
+            open_hab_arr = None
+            host_id = np.rint(self.static["host_id"]).astype(np.int16)
         t_cur = date.fromisoformat(target_date)
 
         local_mycelium = np.zeros_like(dem, dtype=np.float64)
@@ -518,11 +563,14 @@ class BoletusEngine:
 
             if 0 <= age_days <= 12:
                 w_time = float(np.exp(-age_days / 7.0))
-                rec_host = int(host_id[ri, ci])
                 rec_elev = float(dem[ri, ci])
                 rec_north = float(northness[ri, ci])
 
-                same_host = (host_id == rec_host) & (rec_host != 0)
+                if host_id is not None:
+                    rec_host = int(host_id[ri, ci])
+                    same_host = (host_id == rec_host) & (rec_host > 0)
+                else:
+                    same_host = np.zeros_like(dem, dtype=bool)
                 elev_sim = np.exp(-((dem - rec_elev) ** 2) / (2.0 * (140.0 ** 2)))
                 asp_sim = np.exp(-((northness - rec_north) ** 2) / (2.0 * (0.55 ** 2)))
                 niche_k = np.where(same_host, w_time * elev_sim * asp_sim, 0.0)
@@ -535,8 +583,13 @@ class BoletusEngine:
                     niche_neg = np.maximum(niche_neg, signal)
 
         st_adj = static_hab.astype(np.float64) + (1.0 - static_hab.astype(np.float64)) * (0.45 * local_mycelium)
-        # A finding can correct the tree map, but an old one does not bring a burnt forest back
-        unmapped = (local_mycelium > 0.3) & (self.static["fire_year"] == 0 if "fire_year" in self.static else True)
+        # A finding can correct the habitat map, but never revives a burnt forest or turns urban/water into pasture
+        fire_ok = (self.static["fire_year"] == 0) if "fire_year" in self.static else True
+        if is_grassland:
+            grass_ok = (open_hab_arr > 0) if open_hab_arr is not None else False
+            unmapped = (local_mycelium > 0.3) & fire_ok & grass_ok
+        else:
+            unmapped = (local_mycelium > 0.3) & fire_ok
         st_adj = np.where(static_hab > 0.01, np.clip(st_adj, 0.0, 1.0), np.where(unmapped, 0.35 * local_mycelium, 0.0))
 
         dyn_adj = dyn_fruiting.astype(np.float64)
@@ -1396,8 +1449,9 @@ class BoletusEngine:
             if layer is not None:
                 self._personal_cache.move_to_end(personal_key)
         if layer is None:
+            guild = str(self.profiles[species].get("guild", "ectomycorrhizal_mixed"))
             st_adj, dyn_adj, final_adj, boost_pct = self._apply_findings_update(
-                records, target_iso, bundle["static_habitat"], bundle["dynamic_fruiting"],
+                records, target_iso, bundle["static_habitat"], bundle["dynamic_fruiting"], guild=guild,
             )
             layer = {
                 "static_habitat": st_adj,
@@ -1421,7 +1475,7 @@ class BoletusEngine:
                 self._result_cache.move_to_end(cache_key)
                 return self._result_cache[cache_key]
 
-        _, solar_key = _doy_to_solar_key(target_iso)
+        doy, solar_key = _doy_to_solar_key(target_iso)
         profile = self.profiles[species]
         weather = self._get_weather_for_date(
             target_iso,
@@ -1435,8 +1489,8 @@ class BoletusEngine:
             window = scenario if scenario in ("climatology_2y", "climatology_5y") else "climatology_10y"
             micro, dyn_res = self._typical_day(species, target_iso, window, static_res["static_habitat"])
         else:
-            micro = downscale_microclimate(self.static, weather, solar_key=solar_key)
-            dyn_res = compute_dynamic_fruiting(static_res["static_habitat"], micro, profile)
+            micro = downscale_microclimate(self.static, weather, solar_key=solar_key, profile=profile)
+            dyn_res = compute_dynamic_fruiting(static_res["static_habitat"], micro, profile, doy=doy)
 
         final = np.clip(static_res["static_habitat"] * dyn_res["dynamic_fruiting"], 0.0, 1.0).astype(np.float32)
         bundle = {
@@ -1531,15 +1585,16 @@ class BoletusEngine:
                 self._typical_cache.move_to_end(key)
                 return self._typical_cache[key]
         day = (date(2025, 1, 4) + timedelta(days=7 * week)).isoformat()
-        solar_key = _doy_to_solar_key(day)[1]
+        day_doy, solar_key = _doy_to_solar_key(day)
+        profile = self.profiles[species]
         habitat = self._get_static_habitat(species, solar_key)["static_habitat"]
         years = self._typical_years(day, scenario)
         micro: Dict[str, np.ndarray] = {}
         dyn: Dict[str, np.ndarray] = {}
         each = np.empty((len(years), *habitat.shape), dtype=np.uint8)
         for i, w in enumerate(years):
-            m = downscale_microclimate(self.static, w, solar_key=solar_key)
-            d = compute_dynamic_fruiting(habitat, m, self.profiles[species])
+            m = downscale_microclimate(self.static, w, solar_key=solar_key, profile=profile)
+            d = compute_dynamic_fruiting(habitat, m, profile, doy=day_doy)
             each[i] = np.rint(np.clip(d["dynamic_fruiting"], 0.0, 1.0) * 255.0).astype(np.uint8)
             for total, part in ((micro, m), (dyn, d)):
                 for k, v in part.items():
@@ -1848,8 +1903,10 @@ class BoletusEngine:
                     ws,
                     solar_key=solar_key,
                     solar_stats=solar_stats,
+                    profile=profile,
                 )
-                dyn_res = compute_dynamic_fruiting(sub_hab, micro, profile)
+                d_doy = date(year, month, dnum).timetuple().tm_yday
+                dyn_res = compute_dynamic_fruiting(sub_hab, micro, profile, doy=d_doy)
                 best_pct = float(np.max(dyn_res["final_suitability"])) * 100.0
                 per_day_by_yr[dnum].append(best_pct)
 
@@ -1969,10 +2026,24 @@ class BoletusEngine:
             base_date=base_date,
         )
 
+        profile = self.profiles[species]
+        guild = str(profile.get("guild", "ectomycorrhizal_mixed"))
         host_id = int(np.rint(self.static["host_id"][r, c]))
+        open_hab_id = (
+            int(np.rint(self.static["open_habitat_id"][r, c]))
+            if "open_habitat_id" in self.static
+            else None
+        )
         legal = self.legal_info(r, c, target_date)
         fire = self.fire_info(r, c)
         legal_id = legal["zone_id"]
+        if profile.get("legal_note"):
+            legal["species_legal_note"] = str(profile["legal_note"])
+        if guild == "grassland_eryngium" and legal_id == 2:
+            legal["private_pasture_notice"] = (
+                "Pastizal o erial fuera de monte catalogado: verifica si es finca privada o "
+                "cercada y solicita permiso del titular antes de entrar."
+            )
         crowd = None
         # «Few people» must never read as an invitation to a closed or burnt place
         if "walk_min" in self.static and legal_id != 0 and not fire:
@@ -1989,7 +2060,27 @@ class BoletusEngine:
             "Lluvia acumulada (25 días)": float(res["api_score"][r, c]),
             "Choque térmico": float(res["shock_score"][r, c]),
         }
+        if "season_score" in res:
+            factors["Estacionalidad"] = float(res["season_score"][r, c])
         limiting_factor = min(factors, key=factors.get)
+
+        if fire:
+            host_label = fire["label"]
+        elif guild == "grassland_eryngium" and open_hab_id is not None:
+            host_label = self._open_habitat_label(open_hab_id)
+        else:
+            host_label = self._tree_label(r, c, host_id)
+
+        ecology_payload: Dict[str, Any] = {
+            "host_id": host_id,
+            "host_label": host_label,
+            "fcc_pct": round(float(self.static["fcc_pct"][r, c]), 1),
+            "soil_ph": round(float(self.static["soil_ph"][r, c]), 2),
+            "soil_sand_pct": round(float(self.static["soil_sand_pct"][r, c]), 1),
+        }
+        if open_hab_id is not None:
+            ecology_payload["open_habitat_id"] = open_hab_id
+            ecology_payload["open_habitat_label"] = self._open_habitat_label(open_hab_id)
 
         weather_label = _public_weather_source_label(weather.source)
         weather_mode = _classify_weather_mode(weather.source)
@@ -2032,13 +2123,7 @@ class BoletusEngine:
                     "sun_elev_deg": round(sun_elev, 1),
                     "sun_az_deg": round(sun_az, 1),
                 },
-                "ecology": {
-                    "host_id": host_id,
-                    "host_label": fire["label"] if fire else self._tree_label(r, c, host_id),
-                    "fcc_pct": round(float(self.static["fcc_pct"][r, c]), 1),
-                    "soil_ph": round(float(self.static["soil_ph"][r, c]), 2),
-                    "soil_sand_pct": round(float(self.static["soil_sand_pct"][r, c]), 1),
-                },
+                "ecology": dict(ecology_payload),
                 "microclimate": microclimate_payload,
                 "legal": legal,
             }
@@ -2081,13 +2166,7 @@ class BoletusEngine:
                 "sun_elev_deg": round(sun_elev, 1),
                 "sun_az_deg": round(sun_az, 1),
             },
-            "ecology": {
-                "host_id": host_id,
-                "host_label": fire["label"] if fire else self._tree_label(r, c, host_id),
-                "fcc_pct": round(float(self.static["fcc_pct"][r, c]), 1),
-                "soil_ph": round(float(self.static["soil_ph"][r, c]), 2),
-                "soil_sand_pct": round(float(self.static["soil_sand_pct"][r, c]), 1),
-            },
+            "ecology": dict(ecology_payload),
             "microclimate": {
                 "soil_temp_c": round(float(res["soil_temp_c"][r, c]), 1),
                 "api_mm": round(float(res["api_mm"][r, c]), 1),
@@ -2577,6 +2656,18 @@ class BoletusEngine:
             if name:
                 return name
         return HOST_LABELS_ES.get(host_id, "Desconocido")
+
+    def _open_habitat_label(self, open_hab_id: int) -> str:
+        """Human-readable Spanish label for grassland / Eryngium open-habitat classes (0..4)."""
+        try:
+            from ..geo import pilot_data as _pd
+
+            labels = getattr(_pd, "OPEN_HABITAT_LABELS_ES", None)
+            if isinstance(labels, Mapping) and open_hab_id in labels:
+                return str(labels[open_hab_id])
+        except Exception:
+            pass
+        return _OPEN_HABITAT_FALLBACK_LABELS_ES.get(int(open_hab_id), "Desconocido")
 
     def fire_info(self, r: int, c: int) -> Optional[Dict[str, Any]]:
         """Recent wildfire at a pixel (see scripts/build_fire_layers.py), or None."""

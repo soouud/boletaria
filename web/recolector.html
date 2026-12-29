@@ -1135,10 +1135,16 @@
         <div class="rec-field">
           <label for="rpSpecies">Especie objetivo</label>
           <select id="rpSpecies">
-            <option value="edulis">Boletus edulis (Hongo blanco)</option>
-            <option value="pinophilus">Boletus pinophilus (Hongo rojo)</option>
-            <option value="aereus">Boletus aereus (Hongo negro)</option>
-            <option value="reticulatus">Boletus reticulatus (Hongo de verano)</option>
+            <optgroup label="Boletus (4)">
+              <option value="edulis">Boletus edulis (Hongo blanco)</option>
+              <option value="pinophilus">Boletus pinophilus (Hongo rojo)</option>
+              <option value="aereus">Boletus aereus (Hongo negro)</option>
+              <option value="reticulatus">Boletus reticulatus (Hongo de verano)</option>
+            </optgroup>
+            <optgroup label="Otras grandes setas (2)">
+              <option value="niscalo">Níscalo (Lactarius deliciosus)</option>
+              <option value="cardo">Seta de cardo (Pleurotus eryngii)</option>
+            </optgroup>
           </select>
         </div>
 
@@ -1199,7 +1205,7 @@
         </div>
         <div class="rec-composer-row" id="rpComposerRow">
           <button type="button" class="rec-photo-btn" id="rpPhotoBtn">Subir foto</button>
-          <textarea rows="3" class="rec-input" id="rpChatInput" placeholder="Ej.: ¿Cuál es la mejor ubicación hoy según las condiciones actuales? (Enter para enviar · Shift+Enter para nueva línea)" autocomplete="off"></textarea>
+          <textarea rows="3" class="rec-input" id="rpChatInput" placeholder="Ej.: ¿Dónde hay níscalos este sábado en Rascafría o setas de cardo en Segovia? (Enter para enviar · Shift+Enter para nueva línea)" autocomplete="off"></textarea>
           <button type="submit" class="rec-send-btn" id="rpSendBtn">Enviar</button>
         </div>
         <div class="rec-foot-note">Aviso de seguridad micológica: la información de Recolector+ y los porcentajes de Boletáculo Vision son estrictamente orientativos y no certifican ni sustituyen en ningún caso la determinación presencial de un micólogo experto antes del consumo humano.</div>
@@ -1608,7 +1614,7 @@
             <div class="rec-hero-ctx-row">
               <span class="rec-hero-ctx-pill">
                 <span class="rec-hero-ctx-dot" aria-hidden="true"></span>
-                <span id="rpHeroCtxText">${esc(ctx.zoneLabel)} · ${esc(ctx.date)} · <em>Boletus ${esc(ctx.species)}</em></span>
+                <span id="rpHeroCtxText">${esc(ctx.zoneLabel)} · ${esc(ctx.date)} · <em>${esc(formatRecolectorSpecies(ctx.species))}</em></span>
               </span>
               <button type="button" class="rec-hero-ctx-btn" id="rpHeroEditCtxBtn">Ajustar contexto</button>
             </div>
@@ -1768,13 +1774,25 @@
         };
       }
 
+      const SPECIES_LABELS = {
+        edulis: "Boletus edulis",
+        pinophilus: "Boletus pinophilus",
+        aereus: "Boletus aereus",
+        reticulatus: "Boletus reticulatus",
+        niscalo: "Níscalo (Lactarius deliciosus)",
+        cardo: "Seta de cardo (Pleurotus eryngii)",
+      };
+      function formatRecolectorSpecies(sp) {
+        return SPECIES_LABELS[String(sp || "edulis").trim()] || String(sp || "Boletus edulis");
+      }
+
       function syncContextUi() {
         const ctx = getCtx();
         const studioZone = ctx.zone === "all" ? (statusData && statusData.favorite_zone ? statusData.favorite_zone : "guadarrama_lozoya") : ctx.zone;
-        elContextSummary.innerHTML = `Contexto activo: <strong>${esc(ctx.zoneLabel)}</strong> · ${esc(ctx.date)} · <em>Boletus ${esc(ctx.species)}</em>`;
+        elContextSummary.innerHTML = `Contexto activo: <strong>${esc(ctx.zoneLabel)}</strong> · ${esc(ctx.date)} · <em>${esc(formatRecolectorSpecies(ctx.species))}</em>`;
         const heroCtx = document.getElementById("rpHeroCtxText");
         if (heroCtx) {
-          heroCtx.innerHTML = `${esc(ctx.zoneLabel)} · ${esc(ctx.date)} · <em>Boletus ${esc(ctx.species)}</em>`;
+          heroCtx.innerHTML = `${esc(ctx.zoneLabel)} · ${esc(ctx.date)} · <em>${esc(formatRecolectorSpecies(ctx.species))}</em>`;
         }
         const qs = new URLSearchParams({
           zone: studioZone,

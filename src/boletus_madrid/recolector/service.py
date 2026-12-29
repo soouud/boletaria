@@ -31,6 +31,7 @@ from ..storage.supabase_data import (
 from ..geo.legal_official import is_autumn, load_legal_refs
 from ..vision import IBERIAN_CLASSES
 from . import dates, memory as chat_memory, places
+from .species_nlp import SPECIES_FIELD_KEYWORDS, resolve_species_from_text
 from .context_builder import (
     _resolve_zone_engine,
     build_zone_context,
@@ -1102,7 +1103,7 @@ class RecolectorService:
             "humedad", "ventana", "brotaci", "boletus", "edulis", "pinophilus",
             "aereus", "reticulatus", "seta", "hongo", "setal", "mañana", "manana",
             "hoy", "semana", "finde", "sábado", "sabado", "domingo", "fórmula", "formula", "pesos", "convnext", "comer", "tóxica", "toxica",
-        )
+        ) + SPECIES_FIELD_KEYWORDS
         greeting_phrases = (
             "hola", "buenas", "buenos dias", "buenos días", "buenas tardes",
             "buenas noches", "que tal", "qué tal", "como estas", "cómo estás",
@@ -1644,6 +1645,16 @@ class RecolectorService:
             body = f"{body}\n{crowd_txt}" if intent == "best_location" else f"**{ctx['zone_name']} — {ctx['date']}**\n{crowd_txt}"
         if intent in ("general", "weather_window", "daily_brief") and ctx.get("acceso_comarca"):
             body += f"\n\n{ctx['acceso_comarca']}"
+        sp_cue = str(ctx.get("species_legal_cue") or "").strip()
+        if (
+            sp_cue
+            and intent not in ("greeting", "identify_photo")
+            and "place_alert" not in guardrails
+            and "edibility_guardrail" not in guardrails
+            and "ip_shield" not in guardrails
+            and sp_cue.lower() not in body.lower()
+        ):
+            body += f"\n\n{sp_cue}"
         full_reply = "\n\n".join(p for p in (*prefix_parts, body) if p)
         return full_reply, highlights
 
@@ -1679,10 +1690,24 @@ class RecolectorService:
         explicit_all_zones = raw_zone_arg.lower() in ("all", "todas", "*")
         effective_zone_arg = None if (not raw_zone_arg or explicit_all_zones) else raw_zone_arg
 
-        # A date typed in the question beats the one selected in the app (quick buttons keep the selected one)
+        # A date or species typed in the question beats the app selector (quick buttons keep the selected one)
         written = None
         previous = chat_memory.load(memory)
         intent = self._classify_intent(clean_msg, clean_preset)
+        selected_species_arg = str(species or "").strip()
+        effective_species: Optional[str] = species
+        if clean_preset is None and intent != "greeting":
+            mentioned_species = resolve_species_from_text(clean_msg)
+            eng_profiles = getattr(self.engine, "profiles", {}) or {}
+            if mentioned_species and mentioned_species in eng_profiles:
+                effective_species = mentioned_species
+            elif (
+                previous
+                and previous.species
+                and previous.species in eng_profiles
+                and (not selected_species_arg or previous.selected_species == selected_species_arg)
+            ):
+                effective_species = previous.species
         try:
             selected = date.fromisoformat(str(date_iso)[:10]) if date_iso else dates.today_madrid()
         except ValueError:
@@ -1709,7 +1734,7 @@ class RecolectorService:
             eng=self.engine,
             zone_id=effective_zone_arg,
             date_iso=date_iso,
-            species=species,
+            species=effective_species,
             scenario=scenario,
             use_live_weather=use_live_weather,
             lon=lon,
@@ -1815,7 +1840,7 @@ class RecolectorService:
             if named_zone and named_zone != ctx["zone_id"]:
                 fecha, aviso = ctx.get("fecha"), ctx.get("aviso")
                 ctx = build_zone_context(
-                    eng=self.engine, zone_id=named_zone, date_iso=date_iso, species=species, scenario=scenario,
+                    eng=self.engine, zone_id=named_zone, date_iso=date_iso, species=effective_species, scenario=scenario,
                     use_live_weather=use_live_weather, user=user,
                 )
                 if fecha:
@@ -1846,6 +1871,8 @@ class RecolectorService:
             remember = chat_memory.Memory()
         if intent not in ("greeting", "identify_photo") and "edibility_guardrail" not in guardrails:
             remember.intent = "gente" if ctx.get("pregunta_gente") and intent == "general" else intent
+            remember.species = ctx["species"]
+            remember.selected_species = selected_species_arg
             remember.question, remember.selected = clean_msg, selected
             remember.day = written.day if written else selected
             remember.start, remember.end = (written.start, written.end) if written else (None, None)

@@ -1,4 +1,23 @@
-export type SpeciesId = "edulis" | "pinophilus" | "aereus" | "reticulatus";
+export type SpeciesId = "edulis" | "pinophilus" | "aereus" | "reticulatus" | "niscalo" | "cardo";
+
+export type SpeciesGroup = "boletus" | "otras_setas";
+
+export type SpeciesGuild = "ectomycorrhizal_mixed" | "ectomycorrhizal_pine" | "grassland_eryngium";
+
+export interface SpeciesOption {
+  id: SpeciesId;
+  name: string;
+  shortName: string;
+  shortCode: string;
+  scientificName: string;
+  commonName: string;
+  group: SpeciesGroup;
+  guild: SpeciesGuild;
+  seasonLabel: string;
+  validationStage: "modelo_validado" | "modelo_ecologico";
+  minCapCm: number;
+  legalNote?: string;
+}
 
 export type StudioThemeMode = "light" | "dark";
 
@@ -225,6 +244,8 @@ export interface InspectResponse {
   ecology?: {
     host_id?: number;
     host_label: string;
+    open_habitat_id?: number;
+    open_habitat_label?: string;
     canopy_pct?: number;
     fcc_pct?: number;
     soil_ph: number;
@@ -250,6 +271,8 @@ export interface InspectResponse {
     permit_note?: string;
     permit_tokens?: string[];
     autumn_only?: boolean;
+    species_legal_note?: string;
+    private_pasture_notice?: string;
   };
   /** Incendio forestal reciente en este punto (2025–2026) */
   fire?: {
@@ -425,15 +448,124 @@ export const BASE_ZONES: ZoneMeta[] = [
   },
 ];
 
-export const SPECIES_OPTIONS: Array<{ id: SpeciesId; name: string; shortName: string }> = [
-  { id: "edulis", name: "Boletus edulis", shortName: "B. edulis" },
-  { id: "pinophilus", name: "Boletus pinophilus", shortName: "B. pinophilus" },
-  { id: "aereus", name: "Boletus aereus", shortName: "B. aereus" },
-  { id: "reticulatus", name: "Boletus reticulatus", shortName: "B. reticulatus" },
+export const SPECIES_OPTIONS: SpeciesOption[] = [
+  {
+    id: "edulis",
+    name: "Boletus edulis",
+    shortName: "B. edulis",
+    shortCode: "Edu",
+    scientificName: "Boletus edulis",
+    commonName: "Hongo blanco / Calabaza",
+    group: "boletus",
+    guild: "ectomycorrhizal_mixed",
+    seasonLabel: "Otoño (sept–nov)",
+    validationStage: "modelo_validado",
+    minCapCm: 4,
+  },
+  {
+    id: "pinophilus",
+    name: "Boletus pinophilus",
+    shortName: "B. pinophilus",
+    shortCode: "Pin",
+    scientificName: "Boletus pinophilus",
+    commonName: "Hongo rojo / Pinícola",
+    group: "boletus",
+    guild: "ectomycorrhizal_mixed",
+    seasonLabel: "Otoño y primavera tardía",
+    validationStage: "modelo_validado",
+    minCapCm: 4,
+  },
+  {
+    id: "aereus",
+    name: "Boletus aereus",
+    shortName: "B. aereus",
+    shortCode: "Aer",
+    scientificName: "Boletus aereus",
+    commonName: "Hongo negro / Suro",
+    group: "boletus",
+    guild: "ectomycorrhizal_mixed",
+    seasonLabel: "Final de verano e inicio de otoño",
+    validationStage: "modelo_validado",
+    minCapCm: 4,
+  },
+  {
+    id: "reticulatus",
+    name: "Boletus reticulatus",
+    shortName: "B. reticulatus",
+    shortCode: "Ret",
+    scientificName: "Boletus reticulatus",
+    commonName: "Hongo de verano / Reticulado",
+    group: "boletus",
+    guild: "ectomycorrhizal_mixed",
+    seasonLabel: "Primavera tardía, verano y otoño",
+    validationStage: "modelo_validado",
+    minCapCm: 4,
+  },
+  {
+    id: "niscalo",
+    name: "Níscalo (Lactarius deliciosus)",
+    shortName: "Níscalo",
+    shortCode: "Nís",
+    scientificName: "Lactarius deliciosus",
+    commonName: "Níscalo / Mízcalo / Robellón",
+    group: "otras_setas",
+    guild: "ectomycorrhizal_pine",
+    seasonLabel: "Otoño (sept–dic)",
+    validationStage: "modelo_ecologico",
+    minCapCm: 4,
+    legalNote:
+      "Talla mínima orientativa 4 cm (Decreto 31/2017 CyL). Prohibido remover la pinocha con rastrillos, azadas o ganchos.",
+  },
+  {
+    id: "cardo",
+    name: "Seta de cardo (Pleurotus eryngii)",
+    shortName: "Seta de cardo",
+    shortCode: "Car",
+    scientificName: "Pleurotus eryngii",
+    commonName: "Seta de cardo",
+    group: "otras_setas",
+    guild: "grassland_eryngium",
+    seasonLabel: "Otoño (oct–dic) y primavera (mar–may)",
+    validationStage: "modelo_ecologico",
+    minCapCm: 3,
+    legalNote:
+      "Talla mínima orientativa 3 cm (Decreto 31/2017 CyL). En pastizales, eriales y dehesas privadas o cercadas se requiere permiso del titular.",
+  },
 ];
 
+export const SPECIES_GROUPS: Array<{
+  key: SpeciesGroup;
+  title: string;
+  items: SpeciesOption[];
+}> = [
+  {
+    key: "boletus",
+    title: "BOLETUS (4)",
+    items: SPECIES_OPTIONS.filter((s) => s.group === "boletus"),
+  },
+  {
+    key: "otras_setas",
+    title: "OTRAS GRANDES SETAS (2)",
+    items: SPECIES_OPTIONS.filter((s) => s.group === "otras_setas"),
+  },
+];
+
+export function getSpeciesOption(sp?: string | null): SpeciesOption {
+  return SPECIES_OPTIONS.find((s) => s.id === sp) || SPECIES_OPTIONS[0];
+}
+
+export function formatSpeciesDisplayName(sp?: string | null): string {
+  const hit = SPECIES_OPTIONS.find((s) => s.id === sp);
+  return hit ? hit.name : String(sp || "Boletus edulis");
+}
+
+export function formatSpeciesShortName(sp?: string | null): string {
+  const hit = SPECIES_OPTIONS.find((s) => s.id === sp);
+  return hit ? hit.shortName : String(sp || "B. edulis");
+}
+
 export const OVERLAY_LAYERS: Array<{ id: OverlayLayerId; label: string }> = [
-  { id: "suitability", label: "Idoneidad Boletus" },
+  { id: "suitability", label: "Idoneidad de brotación" },
   { id: "static_habitat", label: "Hábitat Estático" },
   { id: "soil_moisture", label: "Humedad del Suelo" },
   { id: "twi", label: "Índice Topográfico (TWI)" },

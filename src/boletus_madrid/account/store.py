@@ -34,6 +34,8 @@ VALID_SPECIES = (
     "pinophilus",
     "aereus",
     "reticulatus",
+    "niscalo",
+    "cardo",
 )
 
 AVATAR_CATALOG: List[Dict[str, str]] = [

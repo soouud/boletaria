@@ -54,6 +54,7 @@ import {
   CustomZone,
   FactorBreakdownTier,
   ForecastResponse,
+  formatSpeciesDisplayName,
   getPlanTier,
   ImprovingSector,
   InspectResponse,
@@ -61,7 +62,9 @@ import {
   OVERLAY_LAYERS,
   OverlayLayerId,
   PermitRecord,
+  SPECIES_GROUPS,
   SPECIES_OPTIONS,
+  SpeciesGuild,
   SpeciesId,
   StudioThemeMode,
 } from "../types";
@@ -401,7 +404,59 @@ const FACTOR_EXPLANATIONS: Record<string, string> = {
     "Precipitación acumulada ponderada de las últimas 3–4 semanas necesaria para activar la brotación.",
   "Choque térmico":
     "Combina un episodio de lluvia relevante hace 10–20 días con un enfriamiento suave posterior.",
+  Estacionalidad:
+    "Ventana fenológica habitual de fructificación de la especie en el centro peninsular.",
 };
+
+function getGuildFactorExplanation(factorName: string, guild: SpeciesGuild): string {
+  if (guild === "grassland_eryngium") {
+    if (factorName === "Huésped vegetal") {
+      return "Hábitat de pastizal abierto y cardo corredor (Eryngium campestre): la seta de cardo crece en praderas, eriales y dehesas abiertas, no bajo bosque cerrado.";
+    }
+    if (factorName === "Cobertura dosel (FCC)") {
+      return "La seta de cardo necesita praderas abiertas con cobertura arbórea muy baja (FCC < 35 %).";
+    }
+    if (factorName === "pH suelo") {
+      return "La seta de cardo prefiere pastizales de pH neutro a calizo (6,0–8,2), aunque también aparece en dehesas silíceas.";
+    }
+    if (factorName === "Estacionalidad") {
+      return "La seta de cardo presenta doble ventana fenológica: primavera (mar–may) y otoño (oct–dic).";
+    }
+  } else if (guild === "ectomycorrhizal_pine") {
+    if (factorName === "Huésped vegetal") {
+      return "El níscalo es estrictamente micorrícico de pinos (Pinus sylvestris, pinaster, nigra, pinea o radiata).";
+    }
+    if (factorName === "pH suelo") {
+      return "El grupo de los níscalos fructifica tanto en pinares ácidos (L. deliciosus) como en calizos (L. sanguifluus).";
+    }
+  }
+  return (
+    FACTOR_EXPLANATIONS[factorName] ||
+    "Factor principal que condiciona la brotación en este enclave."
+  );
+}
+
+function getGuildSimpleLimitingReason(factorName: string, guild: SpeciesGuild): string {
+  if (guild === "grassland_eryngium") {
+    if (factorName === "Huésped vegetal") {
+      return "no hay pastizal abierto ni hábitat de cardo corredor (Eryngium campestre) en este punto";
+    }
+    if (factorName === "Cobertura dosel (FCC)") {
+      return "hay demasiada cubierta arbórea para la seta de cardo";
+    }
+    if (factorName === "Estacionalidad") {
+      return "estamos fuera de las ventanas de seta de cardo (primavera mar–may y otoño oct–dic)";
+    }
+  } else if (guild === "ectomycorrhizal_pine") {
+    if (factorName === "Huésped vegetal") {
+      return "no hay pinar compatible (Pinus) en este punto";
+    }
+    if (factorName === "Estacionalidad") {
+      return "estamos fuera de la campaña otoñal habitual del níscalo (sept–dic)";
+    }
+  }
+  return SIMPLE_LIMITING_MAP[factorName] || "las condiciones meteorológicas recientes";
+}
 
 interface LayerLegendSpec {
   title: string;
@@ -627,6 +682,8 @@ const SPECIES_SHORT_CODE: Record<SpeciesId, string> = {
   pinophilus: "Pin",
   aereus: "Aer",
   reticulatus: "Ret",
+  niscalo: "Nís",
+  cardo: "Car",
 };
 
 function buildMiniMonthWeeks(year: number, monthIdx: number): Array<Array<{ iso: string; day: number } | null>> {
@@ -1518,8 +1575,7 @@ export function MapScreen({
     if (shareZoneId) qs.set("zone", shareZoneId);
 
     const universalLink = `https://boletaria.es/studio?${qs.toString()}`;
-    const spLabel =
-      SPECIES_OPTIONS.find((s) => s.id === species)?.name || `Boletus ${species}`;
+    const spLabel = formatSpeciesDisplayName(species);
     const placeTitle = inspectData?.zone_name
       ? `Punto en ${inspectData.zone_name}`
       : "Ubicación en Boletaria Studio";
@@ -1640,10 +1696,10 @@ export function MapScreen({
   );
 
   const limName = cleanFactorLabel(inspectData?.scores?.limiting_factor);
-  const limDesc =
-    FACTOR_EXPLANATIONS[limName] ||
-    FACTOR_EXPLANATIONS[inspectData?.scores?.limiting_factor || ""] ||
-    "Factor principal que condiciona la brotación en este enclave.";
+  const limDesc = getGuildFactorExplanation(
+    limName || inspectData?.scores?.limiting_factor || "",
+    activeSpeciesObj.guild
+  );
 
   const breakdownEntries = useMemo(() => {
     const raw = inspectData?.scores?.breakdown_pct ?? inspectData?.breakdown_pct;
@@ -1689,10 +1745,11 @@ export function MapScreen({
   const simpleRecommendation = useMemo(() => {
     if (!inspectData || !inspectData.in_bounds) return null;
     const pctVal = Number(inspectData.scores?.final_suitability_pct ?? 0);
-    const simpleLimReason =
-      SIMPLE_LIMITING_MAP[limName] ||
-      SIMPLE_LIMITING_MAP[inspectData.scores?.limiting_factor || ""] ||
-      "las condiciones meteorológicas recientes";
+    const simpleLimReason = getGuildSimpleLimitingReason(
+      limName || inspectData.scores?.limiting_factor || "",
+      activeSpeciesObj.guild
+    );
+    const isGrassland = activeSpeciesObj.guild === "grassland_eryngium";
 
     if (isProhibited) {
       return {
@@ -1716,8 +1773,9 @@ export function MapScreen({
         tone: "ok" as const,
         badge: "ÓPTIMO",
         headline: "Muy buenas condiciones para salir",
-        advice:
-          "El bosque y la humedad reciente acompañan la brotación. Comprueba el permiso de coto antes de acercarte.",
+        advice: isGrassland
+          ? "El pastizal abierto y la humedad reciente acompañan la brotación. Comprueba si es finca privada o coto antes de entrar."
+          : "El bosque y la humedad reciente acompañan la brotación. Comprueba el permiso de coto antes de acercarte.",
       };
     }
     if (pctVal >= 35) {
@@ -1725,7 +1783,7 @@ export function MapScreen({
         tone: "mid" as const,
         badge: "MODERADO",
         headline: "Condiciones moderadas",
-        advice: `Puede haber ejemplares aislados en zonas umbrías o más húmedas. Lo que más frena ahora es que ${simpleLimReason}.`,
+        advice: `Puede haber ejemplares aislados en zonas más favorables. Lo que más frena ahora es que ${simpleLimReason}.`,
       };
     }
     return {
@@ -1734,7 +1792,7 @@ export function MapScreen({
       headline: "Probabilidad baja en esta fecha",
       advice: `Poco probable encontrar brotación aquí ahora mismo porque ${simpleLimReason}. Prueba otra fecha o los mejores sectores.`,
     };
-  }, [inspectData, isProhibited, limName]);
+  }, [inspectData, isProhibited, limName, activeSpeciesObj.guild]);
 
   // Thematic layer hero calculation
   const thematicHero = useMemo(() => {
@@ -3364,8 +3422,21 @@ export function MapScreen({
                       </View>
                       <Text style={styles.simpleGuideAdvice}>{simpleRecommendation.advice}</Text>
                       <Text style={styles.simpleGuideMeta}>
-                        Bosque: {inspectData.ecology?.host_label || "—"} · Altitud:{" "}
-                        {Math.round(inspectData.terrain?.elevation_m || 0)} m
+                        {activeSpeciesObj.guild === "grassland_eryngium" ? "Pastizal" : "Bosque"}:{" "}
+                        {(activeSpeciesObj.guild === "grassland_eryngium" &&
+                          inspectData.ecology?.open_habitat_label) ||
+                          inspectData.ecology?.host_label ||
+                          "—"}{" "}
+                        · Altitud: {Math.round(inspectData.terrain?.elevation_m || 0)} m
+                      </Text>
+                    </View>
+                  ) : null}
+
+                  {activeSpeciesObj.validationStage === "modelo_ecologico" ? (
+                    <View style={styles.boostPill}>
+                      <Ionicons name="flask-outline" size={12} color={p.accentBright} />
+                      <Text style={styles.boostPillText}>
+                        MODELO ECOLÓGICO · EN VALIDACIÓN · {activeSpeciesObj.seasonLabel.toUpperCase()}
                       </Text>
                     </View>
                   ) : null}
@@ -3393,6 +3464,27 @@ export function MapScreen({
                   {/* Guardar setal, Verified/Regulated Legal Card & Point +10d Chart */}
                   {saveSetalButton}
                   {regulatedCotoCard}
+                  {!isProhibited &&
+                  (inspectData.legal?.private_pasture_notice ||
+                    inspectData.legal?.species_legal_note ||
+                    activeSpeciesObj.legalNote) ? (
+                    <View style={styles.limitBox}>
+                      <View style={styles.limitHead}>
+                        <Ionicons name="document-text-outline" size={14} color={p.info} />
+                        <Text style={styles.limitTitle}>Normativa de especie y terreno</Text>
+                      </View>
+                      {inspectData.legal?.private_pasture_notice ? (
+                        <Text style={[styles.limitDesc, { fontWeight: "600" }]}>
+                          {inspectData.legal.private_pasture_notice}
+                        </Text>
+                      ) : null}
+                      {inspectData.legal?.species_legal_note || activeSpeciesObj.legalNote ? (
+                        <Text style={styles.limitDesc}>
+                          {inspectData.legal?.species_legal_note || activeSpeciesObj.legalNote}
+                        </Text>
+                      ) : null}
+                    </View>
+                  ) : null}
                   {pointForecastCard}
 
                   {/* 2×2 Architectural Hairline Stat Ledger (Web Studio .stat-grid parity) */}
@@ -3428,10 +3520,17 @@ export function MapScreen({
                         </Text>
                       </View>
                       <View style={styles.statLedgerCell}>
-                        <Text style={styles.statLedgerLabel}>BOSQUE / pH</Text>
+                        <Text style={styles.statLedgerLabel}>
+                          {activeSpeciesObj.guild === "grassland_eryngium"
+                            ? "PASTIZAL / pH"
+                            : "BOSQUE / pH"}
+                        </Text>
                         <Text style={styles.statLedgerVal} numberOfLines={1}>
-                          {inspectData.ecology?.host_label || "—"} · pH{" "}
-                          {inspectData.ecology?.soil_ph ?? "—"}
+                          {(activeSpeciesObj.guild === "grassland_eryngium" &&
+                            inspectData.ecology?.open_habitat_label) ||
+                            inspectData.ecology?.host_label ||
+                            "—"}{" "}
+                          · pH {inspectData.ecology?.soil_ph ?? "—"}
                         </Text>
                       </View>
                     </View>
@@ -3863,30 +3962,34 @@ export function MapScreen({
           scrollEventThrottle={16}
           onScroll={(e) => setFilterScrollAtTop(e.nativeEvent.contentOffset.y <= 2)}
         >
-          {/* 1. Especie objetivo */}
-          <Text style={styles.modalEyebrow}>ESPECIE OBJETIVO</Text>
-          <View style={styles.chipGrid}>
-            {SPECIES_OPTIONS.map((sp) => {
-              const active = species === sp.id;
-              return (
-                <TouchableOpacity
-                  key={sp.id}
-                  style={[styles.gridChip, active && styles.gridChipActive]}
-                  onPress={() => onChangeSpecies(sp.id)}
-                >
-                  <Text
-                    style={[
-                      styles.gridChipText,
-                      active && styles.gridChipTextActive,
-                    ]}
-                    numberOfLines={1}
-                  >
-                    {sp.name}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
+          {/* 1. Especie objetivo (grouped: Boletus + Otras grandes setas) */}
+          {SPECIES_GROUPS.map((grp) => (
+            <View key={grp.key} style={{ marginTop: grp.key === "otras_setas" ? 12 : 0 }}>
+              <Text style={styles.modalEyebrow}>{grp.title}</Text>
+              <View style={styles.chipGrid}>
+                {grp.items.map((sp) => {
+                  const active = species === sp.id;
+                  return (
+                    <TouchableOpacity
+                      key={sp.id}
+                      style={[styles.gridChip, active && styles.gridChipActive]}
+                      onPress={() => onChangeSpecies(sp.id)}
+                    >
+                      <Text
+                        style={[
+                          styles.gridChipText,
+                          active && styles.gridChipTextActive,
+                        ]}
+                        numberOfLines={1}
+                      >
+                        {sp.shortName}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          ))}
 
           {/* 2. Vista del Terreno */}
           <Text style={[styles.modalEyebrow, { marginTop: 16 }]}>VISTA DEL TERRENO</Text>
@@ -4112,7 +4215,7 @@ export function MapScreen({
         </TouchableOpacity>
       </BottomSheetModal>
 
-      {/* Quick Species Picker Modal */}
+      {/* Quick Species Picker Modal (Grouped: Boletus + Otras grandes setas) */}
       <BottomSheetModal
         visible={speciesPickerOpen}
         onClose={() => setSpeciesPickerOpen(false)}
@@ -4121,48 +4224,62 @@ export function MapScreen({
         handleColor={p.handle}
         header={
           <View style={styles.modalHeaderRow}>
-            <Text style={styles.modalTitle}>Tipo de Boletus</Text>
+            <Text style={styles.modalTitle}>Especie objetivo</Text>
             <TouchableOpacity onPress={() => setSpeciesPickerOpen(false)} hitSlop={8}>
               <Ionicons name="close" size={20} color={p.textSoft} />
             </TouchableOpacity>
           </View>
         }
       >
-        <View style={[styles.listGroup, { paddingBottom: 14 }]}>
-          {SPECIES_OPTIONS.map((sp) => {
-            const active = species === sp.id;
-            return (
-              <TouchableOpacity
-                key={sp.id}
-                style={[styles.modalRow, active && styles.modalRowActive]}
-                onPress={() => {
-                  Haptics.selectionAsync().catch(() => {});
-                  onChangeSpecies(sp.id);
-                  setSpeciesPickerOpen(false);
-                }}
-              >
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-                  <BoletusTabIcon
-                    size={18}
-                    color={active ? p.accentBright : p.muted}
-                    filled={active}
-                  />
-                  <Text
-                    style={[
-                      styles.modalRowText,
-                      { fontStyle: "italic" },
-                      active && { color: p.accentBright, fontWeight: "700" },
-                    ]}
-                  >
-                    {sp.name}
-                  </Text>
-                </View>
-                {active ? (
-                  <Ionicons name="checkmark" size={17} color={p.accentBright} />
-                ) : null}
-              </TouchableOpacity>
-            );
-          })}
+        <View style={{ gap: 10, paddingBottom: 14 }}>
+          {SPECIES_GROUPS.map((grp) => (
+            <View key={grp.key}>
+              <Text style={styles.modalEyebrow}>{grp.title}</Text>
+              <View style={styles.listGroup}>
+                {grp.items.map((sp) => {
+                  const active = species === sp.id;
+                  return (
+                    <TouchableOpacity
+                      key={sp.id}
+                      style={[styles.modalRow, active && styles.modalRowActive]}
+                      onPress={() => {
+                        Haptics.selectionAsync().catch(() => {});
+                        onChangeSpecies(sp.id);
+                        setSpeciesPickerOpen(false);
+                      }}
+                    >
+                      <View style={{ flexDirection: "row", alignItems: "center", gap: 10, flex: 1 }}>
+                        <BoletusTabIcon
+                          size={18}
+                          color={active ? p.accentBright : p.muted}
+                          filled={active}
+                        />
+                        <View style={{ flex: 1 }}>
+                          <Text
+                            style={[
+                              styles.modalRowText,
+                              sp.group === "boletus" && { fontStyle: "italic" },
+                              active && { color: p.accentBright, fontWeight: "700" },
+                            ]}
+                          >
+                            {sp.name}
+                          </Text>
+                          {sp.validationStage === "modelo_ecologico" ? (
+                            <Text style={styles.modalRowSub}>
+                              {sp.seasonLabel} · Modelo ecológico
+                            </Text>
+                          ) : null}
+                        </View>
+                      </View>
+                      {active ? (
+                        <Ionicons name="checkmark" size={17} color={p.accentBright} />
+                      ) : null}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          ))}
         </View>
       </BottomSheetModal>
 

@@ -44,7 +44,7 @@ import {
 import { BottomSheetModal } from "../components/BottomSheetModal";
 import { BoletusTabIcon } from "../components/TabIcons";
 import { LIGHT_THEME } from "../theme";
-import { getPlanTier, SpeciesId } from "../types";
+import { formatSpeciesShortName, getPlanTier, SpeciesId } from "../types";
 
 export interface PinContext {
   lon: number;
@@ -1266,7 +1266,7 @@ export function RecolectorScreen({
       >
         <View style={styles.contextDot} />
         <Text style={styles.contextChipText} numberOfLines={1}>
-          {allZones ? "Todas las comarcas" : activeZoneLabel} · {date} · B. {species}
+          {allZones ? "Todas las comarcas" : activeZoneLabel} · {date} · {formatSpeciesShortName(species)}
         </Text>
         <Ionicons
           name={allZones ? "globe-outline" : "swap-horizontal-outline"}

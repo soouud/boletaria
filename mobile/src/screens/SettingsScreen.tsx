@@ -745,8 +745,8 @@ export function SettingsScreen({
             <View style={styles.offlineScopeBox}>
               <Text style={styles.offlineScopeTitle}>Qué incluye cada descarga offline:</Text>
               <Text style={styles.offlineScopeItem}>
-                • {OFFLINE_SCOPE_NOTE} Incluye predicciones +10 días (4 especies de Boletus),
-                perímetros de cotos, zonas activas y Top 5 sectores.
+                • {OFFLINE_SCOPE_NOTE} Incluye predicciones +10 días (6 especies: 4 Boletus,
+                Níscalo y Seta de cardo), perímetros de cotos, zonas activas y Top 5 sectores.
               </Text>
               <Text style={styles.offlineScopeNote}>
                 Se omite la serie climatológica posterior al día +10 para mantener un tamaño ligero.

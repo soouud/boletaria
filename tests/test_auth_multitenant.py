@@ -610,7 +610,9 @@ def test_invite_only_registration_gate(tmp_path, monkeypatch):
     client, _, _, _ = _make_app_client(tmp_path)
 
     # Without invite code: blocked
-    assert client.get("/api/auth/invite").get_json() == {"invite_only": True, "valid": False}
+    inv_no_code = client.get("/api/auth/invite").get_json()
+    assert inv_no_code["invite_only"] is True
+    assert inv_no_code["valid"] is False
     r_blocked = client.post(
         "/api/auth/register",
         json={"email": "newuser@example.com", "password": "password123", "name": "Nuevo"},
@@ -624,7 +626,9 @@ def test_invite_only_registration_gate(tmp_path, monkeypatch):
     assert r_google_blocked.status_code == 403
 
     # With valid invite code: allowed
-    assert client.get("/api/auth/invite?code=BOLETARIA-BETA-2027").get_json() == {"invite_only": True, "valid": True}
+    inv_valid = client.get("/api/auth/invite?code=BOLETARIA-BETA-2027").get_json()
+    assert inv_valid["invite_only"] is True
+    assert inv_valid["valid"] is True
     r_ok = client.post(
         "/api/auth/register",
         json={

@@ -493,16 +493,21 @@ def evaluate_audit_points(
                 "pilot_dir": str(z_eng.pilot_dir),
             }
 
+        cur_date_str = str(cur.get("date") or "2026-10-18")
+        cur_year = cur_date_str[:4] if len(cur_date_str) >= 4 and cur_date_str[:4].isdigit() else "2026"
+        cur_month = int(cur_date_str[5:7]) if len(cur_date_str) >= 7 and cur_date_str[5:7].isdigit() else 10
+        ref_bloom_date = f"{cur_year}-04-18" if (species == "cardo" and 3 <= cur_month <= 6) else f"{cur_year}-10-18"
+
         autumn_opt = z_eng.inspect_point(
             lon=lon,
             lat=lat,
             species=species,
-            target_date="2026-10-18",
+            target_date=ref_bloom_date,
             scenario="autumn_bloom",
             hour_solar=pt_hour,
             use_live_weather=False,
         )
-        # 150 m (3x3 pixel window) neighborhood max in optimal autumn to absorb GPS jitter
+        # 150 m (3x3 pixel window) neighborhood max in optimal season to absorb GPS jitter
         ux, uy = wgs84_to_utm30n(lon, lat)
         rf, cf = z_eng.grid.xy_to_rowcol(float(ux), float(uy))
         ri = int(np.clip(np.rint(rf), 0, z_eng.grid.height - 1))
@@ -510,7 +515,7 @@ def evaluate_audit_points(
         r0, r1 = max(0, ri - 1), min(z_eng.grid.height, ri + 2)
         c0, c1 = max(0, ci - 1), min(z_eng.grid.width, ci + 2)
 
-        aut_eval = z_eng.evaluate(species, "2026-10-18", "autumn_bloom", False)
+        aut_eval = z_eng.evaluate(species, ref_bloom_date, "autumn_bloom", False)
         autumn_150m_pct = round(float(np.max(aut_eval["final_suitability"][r0:r1, c0:c1])) * 100.0, 1)
         habitat_150m_pct = round(float(np.max(aut_eval["static_habitat"][r0:r1, c0:c1])) * 100.0, 1)
 

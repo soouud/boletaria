@@ -44,7 +44,14 @@ import {
 type TabKey = "map" | "recolector" | "calendar" | "zones" | "account";
 type ZonesSubTab = "zones" | "findings";
 
-const VALID_SPECIES_SET = new Set<SpeciesId>(["edulis", "pinophilus", "aereus", "reticulatus"]);
+const VALID_SPECIES_SET = new Set<SpeciesId>([
+  "edulis",
+  "pinophilus",
+  "aereus",
+  "reticulatus",
+  "niscalo",
+  "cardo",
+]);
 
 function parseBoletariaShareUrl(rawUrl: string): {
   lat: number;

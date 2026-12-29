@@ -1,7 +1,10 @@
-"""Fuzzy biophysical suitability model for Boletus species."""
+"""Fuzzy biophysical suitability model for Boletus, Lactarius (níscalo), and Pleurotus (seta de cardo)."""
 
-from typing import Any, Dict
+from __future__ import annotations
+
+from typing import Any, Dict, Optional, Sequence, Tuple
 import numpy as np
+from scipy.ndimage import binary_erosion
 
 from ..geo.pilot_data import HOST_CODES
 
@@ -36,12 +39,56 @@ def smooth_trapezoid(
     return np.clip(out, 0.0, 1.0)
 
 
+def compute_season_gate(
+    doy: Optional[int],
+    season_windows: Optional[Sequence[Sequence[int]]],
+    shoulder_days: float = 14.0,
+) -> float:
+    """Raised-cosine phenological gate in [0, 1] supporting unimodal or bimodal seasons.
+
+    Returns 1.0 when `doy` is None or `season_windows` is omitted (preserves exact Boletus behavior).
+    """
+    if doy is None or not season_windows:
+        return 1.0
+    d = ((int(doy) - 1) % 365) + 1
+    best = 0.0
+    for win in season_windows:
+        if len(win) < 2:
+            continue
+        w0, w1 = int(win[0]), int(win[1])
+        if w0 <= w1:
+            if w0 <= d <= w1:
+                return 1.0
+            dist = min(
+                abs(d - w0),
+                abs(d - w1),
+                365 - abs(d - w0),
+                365 - abs(d - w1),
+            )
+        else:
+            # Wrap-around window (e.g. Nov..Jan)
+            if d >= w0 or d <= w1:
+                return 1.0
+            dist = min(w0 - d, d - w1)
+        if dist < shoulder_days:
+            val = 0.5 * (1.0 + float(np.cos(np.pi * dist / shoulder_days)))
+            if val > best:
+                best = val
+    return float(np.clip(best, 0.0, 1.0))
+
+
 def compute_static_habitat(
     static_layers: Dict[str, np.ndarray],
     profile: Dict[str, Any],
     season_solar_key: str = "solar_mid_autumn",
 ) -> Dict[str, np.ndarray]:
-    """Compute static habitat suitability H(x, y) in [0, 1] and component scores."""
+    """Compute static habitat suitability H(x, y) in [0, 1] and component scores.
+
+    Supports three ecological guilds:
+      - `ectomycorrhizal_mixed` (default: 4 Boletus species — bit-for-bit preserved)
+      - `ectomycorrhizal_pine` (Níscalo: strict Pinus + MFE tree_species weights + pine-edge boost)
+      - `grassland_eryngium` (Seta de cardo: uses official `open_habitat_id`; returns 0 if absent)
+    """
     dem = static_layers["dem"]
     slope = static_layers["slope_deg"]
     fcc = static_layers["fcc_pct"]
@@ -49,12 +96,45 @@ def compute_static_habitat(
     twi = static_layers["twi"]
     northness = static_layers["northness"]
     host_id = np.rint(static_layers["host_id"]).astype(np.int16)
+    guild = str(profile.get("guild") or "ectomycorrhizal_mixed")
 
-    # 1. Host tree / shrub compatibility
-    hosts_cfg = profile["preferred_hosts"]
+    # 1. Host tree / shrub / open-pasture compatibility
     host_score = np.zeros_like(dem, dtype=np.float64)
-    for code, name in HOST_CODES.items():
-        host_score[host_id == code] = float(hosts_cfg.get(name, 0.0))
+    if guild == "grassland_eryngium":
+        open_hab_raw = static_layers.get("open_habitat_id")
+        if open_hab_raw is None:
+            # Never fall back to raw host_id == 0 (which mixes pastures with urban/water/rock)
+            zeros = np.zeros_like(dem, dtype=np.float32)
+            return {
+                "static_habitat": zeros,
+                "host_score": zeros.copy(),
+                "elev_score": zeros.copy(),
+                "slope_score": zeros.copy(),
+                "fcc_score": zeros.copy(),
+                "ph_score": zeros.copy(),
+                "twi_score": zeros.copy(),
+                "aspect_score": zeros.copy(),
+            }
+        open_hab = np.rint(open_hab_raw).astype(np.int16)
+        open_weights = profile.get("open_habitat_weights") or {1: 1.0, 2: 0.78, 3: 0.55, 4: 0.30}
+        for code_key, weight in open_weights.items():
+            host_score[open_hab == int(code_key)] = float(weight)
+        if "fire_year" in static_layers:
+            host_score = np.where(static_layers["fire_year"] > 0, 0.0, host_score)
+    else:
+        hosts_cfg = profile["preferred_hosts"]
+        for code, name in HOST_CODES.items():
+            host_score[host_id == code] = float(hosts_cfg.get(name, 0.0))
+
+        # Fine-grained MFE pine species weighting (only refines live pine pixels; never revives burnt/non-pine pixels)
+        tree_sp_weights = profile.get("preferred_tree_species")
+        if tree_sp_weights and "tree_species" in static_layers:
+            ts_arr = np.rint(static_layers["tree_species"]).astype(np.int16)
+            active_pine = host_id == 1
+            for sp_code, weight in tree_sp_weights.items():
+                host_score[active_pine & (ts_arr == int(sp_code))] = float(weight)
+        if guild == "ectomycorrhizal_pine" and "fire_year" in static_layers:
+            host_score = np.where(static_layers["fire_year"] > 0, 0.0, host_score)
 
     # 2. Elevation suitability
     el = profile["elevation_m"]
@@ -72,13 +152,17 @@ def compute_static_habitat(
     ph_cfg = profile["soil_ph"]
     ph_score = smooth_trapezoid(ph, ph_cfg["min"], ph_cfg["opt_low"], ph_cfg["opt_high"], ph_cfg["max"])
 
-    # 6. Topographic Wetness Index (prefers convergent moist hollows without bogging)
-    twi_score = smooth_trapezoid(twi, 3.8, 5.8, 9.6, 12.2)
+    # 6. Topographic Wetness Index (prefers convergent moist hollows in forest, well-drained meadows in pasture)
+    twi_rng = profile.get("twi_range")
+    if twi_rng and len(twi_rng) == 4:
+        twi_score = smooth_trapezoid(twi, float(twi_rng[0]), float(twi_rng[1]), float(twi_rng[2]), float(twi_rng[3]))
+    else:
+        twi_score = smooth_trapezoid(twi, 3.8, 5.8, 9.6, 12.2)
 
     # 7. Seasonal aspect / solar preference
     pref = profile.get("aspect_preference", "cool_early_warm_late")
     if pref == "warm_south":
-        # B. aereus prefers south/west warm slopes
+        # B. aereus / P. eryngii prefer warm sunlit slopes
         aspect_score = np.clip(0.75 - 0.25 * northness, 0.45, 1.0)
     elif pref in ("cool_humid", "cool_moderated"):
         # Prefers north/east cool slopes, gentle moderation
@@ -94,20 +178,41 @@ def compute_static_habitat(
 
     # Weighted geometric mean so zero-compatibility hosts or non-habitat zones cleanly drop to 0
     eps = 1e-6
+    sw = profile.get("static_weights")
+    if isinstance(sw, dict):
+        w_host = float(sw.get("host", 0.30))
+        w_elev = float(sw.get("elev", 0.16))
+        w_fcc = float(sw.get("fcc", 0.16))
+        w_ph = float(sw.get("ph", 0.14))
+        w_twi = float(sw.get("twi", 0.10))
+        w_slope = float(sw.get("slope", 0.08))
+        w_asp = float(sw.get("aspect", 0.06))
+    else:
+        w_host, w_elev, w_fcc, w_ph, w_twi, w_slope, w_asp = 0.30, 0.16, 0.16, 0.14, 0.10, 0.08, 0.06
+
     combined = (
-        (np.maximum(host_score, eps) ** 0.30)
-        * (np.maximum(elev_score, eps) ** 0.16)
-        * (np.maximum(fcc_score, eps) ** 0.16)
-        * (np.maximum(ph_score, eps) ** 0.14)
-        * (np.maximum(twi_score, eps) ** 0.10)
-        * (np.maximum(slope_score, eps) ** 0.08)
-        * (np.maximum(aspect_score, eps) ** 0.06)
+        (np.maximum(host_score, eps) ** w_host)
+        * (np.maximum(elev_score, eps) ** w_elev)
+        * (np.maximum(fcc_score, eps) ** w_fcc)
+        * (np.maximum(ph_score, eps) ** w_ph)
+        * (np.maximum(twi_score, eps) ** w_twi)
+        * (np.maximum(slope_score, eps) ** w_slope)
+        * (np.maximum(aspect_score, eps) ** w_asp)
     )
-    static_habitat = np.where(
-        (host_score <= 0.01) | (elev_score <= 0.01) | (slope_score <= 0.01) | (ph_score <= 0.01),
-        0.0,
-        combined,
-    )
+
+    # Subtle in-memory pine-edge boost for Lactarius deliciosus (prefers thinned stands & pine borders)
+    edge_boost = float(profile.get("pine_edge_boost") or 0.0)
+    if guild == "ectomycorrhizal_pine" and edge_boost > 0.0 and dem.ndim == 2:
+        pine_mask = host_id == 1
+        if np.any(pine_mask):
+            pine_edge = pine_mask & (~binary_erosion(pine_mask))
+            combined = np.where(pine_edge, combined + edge_boost * (1.0 - combined), combined)
+
+    hard_zero = (host_score <= 0.01) | (elev_score <= 0.01) | (slope_score <= 0.01) | (ph_score <= 0.01)
+    if guild == "grassland_eryngium":
+        # Dense closed forest canopy (fcc_score == 0) cannot host open-pasture Eryngium campestre
+        hard_zero = hard_zero | (fcc_score <= 0.01)
+    static_habitat = np.where(hard_zero, 0.0, combined)
 
     return {
         "static_habitat": np.clip(static_habitat, 0.0, 1.0).astype(np.float32),
@@ -125,8 +230,9 @@ def compute_dynamic_fruiting(
     static_habitat: np.ndarray,
     microclimate: Dict[str, np.ndarray],
     profile: Dict[str, Any],
+    doy: Optional[int] = None,
 ) -> Dict[str, np.ndarray]:
-    """Compute dynamic fruiting index F(x, y, t) and final Boletus suitability."""
+    """Compute dynamic fruiting index F(x, y, t) and final species suitability."""
     t_soil = microclimate["soil_temp_c"]
     api = microclimate["api_mm"]
     sm = microclimate["soil_moisture"]
@@ -144,17 +250,31 @@ def compute_dynamic_fruiting(
     # Dynamic fruiting requires water + thermal range + shock trigger (LOYO-calibrated on AEMET 2011-2026 + ERA5)
     eps = 1e-6
     api_floor = 0.12
+    dw = profile.get("dynamic_weights")
+    if isinstance(dw, dict):
+        w_t = float(dw.get("temp", 0.34))
+        w_m = float(dw.get("moisture", 0.26))
+        w_a = float(dw.get("api", 0.18))
+        w_s = float(dw.get("shock", 0.22))
+    else:
+        w_t, w_m, w_a, w_s = 0.34, 0.26, 0.18, 0.22
+
     dynamic_fruiting = (
-        (np.maximum(temp_score, eps) ** 0.34)
-        * (np.maximum(moisture_score, eps) ** 0.26)
-        * (np.maximum(api_score, api_floor) ** 0.18)
-        * (np.maximum(0.15 + 0.85 * shock, eps) ** 0.22)
+        (np.maximum(temp_score, eps) ** w_t)
+        * (np.maximum(moisture_score, eps) ** w_m)
+        * (np.maximum(api_score, api_floor) ** w_a)
+        * (np.maximum(0.15 + 0.85 * shock, eps) ** w_s)
     )
     dynamic_fruiting = np.where((temp_score <= 0.02) | (moisture_score <= 0.02), 0.0, dynamic_fruiting)
 
+    season_windows = profile.get("season_windows")
+    season_gate = compute_season_gate(doy, season_windows)
+    if season_windows and doy is not None:
+        dynamic_fruiting = dynamic_fruiting * season_gate
+
     final_suitability = np.clip(static_habitat * dynamic_fruiting, 0.0, 1.0)
 
-    return {
+    out: Dict[str, np.ndarray] = {
         "dynamic_fruiting": np.clip(dynamic_fruiting, 0.0, 1.0).astype(np.float32),
         "final_suitability": final_suitability.astype(np.float32),
         "temp_score": temp_score.astype(np.float32),
@@ -162,3 +282,6 @@ def compute_dynamic_fruiting(
         "moisture_score": moisture_score.astype(np.float32),
         "shock_score": shock.astype(np.float32),
     }
+    if season_windows and doy is not None:
+        out["season_score"] = np.full_like(final_suitability, season_gate, dtype=np.float32)
+    return out

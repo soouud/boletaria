@@ -89,6 +89,12 @@ def load_raster_stack(
         for key, scale in (("fcc_pct", 1.0), ("soil_ph_x100", 0.01), ("soil_sand_pct", 1.0)):
             name = key.replace("_x100", "")
             layers[name] = np.where(real[key] >= 0, real[key] * scale, layers[name]).astype(np.float32)
+    landcover_path = in_dir / "landcover.npz"
+    if landcover_path.exists():
+        lc = np.load(landcover_path)
+        if lc["open_habitat_id"].shape != (grid.height, grid.width):
+            raise ValueError(f"{landcover_path} no coincide con la malla: ejecuta scripts/build_landcover_layers.py")
+        layers["open_habitat_id"] = lc["open_habitat_id"].astype(np.float32)
     access_path = in_dir / "access.npz"
     if access_path.exists():
         walk = np.load(access_path)["walk_min"]
@@ -114,6 +120,8 @@ def load_raster_stack(
         layers["fire_year"] = fire["fire_year"].astype(np.float32)
         layers["fire_dnbr"] = severity
         layers["host_id"] = np.where(burnt, 0.0, layers["host_id"]).astype(np.float32)
+        if "open_habitat_id" in layers:
+            layers["open_habitat_id"] = np.where(burnt, 0.0, layers["open_habitat_id"]).astype(np.float32)
         if "fcc_pct" in layers:
             # dNBR 0.66 is the usual threshold for total canopy loss
             layers["fcc_pct"] = (layers["fcc_pct"] * (1.0 - np.clip(severity / 0.66, 0.0, 1.0))).astype(np.float32)

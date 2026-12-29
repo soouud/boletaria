@@ -18,6 +18,7 @@ import numpy as np
 from ..config import CONFIG_DIR, DATA_DIR
 from ..geo.crs import wgs84_to_utm30n
 from ..geo.io import GridSpec
+from .species_nlp import SPECIES_STOPWORDS
 
 PLACES_PATH = CONFIG_DIR / "places.json"
 POINT_RADIUS_M = 600.0
@@ -57,7 +58,8 @@ pago pala parra pasada peces pedro pez pilas puerta reina rojo rosa puntas raya 
 espino brezal concha carmen belen martin canada canal cantos cercas cerco cubito enebral jaras matas presa rincon
 primero quemado quemados siete tercio laderas abiertas cerradas corta cumbres cabezas barrancos raices estrella umbrias
 verdes picos cerquilla cancho canchos hueco hoyos barca corral corrales cercado chaparral charco chorrera chorro mina minas tejar venta
-""".split())
+""".split()) | set(SPECIES_STOPWORDS)
+_STOPWORDS = _COMMON
 _BEFORE = {"a", "al", "en", "de", "del", "por", "hacia", "hasta", "desde", "cerca", "ir", "voy", "vamos", "sobre", "para",
            "esta", "tal", "subir", "visitar"}
 _UNKNOWN = re.compile(r"\b(?:a|al|en|por|hacia|hasta|cerca de|cerca del)\s+((?:(?:el|la|los|las)\s+)?"

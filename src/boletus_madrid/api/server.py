@@ -2413,15 +2413,34 @@ def create_app(
                 if "opt_low" in tc and "opt_high" in tc
                 else ""
             )
+            is_boletus = k in ("edulis", "pinophilus", "aereus", "reticulatus")
+            default_guild = (
+                "ectomycorrhizal_pine"
+                if k == "niscalo"
+                else "grassland_eryngium"
+                if k == "cardo"
+                else "ectomycorrhizal_mixed"
+            )
+            aliases_raw = v.get("common_aliases") or v.get("aliases") or []
             out_species[k] = {
                 "scientific_name": v["scientific_name"],
                 "common_name": v["common_name"],
                 "summary": v.get("summary", ""),
                 "season": v.get("season", ""),
+                "season_label": v.get("season_label") or v.get("season", ""),
+                "season_months": list(v.get("season_months") or []),
                 "habitat": v.get("habitat", ""),
                 "image_url": v.get("image_url", f"/static/images/{k}.png"),
                 "elev_label": elev_label,
                 "temp_label": temp_label,
+                "group": v.get("group") or ("boletus" if is_boletus else "otras_setas"),
+                "guild": v.get("guild") or default_guild,
+                "validation_stage": v.get("validation_stage") or (
+                    "modelo_validado" if is_boletus else "modelo_ecologico"
+                ),
+                "min_cap_cm": v.get("min_cap_cm"),
+                "legal_note": v.get("legal_note", ""),
+                "common_aliases": [str(a) for a in aliases_raw],
             }
         return jsonify(out_species)
 

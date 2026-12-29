@@ -21,7 +21,13 @@ import {
 import { BottomSheetModal } from "../components/BottomSheetModal";
 import { BoletusTabIcon } from "../components/TabIcons";
 import { LIGHT_THEME, SERIF_FONT } from "../theme";
-import { FindingRecord, PrivateModelSummary, SPECIES_OPTIONS, SpeciesId } from "../types";
+import {
+  FindingRecord,
+  formatSpeciesDisplayName,
+  PrivateModelSummary,
+  SPECIES_GROUPS,
+  SpeciesId,
+} from "../types";
 import { playSetalSavedSound } from "../utils/sounds";
 
 interface Props {
@@ -281,7 +287,7 @@ export function FindingsScreen({
             <View key={f.id} style={styles.pinCard}>
               <View style={styles.pinInfo}>
                 <View style={styles.pinHeaderRow}>
-                  <Text style={styles.pinSpecies}>Boletus {f.species}</Text>
+                  <Text style={styles.pinSpecies}>{formatSpeciesDisplayName(f.species)}</Text>
                   <View style={styles.datePill}>
                     <Text style={styles.datePillText}>{formatDateEs(f.date)}</Text>
                   </View>
@@ -360,39 +366,54 @@ export function FindingsScreen({
         }
       >
         <View style={styles.editSpeciesList}>
-          {SPECIES_OPTIONS.map((sp) => {
-            const active = editingFinding?.species === sp.id;
-            return (
-              <TouchableOpacity
-                key={sp.id}
-                style={[styles.editSpeciesRow, active && styles.editSpeciesRowActive]}
-                onPress={() => handleChangeSpecies(sp.id)}
-                disabled={updatingSpecies}
-                activeOpacity={0.8}
+          {SPECIES_GROUPS.map((grp) => (
+            <View key={grp.key} style={{ gap: 6 }}>
+              <Text
+                style={{
+                  color: LIGHT_THEME.muted,
+                  fontSize: 10,
+                  fontWeight: "700",
+                  letterSpacing: 0.8,
+                  marginTop: grp.key === "otras_setas" ? 8 : 0,
+                }}
               >
-                <View style={styles.editSpeciesLeft}>
-                  <BoletusTabIcon
-                    size={18}
-                    color={active ? LIGHT_THEME.moss : LIGHT_THEME.muted}
-                    filled={active}
-                  />
-                  <Text
-                    style={[
-                      styles.editSpeciesName,
-                      active && styles.editSpeciesNameActive,
-                    ]}
+                {grp.title}
+              </Text>
+              {grp.items.map((sp) => {
+                const active = editingFinding?.species === sp.id;
+                return (
+                  <TouchableOpacity
+                    key={sp.id}
+                    style={[styles.editSpeciesRow, active && styles.editSpeciesRowActive]}
+                    onPress={() => handleChangeSpecies(sp.id)}
+                    disabled={updatingSpecies}
+                    activeOpacity={0.8}
                   >
-                    {sp.name}
-                  </Text>
-                </View>
-                {updatingSpecies && active ? (
-                  <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
-                ) : active ? (
-                  <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
-                ) : null}
-              </TouchableOpacity>
-            );
-          })}
+                    <View style={styles.editSpeciesLeft}>
+                      <BoletusTabIcon
+                        size={18}
+                        color={active ? LIGHT_THEME.moss : LIGHT_THEME.muted}
+                        filled={active}
+                      />
+                      <Text
+                        style={[
+                          styles.editSpeciesName,
+                          active && styles.editSpeciesNameActive,
+                        ]}
+                      >
+                        {sp.name}
+                      </Text>
+                    </View>
+                    {updatingSpecies && active ? (
+                      <ActivityIndicator size="small" color={LIGHT_THEME.moss} />
+                    ) : active ? (
+                      <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
+                    ) : null}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ))}
         </View>
       </BottomSheetModal>
     </ScrollView>

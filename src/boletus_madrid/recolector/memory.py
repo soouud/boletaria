@@ -32,6 +32,8 @@ class Memory:
     places: List[Dict[str, Any]] = field(default_factory=list)  # more than one: the user still has to choose
     alert: str = ""  # closed place («iruelas»)
     zone: str = ""
+    species: str = ""  # resolved species from the last turn, for «¿y el domingo?»
+    selected_species: str = ""  # species selected in the app back then
     intent: str = ""  # so «¿y el domingo?» after «el mejor sitio» still asks for the best spot
     spot: Optional[Dict[str, Any]] = None  # last recommended point, for «¿hace falta permiso allí?»
     day: Optional[date] = None
@@ -47,6 +49,10 @@ def _ref(p: Dict[str, Any]) -> Dict[str, str]:
 
 def dump(mem: Memory) -> Dict[str, Any]:
     out: Dict[str, Any] = {"v": 1, "t": int(time.time()), "zone": mem.zone, "intent": mem.intent, "question": mem.question[:200]}
+    if mem.species:
+        out["species"] = mem.species[:40]
+    if mem.selected_species:
+        out["selected_species"] = mem.selected_species[:40]
     if mem.places:
         out["places"] = [_ref(p) for p in mem.places[:5]]
     if mem.alert:
@@ -71,6 +77,8 @@ def load(raw: Any) -> Optional[Memory]:
         days = {k: date.fromisoformat(raw[k]) if raw.get(k) else None for k in ("day", "start", "end", "selected")}
         return Memory(
             places=found, alert=str(raw.get("alert") or "")[:40], zone=str(raw.get("zone") or "")[:40],
+            species=str(raw.get("species") or "")[:40],
+            selected_species=str(raw.get("selected_species") or "")[:40],
             intent=str(raw.get("intent") or "")[:40], spot=_spot(raw.get("spot")), **days,
             question=str(raw.get("question") or "")[:200],
         )

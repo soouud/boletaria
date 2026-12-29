@@ -2342,10 +2342,16 @@
               <div class="form-field">
                 <label for="profileSpecies">Especie</label>
                 <select id="profileSpecies">
-                  <option value="edulis">Boletus edulis</option>
-                  <option value="pinophilus">Boletus pinophilus</option>
-                  <option value="aereus">Boletus aereus</option>
-                  <option value="reticulatus">Boletus reticulatus</option>
+                  <optgroup label="Boletus (4)">
+                    <option value="edulis">Boletus edulis</option>
+                    <option value="pinophilus">Boletus pinophilus</option>
+                    <option value="aereus">Boletus aereus</option>
+                    <option value="reticulatus">Boletus reticulatus</option>
+                  </optgroup>
+                  <optgroup label="Otras grandes setas (2)">
+                    <option value="niscalo">Níscalo (Lactarius deliciosus)</option>
+                    <option value="cardo">Seta de cardo (Pleurotus eryngii)</option>
+                  </optgroup>
                 </select>
               </div>
             </div>
@@ -2416,6 +2422,8 @@
           <span class="sp-count-pill"><em>B. pinophilus</em>: 0</span>
           <span class="sp-count-pill"><em>B. aereus</em>: 0</span>
           <span class="sp-count-pill"><em>B. reticulatus</em>: 0</span>
+          <span class="sp-count-pill">Níscalo: 0</span>
+          <span class="sp-count-pill">Seta de cardo: 0</span>
         </div>
 
         <strong style="display:block;font-size:13px;margin-bottom:4px">Tus últimos setales privados</strong>
@@ -2533,10 +2541,16 @@
         <div class="form-field">
           <label for="calSpecies">Especie</label>
           <select id="calSpecies" name="favorite_species">
-            <option value="edulis">Boletus edulis</option>
-            <option value="pinophilus">Boletus pinophilus</option>
-            <option value="aereus">Boletus aereus</option>
-            <option value="reticulatus">Boletus reticulatus</option>
+            <optgroup label="Boletus (4)">
+              <option value="edulis">Boletus edulis</option>
+              <option value="pinophilus">Boletus pinophilus</option>
+              <option value="aereus">Boletus aereus</option>
+              <option value="reticulatus">Boletus reticulatus</option>
+            </optgroup>
+            <optgroup label="Otras grandes setas (2)">
+              <option value="niscalo">Níscalo (Lactarius deliciosus)</option>
+              <option value="cardo">Seta de cardo (Pleurotus eryngii)</option>
+            </optgroup>
           </select>
         </div>
       </div>
@@ -2768,12 +2782,18 @@
                 <input id="harvestKg" type="number" min="0.1" max="50" step="0.1" value="1.5" required />
               </div>
               <div class="form-field">
-                <label for="harvestSpecies">Tipo de Boletus</label>
+                <label for="harvestSpecies">Especie</label>
                 <select id="harvestSpecies">
-                  <option value="edulis">Boletus edulis</option>
-                  <option value="pinophilus">Boletus pinophilus</option>
-                  <option value="aereus">Boletus aereus</option>
-                  <option value="reticulatus">Boletus reticulatus</option>
+                  <optgroup label="Boletus (4)">
+                    <option value="edulis">Boletus edulis</option>
+                    <option value="pinophilus">Boletus pinophilus</option>
+                    <option value="aereus">Boletus aereus</option>
+                    <option value="reticulatus">Boletus reticulatus</option>
+                  </optgroup>
+                  <optgroup label="Otras grandes setas (2)">
+                    <option value="niscalo">Níscalo (Lactarius deliciosus)</option>
+                    <option value="cardo">Seta de cardo (Pleurotus eryngii)</option>
+                  </optgroup>
                 </select>
               </div>
               <div class="form-field">
@@ -3043,11 +3063,21 @@
         },
       ];
       const SPECIES_OPTIONS = [
-        { value: "edulis", label: "Boletus edulis (Hongo blanco)" },
-        { value: "pinophilus", label: "Boletus pinophilus (Hongo rojo)" },
-        { value: "aereus", label: "Boletus aereus (Hongo negro)" },
-        { value: "reticulatus", label: "Boletus reticulatus (Hongo de verano)" },
+        { value: "edulis", label: "Boletus edulis (Hongo blanco)", shortLabel: "B. edulis", fullName: "Boletus edulis" },
+        { value: "pinophilus", label: "Boletus pinophilus (Hongo rojo)", shortLabel: "B. pinophilus", fullName: "Boletus pinophilus" },
+        { value: "aereus", label: "Boletus aereus (Hongo negro)", shortLabel: "B. aereus", fullName: "Boletus aereus" },
+        { value: "reticulatus", label: "Boletus reticulatus (Hongo de verano)", shortLabel: "B. reticulatus", fullName: "Boletus reticulatus" },
+        { value: "niscalo", label: "Níscalo (Lactarius deliciosus)", shortLabel: "Níscalo", fullName: "Níscalo (Lactarius deliciosus)" },
+        { value: "cardo", label: "Seta de cardo (Pleurotus eryngii)", shortLabel: "Seta de cardo", fullName: "Seta de cardo (Pleurotus eryngii)" },
       ];
+      function formatCuentaSpeciesShort(sp) {
+        const hit = SPECIES_OPTIONS.find((o) => o.value === sp);
+        return hit ? hit.shortLabel : String(sp || "edulis");
+      }
+      function formatCuentaSpeciesFull(sp) {
+        const hit = SPECIES_OPTIONS.find((o) => o.value === sp);
+        return hit ? hit.fullName : String(sp || "edulis");
+      }
       let accountData = null;
       let selectedAvatarId = "avatar_01_explorador";
       let currentPlanTier = "pro";
@@ -3277,8 +3307,8 @@
 
         const spCounts = pm.species_counts || {};
         const spEl = document.getElementById("pmSpeciesBreakdown");
-        spEl.innerHTML = ["edulis", "pinophilus", "aereus", "reticulatus"]
-          .map((sp) => `<span class="sp-count-pill"><em>B. ${sp}</em>: ${spCounts[sp] || 0}</span>`)
+        spEl.innerHTML = SPECIES_OPTIONS
+          .map((sp) => `<span class="sp-count-pill"><em>${esc(sp.shortLabel)}</em>: ${spCounts[sp.value] || 0}</span>`)
           .join("");
 
         const pinsEl = document.getElementById("pmPinsList");
@@ -3302,7 +3332,7 @@
             )).join("");
             row.innerHTML = `
               <div>
-                ${statusTag} &middot; <em>B. ${esc(pin.species)}</em><br/>
+                ${statusTag} &middot; <em>${esc(formatCuentaSpeciesShort(pin.species))}</em><br/>
                 <span style="font-size:12px;color:var(--muted)">${esc(pin.date)} &middot; ${Number(pin.lat).toFixed(4)}, ${Number(pin.lon).toFixed(4)}</span>
               </div>
               <div class="pin-item-actions">
@@ -3340,7 +3370,7 @@
                   return;
                 }
                 await loadAccount();
-                showToast("Especie actualizada a Boletus " + newSpecies + " y modelo privado recalculado.", false);
+                showToast("Especie actualizada a " + formatCuentaSpeciesFull(newSpecies) + " y modelo privado recalculado.", false);
               } catch (_) {
                 showToast("Error de conexión al actualizar la especie.", true);
               }

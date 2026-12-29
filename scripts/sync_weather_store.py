@@ -20,10 +20,14 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from boletus_madrid.config import load_zones_config
+from boletus_madrid.config import load_species_profiles, load_zones_config
 from boletus_madrid.weather.aemet import AEMETClient, fetch_zone_station_days, fuse_aemet_with_open_meteo
 from boletus_madrid.weather.open_meteo import apply_orographic_forecast_calibration, fetch_open_meteo_series
 from boletus_madrid.weather.store import WeatherHistoryStore
+
+
+def _default_species_list() -> list[str]:
+    return list(load_species_profiles().keys())
 
 
 def main() -> None:
@@ -35,7 +39,12 @@ def main() -> None:
     parser.add_argument("--stats-only", action="store_true", help="Print current store stats without calling external APIs.")
     parser.add_argument("--skip-calendar", action="store_true", help="Skip pre-recording daily calendar_forecast_history snapshots.")
     parser.add_argument("--calendar-only", action="store_true", help="Only pre-record today's calendar_forecast_history from stored weather (no API calls).")
-    parser.add_argument("--species", type=str, default="edulis,pinophilus,reticulatus,aereus", help="Comma-separated species for calendar snapshots.")
+    parser.add_argument(
+        "--species",
+        type=str,
+        default="",
+        help="Comma-separated species for calendar snapshots (default: all configured species in species_profiles.yaml).",
+    )
     args = parser.parse_args()
 
     store = WeatherHistoryStore()
@@ -122,10 +131,11 @@ def main() -> None:
         print(f"\nSynced {len(ok_zones)}/{len(selected)} zones.")
 
     if ok_zones and not args.skip_calendar:
+        species_list = [s.strip() for s in args.species.split(",") if s.strip()] or _default_species_list()
         _prerecord_calendar_snapshots(
             store=store,
             zone_ids=ok_zones,
-            species_list=[s.strip() for s in args.species.split(",") if s.strip()],
+            species_list=species_list,
             today_dt=today_dt,
         )
 

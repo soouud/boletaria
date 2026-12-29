@@ -39,42 +39,184 @@ function normalizeStudioPlan(planName) {
 function isFreePlan() {
   return currentPlanTier === "free";
 }
+const SPECIES_ORDER = ["edulis", "pinophilus", "aereus", "reticulatus", "niscalo", "cardo"];
+
 const DEFAULT_SPECIES_INFO = {
   edulis: {
     scientific_name: "Boletus edulis",
     common_name: "Hongo blanco / Calabaza",
+    short_label: "B. edulis",
+    group: "boletus",
+    guild: "ectomycorrhizal_mixed",
+    validation_stage: "modelo_validado",
+    min_cap_cm: 4,
+    legal_note: "",
     summary: "Sombrero pardo-avellana viscoso en húmedo y pie blanco-crema con fino retículo superior. Carne blanca e inmutable.",
     season: "Otoño (sept–nov)",
+    season_label: "Otoño (sept–nov)",
     habitat: "Rebollares (Q. pyrenaica), pinares de P. sylvestris y castañares (900–1.700 m)",
     image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_edulis_IT.jpg?width=320",
   },
   pinophilus: {
     scientific_name: "Boletus pinophilus",
     common_name: "Hongo rojo / Pinícola",
+    short_label: "B. pinophilus",
+    group: "boletus",
+    guild: "ectomycorrhizal_mixed",
+    validation_stage: "modelo_validado",
+    min_cap_cm: 4,
+    legal_note: "",
     summary: "Sombrero rojo caoba o borgoña robusto y pie grueso con tonos rojizos y retículo marcado.",
     season: "Otoño y primavera tardía",
+    season_label: "Otoño y primavera tardía",
     habitat: "Pinares montanos de pino silvestre (Pinus sylvestris) con brezo y musgo (1.300–1.950 m)",
     image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_pinophilus_15.jpg?width=320",
   },
   aereus: {
     scientific_name: "Boletus aereus",
     common_name: "Hongo negro / Suro",
+    short_label: "B. aereus",
+    group: "boletus",
+    guild: "ectomycorrhizal_mixed",
+    validation_stage: "modelo_validado",
+    min_cap_cm: 4,
+    legal_note: "",
     summary: "Sombrero pardo muy oscuro o bronce aterciopelado y carne muy compacta. Especie termófila.",
     season: "Final de verano e inicio de otoño",
+    season_label: "Final de verano e inicio de otoño",
     habitat: "Encinares, melojares bajos, castañares y jarales silíceos en solanas (550–1.200 m)",
     image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_aereus_Italy.jpg?width=320",
   },
   reticulatus: {
     scientific_name: "Boletus reticulatus",
     common_name: "Hongo de verano / Reticulado",
-    summary: "Sombrero pardo claro seco y aterciopelado (a veces cuarteado) y pie completamente cubierto por una red blanca.",
+    short_label: "B. reticulatus",
+    group: "boletus",
+    guild: "ectomycorrhizal_mixed",
+    validation_stage: "modelo_validado",
+    min_cap_cm: 4,
+    legal_note: "",
+    summary: "Sombrero pardo claro seco y aterciopelado (a veces cuarteada) y pie completamente cubierto por una red blanca.",
     season: "Final de primavera, verano e inicio de otoño",
+    season_label: "Final de primavera, verano e inicio de otoño",
     habitat: "Hayedos, castañares y robledales frescos de montaña (800–1.500 m)",
     image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Boletus_reticulatus_2016_G1.jpg?width=320",
+  },
+  niscalo: {
+    scientific_name: "Lactarius deliciosus",
+    common_name: "Níscalo / Mízcalo / Robellón",
+    short_label: "Níscalo",
+    group: "otras_setas",
+    guild: "ectomycorrhizal_pine",
+    validation_stage: "modelo_ecologico",
+    min_cap_cm: 4,
+    legal_note: "Talla mínima orientativa 4 cm (Decreto 31/2017 CyL). Prohibido remover la pinocha con rastrillos, azadas o ganchos.",
+    summary: "Sombrero anaranjado con círculos concéntricos y látex zanahoria (o vinotinto en calizas, L. sanguifluus) que verdea al roce. Estrictamente ligado a pinares.",
+    season: "Otoño (sept–dic)",
+    season_label: "Otoño (sept–dic)",
+    habitat: "Pinares jóvenes, claros y bordes de P. sylvestris, P. pinaster, P. nigra y P. pinea, ácidos o calizos (500–1.950 m)",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Lactarius_deliciosus_2009_G1.jpg?width=320",
+  },
+  cardo: {
+    scientific_name: "Pleurotus eryngii",
+    common_name: "Seta de cardo",
+    short_label: "Seta de cardo",
+    group: "otras_setas",
+    guild: "grassland_eryngium",
+    validation_stage: "modelo_ecologico",
+    min_cap_cm: 3,
+    legal_note: "Talla mínima orientativa 3 cm (Decreto 31/2017 CyL). En pastizales, eriales y dehesas privadas o cercadas se requiere permiso del titular.",
+    summary: "Sombrero pardo-grisáceo plano o deprimido y láminas blancas decurrentes sobre pie excéntrico. Crece en praderas abiertas sobre raíces del cardo corredor (Eryngium campestre).",
+    season: "Otoño (oct–dic) y primavera (mar–may)",
+    season_label: "Otoño (oct–dic) y primavera (mar–may)",
+    habitat: "Pastizales secos, eriales, barbechos y dehesas abiertas con cardo corredor (Eryngium campestre), neutros o calizos (350–1.500 m)",
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Pleurotus_eryngii_2010_G1.jpg?width=320",
   },
 };
 
 let speciesCatalog = { ...DEFAULT_SPECIES_INFO };
+
+function getSpeciesInfo(spKey) {
+  const key = String(spKey || "edulis").trim();
+  const base = DEFAULT_SPECIES_INFO[key] || DEFAULT_SPECIES_INFO.edulis;
+  return { ...base, ...(speciesCatalog[key] || {}) };
+}
+
+function formatSpeciesName(spKey, fallbackScientific) {
+  const key = String(spKey || "edulis").trim();
+  if (key === "niscalo") return "Níscalo (Lactarius deliciosus)";
+  if (key === "cardo") return "Seta de cardo (Pleurotus eryngii)";
+  if (fallbackScientific) return fallbackScientific;
+  const info = speciesCatalog[key] || DEFAULT_SPECIES_INFO[key];
+  return (info && info.scientific_name) || key;
+}
+
+function formatSpeciesShort(spKey) {
+  const key = String(spKey || "edulis").trim();
+  const info = speciesCatalog[key] || DEFAULT_SPECIES_INFO[key];
+  if (info && info.short_label) return info.short_label;
+  if (key === "niscalo") return "Níscalo";
+  if (key === "cardo") return "Seta de cardo";
+  return (info && info.scientific_name) || key;
+}
+
+function getSpeciesGuild(spKey) {
+  const info = getSpeciesInfo(spKey);
+  return info.guild || (spKey === "cardo" ? "grassland_eryngium" : spKey === "niscalo" ? "ectomycorrhizal_pine" : "ectomycorrhizal_mixed");
+}
+
+function getFactorExplanation(factorName, spKey) {
+  const guild = getSpeciesGuild(spKey);
+  if (guild === "grassland_eryngium") {
+    if (factorName === "Huésped vegetal") {
+      return "Hábitat de pastizal abierto y cardo corredor (Eryngium campestre): la seta de cardo es saprótrofa ligada a raíces de cardo en praderas, eriales y dehesas abiertas, no a árboles de bosque cerrado.";
+    }
+    if (factorName === "Cobertura dosel (FCC)") {
+      return "La seta de cardo necesita praderas y claros soleados con muy baja cobertura arbórea (FCC < 35 %); el arbolado denso impide el desarrollo del cardo corredor.";
+    }
+    if (factorName === "pH suelo") {
+      return "La seta de cardo prefiere pastizales de pH neutro a calizo (6,0–8,2), aunque también aparece en dehesas abiertas silíceas.";
+    }
+  } else if (guild === "ectomycorrhizal_pine") {
+    if (factorName === "Huésped vegetal") {
+      return "El níscalo es estrictamente micorrícico de pinos (P. sylvestris, P. pinaster, P. nigra, P. pinea o P. radiata); no aparece en bosques sin pino.";
+    }
+    if (factorName === "pH suelo") {
+      return "El grupo de los níscalos fructifica tanto en pinares ácidos (L. deliciosus) como en pinares calizos (L. sanguifluus).";
+    }
+  }
+  if (factorName === "Estacionalidad") {
+    return guild === "grassland_eryngium"
+      ? "La seta de cardo presenta doble ventana fenológica en la península: otoño (oct–dic) y primavera (mar–may)."
+      : "Ventana fenológica habitual de fructificación de la especie en el centro peninsular.";
+  }
+  return FACTOR_EXPLANATIONS[factorName] || "";
+}
+
+function getSimpleLimitingReason(factorName, spKey) {
+  const guild = getSpeciesGuild(spKey);
+  if (guild === "grassland_eryngium") {
+    if (factorName === "Huésped vegetal") return "no hay pastizal abierto o hábitat de cardo corredor (Eryngium campestre) en este punto";
+    if (factorName === "Cobertura dosel (FCC)") return "hay demasiada sombra o cubierta arbórea para la seta de cardo";
+    if (factorName === "Estacionalidad") return "estamos fuera de las ventanas habituales de seta de cardo (primavera mar–may y otoño oct–dic)";
+  } else if (guild === "ectomycorrhizal_pine") {
+    if (factorName === "Huésped vegetal") return "no hay pinar compatible (Pinus) en este punto";
+    if (factorName === "Estacionalidad") return "estamos fuera de la época otoñal habitual del níscalo (sept–dic)";
+  }
+  const baseMap = {
+    "Huésped vegetal": "no hay suficientes árboles compatibles (pinos, robles o castaños) en este punto",
+    "Altitud": "la altitud queda fuera de la cota habitual de esta especie",
+    "Cobertura dosel (FCC)": "el bosque es demasiado abierto o demasiado cerrado en este rodal",
+    "pH suelo": "el tipo de suelo no es el más favorable para el micelio",
+    "Humedad edáfica": "el suelo todavía está demasiado seco",
+    "Temperatura suelo": "la temperatura del suelo está fuera del rango óptimo",
+    "Lluvia acumulada (25 días)": "ha llovido poco durante las últimas 3 semanas",
+    "Lluvia antecedente (API)": "ha llovido poco durante las últimas 3 semanas",
+    "Choque térmico": "falta el contraste suave de lluvia previa y enfriamiento nocturno",
+    "Estacionalidad": "la fecha queda fuera de la época habitual de fructificación",
+  };
+  return baseMap[factorName] || "las condiciones meteorológicas recientes";
+}
 let weatherStatusInfo = null;
 const openTechSections = new Set();
 const landmarkMarkers = [];
@@ -2379,16 +2521,20 @@ function updateSpeciesCard() {
   const titleEl = document.getElementById("speciesTitle");
   if (!img || !titleEl) return;
   const spKey = document.getElementById("species").value;
-  const fallback = DEFAULT_SPECIES_INFO[spKey] || DEFAULT_SPECIES_INFO.edulis;
-  const info = { ...fallback, ...(speciesCatalog[spKey] || {}) };
-  img.src = info.image_url || fallback.image_url;
+  const info = getSpeciesInfo(spKey);
+  img.src = info.image_url;
   img.alt = info.scientific_name;
-  titleEl.textContent = `${info.scientific_name} (${info.common_name})`;
-  document.getElementById("speciesDesc").textContent = info.summary || fallback.summary;
+  titleEl.textContent = info.group === "otras_setas"
+    ? `${info.common_name.split("/")[0].trim()} (${info.scientific_name})`
+    : `${info.scientific_name} (${info.common_name})`;
+  document.getElementById("speciesDesc").textContent = info.summary || "";
 
   const lines = [];
-  if (info.season || fallback.season) lines.push(`<strong>Época:</strong> ${info.season || fallback.season}`);
-  if (info.habitat || fallback.habitat) lines.push(`<strong>Hábitat:</strong> ${info.habitat || fallback.habitat}`);
+  if (info.validation_stage === "modelo_ecologico") {
+    lines.push(`<span style="display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:0.05em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--border-strong);background:var(--surface-inset);margin-bottom:4px">Modelo ecológico · En validación</span>`);
+  }
+  if (info.season_label || info.season) lines.push(`<strong>Época:</strong> ${info.season_label || info.season}`);
+  if (info.habitat) lines.push(`<strong>Hábitat:</strong> ${info.habitat}`);
   if (info.elev_label) {
     lines.push(`<strong>Altitud óptima:</strong> ${info.elev_label}`);
   } else if (info.elevation_m) {
@@ -2398,6 +2544,9 @@ function updateSpeciesCard() {
     lines.push(`<strong>Temp. suelo óptima:</strong> ${info.temp_label}`);
   } else if (info.soil_temp_c) {
     lines.push(`<strong>Temp. suelo óptima:</strong> ${info.soil_temp_c.opt_low}–${info.soil_temp_c.opt_high} °C`);
+  }
+  if (info.min_cap_cm) {
+    lines.push(`<strong>Talla mín. orientativa:</strong> ${info.min_cap_cm} cm`);
   }
   document.getElementById("speciesMeta").innerHTML = lines.join("<br/>");
 }
@@ -2435,7 +2584,7 @@ async function refreshFindings() {
         ? "<strong style='color:#facc15'>Hallazgo</strong>"
         : "<span style='color:#94a3b8'>Sin éxito</span>";
       row.innerHTML = `
-        <button class="go-pin">${tag}${kgTxt} · <em>B. ${item.species}</em><br/><span style="color:#94a3b8">${item.date} (${item.lat.toFixed(3)}, ${item.lon.toFixed(3)})</span></button>
+        <button class="go-pin">${tag}${kgTxt} · <em>${formatSpeciesShort(item.species)}</em><br/><span style="color:#94a3b8">${item.date} (${item.lat.toFixed(3)}, ${item.lon.toFixed(3)})</span></button>
         <button class="del-pin" title="Eliminar chincheta">×</button>
       `;
       row.querySelector(".go-pin").onclick = () => {
@@ -3415,7 +3564,7 @@ async function inspectCoords(lon, lat, opts = {}) {
       zoneId: st.zone || "",
       zoneName: d.nearest_zone || "",
       species: st.species || "edulis",
-      speciesName: `Boletus ${st.species || "edulis"}`,
+      speciesName: formatSpeciesName(st.species || "edulis"),
       date: st.date || getTodayIso(),
       isProhibited: false,
       suitabilityPct: null,
@@ -3470,10 +3619,12 @@ async function inspectCoords(lon, lat, opts = {}) {
   const scores = d.scores || {};
   const tierBarWidth = { 5: 100, 4: 80, 3: 58, 2: 34, 1: 14 };
   const tierBarColor = { 5: "#10b981", 4: "#10b981", 3: "#f59e0b", 2: "#f59e0b", 1: "#ef4444" };
+  const spInfo = getSpeciesInfo(st.species);
+  const isGrasslandSp = spInfo.guild === "grassland_eryngium";
   const breakdownHtml = Object.entries(scores.breakdown_pct || {})
     .map(([k, val]) => {
       const displayK = cleanFactorLabel(k);
-      const tip = (FACTOR_EXPLANATIONS[displayK] || FACTOR_EXPLANATIONS[k] || "").replace(/"/g, "&quot;");
+      const tip = (getFactorExplanation(displayK, st.species) || getFactorExplanation(k, st.species) || "").replace(/"/g, "&quot;");
       let widthPct = 0;
       let fillColor = "#ef4444";
       let valueLabel = "--";
@@ -3501,7 +3652,7 @@ async function inspectCoords(lon, lat, opts = {}) {
 
   const limNameRaw = scores.limiting_factor || "";
   const limName = cleanFactorLabel(limNameRaw);
-  const limDesc = FACTOR_EXPLANATIONS[limName] || FACTOR_EXPLANATIONS[limNameRaw] || "";
+  const limDesc = getFactorExplanation(limName, st.species) || getFactorExplanation(limNameRaw, st.species) || "";
 
 function normalizeTextToken(str) {
   return String(str || "")
@@ -3611,7 +3762,18 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     legalSectionHtml = `<div class="badge ${legalClass}">${d.legal.label}</div>`;
   }
 
-  const habTip = "Calidad estructural del bosque (árbol huésped, altitud, suelo, pendiente, TWI y cobertura). Es fija y no cambia con la meteorología diaria.";
+  const speciesLegalNote = d.legal.species_legal_note || spInfo.legal_note || "";
+  const privatePastureNotice = d.legal.private_pasture_notice || "";
+  const speciesLegalExtraHtml = (!isProhibitedZone && (privatePastureNotice || speciesLegalNote))
+    ? `<div class="limit-box" style="margin-top:6px;border-left:3px solid var(--accent-bright)">
+        ${privatePastureNotice ? `<div><strong>Terreno abierto / Pastizal:</strong> ${privatePastureNotice}</div>` : ""}
+        ${speciesLegalNote ? `<div style="margin-top:${privatePastureNotice ? "4px" : "0"}"><strong>Norma de especie:</strong> ${speciesLegalNote}</div>` : ""}
+      </div>`
+    : "";
+
+  const habTip = isGrasslandSp
+    ? "Calidad estructural del pastizal abierto (cobertura de pradera/erial para cardo corredor, altitud, suelo, pendiente, TWI y baja cobertura arbórea). Es fija y no cambia con la meteorología diaria."
+    : "Calidad estructural del bosque (árbol huésped, altitud, suelo, pendiente, TWI y cobertura). Es fija y no cambia con la meteorología diaria.";
   const fruTip = "Activación meteorológica reciente en este punto (temperatura y humedad del suelo hoy, lluvia de los últimos 25 días y choque térmico).";
 
   const boostVal = scores.findings_boost_pct || 0;
@@ -3627,18 +3789,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       ? "potencial de brotación hoy"
       : `potencial de brotación (${formatShortEsDate(st.date)})`;
 
-  const simpleLimitingMap = {
-    "Huésped vegetal": "no hay suficientes árboles compatibles (pinos, robles o castaños) en este punto",
-    "Altitud": "la altitud queda fuera de la cota habitual de esta especie",
-    "Cobertura dosel (FCC)": "el bosque es demasiado abierto o demasiado cerrado en este rodal",
-    "pH suelo": "el tipo de suelo no es el más favorable para el micelio",
-    "Humedad edáfica": "el suelo todavía está demasiado seco",
-    "Temperatura suelo": "la temperatura del suelo está fuera del rango óptimo",
-    "Lluvia acumulada (25 días)": "ha llovido poco durante las últimas 3 semanas",
-    "Lluvia antecedente (API)": "ha llovido poco durante las últimas 3 semanas",
-    "Choque térmico": "falta el contraste suave de lluvia previa y enfriamiento nocturno",
-  };
-  const simpleLimReason = simpleLimitingMap[limName] || "las condiciones meteorológicas recientes";
+  const simpleLimReason = getSimpleLimitingReason(limName, st.species);
   const pctVal = Number(scores.final_suitability_pct) || 0;
   let simpleCardClass = "simple-guide-card studio-simple-only";
   let simpleHeadline = "";
@@ -3653,21 +3804,25 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     simpleAdvice = d.fire.note;
   } else if (pctVal >= 70) {
     simpleHeadline = "Muy buenas condiciones para salir";
-    simpleAdvice = "El bosque y la humedad reciente acompañan la brotación. Comprueba el permiso de coto antes de acercarte.";
+    simpleAdvice = isGrasslandSp
+      ? "El pastizal abierto y la humedad reciente acompañan la brotación. Verifica si es finca privada o coto antes de acercarte."
+      : "El bosque y la humedad reciente acompañan la brotación. Comprueba el permiso de coto antes de acercarte.";
   } else if (pctVal >= 35) {
     simpleCardClass += " level-mid";
     simpleHeadline = "Condiciones moderadas";
-    simpleAdvice = `Puede haber ejemplares aislados en zonas umbrías o más húmedas. Lo que más frena ahora es que ${simpleLimReason}.`;
+    simpleAdvice = `Puede haber ejemplares aislados en zonas más favorables. Lo que más frena ahora es que ${simpleLimReason}.`;
   } else {
     simpleCardClass += " level-low";
     simpleHeadline = "Probabilidad baja en esta fecha";
     simpleAdvice = `Poco probable encontrar brotación aquí ahora mismo porque ${simpleLimReason}. Prueba otra fecha o los mejores sectores del panel.`;
   }
+  const habitatMetaLabel = isGrasslandSp ? "Pastizal" : "Bosque";
+  const habitatDisplayVal = (isGrasslandSp && d.ecology.open_habitat_label) ? d.ecology.open_habitat_label : d.ecology.host_label;
   const simpleRecHtml = `
     <div class="${simpleCardClass}">
       <strong>${simpleHeadline}</strong>
       <div style="margin-top:4px">${simpleAdvice}</div>
-      <div class="simple-guide-meta">Bosque: <strong>${d.ecology.host_label}</strong> · Altitud: <strong>${Math.round(d.terrain.elevation_m)} m</strong></div>
+      <div class="simple-guide-meta">${habitatMetaLabel}: <strong>${habitatDisplayVal}</strong> · Altitud: <strong>${Math.round(d.terrain.elevation_m)} m</strong></div>
     </div>
   `;
 
@@ -3678,7 +3833,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     zoneId: d.zone_id || st.zone || "",
     zoneName: d.zone_name || "",
     species: st.species || "edulis",
-    speciesName: d.species_name || `Boletus ${st.species || "edulis"}`,
+    speciesName: formatSpeciesName(st.species || "edulis", d.species_name),
     date: st.date || getTodayIso(),
     isProhibited: isProhibitedZone,
     suitabilityPct: isProhibitedZone ? null : (scores.final_suitability_pct ?? null),
@@ -3763,11 +3918,17 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       </div>`
       : "";
 
+  const validationBadgeHtml = spInfo.validation_stage === "modelo_ecologico"
+    ? `<div style="margin:4px 0 6px"><span style="display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:0.05em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--border-strong);background:var(--surface-inset);color:var(--text-soft)">Modelo ecológico · En validación</span></div>`
+    : "";
+
   body.innerHTML = `
-    <div style="font-size:12px;color:#94a3b8">${d.species_name} · ${d.lat}, ${d.lon}</div>
+    <div style="font-size:12px;color:#94a3b8">${formatSpeciesName(st.species, d.species_name)} · ${d.lat}, ${d.lon}</div>
+    ${validationBadgeHtml}
     ${primaryBlockHtml}
     ${frostAlertHtml}
     ${legalSectionHtml}
+    ${speciesLegalExtraHtml}
     ${d.crowd && !isProhibitedZone ? `
     <div class="limit-box crowd-box" data-level="${d.crowd.level}">
       <strong>${d.crowd.label} de gente (estimación)</strong>
@@ -5190,8 +5351,8 @@ function applyAccountState(data, opts = {}) {
 
   if (elSpBreak) {
     const spc = pm.species_counts || {};
-    elSpBreak.innerHTML = ["edulis", "pinophilus", "aereus", "reticulatus"]
-      .map((sp) => `<em>B. ${sp}</em>: <strong>${spc[sp] || 0}</strong>`)
+    elSpBreak.innerHTML = SPECIES_ORDER
+      .map((sp) => `<em>${formatSpeciesShort(sp)}</em>: <strong>${spc[sp] || 0}</strong>`)
       .join(" &middot; ");
   }
 
@@ -5209,7 +5370,7 @@ function applyAccountState(data, opts = {}) {
           ? "<strong style='color:#facc15'>Hallazgo</strong>"
           : "<span style='color:#94a3b8'>Sin éxito</span>";
         row.innerHTML = `
-          <button type="button" class="go-pin">${tag}${kgTxt} · <em>B. ${pin.species}</em><br/><span style="color:#94a3b8">${pin.date} (${Number(pin.lat).toFixed(3)}, ${Number(pin.lon).toFixed(3)})</span></button>
+          <button type="button" class="go-pin">${tag}${kgTxt} · <em>${formatSpeciesShort(pin.species)}</em><br/><span style="color:#94a3b8">${pin.date} (${Number(pin.lat).toFixed(3)}, ${Number(pin.lon).toFixed(3)})</span></button>
           <button type="button" class="del-pin" title="Eliminar chincheta">×</button>
         `;
         row.querySelector(".go-pin").addEventListener("click", () => {
@@ -5651,7 +5812,7 @@ function getRecolectorTargetContext() {
     zone,
     zoneLabel: (cz && cz.name) || REC_ZONE_LABELS[zone] || zone,
     species,
-    speciesName: (speciesCatalog[species] && speciesCatalog[species].scientific_name) || `Boletus ${species}`,
+    speciesName: formatSpeciesName(species),
     date,
     scenario,
     live,

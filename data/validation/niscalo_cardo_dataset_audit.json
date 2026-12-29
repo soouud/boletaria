@@ -1,0 +1,793 @@
+{
+  "generated_at": "2026-12-29T14:29:17Z",
+  "license_policy": {
+    "open_commercial_allowed": [
+      "CC0_1_0",
+      "CC_BY_4_0"
+    ],
+    "eval_all_notice": "Includes CC BY-NC (e.g. Anthos, Observation.org, NC iNaturalist) strictly for internal evaluation.",
+    "inaturalist_flag_note": "All iNaturalist records are explicitly tagged `is_inaturalist: true` to allow instant inclusion/exclusion pending commercial AI policy decision."
+  },
+  "resolved_taxa": [
+    {
+      "query_name": "Lactarius deliciosus",
+      "kingdom": "Fungi",
+      "match_type": "EXACT",
+      "status": "ACCEPTED",
+      "usage_key": 5248629,
+      "species_key": 5248629,
+      "canonical_name": "Lactarius deliciosus",
+      "scientific_name": "Lactarius deliciosus (L.) Gray",
+      "group": "niscalo",
+      "countries": [
+        "ES",
+        "PT",
+        "FR",
+        "IT"
+      ]
+    },
+    {
+      "query_name": "Lactarius sanguifluus",
+      "kingdom": "Fungi",
+      "match_type": "EXACT",
+      "status": "ACCEPTED",
+      "usage_key": 5248648,
+      "species_key": 5248648,
+      "canonical_name": "Lactarius sanguifluus",
+      "scientific_name": "Lactarius sanguifluus (Paulet) Fr.",
+      "group": "niscalo",
+      "countries": [
+        "ES",
+        "PT",
+        "FR",
+        "IT"
+      ]
+    },
+    {
+      "query_name": "Lactarius vinosus",
+      "kingdom": "Fungi",
+      "match_type": "EXACT",
+      "status": "ACCEPTED",
+      "usage_key": 5462971,
+      "species_key": 5462971,
+      "canonical_name": "Lactarius vinosus",
+      "scientific_name": "Lactarius vinosus Quél.",
+      "group": "niscalo",
+      "countries": [
+        "ES",
+        "PT",
+        "FR",
+        "IT"
+      ]
+    },
+    {
+      "query_name": "Lactarius quieticolor",
+      "kingdom": "Fungi",
+      "match_type": "EXACT",
+      "status": "ACCEPTED",
+      "usage_key": 5248728,
+      "species_key": 5248728,
+      "canonical_name": "Lactarius quieticolor",
+      "scientific_name": "Lactarius quieticolor Romagn.",
+      "group": "niscalo",
+      "countries": [
+        "ES",
+        "PT",
+        "FR",
+        "IT"
+      ]
+    },
+    {
+      "query_name": "Lactarius semisanguifluus",
+      "kingdom": "Fungi",
+      "match_type": "EXACT",
+      "status": "ACCEPTED",
+      "usage_key": 5248649,
+      "species_key": 5248649,
+      "canonical_name": "Lactarius semisanguifluus",
+      "scientific_name": "Lactarius semisanguifluus R.Heim & Leclair",
+      "group": "niscalo",
+      "countries": [
+        "ES",
+        "PT",
+        "FR",
+        "IT"
+      ]
+    },
+    {
+      "query_name": "Pleurotus eryngii",
+      "kingdom": "Fungi",
+      "match_type": "EXACT",
+      "status": "ACCEPTED",
+      "usage_key": 9075265,
+      "species_key": 9075265,
+      "canonical_name": "Pleurotus eryngii",
+      "scientific_name": "Pleurotus eryngii (DC.) Quél.",
+      "group": "cardo",
+      "countries": [
+        "ES",
+        "PT",
+        "FR",
+        "IT",
+        "GR"
+      ]
+    },
+    {
+      "query_name": "Eryngium campestre",
+      "kingdom": "Plantae",
+      "match_type": "EXACT",
+      "status": "ACCEPTED",
+      "usage_key": 3034426,
+      "species_key": 3034426,
+      "canonical_name": "Eryngium campestre",
+      "scientific_name": "Eryngium campestre L.",
+      "group": "host_cardo",
+      "countries": [
+        "ES"
+      ]
+    }
+  ],
+  "gbif_universe_counts_2010_2026": {
+    "Lactarius deliciosus": {
+      "taxon_key": 5248629,
+      "group": "niscalo",
+      "by_country": {
+        "ES": {
+          "all": 1534,
+          "open_cc0_ccby": 129,
+          "cc0": 10,
+          "cc_by": 119
+        },
+        "PT": {
+          "all": 337,
+          "open_cc0_ccby": 29,
+          "cc0": 5,
+          "cc_by": 24
+        },
+        "FR": {
+          "all": 484,
+          "open_cc0_ccby": 358,
+          "cc0": 4,
+          "cc_by": 354
+        },
+        "IT": {
+          "all": 90,
+          "open_cc0_ccby": 55,
+          "cc0": 16,
+          "cc_by": 39
+        }
+      },
+      "central_spain_bbox": {
+        "all": 283,
+        "open_cc0_ccby": 24
+      }
+    },
+    "Lactarius sanguifluus": {
+      "taxon_key": 5248648,
+      "group": "niscalo",
+      "by_country": {
+        "ES": {
+          "all": 456,
+          "open_cc0_ccby": 25,
+          "cc0": 1,
+          "cc_by": 24
+        },
+        "PT": {
+          "all": 89,
+          "open_cc0_ccby": 3,
+          "cc0": 1,
+          "cc_by": 2
+        },
+        "FR": {
+          "all": 139,
+          "open_cc0_ccby": 109,
+          "cc0": 1,
+          "cc_by": 108
+        },
+        "IT": {
+          "all": 99,
+          "open_cc0_ccby": 80,
+          "cc0": 38,
+          "cc_by": 42
+        }
+      },
+      "central_spain_bbox": {
+        "all": 18,
+        "open_cc0_ccby": 0
+      }
+    },
+    "Lactarius vinosus": {
+      "taxon_key": 5462971,
+      "group": "niscalo",
+      "by_country": {
+        "ES": {
+          "all": 64,
+          "open_cc0_ccby": 3,
+          "cc0": 1,
+          "cc_by": 2
+        },
+        "PT": {
+          "all": 8,
+          "open_cc0_ccby": 0,
+          "cc0": 0,
+          "cc_by": 0
+        },
+        "FR": {
+          "all": 5,
+          "open_cc0_ccby": 3,
+          "cc0": 0,
+          "cc_by": 3
+        },
+        "IT": {
+          "all": 4,
+          "open_cc0_ccby": 0,
+          "cc0": 0,
+          "cc_by": 0
+        }
+      },
+      "central_spain_bbox": {
+        "all": 3,
+        "open_cc0_ccby": 0
+      }
+    },
+    "Lactarius quieticolor": {
+      "taxon_key": 5248728,
+      "group": "niscalo",
+      "by_country": {
+        "ES": {
+          "all": 94,
+          "open_cc0_ccby": 13,
+          "cc0": 1,
+          "cc_by": 12
+        },
+        "PT": {
+          "all": 3,
+          "open_cc0_ccby": 0,
+          "cc0": 0,
+          "cc_by": 0
+        },
+        "FR": {
+          "all": 72,
+          "open_cc0_ccby": 63,
+          "cc0": 0,
+          "cc_by": 63
+        },
+        "IT": {
+          "all": 6,
+          "open_cc0_ccby": 1,
+          "cc0": 0,
+          "cc_by": 1
+        }
+      },
+      "central_spain_bbox": {
+        "all": 32,
+        "open_cc0_ccby": 0
+      }
+    },
+    "Lactarius semisanguifluus": {
+      "taxon_key": 5248649,
+      "group": "niscalo",
+      "by_country": {
+        "ES": {
+          "all": 102,
+          "open_cc0_ccby": 11,
+          "cc0": 1,
+          "cc_by": 10
+        },
+        "PT": {
+          "all": 9,
+          "open_cc0_ccby": 0,
+          "cc0": 0,
+          "cc_by": 0
+        },
+        "FR": {
+          "all": 112,
+          "open_cc0_ccby": 109,
+          "cc0": 0,
+          "cc_by": 109
+        },
+        "IT": {
+          "all": 8,
+          "open_cc0_ccby": 2,
+          "cc0": 0,
+          "cc_by": 2
+        }
+      },
+      "central_spain_bbox": {
+        "all": 6,
+        "open_cc0_ccby": 0
+      }
+    },
+    "Pleurotus eryngii": {
+      "taxon_key": 9075265,
+      "group": "cardo",
+      "by_country": {
+        "ES": {
+          "all": 550,
+          "open_cc0_ccby": 16,
+          "cc0": 0,
+          "cc_by": 16
+        },
+        "PT": {
+          "all": 4,
+          "open_cc0_ccby": 0,
+          "cc0": 0,
+          "cc_by": 0
+        },
+        "FR": {
+          "all": 43,
+          "open_cc0_ccby": 31,
+          "cc0": 0,
+          "cc_by": 31
+        },
+        "IT": {
+          "all": 26,
+          "open_cc0_ccby": 7,
+          "cc0": 1,
+          "cc_by": 6
+        },
+        "GR": {
+          "all": 9,
+          "open_cc0_ccby": 0,
+          "cc0": 0,
+          "cc_by": 0
+        }
+      },
+      "central_spain_bbox": {
+        "all": 211,
+        "open_cc0_ccby": 9
+      }
+    },
+    "Eryngium campestre": {
+      "taxon_key": 3034426,
+      "group": "host_cardo",
+      "by_country": {
+        "ES": {
+          "all": 19879,
+          "open_cc0_ccby": 4465,
+          "cc0": 108,
+          "cc_by": 4357
+        }
+      },
+      "central_spain_bbox": {
+        "all": 4297,
+        "open_cc0_ccby": 977
+      }
+    }
+  },
+  "collected_open_commercial": {
+    "total": 3542,
+    "by_group": {
+      "cardo": 50,
+      "host_cardo": 2824,
+      "niscalo": 668
+    },
+    "by_species": {
+      "Eryngium campestre": 2824,
+      "Lactarius deliciosus": 380,
+      "Lactarius quieticolor": 70,
+      "Lactarius sanguifluus": 156,
+      "Lactarius semisanguifluus": 56,
+      "Lactarius vinosus": 6,
+      "Pleurotus eryngii": 50
+    },
+    "by_country": {
+      "ES": 2965,
+      "FR": 459,
+      "IT": 89,
+      "PT": 29
+    },
+    "by_license": {
+      "CC0_1_0": 132,
+      "CC_BY_4_0": 3410
+    },
+    "by_group_season": {
+      "cardo": {
+        "autumn": 38,
+        "other": 5,
+        "spring": 7
+      },
+      "host_cardo": {
+        "autumn": 349,
+        "other": 1888,
+        "spring": 587
+      },
+      "niscalo": {
+        "autumn": 605,
+        "other": 62,
+        "spring": 1
+      }
+    },
+    "by_zone_id": {
+      "guadarrama_lozoya": {
+        "host_cardo": 19,
+        "niscalo": 2
+      },
+      "alto_guadarrama": {
+        "host_cardo": 17
+      },
+      "sierra_rincon": {
+        "host_cardo": 1,
+        "niscalo": 2
+      },
+      "sierra_oeste": {
+        "host_cardo": 13
+      },
+      "soria_pinar_grande": {},
+      "soria_urbion": {
+        "host_cardo": 1,
+        "niscalo": 2
+      },
+      "segovia_montes": {
+        "host_cardo": 19
+      },
+      "avila_gredos": {
+        "host_cardo": 9,
+        "niscalo": 1
+      }
+    },
+    "in_active_zones_total": {
+      "niscalo": 7,
+      "cardo": 0,
+      "host_cardo": 79
+    },
+    "spatial_250m_by_group": {
+      "cardo": 18,
+      "host_cardo": 1917,
+      "niscalo": 168
+    },
+    "source_split_by_group": {
+      "cardo": {
+        "total": 50,
+        "non_inat": 38,
+        "inat": 12,
+        "plantnet": 0,
+        "anthos": 0
+      },
+      "host_cardo": {
+        "total": 2824,
+        "non_inat": 2365,
+        "inat": 459,
+        "plantnet": 508,
+        "anthos": 0
+      },
+      "niscalo": {
+        "total": 668,
+        "non_inat": 537,
+        "inat": 131,
+        "plantnet": 0,
+        "anthos": 0
+      }
+    }
+  },
+  "collected_open_commercial_spain_only": {
+    "total": 2965,
+    "by_group": {
+      "cardo": 15,
+      "host_cardo": 2824,
+      "niscalo": 126
+    },
+    "by_species": {
+      "Eryngium campestre": 2824,
+      "Lactarius deliciosus": 79,
+      "Lactarius quieticolor": 12,
+      "Lactarius sanguifluus": 21,
+      "Lactarius semisanguifluus": 11,
+      "Lactarius vinosus": 3,
+      "Pleurotus eryngii": 15
+    },
+    "by_country": {
+      "ES": 2965
+    },
+    "by_license": {
+      "CC0_1_0": 115,
+      "CC_BY_4_0": 2850
+    },
+    "by_group_season": {
+      "cardo": {
+        "autumn": 11,
+        "other": 1,
+        "spring": 3
+      },
+      "host_cardo": {
+        "autumn": 349,
+        "other": 1888,
+        "spring": 587
+      },
+      "niscalo": {
+        "autumn": 121,
+        "other": 4,
+        "spring": 1
+      }
+    },
+    "by_zone_id": {
+      "guadarrama_lozoya": {
+        "host_cardo": 19,
+        "niscalo": 2
+      },
+      "alto_guadarrama": {
+        "host_cardo": 17
+      },
+      "sierra_rincon": {
+        "host_cardo": 1,
+        "niscalo": 2
+      },
+      "sierra_oeste": {
+        "host_cardo": 13
+      },
+      "soria_pinar_grande": {},
+      "soria_urbion": {
+        "host_cardo": 1,
+        "niscalo": 2
+      },
+      "segovia_montes": {
+        "host_cardo": 19
+      },
+      "avila_gredos": {
+        "host_cardo": 9,
+        "niscalo": 1
+      }
+    },
+    "in_active_zones_total": {
+      "niscalo": 7,
+      "cardo": 0,
+      "host_cardo": 79
+    },
+    "spatial_250m_by_group": {
+      "cardo": 10,
+      "host_cardo": 1917,
+      "niscalo": 61
+    },
+    "source_split_by_group": {
+      "cardo": {
+        "total": 15,
+        "non_inat": 9,
+        "inat": 6,
+        "plantnet": 0,
+        "anthos": 0
+      },
+      "host_cardo": {
+        "total": 2824,
+        "non_inat": 2365,
+        "inat": 459,
+        "plantnet": 508,
+        "anthos": 0
+      },
+      "niscalo": {
+        "total": 126,
+        "non_inat": 71,
+        "inat": 55,
+        "plantnet": 0,
+        "anthos": 0
+      }
+    }
+  },
+  "collected_eval_all": {
+    "total": 6777,
+    "by_group": {
+      "cardo": 443,
+      "host_cardo": 4166,
+      "niscalo": 2168
+    },
+    "by_species": {
+      "Eryngium campestre": 4166,
+      "Lactarius deliciosus": 1454,
+      "Lactarius quieticolor": 135,
+      "Lactarius sanguifluus": 434,
+      "Lactarius semisanguifluus": 112,
+      "Lactarius vinosus": 33,
+      "Pleurotus eryngii": 443
+    },
+    "by_country": {
+      "ES": 6200,
+      "FR": 459,
+      "IT": 89,
+      "PT": 29
+    },
+    "by_license": {
+      "CC0_1_0": 132,
+      "CC_BY_4_0": 3410,
+      "CC_BY_NC_4_0": 3235
+    },
+    "by_group_season": {
+      "cardo": {
+        "autumn": 335,
+        "other": 32,
+        "spring": 76
+      },
+      "host_cardo": {
+        "autumn": 503,
+        "other": 2657,
+        "spring": 1006
+      },
+      "niscalo": {
+        "autumn": 2024,
+        "other": 135,
+        "spring": 9
+      }
+    },
+    "by_zone_id": {
+      "guadarrama_lozoya": {
+        "cardo": 1,
+        "host_cardo": 36,
+        "niscalo": 21
+      },
+      "alto_guadarrama": {
+        "cardo": 10,
+        "host_cardo": 31,
+        "niscalo": 11
+      },
+      "sierra_rincon": {
+        "cardo": 2,
+        "host_cardo": 30,
+        "niscalo": 9
+      },
+      "sierra_oeste": {
+        "host_cardo": 18,
+        "niscalo": 2
+      },
+      "soria_pinar_grande": {
+        "niscalo": 6
+      },
+      "soria_urbion": {
+        "host_cardo": 1,
+        "niscalo": 5
+      },
+      "segovia_montes": {
+        "cardo": 1,
+        "host_cardo": 21,
+        "niscalo": 9
+      },
+      "avila_gredos": {
+        "host_cardo": 24,
+        "niscalo": 3
+      }
+    },
+    "in_active_zones_total": {
+      "niscalo": 66,
+      "cardo": 14,
+      "host_cardo": 161
+    },
+    "spatial_250m_by_group": {
+      "cardo": 133,
+      "host_cardo": 2403,
+      "niscalo": 737
+    },
+    "source_split_by_group": {
+      "cardo": {
+        "total": 443,
+        "non_inat": 301,
+        "inat": 142,
+        "plantnet": 0,
+        "anthos": 0
+      },
+      "host_cardo": {
+        "total": 4166,
+        "non_inat": 2446,
+        "inat": 1720,
+        "plantnet": 508,
+        "anthos": 0
+      },
+      "niscalo": {
+        "total": 2168,
+        "non_inat": 1381,
+        "inat": 787,
+        "plantnet": 0,
+        "anthos": 0
+      }
+    }
+  },
+  "collected_eval_all_spain_only": {
+    "total": 6200,
+    "by_group": {
+      "cardo": 408,
+      "host_cardo": 4166,
+      "niscalo": 1626
+    },
+    "by_species": {
+      "Eryngium campestre": 4166,
+      "Lactarius deliciosus": 1153,
+      "Lactarius quieticolor": 77,
+      "Lactarius sanguifluus": 299,
+      "Lactarius semisanguifluus": 67,
+      "Lactarius vinosus": 30,
+      "Pleurotus eryngii": 408
+    },
+    "by_country": {
+      "ES": 6200
+    },
+    "by_license": {
+      "CC0_1_0": 115,
+      "CC_BY_4_0": 2850,
+      "CC_BY_NC_4_0": 3235
+    },
+    "by_group_season": {
+      "cardo": {
+        "autumn": 308,
+        "other": 28,
+        "spring": 72
+      },
+      "host_cardo": {
+        "autumn": 503,
+        "other": 2657,
+        "spring": 1006
+      },
+      "niscalo": {
+        "autumn": 1540,
+        "other": 77,
+        "spring": 9
+      }
+    },
+    "by_zone_id": {
+      "guadarrama_lozoya": {
+        "cardo": 1,
+        "host_cardo": 36,
+        "niscalo": 21
+      },
+      "alto_guadarrama": {
+        "cardo": 10,
+        "host_cardo": 31,
+        "niscalo": 11
+      },
+      "sierra_rincon": {
+        "cardo": 2,
+        "host_cardo": 30,
+        "niscalo": 9
+      },
+      "sierra_oeste": {
+        "host_cardo": 18,
+        "niscalo": 2
+      },
+      "soria_pinar_grande": {
+        "niscalo": 6
+      },
+      "soria_urbion": {
+        "host_cardo": 1,
+        "niscalo": 5
+      },
+      "segovia_montes": {
+        "cardo": 1,
+        "host_cardo": 21,
+        "niscalo": 9
+      },
+      "avila_gredos": {
+        "host_cardo": 24,
+        "niscalo": 3
+      }
+    },
+    "in_active_zones_total": {
+      "niscalo": 66,
+      "cardo": 14,
+      "host_cardo": 161
+    },
+    "spatial_250m_by_group": {
+      "cardo": 125,
+      "host_cardo": 2403,
+      "niscalo": 630
+    },
+    "source_split_by_group": {
+      "cardo": {
+        "total": 408,
+        "non_inat": 272,
+        "inat": 136,
+        "plantnet": 0,
+        "anthos": 0
+      },
+      "host_cardo": {
+        "total": 4166,
+        "non_inat": 2446,
+        "inat": 1720,
+        "plantnet": 508,
+        "anthos": 0
+      },
+      "niscalo": {
+        "total": 1626,
+        "non_inat": 915,
+        "inat": 711,
+        "plantnet": 0,
+        "anthos": 0
+      }
+    }
+  },
+  "open_credits_dataset_count": 74
+}

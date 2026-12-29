@@ -1,0 +1,327 @@
+{
+  "generated_at": "2026-12-29T14:30:15Z",
+  "mode": "audit_only",
+  "license_policy": {
+    "strict_allowed": [
+      "CC0",
+      "CC_BY"
+    ],
+    "rejected": [
+      "CC_BY_NC",
+      "CC_BY_ND",
+      "All Rights Reserved",
+      "Unknown",
+      "CC_BY_SA (tracked separately)"
+    ],
+    "inaturalist_policy": "Cleanly segregated via `source_platform: 'inaturalist'` and separate `creditos_inat.csv` pending final decision."
+  },
+  "classes": {
+    "niscalo": {
+      "common_name": "Níscalo / Mízcalo / Robellón",
+      "category": "edible",
+      "is_dangerous": false,
+      "species": [
+        "Lactarius deliciosus",
+        "Lactarius sanguifluus",
+        "Lactarius vinosus"
+      ],
+      "wild_europe_only": false,
+      "wikimedia_strict_cc0_ccby": 65,
+      "wikimedia_cc_by_sa_additional": 115,
+      "wikimedia_stats": {
+        "commons_total_inspected": 180,
+        "accepted_cc_by": 46,
+        "commons_cc_by_sa": 115,
+        "rejected_cc_by_sa": 115,
+        "accepted_cc0": 19,
+        "skipped_non_photo": 2
+      },
+      "gbif_non_inat_obs_open_europe": 421,
+      "gbif_inat_obs_open_europe": 446,
+      "gbif_verified_photos_non_inat_sample": 19,
+      "gbif_verified_photos_inat_sample": 275,
+      "gbif_photos_rejected_nc_or_unknown": 150,
+      "gbif_photos_rejected_cultivated": 0,
+      "available_non_inat_verified_sample": 84,
+      "available_with_inat_verified_sample": 359,
+      "by_species": {
+        "Lactarius deliciosus": {
+          "taxon_key": 5248629,
+          "obs_open_europe_total": 812,
+          "obs_open_europe_inat": 397,
+          "obs_open_europe_non_inat": 415,
+          "verified_photos_non_inat_sample": 19,
+          "verified_photos_inat_sample": 195
+        },
+        "Lactarius sanguifluus": {
+          "taxon_key": 5248648,
+          "obs_open_europe_total": 51,
+          "obs_open_europe_inat": 45,
+          "obs_open_europe_non_inat": 6,
+          "verified_photos_non_inat_sample": 0,
+          "verified_photos_inat_sample": 74
+        },
+        "Lactarius vinosus": {
+          "taxon_key": 5462971,
+          "obs_open_europe_total": 4,
+          "obs_open_europe_inat": 4,
+          "obs_open_europe_non_inat": 0,
+          "verified_photos_non_inat_sample": 0,
+          "verified_photos_inat_sample": 6
+        }
+      }
+    },
+    "cardo": {
+      "common_name": "Seta de cardo",
+      "category": "edible",
+      "is_dangerous": false,
+      "species": [
+        "Pleurotus eryngii"
+      ],
+      "wild_europe_only": true,
+      "wikimedia_strict_cc0_ccby": 16,
+      "wikimedia_cc_by_sa_additional": 28,
+      "wikimedia_stats": {
+        "commons_total_inspected": 49,
+        "commons_cc_by_sa": 28,
+        "rejected_cc_by_sa": 28,
+        "rejected_cultivated_or_indoor": 5,
+        "accepted_cc0": 14,
+        "skipped_non_photo": 1,
+        "accepted_cc_by": 2
+      },
+      "gbif_non_inat_obs_open_europe": 2,
+      "gbif_inat_obs_open_europe": 19,
+      "gbif_verified_photos_non_inat_sample": 0,
+      "gbif_verified_photos_inat_sample": 34,
+      "gbif_photos_rejected_nc_or_unknown": 2,
+      "gbif_photos_rejected_cultivated": 3,
+      "available_non_inat_verified_sample": 16,
+      "available_with_inat_verified_sample": 50,
+      "by_species": {
+        "Pleurotus eryngii": {
+          "taxon_key": 9075265,
+          "obs_open_europe_total": 21,
+          "obs_open_europe_inat": 19,
+          "obs_open_europe_non_inat": 2,
+          "verified_photos_non_inat_sample": 0,
+          "verified_photos_inat_sample": 34
+        }
+      }
+    },
+    "lactarius_toxico": {
+      "common_name": "Falsos níscalos tóxicos / acres",
+      "category": "toxic",
+      "is_dangerous": true,
+      "species": [
+        "Lactarius torminosus",
+        "Lactarius chrysorrheus",
+        "Lactarius zonarius",
+        "Lactarius pubescens",
+        "Lactarius controversus"
+      ],
+      "wild_europe_only": false,
+      "wikimedia_strict_cc0_ccby": 69,
+      "wikimedia_cc_by_sa_additional": 172,
+      "wikimedia_stats": {
+        "skipped_non_photo": 8,
+        "commons_total_inspected": 242,
+        "accepted_cc0": 31,
+        "commons_cc_by_sa": 172,
+        "rejected_cc_by_sa": 172,
+        "accepted_cc_by": 38,
+        "rejected_rejected_unknown": 1
+      },
+      "gbif_non_inat_obs_open_europe": 1210,
+      "gbif_inat_obs_open_europe": 642,
+      "gbif_verified_photos_non_inat_sample": 130,
+      "gbif_verified_photos_inat_sample": 604,
+      "gbif_photos_rejected_nc_or_unknown": 437,
+      "gbif_photos_rejected_cultivated": 0,
+      "available_non_inat_verified_sample": 199,
+      "available_with_inat_verified_sample": 803,
+      "by_species": {
+        "Lactarius torminosus": {
+          "taxon_key": 8122710,
+          "obs_open_europe_total": 1012,
+          "obs_open_europe_inat": 308,
+          "obs_open_europe_non_inat": 704,
+          "verified_photos_non_inat_sample": 28,
+          "verified_photos_inat_sample": 179
+        },
+        "Lactarius chrysorrheus": {
+          "taxon_key": 5248610,
+          "obs_open_europe_total": 233,
+          "obs_open_europe_inat": 94,
+          "obs_open_europe_non_inat": 139,
+          "verified_photos_non_inat_sample": 37,
+          "verified_photos_inat_sample": 153
+        },
+        "Lactarius zonarius": {
+          "taxon_key": 5248643,
+          "obs_open_europe_total": 30,
+          "obs_open_europe_inat": 24,
+          "obs_open_europe_non_inat": 6,
+          "verified_photos_non_inat_sample": 0,
+          "verified_photos_inat_sample": 30
+        },
+        "Lactarius pubescens": {
+          "taxon_key": 5248664,
+          "obs_open_europe_total": 436,
+          "obs_open_europe_inat": 114,
+          "obs_open_europe_non_inat": 322,
+          "verified_photos_non_inat_sample": 55,
+          "verified_photos_inat_sample": 71
+        },
+        "Lactarius controversus": {
+          "taxon_key": 5248714,
+          "obs_open_europe_total": 141,
+          "obs_open_europe_inat": 102,
+          "obs_open_europe_non_inat": 39,
+          "verified_photos_non_inat_sample": 10,
+          "verified_photos_inat_sample": 171
+        }
+      }
+    },
+    "clitocybe_mortal": {
+      "common_name": "Clitocybe blanco mortal de pradera (muscarínico)",
+      "category": "toxic",
+      "is_dangerous": true,
+      "species": [
+        "Clitocybe rivulosa",
+        "Clitocybe dealbata",
+        "Clitocybe phyllophila",
+        "Clitocybe candicans"
+      ],
+      "wild_europe_only": false,
+      "wikimedia_strict_cc0_ccby": 39,
+      "wikimedia_cc_by_sa_additional": 65,
+      "wikimedia_stats": {
+        "commons_total_inspected": 104,
+        "commons_cc_by_sa": 65,
+        "rejected_cc_by_sa": 65,
+        "accepted_cc0": 18,
+        "accepted_cc_by": 21
+      },
+      "gbif_non_inat_obs_open_europe": 261,
+      "gbif_inat_obs_open_europe": 3,
+      "gbif_verified_photos_non_inat_sample": 179,
+      "gbif_verified_photos_inat_sample": 3,
+      "gbif_photos_rejected_nc_or_unknown": 256,
+      "gbif_photos_rejected_cultivated": 0,
+      "available_non_inat_verified_sample": 218,
+      "available_with_inat_verified_sample": 221,
+      "by_species": {
+        "Clitocybe rivulosa": {
+          "taxon_key": 2531052,
+          "obs_open_europe_total": 88,
+          "obs_open_europe_inat": 0,
+          "obs_open_europe_non_inat": 88,
+          "verified_photos_non_inat_sample": 59,
+          "verified_photos_inat_sample": 0
+        },
+        "Clitocybe dealbata": {
+          "synonym_of_already_counted_taxon_key": 2531052,
+          "canonical_name": "Clitocybe dealbata"
+        },
+        "Clitocybe phyllophila": {
+          "taxon_key": 2531103,
+          "obs_open_europe_total": 85,
+          "obs_open_europe_inat": 0,
+          "obs_open_europe_non_inat": 85,
+          "verified_photos_non_inat_sample": 54,
+          "verified_photos_inat_sample": 0
+        },
+        "Clitocybe candicans": {
+          "taxon_key": 7530876,
+          "obs_open_europe_total": 91,
+          "obs_open_europe_inat": 3,
+          "obs_open_europe_non_inat": 88,
+          "verified_photos_non_inat_sample": 66,
+          "verified_photos_inat_sample": 3
+        }
+      }
+    },
+    "entoloma_sinuatum": {
+      "common_name": "Seta engañosa / Pérfido (tóxica)",
+      "category": "toxic",
+      "is_dangerous": true,
+      "species": [
+        "Entoloma sinuatum"
+      ],
+      "wild_europe_only": false,
+      "wikimedia_strict_cc0_ccby": 20,
+      "wikimedia_cc_by_sa_additional": 59,
+      "wikimedia_stats": {
+        "commons_total_inspected": 79,
+        "commons_cc_by_sa": 59,
+        "rejected_cc_by_sa": 59,
+        "accepted_cc0": 10,
+        "accepted_cc_by": 10
+      },
+      "gbif_non_inat_obs_open_europe": 32,
+      "gbif_inat_obs_open_europe": 30,
+      "gbif_verified_photos_non_inat_sample": 19,
+      "gbif_verified_photos_inat_sample": 40,
+      "gbif_photos_rejected_nc_or_unknown": 61,
+      "gbif_photos_rejected_cultivated": 0,
+      "available_non_inat_verified_sample": 39,
+      "available_with_inat_verified_sample": 79,
+      "by_species": {
+        "Entoloma sinuatum": {
+          "taxon_key": 2539308,
+          "obs_open_europe_total": 62,
+          "obs_open_europe_inat": 30,
+          "obs_open_europe_non_inat": 32,
+          "verified_photos_non_inat_sample": 19,
+          "verified_photos_inat_sample": 40
+        }
+      }
+    },
+    "omphalotus_olearius": {
+      "common_name": "Seta de olivo (tóxica)",
+      "category": "toxic",
+      "is_dangerous": true,
+      "species": [
+        "Omphalotus olearius"
+      ],
+      "wild_europe_only": false,
+      "wikimedia_strict_cc0_ccby": 46,
+      "wikimedia_cc_by_sa_additional": 68,
+      "wikimedia_stats": {
+        "commons_total_inspected": 115,
+        "commons_cc_by_sa": 68,
+        "rejected_cc_by_sa": 68,
+        "accepted_cc_by": 33,
+        "accepted_cc0": 13,
+        "rejected_rejected_nc_or_restricted": 1
+      },
+      "gbif_non_inat_obs_open_europe": 3,
+      "gbif_inat_obs_open_europe": 138,
+      "gbif_verified_photos_non_inat_sample": 0,
+      "gbif_verified_photos_inat_sample": 231,
+      "gbif_photos_rejected_nc_or_unknown": 32,
+      "gbif_photos_rejected_cultivated": 0,
+      "available_non_inat_verified_sample": 46,
+      "available_with_inat_verified_sample": 277,
+      "by_species": {
+        "Omphalotus olearius": {
+          "taxon_key": 2538088,
+          "obs_open_europe_total": 141,
+          "obs_open_europe_inat": 138,
+          "obs_open_europe_non_inat": 3,
+          "verified_photos_non_inat_sample": 0,
+          "verified_photos_inat_sample": 231
+        }
+      }
+    }
+  },
+  "totals": {
+    "wikimedia_strict_cc0_ccby": 255,
+    "wikimedia_cc_by_sa_additional": 507,
+    "gbif_non_inat_obs_open_europe": 1929,
+    "gbif_inat_obs_open_europe": 1278,
+    "verified_sample_non_inat": 602,
+    "verified_sample_with_inat": 1789
+  }
+}

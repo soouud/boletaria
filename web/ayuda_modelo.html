@@ -672,7 +672,7 @@
       <div class="hero-split-copy">
         <div class="hero-eyebrow">Nuestra Tecnología · Boletáculo&reg; y Recolector+</div>
         <h1>Ciencia forestal e IA para el monte ibérico</h1>
-        <p><strong>Boletáculo&reg;</strong>, <strong>Recolector+</strong> y <strong>Boletáculo Vision</strong> anticipan dónde y cuándo brotan los boletus ibéricos, combinando cartografía 3D, normativa de cotos y privacidad total de tus setales.</p>
+        <p><strong>Boletáculo&reg;</strong>, <strong>Recolector+</strong> y <strong>Boletáculo Vision</strong> modelan <strong>6 especies emblemáticas</strong> (4 <em>Boletus</em>, Níscalo y Seta de cardo) combinando cartografía 3D multigremio, normativa oficial de cotos y privacidad total de tus setales.</p>
       </div>
       <figure class="hero-split-media" style="background:transparent;border:none;box-shadow:none;padding:0">
         <img src="/static/images/boletus_brujula_tecnologia.png" alt="Ilustración editorial de un Boletus sosteniendo la brújula del Boletáculo" style="background:transparent;border:none;box-shadow:none;max-width:340px;margin:0 auto;filter:drop-shadow(0 10px 20px rgba(25,25,24,0.08))" />
@@ -694,7 +694,7 @@
     <main>
       <section id="motor-boletaculo">
         <h2>1. Qué predice Boletáculo&reg; y capas oficiales</h2>
-        <p>Una buena salida responde a dos preguntas a escala de ladera: <strong>dónde puede vivir el micelio</strong> y <strong>cuándo el clima de montaña activa la brotación</strong>. <strong>Boletáculo&reg;</strong> integra ambas dimensiones sobre relieve 3D, meteorología multiestación oficial y cartografía oficial en <strong>8 comarcas de Madrid, Segovia, Ávila y Soria (~276.000 ha)</strong>:</p>
+        <p>Una buena salida responde a dos preguntas a escala de ladera: <strong>dónde puede vivir el micelio</strong> y <strong>cuándo el clima de montaña activa la brotación</strong>. <strong>Boletáculo&reg;</strong> integra ambas dimensiones sobre relieve 3D, meteorología multiestación oficial y cartografía oficial en <strong>8 comarcas de Madrid, Segovia, Ávila y Soria (~276.000 ha)</strong> para <strong>6 especies en tres gremios ecológicos</strong>: los <strong>4 <em>Boletus</em> ibéricos</strong> (ectomicorrícicos mixtos), el <strong>Níscalo</strong> (<em>Lactarius deliciosus</em> / <em>L. sanguifluus</em>, estricto de pinares ácidos y calizos) y la <strong>Seta de cardo</strong> (<em>Pleurotus eryngii</em>, gremio no forestal de pastizal abierto con fenología bimodal primavera + otoño):</p>
 
         <div class="predict-trio">
           <div class="predict-pill">
@@ -726,9 +726,9 @@
             <p>Los perímetros quemados recientes (especialmente en Ávila Gredos y Sierra Oeste) se superponen en el mapa 3D y quedan excluidos automáticamente de recomendaciones, mejores sectores y respuestas de Recolector+.</p>
           </div>
           <div class="layer-official-card">
-            <span class="val-kicker">Bosque y sustrato</span>
-            <strong>Mapa Forestal (MFE) y litología oficial</strong>
-            <p>Utiliza el arbolado hospedador real y la geología oficial (MFE / IDECyL), diferenciando unidades silíceas y mixtas en áreas complejas como Pinares de Urbión y Laguna Negra para afinar la idoneidad por especie.</p>
+            <span class="val-kicker">Bosque, pastizal y sustrato</span>
+            <strong>Mapa Forestal (MFE), litología y pastizales abiertos</strong>
+            <p>Combina arbolado hospedador (separando especies de pino para <em>Boletus</em> y Níscalo) y geología oficial (MFE / IDECyL, diferenciando unidades silíceas y mixtas en Urbión y Laguna Negra) con una <strong>capa dedicada de pastizales abiertos (FCC &lt; 35 %, excluyendo urbano, agua y quemado)</strong> para modelar la Seta de cardo sobre hábitat de <em>Eryngium campestre</em> sin contaminar las máscaras forestales.</p>
           </div>
           <div class="layer-official-card">
             <span class="val-kicker">Presión humana</span>
@@ -1301,6 +1301,7 @@
               <li><strong>Ladera frente a ladera dentro de un buen bosque:</strong> distinguir dos puntos igualmente buenos dentro del mismo bosque sigue cerca del azar (<code>0,53</code> frente a otras setas de bosque). Requerirá salidas controladas en otoño de 2027 anotando también salidas sin hallazgos.</li>
               <li><strong>Modelo en sombra (<code>shadow_v1</code>):</strong> modelo congelado de 60 variables climáticas (entrenado con 1.039 citas de licencia libre) que corre en paralelo sin mostrarse al usuario. Mejoró la ordenación semanal en 5 otoños de Cesefor (<code>r = 0,47</code> vs. <code>0,24</code>), pero empató/quedó debajo en años (<code>0,45</code> vs. <code>0,53</code>), por lo que permanece oculto según nuestra regla previa.</li>
               <li><strong>Rechazo honesto de <code>v2</code> (N=28 años):</strong> probamos una versión 2 combinada con las cosechas anuales y la descartamos porque no superaba a la lluvia ni mejoraba las semanas.</li>
+              <li><strong>Níscalo y Seta de cardo (<code>Modelo ecológico · En validación</code>):</strong> ambos modelos se basan en capas oficiales de pinares / pastizales abiertos, fenología bimodal (primavera + otoño en seta de cardo) y ecofisiología ibérica; se muestran claramente marcados como <em>en validación</em> hasta completar sus exámenes con salidas medidas en campo.</li>
             </ul>
           </div>
         </div>
@@ -1313,8 +1314,8 @@
         <div class="rec-usecases-grid">
           <div class="rec-usecase-card">
             <span class="rec-usecase-num">01 · Planificación</span>
-            <h3>5.922 lugares, fechas y memoria (6 h)</h3>
-            <p>Entiende fechas en lenguaje natural, recuerda la comarca y especie de tu conversación durante 6 horas y resume cota, lluvia reciente y tendencia.</p>
+            <h3>5.922 lugares, alias regionales y memoria (6 h)</h3>
+            <p>Entiende fechas en lenguaje natural, nombres regionales (<em>níscalo / mízcalo / robellón</em>, <em>seta de cardo</em>), recuerda comarca y especie durante 6 horas y resume cota, lluvia reciente y tendencia.</p>
           </div>
 
           <div class="rec-usecase-card">
@@ -1402,7 +1403,7 @@
 
               <div class="rec-safety-gate">
                 <strong>Aviso peligro-primero (&tau;=0,08)</strong>
-                No decidas con una foto si una seta se come. Vision se equivoca, no reconoce las <em>Amanita</em> mortales y nunca improvisa resultados por color si el servicio no está disponible.
+                No decidas con una foto si una seta se come. Vision se equivoca, no reconoce todas las especies mortales (<em>Amanita</em> o <em>Clitocybe</em> blancos de pradera) y nunca improvisa resultados por color si el servicio no está disponible.
               </div>
 
               <div class="rec-vision-note">

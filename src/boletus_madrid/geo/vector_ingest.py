@@ -21,6 +21,7 @@ MFE25_CODE_TO_HOST: Dict[int, int] = {
     24: 1,  # Pinus halepensis
     25: 1,  # Pinus nigra
     26: 1,  # Pinus pinaster
+    28: 1,  # Pinus radiata
     41: 2,  # Quercus robur
     42: 2,  # Quercus petraea
     43: 2,  # Quercus pyrenaica (rebollo/melojo)
@@ -245,6 +246,226 @@ def map_idem_mtforest_properties(props: Dict[str, Any]) -> Tuple[int, float]:
         fcc_val = max(fcc_val, 52.0)
 
     return host_id, float(np.clip(fcc_val, 0.0, 98.0))
+
+
+_OPEN_HARD_EXCLUDE_TOKENS = (
+    "artificial",
+    "urban",
+    "agua",
+    "embalse",
+    "humedal",
+    "escasa o nula",
+    "improductiv",
+    "roqued",
+    "cultiv",
+    "regad",
+    "agrícol",
+    "agricol",
+    "incendio",
+    "quemad",
+    "cortafuego",
+    "galer",
+    "ribera",
+    "plantaci",
+    "choper",
+    "eucalipt",
+)
+_DENSE_SCRUB_TOKENS = (
+    "piornal",
+    "enebral",
+    "sabinar",
+    "brezal",
+    "jaral",
+    "cistus",
+    "codesar",
+    "helechal",
+    "piorno",
+    "espinar",
+    "rosaceae",
+    "zarzal",
+    "orlas",
+)
+_OPEN_SCRUB_PASTURE_TOKENS = (
+    "tomillar",
+    "labiadas",
+    "pastizal leñoso",
+    "pastizal lenoso",
+    "estepa",
+    "retamar",
+    "erial",
+    "barbecho",
+    "cantues",
+    "aliagar",
+    "aulagar",
+)
+_DEHESA_BROADLEAF_SP = {41, 42, 43, 44, 45, 46, 72}
+
+
+def _safe_float_prop(props: Dict[str, Any], keys: Iterable[str]) -> Optional[float]:
+    for key in keys:
+        raw = props.get(key)
+        if raw is None or raw == "":
+            continue
+        try:
+            v = float(str(raw).strip().replace(",", "."))
+            if np.isfinite(v):
+                return v
+        except (TypeError, ValueError):
+            continue
+    return None
+
+
+def map_mfe_ff_uso_to_open_habitat(props: Dict[str, Any]) -> int:
+    """Map MITECO Foto Fija MFE (`foto_fija_mfe:ff_uso`) attributes to `open_habitat_id` [0..4].
+
+    Strictly returns 0 for artificial/urban, water, wetlands, agricultural/irrigated crops,
+    bare rock/improductivo, burnt areas, dense scrubland, and closed woodland (FCC >= 35%).
+    """
+    cla_id_raw = _safe_float_prop(props, ("id_claifn", "CD_CLAIFN"))
+    cla_id = int(round(cla_id_raw)) if cla_id_raw is not None else -1
+    if cla_id in (200, 300, 500, 143, 151, 152):
+        return 0
+
+    tipestr = str(props.get("nb_tipestr") or "").strip().lower()
+    claifin = str(props.get("nb_claifin") or props.get("DS_CLAIFN") or "").strip().lower()
+    clamfe = str(props.get("descr_clamfe") or "").strip().lower()
+    forher = str(props.get("nb_forher") or props.get("DS_FORHER") or "").strip().lower()
+    fmt = " ".join(
+        str(props.get(k) or "").strip().lower()
+        for k in ("nb_format", "nb_format2", "DS_FORMAT", "DS_FORMAT2")
+    )
+    lulucf = str(props.get("nb_lulucf_nivel1") or "").strip().lower()
+    blob = f"{tipestr} {claifin} {clamfe} {lulucf}"
+
+    if any(tok in blob for tok in _OPEN_HARD_EXCLUDE_TOKENS):
+        return 0
+
+    fcc = _safe_float_prop(props, ("nm_fccarb", "NM_FCC_L24", "NM_FCC_L16", "NM_FCC_L10"))
+    if fcc is not None and fcc >= 35.0:
+        return 0
+
+    # 4: Prado fresco / pastizal subalpino (alpine or wet meadows)
+    if "prado" in tipestr or "prado" in claifin or "alta mo" in forher or "subalpin" in forher or "alpino" in forher:
+        return 4
+
+    # 1: Pastizal seco / herbazal (prime Eryngium campestre grassland)
+    if (
+        (cla_id == 142 and "matorral" not in tipestr)
+        or (tipestr == "herbazal-pastizal")
+        or ("herbazal" in tipestr and "arbolado" not in tipestr and "matorral" not in tipestr)
+    ):
+        if "alta mo" in forher:
+            return 4
+        return 1
+
+    # 3: Dehesa o arbolado claro (FCC < 35%)
+    sp1_raw = _safe_float_prop(props, ("id_sp1", "c_sp1_id"))
+    sp1 = int(round(sp1_raw)) if sp1_raw is not None else 0
+    if "dehesa" in blob or "adehesad" in blob:
+        return 3
+    if cla_id == 121:  # Monte con arbolado ralo
+        if fcc is None or fcc < 35.0:
+            # Pine thickets or dense scrub under open pines are poorer than broadleaf dehesa,
+            # only classify sparse broadleaf/mixed stands or grassy ralo as open dehesa
+            if sp1 in _DEHESA_BROADLEAF_SP or "herbazal" in forher or "pastizal" in forher:
+                return 3
+            return 0
+        return 0
+    if "herbazal-pastizal con arbolado disperso" in tipestr:
+        return 3 if (fcc is not None and fcc >= 10.0) else 2
+    if cla_id == 171:  # Arbolado disperso
+        if any(tok in fmt for tok in _DENSE_SCRUB_TOKENS):
+            return 0
+        return 3 if (fcc is not None and fcc >= 10.0) else 2
+    if cla_id == 111 and fcc is not None and fcc < 35.0 and sp1 in _DEHESA_BROADLEAF_SP:
+        return 3
+
+    # 2: Pastizal-matorral / erial / open low Mediterranean scrub-pasture mosaic
+    if "pastizal-matorral" in tipestr:
+        return 0 if any(tok in fmt for tok in _DENSE_SCRUB_TOKENS) else 2
+    if cla_id == 141 or "matorral" in tipestr or "arbusted" in tipestr:
+        if any(tok in fmt for tok in _DENSE_SCRUB_TOKENS):
+            return 0
+        if any(tok in fmt for tok in _OPEN_SCRUB_PASTURE_TOKENS) or "herbazal" in forher or "pastizal" in forher:
+            return 2
+        return 0
+
+    return 0
+
+
+def map_idem_mtforest_to_open_habitat(props: Dict[str, Any]) -> int:
+    """Map official IDEM Mapa de Terreno Forestal (Madrid) attributes to `open_habitat_id` [0..4]."""
+    cla = str(props.get("DS_CLAIFN") or "").strip().lower()
+    uso = str(props.get("DS_USOSSUE") or "").strip().lower()
+    forher = str(props.get("DS_FORHER") or "").strip().lower()
+    fmt = " ".join(str(props.get(k) or "").strip().lower() for k in ("DS_FORMAT", "DS_FORMAT2"))
+    blob = f"{cla} {uso}"
+
+    if any(tok in blob for tok in _OPEN_HARD_EXCLUDE_TOKENS):
+        return 0
+
+    fcc = _safe_float_prop(props, ("NM_FCC_L24", "NM_FCC_L16", "NM_FCC_L10"))
+    if fcc is not None and fcc >= 35.0:
+        return 0
+
+    if "alta mo" in forher or "prado" in cla:
+        return 4
+    if "herbazal o pastizal" in cla or "herbazal/pastizal" in forher:
+        if "desarbolado con arbolado disperso" in uso or "arbolado ralo" in uso:
+            return 3
+        if "arbolado denso" in uso:
+            return 0
+        return 1
+    if "dehesa" in cla:
+        return 3
+    if "arbolado ralo" in uso or "desarbolado con arbolado disperso" in uso:
+        sp1 = str(props.get("DS_SP1") or "").lower()
+        if any(tok in fmt for tok in _DENSE_SCRUB_TOKENS) and "quercus" not in sp1:
+            return 0
+        if "quercus" in sp1 or "castanea" in sp1 or "herbazal" in forher:
+            return 3
+        return 0
+    if "matorral" in cla or "desarbolado" in uso:
+        if any(tok in fmt for tok in _DENSE_SCRUB_TOKENS):
+            return 0
+        if any(tok in fmt for tok in _OPEN_SCRUB_PASTURE_TOKENS):
+            return 2
+    return 0
+
+
+def map_clc_siose_to_open_habitat(code_or_label: Any) -> int:
+    """Map CORINE Land Cover (CLC2018) numeric codes or SIOSE land-cover labels to `open_habitat_id` [0..4]."""
+    if code_or_label is None:
+        return 0
+    raw = str(code_or_label).strip()
+    if not raw:
+        return 0
+    # Numeric CORINE CLC code (e.g. 231, 321, 322, 323, 243, 244, "3.2.1")
+    digits = raw.replace(".", "")
+    if digits.isdigit():
+        c = int(digits)
+        if c == 321:
+            return 1  # Natural grasslands -> pastizal_seco
+        if c in (322, 323):
+            return 2  # Moors/heathland/sclerophyllous scrub-pasture -> pastizal_matorral_erial
+        if c in (243, 244):
+            return 3  # Agro-forestry / dehesa -> dehesa_abierta
+        if c == 231:
+            return 4  # Pastures / prados -> prado_fresco
+        return 0  # 1xx urban/roads, 21x-22x crops/irrigated, 31x forest, 33x rock/burnt, 4xx/5xx water
+
+    s = raw.lower()
+    if any(tok in s for tok in _OPEN_HARD_EXCLUDE_TOKENS) or "bosque" in s or "arbolado denso" in s:
+        return 0
+    if "prado" in s or "alta mont" in s or "subalpin" in s:
+        return 4
+    if "dehesa" in s or "agroforest" in s:
+        return 3
+    if "pastizal-matorral" in s or "erial" in s or "barbecho" in s or "matorral" in s:
+        return 2
+    if "pastizal" in s or "herbazal" in s:
+        return 1
+    return 0
 
 
 def ingest_idem_mtforest_geojson(

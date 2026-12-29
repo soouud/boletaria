@@ -1,0 +1,231 @@
+{
+  "generado": "2026-12-29",
+  "fuentes": "MITECO MFE foto_fija_mfe:ff_uso (1:25.000); IDEM Mapa de Terreno Forestal (Madrid)",
+  "clases": {
+    "0": "no_apto",
+    "1": "pastizal_seco",
+    "2": "pastizal_matorral_erial",
+    "3": "dehesa_abierta",
+    "4": "prado_fresco"
+  },
+  "comarcas": {
+    "guadarrama_lozoya": {
+      "area_total_ha": 31416.0,
+      "open_habitat_total_ha": 2260.2,
+      "open_habitat_pct": 7.2,
+      "open_calizo_ha": 74.0,
+      "quemado_anulado_ha": 0.0,
+      "clases_ha": {
+        "0_no_apto": 29155.8,
+        "1_pastizal_seco": 258.0,
+        "2_pastizal_matorral_erial": 59.5,
+        "3_dehesa_abierta": 1458.5,
+        "4_prado_fresco": 484.2
+      },
+      "fuente_idem_madrid": true,
+      "mfe_features": 903
+    },
+    "alto_guadarrama": {
+      "area_total_ha": 15196.5,
+      "open_habitat_total_ha": 333.5,
+      "open_habitat_pct": 2.2,
+      "open_calizo_ha": 0.0,
+      "quemado_anulado_ha": 0.0,
+      "clases_ha": {
+        "0_no_apto": 14863.0,
+        "1_pastizal_seco": 52.8,
+        "2_pastizal_matorral_erial": 11.8,
+        "3_dehesa_abierta": 156.2,
+        "4_prado_fresco": 112.8
+      },
+      "fuente_idem_madrid": true,
+      "mfe_features": 269
+    },
+    "sierra_rincon": {
+      "area_total_ha": 26272.5,
+      "open_habitat_total_ha": 2622.2,
+      "open_habitat_pct": 10.0,
+      "open_calizo_ha": 0.2,
+      "quemado_anulado_ha": 0.0,
+      "clases_ha": {
+        "0_no_apto": 23650.2,
+        "1_pastizal_seco": 184.2,
+        "2_pastizal_matorral_erial": 103.8,
+        "3_dehesa_abierta": 2192.2,
+        "4_prado_fresco": 142.0
+      },
+      "fuente_idem_madrid": true,
+      "mfe_features": 899
+    },
+    "sierra_oeste": {
+      "area_total_ha": 32863.8,
+      "open_habitat_total_ha": 2595.5,
+      "open_habitat_pct": 7.9,
+      "open_calizo_ha": 0.0,
+      "quemado_anulado_ha": 886.2,
+      "clases_ha": {
+        "0_no_apto": 30268.2,
+        "1_pastizal_seco": 442.8,
+        "2_pastizal_matorral_erial": 559.8,
+        "3_dehesa_abierta": 1593.0,
+        "4_prado_fresco": 0.0
+      },
+      "fuente_idem_madrid": true,
+      "mfe_features": 747
+    },
+    "soria_pinar_grande": {
+      "area_total_ha": 41635.1,
+      "open_habitat_total_ha": 783.6,
+      "open_habitat_pct": 1.9,
+      "open_calizo_ha": 15.2,
+      "quemado_anulado_ha": 0.0,
+      "clases_ha": {
+        "0_no_apto": 40851.6,
+        "1_pastizal_seco": 407.8,
+        "2_pastizal_matorral_erial": 155.8,
+        "3_dehesa_abierta": 219.9,
+        "4_prado_fresco": 0.0
+      },
+      "fuente_idem_madrid": false,
+      "mfe_features": 215
+    },
+    "soria_urbion": {
+      "area_total_ha": 40280.6,
+      "open_habitat_total_ha": 2055.9,
+      "open_habitat_pct": 5.1,
+      "open_calizo_ha": 0.0,
+      "quemado_anulado_ha": 0.0,
+      "clases_ha": {
+        "0_no_apto": 38224.7,
+        "1_pastizal_seco": 1884.9,
+        "2_pastizal_matorral_erial": 68.1,
+        "3_dehesa_abierta": 55.1,
+        "4_prado_fresco": 47.8
+      },
+      "fuente_idem_madrid": false,
+      "mfe_features": 230
+    },
+    "segovia_montes": {
+      "area_total_ha": 34684.3,
+      "open_habitat_total_ha": 7327.7,
+      "open_habitat_pct": 21.1,
+      "open_calizo_ha": 476.4,
+      "quemado_anulado_ha": 24.8,
+      "clases_ha": {
+        "0_no_apto": 27356.6,
+        "1_pastizal_seco": 4451.1,
+        "2_pastizal_matorral_erial": 1915.9,
+        "3_dehesa_abierta": 861.2,
+        "4_prado_fresco": 99.6
+      },
+      "fuente_idem_madrid": false,
+      "mfe_features": 569
+    },
+    "avila_gredos": {
+      "area_total_ha": 53884.7,
+      "open_habitat_total_ha": 2634.2,
+      "open_habitat_pct": 4.9,
+      "open_calizo_ha": 0.0,
+      "quemado_anulado_ha": 673.9,
+      "clases_ha": {
+        "0_no_apto": 51250.5,
+        "1_pastizal_seco": 333.0,
+        "2_pastizal_matorral_erial": 567.6,
+        "3_dehesa_abierta": 1640.2,
+        "4_prado_fresco": 93.4
+      },
+      "fuente_idem_madrid": false,
+      "mfe_features": 369
+    }
+  },
+  "sanity_checks_cero": [
+    {
+      "zone": "guadarrama_lozoya",
+      "label": "Rascafría (casco urbano)",
+      "lon": -3.8805,
+      "lat": 40.9045,
+      "open_habitat_id": 0,
+      "ok": true
+    },
+    {
+      "zone": "guadarrama_lozoya",
+      "label": "Embalse de Pinilla",
+      "lon": -3.805,
+      "lat": 40.9225,
+      "open_habitat_id": 0,
+      "ok": true
+    },
+    {
+      "zone": "sierra_oeste",
+      "label": "San Martín de Valdeiglesias (urbano)",
+      "lon": -4.3985,
+      "lat": 40.362,
+      "open_habitat_id": 0,
+      "ok": true
+    },
+    {
+      "zone": "sierra_oeste",
+      "label": "Embalse de San Juan",
+      "lon": -4.326,
+      "lat": 40.3665,
+      "open_habitat_id": 0,
+      "ok": true
+    },
+    {
+      "zone": "soria_pinar_grande",
+      "label": "Embalse de la Cuerda del Pozo",
+      "lon": -2.79,
+      "lat": 41.868,
+      "open_habitat_id": 0,
+      "ok": true
+    },
+    {
+      "zone": "soria_pinar_grande",
+      "label": "Abejar (urbano)",
+      "lon": -2.785,
+      "lat": 41.809,
+      "open_habitat_id": 0,
+      "ok": true
+    },
+    {
+      "zone": "soria_urbion",
+      "label": "Covaleda (urbano)",
+      "lon": -2.882,
+      "lat": 41.936,
+      "open_habitat_id": 0,
+      "ok": true
+    },
+    {
+      "zone": "segovia_montes",
+      "label": "La Granja de San Ildefonso (urbano)",
+      "lon": -4.006,
+      "lat": 40.901,
+      "open_habitat_id": 0,
+      "ok": true
+    },
+    {
+      "zone": "avila_gredos",
+      "label": "Embalse de El Burguillo",
+      "lon": -4.545,
+      "lat": 40.425,
+      "open_habitat_id": 0,
+      "ok": true
+    },
+    {
+      "zone": "avila_gredos",
+      "label": "Navaluenga (urbano)",
+      "lon": -4.7075,
+      "lat": 40.4118,
+      "open_habitat_id": 0,
+      "ok": true
+    },
+    {
+      "zone": "avila_gredos",
+      "label": "Monte 60 Valle de Iruelas (quemado 2026)",
+      "lon": -4.6,
+      "lat": 40.38,
+      "open_habitat_id": 0,
+      "ok": true
+    }
+  ]
+}

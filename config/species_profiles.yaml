@@ -2,6 +2,11 @@ species:
   edulis:
     scientific_name: "Boletus edulis"
     common_name: "Hongo blanco / Calabaza"
+    group: "boletus"
+    guild: "ectomycorrhizal_mixed"
+    season_label: "Otoño (sept–nov)"
+    validation_stage: "validado_gbif_aemet"
+    min_cap_cm: 4
     summary: "Sombrero pardo-avellana viscoso en húmedo y pie blanco-crema con fino retículo superior. Carne blanca e inmutable."
     season: "Otoño (sept–nov)"
     habitat: "Rebollares (Q. pyrenaica), pinares de P. sylvestris y castañares (900–1.700 m)"
@@ -50,6 +55,11 @@ species:
   pinophilus:
     scientific_name: "Boletus pinophilus"
     common_name: "Hongo rojo / Pinícola"
+    group: "boletus"
+    guild: "ectomycorrhizal_mixed"
+    season_label: "Otoño y primavera tardía"
+    validation_stage: "validado_gbif_aemet"
+    min_cap_cm: 4
     summary: "Sombrero rojo caoba o borgoña robusto y pie grueso con tonos rojizos y retículo marcado."
     season: "Otoño y primavera tardía"
     habitat: "Pinares montanos de pino silvestre (Pinus sylvestris) con brezo y musgo (1.300–1.950 m)"
@@ -98,6 +108,11 @@ species:
   aereus:
     scientific_name: "Boletus aereus"
     common_name: "Hongo negro / Suro"
+    group: "boletus"
+    guild: "ectomycorrhizal_mixed"
+    season_label: "Final de verano e inicio de otoño"
+    validation_stage: "validado_gbif_aemet"
+    min_cap_cm: 4
     summary: "Sombrero pardo muy oscuro o bronce aterciopelado y carne muy compacta. Especie termófila."
     season: "Final de verano e inicio de otoño"
     habitat: "Encinares, melojares bajos, castañares y jarales silíceos en solanas (550–1.200 m)"
@@ -146,6 +161,11 @@ species:
   reticulatus:
     scientific_name: "Boletus reticulatus"
     common_name: "Hongo de verano / Reticulado"
+    group: "boletus"
+    guild: "ectomycorrhizal_mixed"
+    season_label: "Final de primavera, verano e inicio de otoño"
+    validation_stage: "validado_gbif_aemet"
+    min_cap_cm: 4
     summary: "Sombrero pardo claro seco y aterciopelado (a veces cuarteado) y pie completamente cubierto por una red blanca."
     season: "Final de primavera, verano e inicio de otoño"
     habitat: "Hayedos, castañares y robledales frescos de montaña (800–1.500 m)"
@@ -190,3 +210,132 @@ species:
       pasture_bare: 0.00
     aspect_preference: "cool_humid"
     shock_lag_days: [8, 16]
+
+  niscalo:
+    scientific_name: "Lactarius deliciosus"
+    common_name: "Níscalo / Mízcalo / Robellón"
+    group: "otras_setas"
+    guild: "ectomycorrhizal_pine"
+    season_label: "Otoño (sept–dic)"
+    validation_stage: "modelo_ecologico"
+    min_cap_cm: 4
+    season_months: [9, 10, 11, 12]
+    season_windows: [[250, 360]]
+    aliases: ["níscalo", "niscalo", "níscalos", "mízcalo", "mizcalo", "robellón", "robellon", "rebollón", "guíscano", "lactarius", "deliciosus", "sanguifluus"]
+    legal_note: "Talla mínima orientativa 4 cm (Decreto 31/2017 CyL). Prohibido remover el mantillo con rastrillos, azadas o ganchos; cortar o girar limpiamente dejando el micelio intacto."
+    summary: "Sombrero anaranjado con círculos concéntricos y látex zanahoria (o vinotinto en calizas, L. sanguifluus) que verdea al roce. Estrictamente ligado a pinares."
+    season: "Otoño (sept–dic)"
+    habitat: "Pinares jóvenes, claros y bordes de P. sylvestris, P. pinaster, P. nigra y P. pinea, tanto ácidos como calizos (500–1.950 m)"
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Lactarius_deliciosus_2009_G1.jpg?width=320"
+    elevation_m:
+      min: 500
+      opt_low: 850
+      opt_high: 1650
+      max: 1950
+    slope_deg:
+      opt_low: 2
+      opt_high: 20
+      max: 34
+    fcc_percent:
+      min: 10
+      opt_low: 30
+      opt_high: 68
+      max: 92
+    soil_ph:
+      min: 4.3
+      opt_low: 4.8
+      opt_high: 7.8
+      max: 8.4
+    soil_temp_c:
+      min: 3.0
+      opt_low: 7.5
+      opt_high: 15.5
+      max: 20.5
+    api_mm:
+      min: 15.0
+      opt_low: 35.0
+      opt_high: 90.0
+      max: 160.0
+    soil_moisture_opt: [0.19, 0.36]
+    preferred_hosts:
+      pinus_sylvestris: 1.00
+      quercus_pyrenaica: 0.00
+      castanea_sativa: 0.00
+      fagus_sylvatica: 0.00
+      quercus_ilex: 0.00
+      cistus_ladanifer: 0.00
+      pasture_bare: 0.00
+    preferred_tree_species:
+      21: 1.00  # Pinus sylvestris
+      26: 1.00  # Pinus pinaster
+      25: 1.00  # Pinus nigra
+      28: 0.85  # Pinus radiata
+      23: 0.80  # Pinus pinea
+      24: 0.78  # Pinus halepensis
+      22: 0.65  # Pinus uncinata
+    pine_edge_boost: 0.08
+    aspect_preference: "cool_early_warm_late"
+    shock_lag_days: [14, 28]
+    rain_pulse_lag_days: [14, 28]
+    frost_soil_ramp: [1.5, 4.5]
+    wind_threshold_kmh: 18.0
+
+  cardo:
+    scientific_name: "Pleurotus eryngii"
+    common_name: "Seta de cardo"
+    group: "otras_setas"
+    guild: "grassland_eryngium"
+    season_label: "Otoño (oct–dic) y primavera (mar–may)"
+    validation_stage: "modelo_ecologico"
+    min_cap_cm: 3
+    season_months: [3, 4, 5, 10, 11, 12]
+    season_windows: [[68, 152], [272, 358]]
+    aliases: ["seta de cardo", "setas de cardo", "cardo", "pleurotus", "eryngii", "gírgola de cardo"]
+    legal_note: "Talla mínima orientativa 3 cm (Decreto 31/2017 CyL). En pastizales, eriales y dehesas de titularidad privada o fincas cercadas es obligatorio contar con autorización del propietario."
+    summary: "Sombrero pardo-grisáceo plano o deprimido y láminas blancas decurrentes sobre pie excéntrico. Crece en praderas abiertas sobre raíces del cardo corredor (Eryngium campestre)."
+    season: "Otoño (oct–dic) y primavera (mar–may)"
+    habitat: "Pastizales secos, eriales, barbechos y dehesas abiertas con cardo corredor (Eryngium campestre), preferentemente neutros o calizos (350–1.500 m)"
+    image_url: "https://commons.wikimedia.org/wiki/Special:FilePath/Pleurotus_eryngii_2010_G1.jpg?width=320"
+    elevation_m:
+      min: 350
+      opt_low: 550
+      opt_high: 1250
+      max: 1500
+    slope_deg:
+      opt_low: 0
+      opt_high: 12
+      max: 22
+    fcc_percent:
+      min: 0
+      opt_low: 0
+      opt_high: 15
+      max: 35
+    soil_ph:
+      min: 4.5
+      opt_low: 6.2
+      opt_high: 8.0
+      max: 8.6
+    twi_range: [3.0, 4.5, 8.0, 10.5]
+    soil_temp_c:
+      min: 4.5
+      opt_low: 9.0
+      opt_high: 16.5
+      max: 21.5
+    api_mm:
+      min: 14.0
+      opt_low: 30.0
+      opt_high: 75.0
+      max: 135.0
+    soil_moisture_opt: [0.18, 0.34]
+    preferred_hosts:
+      pasture_bare: 0.00
+    open_habitat_weights:
+      1: 1.00  # pastizal_seco
+      2: 0.78  # pastizal_matorral_erial
+      3: 0.55  # dehesa_abierta
+      4: 0.30  # prado_fresco
+    aspect_preference: "warm_south"
+    shock_lag_days: [10, 20]
+    rain_pulse_lag_days: [10, 20]
+    frost_soil_ramp: [2.5, 6.0]
+    wind_threshold_kmh: 24.0

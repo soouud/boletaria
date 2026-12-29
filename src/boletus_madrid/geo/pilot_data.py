@@ -37,6 +37,22 @@ HOST_LABELS_ES = {
     6: "Jaral silíceo (Cistus ladanifer)",
 }
 
+OPEN_HABITAT_CODES = {
+    0: "no_apto",
+    1: "pastizal_seco",
+    2: "pastizal_matorral_erial",
+    3: "dehesa_abierta",
+    4: "prado_fresco",
+}
+
+OPEN_HABITAT_LABELS_ES = {
+    0: "No apto (urbano, agua, roquedo, regadío o bosque cerrado)",
+    1: "Pastizal seco / herbazal (hábitat óptimo de Eryngium campestre)",
+    2: "Pastizal-matorral / erial / barbecho abierto",
+    3: "Dehesa o arbolado claro (FCC < 35 %)",
+    4: "Prado fresco / pastizal subalpino",
+}
+
 LEGAL_LABELS_ES = {
     0: "Prohibido — Parque Nacional Sierra de Guadarrama (Reserva / Uso Restringido)",
     1: "Regulado — Coto Micológico Municipal (Permiso requerido, cupo 5–10 kg/día)",

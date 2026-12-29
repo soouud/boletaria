@@ -36,6 +36,7 @@ import {
   getPlanTier,
   PermitRecord,
   ScenarioId,
+  SPECIES_GROUPS,
   SPECIES_OPTIONS,
   SpeciesId,
 } from "../types";
@@ -1968,29 +1969,52 @@ export function CalendarPermitsScreen({
 
         {pickerOpen === "species" ? (
           <View style={styles.pickerList}>
-            {SPECIES_OPTIONS.map((sp) => {
-              const active = selectedSpecies === sp.id;
-              return (
-                <TouchableOpacity
-                  key={sp.id}
-                  style={[styles.pickerOption, active && styles.pickerOptionActive]}
-                  onPress={() => handleSelectSpecies(sp.id)}
+            {SPECIES_GROUPS.map((grp) => (
+              <View key={grp.key} style={{ gap: 4 }}>
+                <Text
+                  style={{
+                    color: LIGHT_THEME.muted,
+                    fontSize: 10,
+                    fontWeight: "700",
+                    letterSpacing: 0.8,
+                    marginTop: grp.key === "otras_setas" ? 8 : 0,
+                    paddingHorizontal: 4,
+                  }}
                 >
-                  <Text
-                    style={[
-                      styles.pickerOptionText,
-                      styles.italicText,
-                      active && styles.pickerOptionTextActive,
-                    ]}
-                  >
-                    {sp.name}
-                  </Text>
-                  {active ? (
-                    <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
-                  ) : null}
-                </TouchableOpacity>
-              );
-            })}
+                  {grp.title}
+                </Text>
+                {grp.items.map((sp) => {
+                  const active = selectedSpecies === sp.id;
+                  return (
+                    <TouchableOpacity
+                      key={sp.id}
+                      style={[styles.pickerOption, active && styles.pickerOptionActive]}
+                      onPress={() => handleSelectSpecies(sp.id)}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text
+                          style={[
+                            styles.pickerOptionText,
+                            sp.group === "boletus" && styles.italicText,
+                            active && styles.pickerOptionTextActive,
+                          ]}
+                        >
+                          {sp.name}
+                        </Text>
+                        {sp.validationStage === "modelo_ecologico" ? (
+                          <Text style={{ color: LIGHT_THEME.muted, fontSize: 10.5, marginTop: 1 }}>
+                            {sp.seasonLabel} · Modelo ecológico
+                          </Text>
+                        ) : null}
+                      </View>
+                      {active ? (
+                        <Ionicons name="checkmark" size={18} color={LIGHT_THEME.moss} />
+                      ) : null}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            ))}
           </View>
         ) : null}
       </BottomSheetModal>

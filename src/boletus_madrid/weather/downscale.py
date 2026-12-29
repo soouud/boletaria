@@ -1,6 +1,6 @@
 """Physical microclimate downscaling from coarse weather series to the 10-50m terrain grid."""
 
-from typing import Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 import numpy as np
 
 from .open_meteo import DailyWeatherSeries
@@ -13,6 +13,7 @@ def downscale_microclimate(
     lambda_decay: float = 0.030,
     interception_max: float = 1.2,
     solar_stats: Optional[Tuple[float, float]] = None,
+    profile: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, np.ndarray]:
     """Downscale coarse meteorological series to every terrain pixel.
 
@@ -56,18 +57,33 @@ def downscale_microclimate(
     # Dense canopy intercepts ~0.4 - 1.2 mm per rainy day (LOYO-calibrated on Madrid GBIF)
     interception_mm = interception_max * (fcc ** 1.3)
 
+    # Species-specific lag window, frost floor, and wind desiccation threshold (defaults preserve exact Boletus behavior)
+    lag_cfg = (profile or {}).get("rain_pulse_lag_days")
+    if lag_cfg and len(lag_cfg) >= 2:
+        pulse_lo, pulse_hi = int(lag_cfg[0]), int(lag_cfg[1])
+    else:
+        pulse_lo, pulse_hi = 8, 22
+    frost_cfg = (profile or {}).get("frost_soil_ramp")
+    if frost_cfg and len(frost_cfg) >= 2:
+        frost_lo, frost_hi = float(frost_cfg[0]), float(frost_cfg[1])
+    else:
+        frost_lo, frost_hi = 2.5, 6.0
+    wind_thresh_kmh = float((profile or {}).get("wind_threshold_kmh", 18.0))
+
     n = len(weather.precip_mm)
     lookback = min(n, 26)
+    pulse_lookback = min(n, max(lookback, pulse_hi + 1))
     api = np.zeros_like(dem, dtype=np.float64)
     rain_pulse_window = np.zeros_like(dem, dtype=np.float64)
 
-    for k in range(lookback):
+    for k in range(pulse_lookback):
         p_raw = float(weather.precip_mm[n - 1 - k])
         if p_raw > 0.2:
             p_oro = p_raw * orographic_factor
             p_eff = np.maximum(p_oro - interception_mm, 0.0)
-            api += p_eff * np.exp(-lambda_decay * k)
-            if 8 <= k <= 22:
+            if k < lookback:
+                api += p_eff * np.exp(-lambda_decay * k)
+            if pulse_lo <= k <= pulse_hi:
                 rain_pulse_window += p_eff
 
     # 4. Local wind & Evapotranspiration adjustment -> Soil moisture redistribution
@@ -92,12 +108,13 @@ def downscale_microclimate(
     ) * drainage_sand_factor
     soil_moisture_local = np.clip(soil_moisture_local, 0.05, 0.52)
 
-    # 5. Thermal shock & phenological lag window (8-22 days; LOYO-calibrated on 12,766 AEMET mountain station-days)
+    # 5. Thermal shock & phenological lag window (8-22 days default for Boletus; parameterized per species)
     rain_trigger = np.clip((rain_pulse_window - 4.0) / 20.0, 0.0, 1.0)
-    # Recent soil cooling without lethal frost (< 2.5 C floor) favors primordia formation
-    frost_penalty = np.clip((t_soil_min_5d - 2.5) / 3.5, 0.0, 1.0)
-    # Desiccating wind penalty
-    wind_penalty = np.clip(1.0 - np.maximum(effective_wind - 18.0, 0.0) / 18.0, 0.15, 1.0)
+    # Recent soil cooling without lethal frost favors primordia formation
+    frost_span = max(frost_hi - frost_lo, 0.5)
+    frost_penalty = np.clip((t_soil_min_5d - frost_lo) / frost_span, 0.0, 1.0)
+    # Desiccating wind penalty (open pastures allow slightly higher wind before desiccating)
+    wind_penalty = np.clip(1.0 - np.maximum(effective_wind - wind_thresh_kmh, 0.0) / 18.0, 0.15, 1.0)
 
     thermal_shock_score = np.clip(rain_trigger * frost_penalty * wind_penalty, 0.0, 1.0)
 
