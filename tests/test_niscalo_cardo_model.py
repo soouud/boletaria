@@ -107,7 +107,7 @@ def test_species_profiles_metadata_and_six_species():
         assert profiles[sp]["group"] == "boletus"
         assert profiles[sp]["guild"] == "ectomycorrhizal_mixed"
         assert profiles[sp]["validation_stage"] == "validado_gbif_aemet"
-        assert "season_windows" not in profiles[sp]
+        assert len(profiles[sp]["season_windows"]) == 1
         assert "rain_pulse_lag_days" not in profiles[sp]
 
     assert profiles["niscalo"]["group"] == "otras_setas"
@@ -320,7 +320,7 @@ def test_engine_six_species_boletus_zero_regression_and_inspect_point():
         arr = res["final_suitability"].astype(np.float64)
         got = (arr.mean(), np.percentile(arr, 75), np.percentile(arr, 95), arr.max())
         assert np.allclose(got, want, atol=2e-4), f"Boletus regression detected for {sp}: {got}"
-        assert "season_score" not in res
+        assert float(np.min(res["season_score"])) == 1.0  # mid-October is full season for the four
 
     # 2. Niscalo evaluates cleanly on real zone, produces pine habitat > 0, and exposes anti-raking legal note
     res_nisc = eng.evaluate("niscalo", "2026-10-18", scenario="autumn_bloom", use_live_weather=False)

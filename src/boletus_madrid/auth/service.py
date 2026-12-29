@@ -15,6 +15,7 @@ import os
 from pathlib import Path
 import secrets
 import sqlite3
+import threading
 import time
 from typing import Any, Dict, List, Optional, Set, Tuple
 import urllib.error
@@ -134,7 +135,71 @@ def _get_primary_jwt_secret(explicit_secret: Optional[str] = None) -> str:
     if explicit_secret:
         return explicit_secret
     env_secret = os.environ.get("BOLETARIA_JWT_SECRET", "").strip()
-    return env_secret or DEFAULT_DEV_JWT_SECRET
+    if env_secret and env_secret != DEFAULT_DEV_JWT_SECRET:
+        return env_secret
+    if runs_in_production():
+        raise RuntimeError(
+            "Falta BOLETARIA_JWT_SECRET. La clave de pruebas está en el código: con ella cualquiera entraría como otro usuario."
+        )
+    return DEFAULT_DEV_JWT_SECRET
+
+
+def runs_in_production() -> bool:
+    """Cloud Run always sets K_SERVICE, even if someone forgets BOLETARIA_ENV."""
+    return os.environ.get("BOLETARIA_ENV", "").strip().lower() == "production" or bool(os.environ.get("K_SERVICE"))
+
+
+def require_production_secret() -> None:
+    """Stop at start-up, not at the first login, when the session key is missing."""
+    if runs_in_production():
+        _get_primary_jwt_secret()
+
+
+class LoginThrottle:
+    """Slows down password guessing: counts failed attempts per account and per address in a sliding window.
+
+    It lives in memory, so each server instance counts on its own.
+    """
+
+    WINDOW_S = 900.0
+    MAX_PER_ACCOUNT = 10
+    MAX_PER_ADDRESS = 40
+
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._failures: Dict[str, List[float]] = {}
+
+    def _limits(self, email: Any, address: str) -> List[Tuple[str, int]]:
+        account = str(email or "").strip().lower()
+        out = [(f"ip:{address}", self.MAX_PER_ADDRESS)]
+        return out + [(f"mail:{account}", self.MAX_PER_ACCOUNT)] if account else out
+
+    def retry_after(self, email: Any, address: str) -> int:
+        """Seconds to wait before another attempt; 0 when it may go ahead."""
+        now = time.monotonic()
+        wait = 0.0
+        with self._lock:
+            for key, limit in self._limits(email, address):
+                recent = [t for t in self._failures.get(key, []) if now - t < self.WINDOW_S]
+                if recent:
+                    self._failures[key] = recent
+                else:
+                    self._failures.pop(key, None)
+                if len(recent) >= limit:
+                    wait = max(wait, recent[-limit] + self.WINDOW_S - now)
+        return int(wait) + 1 if wait > 0 else 0
+
+    def failed(self, email: Any, address: str) -> None:
+        now = time.monotonic()
+        with self._lock:
+            if len(self._failures) > 4096:
+                self._failures = {k: v for k, v in self._failures.items() if now - v[-1] < self.WINDOW_S}
+            for key, _ in self._limits(email, address):
+                self._failures.setdefault(key, []).append(now)
+
+    def succeeded(self, email: Any) -> None:
+        with self._lock:
+            self._failures.pop(f"mail:{str(email or '').strip().lower()}", None)
 
 
 def issue_jwt(

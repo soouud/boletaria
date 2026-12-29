@@ -241,6 +241,14 @@ def season_curve(doy: Optional[int], peaks: Sequence[Sequence[float]]) -> float:
     return min(total(float(doy)) / max(total(float(p[0])) for p in peaks), 1.0)
 
 
+def is_off_season(doy: int, profile: Dict[str, Any]) -> bool:
+    """Whether the calendar alone rules the species out on that day, whatever the weather."""
+    rule = profile.get("fruiting_rule")
+    if rule:
+        return season_curve(doy, rule["season_peaks"]) < 0.05
+    return compute_season_gate(doy, profile.get("season_windows")) <= 0.0
+
+
 def _fitted_fruiting(
     static_habitat: np.ndarray, microclimate: Dict[str, np.ndarray], profile: Dict[str, Any], doy: Optional[int]
 ) -> Dict[str, np.ndarray]:

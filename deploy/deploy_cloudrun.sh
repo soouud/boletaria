@@ -185,6 +185,10 @@ else
     secret_name="${entry#*:}"
     if [[ "${DRY_RUN}" == "true" ]] || gcloud secrets describe "${secret_name}" --project="${PROJECT_ID}" >/dev/null 2>&1; then
       SECRET_PAIRS+=("${env_key}=${secret_name}:latest")
+    elif [[ "${env_key}" == "BOLETARIA_JWT_SECRET" ]]; then
+      echo "Error: falta el secreto '${secret_name}', que firma las sesiones. Créalo con:" >&2
+      echo "  openssl rand -hex 32 | gcloud secrets create ${secret_name} --project=${PROJECT_ID} --data-file=-" >&2
+      exit 1
     else
       echo "    [aviso] Secreto '${secret_name}' no encontrado en Secret Manager; se omite ${env_key}."
     fi

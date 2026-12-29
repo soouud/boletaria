@@ -90,5 +90,59 @@
    73,
    43
   ]
+ },
+ "ventanas_aplicadas": {
+  "edulis": [
+   166,
+   334
+  ],
+  "pinophilus": [
+   121,
+   334
+  ],
+  "aereus": [
+   135,
+   334
+  ],
+  "reticulatus": [
+   121,
+   319
+  ],
+  "centro": {
+   "Dp": [
+    0.69,
+    0.78
+   ],
+   "Ds": [
+    0.653,
+    0.7
+   ],
+   "A": [
+    0.591,
+    0.59
+   ]
+  },
+  "Ds_por_especie": {
+   "edulis": [
+    0.628,
+    0.727
+   ],
+   "pinophilus": [
+    0.524,
+    0.554
+   ],
+   "aereus": [
+    0.713,
+    0.725
+   ],
+   "reticulatus": [
+    0.72,
+    0.726
+   ]
+  },
+  "citas_del_centro_a_cero": [
+   9,
+   402
+  ]
  }
 }

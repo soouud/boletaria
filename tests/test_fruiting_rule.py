@@ -88,3 +88,30 @@ def test_inspector_explains_the_rule_and_boletus_keeps_its_factors():
     assert {"Lluvia de las últimas semanas", "Temperatura de las últimas semanas", "Estacionalidad"} <= keys("niscalo")
     assert "Humedad edáfica" not in keys("niscalo")
     assert "Humedad edáfica" in keys("edulis") and "Lluvia de las últimas semanas" not in keys("edulis")
+
+
+def test_boletus_have_a_season():
+    eng = MultiZoneEngine().engines["guadarrama_lozoya"]
+
+    def best(species, day):
+        return float(np.percentile(eng.evaluate(species, day, scenario="climatology_10y")["final_suitability"], 99))
+
+    # No citation of B. edulis in central Spain falls in May, and May used to beat October
+    assert best("edulis", "2026-05-15") == 0.0 and best("edulis", "2026-02-15") == 0.0
+    assert best("edulis", "2026-10-15") > 0.4
+    assert best("pinophilus", "2026-05-25") > 0.3 and best("reticulatus", "2026-06-05") > 0.3
+    assert best("edulis", "2026-12-29") == 0.0
+
+
+def test_the_calendar_says_when_a_species_is_out_of_season(tmp_path):
+    from boletus_madrid.api.server import create_app
+
+    client = create_app(account_path=tmp_path / "account.json").test_client()
+
+    def off(species, month):
+        r = client.get(f"/api/account/calendar?zone=guadarrama_lozoya&species={species}&year=2027&month={month}")
+        return {d["off_season"] for d in r.get_json()["days"]}
+
+    assert off("edulis", 2) == {True} and off("edulis", 10) == {False}
+    assert off("niscalo", 6) == {True} and off("niscalo", 11) == {False}
+    assert off("cardo", 7) == {True} and off("cardo", 5) == {False}

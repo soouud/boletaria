@@ -229,6 +229,12 @@ let auditMode = false;
 const auditPoints = [];
 const auditMarkers = [];
 
+// About the weather forecast only: «confianza alta» read as «seguro que hay setas»
+function forecastTrust(label) {
+  const trust = { alta: "previsión fiable", media: "previsión algo incierta", baja: "previsión incierta" };
+  return trust[String(label || "").toLowerCase()] || "previsión";
+}
+
 const FACTOR_EXPLANATIONS = {
   "Huésped vegetal":
     "Los boletus son hongos micorrícicos: necesitan asociarse a las raíces de árboles compatibles (pinos, robles, castaños, hayas o encinas). Sin árbol huésped compatible no puede formarse micelio.",
@@ -3014,9 +3020,9 @@ function updateForecastDayUI(off) {
       const v = d.point_suitability_pct !== undefined ? d.point_suitability_pct : d.mean_suitability_pct;
       const confPart =
         d.confidence_label && d.uncertainty_pct > 0
-          ? ` ±${d.uncertainty_pct}% · ${d.confidence_label}`
+          ? ` ±${d.uncertainty_pct}% · ${forecastTrust(d.confidence_label)}`
           : d.confidence_label
-          ? ` · ${d.confidence_label}`
+          ? ` · ${forecastTrust(d.confidence_label)}`
           : "";
       const frostPart = d.frost_alert ? " · ❄ Helada" : "";
       if (off === 0 && isTodayAnchor) {
@@ -3214,7 +3220,7 @@ async function refreshForecast() {
         const lblEl = document.getElementById("fcConfLabel");
         const deltaEl = document.getElementById("fcConfDelta");
         if (dotEl) dotEl.className = `fc-conf-dot ${confSummary.level || "media"}`;
-        if (lblEl) lblEl.textContent = `Confianza +5–10d: ${confSummary.label || "Media"}`;
+        if (lblEl) lblEl.textContent = `Previsión del tiempo a 5–10 días: fiabilidad ${(confSummary.label || "Media").toLowerCase()}`;
         if (deltaEl) {
           const avgSp = Number(confSummary.avg_uncertainty_pct || 0);
           deltaEl.textContent = avgSp > 0 ? `Margen ±${Math.round(avgSp)}%` : "Consenso alto";
@@ -3313,7 +3319,7 @@ async function refreshForecast() {
         const dFill = hasAiBand && d.confidence_level ? (dotFillByConf[d.confidence_level] || "#10b981") : "#10b981";
         const confTip =
           hasAiBand && d.confidence_label
-            ? ` | confianza ${d.confidence_label}${d.uncertainty_pct > 0 ? ` (±${d.uncertainty_pct}%)` : ""}`
+            ? ` | ${forecastTrust(d.confidence_label)}${d.uncertainty_pct > 0 ? ` (±${d.uncertainty_pct}%)` : ""}`
             : "";
         const frostTip =
           d.frost_alert

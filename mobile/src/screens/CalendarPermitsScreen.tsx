@@ -1199,7 +1199,9 @@ export function CalendarPermitsScreen({
                         .filter((v): v is NonNullable<typeof v> => Boolean(v));
                       const watched = Boolean(watchedDays[dayWatchKey(selectedDay.date)]);
 
-                      const sourceTag = info.isToday
+                      const sourceTag = selectedDay.off_season
+                        ? "Fuera de temporada"
+                        : info.isToday
                         ? "Hoy · Tiempo real"
                         : info.isForecast
                         ? `Previsión ${
@@ -1284,7 +1286,7 @@ export function CalendarPermitsScreen({
                                       ]}
                                     />
                                     <Text style={styles.dayConfPillText}>
-                                      Confianza {selectedDay.confidence_label || selectedDay.confidence_level}
+                                      Previsión del tiempo: fiabilidad {String(selectedDay.confidence_label || selectedDay.confidence_level).toLowerCase()}
                                     </Text>
                                   </View>
                                 ) : null}

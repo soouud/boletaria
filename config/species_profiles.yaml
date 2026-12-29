@@ -5,6 +5,7 @@ species:
     group: "boletus"
     guild: "ectomycorrhizal_mixed"
     season_label: "Otoño (sept–nov)"
+    season_windows: [[166, 334]]  # 15 de junio a 30 de noviembre, con 14 días de subida y de bajada
     validation_stage: "validado_gbif_aemet"
     min_cap_cm: 4
     summary: "Sombrero pardo-avellana viscoso en húmedo y pie blanco-crema con fino retículo superior. Carne blanca e inmutable."
@@ -58,6 +59,7 @@ species:
     group: "boletus"
     guild: "ectomycorrhizal_mixed"
     season_label: "Otoño y primavera tardía"
+    season_windows: [[121, 334]]  # 1 de mayo a 30 de noviembre, con 14 días de subida y de bajada
     validation_stage: "validado_gbif_aemet"
     min_cap_cm: 4
     summary: "Sombrero rojo caoba o borgoña robusto y pie grueso con tonos rojizos y retículo marcado."
@@ -111,6 +113,7 @@ species:
     group: "boletus"
     guild: "ectomycorrhizal_mixed"
     season_label: "Final de verano e inicio de otoño"
+    season_windows: [[135, 334]]  # 15 de mayo a 30 de noviembre, con 14 días de subida y de bajada
     validation_stage: "validado_gbif_aemet"
     min_cap_cm: 4
     summary: "Sombrero pardo muy oscuro o bronce aterciopelado y carne muy compacta. Especie termófila."
@@ -164,6 +167,7 @@ species:
     group: "boletus"
     guild: "ectomycorrhizal_mixed"
     season_label: "Final de primavera, verano e inicio de otoño"
+    season_windows: [[121, 319]]  # 1 de mayo a 15 de noviembre, con 14 días de subida y de bajada
     validation_stage: "validado_gbif_aemet"
     min_cap_cm: 4
     summary: "Sombrero pardo claro seco y aterciopelado (a veces cuarteado) y pie completamente cubierto por una red blanca."

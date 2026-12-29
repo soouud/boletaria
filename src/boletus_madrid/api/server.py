@@ -27,7 +27,7 @@ from ..auth import (
     InvalidCredentialsError,
     InvalidTokenError,
 )
-from ..auth.service import get_privileged_access
+from ..auth.service import LoginThrottle, get_privileged_access, require_production_secret
 from ..config import PROJECT_ROOT
 from ..storage import MediaStorage, MediaStorageError
 from ..storage.supabase_data import StorageUnavailable, UnknownUserError, documents_from_env
@@ -46,6 +46,7 @@ from ..dev import (
 from ..dev.platform import list_all_admin_findings
 from ..geo.crs import utm30n_to_wgs84
 from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine
+from ..model.suitability import is_off_season
 from ..model.findings import (
     FindingsStore, SupabaseFindingsStore, findings_version, reset_findings, set_findings,
 )
@@ -87,6 +88,7 @@ def create_app(
     account_manager: Optional[MultiUserAccountManager] = None,
     media_storage: Optional[MediaStorage] = None,
 ) -> Flask:
+    require_production_secret()
     web_dir = PROJECT_ROOT / "web"
     app = Flask(__name__, static_folder=str(web_dir), static_url_path="/static")
     app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
@@ -883,11 +885,35 @@ def create_app(
             return False
         return clean in _valid_invite_codes()
 
+    login_throttle = LoginThrottle()
+
+    def _client_address() -> str:
+        # Google appends the real address at the end; whatever comes before is written by the visitor
+        return str(request.headers.get("X-Forwarded-For") or "").rsplit(",", 1)[-1].strip() or str(request.remote_addr or "local")
+
+    def _too_many_attempts(email: Any = "") -> Optional[Tuple[Any, int]]:
+        wait = login_throttle.retry_after(email, _client_address())
+        if not wait:
+            return None
+        resp = jsonify({
+            "error": f"Demasiados intentos seguidos. Prueba de nuevo dentro de {max(1, round(wait / 60))} min.",
+            "code": "RATE_LIMITED",
+            "retry_after_s": wait,
+        })
+        resp.headers["Retry-After"] = str(wait)
+        return resp, 429
+
     @app.route("/api/auth/invite", methods=["GET"])
     def auth_invite_check():
         code = request.args.get("code") or request.args.get("invite") or ""
         invite_only = _is_invite_only_registration()
+        if code and invite_only:
+            blocked = _too_many_attempts()
+            if blocked is not None:
+                return blocked
         valid = (not invite_only) or _is_valid_invite_code(code)
+        if code and not valid:
+            login_throttle.failed("", _client_address())
         return jsonify({
             "invite_only": invite_only,
             "valid": valid,
@@ -898,12 +924,16 @@ def create_app(
     @app.route("/api/auth/register", methods=["POST"])
     def auth_register():
         payload = request.get_json(silent=True) or {}
+        blocked = _too_many_attempts()
+        if blocked is not None:
+            return blocked
         if _is_invite_only_registration():
             invite_code = payload.get("invite_code") or payload.get("invite") or ""
             email_raw = str(payload.get("email") or "").strip().lower()
             priv = get_privileged_access(email_raw)
             is_priv = bool(priv.get("can_view_investors") or priv.get("can_view_technology"))
             if not _is_valid_invite_code(invite_code) and not is_priv:
+                login_throttle.failed("", _client_address())
                 return jsonify({
                     "error": "El registro está disponible únicamente mediante invitación. Si has recibido nuestro correo, accede desde tu enlace personal.",
                     "code": "INVITE_REQUIRED",
@@ -944,6 +974,9 @@ def create_app(
     @app.route("/api/auth/login", methods=["POST"])
     def auth_login():
         payload = request.get_json(silent=True) or {}
+        blocked = _too_many_attempts(payload.get("email"))
+        if blocked is not None:
+            return blocked
         try:
             user = auth.login_email(
                 email=payload.get("email", ""),
@@ -951,9 +984,11 @@ def create_app(
             )
             account_payload = _sync_account_for_auth_user(user, is_register=False)
         except InvalidCredentialsError as exc:
+            login_throttle.failed(payload.get("email"), _client_address())
             return jsonify({"error": str(exc)}), 401
         except (AuthError, ValueError) as exc:
             return jsonify({"error": str(exc)}), 400
+        login_throttle.succeeded(payload.get("email"))
         token = auth.issue_token(user)
         access = _compute_access_for_user(
             user["user_id"],
@@ -1851,6 +1886,7 @@ def create_app(
                 "is_forecast": is_fc,
                 "is_historical": is_hist,
                 "is_today": is_today_flag,
+                "off_season": is_off_season(d.timetuple().tm_yday, eng.profiles[species]),
                 "confidence_level": conf_level,
                 "confidence_label": conf_label,
                 "uncertainty_pct": unc_pct,

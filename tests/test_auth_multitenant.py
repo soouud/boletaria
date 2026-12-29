@@ -147,6 +147,7 @@ def test_google_auth_dev_fallback_prod_guard_and_tokeninfo(tmp_path, monkeypatch
 
     # Production requires verified id_token
     monkeypatch.setenv("BOLETARIA_ENV", "production")
+    monkeypatch.setenv("BOLETARIA_JWT_SECRET", "unit-test-secret-key-2026")
     r_prod_no_token = client.post(
         "/api/auth/google",
         json={"email": "carlos.google@gmail.com", "name": "Carlos"},
@@ -587,6 +588,7 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
 
     # Production mode marks cookie Secure
     monkeypatch.setenv("BOLETARIA_ENV", "production")
+    monkeypatch.setenv("BOLETARIA_JWT_SECRET", "unit-test-secret-key-2026")
     prod_client = app.test_client()
     r_prod_reg = prod_client.post(
         "/api/auth/register",

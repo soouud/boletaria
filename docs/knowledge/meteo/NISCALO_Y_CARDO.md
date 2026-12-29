@@ -1,6 +1,6 @@
 # Níscalo y seta de cardo: revisión y regla nueva
 
-2026-12-29. Rama `feat/niscalo-y-cardo`, sobre el `dev` del 29 de diciembre (`b3d05d2`). **Cambia la nota de estas dos especies. Los boletus salen igual que antes.**
+2026-12-29. Rama `feat/niscalo-y-cardo`, sobre el `dev` del 29 de diciembre (`b3d05d2`). **Cambia la nota de estas dos especies.** Los boletus no se tocan aquí; su temporada se añadió después ([Cambios y motivos](../CAMBIOS_Y_MOTIVOS.md)).
 
 ## 1. Conclusión
 

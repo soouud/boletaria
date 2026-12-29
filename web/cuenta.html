@@ -2570,7 +2570,7 @@
             <div id="calConfStrip" class="cal-conf-strip" hidden>
               <span class="cal-conf-strip-left">
                 <i id="calConfStripDot" class="cal-conf-dot media" aria-hidden="true"></i>
-                <span id="calConfStripLabel">Confianza previsión (+1 a +10d): Media</span>
+                <span id="calConfStripLabel">Previsión del tiempo (+1 a +10 d): fiabilidad media</span>
               </span>
               <span id="calConfStripDelta" class="cal-conf-strip-right">Margen medio ±5%</span>
             </div>
@@ -3992,7 +3992,7 @@
             const lbl = document.getElementById("calConfStripLabel");
             const delta = document.getElementById("calConfStripDelta");
             if (dot) dot.className = "cal-conf-dot " + (summary.level || "media");
-            if (lbl) lbl.textContent = "Confianza previsión (+1 a +10d): " + (summary.label || "Media");
+            if (lbl) lbl.textContent = "Previsión del tiempo (+1 a +10 d): fiabilidad " + (summary.label || "Media").toLowerCase();
             if (delta) {
               const avgSp = Number(summary.avg_uncertainty_pct || 0);
               delta.textContent = avgSp > 0 ? "Margen medio ±" + Math.round(avgSp) + "%" : "Consenso alto";
@@ -4108,17 +4108,21 @@
         }
 
         if (confEl) {
-          if (day.is_today) {
+          if (day.off_season) {
             confEl.innerHTML =
-              '<span class="cal-detail-conf-top"><i class="cal-conf-dot alta"></i>Confianza Alta · observación actual</span>' +
-              "<span>Calculado con las condiciones meteorológicas activas de hoy en el mejor sector recolectable.</span>";
+              '<span class="cal-detail-conf-top">Fuera de temporada</span>' +
+              "<span>Esta especie no suele salir en estas fechas, aunque el tiempo acompañe.</span>";
+          } else if (day.is_today) {
+            confEl.innerHTML =
+              '<span class="cal-detail-conf-top">Con el tiempo medido hasta hoy</span>' +
+              "<span>Dice cuánto acompañan el bosque y el tiempo en el mejor sector donde se puede recoger. No es la probabilidad de encontrar setas.</span>";
           } else if (forceHistorical) {
             confEl.innerHTML =
               '<span class="cal-detail-conf-top">Plan Gratis · Serie histórica climatológica</span>' +
               '<span>La previsión activa (+1 a +10d) con margen de confianza y evolución diaria está disponible en el <a class="ext-link" href="/planes" style="font-weight:600">Plan Pro &rarr;</a></span>';
           } else if (day.is_forecast && day.confidence_level) {
             confEl.innerHTML =
-              '<span class="cal-detail-conf-top"><i class="cal-conf-dot ' + esc(day.confidence_level) + '"></i>Confianza ' +
+              '<span class="cal-detail-conf-top"><i class="cal-conf-dot ' + esc(day.confidence_level) + '"></i>Fiabilidad de la previsión del tiempo: ' +
               esc(day.confidence_label || "Media") +
               (hasLiveMargin ? " · Margen ±" + Math.round(Number(day.uncertainty_pct)) + "%" : "") +
               "</span><span>" + esc(confidenceHumanCopy(day.confidence_level)) + "</span>";
@@ -4230,7 +4234,7 @@
             ? (" · " + getDriftHistLabel())
             : (day.is_forecast ? " · previsión +10d" : (day.is_historical ? (" · " + getDriftHistLabel() + " (>+10d)") : ""));
           const confTip = showConfDot
-            ? " · confianza " + (day.confidence_label || "Media") +
+            ? " · fiabilidad de la previsión: " + (day.confidence_label || "Media").toLowerCase() +
               (uncVal > 0 && day.band_low_pct != null && day.band_high_pct != null
                 ? " (±" + Math.round(uncVal) + "%, rango " + Math.round(Number(day.band_low_pct)) + "–" + Math.round(Number(day.band_high_pct)) + "%)"
                 : "")
@@ -4336,7 +4340,7 @@
           }
           const showBadge = !forceHistorical && dObj.is_forecast && !dObj.is_today && dObj.confidence_level && dObj.uncertainty_pct != null && Number(dObj.uncertainty_pct) > 0;
           const confPill = showBadge
-            ? '<span class="best-day-conf" title="Confianza ' + esc(dObj.confidence_label || "Media") + '"><i class="cal-conf-dot ' + esc(dObj.confidence_level) + '"></i>±' + Math.round(Number(dObj.uncertainty_pct)) + "%</span>"
+            ? '<span class="best-day-conf" title="Fiabilidad de la previsión del tiempo: ' + esc(dObj.confidence_label || "Media") + '"><i class="cal-conf-dot ' + esc(dObj.confidence_level) + '"></i>±' + Math.round(Number(dObj.uncertainty_pct)) + "%</span>"
             : "";
           return '<a class="best-day" style="text-decoration:none;color:inherit" href="' + esc(href) + '"><span>' + esc(label) + esc(extra) + "</span>" +
             '<span class="best-day-right">' + confPill +

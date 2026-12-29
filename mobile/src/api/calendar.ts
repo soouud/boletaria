@@ -89,6 +89,7 @@ export interface CalendarDay {
   is_forecast: boolean;
   is_historical: boolean;
   is_today: boolean;
+  off_season?: boolean;
   target_lon?: number;
   target_lat?: number;
   target_elev_m?: number;
