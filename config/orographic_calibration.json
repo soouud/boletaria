@@ -1,7 +1,7 @@
 {
-  "version": "2.2-conservative-5stations",
-  "calibrated_on": "2016-2025 empirical 5-station AEMET blend vs ERA5-Land centroid ratios (0.35 conservative shrinkage bounded [0.92, 1.18]) + residual zone-mean T_min bias decoupled from downscale.py zero-mean valley cold-air pooling",
-  "validated_out_of_sample_on": "Pending live 5-station forecast snapshot audit via scripts/audit_forecast_snapshots.py (n>=120) or deduplicated 5-station hindcast rerun; replaces unvalidated algebraic v2.1-wind-5stations rebase",
+  "version": "2.3-tmin-two-autumns",
+  "calibrated_on": "Rain: as in 2.2 (2016-2025 five-station blend vs ERA5-Land, shrunk). T_min offsets: autumn 2025 forecasts, updated with Oct-Dec 2026 forecasts +5..+7 d against the station blend (weight 80 days vs 20)",
+  "validated_out_of_sample_on": "T_min: Oct-Dec 2026, 1,872 zone-nights, each scored with offsets learned without its 10-day block. Frosts caught 60 % (2.2: 44 %, no correction: 34 %); T_min error 1.84 C (2.2: 2.07). Rain: no measurable effect either way",
   "applies_to": "forecast_days_only (never modifies observed AEMET station days)",
   "wind_regimes": {
     "SW_W": "165..285 deg (Atlantic / Abrego)",
@@ -16,7 +16,7 @@
         "NW_N_NE": 1.05,
         "E_SE": 1.05
       },
-      "tmin_offset_c": -0.6
+      "tmin_offset_c": -2.2
     },
     "alto_guadarrama": {
       "rain_mult": 1.18,
@@ -25,7 +25,7 @@
         "NW_N_NE": 1.18,
         "E_SE": 1.18
       },
-      "tmin_offset_c": 0.0
+      "tmin_offset_c": 1.4
     },
     "sierra_rincon": {
       "rain_mult": 1.03,
@@ -34,7 +34,7 @@
         "NW_N_NE": 1.03,
         "E_SE": 1.03
       },
-      "tmin_offset_c": -0.5
+      "tmin_offset_c": -1.38
     },
     "sierra_oeste": {
       "rain_mult": 1.0,
@@ -43,7 +43,7 @@
         "NW_N_NE": 1.0,
         "E_SE": 1.0
       },
-      "tmin_offset_c": 0.0
+      "tmin_offset_c": 0.49
     },
     "soria_pinar_grande": {
       "rain_mult": 1.08,
@@ -52,7 +52,7 @@
         "NW_N_NE": 1.08,
         "E_SE": 1.08
       },
-      "tmin_offset_c": -0.6
+      "tmin_offset_c": -1.21
     },
     "soria_urbion": {
       "rain_mult": 1.07,
@@ -61,7 +61,7 @@
         "NW_N_NE": 1.07,
         "E_SE": 1.07
       },
-      "tmin_offset_c": -0.8
+      "tmin_offset_c": -2.2
     },
     "segovia_montes": {
       "rain_mult": 0.95,
@@ -70,7 +70,7 @@
         "NW_N_NE": 0.95,
         "E_SE": 0.95
       },
-      "tmin_offset_c": -0.5
+      "tmin_offset_c": -1.5
     },
     "avila_gredos": {
       "rain_mult": 1.09,
@@ -79,8 +79,8 @@
         "NW_N_NE": 1.09,
         "E_SE": 1.09
       },
-      "tmin_offset_c": -0.5
+      "tmin_offset_c": -0.12
     }
   },
-  "notes": "Replaces v2.1-wind-5stations unvalidated algebraic rebase (which produced 2x jumps in avila_gredos, clamped 1.55 in segovia_montes, wrong-sign 0.913 in guadarrama_lozoya, and -2.2 C valley double-counting). Wind-regime splits are held isotropic until re-validated out-of-sample against archived multi-station forecasts via calibrate_orographic_wind_b.py or live audit_forecast_snapshots.py (n>=120). Local valley cold-air pooling (-1.5..-1.65 C in hollows) is modeled spatially as a zero-mean anomaly in downscale.py."
+  "notes": "T_min offsets of 2.2 caught 44 % of frosts. The valley cold pool of downscale.py is a zero-mean anomaly, so a zone-mean offset does not subtract it twice. Rain factors are unchanged. See docs/knowledge/meteo/HELADAS.md"
 }

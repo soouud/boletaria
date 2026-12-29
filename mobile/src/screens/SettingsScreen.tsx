@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
+  Linking,
   ActivityIndicator,
   Alert,
   Image,
@@ -1092,6 +1093,19 @@ export function SettingsScreen({
           ) : null}
         </View>
       ) : null}
+
+      <View style={styles.legalLinks}>
+        {([["Privacidad", "/privacidad"], ["Aviso legal", "/aviso-legal"]] as const).map(([label, path]) => (
+          <TouchableOpacity
+            key={path}
+            style={styles.legalLink}
+            accessibilityRole="link"
+            onPress={() => Linking.openURL(`${serverUrl.replace(/\/+$/, "")}${path}`).catch(() => {})}
+          >
+            <Text style={styles.deleteAccountBtnText}>{label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
     </ScrollView>
   );
 }
@@ -1759,4 +1773,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     textDecorationLine: "underline",
   },
+  legalLinks: { flexDirection: "row", justifyContent: "center", gap: 20, marginTop: 14 },
+  legalLink: { minHeight: 44, justifyContent: "center", paddingHorizontal: 6 },
 });

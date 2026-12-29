@@ -652,7 +652,7 @@ def test_contact_page_readonly_email_historical_calendar_and_images(tmp_path, vi
     assert vis["saved_image_id"].startswith("img-")
     assert vis["model_name"]
     assert vis["model_version"]
-    assert vis["training_pool"] is True
+    assert vis["training_pool"] is False  # nobody asked for permission
 
     r_imgs = client.get("/api/account/images")
     assert r_imgs.status_code == 200
@@ -660,7 +660,7 @@ def test_contact_page_readonly_email_historical_calendar_and_images(tmp_path, vi
     assert len(imgs) == 1
     assert imgs[0]["id"] == vis["saved_image_id"]
     assert len(imgs[0]["top_candidates"]) == 3
-    assert imgs[0]["training_pool"] is True
+    assert imgs[0]["training_pool"] is False
 
     r_file = client.get(imgs[0]["image_url"])
     assert r_file.status_code == 200

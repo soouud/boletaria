@@ -12,6 +12,11 @@ Documento vivo de la rama `feat/niscalo-y-cardo`. Parte del `dev` del 29 de dici
 4. **Las fechas de temporada de los boletus** (1.3): salen de pocas citas.
 5. **La app en un teléfono real.** Aquí solo se ha comprobado que el código del móvil no tiene errores de tipos.
 
+6. **Rellenar `config/legal_owner.json`** (1.9): nombre, NIF y domicilio del titular, y el país donde Supabase guarda los datos. Hasta entonces, las páginas legales lo dicen en rojo.
+7. **Que un profesional lea `/privacidad` y `/aviso-legal`** antes de invitar a nadie.
+8. **Que la clave de Gemini sea de un proyecto de pago.** Hasta donde sabemos, Google lo exige para usuarios europeos, y en el nivel gratuito puede usar lo que se escribe para mejorar sus productos. Confirmarlo en sus condiciones.
+9. **Los contratos de tratamiento de datos** con Supabase y Google. Suelen aceptarse desde su panel.
+
 ## 1. Cambios hechos
 
 ### 1.1 Níscalo y seta de cardo: regla nueva para «cuándo»
@@ -85,17 +90,31 @@ La conexión está bien montada, pero **no se ha probado con Gemini de verdad**:
 - **Modelo:** usa `gemini-2.5-flash-lite`. Google retira otros modelos 2.5 en estas fechas. Conviene mirar su página oficial, porque desde aquí no se ha podido abrir.
 - **Para la política de privacidad:** las preguntas del chat y las comarcas consultadas se envían a Google.
 
+### 1.9 Privacidad y aviso legal
+- **Qué:** páginas `/privacidad` y `/aviso-legal`, en castellano llano. Enlazadas desde todos los pies de página, el inicio de sesión y la cuenta del móvil. Se abren sin tener cuenta.
+- **Motivo:** no existía ninguna, y la app guarda correos y la ubicación exacta de los setales.
+- **Cómo se ha escrito:** mirando en el código qué se guarda y a quién se envía. **Es un borrador: debe revisarlo un profesional.**
+
+### 1.10 Las fotos ya no guardan dónde se hicieron
+- **Qué:** se quita la información oculta de la imagen antes de guardarla.
+- **Motivo:** los móviles meten dentro de la foto las coordenadas. Se estaba guardando el setal sin que nadie lo supiera.
+- **Además,** las fotos se marcaban para entrenar a Vision sin haber preguntado. Ya no. No consta que se hayan usado.
+- **Pendiente:** las fotos subidas antes de este cambio conservan esos datos. Si hay alguna en producción, conviene limpiarlas.
+
+### 1.11 Heladas: corrección nueva y cifra cierta
+- **Qué:** nueva corrección de la temperatura mínima. Con 5 a 7 días se detecta el **60 %** de las heladas; antes, el 44 %.
+- **Motivo:** la web decía 56 %, pero se midió con una corrección que ya no se usaba.
+- **Detalle y límites:** [HELADAS.md](meteo/HELADAS.md). Afecta a tu versión 2.2, así que mírala con calma. Se deshace cambiando un fichero.
+- **Los informes PDF** conservan las cifras antiguas: habría que regenerarlos.
+
+### 1.12 La librería del mapa se sirve desde la app
+- **Qué:** MapLibre 4.7.1 va en `web/vendor/`, con su licencia. Es la copia oficial, comprobada con su huella.
+- **Motivo:** se descargaba de otra web. Si esa web fallaba, no había mapa.
+- **⚠️ Orden:** desplegar el servidor antes que la app del móvil, que ahora la pide a vuestro servidor.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.
-
-### Arreglar antes de la beta
-
-| | Propuesta | Por qué | Tamaño |
-|---|---|---|---|
-| **E** | **Política de privacidad y aviso legal** | No existe ninguna página. Se guardan correos y la ubicación de los setales, así que hace falta antes de invitar a nadie. El texto debería revisarlo un profesional. | Mediano |
-| **F** | **Revisar la cifra de heladas** | `/ayuda/modelo` dice que se detecta el 56 % de las heladas. Se midió con la corrección anterior a la actual (`v2.2`), que todavía no se ha examinado. | Pequeño si se quita; mediano si se mide |
-| **G** | **Servir la librería del mapa desde la app** | Se descarga de `unpkg.com`. Si ese servicio falla, el mapa no carga: ha pasado en esta revisión. | Pequeño |
 
 ### Ideas nuevas
 

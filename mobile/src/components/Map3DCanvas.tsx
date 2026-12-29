@@ -68,14 +68,15 @@ export interface Map3DCanvasProps {
 }
 
 function buildMapHtml(apiBaseUrl: string): string {
-  const safeBase = JSON.stringify(apiBaseUrl.replace(/\/+$/, ""));
+  const base = apiBaseUrl.replace(/\/+$/, "");
+  const safeBase = JSON.stringify(base);
   return `<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
-  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <link href="${base}/static/vendor/maplibre-gl-4.7.1/maplibre-gl.css" rel="stylesheet" />
+  <script src="${base}/static/vendor/maplibre-gl-4.7.1/maplibre-gl.js"></script>
   <style>
     * { box-sizing: border-box; }
     html, body, #map { margin: 0; padding: 0; width: 100%; height: 100%; background: #0f1311; overflow: hidden; }

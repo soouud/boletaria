@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacidad · Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
+  <script src="/static/header_auth.js?v=5"></script>
+  <style>
+    .legal { max-width: 720px; margin: 0 auto; padding: 36px 20px 64px; }
+    .legal h1 { font-size: clamp(32px, 7vw, 42px); line-height: 1.1; margin: 0 0 12px; }
+    .legal h2 { font-size: 25px; margin: 34px 0 8px; }
+    .legal p, .legal li, .legal td, .legal th { font-size: 17px; line-height: 1.55; }
+    .legal a { color: var(--moss); }
+    .legal ul { padding-left: 22px; }
+    .legal li { margin: 6px 0; }
+    .legal table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    .legal th, .legal td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); }
+    .legal .pendiente { background: #F8D7CF; color: #7A1F10; padding: 1px 5px; border-radius: 4px; }
+    .legal .resumen { background: var(--surface); border: 1px solid var(--border); border-left: 7px solid var(--moss); border-radius: 14px; padding: 14px 20px; }
+    @media (max-width: 560px) { .legal td, .legal th { display: block; border: 0; padding: 2px 14px; } .legal tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--border); } .legal thead { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/planes">Planes</a>
+      <a href="/negocio" data-restricted="investors">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-recolector-btn" href="/recolector" title="Abrir asistente Recolector+">
+        <span class="rec-pulse-dot" aria-hidden="true"></span>
+        <span>Recolector+</span>
+      </a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login?next=%2Fcuenta">Iniciar sesión</a>
+    </div>
+  </header>
+
+  <main class="legal">
+    <h1>Privacidad</h1>
+    <p>Qué datos guarda Boletaria, para qué y cómo borrarlos.</p>
+    <div class="resumen">
+      <ul>
+        <li><strong>Tus setales son tuyos.</strong> Ningún otro usuario los ve.</li>
+        <li><strong>No vendemos tus datos</strong> ni ponemos publicidad.</li>
+        <li><strong>No seguimos tus pasos.</strong> Solo usamos tu ubicación cuando pulsas el botón de ubicarte.</li>
+        <li><strong>Puedes borrar la cuenta</strong> y todo lo que guarda, tú mismo.</li>
+      </ul>
+    </div>
+
+    <h2>Quién responde de tus datos</h2>
+    <p>{{nombre}}, con NIF {{nif}} y domicilio en {{domicilio}}. Para cualquier cosa sobre tus datos, escribe a <a href="mailto:{{correo}}">{{correo}}</a>.</p>
+
+    <h2>Qué guardamos y para qué</h2>
+    <table>
+      <thead><tr><th>Dato</th><th>Para qué</th><th>Por qué podemos</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Tu cuenta:</strong> correo, nombre, avatar y contraseña. La contraseña va cifrada y nadie puede leerla.</td><td>Que puedas entrar.</td><td>Es necesario para darte el servicio que pides.</td></tr>
+        <tr><td><strong>Tus setales y salidas:</strong> el punto exacto, la fecha, la especie, los kilos y tus notas.</td><td>Guardarlos y ajustar tu mapa, solo el tuyo.</td><td>Es necesario para darte el servicio.</td></tr>
+        <tr><td><strong>Tus zonas, permisos, diario, informes y avisos.</strong> Incluye los documentos que subas.</td><td>Tenerlos a mano y avisarte de los días que elijas.</td><td>Es necesario para darte el servicio.</td></tr>
+        <tr><td><strong>Las fotos</strong> que mandas a analizar. Quitamos la ubicación que lleva dentro la imagen antes de guardarla.</td><td>Decirte qué seta parece y que la tengas en tu galería. No las usamos para entrenar.</td><td>Es necesario para darte el servicio.</td></tr>
+        <tr><td><strong>Lo que nos escribes</strong> en el formulario de contacto o para que te avisemos del lanzamiento.</td><td>Contestarte.</td><td>Nos lo pides tú.</td></tr>
+        <tr><td><strong>La dirección de internet</strong> desde la que te conectas.</td><td>Que nadie pruebe contraseñas sin fin ni sature el servicio.</td><td>Interés legítimo: proteger las cuentas.</td></tr>
+      </tbody>
+    </table>
+    <p>Quien administra el servidor puede acceder a lo que hay guardado, y solo debe hacerlo para mantenerlo o ayudarte. Los setales no están cifrados de forma que solo tú puedas leerlos.</p>
+
+    <h2>Quién más interviene</h2>
+    <p>Usamos empresas que trabajan para nosotros o que sirven partes de la aplicación:</p>
+    <ul>
+      <li><strong>Supabase:</strong> guarda tu cuenta y tus datos. Están en {{region_supabase}}.</li>
+      <li><strong>Google Cloud:</strong> son los ordenadores donde funciona Boletaria, en la Unión Europea.</li>
+      <li><strong>Google Gemini:</strong> ayuda a Recolector+ a redactar. Recibe tu pregunta, los datos de la comarca y, si preguntas por un punto o un permiso, ese punto o el nombre y las fechas del permiso. No recibe tu correo, el código de tus permisos ni la lista de tus setales. <strong>No escribas datos personales en el chat.</strong></li>
+      <li><strong>Google,</strong> si eliges entrar con tu cuenta de Google.</li>
+      <li><strong>Mapas, letras e imágenes:</strong> los fondos de Esri, OpenTopoMap y el Instituto Geográfico Nacional, las letras de Google Fonts y algunas fotos de Wikimedia se piden desde tu navegador. Esos servicios ven tu dirección de internet y, en los mapas, qué zona miras.</li>
+    </ul>
+    <p>Algunas de estas empresas son de Estados Unidos. Cuando un dato sale de la Unión Europea, se aplican las garantías que exige la ley.</p>
+
+    <h2>Cuánto tiempo</h2>
+    <p>Mientras tengas la cuenta. Si la borras desde «Cuenta», se borran en el momento tus setales, zonas, permisos, documentos, fotos e historial. Pueden quedar unos días en las copias de seguridad. De las fotos guardamos las 200 últimas. Los mensajes del formulario de contacto no van ligados a tu cuenta: pídenos que los borremos y lo hacemos.</p>
+
+    <h2>Tus derechos</h2>
+    <p>Puedes pedir ver tus datos, corregirlos, llevártelos, borrarlos, limitar su uso u oponerte a él. Escribe a <a href="mailto:{{correo}}">{{correo}}</a> y contestaremos en un mes como máximo. Si no quedas conforme, puedes reclamar ante la <a href="https://www.aepd.es" rel="noopener">Agencia Española de Protección de Datos</a>.</p>
+
+    <h2>Menores</h2>
+    <p>Hay que tener 14 años para abrir una cuenta.</p>
+
+    <h2>Cookies</h2>
+    <p>Solo usamos una, para recordar que has entrado. Dura 30 días. En tu navegador se guardan también tus conversaciones con Recolector+ y tus preferencias, para que las encuentres al volver. No hay cookies de publicidad ni de seguimiento, y por eso no te preguntamos por ellas.</p>
+
+    <h2>Si algo cambia</h2>
+    <p>Si algún día quisiéramos usar tus salidas para mejorar el mapa de todos, te lo preguntaríamos antes y podrías decir que no. Los cambios importantes de esta página te los avisaremos.</p>
+    <p>Última actualización: 29 de diciembre de 2026.</p>
+  </main>
+</body>
+</html>

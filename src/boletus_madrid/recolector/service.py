@@ -2498,7 +2498,7 @@ class RecolectorService:
             )
             result_payload["saved_image_id"] = saved_img["id"]
             result_payload["image_url"] = saved_img["image_url"]
-            result_payload["training_pool"] = True
+            result_payload["training_pool"] = saved_img["training_pool"]
         except Exception:
             result_payload["saved_image_id"] = None
             result_payload["image_url"] = None

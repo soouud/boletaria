@@ -7,6 +7,7 @@ from contextlib import closing
 import hmac
 from html import escape as _html_escape
 import json
+import logging
 import math
 import os
 from datetime import date, timedelta
@@ -18,6 +19,7 @@ from urllib.parse import quote as _url_quote
 import numpy as np
 from flask import Flask, Response, jsonify, make_response, redirect, request, send_from_directory
 
+from . import legal_pages
 from ..account import AccountStore
 from ..account.store import MultiUserAccountManager, VALID_SPECIES, VALID_ZONES
 from ..auth import (
@@ -27,7 +29,7 @@ from ..auth import (
     InvalidCredentialsError,
     InvalidTokenError,
 )
-from ..auth.service import LoginThrottle, get_privileged_access, require_production_secret
+from ..auth.service import LoginThrottle, get_privileged_access, require_production_secret, runs_in_production
 from ..config import PROJECT_ROOT
 from ..storage import MediaStorage, MediaStorageError
 from ..storage.supabase_data import StorageUnavailable, UnknownUserError, documents_from_env
@@ -90,6 +92,11 @@ def create_app(
     media_storage: Optional[MediaStorage] = None,
 ) -> Flask:
     require_production_secret()
+    legal_owner = legal_pages.load_owner()
+    if runs_in_production() and legal_pages.missing_fields(legal_owner):
+        logging.getLogger(__name__).error(
+            "Faltan datos del titular en config/legal_owner.json (%s): /privacidad y /aviso-legal salen incompletas.",
+            ", ".join(legal_pages.missing_fields(legal_owner)))
     web_dir = PROJECT_ROOT / "web"
     app = Flask(__name__, static_folder=str(web_dir), static_url_path="/static")
     app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
@@ -624,6 +631,8 @@ def create_app(
         if path_low in (
             "/cuenta",
             "/cuenta.html",
+            "/privacidad",
+            "/aviso-legal",
             "/api/health",
             "/api/account/logout",
             "/manifest.webmanifest",
@@ -766,6 +775,14 @@ def create_app(
             resp.headers["Cache-Control"] = "no-store"
             return resp
         return send_from_directory(str(web_dir), "cuenta.html")
+
+    @app.route("/privacidad", methods=["GET"])
+    def privacy_page():
+        return Response(legal_pages.render(web_dir / "privacidad.html", legal_owner), mimetype="text/html")
+
+    @app.route("/aviso-legal", methods=["GET"])
+    def legal_notice_page():
+        return Response(legal_pages.render(web_dir / "aviso_legal.html", legal_owner), mimetype="text/html")
 
     @app.route("/finde", methods=["GET"])
     def weekend_page():

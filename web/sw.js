@@ -1,11 +1,13 @@
 /* Boletaria Studio — Phase 0 PWA Service Worker */
-const SHELL_CACHE = "boletaria-shell-v7";
+const SHELL_CACHE = "boletaria-shell-v8";
 const TILE_CACHE = "boletaria-tiles-v4";
 const MAX_TILE_ENTRIES = 220;
 
 const SHELL_URLS = [
   "/studio",
   "/manifest.webmanifest",
+  "/static/vendor/maplibre-gl-4.7.1/maplibre-gl.js",
+  "/static/vendor/maplibre-gl-4.7.1/maplibre-gl.css",
   "/static/images/favicon.svg",
   "/static/images/icons/icon-192.png",
   "/static/images/icons/icon-512.png"

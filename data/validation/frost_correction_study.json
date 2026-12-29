@@ -1,0 +1,93 @@
+{
+ "sin corrección": {
+  "heladas_detectadas_pct": 34,
+  "ic95": [
+   25.0,
+   38.0
+  ],
+  "avisos_acertados_pct": 63,
+  "error_minima_c": 2.23,
+  "error_ic95": [
+   1.83,
+   2.62
+  ]
+ },
+ "v2.2": {
+  "heladas_detectadas_pct": 44,
+  "ic95": [
+   30.0,
+   51.0
+  ],
+  "avisos_acertados_pct": 66,
+  "error_minima_c": 2.07,
+  "error_ic95": [
+   1.78,
+   2.35
+  ]
+ },
+ "nueva, en días no vistos": {
+  "heladas_detectadas_pct": 60,
+  "ic95": [
+   40.0,
+   70.0
+  ],
+  "avisos_acertados_pct": 69,
+  "error_minima_c": 1.84,
+  "error_ic95": [
+   1.67,
+   2.02
+  ]
+ },
+ "diferencia_heladas_ic95": [
+  11.0,
+  21.0
+ ],
+ "n": {
+  "heladas": 444,
+  "noches": 1872
+ },
+ "_que_es": "Heladas (mínima <=0 °C) a +5..+7 días, octubre-diciembre de 2026, 8 comarcas, frente a la mezcla de estaciones AEMET. IC95 remuestreando bloques de 10 días. «nueva»: cada noche con la corrección aprendida sin su bloque",
+ "f1_por_comarca": {
+  "todas": [
+   0.44,
+   0.53,
+   0.64
+  ],
+  "guadarrama_lozoya": [
+   0.31,
+   0.5,
+   0.73
+  ],
+  "soria_urbion": [
+   0.17,
+   0.33,
+   0.59
+  ],
+  "sierra_rincon": [
+   0.27,
+   0.37,
+   0.62
+  ],
+  "segovia_montes": [
+   0,
+   0.06,
+   0.4
+  ],
+  "soria_pinar_grande": [
+   0.66,
+   0.72,
+   0.7
+  ],
+  "avila_gredos": [
+   0.59,
+   0.71,
+   0.68
+  ],
+  "alto_guadarrama": [
+   0.62,
+   0.62,
+   0.64
+  ],
+  "_orden": "sin corrección, v2.2, nueva"
+ }
+}

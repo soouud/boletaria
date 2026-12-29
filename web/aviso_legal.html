@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aviso legal y condiciones de uso · Boletaria</title>
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
+  <script src="/static/header_auth.js?v=5"></script>
+  <style>
+    .legal { max-width: 720px; margin: 0 auto; padding: 36px 20px 64px; }
+    .legal h1 { font-size: clamp(32px, 7vw, 42px); line-height: 1.1; margin: 0 0 12px; }
+    .legal h2 { font-size: 25px; margin: 34px 0 8px; }
+    .legal p, .legal li, .legal td, .legal th { font-size: 17px; line-height: 1.55; }
+    .legal a { color: var(--moss); }
+    .legal ul { padding-left: 22px; }
+    .legal li { margin: 6px 0; }
+    .legal table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+    .legal th, .legal td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); }
+    .legal .pendiente { background: #F8D7CF; color: #7A1F10; padding: 1px 5px; border-radius: 4px; }
+    .legal .resumen { background: var(--surface); border: 1px solid var(--border); border-left: 7px solid var(--moss); border-radius: 14px; padding: 14px 20px; }
+    @media (max-width: 560px) { .legal td, .legal th { display: block; border: 0; padding: 2px 14px; } .legal tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--border); } .legal thead { display: none; } }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/planes">Planes</a>
+      <a href="/negocio" data-restricted="investors">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-recolector-btn" href="/recolector" title="Abrir asistente Recolector+">
+        <span class="rec-pulse-dot" aria-hidden="true"></span>
+        <span>Recolector+</span>
+      </a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login?next=%2Fcuenta">Iniciar sesión</a>
+    </div>
+  </header>
+
+  <main class="legal">
+    <h1>Aviso legal y condiciones de uso</h1>
+    <p>Lo que conviene saber antes de usar Boletaria.</p>
+    <h2>Quién está detrás</h2>
+    <p>{{nombre}}, con NIF {{nif}} y domicilio en {{domicilio}}. Contacto: <a href="mailto:{{correo}}">{{correo}}</a>.</p>
+
+    <h2>Antes de comer una seta</h2>
+    <div class="resumen">
+      <p><strong>Boletaria no sirve para decidir si una seta se come.</strong> Ni el mapa, ni Recolector+, ni el análisis de fotos. Se equivocan, y hay setas mortales. Enséñasela siempre a un micólogo antes de consumirla.</p>
+      <p>Si alguien ha comido setas y se encuentra mal, llama al <strong>112</strong> o al Servicio de Información Toxicológica, <strong>91 562 04 20</strong>.</p>
+    </div>
+
+    <h2>Qué es el porcentaje</h2>
+    <p>Dice cuánto acompañan el bosque y el tiempo. <strong>No es la probabilidad de encontrar setas</strong> ni una garantía. Las previsiones del tiempo también fallan.</p>
+
+    <h2>Permisos y zonas prohibidas</h2>
+    <p>Los mapas de cotos y zonas cerradas salen de fuentes públicas y pueden tener errores o quedarse viejos. <strong>Lo que manda es la señal del monte, el ayuntamiento o los agentes forestales.</strong> Llevar el permiso que toca es responsabilidad tuya. En una finca privada necesitas también el del dueño.</p>
+
+    <h2>En el monte</h2>
+    <p>El mapa no conoce el estado de los caminos, la caza ni los peligros del terreno. Decide con prudencia y no dependas solo del móvil.</p>
+
+    <h2>Tu cuenta</h2>
+    <ul>
+      <li>Es personal. Cuida tu contraseña.</li>
+      <li>No uses Boletaria para nada ilegal, ni intentes copiarla de forma masiva o saltarte sus límites.</li>
+      <li>Si alguien lo hace, podemos cerrar su cuenta.</li>
+      <li>Estamos en fase de pruebas: el servicio puede cambiar, fallar o pararse.</li>
+    </ul>
+
+    <h2>De quién es cada cosa</h2>
+    <p>Los textos, dibujos, programas y cálculos de Boletaria son de su titular. <strong>Lo que tú guardas es tuyo.</strong> Los datos del terreno, el bosque, el tiempo y las citas de setas vienen de organismos y proyectos públicos, y mantienen su licencia y su autoría.</p>
+
+    <h2>Responsabilidad</h2>
+    <p>Hacemos lo posible para que la información sea buena, pero no podemos garantizar que sea exacta ni que el servicio esté siempre disponible. Esto no limita los derechos que te da la ley como consumidor.</p>
+
+    <h2>Ley aplicable</h2>
+    <p>Se aplica la ley española. Si eres consumidor, puedes reclamar en los juzgados de donde vives.</p>
+    <p>Última actualización: 29 de diciembre de 2026.</p>
+  </main>
+</body>
+</html>

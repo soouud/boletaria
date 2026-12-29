@@ -2,6 +2,7 @@
 
 from datetime import date, datetime, timezone
 import hashlib
+import io
 import json
 from pathlib import Path
 import re
@@ -9,6 +10,8 @@ import shutil
 import threading
 from typing import Any, Dict, List, Optional, Tuple
 from uuid import uuid4
+
+from PIL import Image, ImageOps
 
 from ..config import DATA_DIR
 from ..storage import MediaStorage, MediaStorageError
@@ -113,6 +116,25 @@ AVATAR_CATALOG: List[Dict[str, str]] = [
 
 AVATAR_BY_ID: Dict[str, Dict[str, str]] = {item["id"]: item for item in AVATAR_CATALOG}
 DEFAULT_AVATAR_ID = AVATAR_CATALOG[0]["id"]
+
+
+def without_hidden_data(image_bytes: bytes) -> bytes:
+    """The same photo without what phones hide inside it: above all, the coordinates where it was taken."""
+    try:
+        with Image.open(io.BytesIO(image_bytes)) as img:
+            fmt = str(img.format or "")
+            if fmt not in ("JPEG", "PNG", "WEBP"):
+                return image_bytes
+            upright = ImageOps.exif_transpose(img)  # the rotation also lived in the hidden data
+            clean = Image.new(upright.mode, upright.size)
+            clean.paste(upright)
+            if upright.mode == "P" and upright.getpalette():
+                clean.putpalette(upright.getpalette())
+            out = io.BytesIO()
+            clean.save(out, format=fmt, **({} if fmt == "PNG" else {"quality": 92}))
+            return out.getvalue()
+    except (OSError, ValueError):
+        return image_bytes  # not an image: whoever reads it later will say so
 
 
 def _utc_now_iso() -> str:
@@ -864,9 +886,10 @@ class AccountStore:
         species_context: str = "",
         target_date: str = "",
     ) -> Dict[str, Any]:
-        """Persist uploaded photo & Top-3 prediction metadata for user gallery and future CV training."""
+        """Keep the photo and its result in the user's gallery."""
         if not image_bytes:
             raise ValueError("La imagen está vacía.")
+        image_bytes = without_hidden_data(image_bytes)
         img_id = f"img-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:6]}"
         raw_ext = Path(str(filename or "foto.jpg")).suffix.lower().lstrip(".")
         if raw_ext in ("jpg", "jpeg"):
@@ -919,7 +942,7 @@ class AccountStore:
             "top_candidates": top_cands,
             "expert_summary": str(result.get("expert_summary") or ""),
             "safety_alert": bool(result.get("safety_alert", False)),
-            "training_pool": True,
+            "training_pool": False,  # nobody has been asked: only an explicit yes could turn it on
         }
 
         @retry_on_conflict

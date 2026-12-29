@@ -743,7 +743,7 @@
 
         <div class="meteo-thesis-box">
           <p><strong>Por qué la meteorología convencional rompe cualquier modelo micológico:</strong> los <em>Boletus</em> no responden a promedios suaves, sino a <strong>umbrales biológicos extremos</strong>. Si el dato climático de entrada falla en 2 &deg;C al amanecer o en un 35 % de lluvia reciente, el mejor mapa ecológico del mundo recomienda un monte helado o seco.</p>
-          <p>Las previsiones genéricas trabajan en mallas pensadas para ciudades y pierden el microclima real de nuestras sierras. Con el <strong>Motor Boletaria</strong> combinamos <strong>5–6 estaciones meteorológicas oficiales por comarca</strong> (ponderadas por distancia y altitud, incluyendo Sierra Oeste con <code>3338</code> Robledo + respaldo y sincronización diaria automática en Supabase), aplicamos una <strong>calibración orográfica conservadora</strong> (<code>2.2-conservative-5stations</code>) con <strong>inversión térmica de valle de media cero</strong> (sin doble descuento), y unimos los mejores modelos europeos a corto plazo (+1 a +3 d) con un conjunto híbrido corregido a medio plazo (+4 a +7 d).</p>
+          <p>Las previsiones genéricas trabajan en mallas pensadas para ciudades y pierden el microclima real de nuestras sierras. Con el <strong>Motor Boletaria</strong> combinamos <strong>5–6 estaciones meteorológicas oficiales por comarca</strong> (ponderadas por distancia y altitud, incluyendo Sierra Oeste con <code>3338</code> Robledo + respaldo y sincronización diaria automática en Supabase), aplicamos una <strong>calibración orográfica conservadora</strong> (<code>2.3</code>) con <strong>inversión térmica de valle de media cero</strong> (sin doble descuento), y unimos los mejores modelos europeos a corto plazo (+1 a +3 d) con un conjunto híbrido corregido a medio plazo (+4 a +7 d).</p>
         </div>
 
         <div class="meteo-sensitivity-strip" aria-label="Sensibilidad biológica de Boletáculo al dato meteorológico">
@@ -784,7 +784,7 @@
           <div class="meteo-kpi-card brown">
             <span class="meteo-kpi-val">2&times;</span>
             <span class="meteo-kpi-label">Detección de heladas en valle</span>
-            <span class="meteo-kpi-note">Detecta el 56 % de noches &le; 0 &deg;C a +5/+7 d frente al 28 % convencional (hasta 6,1&times; en valles fríos).</span>
+            <span class="meteo-kpi-note">Detecta el 60 % de noches &le; 0 &deg;C a +5/+7 d frente al 34 % sin corregir (hasta 3,5&times; mejor aviso en valles fríos).</span>
           </div>
         </div>
 
@@ -1118,7 +1118,7 @@
               <rect x="418" y="277" width="136" height="10" rx="5" fill="#C96442" />
               <text x="684" y="286" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#B25132">&minus;16 %</text>
 
-              <text x="580" y="311" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">484 comarcas ficticias de monta&ntilde;a (2009&ndash;2026) &middot; Calibraci&oacute;n 2.2-conservative-5stations</text>
+              <text x="580" y="311" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">484 comarcas ficticias de monta&ntilde;a (2009&ndash;2026) &middot; Calibraci&oacute;n 2.3</text>
             </svg>
           </div>
           <figcaption>Evaluación estricta sin que la estación sea juez y parte: se oculta cada estación de montaña (a 4–10 km) y se estima su clima con las 5–6 vecinas oficiales ponderadas por distancia y altitud. El salto multiestación corrige además los sesgos de lluvia en comarcas antes ligadas a estaciones secas (p. ej. Ávila Gredos: 425 &rarr; 746 mm/año; Pinar Grande: 575 &rarr; 759 mm/año).</figcaption>
@@ -1129,9 +1129,9 @@
           <div class="iberian-chart-head">
             <div>
               <div class="iberian-chart-kicker">04 &middot; Estabilidad de avisos a +7 días y detección de heladas reales</div>
-              <div class="iberian-chart-title">Mayor estabilidad del índice a +7 d y hasta 6&times; mejor aviso de helada en valles</div>
+              <div class="iberian-chart-title">Mayor estabilidad del índice a +7 d y hasta 3,5&times; mejor aviso de helada en valles</div>
             </div>
-            <span class="meteo-bench-badge">600 mapas (índice) + 1.758 madrugadas reales</span>
+            <span class="meteo-bench-badge">600 mapas (índice) + 1.872 madrugadas reales</span>
           </div>
           <div class="iberian-chart-wrap">
             <svg viewBox="0 0 760 314" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Consistencia de avisos fuertes del índice a +7 días y mejora de 3 a 6 veces en detección de heladas nocturnas reales en valles de montaña">
@@ -1183,7 +1183,7 @@
 
               <!-- RIGHT PANEL: Frost F1 (0.0..0.80 across x=424..684 => 325px per 1.0) -->
               <rect x="424" y="40" width="10" height="10" rx="2" fill="#C7C1B5" />
-              <text x="439" y="49" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">Previsi&oacute;n convencional</text>
+              <text x="439" y="49" font-family="Inter, sans-serif" font-size="9.8" fill="#7A766E">Sin corregir</text>
               <rect x="572" y="40" width="10" height="10" rx="2" fill="#3B5B46" />
               <text x="587" y="49" font-family="Inter, sans-serif" font-size="9.8" font-weight="600" fill="#3B5B46">Motor Boletaria</text>
 
@@ -1194,41 +1194,41 @@
               <line x1="619" y1="58" x2="619" y2="262" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
               <line x1="684" y1="58" x2="684" y2="262" stroke="#EFECE3" stroke-width="1" stroke-dasharray="3 3" />
 
-              <!-- Row 1: Global 8 comarcas (0.389 -> 126.4 | 0.618 -> 200.9) -->
+              <!-- Row 1: Global 8 comarcas (0.44 | 0.64) -->
               <text x="428" y="72" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Global 8 comarcas (+5 a +7 d)</text>
-              <rect x="424" y="78" width="126.4" height="9" rx="3" fill="#C7C1B5" />
-              <text x="556" y="86" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,39</text>
-              <rect x="424" y="89.5" width="200.9" height="10.5" rx="3" fill="#3C6E8F" />
-              <text x="631" y="98" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3C6E8F">0,62</text>
+              <rect x="424" y="78" width="143.0" height="9" rx="3" fill="#C7C1B5" />
+              <text x="572" y="86" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,44</text>
+              <rect x="424" y="89.5" width="208.0" height="10.5" rx="3" fill="#3C6E8F" />
+              <text x="638" y="98" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3C6E8F">0,64</text>
               <rect x="690" y="84" width="54" height="18" rx="9" fill="#EFF5F9" stroke="#3C6E8F" stroke-opacity="0.38" />
-              <text x="717" y="96.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3C6E8F">+59 %</text>
+              <text x="717" y="96.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3C6E8F">+45 %</text>
 
-              <!-- Row 2: Lozoya - Morcuera (0.181 -> 58.8 | 0.623 -> 202.5) -->
+              <!-- Row 2: Lozoya - Morcuera (0.31 | 0.73) -->
               <text x="428" y="123" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Lozoya &ndash; Morcuera (valle fr&iacute;o)</text>
-              <rect x="424" y="129" width="58.8" height="9" rx="3" fill="#C7C1B5" />
-              <text x="488" y="137" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,18</text>
-              <rect x="424" y="140.5" width="202.5" height="10.5" rx="3" fill="#3B5B46" />
-              <text x="632" y="149" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3B5B46">0,62</text>
+              <rect x="424" y="129" width="100.8" height="9" rx="3" fill="#C7C1B5" />
+              <text x="530" y="137" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,31</text>
+              <rect x="424" y="140.5" width="237.2" height="10.5" rx="3" fill="#3B5B46" />
+              <text x="667" y="149" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3B5B46">0,73</text>
               <rect x="690" y="135" width="54" height="18" rx="9" fill="#F4F7F3" stroke="#3B5B46" stroke-opacity="0.38" />
-              <text x="717" y="147.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">3,4&times;</text>
+              <text x="717" y="147.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3B5B46">2,4&times;</text>
 
-              <!-- Row 3: Pinares de Urbion (0.091 -> 29.6 | 0.553 -> 179.7) -->
+              <!-- Row 3: Pinares de Urbion (0.17 | 0.59) -->
               <text x="428" y="174" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Pinares de Urbi&oacute;n (inversi&oacute;n t&eacute;rmica)</text>
-              <rect x="424" y="180" width="29.6" height="9" rx="3" fill="#C7C1B5" />
-              <text x="459" y="188" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,09</text>
-              <rect x="424" y="191.5" width="179.7" height="10.5" rx="3" fill="#3B5B46" />
-              <text x="609" y="200" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3B5B46">0,55</text>
+              <rect x="424" y="180" width="55.3" height="9" rx="3" fill="#C7C1B5" />
+              <text x="485" y="188" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,17</text>
+              <rect x="424" y="191.5" width="191.8" height="10.5" rx="3" fill="#3B5B46" />
+              <text x="622" y="200" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3B5B46">0,59</text>
               <rect x="690" y="186" width="54" height="18" rx="9" fill="#3B5B46" />
-              <text x="717" y="198.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">6,1&times;</text>
+              <text x="717" y="198.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">3,5&times;</text>
 
-              <!-- Row 4: Sierra del Rincon (0.103 -> 33.5 | 0.313 -> 101.7) -->
+              <!-- Row 4: Sierra del Rincon (0.27 | 0.62) -->
               <text x="428" y="225" font-family="Inter, sans-serif" font-size="11" font-weight="600" fill="#191918">Sierra del Rinc&oacute;n (valle abrigado)</text>
-              <rect x="424" y="231" width="33.5" height="9" rx="3" fill="#C7C1B5" />
-              <text x="463" y="239" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,10</text>
-              <rect x="424" y="242.5" width="101.7" height="10.5" rx="3" fill="#3C6E8F" />
-              <text x="531" y="251" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3C6E8F">0,31</text>
+              <rect x="424" y="231" width="87.8" height="9" rx="3" fill="#C7C1B5" />
+              <text x="517" y="239" font-family="Inter, sans-serif" font-size="9.5" fill="#7A766E">0,27</text>
+              <rect x="424" y="242.5" width="201.5" height="10.5" rx="3" fill="#3C6E8F" />
+              <text x="632" y="251" font-family="Inter, sans-serif" font-size="10.2" font-weight="700" fill="#3C6E8F">0,62</text>
               <rect x="690" y="237" width="54" height="18" rx="9" fill="#EFF5F9" stroke="#3C6E8F" stroke-opacity="0.38" />
-              <text x="717" y="249.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3C6E8F">3,0&times;</text>
+              <text x="717" y="249.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#3C6E8F">2,3&times;</text>
 
               <!-- Right X-axis ticks + X-axis title -->
               <line x1="424" y1="262" x2="684" y2="262" stroke="#D8D2C5" stroke-width="1" />
@@ -1240,7 +1240,7 @@
               <text x="580" y="294" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" font-weight="600" fill="#4A4843">&Iacute;ndice F1 de helada (0&ndash;1, mayor es mejor)</text>
             </svg>
           </div>
-          <figcaption>Izquierda: estabilidad del propio índice a +7 días frente al mismo índice con el clima posterior (600 mapas de dos otoños; no mide cosechas reales). Derecha: detección de madrugadas bajo cero reales (&le; 0 &deg;C) en estaciones de montaña, calibrada en 2025 y validada fuera de muestra en 2026.</figcaption>
+          <figcaption>Izquierda: estabilidad del propio índice a +7 días frente al mismo índice con el clima posterior (600 mapas de dos otoños; no mide cosechas reales). Derecha: detección de madrugadas bajo cero reales (&le; 0 &deg;C) en estaciones de montaña, de octubre a diciembre de 2026, siempre en noches que no se usaron para ajustar la corrección.</figcaption>
         </figure>
 
         <!-- CRISP METRIC DEFINITIONS GLOSSARY -->
@@ -1290,7 +1290,7 @@
             <ul>
               <li><strong>Buen terreno frente al azar (AUC 0,70):</strong> la fórmula de hábitat distingue un monte adecuado de un punto al azar a &lt;25 km (<code>0,70</code>) y de otros puntos arbolados (<code>0,68</code>).</li>
               <li><strong>Ordenación de años cosecheros (r = 0,53):</strong> sobre 28 años de cosechas reales medidas semanalmente por Cesefor (1995&ndash;2022, <em>B. edulis</em>), el modelo ordena los años igual que la lluvia acumulada agosto&ndash;octubre (<code>r = 0,53</code>).</li>
-              <li><strong>Ventaja meteorológica real en sierra:</strong> en prueba de estación oculta (&gt;900 m), <code>&minus;24 %</code> de error en T mín. frente a reanálisis estándar, <code>&minus;16 %</code> a <code>&minus;19 %</code> con 5&ndash;6 estaciones frente a 1, <code>&minus;16 %</code> en el error del índice y <code>2&times;</code> detección de heladas de valle.</li>
+              <li><strong>Ventaja meteorológica real en sierra:</strong> en prueba de estación oculta (&gt;900 m), <code>&minus;24 %</code> de error en T mín. frente a reanálisis estándar, <code>&minus;16 %</code> a <code>&minus;19 %</code> con 5&ndash;6 estaciones frente a 1, <code>&minus;16 %</code> en el error del índice y <code>1,8&times;</code> detección de heladas.</li>
             </ul>
           </div>
 
@@ -1552,7 +1552,7 @@
         <strong>Aviso legal y seguridad micológica:</strong> Los índices y diagnósticos de Boletaria son orientativos y no sustituyen la determinación presencial de un micólogo antes del consumo. Respeta permisos, cupos y zonas protegidas.
       </div>
       <div class="footer-bottom">
-        <span>&copy; 2026 Boletaria. Todos los derechos reservados.</span>
+        <span>&copy; 2026 Boletaria. Todos los derechos reservados. &middot; <a href="/privacidad" style="color:inherit">Privacidad</a> &middot; <a href="/aviso-legal" style="color:inherit">Aviso legal</a></span>
         <a class="footer-social-link" href="https://www.instagram.com/boletaria.es/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Boletaria" title="Instagram">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>
