@@ -190,6 +190,21 @@ _OPEN_HABITAT_FALLBACK_LABELS_ES = {
 }
 
 _SPECIES_SOIL_RAMPS_CACHE: Optional[Dict[str, Tuple[float, float, float, float]]] = None
+_FRUITING_RULE_SPECIES_CACHE: Optional[Tuple[str, ...]] = None
+
+
+def _get_fruiting_rule_species() -> Tuple[str, ...]:
+    """Species whose dynamic fruiting uses a smooth `fruiting_rule` Gaussian (no soil-temp cutoff cliff)."""
+    global _FRUITING_RULE_SPECIES_CACHE
+    if _FRUITING_RULE_SPECIES_CACHE is not None:
+        return _FRUITING_RULE_SPECIES_CACHE
+    try:
+        profiles = load_species_profiles()
+        found = tuple(sp_key for sp_key, prof in profiles.items() if prof.get("fruiting_rule"))
+        _FRUITING_RULE_SPECIES_CACHE = found
+        return found
+    except Exception:
+        return ()
 
 
 def _get_species_soil_ramps() -> Dict[str, Tuple[float, float, float, float]]:
@@ -276,6 +291,10 @@ def _thermal_cliff_uncertainty(
     # Deep dormancy / zero-potential winter days must not emit inflated [0%, 18%] bands
     if primary_pct < 1.5:
         return min(sp, 2.5), lvl, lbl
+
+    # Species using a smooth air-temperature `fruiting_rule` Gaussian have no soil-temp cutoff cliff
+    if species in _get_fruiting_rule_species():
+        return sp, lvl, lbl
 
     # Typical mountain forecast soil-temperature uncertainty by horizon
     dt = 0.7 if day_offset <= 3 else 0.9

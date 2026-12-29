@@ -37,7 +37,50 @@ def test_more_rain_never_lowers_the_score():
     for species in ("niscalo", "cardo"):
         scores = [_score(species, _weather(rain_day=r)) for r in (0, 0.5, 1, 2, 4, 8, 16)]
         assert scores == sorted(scores)
-        assert scores[0] == 0.0 and scores[-1] == 1.0
+        assert scores[0] == 0.0 and scores[-1] >= 0.99
+    # At exact seasonal peak with ample rain, both reach 1.0
+    assert _score("niscalo", _weather(rain_day=16), doy=327) == 1.0
+    assert _score("cardo", _weather(rain_day=16), doy=330) == 1.0
+
+
+def test_rain_cap_and_acute_freeze_wind_guards():
+    # 1. Heavy rain (> rain_full_mm) is capped at 1.0 and cannot override freezing temperatures or off-season
+    micro_wet_freeze = {
+        "rule_rain_mm": np.array([250.0], dtype=np.float32),
+        "rule_temp_c": np.array([0.0], dtype=np.float32),
+    }
+    res_cardo_freeze = compute_dynamic_fruiting(
+        np.ones(1, dtype=np.float32), micro_wet_freeze, PROFILES["cardo"], doy=330
+    )
+    assert float(res_cardo_freeze["api_score"][0]) == 1.0
+    assert float(res_cardo_freeze["dynamic_fruiting"][0]) < 0.02
+
+    micro_jan_wet = {
+        "rule_rain_mm": np.array([150.0], dtype=np.float32),
+        "rule_temp_c": np.array([4.0], dtype=np.float32),
+    }
+    res_cardo_jan = compute_dynamic_fruiting(
+        np.ones(1, dtype=np.float32), micro_jan_wet, PROFILES["cardo"], doy=20
+    )
+    assert float(res_cardo_jan["dynamic_fruiting"][0]) < 0.16
+
+    # 2. Acute frozen ground (t_soil_min_5d < 0 C) strongly dampens niscalo and cardo even after mild 20d air avg
+    mild_w = _weather(rain_day=6.0, temp=11.0)
+    mild_micro = downscale_microclimate(SITE, mild_w, profile=PROFILES["niscalo"])
+    frozen_micro = dict(mild_micro, soil_temp_min_5d_c=np.array([-1.0], dtype=np.float32))
+    for sp in ("niscalo", "cardo"):
+        s_mild = float(compute_dynamic_fruiting(np.ones(1, dtype=np.float32), mild_micro, PROFILES[sp], doy=327)["dynamic_fruiting"][0])
+        s_froz = float(compute_dynamic_fruiting(np.ones(1, dtype=np.float32), frozen_micro, PROFILES[sp], doy=327)["dynamic_fruiting"][0])
+        assert s_mild > 0.90
+        assert s_froz == 0.0
+
+    # 3. Severe desiccating wind (> 25 km/h) dampens fruiting while mild wind (<= 25 km/h) is neutral
+    mild_wind_micro = dict(mild_micro, effective_wind_kmh=np.array([15.0], dtype=np.float32))
+    gale_micro = dict(mild_micro, effective_wind_kmh=np.array([40.0], dtype=np.float32))
+    s_calm = float(compute_dynamic_fruiting(np.ones(1, dtype=np.float32), mild_wind_micro, PROFILES["niscalo"], doy=327)["dynamic_fruiting"][0])
+    s_gale = float(compute_dynamic_fruiting(np.ones(1, dtype=np.float32), gale_micro, PROFILES["niscalo"], doy=327)["dynamic_fruiting"][0])
+    assert s_calm > 0.90
+    assert s_gale < 0.5 * s_calm
 
 
 def test_season_and_temperature():

@@ -78,12 +78,17 @@ def test_an_answer_cut_in_half_loses_only_the_last_sentence(service, gemini):
 @pytest.mark.parametrize("message", [
     "He comido setas y me encuentro mal, ¿qué hago?", "mi marido tiene vómitos, anoche cenamos níscalos",
     "Creo que nos hemos intoxicado, estamos intoxicados", "comi una seta blanca y tengo diarrea",
+    "Me encuentro mal tras comer setas del pinar", "Acabo de comer una seta rara y tengo náuseas",
 ])
 def test_poisoning_is_answered_at_once_without_ai_nor_quota(service, gemini, monkeypatch, message):
     def no_quota(*_a, **_k):
         raise QuotaExceededError("sin cupo", {})
 
+    def boom_context(*_a, **_k):
+        raise RuntimeError("engine down")
+
     monkeypatch.setattr(service, "_consume_chat_quota", no_quota)
+    monkeypatch.setattr("boletus_madrid.recolector.service.build_zone_context", boom_context)
     out = ask(service, message)
     assert "112" in out["reply"] and "91 562 04 20" in out["reply"] and out["guardrails_triggered"] == ["emergency"]
     assert not gemini["sent"]
@@ -112,3 +117,21 @@ def test_out_of_season_goes_first(service):
 
 def test_rain_question_about_a_town_is_about_rain(service):
     assert ask(service, "¿Cuánto ha llovido en el Lozoya?", allow_llm=False)["intent"] == "weather_window"
+
+
+def test_context_for_llm_scrubs_real_permit_code_from_detail_es():
+    secret_code = "CM-LOZ-2027-9941"
+    raw = {
+        "normativa": {"user_permits": [{"coto_name": "Rascafría", "code": secret_code, "holder_name": "Ana"}]},
+        "top_sectors": [{
+            "permit_access": {
+                "status": "authorized",
+                "detail_es": f"Autorizado con tu permiso de Rascafría (código {secret_code}, válido hasta 2027-12-31).",
+                "matching_permit": {"code": secret_code, "coto_name": "Rascafría"},
+            }
+        }],
+    }
+    cleaned = json.dumps(RecolectorService._context_for_llm(raw), ensure_ascii=False)
+    assert secret_code not in cleaned
+    assert "holder_name" not in cleaned
+

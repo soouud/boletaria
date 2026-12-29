@@ -7,6 +7,7 @@ standard Python 3 virtual environment.
 from __future__ import annotations
 
 import base64
+from collections import OrderedDict
 from datetime import date, datetime, timezone
 import hashlib
 import hmac
@@ -164,10 +165,11 @@ class LoginThrottle:
     WINDOW_S = 900.0
     MAX_PER_ACCOUNT = 10
     MAX_PER_ADDRESS = 40
+    MAX_ENTRIES = 4096
 
     def __init__(self) -> None:
         self._lock = threading.Lock()
-        self._failures: Dict[str, List[float]] = {}
+        self._failures: OrderedDict[str, List[float]] = OrderedDict()
 
     def _limits(self, email: Any, address: str) -> List[Tuple[str, int]]:
         account = str(email or "").strip().lower()
@@ -183,6 +185,7 @@ class LoginThrottle:
                 recent = [t for t in self._failures.get(key, []) if now - t < self.WINDOW_S]
                 if recent:
                     self._failures[key] = recent
+                    self._failures.move_to_end(key)
                 else:
                     self._failures.pop(key, None)
                 if len(recent) >= limit:
@@ -192,10 +195,21 @@ class LoginThrottle:
     def failed(self, email: Any, address: str) -> None:
         now = time.monotonic()
         with self._lock:
-            if len(self._failures) > 4096:
-                self._failures = {k: v for k, v in self._failures.items() if now - v[-1] < self.WINDOW_S}
+            if len(self._failures) >= self.MAX_ENTRIES:
+                expired = [k for k, v in self._failures.items() if not v or now - v[-1] >= self.WINDOW_S]
+                for k in expired:
+                    self._failures.pop(k, None)
             for key, _ in self._limits(email, address):
-                self._failures.setdefault(key, []).append(now)
+                existing = self._failures.get(key)
+                if existing is not None:
+                    recent = [t for t in existing if now - t < self.WINDOW_S]
+                    recent.append(now)
+                    self._failures[key] = recent
+                    self._failures.move_to_end(key)
+                else:
+                    while len(self._failures) >= self.MAX_ENTRIES:
+                        self._failures.popitem(last=False)
+                    self._failures[key] = [now]
 
     def succeeded(self, email: Any) -> None:
         with self._lock:

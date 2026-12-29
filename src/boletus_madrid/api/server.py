@@ -561,6 +561,8 @@ def create_app(
             "Content-Type, Authorization, Accept, X-Requested-With, X-Boletaria-Admin-Key",
         )
         resp.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
+        if request.path.startswith("/static/vendor/") and resp.status_code == 200:
+            resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return resp
 
     def _has_dev_access() -> bool:
@@ -578,7 +580,7 @@ def create_app(
         INSPECT_RL_MAX_REQ = 45
 
     def _check_inspect_rate_limit(uid: str) -> Optional[Tuple[Any, int]]:
-        fwd = str(request.headers.get("X-Forwarded-For") or "").split(",", 1)[0].strip()
+        fwd = str(request.headers.get("X-Forwarded-For") or "").rsplit(",", 1)[-1].strip()
         client_ip = fwd or str(request.remote_addr or "local")
         bucket_key = f"{uid}:{client_ip}"
         now = time.monotonic()
@@ -778,11 +780,25 @@ def create_app(
 
     @app.route("/privacidad", methods=["GET"])
     def privacy_page():
-        return Response(legal_pages.render(web_dir / "privacidad.html", legal_owner), mimetype="text/html")
+        locked = _is_private_gate_enabled() and not _is_authenticated_request()
+        resp = Response(
+            legal_pages.render(web_dir / "privacidad.html", legal_owner, locked=locked),
+            mimetype="text/html; charset=utf-8",
+        )
+        if locked:
+            resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     @app.route("/aviso-legal", methods=["GET"])
     def legal_notice_page():
-        return Response(legal_pages.render(web_dir / "aviso_legal.html", legal_owner), mimetype="text/html")
+        locked = _is_private_gate_enabled() and not _is_authenticated_request()
+        resp = Response(
+            legal_pages.render(web_dir / "aviso_legal.html", legal_owner, locked=locked),
+            mimetype="text/html; charset=utf-8",
+        )
+        if locked:
+            resp.headers["Cache-Control"] = "no-store"
+        return resp
 
     @app.route("/finde", methods=["GET"])
     def weekend_page():
@@ -1046,6 +1062,9 @@ def create_app(
     @app.route("/api/auth/google", methods=["POST"])
     def auth_google():
         payload = request.get_json(silent=True) or {}
+        blocked = _too_many_attempts(payload.get("email"))
+        if blocked is not None:
+            return blocked
         id_token = payload.get("id_token") or payload.get("idToken")
         if _is_invite_only_registration():
             email_raw = str(payload.get("email") or "").strip().lower()
@@ -1054,6 +1073,7 @@ def create_app(
             priv = get_privileged_access(email_raw) if email_raw else {}
             is_priv = bool(priv.get("can_view_investors") or priv.get("can_view_technology"))
             if existing is None and not is_priv and not _is_valid_invite_code(invite_code):
+                login_throttle.failed("", _client_address())
                 return jsonify({
                     "error": "El registro está disponible únicamente mediante invitación. Si has recibido nuestro correo, accede desde tu enlace personal.",
                     "code": "INVITE_REQUIRED",
@@ -1066,9 +1086,11 @@ def create_app(
             )
             account_payload = _sync_account_for_auth_user(user, is_register=False)
         except InvalidCredentialsError as exc:
+            login_throttle.failed(payload.get("email"), _client_address())
             return jsonify({"error": str(exc)}), 401
         except (AuthError, ValueError) as exc:
             return jsonify({"error": str(exc)}), 400
+        login_throttle.succeeded(payload.get("email"))
         token = auth.issue_token(user)
         access = _compute_access_for_user(
             user["user_id"],

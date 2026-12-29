@@ -58,7 +58,7 @@ EMERGENCY_REPLY_ES = (
     "- **Apunta** a qué hora se comieron y a qué hora empezó el malestar.\n"
     "- **Avisa a todos los que comieron**, aunque se encuentren bien."
 )
-_ATE = r"\b(comi|comio|comimos|comieron|comido|cene|cenamos|cenado|probe|probado|tome|tomado|tragado)\b"
+_ATE = r"\b(comi|comio|comimos|comieron|comido|comer|comiendo|cene|cenamos|cenado|cenar|probe|probado|probar|tome|tomado|tomar|tragado|tragar)\b"
 _UNWELL = (r"\b(mal|vomit\w*|diarrea|nausea\w*|mareo?s?|maread\w*|dolor\w*|duele|retortij\w*|calambre\w*|sudor\w*|"
            r"enferm\w*|sintoma\w*|fiebre|alucin\w*)\b")
 _POISONED = re.compile(rf"{_ATE}.*{_UNWELL}|{_UNWELL}.*{_ATE}|\b(intoxicad\w*|envenenad\w*|me he intoxicado|intoxicacion por)\b")
@@ -858,11 +858,39 @@ class RecolectorService:
     def _context_for_llm(ctx: Dict[str, Any]) -> Dict[str, Any]:
         """What leaves for Google: no permit codes nor holder, and no names of internal sources."""
         private = {"code", "holder", "holder_name", "weather_source"}
+        permit_codes: List[str] = []
+
+        def collect_codes(value: Any) -> None:
+            if isinstance(value, dict):
+                raw_code = value.get("code")
+                if isinstance(raw_code, str) and raw_code.strip():
+                    permit_codes.append(raw_code.strip())
+                for v in value.values():
+                    collect_codes(v)
+            elif isinstance(value, (list, tuple)):
+                for v in value:
+                    collect_codes(v)
+
+        collect_codes(ctx)
+        # Longest first so partial codes don't interfere with longer ones
+        unique_codes = sorted(set(permit_codes), key=len, reverse=True)
+        code_clause_re = re.compile(r"\bc[oó]digo\s+[^,)\s]+", re.IGNORECASE)
+
+        def scrub_text(text: str) -> str:
+            out = code_clause_re.sub("permiso verificado", text)
+            for c in unique_codes:
+                if c in out:
+                    out = out.replace(c, "[oculto]")
+            return out
 
         def clean(value: Any) -> Any:
             if isinstance(value, dict):
                 return {k: clean(v) for k, v in value.items() if k not in private}
-            return [clean(v) for v in value] if isinstance(value, (list, tuple)) else value
+            if isinstance(value, (list, tuple)):
+                return [clean(v) for v in value]
+            if isinstance(value, str):
+                return scrub_text(value)
+            return value
 
         return clean(ctx)
 
@@ -1260,14 +1288,29 @@ class RecolectorService:
         return [g for g in find_matching_permit_guides(message, zone_id)
                 if any(places.norm_text(a) in text for a in g.get("aliases") or ())]
 
-    def _emergency_reply(self, ctx: Dict[str, Any], plan_override: Optional[str]) -> Dict[str, Any]:
-        m = ctx["metrics"]
+    def _emergency_reply(
+        self,
+        plan_override: Optional[str],
+        *,
+        zone_id: Optional[str] = None,
+        date_iso: Optional[str] = None,
+        species: Optional[str] = None,
+    ) -> Dict[str, Any]:
+        clean_date = str(date_iso or dates.today_madrid().isoformat())[:10]
+        clean_sp = str(species or "edulis").strip() or "edulis"
+        clean_zone = str(zone_id or "").strip() or "guadarrama_lozoya"
         return {
             "reply": EMERGENCY_REPLY_ES, "memory": chat_memory.dump(chat_memory.Memory()), "preset_id": None, "intent": "emergency",
             "structured_highlights": [], "top_sectors": [], "map_actions": [], "recommended_spot": None, "permit_upload_action": None,
             "context_summary": {
-                **{k: ctx[k] for k in ("zone_id", "zone_name", "date", "species", "species_name")},
-                **{k: m[k] for k in ("max_suitability_pct", "rain_25d_mm", "soil_temp_c")},
+                "zone_id": clean_zone,
+                "zone_name": clean_zone,
+                "date": clean_date,
+                "species": clean_sp,
+                "species_name": clean_sp,
+                "max_suitability_pct": 0.0,
+                "rain_25d_mm": 0.0,
+                "soil_temp_c": 0.0,
             },
             "guardrails_triggered": ["emergency"], "safety_notice": SAFETY_DISCLAIMER_ES, "provider": "boletaculo_pilot_engine",
             "cached": False, "quota": self.get_quota_snapshot(plan_override=plan_override),
@@ -1772,6 +1815,15 @@ class RecolectorService:
                 raise ValueError(f"Preset desconocido '{clean_preset}'.")
             clean_msg = preset_obj["prompt"]
 
+        # Poisoning emergency runs BEFORE engine, weather, quotas and Gemini so it can never fail nor wait
+        if clean_preset is None and _POISONED.search(places.norm_text(clean_msg)):
+            return self._emergency_reply(
+                plan_override,
+                zone_id=zone_id,
+                date_iso=date_iso,
+                species=species,
+            )
+
         user = self.account_store.get_user()
         raw_zone_arg = str(zone_id).strip() if zone_id is not None else ""
         explicit_all_zones = raw_zone_arg.lower() in ("all", "todas", "*")
@@ -1828,9 +1880,6 @@ class RecolectorService:
             lat=lat,
             user=user,
         )
-
-        if clean_preset is None and _POISONED.search(places.norm_text(clean_msg)):
-            return self._emergency_reply(ctx, plan_override)
 
         # Enforce daily & monthly quota before generating or serving cached replies
         quota, _ = self._consume_chat_quota(plan_override=plan_override)

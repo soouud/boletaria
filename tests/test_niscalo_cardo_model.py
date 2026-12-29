@@ -294,14 +294,20 @@ def test_doy_to_solar_key_and_dynamic_thermal_cliff_ramps():
     assert ramps["cardo"] == (4.5, 9.0, 16.5, 21.5)
     assert ramps["edulis"] == (5.0, 11.5, 19.5, 25.0)
 
-    # Thermal cliff reacts around niscalo's 3.0 C cutoff and cardo's 4.5 C cutoff
-    sp_nisc, _, _ = _thermal_cliff_uncertainty(4.0, "high", "Alta", 3.2, 0.0, "niscalo", 2, primary_pct=20.0)
-    sp_nisc_opt, _, _ = _thermal_cliff_uncertainty(4.0, "high", "Alta", 11.5, 5.0, "niscalo", 2, primary_pct=60.0)
-    assert sp_nisc > sp_nisc_opt
+    # Thermal cliff widens Boletus edulis around its 5.0 C soil-temp cutoff
+    sp_edul_cliff, _, _ = _thermal_cliff_uncertainty(4.0, "alta", "Alta", 5.2, 0.0, "edulis", 2, primary_pct=20.0)
+    sp_edul_opt, _, _ = _thermal_cliff_uncertainty(4.0, "alta", "Alta", 14.0, 5.0, "edulis", 2, primary_pct=60.0)
+    assert sp_edul_cliff > sp_edul_opt
 
-    sp_cardo, _, _ = _thermal_cliff_uncertainty(4.0, "high", "Alta", 4.7, 1.0, "cardo", 2, primary_pct=20.0)
-    sp_cardo_opt, _, _ = _thermal_cliff_uncertainty(4.0, "high", "Alta", 12.5, 6.0, "cardo", 2, primary_pct=60.0)
-    assert sp_cardo > sp_cardo_opt
+    # Fruiting-rule species (niscalo, cardo) bypass soil-temp cliff widening (smooth 20d air Gaussian)
+    assert _thermal_cliff_uncertainty(4.0, "alta", "Alta", 3.2, 0.0, "niscalo", 2, primary_pct=20.0) == (4.0, "alta", "Alta")
+    assert _thermal_cliff_uncertainty(4.0, "alta", "Alta", 4.7, 1.0, "cardo", 2, primary_pct=20.0) == (4.0, "alta", "Alta")
+
+    # Frost v2.3 calibration holds sierra_oeste at 0.0 C (0 observed frosts in Oct-Dec 2026)
+    from boletus_madrid.weather.open_meteo import load_orographic_calibration
+
+    cal = load_orographic_calibration()
+    assert float(cal["sierra_oeste"]["tmin_offset_c"]) == 0.0
 
 
 def test_engine_six_species_boletus_zero_regression_and_inspect_point():

@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
-  <script src="/static/header_auth.js?v=5"></script>
   <style>
     .legal { max-width: 720px; margin: 0 auto; padding: 36px 20px 64px; }
     .legal h1 { font-size: clamp(32px, 7vw, 42px); line-height: 1.1; margin: 0 0 12px; }
@@ -21,7 +20,11 @@
     .legal table { width: 100%; border-collapse: collapse; margin: 10px 0; }
     .legal th, .legal td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--border); }
     .legal .pendiente { background: #F8D7CF; color: #7A1F10; padding: 1px 5px; border-radius: 4px; }
-    .legal .resumen { background: var(--surface); border: 1px solid var(--border); border-left: 7px solid var(--moss); border-radius: 14px; padding: 14px 20px; }
+    .legal .resumen { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--moss); border-radius: 0; padding: 14px 20px; }
+    .gate-back-link { display: none; font-size: 13px; font-weight: 600; color: var(--moss); text-decoration: none; border: 1px solid var(--border); padding: 6px 12px; }
+    body.private-gate-locked header .nav-links,
+    body.private-gate-locked header .header-actions { display: none !important; }
+    body.private-gate-locked header .gate-back-link { display: inline-flex; align-items: center; }
     @media (max-width: 560px) { .legal td, .legal th { display: block; border: 0; padding: 2px 14px; } .legal tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--border); } .legal thead { display: none; } }
   </style>
 </head>
@@ -30,6 +33,7 @@
     <a class="brand" href="/">
       <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
     </a>
+    <a class="gate-back-link" href="/cuenta">&larr; Volver a iniciar sesión</a>
     <nav class="nav-links">
       <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
       <a href="/qa">Preguntas frecuentes</a>
@@ -83,6 +87,7 @@
       <li><strong>Google Cloud:</strong> son los ordenadores donde funciona Boletaria, en la Unión Europea.</li>
       <li><strong>Google Gemini:</strong> ayuda a Recolector+ a redactar. Recibe tu pregunta, los datos de la comarca y, si preguntas por un punto o un permiso, ese punto o el nombre y las fechas del permiso. No recibe tu correo, el código de tus permisos ni la lista de tus setales. <strong>No escribas datos personales en el chat.</strong></li>
       <li><strong>Google,</strong> si eliges entrar con tu cuenta de Google.</li>
+      <li><strong>Notificaciones en el móvil (Expo Push):</strong> si activas avisos en la app móvil, se guarda un identificador técnico del dispositivo para enviarte las alertas de calendario que elijas.</li>
       <li><strong>Mapas, letras e imágenes:</strong> los fondos de Esri, OpenTopoMap y el Instituto Geográfico Nacional, las letras de Google Fonts y algunas fotos de Wikimedia se piden desde tu navegador. Esos servicios ven tu dirección de internet y, en los mapas, qué zona miras.</li>
     </ul>
     <p>Algunas de estas empresas son de Estados Unidos. Cuando un dato sale de la Unión Europea, se aplican las garantías que exige la ley.</p>
@@ -103,5 +108,12 @@
     <p>Si algún día quisiéramos usar tus salidas para mejorar el mapa de todos, te lo preguntaríamos antes y podrías decir que no. Los cambios importantes de esta página te los avisaremos.</p>
     <p>Última actualización: 29 de diciembre de 2026.</p>
   </main>
+  <script>
+    if (!document.body.classList.contains("private-gate-locked")) {
+      var s = document.createElement("script");
+      s.src = "/static/header_auth.js?v=5";
+      document.head.appendChild(s);
+    }
+  </script>
 </body>
 </html>

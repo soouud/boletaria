@@ -28,9 +28,11 @@ def missing_fields(owner: Dict[str, str]) -> List[str]:
     return [label for key, label in FIELDS.items() if not owner[key]]
 
 
-def render(page: Path, owner: Dict[str, str]) -> str:
+def render(page: Path, owner: Dict[str, str], *, locked: bool = False) -> str:
     text = page.read_text(encoding="utf-8")
     for key, label in FIELDS.items():
         value = html.escape(owner[key]) if owner[key] else f'<mark class="pendiente">[Falta: {label}]</mark>'
         text = text.replace("{{" + key + "}}", value)
+    if locked:
+        text = text.replace("<body>", '<body class="private-gate-locked">', 1)
     return text

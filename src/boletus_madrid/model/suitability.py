@@ -255,16 +255,35 @@ def _fitted_fruiting(
     """Season x rain x temperature, fitted to dated citations (docs/knowledge/meteo/NISCALO_Y_CARDO.md).
 
     Unlike the Boletus formula it never lowers the score for being too wet: that part ranked days no better than chance.
+    Rain is capped at 1.0 so heavy rainfall cannot override freezing temperatures or off-season gates, and lightweight
+    acute-freeze / severe desiccating-wind guards dampen extreme field days without altering mild weather.
     """
     rule = profile["fruiting_rule"]
     season = (season_curve(doy, rule["season_peaks"]) + 0.01) ** float(rule["season_power"])
     rain_mm = np.maximum(microclimate["rule_rain_mm"].astype(np.float64), 0.0)
     rain = np.exp(float(rule["rain_weight"]) * (np.sqrt(rain_mm) - np.sqrt(float(rule["rain_full_mm"]))))
+    rain = np.minimum(rain, 1.0)
     rain = rain * np.clip(rain_mm / float(rule["rain_min_mm"]), 0.0, 1.0)  # weeks without a drop: nothing comes up
     temp = np.exp(-((microclimate["rule_temp_c"].astype(np.float64) - float(rule["temp_best_c"])) ** 2) / (2.0 * float(rule["temp_spread_c"]) ** 2))
+
+    # Lightweight acute-freeze & severe desiccating-wind guard (neutral 1.0 on normal mild days)
+    guard = np.ones_like(rain, dtype=np.float64)
+    if "soil_temp_min_5d_c" in microclimate:
+        frost_cfg = profile.get("frost_soil_ramp")
+        frost_lo = float(frost_cfg[0]) if (frost_cfg and len(frost_cfg) >= 2) else 1.5
+        t_soil_min_5d = microclimate["soil_temp_min_5d_c"].astype(np.float64)
+        # Neutral (>= frost_lo + 0.5 C) -> 1.0; frozen ground (<= frost_lo - 2.0 C) -> 0.0
+        frost_guard = np.clip((t_soil_min_5d - (frost_lo - 2.0)) / 2.5, 0.0, 1.0)
+        guard = guard * frost_guard
+    if "effective_wind_kmh" in microclimate:
+        eff_wind = microclimate["effective_wind_kmh"].astype(np.float64)
+        # Neutral (<= 25 km/h) -> 1.0; severe dry windstorms (> 25 km/h) attenuate down to 0.25
+        wind_guard = np.clip(1.0 - np.maximum(eff_wind - 25.0, 0.0) / 25.0, 0.25, 1.0)
+        guard = guard * wind_guard
+
     # A dry autumn on the best date would still read `floor`: stretch the scale so that it reads close to zero
     floor = float(rule["floor"])
-    fruiting = np.clip((season * rain * temp - floor) / (1.0 - floor), 0.0, 1.0)
+    fruiting = np.clip((season * rain * temp - floor) / (1.0 - floor), 0.0, 1.0) * guard
     return {
         "dynamic_fruiting": fruiting.astype(np.float32),
         "final_suitability": np.clip(static_habitat * fruiting, 0.0, 1.0).astype(np.float32),

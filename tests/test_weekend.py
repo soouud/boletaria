@@ -101,3 +101,53 @@ def test_page_and_api_compute_once(tmp_path, monkeypatch):
     assert len(calls) == 1
     monkeypatch.setenv("BOLETARIA_PRIVATE_GATE", "1")
     assert client.get("/api/weekend").status_code == 401  # the closed beta stays closed
+
+
+def test_climatology_10y_skipped_when_not_from_forecast():
+    seen_scenarios = []
+
+    class TrackingZone:
+        profiles = {"edulis": {"scientific_name": "Boletus edulis", "common_name": "edulis", "group": "boletus",
+                               "season_windows": [[1, 366]], "validation_stage": "ok"}}
+        grid = type("G", (), {"height": 30, "width": 30, "resolution_m": 50.0,
+                              "rowcol_to_xy": staticmethod(lambda r, c: (r * 0 + 440000.0, c * 0 + 4520000.0))})()
+        cfg = type("C", (), {"short_name": "Track"})()
+        static = {"host_id": np.ones((30, 30))}
+
+        def __init__(self, source):
+            self._source = source
+
+        def evaluate(self, species, target_date, scenario="climatology", **_):
+            seen_scenarios.append(scenario)
+            v = np.full((30, 30), 0.75)
+            return {"final_suitability": v, "static_habitat": np.ones((30, 30))}
+
+        def legal_grid(self, _):
+            return np.full((30, 30), 2)
+
+        def legal_info(self, *_a, **_k):
+            return {"zone_id": 2}
+
+        def _get_weather_for_date(self, *_a, **_k):
+            return type("W", (), {"source": self._source})()
+
+    days, today = [date(2026, 11, 14)], date(2026, 11, 12)
+    z_clim = wk.zone_weekend("clim", TrackingZone("climatology-10y"), days, today)
+    assert z_clim["compared"] == "" and "climatology_10y" not in seen_scenarios
+
+    seen_scenarios.clear()
+    z_live = wk.zone_weekend("live", TrackingZone("aemet+open-meteo-live"), days, today)
+    assert "climatology_10y" in seen_scenarios and z_live["compared"] != ""
+
+
+def test_parallel_build_weekend_is_deterministic():
+    engines = {
+        "z_low": _fake_zone({"edulis": 40}),
+        "z_tie_b": _fake_zone({"edulis": 75}),
+        "z_tie_a": _fake_zone({"edulis": 75}),
+        "z_top": _fake_zone({"edulis": 90}),
+    }
+    first = wk.build_weekend(engines, date(2026, 11, 11))
+    second = wk.build_weekend(engines, date(2026, 11, 11))
+    assert [z["zone_id"] for z in first["zones"]] == ["z_top", "z_tie_a", "z_tie_b", "z_low"]
+    assert first == second

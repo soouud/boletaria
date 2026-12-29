@@ -570,6 +570,8 @@ class AccountStore:
         }
         if has_doc and document_bytes is not None:
             ext, clean_mime = self._normalize_permit_doc_meta(document_filename, document_mime)
+            if clean_mime.startswith("image/"):
+                document_bytes = without_hidden_data(document_bytes)
             uploaded_name = f"{permit_id}{ext}"
             self._save_file(self.permit_docs_dir, uploaded_name, document_bytes, clean_mime)
             doc_meta = {
@@ -629,6 +631,8 @@ class AccountStore:
         if len(document_bytes) > 15 * 1024 * 1024:
             raise ValueError("El documento adjunto supera el límite de 15 MB.")
         ext, clean_mime = self._normalize_permit_doc_meta(document_filename, document_mime)
+        if clean_mime.startswith("image/"):
+            document_bytes = without_hidden_data(document_bytes)
         uploaded_once = False
 
         @retry_on_conflict

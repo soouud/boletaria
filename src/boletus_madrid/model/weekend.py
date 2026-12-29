@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -112,12 +113,16 @@ def zone_weekend(zone_id: str, zone_eng: Any, days: List[date], today: date) -> 
         best["day"].isoformat(), scenario="climatology", use_live_weather=True, base_date=today.isoformat())
     from_forecast = _classify_weather_mode(weather.source).startswith(("live", "cache"))
     level, label = level_for(best["pct"])
+    usual_pct = (
+        _score(zone_eng, best["species"], best["day"], scenario="climatology_10y")[0]
+        if from_forecast
+        else 0.0
+    )
     out.update(
         _pct=best["pct"], level=level, level_label=label, species=best["species"],
         species_name=_plain_name(best["profile"]), trial=best["trial"],
         from_forecast=from_forecast,
-        compared=_compared(
-            best["pct"], _score(zone_eng, best["species"], best["day"], scenario="climatology_10y")[0], from_forecast),
+        compared=_compared(best["pct"], usual_pct, from_forecast),
         others=[_plain_name(o["profile"]) for o in options[1:] if level_for(o["pct"])[0] == level and level != "flojo"][:3],
         studio_url=f"/studio?zone={zone_id}&species={best['species']}&date={best['day'].isoformat()}",
     )
@@ -161,8 +166,13 @@ def _plain_name(profile: Dict[str, Any]) -> str:
 
 def build_weekend(engines: Dict[str, Any], today: date) -> Dict[str, Any]:
     days = weekend_days(today)
-    zones = [zone_weekend(zid, eng, days, today) for zid, eng in engines.items()]
-    zones.sort(key=lambda z: -z["_pct"])
+    items = list(engines.items())
+    if len(items) > 1:
+        with ThreadPoolExecutor(max_workers=min(4, len(items))) as pool:
+            zones = list(pool.map(lambda pair: zone_weekend(pair[0], pair[1], days, today), items))
+    else:
+        zones = [zone_weekend(zid, eng, days, today) for zid, eng in items]
+    zones.sort(key=lambda z: (-z["_pct"], z["zone_id"]))
     in_season = any(z["species"] for z in zones)
     for z in zones:
         z.pop("_pct")

@@ -70,3 +70,31 @@ def test_the_window_expires(monkeypatch):
     assert throttle.retry_after("ANA@example.com ", "b") > 0
     now[0] += LoginThrottle.WINDOW_S + 1
     assert throttle.retry_after("ana@example.com", "b") == 0
+
+
+def test_throttle_hard_caps_memory_under_active_spray(monkeypatch):
+    now = [1000.0]
+    monkeypatch.setattr("boletus_madrid.auth.service.time.monotonic", lambda: now[0])
+    throttle = LoginThrottle()
+    for i in range(LoginThrottle.MAX_ENTRIES + 500):
+        throttle.failed(f"spray{i}@example.com", f"198.51.100.{i % 250}")
+    assert len(throttle._failures) <= LoginThrottle.MAX_ENTRIES
+
+
+def test_google_auth_invite_code_guessing_is_throttled(tmp_path, monkeypatch):
+    monkeypatch.setenv("BOLETARIA_INVITE_ONLY", "1")
+    monkeypatch.setenv("BOLETARIA_INVITE_CODES", "seta-2027")
+    client = create_app(
+        account_path=tmp_path / "account.json",
+        auth_store=AuthStore(db_path=tmp_path / "auth.db"),
+    ).test_client()
+    codes = [
+        client.post(
+            "/api/auth/google",
+            json={"email": f"bot{i}@gmail.com", "invite_code": f"guess-{i}"},
+            headers={"X-Forwarded-For": "203.0.113.99"},
+        ).status_code
+        for i in range(LoginThrottle.MAX_PER_ADDRESS + 2)
+    ]
+    assert codes[0] == 403 and codes[-1] == 429
+
