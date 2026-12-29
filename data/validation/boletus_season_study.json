@@ -1,0 +1,94 @@
+{
+ "_que_es": "AUC emparejado en el centro de España (0,5 azar), año y centro fuera del ajuste. Tiempo de estaciones; en las cosechas, ERA5 y correlación de rangos",
+ "misma_regla_que_el_niscalo": {
+  "citas": {
+   "Dp": {
+    "app": 0.678,
+    "regla45": 0.851
+   },
+   "Ds": {
+    "app": 0.663,
+    "regla45": 0.773,
+    "dif_ic95": [
+     0.073,
+     0.151
+    ]
+   },
+   "A": {
+    "app": 0.584,
+    "regla45": 0.67,
+    "dif_ic95": [
+     -0.019,
+     0.195
+    ]
+   }
+  },
+  "cosechas_edulis": {
+   "semanas": {
+    "app": 0.45,
+    "regla": 0.19
+   },
+   "años": {
+    "app": 0.52,
+    "regla": 0.33,
+    "dif_ic95": [
+     -0.46,
+     0.07
+    ]
+   }
+  },
+  "aceptada": false
+ },
+ "solo_añadir_temporada": {
+  "Dp": {
+   "app": 0.69,
+   "con_temporada": 0.789,
+   "dif_ic95": [
+    0.068,
+    0.131
+   ]
+  },
+  "Ds": {
+   "app": 0.653,
+   "con_temporada": 0.699,
+   "dif_ic95": [
+    0.024,
+    0.069
+   ]
+  },
+  "A": {
+   "app": 0.591,
+   "con_temporada": 0.593
+  }
+ },
+ "edulis_por_mes": {
+  "citas_centro": [
+   0,
+   1,
+   0,
+   0,
+   0,
+   6,
+   1,
+   0,
+   12,
+   81,
+   54,
+   4
+  ],
+  "app_dia_15_año_tipico_lozoya_p99": [
+   20,
+   38,
+   34,
+   63,
+   81,
+   62,
+   38,
+   25,
+   58,
+   58,
+   73,
+   43
+  ]
+ }
+}
