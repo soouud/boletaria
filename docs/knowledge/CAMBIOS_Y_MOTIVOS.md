@@ -2,6 +2,16 @@
 
 Documento vivo de la rama `feat/niscalo-y-cardo`. Parte del `dev` del 29 de diciembre de 2026 (`b3d05d2`). Recoge **qué se ha cambiado y por qué**, y las propuestas que faltan por decidir. Es la guía para revisar el pull request.
 
+## Para quien revise: qué comprobar
+
+1. **Antes de desplegar,** que existe `boletaria-jwt-secret` en Secret Manager. Sin él, el despliegue se para (1.5).
+2. **La batería de Recolector+ con Gemini de verdad,** que no se ha podido pasar aquí por falta de clave. Son unas 25 llamadas:
+   `PYTHONPATH=src GEMINI_API_KEY=... python3 scripts/run_recolector_battery.py`
+   Deja un informe en `data/validation/recolector_bateria.md`. **Hay que leer las respuestas:** las comprobaciones automáticas no juzgan si son buenas.
+3. **Que `gemini-2.5-flash-lite` sigue disponible,** en la página oficial de Google.
+4. **Las fechas de temporada de los boletus** (1.3): salen de pocas citas.
+5. **La app en un teléfono real.** Aquí solo se ha comprobado que el código del móvil no tiene errores de tipos.
+
 ## 1. Cambios hechos
 
 ### 1.1 Níscalo y seta de cardo: regla nueva para «cuándo»
