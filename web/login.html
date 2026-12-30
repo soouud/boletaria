@@ -243,7 +243,7 @@
       position: relative;
       z-index: 1;
       width: 100%;
-      max-height: 580px;
+      max-height: 820px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 0;
@@ -526,6 +526,35 @@
       display: none !important;
     }
 
+    .adult-check {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 48px;
+      font-size: 16px;
+      line-height: 1.35;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .adult-check[hidden] {
+      display: none;
+    }
+
+    .adult-check input {
+      width: 24px;
+      height: 24px;
+      flex: none;
+      margin: 0;
+      accent-color: #3B5B46;
+    }
+
+    .adult-check small {
+      display: block;
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
     .invite-note {
       font-size: 12px;
       line-height: 1.48;
@@ -713,6 +742,11 @@
           />
         </label>
 
+        <label class="adult-check" id="googleAdultWrap" hidden>
+          <input type="checkbox" id="googleAdultInput" />
+          <span>He cumplido 18 años. <small>Solo hace falta la primera vez.</small></span>
+        </label>
+
         <button type="submit" class="btn-google" id="googleSubmitBtn">
           <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
             <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
@@ -802,11 +836,16 @@
             </button>
           </div>
 
+          <label class="adult-check" id="adultWrap" hidden>
+            <input type="checkbox" id="adultInput" />
+            <span>He cumplido 18 años.</span>
+          </label>
+
           <button type="submit" class="btn-primary" id="emailSubmitBtn">Iniciar sesión</button>
         </form>
 
         <p class="invite-note" id="legalNote">
-          Al entrar aceptas las <a href="/aviso-legal" style="color:inherit">condiciones de uso</a>. Aquí te contamos <a href="/privacidad" style="color:inherit">qué hacemos con tus datos</a>.
+          Solo para mayores de 18 años. Al entrar aceptas las <a href="/aviso-legal" style="color:inherit">condiciones de uso</a>. Aquí te contamos <a href="/privacidad" style="color:inherit">qué hacemos con tus datos</a>.
         </p>
         <button type="button" class="switch-btn" id="switchModeBtn" hidden>
           ¿Primera vez en Boletaria? <strong>Crear cuenta</strong>
@@ -1164,6 +1203,10 @@
 
       var emailForm = document.getElementById("emailForm");
       var nameFieldWrap = document.getElementById("nameFieldWrap");
+      var adultWrap = document.getElementById("adultWrap");
+      var adultInput = document.getElementById("adultInput");
+      var googleAdultWrap = document.getElementById("googleAdultWrap");
+      var googleAdultInput = document.getElementById("googleAdultInput");
       var nameInput = document.getElementById("nameInput");
       var emailInput = document.getElementById("emailInput");
       var passwordInput = document.getElementById("passwordInput");
@@ -1258,6 +1301,8 @@
           isRegister = false;
         }
         nameFieldWrap.classList.toggle("is-hidden", !isRegister);
+        adultWrap.hidden = !isRegister;
+        googleAdultWrap.hidden = !canRegister;
         passwordInput.setAttribute("autocomplete", isRegister ? "new-password" : "current-password");
         emailSubmitBtn.textContent = isRegister ? "Crear cuenta" : "Iniciar sesión";
         switchModeBtn.hidden = !canRegister;
@@ -1312,7 +1357,7 @@
         }
       });
 
-      [nameInput, emailInput, passwordInput, googleEmailInput].forEach(function (inp) {
+      [nameInput, emailInput, passwordInput, googleEmailInput, adultInput, googleAdultInput].forEach(function (inp) {
         inp.addEventListener("input", function () {
           if (errorBanner.classList.contains("is-visible")) {
             showError("");
@@ -1376,12 +1421,18 @@
           nameInput.focus();
           return;
         }
+        if (isRegister && !adultInput.checked) {
+          showError("Para crear la cuenta tienes que haber cumplido 18 años. Marca la casilla si es así.");
+          adultInput.focus();
+          return;
+        }
 
         if (isRegister) {
           postAuth("/api/auth/register", {
             email: cleanEmail,
             password: cleanPwd,
             name: cleanName,
+            adult: adultInput.checked,
             invite_code: inviteCode || undefined
           }, "email");
         } else {
@@ -1403,6 +1454,7 @@
         }
         postAuth("/api/auth/google", {
           email: cleanGoogle,
+          adult: googleAdultInput.checked || undefined,
           invite_code: inviteCode || undefined
         }, "google");
       });

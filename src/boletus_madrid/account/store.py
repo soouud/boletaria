@@ -456,6 +456,14 @@ class AccountStore:
         return self._enrich(data)
 
     @retry_on_conflict
+    def confirm_adult(self) -> None:
+        """Keep the day on which the owner said to be 18 or older: the only proof there is of having asked."""
+        data = self._read_raw()
+        if not data.get("adult_confirmed_at"):
+            data["adult_confirmed_at"] = _utc_now_iso()
+            self._write_raw(data)
+
+    @retry_on_conflict
     def update_profile(
         self,
         name: Optional[str] = None,

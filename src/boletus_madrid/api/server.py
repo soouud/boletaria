@@ -23,6 +23,7 @@ from . import legal_pages
 from ..account import AccountStore
 from ..account.store import MultiUserAccountManager, VALID_SPECIES, VALID_ZONES
 from ..auth import (
+    AdultRequiredError,
     AuthError,
     AuthStore,
     EmailAlreadyExistsError,
@@ -535,6 +536,7 @@ def create_app(
         avatar_id: Optional[str] = None,
         favorite_zone: Optional[str] = None,
         favorite_species: Optional[str] = None,
+        adult: bool = False,
     ) -> Dict[str, Any]:
         uid = auth_user["user_id"]
         u_store = acc_manager.get_store(uid)
@@ -552,6 +554,8 @@ def create_app(
                 name=auth_user.get("name") or None,
                 avatar_id=avatar_id,
             )
+        if adult:
+            u_store.confirm_adult()
         return u_store.build_payload(store.list_findings(user_id=uid))
 
     @app.after_request
@@ -978,24 +982,30 @@ def create_app(
             "google_dev_login": _is_dev_mode(),
         })
 
+    def _check_new_account(payload: Dict[str, Any], email: Any) -> None:
+        """Who may open an account: somebody invited, if registration is closed, and always somebody of age."""
+        if _is_invite_only_registration():
+            priv = get_privileged_access(str(email or ""))
+            invited = _is_valid_invite_code(payload.get("invite_code") or payload.get("invite") or "")
+            if not (invited or priv["can_view_investors"] or priv["can_view_technology"]):
+                raise InviteRequiredError()
+        if payload.get("adult") is not True:
+            raise AdultRequiredError()
+
+    def _refuse_new_account(exc: AuthError) -> Tuple[Any, int]:
+        if isinstance(exc, AdultRequiredError):
+            return jsonify({"error": str(exc), "code": "ADULT_REQUIRED"}), 400
+        login_throttle.failed("", _client_address())  # guessing invitation codes
+        return jsonify({"error": str(exc), "code": "INVITE_REQUIRED"}), 403
+
     @app.route("/api/auth/register", methods=["POST"])
     def auth_register():
         payload = request.get_json(silent=True) or {}
         blocked = _too_many_attempts()
         if blocked is not None:
             return blocked
-        if _is_invite_only_registration():
-            invite_code = payload.get("invite_code") or payload.get("invite") or ""
-            email_raw = str(payload.get("email") or "").strip().lower()
-            priv = get_privileged_access(email_raw)
-            is_priv = bool(priv.get("can_view_investors") or priv.get("can_view_technology"))
-            if not _is_valid_invite_code(invite_code) and not is_priv:
-                login_throttle.failed("", _client_address())
-                return jsonify({
-                    "error": "El registro está disponible únicamente mediante invitación. Si has recibido nuestro correo, accede desde tu enlace personal.",
-                    "code": "INVITE_REQUIRED",
-                }), 403
         try:
+            _check_new_account(payload, payload.get("email"))
             user = auth.register_email(
                 email=payload.get("email", ""),
                 password=payload.get("password", ""),
@@ -1007,7 +1017,10 @@ def create_app(
                 avatar_id=payload.get("avatar_id"),
                 favorite_zone=payload.get("favorite_zone"),
                 favorite_species=payload.get("favorite_species"),
+                adult=True,
             )
+        except (InviteRequiredError, AdultRequiredError) as exc:
+            return _refuse_new_account(exc)
         except EmailAlreadyExistsError as exc:
             return jsonify({"error": str(exc)}), 409
         except (AuthError, ValueError) as exc:
@@ -1070,22 +1083,16 @@ def create_app(
         if blocked is not None:
             return blocked
 
-        def invited(verified_email: str) -> bool:
-            priv = get_privileged_access(verified_email)
-            return bool(priv["can_view_investors"] or priv["can_view_technology"]) or _is_valid_invite_code(
-                payload.get("invite_code") or payload.get("invite") or "")
-
         try:
             user = auth.login_google(
                 id_token=payload.get("id_token") or payload.get("idToken"),
                 email=payload.get("email"),
                 name=payload.get("name"),
-                may_open_account=invited if _is_invite_only_registration() else None,
+                before_opening=lambda verified_email: _check_new_account(payload, verified_email),
             )
-            account_payload = _sync_account_for_auth_user(user, is_register=False)
-        except InviteRequiredError as exc:
-            login_throttle.failed("", _client_address())
-            return jsonify({"error": str(exc), "code": "INVITE_REQUIRED"}), 403
+            account_payload = _sync_account_for_auth_user(user, is_register=False, adult=payload.get("adult") is True)
+        except (InviteRequiredError, AdultRequiredError) as exc:
+            return _refuse_new_account(exc)
         except InvalidCredentialsError as exc:
             login_throttle.failed("", _client_address())
             return jsonify({"error": str(exc)}), 401

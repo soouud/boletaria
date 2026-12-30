@@ -134,7 +134,17 @@ Parte del `dev` con los cambios del colaborador (`3bea0c6`). Medidos con las mis
 
 **⚠️ Al desplegar:** si `RECOLECTOR_GEMINI_MODEL`, `GEMINI_MODEL` o `GEMINI_DAILY_CAP` están puestos a mano en vuestro entorno, mandan sobre estos valores.
 
-**Pendiente:** la batería con Gemini real, que hay que leer entera. Y decidir la edad mínima: las condiciones de Google excluyen apps a las que puedan entrar menores de 18, y `/privacidad` dice 14.
+**Pendiente:** la batería con Gemini real, que hay que leer entera.
+
+### 1.15 Solo para mayores de 18 años
+
+- **Qué:** para abrir una cuenta hay que marcar «He cumplido 18 años», en la web y en el móvil, también al entrar con Google por primera vez. Lo comprueba el servidor y se guarda la fecha.
+- **Motivo:** las condiciones de Google excluyen las apps a las que puedan entrar menores de 18. `/privacidad` decía 14.
+- **Quien ya tenía cuenta** entra como siempre. El inicio de sesión avisa de que es solo para mayores.
+- **⚠️ Al publicar en las tiendas:** poner 18+ en la clasificación por edad.
+- **Límite:** es una declaración, no una comprobación. Pregunta al profesional que revise los textos si basta.
+
+**Pendiente de decidir: el botón «Continuar con Google».** Ni la web ni el móvil abren la ventana de Google: solo envían el correo que se escribe. En producción el servidor lo rechaza, así que hoy el botón no funciona allí. Fuera de producción deja entrar con cualquier correo, porque es un modo de pruebas: **ningún servidor abierto al público debe funcionar sin `BOLETARIA_ENV=production`.** Hay que ocultarlo para la beta o conectarlo de verdad.
 
 ## 2. Propuestas
 

@@ -2,6 +2,7 @@
 
 import pytest
 
+from boletus_madrid.account import AccountStore
 from boletus_madrid.api.server import create_app
 from boletus_madrid.auth import AuthStore
 from boletus_madrid.auth.service import DEFAULT_DEV_JWT_SECRET, LoginThrottle, issue_jwt
@@ -34,7 +35,7 @@ def _login(client, password, email="ana@example.com", address="203.0.113.7"):
 
 def test_password_guessing_is_stopped_and_other_accounts_keep_working(client):
     for email in ("ana@example.com", "luis@example.com"):
-        assert client.post("/api/auth/register", json={"email": email, "password": "correcta-1"}).status_code == 201
+        assert client.post("/api/auth/register", json={"adult": True, "email": email, "password": "correcta-1"}).status_code == 201
     # A made-up first address in the header does not reset the count
     codes = [_login(client, f"mala-{i}", address=f"10.0.0.{i}, 203.0.113.7").status_code for i in range(12)]
     assert codes == [401] * LoginThrottle.MAX_PER_ACCOUNT + [429] * 2
@@ -45,7 +46,7 @@ def test_password_guessing_is_stopped_and_other_accounts_keep_working(client):
 
 
 def test_a_good_login_clears_earlier_mistakes(client):
-    client.post("/api/auth/register", json={"email": "ana@example.com", "password": "correcta-1"})
+    client.post("/api/auth/register", json={"adult": True, "email": "ana@example.com", "password": "correcta-1"})
     for _ in range(3):
         for _ in range(LoginThrottle.MAX_PER_ACCOUNT - 1):
             assert _login(client, "mala").status_code == 401
@@ -112,7 +113,7 @@ def test_google_invitation_looks_at_the_verified_address(tmp_path, monkeypatch):
     client = _google_client(tmp_path, monkeypatch, "otra@gmail.com")
 
     def enter(**extra):
-        return client.post("/api/auth/google", json={"id_token": "t", **extra})
+        return client.post("/api/auth/google", json={"adult": True, "id_token": "t", **extra})
 
     # Typing the address of somebody who already has an account no longer opens the door
     refused = enter(email="ana@example.com")
@@ -134,6 +135,35 @@ def test_google_with_another_account_does_not_reset_the_password_limit(tmp_path,
                            headers={"X-Forwarded-For": f"198.51.100.{i}"}).status_code
 
     assert [guess(i) for i in range(LoginThrottle.MAX_PER_ACCOUNT)] == [401] * LoginThrottle.MAX_PER_ACCOUNT
-    entered = client.post("/api/auth/google", json={"id_token": "t", "email": "ana@example.com", "invite_code": "seta-2027"},
+    entered = client.post("/api/auth/google", json={"id_token": "t", "email": "ana@example.com", "invite_code": "seta-2027", "adult": True},
                           headers={"X-Forwarded-For": "203.0.113.5"})
     assert entered.status_code == 200 and guess(99) == 429
+
+
+def test_only_adults_open_an_account(tmp_path, monkeypatch):
+    monkeypatch.setenv("BOLETARIA_INVITE_ONLY", "0")
+    client = create_app(account_path=tmp_path / "account.json", auth_store=AuthStore(db_path=tmp_path / "auth.db")).test_client()
+    form = {"email": "ana@example.com", "password": "una-clave-larga", "name": "Ana"}
+    for said in ({}, {"adult": False}, {"adult": "no"}, {"adult": 1}):  # only a clear yes counts
+        refused = client.post("/api/auth/register", json={**form, **said})
+        assert refused.status_code == 400 and refused.get_json()["code"] == "ADULT_REQUIRED" and "18 años" in refused.get_json()["error"]
+    opened = client.post("/api/auth/register", json={**form, "adult": True})
+    assert opened.status_code == 201
+    assert client.post("/api/auth/login", json=form).status_code == 200  # asked once, not at every visit
+
+
+def test_google_asks_only_when_it_opens_the_account(tmp_path, monkeypatch):
+    monkeypatch.setenv("BOLETARIA_INVITE_ONLY", "0")
+    monkeypatch.setattr(AuthStore, "_verify_google_id_token", staticmethod(lambda _t: ("ana@gmail.com", "sub-1", "Ana")))
+    client = create_app(account_path=tmp_path / "account.json", auth_store=AuthStore(db_path=tmp_path / "auth.db")).test_client()
+    assert client.post("/api/auth/google", json={"id_token": "t"}).get_json()["code"] == "ADULT_REQUIRED"
+    assert client.post("/api/auth/google", json={"id_token": "t", "adult": True}).status_code == 200
+    assert client.post("/api/auth/google", json={"id_token": "t"}).status_code == 200
+
+
+def test_the_day_it_was_said_is_kept(tmp_path):
+    store = AccountStore(account_path=tmp_path / "account.json")
+    store.confirm_adult()
+    first = store._read_raw()["adult_confirmed_at"]
+    store.confirm_adult()
+    assert first and store._read_raw()["adult_confirmed_at"] == first

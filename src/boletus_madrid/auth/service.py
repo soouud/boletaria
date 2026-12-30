@@ -72,7 +72,18 @@ class InvalidCredentialsError(AuthError):
 
 
 class InviteRequiredError(AuthError):
-    """Raised when a Google sign-in would open a new account that nobody invited."""
+    """Raised when a new account would be opened by somebody nobody invited."""
+
+    def __init__(self) -> None:
+        super().__init__("El registro está disponible únicamente mediante invitación. "
+                         "Si has recibido nuestro correo, accede desde tu enlace personal.")
+
+
+class AdultRequiredError(AuthError):
+    """Raised when a new account would be opened without saying that its owner is 18 or older."""
+
+    def __init__(self) -> None:
+        super().__init__("Para abrir una cuenta tienes que confirmar que has cumplido 18 años.")
 
 
 class InvalidTokenError(AuthError):
@@ -713,16 +724,9 @@ class AuthStore:
         id_token: Optional[str] = None,
         email: Optional[str] = None,
         name: Optional[str] = None,
-        may_open_account: Optional[Callable[[str], bool]] = None,
+        before_opening: Optional[Callable[[str], None]] = None,
     ) -> Dict[str, Any]:
-        """`may_open_account` decides on the address Google vouches for, never on the one typed in the request."""
-
-        def check_new_account() -> None:
-            if may_open_account is not None and not may_open_account(resolved_email):
-                raise InviteRequiredError(
-                    "El registro está disponible únicamente mediante invitación. "
-                    "Si has recibido nuestro correo, accede desde tu enlace personal.")
-
+        """`before_opening` may refuse a new account. It gets the address Google vouches for, not the one typed in the request."""
         google_sub = ""
         resolved_email = ""
         resolved_name = str(name or "").strip()[:120]
@@ -758,7 +762,8 @@ class AuthStore:
                     self._cache_user_locally(existing)
                 return existing
 
-            check_new_account()
+            if before_opening is not None:
+                before_opening(resolved_email)
             status, data = self._supabase_request(
                 "POST",
                 "/auth/v1/admin/users",
@@ -809,7 +814,8 @@ class AuthStore:
                 ).fetchone()
                 return self._row_to_user(updated)
 
-            check_new_account()
+            if before_opening is not None:
+                before_opening(resolved_email)
             uid = f"usr_{secrets.token_hex(12)}"
             conn.execute(
                 """

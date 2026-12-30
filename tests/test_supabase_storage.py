@@ -65,7 +65,7 @@ def container(pilot_dir, tmp_path_factory):
 
 def _register(app, name):
     client = app.test_client()
-    res = client.post("/api/auth/register", json={
+    res = client.post("/api/auth/register", json={"adult": True,
         "email": f"{name}@example.com", "password": "clave-de-prueba", "name": name})
     assert res.status_code == 201, res.get_json()
     return client, {"Authorization": f"Bearer {res.get_json()['access_token']}"}, res.get_json()["user_id"]
@@ -282,7 +282,7 @@ def test_auth_outage_returns_503_on_login_and_register(cloud, container):
     client, _, _ = _register(app, "ana")
     cloud.down = True
     r_login = client.post("/api/auth/login", json={"email": "ana@example.com", "password": "clave-de-prueba"})
-    r_reg = client.post("/api/auth/register", json={"email": "otra@example.com", "password": "clave-de-prueba"})
+    r_reg = client.post("/api/auth/register", json={"adult": True, "email": "otra@example.com", "password": "clave-de-prueba"})
     cloud.down = False
     assert r_login.status_code == 503 and r_reg.status_code == 503
 

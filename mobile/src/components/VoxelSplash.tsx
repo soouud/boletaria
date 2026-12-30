@@ -48,12 +48,14 @@ export interface VoxelSplashProps {
     password: string;
     name?: string;
     inviteCode?: string;
+    adult?: boolean;
     isRegister: boolean;
   }) => Promise<void>;
   onLoginGoogle?: (params: {
     email: string;
     name?: string;
     inviteCode?: string;
+    adult?: boolean;
   }) => Promise<void>;
   onHidden?: () => void;
 }
@@ -515,6 +517,7 @@ export function VoxelSplash({
   const [email, setEmail] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [inviteCode, setInviteCode] = useState<string>("");
+  const [adult, setAdult] = useState<boolean>(false);
   const [showInviteInput, setShowInviteInput] = useState<boolean>(false);
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<"email" | "google" | null>(null);
@@ -600,6 +603,10 @@ export function VoxelSplash({
       setErrorMsg("El registro requiere un código de invitación.");
       return;
     }
+    if (isRegister && !adult) {
+      setErrorMsg("Para crear la cuenta tienes que haber cumplido 18 años. Marca la casilla si es así.");
+      return;
+    }
     setErrorMsg(null);
     setSubmitting("email");
     Haptics.selectionAsync().catch(() => {});
@@ -611,6 +618,7 @@ export function VoxelSplash({
         name: name.trim() || undefined,
         inviteCode: inviteCode.trim() || undefined,
         isRegister,
+        adult: isRegister ? adult : undefined,
       });
     } catch (err: any) {
       if (err?.status === 403 || err?.code === "INVITE_REQUIRED") {
@@ -644,6 +652,7 @@ export function VoxelSplash({
       await onLoginGoogle?.({
         email: cleanGoogle,
         inviteCode: inviteCode.trim() || undefined,
+        adult: adult || undefined,
       });
     } catch (err: any) {
       if (err?.status === 403 || err?.code === "INVITE_REQUIRED") {
@@ -782,6 +791,20 @@ export function VoxelSplash({
                     </View>
 
                     <TouchableOpacity
+                      style={styles.adultRow}
+                      onPress={() => {
+                        setAdult((v) => !v);
+                        if (errorMsg) setErrorMsg(null);
+                      }}
+                      disabled={submitting !== null}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: adult }}
+                    >
+                      <Ionicons name={adult ? "checkbox" : "square-outline"} size={26} color={INK} />
+                      <Text style={styles.adultText}>He cumplido 18 años. Solo hace falta la primera vez.</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
                       style={[styles.googleBtn, submitting !== null && { opacity: 0.6 }]}
                       onPress={handlePressGoogle}
                       disabled={submitting !== null}
@@ -917,6 +940,22 @@ export function VoxelSplash({
                       </TouchableOpacity>
                     </View>
 
+                    {isRegister ? (
+                      <TouchableOpacity
+                        style={styles.adultRow}
+                        onPress={() => {
+                          setAdult((v) => !v);
+                          if (errorMsg) setErrorMsg(null);
+                        }}
+                        disabled={submitting !== null}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: adult }}
+                      >
+                        <Ionicons name={adult ? "checkbox" : "square-outline"} size={26} color={INK} />
+                        <Text style={styles.adultText}>He cumplido 18 años.</Text>
+                      </TouchableOpacity>
+                    ) : null}
+
                     <TouchableOpacity
                       style={[styles.primaryAuthBtn, submitting !== null && { opacity: 0.6 }]}
                       onPress={handleSubmitEmail}
@@ -996,6 +1035,8 @@ const styles = StyleSheet.create({
     left: 0,
     overflow: "hidden",
   },
+  adultRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 48 },
+  adultText: { flex: 1, color: INK, fontSize: 15, lineHeight: 20 },
   inviteToggleBtn: {
     alignSelf: "flex-end",
     paddingVertical: 2,

@@ -1,6 +1,7 @@
 """Multi-user authentication, HS256 JWT tokens, push tokens, and calendar watches."""
 
 from .service import (
+    AdultRequiredError,
     AuthError,
     AuthStore,
     EmailAlreadyExistsError,
@@ -14,6 +15,7 @@ from .service import (
 )
 
 __all__ = [
+    "AdultRequiredError",
     "AuthError",
     "AuthStore",
     "EmailAlreadyExistsError",

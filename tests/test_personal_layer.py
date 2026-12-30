@@ -45,7 +45,7 @@ class User:
     def __init__(self, app):
         User.count += 1
         self.client = app.test_client(use_cookies=False)
-        res = self.client.post("/api/auth/register", json={
+        res = self.client.post("/api/auth/register", json={"adult": True,
             "email": f"u{User.count}@example.com", "password": "clave-de-prueba", "name": "U"})
         self.auth = {"Authorization": f"Bearer {res.get_json()['access_token']}"}
 

@@ -339,6 +339,7 @@ function BoletariaMobileApp() {
       idToken?: string;
       name?: string;
       inviteCode?: string;
+      adult?: boolean;
       provider: "google" | "email";
       isRegister?: boolean;
     }) => {
@@ -358,6 +359,7 @@ function BoletariaMobileApp() {
             email: cleanEmail,
             name: derivedName,
             inviteCode: params.inviteCode,
+            adult: params.adult,
           });
         } else if (params.isRegister) {
           data = await api.registerWithEmail({
@@ -365,6 +367,7 @@ function BoletariaMobileApp() {
             email: cleanEmail,
             password: params.password || "",
             inviteCode: params.inviteCode,
+            adult: params.adult,
           });
         } else {
           data = await api.loginWithEmail({
@@ -953,7 +956,7 @@ function BoletariaMobileApp() {
         statusText={authMode === "loading" ? splashStatus : undefined}
         versionText="Beta 2027"
         inviteRequired={inviteRequired}
-        onLoginEmail={({ email: em, password: pw, name: nm, inviteCode: ic, isRegister }) =>
+        onLoginEmail={({ email: em, password: pw, name: nm, inviteCode: ic, isRegister, adult }) =>
           completeSplashLogin({
             email: em,
             password: pw,
@@ -961,10 +964,11 @@ function BoletariaMobileApp() {
             inviteCode: ic,
             provider: "email",
             isRegister,
+            adult,
           })
         }
-        onLoginGoogle={({ email: em, name: nm, inviteCode: ic }) =>
-          completeSplashLogin({ email: em, name: nm, inviteCode: ic, provider: "google" })
+        onLoginGoogle={({ email: em, name: nm, inviteCode: ic, adult }) =>
+          completeSplashLogin({ email: em, name: nm, inviteCode: ic, adult, provider: "google" })
         }
       />
     </View>

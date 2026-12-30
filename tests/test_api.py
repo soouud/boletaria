@@ -225,7 +225,7 @@ def test_flask_api_and_tiles(tmp_path):
     # Public registration without invite code is blocked (403)
     r_reg_blocked = client.post(
         "/api/auth/register",
-        json={"email": "visitante@boletaria.es", "password": "password123", "name": "Visitante"},
+        json={"adult": True, "email": "visitante@boletaria.es", "password": "password123", "name": "Visitante"},
     )
     assert r_reg_blocked.status_code == 403
 
@@ -234,7 +234,7 @@ def test_flask_api_and_tiles(tmp_path):
     os.environ["BOLETARIA_INVITE_CODES"] = "INV-TEST-2027"
     r_reg_guest = client.post(
         "/api/auth/register",
-        json={
+        json={"adult": True,
             "email": "visitante@boletaria.es",
             "password": "password123",
             "name": "Visitante",
@@ -250,7 +250,7 @@ def test_flask_api_and_tiles(tmp_path):
     # Allowlisted user (default acorrochanon@gmail.com) gets full access via JWT cookie & Bearer header
     r_reg_priv = client.post(
         "/api/auth/register",
-        json={"email": "acorrochanon@gmail.com", "password": "password123", "name": "Admin Boletaria"},
+        json={"adult": True, "email": "acorrochanon@gmail.com", "password": "password123", "name": "Admin Boletaria"},
     )
     assert r_reg_priv.status_code == 201
     priv_tok = r_reg_priv.get_json()["access_token"]
@@ -577,7 +577,7 @@ def test_closed_beta_private_gate(tmp_path, monkeypatch):
     # 4. Authenticated user (session cookie from /api/auth/register -> allowlisted owner) gets full access
     r_reg = client.post(
         "/api/auth/register",
-        json={"email": "acorrochanon@gmail.com", "password": "password123", "name": "Owner Boletaria"},
+        json={"adult": True, "email": "acorrochanon@gmail.com", "password": "password123", "name": "Owner Boletaria"},
     )
     assert r_reg.status_code == 201
 

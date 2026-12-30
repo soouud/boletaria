@@ -60,14 +60,14 @@ def test_email_auth_lifecycle_and_jwt_validation(tmp_path, monkeypatch):
     # Register with short password fails
     r_bad_pw = client.post(
         "/api/auth/register",
-        json={"email": "ana@boletaria.es", "password": "123", "name": "Ana"},
+        json={"adult": True, "email": "ana@boletaria.es", "password": "123", "name": "Ana"},
     )
     assert r_bad_pw.status_code == 400
 
     # Register succeeds
     r_reg = client.post(
         "/api/auth/register",
-        json={"email": "Ana@Boletaria.es", "password": "super-secret-password", "name": "Ana Sierra"},
+        json={"adult": True, "email": "Ana@Boletaria.es", "password": "super-secret-password", "name": "Ana Sierra"},
     )
     assert r_reg.status_code == 201
     reg = r_reg.get_json()
@@ -80,7 +80,7 @@ def test_email_auth_lifecycle_and_jwt_validation(tmp_path, monkeypatch):
     # Duplicate email returns 409
     r_dup = client.post(
         "/api/auth/register",
-        json={"email": "ana@boletaria.es", "password": "another-password"},
+        json={"adult": True, "email": "ana@boletaria.es", "password": "another-password"},
     )
     assert r_dup.status_code == 409
 
@@ -137,7 +137,7 @@ def test_google_auth_dev_fallback_prod_guard_and_tokeninfo(tmp_path, monkeypatch
     monkeypatch.setenv("BOLETARIA_ENV", "development")
     r_dev = client.post(
         "/api/auth/google",
-        json={"email": "carlos.google@gmail.com", "name": "Carlos Guadarrama"},
+        json={"adult": True, "email": "carlos.google@gmail.com", "name": "Carlos Guadarrama"},
     )
     assert r_dev.status_code == 200
     dev_data = r_dev.get_json()
@@ -181,7 +181,7 @@ def test_google_auth_dev_fallback_prod_guard_and_tokeninfo(tmp_path, monkeypatch
         })
 
     monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen)
-    r_verified = client.post("/api/auth/google", json={"id_token": "mock-google-id-token"})
+    r_verified = client.post("/api/auth/google", json={"adult": True, "id_token": "mock-google-id-token"})
     assert r_verified.status_code == 200
     v_data = r_verified.get_json()
     assert v_data["account"]["user"]["email"] == "lucia.google@gmail.com"
@@ -199,11 +199,11 @@ def test_multitenant_isolation_findings_zones_permits_and_account_deletion(tmp_p
     # Register User A and User B
     reg_a = client.post(
         "/api/auth/register",
-        json={"email": "usera@boletaria.es", "password": "passwordA1", "name": "Usuario A"},
+        json={"adult": True, "email": "usera@boletaria.es", "password": "passwordA1", "name": "Usuario A"},
     ).get_json()
     reg_b = client.post(
         "/api/auth/register",
-        json={"email": "userb@boletaria.es", "password": "passwordB1", "name": "Usuario B"},
+        json={"adult": True, "email": "userb@boletaria.es", "password": "passwordB1", "name": "Usuario B"},
     ).get_json()
     tok_a, uid_a = reg_a["access_token"], reg_a["user_id"]
     tok_b, uid_b = reg_b["access_token"], reg_b["user_id"]
@@ -314,7 +314,7 @@ def test_push_tokens_calendar_watches_and_env_guards(tmp_path, monkeypatch):
 
     reg = client.post(
         "/api/auth/register",
-        json={"email": "watches@boletaria.es", "password": "password123", "name": "Watcher"},
+        json={"adult": True, "email": "watches@boletaria.es", "password": "password123", "name": "Watcher"},
     ).get_json()
     tok, uid = reg["access_token"], reg["user_id"]
 
@@ -536,7 +536,7 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
     inv_client = app.test_client()
     r_inv = inv_client.post(
         "/api/auth/register",
-        json={"email": "vc@fund.es", "password": "password123", "name": "VC Partner"},
+        json={"adult": True, "email": "vc@fund.es", "password": "password123", "name": "VC Partner"},
     )
     assert r_inv.status_code == 201
     set_cookie_hdr = r_inv.headers.get("Set-Cookie", "")
@@ -571,7 +571,7 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
     tech_client = app.test_client()
     r_tech = tech_client.post(
         "/api/auth/google",
-        json={"email": "cto@boletaria.es", "name": "CTO"},
+        json={"adult": True, "email": "cto@boletaria.es", "name": "CTO"},
     )
     assert r_tech.status_code == 200
     assert "boletaria_token=" in r_tech.headers.get("Set-Cookie", "")
@@ -592,7 +592,7 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
     prod_client = app.test_client()
     r_prod_reg = prod_client.post(
         "/api/auth/register",
-        json={"email": "acorrochanon@gmail.com", "password": "password123", "name": "Founder"},
+        json={"adult": True, "email": "acorrochanon@gmail.com", "password": "password123", "name": "Founder"},
     )
     assert r_prod_reg.status_code == 201
     assert "Secure" in r_prod_reg.headers.get("Set-Cookie", "")
@@ -617,7 +617,7 @@ def test_invite_only_registration_gate(tmp_path, monkeypatch):
     assert inv_no_code["valid"] is False
     r_blocked = client.post(
         "/api/auth/register",
-        json={"email": "newuser@example.com", "password": "password123", "name": "Nuevo"},
+        json={"adult": True, "email": "newuser@example.com", "password": "password123", "name": "Nuevo"},
     )
     assert r_blocked.status_code == 403
 
@@ -633,7 +633,7 @@ def test_invite_only_registration_gate(tmp_path, monkeypatch):
     assert inv_valid["valid"] is True
     r_ok = client.post(
         "/api/auth/register",
-        json={
+        json={"adult": True,
             "email": "invited@example.com",
             "password": "password123",
             "name": "Invitado",

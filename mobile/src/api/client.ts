@@ -393,6 +393,7 @@ export class BoletariaApi {
 
   async demoLogin(): Promise<AuthAccountResponse> {
     return this.loginWithGoogle({
+      adult: true,
       email: "explorador.beta@gmail.com",
       name: "Explorador Beta",
     });
@@ -445,13 +446,15 @@ export class BoletariaApi {
     email: string;
     password?: string;
     inviteCode?: string;
+    adult?: boolean;
   }): Promise<AuthAccountResponse> {
     const cleanEmail = params.email.trim().toLowerCase();
     const cleanName = params.name.trim() || cleanEmail.split("@")[0];
     const cleanInvite = (params.inviteCode || "").trim();
 
     try {
-      const body: Record<string, string> = {
+      const body: Record<string, string | boolean> = {
+        adult: params.adult === true,
         name: cleanName,
         email: cleanEmail,
         password: params.password || "",
@@ -501,6 +504,7 @@ export class BoletariaApi {
     email: string;
     name?: string;
     inviteCode?: string;
+    adult?: boolean;
   }): Promise<AuthAccountResponse> {
     const cleanEmail = params.email.trim().toLowerCase();
     const fallbackName =
@@ -511,10 +515,13 @@ export class BoletariaApi {
         .replace(/\b\w/g, (ch) => ch.toUpperCase());
 
     try {
-      const body: Record<string, string> = {
+      const body: Record<string, string | boolean> = {
         email: cleanEmail,
         name: fallbackName,
       };
+      if (params.adult) {
+        body.adult = true;
+      }
       if (params.idToken) {
         body.id_token = params.idToken;
       }
