@@ -28,6 +28,7 @@ from ..auth import (
     EmailAlreadyExistsError,
     InvalidCredentialsError,
     InvalidTokenError,
+    InviteRequiredError,
 )
 from ..auth.service import LoginThrottle, get_privileged_access, require_production_secret, runs_in_production
 from ..config import PROJECT_ROOT
@@ -807,6 +808,7 @@ def create_app(
     weekend_lock = threading.Lock()
     weekend_cache: Dict[str, Any] = {}
     WEEKEND_TTL_S = 3 * 3600.0
+    WEEKEND_RETRY_S = 600.0  # some comarca had no forecast: ask again soon
 
     @app.route("/api/weekend", methods=["GET"])
     def weekend():
@@ -814,7 +816,8 @@ def create_app(
         today = date.today()
         with weekend_lock:  # one visitor computes it, the rest wait for that answer
             hit = weekend_cache.get("hit")
-            if not hit or hit[0] != today or time.monotonic() - hit[1] > WEEKEND_TTL_S:
+            ttl = WEEKEND_TTL_S if hit and hit[2].get("all_from_forecast", True) else WEEKEND_RETRY_S
+            if not hit or hit[0] != today or time.monotonic() - hit[1] > ttl:
                 engines = eng.engines if isinstance(eng, MultiZoneEngine) else {
                     str(getattr(eng.cfg, "zone_id", None) or VALID_ZONES[0]): eng}
                 hit = weekend_cache["hit"] = (today, time.monotonic(), build_weekend(engines, today))
@@ -1062,35 +1065,33 @@ def create_app(
     @app.route("/api/auth/google", methods=["POST"])
     def auth_google():
         payload = request.get_json(silent=True) or {}
-        blocked = _too_many_attempts(payload.get("email"))
+        # Only the address counts here: the email in the request is whatever the caller typed
+        blocked = _too_many_attempts()
         if blocked is not None:
             return blocked
-        id_token = payload.get("id_token") or payload.get("idToken")
-        if _is_invite_only_registration():
-            email_raw = str(payload.get("email") or "").strip().lower()
-            invite_code = payload.get("invite_code") or payload.get("invite") or ""
-            existing = auth.get_user_by_email(email_raw) if email_raw else None
-            priv = get_privileged_access(email_raw) if email_raw else {}
-            is_priv = bool(priv.get("can_view_investors") or priv.get("can_view_technology"))
-            if existing is None and not is_priv and not _is_valid_invite_code(invite_code):
-                login_throttle.failed("", _client_address())
-                return jsonify({
-                    "error": "El registro está disponible únicamente mediante invitación. Si has recibido nuestro correo, accede desde tu enlace personal.",
-                    "code": "INVITE_REQUIRED",
-                }), 403
+
+        def invited(verified_email: str) -> bool:
+            priv = get_privileged_access(verified_email)
+            return bool(priv["can_view_investors"] or priv["can_view_technology"]) or _is_valid_invite_code(
+                payload.get("invite_code") or payload.get("invite") or "")
+
         try:
             user = auth.login_google(
-                id_token=id_token,
+                id_token=payload.get("id_token") or payload.get("idToken"),
                 email=payload.get("email"),
                 name=payload.get("name"),
+                may_open_account=invited if _is_invite_only_registration() else None,
             )
             account_payload = _sync_account_for_auth_user(user, is_register=False)
+        except InviteRequiredError as exc:
+            login_throttle.failed("", _client_address())
+            return jsonify({"error": str(exc), "code": "INVITE_REQUIRED"}), 403
         except InvalidCredentialsError as exc:
-            login_throttle.failed(payload.get("email"), _client_address())
+            login_throttle.failed("", _client_address())
             return jsonify({"error": str(exc)}), 401
         except (AuthError, ValueError) as exc:
             return jsonify({"error": str(exc)}), 400
-        login_throttle.succeeded(payload.get("email"))
+        login_throttle.succeeded(user.get("email"))
         token = auth.issue_token(user)
         access = _compute_access_for_user(
             user["user_id"],

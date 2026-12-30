@@ -18,7 +18,7 @@ import secrets
 import sqlite3
 import threading
 import time
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Callable, Dict, List, Optional, Set, Tuple
 import urllib.error
 from urllib.parse import urlencode
 import urllib.request
@@ -69,6 +69,10 @@ class EmailAlreadyExistsError(AuthError):
 
 class InvalidCredentialsError(AuthError):
     """Raised on wrong email/password or invalid Google token."""
+
+
+class InviteRequiredError(AuthError):
+    """Raised when a Google sign-in would open a new account that nobody invited."""
 
 
 class InvalidTokenError(AuthError):
@@ -709,7 +713,16 @@ class AuthStore:
         id_token: Optional[str] = None,
         email: Optional[str] = None,
         name: Optional[str] = None,
+        may_open_account: Optional[Callable[[str], bool]] = None,
     ) -> Dict[str, Any]:
+        """`may_open_account` decides on the address Google vouches for, never on the one typed in the request."""
+
+        def check_new_account() -> None:
+            if may_open_account is not None and not may_open_account(resolved_email):
+                raise InviteRequiredError(
+                    "El registro está disponible únicamente mediante invitación. "
+                    "Si has recibido nuestro correo, accede desde tu enlace personal.")
+
         google_sub = ""
         resolved_email = ""
         resolved_name = str(name or "").strip()[:120]
@@ -745,6 +758,7 @@ class AuthStore:
                     self._cache_user_locally(existing)
                 return existing
 
+            check_new_account()
             status, data = self._supabase_request(
                 "POST",
                 "/auth/v1/admin/users",
@@ -795,6 +809,7 @@ class AuthStore:
                 ).fetchone()
                 return self._row_to_user(updated)
 
+            check_new_account()
             uid = f"usr_{secrets.token_hex(12)}"
             conn.execute(
                 """

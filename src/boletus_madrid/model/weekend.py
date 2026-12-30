@@ -174,6 +174,7 @@ def build_weekend(engines: Dict[str, Any], today: date) -> Dict[str, Any]:
         zones = [zone_weekend(zid, eng, days, today) for zid, eng in items]
     zones.sort(key=lambda z: (-z["_pct"], z["zone_id"]))
     in_season = any(z["species"] for z in zones)
+    with_forecast = [z.get("from_forecast", True) for z in zones if z["species"]]
     for z in zones:
         z.pop("_pct")
     first = next(iter(engines.values()))
@@ -182,6 +183,7 @@ def build_weekend(engines: Dict[str, Any], today: date) -> Dict[str, Any]:
         "days": [d.isoformat() for d in days],
         "zones": zones,
         "in_season": in_season,
-        "from_forecast": all(z.get("from_forecast", True) for z in zones if z["species"]),
+        "from_forecast": any(with_forecast),
+        "all_from_forecast": all(with_forecast),
         "next_season": None if in_season else _next_season(first.profiles, days[-1]),
     }

@@ -98,3 +98,42 @@ def test_google_auth_invite_code_guessing_is_throttled(tmp_path, monkeypatch):
     ]
     assert codes[0] == 403 and codes[-1] == 429
 
+
+def _google_client(tmp_path, monkeypatch, google_email):
+    monkeypatch.setenv("BOLETARIA_INVITE_ONLY", "1")
+    monkeypatch.setenv("BOLETARIA_INVITE_CODES", "seta-2027")
+    monkeypatch.setattr(AuthStore, "_verify_google_id_token", staticmethod(lambda _t: (google_email, "sub-1", "Nombre")))
+    auth = AuthStore(db_path=tmp_path / "auth.db")
+    auth.register_email(email="ana@example.com", password="una-clave-larga", name="Ana")
+    return create_app(account_path=tmp_path / "account.json", auth_store=auth).test_client()
+
+
+def test_google_invitation_looks_at_the_verified_address(tmp_path, monkeypatch):
+    client = _google_client(tmp_path, monkeypatch, "otra@gmail.com")
+
+    def enter(**extra):
+        return client.post("/api/auth/google", json={"id_token": "t", **extra})
+
+    # Typing the address of somebody who already has an account no longer opens the door
+    refused = enter(email="ana@example.com")
+    assert refused.status_code == 403 and refused.get_json()["code"] == "INVITE_REQUIRED"
+    assert enter(email="ana@example.com", invite_code="seta-2027").get_json()["user"]["email"] == "otra@gmail.com"
+    assert enter().status_code == 200  # the account exists now: no code needed any more
+
+
+def test_a_member_enters_with_google_without_a_code(tmp_path, monkeypatch):
+    client = _google_client(tmp_path, monkeypatch, "ana@example.com")
+    assert client.post("/api/auth/google", json={"id_token": "t"}).status_code == 200
+
+
+def test_google_with_another_account_does_not_reset_the_password_limit(tmp_path, monkeypatch):
+    client = _google_client(tmp_path, monkeypatch, "otra@gmail.com")
+
+    def guess(i):
+        return client.post("/api/auth/login", json={"email": "ana@example.com", "password": "mala"},
+                           headers={"X-Forwarded-For": f"198.51.100.{i}"}).status_code
+
+    assert [guess(i) for i in range(LoginThrottle.MAX_PER_ACCOUNT)] == [401] * LoginThrottle.MAX_PER_ACCOUNT
+    entered = client.post("/api/auth/google", json={"id_token": "t", "email": "ana@example.com", "invite_code": "seta-2027"},
+                          headers={"X-Forwarded-For": "203.0.113.5"})
+    assert entered.status_code == 200 and guess(99) == 429

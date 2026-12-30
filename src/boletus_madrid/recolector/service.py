@@ -58,10 +58,19 @@ EMERGENCY_REPLY_ES = (
     "- **Apunta** a qué hora se comieron y a qué hora empezó el malestar.\n"
     "- **Avisa a todos los que comieron**, aunque se encuentren bien."
 )
-_ATE = r"\b(comi|comio|comimos|comieron|comido|comer|comiendo|cene|cenamos|cenado|cenar|probe|probado|probar|tome|tomado|tomar|tragado|tragar)\b"
-_UNWELL = (r"\b(mal|vomit\w*|diarrea|nausea\w*|mareo?s?|maread\w*|dolor\w*|duele|retortij\w*|calambre\w*|sudor\w*|"
+# Somebody already ate: the past, or "tras comer" / "acabo de comer". A bare infinitive is a question ("¿puedo comer…?")
+_ATE = (r"\b(comi|comio|comimos|comieron|comido|comiendo|cene|cenamos|cenado|probe|probado|tome|tomado|tragado|"
+        r"(?:tras|despues de|luego de|acab\w+ de) (?:haber(?:me|se|nos)? )?(?:comer|cenar|probar|tomar|tragar)\w*)\b")
+_UNWELL = (r"\b((?<!hace )(?<!hacia )(?<!pinta )(?<!ve )mal(?! (?:tiempo|dia|camino|sitio|acceso))|fatal|vomit\w*|diarrea|nausea\w*|mareo?s?|maread\w*|dolor\w*|duele|retortij\w*|calambre\w*|sudor\w*|"
            r"enferm\w*|sintoma\w*|fiebre|alucin\w*)\b")
-_POISONED = re.compile(rf"{_ATE}.*{_UNWELL}|{_UNWELL}.*{_ATE}|\b(intoxicad\w*|envenenad\w*|me he intoxicado|intoxicacion por)\b")
+# "Me encuentro mal", "tiene vómitos": about a person, so here the infinitive is enough
+_SOMEONE_UNWELL = (r"\b((?:encuentr|sient|sent|pus|pon|pong)\w* (?:muy |fatal |bastante )?mal[oa]?s?|"
+                   r"(?:tengo|tiene|tenemos|tienen) (?:\w+ )?(?:vomit\w*|diarrea|nausea\w*|mareo\w*|dolor\w*|retortij\w*|calambre\w*|"
+                   r"sudor\w*|sintoma\w*|alucin\w*)|(?:me|le|nos|les) duele|(?:estoy|esta|estamos|estan) (?:vomitando|maread\w*))\b")
+_MEAL = r"\b(comer|cenar|probar|tomar|tragar)\w*\b"
+# No symptoms yet, but nobody knows what was eaten: "mi hijo se ha comido una seta, ¿qué hago?"
+_UNKNOWN_EATEN = rf"{_ATE}.*\b(?:setas?|hongos?)\b.*\b(?:que (?:hago|hacemos|hacer)|venenos\w*|toxic\w*|desconocid\w*|sin saber|no se (?:que|cual|si))\b"
+_POISONED = re.compile(rf"{_UNKNOWN_EATEN}|{_ATE}.*{_UNWELL}|{_UNWELL}.*{_ATE}|{_MEAL}.*{_SOMEONE_UNWELL}|{_SOMEONE_UNWELL}.*{_MEAL}|\b(intoxicad\w*|envenenad\w*|me he intoxicado|intoxicacion por)\b")
 
 # Vision can give a toxic species as edible, and a deadly Amanita would only come out as "other fungi"
 VISION_WARNING_ES = (

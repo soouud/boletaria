@@ -33,7 +33,7 @@ Grados que se suman a la mínima prevista:
 | Lozoya – Morcuera | −0,6 | −2,2 |
 | Alto Guadarrama | 0,0 | +1,4 |
 | Sierra del Rincón | −0,5 | −1,38 |
-| Sierra Oeste | 0,0 | +0,49 |
+| Sierra Oeste | 0,0 | 0,0 (salía +0,49; se deja a cero porque no heló ninguna noche) |
 | Pinar Grande | −0,6 | −1,21 |
 | Pinares de Urbión | −0,8 | −2,2 |
 | Montes de Segovia | −0,5 | −1,5 |

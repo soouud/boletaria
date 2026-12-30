@@ -151,3 +151,23 @@ def test_parallel_build_weekend_is_deterministic():
     second = wk.build_weekend(engines, date(2026, 11, 11))
     assert [z["zone_id"] for z in first["zones"]] == ["z_top", "z_tie_a", "z_tie_b", "z_low"]
     assert first == second
+
+
+def test_one_comarca_without_forecast_does_not_speak_for_all(monkeypatch):
+    def fake(zone_id, _eng, _days, _today):
+        return {"zone_id": zone_id, "species": "edulis", "_pct": 50.0, "from_forecast": zone_id != "sin"}
+
+    monkeypatch.setattr(wk, "zone_weekend", fake)
+    zone = _fake_zone({"edulis": 40})
+    some = wk.build_weekend({"con": zone, "sin": zone}, date(2026, 11, 11))
+    assert some["from_forecast"] and not some["all_from_forecast"]
+    none = wk.build_weekend({"sin": zone}, date(2026, 11, 11))
+    assert not none["from_forecast"] and not none["all_from_forecast"]
+
+
+def test_the_page_keeps_letters_big_enough():
+    import re
+    from boletus_madrid.config import PROJECT_ROOT
+
+    css = (PROJECT_ROOT / "web" / "finde.html").read_text(encoding="utf-8").split("<style>")[1].split("</style>")[0]
+    assert min(float(x) for x in re.findall(r"font-size: ([\d.]+)px", css)) >= 14

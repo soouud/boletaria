@@ -112,6 +112,17 @@ La conexión está bien montada, pero **no se ha probado con Gemini de verdad**:
 - **Motivo:** se descargaba de otra web. Si esa web fallaba, no había mapa.
 - **⚠️ Orden:** desplegar el servidor antes que la app del móvil, que ahora la pide a vuestro servidor.
 
+### 1.13 Segunda vuelta, tras la revisión (rama `fix/antes-de-invitar`)
+
+Parte del `dev` con los cambios del colaborador (`3bea0c6`). Medidos con las mismas citas, el tope de lluvia y el freno por helada no empeoran el níscalo ni la seta de cardo. El freno por viento no se ha podido medir; en el clima de 2016 a 2025 casi nunca llegaría a actuar.
+
+- **Aviso de intoxicación:** saltaba con «hace mal tiempo, ¿dónde puedo comer?». Ahora pide que alguien haya comido o que alguien se encuentre mal. También salta si alguien ha comido una seta sin saber cuál, aunque no tenga síntomas.
+- **Entrar con Google sin invitación:** se comprobaba el correo escrito en la petición. Bastaba con poner el de alguien con cuenta. Ahora se comprueba el que confirma Google.
+- **Límite de contraseñas:** ese mismo truco ponía a cero los intentos de otra persona. Ya no.
+- **`/finde`:** letra más grande, con el mismo diseño. Si falta la previsión de una comarca, se dice solo en su tarjeta y se vuelve a pedir a los 10 minutos.
+
+**⚠️ Pendiente de decidir:** el registro con contraseña no comprueba que el correo sea tuyo. Quien se registre con un correo de la lista de privilegiados (`BOLETARIA_PRIVILEGED_EMAILS`) entra sin invitación y ve las páginas de inversores. **Antes de desplegar, esos correos deben tener ya su cuenta creada.** La solución de fondo es confirmar el correo.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

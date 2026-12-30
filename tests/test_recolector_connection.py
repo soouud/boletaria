@@ -79,6 +79,8 @@ def test_an_answer_cut_in_half_loses_only_the_last_sentence(service, gemini):
     "He comido setas y me encuentro mal, ¿qué hago?", "mi marido tiene vómitos, anoche cenamos níscalos",
     "Creo que nos hemos intoxicado, estamos intoxicados", "comi una seta blanca y tengo diarrea",
     "Me encuentro mal tras comer setas del pinar", "Acabo de comer una seta rara y tengo náuseas",
+    "Al comer las setas me puse malo", "Me siento fatal, he comido setas", "Después de cenar setas mi hija está vomitando",
+    "Hace mal tiempo pero he comido setas y tengo vómitos", "Mi hijo se ha comido una seta del jardín, ¿qué hago?",
 ])
 def test_poisoning_is_answered_at_once_without_ai_nor_quota(service, gemini, monkeypatch, message):
     def no_quota(*_a, **_k):
@@ -94,7 +96,10 @@ def test_poisoning_is_answered_at_once_without_ai_nor_quota(service, gemini, mon
     assert not gemini["sent"]
 
 
-@pytest.mark.parametrize("message", ["¿Cómo está el monte de mal?", "¿Es venenosa la Amanita?", "¿Se está mal en Gredos con niebla?"])
+@pytest.mark.parametrize("message", ["¿Cómo está el monte de mal?", "¿Es venenosa la Amanita?", "¿Se está mal en Gredos con niebla?",
+    "Hace mal tiempo, ¿dónde puedo comer en Rascafría?", "¿Está mal comer setas crudas?", "¿Qué setas dan dolor al comer?",
+    "¿Puedo tomar el sendero de Urbión si hace mal tiempo?", "Hemos comido en Rascafría y hace mal tiempo",
+    "Voy a probar suerte aunque el tiempo pinta mal", "¿Se ve mal el mapa al tomar una foto?"])
 def test_ordinary_questions_are_not_emergencies(service, message):
     assert "emergency" not in ask(service, message, allow_llm=False)["guardrails_triggered"]
 
