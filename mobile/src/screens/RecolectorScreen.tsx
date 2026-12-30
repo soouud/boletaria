@@ -1144,19 +1144,19 @@ export function RecolectorScreen({
           <View style={styles.briefSections}>
             {s.estado_brotacion ? (
               <Text style={styles.briefSectionText}>
-                <Text style={styles.assistantBold}>Brotación: </Text>
+                <Text style={styles.assistantBold}>Cómo está: </Text>
                 {s.estado_brotacion}
               </Text>
             ) : null}
             {s.meteo_y_suelo ? (
               <Text style={styles.briefSectionText}>
-                <Text style={styles.assistantBold}>Meteo y suelo: </Text>
+                <Text style={styles.assistantBold}>Lluvia y suelo: </Text>
                 {s.meteo_y_suelo}
               </Text>
             ) : null}
             {s.ventana_dias ? (
               <Text style={styles.briefSectionText}>
-                <Text style={styles.assistantBold}>Ventana +7d: </Text>
+                <Text style={styles.assistantBold}>Próximos días: </Text>
                 {s.ventana_dias}
               </Text>
             ) : null}
@@ -1303,7 +1303,7 @@ export function RecolectorScreen({
           </View>
           <Text style={styles.quickCardTitle}>Informe del día</Text>
           <Text style={styles.quickCardDesc}>
-            Brotación, lluvias recientes, temperatura del suelo y ventana a 7 días.
+            Cómo está el monte, la lluvia, el suelo y los próximos días.
           </Text>
         </TouchableOpacity>
 

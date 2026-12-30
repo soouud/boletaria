@@ -9,6 +9,7 @@ import unicodedata
 from ..account.store import VALID_SPECIES, VALID_ZONES
 from ..model.engine import BoletusEngine, MultiZoneEngine
 from ..model.suitability import is_off_season
+from . import plain
 from .species_nlp import species_legal_cue
 
 
@@ -278,7 +279,7 @@ def evaluate_permit_access(
             "permit_url": permit_url,
             "label_es": "Permiso fuera de vigencia",
             "detail_es": (
-                f"Tu permiso de «{exp_p.get('coto_name', coto_label)}» ({code}) no cubre el {target_date_iso} "
+                f"Tu permiso de «{exp_p.get('coto_name', coto_label)}» ({code}) no cubre el {plain.day(target_date_iso)} "
                 f"({reason}). Necesitas un permiso vigente para acceder a {coto_label}.{url_txt}"
             ),
             "matching_permit": {
@@ -293,7 +294,7 @@ def evaluate_permit_access(
     note_txt = f" {permit_note}" if permit_note else ""
     if only_demo:
         note_txt = f" El que aparece en tu cartera es de demostración y no vale en el monte.{note_txt}"
-    url_txt = f" Portal oficial: {permit_url}" if permit_url else ""
+    url_txt = f" Web oficial: {permit_url}" if permit_url else ""
     return {
         "status": "permit_required_missing",
         "can_access": False,
@@ -302,8 +303,8 @@ def evaluate_permit_access(
         "permit_url": permit_url,
         "label_es": "Requiere permiso de coto (no consta en tu cartera)",
         "detail_es": (
-            f"Este punto pertenece al coto regulado de {coto_label} y no consta ningún permiso vigente en tu cartera "
-            f"para el {target_date_iso}.{note_txt}{url_txt}"
+            f"Este punto es del coto de {coto_label} y necesitas su permiso. No tienes ninguno guardado que valga "
+            f"para el {plain.day(target_date_iso)}.{note_txt}{url_txt}"
         ),
         "matching_permit": None,
         "only_demo": only_demo,
@@ -808,36 +809,14 @@ def _extract_zone_cotos(
             ],
         },
         "general_rule": (
-            "Lleva cesta de mimbre aireada (nunca bolsa de plástico), navaja <11 cm sin rastrillar el mantillo, "
-            "DNI + justificante de permiso, recolecta solo de día y respeta los cupos y Parques Nacionales."
+            "Lleva cesta de mimbre, nunca bolsa de plástico, y navaja de menos de 11 cm. No rastrilles el suelo. "
+            "Lleva el DNI y el permiso, recolecta solo de día y no pases del límite de kilos."
         ),
     }
 
 
 def _weather_regime_label(rain_25d_mm: float, soil_temp_c: float, soil_moisture: float) -> str:
-    """Summarize hydro-thermal field state in concise forest-engineering terms."""
-    parts: List[str] = []
-    if rain_25d_mm >= 45.0:
-        parts.append("lluvia antecedente abundante")
-    elif rain_25d_mm >= 22.0:
-        parts.append("lluvia antecedente moderada")
-    else:
-        parts.append("déficit de lluvia reciente")
-
-    if soil_temp_c < 5.0:
-        parts.append("suelo frío / riesgo de helada")
-    elif soil_temp_c <= 17.5:
-        parts.append("temperatura edáfica en rango productivo")
-    else:
-        parts.append("suelo todavía cálido")
-
-    if soil_moisture >= 0.25:
-        parts.append("humedad de mantillo alta")
-    elif soil_moisture >= 0.17:
-        parts.append("humedad moderada")
-    else:
-        parts.append("mantillo seco")
-    return ", ".join(parts)
+    return plain.summary(rain_25d_mm, soil_temp_c, soil_moisture)
 
 
 def build_zone_context(
@@ -1026,6 +1005,7 @@ def build_zone_context(
             "max_suitability_pct": d["max_suitability_pct"],
             "mean_suitability_pct": d["mean_suitability_pct"],
             "precip_mm": d["precip_mm"],
+            "temp_min_c": d.get("temp_min_c"),
             "soil_temp_c": d["soil_temp_c"],
             "optimal_harvestable_ha": d["optimal_harvestable_ha"],
         }

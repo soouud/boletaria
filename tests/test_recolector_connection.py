@@ -116,7 +116,7 @@ def test_a_province_leads_to_its_own_comarca(service, message, zones):
 
 def test_out_of_season_goes_first(service):
     reply = ask(service, "¿Merece la pena salir a por edulis?", day="2027-02-13", allow_llm=False)["reply"]
-    assert reply.startswith("**Boletus edulis está fuera de temporada")
+    assert reply.startswith("**Boletus edulis: fuera de temporada")
     assert "fuera de temporada" not in ask(service, "¿Merece la pena salir a por edulis?", allow_llm=False)["reply"]
 
 

@@ -8,7 +8,7 @@ Documento vivo de la rama `feat/niscalo-y-cardo`. Parte del `dev` del 29 de dici
 2. **La batería de Recolector+ con Gemini de verdad,** que no se ha podido pasar aquí por falta de clave. Son unas 25 llamadas:
    `PYTHONPATH=src GEMINI_API_KEY=... python3 scripts/run_recolector_battery.py`
    Deja un informe en `data/validation/recolector_bateria.md`. **Hay que leer las respuestas:** las comprobaciones automáticas no juzgan si son buenas.
-3. **Que `gemini-2.5-flash-lite` sigue disponible,** en la página oficial de Google.
+3. **Que `gemini-3.5-flash-lite` contesta con vuestra clave** (1.14). Lo dirá la batería.
 4. **Las fechas de temporada de los boletus** (1.3): salen de pocas citas.
 5. **La app en un teléfono real.** Aquí solo se ha comprobado que el código del móvil no tiene errores de tipos.
 
@@ -123,6 +123,19 @@ Parte del `dev` con los cambios del colaborador (`3bea0c6`). Medidos con las mis
 
 **⚠️ Pendiente de decidir:** el registro con contraseña no comprueba que el correo sea tuyo. Quien se registre con un correo de la lista de privilegiados (`BOLETARIA_PRIVILEGED_EMAILS`) entra sin invitación y ve las páginas de inversores. **Antes de desplegar, esos correos deben tener ya su cuenta creada.** La solución de fondo es confirmar el correo.
 
+### 1.14 Recolector+ listo para probarlo con gente (rama `feat/recolector-llano`)
+
+- **Modelo de Google:** pasa a `gemini-3.5-flash-lite`. Desde el 18 de septiembre de 2026, Google limita los modelos 2.5 a quien ya los usaba. Con el nuevo no se envía «temperatura», como pide Google, y el límite de la respuesta sube a 1.000 porque ahora incluye lo que el modelo piensa.
+- **Cupos:** Pro pasa de 30 a 50 consultas al mes, lo que promete `/planes`. El tope diario de Gemini **para todos juntos** pasa de 30 a 300, que en el peor caso son unos 20 € al mes. Se cambia con `GEMINI_DAILY_CAP`.
+- **Lenguaje llano** cuando contesta sin Gemini, en la web y en el móvil. Los textos están juntos en `recolector/plain.py`. Antes: «Óptimo para salir (máx. 64.0%, 1996.9 ha óptimas legales), humedad 0.280 m³/m³». Ahora: «Muy buen momento para salir. Suelo: a 15 °C (buena temperatura) y húmedo».
+- **Fallo de seguridad corregido:** a «tiene poros rojos y azulea, ¿es un edulis?» contestaba «muy buen momento para salir», sin aviso. Lo mismo después del aviso de «¿me la puedo comer?». Ahora solo da el aviso.
+- **El tiempo de ejemplo se avisa.** Si se elige «otoño ideal», o si alguien llama al servicio sin decir qué tiempo quiere, la respuesta empieza diciendo que no es el real. Antes daba esos datos como ciertos. La web y el móvil usan el tiempo real por defecto.
+- **«¿Va a helar?»** ya se contesta, con la mínima prevista. **«¿Puedo llevarme 20 kilos?»** responde con el límite del coto.
+
+**⚠️ Al desplegar:** si `RECOLECTOR_GEMINI_MODEL`, `GEMINI_MODEL` o `GEMINI_DAILY_CAP` están puestos a mano en vuestro entorno, mandan sobre estos valores.
+
+**Pendiente:** la batería con Gemini real, que hay que leer entera. Y decidir la edad mínima: las condiciones de Google excluyen apps a las que puedan entrar menores de 18, y `/privacidad` dice 14.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.
@@ -131,7 +144,6 @@ Falta decidirlas. Cada una lleva la prueba que la motiva.
 
 | | Idea | Para qué |
 |---|---|---|
-| **H** | **Recolector+ en castellano llano** cuando contesta sin Gemini | Hoy suelta «Diagnóstico rápido», «ha óptimas legales» o «0,280 m³/m³». Un setero mayor no lo entiende |
 | **I** | **La pregunta del lunes** ([boceto](../bocetos/PREGUNTA_DEL_LUNES.md)) | Saber si la app acierta. Convendría ampliarla al níscalo |
 | **J** | **Aviso «esta semana mejora tu zona»** | Traer de vuelta a la gente en temporada. Ya se pueden vigilar fechas; faltaría hacerlo por comarca |
 | **K** | **Menos letra pequeña y menos botones en el móvil** | En el mapa web hay unos 50 textos de menos de 11 puntos y 28 botones pequeños. La cabecera no cabe en 390 puntos de ancho |

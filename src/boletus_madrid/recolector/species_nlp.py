@@ -166,18 +166,18 @@ def species_legal_cue(
         if custom_note:
             return custom_note
         return (
-            "Normativa níscalo: talla mínima orientativa de 4 cm de sombrero; "
-            "prohibido usar rastrillos, azadas o remover la pinocha/hojarasca."
+            "Níscalo: tamaño mínimo orientativo, 4 cm de sombrero. "
+            "Prohibido usar rastrillos o azadas y remover el suelo."
         )
     if sp == "cardo":
         if legal_zone_id == 2 or legal_zone_id is None:
             return (
-                "Normativa seta de cardo: talla mínima orientativa de 3 cm; "
-                "en pastizales, eriales o fincas privadas/cercadas sin coto necesitas permiso expreso del propietario o titular."
+                "Seta de cardo: tamaño mínimo orientativo, 3 cm. "
+                "En pastizales y fincas privadas o cercadas necesitas permiso del dueño."
             )
         if legal_zone_id == 1:
             return (
-                "Normativa seta de cardo: talla mínima orientativa de 3 cm; "
-                "comprueba que el permiso del coto incluye pastizales y no entres en fincas privadas o cercadas sin autorización."
+                "Seta de cardo: tamaño mínimo orientativo, 3 cm. "
+                "Comprueba que el permiso del coto incluye pastizales y no entres en fincas privadas o cercadas sin permiso."
             )
     return str((profile or {}).get("legal_note") or "").strip()

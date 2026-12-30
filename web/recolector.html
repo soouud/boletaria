@@ -1156,9 +1156,9 @@
         <div class="rec-field">
           <label for="rpScenario">Condiciones</label>
           <select id="rpScenario">
-            <option value="live">Tiempo real (condiciones actuales)</option>
-            <option value="autumn_bloom">Escenario otoñal de referencia</option>
-            <option value="climatology">Climatología histórica del mes</option>
+            <option value="live">Tiempo real</option>
+            <option value="autumn_bloom">Un otoño ideal (de ejemplo)</option>
+            <option value="climatology">Lo habitual en esas fechas</option>
           </select>
         </div>
 
@@ -2017,9 +2017,9 @@
               <div class="rec-kpi"><strong>${Number(m.rain_25d_mm || 0).toFixed(0)} mm</strong><span>Lluvia 25d</span></div>
               <div class="rec-kpi"><strong>${Number(m.soil_temp_c || 0).toFixed(1)}°C</strong><span>Tª suelo</span></div>
             </div>
-            <div class="rec-sec-block"><strong>Brotación:</strong> ${esc(sec.estado_brotacion || "")}</div>
-            <div class="rec-sec-block"><strong>Meteo y suelo:</strong> ${esc(sec.meteo_y_suelo || "")}</div>
-            <div class="rec-sec-block"><strong>Ventana +7d:</strong> ${esc(sec.ventana_dias || "")}</div>
+            <div class="rec-sec-block"><strong>Cómo está:</strong> ${esc(sec.estado_brotacion || "")}</div>
+            <div class="rec-sec-block"><strong>Lluvia y suelo:</strong> ${esc(sec.meteo_y_suelo || "")}</div>
+            <div class="rec-sec-block"><strong>Próximos días:</strong> ${esc(sec.ventana_dias || "")}</div>
             <div class="rec-sec-block"><strong>Normativa:</strong> ${esc(sec.normativa_cotos || "")}</div>
             <div class="rec-sec-block"><strong>Estrategia:</strong> ${esc(sec.estrategia_campo || "")}</div>
             ${renderMapActionsHtml(data.recommended_spot, data.map_actions)}

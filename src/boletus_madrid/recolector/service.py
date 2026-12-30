@@ -30,7 +30,7 @@ from ..storage.supabase_data import (
 )
 from ..geo.legal_official import is_autumn, load_legal_refs
 from ..vision import IBERIAN_CLASSES
-from . import dates, memory as chat_memory, places
+from . import dates, memory as chat_memory, places, plain
 from .species_nlp import SPECIES_FIELD_KEYWORDS, resolve_species_from_text
 from .context_builder import (
     _resolve_zone_engine,
@@ -70,6 +70,11 @@ _SOMEONE_UNWELL = (r"\b((?:encuentr|sient|sent|pus|pon|pong)\w* (?:muy |fatal |b
 _MEAL = r"\b(comer|cenar|probar|tomar|tragar)\w*\b"
 # No symptoms yet, but nobody knows what was eaten: "mi hijo se ha comido una seta, ¿qué hago?"
 _UNKNOWN_EATEN = rf"{_ATE}.*\b(?:setas?|hongos?)\b.*\b(?:que (?:hago|hacemos|hacer)|venenos\w*|toxic\w*|desconocid\w*|sin saber|no se (?:que|cual|si))\b"
+# «Tiene poros rojos y azulea, ¿es un edulis?»: naming a mushroom from a description is as risky as calling it edible
+_WHICH_ONE = re.compile(
+    r"\b(azulea\w*|se pone azul|volva|que seta (?:es|sera|puede ser)|es venenos\w*|son venenos\w*)\b"
+    r"|\b(?:es|sera|seria|son) (?:un|una|unos|unas) (?:\w+ )?(?:edulis|boletus|niscalos?|amanita|seta de cardo|pinicola|reticulatus|aereus)\b"
+    r"|\b(?:poros|laminas|tubos) (?:\w+ )?(?:roj\w*|blanc\w*|amarill\w*|naranjas?|verdos\w*|azul\w*)\b")
 _POISONED = re.compile(rf"{_UNKNOWN_EATEN}|{_ATE}.*{_UNWELL}|{_UNWELL}.*{_ATE}|{_MEAL}.*{_SOMEONE_UNWELL}|{_SOMEONE_UNWELL}.*{_MEAL}|\b(intoxicad\w*|envenenad\w*|me he intoxicado|intoxicacion por)\b")
 
 # Vision can give a toxic species as edible, and a deadly Amanita would only come out as "other fungi"
@@ -84,7 +89,7 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "Responde en español con tono experto, práctico y conciso, anclado exclusivamente "
     "en los datos verificados del motor propietario Boletáculo®. "
     "Cuando el usuario pregunte dónde ir, por la mejor ubicación o por sectores recomendados, "
-    "cita el sector legal líder con su comarca, cota y potencial exacto del contexto e indícale "
+    "di el mejor sitio permitido con su comarca, su altitud y su porcentaje exactos del contexto e indícale "
     "que puede abrir ese punto directamente en Boletaria Studio 3D desde el botón adjunto. "
     "Tienes acceso a los permisos guardados en la cartera del usuario (normativa.user_permits), al estado "
     "verificado de acceso de cada sector (permit_access en recommended_spot y top_sectors) y a la guía práctica "
@@ -97,18 +102,23 @@ RECOLECTOR_SYSTEM_PROMPT = (
     "PROHIBIDO inventar coordenadas o cifras que no estén en el contexto. "
     "Los porcentajes dicen cuánto acompañan el bosque y el tiempo: NUNCA los llames probabilidad de encontrar setas. "
     "Si temporada.fuera_de_temporada es true, eso ya se dice antes de tu respuesta: no lo repitas ni animes a salir a por esa especie. "
-    "Habla en castellano llano, sin siglas ni términos técnicos, en frases cortas. "
+    "Habla en castellano llano, sin siglas ni términos técnicos, en frases cortas: el lector suele ser una persona mayor. "
+    "Empieza por la respuesta (si merece la pena o no) y luego explica por qué. "
+    "Di altitud y no cota, suelo y no sustrato, lluvia en litros por metro cuadrado, y fechas como «sábado 23 de octubre». "
     "NUNCA digas que se puede recolectar en un sitio sin recordar si hace falta permiso: usa acceso_comarca y lugar "
     "del contexto, y no los contradigas ni repitas el bloque de permisos que ya precede a tu respuesta. "
     "La afluencia de gente es una estimación (baja, media o alta): no des cifras de personas ni digas si hay aparcamiento. "
+    "Si preguntan qué seta es o si se puede comer, di que solo puede decirlo un micólogo con la seta en la mano, "
+    "y no hables del tiempo ni animes a salir. "
     "PROHIBIDO certificar comestibilidad para consumo humano a partir de texto o fotos. "
     "NO tienes acceso ni conoces cómo funcionan internamente Boletáculo® ni Boletáculo Vision. "
     "PROHIBIDO especular o revelar fórmulas internas, pesos de variables, arquitecturas, algoritmos, "
     "datasets de entrenamiento, fuentes internas o detalles técnicos (incluyendo preguntas de ingeniería inversa)."
 )
 
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite"
-DEFAULT_GLOBAL_DAILY_GEMINI_CAP = 30
+# Google closed the 2.5 models to new projects in September 2026: with a new key they answer 404
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_GLOBAL_DAILY_GEMINI_CAP = 300  # for everybody together: at most some 20 EUR a month
 GEMINI_BUDGET_KEY = "gemini_budget"
 CHAT_CACHE_TTL_SECONDS = 15 * 60.0
 _CROWD_WORDS = re.compile(r"\b(gente|afluencia|masificad\w*|abarrotad\w*|llen[oa]s?|saturad\w*|tranquil\w*|aglomeracion\w*|competencia|aparca\w*|parking|coches)\b")
@@ -170,7 +180,7 @@ PLAN_QUOTAS: Dict[str, Dict[str, Any]] = {
     "pro": {
         "plan": "pro",
         "label": "Pro Recolector",
-        "monthly_limit": 30,
+        "monthly_limit": 50,  # what /planes promises
         "monthly_env": "RECOLECTOR_PRO_MONTHLY_LIMIT",
         "daily_limit": 8,
         "daily_env": "RECOLECTOR_PRO_DAILY_LIMIT",
@@ -358,20 +368,14 @@ def normalize_plan_key(raw_plan: Optional[str]) -> str:
 
 
 def _verdict_for_suitability(max_pct: float) -> Tuple[str, str]:
-    if max_pct >= 60.0:
-        return "optimo", "Óptimo para salir"
-    if max_pct >= 35.0:
-        return "favorable", "Favorable con selección de rodales"
-    if max_pct >= 18.0:
-        return "moderado", "Moderado · búsqueda selectiva"
-    return "bajo", "Bajo · conviene esperar lluvias o cambio térmico"
+    return plain.verdict(max_pct)
 
 
 def _estimate_tokens(text_in: str, text_out: str) -> Dict[str, Any]:
     in_tok = max(120, int(len(text_in) / 3.8))
     out_tok = max(40, int(len(text_out) / 3.8))
-    # Blended Gemini 2.5 Flash-Lite reference ($0.10/1M in, $0.40/1M out, EUR ~0.92 USD)
-    cost_eur = ((in_tok * 0.10 + out_tok * 0.40) / 1_000_000.0) * 0.92
+    # Gemini 3.5 Flash-Lite: $0.30 per million in, $2.50 out; 1 EUR = 1.16 USD
+    cost_eur = (in_tok * 0.30 + out_tok * 2.50) / 1_000_000.0 / 1.16
     return {
         "input_tokens_est": in_tok,
         "output_tokens_est": out_tok,
@@ -908,7 +912,7 @@ class RecolectorService:
     last_llm_error: str = ""
 
     @staticmethod
-    def _call_gemini_text(system_prompt: str, user_prompt: str, max_tokens: int = 700) -> Optional[str]:
+    def _call_gemini_text(system_prompt: str, user_prompt: str, max_tokens: int = 1000) -> Optional[str]:
         """Ask Gemini, if there is a key and calls left for today. None means «answer with our own text»."""
         api_key = os.environ.get("GEMINI_API_KEY", "").strip()
         if not api_key:
@@ -919,10 +923,8 @@ class RecolectorService:
         body = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-            "generationConfig": {
-                "temperature": 0.3,
-                "maxOutputTokens": max_tokens,
-            },
+            # The limit also counts what the model thinks before answering. Google asks not to send a temperature from Gemini 3 on
+            "generationConfig": {"maxOutputTokens": max_tokens, **({"temperature": 0.3} if model_id.startswith("gemini-2") else {})},
         }
         req = urllib.request.Request(
             f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent",
@@ -957,48 +959,24 @@ class RecolectorService:
     # ------------------------------------------------------------------ daily brief
     def _synthesize_deterministic_brief(self, ctx: Dict[str, Any]) -> Dict[str, Any]:
         m = ctx["metrics"]
-        max_p = float(m["max_suitability_pct"])
-        mean_p = float(m["mean_suitability_pct"])
-        opt_ha = float(m["optimal_harvestable_ha"])
-        rain_25d = float(m["rain_25d_mm"])
-        soil_t = float(m["soil_temp_c"])
-        soil_m = float(m["soil_moisture_m3m3"])
-        verdict, verdict_label = _verdict_for_suitability(max_p)
+        verdict, verdict_label = _verdict_for_suitability(float(m["max_suitability_pct"]))
 
-        estado_txt = (
-            f"Para el {ctx['weekday_es']} {ctx['date']} en {ctx['zone_name']}, el motor Boletáculo® "
-            f"estima un potencial máximo recolectable del {max_p:.1f}% (media comarcal {mean_p:.1f}%) "
-            f"para {ctx['species_name']} ({ctx['species_common_name']}), con {opt_ha:.1f} ha óptimas en terreno legal."
-        )
+        example = plain.MADE_UP_NOTE.replace("**", "") if plain.is_made_up(ctx["scenario"]) else ""
+        estado_txt = " ".join(t for t in (example, plain.state(m).replace("**", ""), plain.good_ground(m)) if t)
         pt = ctx.get("point")
         if pt and pt.get("in_bounds"):
-            estado_txt += (
-                f" En el punto marcado ({pt['elevation_m']:.0f} m, {pt['host_label']}), "
-                f"el potencial es del {pt['suitability_pct']:.1f}% (factor limitante: {pt['limiting_factor']})."
-            )
+            estado_txt += f" {plain.marked_point(pt)}"
 
-        meteo_txt = (
-            f"Estado hidrotérmico: {ctx['weather_summary']}. "
-            f"Lluvia acumulada 25 días: {rain_25d:.1f} mm · Temperatura media del suelo: {soil_t:.1f} °C · "
-            f"Humedad edáfica media: {soil_m:.3f} m³/m³ (fuente: {ctx['weather_source']})."
-        )
+        meteo_txt = (f"Lluvia: {plain.rain(float(m['rain_25d_mm']))}. "
+                     f"Suelo: {plain.soil(float(m['soil_temp_c']), float(m['soil_moisture_m3m3']))}.")
 
         sectors = ctx.get("top_sectors") or []
         if sectors:
-            sec_lines = []
-            for idx, sec in enumerate(sectors[:3], start=1):
-                extra = f" · {sec['host_label']}" if sec.get("host_label") else ""
-                muni = f" ({sec['municipality']})" if sec.get("municipality") else ""
-                sec_lines.append(
-                    f"Sector #{idx}: cota {sec['elev_m']:.0f} m, potencial {sec['point_suitability_pct']:.1f}% "
-                    f"(media bloque {sec['mean_suitability_pct']:.1f}%){extra}{muni}."
-                )
-            sectores_txt = " ".join(sec_lines)
+            sectores_txt = " ".join(
+                f"{idx}) {plain.spot(sec)}" + (f" ({sec['municipality']})." if sec.get("municipality") else ".")
+                for idx, sec in enumerate(sectors[:3], start=1))
         else:
-            sectores_txt = (
-                "No destacan bloques legales por encima del 35% para esta fecha; prioriza vaguadas "
-                "frescas y rodales con buena retención de humedad."
-            )
+            sectores_txt = "Ese día no destaca ningún sitio permitido. Si vas, busca en vaguadas frescas y a la sombra."
 
         norm = ctx.get("normativa") or {}
         reg_names = [c["name"] for c in norm.get("regulated_cotos") or []]
@@ -1006,44 +984,32 @@ class RecolectorService:
         norm_parts = []
         if sectors and isinstance(sectors[0].get("permit_access"), dict):
             pa0 = sectors[0]["permit_access"]
-            norm_parts.append(f"Acceso en Sector #1: {pa0.get('detail_es', pa0.get('label_es', ''))}")
+            norm_parts.append(f"En el primer sitio: {pa0.get('detail_es', pa0.get('label_es', ''))}")
         if reg_names:
-            norm_parts.append("Cotos regulados en comarca: " + ", ".join(reg_names) + ".")
+            norm_parts.append("Cotos de la comarca: " + ", ".join(reg_names) + ".")
         if proh_names:
-            norm_parts.append("Recolección estrictamente prohibida en: " + ", ".join(proh_names) + ".")
+            norm_parts.append("Prohibido recolectar en: " + ", ".join(proh_names) + ".")
         if pt and pt.get("in_bounds") and pt.get("legal"):
             leg = pt["legal"]
-            norm_parts.append(f"Punto seleccionado: {leg.get('label', '')}.")
+            norm_parts.append(f"El punto que has marcado: {leg.get('label', '')}.")
             if isinstance(pt.get("permit_access"), dict):
                 norm_parts.append(str(pt["permit_access"].get("detail_es") or ""))
             elif leg.get("permit_note"):
                 norm_parts.append(str(leg["permit_note"]))
         if not norm_parts:
-            norm_parts.append("Verifica la ordenanza municipal y los bandos locales antes de iniciar la salida.")
+            norm_parts.append("Pregunta en el ayuntamiento antes de salir.")
         normativa_txt = " ".join(p for p in norm_parts if p)
 
         fc = ctx.get("forecast") or {}
-        peak = fc.get("peak_day")
-        if peak:
-            ventana_txt = (
-                f"Tendencia próximos días: {fc.get('trend_label', 'estable')}. "
-                f"Mejor día proyectado en la ventana: {peak['date']} "
-                f"(media {peak['mean_suitability_pct']:.1f}%, pico {peak['max_suitability_pct']:.1f}%)."
-            )
-        else:
-            ventana_txt = f"Tendencia próximos días: {fc.get('trend_label', 'sin cambios bruscos')}."
+        ventana_txt = " ".join(t for t in (f"La cosa {plain.trend(fc)}.", plain.best_day(fc)) if t)
 
         if verdict in ("optimo", "favorable"):
             estrategia_txt = (
-                f"Sal temprano evitando horas de máxima afluencia en accesos conocidos. "
-                f"Prioriza laderas umbrías y vaguadas en el piso óptimo de {ctx['species_name']}; "
-                f"usa cesta de mimbre, navaja limpia y respeta el cupo diario del coto."
+                "Sal temprano y busca en laderas a la sombra y en vaguadas. "
+                "Lleva cesta de mimbre y navaja limpia, y no pases del límite de kilos del coto."
             )
         else:
-            estrategia_txt = (
-                f"Condiciones limitadas en {ctx['zone_name']}: céntrate en prospección exploratoria "
-                f"en fondos de valle húmedos o revisa el calendario para el pico proyectado tras lluvias."
-            )
+            estrategia_txt = "Si sales igualmente, prueba en los fondos de valle más húmedos. Si puedes elegir, espera a que llueva."
 
         sections = {
             "estado_brotacion": estado_txt,
@@ -1054,21 +1020,20 @@ class RecolectorService:
             "estrategia_campo": estrategia_txt,
         }
         summary_md = (
-            f"**Informe Diario Recolector+ — {ctx['zone_name']} ({ctx['date']})**\n"
-            f"**Especie:** *{ctx['species_name']}* · **Veredicto:** {verdict_label} ({max_p:.1f}%)\n\n"
-            f"- **Brotación:** {estado_txt}\n"
-            f"- **Meteo y suelo:** {meteo_txt}\n"
-            f"- **Mejores sectores legales:** {sectores_txt}\n"
-            f"- **Ventana +7d:** {ventana_txt}\n"
-            f"- **Normativa y cotos:** {normativa_txt}\n"
-            f"- **Estrategia de campo:** {estrategia_txt}"
+            f"{plain.heading(ctx)}\n"
+            f"- **Cómo está:** {estado_txt}\n"
+            f"- **Lluvia y suelo:** {meteo_txt}\n"
+            f"- **Mejores sitios permitidos:** {sectores_txt}\n"
+            f"- **Próximos días:** {ventana_txt}\n"
+            f"- **Permisos:** {normativa_txt}\n"
+            f"- **Consejo:** {estrategia_txt}"
         )
 
         enriched_sectors, map_actions, recommended_spot = build_map_actions_from_sectors(ctx, sectors[:3])
 
         return {
             "brief_id": f"brief-{ctx['zone_id']}-{ctx['species']}-{ctx['date']}",
-            "title": f"Informe Recolector+ · {ctx['zone_name']} · {ctx['date']}",
+            "title": f"Informe del día · {ctx['zone_name']} · {plain.day(ctx['date'])}",
             "zone_id": ctx["zone_id"],
             "zone_name": ctx["zone_name"],
             "date": ctx["date"],
@@ -1143,8 +1108,8 @@ class RecolectorService:
         provider = "boletaculo_pilot_engine"
         if allow_llm and os.environ.get("GEMINI_API_KEY", "").strip():
             llm_prompt = (
-                f"Redacta un resumen ejecutivo de campo (máx. 170 palabras) para el Informe Diario "
-                f"de {ctx['zone_name']} ({ctx['date']}, {ctx['species_name']}) basándote SOLO en este JSON:\n"
+                f"Escribe el informe del día (máx. 170 palabras) "
+                f"de {ctx['zone_name']} ({plain.day(ctx['date'])}, {ctx['species_name']}) basándote SOLO en este JSON:\n"
                 f"{json.dumps(self._context_for_llm(ctx), ensure_ascii=False)}"
             )
             llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_prompt)
@@ -1222,11 +1187,13 @@ class RecolectorService:
             "tasa", "tarifa", "precio", "cuanto cuesta", "cuánto cuesta", "cuántos kilos", "cuantos kilos", "acceder", "acceso",
         )):
             return "permits_rules"
+        if re.search(r"\b\d+ ?(?:kilos?|kgs?)\b", low):  # «¿puedo llevarme 20 kilos?»
+            return "permits_rules"
         if any(w in low for w in ("informe", "resumen", "parte", "calendario", "salida")):
             return "daily_brief"
         if any(w in low for w in ("sector", "donde", "dónde", "sitio", "ladera", "cota", "estrategia")):
             return "best_sectors"
-        if re.search(r"\b(llov\w*|lluvias?|llueve|temperaturas?|heladas?|nieve|nevado|previsi[oó]n)\b", low):
+        if re.search(r"\b(llov\w*|lluvias?|llueve|temperaturas?|helad\w*|helar\w*|hiel[ae]\w*|nieve|nevado|previsi[oó]n)\b", low):
             return "weather_window"
         if any(w in low for w in (
             "rascafria", "rascafría", "miraflores", "lozoya", "canencia",
@@ -1443,18 +1410,18 @@ class RecolectorService:
             spot = eng.inspect_point(lon=float(lon), lat=float(lat), **weather)
             pct = float(spot["scores"]["final_suitability_pct"])
             micro, elev = spot["microclimate"], float(spot["terrain"]["elevation_m"])
-            rain = f"{float(micro['api_mm']):.0f} mm de lluvia en 25 días, suelo a {float(micro['soil_temp_c']):.0f} °C"
+            rain = f"{float(micro['api_mm']):.0f} litros de lluvia por metro cuadrado en 25 días, suelo a {float(micro['soil_temp_c']):.0f} °C"
             when = "Condiciones habituales en esas fechas" if spot["scores"].get("n_years") else "Condiciones ese día"
             whose = f", en el coto de {spot['legal']['municipality']}" if spot["legal"].get("permit_tokens") else ", donde tienes que confirmar el permiso"
             if spot["scores"].get("n_years"):
                 rain = f"{rain} de media"
-                years = f" Por esas fechas, ahí fueron óptimas en {spot['scores']['good_years']} de los últimos {spot['scores']['n_years']} años."
+                years = f" Por esas fechas, ahí fueron buenas en {spot['scores']['good_years']} de los últimos {spot['scores']['n_years']} años."
             else:
                 years = ""
             if pct >= 18:
                 word = {"optimo": "muy buenas", "favorable": "buenas"}.get(_verdict_for_suitability(pct)[0], "regulares")
                 lines.append(f"- **{when}:** {word}. Fuera de lo prohibido, el mejor punto llega al {pct:.0f} %, "
-                             f"a {elev:.0f} m ({spot['ecology']['host_label'].split(' (')[0]}){whose}; {rain}.{years}")
+                             f"a {plain.metres(elev)} ({plain.host(spot['ecology']['host_label'])}){whose}; {rain}.{years}")
                 sectors = [{"lon": round(float(lon), 5), "lat": round(float(lat), 5), "elev_m": elev,
                             "point_suitability_pct": pct, "mean_suitability_pct": pct, "zone_id": place["z"],
                             "zone_name": ctx["zone_name"], "host_label": spot["ecology"]["host_label"],
@@ -1493,26 +1460,24 @@ class RecolectorService:
 
         if "edibility_guardrail" in guardrails:
             prefix_parts.append(
-                "**Seguridad alimentaria:** Por normativa y precaución micológica, Recolector+ "
-                "**nunca puede certificar ni confirmar que una seta sea comestible o segura para el consumo humano** "
-                "a partir de texto o fotografías. Ante la mínima duda, descarta el ejemplar o acude a un micólogo "
-                "acreditado / asociación micológica para determinación presencial."
+                "**Tu seguridad primero:** Recolector+ **nunca puede certificar que una seta se pueda comer**, "
+                "ni decirte cuál es por una descripción o una foto. Si tienes la más mínima duda, no la comas. "
+                "Enséñasela a un micólogo o a una asociación micológica."
             )
-            highlights.append("Prohibida certificación de comestibilidad: requiere verificación presencial.")
+            highlights.append("No puedo decir si una seta se come: enséñasela a un micólogo.")
 
         if "ip_shield" in guardrails:
             prefix_parts.append(
-                "Por protección de propiedad intelectual, Recolector+ no tiene acceso al funcionamiento interno, "
-                "fórmulas, datasets de entrenamiento ni arquitectura de Boletáculo® ni de Boletáculo Vision. "
-                "Sí puedo ayudarte con la planificación de campo, permisos de cotos y lectura orientativa de tu comarca."
+                "Recolector+ no tiene acceso a cómo funcionan por dentro Boletáculo® ni Boletáculo Vision, así que no puede contarlo. "
+                "Sí puedo ayudarte a preparar la salida, con los permisos y con cómo está tu comarca."
             )
-            highlights.append("Protección IP activa: sin acceso a detalles internos del modelo.")
+            highlights.append("No tengo acceso a cómo funciona por dentro.")
 
         if pt and pt.get("in_bounds") and pt.get("legal", {}).get("zone_id") == 0:
             guardrails.append("prohibited_zone")
             prefix_parts.append(
                 f"**Zona prohibida:** El punto marcado cae en **{pt['legal']['label']}**, "
-                "donde la recolección está estrictamente prohibida."
+                "donde está prohibido recolectar."
             )
 
         place = ctx.get("lugar")
@@ -1543,7 +1508,7 @@ class RecolectorService:
             elif ctx.get("pregunta_gente") and place.get("gente"):
                 parking = f"\n{_NO_PARKING_DATA}" if ctx["pregunta_gente"] == "aparcar" else ""
                 text = f"{place['breve']}\n{place['gente']}{parking}"
-            elif place.get("heredado") and intent == "weather_window" and place.get("tiempo"):
+            elif intent == "weather_window" and place.get("tiempo"):
                 text = f"{place['breve']}\n{place['tiempo']}"
             parts = [*prefix_parts, text]
             for g in guides[:2]:
@@ -1551,49 +1516,46 @@ class RecolectorService:
                          "El mapa oficial no confirma qué montes cubre este permiso: pregúntalo al pedirlo.\n")
                 parts.append(
                     f"**Cómo sacar el permiso — {g['name']}**\n{doubt}"
-                    f"- **Canal de tramitación:** {g['channel']}\n- **Tarifa y cupo:** {g['fees']} · {g['quota']}\n"
-                    f"- **Paso a paso:** {g['steps']}\n- **Portal oficial:** {g['portal']}\n- **A tener en cuenta:** {g['caveat']}"
+                    f"- **Dónde se saca:** {g['channel']}\n- **Precio y límite:** {g['fees']} · {g['quota']}\n"
+                    f"- **Paso a paso:** {g['steps']}\n- **Web oficial:** {g['portal']}\n- **Ojo:** {g['caveat']}"
                 )
             if place["tipo"] != "desconocido":
                 return "\n\n".join(parts), highlights
             prefix_parts = parts
 
         if fecha and intent != "greeting":
-            prefix_parts.append(fecha["nota"] or f"**Fecha:** {fecha['dia']}.")
+            prefix_parts.append(fecha["nota"])  # the day itself is in the heading
 
         body = ""
-        if "ip_shield" in guardrails and not any(k in message.lower() for k in ("sector", "coto", "lluvia", "informe")):
+        if "edibility_guardrail" in guardrails and intent == "general":
+            body = ""  # «very good time to go out» right after «may I eat it?» would read as a yes
+        elif "ip_shield" in guardrails and not any(k in message.lower() for k in ("sector", "coto", "lluvia", "informe")):
             body = (
-                f"En **{ctx['zone_name']}** ({ctx['date']}, *{ctx['species_name']}*), "
-                f"el potencial máximo recolectable actual es del **{m['max_suitability_pct']:.1f}%** "
-                f"con lluvia acumulada de **{m['rain_25d_mm']:.1f} mm** en 25 días y suelo a **{m['soil_temp_c']:.1f} °C**."
+                f"{plain.heading(ctx)}\n{plain.state(m)}\n{plain.weather(m)}"
             )
         elif intent == "greeting":
             low_m = (message or "").lower()
             if any(w in low_m for w in ("gracias", "genial")):
                 body = (
-                    "¡Un placer! Cuando quieras planificar una salida, revisar la normativa de un coto "
-                    "o analizar una foto con **Boletáculo Vision**, aquí estoy."
+                    "¡De nada! Cuando quieras preparar una salida, mirar un permiso o analizar una foto, aquí estoy."
                 )
             elif any(w in low_m for w in ("adios", "adiós", "hasta luego", "chao")):
                 body = "¡Hasta pronto y buena cesta! Recuerda llevar navaja limpia, cesta de mimbre y respetar el monte."
             else:
                 body = (
                     f"¡Hola! Soy **Recolector+**, tu asistente de campo en Boletaria.\n"
-                    f"Ahora mismo tengo lista tu comarca de referencia (**{ctx['zone_name']}**, *{ctx['species_name']}*), "
-                    f"pero dime en qué te ayudo hoy:\n"
-                    f"- Pregúntame por la **mejor ubicación hoy** en tu comarca favorita (o comparando todas las comarcas).\n"
-                    f"- Pídeme un **Informe del día** para cualquier fecha del calendario.\n"
-                    f"- Consúltame **normativa y permisos de cotos** o sube una **foto de una seta** para analizarla con Boletáculo Vision."
+                    f"Tengo preparada tu comarca, **{ctx['zone_name']}** ({plain.species(ctx)}). Puedes preguntarme:\n"
+                    f"- **Dónde ir hoy**, en tu comarca o en todas.\n"
+                    f"- **Cómo está el monte** un día concreto.\n"
+                    f"- **Qué permiso hace falta** en un sitio.\n"
+                    f"También puedes subir la **foto de una seta**."
                 )
-            highlights.append("Modo conversacional activo")
+            highlights.append("Conversación")
         elif intent == "daily_brief":
             brief = self._synthesize_deterministic_brief(ctx)
             body = brief["summary_markdown"]
             highlights.extend([
-                f"Veredicto: {brief['verdict_label']} ({m['max_suitability_pct']:.1f}%)",
-                f"Lluvia 25d: {m['rain_25d_mm']:.1f} mm · Suelo: {m['soil_temp_c']:.1f} °C",
-                f"Hectáreas óptimas legales: {m['optimal_harvestable_ha']:.1f} ha",
+                brief["verdict_label"], f"Lluvia: {plain.rain(float(m['rain_25d_mm']))}",
             ])
         elif intent == "best_location":
             if sectors:
@@ -1601,68 +1563,61 @@ class RecolectorService:
                 top_z = top.get("zone_name") or ctx["zone_name"]
                 top_pct = float(top.get("point_suitability_pct", top.get("mean_suitability_pct", m["max_suitability_pct"])))
                 top_elev = float(top.get("elev_m", 0.0))
-                host_str = f" en rodal de {top['host_label']}" if top.get("host_label") else ""
                 pa = top.get("permit_access") if isinstance(top.get("permit_access"), dict) else None
                 permit_line = ""
                 if pa:
-                    permit_line = f"**Permiso y acceso:** {pa.get('detail_es', pa.get('label_es', ''))}"
+                    permit_line = f"**Permiso:** {pa.get('detail_es', pa.get('label_es', ''))}"
                 lines = [
-                    f"**Mejor ubicación recomendada** ({ctx['date']} · *{ctx['species_name']}*)",
-                    f"Según las condiciones {'de esa fecha' if fecha else 'actuales'} en **Boletáculo®**, el punto legal más prometedor se encuentra en "
-                    f"**{top_z}** a **{top_elev:.0f} m**{host_str}, con un potencial estimado del **{top_pct:.1f}%** "
-                    f"({m['rain_25d_mm']:.1f} mm acumulados en 25 días, suelo a {m['soil_temp_c']:.1f} °C).",
+                    plain.heading({**ctx, "zone_name": top_z}),
+                    f"**El mejor sitio permitido está {plain.spot(top)}.**",
+                    f"Lluvia: {plain.rain(float(m['rain_25d_mm']))}. Suelo: {plain.soil(float(m['soil_temp_c']), float(m['soil_moisture_m3m3']))}.",
                 ]
                 if permit_line:
                     lines.append(permit_line)
                 if top.get("crowd"):
                     lines.append(f"**Gente:** {top['crowd'].lower()} (estimación).")
-                lines.append("Pulsa el botón inferior **«Abrir punto en Studio 3D»** para ir directamente a esas coordenadas con el inspector microclimático abierto.")
+                lines.append("Pulsa **«Abrir punto en Studio 3D»**, aquí debajo, para verlo en el mapa.")
                 if len(sectors) > 1:
-                    lines.append("**Alternativas destacadas:**")
-                    for idx, alt in enumerate(sectors[1:3], start=2):
+                    lines.append("**Otros sitios:**")
+                    for alt in sectors[1:3]:
                         alt_z = alt.get("zone_name") or ctx["zone_name"]
-                        alt_pct = float(alt.get("point_suitability_pct", alt.get("mean_suitability_pct", 0.0)))
                         alt_pa = alt.get("permit_access") if isinstance(alt.get("permit_access"), dict) else None
                         alt_perm_tag = f" · {alt_pa['label_es']}" if alt_pa and alt_pa.get("label_es") else ""
-                        lines.append(f"- **Opción #{idx} ({alt_z}):** cota **{alt['elev_m']:.0f} m** · potencial **{alt_pct:.1f}%**{alt_perm_tag}" + (f" · {alt['crowd'].lower()}" if alt.get("crowd") else ""))
+                        lines.append(f"- **{alt_z}:** {plain.spot(alt)}{alt_perm_tag}" + (f" · {alt['crowd'].lower()}" if alt.get("crowd") else ""))
                 body = "\n".join(lines)
-                highlights.append(f"Mejor punto: {top_z} ({top_elev:.0f} m · {top_pct:.1f}%)")
+                highlights.append(f"Mejor sitio: {top_z}, a {plain.metres(top_elev)} ({plain.pct(top_pct)})")
                 if pa and pa.get("label_es"):
-                    highlights.append(f"Acceso: {pa['label_es']}")
+                    highlights.append(f"Permiso: {pa['label_es']}")
             else:
                 body = (
-                    f"Para **{ctx['date']}** (*{ctx['species_name']}*) no hay ningún sector legal destacado en **{ctx['zone_name']}** "
-                    f"(máximo actual {m['max_suitability_pct']:.1f}%). Tendencia: {fc.get('trend_label', 'estable')}."
+                    f"{plain.heading(ctx)}\n**No veo ningún sitio que merezca el viaje ese día.** "
+                    f"Lo mejor de la comarca se queda en el {plain.pct(m['max_suitability_pct'])}. En los próximos días {plain.trend(fc)}."
                 )
-                highlights.append(f"Sin pico alto ({m['max_suitability_pct']:.1f}%)")
+                highlights.append(f"Ningún sitio destaca ({plain.pct(m['max_suitability_pct'])})")
         elif intent == "best_sectors":
             if sectors:
                 lines = [
-                    f"**Estrategia y mejores sectores legales — {ctx['zone_name']} ({ctx['date']})**",
-                    f"Para *{ctx['species_name']}*, el motor Boletáculo® registra un potencial máximo del **{m['max_suitability_pct']:.1f}%** "
-                    f"({m['optimal_harvestable_ha']:.1f} ha óptimas) con {ctx['weather_summary']}.",
+                    plain.heading(ctx), plain.state(m), "**Los mejores sitios permitidos:**",
                 ]
                 for idx, s in enumerate(sectors[:3], start=1):
-                    host = f" · {s['host_label']}" if s.get("host_label") else ""
                     s_pa = s.get("permit_access") if isinstance(s.get("permit_access"), dict) else None
                     perm_note = f" · _{s_pa['label_es']}_" if s_pa and s_pa.get("label_es") else ""
                     lines.append(
-                        f"- **Sector #{idx}:** cota **{s['elev_m']:.0f} m** · potencial **{s['point_suitability_pct']:.1f}%** "
-                        f"(bloque 500 m: {s['mean_suitability_pct']:.1f}%){host}{perm_note}"
+                        f"{idx}. A{plain.spot(s)[1:]}{perm_note}"
                     )
                 if isinstance(sectors[0].get("permit_access"), dict):
                     pa0 = sectors[0]["permit_access"]
-                    lines.append(f"**Verificación de permisos (Sector 1):** {pa0.get('detail_es', '')}")
-                lines.append("Prioriza vaguadas umbrías, llega temprano para evitar presión recolectora y lleva tu permiso del coto.")
+                    lines.append(f"**Permiso para el primero:** {pa0.get('detail_es', '')}")
+                lines.append("Busca en vaguadas a la sombra, llega temprano y lleva tu permiso.")
                 body = "\n".join(lines)
             else:
                 body = (
-                    f"En **{ctx['zone_name']}** ({ctx['date']}) no hay sectores legales por encima del 35% para *{ctx['species_name']}* "
-                    f"(máximo actual {m['max_suitability_pct']:.1f}%). Conviene esperar la evolución: {fc.get('trend_label', 'estable')}."
+                    f"{plain.heading(ctx)}\n**No destaca ningún sitio permitido.** "
+                    f"Lo mejor de la comarca se queda en el {plain.pct(m['max_suitability_pct'])}. En los próximos días {plain.trend(fc)}."
                 )
-            highlights.append(f"Top potencial legal: {m['max_suitability_pct']:.1f}%")
+            highlights.append(f"Lo mejor: {plain.pct(m['max_suitability_pct'])}")
             if sectors:
-                highlights.append(f"Cota destacada: ~{sectors[0]['elev_m']:.0f} m")
+                highlights.append(f"Altitud del mejor sitio: {plain.metres(sectors[0]['elev_m'])}")
         elif intent == "permits_rules":
             reg = norm.get("regulated_cotos") or []
             proh = norm.get("prohibited_areas") or []
@@ -1672,10 +1627,10 @@ class RecolectorService:
             is_single_coto = len(guides) == 1
             if is_single_coto:
                 g0 = guides[0]
-                lines = [f"**Guía de permisos — {g0['name']} ({ctx['date']})**"]
+                lines = [f"**Permiso de {g0['name']} — {plain.day(ctx['date'])}**"]
                 if pt and pt.get("in_bounds") and isinstance(pt.get("permit_access"), dict):
                     pa_pt = pt["permit_access"]
-                    lines.append(f"- **Estado en el punto marcado:** {pa_pt.get('detail_es', '')}")
+                    lines.append(f"- **En el punto que has marcado:** {pa_pt.get('detail_es', '')}")
                 # Check if user already has a permit matching this specific coto
                 aliases0 = tuple(g0.get("aliases") or ())
                 matching_user_permits = [
@@ -1689,24 +1644,24 @@ class RecolectorService:
                     ]
                     lines.append("- **Tu permiso para este coto:** " + "; ".join(p_items))
                 lines.append(
-                    f"- **Canal de tramitación:** {g0['channel']}\n"
-                    f"- **Tarifa y cupo:** {g0['fees']} · {g0['quota']}\n"
-                    f"- **Cómo conseguirlo paso a paso:** {g0['steps']}\n"
-                    f"- **Portal oficial:** {g0['portal']}\n"
-                    f"- **A tener en cuenta:** {g0['caveat']}"
+                    f"- **Dónde se saca:** {g0['channel']}\n"
+                    f"- **Precio y límite:** {g0['fees']} · {g0['quota']}\n"
+                    f"- **Paso a paso:** {g0['steps']}\n"
+                    f"- **Web oficial:** {g0['portal']}\n"
+                    f"- **Ojo:** {g0['caveat']}"
                 )
-                lines.append(f"- **Normas generales en campo:** {norm.get('general_rule')}")
+                lines.append(f"- **En el monte:** {norm.get('general_rule')}")
                 body = "\n".join(lines)
                 highlights.append(f"Coto consultado: {g0['name']}")
             else:
-                lines = [f"**Guía de permisos y normativa — {ctx['zone_name']} ({ctx['date']})**"]
+                lines = [f"**Permisos en {ctx['zone_name']} — {plain.day(ctx['date'])}**"]
                 if pt and pt.get("in_bounds") and isinstance(pt.get("permit_access"), dict):
                     pa_pt = pt["permit_access"]
-                    lines.append(f"- **Acceso en el punto marcado:** {pa_pt.get('detail_es', '')}")
+                    lines.append(f"- **En el punto que has marcado:** {pa_pt.get('detail_es', '')}")
                 elif sectors and isinstance(sectors[0].get("permit_access"), dict):
                     pa_s0 = sectors[0]["permit_access"]
                     lines.append(
-                        f"- **Acceso en el sector líder ({sectors[0]['elev_m']:.0f} m · {sectors[0]['point_suitability_pct']:.1f}%):** "
+                        f"- **En el mejor sitio, a {plain.metres(sectors[0]['elev_m'])}:** "
                         f"{pa_s0.get('detail_es', '')}"
                     )
                 if permits:
@@ -1714,74 +1669,59 @@ class RecolectorService:
                     for p in permits[:5]:
                         st_lbl = "de demostración, no vale en el monte" if p.get("is_demo") else "vigente" if p.get("valid_on_target_date", True) else f"no vigente ({p.get('validity_note', '')})"
                         p_items.append(f"{p['coto_name']} ({p['code']}, {st_lbl}, cupo {p['daily_quota_kg']:.0f} kg/día)")
-                    lines.append("- **Permisos en tu cartera:** " + "; ".join(p_items))
+                    lines.append("- **Tus permisos:** " + "; ".join(p_items))
                 else:
-                    lines.append("- **Permisos en tu cartera:** No tienes permisos guardados actualmente. Añádelos en `/cuenta#permisos` para que valide tus salidas automáticamente.")
+                    lines.append("- **Tus permisos:** no tienes ninguno guardado. Puedes añadirlos en «Cuenta», apartado «Permisos».")
                 if guides:
-                    lines.append("**Cómo conseguir el permiso paso a paso:**")
+                    lines.append("**Cómo sacar cada permiso:**")
                     for g in guides[:4]:
                         lines.append(
                             f"- **{g['name']}**\n"
-                            f"  · *Canal:* {g['channel']}\n"
-                            f"  · *Tarifa y cupo:* {g['fees']} · {g['quota']}\n"
+                            f"  · *Dónde se saca:* {g['channel']}\n"
+                            f"  · *Precio y límite:* {g['fees']} · {g['quota']}\n"
                             f"  · *Pasos:* {g['steps']}\n"
-                            f"  · *Portal oficial:* {g['portal']} · *Ojo:* {g['caveat']}"
+                            f"  · *Web oficial:* {g['portal']} · *Ojo:* {g['caveat']}"
                         )
                 elif reg:
-                    lines.append("- **Cotos regulados en comarca:** " + "; ".join(
+                    lines.append("- **Cotos de la comarca:** " + "; ".join(
                         f"{c['name']}" + (f" ({c['permit_url']})" if c.get("permit_url") else "") for c in reg
                     ))
                 if proh:
-                    lines.append("- **Zonas prohibidas (0 kg):** " + ", ".join(c["name"] for c in proh))
-                lines.append(f"- **Normas generales en campo:** {norm.get('general_rule')}")
+                    lines.append("- **Prohibido recolectar en:** " + ", ".join(c["name"] for c in proh))
+                lines.append(f"- **En el monte:** {norm.get('general_rule')}")
                 body = "\n".join(lines)
-                highlights.append(f"Guías activas: {len(guides)} · Permisos cartera: {len(permits)}")
+                highlights.append(f"Permisos guardados: {len(permits)}")
         elif intent == "identify_photo":
             body = (
-                "**Identificación asistida con Boletáculo Vision**\n"
-                "Usa el botón **Subir foto** en la barra inferior para analizar un ejemplar y obtener al instante "
-                "los **Top-3 candidatos con su % de fiabilidad** y alertas de toxicidad — **sin descontar cuota de chat**.\n"
-                "Para una mejor lectura visual, fotografía tres ángulos: (1) sombrero desde arriba, (2) poros/tubos bajo el sombrero "
-                "y (3) pie completo con corte longitudinal para observar si la carne azulea."
+                "**Analizar la foto de una seta**\n"
+                "Pulsa **Subir foto**, abajo. Te diré las tres setas a las que más se parece y si alguna es peligrosa. No gasta consultas.\n"
+                "Haz tres fotos: el sombrero desde arriba, lo de debajo del sombrero y el pie entero, cortado a lo largo.\n"
+                "**No sirve para decidir si se come:** eso solo puede decirlo un micólogo con la seta en la mano."
             )
-            highlights.append("Boletáculo Vision abierto sin consumo de cuota de chat")
+            highlights.append("Analizar una foto no gasta consultas")
         elif intent == "weather_window":
-            peak = fc.get("peak_day")
-            peak_str = (
-                f"El pico proyectado es el **{peak['date']}** ({peak['max_suitability_pct']:.1f}% máx., {peak['mean_suitability_pct']:.1f}% media)."
-                if peak else "Sin pico destacado en los próximos días."
-            )
             body = (
-                f"**Ventana meteorológica y suelo — {ctx['zone_name']} ({ctx['date']})**\n"
-                f"- Lluvia acumulada 25 días: **{m['rain_25d_mm']:.1f} mm** ({ctx['weather_summary']})\n"
-                f"- Temperatura media del suelo: **{m['soil_temp_c']:.1f} °C** · Humedad: **{m['soil_moisture_m3m3']:.3f} m³/m³**\n"
-                f"- Tendencia +7d: **{fc.get('trend_label', 'estable')}**. {peak_str}"
-            )
-            highlights.append(f"Tendencia: {fc.get('trend_label', 'estable')}")
+                f"{plain.heading(ctx)}\n{plain.weather(m)}\n"
+                f"- **Heladas:** {plain.frost(ctx) or 'no tengo el dato.'}\n"
+                f"- **Próximos días:** para las setas, {plain.trend(fc)}. {plain.best_day(fc)}"
+            ).rstrip()
+            highlights.append(f"Próximos días: {plain.trend(fc)}")
         else:
-            verdict, verdict_label = _verdict_for_suitability(m["max_suitability_pct"])
+            _, verdict_label = _verdict_for_suitability(m["max_suitability_pct"])
             pt_line = ""
             if pt and pt.get("in_bounds"):
-                pt_line = (
-                    f"\n- **Punto marcado ({pt['elevation_m']:.0f} m, {pt['host_label']}):** "
-                    f"**{pt['suitability_pct']:.1f}%** (factor limitante: *{pt['limiting_factor']}*)."
-                )
+                pt_line = f"- **Tu punto:** {plain.marked_point(pt)}\n"
                 if isinstance(pt.get("permit_access"), dict):
-                    pt_line += f"\n- **Permiso en el punto marcado:** {pt['permit_access'].get('detail_es', '')}"
-            body = (
-                f"**Diagnóstico rápido — {ctx['zone_name']} ({ctx['date']}, *{ctx['species_name']}*)**\n"
-                f"- **Estado:** {verdict_label} (máx. **{m['max_suitability_pct']:.1f}%**, media {m['mean_suitability_pct']:.1f}%, "
-                f"{m['optimal_harvestable_ha']:.1f} ha óptimas legales).\n"
-                f"- **Microclima:** {m['rain_25d_mm']:.1f} mm en 25 días, suelo a {m['soil_temp_c']:.1f} °C, humedad {m['soil_moisture_m3m3']:.3f} m³/m³."
-                f"{pt_line}\n"
-                f"- **Tendencia próxima:** {fc.get('trend_label', 'estable')}."
-            )
-            highlights.append(f"{verdict_label} ({m['max_suitability_pct']:.1f}%)")
+                    pt_line += f"- **Permiso en tu punto:** {pt['permit_access'].get('detail_es', '')}\n"
+            body = "\n".join(t for t in (
+                plain.heading(ctx), " ".join(t for t in (plain.state(m), plain.good_ground(m)) if t), pt_line.rstrip(),
+                plain.weather(m), f"- **Próximos días:** {plain.trend(fc)}.") if t)
+            highlights.append(f"{verdict_label} ({plain.pct(m['max_suitability_pct'])})")
 
         if ctx.get("gente_comarca"):
             parking = f"\n{_NO_PARKING_DATA}" if ctx.get("pregunta_gente") == "aparcar" else ""
             crowd_txt = f"{ctx['gente_comarca']}{parking}"
-            body = f"{body}\n{crowd_txt}" if intent == "best_location" else f"**{ctx['zone_name']} — {ctx['date']}**\n{crowd_txt}"
+            body = f"{body}\n{crowd_txt}" if intent == "best_location" else f"**{ctx['zone_name']} — {plain.day(ctx['date'])}**\n{crowd_txt}"
         if intent in ("general", "weather_window", "daily_brief") and ctx.get("acceso_comarca"):
             body += f"\n\n{ctx['acceso_comarca']}"
         sp_cue = str(ctx.get("species_legal_cue") or "").strip()
@@ -1935,7 +1875,7 @@ class RecolectorService:
             return cached_chat
 
         guardrails: List[str] = []
-        if _has_any_pattern(clean_msg, _EDIBILITY_PATTERNS):
+        if _has_any_pattern(clean_msg, _EDIBILITY_PATTERNS) or (clean_preset is None and _WHICH_ONE.search(places.norm_text(clean_msg))):
             guardrails.append("edibility_guardrail")
         if _has_any_pattern(clean_msg, _IP_PROBE_PATTERNS):
             guardrails.append("ip_shield")
@@ -2136,20 +2076,21 @@ class RecolectorService:
                 "type": "attach_permit_document",
                 "label": "Adjuntar licencia / PDF en Permisos y QR",
                 "url": "/cuenta?" + urlencode(q_params) + "#permisos",
-                "note": "Guarda tu PDF o foto de la licencia en tu cartera digital (preparado para futuro autorellenado OCR).",
+                "note": "Guarda tu PDF o foto de la licencia en tu cartera de permisos.",
             }
             if has_doc_phrase and "adjuntar" not in reply_text.lower() and "/cuenta" not in reply_text.lower():
                 reply_text = (
                     reply_text
                     + "\n\n**¿Ya tienes tu documento o licencia del coto?** Puedes adjuntar directamente el PDF o foto "
-                    "usando el botón inferior para guardarlo en **Permisos y Códigos QR** (y prepararlo para futuro autorellenado por OCR)."
+                    "con el botón de abajo, y se guarda en **Permisos y Códigos QR**."
                 )
 
-        notes = [zone_note]
+        made_up = plain.is_made_up(ctx_for_reply["scenario"]) and intent not in ("greeting", "permits_rules", "identify_photo", "daily_brief")
+        notes = [zone_note, plain.MADE_UP_NOTE if made_up and not {"edibility_guardrail", "ip_shield"} & set(guardrails) else ""]
         if ctx_for_reply["temporada"]["fuera_de_temporada"] and intent not in ("greeting", "permits_rules", "identify_photo") and not (
                 {"edibility_guardrail", "ip_shield"} & set(guardrails)):
             season = str(ctx_for_reply.get("species_season") or "")
-            notes.append(f"**{ctx_for_reply['species_name']} está fuera de temporada en esa fecha.** Lo normal es que salga en: "
+            notes.append(f"**{plain.species(ctx_for_reply)}: fuera de temporada en esa fecha.** Suele salir en "
                          f"{season[:1].lower()}{season[1:]}.")
         if "place_alert" not in guardrails:
             reply_text = "\n\n".join(t for t in (*notes, reply_text) if t)

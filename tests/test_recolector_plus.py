@@ -53,7 +53,7 @@ def test_recolector_status_and_plan_tiers(studio_client):
     data = r_default.get_json()
     assert data["status"] == "ok"
     assert data["assistant_name"] == "Recolector+"
-    assert data["llm_model"] == "gemini-2.5-flash-lite"
+    assert data["llm_model"] == "gemini-3.5-flash-lite"
     assert data["chat_enabled"] is True
     assert data["gemini_daily_cap_reached"] is False
     assert data["quota"]["plan"] == "beta"
@@ -65,7 +65,7 @@ def test_recolector_status_and_plan_tiers(studio_client):
     assert data["quota"]["daily_limit"] == 5
     assert data["quota"]["daily_remaining"] == 5
     assert data["quota"]["chat_enabled"] is True
-    assert data["quota"]["llm_model"] == "gemini-2.5-flash-lite"
+    assert data["quota"]["llm_model"] == "gemini-3.5-flash-lite"
     assert data["quota"]["gemini_daily_cap_reached"] is False
     assert len(data["presets"]) == 5
     assert any(p["id"] == "best_location" for p in data["presets"])
@@ -90,7 +90,7 @@ def test_recolector_status_and_plan_tiers(studio_client):
     assert exp_data["vision"]["consumes_chat_quota"] is False
 
     for plan_key, exp_monthly, exp_daily in (
-        ("pro", 30, 8),
+        ("pro", 50, 8),
         ("pro_plus", 60, 15),
         ("b2b", 50, 12),
     ):
@@ -185,7 +185,7 @@ def test_recolector_chat_presets_guardrails_and_quota_limit(studio_client, monke
     assert d1["quota"]["daily_used"] == 1
     assert d1["quota"]["daily_limit"] == 3
     assert d1["quota"]["daily_remaining"] == 2
-    assert "Boletáculo" in d1["reply"]
+    assert "Los mejores sitios permitidos" in d1["reply"]
 
     # 2) Edibility guardrail trigger
     r_edible = studio_client.post(
@@ -585,7 +585,7 @@ def test_recolector_gemini_flash_lite_cache_and_global_circuit_breaker(studio_cl
 
     monkeypatch.setattr(urllib.request, "urlopen", _fake_urlopen)
 
-    # 1) First call hits Gemini 2.5 Flash-Lite with maxOutputTokens=320
+    # 1) First call hits Gemini
     r1 = studio_client.post(
         "/api/recolector/chat",
         json={
@@ -599,9 +599,9 @@ def test_recolector_gemini_flash_lite_cache_and_global_circuit_breaker(studio_cl
     assert r1.status_code == 200
     d1 = r1.get_json()
     assert len(calls) == 1
-    assert "gemini-2.5-flash-lite:generateContent" in calls[0][0]
-    assert calls[0][1]["generationConfig"]["maxOutputTokens"] == 700
-    assert d1["provider"] == "gemini-2.5-flash-lite"
+    assert "gemini-3.5-flash-lite:generateContent" in calls[0][0]
+    assert calls[0][1]["generationConfig"]== {"maxOutputTokens": 1000}
+    assert d1["provider"] == "gemini-3.5-flash-lite"
     assert d1["cached"] is False
     assert d1["quota"]["gemini_daily_cap_reached"] is False
 
@@ -636,7 +636,7 @@ def test_recolector_gemini_flash_lite_cache_and_global_circuit_breaker(studio_cl
     assert r3.status_code == 200
     d3 = r3.get_json()
     assert len(calls) == 2
-    assert d3["provider"] == "gemini-2.5-flash-lite"
+    assert d3["provider"] == "gemini-3.5-flash-lite"
     assert d3["quota"]["gemini_daily_cap_reached"] is True
 
     # 4) Third distinct question trips global circuit-breaker -> falls back to deterministic engine (0 Gemini calls!)
@@ -664,7 +664,7 @@ def test_recolector_gemini_flash_lite_cache_and_global_circuit_breaker(studio_cl
     assert st["gemini_daily_cap_reached"] is True
     assert st["quota"]["gemini_daily_cap_reached"] is True
     assert st["mode"] == "pilot_deterministic_engine"
-    assert st["llm_model"] == "gemini-2.5-flash-lite"
+    assert st["llm_model"] == "gemini-3.5-flash-lite"
 
 
 def test_vision_v2_tau_danger_alignment(studio_client, monkeypatch):

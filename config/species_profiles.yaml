@@ -230,7 +230,7 @@ species:
     season_months: [9, 10, 11, 12]
     season_windows: [[250, 360]]
     aliases: ["níscalo", "niscalo", "níscalos", "mízcalo", "mizcalo", "robellón", "robellon", "rebollón", "guíscano", "lactarius", "deliciosus", "sanguifluus"]
-    legal_note: "Talla mínima orientativa 4 cm (Decreto 31/2017 CyL). Prohibido remover el mantillo con rastrillos, azadas o ganchos; cortar o girar limpiamente dejando el micelio intacto."
+    legal_note: "Tamaño mínimo orientativo: 4 cm (Decreto 31/2017 CyL). Prohibido usar rastrillos, azadas o ganchos. Corta o gira la seta sin levantar el suelo."
     summary: "Sombrero anaranjado con círculos concéntricos y látex zanahoria (o vinotinto en calizas, L. sanguifluus) que verdea al roce. Estrictamente ligado a pinares."
     season: "Otoño (sept–dic)"
     habitat: "Pinares jóvenes, claros y bordes de P. sylvestris, P. pinaster, P. nigra y P. pinea, tanto ácidos como calizos (500–1.950 m)"
@@ -311,7 +311,7 @@ species:
     season_months: [3, 4, 5, 10, 11, 12]
     season_windows: [[68, 152], [272, 358]]
     aliases: ["seta de cardo", "setas de cardo", "cardo", "pleurotus", "eryngii", "gírgola de cardo"]
-    legal_note: "Talla mínima orientativa 3 cm (Decreto 31/2017 CyL). En pastizales, eriales y dehesas de titularidad privada o fincas cercadas es obligatorio contar con autorización del propietario."
+    legal_note: "Tamaño mínimo orientativo: 3 cm (Decreto 31/2017 CyL). En pastizales, dehesas y fincas privadas o cercadas necesitas permiso del dueño."
     summary: "Sombrero pardo-grisáceo plano o deprimido y láminas blancas decurrentes sobre pie excéntrico. Crece en praderas abiertas sobre raíces del cardo corredor (Eryngium campestre)."
     season: "Otoño (oct–dic) y primavera (mar–may)"
     habitat: "Pastizales secos, eriales, barbechos y dehesas abiertas con cardo corredor (Eryngium campestre), preferentemente neutros o calizos (350–1.500 m)"

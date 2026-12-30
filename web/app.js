@@ -6139,9 +6139,9 @@ async function requestRecolectorDailyBrief(opts = {}) {
         <div class="rec-kpi"><strong>${Number(m.rain_25d_mm || 0).toFixed(0)} mm</strong><span>Lluvia 25d</span></div>
         <div class="rec-kpi"><strong>${Number(m.soil_temp_c || 0).toFixed(1)}°C</strong><span>Tª suelo</span></div>
       </div>
-      <div class="rec-sec-block"><strong>Brotación:</strong> ${escapeRecHtml(sec.estado_brotacion || "")}</div>
-      <div class="rec-sec-block"><strong>Meteo y suelo:</strong> ${escapeRecHtml(sec.meteo_y_suelo || "")}</div>
-      <div class="rec-sec-block"><strong>Ventana +7d:</strong> ${escapeRecHtml(sec.ventana_dias || "")}</div>
+      <div class="rec-sec-block"><strong>Cómo está:</strong> ${escapeRecHtml(sec.estado_brotacion || "")}</div>
+      <div class="rec-sec-block"><strong>Lluvia y suelo:</strong> ${escapeRecHtml(sec.meteo_y_suelo || "")}</div>
+      <div class="rec-sec-block"><strong>Próximos días:</strong> ${escapeRecHtml(sec.ventana_dias || "")}</div>
       <div class="rec-sec-block"><strong>Normativa:</strong> ${escapeRecHtml(sec.normativa_cotos || "")}</div>
       <div class="rec-sec-block"><strong>Estrategia:</strong> ${escapeRecHtml(sec.estrategia_campo || "")}</div>
       ${renderSectorButtonsHtml(data.top_sectors, data.recommended_spot, data.map_actions)}
