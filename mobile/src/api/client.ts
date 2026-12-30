@@ -362,17 +362,18 @@ export class BoletariaApi {
     return fetchJson(this.baseUrl, "/api/health", undefined, 5000);
   }
 
-  async checkInviteRequired(): Promise<{ invite_only: boolean }> {
+  async checkInviteRequired(): Promise<{ invite_only: boolean; google_login: boolean }> {
     try {
-      const res = await fetchJson<{ invite_only?: boolean }>(
+      const res = await fetchJson<{ invite_only?: boolean; google_dev_login?: boolean }>(
         this.baseUrl,
         "/api/auth/invite",
         undefined,
         5000
       );
-      return { invite_only: Boolean(res?.invite_only) };
+      // Not connected to Google yet: only test servers accept it
+      return { invite_only: Boolean(res?.invite_only), google_login: res?.google_dev_login === true };
     } catch {
-      return { invite_only: false };
+      return { invite_only: false, google_login: false };
     }
   }
 

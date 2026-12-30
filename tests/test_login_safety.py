@@ -167,3 +167,15 @@ def test_the_day_it_was_said_is_kept(tmp_path):
     first = store._read_raw()["adult_confirmed_at"]
     store.confirm_adult()
     assert first and store._read_raw()["adult_confirmed_at"] == first
+
+
+def test_the_google_button_stays_hidden_unless_a_test_server_says_so(tmp_path, monkeypatch):
+    from boletus_madrid.config import PROJECT_ROOT
+
+    page = (PROJECT_ROOT / "web" / "login.html").read_text(encoding="utf-8")
+    assert 'id="openGoogleBtn" hidden>' in page and "info.google_dev_login === true" in page
+    monkeypatch.setenv("BOLETARIA_ENV", "production")
+    monkeypatch.setenv("BOLETARIA_JWT_SECRET", "una-clave-propia")
+    client = create_app(account_path=tmp_path / "account.json", auth_store=AuthStore(db_path=tmp_path / "auth.db")).test_client()
+    assert client.get("/api/auth/invite").get_json()["google_dev_login"] is False
+    assert client.post("/api/auth/google", json={"email": "ana@example.com", "adult": True}).status_code == 401

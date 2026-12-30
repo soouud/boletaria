@@ -110,6 +110,7 @@ function BoletariaMobileApp() {
   // Spinning 3D Voxel Splash & persistent Auth session state
   const [authMode, setAuthMode] = useState<VoxelSplashMode | "authenticated">("checking");
   const [inviteRequired, setInviteRequired] = useState<boolean>(false);
+  const [googleLogin, setGoogleLogin] = useState<boolean>(false);
   const [splashVisible, setSplashVisible] = useState<boolean>(true);
   const [splashStatus, setSplashStatus] = useState<string>("Preparando Boletaria Studio 3D...");
   const [minSplashElapsed, setMinSplashElapsed] = useState<boolean>(false);
@@ -235,7 +236,9 @@ function BoletariaMobileApp() {
     api
       .checkInviteRequired()
       .then((res) => {
-        if (active) setInviteRequired(Boolean(res.invite_only));
+        if (!active) return;
+        setInviteRequired(res.invite_only);
+        setGoogleLogin(res.google_login);
       })
       .catch(() => {});
     return () => {
@@ -956,6 +959,7 @@ function BoletariaMobileApp() {
         statusText={authMode === "loading" ? splashStatus : undefined}
         versionText="Beta 2027"
         inviteRequired={inviteRequired}
+        googleLogin={googleLogin}
         onLoginEmail={({ email: em, password: pw, name: nm, inviteCode: ic, isRegister, adult }) =>
           completeSplashLogin({
             email: em,

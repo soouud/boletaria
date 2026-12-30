@@ -43,6 +43,7 @@ export interface VoxelSplashProps {
   statusText?: string;
   versionText?: string;
   inviteRequired?: boolean;
+  googleLogin?: boolean;
   onLoginEmail?: (params: {
     email: string;
     password: string;
@@ -498,6 +499,7 @@ export function VoxelSplash({
   statusText,
   versionText = "Beta 2027",
   inviteRequired = false,
+  googleLogin = false,
   onLoginEmail,
   onLoginGoogle,
   onHidden,
@@ -753,7 +755,7 @@ export function VoxelSplash({
               <View style={styles.authCropVertical} pointerEvents="none" />
               <View style={styles.authCropHorizontal} pointerEvents="none" />
               <View style={styles.authCard}>
-                {googlePromptOpen ? (
+                {googleLogin && googlePromptOpen ? (
                   <View style={styles.googleStepWrap}>
                     <View style={styles.googleStepHead}>
                       <GoogleGLogo size={18} />
@@ -822,21 +824,25 @@ export function VoxelSplash({
                   </View>
                 ) : (
                   <>
-                    <TouchableOpacity
-                      style={[styles.googleBtn, submitting !== null && { opacity: 0.6 }]}
-                      onPress={handlePressGoogle}
-                      disabled={submitting !== null}
-                      activeOpacity={0.85}
-                    >
-                      <GoogleGLogo size={18} />
-                      <Text style={styles.googleBtnText}>Continuar con Google</Text>
-                    </TouchableOpacity>
+                    {googleLogin ? (
+                      <>
+                        <TouchableOpacity
+                          style={[styles.googleBtn, submitting !== null && { opacity: 0.6 }]}
+                          onPress={handlePressGoogle}
+                          disabled={submitting !== null}
+                          activeOpacity={0.85}
+                        >
+                          <GoogleGLogo size={18} />
+                          <Text style={styles.googleBtnText}>Continuar con Google</Text>
+                        </TouchableOpacity>
 
-                    <View style={styles.dividerRow}>
-                      <View style={styles.dividerLine} />
-                      <Text style={styles.dividerText}>o con correo electrónico</Text>
-                      <View style={styles.dividerLine} />
-                    </View>
+                        <View style={styles.dividerRow}>
+                          <View style={styles.dividerLine} />
+                          <Text style={styles.dividerText}>o con correo electrónico</Text>
+                          <View style={styles.dividerLine} />
+                        </View>
+                      </>
+                    ) : null}
 
                     {isRegister ? (
                       <View style={styles.inputWrap}>
