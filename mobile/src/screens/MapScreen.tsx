@@ -1109,7 +1109,7 @@ export function MapScreen({
         }
 
         if (!d.in_bounds && !silent) {
-          showToast("Este punto está fuera de las zonas activas.");
+          showToast(d.edge_without_data ? "Aquí no hay datos: es el borde de la comarca." : "Este punto está fuera de las zonas activas.");
         }
 
         if (d.in_bounds && d.zone_id) {
@@ -3205,10 +3205,13 @@ export function MapScreen({
             </View>
           ) : inspectData && !inspectData.in_bounds ? (
             <View style={styles.outCard}>
-              <Text style={styles.outTitle}>Ubicación fuera de zona analizada</Text>
+              <Text style={styles.outTitle}>
+                {inspectData.edge_without_data ? "Aquí no hay datos" : "Ubicación fuera de zona analizada"}
+              </Text>
               <Text style={styles.outText}>
-                Este punto está a {inspectData.distance_km ?? "—"} km de{" "}
-                {inspectData.nearest_zone || "la comarca más cercana"}.
+                {inspectData.edge_without_data && inspectData.message
+                  ? inspectData.message
+                  : `Este punto está a ${inspectData.distance_km ?? "—"} km de ${inspectData.nearest_zone || "la comarca más cercana"}.`}
               </Text>
               {inspectData.nearest_zone_id ? (
                 <TouchableOpacity

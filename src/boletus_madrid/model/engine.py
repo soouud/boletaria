@@ -2182,8 +2182,11 @@ class BoletusEngine:
             dy = max(self.grid.min_y - float(y), 0.0, float(y) - self.grid.max_y)
             dist_km = float(np.hypot(dx, dy)) / 1000.0
             b = self.cfg.bbox_wgs84
+            # The green outline follows meridians and the maps follow the UTM grid: at some edges they fall up to 600 m short
+            edge = bool(b.min_lon <= lon <= b.max_lon and b.min_lat <= lat <= b.max_lat)
             return {
                 "in_bounds": False,
+                "edge_without_data": edge,
                 "lon": round(lon, 5),
                 "lat": round(lat, 5),
                 "nearest_zone": self.cfg.name,
@@ -2192,7 +2195,12 @@ class BoletusEngine:
                     round(0.5 * (b.min_lon + b.max_lon), 5),
                     round(0.5 * (b.min_lat + b.max_lat), 5),
                 ],
-                "message": "Análisis restringido a zonas modeladas. Haz clic dentro del polígono piloto verde o vuelve a la zona activa.",
+                "message": (
+                    f"Aquí no tenemos datos. El punto está dentro del recuadro de {self.cfg.name}, pero nuestros mapas acaban "
+                    f"{max(int(round(dist_km * 100.0)) * 10, 10)} m antes. No sabemos si es buen sitio ni si se puede recolectar. Prueba un poco más hacia el centro."
+                    if edge
+                    else "Análisis restringido a zonas modeladas. Haz clic dentro del polígono piloto verde o vuelve a la zona activa."
+                ),
             }
 
         res = self.evaluate(species, target_date, scenario, use_live_weather, base_date=base_date)

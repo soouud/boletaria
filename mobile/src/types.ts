@@ -219,6 +219,9 @@ export interface InspectResponse {
   nearest_zone?: string;
   nearest_zone_id?: string;
   distance_km?: number;
+  /** Dentro del recuadro de la comarca, pero donde los mapas no llegan */
+  edge_without_data?: boolean;
+  message?: string;
   pilot_center?: [number, number];
   scores?: {
     final_suitability_pct: number;

@@ -3735,10 +3735,10 @@ async function inspectCoords(lon, lat, opts = {}) {
     refreshForecast();
     body.innerHTML = `
       <div class="out-box">
-        <strong style="color:#fbbf24">Ubicación fuera de zona analizada</strong><br/>
+        <strong style="color:#fbbf24">${d.edge_without_data ? "Aquí no hay datos" : "Ubicación fuera de zona analizada"}</strong><br/>
         Coordenadas seleccionadas: <code>${d.lat}, ${d.lon}</code><br/><br/>
-        El mapa base cubre todo el territorio para orientación, pero Boletáculo® (nuestro motor basado en IA) solo evalúa las zonas piloto activas delimitadas.<br/><br/>
-        Distancia a <strong>${d.nearest_zone}</strong>: <strong>${d.distance_km} km</strong>.
+        ${d.edge_without_data ? d.message : `El mapa base cubre todo el territorio para orientación, pero Boletáculo® (nuestro motor basado en IA) solo evalúa las zonas piloto activas delimitadas.<br/><br/>
+        Distancia a <strong>${d.nearest_zone}</strong>: <strong>${d.distance_km} km</strong>.`}
         <button class="btn-3d" id="goPilotBtn">Centrar en zona piloto activa</button>
       </div>
     `;
