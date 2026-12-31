@@ -22,7 +22,7 @@
 | **0. Cambios y motivos** | `docs/knowledge/` | `CAMBIOS_Y_MOTIVOS.md` | Vivo: qué se cambia en la rama, por qué y qué se propone |
 | **7f. Mezcla de los boletus** | `docs/knowledge/meteo/` | `MEZCLA_BOLETUS.md` | La fecha de los cuatro boletus: mitad fórmula, mitad modelo congelado (2026-12-31) |
 | **7e. Examen con citas antiguas** | `docs/knowledge/meteo/`, `data/training/` | `EXAMEN_CITAS_ANTIGUAS.md`, `README.md` | Los modelos actuales frente a citas de 1975–2009, un modelo por seta y citas guardadas para entrenar (2026-12-31) |
-| **7d. Expansión** | `docs/knowledge/expansion/` | `PLAN_DE_EXPANSION.md`, `AYLLON.md`, `REBOZUELO.md`, `COLMENILLAS.md` | Qué setas y comarcas estudiar primero. El rebozuelo no pasa el examen; las colmenillas aciertan la temporada, pero ni el sitio ni apenas el año; prueba oculta en marcha (2026-12-31) |
+| **7d. Expansión** | `docs/knowledge/expansion/` | `PLAN_DE_EXPANSION.md`, `AYLLON.md`, `CANTALOJAS_GALVE.md`, `REBOZUELO.md`, `COLMENILLAS.md` | Qué setas y comarcas estudiar primero. El rebozuelo no pasa el examen; las colmenillas aciertan la temporada, pero ni el sitio ni apenas el año; prueba oculta en marcha. Cantalojas–Galve está montada como prueba, sin publicar (2026-12-31) |
 | **7c. Heladas** | `docs/knowledge/meteo/` | `HELADAS.md` | Corrección 2.3 de la mínima y cifra de la web (2026-12-29) |
 | **7b. Níscalo y seta de cardo** | `docs/knowledge/meteo/` | `NISCALO_Y_CARDO.md` | Regla nueva de época, lluvia y temperatura (2026-12-29); en validación |
 | **8. Ayuntamientos y cotos** | `docs/knowledge/institucional/` | `DOSIER_AYUNTAMIENTOS.md` | Borrador; falta el contacto |

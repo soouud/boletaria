@@ -15,7 +15,7 @@ import unicodedata
 
 import numpy as np
 
-from ..config import CONFIG_DIR, DATA_DIR
+from ..config import CONFIG_DIR, DATA_DIR, trial_zones_enabled
 from ..geo.crs import wgs84_to_utm30n
 from ..geo.io import GridSpec
 from .species_nlp import SPECIES_STOPWORDS
@@ -109,8 +109,11 @@ def _short_keys(p: Dict[str, Any], key: str) -> List[Tuple[str, int]]:
 @lru_cache(maxsize=1)
 def _index() -> Tuple[Dict[str, List[Tuple[int, Dict[str, Any]]]], int]:
     idx: Dict[str, List[Tuple[int, Dict[str, Any]]]] = {}
-    if PLACES_PATH.exists():
-        for p in json.loads(PLACES_PATH.read_text(encoding="utf-8"))["lugares"]:
+    trial = [CONFIG_DIR / "trial_places.json"] if trial_zones_enabled() else []
+    for path in [PLACES_PATH, *trial]:
+        if not path.exists():
+            continue
+        for p in json.loads(path.read_text(encoding="utf-8"))["lugares"]:
             key = core_key(p["n"])
             if key:
                 rank = 10 * _KIND_RANK[p["k"]]
@@ -247,7 +250,8 @@ def access_summary(engine: Any, mask: np.ndarray, date_iso: str) -> Dict[str, An
             kind = "sin_confirmar" if info.get("permit_tokens") == [] else "coto"
         else:
             kind = "sin_coto"
-        who = info["label"] if kind == "prohibido" else "" if kind in ("otono", "sin_coto") else str(info.get("municipality") or "")
+        free = kind == "sin_coto" and str(info.get("label")).startswith("Libre")  # a regional rule with its own limits
+        who = info["label"] if kind == "prohibido" or free else "" if kind in ("otono", "sin_coto") else str(info.get("municipality") or "")
         grp = groups.setdefault((kind, who), {"kind": kind, "who": who, "cells": 0, "info": info})
         grp["cells"] += int(n)
     size = max(1, int(base.sum()))
@@ -345,6 +349,8 @@ def access_lines(acc: Dict[str, Any], permit_status: Any) -> List[str]:
             lines.append(f"- **Prohibido{share}:** {label}.{url}")
         elif g["kind"] == "otono":
             lines.append(f"- **Solo en otoño{share}:** en esta fecha está prohibido.{url}")
+        elif g["who"]:
+            lines.append(f"- **{g['who'].replace(' — ', ', ')}{share}:** {note}{url}")
         else:
             lines.append(f"- **Sin coto conocido{share}:** respeta los bandos municipales y pide permiso si es finca privada.")
     if acc["burnt_pct"] >= 1:

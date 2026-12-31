@@ -1,0 +1,41 @@
+# Permisos de las comarcas en prueba (config/trial_zones.yaml). De aquí salen legal.npz y config/trial_legal_refs.json.
+# Las normas y sus enlaces se explican en docs/knowledge/expansion/AYLLON.md.
+cantalojas_galve:
+  province: "Guadalajara"
+  # Montes de utilidad pública (campo monte_ca del Ministerio) con ordenanza municipal de setas
+  permits:
+    - ref: 301
+      owner: "Cantalojas"
+      montes: [GU13, GU14, GU15, GU38]
+      url: "https://boletin.dguadalajara.es/boletin/pdf/BOP260420210079.pdf"
+      note: "Visitantes: 5 €/día, máximo 5 kg/día. No se puede el día de una batida de caza ni los cinco anteriores a menos de 500 m. El ayuntamiento puede cerrar la recogida a los de fuera: confírmalo antes de ir. Deja una copia del permiso en el salpicadero."
+    - ref: 302
+      owner: "Galve de Sorbe"
+      montes: [GU23]
+      url: "https://galvedesorbe.es/wp-content/uploads/documentos/ordenanzas/ORDENANZA_MICOLOGICO.pdf"
+      note: "Visitantes: 5 €/día, máximo 5 kg/día. No se puede el día de una batida de caza ni los cinco anteriores a menos de 500 m. El ayuntamiento puede cerrar la recogida a los de fuera: confírmalo antes de ir. Deja una copia del permiso en el salpicadero."
+    - ref: 303
+      owner: "Condemios de Arriba"
+      montes: [GU21, GU22]
+      url: "https://boletin.dguadalajara.es/boletin/pdf/BOP190120180014.pdf"
+      note: "Visitantes: 5 €/día, máximo 5 kg/día. Confirma en el ayuntamiento que sigue abierto tras el incendio de julio de 2026."
+    - ref: 304
+      owner: "Condemios de Abajo"
+      montes: [GU20]
+      url: "https://boletin.dguadalajara.es/boletin/pdf/BOP210320180057.pdf"
+      note: "El ayuntamiento exige permiso. No tenemos confirmado el precio: pregúntalo antes de ir."
+    - ref: 305
+      owner: "Campisábalos"
+      montes: [GU12]
+      url: "https://boletin.dguadalajara.es/boletin/pdf/BOP050220210024.pdf"
+      note: "Visitantes: 5 €/día, máximo 5 kg/día. Hay fincas particulares adheridas que también exigen permiso y no están en este mapa: mira los carteles."
+    - ref: 306
+      owner: "Albendiego"
+      montes: [GU4]
+      url: "https://boletin.dguadalajara.es/boletin/pdf/BOP120320200050.pdf"
+      note: "Visitantes: 5 €/día, máximo 5 kg/día. Buena parte del monte ardió en julio de 2026: confirma en el ayuntamiento que sigue abierto."
+  # Fuera de esos montes, dentro de la provincia
+  general:
+    url: "https://docm.jccm.es/docm/descargarArchivo.do?ruta=2016/11/21/pdf/2016_12542.pdf&tipo=rutaDocm"
+    public: {ref: 311, note: "Hasta 5 kg o 10 litros por persona y día, nunca de noche. No nos consta que haga falta permiso, pero manda el cartel que haya en el monte."}
+    private: {ref: 312, note: "Hasta 5 kg o 10 litros por persona y día, nunca de noche, salvo que el dueño lo prohíba con un cartel. Mira las tablillas antes de entrar."}

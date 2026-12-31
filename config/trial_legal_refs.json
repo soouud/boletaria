@@ -1,0 +1,81 @@
+{
+  "fuentes": "Ministerio (propiedad de los montes, 2025), ordenanzas municipales y Orden de 15-11-2016",
+  "refs": {
+    "301": {
+      "label": "Regulado — montes de Cantalojas (MUP 13, 14, 15, 38). Permiso requerido",
+      "municipality": "Cantalojas",
+      "permit_url": "https://boletin.dguadalajara.es/boletin/pdf/BOP260420210079.pdf",
+      "permit_label": "Ver la ordenanza — Cantalojas",
+      "permit_note": "Visitantes: 5 €/día, máximo 5 kg/día. No se puede el día de una batida de caza ni los cinco anteriores a menos de 500 m. El ayuntamiento puede cerrar la recogida a los de fuera: confírmalo antes de ir. Deja una copia del permiso en el salpicadero.",
+      "permit_tokens": [
+        "cantalojas"
+      ]
+    },
+    "302": {
+      "label": "Regulado — montes de Galve de Sorbe (MUP 23). Permiso requerido",
+      "municipality": "Galve de Sorbe",
+      "permit_url": "https://galvedesorbe.es/wp-content/uploads/documentos/ordenanzas/ORDENANZA_MICOLOGICO.pdf",
+      "permit_label": "Ver la ordenanza — Galve de Sorbe",
+      "permit_note": "Visitantes: 5 €/día, máximo 5 kg/día. No se puede el día de una batida de caza ni los cinco anteriores a menos de 500 m. El ayuntamiento puede cerrar la recogida a los de fuera: confírmalo antes de ir. Deja una copia del permiso en el salpicadero.",
+      "permit_tokens": [
+        "galve de sorbe"
+      ]
+    },
+    "303": {
+      "label": "Regulado — montes de Condemios de Arriba (MUP 21, 22). Permiso requerido",
+      "municipality": "Condemios de Arriba",
+      "permit_url": "https://boletin.dguadalajara.es/boletin/pdf/BOP190120180014.pdf",
+      "permit_label": "Ver la ordenanza — Condemios de Arriba",
+      "permit_note": "Visitantes: 5 €/día, máximo 5 kg/día. Confirma en el ayuntamiento que sigue abierto tras el incendio de julio de 2026.",
+      "permit_tokens": [
+        "condemios de arriba"
+      ]
+    },
+    "304": {
+      "label": "Regulado — montes de Condemios de Abajo (MUP 20). Permiso requerido",
+      "municipality": "Condemios de Abajo",
+      "permit_url": "https://boletin.dguadalajara.es/boletin/pdf/BOP210320180057.pdf",
+      "permit_label": "Ver la ordenanza — Condemios de Abajo",
+      "permit_note": "El ayuntamiento exige permiso. No tenemos confirmado el precio: pregúntalo antes de ir.",
+      "permit_tokens": [
+        "condemios de abajo"
+      ]
+    },
+    "305": {
+      "label": "Regulado — montes de Campisábalos (MUP 12). Permiso requerido",
+      "municipality": "Campisábalos",
+      "permit_url": "https://boletin.dguadalajara.es/boletin/pdf/BOP050220210024.pdf",
+      "permit_label": "Ver la ordenanza — Campisábalos",
+      "permit_note": "Visitantes: 5 €/día, máximo 5 kg/día. Hay fincas particulares adheridas que también exigen permiso y no están en este mapa: mira los carteles.",
+      "permit_tokens": [
+        "campisábalos"
+      ]
+    },
+    "306": {
+      "label": "Regulado — montes de Albendiego (MUP 4). Permiso requerido",
+      "municipality": "Albendiego",
+      "permit_url": "https://boletin.dguadalajara.es/boletin/pdf/BOP120320200050.pdf",
+      "permit_label": "Ver la ordenanza — Albendiego",
+      "permit_note": "Visitantes: 5 €/día, máximo 5 kg/día. Buena parte del monte ardió en julio de 2026: confirma en el ayuntamiento que sigue abierto.",
+      "permit_tokens": [
+        "albendiego"
+      ]
+    },
+    "311": {
+      "label": "Libre hasta 5 kg al día salvo cartel — monte público",
+      "municipality": "Norma de Castilla-La Mancha",
+      "permit_url": "https://docm.jccm.es/docm/descargarArchivo.do?ruta=2016/11/21/pdf/2016_12542.pdf&tipo=rutaDocm",
+      "permit_label": "Ver la norma (Orden de 15-11-2016)",
+      "permit_note": "Hasta 5 kg o 10 litros por persona y día, nunca de noche. No nos consta que haga falta permiso, pero manda el cartel que haya en el monte.",
+      "permit_tokens": []
+    },
+    "312": {
+      "label": "Libre hasta 5 kg al día salvo cartel — terreno particular o sin catalogar",
+      "municipality": "Norma de Castilla-La Mancha",
+      "permit_url": "https://docm.jccm.es/docm/descargarArchivo.do?ruta=2016/11/21/pdf/2016_12542.pdf&tipo=rutaDocm",
+      "permit_label": "Ver la norma (Orden de 15-11-2016)",
+      "permit_note": "Hasta 5 kg o 10 litros por persona y día, nunca de noche, salvo que el dueño lo prohíba con un cartel. Mira las tablillas antes de entrar.",
+      "permit_tokens": []
+    }
+  }
+}

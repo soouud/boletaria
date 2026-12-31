@@ -2,6 +2,8 @@
 
 31 de diciembre de 2026. **Investigación, no cambia la app.** Es el primer paso del [plan de expansión](PLAN_DE_EXPANSION.md): si no se aclara dónde hace falta permiso, se para.
 
+> **Falta algo en las cifras de abajo:** no cuentan el incendio de La Mierla (julio de 2026), que quemó el 16 % del bosque de Cantalojas–Galve. Detalle en [CANTALOJAS_GALVE.md](CANTALOJAS_GALVE.md), donde la comarca ya está montada como prueba.
+
 ## 1. Conclusión
 
 - **Se puede seguir.** Las reglas están claras en casi toda la zona y los límites se pueden dibujar con datos abiertos.
@@ -99,13 +101,13 @@ Los correos estaban aplazados hasta que la app sea oficial. **Para empezar por e
 | Árboles | Disponible: mapa del Ministerio |
 | Tiempo | Disponible: cuatro estaciones a menos de 35 km (Liceras, El Vado, Fresno de Cantespino y Somosierra) |
 | Montes y permisos | Disponible, según la sección 4 |
-| **Suelo** | **Falta.** El mapa que usamos solo cubre Castilla y León y Madrid |
-| **Modelo congelado** | Solo conoce las ocho comarcas. Habría que añadirle lo «normal» de esta, en una versión nueva, sin cambiar lo que aprendió |
+| Suelo | Resuelto en la prueba con el mapa del Instituto Geológico. **Para publicar hay que pedirles permiso** |
+| **Modelo congelado** | Resuelto en la prueba, sin tocarlo. Para publicar hace falta una versión nueva con nueve comarcas |
 | Textos | «Ocho comarcas» está escrito en unas veinte frases de la web |
 
 ## 8. Qué haría
 
-1. **Montar Cantalojas–Galve como prueba,** sin publicarla, y mirar si el mapa tiene sentido.
+1. ~~Montar Cantalojas–Galve como prueba, sin publicarla, y mirar si el mapa tiene sentido.~~ [Hecho](CANTALOJAS_GALVE.md).
 2. **Enseñárselo a alguien que conozca la zona** antes del verano.
 3. **Publicarla en otoño de 2027** si gusta la beta y los ayuntamientos confirman las normas.
 4. **Riaza, después,** cuando Micocyl responda.

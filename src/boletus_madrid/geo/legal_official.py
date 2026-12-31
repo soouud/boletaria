@@ -18,7 +18,7 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 
-from ..config import CONFIG_DIR
+from ..config import CONFIG_DIR, trial_zones_enabled
 from .io import GridSpec
 from .vector_ingest import rasterize_geojson_polygons
 
@@ -45,6 +45,9 @@ def load_legal_refs() -> Dict[str, Dict[str, Any]]:
     if _REFS is None:
         path = CONFIG_DIR / "legal_refs.json"
         _REFS = json.loads(path.read_text(encoding="utf-8"))["refs"] if path.exists() else {}
+        trial = CONFIG_DIR / "trial_legal_refs.json"
+        if trial_zones_enabled() and trial.exists():
+            _REFS = {**json.loads(trial.read_text(encoding="utf-8"))["refs"], **_REFS}
     return _REFS
 
 

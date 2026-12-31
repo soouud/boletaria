@@ -201,6 +201,13 @@ Parte del `dev` con los cambios del colaborador (`713fa92`). El diseño no cambi
 - **Además:** los créditos de las 128 colecciones de citas, en `/aviso-legal`.
 - **Detalle:** [MEZCLA_BOLETUS.md](meteo/MEZCLA_BOLETUS.md).
 
+### 1.22 Una comarca de prueba que no se ve (rama `feat/zona-cantalojas`)
+- **Qué:** Cantalojas–Galve de Sorbe (Guadalajara), montada entera. **En la app no cambia nada:** solo sale con `BOLETARIA_TRIAL_ZONES=1`, y en producción nunca.
+- **Motivo:** ver si el mapa tiene sentido y enseñárselo a alguien de allí antes de decidir si se publica.
+- **De paso, un fallo arreglado:** si una comarca no tenía guía de permisos, Recolector+ daba la de Rascafría. A las ocho actuales no les pasaba, pero le habría pasado a cualquier comarca nueva.
+- **Para revisar:** `scripts/build_trial_zone.py`, `config/trial_*.yaml` y `tests/test_trial_zones.py`, que comprueba que no se escapa nada.
+- **Antes de publicarla,** lo que falta está en [CANTALOJAS_GALVE.md](expansion/CANTALOJAS_GALVE.md), sección 7.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

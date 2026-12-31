@@ -54,7 +54,7 @@ Se ha mirado un cuadrado de unos 40 km en 38 sitios, igual que en las ocho comar
 
 ### Orden que propongo
 
-**1. Sierra de Ayllón, empezando por Cantalojas y Galve de Sorbe** (Guadalajara). A unas dos horas de Madrid. **La parte legal ya está [investigada](AYLLON.md) y se puede seguir.**
+**1. Sierra de Ayllón, empezando por Cantalojas y Galve de Sorbe** (Guadalajara). A unas dos horas de Madrid. **La parte legal ya está [investigada](AYLLON.md) y la comarca, [montada como prueba](CANTALOJAS_GALVE.md) sin publicar.** Un incendio quemó en julio de 2026 el 16 % de su bosque.
 - **A favor:** una sola comunidad, mucho bosque y permisos claros: 5 € al día en los montes de los ayuntamientos. El modelo acierta allí la temporada.
 - **En contra:** falta el mapa del suelo. Y tiene menos citas de las que dije: 39 de boletus, no 66.
 - **Riaza, después.** Los límites de `SG-50002` ya se pueden reconstruir, pero algunos montes están «en tramitación». El Hayedo de Tejera Negra está prohibido por ley.

@@ -6,7 +6,10 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 import unicodedata
 
+import yaml
+
 from ..account.store import VALID_SPECIES, VALID_ZONES
+from ..config import CONFIG_DIR, trial_zones_enabled, trial_zones_for_web
 from ..model.engine import BoletusEngine, MultiZoneEngine
 from ..model.suitability import is_off_season
 from . import plain
@@ -657,6 +660,38 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
     },
 }
 
+# A comarca without its own guide gives none: never another comarca's permits
+_NO_GUIDE: Dict[str, Any] = {"zone_name": "", "summary": "", "prohibited": "", "cotos": []}
+
+
+def _trial_guides() -> Dict[str, Dict[str, Any]]:
+    """Guides of the comarcas on trial, from the same rules as their legal map (config/trial_legal.yaml)."""
+    if not trial_zones_enabled():
+        return {}
+    rules = yaml.safe_load((CONFIG_DIR / "trial_legal.yaml").read_text(encoding="utf-8"))
+    names = {z["id"]: z["name"] for z in trial_zones_for_web()}
+    out = {}
+    for zid, r in rules.items():
+        cotos = [{
+            "id": f"{zid}_{p['ref']}",
+            "name": f"Montes de {p['owner']}",
+            "aliases": (_norm_text(p["owner"]),),
+            "channel": f"Pregunta en el Ayuntamiento de {p['owner']}.",
+            "fees": "Según la ordenanza municipal.",
+            "quota": p["note"],
+            "portal": p["url"],
+            "steps": "1) Llama al ayuntamiento y confirma que la recogida está abierta; 2) saca el permiso antes de subir; 3) llévalo con el DNI.",
+            "caveat": "Solo vale en los montes de ese pueblo.",
+        } for p in r["permits"]]
+        out[zid] = {"zone_name": names[zid], "cotos": cotos,
+                    "summary": "Comarca en prueba. Cada ayuntamiento vende el permiso de sus montes; fuera de ellos rige la norma de Castilla-La Mancha.",
+                    "prohibited": "Montes quemados y fincas con cartel."}
+    return out
+
+
+def _guide(zone_id: str) -> Dict[str, Any]:
+    return PERMIT_GUIDE_BY_ZONE.get(zone_id) or _trial_guides().get(zone_id) or _NO_GUIDE
+
 
 def find_matching_permit_guides(
     message: str,
@@ -688,7 +723,7 @@ def find_matching_permit_guides(
         seen = set()
         if not text_norm:
             return found
-        for zid, zinfo in PERMIT_GUIDE_BY_ZONE.items():
+        for zid, zinfo in {**PERMIT_GUIDE_BY_ZONE, **_trial_guides()}.items():
             for coto in zinfo.get("cotos") or []:
                 aliases = coto.get("aliases") or ()
                 if any(a in text_norm for a in aliases):
@@ -710,7 +745,7 @@ def find_matching_permit_guides(
         if pt_matched:
             return pt_matched[:1]
 
-    zinfo = PERMIT_GUIDE_BY_ZONE.get(active_zone_id) or PERMIT_GUIDE_BY_ZONE["guadarrama_lozoya"]
+    zinfo = _guide(active_zone_id)
     out: List[Dict[str, Any]] = []
     for coto in zinfo.get("cotos") or []:
         item = dict(coto)
@@ -786,7 +821,7 @@ def _extract_zone_cotos(
                 })
 
     zid_key = zone_id or getattr(zone_eng.cfg, "zone_id", None) or VALID_ZONES[0]
-    guide = PERMIT_GUIDE_BY_ZONE.get(zid_key) or PERMIT_GUIDE_BY_ZONE[VALID_ZONES[0]]
+    guide = _guide(zid_key)
     return {
         "regulated_cotos": regulated,
         "prohibited_areas": prohibited,

@@ -1,0 +1,95 @@
+{
+ "criterio": "10 de 12 coincidencias o más; por azar pasa el 1,9 % de las veces",
+ "fechas": [
+  "2027-09-25",
+  "2027-10-10",
+  "2027-10-25",
+  "2027-11-08"
+ ],
+ "parajes": [
+  {
+   "n": 1,
+   "paraje": "La Fuensanta",
+   "municipio": "Campisábalos",
+   "mapa": "floja, caliza",
+   "valor": 0
+  },
+  {
+   "n": 2,
+   "paraje": "La Irilla",
+   "municipio": "Cantalojas",
+   "mapa": "buena",
+   "valor": 63
+  },
+  {
+   "n": 3,
+   "paraje": "Losar de Martín Cobo",
+   "municipio": "Cantalojas",
+   "mapa": "buena",
+   "valor": 63
+  },
+  {
+   "n": 4,
+   "paraje": "Cerro del Capetón",
+   "municipio": "Condemios de Arriba",
+   "mapa": "floja, suelo ácido",
+   "valor": 45
+  },
+  {
+   "n": 5,
+   "paraje": "Vallejo Miguel",
+   "municipio": "Galve de Sorbe",
+   "mapa": "buena",
+   "valor": 59
+  },
+  {
+   "n": 6,
+   "paraje": "Las Suertes",
+   "municipio": "Condemios de Arriba",
+   "mapa": "buena",
+   "valor": 72
+  },
+  {
+   "n": 7,
+   "paraje": "Loma de la Peña de los Casones",
+   "municipio": "Galve de Sorbe",
+   "mapa": "floja, suelo ácido",
+   "valor": 33
+  },
+  {
+   "n": 8,
+   "paraje": "Las Hocajadas",
+   "municipio": "Campisábalos",
+   "mapa": "floja, caliza",
+   "valor": 0
+  },
+  {
+   "n": 9,
+   "paraje": "El Quemado del Poyato",
+   "municipio": "Condemios de Arriba",
+   "mapa": "buena",
+   "valor": 67
+  },
+  {
+   "n": 10,
+   "paraje": "Los Poyatos",
+   "municipio": "Campisábalos",
+   "mapa": "floja, caliza",
+   "valor": 0
+  },
+  {
+   "n": 11,
+   "paraje": "Pozo Calderón",
+   "municipio": "Cantalojas",
+   "mapa": "buena",
+   "valor": 60
+  },
+  {
+   "n": 12,
+   "paraje": "Loma de los Vallejos",
+   "municipio": "Galve de Sorbe",
+   "mapa": "floja, suelo ácido",
+   "valor": 44
+  }
+ ]
+}

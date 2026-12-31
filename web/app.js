@@ -313,6 +313,38 @@ const PROVINCE_CONFIG = {
   },
 };
 
+// Comarcas en prueba: el servidor solo las manda si se activan a propósito (config/trial_zones.yaml)
+const TRIAL_ZONES = Array.isArray(window.BOLETARIA_TRIAL_ZONES) ? window.BOLETARIA_TRIAL_ZONES : [];
+TRIAL_ZONES.forEach((z) => {
+  const key = `prueba_${z.id}`;
+  const [w, s, e, n] = z.tile_bounds;
+  CAMERA_PRESETS[z.id] = z.camera;
+  PROVINCE_CONFIG[key] = {
+    label: `${z.province} (en prueba)`,
+    subtitle: z.short_name,
+    coords: `${z.camera.center[1].toFixed(2)}°N · ${Math.abs(z.camera.center[0]).toFixed(2)}°W`,
+    drift: PROVINCE_CONFIG.segovia.drift,
+    zones: [z.id],
+    tileBounds: z.tile_bounds,
+    bounds: [[w - 0.6, s - 0.4], [e + 0.6, n + 0.4]],
+  };
+  const provinces = document.getElementById("provinceSelect");
+  if (provinces) provinces.insertBefore(new Option(PROVINCE_CONFIG[key].label, key), provinces.querySelector('option[value="all"]'));
+  const favourites = document.getElementById("zoneDropdownFavHeader");
+  if (favourites) {
+    const title = document.createElement("div");
+    title.className = "zone-dd-section-lbl";
+    title.textContent = `${z.province} · En prueba`;
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "zone-dd-item";
+    item.dataset.preset = z.id;
+    item.textContent = z.name;
+    title.dataset.province = item.dataset.province = key;
+    favourites.before(title, item);
+  }
+});
+
 const provinceGeoCache = {};
 let provinceLoadSeq = 0;
 let provinceTransitionSeq = 0;
@@ -670,6 +702,8 @@ const MADRID_LANDMARKS = {
     { type: "Feature", properties: { name: "Burgohondo", kind: "town", zone_id: "avila_gredos" }, geometry: { type: "Point", coordinates: [-4.787, 40.413] } },
   ],
 };
+TRIAL_ZONES.forEach((z) => z.towns.forEach(([name, lon, lat]) => MADRID_LANDMARKS.features.push(
+  { type: "Feature", properties: { name, kind: "town", zone_id: z.id }, geometry: { type: "Point", coordinates: [lon, lat] } })));
 
 let noticeTimer = null;
 function showNotice(msg, isOk = false) {
@@ -786,6 +820,7 @@ const BASE_ZONE_DROPDOWN_LABELS = {
   segovia_montes: "Montes de Segovia",
   avila_gredos: "Gredos – Ávila",
 };
+TRIAL_ZONES.forEach((z) => { BASE_ZONE_DROPDOWN_LABELS[z.id] = z.short_name; });
 
 function updateZoneDropdownUi(zoneId) {
   const cz = typeof getCustomZoneById === "function" ? getCustomZoneById(zoneId) : null;
@@ -5806,6 +5841,7 @@ const REC_ZONE_LABELS = {
   segovia_montes: "Montes de Segovia y Valsaín",
   avila_gredos: "Sierra de Gredos – El Tiemblo (Ávila)",
 };
+TRIAL_ZONES.forEach((z) => { REC_ZONE_LABELS[z.id] = z.name; });
 let recolectorStatus = null;
 let recolectorBusy = false;
 

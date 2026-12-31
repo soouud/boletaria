@@ -2701,7 +2701,7 @@ class BoletusEngine:
         groups: "OrderedDict[Tuple[str, str], Tuple[str, List[int]]]" = OrderedDict()
         for v in np.unique(code):
             ref = refs.get(str(int(v)))
-            if ref is None or v == REF_UNLISTED:
+            if ref is None or v == REF_UNLISTED or np.all(lz[code == v] == 2):  # general rules draw no contour
                 continue
             owner = ref["municipality"]
             if v > REF_PUBLIC_FOREST:
