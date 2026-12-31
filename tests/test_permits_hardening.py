@@ -37,6 +37,8 @@ def test_wallet_questions_are_not_hijacked_as_covers(question):
     "question,expected_permit",
     [
         ("Si tengo el permiso de Montes de Soria, ¿puedo ir a Quintanar?", "montes de soria"),
+        ("Tengo el permiso de Montes de Soria, ¿puedo ir a Quintanar?", "montes de soria"),
+        ("Tengo permiso de Cantalojas, ¿puedo recoger en Galve?", "cantalojas"),
         ("Si tengo permiso de Cantalojas, ¿puedo recoger en Galve?", "cantalojas"),
         ("Si tengo el permiso de Cantalojas, ¿me vale en Galve?", "cantalojas"),
         ("¿Me vale el permiso de Montes de Soria en Neila?", "montes de soria"),

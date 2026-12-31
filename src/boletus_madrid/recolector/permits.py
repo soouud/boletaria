@@ -26,9 +26,8 @@ _WALLET = re.compile(
     rf"|^(?:\w+ ){{0,3}}mis? {_PAPER}$")  # «mis permisos» alone; «el mejor sitio con mis permisos» asks for a place
 _BUY = re.compile(r"\b(?:sac\w+|compr\w+|consegu\w+|consig\w+|pedir|pido|tramit\w+|cuesta|cuestan|precio|vende\w*)\b")
 _VALID = re.compile(rf"\b(?:vale|valen|valdria|sirve|sirven|serviria|con (?:el|la|mi|ese|esa|este|esta) {_PAPER})\b")
-_IF_HOLD = re.compile(
-    rf"(?<!\bsaber )(?<!\bdime )(?<!\bdecir )(?<!\bver )(?<!\bmirar )(?<!\bcomprobar )\bsi tengo (?:el |la |un |una )?{_PAPER}\b"
-)
+_IF_HOLD = re.compile(rf"\b(?:si )?tengo (?:el |la |un |una )?{_PAPER}\b")
+_ASK_IF_HOLD = re.compile(r"\b(?:saber|dime|decir|ver|mirar|comprobar)\s+si\s+tengo\b")
 _DEST_VERB = re.compile(
     r"\b(?:puedo|podemos|se puede|dejan|entrar|ir|recoger|coger|buscar|vale|valen|valdria|sirve|sirven|serviria)\b"
 )
@@ -42,7 +41,7 @@ def read(message: str) -> Optional[Dict[str, str]]:
     """What is being asked: {"kind": "covers" | "wallet" | "save", "permit": its name, "rest": the message without it}."""
     text = norm_text(message)
     has_valid = bool(_VALID.search(text))
-    if has_valid or (_IF_HOLD.search(text) and _DEST_VERB.search(text)):
+    if has_valid or (_IF_HOLD.search(text) and not _ASK_IF_HOLD.search(text) and _DEST_VERB.search(text)):
         m = _WHOSE.search(text)
         if m and covered_by_name(m.group(1)):
             rest = f"{text[: m.start()]} {text[m.end():]}"

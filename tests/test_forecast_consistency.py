@@ -108,7 +108,7 @@ def test_live_auto_anchor_prevents_curve_vs_inspect_divergence(tmp_path, monkeyp
     class _FakeAEMETClient:
         is_configured = True
 
-    def _fake_aemet_daily(station_id, target_date):
+    def _fake_aemet_daily(station_id, target_date, **_options):
         # Observed rainfall only up to today
         return {
             (today - timedelta(days=1)).isoformat(): {"precip_mm": 5.0, "temp_mean_c": 11.2, "wind_kmh": 8.0},
