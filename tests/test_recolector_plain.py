@@ -89,3 +89,42 @@ def test_pro_gets_what_the_plans_page_promises():
 
     promised = re.search(r"(\d+)(?:\s|&nbsp;|<[^>]+>)+consultas al mes", (PROJECT_ROOT / "web/planes.html").read_text(encoding="utf-8"))
     assert PLAN_QUOTAS["pro"]["monthly_limit"] == int(promised.group(1))
+
+
+def test_weak_point_distinguishes_grassland_cardo_from_forest_species():
+    assert plain.weak_point("Huésped vegetal", species="cardo") == "que no es pastizal abierto"
+    assert plain.weak_point("Huésped vegetal", species="edulis") == "el tipo de bosque"
+    assert plain.weak_point("Huésped vegetal", species="niscalo") == "el tipo de bosque"
+    assert plain.weak_point("Huésped vegetal") == "el tipo de bosque"
+    pt = {"elevation_m": 1150, "host_label": "Pinar silvestre", "suitability_pct": 12, "limiting_factor": "Huésped vegetal"}
+    assert "que no es pastizal abierto" in plain.marked_point(pt, species="cardo")
+    assert "el tipo de bosque" in plain.marked_point(pt, species="edulis")
+
+
+@pytest.mark.parametrize("message", [
+    "Esta seta blanca de la ladera tiene láminas blancas, ¿me la puedo comer?",
+    "Tiene poros rojos y azulea en Rascafría, ¿es un edulis?",
+    "Tiene poros rojos y azulea en esta salida, ¿es un edulis?",
+])
+def test_edibility_warning_with_location_or_sector_words_skips_outings_and_gemini(ask, monkeypatch, message):
+    service = ask.__closure__[0].cell_contents
+    gemini_called = []
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr(service, "_call_gemini_text", lambda *a, **kw: gemini_called.append(True) or "no debe llamarse")
+    out = service.chat(
+        message=message,
+        zone_id="guadarrama_lozoya",
+        date_iso="2027-10-23",
+        species="edulis",
+        scenario="climatology_10y",
+        plan_override="beta",
+        allow_llm=True,
+    )
+    assert "edibility_guardrail" in out["guardrails_triggered"]
+    assert "micólogo" in out["reply"]
+    assert "momento" not in out["reply"]
+    assert "mejores sitios" not in out["reply"].lower()
+    assert out["recommended_spot"] is None
+    assert out["map_actions"] == []
+    assert out["permit_upload_action"] is None
+    assert not gemini_called

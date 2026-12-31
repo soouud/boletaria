@@ -965,7 +965,7 @@ class RecolectorService:
         estado_txt = " ".join(t for t in (example, plain.state(m).replace("**", ""), plain.good_ground(m)) if t)
         pt = ctx.get("point")
         if pt and pt.get("in_bounds"):
-            estado_txt += f" {plain.marked_point(pt)}"
+            estado_txt += f" {plain.marked_point(pt, species=ctx.get('species'))}"
 
         meteo_txt = (f"Lluvia: {plain.rain(float(m['rain_25d_mm']))}. "
                      f"Suelo: {plain.soil(float(m['soil_temp_c']), float(m['soil_moisture_m3m3']))}.")
@@ -1523,11 +1523,12 @@ class RecolectorService:
                 return "\n\n".join(parts), highlights
             prefix_parts = parts
 
-        if fecha and intent != "greeting":
+        edibility_only = "edibility_guardrail" in guardrails and intent != "identify_photo"
+        if fecha and intent != "greeting" and not edibility_only:
             prefix_parts.append(fecha["nota"])  # the day itself is in the heading
 
         body = ""
-        if "edibility_guardrail" in guardrails and intent == "general":
+        if edibility_only:
             body = ""  # «very good time to go out» right after «may I eat it?» would read as a yes
         elif "ip_shield" in guardrails and not any(k in message.lower() for k in ("sector", "coto", "lluvia", "informe")):
             body = (
@@ -1710,7 +1711,7 @@ class RecolectorService:
             _, verdict_label = _verdict_for_suitability(m["max_suitability_pct"])
             pt_line = ""
             if pt and pt.get("in_bounds"):
-                pt_line = f"- **Tu punto:** {plain.marked_point(pt)}\n"
+                pt_line = f"- **Tu punto:** {plain.marked_point(pt, species=ctx.get('species'))}\n"
                 if isinstance(pt.get("permit_access"), dict):
                     pt_line += f"- **Permiso en tu punto:** {pt['permit_access'].get('detail_es', '')}\n"
             body = "\n".join(t for t in (
@@ -2015,12 +2016,13 @@ class RecolectorService:
 
         reply_text, highlights = self._build_deterministic_reply(clean_msg, intent, ctx_for_reply, guardrails)
         provider = "boletaculo_pilot_engine"
-        if "place_alert" in guardrails:
+        edibility_only = "edibility_guardrail" in guardrails and intent != "identify_photo"
+        if "place_alert" in guardrails or edibility_only:
             enriched_sectors, map_actions, recommended_spot = [], [], None
         elif "place_answer" in guardrails and ctx["lugar"]["tipo"] != "desconocido":
             enriched_sectors, map_actions, recommended_spot = build_map_actions_from_sectors(ctx, place_sectors)
 
-        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert"} & set(guardrails) and not self._place_is_final(ctx):
+        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert"} & set(guardrails) and not edibility_only and not self._place_is_final(ctx):
             llm_payload = self._context_for_llm(ctx_for_reply)
             if intent == "permits_rules":
                 pt_muni_llm = ((ctx_for_reply.get("point") or {}).get("legal") or {}).get("municipality")
@@ -2064,7 +2066,7 @@ class RecolectorService:
             "subir permiso", "subir licencia", "ya tengo", "certificado", "carnet",
         ))
         permit_upload_action: Optional[Dict[str, str]] = None
-        if has_doc_phrase or intent == "permits_rules":
+        if (has_doc_phrase or intent == "permits_rules") and not edibility_only:
             coto_hint = ""
             reg_list = (ctx_for_reply.get("normativa") or {}).get("regulated_cotos") or []
             if reg_list:

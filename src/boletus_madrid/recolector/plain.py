@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Any, Dict, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 from . import dates
 
@@ -127,13 +127,15 @@ def frost(ctx: Dict[str, Any]) -> str:
     return "puede helar el " + (cold[0] if len(cold) == 1 else ", el ".join(cold[:-1][:2]) + (" y más noches después" if len(cold) > 3 else f" y el {cold[-1]}")) + "."
 
 
-def weak_point(factor: Any) -> str:
+def weak_point(factor: Any, species: Optional[str] = None) -> str:
+    if str(factor) == "Huésped vegetal" and str(species or "").strip().lower() == "cardo":
+        return "que no es pastizal abierto"
     return _WEAK_POINT.get(str(factor), str(factor).lower())
 
 
-def marked_point(pt: Dict[str, Any]) -> str:
+def marked_point(pt: Dict[str, Any], species: Optional[str] = None) -> str:
     return (f"El punto que has marcado, a {metres(pt['elevation_m'])} ({host(pt['host_label'])}), se queda en el {pct(pt['suitability_pct'])}. "
-            f"Lo que más le falta: {weak_point(pt['limiting_factor'])}.")
+            f"Lo que más le falta: {weak_point(pt['limiting_factor'], species=species)}.")
 
 
 def spot(sector: Dict[str, Any]) -> str:
