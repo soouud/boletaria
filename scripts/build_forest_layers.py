@@ -32,6 +32,7 @@ from boletus_madrid.geo.io import load_raster_stack
 from boletus_madrid.geo.vector_ingest import (
     MFE25_CODE_TO_HOST,
     map_idecyl_lithology,
+    soil_under_trees,
 )
 
 RAW = DATA_DIR / "raw" / "forest_oficial"
@@ -116,6 +117,7 @@ def main() -> None:
         cover = burn(trees, canopy)
         ph = burn(rock, lambda p: map_idecyl_lithology(p["significado"])[0], np.nan)
         sand = burn(rock, lambda p: map_idecyl_lithology(p["significado"])[1], np.nan)
+        ph, sand, _ = soil_under_trees(host, ph, sand)
         soil = replace & np.isfinite(ph) & ~in_madrid
 
         before = np.rint(old["host_id"]).astype(int)

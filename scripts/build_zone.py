@@ -127,6 +127,8 @@ def _module(name: str):
 
 
 def bosque(zid: str, cfg) -> None:
+    from boletus_madrid.geo.vector_ingest import soil_under_trees
+
     bf = _module("build_forest_layers")
     g, old = load_raster_stack(DATA_DIR / "zones" / zid, forest=False, fires=False)
     box = f"{g.min_x},{g.min_y},{g.max_x},{g.max_y}"
@@ -135,7 +137,7 @@ def bosque(zid: str, cfg) -> None:
     host = burn(g, [(f["geometry"], bf.host_and_species(f["properties"])[0]) for f in trees])
     species = burn(g, [(f["geometry"], bf.host_and_species(f["properties"])[1]) for f in trees])
     cover = burn(g, [(f["geometry"], bf.canopy(f["properties"])) for f in trees])
-    ph, sand = suelo(zid, g, trees)
+    ph, sand, shore = soil_under_trees(host, *suelo(zid, g, trees))
     np.savez_compressed(DATA_DIR / "zones" / zid / "forest.npz", forest_official=np.ones(host.shape, np.uint8), host_id=host.astype(np.uint8),
                         tree_species=species.astype(np.int16), fcc_pct=cover.astype(np.int16),
                         soil_ph_x100=np.where(np.isfinite(ph), np.round(np.nan_to_num(ph) * 100), -1).astype(np.int16),
@@ -143,7 +145,7 @@ def bosque(zid: str, cfg) -> None:
     ha = g.resolution_m**2 / 1e4
     names = {1: "pinar", 2: "melojar", 3: "castaño", 4: "haya", 5: "encina", 6: "jaral"}
     print({names[k]: round(float((host == k).sum() * ha)) for k in names if (host == k).any()}, "ha;",
-          f"suelo con dato en el {100 * np.isfinite(ph).mean():.0f} %")
+          f"suelo con dato en el {100 * np.isfinite(ph).mean():.0f} %; {int(shore.sum())} celdas de orilla con el suelo de al lado")
 
 
 IGME = "https://mapas.igme.es/gis/services/Cartografia_Geologica/IGME_Geode_50/MapServer/WMSServer"

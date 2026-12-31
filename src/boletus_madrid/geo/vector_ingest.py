@@ -9,6 +9,7 @@ import struct
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
 from matplotlib.path import Path as MplPath
 import numpy as np
+from scipy.ndimage import distance_transform_edt
 
 from .crs import wgs84_to_utm30n
 from .io import GridSpec
@@ -553,6 +554,22 @@ def map_idecyl_lithology(description: str) -> Tuple[float, float]:
     if any(k in first for k in ("arcilla", "limo", "lutita")):
         return 5.80, 48.0
     return 5.55, 55.0
+
+
+def soil_under_trees(host_id: np.ndarray, soil_ph: np.ndarray, soil_sand_pct: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(pH, sand, cells changed): wooded cells that the rock map paints as water take the soil of the nearest dry cell.
+
+    A river drawn as a patch, or the shore of a reservoir, is «water» (sand 0) in the rock map while the forest map has trees.
+    With that pH three boletus scored 0 there. Water without trees stays as it is. NaN = no data.
+    """
+    ph, sand = soil_ph.copy(), soil_sand_pct.copy()
+    dry = np.isfinite(sand) & (sand > 0)
+    wrong = (sand == 0) & (host_id > 0.5)
+    if wrong.any() and dry.any():
+        near = distance_transform_edt(~dry, return_distances=False, return_indices=True)
+        r, c = near[0][wrong], near[1][wrong]
+        ph[wrong], sand[wrong] = ph[r, c], sand[r, c]
+    return ph, sand, wrong
 
 
 def ingest_idem_lithology_geojson(
