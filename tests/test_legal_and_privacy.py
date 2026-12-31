@@ -91,7 +91,8 @@ def test_the_gallery_keeps_the_clean_photo_and_does_not_train_with_it(tmp_path):
     _, content = store.get_vision_image_file(meta["id"])
     assert not dict(Image.open(io.BytesIO(content)).getexif())
     assert meta["training_pool"] is False
-    assert without_hidden_data(b"esto no es una foto") == b"esto no es una foto"
+    with pytest.raises(ValueError):  # keeping it as it came could keep the place too
+        without_hidden_data(b"esto no es una foto")
 
 
 def test_permit_photo_uploads_strip_exif_and_keep_orientation(tmp_path):

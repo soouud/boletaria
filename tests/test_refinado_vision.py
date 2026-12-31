@@ -1,15 +1,26 @@
 """What people read about poisonous mushrooms, what a photo keeps, and what a saved spot changes."""
 
+import io
+import json
+import shutil
+import subprocess
+
+import numpy as np
+from PIL import Image, ImageFile
 import pytest
 
 from boletus_madrid.account import AccountStore
-from boletus_madrid.config import load_pilot_config
+from boletus_madrid.config import PROJECT_ROOT, load_pilot_config
 from boletus_madrid.geo.io import save_raster_stack
 from boletus_madrid.geo.pilot_data import build_pilot_static_layers
 from boletus_madrid.model.engine import BoletusEngine
 from boletus_madrid.model.findings import FindingsStore
 from boletus_madrid.recolector import toxic
-from boletus_madrid.recolector.service import COOKING_NOTICE_ES, EMERGENCY_REPLY_ES, QuotaExceededError, RecolectorService
+from boletus_madrid.recolector.service import (
+    COOKING_NOTICE_ES, EMERGENCY_REPLY_ES, VISION_WARNING_ES, QuotaExceededError, RecolectorService, VisionUnavailable,
+)
+from boletus_madrid.vision import IBERIAN_CLASSES, loader
+from boletus_madrid.vision.server import create_vision_app
 
 
 @pytest.fixture(scope="module")
@@ -116,3 +127,154 @@ def test_the_answer_does_not_wait_for_quota_nor_engine(service, monkeypatch):
     for message in ("He comido una Amanita phalloides", "Mi hermano ha probado la oronja verde"):
         assert ask(service, message)["reply"] == EMERGENCY_REPLY_ES
     assert ask(service, "He tomado una foto de una matamoscas")["guardrails_triggered"] == ["edibility_guardrail"]
+
+
+# ------------------------------------------------------------------ 2, 3, 5, 6 and 11. photos
+SLUGS = [c["slug"] for c in IBERIAN_CLASSES]
+WEB = PROJECT_ROOT / "web"
+
+
+def photo(fmt="PNG", size=(64, 48), **save):
+    buf = io.BytesIO()
+    Image.new("RGB", size, (120, 80, 40)).save(buf, fmt, **save)
+    return buf.getvalue()
+
+
+def scores(**given):
+    rest = (1.0 - sum(given.values())) / (len(SLUGS) - len(given))
+    return np.array([given.get(s, rest) for s in SLUGS])
+
+
+def analyze(service, monkeypatch, probs, data=None, tau=0.08):
+    monkeypatch.setattr(service, "_predict_via_vision_service", lambda image: (probs, np.zeros(len(probs)), "v2.0", tau))
+    return service.analyze_photo(data or photo())
+
+
+def test_another_mushroom_is_dangerous_until_proven_otherwise(service, monkeypatch):
+    out = analyze(service, monkeypatch, scores(otra_especie_no_boletus=0.96, boletus_edulis=0.02, imleria_badia=0.015))
+    assert out["top_prediction"]["is_dangerous"] and out["safety_alert"] and out["warning"].startswith("Puede ser una seta peligrosa que Vision no conoce.")
+    # An edible one in front does not hide that it may be something else
+    out = analyze(service, monkeypatch, scores(boletus_edulis=0.58, otra_especie_no_boletus=0.41))
+    assert out["safety_alert"] and "seta peligrosa que Vision no conoce" in out["warning"]
+    out = analyze(service, monkeypatch, scores(boletus_edulis=0.97, boletus_aereus=0.02, boletus_pinophilus=0.005))
+    assert "no conoce" not in out["warning"] and out["warning"].endswith(VISION_WARNING_ES)
+
+
+def test_the_phone_does_not_paint_the_unknown_ones_green():
+    screen = (PROJECT_ROOT / "mobile/src/screens/RecolectorScreen.tsx").read_text(encoding="utf-8")
+    assert 'candidate.category === "non_boletus"' in screen and "if (isRiskyCandidate(candidate)) return LIGHT_THEME.danger;" in screen
+
+
+def test_the_warning_is_kept_with_the_photo(service, monkeypatch):
+    out = analyze(service, monkeypatch, scores(rubroboletus_satanas=0.9))
+    saved = service.account_store.get_user()["vision_images"][0]
+    assert saved["id"] == out["saved_image_id"] and saved["warning"] == out["warning"] and "tóxica" in saved["warning"]
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="hace falta node")
+def test_the_account_page_shows_this_photo_and_its_warning():
+    page = (WEB / "cuenta.html").read_text(encoding="utf-8")
+    code = page[page.index("let currentDetailImageId = null;"):page.index("function closeImageDetailModal()")]
+    script = """
+const els = {}; const el = (id) => els[id] || (els[id] = { style: {}, classList: { add() {} } });
+const document = { getElementById: el }, localStorage = { getItem() { return null; }, setItem() {} };
+const FormData = class { append() {} }, esc = String, accountData = {}, toasts = [];
+const toastIn = (id, text) => toasts.push(text), applyAccountState = () => {};
+URL.createObjectURL = () => "blob:nueva";
+const old = { id: "img-1", image_url: "/vieja", top_candidates: [{ scientific_name: "Boletus edulis", confidence_pct: 95 }] };
+const answer = { warning: "Puede ser una especie tóxica.", saved_image_id: null, image_url: null,
+  top_candidates: [{ scientific_name: "Rubroboletus satanas", confidence_pct: 93, is_dangerous: true }] };
+const fetch = async (url) => ({ ok: true, json: async () => (url.includes("vision") ? answer : { vision_images: [old] }) });
+""" + code + """
+analyzeCuentaVisionPhoto({}).then(() => {
+  const shown = { title: els.imageDetailTitle.textContent, src: els.imageDetailPhoto.src, list: els.imageDetailTop3.innerHTML,
+    warning: els.imageDetailWarning.textContent, toasts };
+  openImageDetailModal(old);
+  console.log(JSON.stringify({ ...shown, oldWarning: els.imageDetailWarning.textContent }));
+  process.exit(0);
+});"""
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    shown = json.loads(out.stdout or out.stderr)
+    assert shown["title"] == "Rubroboletus satanas" and shown["src"] == "blob:nueva" and "edulis" not in shown["list"]
+    assert shown["warning"] == "Puede ser una especie tóxica." and "Amanitas mortales" in shown["oldWarning"]
+    assert "no se ha podido guardar" in shown["toasts"][0]
+
+
+def _with_place(fmt, **more):
+    exif = Image.Exif()
+    exif[0x010F] = "Móvil"
+    exif[0x0112] = 6  # turned phone
+    exif.get_ifd(0x8825).update({1: "N", 2: (40.0, 53.0, 49.0), 3: "W", 4: (3.0, 54.0, 54.0)})
+    return photo(fmt, exif=exif, **more)
+
+
+@pytest.mark.parametrize("fmt", ["JPEG", "PNG", "WEBP", "MPO", "AVIF"])
+def test_no_format_keeps_the_place_where_the_photo_was_taken(tmp_path, fmt):
+    Image.init()
+    if fmt not in Image.SAVE:
+        pytest.skip(f"Pillow sin {fmt}")
+    more = {"save_all": True, "append_images": [Image.new("RGB", (32, 24))]} if fmt == "MPO" else {}
+    data = _with_place(fmt, **more)
+    with Image.open(io.BytesIO(data)) as img:
+        assert img.format == fmt and dict(img.getexif().get_ifd(0x8825))
+    store = AccountStore(tmp_path / "a.json")
+    meta = store.save_vision_image(data, "IMG_0012.jpg", {})
+    permit = store.add_permit("Rascafría", document_bytes=data, document_filename="permiso.jpg", document_mime="image/jpeg")
+    for info, saved in (store.get_vision_image_file(meta["id"]), store.get_permit_document(permit["id"])):
+        with Image.open(io.BytesIO(saved)) as img:
+            assert img.format == (fmt if fmt in ("PNG", "WEBP") else "JPEG") and not dict(img.getexif())
+            assert img.size == (48, 64)
+            assert (info.get("mime") or info.get("document_mime")) == Image.MIME[img.format]
+
+
+def test_other_formats_become_a_plain_jpeg_and_a_damaged_photo_is_not_kept(tmp_path):
+    store = AccountStore(tmp_path / "a.json")
+    for data in (photo("TIFF"), photo("GIF"), photo("BMP")):
+        assert store.save_vision_image(data, "foto.png", {})["mime"] == "image/jpeg"
+    with pytest.raises(ValueError, match="no es una imagen válida"):
+        store.save_vision_image(_with_place("JPEG", size=(900, 900))[:-400], "a.jpg", {})
+
+
+def test_a_huge_photo_is_refused_before_opening_it(service, tmp_path, monkeypatch):
+    huge = photo(size=(7300, 7300))  # 53 megapixels in 160 KB
+    monkeypatch.setattr(ImageFile.ImageFile, "load", lambda self: pytest.fail("no debe abrirse"))
+    store = AccountStore(tmp_path / "b.json")
+    for refused in (
+        lambda: service.analyze_photo(huge),
+        lambda: store.save_vision_image(huge, "a.png", {}),
+        lambda: store.add_permit("Rascafría", document_bytes=huge, document_filename="p.png"),
+    ):
+        with pytest.raises(ValueError, match="demasiado grande"):
+            refused()
+    client = create_vision_app(lambda img: pytest.fail("no debe mirarse"), "v2.0", "clave").test_client()
+    res = client.post("/predict", data=huge, headers={"X-Boletaria-Vision-Key": "clave"})
+    assert res.status_code == 400 and "demasiado grande" in res.get_json()["error"]
+
+
+def test_without_vision_the_photo_is_not_even_opened(service, monkeypatch):
+    monkeypatch.delenv("BOLETARIA_VISION_URL", raising=False)
+    monkeypatch.setattr(ImageFile.ImageFile, "load", lambda self: pytest.fail("no debe abrirse"))
+    with pytest.raises(VisionUnavailable):
+        service.analyze_photo(photo("JPEG"))
+
+
+def test_vision_refuses_a_model_with_the_species_in_another_order(service, monkeypatch, caplog):
+    classes = [dict(c) for c in IBERIAN_CLASSES]
+    loader.check_classes({"iberian_classes": classes})
+    with pytest.raises(RuntimeError):
+        loader.check_classes({"iberian_classes": [classes[4], *classes[1:4], classes[0], *classes[5:]]})
+    loader.check_classes({})
+    assert "no se puede comprobar" in caplog.text
+    # A threshold out of range would switch the toxic veto off
+    out = analyze(service, monkeypatch, scores(boletus_edulis=0.55, rubroboletus_satanas=0.44), tau=0.99)
+    assert out["safety_veto_triggered"] and out["safety_gate_tau"] == 0.08
+    assert [loader.usable_tau(x) for x in (0.0, 0.009, 0.01, 0.5, 0.51, "x", None, float("nan"))] == [None, None, 0.01, 0.5, None, None, None, None]
+
+
+@pytest.mark.parametrize("probs", [[3.0, 2.9] + [0.1] * 9, [-0.1, 1.1] + [0.0] * 9])
+def test_an_answer_that_is_not_probabilities_is_no_answer(service, monkeypatch, probs):
+    monkeypatch.setenv("BOLETARIA_VISION_URL", "http://vision.invalid")
+    body = json.dumps({"probs": probs, "std_probs": [0.0] * 11, "model_version": "v2.0"}).encode()
+    monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: io.BytesIO(body))
+    with pytest.raises(VisionUnavailable):
+        service.analyze_photo(photo())

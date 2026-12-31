@@ -5,14 +5,15 @@ photos. The main app calls it at BOLETARIA_VISION_URL. The service stores nothin
 """
 
 import hmac
-import io
 import os
 from pathlib import Path
 import threading
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from flask import Flask, jsonify, request
-from PIL import Image, ImageOps
+from PIL import Image
+
+from .photo import upright_rgb
 
 MAX_BYTES = 10 * 1024 * 1024
 MC_PASSES = 20
@@ -45,10 +46,9 @@ def create_vision_app(
         if not hmac.compare_digest(request.headers.get("X-Boletaria-Vision-Key", "").encode(), key.encode()):
             return jsonify({"error": "Clave incorrecta."}), 401
         try:
-            with Image.open(io.BytesIO(request.get_data())) as raw:
-                photo = ImageOps.exif_transpose(raw).convert("RGB")
-        except Exception:
-            return jsonify({"error": "El archivo no es una imagen válida."}), 400
+            photo = upright_rgb(request.get_data())
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
         with one_at_a_time:
             probs, std = predict(photo)
         return jsonify({

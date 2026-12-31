@@ -46,6 +46,8 @@ En Boletaria adoptamos una estrategia **Freemium de Seguridad Abierta** para **B
     2. **Porcentaje de fiabilidad calibrado (`confidence_pct`)** con barra visual clara.
     3. **Semáforo de precaución / alerta de toxicidad** (*Rubroboletus satanas*, *Caloboletus calopus*, *Tylopilus felleus*, *Suillellus luridus* o abstención por baja confianza).
     4. **Aviso legal obligatorio** recordando que no sustituye la determinación presencial de un micólogo.
+    5. **«Otra seta» cuenta como peligrosa** (`otra_especie_no_boletus`): ahí caen las Amanitas mortales y todo lo que Vision no conoce. Con un 10 % o más, el aviso dice «Puede ser una seta peligrosa que Vision no conoce», aunque el primer resultado sea un boletus. Ese 10 % es una elección prudente, sin calibrar.
+    6. **La foto:** máximo 52 megapíxeles, no se abre si no hay red que la mire, y se guarda sin datos ocultos (en PNG, WebP o JPEG).
   - **Protección anti-abuso (no comercial):** en *Explorer* se aplica un rate-limit técnico generoso (**10 fotos/día**, máximo 3/minuto, tamaño máx. 6 MB) para frenar bots/scraping sin afectar nunca a un recolector real en el monte.
 
 - **Qué desbloquea el plan de pago (`Pro`, `Pro+`, `B2B` — `vision_access: "unlimited_paid"`):**

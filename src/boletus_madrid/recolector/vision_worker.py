@@ -7,7 +7,6 @@ process can serve real neural predictions with zero cold-start penalty across re
 from __future__ import annotations
 
 import base64
-import io
 import json
 import os
 from pathlib import Path
@@ -17,10 +16,10 @@ import sys
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
-from PIL import Image, ImageOps
 import torch
 
 from boletus_madrid.vision.loader import load_bundle
+from boletus_madrid.vision.photo import upright_rgb
 
 
 DEFAULT_CKPT = Path(__file__).resolve().parents[3] / "data" / "models" / "boletaculo_vision_v2.0.pt"
@@ -63,10 +62,7 @@ def main() -> int:
                 break
             img_b64 = req.get("image_b64") or ""
             mc_passes = max(1, min(30, int(req.get("mc_passes", 20))))
-            img_bytes = base64.b64decode(img_b64)
-            with Image.open(io.BytesIO(img_bytes)) as raw_img:
-                img_rgb = ImageOps.exif_transpose(raw_img).convert("RGB")
-            x = tf_eval(img_rgb).unsqueeze(0)
+            x = tf_eval(upright_rgb(base64.b64decode(img_b64))).unsqueeze(0)
             with torch.no_grad():
                 fm = model.forward_features(x)
                 feats = model.forward_head(fm, pre_logits=True)

@@ -5,7 +5,6 @@ import base64
 from collections.abc import Mapping
 from datetime import date, datetime, timezone
 import importlib.util
-import io
 import json
 import logging
 import os
@@ -19,7 +18,6 @@ import urllib.error
 from urllib.parse import urlencode
 import urllib.request
 import numpy as np
-from PIL import Image, ImageOps
 
 from ..account import AccountStore
 from ..config import DATA_DIR, PROJECT_ROOT
@@ -30,6 +28,8 @@ from ..storage.supabase_data import (
 )
 from ..geo.legal_official import is_autumn, load_legal_refs
 from ..vision import IBERIAN_CLASSES
+from ..vision.loader import usable_tau
+from ..vision.photo import NOT_A_PHOTO, open_photo, upright_rgb
 from . import dates, memory as chat_memory, permits as permit_talk, places, plain, toxic
 from .species_nlp import SPECIES_FIELD_KEYWORDS, resolve_species_from_text
 from .context_builder import (
@@ -87,6 +87,9 @@ VISION_WARNING_ES = (
     "No decidas con esta foto si una seta se come. Vision se equivoca y solo distingue diez boletos: "
     "no reconoce las Amanitas mortales. Enséñasela a un micólogo antes de consumirla."
 )
+# Whatever is not one of the ten boletes falls in this class, the deadly ones too
+_UNKNOWN_IDX = next(i for i, sp in enumerate(IBERIAN_CLASSES) if sp["category"] == "non_boletus")
+UNKNOWN_ALERT = 0.10
 VISION_TIMEOUT_SECONDS = 75.0  # the service switches off when idle, and loading the network takes a while
 
 RECOLECTOR_SYSTEM_PROMPT = (
@@ -1742,7 +1745,7 @@ class RecolectorService:
         elif intent == "identify_photo":
             body = (
                 "**Analizar la foto de una seta**\n"
-                "Pulsa **Subir foto**, abajo. Te diré las tres setas a las que más se parece y si alguna es peligrosa. No gasta consultas.\n"
+                "Pulsa **Subir foto**, abajo. Te diré las tres setas a las que más se parece. Solo conoce diez boletos: no reconoce las Amanitas mortales. No gasta consultas.\n"
                 "Haz tres fotos: el sombrero desde arriba, lo de debajo del sombrero y el pie entero, cortado a lo largo.\n"
                 "**No sirve para decidir si se come:** eso solo puede decirlo un micólogo con la seta en la mano."
             )
@@ -2369,6 +2372,7 @@ class RecolectorService:
             gated = gated / float(np.sum(gated))
             safety_veto_triggered = True
 
+        maybe_unknown = float(p[_UNKNOWN_IDX]) >= UNKNOWN_ALERT
         order = np.argsort(gated)[::-1]
         top3_idxs = [int(i) for i in order[:3]]
         top_candidates: List[Dict[str, Any]] = []
@@ -2380,7 +2384,7 @@ class RecolectorService:
                 "scientific_name": sp["scientific_name"],
                 "common_name": sp["common_name"],
                 "category": sp["category"],
-                "is_dangerous": bool(sp.get("is_dangerous")),
+                "is_dangerous": bool(sp.get("is_dangerous")) or idx == _UNKNOWN_IDX,
                 "confidence_pct": conf_pct,
                 "field_hint": _VISION_FIELD_HINTS.get(sp["slug"], ""),
             }
@@ -2390,8 +2394,8 @@ class RecolectorService:
 
         top1 = top_candidates[0]
         abstained = float(gated[top3_idxs[0]]) < abstain_threshold
-        any_danger = any(c["is_dangerous"] or c["category"] == "bluing_caution" for c in top_candidates)
-        safety_alert = bool(safety_veto_triggered or top1["is_dangerous"] or abstained or any_danger)
+        any_danger = any(IBERIAN_CLASSES[i]["is_dangerous"] for i in top3_idxs)
+        safety_alert = bool(safety_veto_triggered or maybe_unknown or abstained or any_danger)
 
         return {
             "top_prediction": top1,
@@ -2401,6 +2405,7 @@ class RecolectorService:
             "safety_veto_triggered": safety_veto_triggered,
             "safety_gate_tau": round(float(tau_danger), 4),
             "danger_probability_pct": round(p_danger_sum * 100.0, 1),
+            "maybe_unknown": maybe_unknown,
             "safety_alert": safety_alert,
         }
 
@@ -2426,21 +2431,16 @@ class RecolectorService:
             probs = np.asarray(out["probs"], dtype=np.float64)
             std = np.asarray(out["std_probs"], dtype=np.float64)
         except (OSError, ValueError, KeyError, TypeError) as exc:
+            if getattr(exc, "code", None) == 400:
+                raise ValueError(NOT_A_PHOTO) from None
             logger.error("Boletáculo Vision no responde: %s", type(exc).__name__)
             return None
-        if probs.shape != (len(IBERIAN_CLASSES),) or std.shape != probs.shape or not np.all(np.isfinite(probs)):
-            logger.error("Boletáculo Vision devolvió una respuesta con otro número de especies.")
+        if probs.shape != (len(IBERIAN_CLASSES),) or std.shape != probs.shape or not np.all(np.isfinite([probs, std])) or (
+                probs.min() < 0.0 or abs(probs.sum() - 1.0) > 0.05):
+            logger.error("Boletáculo Vision devolvió una respuesta que no son probabilidades de sus especies.")
             return None
         raw_tau = out.get("safety_gate_tau") if "safety_gate_tau" in out else out.get("tau_danger")
-        tau_val: Optional[float] = None
-        if raw_tau is not None:
-            try:
-                f = float(raw_tau)
-                if 0.0 < f < 1.0:
-                    tau_val = f
-            except (TypeError, ValueError):
-                tau_val = None
-        return probs, std, str(out.get("model_version") or ""), tau_val
+        return probs, std, str(out.get("model_version") or ""), usable_tau(raw_tau)
 
     @staticmethod
     def _vision_warning(parsed: Dict[str, Any]) -> str:
@@ -2452,6 +2452,8 @@ class RecolectorService:
             first = "No está claro qué especie es. "
         else:
             first = ""
+        if parsed["maybe_unknown"]:
+            first += "Puede ser una seta peligrosa que Vision no conoce. "
         return first + VISION_WARNING_ES
 
     def analyze_photo(
@@ -2469,13 +2471,10 @@ class RecolectorService:
         if len(image_bytes) > 10 * 1024 * 1024:
             raise ValueError("La imagen supera el tamaño máximo permitido (10 MB).")
 
-        try:
-            with Image.open(io.BytesIO(image_bytes)) as raw_img:
-                img_rgb = ImageOps.exif_transpose(raw_img).convert("RGB")
-                width, height = img_rgb.size
-                img_format = str(raw_img.format or "IMAGE")
-        except Exception:
-            raise ValueError("El archivo no es una imagen válida o está dañado.")
+        with open_photo(image_bytes) as header:  # the whole photo is only opened if there is a network to look at it
+            sideways = header.format in ("JPEG", "MPO") and header.getexif().get(0x0112, 1) >= 5
+            width, height = header.size[::-1] if sideways else header.size
+            img_format = str(header.format or "IMAGE")
 
         plan_cfg = self._resolve_plan_cfg(plan_override)
         vision_access = str(plan_cfg["vision_access"])
@@ -2490,7 +2489,7 @@ class RecolectorService:
                 probs_np, std_np, loaded_ver = remote[:3]
         elif bundle is not None:
             torch = bundle["torch"]
-            x = bundle["transform"](img_rgb).unsqueeze(0)
+            x = bundle["transform"](upright_rgb(image_bytes)).unsqueeze(0)
             with torch.no_grad():
                 fm = bundle["model"].forward_features(x)
                 feats = bundle["model"].forward_head(fm, pre_logits=True)
@@ -2508,7 +2507,7 @@ class RecolectorService:
                 )
             probs_np, std_np = worker_out
             loaded_ver = "v2.0" if "v2.0" in self.checkpoint_path.name else "v1.0"
-        tau_danger = float(tau_from_backend) if (tau_from_backend is not None and 0.0 < float(tau_from_backend) < 1.0) else self._default_tau_danger(loaded_ver)
+        tau_danger = usable_tau(tau_from_backend) or self._default_tau_danger(loaded_ver)
         parsed = self._format_vision_candidates(probs_np, std_probs=std_np, tau_danger=tau_danger)
         vision_backend = "boletaculo_vision_v2" if loaded_ver.startswith("v2") else "boletaculo_vision_v1"
         scans_today = self._record_vision_scan()  # telemetry only, it does not touch the chat quota

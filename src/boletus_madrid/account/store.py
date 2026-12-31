@@ -17,6 +17,7 @@ from PIL import Image, ImageOps
 from ..config import DATA_DIR
 from ..storage import MediaStorage, MediaStorageError
 from ..storage.supabase_data import StorageUnavailable, SupabaseDocuments, SupabaseRest, is_uuid, retry_on_conflict
+from ..vision.photo import NOT_A_PHOTO, open_photo
 
 PLATFORM_VERSION = "Beta v0"
 ENGINE_NAME = "Boletáculo®"
@@ -122,22 +123,31 @@ DEFAULT_AVATAR_ID = AVATAR_CATALOG[0]["id"]
 
 
 def without_hidden_data(image_bytes: bytes) -> bytes:
-    """The same photo without what phones hide inside it: above all, the coordinates where it was taken."""
-    try:
-        with Image.open(io.BytesIO(image_bytes)) as img:
-            fmt = str(img.format or "")
-            if fmt not in ("JPEG", "PNG", "WEBP"):
-                return image_bytes
-            upright = ImageOps.exif_transpose(img)  # the rotation also lived in the hidden data
+    """The same photo without what phones hide inside it: above all, the coordinates where it was taken.
+
+    PNG and WebP keep their format. The rest become a plain JPEG, also the files with several photos of some phones.
+    """
+    with open_photo(image_bytes) as img:
+        fmt = img.format if img.format in ("PNG", "WEBP") else "JPEG"
+        try:
+            ImageOps.exif_transpose(img, in_place=True)  # the rotation also lived in the hidden data
+            upright = img.convert("RGB") if fmt == "JPEG" and img.mode not in ("L", "RGB", "CMYK") else img
             clean = Image.new(upright.mode, upright.size)
             clean.paste(upright)
             if upright.mode == "P" and upright.getpalette():
                 clean.putpalette(upright.getpalette())
             out = io.BytesIO()
             clean.save(out, format=fmt, **({} if fmt == "PNG" else {"quality": 92}))
-            return out.getvalue()
-    except (OSError, ValueError):
-        return image_bytes  # not an image: whoever reads it later will say so
+        except (OSError, ValueError, SyntaxError):
+            raise ValueError(NOT_A_PHOTO) from None
+    return out.getvalue()
+
+
+def _photo_kind(clean: bytes) -> Tuple[str, str]:
+    """(extension, type) of what `without_hidden_data` returns, whatever the file was called."""
+    if clean.startswith(b"\x89PNG"):
+        return "png", "image/png"
+    return ("webp", "image/webp") if clean.startswith(b"RIFF") else ("jpg", "image/jpeg")
 
 
 def _utc_now_iso() -> str:
@@ -585,6 +595,8 @@ class AccountStore:
             ext, clean_mime = self._normalize_permit_doc_meta(document_filename, document_mime)
             if clean_mime.startswith("image/"):
                 document_bytes = without_hidden_data(document_bytes)
+                kind, clean_mime = _photo_kind(document_bytes)
+                ext = f".{kind}"
             uploaded_name = f"{permit_id}{ext}"
             self._save_file(self.permit_docs_dir, uploaded_name, document_bytes, clean_mime)
             doc_meta = {
@@ -646,6 +658,8 @@ class AccountStore:
         ext, clean_mime = self._normalize_permit_doc_meta(document_filename, document_mime)
         if clean_mime.startswith("image/"):
             document_bytes = without_hidden_data(document_bytes)
+            kind, clean_mime = _photo_kind(document_bytes)
+            ext = f".{kind}"
         uploaded_once = False
 
         @retry_on_conflict
@@ -907,23 +921,8 @@ class AccountStore:
         if not image_bytes:
             raise ValueError("La imagen está vacía.")
         image_bytes = without_hidden_data(image_bytes)
+        ext, mime = _photo_kind(image_bytes)
         img_id = f"img-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:6]}"
-        raw_ext = Path(str(filename or "foto.jpg")).suffix.lower().lstrip(".")
-        if raw_ext in ("jpg", "jpeg"):
-            ext, mime = "jpg", "image/jpeg"
-        elif raw_ext == "png":
-            ext, mime = "png", "image/png"
-        elif raw_ext == "webp":
-            ext, mime = "webp", "image/webp"
-        else:
-            # Inspect magic bytes
-            if image_bytes[:8] == b"\x89PNG\r\n\x1a\n":
-                ext, mime = "png", "image/png"
-            elif image_bytes[:4] == b"RIFF" and image_bytes[8:12] == b"WEBP":
-                ext, mime = "webp", "image/webp"
-            else:
-                ext, mime = "jpg", "image/jpeg"
-
         stored_name = f"{img_id}.{ext}"
         self._save_file(self.images_dir, stored_name, image_bytes, mime)
 
@@ -959,6 +958,8 @@ class AccountStore:
             "top_candidates": top_cands,
             "expert_summary": str(result.get("expert_summary") or ""),
             "safety_alert": bool(result.get("safety_alert", False)),
+            "abstained": bool(result.get("abstained", False)),
+            "warning": str(result.get("warning") or ""),
             "training_pool": False,  # nobody has been asked: only an explicit yes could turn it on
         }
 
