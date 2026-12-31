@@ -219,6 +219,7 @@ export interface StoredVisionImage {
   top_candidates: RecolectorVisionCandidate[];
   expert_summary?: string;
   safety_alert?: boolean;
+  warning?: string;
 }
 
 export interface ResolvedJumpPoint {

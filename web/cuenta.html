@@ -2150,6 +2150,17 @@
       background: var(--moss);
     }
     .vision-top3-fill.danger { background: var(--danger); }
+    .vision-warning {
+      margin: 0 0 12px;
+      padding: 10px 12px;
+      border: 1px solid rgba(180, 67, 50, 0.35);
+      border-radius: 8px;
+      background: #FBF3F1;
+      color: var(--danger);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
     .vision-model-box {
       padding: 10px 12px;
       border-radius: 10px;
@@ -3010,7 +3021,8 @@
               </div>
             </div>
             <div>
-              <strong style="font-size:13px;display:block;margin-bottom:4px">Top-3 predicciones devueltas</strong>
+              <p class="vision-warning" id="imageDetailWarning"></p>
+              <strong style="font-size:13px;display:block;margin-bottom:4px" id="imageDetailTop3Title">Las tres especies más parecidas</strong>
               <div class="vision-top3-list" id="imageDetailTop3"></div>
               <div class="vision-model-box" id="imageDetailModelBox"></div>
             </div>
@@ -3838,6 +3850,10 @@
 
       // ----- Vision Images Gallery & Detail Modal -----
       let currentDetailImageId = null;
+      const VISION_WARNING = "No decidas con esta foto si una seta se come. Vision se equivoca y solo distingue diez boletos: " +
+        "no reconoce las Amanitas mortales. Enséñasela a un micólogo antes de consumirla.";
+      // Photos saved before this check may not carry the mark
+      const isRisky = (c) => Boolean(c && (c.is_dangerous || c.category === "non_boletus"));
 
       function openImageDetailModal(imgObj) {
         if (!imgObj) return;
@@ -3850,6 +3866,11 @@
         const when = imgObj.uploaded_at ? String(imgObj.uploaded_at).replace("T", " ").slice(0, 16) + " UTC" : "—";
         document.getElementById("imageDetailDate").textContent = when;
 
+        document.getElementById("imageDetailWarning").textContent = imgObj.warning || VISION_WARNING;
+        document.getElementById("imageDetailTop3Title").textContent =
+          imgObj.abstained ? "Ninguna especie destaca lo suficiente" : "Las tres especies más parecidas";
+        document.getElementById("imageDetailDeleteBtn").hidden = !imgObj.id;
+
         const cands = Array.isArray(imgObj.top_candidates) ? imgObj.top_candidates.slice(0, 3) : [];
         const top3El = document.getElementById("imageDetailTop3");
         if (!cands.length) {
@@ -3857,7 +3878,7 @@
         } else {
           top3El.innerHTML = cands.map((c, idx) => {
             const pct = Number(c.confidence_pct || 0);
-            const danger = Boolean(c.is_dangerous);
+            const danger = isRisky(c);
             return '<div class="vision-top3-item">' +
               '<div class="vision-top3-head">' +
                 '<span><strong>' + (idx + 1) + '.</strong> <em>' + esc(c.scientific_name || "Desconocida") + '</em>' +
@@ -3937,15 +3958,20 @@
           if (stageEl) stageEl.textContent = "Análisis completado.";
           if (etaEl) etaEl.textContent = "Listo";
 
+          // Always this photo's own answer, saved or not: never another one from the gallery
+          openImageDetailModal({
+            ...data,
+            id: data.saved_image_id,
+            image_url: data.image_url || URL.createObjectURL(file),
+            uploaded_at: new Date().toISOString(),
+          });
           const accResp = await fetch("/api/account");
           if (accResp.ok) {
             const accJson = await accResp.json();
             applyAccountState(accJson);
-            const imgs = (accJson && accJson.vision_images) || [];
-            const targetImg = (data.saved_image && imgs.find((x) => x.id === data.saved_image.id)) || imgs[0];
-            if (targetImg) openImageDetailModal(targetImg);
           }
-          toastIn("imagesToast", "Imagen analizada y guardada en tu galería.", false);
+          if (data.saved_image_id) toastIn("imagesToast", "Imagen analizada y guardada en tu galería.", false);
+          else toastIn("imagesToast", "Imagen analizada, pero no se ha podido guardar en tu galería.", true);
         } catch (_) {
           clearInterval(timer);
           toastIn("imagesToast", "Error de conexión al analizar la imagen.", true);
@@ -3981,7 +4007,7 @@
           return '<button type="button" class="vision-card" data-img-id="' + esc(im.id) + '">' +
             '<div class="vision-thumb-wrap">' +
               '<img src="' + esc(src) + '" alt="' + esc(spName) + '" loading="lazy" />' +
-              '<span class="vision-conf-pill' + (im.safety_alert ? ' danger' : '') + '">' + pct.toFixed(0) + '%</span>' +
+              '<span class="vision-conf-pill' + (im.safety_alert || isRisky(top1) ? ' danger' : '') + '">' + pct.toFixed(0) + '%</span>' +
             '</div>' +
             '<div class="vision-card-body">' +
               '<span class="vision-card-species">' + esc(spName) + '</span>' +

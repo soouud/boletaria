@@ -151,8 +151,13 @@ function formatModelLabel(modelName?: string, modelVersion?: string, visionBacke
   return "Boletáculo Vision";
 }
 
+/** «Otra seta» is where the deadly ones fall. Photos saved by older versions do not carry the mark. */
+function isRiskyCandidate(candidate?: RecolectorVisionCandidate): boolean {
+  return Boolean(candidate && (candidate.is_dangerous || candidate.category === "non_boletus"));
+}
+
 function getCandidateBarColor(candidate: RecolectorVisionCandidate): string {
-  if (candidate.is_dangerous) return LIGHT_THEME.danger;
+  if (isRiskyCandidate(candidate)) return LIGHT_THEME.danger;
   if (candidate.category === "bluing_caution") return LIGHT_THEME.amber;
   return LIGHT_THEME.moss;
 }
@@ -693,6 +698,7 @@ export function RecolectorScreen({
             top_candidates: resp.top_candidates || [],
             expert_summary: resp.expert_summary,
             safety_alert: resp.safety_alert,
+            warning: resp.warning,
           });
         } else {
           setMessages((prev) =>
@@ -880,7 +886,7 @@ export function RecolectorScreen({
             <View key={`${speciesLabel}-${idx}`} style={styles.visionRow}>
               <View style={styles.visionRowHead}>
                 <View style={styles.visionRowTitleWrap}>
-                  {cand.is_dangerous ? (
+                  {isRiskyCandidate(cand) ? (
                     <Ionicons
                       name="warning-outline"
                       size={14}
@@ -901,7 +907,7 @@ export function RecolectorScreen({
                 <Text
                   style={[
                     styles.visionPctText,
-                    cand.is_dangerous && { color: LIGHT_THEME.danger },
+                    isRiskyCandidate(cand) && { color: LIGHT_THEME.danger },
                   ]}
                 >
                   {pct.toFixed(1)}%
@@ -1454,7 +1460,7 @@ export function RecolectorScreen({
                   <View
                     style={[
                       styles.galleryPctBadge,
-                      top1?.is_dangerous && {
+                      isRiskyCandidate(top1) && {
                         backgroundColor: LIGHT_THEME.danger,
                         borderColor: LIGHT_THEME.danger,
                       },
@@ -1842,8 +1848,7 @@ export function RecolectorScreen({
                 <View style={styles.visionAlertBanner}>
                   <Ionicons name="warning-outline" size={15} color={LIGHT_THEME.danger} />
                   <Text style={styles.visionAlertText}>
-                    {(selectedImage as StoredVisionImage & { warning?: string }).warning ||
-                      VISION_DEFAULT_WARNING_ES}
+                    {selectedImage.warning || VISION_DEFAULT_WARNING_ES}
                   </Text>
                 </View>
 
