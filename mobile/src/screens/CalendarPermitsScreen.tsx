@@ -1388,6 +1388,16 @@ export function CalendarPermitsScreen({
                             ) : null}
 
                             {!isOffSeason &&
+                            calData?.forecast_unavailable &&
+                            !info.isHistorical &&
+                            selectedDay.date >= calData.today ? (
+                              <Text style={styles.dayMetaLine}>
+                                Ahora mismo no hay previsión: se muestra lo habitual en estas
+                                fechas.
+                              </Text>
+                            ) : null}
+
+                            {!isOffSeason &&
                             info.isForecast &&
                             selectedDay.band_low_pct != null &&
                             selectedDay.band_high_pct != null ? (

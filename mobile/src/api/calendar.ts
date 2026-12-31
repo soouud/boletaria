@@ -128,6 +128,7 @@ export interface MonthlyCalendarResponse {
   total_season_kg?: number;
   days: CalendarDay[];
   best_days: string[];
+  forecast_unavailable?: boolean;
   recommendation: string;
   forecast_confidence_summary?: ForecastConfidenceSummary;
   forecast_drift?: ForecastDriftResponse;

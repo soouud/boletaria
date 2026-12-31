@@ -4241,6 +4241,10 @@
             confEl.innerHTML =
               '<span class="cal-detail-conf-top">Fuera de temporada</span>' +
               "<span>Con buen tiempo puede salir alguna suelta, pero es raro en estas fechas.</span>";
+          } else if (data.forecast_unavailable && !day.is_historical && day.date >= data.today) {
+            confEl.innerHTML =
+              '<span class="cal-detail-conf-top">Ahora mismo no hay previsión</span>' +
+              "<span>Se muestra lo habitual en estas fechas. Vuelve a mirarlo en un rato.</span>";
           } else if (day.is_today) {
             confEl.innerHTML =
               '<span class="cal-detail-conf-top">Con el tiempo medido hasta hoy</span>' +

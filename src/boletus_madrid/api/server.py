@@ -49,7 +49,7 @@ from ..dev import (
 )
 from ..dev.platform import list_all_admin_findings
 from ..geo.crs import utm30n_to_wgs84
-from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine
+from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine, is_forecast_source
 from ..model.suitability import is_off_season
 from ..model.weekend import build_weekend
 from ..model.findings import (
@@ -1740,13 +1740,9 @@ def create_app(
                     **kw,
                 )
                 fc_days = {d["date"]: d for d in fc.get("days", [])}
-                fc_src = str(fc.get("weather_source") or "").lower()
-                live_fc_active = bool(
-                    live
-                    and fc_days
-                    and not fc_src.startswith("climatolog")
-                    and not fc_src.startswith("scenario:")
-                )
+                live_fc_active = bool(live and fc_days and is_forecast_source(fc.get("weather_source")))
+                if live and not live_fc_active:
+                    fc_days = {}  # no weather service answered: these days are shown as what they are, the usual weather
                 if live_fc_active:
                     bb = zone_eng.cfg.bbox_wgs84
                     lat_c = 0.5 * (bb.min_lat + bb.max_lat)
@@ -1901,7 +1897,15 @@ def create_app(
                         can_use_past_motor = False
 
             motor_pct: Optional[float] = None
+            free_today = None
             if is_free_plan and is_today_flag and live:
+                free_today = zone_eng._get_weather_for_date(
+                    iso,
+                    scenario="autumn_bloom",
+                    use_live_weather=True,
+                    base_date=today_iso,
+                )
+            if free_today is not None and is_forecast_source(free_today.source):
                 ev = zone_eng.evaluate(
                     species=species,
                     target_date=iso,
@@ -1909,12 +1913,8 @@ def create_app(
                     use_live_weather=True,
                     base_date=today_iso,
                 )
-                w_day = zone_eng._get_weather_for_date(
-                    iso,
-                    scenario="autumn_bloom",
-                    use_live_weather=True,
-                    base_date=today_iso,
-                )
+                live_fc_active = True
+                w_day = free_today
                 day_scenario = "live"
                 precip = float(w_day.precip_mm[-1])
                 is_fc = False
@@ -2017,7 +2017,7 @@ def create_app(
                             )
                             band_lo = round(max(0.0, pct - sp), 1)
                             band_hi = round(min(100.0, pct + sp), 1)
-            elif is_free_plan and is_today_flag and live:
+            elif is_free_plan and is_today_flag and live_fc_active:
                 conf_level, conf_label = "alta", "Alta"
                 unc_pct = 0.0
                 band_lo, band_hi = pct, pct
@@ -2265,8 +2265,10 @@ def create_app(
                 }
 
         total_season_kg = round(sum(float(h.get("kg", 0.0)) for h in all_harvests), 2)
+        window_in_month = month_start <= fc_end and month_end >= today
+        forecast_unavailable = live and window_in_month and not live_fc_active
         if is_free_plan:
-            live_candidates = [d for d in days if d.get("is_today")]
+            live_candidates = [d for d in days if d.get("is_today") and not forecast_unavailable]
         else:
             live_candidates = [d for d in days if d.get("is_forecast")]
         future_candidates = [d for d in days if d["date"] >= today_iso]
@@ -2306,7 +2308,11 @@ def create_app(
                     else "estimada con serie histórica climática 2016–2025 (> +10 días; se afinará al entrar en la ventana de 10 días)"
                 )
             else:
-                basis_note = "según referencia climática de temporada"
+                basis_note = (
+                    "según lo habitual en esas fechas: ahora mismo no hay previsión"
+                    if forecast_unavailable
+                    else "según referencia climática de temporada"
+                )
             recommendation = (
                 f"Mejor ventana en {month_name} de {year}: {best['weekday']} {best['day']} "
                 f"({best['suitability_pct']:.0f}% de idoneidad máxima recolectable para {species_name} en {zone_name}, {basis_note})."
@@ -2343,6 +2349,7 @@ def create_app(
             "total_season_kg": total_season_kg,
             "days": days,
             "best_days": best_days,
+            "forecast_unavailable": forecast_unavailable,
             "recommendation": recommendation,
             "forecast_confidence_summary": forecast_confidence_summary,
             "forecast_drift": forecast_drift,

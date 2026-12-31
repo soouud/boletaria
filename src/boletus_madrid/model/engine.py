@@ -429,6 +429,12 @@ def _classify_weather_mode(raw_source: str) -> str:
     return "climatology"
 
 
+def is_forecast_source(raw_source: Any) -> bool:
+    """Whether a live series is really a forecast, and not the usual weather that stands in when no service answers."""
+    s = str(raw_source or "").lower()
+    return bool(s) and "climatolog" not in s and "scenario:" not in s
+
+
 def _public_weather_source_label(raw_source: str) -> str:
     """Map internal weather tags (e.g. aemet+open-meteo-live+aifs) to a clean public Spanish label."""
     s = str(raw_source or "").strip().lower()

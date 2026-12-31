@@ -144,3 +144,38 @@ def test_the_terrain_prepared_once_gives_the_same_maps(autumn):
             split = eng._microclimate(w, key, profile)
             assert set(whole) == set(ready) == set(split)
             assert all(np.array_equal(whole[k], ready[k]) and np.array_equal(whole[k], split[k]) for k in whole)
+
+
+# --------------------------------------------------------------------------- the calendar
+@pytest.fixture
+def client(autumn, tmp_path, monkeypatch):
+    from boletus_madrid.api.server import create_app
+
+    monkeypatch.setenv("BOLETARIA_INVITE_ONLY", "0")
+    return create_app(engine=autumn, account_path=tmp_path / "account.json").test_client()
+
+
+def calendar(client, zone=ZONE, species="edulis", year=2026, month=10, live="true"):
+    res = client.get(f"/api/account/calendar?zone={zone}&species={species}&year={year}&month={month}&live={live}")
+    assert res.status_code == 200, res.get_json()
+    return res.get_json()
+
+
+def test_usual_weather_is_never_shown_as_a_forecast(client, autumn, monkeypatch):
+    """With every service down and nothing stored, the calendar said «live», «Alta» and «según la previsión activa»."""
+    kept = []
+    weather = autumn.engines[OTHER]._weather_store
+    monkeypatch.setattr(weather, "has_forecast_snapshot_today", lambda *a, **k: True)
+    monkeypatch.setattr(weather, "upsert_calendar_forecasts", lambda **k: kept.append(k))
+    for plan in ("pro", "explorer"):
+        client.post("/api/account/profile", json={"plan": plan})
+        cal = calendar(client, OTHER)
+        coming = [d for d in cal["days"] if DAY <= d["date"] <= ahead(10)]
+        assert {d["scenario"] for d in coming} == {"climatology"} and not any(d["is_forecast"] for d in coming)
+        assert "previsión meteorológica activa" not in cal["recommendation"] and cal["forecast_unavailable"] is True
+        assert all(d["confidence_level"] is None and d["motor_pct"] is None for d in coming)
+        assert cal["forecast_drift"]["available"] is False
+    assert not kept  # and the history everybody shares keeps what the sync wrote
+    client.post("/api/account/profile", json={"plan": "pro"})
+    good = calendar(client)
+    assert good["forecast_unavailable"] is False and sum(d["is_forecast"] for d in good["days"]) == 11
