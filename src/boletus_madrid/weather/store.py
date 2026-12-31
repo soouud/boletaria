@@ -12,6 +12,7 @@ from datetime import date, datetime, timedelta, timezone
 import hashlib
 import os
 from pathlib import Path
+import re
 import sqlite3
 import threading
 import time
@@ -270,8 +271,12 @@ class WeatherHistoryStore:
         now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         src_clean = str(series.source)
         is_aemet_fused = "aemet" in src_clean.lower()
+        src_no_aemet = re.sub(r"(?i)^aemet\+", "", src_clean) or "open-meteo-live"
+        per_day_aemet = series.aemet_dates
 
-        daily_rows: List[Tuple[Any, ...]] = []
+        aemet_rows: List[Tuple[Any, ...]] = []
+        non_aemet_rows: List[Tuple[Any, ...]] = []
+        daily_rows_meta: List[Tuple[Tuple[Any, ...], bool]] = []
         snap_rows: List[Tuple[Any, ...]] = []
 
         for i, d_str in enumerate(series.dates):
@@ -282,6 +287,11 @@ class WeatherHistoryStore:
                 continue
             # Strictly past days are observed/immutable; today and future are forecast
             is_obs = 1 if d_dt < today_dt else 0
+            if per_day_aemet is not None:
+                day_has_aemet = (is_obs == 1) and (d_iso in per_day_aemet)
+            else:
+                day_has_aemet = (is_obs == 1) and is_aemet_fused
+            row_src = src_clean if (day_has_aemet or is_obs == 0) else src_no_aemet
             tmin_val = (
                 float(series.temp_min_c[i])
                 if series.temp_min_c is not None and i < len(series.temp_min_c)
@@ -298,11 +308,15 @@ class WeatherHistoryStore:
                 float(series.wind_kmh[i]),
                 float(series.et0_mm[i]),
                 float(series.ref_elevation_m),
-                src_clean,
+                row_src,
                 is_obs,
                 now_utc,
             )
-            daily_rows.append(row)
+            daily_rows_meta.append((row, day_has_aemet))
+            if day_has_aemet:
+                aemet_rows.append(row)
+            else:
+                non_aemet_rows.append(row)
 
             if save_snapshot and d_dt >= today_dt:
                 lead = (d_dt - today_dt).days
@@ -325,21 +339,21 @@ class WeatherHistoryStore:
                         )
                     )
 
-        if not daily_rows:
+        if not daily_rows_meta:
             return 0
 
         if self._rest is not None:
-            dates_in = [r[1] for r in daily_rows]
+            dates_in = [r[1] for r, _ in daily_rows_meta]
             existing = self.load_rows(zone_id, min(dates_in), max(dates_in))
             pg_daily: List[Dict[str, Any]] = []
-            for r in daily_rows:
+            for r, day_has_aemet in daily_rows_meta:
                 d_iso = r[1]
                 inc_obs = int(r[11])
                 prev = existing.get(d_iso)
                 if prev is not None and int(prev.get("is_observed", 0)) == 1:
                     if inc_obs == 0:
                         continue
-                    if not is_aemet_fused and "aemet" in str(prev.get("source", "")).lower():
+                    if not day_has_aemet and "aemet" in str(prev.get("source", "")).lower():
                         continue
                 eff_obs = max(int(prev.get("is_observed", 0)), inc_obs) if prev is not None else inc_obs
                 pg_daily.append(
@@ -387,8 +401,9 @@ class WeatherHistoryStore:
 
         with self._lock:
             with self._connect() as conn:
-                # Preserve existing observed AEMET-fused rows unless incoming is also observed & AEMET-fused
-                if is_aemet_fused:
+                # Preserve existing observed AEMET-measured rows per day: an unmatched model day
+                # from a partial AEMET response can never overwrite or impersonate a measured AEMET day.
+                if aemet_rows:
                     conn.executemany(
                         """
                         INSERT INTO daily_weather (
@@ -409,9 +424,9 @@ class WeatherHistoryStore:
                             updated_at = excluded.updated_at
                         WHERE daily_weather.is_observed = 0 OR excluded.is_observed = 1
                         """,
-                        daily_rows,
+                        aemet_rows,
                     )
-                else:
+                if non_aemet_rows:
                     conn.executemany(
                         """
                         INSERT INTO daily_weather (
@@ -433,7 +448,7 @@ class WeatherHistoryStore:
                         WHERE (daily_weather.is_observed = 0)
                            OR (excluded.is_observed = 1 AND lower(daily_weather.source) NOT LIKE '%aemet%')
                         """,
-                        daily_rows,
+                        non_aemet_rows,
                     )
 
                 if snap_rows:
@@ -450,7 +465,7 @@ class WeatherHistoryStore:
         self._cache_invalidate("rows", zone_id=zone_id)
         if snap_rows:
             self._cache_invalidate("snap_today", zone_id=zone_id)
-        return len(daily_rows)
+        return len(daily_rows_meta)
 
     def has_forecast_snapshot_today(self, zone_id: str, issued_date: Optional[str] = None) -> bool:
         """Return True if at least one forecast_snapshot exists for (zone_id, issued_date)."""
@@ -687,8 +702,11 @@ class WeatherHistoryStore:
         shift = -0.0065 * (float(fresh_series.ref_elevation_m) - float(past_series.ref_elevation_m))
         fresh_sm = WeatherHistoryStore._carry_soil_moisture(past_series, fresh_series)
         by_date: Dict[str, Tuple[float, float, float, float, float, float, float, float]] = {}
+        aemet_by_date: Dict[str, bool] = {}
         for s, dt, sm in ((past_series, shift, past_series.soil_moisture), (fresh_series, 0.0, fresh_sm)):
+            s_src_aemet = "aemet" in str(s.source or "").lower()
             for i, d_str in enumerate(s.dates):
+                d_key = str(d_str)[:10]
                 tmin_i = (
                     float(s.temp_min_c[i])
                     if s.temp_min_c is not None and i < len(s.temp_min_c)
@@ -699,7 +717,7 @@ class WeatherHistoryStore:
                     if s.wind_dir_deg is not None and i < len(s.wind_dir_deg)
                     else float("nan")
                 )
-                by_date[str(d_str)[:10]] = (
+                by_date[d_key] = (
                     float(s.precip_mm[i]),
                     float(s.temp_2m_c[i]) + dt,
                     float(s.soil_temp_c[i]) + dt,
@@ -709,6 +727,7 @@ class WeatherHistoryStore:
                     tmin_i + dt,
                     wdir_i,
                 )
+                aemet_by_date[d_key] = (d_key in s.aemet_dates) if s.aemet_dates is not None else s_src_aemet
         dates = sorted(by_date.keys())
         wdir_arr = np.array([by_date[d][7] for d in dates], dtype=np.float64)
         wind_dir_out = wdir_arr if np.any(np.isfinite(wdir_arr)) else None
@@ -724,6 +743,7 @@ class WeatherHistoryStore:
             source=source_label or fresh_series.source,
             temp_min_c=np.array([by_date[d][6] for d in dates], dtype=np.float64),
             wind_dir_deg=wind_dir_out,
+            aemet_dates=frozenset(d for d, has_a in aemet_by_date.items() if has_a),
         )
 
     def get_stats(self) -> Dict[str, Any]:
@@ -1269,6 +1289,7 @@ class WeatherHistoryStore:
             ],
             dtype=np.float64,
         )
+        aemet_dates = frozenset(d for d in dates if "aemet" in str(rows[d].get("source", "")).lower())
         return DailyWeatherSeries(
             dates=dates,
             precip_mm=np.array([float(rows[d]["precip_mm"]) for d in dates], dtype=np.float64),
@@ -1280,4 +1301,5 @@ class WeatherHistoryStore:
             ref_elevation_m=ref_elev,
             source=source_label or default_src,
             temp_min_c=temp_min + shift,
+            aemet_dates=aemet_dates,
         )

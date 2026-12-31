@@ -925,8 +925,14 @@ class BoletusEngine:
         before = full_series.precip_mm[:start_i]
         if full_series.prior_precip_mm is not None:
             before = np.concatenate([full_series.prior_precip_mm, before])
+        sliced_dates = full_series.dates[start_i : end_i + 1]
+        sliced_aemet = (
+            frozenset(d for d in sliced_dates if str(d)[:10] in full_series.aemet_dates)
+            if full_series.aemet_dates is not None
+            else None
+        )
         return DailyWeatherSeries(
-            dates=full_series.dates[start_i : end_i + 1],
+            dates=sliced_dates,
             precip_mm=full_series.precip_mm[start_i : end_i + 1],
             temp_2m_c=full_series.temp_2m_c[start_i : end_i + 1],
             soil_temp_c=full_series.soil_temp_c[start_i : end_i + 1],
@@ -938,6 +944,7 @@ class BoletusEngine:
             temp_min_c=sliced_tmin,
             wind_dir_deg=sliced_wdir,
             prior_precip_mm=before[-PRIOR_RAIN_DAYS:] if len(before) else None,
+            aemet_dates=sliced_aemet,
         )
 
     def _with_prior_rain(self, series: DailyWeatherSeries) -> DailyWeatherSeries:

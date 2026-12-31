@@ -62,10 +62,11 @@ def _check_backfill(
         else []
     )
     missing_tmin_shadow = any(r.get("temp_min_c") is None for r in shadow_obs)
+    aemet_shadow_count = sum(1 for r in shadow_obs if "aemet" in str(r.get("source", "")).lower())
     missing_aemet_shadow = (
         aemet_enabled
         and bool(shadow_obs)
-        and not any("aemet" in str(r.get("source", "")).lower() for r in shadow_obs)
+        and aemet_shadow_count < max(1, int(0.5 * len(shadow_obs)))
     )
     return needs_short, (missing_tmin_shadow or missing_aemet_shadow)
 

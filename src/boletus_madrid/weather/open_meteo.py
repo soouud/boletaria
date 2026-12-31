@@ -7,7 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 from urllib.parse import urlencode
 import numpy as np
 import requests
@@ -39,6 +39,7 @@ class DailyWeatherSeries:
     temp_min_c: Optional[np.ndarray] = None  # daily min 2m air temp (C) for nocturnal frost risk
     wind_dir_deg: Optional[np.ndarray] = None  # dominant daily 10m wind direction (deg FROM) for Foehn/orographic calibration
     prior_precip_mm: Optional[np.ndarray] = None  # daily rain of the days just before dates[0], for species that look further back
+    aemet_dates: Optional[FrozenSet[str]] = None  # exact YYYY-MM-DD dates with real AEMET station measurements
 
 
 def fetch_open_meteo_series(
@@ -389,6 +390,7 @@ def apply_orographic_forecast_calibration(
         source=new_src,
         temp_min_c=temp_min,
         wind_dir_deg=series.wind_dir_deg.copy() if series.wind_dir_deg is not None else None,
+        aemet_dates=series.aemet_dates,
     )
 
 
@@ -536,6 +538,7 @@ def _maybe_blend_medium_range_ai_ensemble(
         source=new_source,
         temp_min_c=temp_min,
         wind_dir_deg=series.wind_dir_deg.copy() if series.wind_dir_deg is not None else None,
+        aemet_dates=series.aemet_dates,
     )
 
 

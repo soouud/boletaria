@@ -534,6 +534,7 @@ def fuse_aemet_with_open_meteo(
 
     lapse_shift = -0.0065 * (station_elev_m - base_series.ref_elevation_m)
     matched = 0
+    matched_dates = set()
     sm_delta = 0.0
     for idx, d_str in enumerate(base_series.dates):
         rec = aemet_by_date.get(d_str)
@@ -549,6 +550,7 @@ def fuse_aemet_with_open_meteo(
             soil_temp[idx] = soil_temp[idx] + lapse_shift
             continue
         matched += 1
+        matched_dates.add(str(d_str)[:10])
         if "precip_mm" in rec:
             precip[idx] = rec["precip_mm"]
         if "temp_2m_c" in rec:
@@ -570,6 +572,9 @@ def fuse_aemet_with_open_meteo(
     if matched == 0:
         return base_series
 
+    preserved_aemet = base_series.aemet_dates if base_series.aemet_dates is not None else frozenset()
+    out_aemet_dates = frozenset(preserved_aemet | matched_dates)
+
     return DailyWeatherSeries(
         dates=base_series.dates,
         precip_mm=precip,
@@ -582,4 +587,5 @@ def fuse_aemet_with_open_meteo(
         source=f"aemet+{base_series.source}",
         temp_min_c=temp_min,
         wind_dir_deg=base_series.wind_dir_deg.copy() if base_series.wind_dir_deg is not None else None,
+        aemet_dates=out_aemet_dates,
     )
