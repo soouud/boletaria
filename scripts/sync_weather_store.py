@@ -56,12 +56,18 @@ def _check_backfill(
         missing_tmin_short = any(r.get("temp_min_c") is None for r in short_obs)
         missing_aemet = aemet_enabled and not any("aemet" in str(r.get("source", "")).lower() for r in short_obs)
         needs_short = missing_tmin_short or missing_aemet
-    missing_tmin_shadow = bool(shadow_start_iso) and any(
-        r.get("temp_min_c") is None
-        for d, r in rows.items()
-        if d >= shadow_start_iso and int(r.get("is_observed", 0)) == 1
+    shadow_obs = (
+        [r for d, r in rows.items() if d >= shadow_start_iso and int(r.get("is_observed", 0)) == 1]
+        if shadow_start_iso
+        else []
     )
-    return needs_short, missing_tmin_shadow
+    missing_tmin_shadow = any(r.get("temp_min_c") is None for r in shadow_obs)
+    missing_aemet_shadow = (
+        aemet_enabled
+        and bool(shadow_obs)
+        and not any("aemet" in str(r.get("source", "")).lower() for r in shadow_obs)
+    )
+    return needs_short, (missing_tmin_shadow or missing_aemet_shadow)
 
 
 def main() -> None:

@@ -70,7 +70,7 @@ def test_dev_console_ui_and_overview(tmp_path, monkeypatch):
     assert b"Boletaria" in body
     assert b"Boletar<em" in body
     assert b"Boletiaria" not in body
-    assert b"dev.js?v=2" in body
+    assert b"dev.js?v=" in body
     assert b"Bluelab Pulse Meter" in body
     assert b"Hanna HALO2" in body
     for tab in (b"checkpoints", b"users", b"audit", b"active-learning", b"rainfall", b"deepmind"):

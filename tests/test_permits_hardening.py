@@ -19,6 +19,8 @@ from boletus_madrid.recolector.service import RecolectorService
         "Quiero saber si tengo permiso para Cantalojas",
         "Dime si tengo permiso para Neila",
         "¿Me puedes decir si tengo permiso de Montes de Soria?",
+        "¿Puedo saber si tengo permiso para Cantalojas?",
+        "¿Tengo el permiso de Montes de Soria?",
         "¿Con mi permiso puedo ir a Cantalojas?",
         "¿Me vale mi permiso en Neila?",
         "¿Puedo ir a Cantalojas con mi permiso?",
@@ -29,6 +31,22 @@ def test_wallet_questions_are_not_hijacked_as_covers(question):
     assert parsed is not None, question
     assert parsed["kind"] == "wallet", parsed
     assert parsed["rest"] == question
+
+
+@pytest.mark.parametrize(
+    "question,expected_permit",
+    [
+        ("Si tengo el permiso de Montes de Soria, ¿puedo ir a Quintanar?", "montes de soria"),
+        ("Si tengo permiso de Cantalojas, ¿puedo recoger en Galve?", "cantalojas"),
+        ("Si tengo el permiso de Cantalojas, ¿me vale en Galve?", "cantalojas"),
+        ("¿Me vale el permiso de Montes de Soria en Neila?", "montes de soria"),
+    ],
+)
+def test_hypothetical_si_tengo_cross_zone_stays_covers(question, expected_permit):
+    parsed = permits.read(question)
+    assert parsed is not None, question
+    assert parsed["kind"] == "covers", parsed
+    assert parsed["permit"] == expected_permit, parsed
 
 
 def test_non_wallet_best_location_and_buy_queries_stay_none():
