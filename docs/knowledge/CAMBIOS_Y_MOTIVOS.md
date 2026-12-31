@@ -231,6 +231,22 @@ Funciona en las diez comarcas.
 - **Lo que no hace:** comprar el permiso por ti ni avisarte de que caduca.
 - **Dónde:** `src/boletus_madrid/recolector/permits.py` y `tests/test_added_zones.py`.
 
+### 1.25 Boletus: la lluvia de más ya no resta (rama `feat/motor-refinado`)
+- **Qué:** en la fórmula de los cuatro boletus, más lluvia nunca baja la nota, y el suelo seco o frío la baja poco a poco en vez de cortarla a cero. Con menos de 10 litros en un mes, sigue siendo cero.
+- **Motivo:** la fórmula daba 0 en días en los que sí había setas, a veces **por haber llovido mucho**.
+- **Resultado:** la app iguala por primera vez a un calendario en la temporada (0,77 y 0,71, frente a 0,76 y 0,71). Con las cosechas de Cesefor no empeora.
+- **Se nota en:** días concretos tras lluvias fuertes, que ya no se hunden. Lo habitual de cada mes cambia poco: agosto baja y noviembre sube.
+- **Se cambia en** `soft_limits`, en `config/species_profiles.yaml`. Si se toca, hay que rehacer las tablas de la mezcla (`scripts/freeze_when_blend.py`).
+- **Corrige cifras publicadas:** un hueco de 2023 en los datos hacía parecer peor a la app. La conclusión es la misma.
+- **Detalle:** [MEZCLA_BOLETUS.md](meteo/MEZCLA_BOLETUS.md).
+
+### 1.26 El tiempo que se enseña es el de ahora (rama `feat/motor-refinado`)
+- **Qué:** lo cargado en directo se renueva cada 20 minutos, un día medido por estaciones ya no lo pisa el modelo del tiempo, y «hoy» es el día de España.
+- **Motivo:** un servidor podía enseñar todo el día lo que cargó antes de las 06:30: en la prueba, 58,7 donde tocaba 99,4. Y si AEMET contestaba a medias, se perdían datos buenos.
+- **Al desplegar no hay que hacer nada a mano:** la primera sincronización rellena los 90 días sola.
+- **Comprobar al revisar:** en la salida de la sincronización, `medidos_ultimos_4_dias` sube de 0 a 4 en los primeros cinco días.
+- **Detalle:** [REVISION_MOTOR.md](meteo/REVISION_MOTOR.md).
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.
