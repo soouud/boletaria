@@ -338,6 +338,15 @@ let provinceLoadSeq = 0;
 let provinceTransitionSeq = 0;
 let isRunningProvinceTransition = false;
 let activeRasterProvinceKey = null;
+let isMapStyleReady = false;
+
+function isMapReadyForStyleOps() {
+  return Boolean(
+    typeof map !== "undefined" &&
+    map &&
+    (isMapStyleReady || (map.getStyle && map.getStyle() && map.getLayer && map.getLayer("focus-mask-fill")))
+  );
+}
 
 function dismissProvinceTransition() {
   const ov = document.getElementById("provinceTransitionOverlay");
@@ -363,7 +372,7 @@ function buildTerrainTileUrl(provKey) {
 }
 
 function scopeRasterSourcesToProvince(provKey) {
-  if (typeof map === "undefined" || !map || !map.isStyleLoaded || !map.isStyleLoaded()) return;
+  if (!isMapReadyForStyleOps()) return;
   const key = (provKey === "all" || PROVINCE_CONFIG[provKey]) ? provKey : getActiveProvinceKey();
   if (activeRasterProvinceKey === key) return;
   activeRasterProvinceKey = key;
@@ -421,9 +430,13 @@ function scopeRasterSourcesToProvince(provKey) {
     bounds: tb,
     attribution: "© OpenTopoMap (CC-BY-SA)",
   });
+  const nextOverlayUrl = buildLayerTileUrl(st, key);
+  if (typeof lastOverlayTileUrl !== "undefined") {
+    lastOverlayTileUrl = nextOverlayUrl;
+  }
   map.addSource("boletus-overlay", {
     type: "raster",
-    tiles: [buildLayerTileUrl(st, key)],
+    tiles: [nextOverlayUrl],
     tileSize: 256,
     bounds: tb,
     minzoom: 5,
@@ -497,6 +510,9 @@ function scopeRasterSourcesToProvince(provKey) {
     try {
       map.setTerrain({ source: "local-dem", exaggeration: 1.45 });
     } catch (_) {}
+  }
+  if (map.triggerRepaint) {
+    map.triggerRepaint();
   }
 }
 
@@ -1019,7 +1035,7 @@ function applyStudioPlanGating(opts = {}) {
 
   const stNow = getState();
   syncForecastAndImprovingVisibility(stNow);
-  if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+  if (isMapReadyForStyleOps()) {
     applyBasemapVisibility(stNow);
     if (changed && typeof refreshOverlay === "function") {
       refreshOverlay({ fromForecastSlider: false });
@@ -1933,11 +1949,93 @@ function rebuildLandmarksForProvince(provKey) {
   });
 }
 
+function buildInvertedRectMaskGeoJSON(rects) {
+  const outerMinX = -12.0;
+  const outerMaxX = 6.0;
+  const outerMinY = 34.0;
+  const outerMaxY = 46.0;
+  const xSet = new Set([outerMinX, outerMaxX]);
+  const ySet = new Set([outerMinY, outerMaxY]);
+  rects.forEach(([minX, minY, maxX, maxY]) => {
+    xSet.add(minX);
+    xSet.add(maxX);
+    ySet.add(minY);
+    ySet.add(maxY);
+  });
+  const xs = Array.from(xSet).sort((a, b) => a - b);
+  const ys = Array.from(ySet).sort((a, b) => a - b);
+  const polygons = [];
+
+  for (let j = 0; j < ys.length - 1; j += 1) {
+    const y0 = ys[j];
+    const y1 = ys[j + 1];
+    if (y1 - y0 < 1e-7) continue;
+    const cy = 0.5 * (y0 + y1);
+    let runStart = null;
+    for (let i = 0; i < xs.length - 1; i += 1) {
+      const x0 = xs[i];
+      const x1 = xs[i + 1];
+      if (x1 - x0 < 1e-7) continue;
+      const cx = 0.5 * (x0 + x1);
+      let insideAny = false;
+      for (let r = 0; r < rects.length; r += 1) {
+        const [rx0, ry0, rx1, ry1] = rects[r];
+        if (cx >= rx0 && cx <= rx1 && cy >= ry0 && cy <= ry1) {
+          insideAny = true;
+          break;
+        }
+      }
+      if (!insideAny) {
+        if (runStart === null) runStart = x0;
+      } else if (runStart !== null) {
+        polygons.push([
+          [
+            [runStart, y0],
+            [x0, y0],
+            [x0, y1],
+            [runStart, y1],
+            [runStart, y0],
+          ],
+        ]);
+        runStart = null;
+      }
+    }
+    if (runStart !== null) {
+      const xEnd = xs[xs.length - 1];
+      polygons.push([
+        [
+          [runStart, y0],
+          [xEnd, y0],
+          [xEnd, y1],
+          [runStart, y1],
+          [runStart, y0],
+        ],
+      ]);
+    }
+  }
+
+  return {
+    type: "FeatureCollection",
+    features: polygons.length
+      ? [
+          {
+            type: "Feature",
+            properties: {},
+            geometry: {
+              type: "MultiPolygon",
+              coordinates: polygons,
+            },
+          },
+        ]
+      : [],
+  };
+}
+
 function applyZonesFc(fc) {
   const zSrc = map.getSource("study-zones");
   if (zSrc) zSrc.setData(fc);
   while (zoneMarkers.length) zoneMarkers.pop().remove();
-  const holeRings = [];
+  const zoneRects = [];
   (fc.features || []).forEach((feat) => {
     const p = feat.properties;
     const el = document.createElement("div");
@@ -1947,33 +2045,25 @@ function applyZonesFc(fc) {
       .setLngLat([p.center_lon, p.center_lat]);
     m._attached = false;
     zoneMarkers.push(m);
-    if (feat.geometry && feat.geometry.coordinates && feat.geometry.coordinates[0]) {
-      // Reverse CCW zone bbox to CW for RFC 7946 inverted mask hole
-      holeRings.push(feat.geometry.coordinates[0].slice().reverse());
+    const ring = feat.geometry && feat.geometry.coordinates && feat.geometry.coordinates[0];
+    if (ring && ring.length >= 4) {
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      ring.forEach(([x, y]) => {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      });
+      if (Number.isFinite(minX) && maxX > minX && maxY > minY) {
+        zoneRects.push([minX, minY, maxX, maxY]);
+      }
     }
   });
   const maskSrc = map.getSource("focus-mask");
-  if (maskSrc && holeRings.length > 0) {
-    const outerIberia = [
-      [-12.0, 34.0],
-      [6.0, 34.0],
-      [6.0, 46.0],
-      [-12.0, 46.0],
-      [-12.0, 34.0],
-    ];
-    maskSrc.setData({
-      type: "FeatureCollection",
-      features: [
-        {
-          type: "Feature",
-          properties: {},
-          geometry: {
-            type: "Polygon",
-            coordinates: [outerIberia, ...holeRings],
-          },
-        },
-      ],
-    });
+  if (maskSrc && zoneRects.length > 0) {
+    // Disjoint horizontal strip complement avoids MapLibre earcut artifacts when zones share borders
+    // (e.g. Pinares de Burgos touching Pinares de Urbión along lon -2.960).
+    maskSrc.setData(buildInvertedRectMaskGeoJSON(zoneRects));
   }
 }
 
@@ -2055,7 +2145,9 @@ function loadProvinceVectorData(provKey) {
     applyZonesFc(cached.zones);
     applyCotosFc(cached.cotos);
     applyContoursFc(cached.contours);
-    applyBasemapVisibility(getState());
+    if (!isRunningProvinceTransition) {
+      applyBasemapVisibility(getState());
+    }
     return Promise.resolve(cached);
   }
 
@@ -2072,7 +2164,9 @@ function loadProvinceVectorData(provKey) {
       applyZonesFc(zonesFc);
       applyCotosFc(cotosFc);
       applyContoursFc(contoursFc);
-      applyBasemapVisibility(getState());
+      if (!isRunningProvinceTransition) {
+        applyBasemapVisibility(getState());
+      }
       return provinceGeoCache[key];
     })
     .catch((err) => {
@@ -2370,7 +2464,7 @@ function syncActiveZone(zoneId, opts = {}) {
     if (targetProv && provSel.value !== targetProv) {
       provSel.value = targetProv;
       filterZoneDropdownByProvince(targetProv);
-      if (typeof map !== "undefined" && map && map.isStyleLoaded && map.isStyleLoaded()) {
+      if (isMapReadyForStyleOps()) {
         map.setMaxBounds(null);
         loadProvinceVectorData(targetProv).then(() => {
           scopeRasterSourcesToProvince(targetProv);
@@ -4071,6 +4165,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
 }
 
 map.on("load", () => {
+  isMapStyleReady = true;
   setTimeout(() => {
     document.querySelectorAll(".maplibregl-ctrl-attrib.maplibregl-compact-show").forEach((el) => {
       el.classList.remove("maplibregl-compact-show");
