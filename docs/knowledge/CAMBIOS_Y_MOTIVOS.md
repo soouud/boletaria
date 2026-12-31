@@ -247,6 +247,18 @@ Funciona en las diez comarcas.
 - **Comprobar al revisar:** en la salida de la sincronización, `medidos_ultimos_4_dias` sube de 0 a 4 en los primeros cinco días.
 - **Detalle:** [REVISION_MOTOR.md](meteo/REVISION_MOTOR.md).
 
+### 1.27 Setas tóxicas, fotos y setales (rama `feat/motor-refinado`)
+- **Qué:** nombrar una seta mortal o tóxica en el chat tiene respuesta fija; «otra seta» avisa en rojo; las fotos pierden el GPS en todos los formatos; un inversor no ve los setales de nadie; y «Guardar setal» ya no cuenta como haber encontrado setas.
+- **Motivo:** «¿la *Amanita phalloides* se come?» contestaba «muy buen momento para salir». Los demás son fallos de seguridad o de privacidad encontrados en la misma revisión.
+- **Comprobar al revisar:** que un micólogo lea `recolector/toxic.py`.
+- **Detalle:** [REVISION_MOTOR.md](meteo/REVISION_MOTOR.md).
+
+### 1.28 Memoria, relieve y coherencia entre pantallas (rama `feat/motor-refinado`)
+- **Qué:** la memoria por proceso baja a menos de la mitad con los mismos resultados; el relieve de Cantalojas ya no tiene picos falsos; y calendario, ficha y curva dan el mismo número.
+- **Motivo:** el servidor arranca dos procesos en 4 GB y con las diez comarcas no cabían.
+- **Se ajusta con** `BOLETARIA_MAP_MEMORY_MB` (850 por proceso).
+- **Detalle:** [REVISION_MOTOR.md](meteo/REVISION_MOTOR.md).
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.
