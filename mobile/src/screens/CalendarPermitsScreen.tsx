@@ -320,6 +320,7 @@ export function CalendarPermitsScreen({
   );
   const [histWindow, setHistWindow] = useState<HistWindowKey>("10y");
   const [selectedDayDate, setSelectedDayDate] = useState<string | null>(null);
+  const [showOffSeasonSparkline, setShowOffSeasonSparkline] = useState<boolean>(false);
   const [permit503Error, setPermit503Error] = useState<string | null>(null);
 
   const now = useMemo(() => new Date(), []);
@@ -529,6 +530,7 @@ export function CalendarPermitsScreen({
   }, [segment, loadCalendar]);
 
   useEffect(() => {
+    setShowOffSeasonSparkline(false);
     if (!calData || !selectedDayDate) return;
     const stillExists = (calData.days || []).some((d) => d.date === selectedDayDate);
     if (!stillExists) setSelectedDayDate(null);
@@ -935,29 +937,39 @@ export function CalendarPermitsScreen({
               </View>
             </View>
 
-            {!isFreePlan && calData?.forecast_confidence_summary?.label ? (
-              <View style={styles.monthConfBar}>
-                <View
-                  style={[
-                    styles.confDot,
-                    {
-                      backgroundColor:
-                        CONFIDENCE_COLORS[
-                          String(calData.forecast_confidence_summary.level || "media")
-                        ] || LIGHT_THEME.moss,
-                    },
-                  ]}
-                />
-                <Text style={styles.monthConfText} numberOfLines={2}>
-                  <Text style={styles.monthConfStrong}>
-                    {calData.forecast_confidence_summary.label}
-                  </Text>
-                  {calData.forecast_confidence_summary.detail
-                    ? ` · ${calData.forecast_confidence_summary.detail}`
-                    : ""}
-                </Text>
-              </View>
-            ) : null}
+            {!isFreePlan && calData?.forecast_confidence_summary?.label
+              ? (() => {
+                  const summary = calData.forecast_confidence_summary;
+                  const lvl = String(summary.level || "media");
+                  const lblLower = String(summary.label || "Media").toLowerCase();
+                  const avgSp =
+                    summary.avg_uncertainty_pct != null &&
+                    Number(summary.avg_uncertainty_pct) > 0
+                      ? Math.round(Number(summary.avg_uncertainty_pct))
+                      : 0;
+                  const detailTxt =
+                    summary.detail ||
+                    (avgSp > 0 ? `Margen medio ±${avgSp}%` : "Consenso alto");
+                  return (
+                    <View style={styles.monthConfBar}>
+                      <View
+                        style={[
+                          styles.confDot,
+                          {
+                            backgroundColor: CONFIDENCE_COLORS[lvl] || LIGHT_THEME.moss,
+                          },
+                        ]}
+                      />
+                      <Text style={styles.monthConfText} numberOfLines={2}>
+                        <Text style={styles.monthConfStrong}>
+                          Previsión del tiempo (+1 a +10 d): fiabilidad {lblLower}
+                        </Text>
+                        {detailTxt ? ` · ${detailTxt}` : ""}
+                      </Text>
+                    </View>
+                  );
+                })()
+              : null}
 
             {category === "favoritos" && customZones.length === 0 ? (
               <View style={styles.calStateBox}>
@@ -1041,8 +1053,12 @@ export function CalendarPermitsScreen({
                           isForecast && day.confidence_level
                             ? CONFIDENCE_COLORS[day.confidence_level] || "#F59E0B"
                             : null;
+                        const bandHiVal =
+                          day.band_high_pct != null ? Number(day.band_high_pct) : pct;
+                        const isDormant = Boolean(day.off_season || (pct < 2 && bandHiVal < 5));
                         const uncVal =
                           isForecast &&
+                          !isDormant &&
                           day.uncertainty_pct != null &&
                           Number(day.uncertainty_pct) > 0
                             ? Math.round(Number(day.uncertainty_pct))
@@ -1135,7 +1151,7 @@ export function CalendarPermitsScreen({
                   ))}
                 </View>
 
-                {/* Inline Collapsible Per-Day Detail & Forecast Drift Drawer */}
+                {/* Inline Collapsible Per-Day Detail & Clean Chronological Forecast Evolution */}
                 {selectedDay
                   ? (() => {
                       const info = getHistAwareDay(selectedDay, histWindow, isFreePlan);
@@ -1146,10 +1162,16 @@ export function CalendarPermitsScreen({
                         todayRef && selectedDay.date < todayRef
                       );
                       const targetMs = Date.parse(`${selectedDay.date}T00:00:00Z`);
-                      const slots = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
-                      const slotMap: Record<
-                        number,
-                        { lead: number; issued_date: string; pct: number; unc: number; conf: string }
+                      const byIssued: Record<
+                        string,
+                        {
+                          issued_date: string;
+                          lead: number;
+                          pct: number;
+                          unc: number;
+                          conf: string;
+                          is_observed_anchor: boolean;
+                        }
                       > = {};
                       const rawPts = Array.isArray(selectedDayDriftTarget?.points)
                         ? [...selectedDayDriftTarget.points]
@@ -1176,30 +1198,44 @@ export function CalendarPermitsScreen({
                             selectedDayDriftTarget?.confidence_level ??
                             selectedDay.confidence_level ??
                             "media",
+                          is_observed_anchor: selectedDay.date === todayRef,
                         });
                       }
                       for (const p of rawPts) {
                         if (!p || !p.issued_date) continue;
-                        const issMs = Date.parse(`${p.issued_date}T00:00:00Z`);
-                        if (Number.isNaN(issMs) || Number.isNaN(targetMs)) continue;
-                        const lead = Math.round((targetMs - issMs) / 86400000);
-                        if (lead >= 0 && lead <= 10) {
-                          slotMap[lead] = {
+                        const issIso = String(p.issued_date).slice(0, 10);
+                        if (todayRef && issIso > todayRef) continue;
+                        const issMs = Date.parse(`${issIso}T00:00:00Z`);
+                        if (Number.isNaN(issMs)) continue;
+                        const lead =
+                          p.lead_days != null
+                            ? Number(p.lead_days)
+                            : !Number.isNaN(targetMs)
+                            ? Math.round((targetMs - issMs) / 86400000)
+                            : 0;
+                        if (lead >= 0 && lead <= 14) {
+                          byIssued[issIso] = {
+                            issued_date: issIso,
                             lead,
-                            issued_date: p.issued_date,
                             pct: Number(p.suitability_pct),
                             unc:
                               p.uncertainty_pct != null ? Number(p.uncertainty_pct) : 0,
                             conf: String(p.confidence_level || "media"),
+                            is_observed_anchor: Boolean(
+                              p.is_observed_anchor || issIso === selectedDay.date
+                            ),
                           };
                         }
                       }
-                      const recorded = slots
-                        .map((l) => slotMap[l])
-                        .filter((v): v is NonNullable<typeof v> => Boolean(v));
+                      const recorded = Object.keys(byIssued)
+                        .sort()
+                        .map((k) => byIssued[k]);
                       const watched = Boolean(watchedDays[dayWatchKey(selectedDay.date)]);
+                      const isOffSeason = Boolean(
+                        selectedDay.off_season || selectedDayDriftTarget?.off_season
+                      );
 
-                      const sourceTag = selectedDay.off_season
+                      const sourceTag = isOffSeason
                         ? "Fuera de temporada"
                         : info.isToday
                         ? "Hoy · Tiempo real"
@@ -1222,27 +1258,54 @@ export function CalendarPermitsScreen({
                           ? `${Math.round(Number(obsPctNum))}%`
                           : "Sin dato";
 
-                      // SVG geometry for 11-slot trajectory (-10d .. Día obj.)
+                      // Plain-Spanish evolution summary for >= 2 recorded snapshots
+                      let driftHeadline = "";
+                      if (recorded.length >= 2) {
+                        const firstRec = recorded[0];
+                        const lastRec = recorded[recorded.length - 1];
+                        const firstPct = Math.round(firstRec.pct);
+                        const lastPct = Math.round(lastRec.pct);
+                        const dTotal = lastPct - firstPct;
+                        const absD = Math.abs(dTotal);
+                        const spanDays = Math.max(
+                          1,
+                          Math.round(
+                            (Date.parse(`${lastRec.issued_date}T00:00:00Z`) -
+                              Date.parse(`${firstRec.issued_date}T00:00:00Z`)) /
+                              86400000
+                          )
+                        );
+                        const agoStr = spanDays === 1 ? "Ayer" : `Hace ${spanDays} días`;
+                        if (absD < 3) {
+                          const vals = recorded.map((r) => Math.round(r.pct));
+                          driftHeadline = `Previsión estable: lleva ${recorded.length} días entre ${Math.min(...vals)} % y ${Math.max(...vals)} %.`;
+                        } else {
+                          const sign = dTotal > 0 ? "+" : "−";
+                          driftHeadline = `${agoStr} apuntaba a ${firstPct} % y hoy marca ${lastPct} % (${sign}${absD} pts).`;
+                        }
+                      }
+
+                      // Chronological SVG geometry (ONLY real recorded dates up to today)
                       const svgW = 340;
-                      const svgH = 148;
+                      const svgH = 156;
                       const padL = 30;
-                      const padR = 12;
-                      const padT = 18;
-                      const padB = 26;
+                      const padR = 16;
+                      const padT = 22;
+                      const padB = 30;
                       const plotW = svgW - padL - padR;
                       const plotH = svgH - padT - padB;
-                      const stepX = plotW / slots.length;
-                      const xAt = (idx: number) => padL + stepX * (idx + 0.5);
+                      const stepX =
+                        recorded.length > 1 ? plotW / (recorded.length - 1) : 0;
+                      const xAt = (idx: number) =>
+                        recorded.length <= 1 ? padL + plotW / 2 : padL + stepX * idx;
                       const yAt = (v: number) =>
                         padT + plotH * (1 - Math.max(0, Math.min(100, v)) / 100);
                       const histY = yAt(info.histPct);
-                      const polyPoints = slots
-                        .map((lead, idx) =>
-                          slotMap[lead]
-                            ? `${xAt(idx).toFixed(1)},${yAt(slotMap[lead].pct).toFixed(1)}`
-                            : null
+                      const polyPoints = recorded
+                        .map(
+                          (rec, idx) =>
+                            `${xAt(idx).toFixed(1)},${yAt(rec.pct).toFixed(1)}`
                         )
-                        .filter((pt): pt is string => Boolean(pt))
                         .join(" ");
 
                       return (
@@ -1273,7 +1336,9 @@ export function CalendarPermitsScreen({
                                     {sourceTag}
                                   </Text>
                                 </View>
-                                {info.isForecast && selectedDay.confidence_level ? (
+                                {!isOffSeason &&
+                                info.isForecast &&
+                                selectedDay.confidence_level ? (
                                   <View style={styles.dayConfPill}>
                                     <View
                                       style={[
@@ -1286,7 +1351,11 @@ export function CalendarPermitsScreen({
                                       ]}
                                     />
                                     <Text style={styles.dayConfPillText}>
-                                      Previsión del tiempo: fiabilidad {String(selectedDay.confidence_label || selectedDay.confidence_level).toLowerCase()}
+                                      Previsión del tiempo: fiabilidad{" "}
+                                      {String(
+                                        selectedDay.confidence_label ||
+                                          selectedDay.confidence_level
+                                      ).toLowerCase()}
                                     </Text>
                                   </View>
                                 ) : null}
@@ -1311,7 +1380,15 @@ export function CalendarPermitsScreen({
 
                           {/* Bands, Precip & Harvest summary */}
                           <View style={styles.dayMetaBox}>
-                            {info.isForecast &&
+                            {isOffSeason ? (
+                              <Text style={styles.dayMetaLine}>
+                                Con buen tiempo puede salir algún ejemplar aislado, pero es poco
+                                habitual en estas fechas.
+                              </Text>
+                            ) : null}
+
+                            {!isOffSeason &&
+                            info.isForecast &&
                             selectedDay.band_low_pct != null &&
                             selectedDay.band_high_pct != null ? (
                               <Text style={styles.dayMetaLine}>
@@ -1357,7 +1434,7 @@ export function CalendarPermitsScreen({
                           {/* Forecast Evolution / Drift Trajectory Section */}
                           <View style={styles.driftBox}>
                             <Text style={styles.driftTitle}>
-                              Evolución de la previsión (-10d a día objetivo)
+                              Cómo ha cambiado la previsión de este día
                             </Text>
 
                             {isFreePlan ? (
@@ -1366,21 +1443,37 @@ export function CalendarPermitsScreen({
                                 Recolector. Hoy muestra meteorología actual y el resto serie
                                 histórica ({histLbl}).
                               </Text>
-                            ) : isPastConsolidated && recorded.length === 0 ? (
+                            ) : isOffSeason && recorded.length < 2 ? (
                               <View style={styles.driftPastBox}>
                                 <Text style={styles.driftPastText}>
-                                  Día consolidado · Observado {obsTxt} vs Serie histórica (
-                                  {histLbl}) {Math.round(info.histPct)}% · Sin histórico de deriva
-                                  guardado
+                                  Fuera de temporada habitual para esta especie (
+                                  {Math.round(info.displayPct)} %).
+                                </Text>
+                              </View>
+                            ) : isPastConsolidated && recorded.length < 2 ? (
+                              <View style={styles.driftPastBox}>
+                                <Text style={styles.driftPastText}>
+                                  Día consolidado · Observado {obsTxt} frente a serie histórica (
+                                  {histLbl}) {Math.round(info.histPct)} %.
                                 </Text>
                               </View>
                             ) : info.isHistorical && recorded.length === 0 ? (
                               <Text style={styles.driftEmptyText}>
-                                Fuera de la ventana de previsión +10 días · Mostrando referencia de
-                                serie histórica ({histLbl}: {Math.round(info.histPct)}%).
+                                Fuera de la ventana de previsión +10 días · Referencia de serie
+                                histórica ({histLbl}: {Math.round(info.histPct)} %).
                               </Text>
-                            ) : (
+                            ) : recorded.length === 1 ? (
+                              <View style={styles.driftPastBox}>
+                                <Text style={styles.driftPastText}>
+                                  Primera previsión guardada hoy (
+                                  {Math.round(recorded[0].pct)} %). Mañana verás aquí cómo
+                                  evoluciona frente a la serie histórica ({histLbl}:{" "}
+                                  {Math.round(info.histPct)} %).
+                                </Text>
+                              </View>
+                            ) : recorded.length >= 2 ? (
                               <>
+                                <Text style={styles.driftHeadlineText}>{driftHeadline}</Text>
                                 <View style={styles.driftSvgWrap}>
                                   <Svg width="100%" height={svgH} viewBox={`0 0 ${svgW} ${svgH}`}>
                                     {[0, 25, 50, 75, 100].map((val) => {
@@ -1431,35 +1524,33 @@ export function CalendarPermitsScreen({
                                     </SvgText>
 
                                     {/* Trajectory polyline */}
-                                    {recorded.length >= 2 ? (
-                                      <Polyline
-                                        fill="none"
-                                        stroke={LIGHT_THEME.moss}
-                                        strokeWidth={2.2}
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        points={polyPoints}
-                                      />
-                                    ) : null}
+                                    <Polyline
+                                      fill="none"
+                                      stroke={LIGHT_THEME.moss}
+                                      strokeWidth={2.3}
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      points={polyPoints}
+                                    />
 
-                                    {/* 11 horizon slots */}
-                                    {slots.map((lead, idx) => {
+                                    {/* Real recorded chronological points with % labels */}
+                                    {recorded.map((rec, idx) => {
                                       const cx = xAt(idx);
-                                      const rec = slotMap[lead];
-                                      const showTick =
-                                        lead === 10 ||
-                                        lead === 8 ||
-                                        lead === 6 ||
-                                        lead === 4 ||
-                                        lead === 2 ||
-                                        lead === 0;
-                                      const col =
-                                        lead === 0
-                                          ? LIGHT_THEME.terracotta
-                                          : CONFIDENCE_COLORS[rec?.conf || "media"] ||
-                                            LIGHT_THEME.moss;
+                                      const cy = yAt(rec.pct);
+                                      const isLast = idx === recorded.length - 1;
+                                      const col = rec.is_observed_anchor
+                                        ? LIGHT_THEME.terracotta
+                                        : isLast
+                                        ? LIGHT_THEME.moss
+                                        : CONFIDENCE_COLORS[rec.conf] || LIGHT_THEME.moss;
+                                      const showDateTick =
+                                        recorded.length <= 5 ||
+                                        idx === 0 ||
+                                        isLast ||
+                                        idx % 2 === 0;
+                                      const lblY = cy < padT + 14 ? cy + 14 : cy - 8;
                                       return (
-                                        <React.Fragment key={lead}>
+                                        <React.Fragment key={rec.issued_date}>
                                           <Line
                                             x1={cx}
                                             y1={padT}
@@ -1468,44 +1559,48 @@ export function CalendarPermitsScreen({
                                             stroke="#F1EDE2"
                                             strokeWidth={1}
                                           />
-                                          {rec ? (
-                                            <>
-                                              {rec.unc > 0 ? (
-                                                <Line
-                                                  x1={cx}
-                                                  y1={yAt(Math.min(100, rec.pct + rec.unc))}
-                                                  x2={cx}
-                                                  y2={yAt(Math.max(0, rec.pct - rec.unc))}
-                                                  stroke={col}
-                                                  strokeOpacity={0.45}
-                                                  strokeWidth={2.5}
-                                                  strokeLinecap="round"
-                                                />
-                                              ) : null}
-                                              <Circle
-                                                cx={cx}
-                                                cy={yAt(rec.pct)}
-                                                r={4.2}
-                                                fill={col}
-                                                stroke="#FFFFFF"
-                                                strokeWidth={1.4}
-                                              />
-                                            </>
+                                          {!isOffSeason && rec.unc > 0 ? (
+                                            <Line
+                                              x1={cx}
+                                              y1={yAt(Math.min(100, rec.pct + rec.unc))}
+                                              x2={cx}
+                                              y2={yAt(Math.max(0, rec.pct - rec.unc))}
+                                              stroke={col}
+                                              strokeOpacity={0.42}
+                                              strokeWidth={2.5}
+                                              strokeLinecap="round"
+                                            />
                                           ) : null}
-                                          {showTick ? (
+                                          <Circle
+                                            cx={cx}
+                                            cy={cy}
+                                            r={isLast ? 4.8 : 4.0}
+                                            fill={col}
+                                            stroke="#FFFFFF"
+                                            strokeWidth={1.5}
+                                          />
+                                          <SvgText
+                                            x={cx}
+                                            y={lblY}
+                                            textAnchor="middle"
+                                            fontSize={8.5}
+                                            fontWeight="700"
+                                            fill={col}
+                                          >
+                                            {Math.round(rec.pct)}%
+                                          </SvgText>
+                                          {showDateTick ? (
                                             <SvgText
                                               x={cx}
-                                              y={padT + plotH + 15}
+                                              y={padT + plotH + 16}
                                               textAnchor="middle"
-                                              fontSize={8.5}
-                                              fontWeight={lead === 0 ? "700" : "500"}
-                                              fill={
-                                                lead === 0
-                                                  ? LIGHT_THEME.terracotta
-                                                  : "#7D786E"
-                                              }
+                                              fontSize={8.2}
+                                              fontWeight={isLast ? "700" : "500"}
+                                              fill={isLast ? LIGHT_THEME.text : "#7D786E"}
                                             >
-                                              {lead === 0 ? "Día obj." : `-${lead}d`}
+                                              {isLast && rec.issued_date === todayRef
+                                                ? "Hoy"
+                                                : formatShortDayEs(rec.issued_date)}
                                             </SvgText>
                                           ) : null}
                                         </React.Fragment>
@@ -1514,11 +1609,10 @@ export function CalendarPermitsScreen({
                                   </Svg>
                                 </View>
                                 <Text style={styles.driftCaption}>
-                                  {recorded.length}/11 instantáneas registradas · Línea discontinua:
-                                  serie histórica ({histLbl}).
+                                  Línea discontinua: serie histórica ({histLbl}).
                                 </Text>
                               </>
-                            )}
+                            ) : null}
                           </View>
 
                           {/* Drawer Action CTAs */}
@@ -1611,6 +1705,204 @@ export function CalendarPermitsScreen({
               </>
             )}
           </View>
+
+          {/* Compact 14-Day Motor vs. Historical Sparkline Card */}
+          {calData && (calData.days || []).length > 0 && !(category === "favoritos" && customZones.length === 0)
+            ? (() => {
+                const days = calData.days || [];
+                const todayRef = calData.today || todayIso;
+                const todayIdx = days.findIndex((d) => d.is_today || d.date === todayRef);
+                const winSize = 14;
+                const maxStart = Math.max(0, days.length - winSize);
+                const startIdx =
+                  todayIdx >= 0
+                    ? Math.max(0, Math.min(maxStart, todayIdx - 3))
+                    : 0;
+                const slice = days.slice(startIdx, startIdx + winSize);
+                const histLbl = getHistWindowLabel(histWindow);
+                const fcInSlice = slice.filter((d) => !isFreePlan && d.is_forecast && !d.is_today);
+                const allFcOffSeason =
+                  fcInSlice.length > 0 && fcInSlice.every((d) => Boolean(d.off_season));
+
+                const svgW = 340;
+                const svgH = 128;
+                const padL = 28;
+                const padR = 12;
+                const padT = 14;
+                const padB = 24;
+                const plotW = svgW - padL - padR;
+                const plotH = svgH - padT - padB;
+                const n = slice.length;
+                const xAt = (i: number) =>
+                  n <= 1 ? padL + plotW / 2 : padL + (plotW * i) / (n - 1);
+                const yAt = (v: number) =>
+                  padT + plotH * (1 - Math.max(0, Math.min(100, v)) / 100);
+
+                const pointsData = slice.map((d) => {
+                  const info = getHistAwareDay(d, histWindow, isFreePlan);
+                  const isConsol = Boolean(todayRef && d.date <= todayRef);
+                  const motorVal =
+                    d.motor_pct != null
+                      ? Number(d.motor_pct)
+                      : !info.isHistorical
+                      ? info.displayPct
+                      : null;
+                  return {
+                    day: d,
+                    histPct: info.histPct,
+                    motorPct: isFreePlan && !isConsol ? null : motorVal,
+                    isToday: info.isToday,
+                    isConsol,
+                  };
+                });
+
+                const histPoly = pointsData
+                  .map((p, i) => `${xAt(i).toFixed(1)},${yAt(p.histPct).toFixed(1)}`)
+                  .join(" ");
+
+                return (
+                  <View style={styles.sparkCard}>
+                    <View style={styles.sparkHead}>
+                      <Text style={styles.sparkTitle}>Evolución diaria (14 días)</Text>
+                      <Text style={styles.sparkSub}>
+                        Motor Boletaria vs. serie histórica ({histLbl})
+                      </Text>
+                    </View>
+
+                    {allFcOffSeason ? (
+                      <View style={styles.sparkOffSeasonBox}>
+                        <Text style={styles.sparkOffSeasonText}>
+                          Fuera de temporada habitual para esta especie en estas fechas; los
+                          valores se mantienen bajos.
+                        </Text>
+                        <TouchableOpacity
+                          style={styles.sparkOffSeasonBtn}
+                          onPress={() => setShowOffSeasonSparkline((v) => !v)}
+                          activeOpacity={0.8}
+                        >
+                          <Text style={styles.sparkOffSeasonBtnText}>
+                            {showOffSeasonSparkline ? "Ocultar gráfica" : "Ver gráfica igualmente"}
+                          </Text>
+                        </TouchableOpacity>
+                      </View>
+                    ) : null}
+
+                    {!allFcOffSeason || showOffSeasonSparkline ? (
+                      <>
+                        <View style={styles.driftSvgWrap}>
+                          <Svg width="100%" height={svgH} viewBox={`0 0 ${svgW} ${svgH}`}>
+                            {[0, 50, 100].map((v) => {
+                              const y = yAt(v);
+                              return (
+                                <React.Fragment key={v}>
+                                  <Line
+                                    x1={padL}
+                                    y1={y}
+                                    x2={svgW - padR}
+                                    y2={y}
+                                    stroke={v === 0 ? "#CFC8B7" : "#ECE7DA"}
+                                    strokeWidth={1}
+                                    strokeDasharray={v > 0 ? "3 3" : undefined}
+                                  />
+                                  <SvgText
+                                    x={padL - 5}
+                                    y={y + 3}
+                                    textAnchor="end"
+                                    fontSize={8}
+                                    fill="#7D786E"
+                                  >
+                                    {v}%
+                                  </SvgText>
+                                </React.Fragment>
+                              );
+                            })}
+
+                            {/* Historical dotted reference */}
+                            <Polyline
+                              fill="none"
+                              stroke="#8A928C"
+                              strokeWidth={1.6}
+                              strokeDasharray="2.5 3"
+                              points={histPoly}
+                            />
+
+                            {/* Motor Boletaria segments: solid <= today, dashed > today */}
+                            {pointsData.map((p, i) => {
+                              if (i === n - 1) return null;
+                              const next = pointsData[i + 1];
+                              if (p.motorPct == null || next.motorPct == null) return null;
+                              const solid = p.isConsol && next.isConsol;
+                              return (
+                                <Line
+                                  key={`seg-${p.day.date}`}
+                                  x1={xAt(i)}
+                                  y1={yAt(p.motorPct)}
+                                  x2={xAt(i + 1)}
+                                  y2={yAt(next.motorPct)}
+                                  stroke={LIGHT_THEME.moss}
+                                  strokeWidth={solid ? 2.3 : 1.9}
+                                  strokeDasharray={solid ? undefined : "5 3.5"}
+                                  strokeLinecap="round"
+                                />
+                              );
+                            })}
+
+                            {/* Clean points & sparse date ticks */}
+                            {pointsData.map((p, i) => {
+                              const cx = xAt(i);
+                              const showTick =
+                                p.isToday || i === 0 || i === n - 1 || i % 3 === 0;
+                              return (
+                                <React.Fragment key={p.day.date}>
+                                  {p.isToday ? (
+                                    <Line
+                                      x1={cx}
+                                      y1={padT}
+                                      x2={cx}
+                                      y2={padT + plotH}
+                                      stroke={LIGHT_THEME.terracotta}
+                                      strokeWidth={1.1}
+                                      strokeDasharray="3 3"
+                                      strokeOpacity={0.7}
+                                    />
+                                  ) : null}
+                                  {p.motorPct != null ? (
+                                    <Circle
+                                      cx={cx}
+                                      cy={yAt(p.motorPct)}
+                                      r={p.isToday ? 4.2 : 3.2}
+                                      fill={p.isToday ? LIGHT_THEME.terracotta : LIGHT_THEME.moss}
+                                      stroke="#FAF8F2"
+                                      strokeWidth={1.2}
+                                    />
+                                  ) : null}
+                                  {showTick ? (
+                                    <SvgText
+                                      x={cx}
+                                      y={padT + plotH + 15}
+                                      textAnchor="middle"
+                                      fontSize={8}
+                                      fontWeight={p.isToday ? "700" : "500"}
+                                      fill={p.isToday ? LIGHT_THEME.terracotta : "#7D786E"}
+                                    >
+                                      {p.isToday ? "Hoy" : String(p.day.day)}
+                                    </SvgText>
+                                  ) : null}
+                                </React.Fragment>
+                              );
+                            })}
+                          </Svg>
+                        </View>
+                        <Text style={styles.driftCaption}>
+                          Toca cualquier día del calendario arriba para ver cómo ha cambiado su
+                          previsión.
+                        </Text>
+                      </>
+                    ) : null}
+                  </View>
+                );
+              })()
+            : null}
 
           {/* Gratis plan historical-series notice shown BEFORE Mejores días recomendados */}
           {isFreePlan ? (
@@ -2841,6 +3133,61 @@ const styles = StyleSheet.create({
   driftTitle: {
     color: LIGHT_THEME.text,
     fontSize: 12,
+    fontWeight: "700",
+  },
+  driftHeadlineText: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 12,
+    lineHeight: 16.5,
+    fontWeight: "600",
+  },
+  sparkCard: {
+    backgroundColor: LIGHT_THEME.panel,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: 12,
+    padding: 12,
+    gap: 8,
+  },
+  sparkHead: {
+    gap: 2,
+  },
+  sparkTitle: {
+    color: LIGHT_THEME.text,
+    fontSize: 14,
+    fontWeight: "700",
+    fontFamily: SERIF_FONT,
+  },
+  sparkSub: {
+    color: LIGHT_THEME.muted,
+    fontSize: 11.5,
+  },
+  sparkOffSeasonBox: {
+    backgroundColor: LIGHT_THEME.panelSoft,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderLeftWidth: 3,
+    borderLeftColor: LIGHT_THEME.historicalSlate,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 6,
+  },
+  sparkOffSeasonText: {
+    color: LIGHT_THEME.textSoft,
+    fontSize: 11.5,
+    lineHeight: 16,
+  },
+  sparkOffSeasonBtn: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.borderStrong,
+    backgroundColor: LIGHT_THEME.panel,
+  },
+  sparkOffSeasonBtnText: {
+    color: LIGHT_THEME.text,
+    fontSize: 11,
     fontWeight: "700",
   },
   driftSvgWrap: {

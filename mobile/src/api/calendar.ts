@@ -18,6 +18,8 @@ export interface ForecastDriftPoint {
   issued_date: string;
   suitability_pct: number;
   days_before_today?: number;
+  lead_days?: number;
+  is_observed_anchor?: boolean;
   uncertainty_pct?: number | null;
   confidence_level?: "alta" | "media" | "baja" | null;
 }
@@ -35,6 +37,11 @@ export interface ForecastDriftTarget {
   band_high_pct?: number | null;
   confidence_level?: "alta" | "media" | "baja" | null;
   confidence_label?: string | null;
+  delta_pct?: number | null;
+  delta_span_days?: number | null;
+  trend?: "subiendo" | "bajando" | "estable" | "sin_historial" | string | null;
+  off_season?: boolean;
+  model_version?: string | null;
   delta_from_oldest_pct?: number | null;
   oldest_days_ago?: number;
   delta_from_yesterday_pct?: number | null;
@@ -109,6 +116,10 @@ export interface MonthlyCalendarResponse {
   species: SpeciesId;
   species_name: string;
   metric_description?: string;
+  plan_tier?: string;
+  historical_windows_meta?: {
+    year_ranges?: Partial<Record<HistWindowKey, string>>;
+  } | null;
   year: number;
   month: number;
   month_name_es: string;

@@ -79,7 +79,7 @@ def test_typical_cache_is_compact_and_bounded(engine):
     eng = engine.engines["guadarrama_lozoya"]
     for day in ("2026-09-15", "2026-10-15", "2026-11-15", "2026-12-15", "2027-01-15"):
         eng.evaluate("edulis", day, SCENARIO)
-    assert len(eng._typical_cache) <= 4
+    assert len(eng._typical_cache) <= 6
     m, d, each = next(iter(eng._typical_cache.values()))
     assert each.dtype == np.uint8
     assert all(v.dtype == np.float16 for v in m.values())

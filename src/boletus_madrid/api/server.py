@@ -761,6 +761,10 @@ def create_app(
     def ayuda_microclima():
         return send_from_directory(str(web_dir), "ayuda_microclima.html")
 
+    @app.route("/ayuda/evolucion", methods=["GET"])
+    def ayuda_evolucion_legacy():
+        return redirect("/ayuda/evolucion-10-dias", code=301)
+
     @app.route("/ayuda/evolucion-10-dias", methods=["GET"])
     def ayuda_evolucion():
         return send_from_directory(str(web_dir), "ayuda_evolucion.html")
@@ -1678,10 +1682,16 @@ def create_app(
                 circle_mask = cmask
                 legal_mask = legal_mask & cmask
 
+        from boletus_madrid.weather import store as weather_store_mod
+        _get_cal_mv = getattr(weather_store_mod, "current_calendar_model_version", None)
+        cal_model_version = str(_get_cal_mv()) if callable(_get_cal_mv) else "v3"
+        is_custom_zone = (custom_zone is not None) or str(req_zone).startswith(("cz-", "custom_"))
+
         fc: Dict[str, Any] = {}
         fc_days: Dict[str, Dict[str, Any]] = {}
         live_fc_active = False
         div_map: Dict[str, Dict[str, Any]] = {}
+        cached_conf_map: Dict[str, Dict[str, Any]] = {}
         try:
             if not is_free_plan and not (month_end < today or month_start > fc_end):
                 kw: Dict[str, Any] = {"zone_id": zone} if multi else {}
@@ -1716,6 +1726,19 @@ def create_app(
                             dates=sorted(fc_days.keys()),
                             today=today,
                         )
+                    if not div_map and not is_custom_zone:
+                        _load_conf = getattr(zone_eng._weather_store, "load_today_calendar_confidence", None)
+                        if callable(_load_conf):
+                            try:
+                                cached_conf_map = _load_conf(
+                                    zone_id=zone,
+                                    species=species,
+                                    issued_date=today_iso,
+                                    target_dates=sorted(fc_days.keys()),
+                                    model_version=cal_model_version,
+                                ) or {}
+                            except Exception:
+                                cached_conf_map = {}
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
@@ -1782,37 +1805,50 @@ def create_app(
 
         days: List[Dict[str, Any]] = []
         total_month_kg = 0.0
+        clim_spot_cache: Dict[Tuple[int, bool], Tuple[float, float, float, float]] = {}
         for dnum in range(1, n_days + 1):
             d = date(year, month, dnum)
             iso = d.isoformat()
             is_today_flag = d == today
             fcd = None if is_free_plan else fc_days.get(iso)
 
-            # Evaluate historical climatology reference for every day (fast, cached) so the chart
-            # can contrast Serie histórica vs. Motor Boletaria cleanly on both Free and Pro plans.
-            ev_hist = zone_eng.evaluate(
-                species=species,
-                target_date=iso,
-                scenario="climatology",
-                use_live_weather=False,
-            )
-            hist_pct, h_lon, h_lat, h_elev = _best_legal_spot(ev_hist, iso)
+            # Reuse weekly climatology spot evaluation when multi-year historical bands already supply 10y pct,
+            # avoiding 25+ redundant full-grid climatology passes per calendar request.
             hist_windows_day = hist_by_date.get(iso)
             if hist_windows_day and "10y" in hist_windows_day:
+                is_autumn_legal = (month, dnum) >= (9, 22) and (month, dnum) <= (12, 21)
+                c_key = (d.isocalendar()[1], is_autumn_legal)
+                if c_key not in clim_spot_cache:
+                    ev_hist = zone_eng.evaluate(
+                        species=species,
+                        target_date=iso,
+                        scenario="climatology",
+                        use_live_weather=False,
+                    )
+                    clim_spot_cache[c_key] = _best_legal_spot(ev_hist, iso)
+                _, h_lon, h_lat, h_elev = clim_spot_cache[c_key]
                 hist_pct = float(hist_windows_day["10y"]["pct"])
-            elif not hist_windows_day:
-                # Graceful fallback if 10y archive is unavailable offline
-                fallback_sp = round(max(4.0, min(14.0, hist_pct * 0.25 + 3.0)), 1)
-                hist_windows_day = {
-                    f"{w}y": {
-                        "pct": hist_pct,
-                        "low": round(max(0.0, hist_pct - fallback_sp), 1),
-                        "high": round(min(100.0, hist_pct + fallback_sp), 1),
-                        "spread": fallback_sp,
-                        "years": w,
+            else:
+                ev_hist = zone_eng.evaluate(
+                    species=species,
+                    target_date=iso,
+                    scenario="climatology",
+                    use_live_weather=False,
+                )
+                hist_pct, h_lon, h_lat, h_elev = _best_legal_spot(ev_hist, iso)
+                if not hist_windows_day:
+                    # Graceful fallback if 10y archive is unavailable offline
+                    fallback_sp = round(max(4.0, min(14.0, hist_pct * 0.25 + 3.0)), 1)
+                    hist_windows_day = {
+                        f"{w}y": {
+                            "pct": hist_pct,
+                            "low": round(max(0.0, hist_pct - fallback_sp), 1),
+                            "high": round(min(100.0, hist_pct + fallback_sp), 1),
+                            "spread": fallback_sp,
+                            "years": w,
+                        }
+                        for w in (2, 5, 10)
                     }
-                    for w in (2, 5, 10)
-                }
 
             # Determine whether real observed weather is available for recent past days (d < today)
             # directly from WeatherHistoryStore (0 extra network calls):
@@ -1934,6 +1970,19 @@ def create_app(
                         unc_pct = round(sp, 1)
                         band_lo = round(max(0.0, pct - sp), 1)
                         band_hi = round(min(100.0, pct + sp), 1)
+                    else:
+                        cc = cached_conf_map.get(iso)
+                        if cc and cc.get("uncertainty_pct") is not None:
+                            sp = float(cc["uncertainty_pct"])
+                            unc_pct = round(sp, 1)
+                            conf_level = str(cc.get("confidence_level") or "").strip().lower() or None
+                            conf_label = (
+                                {"alta": "Alta", "media": "Media", "baja": "Baja"}.get(conf_level, conf_level.capitalize())
+                                if conf_level
+                                else None
+                            )
+                            band_lo = round(max(0.0, pct - sp), 1)
+                            band_hi = round(min(100.0, pct + sp), 1)
             elif is_free_plan and is_today_flag and live:
                 conf_level, conf_label = "alta", "Alta"
                 unc_pct = 0.0
@@ -2016,6 +2065,7 @@ def create_app(
             "gated_plan": is_free_plan,
             "has_history": False,
             "issued_today": today_iso,
+            "model_version": cal_model_version,
             "targets": [],
         }
         if not is_free_plan and live_fc_active:
@@ -2025,7 +2075,8 @@ def create_app(
             ]
             if vis_live_fc:
                 # Only persist today's calendar snapshot if live weather was actually refreshed today
-                # (avoids duplicating yesterday's percentages when running offline on stale cache).
+                # (avoids duplicating yesterday's percentages when running offline on stale cache)
+                # and never pollute shared calendar_forecast_history with user custom zones.
                 _weather_fresh_today = False
                 try:
                     _weather_fresh_today = zone_eng._weather_store.has_forecast_snapshot_today(
@@ -2034,27 +2085,49 @@ def create_app(
                 except Exception:
                     _weather_fresh_today = False
                 try:
-                    if _weather_fresh_today:
-                        zone_eng._weather_store.upsert_calendar_forecasts(
-                            zone_id=req_zone,
-                            species=species,
-                            issued_date=today_iso,
-                            rows=[
-                                {
-                                    "target_date": d_item["date"],
-                                    "suitability_pct": d_item["suitability_pct"],
-                                    "uncertainty_pct": d_item["uncertainty_pct"],
-                                    "confidence_level": d_item["confidence_level"],
-                                }
-                                for d_item in vis_live_fc
-                            ],
-                        )
-                    hist_map = zone_eng._weather_store.load_calendar_forecast_history(
-                        zone_id=req_zone,
-                        species=species,
-                        target_dates=[d_item["date"] for d_item in vis_live_fc],
-                        as_of_date=today_iso,
-                    )
+                    if _weather_fresh_today and not is_custom_zone:
+                        upsert_rows = [
+                            {
+                                "target_date": d_item["date"],
+                                "suitability_pct": d_item["suitability_pct"],
+                                "uncertainty_pct": d_item["uncertainty_pct"],
+                                "confidence_level": d_item["confidence_level"],
+                            }
+                            for d_item in vis_live_fc
+                        ]
+                        try:
+                            zone_eng._weather_store.upsert_calendar_forecasts(
+                                zone_id=req_zone,
+                                species=species,
+                                issued_date=today_iso,
+                                rows=upsert_rows,
+                                model_version=cal_model_version,
+                            )
+                        except TypeError:
+                            zone_eng._weather_store.upsert_calendar_forecasts(
+                                zone_id=req_zone,
+                                species=species,
+                                issued_date=today_iso,
+                                rows=upsert_rows,
+                            )
+                    if is_custom_zone:
+                        hist_map = {}
+                    else:
+                        try:
+                            hist_map = zone_eng._weather_store.load_calendar_forecast_history(
+                                zone_id=req_zone,
+                                species=species,
+                                target_dates=[d_item["date"] for d_item in vis_live_fc],
+                                as_of_date=today_iso,
+                                model_version=cal_model_version,
+                            )
+                        except TypeError:
+                            hist_map = zone_eng._weather_store.load_calendar_forecast_history(
+                                zone_id=req_zone,
+                                species=species,
+                                target_dates=[d_item["date"] for d_item in vis_live_fc],
+                                as_of_date=today_iso,
+                            )
                 except Exception:
                     hist_map = {}
 
@@ -2062,6 +2135,7 @@ def create_app(
                 drift_targets: List[Dict[str, Any]] = []
                 for d_item in vis_live_fc:
                     iso = d_item["date"]
+                    target_dt = date.fromisoformat(iso)
                     raw_pts = list(hist_map.get(iso) or [])
                     if _weather_fresh_today and not any(p["issued_date"] == today_iso for p in raw_pts):
                         raw_pts.append({
@@ -2072,14 +2146,19 @@ def create_app(
                         })
                     pts: List[Dict[str, Any]] = []
                     for p in raw_pts:
+                        p_iso = str(p["issued_date"])[:10]
                         try:
-                            p_dt = date.fromisoformat(str(p["issued_date"])[:10])
+                            p_dt = date.fromisoformat(p_iso)
                             days_before = max(0, (today - p_dt).days)
+                            lead_days = max(0, (target_dt - p_dt).days)
                         except ValueError:
                             days_before = 0
+                            lead_days = 0
                         pts.append({
-                            "issued_date": str(p["issued_date"])[:10],
+                            "issued_date": p_iso,
                             "days_before_today": days_before,
+                            "lead_days": lead_days,
+                            "is_observed_anchor": p_iso == iso,
                             "suitability_pct": round(float(p["suitability_pct"]), 1),
                             "uncertainty_pct": round(float(p["uncertainty_pct"]), 1)
                             if p.get("uncertainty_pct") is not None
@@ -2100,11 +2179,34 @@ def create_app(
                         if yest_pt is not None
                         else None
                     )
+                    if len(pts) >= 2:
+                        delta_pct: Optional[float] = round(
+                            float(pts[-1]["suitability_pct"]) - float(pts[0]["suitability_pct"]), 1
+                        )
+                        try:
+                            delta_span_days = max(
+                                0,
+                                (date.fromisoformat(pts[-1]["issued_date"]) - date.fromisoformat(pts[0]["issued_date"])).days,
+                            )
+                        except ValueError:
+                            delta_span_days = 0
+                        if delta_pct >= 3.0:
+                            trend = "subiendo"
+                        elif delta_pct <= -3.0:
+                            trend = "bajando"
+                        else:
+                            trend = "estable"
+                    else:
+                        delta_pct = None
+                        delta_span_days = 0
+                        trend = "sin_historial"
                     drift_targets.append({
                         "target_date": iso,
                         "day": d_item["day"],
                         "weekday": d_item["weekday"],
                         "day_offset": d_item["day_offset"],
+                        "off_season": bool(d_item["off_season"]),
+                        "model_version": cal_model_version,
                         "current_pct": cur_pct,
                         "uncertainty_pct": d_item["uncertainty_pct"],
                         "band_low_pct": d_item["band_low_pct"],
@@ -2112,6 +2214,9 @@ def create_app(
                         "confidence_level": d_item["confidence_level"],
                         "confidence_label": d_item["confidence_label"],
                         "points": pts,
+                        "delta_pct": delta_pct,
+                        "delta_span_days": delta_span_days,
+                        "trend": trend,
                         "delta_from_oldest_pct": delta_oldest,
                         "oldest_days_ago": oldest_days_ago,
                         "delta_from_yesterday_pct": delta_yest,
@@ -2121,6 +2226,7 @@ def create_app(
                     "gated_plan": False,
                     "has_history": any(len(t["points"]) >= 2 for t in drift_targets),
                     "issued_today": today_iso,
+                    "model_version": cal_model_version,
                     "targets": drift_targets,
                 }
 
@@ -2161,9 +2267,9 @@ def create_app(
                 basis_note = "según la previsión meteorológica activa (+10 días)"
             elif best["is_historical"]:
                 basis_note = (
-                    "estimada con serie histórica climática AEMET"
+                    "estimada con serie histórica climática 2016–2025"
                     if is_free_plan
-                    else "estimada con serie histórica climática AEMET (> +10 días; se afinará al entrar en la ventana de 10 días)"
+                    else "estimada con serie histórica climática 2016–2025 (> +10 días; se afinará al entrar en la ventana de 10 días)"
                 )
             else:
                 basis_note = "según referencia climática de temporada"
@@ -2181,7 +2287,7 @@ def create_app(
             recommendation = f"{month_name.capitalize()} de {year} corresponde a un mes pasado."
         else:
             has_hist_only = all(d["is_historical"] for d in days)
-            hist_suffix = " (estimación de serie histórica AEMET > +10 días)" if has_hist_only else ""
+            hist_suffix = " (estimación de serie histórica climática 2016–2025 > +10 días)" if has_hist_only else ""
             recommendation = (
                 f"{month_name.capitalize()} de {year} no muestra días claramente favorables para "
                 f"{species_name} en {zone_name}{hist_suffix}; conviene esperar a lluvias y bajada térmica."

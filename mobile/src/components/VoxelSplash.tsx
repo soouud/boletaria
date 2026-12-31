@@ -6,6 +6,7 @@ import {
   Image,
   Keyboard,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -42,6 +43,7 @@ export interface VoxelSplashProps {
   mode?: VoxelSplashMode;
   statusText?: string;
   versionText?: string;
+  apiBaseUrl?: string;
   inviteRequired?: boolean;
   googleLogin?: boolean;
   onLoginEmail?: (params: {
@@ -498,6 +500,7 @@ export function VoxelSplash({
   mode = "loading",
   statusText,
   versionText = "Beta 2027",
+  apiBaseUrl = "https://boletaria.es",
   inviteRequired = false,
   googleLogin = false,
   onLoginEmail,
@@ -947,19 +950,48 @@ export function VoxelSplash({
                     </View>
 
                     {isRegister ? (
-                      <TouchableOpacity
-                        style={styles.adultRow}
-                        onPress={() => {
-                          setAdult((v) => !v);
-                          if (errorMsg) setErrorMsg(null);
-                        }}
-                        disabled={submitting !== null}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: adult }}
-                      >
-                        <Ionicons name={adult ? "checkbox" : "square-outline"} size={26} color={INK} />
-                        <Text style={styles.adultText}>He cumplido 18 años.</Text>
-                      </TouchableOpacity>
+                      <>
+                        <TouchableOpacity
+                          style={styles.adultRow}
+                          onPress={() => {
+                            setAdult((v) => !v);
+                            if (errorMsg) setErrorMsg(null);
+                          }}
+                          disabled={submitting !== null}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: adult }}
+                        >
+                          <Ionicons name={adult ? "checkbox" : "square-outline"} size={26} color={INK} />
+                          <Text style={styles.adultText}>He cumplido 18 años.</Text>
+                        </TouchableOpacity>
+                        <View style={styles.legalRow}>
+                          <Text style={styles.legalLead}>Consulta </Text>
+                          <TouchableOpacity
+                            onPress={() =>
+                              Linking.openURL(
+                                `${(apiBaseUrl || "https://boletaria.es").replace(/\/+$/, "")}/privacidad`
+                              ).catch(() => {})
+                            }
+                            accessibilityRole="link"
+                            hitSlop={6}
+                          >
+                            <Text style={styles.legalLinkText}>Privacidad</Text>
+                          </TouchableOpacity>
+                          <Text style={styles.legalLead}> y </Text>
+                          <TouchableOpacity
+                            onPress={() =>
+                              Linking.openURL(
+                                `${(apiBaseUrl || "https://boletaria.es").replace(/\/+$/, "")}/aviso-legal`
+                              ).catch(() => {})
+                            }
+                            accessibilityRole="link"
+                            hitSlop={6}
+                          >
+                            <Text style={styles.legalLinkText}>Aviso legal</Text>
+                          </TouchableOpacity>
+                          <Text style={styles.legalLead}>.</Text>
+                        </View>
+                      </>
                     ) : null}
 
                     <TouchableOpacity
@@ -1237,6 +1269,26 @@ const styles = StyleSheet.create({
   switchModeLink: {
     color: INK,
     fontWeight: "700",
+  },
+  legalRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    marginTop: -2,
+    marginBottom: 2,
+    paddingLeft: 2,
+  },
+  legalLead: {
+    color: INK_MUTED,
+    fontSize: 11.5,
+    lineHeight: 16,
+  },
+  legalLinkText: {
+    color: INK_SOFT,
+    fontSize: 11.5,
+    lineHeight: 16,
+    fontWeight: "600",
+    textDecorationLine: "underline",
   },
   errorRow: {
     flexDirection: "row",

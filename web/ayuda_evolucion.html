@@ -7,17 +7,32 @@
   <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
   <script src="/static/header_auth.js?v=5" defer></script>
   <style>
+    :root {
+      --paper: #F3F0E8;
+      --paper-card: #FAF8F3;
+      --paper-warm: #EFECE3;
+      --ink-strong: #191918;
+      --ink-soft: #4A4842;
+      --ink-muted: #6B6860;
+      --rule: #DDD7C9;
+      --moss-solid: #2F5D46;
+      --terracotta: #C96442;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    body {
+      background: var(--paper);
+      color: var(--ink-strong);
+    }
     .evo-shell {
       margin: 22px 0 32px;
-      background: #fff;
-      border: 1px solid var(--border, #E5E1D6);
-      border-radius: 18px;
+      background: var(--paper-card);
+      border: 1px solid var(--rule);
+      border-radius: 0;
       overflow: hidden;
-      box-shadow: 0 10px 30px rgba(25,25,24,0.05);
     }
     .evo-top {
       display: flex;
@@ -25,39 +40,69 @@
       justify-content: space-between;
       gap: 10px;
       padding: 12px 16px;
-      background: #F6F3EB;
-      border-bottom: 1px solid var(--border, #E5E1D6);
+      background: var(--paper-warm);
+      border-bottom: 1px solid var(--rule);
       flex-wrap: wrap;
     }
     .evo-pills { display: flex; gap: 6px; flex-wrap: wrap; }
     .evo-pill {
-      appearance: none; border: 1px solid transparent; background: transparent;
-      color: #6B6860; font-family: "Inter", sans-serif; font-size: 12.5px; font-weight: 500;
-      padding: 6px 12px; border-radius: 999px; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 7px; transition: all 0.16s ease;
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: "Inter", sans-serif;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
-    .evo-pill:hover { background: rgba(255,255,255,0.7); color: #191918; }
+    .evo-pill:hover { background: rgba(255, 255, 255, 0.7); color: var(--ink-strong); }
     .evo-pill.is-active {
-      background: #fff; color: #191918; border-color: var(--border, #E5E1D6);
-      box-shadow: 0 2px 8px rgba(25,25,24,0.06);
+      background: var(--paper-card);
+      color: var(--ink-strong);
+      border-color: var(--rule);
     }
     .evo-num {
-      width: 20px; height: 20px; border-radius: 50%;
-      display: inline-flex; align-items: center; justify-content: center;
-      font-size: 11px; font-weight: 600; background: rgba(59,91,70,0.12); color: #3B5B46;
+      width: 20px;
+      height: 20px;
+      border-radius: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      background: rgba(47, 93, 70, 0.12);
+      color: var(--moss-solid);
     }
-    .evo-pill.is-active .evo-num { background: #C96442; color: #FAF9F5; }
+    .evo-pill.is-active .evo-num { background: var(--terracotta); color: #FAF9F5; }
 
     .evo-scen-row {
-      display: inline-flex; gap: 4px; background: rgba(255,255,255,0.75);
-      border: 1px solid var(--border, #E5E1D6); border-radius: 999px; padding: 3px;
+      display: inline-flex;
+      gap: 2px;
+      background: var(--paper-card);
+      border: 1px solid var(--rule);
+      border-radius: 0;
+      padding: 2px;
     }
     .evo-scen-btn {
-      appearance: none; border: none; background: transparent; color: #5C5951;
-      font-family: "Inter", sans-serif; font-size: 11.5px; font-weight: 500;
-      padding: 5px 10px; border-radius: 999px; cursor: pointer;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-soft);
+      font-family: "Inter", sans-serif;
+      font-size: 11.5px;
+      font-weight: 500;
+      padding: 5px 10px;
+      border-radius: 0;
+      cursor: pointer;
     }
-    .evo-scen-btn.is-active { background: #3B5B46; color: #FAF9F5; font-weight: 600; }
+    .evo-scen-btn.is-active { background: var(--moss-solid); color: #FAF9F5; font-weight: 600; }
 
     .evo-body {
       display: grid;
@@ -65,18 +110,22 @@
     }
     .evo-chart-col {
       padding: 20px;
-      background: linear-gradient(180deg, #F9F6F0 0%, #F1ECE2 100%);
-      border-right: 1px solid var(--border, #E5E1D6);
+      background: #F6F3EB;
+      border-right: 1px solid var(--rule);
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
     .evo-svg { width: 100%; height: auto; display: block; }
     .evo-legend {
-      display: flex; gap: 16px; flex-wrap: wrap; font-size: 11.5px; color: #5C5951;
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--ink-soft);
     }
     .evo-leg-item { display: inline-flex; align-items: center; gap: 6px; }
-    .evo-swatch { width: 11px; height: 4px; border-radius: 2px; display: inline-block; }
+    .evo-swatch { width: 12px; height: 4px; display: inline-block; }
 
     .evo-info-col {
       padding: 22px 24px;
@@ -86,40 +135,139 @@
       gap: 16px;
     }
     .evo-kicker {
-      font-size: 11px; font-weight: 600; letter-spacing: 0.08em;
-      text-transform: uppercase; color: #3B5B46; margin-bottom: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--moss-solid);
+      margin-bottom: 6px;
     }
     .evo-title {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 24px; line-height: 1.2;
-      margin: 0 0 10px; color: #191918;
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 25px;
+      font-weight: 500;
+      line-height: 1.2;
+      margin: 0 0 10px;
+      color: var(--ink-strong);
     }
-    .evo-text { font-size: 14px; line-height: 1.6; color: #4A4842; margin: 0 0 14px; }
+    .evo-text { font-size: 14px; line-height: 1.6; color: var(--ink-soft); margin: 0 0 14px; }
     .evo-stat-card {
-      padding: 12px 14px; border-radius: 12px; background: #F6F3EB;
-      border: 1px solid rgba(25,25,24,0.07);
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      padding: 12px 14px;
+      border-radius: 0;
+      background: var(--paper-warm);
+      border: 1px solid var(--rule);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
     }
-    .evo-stat span { display: block; font-size: 11px; color: #6B6860; }
-    .evo-stat strong { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 22px; color: #191918; }
+    .evo-stat span { display: block; font-size: 11px; color: var(--ink-muted); }
+    .evo-stat strong {
+      font-family: var(--mono);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--ink-strong);
+      font-variant-numeric: tabular-nums;
+    }
     .evo-nav {
-      display: flex; justify-content: space-between; gap: 10px;
-      padding-top: 12px; border-top: 1px solid var(--border, #E5E1D6);
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--rule);
     }
     .btn-ghost {
-      appearance: none; border: 1px solid var(--border, #E5E1D6); background: #FAF9F5;
-      color: #4A4842; font-family: "Inter", sans-serif; font-size: 13px; font-weight: 500;
-      padding: 8px 14px; border-radius: 999px; cursor: pointer;
+      appearance: none;
+      border: 1px solid var(--rule);
+      background: var(--paper-card);
+      color: var(--ink-soft);
+      font-family: "Inter", sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 14px;
+      border-radius: 0;
+      cursor: pointer;
     }
     .btn-ghost:disabled { opacity: 0.35; cursor: not-allowed; }
     .btn-terracotta {
-      appearance: none; border: 1px solid #C96442; background: #C96442; color: #FAF9F5;
-      font-family: "Inter", sans-serif; font-size: 13px; font-weight: 600;
-      padding: 8px 16px; border-radius: 999px; cursor: pointer;
+      appearance: none;
+      border: 1px solid var(--terracotta);
+      background: var(--terracotta);
+      color: #FAF9F5;
+      font-family: "Inter", sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 0;
+      cursor: pointer;
     }
     .btn-terracotta:hover { background: #B35434; }
+
+    .evo-note-bar {
+      margin: 0 0 28px;
+      padding: 14px 18px;
+      background: var(--paper-card);
+      border: 1px solid var(--rule);
+      border-left: 3px solid var(--moss-solid);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--ink-soft);
+    }
+    .evo-note-bar strong { color: var(--ink-strong); }
+
+    .evo-guide-grid {
+      margin: 28px 0 12px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .evo-guide-card {
+      background: var(--paper-card);
+      border: 1px solid var(--rule);
+      padding: 18px 20px;
+    }
+    .evo-guide-card .evo-kicker { margin-bottom: 4px; }
+    .evo-guide-card h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 20px;
+      font-weight: 500;
+      margin: 0 0 8px;
+      color: var(--ink-strong);
+    }
+    .evo-guide-card p {
+      margin: 0 0 8px;
+      font-size: 13.5px;
+      line-height: 1.58;
+      color: var(--ink-soft);
+    }
+    .evo-guide-card p:last-child { margin-bottom: 0; }
+    .evo-species-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0 28px;
+    }
+    .evo-sp-card {
+      background: var(--paper-card);
+      border: 1px solid var(--rule);
+      padding: 14px 16px;
+    }
+    .evo-sp-card strong {
+      display: block;
+      font-size: 14px;
+      color: var(--ink-strong);
+      margin-bottom: 4px;
+    }
+    .evo-sp-card span {
+      display: block;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink-soft);
+    }
     @media (max-width: 900px) {
       .evo-body { grid-template-columns: 1fr; }
-      .evo-chart-col { border-right: none; border-bottom: 1px solid var(--border, #E5E1D6); }
+      .evo-chart-col { border-right: none; border-bottom: 1px solid var(--rule); }
+      .evo-guide-grid, .evo-species-strip { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -147,20 +295,20 @@
 
   <div class="hero">
     <a href="/" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;color:var(--muted);text-decoration:none;margin-bottom:14px">&larr; Volver a la portada</a>
-    <div class="hero-eyebrow">Guía interactiva · Previsión micológica</div>
-    <h1>Evolución a +10 días: cómo despierta un brote tras la lluvia</h1>
-    <p>Un boletus no aparece al día siguiente de llover. Avanza paso a paso por la gráfica o cambia la previsión meteorológica para entender cuándo conviene subir al monte esta semana.</p>
+    <div class="hero-eyebrow">Guía interactiva · 6 especies · Calendario y +10 días</div>
+    <h1>Evolución a +10 días: cómo despiertan las condiciones tras la lluvia</h1>
+    <p>Ninguna seta aparece al día siguiente de llover. Avanza paso a paso por el simulador o cambia el escenario meteorológico para entender cómo evoluciona el índice de idoneidad en las <strong>6 especies activas</strong> (4 <em>Boletus</em>, <em>Níscalo</em> y <em>Seta de cardo</em>).</p>
   </div>
 
   <div class="layout" style="grid-template-columns:minmax(0,1fr);max-width:1060px">
     <main>
       <div class="evo-shell">
         <div class="evo-top">
-          <div class="evo-pills" role="group" aria-label="Fases del brote">
+          <div class="evo-pills" role="group" aria-label="Fases de la evolución">
             <button type="button" class="evo-pill is-active" data-phase="0"><span class="evo-num">1</span> Lluvia previa</button>
             <button type="button" class="evo-pill" data-phase="1"><span class="evo-num">2</span> Choque térmico</button>
             <button type="button" class="evo-pill" data-phase="2"><span class="evo-num">3</span> Incubación</button>
-            <button type="button" class="evo-pill" data-phase="3"><span class="evo-num">4</span> Pico (+7 a +10d)</button>
+            <button type="button" class="evo-pill" data-phase="3"><span class="evo-num">4</span> Ventana (+7 a +10d)</button>
           </div>
           <div class="evo-scen-row" role="group" aria-label="Escenario futuro">
             <button type="button" class="evo-scen-btn is-active" data-scen="ideal">Humedad estable</button>
@@ -171,11 +319,11 @@
 
         <div class="evo-body">
           <div class="evo-chart-col">
-            <svg class="evo-svg" id="evoSvg" viewBox="0 0 600 300" fill="none" role="img" aria-label="Gráfica interactiva de lluvia acumulada, temperatura y probabilidad de boletus a 10 días"></svg>
+            <svg class="evo-svg" id="evoSvg" viewBox="0 0 600 300" fill="none" role="img" aria-label="Gráfica interactiva de lluvia acumulada, temperatura e índice de idoneidad a 10 días"></svg>
             <div class="evo-legend">
               <span class="evo-leg-item"><span class="evo-swatch" style="background:#3C6E8F;height:8px"></span>Lluvia diaria (mm)</span>
-              <span class="evo-leg-item"><span class="evo-swatch" style="background:#C96442"></span>Probabilidad de brote (%)</span>
-              <span class="evo-leg-item"><span class="evo-swatch" style="background:#3B5B46;border-top:2px dashed #3B5B46;height:0"></span>Hoy (inicio previsión +10d)</span>
+              <span class="evo-leg-item"><span class="evo-swatch" style="background:#2F5D46"></span>Índice de idoneidad (%)</span>
+              <span class="evo-leg-item"><span class="evo-swatch" style="background:transparent;border-top:2px dashed #C96442;height:0"></span>Hoy (inicio previsión +10d)</span>
             </div>
           </div>
 
@@ -183,7 +331,7 @@
             <div>
               <div class="evo-kicker" id="evoKicker">Paso 1 de 4 · Días -10 a -4</div>
               <h3 class="evo-title" id="evoTitle">Primero se empapa el suelo</h3>
-              <p class="evo-text" id="evoText">Las borrascas dejan entre 45 y 65 mm repartidos en varios días. El agua cala en el mantillo y recarga la humedad profunda, pero la probabilidad en superficie todavía es baja: el micelio apenas empieza a hidratarse.</p>
+              <p class="evo-text" id="evoText">Las borrascas dejan entre 45 y 65 mm repartidos en varios días. El agua cala en el mantillo y recarga la humedad profunda, pero el índice en superficie todavía es bajo: el micelio apenas empieza a hidratarse.</p>
 
               <div class="evo-stat-card">
                 <div class="evo-stat">
@@ -191,8 +339,8 @@
                   <strong id="evoRain">58 mm</strong>
                 </div>
                 <div class="evo-stat">
-                  <span>Probabilidad estimada</span>
-                  <strong id="evoPct" style="color:#C96442">24%</strong>
+                  <span>Índice de idoneidad</span>
+                  <strong id="evoPct" style="color:#2F5D46">24%</strong>
                 </div>
               </div>
             </div>
@@ -205,21 +353,55 @@
         </div>
       </div>
 
+      <div class="evo-note-bar">
+        <strong>Qué significa el porcentaje:</strong> un <strong>84 % de idoneidad</strong> indica que el hábitat, la estación del año y el tiempo reciente acompañan muy bien a la especie elegida — <strong>no es la probabilidad literal de llenar la cesta</strong>. Fuera de la temporada natural de cada especie, el modelo atenúa el índice y lo señala explícitamente como <em>Fuera de temporada</em>.
+      </div>
+
+      <div class="evo-species-strip">
+        <div class="evo-sp-card">
+          <strong>4 especies de <em>Boletus</em></strong>
+          <span><em>B. edulis, B. pinophilus, B. aereus y B. reticulatus</em>. Cada uno responde a su bosque (pinar, robledal, hayedo o jara), cota y ventana estacional.</span>
+        </div>
+        <div class="evo-sp-card">
+          <strong>Níscalo (<em>Lactarius deliciosus</em>)</strong>
+          <span>Estricto de pinares en otoño (septiembre–diciembre). Agradece lluvias persistentes y temperaturas suaves sin viento desecante.</span>
+        </div>
+        <div class="evo-sp-card">
+          <strong>Seta de cardo (<em>Pleurotus eryngii</em>)</strong>
+          <span>Pastizales abiertos y praderas con cardo corredor, con doble ventana (primavera y otoño) y respuesta rápida a lluvias templadas.</span>
+        </div>
+      </div>
+
+      <div class="evo-guide-grid">
+        <div class="evo-guide-card">
+          <div class="evo-kicker">Vista general · 14 días</div>
+          <h3>Motor Boletaria frente a la serie histórica (2 / 5 / 10 años)</h3>
+          <p>En <a class="ext-link" href="/cuenta#calendario">Calendario</a> y en la app móvil ves una curva limpia de 14 días: <strong>línea continua</strong> para los días ya medidos hasta hoy y <strong>línea discontinua</strong> para los próximos +10 días, con banda opcional de margen meteorológico (±%).</p>
+          <p>Por debajo corre la referencia punteada de la <strong>serie histórica climática real</strong> (2, 5 o 10 años) para comprobar de un vistazo si esta semana viene mejor o peor que un año habitual.</p>
+        </div>
+        <div class="evo-guide-card">
+          <div class="evo-kicker">Detalle por fecha · Sin ruido</div>
+          <h3>Cómo ha cambiado la previsión de un día concreto</h3>
+          <p>Al pulsar cualquier fecha del calendario se abre automáticamente su <strong>trayectoria cronológica</strong>: un titular claro en español (por ejemplo, <em>«Hace 5 días apuntaba a 34 % y hoy marca 52 %»</em>) y la línea limpia solo sobre los días realmente registrados hasta hoy.</p>
+          <p>Si una fecha acaba de entrar en la ventana de 10 días y solo tiene un registro, te lo decimos en una línea en lugar de dibujar una gráfica vacía. Y si la especie está fuera de temporada, la vista lo indica con claridad sin apilar ceros.</p>
+        </div>
+      </div>
+
       <div class="predict-trio">
         <div class="predict-pill">
           <span class="predict-kicker">Memoria de lluvia</span>
           <strong>Lluvia acumulada reciente</strong>
-          <p>Ponderamos cada lluvia pasada según cuántos días hace que cayó: una tormenta de hace varios días vale más para el brote que un chaparrón de hace 2 horas.</p>
+          <p>Ponderamos cada lluvia pasada según cuántos días hace que cayó: una borrasca de hace varios días cuenta más para la fructificación que un chaparrón de hace 2 horas.</p>
         </div>
         <div class="predict-pill">
           <span class="predict-kicker">Señal biológica</span>
-          <strong>Choque térmico</strong>
-          <p>Un descenso suave de la temperatura tras las lluvias avisa al micelio de que llega el otoño y dispara la formación de primordios.</p>
+          <strong>Choque térmico y estacionalidad</strong>
+          <p>Un descenso suave de la temperatura tras las lluvias activa al micelio dentro de la ventana estacional propia de cada una de las 6 especies.</p>
         </div>
         <div class="predict-pill">
           <span class="predict-kicker">Observación + Previsión</span>
-          <strong>Previsión viva</strong>
-          <p>En Boletaria Studio la curva se actualiza cada día: si entra viento norte seco o una helada nocturna, la curva futura se corrige al instante.</p>
+          <strong>Previsión viva con margen ±%</strong>
+          <p>En Boletaria Studio y Calendario la curva se actualiza cada día: si entra viento norte seco o una helada nocturna, el índice futuro y su margen se corrigen al instante.</p>
         </div>
       </div>
     </main>
@@ -298,7 +480,7 @@
           range: [0, 3],
           kicker: "Paso 1 de 4 · Días -10 a -4",
           title: "Primero se empapa el suelo",
-          text: "Las borrascas dejan entre 45 y 65 mm repartidos en varios días. El agua cala en el mantillo y recarga la humedad profunda, pero la probabilidad en superficie todavía es baja: el micelio apenas empieza a hidratarse.",
+          text: "Las borrascas dejan entre 45 y 65 mm repartidos en varios días. El agua cala en el mantillo y recarga la humedad profunda, pero el índice en superficie todavía es bajo: el micelio apenas empieza a hidratarse.",
           rain: "58 mm",
           idx: 3,
         },
@@ -306,7 +488,7 @@
           range: [3, 5],
           kicker: "Paso 2 de 4 · Días -4 a Hoy",
           title: "Llega el choque térmico que despierta al micelio",
-          text: "Baja ligeramente la temperatura nocturna tras las lluvias. Esa señal térmica indica al micelio que ha llegado el momento de formar los primeros primordios bajo el musgo.",
+          text: "Baja ligeramente la temperatura nocturna tras las lluvias. Dentro de la temporada de la especie, esa señal térmica favorece el inicio de la fructificación en las laderas mejor orientadas.",
           rain: "60 mm",
           idx: 5,
         },
@@ -321,8 +503,8 @@
         {
           range: [8, 10],
           kicker: "Paso 4 de 4 · Días +6 a +10",
-          title: "Pico de brotación (o freno si cambia el tiempo)",
-          text: "Con humedad estable el brote alcanza su máximo entre los días +7 y +9. Prueba los botones de arriba («Viento norte seco» o «Helada temprana») para ver cómo la curva corrige automáticamente el pronóstico.",
+          title: "Ventana favorable (o freno si cambia el tiempo)",
+          text: "Con humedad estable el índice de idoneidad alcanza su punto más favorable entre los días +7 y +9. Prueba arriba «Viento norte seco» o «Helada temprana» para ver cómo corrige la previsión.",
           rain: "62 mm",
           idx: 9,
         },
@@ -343,51 +525,47 @@
         const xAt = (i) => padL + i * stepX;
         const yPct = (v) => padT + plotH - (v / 100) * plotH;
 
-        let html = `<rect width="${W}" height="${H}" rx="12" fill="#FAF8F2"/>`;
+        let html = `<rect width="${W}" height="${H}" fill="#FAF8F3"/>`;
 
-        // Gridlines
         [25, 50, 75, 100].forEach((g) => {
           const y = yPct(g);
-          html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E5E1D6" stroke-width="1"/>`;
-          html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#8C887E" font-size="10" font-family="Inter, sans-serif">${g}%</text>`;
+          html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#E5E1D6" stroke-width="1" stroke-dasharray="3 3"/>`;
+          html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="#8C887E" font-size="10" font-family="JetBrains Mono, monospace">${g}%</text>`;
         });
 
-        // Highlight active phase window
         const hx0 = xAt(p.range[0]) - 10;
         const hx1 = xAt(p.range[1]) + 10;
-        html += `<rect x="${hx0}" y="${padT}" width="${hx1 - hx0}" height="${plotH}" rx="8" fill="#3B5B46" opacity="0.09"/>`;
+        html += `<rect x="${hx0}" y="${padT}" width="${hx1 - hx0}" height="${plotH}" fill="#2F5D46" opacity="0.08"/>`;
 
-        // Today vertical dashed line (index 5)
         const xToday = xAt(5);
-        html += `<line x1="${xToday}" y1="${padT}" x2="${xToday}" y2="${padT + plotH}" stroke="#3B5B46" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.65"/>`;
-        html += `<text x="${xToday}" y="${padT - 8}" text-anchor="middle" fill="#3B5B46" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">Hoy</text>`;
+        html += `<line x1="${xToday}" y1="${padT}" x2="${xToday}" y2="${padT + plotH}" stroke="#C96442" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.75"/>`;
+        html += `<text x="${xToday}" y="${padT - 8}" text-anchor="middle" fill="#C96442" font-size="10.5" font-weight="600" font-family="Inter, sans-serif">Hoy</text>`;
 
-        // Rain bars
         RAIN.forEach((mm, i) => {
           if (mm <= 0) return;
           const bh = Math.min(plotH * 0.42, mm * 3.4);
           const x = xAt(i) - 8;
           const y = padT + plotH - bh;
-          html += `<rect x="${x}" y="${y}" width="16" height="${bh}" rx="4" fill="#3C6E8F" opacity="0.32"/>`;
+          html += `<rect x="${x}" y="${y}" width="16" height="${bh}" fill="#3C6E8F" opacity="0.28"/>`;
         });
 
-        // Area under curve
         const pts = curve.map((v, i) => `${xAt(i).toFixed(1)},${yPct(v).toFixed(1)}`);
         const areaD = `M${xAt(0)},${padT + plotH} L${pts.join(" L")} L${xAt(DAYS.length - 1)},${padT + plotH} Z`;
-        html += `<path d="${areaD}" fill="#C96442" opacity="0.12"/>`;
-        html += `<polyline points="${pts.join(" ")}" fill="none" stroke="#C96442" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`;
+        html += `<path d="${areaD}" fill="#2F5D46" opacity="0.10"/>`;
+        html += `<polyline points="${pts.slice(0, 6).join(" ")}" fill="none" stroke="#2F5D46" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+        html += `<polyline points="${pts.slice(5).join(" ")}" fill="none" stroke="#2F5D46" stroke-width="2.4" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round"/>`;
 
-        // Points & X labels
         DAYS.forEach((lbl, i) => {
           const cx = xAt(i);
           const cy = yPct(curve[i]);
           const isFocus = i === p.idx;
-          html += `<circle cx="${cx}" cy="${cy}" r="${isFocus ? 6.5 : 3.8}" fill="${isFocus ? "#C96442" : "#FAF8F2"}" stroke="#C96442" stroke-width="2.2"/>`;
+          const dotCol = i === 5 ? "#C96442" : "#2F5D46";
+          html += `<circle cx="${cx}" cy="${cy}" r="${isFocus ? 6.2 : 3.8}" fill="${isFocus ? dotCol : "#FAF8F3"}" stroke="${dotCol}" stroke-width="2.2"/>`;
           if (isFocus) {
-            html += `<rect x="${cx - 24}" y="${cy - 30}" width="48" height="20" rx="6" fill="#191918"/>`;
-            html += `<text x="${cx}" y="${cy - 16.5}" text-anchor="middle" fill="#FAF9F5" font-size="11" font-weight="600" font-family="Inter, sans-serif">${curve[i]}%</text>`;
+            html += `<rect x="${cx - 24}" y="${cy - 30}" width="48" height="20" fill="#191918"/>`;
+            html += `<text x="${cx}" y="${cy - 16.5}" text-anchor="middle" fill="#FAF9F5" font-size="11" font-weight="600" font-family="JetBrains Mono, monospace">${curve[i]}%</text>`;
           }
-          html += `<text x="${cx}" y="${H - 14}" text-anchor="middle" fill="${i === 5 ? "#191918" : "#6B6860"}" font-size="10.5" font-weight="${i === 5 ? "700" : "500"}" font-family="Inter, sans-serif">${lbl}</text>`;
+          html += `<text x="${cx}" y="${H - 14}" text-anchor="middle" fill="${i === 5 ? "#C96442" : "#6B6860"}" font-size="10.5" font-weight="${i === 5 ? "700" : "500"}" font-family="JetBrains Mono, monospace">${lbl}</text>`;
         });
 
         svg.innerHTML = html;
@@ -396,9 +574,9 @@
         document.getElementById("evoTitle").textContent = p.title;
         let txt = p.text;
         if (phase === 3 && scen === "wind") {
-          txt = "Con viento norte seco, el mantillo pierde humedad rápidamente y la curva cae desde el 52% hasta el 25%. Solo aguantarán las vaguadas muy resguardadas.";
+          txt = "Con viento norte seco, el mantillo pierde humedad rápidamente y el índice cae desde el 52 % hasta el 25 %. Solo aguantarán las vaguadas muy resguardadas.";
         } else if (phase === 3 && scen === "frost") {
-          txt = "Si llega una helada temprana, la temperatura del suelo cae por debajo del umbral biológico y la brotación se frena en seco (6%).";
+          txt = "Si llega una helada temprana, la temperatura del suelo cae por debajo del umbral biológico y las condiciones se frenan en seco (6 %).";
         }
         document.getElementById("evoText").textContent = txt;
         document.getElementById("evoRain").textContent = p.rain;

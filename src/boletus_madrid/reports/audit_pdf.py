@@ -587,7 +587,7 @@ def evaluate_audit_points(
     mean_factor_pct = {}
     for fk in FACTOR_ORDER:
         vals = [p["breakdown_pct"][fk] for p in in_pts if fk in p["breakdown_pct"]]
-        if vals or (not n_in and fk in FACTOR_ORDER[:8]):
+        if vals or (not n_in and fk in FACTOR_ORDER[:9]):
             mean_factor_pct[fk] = round(float(np.mean(vals)), 1) if vals else 0.0
 
     summary = {
@@ -1111,7 +1111,7 @@ def _plot_mean_factors(fig: Figure, rect: List[float], mean_factors: Dict[str, f
     ax.set_yticklabels(short_lbls, fontfamily=_sans_family(), fontsize=6.3, color=INK)
     ax.set_xlim(0, 108)
     ax.set_xlabel("Valor medio en tus setales (%)", fontfamily=_sans_family(), fontsize=6.4, color=MUTED)
-    ax.set_title("B. Perfil medio de los 8 factores", fontfamily=_serif_family(), fontsize=8.2, color=INK, loc="left", pad=5)
+    ax.set_title(f"B. Perfil medio de los {len(names)} factores", fontfamily=_serif_family(), fontsize=8.2, color=INK, loc="left", pad=5)
     ax.tick_params(labelsize=6.1, colors=MUTED)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
@@ -1208,23 +1208,26 @@ def _draw_point_card(ax, y_top: float, card_h: float, pt: Dict[str, Any]) -> flo
         ax.text(bx + 0.008, tech_y - 0.007, bt, fontfamily=_sans_family("bold"), fontsize=5.6, fontweight="bold", color=bc, va="top")
         _draw_wrapped(ax, bx + 0.008, tech_y - 0.022, btxt, max_width=col_w - 0.016, fontsize=6.4, color=SOFT, linespacing=1.28, is_sans=True)
 
-    # 8-factor bars (2 columns x 4 rows)
+    # Factor bars (2 columns, dynamic rows so all 8-9 factors including Estacionalidad render cleanly)
     fac_y = tech_y - tech_h - 0.011
     ax.text(0.088, fac_y, "DESGLOSE DE FACTORES BIOFÍSICOS (CLIMATOLOGÍA DEL MES vs. ÓPTIMO OTOÑAL EN PARÉNTESIS)",
             fontfamily=_sans_family("bold"), fontsize=5.7, fontweight="bold", color=INK, va="top")
     bd_cur = pt["breakdown_pct"]
     bd_aut = pt["autumn_breakdown_pct"]
-    row_top = fac_y - 0.017
-    for idx_f, fk in enumerate([k for k in FACTOR_ORDER if k in bd_cur][:8]):
-        col_i = idx_f // 4
-        row_i = idx_f % 4
+    present_factors = [k for k in FACTOR_ORDER if k in bd_cur]
+    rows_per_col = max(4, (len(present_factors) + 1) // 2)
+    row_step = 0.019 if rows_per_col > 4 else 0.024
+    row_top = fac_y - (0.015 if rows_per_col > 4 else 0.017)
+    for idx_f, fk in enumerate(present_factors):
+        col_i = idx_f // rows_per_col
+        row_i = idx_f % rows_per_col
         fx = 0.088 + col_i * 0.418
-        fy = row_top - row_i * 0.024
+        fy = row_top - row_i * row_step
         val_c = float(bd_cur.get(fk, 0.0))
         val_a = float(bd_aut.get(fk, 0.0))
         bar_c = MOSS if val_c >= 65.0 else (OCHRE if val_c >= 35.0 else CRIMSON)
 
-        ax.text(fx, fy, FACTOR_SHORT[fk], fontfamily=_sans_family(), fontsize=6.2, color=INK, va="center")
+        ax.text(fx, fy, FACTOR_SHORT.get(fk, fk), fontfamily=_sans_family(), fontsize=6.0 if rows_per_col > 4 else 6.2, color=INK, va="center")
         bar_x = fx + 0.082
         bar_w = 0.210
         ax.add_patch(Rectangle((bar_x, fy - 0.0045), bar_w, 0.009, facecolor="#EAE4D7", edgecolor="none"))

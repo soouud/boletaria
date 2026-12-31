@@ -590,3 +590,48 @@ def test_closed_beta_private_gate(tmp_path, monkeypatch):
     assert client.get("/api/zones").status_code == 200
     assert client.get("/api/forecast?species=edulis&scenario=climatology").status_code == 200
 
+
+def test_ayuda_evolucion_legacy_redirects_301_and_watches_validate_zone_species(tmp_path):
+    cfg = load_pilot_config()
+    cfg.resolution_m = 200.0
+    pilot_dir = tmp_path / "pilot_w"
+    grid, layers = build_pilot_static_layers(cfg)
+    save_raster_stack(pilot_dir, grid, layers)
+
+    engine = BoletusEngine(pilot_dir=pilot_dir, cfg=cfg)
+    app = create_app(
+        engine=engine,
+        account_path=tmp_path / "account_w.json",
+        auth_store=AuthStore(db_path=tmp_path / "auth_w.db"),
+    )
+    client = app.test_client()
+
+    # /ayuda/evolucion redirects 301 -> /ayuda/evolucion-10-dias
+    r_red = client.get("/ayuda/evolucion")
+    assert r_red.status_code == 301
+    assert r_red.headers.get("Location", "").endswith("/ayuda/evolucion-10-dias")
+    assert client.get("/ayuda/evolucion-10-dias").status_code == 200
+
+    # Watch validation: reject unknown species or zone_id; accept known zones and cz-/custom_
+    r_bad_sp = client.post(
+        "/api/notifications/watches",
+        json={"date": "2026-10-20", "zone_id": "guadarrama_lozoya", "species": "amanita_falsa"},
+    )
+    assert r_bad_sp.status_code == 400
+    r_bad_z = client.post(
+        "/api/notifications/watches",
+        json={"date": "2026-10-20", "zone_id": "zona_inexistente", "species": "edulis"},
+    )
+    assert r_bad_z.status_code == 400
+
+    r_ok = client.post(
+        "/api/notifications/watches",
+        json={"date": "2026-10-20", "zone_id": "guadarrama_lozoya", "species": "niscalo"},
+    )
+    assert r_ok.status_code == 201
+    r_ok_cz = client.post(
+        "/api/notifications/watches",
+        json={"date": "2026-10-21", "zone_id": "cz-deadbeef", "species": "cardo"},
+    )
+    assert r_ok_cz.status_code == 201
+

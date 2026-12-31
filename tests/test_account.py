@@ -780,3 +780,105 @@ def test_custom_circular_favorite_zones_end_to_end(tmp_path):
     del_payload = r_del_cz.get_json()
     assert del_payload["custom_zones"] == []
     assert del_payload["user"]["favorite_zone"] == "guadarrama_lozoya"
+
+
+def test_calendar_forecast_drift_enriched_fields_and_no_aemet_leak(tmp_path, monkeypatch):
+    from datetime import date, timedelta
+
+    cfg = load_pilot_config()
+    cfg.resolution_m = 200.0
+    pilot_dir = tmp_path / "pilot_cal_drift"
+    grid, layers = build_pilot_static_layers(cfg)
+    save_raster_stack(pilot_dir, grid, layers)
+
+    engine = BoletusEngine(pilot_dir=pilot_dir, cfg=cfg)
+    today = date.today()
+    today_iso = today.isoformat()
+    t1_iso = (today + timedelta(days=1)).isoformat()
+    t2_iso = (today + timedelta(days=2)).isoformat()
+    issued_prev = (today - timedelta(days=3)).isoformat()
+
+    # Simulate Cloud Run API replica: no local divergence cache, live forecast active,
+    # today's confidence bands hydrated from daily sync, and prior snapshots in history.
+    fake_fc_days = [
+        {"date": today_iso, "precip_mm": 4.0, "soil_temp_c": 12.0, "temp_min_c": 6.0},
+        {"date": t1_iso, "precip_mm": 6.0, "soil_temp_c": 12.0, "temp_min_c": 6.0},
+        {"date": t2_iso, "precip_mm": 2.0, "soil_temp_c": 12.0, "temp_min_c": 6.0},
+    ]
+    monkeypatch.setattr(
+        engine,
+        "forecast_evolution",
+        lambda **kw: {
+            "zone_name": cfg.name,
+            "species_name": "Boletus edulis",
+            "weather_source": "live_openmeteo",
+            "days": fake_fc_days,
+        },
+    )
+    monkeypatch.setattr(engine._weather_store, "is_divergence_cache_fresh", lambda *a, **kw: False)
+    monkeypatch.setattr(engine._weather_store, "has_forecast_snapshot_today", lambda *a, **kw: True)
+    monkeypatch.setattr(
+        engine._weather_store,
+        "load_today_calendar_confidence",
+        lambda **kw: {t1_iso: {"uncertainty_pct": 5.5, "confidence_level": "media"}},
+        raising=False,
+    )
+    monkeypatch.setattr(engine._weather_store, "upsert_calendar_forecasts", lambda *a, **kw: 0)
+    monkeypatch.setattr(
+        engine._weather_store,
+        "load_calendar_forecast_history",
+        lambda *a, **kw: {
+            today_iso: [
+                {"issued_date": issued_prev, "suitability_pct": 10.0, "uncertainty_pct": 6.0, "confidence_level": "media"},
+                {"issued_date": today_iso, "suitability_pct": 25.0, "uncertainty_pct": 0.0, "confidence_level": "alta"},
+            ],
+            t1_iso: [
+                {"issued_date": issued_prev, "suitability_pct": 20.0, "uncertainty_pct": 7.0, "confidence_level": "media"},
+                {"issued_date": today_iso, "suitability_pct": 30.0, "uncertainty_pct": 5.5, "confidence_level": "media"},
+            ],
+            t2_iso: [
+                {"issued_date": today_iso, "suitability_pct": 28.0, "uncertainty_pct": 4.0, "confidence_level": "alta"},
+            ],
+        },
+    )
+
+    app = create_app(engine=engine, account_path=tmp_path / "account_cal_drift.json")
+    client = app.test_client()
+
+    # 1) Live month: verify enriched forecast_drift fields + Cloud Run confidence hydration
+    r_live = client.get(f"/api/account/calendar?species=edulis&year={today.year}&month={today.month}&live=true")
+    assert r_live.status_code == 200
+    cal_live = r_live.get_json()
+    drift = cal_live["forecast_drift"]
+    assert drift["available"] is True
+    assert drift["model_version"]
+    by_target = {t["target_date"]: t for t in drift["targets"]}
+    assert today_iso in by_target
+    t0 = by_target[today_iso]
+    assert t0["delta_pct"] == 15.0
+    assert t0["delta_span_days"] == 3
+    assert t0["trend"] == "subiendo"
+    assert isinstance(t0["off_season"], bool)
+    assert t0["model_version"] == drift["model_version"]
+    pts0 = {p["issued_date"]: p for p in t0["points"]}
+    assert pts0[issued_prev]["lead_days"] == 3
+    assert pts0[issued_prev]["is_observed_anchor"] is False
+    assert pts0[today_iso]["lead_days"] == 0
+    assert pts0[today_iso]["is_observed_anchor"] is True
+
+    t1_dt = today + timedelta(days=1)
+    if t1_iso not in by_target:
+        r_next = client.get(f"/api/account/calendar?species=edulis&year={t1_dt.year}&month={t1_dt.month}&live=true")
+        assert r_next.status_code == 200
+        by_target.update({t["target_date"]: t for t in r_next.get_json()["forecast_drift"]["targets"]})
+    # Hydrated from load_today_calendar_confidence despite missing local divergence cache
+    assert by_target[t1_iso]["uncertainty_pct"] == 5.5
+    assert by_target[t1_iso]["confidence_level"] == "media"
+    assert by_target[t2_iso]["delta_pct"] is None
+    assert by_target[t2_iso]["trend"] == "sin_historial"
+
+    # 2) Future historical month: recommendation must never leak vendor name "AEMET"
+    future_year = today.year + 1
+    r_hist = client.get(f"/api/account/calendar?species=edulis&year={future_year}&month=10&live=false")
+    assert r_hist.status_code == 200
+    assert "AEMET" not in r_hist.get_json()["recommendation"]

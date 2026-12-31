@@ -1624,7 +1624,7 @@ class BoletusEngine:
         """Model run on the same week of every archived year: (mean microclimate, mean scores, fruiting of each year).
 
         Arrays are cached compactly (float16 for micro/dyn means, uint8 [0..255] for per-year fruiting)
-        with an LRU cap of 4 entries per zone (matching `_typical_day`'s 4-week window) to bound Cloud Run RAM.
+        with an LRU cap of 6 entries per zone (covers a full 5-week calendar month without thrashing) to bound Cloud Run RAM.
         """
         key = (species, week, scenario)
         with self._cache_lock:
@@ -1654,7 +1654,7 @@ class BoletusEngine:
         )
         with self._cache_lock:
             self._typical_cache[key] = out
-            if len(self._typical_cache) > 4:
+            if len(self._typical_cache) > 6:
                 self._typical_cache.popitem(last=False)
         return out
 

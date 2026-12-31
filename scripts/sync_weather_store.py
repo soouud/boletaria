@@ -23,7 +23,7 @@ if str(PROJECT_ROOT / "src") not in sys.path:
 from boletus_madrid.config import load_species_profiles, load_zones_config
 from boletus_madrid.weather.aemet import AEMETClient, fetch_zone_station_days, fuse_aemet_with_open_meteo
 from boletus_madrid.weather.open_meteo import apply_orographic_forecast_calibration, fetch_open_meteo_series
-from boletus_madrid.weather.store import WeatherHistoryStore
+from boletus_madrid.weather.store import WeatherHistoryStore, current_calendar_model_version
 
 
 def _default_species_list() -> list[str]:
@@ -59,6 +59,17 @@ def main() -> None:
     yest_iso = (today_dt - timedelta(days=1)).isoformat()
     start_iso = (today_dt - timedelta(days=max(7, args.lookback))).isoformat()
     aemet_enabled = AEMETClient().is_configured
+    shadow_lookback = 0
+    try:
+        from boletus_madrid.model import shadow as _shadow_mod
+
+        if _shadow_mod.load_model() is not None:
+            shadow_lookback = int(_shadow_mod.HISTORY_DAYS)
+    except Exception:
+        shadow_lookback = 0
+    shadow_start_iso = (
+        (today_dt - timedelta(days=shadow_lookback)).isoformat() if shadow_lookback > 0 else start_iso
+    )
 
     def _needs_backfill(zid: str) -> bool:
         try:
@@ -87,9 +98,15 @@ def main() -> None:
             lon_c = 0.5 * (zcfg.bbox_wgs84.min_lon + zcfg.bbox_wgs84.max_lon)
 
             missing_span = store.get_missing_observed_span(zid, start_iso, yest_iso)
-            needs_full = args.force_full or (missing_span is not None) or _needs_backfill(zid)
-            # Validated AEMET climatology lands ~4 days late: re-read enough days for it to replace provisional ones
-            req_lookback = max(7, args.lookback) if needs_full else 10
+            needs_shadow_backfill = (
+                shadow_lookback > 0
+                and store.get_missing_observed_span(zid, shadow_start_iso, yest_iso) is not None
+            )
+            needs_full = args.force_full or (missing_span is not None) or needs_shadow_backfill or _needs_backfill(zid)
+            # Validated AEMET climatology lands ~4 days late: re-read enough days for it to replace provisional ones.
+            # If the frozen shadow model is present and 90-day history is incomplete, backfill 90d once so
+            # shadow_predictions populates automatically on Cloud Run daily sync without manual flags.
+            req_lookback = max(7, args.lookback, shadow_lookback if needs_shadow_backfill else 0) if needs_full else 10
             try:
                 series = fetch_open_meteo_series(
                     lat_c,
@@ -249,6 +266,7 @@ def _prerecord_calendar_snapshots(
                     species=sp_name,
                     issued_date=today_iso,
                     rows=rows_to_save,
+                    model_version=current_calendar_model_version(),
                 )
             print(f"  [CAL] {zid:20s} -> {len(species_list) * len(target_dates)} rows saved")
         except Exception as exc:

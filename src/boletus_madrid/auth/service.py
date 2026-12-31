@@ -1063,6 +1063,11 @@ class AuthStore:
             raise AuthError("El campo 'zone_id' es obligatorio.")
         if not clean_species:
             raise AuthError("El campo 'species' es obligatorio.")
+        from ..account.store import VALID_SPECIES, VALID_ZONES
+        if clean_zone not in VALID_ZONES and not clean_zone.startswith(("cz-", "custom_")):
+            raise ValueError(f"Comarca no válida: '{clean_zone}'.")
+        if clean_species not in VALID_SPECIES:
+            raise ValueError(f"Especie no válida: '{clean_species}'.")
         clean_label = str(label or "").strip()[:140]
         now = _utc_now_iso()
         rest = self._remote(uid)

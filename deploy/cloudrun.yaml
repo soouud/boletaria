@@ -1,9 +1,9 @@
 # Boletaria / Boletus Madrid — Google Cloud Run Service Manifest (Knative v1)
-# Region recomendada: europe-southwest1 (Madrid)
+# Region recomendada: europe-west1 (Bélgica — compatible con Domain Mappings y Cloud Scheduler)
 #
 # Uso directo con gcloud (sustituyendo PROJECT_ID y TAG):
 #   sed "s/REPLACE_PROJECT_ID/${PROJECT_ID}/g; s/REPLACE_IMAGE_TAG/${TAG}/g" deploy/cloudrun.yaml \
-#     | gcloud run services replace - --region=europe-southwest1
+#     | gcloud run services replace - --region=europe-west1
 #
 apiVersion: serving.knative.dev/v1
 kind: Service
@@ -12,7 +12,7 @@ metadata:
   labels:
     app.kubernetes.io/name: boletaria-api
     app.kubernetes.io/part-of: boletaria
-    cloud.googleapis.com/location: europe-southwest1
+    cloud.googleapis.com/location: europe-west1
   annotations:
     run.googleapis.com/ingress: all
     run.googleapis.com/description: "Boletaria 3D Geospatial & Microclimatic API + WebGIS"
@@ -33,7 +33,7 @@ spec:
       serviceAccountName: boletaria-run-sa@REPLACE_PROJECT_ID.iam.gserviceaccount.com
       containers:
         - name: boletaria-api
-          image: europe-southwest1-docker.pkg.dev/REPLACE_PROJECT_ID/boletaria/boletaria-api:REPLACE_IMAGE_TAG
+          image: europe-west1-docker.pkg.dev/REPLACE_PROJECT_ID/boletaria/boletaria-api:REPLACE_IMAGE_TAG
           ports:
             - name: http1
               containerPort: 8080
@@ -54,6 +54,17 @@ spec:
             # Bloquea cambio de plan desde cliente en producción (solo admin/webhook)
             - name: BOLETARIA_LOCK_PLAN_SWITCH
               value: "true"
+            # Beta cerrada por invitación
+            - name: BOLETARIA_PRIVATE_GATE
+              value: "1"
+            - name: BOLETARIA_PRIVILEGED_EMAILS
+              value: "acorrochanon@gmail.com"
+            - name: RECOLECTOR_GEMINI_MODEL
+              value: "gemini-3.5-flash-lite"
+            - name: RECOLECTOR_GLOBAL_DAILY_GEMINI_CAP
+              value: "300"
+            - name: RECOLECTOR_DAILY_USER_LIMIT
+              value: "5"
             # URL del proyecto Supabase (ej. https://xxxxxxxxxxxx.supabase.co)
             - name: SUPABASE_URL
               value: "https://REPLACE_SUPABASE_REF.supabase.co"
@@ -95,6 +106,11 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: gemini-api-key
+                  key: latest
+            - name: BOLETARIA_INVITE_CODES
+              valueFrom:
+                secretKeyRef:
+                  name: boletaria-invite-codes
                   key: latest
           startupProbe:
             httpGet:

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from datetime import date, datetime, timedelta, timezone
+import hashlib
 import os
 from pathlib import Path
 import sqlite3
@@ -17,7 +18,7 @@ import time
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
-from ..config import DATA_DIR
+from ..config import CONFIG_DIR, DATA_DIR
 from ..storage.supabase_data import SupabaseRest, supabase_enabled
 from .open_meteo import SOIL_MOISTURE_DAILY_MEMORY, SOIL_MOISTURE_PER_MM, DailyWeatherSeries
 
@@ -26,6 +27,38 @@ DEFAULT_WEATHER_DB = DATA_DIR / "weather_history.db"
 _PG_UPSERT_CHUNK = 200
 _READ_CACHE_TTL_S = 60.0
 _READ_CACHE_MAX_ENTRIES = 128
+_CALENDAR_MODEL_VERSION_CACHE: Optional[str] = None
+
+
+def current_calendar_model_version(force_refresh: bool = False) -> str:
+    """Return a deterministic short version tag (`v3-<8hex>`) for calendar forecast history.
+
+    Derived from the raw bytes of `config/species_profiles.yaml` and
+    `config/orographic_calibration.json` so any change to fruiting formulas, seasonal
+    windows, or frost calibration automatically isolates its forecast-drift history
+    from prior model eras.
+    """
+    global _CALENDAR_MODEL_VERSION_CACHE
+    if _CALENDAR_MODEL_VERSION_CACHE is not None and not force_refresh:
+        return _CALENDAR_MODEL_VERSION_CACHE
+    h = hashlib.sha256()
+    for fname in ("species_profiles.yaml", "orographic_calibration.json"):
+        p = CONFIG_DIR / fname
+        h.update(fname.encode("utf-8"))
+        h.update(b"\x00")
+        try:
+            h.update(p.read_bytes())
+        except OSError:
+            h.update(b"missing")
+        h.update(b"\x00")
+    tag = f"v3-{h.hexdigest()[:8]}"
+    _CALENDAR_MODEL_VERSION_CACHE = tag
+    return tag
+
+
+def _is_missing_model_version_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return "model_version" in msg and ("column" in msg or "schema cache" in msg or "42703" in msg or "pgrst204" in msg)
 
 
 class WeatherHistoryStore:
@@ -166,6 +199,7 @@ class WeatherHistoryStore:
                         uncertainty_pct REAL,
                         confidence_level TEXT,
                         updated_at TEXT NOT NULL,
+                        model_version TEXT NOT NULL DEFAULT 'legacy',
                         PRIMARY KEY (zone_id, species, issued_date, target_date)
                     );
 
@@ -194,6 +228,18 @@ class WeatherHistoryStore:
                     cols = {r["name"] for r in conn.execute(f"PRAGMA table_info({tbl})").fetchall()}
                     if "temp_min_c" not in cols:
                         conn.execute(f"ALTER TABLE {tbl} ADD COLUMN temp_min_c REAL")
+                # Safe additive schema migration for calendar_forecast_history.model_version
+                cal_cols = {
+                    r["name"] for r in conn.execute("PRAGMA table_info(calendar_forecast_history)").fetchall()
+                }
+                if "model_version" not in cal_cols:
+                    conn.execute(
+                        "ALTER TABLE calendar_forecast_history ADD COLUMN model_version TEXT NOT NULL DEFAULT 'legacy'"
+                    )
+                conn.execute(
+                    "CREATE INDEX IF NOT EXISTS idx_cal_fc_hist_mv_lookup "
+                    "ON calendar_forecast_history (zone_id, species, model_version, target_date, issued_date)"
+                )
 
     @staticmethod
     def _is_real_source(source: str) -> bool:
@@ -751,11 +797,22 @@ class WeatherHistoryStore:
         species: str,
         issued_date: str,
         rows: List[Dict[str, Any]],
+        model_version: Optional[str] = None,
     ) -> int:
-        """Persist daily calendar suitability forecasts to track day-to-day forecast drift."""
+        """Persist daily calendar suitability forecasts to track day-to-day forecast drift.
+
+        Skips user-specific `custom_*` circles so the shared table is never polluted, tags rows
+        with `model_version`, and NEVER overwrites an existing non-null `uncertainty_pct` or
+        `confidence_level` with `None`.
+        """
         if not zone_id or not species or not issued_date or not rows:
             return 0
+        zid = str(zone_id).strip()
+        if zid.startswith("custom_"):
+            return 0
+        sp = str(species).strip()
         issued_iso = str(issued_date)[:10]
+        mv = str(model_version or current_calendar_model_version())
         now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         params: List[Tuple[Any, ...]] = []
         for rec in rows:
@@ -769,38 +826,78 @@ class WeatherHistoryStore:
             conf = rec.get("confidence_level")
             params.append(
                 (
-                    str(zone_id),
-                    str(species),
+                    zid,
+                    sp,
                     issued_iso,
                     t_iso,
                     round(float(suit), 1),
                     round(float(unc), 1) if unc is not None else None,
                     str(conf) if conf is not None else None,
                     now_utc,
+                    mv,
                 )
             )
         if not params:
             return 0
         if self._rest is not None:
-            pg_rows = [
-                {
-                    "zone_id": p[0],
-                    "species": p[1],
-                    "issued_date": p[2],
-                    "target_date": p[3],
-                    "suitability_pct": p[4],
-                    "uncertainty_pct": p[5],
-                    "confidence_level": p[6],
-                    "updated_at": p[7],
-                }
-                for p in params
-            ]
-            self._pg_upsert(
-                "calendar_forecast_history",
-                pg_rows,
-                on_conflict="zone_id,species,issued_date,target_date",
-            )
-            self._cache_invalidate("cal_hist", zone_id=str(zone_id), species=str(species))
+            # Anti-NULL clobber: if any incoming row lacks uncertainty/confidence (e.g. Cloud Run
+            # API replica without local weather_cache), preserve non-null values written by daily sync.
+            existing_conf: Dict[str, Tuple[Optional[float], Optional[str]]] = {}
+            if any(p[5] is None or p[6] is None for p in params):
+                try:
+                    prev_rows = self._rest.select_all(
+                        "calendar_forecast_history",
+                        {
+                            "zone_id": f"eq.{zid}",
+                            "species": f"eq.{sp}",
+                            "issued_date": f"eq.{issued_iso}",
+                            "select": "target_date,uncertainty_pct,confidence_level",
+                            "order": "target_date.asc",
+                        },
+                    )
+                    for r in prev_rows:
+                        td = str(r.get("target_date") or "")[:10]
+                        if td:
+                            prev_u = round(float(r["uncertainty_pct"]), 1) if r.get("uncertainty_pct") is not None else None
+                            prev_c = str(r["confidence_level"]) if r.get("confidence_level") is not None else None
+                            existing_conf[td] = (prev_u, prev_c)
+                except Exception:
+                    existing_conf = {}
+
+            pg_rows: List[Dict[str, Any]] = []
+            for p in params:
+                prev_u, prev_c = existing_conf.get(p[3], (None, None))
+                pg_rows.append(
+                    {
+                        "zone_id": p[0],
+                        "species": p[1],
+                        "issued_date": p[2],
+                        "target_date": p[3],
+                        "suitability_pct": p[4],
+                        "uncertainty_pct": p[5] if p[5] is not None else prev_u,
+                        "confidence_level": p[6] if p[6] is not None else prev_c,
+                        "updated_at": p[7],
+                        "model_version": p[8],
+                    }
+                )
+            try:
+                self._pg_upsert(
+                    "calendar_forecast_history",
+                    pg_rows,
+                    on_conflict="zone_id,species,issued_date,target_date",
+                )
+            except Exception as exc:
+                if not _is_missing_model_version_error(exc):
+                    raise
+                # Graceful zero-downtime fallback before migration 004_calendar_model_version.sql is applied
+                legacy_rows = [{k: v for k, v in row.items() if k != "model_version"} for row in pg_rows]
+                self._pg_upsert(
+                    "calendar_forecast_history",
+                    legacy_rows,
+                    on_conflict="zone_id,species,issued_date,target_date",
+                )
+            self._cache_invalidate("cal_hist", zone_id=zid, species=sp)
+            self._cache_invalidate("cal_conf", zone_id=zid, species=sp)
             return len(pg_rows)
         with self._lock:
             with self._connect() as conn:
@@ -808,17 +905,19 @@ class WeatherHistoryStore:
                     """
                     INSERT INTO calendar_forecast_history (
                         zone_id, species, issued_date, target_date,
-                        suitability_pct, uncertainty_pct, confidence_level, updated_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                        suitability_pct, uncertainty_pct, confidence_level, updated_at, model_version
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT(zone_id, species, issued_date, target_date) DO UPDATE SET
                         suitability_pct = excluded.suitability_pct,
-                        uncertainty_pct = excluded.uncertainty_pct,
-                        confidence_level = excluded.confidence_level,
-                        updated_at = excluded.updated_at
+                        uncertainty_pct = COALESCE(excluded.uncertainty_pct, calendar_forecast_history.uncertainty_pct),
+                        confidence_level = COALESCE(excluded.confidence_level, calendar_forecast_history.confidence_level),
+                        updated_at = excluded.updated_at,
+                        model_version = excluded.model_version
                     """,
                     params,
                 )
-        self._cache_invalidate("cal_hist", zone_id=str(zone_id), species=str(species))
+        self._cache_invalidate("cal_hist", zone_id=zid, species=sp)
+        self._cache_invalidate("cal_conf", zone_id=zid, species=sp)
         return len(params)
 
     def upsert_shadow_predictions(
@@ -935,13 +1034,21 @@ class WeatherHistoryStore:
         species: str,
         target_dates: List[str],
         as_of_date: Optional[str] = None,
+        model_version: Optional[str] = None,
     ) -> Dict[str, List[Dict[str, Any]]]:
-        """Load historical daily calendar forecast snapshots for a list of target dates."""
+        """Load historical daily calendar forecast snapshots for a list of target dates,
+        strictly isolated to `model_version` (defaults to `current_calendar_model_version()`).
+        """
         clean_targets = sorted({str(d)[:10] for d in target_dates if d})
         if not zone_id or not species or not clean_targets:
             return {}
+        zid = str(zone_id).strip()
+        if zid.startswith("custom_"):
+            return {d: [] for d in clean_targets}
+        sp = str(species).strip()
         as_of_iso = str(as_of_date)[:10] if as_of_date else None
-        cache_key = ("cal_hist", str(zone_id), str(species), tuple(clean_targets), as_of_iso)
+        mv = str(model_version or current_calendar_model_version())
+        cache_key = ("cal_hist", zid, sp, tuple(clean_targets), as_of_iso, mv)
         hit, cached = self._cache_get(cache_key)
         if hit:
             return {k: [dict(p) for p in v] for k, v in cached.items()}
@@ -950,15 +1057,23 @@ class WeatherHistoryStore:
         if self._rest is not None:
             target_set = set(clean_targets)
             params: Dict[str, str] = {
-                "zone_id": f"eq.{zone_id}",
-                "species": f"eq.{species}",
+                "zone_id": f"eq.{zid}",
+                "species": f"eq.{sp}",
+                "model_version": f"eq.{mv}",
                 "and": f"(target_date.gte.{clean_targets[0]},target_date.lte.{clean_targets[-1]})",
-                "select": "issued_date,target_date,suitability_pct,uncertainty_pct,confidence_level,updated_at",
+                "select": "issued_date,target_date,suitability_pct,uncertainty_pct,confidence_level,updated_at,model_version",
                 "order": "target_date.asc,issued_date.asc",
             }
             if as_of_iso:
                 params["issued_date"] = f"lte.{as_of_iso}"
-            raw_rows = self._rest.select_all("calendar_forecast_history", params)
+            try:
+                raw_rows = self._rest.select_all("calendar_forecast_history", params)
+            except Exception as exc:
+                if _is_missing_model_version_error(exc):
+                    # Pre-migration fallback: do not mix legacy rows into current drift history
+                    self._cache_set(cache_key, {k: [] for k in grouped})
+                    return grouped
+                raise
             for row in raw_rows:
                 t_iso = str(row["target_date"])[:10]
                 iss_iso = str(row["issued_date"])[:10]
@@ -977,6 +1092,7 @@ class WeatherHistoryStore:
                         if row.get("confidence_level") is not None
                         else None,
                         "updated_at": str(row.get("updated_at") or ""),
+                        "model_version": str(row.get("model_version") or mv),
                     }
                 )
             self._cache_set(cache_key, {k: [dict(p) for p in v] for k, v in grouped.items()})
@@ -984,12 +1100,12 @@ class WeatherHistoryStore:
 
         placeholders = ",".join("?" for _ in clean_targets)
         sql = (
-            "SELECT issued_date, target_date, suitability_pct, uncertainty_pct, confidence_level, updated_at "
+            "SELECT issued_date, target_date, suitability_pct, uncertainty_pct, confidence_level, updated_at, model_version "
             "FROM calendar_forecast_history "
-            f"WHERE zone_id = ? AND species = ? AND target_date IN ({placeholders}) "
+            f"WHERE zone_id = ? AND species = ? AND model_version = ? AND target_date IN ({placeholders}) "
             "AND issued_date <= target_date "
         )
-        args: List[Any] = [str(zone_id), str(species), *clean_targets]
+        args: List[Any] = [zid, sp, mv, *clean_targets]
         if as_of_iso:
             sql += "AND issued_date <= ? "
             args.append(as_of_iso)
@@ -1011,10 +1127,91 @@ class WeatherHistoryStore:
                             if row["confidence_level"] is not None
                             else None,
                             "updated_at": str(row["updated_at"]),
+                            "model_version": str(row["model_version"] or mv),
                         }
                     )
         self._cache_set(cache_key, {k: [dict(p) for p in v] for k, v in grouped.items()})
         return grouped
+
+    def load_today_calendar_confidence(
+        self,
+        zone_id: str,
+        species: str,
+        issued_date: str,
+        target_dates: List[str],
+        model_version: Optional[str] = None,
+    ) -> Dict[str, Dict[str, Any]]:
+        """Hydrate today's persisted `uncertainty_pct` and `confidence_level` from the daily sync job.
+
+        Allows stateless Cloud Run API replicas (which lack local `weather_cache/openmeteo_aifs_ifs_*.json`)
+        to render exact forecast confidence bands written by `scripts/sync_weather_store.py`.
+        """
+        clean_targets = sorted({str(d)[:10] for d in target_dates if d})
+        if not zone_id or not species or not issued_date or not clean_targets:
+            return {}
+        zid = str(zone_id).strip()
+        if zid.startswith("custom_"):
+            return {}
+        sp = str(species).strip()
+        issued_iso = str(issued_date)[:10]
+        mv = str(model_version or current_calendar_model_version())
+        cache_key = ("cal_conf", zid, sp, issued_iso, tuple(clean_targets), mv)
+        hit, cached = self._cache_get(cache_key)
+        if hit:
+            return {k: dict(v) for k, v in cached.items()}
+
+        out: Dict[str, Dict[str, Any]] = {}
+        target_set = set(clean_targets)
+        if self._rest is not None:
+            params: Dict[str, str] = {
+                "zone_id": f"eq.{zid}",
+                "species": f"eq.{sp}",
+                "issued_date": f"eq.{issued_iso}",
+                "model_version": f"eq.{mv}",
+                "and": f"(target_date.gte.{clean_targets[0]},target_date.lte.{clean_targets[-1]})",
+                "select": "target_date,uncertainty_pct,confidence_level",
+                "order": "target_date.asc",
+            }
+            try:
+                raw_rows = self._rest.select_all("calendar_forecast_history", params)
+            except Exception as exc:
+                if not _is_missing_model_version_error(exc):
+                    raise
+                # Pre-migration fallback: issued_date == today is already today's fresh sync
+                params.pop("model_version", None)
+                raw_rows = self._rest.select_all("calendar_forecast_history", params)
+            for row in raw_rows:
+                t_iso = str(row.get("target_date") or "")[:10]
+                if t_iso not in target_set:
+                    continue
+                if row.get("uncertainty_pct") is None or row.get("confidence_level") is None:
+                    continue
+                out[t_iso] = {
+                    "uncertainty_pct": round(float(row["uncertainty_pct"]), 1),
+                    "confidence_level": str(row["confidence_level"]),
+                }
+            self._cache_set(cache_key, {k: dict(v) for k, v in out.items()})
+            return out
+
+        placeholders = ",".join("?" for _ in clean_targets)
+        sql = (
+            "SELECT target_date, uncertainty_pct, confidence_level "
+            "FROM calendar_forecast_history "
+            f"WHERE zone_id = ? AND species = ? AND issued_date = ? AND model_version = ? "
+            f"AND target_date IN ({placeholders}) "
+            "AND uncertainty_pct IS NOT NULL AND confidence_level IS NOT NULL"
+        )
+        args: List[Any] = [zid, sp, issued_iso, mv, *clean_targets]
+        with self._lock:
+            with self._connect() as conn:
+                for row in conn.execute(sql, args).fetchall():
+                    t_iso = str(row["target_date"])
+                    out[t_iso] = {
+                        "uncertainty_pct": round(float(row["uncertainty_pct"]), 1),
+                        "confidence_level": str(row["confidence_level"]),
+                    }
+        self._cache_set(cache_key, {k: dict(v) for k, v in out.items()})
+        return out
 
     @staticmethod
     def is_divergence_cache_fresh(
