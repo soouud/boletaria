@@ -51,3 +51,24 @@
 - **El examen de otoño de 2027 no se habría podido hacer bien.** Se guardaba la nota mezclada y el factor, pero de ahí no salía la fórmula sola: en 18 de 36 casos fallaba por más de un punto. Ahora se guarda también la fórmula sola, como `boletus-formula-v2`.
 - **El modelo congelado no se ha tocado.** Usa las mismas variables al entrenar y en la app. Lo «normal» de las dos comarcas nuevas está bien hecho y ahora lleva su huella.
 - **Las tablas de la mezcla son nuevas** (`boletus_when_blend_v2.json`), porque la fórmula cambia. El historial del calendario empieza de nuevo.
+
+## 5. Los mapas
+
+- **Cantalojas tenía montes que no existen.** El modelo del terreno del IGN trae rebotes del láser: picos falsos de hasta 378 metros. Corregidas 128 celdas (32 ha) y todo lo que sale de ellas. Las otras nueve comarcas no tienen ninguno, y `scripts/build_zone.py` se para si vuelve a pasar.
+- **El bosque de la orilla de los ríos** contaba como agua y daba 0 a tres boletus. Toma el suelo de la celda de al lado.
+- **En el borde de algunas comarcas no hay datos,** aunque el recuadro diga que sí: hasta 600 metros en Gredos. La ficha ahora lo explica. Arreglarlo del todo obliga a rehacer las capas de esas comarcas.
+
+## 6. Las fotos y el chat
+
+- **Nombrar una seta mortal o tóxica tiene ahora respuesta fija:** no se come, y a quién llamar. Vale con faltas de ortografía y nombres comunes. No pasa por Gemini. Antes, «¿la *Amanita phalloides* se come?» contestaba «muy buen momento para salir».
+- **«Otra seta» es donde caen las mortales** que Vision no conoce, y salía en verde. Ahora avisa desde el 10 %. Ese número es prudente, no está medido.
+- **En «Cuenta»,** la ventana de una foto enseñaba la especie sin el aviso, y a veces la de la foto anterior. Corregido.
+- **La posición GPS** se borraba de las fotos normales, pero no de dos formatos (MPO y AVIF). Ahora, de todos.
+- **Un archivo de medio mega podía ocupar 3,5 GB** de memoria. Hay un límite de tamaño.
+
+## 7. Los setales de la gente
+
+- **Un inversor con acceso a la consola podía ver los setales exactos de todos.** Ya no ve ninguno. Quien administra ve especie, fecha y zona de unos 5 km, sin notas ni dueño.
+- **«Este fin de semana» podía apuntar a un setal** guardado por alguien sin cuenta. La beta cerrada lo tapaba.
+- **«Guardar setal» ya no cuenta como haber encontrado setas.** Sube el sitio en tu mapa, pero no dice que esté en plena florada. Los setales ya guardados bajarán algo.
+- **No se aceptan salidas con fecha futura,** y borrar una colecta borra el setal que creó.
