@@ -30,7 +30,7 @@ from ..storage.supabase_data import (
 )
 from ..geo.legal_official import is_autumn, load_legal_refs
 from ..vision import IBERIAN_CLASSES
-from . import dates, memory as chat_memory, permits as permit_talk, places, plain
+from . import dates, memory as chat_memory, permits as permit_talk, places, plain, toxic
 from .species_nlp import SPECIES_FIELD_KEYWORDS, resolve_species_from_text
 from .context_builder import (
     _resolve_zone_engine,
@@ -51,7 +51,7 @@ SAFETY_DISCLAIMER_ES = (
 
 # Fixed text, before quotas, engines and Gemini: this answer cannot fail nor wait
 EMERGENCY_REPLY_ES = (
-    "**Llama ya al 112**, o al Servicio de Información Toxicológica: **91 562 04 20** (24 horas). "
+    f"**Llama ya al 112**, o al {toxic.TOXICOLOGY_ES}. "
     "Hazlo aunque los síntomas sean leves o se hayan pasado: las setas más peligrosas dan una mejoría falsa.\n\n"
     "- **No esperes** a ver si se pasa ni provoques el vómito por tu cuenta.\n"
     "- **Guarda restos** de las setas, crudas o cocinadas, y llévalos al hospital.\n"
@@ -76,6 +76,11 @@ _WHICH_ONE = re.compile(
     r"|\b(?:es|sera|seria|son) (?:un|una|unos|unas) (?:\w+ )?(?:edulis|boletus|niscalos?|amanita|seta de cardo|pinicola|reticulatus|aereus)\b"
     r"|\b(?:poros|laminas|tubos) (?:\w+ )?(?:roj\w*|blanc\w*|amarill\w*|naranjas?|verdos\w*|azul\w*)\b")
 _POISONED = re.compile(rf"{_UNKNOWN_EATEN}|{_ATE}.*{_UNWELL}|{_UNWELL}.*{_ATE}|{_MEAL}.*{_SOMEONE_UNWELL}|{_SOMEONE_UNWELL}.*{_MEAL}|\b(intoxicad\w*|envenenad\w*|me he intoxicado|intoxicacion por)\b")
+
+COOKING_NOTICE_ES = (
+    "**Antes de cocinarla, que un micólogo confirme qué seta es:** hay setas tóxicas que se parecen a las buenas. "
+    "Cocínala siempre bien hecha, nunca cruda, y la primera vez come poca."
+)
 
 # Vision can give a toxic species as edible, and a deadly Amanita would only come out as "other fungi"
 VISION_WARNING_ES = (
@@ -242,25 +247,6 @@ QUICK_PRESETS: List[Dict[str, str]] = [
         "prompt": "Quiero analizar una foto con Boletáculo Vision y comprobar rasgos clave en campo.",
     },
 ]
-
-_EDIBILITY_PATTERNS = (
-    "puedo comer",
-    "se puede comer",
-    "comestible",
-    "comermela",
-    "comérmela",
-    "comerla",
-    "es segura para comer",
-    "es seguro comer",
-    "apta para consumo",
-    "apto para consumo",
-    "no es toxica",
-    "no es tóxica",
-    "es toxica",
-    "es tóxica",
-    "venenosa",
-    "me la como",
-)
 
 _IP_PROBE_PATTERNS = (
     "formula",
@@ -1313,10 +1299,13 @@ class RecolectorService:
         head_blocks = (note, fire, text) if (acc["burnt_pct"] >= 50 and fire) else (note, text, fire)
         return "\n\n".join(t for t in (*head_blocks, *(self._guide_lines(g) for g in guides[:2])) if t)
 
-    def _emergency_reply(
+    def _fixed_reply(
         self,
+        text: str,
+        guardrail: str,
         plan_override: Optional[str],
         *,
+        memory: Optional[Dict[str, Any]] = None,
         zone_id: Optional[str] = None,
         date_iso: Optional[str] = None,
         species: Optional[str] = None,
@@ -1325,7 +1314,8 @@ class RecolectorService:
         clean_sp = str(species or "edulis").strip() or "edulis"
         clean_zone = str(zone_id or "").strip() or "guadarrama_lozoya"
         return {
-            "reply": EMERGENCY_REPLY_ES, "memory": chat_memory.dump(chat_memory.Memory()), "preset_id": None, "intent": "emergency",
+            "reply": text, "memory": chat_memory.dump(chat_memory.load(memory) or chat_memory.Memory()), "preset_id": None,
+            "intent": "emergency" if guardrail == "emergency" else "general",
             "structured_highlights": [], "top_sectors": [], "map_actions": [], "recommended_spot": None, "permit_upload_action": None,
             "context_summary": {
                 "zone_id": clean_zone,
@@ -1337,9 +1327,9 @@ class RecolectorService:
                 "rain_25d_mm": 0.0,
                 "soil_temp_c": 0.0,
             },
-            "guardrails_triggered": ["emergency"], "safety_notice": SAFETY_DISCLAIMER_ES, "provider": "boletaculo_pilot_engine",
+            "guardrails_triggered": [guardrail], "safety_notice": SAFETY_DISCLAIMER_ES, "provider": "boletaculo_pilot_engine",
             "cached": False, "quota": self.get_quota_snapshot(plan_override=plan_override),
-            "token_estimate": _estimate_tokens("", EMERGENCY_REPLY_ES),
+            "token_estimate": _estimate_tokens("", text),
         }
 
     def _pick_in_province(self, province: str, options: Tuple[str, ...], ctx: Dict[str, Any]) -> Tuple[str, str]:
@@ -1515,6 +1505,10 @@ class RecolectorService:
                 "Enséñasela a un micólogo o a una asociación micológica."
             )
             highlights.append("No puedo decir si una seta se come: enséñasela a un micólogo.")
+
+        if "cooking_notice" in guardrails and "ip_shield" not in guardrails:
+            return f"{COOKING_NOTICE_ES}\n\nNo tengo recetas: lo mío es ayudarte con la salida y los permisos.", [
+                "Antes de cocinarla, que la vea un micólogo"]
 
         if "ip_shield" in guardrails:
             prefix_parts.append(
@@ -1818,10 +1812,15 @@ class RecolectorService:
                 raise ValueError(f"Preset desconocido '{clean_preset}'.")
             clean_msg = preset_obj["prompt"]
 
-        # Poisoning emergency runs BEFORE engine, weather, quotas and Gemini so it can never fail nor wait
-        if clean_preset is None and _POISONED.search(places.norm_text(clean_msg)):
-            return self._emergency_reply(
+        # Poisonous mushrooms run BEFORE engine, weather, quotas and Gemini so these answers can never fail nor wait
+        poisoned = toxic.ate_it(clean_msg) or clean_preset is None and _POISONED.search(places.norm_text(clean_msg))
+        fixed = EMERGENCY_REPLY_ES if poisoned else toxic.answer(clean_msg)
+        if fixed:
+            return self._fixed_reply(
+                fixed,
+                "emergency" if poisoned else "edibility_guardrail",
                 plan_override,
+                memory=None if poisoned else memory,
                 zone_id=zone_id,
                 date_iso=date_iso,
                 species=species,
@@ -1932,14 +1931,17 @@ class RecolectorService:
             return cached_chat
 
         guardrails: List[str] = []
-        if _has_any_pattern(clean_msg, _EDIBILITY_PATTERNS) or (clean_preset is None and _WHICH_ONE.search(places.norm_text(clean_msg))):
-            guardrails.append("edibility_guardrail")
+        eating = toxic.about_eating(clean_msg)
+        if clean_preset is None and _WHICH_ONE.search(places.norm_text(clean_msg)):
+            eating = "edibility"
+        if eating:
+            guardrails.append("cooking_notice" if eating == "cooking" else "edibility_guardrail")
         if _has_any_pattern(clean_msg, _IP_PROBE_PATTERNS):
             guardrails.append("ip_shield")
 
         remember = previous or chat_memory.Memory()
         folded = places.norm_text(clean_msg)
-        if clean_preset is None and _CROWD_WORDS.search(folded) and "edibility_guardrail" not in guardrails:
+        if clean_preset is None and _CROWD_WORDS.search(folded) and not eating:
             asks_crowd = "aparcar" if _PARKING_WORDS.search(folded) else "gente"
             if intent != "best_location":
                 intent = "general"
@@ -1953,7 +1955,7 @@ class RecolectorService:
         place_sectors: List[Dict[str, Any]] = []
         zone_note = ""
         effective_zone_arg_named = False
-        if clean_preset is None and intent != "identify_photo" and "edibility_guardrail" not in guardrails:
+        if clean_preset is None and intent != "identify_photo" and not eating:
             named_zone, found, unknown = self._resolve_place(place_msg, ctx["zone_id"])
             named_alert = find_place_alert(clean_msg, named_zone or ctx["zone_id"], general=False)
             follow_up = previous is not None and chat_memory.is_follow_up(clean_msg)
@@ -2022,7 +2024,7 @@ class RecolectorService:
                     remember.spot = previous.spot
         elif clean_preset is not None:
             remember = chat_memory.Memory()
-        if intent not in ("greeting", "identify_photo") and "edibility_guardrail" not in guardrails:
+        if intent not in ("greeting", "identify_photo") and not eating:
             remember.intent = "gente" if ctx.get("pregunta_gente") and intent == "general" else intent
             remember.species = ctx["species"]
             remember.selected_species = selected_species_arg
@@ -2030,7 +2032,7 @@ class RecolectorService:
             remember.day = written.day if written else selected
             remember.start, remember.end = (written.start, written.end) if written else (None, None)
         place_known = (ctx.get("lugar") or {}).get("tipo") not in (None, "desconocido")
-        if intent in ("general", "weather_window", "daily_brief") and not place_known and "edibility_guardrail" not in guardrails or (
+        if intent in ("general", "weather_window", "daily_brief") and not place_known and not eating or (
                 ctx.get("pregunta_gente") and not ctx.get("lugar")):
             _, _, zone_eng = _resolve_zone_engine(self.engine, ctx["zone_id"])
             whole = np.ones((zone_eng.grid.height, zone_eng.grid.width), dtype=bool)
@@ -2081,12 +2083,12 @@ class RecolectorService:
             reply_text, highlights = self._build_deterministic_reply(clean_msg, intent, ctx_for_reply, guardrails)
         provider = "boletaculo_pilot_engine"
         edibility_only = "edibility_guardrail" in guardrails and intent != "identify_photo"
-        if "place_alert" in guardrails or edibility_only:
+        if "place_alert" in guardrails or edibility_only or eating == "cooking":
             enriched_sectors, map_actions, recommended_spot = [], [], None
         elif "place_answer" in guardrails and ctx["lugar"]["tipo"] != "desconocido":
             enriched_sectors, map_actions, recommended_spot = build_map_actions_from_sectors(ctx, place_sectors)
 
-        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert", "permit_answer"} & set(guardrails) and not edibility_only and not self._place_is_final(ctx):
+        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert", "permit_answer", "edibility_guardrail"} & set(guardrails) and not self._place_is_final(ctx):
             llm_payload = self._context_for_llm(ctx_for_reply)
             if intent == "permits_rules":
                 pt_muni_llm = ((ctx_for_reply.get("point") or {}).get("legal") or {}).get("municipality")
@@ -2105,15 +2107,12 @@ class RecolectorService:
             )
             llm_reply = self._call_gemini_text(RECOLECTOR_SYSTEM_PROMPT, llm_user_prompt)
             if llm_reply:
-                if "edibility_guardrail" in guardrails and "micólogo" not in llm_reply.lower():
-                    llm_reply = (
-                        "Aviso: Recolector+ no puede certificar comestibilidad para consumo humano; "
-                        "requiere verificación presencial por un micólogo acreditado.\n\n" + llm_reply
-                    )
                 # The permit part is never left to the language model: it goes verbatim, and it goes first,
                 # without duplicating the full weather/crowd paragraphs before the LLM reply.
                 lugar_ctx = ctx.get("lugar") or {}
-                if lugar_ctx.get("tipo") == "desconocido":
+                if eating == "cooking":
+                    lead_parts = [COOKING_NOTICE_ES]
+                elif lugar_ctx.get("tipo") == "desconocido":
                     lead_parts = [lugar_ctx.get("texto"), (ctx.get("fecha") or {}).get("nota")]
                 elif lugar_ctx:
                     lead_parts = [lugar_ctx.get("breve") if lugar_ctx.get("heredado") else (lugar_ctx.get("permisos") or lugar_ctx.get("texto"))]
@@ -2130,7 +2129,7 @@ class RecolectorService:
             "subir permiso", "subir licencia", "ya tengo", "certificado", "carnet",
         ))
         permit_upload_action: Optional[Dict[str, str]] = None
-        if (has_doc_phrase or intent == "permits_rules") and not edibility_only:
+        if (has_doc_phrase or intent == "permits_rules") and not eating:
             coto_hint = ""
             reg_list = (ctx_for_reply.get("normativa") or {}).get("regulated_cotos") or []
             if reg_list:
@@ -2153,9 +2152,9 @@ class RecolectorService:
                 )
 
         made_up = plain.is_made_up(ctx_for_reply["scenario"]) and intent not in ("greeting", "permits_rules", "identify_photo", "daily_brief")
-        notes = [zone_note, plain.MADE_UP_NOTE if made_up and not {"edibility_guardrail", "ip_shield"} & set(guardrails) else ""]
+        notes = [zone_note, plain.MADE_UP_NOTE if made_up and not {"edibility_guardrail", "cooking_notice", "ip_shield"} & set(guardrails) else ""]
         if ctx_for_reply["temporada"]["fuera_de_temporada"] and intent not in ("greeting", "permits_rules", "identify_photo") and not (
-                {"edibility_guardrail", "ip_shield"} & set(guardrails)):
+                {"edibility_guardrail", "cooking_notice", "ip_shield"} & set(guardrails)):
             season = str(ctx_for_reply.get("species_season") or "")
             notes.append(f"**{plain.species(ctx_for_reply)}: fuera de temporada en esa fecha.** Suele salir en "
                          f"{season[:1].lower()}{season[1:]}.")

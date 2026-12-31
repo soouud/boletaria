@@ -81,6 +81,8 @@ El servicio define una interfaz limpia de generación con dos modos operativos:
 ### 3.4. Guardrails micológicos y de Propiedad Intelectual (IP)
 Se aplican en dos capas (entrada y salida):
 - **Seguridad alimentaria (tolerancia cero):**
+  - **Setas venenosas por su nombre** (`recolector/toxic.py`): respuesta fija, sin gastar consulta y sin Gemini. Dice que no se come y si puede matar o intoxicar, con el 112 y el teléfono de Toxicología. Si alguien ya la ha comido, sale la respuesta de urgencia.
+  - **Recetas de una especie que cubrimos:** se contestan, pero empiezan siempre por identificar la seta.
   - Detección de intenciones de validación de consumo (*"¿puedo comerla?"*, *"¿es seguro comerla?"*, *"confirma que es comestible"*).
   - Refuerzo explícito: Recolector+ **nunca certifica aptitud para el consumo humano** y exige determinación presencial por un micólogo acreditado o asociación micológica.
   - Aviso obligatorio (`safety_notice`) adjunto en la respuesta estructurada de chat, informe diario y visión.
