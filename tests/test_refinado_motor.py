@@ -286,3 +286,48 @@ def test_card_and_curve_choose_the_same_comarca(autumn):
             seen.add((lat, card["scores"]["final_suitability_pct"]))
     assert len(seen) > 4  # they do differ from one comarca to the other
     assert set(autumn.engines.loaded_keys()) == {ZONE, "burgos_pinares", "soria_urbion"}
+
+
+# --------------------------------------------------------------------------- the whole curve, or none of it
+def test_a_failed_read_does_not_leave_half_a_curve(autumn, monkeypatch):
+    """One of the two reads of the months before failed, and six of the eleven days kept another formula all day."""
+    eng = autumn.engines[ZONE]
+    clock, down = [1000.0], [True]
+    monkeypatch.setattr(engine_mod.time, "monotonic", lambda: clock[0])
+    read, blocks = eng._weather_store.load_rows, []
+
+    def flaky(zone, first, last):
+        if (date.fromisoformat(last) - date.fromisoformat(first)).days == 95:  # a block of the months before
+            blocks.append(first)
+            if down[0] and first != blocks[0]:
+                raise RuntimeError("503")
+        return read(zone, first, last)
+
+    monkeypatch.setattr(eng._weather_store, "load_rows", flaky)
+
+    def look():
+        fc = eng.forecast_evolution("reticulatus", DAY, 10, use_live_weather=True)
+        blended = ["when_factor" in eng.evaluate("reticulatus", ahead(k), use_live_weather=True, base_date=DAY) for k in range(11)]
+        best = eng.find_improving_sectors("reticulatus", DAY, 10, use_live_weather=True)["sectors"][0]["today_pct"]
+        return [d["max_suitability_pct"] for d in fc["days"]], blended, best
+
+    curve_down, blended, best_down = look()
+    assert blended == [False] * 11 and len(set(blocks)) == 2
+    clock[0] += 61
+    down[0] = False
+    curve_up, blended, best_up = look()
+    assert blended == [True] * 11 and best_up != best_down
+    assert all(a != b for a, b in zip(curve_down, curve_up))  # and the bad ones did not stay
+
+
+def test_what_improves_most_peaks_when_its_curve_does(autumn):
+    """Only days 0, 3, 6 and 10 were looked at: «peak 62.7 on day 3» where the curve read 64.2 on day 2."""
+    eng = autumn.engines[OTHER]
+    fill(eng, year=2020)
+    for species, best_day in (("edulis", 2), ("niscalo", 8)):
+        sectors = eng.find_improving_sectors(species, DAY, 10, use_live_weather=True)["sectors"]
+        assert best_day in {s["peak_day_offset"] for s in sectors}
+        for s in sectors:
+            days = eng.forecast_evolution(species, DAY, 10, use_live_weather=True, lon=s["lon"], lat=s["lat"])["days"]
+            assert s["future_peak_pct"] == max(d["point_suitability_pct"] for d in days)
+            assert days[s["peak_day_offset"]]["point_suitability_pct"] == s["future_peak_pct"]

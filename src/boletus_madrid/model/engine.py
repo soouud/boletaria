@@ -613,6 +613,7 @@ class BoletusEngine:
         self._cotos_geojson_cache: Optional[Dict[str, Any]] = None
         self._contours_geojson_cache: Dict[int, Dict[str, Any]] = {}
         self._weather_fetch_lock = threading.Lock()
+        self._months_pause_until = -float("inf")
 
     def invalidate_cache(self) -> None:
         with self._cache_lock:
@@ -1181,7 +1182,7 @@ class BoletusEngine:
             species,
             base_iso,
             days,
-            live_edition() if use_live_weather else scenario,
+            self._live_mode() if use_live_weather else scenario,
             round(float(lon), 5) if lon is not None else None,
             round(float(lat), 5) if lat is not None else None,
             ckey,
@@ -1206,40 +1207,10 @@ class BoletusEngine:
             pt_rc = self.cell_at(lon, lat)
             point_prohibited = pt_rc is not None and bool(int(legal[pt_rc]) == 0)
 
-        # Find index of base_iso inside full_series.dates
-        if base_iso in full_series.dates:
-            base_idx = full_series.dates.index(base_iso)
-        else:
-            base_idx = max(0, len(full_series.dates) - 1 - days)
-
         timeline: List[Dict[str, Any]] = []
         soils: List[Tuple[float, float]] = []  # of the place asked about and of the whole comarca
-        base_dt = date.fromisoformat(base_iso)
-        for offset in range(days + 1):
-            end_idx = base_idx + offset
-            d_str = (base_dt + timedelta(days=offset)).isoformat()
-            if end_idx < len(full_series.dates):
-                sub_series = self._slice_weather_window(full_series, end_idx)
-                d_str = sub_series.dates[-1]
-                precip_day = float(sub_series.precip_mm[-1])
-                res = self.evaluate(
-                    species=species,
-                    target_date=d_str,
-                    scenario=scenario,
-                    use_live_weather=use_live_weather,
-                    base_date=base_iso,
-                )
-            else:
-                # Beyond the live Open-Meteo horizon (e.g. +15d from today), seamlessly extend
-                # using historical monthly climatology so the +10d curve always renders complete.
-                clim_series = self.get_weather(d_str, scenario="climatology", use_live_weather=False, forecast_days=0)
-                precip_day = float(clim_series.precip_mm[-1])
-                res = self.evaluate(
-                    species=species,
-                    target_date=d_str,
-                    scenario="climatology",
-                    use_live_weather=False,
-                )
+        every_day = self._evaluate_days(species, full_series, base_iso, days, scenario, use_live_weather)
+        for offset, (d_str, precip_day, res) in enumerate(every_day):
             suit = res["final_suitability"]
             legal = self.legal_grid(d_str)
             legal_ok = ((legal != 0) & area_mask) if area_mask is not None else (legal != 0)
@@ -1315,10 +1286,11 @@ class BoletusEngine:
             "confidence_summary": confidence_summary,
             "days": timeline,
         }
-        with self._cache_lock:
-            self._forecast_cache[fc_key] = out
-            if len(self._forecast_cache) > 128:
-                self._forecast_cache.popitem(last=False)
+        if not use_live_weather or fc_key[3] == self._live_mode():
+            with self._cache_lock:
+                self._forecast_cache[fc_key] = out
+                if len(self._forecast_cache) > 128:
+                    self._forecast_cache.popitem(last=False)
         return out
 
     def _add_confidence(self, timeline: List[Dict[str, Any]], soils: List[Tuple[float, float]], species: str) -> Dict[str, Any]:
@@ -1415,7 +1387,7 @@ class BoletusEngine:
         days = max(1, min(int(days), 14))
         base_iso = base_date[:10]
         ckey = self._circle_key(custom_circle)
-        imp_key = (species, base_iso, days, live_edition() if use_live_weather else scenario, top_n, ckey,
+        imp_key = (species, base_iso, days, self._live_mode() if use_live_weather else scenario, top_n, ckey,
                    findings_key(self._findings_here(species)))
         with self._cache_lock:
             if imp_key in self._improving_cache:
@@ -1430,36 +1402,10 @@ class BoletusEngine:
         )
         area_mask = self._area_mask(custom_circle)
 
-        if base_iso in full_series.dates:
-            base_idx = full_series.dates.index(base_iso)
-        else:
-            base_idx = max(0, len(full_series.dates) - 1 - days)
-
-        # Evaluate today (+0d) and future checkpoints (+3d, +6d, +10d) using unified evaluate()
-        offsets = sorted(set([0, min(3, days), min(6, days), days]))
-        base_dt = date.fromisoformat(base_iso)
-        grids: Dict[int, Tuple[str, np.ndarray]] = {}
-        for off in offsets:
-            end_idx = base_idx + off
-            if end_idx < len(full_series.dates):
-                d_str = full_series.dates[end_idx]
-                suit = self.evaluate(
-                    species=species,
-                    target_date=d_str,
-                    scenario=scenario,
-                    use_live_weather=use_live_weather,
-                    base_date=base_iso,
-                )["final_suitability"]
-            else:
-                d_str = (base_dt + timedelta(days=off)).isoformat()
-                suit = self.evaluate(
-                    species=species,
-                    target_date=d_str,
-                    scenario="climatology",
-                    use_live_weather=False,
-                )["final_suitability"]
-            grids[off] = (d_str, suit)
-
+        # Every day of the curve, so that the best day announced is the best one the curve shows
+        every_day = self._evaluate_days(species, full_series, base_iso, days, scenario, use_live_weather)
+        grids = [(d_str, res["final_suitability"]) for d_str, _, res in every_day]
+        peak_suit = np.max(np.stack([suit for _, suit in grids]), axis=0)
         today_suit = grids[0][1]
         step = max(1, int(round(600.0 / self.grid.resolution_m)))
         # Prefer interior legal pixels (>=1 cell away from prohibited boundaries) and strictly inside WGS84 zone bbox
@@ -1485,8 +1431,7 @@ class BoletusEngine:
                 pick_mask = blk_safe if np.any(blk_safe) else valid
 
                 blk_t0 = today_suit[r0:r1, c0:c1]
-                blk_stack = np.stack([grids[o][1][r0:r1, c0:c1] for o in offsets], axis=0)
-                blk_peak = np.max(blk_stack, axis=0)
+                blk_peak = peak_suit[r0:r1, c0:c1]
                 blk_delta = blk_peak - blk_t0
 
                 # Anchor strictly on the best legal pixel inside this block (consistent with get_summary & inspect_point)
@@ -1516,8 +1461,7 @@ class BoletusEngine:
                 pt_best_pct = pt_t0_pct
                 best_off = 0
                 best_date = grids[0][0]
-                for off in offsets:
-                    d_str, f_grid = grids[off]
+                for off, (d_str, f_grid) in enumerate(grids):
                     fv = float(f_grid[ri_r, ci_r]) * 100.0
                     if fv > pt_best_pct + 1e-6:
                         pt_best_pct = fv
@@ -1559,10 +1503,11 @@ class BoletusEngine:
             "weather_mode": _classify_weather_mode(full_series.source),
             "sectors": chosen,
         }
-        with self._cache_lock:
-            self._improving_cache[imp_key] = out_imp
-            if len(self._improving_cache) > 64:
-                self._improving_cache.popitem(last=False)
+        if not use_live_weather or imp_key[3] == self._live_mode():
+            with self._cache_lock:
+                self._improving_cache[imp_key] = out_imp
+                if len(self._improving_cache) > 64:
+                    self._improving_cache.popitem(last=False)
         return out_imp
 
     def get_weather_status(self) -> Dict[str, Any]:
@@ -1597,7 +1542,7 @@ class BoletusEngine:
             base_date=base_date,
         )
         # «climatology» is the ten-year one under its old name: the same maps
-        mode = live_edition() if use_live_weather else "climatology_10y" if scenario == "climatology" else scenario
+        mode = self._live_mode() if use_live_weather else "climatology_10y" if scenario == "climatology" else scenario
         cache_key = (species, target_iso, mode, effective_base)
         bundle = self._evaluate_shared(cache_key, species, target_iso, scenario, use_live_weather, effective_base)
         records = self._findings_here(species)
@@ -1616,7 +1561,9 @@ class BoletusEngine:
                 "findings_boost_pct": boost_pct,
             }
 
-        return {**bundle, **self._personal_cache.get_or_make((*cache_key, findings_key(records)), personal_layer)}
+        layer = self._personal_cache.get_or_make(
+            (*cache_key, findings_key(records)), personal_layer, keep=lambda _: not use_live_weather or mode == self._live_mode())
+        return {**bundle, **layer}
 
     def _evaluate_shared(
         self, cache_key: Tuple[Any, ...], species: str, target_iso: str, scenario: str, use_live_weather: bool,
@@ -1624,7 +1571,8 @@ class BoletusEngine:
     ) -> Dict[str, np.ndarray]:
         """The map without anybody's findings, cached for everyone."""
         return self._result_cache.get_or_make(
-            cache_key, lambda: self._evaluate_now(species, target_iso, scenario, use_live_weather, effective_base)
+            cache_key, lambda: self._evaluate_now(species, target_iso, scenario, use_live_weather, effective_base),
+            keep=lambda _: not use_live_weather or cache_key[2] == self._live_mode(),
         )
 
     def _evaluate_now(
@@ -1663,19 +1611,56 @@ class BoletusEngine:
             "solar_active": self.static[solar_key],
         }
 
+    def _live_mode(self) -> str:
+        """Part of the key of what is computed from live weather. While the months before cannot be read, a different one:
+        those scores do without them, and must not stay when they can be read again."""
+        return live_edition() + ("-sin-meses" if time.monotonic() < self._months_pause_until else "")
+
+    def _months_before(self, target_iso: str) -> Optional[Dict[str, Dict[str, Any]]]:
+        """Stored weather of the three months before a date. A failed read leaves the whole comarca without it for a
+        minute, so that no curve has some days with the frozen model and some without."""
+        if time.monotonic() < self._months_pause_until:
+            return None
+        first = date.fromisoformat(target_iso) - timedelta(days=shadow.HISTORY_DAYS)
+        # Fixed blocks of days, so that the eleven dates of a forecast share the same one or two reads
+        block = date.fromordinal(first.toordinal() // 16 * 16)
+        zone_id = str(getattr(self.cfg, "zone_id", "guadarrama_lozoya"))
+        try:
+            return self._weather_store.load_rows(zone_id, block.isoformat(), (block + timedelta(days=95)).isoformat())
+        except Exception:
+            self._months_pause_until = time.monotonic() + 60.0
+            return None
+
+    def _evaluate_days(
+        self, species: str, series: DailyWeatherSeries, base_iso: str, days: int, scenario: str, use_live_weather: bool
+    ) -> Iterator[Tuple[str, float, Dict[str, np.ndarray]]]:
+        """Date, rain and maps of each day from `base_iso` to `days` later. Past the end of the forecast, what is usual."""
+        base_dt = date.fromisoformat(base_iso)
+        dates = [(base_dt + timedelta(days=k)).isoformat() for k in range(days + 1)]
+        if use_live_weather and when_blend.uses_blend(self.profiles[species]):
+            for d in dates:
+                self._months_before(d)  # all read before the first map: either every day has them or none does
+        base_idx = series.dates.index(base_iso) if base_iso in series.dates else max(0, len(series.dates) - 1 - days)
+        for k, d in enumerate(dates):
+            if base_idx + k < len(series.dates):
+                d = series.dates[base_idx + k]
+                rain = float(series.precip_mm[base_idx + k])
+                res = self.evaluate(species, d, scenario, use_live_weather, base_date=base_iso)
+            else:
+                rain = float(self.get_weather(d, scenario="climatology").precip_mm[-1])
+                res = self.evaluate(species, d, "climatology")
+            yield d, rain, res
+
     def _when_level(self, species: str, target_iso: str, weather: DailyWeatherSeries) -> Optional[float]:
         """Level of the frozen season-and-year model for a real date, or None if any of its 90 days is missing."""
         zone_id = str(getattr(self.cfg, "zone_id", "guadarrama_lozoya"))
         if not when_blend.uses_blend(self.profiles[species]) or weather.temp_min_c is None or weather.dates[-1] != target_iso:
             return None
+        rows = self._months_before(target_iso)
+        if rows is None:
+            return None
         before = date.fromisoformat(weather.dates[0])
         first = date.fromisoformat(target_iso) - timedelta(days=shadow.HISTORY_DAYS)
-        # Fixed blocks of days, so that the eleven dates of a forecast share the same one or two reads
-        block = date.fromordinal(first.toordinal() // 16 * 16)
-        try:
-            rows = self._weather_store.load_rows(zone_id, block.isoformat(), (block + timedelta(days=95)).isoformat())
-        except Exception:
-            return None
         days = [(first + timedelta(days=i)).isoformat() for i in range((before - first).days)]
         old = [rows.get(d) or {} for d in days]
         if any(r.get(k) is None for r in old for k in ("precip_mm", "temp_2m_c", "temp_min_c", "ref_elevation_m")):
@@ -3527,9 +3512,9 @@ class BoletusEngine:
             use_live_weather=use_live_weather,
             base_date=base_date,
         )
+        mode = self._live_mode() if use_live_weather else scenario
         lkey = (
-            layer, z, x, y, species, target_date[:10],
-            live_edition() if use_live_weather else scenario,
+            layer, z, x, y, species, target_date[:10], mode,
             round(float(hour_solar), 1) if layer == "sun_instant" else None,
             bool(hide_prohibited) if layer == "suitability" else False,
             effective_base,
@@ -3547,7 +3532,7 @@ class BoletusEngine:
                 rgba = np.zeros((256, 256, 4), dtype=np.uint8)
             return self._encode_png(rgba, "RGBA")
 
-        return self._layer_tile_cache.get_or_make(lkey, draw)
+        return self._layer_tile_cache.get_or_make(lkey, draw, keep=lambda _: not use_live_weather or mode == self._live_mode())
 
 
 class _LazyZoneEngineMap(Mapping):
@@ -3661,6 +3646,10 @@ class MultiZoneEngine:
             self._improving_cache.clear()
         for eng in self.engines.loaded_values():
             eng.invalidate_cache()
+
+    def _live_mode(self) -> str:
+        """As in each comarca: another key while any of them cannot read the months before."""
+        return "+".join([live_edition(), *(z for z in self.engines.loaded_keys() if "sin-meses" in self.engines[z]._live_mode())])
 
     def get_weather_status(self) -> Dict[str, Any]:
         return self.engines[self.default_zone_id].get_weather_status()
@@ -3857,7 +3846,8 @@ class MultiZoneEngine:
         """Find top improving sectors over the next `days`, scoped to `zone_id` (and optional circle) when given."""
         zid_norm = zone_id if (zone_id and zone_id in self.engines) else None
         ckey = BoletusEngine._circle_key(custom_circle)
-        imp_key = (zid_norm, species, base_date, int(days), live_edition() if use_live_weather else scenario, int(top_n), ckey,
+        mode = self._live_mode() if use_live_weather else scenario
+        imp_key = (zid_norm, species, base_date, int(days), mode, int(top_n), ckey,
                    findings_key(active_findings(species, self.findings_store)))
         with self._cache_lock:
             if imp_key in self._improving_cache:
@@ -3914,10 +3904,11 @@ class MultiZoneEngine:
             "weather_mode": _classify_weather_mode(weather_source),
             "sectors": chosen,
         }
-        with self._cache_lock:
-            self._improving_cache[imp_key] = out_mz
-            if len(self._improving_cache) > 64:
-                self._improving_cache.popitem(last=False)
+        if not use_live_weather or mode == self._live_mode():
+            with self._cache_lock:
+                self._improving_cache[imp_key] = out_mz
+                if len(self._improving_cache) > 64:
+                    self._improving_cache.popitem(last=False)
         return out_mz
 
     def render_terrain_rgb_tile(
@@ -3999,9 +3990,9 @@ class MultiZoneEngine:
             use_live_weather=use_live_weather,
             base_date=base_date,
         )
+        mode = self._live_mode() if use_live_weather else scenario
         lkey = (
-            layer, z, x, y, species, target_date[:10],
-            live_edition() if use_live_weather else scenario,
+            layer, z, x, y, species, target_date[:10], mode,
             round(float(hour_solar), 1) if layer == "sun_instant" else None,
             bool(hide_prohibited) if layer == "suitability" else False,
             effective_base,
@@ -4036,4 +4027,4 @@ class MultiZoneEngine:
 
             return BoletusEngine._encode_png(canvas, "RGBA")
 
-        return self._layer_tile_cache.get_or_make(lkey, draw)
+        return self._layer_tile_cache.get_or_make(lkey, draw, keep=lambda _: not use_live_weather or mode == self._live_mode())
