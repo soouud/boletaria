@@ -25,6 +25,12 @@ from .open_meteo import SOIL_MOISTURE_DAILY_MEMORY, SOIL_MOISTURE_PER_MM, DailyW
 
 DEFAULT_WEATHER_DB = DATA_DIR / "weather_history.db"
 _PG_UPSERT_CHUNK = 200
+# Who measured each stored day, written in front of its `source`:
+#   "aemet-day85+…"   stations holding 85 % of the zone's weight measured it
+#   "sin-estacion+…"  the stations answered and have nothing for that settled day: no point in asking again
+#   "aemet+…"         written before this existed: some day of that batch was measured, maybe not this one
+#   anything else     weather model
+_DAY_TAG, _NONE_TAG = "aemet-day", "sin-estacion+"
 _READ_CACHE_TTL_S = 60.0
 _READ_CACHE_MAX_ENTRIES = 128
 _CALENDAR_MODEL_VERSION_CACHE: Optional[str] = None
@@ -33,18 +39,17 @@ _CALENDAR_MODEL_VERSION_CACHE: Optional[str] = None
 def current_calendar_model_version(force_refresh: bool = False) -> str:
     """Return a deterministic short version tag (`v3-<8hex>`) for calendar forecast history.
 
-    Derived from the raw bytes of `config/species_profiles.yaml` and
-    `config/orographic_calibration.json` so any change to fruiting formulas, seasonal
-    windows, or frost calibration automatically isolates its forecast-drift history
-    from prior model eras.
+    Derived from the raw bytes of `config/species_profiles.yaml`, `config/orographic_calibration.json`
+    and the tables of the boletus blend, so any change to fruiting formulas, seasonal windows, frost
+    calibration or blend automatically isolates its forecast-drift history from prior model eras.
     """
     global _CALENDAR_MODEL_VERSION_CACHE
     if _CALENDAR_MODEL_VERSION_CACHE is not None and not force_refresh:
         return _CALENDAR_MODEL_VERSION_CACHE
     h = hashlib.sha256()
-    for fname in ("species_profiles.yaml", "orographic_calibration.json"):
-        p = CONFIG_DIR / fname
-        h.update(fname.encode("utf-8"))
+    blend_tables = sorted((DATA_DIR / "models").glob("boletus_when_blend_*.json"))
+    for p in (CONFIG_DIR / "species_profiles.yaml", CONFIG_DIR / "orographic_calibration.json", *blend_tables):
+        h.update(p.name.encode("utf-8"))
         h.update(b"\x00")
         try:
             h.update(p.read_bytes())
@@ -54,6 +59,27 @@ def current_calendar_model_version(force_refresh: bool = False) -> str:
     tag = f"v3-{h.hexdigest()[:8]}"
     _CALENDAR_MODEL_VERSION_CACHE = tag
     return tag
+
+
+def station_share(source: Any) -> float:
+    """Share of the zone's stations behind a stored day, from its `source` tag. 0 = weather model."""
+    s = str(source or "")
+    if not s.startswith(_DAY_TAG):
+        return 0.0
+    digits = s[len(_DAY_TAG):].split("+", 1)[0]
+    return int(digits) / 100.0 if digits.isdigit() else 0.0
+
+
+def is_settled(source: Any) -> bool:
+    """Whether a past day needs no more station data: measured, or known not to have been."""
+    return str(source or "").startswith((_DAY_TAG, _NONE_TAG))
+
+
+def _source_rank(source: Any) -> float:
+    s = str(source or "").lower()
+    if s.startswith(_DAY_TAG):
+        return 2.0 + station_share(s)
+    return 1.0 if s.startswith(_NONE_TAG) or "aemet" in s else 0.0
 
 
 def _is_missing_model_version_error(exc: Exception) -> bool:
@@ -256,11 +282,14 @@ class WeatherHistoryStore:
         series: DailyWeatherSeries,
         today_iso: Optional[str] = None,
         save_snapshot: bool = True,
+        asked_before: Optional[str] = None,
     ) -> int:
         """Persist real observed days (< today) and fresh forecast days (>= today).
 
-        Never overwrites real observed records with synthetic climatology or lower-trust
-        forecast rows. Returns the number of daily rows upserted.
+        A day measured by stations is only replaced by another measurement with (almost) as many stations:
+        never by the weather model nor by synthetic climatology. Days before `asked_before` without any station
+        are marked as asked, so that the daily sync does not request them for ever.
+        Returns the number of daily rows upserted.
         """
         if not zone_id or not series.dates or not self._is_real_source(series.source):
             return 0
@@ -269,7 +298,8 @@ class WeatherHistoryStore:
         today_dt = date.fromisoformat(today_str)
         now_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         src_clean = str(series.source)
-        is_aemet_fused = "aemet" in src_clean.lower()
+        share = series.station_share
+        model_src = src_clean[len("aemet+"):] if src_clean.startswith("aemet+") else src_clean
 
         daily_rows: List[Tuple[Any, ...]] = []
         snap_rows: List[Tuple[Any, ...]] = []
@@ -282,6 +312,12 @@ class WeatherHistoryStore:
                 continue
             # Strictly past days are observed/immutable; today and future are forecast
             is_obs = 1 if d_dt < today_dt else 0
+            if share is None:
+                day_src = src_clean
+            elif share[i] > 0 and is_obs:
+                day_src = f"{_DAY_TAG}{max(1, round(100 * float(share[i])))}+{model_src}"
+            else:
+                day_src = f"{_NONE_TAG}{model_src}" if asked_before and d_iso < asked_before else model_src
             tmin_val = (
                 float(series.temp_min_c[i])
                 if series.temp_min_c is not None and i < len(series.temp_min_c)
@@ -298,7 +334,7 @@ class WeatherHistoryStore:
                 float(series.wind_kmh[i]),
                 float(series.et0_mm[i]),
                 float(series.ref_elevation_m),
-                src_clean,
+                day_src,
                 is_obs,
                 now_utc,
             )
@@ -336,11 +372,8 @@ class WeatherHistoryStore:
                 d_iso = r[1]
                 inc_obs = int(r[11])
                 prev = existing.get(d_iso)
-                if prev is not None and int(prev.get("is_observed", 0)) == 1:
-                    if inc_obs == 0:
-                        continue
-                    if not is_aemet_fused and "aemet" in str(prev.get("source", "")).lower():
-                        continue
+                if not self._replaces(prev, r):
+                    continue
                 eff_obs = max(int(prev.get("is_observed", 0)), inc_obs) if prev is not None else inc_obs
                 pg_daily.append(
                     {
@@ -387,54 +420,34 @@ class WeatherHistoryStore:
 
         with self._lock:
             with self._connect() as conn:
-                # Preserve existing observed AEMET-fused rows unless incoming is also observed & AEMET-fused
-                if is_aemet_fused:
-                    conn.executemany(
-                        """
-                        INSERT INTO daily_weather (
-                            zone_id, date, precip_mm, temp_2m_c, temp_min_c, soil_temp_c, soil_moisture,
-                            wind_kmh, et0_mm, ref_elevation_m, source, is_observed, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        ON CONFLICT(zone_id, date) DO UPDATE SET
-                            precip_mm = excluded.precip_mm,
-                            temp_2m_c = excluded.temp_2m_c,
-                            temp_min_c = excluded.temp_min_c,
-                            soil_temp_c = excluded.soil_temp_c,
-                            soil_moisture = excluded.soil_moisture,
-                            wind_kmh = excluded.wind_kmh,
-                            et0_mm = excluded.et0_mm,
-                            ref_elevation_m = excluded.ref_elevation_m,
-                            source = excluded.source,
-                            is_observed = MAX(daily_weather.is_observed, excluded.is_observed),
-                            updated_at = excluded.updated_at
-                        WHERE daily_weather.is_observed = 0 OR excluded.is_observed = 1
-                        """,
-                        daily_rows,
-                    )
-                else:
-                    conn.executemany(
-                        """
-                        INSERT INTO daily_weather (
-                            zone_id, date, precip_mm, temp_2m_c, temp_min_c, soil_temp_c, soil_moisture,
-                            wind_kmh, et0_mm, ref_elevation_m, source, is_observed, updated_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        ON CONFLICT(zone_id, date) DO UPDATE SET
-                            precip_mm = excluded.precip_mm,
-                            temp_2m_c = excluded.temp_2m_c,
-                            temp_min_c = excluded.temp_min_c,
-                            soil_temp_c = excluded.soil_temp_c,
-                            soil_moisture = excluded.soil_moisture,
-                            wind_kmh = excluded.wind_kmh,
-                            et0_mm = excluded.et0_mm,
-                            ref_elevation_m = excluded.ref_elevation_m,
-                            source = excluded.source,
-                            is_observed = MAX(daily_weather.is_observed, excluded.is_observed),
-                            updated_at = excluded.updated_at
-                        WHERE (daily_weather.is_observed = 0)
-                           OR (excluded.is_observed = 1 AND lower(daily_weather.source) NOT LIKE '%aemet%')
-                        """,
-                        daily_rows,
-                    )
+                conn.execute("BEGIN IMMEDIATE")  # read and write in one go: the web and the sync may run at once
+                found = conn.execute(
+                    "SELECT date, source, is_observed FROM daily_weather WHERE zone_id = ? AND date BETWEEN ? AND ?",
+                    (zone_id, min(r[1] for r in daily_rows), max(r[1] for r in daily_rows)),
+                ).fetchall()
+                before = {str(f["date"]): dict(f) for f in found}
+                daily_rows = [r for r in daily_rows if self._replaces(before.get(r[1]), r)]
+                conn.executemany(
+                    """
+                    INSERT INTO daily_weather (
+                        zone_id, date, precip_mm, temp_2m_c, temp_min_c, soil_temp_c, soil_moisture,
+                        wind_kmh, et0_mm, ref_elevation_m, source, is_observed, updated_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(zone_id, date) DO UPDATE SET
+                        precip_mm = excluded.precip_mm,
+                        temp_2m_c = excluded.temp_2m_c,
+                        temp_min_c = excluded.temp_min_c,
+                        soil_temp_c = excluded.soil_temp_c,
+                        soil_moisture = excluded.soil_moisture,
+                        wind_kmh = excluded.wind_kmh,
+                        et0_mm = excluded.et0_mm,
+                        ref_elevation_m = excluded.ref_elevation_m,
+                        source = excluded.source,
+                        is_observed = MAX(daily_weather.is_observed, excluded.is_observed),
+                        updated_at = excluded.updated_at
+                    """,
+                    daily_rows,
+                )
 
                 if snap_rows:
                     conn.executemany(
@@ -451,6 +464,39 @@ class WeatherHistoryStore:
         if snap_rows:
             self._cache_invalidate("snap_today", zone_id=zone_id)
         return len(daily_rows)
+
+    @staticmethod
+    def _replaces(prev: Optional[Dict[str, Any]], row: Tuple[Any, ...]) -> bool:
+        """Whether an incoming daily row may replace the stored one."""
+        if prev is None or int(prev.get("is_observed", 0)) != 1:
+            return True
+        return int(row[11]) == 1 and _source_rank(row[10]) >= _source_rank(prev.get("source")) - 0.02
+
+    def with_measured_days(
+        self,
+        zone_id: str,
+        fresh: Dict[str, Dict[str, float]],
+        start_iso: str,
+        end_iso: str,
+        ref_elev_m: float,
+    ) -> Dict[str, Dict[str, float]]:
+        """The station days just received plus the ones already stored, at the reference altitude.
+
+        A stored day wins if more of the network was behind it: half an answer never replaces a full one.
+        """
+        out = {str(d)[:10]: dict(rec) for d, rec in fresh.items()}
+        for d, row in self.load_rows(zone_id, start_iso, end_iso).items():
+            share = station_share(row.get("source"))
+            if share <= 0 or (d in out and float(out[d].get("station_share", 1.0)) >= share - 0.02):
+                continue
+            up = -0.0065 * (float(ref_elev_m) - float(row["ref_elevation_m"]))
+            rec = {"temp_2m_c": float(row["temp_2m_c"]) + up, "wind_kmh": float(row["wind_kmh"]), "station_share": share}
+            if share > 0.01:
+                rec["precip_mm"] = float(row["precip_mm"])
+            if row.get("temp_min_c") is not None:
+                rec["temp_min_c"] = float(row["temp_min_c"]) + up
+            out[d] = rec
+        return out
 
     def has_forecast_snapshot_today(self, zone_id: str, issued_date: Optional[str] = None) -> bool:
         """Return True if at least one forecast_snapshot exists for (zone_id, issued_date)."""
@@ -620,18 +666,18 @@ class WeatherHistoryStore:
             if rec is None:
                 continue
             matched += 1
+            up = -0.0065 * (ref_elev - float(rec["ref_elevation_m"]))  # each stored day has its own altitude
             precip[i] = float(rec["precip_mm"])
-            temp_2m[i] = float(rec["temp_2m_c"])
+            temp_2m[i] = float(rec["temp_2m_c"]) + up
             temp_min[i] = (
                 float(rec["temp_min_c"])
                 if rec.get("temp_min_c") is not None
                 else float(rec["temp_2m_c"]) - 4.0
-            )
-            soil_temp[i] = float(rec["soil_temp_c"])
+            ) + up
+            soil_temp[i] = float(rec["soil_temp_c"]) + up
             soil_moist[i] = float(rec["soil_moisture"])
             wind[i] = float(rec["wind_kmh"])
             et0[i] = float(rec["et0_mm"])
-            ref_elev = float(rec["ref_elevation_m"])
 
         if matched < min_stored_days:
             return None
@@ -686,7 +732,7 @@ class WeatherHistoryStore:
         """
         shift = -0.0065 * (float(fresh_series.ref_elevation_m) - float(past_series.ref_elevation_m))
         fresh_sm = WeatherHistoryStore._carry_soil_moisture(past_series, fresh_series)
-        by_date: Dict[str, Tuple[float, float, float, float, float, float, float, float]] = {}
+        by_date: Dict[str, Tuple[float, ...]] = {}
         for s, dt, sm in ((past_series, shift, past_series.soil_moisture), (fresh_series, 0.0, fresh_sm)):
             for i, d_str in enumerate(s.dates):
                 tmin_i = (
@@ -708,6 +754,7 @@ class WeatherHistoryStore:
                     float(s.et0_mm[i]),
                     tmin_i + dt,
                     wdir_i,
+                    0.0 if s.station_share is None else float(s.station_share[i]),
                 )
         dates = sorted(by_date.keys())
         wdir_arr = np.array([by_date[d][7] for d in dates], dtype=np.float64)
@@ -724,6 +771,7 @@ class WeatherHistoryStore:
             source=source_label or fresh_series.source,
             temp_min_c=np.array([by_date[d][6] for d in dates], dtype=np.float64),
             wind_dir_deg=wind_dir_out,
+            station_share=np.array([by_date[d][8] for d in dates], dtype=np.float64),
         )
 
     def get_stats(self) -> Dict[str, Any]:
@@ -1280,4 +1328,5 @@ class WeatherHistoryStore:
             ref_elevation_m=ref_elev,
             source=source_label or default_src,
             temp_min_c=temp_min + shift,
+            station_share=np.array([station_share(rows[d].get("source")) for d in dates], dtype=np.float64),
         )

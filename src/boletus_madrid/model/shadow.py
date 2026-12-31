@@ -21,6 +21,7 @@ from ..config import DATA_DIR
 MODEL_ID = "boletaculo-shadow-v1"
 MODEL_PATH = DATA_DIR / "models" / "boletaculo_shadow_v1.npz"
 ADDED_ZONES_PATH = DATA_DIR / "models" / "added_zones_normals.npz"
+ADDED_ZONES_SHA256 = "c221de1bdd43efcb444055a13cfc459aae4af2de80ebbbdcdb7ccd14794f835b"  # scripts/build_zone.py prints the new one
 MODEL_SHA256 = "4aa1aeb1532ac04be6cb74f3045571418078d908b68754ca2bcb7d99261b7914"
 SPECIES = ("edulis", "pinophilus", "aereus", "reticulatus")
 HISTORY_DAYS = 90
@@ -155,8 +156,8 @@ def file_sha256(path: Path = MODEL_PATH) -> str:
 
 def _with_added_zones(m: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     """What is normal in the comarcas added after freezing (scripts/build_zone.py). What the model learnt does not change."""
-    if not ADDED_ZONES_PATH.exists():
-        return m
+    if not ADDED_ZONES_PATH.exists() or file_sha256(ADDED_ZONES_PATH) != ADDED_ZONES_SHA256:
+        return m  # without them those comarcas use the formula alone
     extra = np.load(ADDED_ZONES_PATH, allow_pickle=False)
     return {**m, **{k: np.concatenate([m[k], extra[k].astype(m[k].dtype) if m[k].dtype.kind == "f" else extra[k]]) for k in extra.files}}
 

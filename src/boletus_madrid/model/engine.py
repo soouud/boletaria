@@ -4,7 +4,8 @@ import calendar as _calendar
 from collections import OrderedDict
 from collections.abc import Mapping
 from dataclasses import replace
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from functools import partial
 import gzip
 import hashlib
 import io
@@ -253,12 +254,44 @@ _LEGAL_HELP_URLS = {
 GOOD_DAY = 0.55  # same threshold as the «optimal hectares» of the summary
 PRIOR_RAIN_DAYS = 16  # rain kept before the 29-day window: together, the 45 days níscalo responds to
 
-# Request-path AEMET circuit breaker: prevents an unresponsive AEMET OpenData endpoint from
-# holding `_weather_fetch_lock` for 120s and causing cascading HTTP 504 timeouts across Studio.
-_AEMET_LIVE_COOLDOWN_LOCK = threading.Lock()
-_AEMET_LIVE_COOLDOWN_UNTIL = 0.0
-_AEMET_LIVE_COOLDOWN_SECS = 600.0
 _AEMET_LIVE_TIMEOUT_SECS = 4.0
+_LIVE_EDITION_SECS = 1200.0
+
+
+def live_edition() -> str:
+    """Part of the key of everything computed from live weather: a new one every 20 minutes.
+
+    Without it a process kept until its last day what it loaded before the morning sync, or during a network cut.
+    """
+    return f"live{int(time.time() // _LIVE_EDITION_SECS)}"
+
+
+class _Pause:
+    """Stops asking a weather service that does not answer, so that pages never wait for it one zone after another."""
+
+    def __init__(self, seconds: float, zones_to_stop_all: int = 1):
+        self.seconds, self.zones_to_stop_all = seconds, zones_to_stop_all
+        self._lock = threading.Lock()
+        self._until: Dict[str, float] = {}
+
+    def active(self, zone_id: str) -> bool:
+        now = time.monotonic()
+        with self._lock:
+            self._until = {z: t for z, t in self._until.items() if t > now}
+            return zone_id in self._until or len(self._until) >= self.zones_to_stop_all
+
+    def failed(self, zone_id: str) -> None:
+        with self._lock:
+            self._until[zone_id] = time.monotonic() + self.seconds
+
+    def clear(self) -> None:
+        with self._lock:
+            self._until.clear()
+
+
+# One zone whose stations are down says nothing about the rest; two in a row say the service is down
+AEMET_PAUSE = _Pause(600.0, zones_to_stop_all=2)
+OPEN_METEO_PAUSE = _Pause(120.0)
 
 
 def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
@@ -482,6 +515,32 @@ _SOLAR_STOPS = [
 PERSONAL_LAYERS = ("suitability", "static_habitat")  # the only map layers a user's findings change
 
 
+def _local_day(updated_at: Any) -> str:
+    """Calendar day, on this server's clock (Madrid), of a UTC time stamp of the store."""
+    try:
+        return datetime.fromisoformat(str(updated_at).replace("Z", "+00:00")).astimezone().date().isoformat()
+    except ValueError:
+        return ""
+
+
+class _ReadableStore:
+    """The weather store when it may be down: a failed read means «nothing stored», not a broken page."""
+
+    _EMPTY = {"load_rows": dict, "get_missing_observed_span": lambda: ("", ""), "with_measured_days": dict}
+
+    def __init__(self, store: WeatherHistoryStore):
+        self._store = store
+
+    def __getattr__(self, name: str) -> Any:
+        def call(*args: Any, **kwargs: Any) -> Any:
+            try:
+                return getattr(self._store, name)(*args, **kwargs)
+            except Exception:
+                return self._EMPTY.get(name, lambda: None)()
+
+        return call
+
+
 class BoletusEngine:
     """High-level geospatial suitability engine with caching and tile rendering."""
 
@@ -517,6 +576,7 @@ class BoletusEngine:
 
     def invalidate_cache(self) -> None:
         with self._cache_lock:
+            self._weather_cache.clear()
             self._result_cache.clear()
             self._personal_cache.clear()
             self._layer_tile_cache.clear()
@@ -648,7 +708,8 @@ class BoletusEngine:
     ) -> DailyWeatherSeries:
         target_iso = target_date[:10]
         fc_n = max(int(forecast_days), 0)
-        key = f"{'live' if use_live_weather else scenario}:{target_iso}:+{fc_n}"
+        edition = live_edition() if use_live_weather else scenario
+        key = f"{edition}:{target_iso}:+{fc_n}"
 
         def _try_cache_or_slice() -> Optional[DailyWeatherSeries]:
             with self._cache_lock:
@@ -656,7 +717,7 @@ class BoletusEngine:
                 if hit is not None:
                     return hit
                 if use_live_weather and fc_n < 10:
-                    wider = self._weather_cache.get(f"live:{target_iso}:+10")
+                    wider = self._weather_cache.get(f"{edition}:{target_iso}:+10")
                     if wider is not None:
                         end_iso_local = (date.fromisoformat(target_iso) + timedelta(days=fc_n)).isoformat()
                         if end_iso_local in wider.dates:
@@ -678,6 +739,9 @@ class BoletusEngine:
                 cached_hit = _try_cache_or_slice()
                 if cached_hit is not None:
                     return cached_hit
+                with self._cache_lock:  # previous editions are never read again
+                    for old in [k for k in self._weather_cache if k.startswith("live") and not k.startswith(f"{edition}:")]:
+                        del self._weather_cache[old]
 
                 lat_c = 0.5 * (self.cfg.bbox_wgs84.min_lat + self.cfg.bbox_wgs84.max_lat)
                 lon_c = 0.5 * (self.cfg.bbox_wgs84.min_lon + self.cfg.bbox_wgs84.max_lon)
@@ -690,130 +754,97 @@ class BoletusEngine:
                 start_iso = start_dt.isoformat()
                 end_iso = end_dt.isoformat()
 
-                # 1) Pure past window: serve directly from persistent SQLite with zero API calls
+                store = _ReadableStore(self._weather_store)
+
+                # 1) Pure past window: serve directly from the persistent store with zero API calls
                 if end_dt < today_dt:
-                    stored_obs = self._weather_store.load_series(
-                        zone_id, start_iso, end_iso, require_all_observed=True
+                    stored_obs = store.load_series(zone_id, start_iso, end_iso, require_all_observed=True) or store.load_series(
+                        zone_id, start_iso, end_iso
                     )
-                    if stored_obs is None:
-                        stored_obs = self._weather_store.load_series(
-                            zone_id, start_iso, end_iso, require_all_observed=False
-                        )
                     if stored_obs is not None:
                         with self._cache_lock:
                             self._weather_cache[key] = stored_obs
                         return stored_obs
 
-                # 1b) Fresh today-synced live window in SQLite: avoid repeating slow AEMET/Open-Meteo
+                # 1b) Fresh today-synced live window in the store: avoid repeating slow AEMET/Open-Meteo
                 #     network calls when today's weather & forecast are already stored up to date.
-                if end_dt >= today_dt:
-                    yest_iso_fast = (today_dt - timedelta(days=1)).isoformat()
-                    if (
-                        start_dt >= today_dt
-                        or self._weather_store.get_missing_observed_span(zone_id, start_iso, yest_iso_fast) is None
-                    ):
-                        today_rows = self._weather_store.load_rows(zone_id, today_iso, today_iso)
-                        today_rec = today_rows.get(today_iso)
-                        if today_rec and str(today_rec.get("updated_at") or "")[:10] == today_iso:
-                            fetch_end_iso = (
-                                (target_dt + timedelta(days=max(fc_n, 10))).isoformat()
-                                if target_dt == today_dt
-                                else end_iso
+                yest_iso = (today_dt - timedelta(days=1)).isoformat()
+                past_is_stored = start_dt >= today_dt or store.get_missing_observed_span(zone_id, start_iso, yest_iso) is None
+                if end_dt >= today_dt and past_is_stored:
+                    today_rec = store.load_rows(zone_id, today_iso, today_iso).get(today_iso)
+                    if today_rec and _local_day(today_rec.get("updated_at")) == today_iso:
+                        fetch_end_iso = (
+                            (target_dt + timedelta(days=max(fc_n, 10))).isoformat() if target_dt == today_dt else end_iso
+                        )
+                        stored_today = store.load_series(zone_id, start_iso, fetch_end_iso)
+                        if stored_today is None and fetch_end_iso != end_iso:
+                            stored_today = store.load_series(zone_id, start_iso, end_iso)
+                        if stored_today is not None:
+                            # Today's synced live weather + forecast is fresh (updated today), so mark it as live
+                            # rather than offline cache while preserving `aemet+` and `+aifs` markers.
+                            stored_today.source = (
+                                stored_today.source
+                                .replace("weather-store-cached", "open-meteo-live")
+                                .replace("weather-store-observed", "open-meteo-live")
                             )
-                            stored_today = self._weather_store.load_series(zone_id, start_iso, fetch_end_iso)
-                            if stored_today is None and fetch_end_iso != end_iso:
-                                stored_today = self._weather_store.load_series(zone_id, start_iso, end_iso)
-                            if stored_today is not None:
-                                # Today's synced live weather + forecast is fresh (updated today), so mark it as live
-                                # rather than offline cache while preserving `aemet+` and `+aifs` markers.
-                                stored_today.source = (
-                                    stored_today.source
-                                    .replace("weather-store-cached", "open-meteo-live")
-                                    .replace("weather-store-observed", "open-meteo-live")
-                                )
-                                with self._cache_lock:
-                                    if target_dt == today_dt and fetch_end_iso in stored_today.dates:
-                                        self._weather_cache[f"live:{target_iso}:+{max(fc_n, 10)}"] = stored_today
-                                    if end_iso in stored_today.dates and stored_today.dates[-1] != end_iso:
-                                        end_idx = stored_today.dates.index(end_iso)
-                                        sliced_today = self._slice_weather_window(
-                                            stored_today, end_idx, lookback_days=28 + fc_n
-                                        )
-                                        self._weather_cache[key] = sliced_today
-                                        return sliced_today
-                                    self._weather_cache[key] = stored_today
-                                return stored_today
+                            with self._cache_lock:
+                                if target_dt == today_dt and fetch_end_iso in stored_today.dates:
+                                    self._weather_cache[f"{edition}:{target_iso}:+{max(fc_n, 10)}"] = stored_today
+                                if end_iso in stored_today.dates and stored_today.dates[-1] != end_iso:
+                                    end_idx = stored_today.dates.index(end_iso)
+                                    stored_today = self._slice_weather_window(stored_today, end_idx, lookback_days=28 + fc_n)
+                                self._weather_cache[key] = stored_today
+                            return stored_today
 
                 try:
-                    # 2) Incremental live fetch: if all past observed days (< today) are already stored,
-                    #    only ask Open-Meteo for a short 3-day overlap + fresh forward forecast and merge.
+                    if OPEN_METEO_PAUSE.active(zone_id):
+                        raise ConnectionError("Open-Meteo did not answer a moment ago")
+                    # 2) Incremental live fetch: if all past observed days (< today) are already stored, only ask
+                    #    Open-Meteo for the days since three days ago + fresh forward forecast and merge.
                     stored_past: Optional[DailyWeatherSeries] = None
                     req_lookback = 28
-                    if end_dt >= today_dt and start_dt < today_dt:
-                        yest_iso = (today_dt - timedelta(days=1)).isoformat()
-                        missing_span = self._weather_store.get_missing_observed_span(zone_id, start_iso, yest_iso)
-                        if missing_span is None:
-                            stored_past = self._weather_store.load_series(
-                                zone_id, start_iso, yest_iso, require_all_observed=True
-                            )
-                            if stored_past is not None:
-                                req_lookback = 3
+                    if start_dt < today_dt and past_is_stored:
+                        stored_past = store.load_series(zone_id, start_iso, yest_iso, require_all_observed=True)
+                        if stored_past is not None:
+                            req_lookback = max(3, (target_dt - today_dt).days + 3)
 
                     fetch_fc_n = max(fc_n, 10) if target_dt == today_dt else fc_n
-                    series = fetch_open_meteo_series(
-                        lat_c,
-                        lon_c,
-                        target_iso,
-                        lookback_days=req_lookback,
-                        forecast_days=fetch_fc_n,
-                    )
-                    if stored_past is not None:
-                        series = WeatherHistoryStore.merge_series(
-                            stored_past, series, source_label=series.source
+                    try:
+                        series = fetch_open_meteo_series(
+                            lat_c, lon_c, target_iso, lookback_days=req_lookback, forecast_days=fetch_fc_n
                         )
+                    except Exception:
+                        OPEN_METEO_PAUSE.failed(zone_id)
+                        raise
+                    if stored_past is not None:
+                        series = WeatherHistoryStore.merge_series(stored_past, series, source_label=series.source)
 
-                    # 1) Anchor past/observed days to official AEMET physical station measurements only.
-                    #    Skip redundant 5-station AEMET calls when stored_past already contains AEMET
-                    #    observations up through yesterday (AEMET never supplies today's daily summary).
-                    past_already_aemet = (
-                        stored_past is not None and "aemet" in str(stored_past.source or "").lower()
-                    )
+                    # 1) Anchor past days to official AEMET station measurements: those already stored and, if the
+                    #    last days have none, the ones AEMET gives now (it never supplies today's daily summary).
                     ref_station = getattr(self.cfg, "ref_station", None)
                     if not ref_station:
                         stations = self.cfg.data_sources.get("aemet_stations", [])
                         ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else None)
-                    global _AEMET_LIVE_COOLDOWN_UNTIL
-                    with _AEMET_LIVE_COOLDOWN_LOCK:
-                        aemet_in_cooldown = time.monotonic() < _AEMET_LIVE_COOLDOWN_UNTIL
-                    if ref_station and AEMETClient().is_configured and not past_already_aemet and not aemet_in_cooldown:
-                        def _fast_aemet_fetch(idema: str, tdate: str, lookback_days: int = 28) -> Dict[str, Dict[str, float]]:
-                            return fetch_aemet_daily_summary(
-                                idema,
-                                tdate,
-                                lookback_days=lookback_days,
-                                timeout=_AEMET_LIVE_TIMEOUT_SECS,
-                                max_attempts=1,
-                            )
-
-                        try:
-                            if getattr(self.cfg, "stations", None):
-                                aemet_obs = fetch_zone_station_days(
-                                    self.cfg, target_iso, fetch=_fast_aemet_fetch, max_workers=3
-                                )
-                            else:
-                                aemet_obs = dict(_fast_aemet_fetch(ref_station["idema"], target_iso))
-                        except Exception:
-                            aemet_obs = {}
-
-                        if not aemet_obs:
-                            with _AEMET_LIVE_COOLDOWN_LOCK:
-                                _AEMET_LIVE_COOLDOWN_UNTIL = time.monotonic() + _AEMET_LIVE_COOLDOWN_SECS
-                        else:
-                            series = fuse_aemet_with_open_meteo(
-                                series,
-                                aemet_obs,
-                                station_elev_m=float(ref_station.get("elev_m", 1159.0)),
-                            )
+                    if ref_station:
+                        lately_measured = stored_past is not None and bool(np.any(stored_past.station_share[-10:] > 0))
+                        aemet_obs: Dict[str, Dict[str, float]] = {}
+                        if not lately_measured and AEMETClient().is_configured and not AEMET_PAUSE.active(zone_id):
+                            fast = partial(fetch_aemet_daily_summary, timeout=_AEMET_LIVE_TIMEOUT_SECS, max_attempts=1)
+                            try:
+                                if getattr(self.cfg, "stations", None):
+                                    aemet_obs = fetch_zone_station_days(self.cfg, target_iso, fetch=fast, max_workers=3)
+                                else:
+                                    aemet_obs = dict(fast(ref_station["idema"], target_iso))
+                            except Exception:
+                                pass
+                            if not aemet_obs:
+                                AEMET_PAUSE.failed(zone_id)
+                        ref_elev = float(ref_station.get("elev_m", 1159.0))
+                        series = fuse_aemet_with_open_meteo(
+                            series,
+                            store.with_measured_days(zone_id, aemet_obs, series.dates[0], yest_iso, ref_elev) or aemet_obs,
+                            station_elev_m=ref_elev,
+                        )
 
                     # 2) Apply validated out-of-sample orographic rain (Foehn) & valley T_min calibration
                     #    on forecast days (today included: AEMET never supplies it as an observed day).
@@ -828,7 +859,7 @@ class BoletusEngine:
                         pass
 
                     with self._cache_lock:
-                        self._weather_cache[f"live:{target_iso}:+{fetch_fc_n}"] = series
+                        self._weather_cache[f"{edition}:{target_iso}:+{fetch_fc_n}"] = series
                         if fetch_fc_n != fc_n and end_iso in series.dates:
                             end_idx = series.dates.index(end_iso)
                             sliced = self._slice_weather_window(series, end_idx, lookback_days=28 + fc_n)
@@ -839,7 +870,7 @@ class BoletusEngine:
                 except Exception:
                     # 3) Graceful offline degradation: reuse persisted real weather & last forecast snapshot
                     #    before ever falling back to generic monthly climatology.
-                    stored_full = self._weather_store.load_series(zone_id, start_iso, end_iso)
+                    stored_full = store.load_series(zone_id, start_iso, end_iso)
                     if stored_full is not None:
                         with self._cache_lock:
                             self._weather_cache[key] = stored_full
@@ -856,7 +887,7 @@ class BoletusEngine:
                         ref_elevation_m=float((ref_station or {}).get("elev_m", 1350.0)),
                         forecast_days=fc_n,
                     )
-                    stitched = self._weather_store.load_stitched_with_fallback(
+                    stitched = store.load_stitched_with_fallback(
                         zone_id, clim_fallback, min_stored_days=7
                     )
                     if stitched is not None:
@@ -938,6 +969,7 @@ class BoletusEngine:
             temp_min_c=sliced_tmin,
             wind_dir_deg=sliced_wdir,
             prior_precip_mm=before[-PRIOR_RAIN_DAYS:] if len(before) else None,
+            station_share=None if full_series.station_share is None else full_series.station_share[start_i : end_i + 1],
         )
 
     def _with_prior_rain(self, series: DailyWeatherSeries) -> DailyWeatherSeries:
@@ -1085,7 +1117,7 @@ class BoletusEngine:
             species,
             base_iso,
             days,
-            "live" if use_live_weather else scenario,
+            live_edition() if use_live_weather else scenario,
             round(float(lon), 5) if lon is not None else None,
             round(float(lat), 5) if lat is not None else None,
             ckey,
@@ -1327,7 +1359,7 @@ class BoletusEngine:
         days = max(1, min(int(days), 14))
         base_iso = base_date[:10]
         ckey = self._circle_key(custom_circle)
-        imp_key = (species, base_iso, days, "live" if use_live_weather else scenario, top_n, ckey,
+        imp_key = (species, base_iso, days, live_edition() if use_live_weather else scenario, top_n, ckey,
                    findings_key(self._findings_here(species)))
         with self._cache_lock:
             if imp_key in self._improving_cache:
@@ -1514,7 +1546,7 @@ class BoletusEngine:
             use_live_weather=use_live_weather,
             base_date=base_date,
         )
-        cache_key = (species, target_iso, "live" if use_live_weather else scenario, effective_base)
+        cache_key = (species, target_iso, live_edition() if use_live_weather else scenario, effective_base)
         bundle = self._evaluate_shared(cache_key, species, target_iso, scenario, use_live_weather, effective_base)
         records = self._findings_here(species)
         if not records:
@@ -1624,6 +1656,14 @@ class BoletusEngine:
             return dyn
         reference, limit = when_blend.reference_fruiting(str(self.cfg.zone_id), weather, profile, doy)
         return when_blend.apply(dyn, habitat, when_blend.factor(reference, level), limit, level)
+
+    def formula_alone(self, species: str, target_date: str, base_date: str) -> Dict[str, np.ndarray]:
+        """The live map of a boletus before the frozen model touches it. Only for the daily log of `sync_weather_store.py`."""
+        profile = self.profiles[species]
+        doy, solar_key = _doy_to_solar_key(target_date)
+        weather = self._get_weather_for_date(target_date, use_live_weather=True, base_date=base_date)
+        micro = downscale_microclimate(self.static, weather, solar_key=solar_key, profile=profile)
+        return compute_dynamic_fruiting(self._get_static_habitat(species, solar_key)["static_habitat"], micro, profile, doy=doy)
 
     def _past_level(self, species: str, year: int, doy: int) -> Optional[float]:
         if not when_blend.uses_blend(self.profiles[species]):
@@ -3400,7 +3440,7 @@ class BoletusEngine:
         )
         lkey = (
             layer, z, x, y, species, target_date[:10],
-            "live" if use_live_weather else scenario,
+            live_edition() if use_live_weather else scenario,
             round(float(hour_solar), 1) if layer == "sun_instant" else None,
             bool(hide_prohibited) if layer == "suitability" else False,
             effective_base,
@@ -3749,7 +3789,7 @@ class MultiZoneEngine:
         """Find top improving sectors over the next `days`, scoped to `zone_id` (and optional circle) when given."""
         zid_norm = zone_id if (zone_id and zone_id in self.engines) else None
         ckey = BoletusEngine._circle_key(custom_circle)
-        imp_key = (zid_norm, species, base_date, int(days), "live" if use_live_weather else scenario, int(top_n), ckey,
+        imp_key = (zid_norm, species, base_date, int(days), live_edition() if use_live_weather else scenario, int(top_n), ckey,
                    findings_key(active_findings(species, self.findings_store)))
         with self._cache_lock:
             if imp_key in self._improving_cache:
@@ -3899,7 +3939,7 @@ class MultiZoneEngine:
         )
         lkey = (
             layer, z, x, y, species, target_date[:10],
-            "live" if use_live_weather else scenario,
+            live_edition() if use_live_weather else scenario,
             round(float(hour_solar), 1) if layer == "sun_instant" else None,
             bool(hide_prohibited) if layer == "suitability" else False,
             effective_base,

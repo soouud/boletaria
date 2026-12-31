@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 import os
 from pathlib import Path
+import time
 from typing import Any, Dict, List
 import yaml
 
@@ -11,6 +12,13 @@ _DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 PROJECT_ROOT = Path(os.environ["BOLETARIA_PROJECT_ROOT"]).resolve() if os.environ.get("BOLETARIA_PROJECT_ROOT") else _DEFAULT_ROOT
 CONFIG_DIR = PROJECT_ROOT / "config"
 DATA_DIR = PROJECT_ROOT / "data"
+
+
+def use_madrid_time() -> None:
+    """«Today» is Spain's day everywhere. Servers run in UTC, where between 00:00 and 02:00 it is still yesterday."""
+    os.environ["TZ"] = "CET-1CEST,M3.5.0,M10.5.0/3"  # written out: slim images carry no time zone data
+    if hasattr(time, "tzset"):
+        time.tzset()
 
 
 def load_dotenv_if_present(env_path: Path = None) -> None:

@@ -20,54 +20,33 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from boletus_madrid.config import load_species_profiles, load_zones_config
+from boletus_madrid.config import load_species_profiles, load_zones_config, use_madrid_time
 from boletus_madrid.weather.aemet import AEMETClient, fetch_zone_station_days, fuse_aemet_with_open_meteo
 from boletus_madrid.weather.open_meteo import apply_orographic_forecast_calibration, fetch_open_meteo_series
-from boletus_madrid.weather.store import WeatherHistoryStore, current_calendar_model_version
+from boletus_madrid.weather.store import WeatherHistoryStore, current_calendar_model_version, is_settled
 
 
 def _default_species_list() -> list[str]:
     return list(load_species_profiles().keys())
 
 
-def _check_backfill(
-    store: WeatherHistoryStore,
-    zid: str,
-    start_iso: str,
-    yest_iso: str,
-    aemet_enabled: bool,
-    shadow_start_iso: str = "",
-) -> tuple[bool, bool]:
-    """Return `(needs_short_backfill, needs_shadow_tmin_backfill)` for one zone.
+RECENT_DAYS = 10  # re-read on every run: validated AEMET climatology lands ~4 days late
 
-    Checks `temp_min_c IS NULL` across the full 90-day shadow window (`shadow_start_iso`) when enabled,
-    so an older observed row with `temp_min_c = NULL` in days -90..-36 triggers a 90-day backfill
-    instead of silently disabling `when_blend` (`engine._when_level` requires non-null `temp_min_c`).
-    """
-    check_start = min(start_iso, shadow_start_iso) if shadow_start_iso else start_iso
-    try:
-        rows = store.load_rows(zid, check_start, yest_iso)
-    except Exception:
-        return False, False
-    short_obs = [r for d, r in rows.items() if d >= start_iso and int(r.get("is_observed", 0)) == 1]
-    if not short_obs:
-        needs_short = True
-    else:
-        missing_tmin_short = any(r.get("temp_min_c") is None for r in short_obs)
-        missing_aemet = aemet_enabled and not any("aemet" in str(r.get("source", "")).lower() for r in short_obs)
-        needs_short = missing_tmin_short or missing_aemet
-    shadow_obs = (
-        [r for d, r in rows.items() if d >= shadow_start_iso and int(r.get("is_observed", 0)) == 1]
-        if shadow_start_iso
-        else []
-    )
-    missing_tmin_shadow = any(r.get("temp_min_c") is None for r in shadow_obs)
-    missing_aemet_shadow = (
-        aemet_enabled
-        and bool(shadow_obs)
-        and not any("aemet" in str(r.get("source", "")).lower() for r in shadow_obs)
-    )
-    return needs_short, (missing_tmin_shadow or missing_aemet_shadow)
+
+def _needs_full(store: WeatherHistoryStore, zid: str, today: date, depth: int, aemet_enabled: bool) -> bool:
+    """Whether some day the short run no longer reaches is missing, incomplete or was never asked to the stations."""
+
+    def iso(days_ago: int) -> str:
+        return (today - timedelta(days=days_ago)).isoformat()
+
+    rows = store.load_rows(zid, iso(depth), iso(RECENT_DAYS + 1))
+    for k in range(RECENT_DAYS + 1, depth + 1):
+        row = rows.get(iso(k))
+        if row is None or int(row.get("is_observed", 0)) != 1 or row.get("temp_min_c") is None:
+            return True
+        if aemet_enabled and not is_settled(row.get("source")):
+            return True
+    return False
 
 
 def main() -> None:
@@ -86,6 +65,7 @@ def main() -> None:
         help="Comma-separated species for calendar snapshots (default: all configured species in species_profiles.yaml).",
     )
     args = parser.parse_args()
+    use_madrid_time()
 
     store = WeatherHistoryStore()
     if args.stats_only:
@@ -97,6 +77,7 @@ def main() -> None:
     today_dt = date.today()
     today_iso = today_dt.isoformat()
     yest_iso = (today_dt - timedelta(days=1)).isoformat()
+    four_ago_iso = (today_dt - timedelta(days=4)).isoformat()
     start_iso = (today_dt - timedelta(days=max(7, args.lookback))).isoformat()
     aemet_enabled = AEMETClient().is_configured
     shadow_lookback = 0
@@ -107,10 +88,6 @@ def main() -> None:
             shadow_lookback = int(_shadow_mod.HISTORY_DAYS)
     except Exception:
         shadow_lookback = 0
-    shadow_start_iso = (
-        (today_dt - timedelta(days=shadow_lookback)).isoformat() if shadow_lookback > 0 else start_iso
-    )
-
     target_desc = "supabase" if store.backend == "supabase" else str(store.db_path)
     print(f"Syncing {len(selected)} zones -> {store.backend} ({target_desc}) (today={today_iso}, AEMET={aemet_enabled})")
     ok_zones = []
@@ -127,25 +104,12 @@ def main() -> None:
             lat_c = 0.5 * (zcfg.bbox_wgs84.min_lat + zcfg.bbox_wgs84.max_lat)
             lon_c = 0.5 * (zcfg.bbox_wgs84.min_lon + zcfg.bbox_wgs84.max_lon)
 
-            missing_span = store.get_missing_observed_span(zid, start_iso, yest_iso)
-            needs_short_backfill, missing_tmin_shadow = _check_backfill(
-                store,
-                zid,
-                start_iso,
-                yest_iso,
-                aemet_enabled and not aemet_circuit_open,
-                shadow_start_iso=shadow_start_iso if shadow_lookback > 0 else "",
-            )
-            needs_shadow_backfill = shadow_lookback > 0 and (
-                missing_tmin_shadow
-                or store.get_missing_observed_span(zid, shadow_start_iso, yest_iso) is not None
-            )
-            needs_full = args.force_full or (missing_span is not None) or needs_shadow_backfill or needs_short_backfill
-            # Validated AEMET climatology lands ~4 days late: re-read enough days for it to replace provisional ones.
-            # If the frozen shadow model is present and 90-day history is incomplete, backfill 90d once so
-            # shadow_predictions populates automatically on Cloud Run daily sync without manual flags.
-            req_lookback = max(7, args.lookback, shadow_lookback if needs_shadow_backfill else 0) if needs_full else 10
+            use_aemet = aemet_enabled and not aemet_circuit_open
+            # The frozen model needs 90 days: a new zone, or one whose stations failed, fills them by itself
+            depth = max(RECENT_DAYS, args.lookback, shadow_lookback)
             try:
+                needs_full = args.force_full or _needs_full(store, zid, today_dt, depth, use_aemet)
+                req_lookback = depth if needs_full else RECENT_DAYS
                 series = fetch_open_meteo_series(
                     lat_c,
                     lon_c,
@@ -153,20 +117,20 @@ def main() -> None:
                     lookback_days=req_lookback,
                     forecast_days=max(0, args.forecast_days),
                 )
-                stored_past = None if needs_full else store.load_series(zid, start_iso, yest_iso, require_all_observed=True)
+                recent_iso = (today_dt - timedelta(days=RECENT_DAYS)).isoformat()
+                stored_past = None if needs_full else store.load_series(zid, start_iso, recent_iso, require_all_observed=True)
                 if stored_past is not None:
                     series = store.merge_series(stored_past, series, source_label=series.source)
                 ref_station = getattr(zcfg, "ref_station", None)
-                aemet_days = 0
-                if ref_station and aemet_enabled and not aemet_circuit_open:
+                aemet_obs: dict = {}
+                if ref_station and use_aemet:
                     # Anchor strictly observed past days to official AEMET mountain station measurements;
                     # future (+1..+14d) stays governed by the validated Motor Boletaria ensemble + orographic calibration.
                     # Two at a time and a pause between zones: AEMET limits requests per minute.
                     aemet_obs = fetch_zone_station_days(
                         zcfg, today_iso, max_workers=2, lookback_days=req_lookback
                     )
-                    aemet_days = len(aemet_obs)
-                    if aemet_days > 0:
+                    if aemet_obs:
                         consecutive_aemet_zero = 0
                     else:
                         consecutive_aemet_zero += 1
@@ -176,17 +140,21 @@ def main() -> None:
                                 "  [WARN] AEMET sin respuesta en 2 comarcas seguidas: "
                                 "circuit breaker abierto para completar el resto con Open-Meteo+AIFS+oro."
                             )
-                    series = fuse_aemet_with_open_meteo(
-                        series, aemet_obs, station_elev_m=float(ref_station.get("elev_m", 1159.0))
-                    )
+                if ref_station:
+                    ref_elev = float(ref_station.get("elev_m", 1159.0))
+                    measured = store.with_measured_days(zid, aemet_obs, series.dates[0], yest_iso, ref_elev)
+                    series = fuse_aemet_with_open_meteo(series, measured, station_elev_m=ref_elev)
                 series = apply_orographic_forecast_calibration(
                     series, zone_id=zid, today_iso=today_iso
                 )
-                n_up = store.upsert_series(zid, series, today_iso=today_iso)
+                # If the daily climatology answered, the settled days it does not bring will not come later either
+                asked = recent_iso if any(d < recent_iso for d in aemet_obs) else None
+                n_up = store.upsert_series(zid, series, today_iso=today_iso, asked_before=asked)
                 ok_zones.append(zid)
+                last4 = sum(1 for d, s in zip(series.dates, series.station_share) if s > 0 and d >= four_ago_iso) if ref_station else 0
                 print(
-                    f"  [OK] {zid:20s} upserted={n_up:2d}d "
-                    f"(lookback={req_lookback}d, aemet_days={aemet_days:2d}, source={series.source})"
+                    f"  [OK] {zid:20s} upserted={n_up:2d}d (lookback={req_lookback}d, aemet_days={len(aemet_obs):2d}, "
+                    f"medidos_ultimos_4_dias={last4}, source={series.source})"
                 )
             except Exception as exc:
                 print(f"  [ERR] {zid:20s} -> {exc}")
@@ -296,7 +264,7 @@ def _prerecord_calendar_snapshots(
             lon_c = 0.5 * (bb.min_lon + bb.max_lon)
             div_map = load_ai_ensemble_divergence(lat=lat_c, lon=lon_c, dates=target_dates)
             for sp_name in species_list:
-                rows_to_save, blend_rows = [], []
+                rows_to_save, blend_rows, formula_rows = [], [], []
                 for offset, d_iso in enumerate(target_dates):
                     ev = zeng.evaluate(
                         species=sp_name,
@@ -306,15 +274,17 @@ def _prerecord_calendar_snapshots(
                         base_date=today_iso,
                     )
                     suit = ev["final_suitability"]
-                    if "when_factor" in ev:  # so that the formula alone can still be recovered and examined later
+                    lm = zeng.legal_grid(d_iso) != 0
+
+                    def best_pct(scores: np.ndarray) -> float:
+                        return max(0.0, round(float(np.max(np.where(lm, scores, -1.0))) * 100.0, 1)) if np.any(lm) else 0.0
+
+                    pct = best_pct(suit)
+                    if "when_factor" in ev:  # each half on its own, to examine them later without unpicking the blend
                         blend_rows.append({"date": d_iso, "score": round(float(ev["when_factor"].flat[0]), 4),
                                            "better_than_pct": round(float(ev["months_score"].flat[0]) * 100.0, 1)})
-                    lm = zeng.legal_grid(d_iso) != 0
-                    if np.any(lm):
-                        pct = round(float(np.max(np.where(lm, suit, -1.0))) * 100.0, 1)
-                    else:
-                        pct = 0.0
-                    pct = max(0.0, pct)
+                        alone = zeng.formula_alone(sp_name, d_iso, today_iso)["final_suitability"]
+                        formula_rows.append({"date": d_iso, "score": best_pct(alone), "better_than_pct": round(float(np.mean(alone)) * 100.0, 1)})
                     if offset == 0:
                         unc_pct, conf_lvl = 0.0, "alta"
                     else:
@@ -350,6 +320,7 @@ def _prerecord_calendar_snapshots(
                 )
                 if blend_rows:
                     store.upsert_shadow_predictions(when_blend.TABLES_ID, zid, today_iso, {sp_name: blend_rows})
+                    store.upsert_shadow_predictions(when_blend.FORMULA_ID, zid, today_iso, {sp_name: formula_rows})
             print(f"  [CAL] {zid:20s} -> {len(species_list) * len(target_dates)} rows saved")
         except Exception as exc:
             print(f"  [CAL ERR] {zid:20s} -> {exc}")

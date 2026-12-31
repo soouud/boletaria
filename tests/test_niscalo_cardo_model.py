@@ -313,13 +313,13 @@ def test_doy_to_solar_key_and_dynamic_thermal_cliff_ramps():
 def test_engine_six_species_boletus_zero_regression_and_inspect_point():
     eng = MultiZoneEngine().engines["guadarrama_lozoya"]
 
-    # 1. The 4 Boletus maps stay as they were before níscalo and cardo: mean, P75, P95 and maximum.
+    # 1. The 4 Boletus maps stay as they are: mean, P75, P95 and maximum. Last change on purpose: `soft_limits`, 2027-01.
     #    A hash of every bit also changed with the processor and the numpy build, with an identical map.
     expected = {
-        "edulis": (0.4463, 0.8694, 0.9610, 0.9983),
-        "pinophilus": (0.3518, 0.7596, 0.9716, 1.0000),
-        "aereus": (0.1484, 0.2624, 0.6983, 0.9598),
-        "reticulatus": (0.2665, 0.4552, 0.9040, 0.9672),
+        "edulis": (0.4681, 0.9150, 0.9894, 0.9988),
+        "pinophilus": (0.3596, 0.7673, 0.9854, 1.0000),
+        "aereus": (0.2134, 0.3967, 0.9253, 1.0000),
+        "reticulatus": (0.2869, 0.4791, 0.9484, 0.9689),
     }
     for sp, want in expected.items():
         res = eng.evaluate(sp, "2026-10-18", scenario="autumn_bloom", use_live_weather=False)

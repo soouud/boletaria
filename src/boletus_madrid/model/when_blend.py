@@ -24,6 +24,7 @@ from . import shadow
 from .suitability import compute_dynamic_fruiting
 
 TABLES_ID = "boletus-when-blend-v2"
+FORMULA_ID = "boletus-formula-v2"  # the formula on its own, logged every day to examine each half separately
 TABLES_PATH = DATA_DIR / "models" / "boletus_when_blend_v2.json"
 TABLES_SHA256 = "ed802a8df4ac9e08114397bf5b39c40ce8b793936511b88485a084731907318d"
 FIRST_PAST_YEAR = 2010  # first year of `past_scores` in the frozen model

@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import warnings
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlencode
 import numpy as np
@@ -39,6 +40,7 @@ class DailyWeatherSeries:
     temp_min_c: Optional[np.ndarray] = None  # daily min 2m air temp (C) for nocturnal frost risk
     wind_dir_deg: Optional[np.ndarray] = None  # dominant daily 10m wind direction (deg FROM) for Foehn/orographic calibration
     prior_precip_mm: Optional[np.ndarray] = None  # daily rain of the days just before dates[0], for species that look further back
+    station_share: Optional[np.ndarray] = None  # per day, share of the zone's stations that measured it: 0 = weather model only
 
 
 def fetch_open_meteo_series(
@@ -389,6 +391,7 @@ def apply_orographic_forecast_calibration(
         source=new_src,
         temp_min_c=temp_min,
         wind_dir_deg=series.wind_dir_deg.copy() if series.wind_dir_deg is not None else None,
+        station_share=series.station_share,
     )
 
 
@@ -536,6 +539,7 @@ def _maybe_blend_medium_range_ai_ensemble(
         source=new_source,
         temp_min_c=temp_min,
         wind_dir_deg=series.wind_dir_deg.copy() if series.wind_dir_deg is not None else None,
+        station_share=series.station_share,
     )
 
 
@@ -683,25 +687,37 @@ def _parse_open_meteo_payload(
     dates = list(daily["time"])
     n = len(dates)
 
-    precip = np.array([v if v is not None else 0.0 for v in daily["precipitation_sum"]], dtype=np.float64)
-    temp_2m = np.array([v if v is not None else 12.0 for v in daily["temperature_2m_mean"]], dtype=np.float64)
+    rain_raw = np.array([np.nan if v is None else float(v) for v in daily["precipitation_sum"]], dtype=np.float64)
+    temp_raw = np.array([np.nan if v is None else float(v) for v in daily["temperature_2m_mean"]], dtype=np.float64)
+    known = np.isfinite(rain_raw) & np.isfinite(temp_raw)
+    if not known.any():
+        raise ValueError("Open-Meteo returned no rain or temperature")
+    # Days past the end of the model run come empty: they are not dry days at 12 C, they do not exist
+    n = int(np.flatnonzero(known)[-1]) + 1
+    dates, rain_raw, temp_raw, known = dates[:n], rain_raw[:n], temp_raw[:n], known[:n]
+    if known.mean() < 0.8:
+        raise ValueError(f"Open-Meteo returned {int((~known).sum())} empty days out of {n}")
+    # The odd gap in the middle reads as an average day, never as drought
+    precip = np.where(np.isfinite(rain_raw), rain_raw, np.nanmean(rain_raw))
+    ok_t = np.isfinite(temp_raw)
+    temp_2m = np.where(ok_t, temp_raw, np.interp(np.arange(n), np.flatnonzero(ok_t), temp_raw[ok_t]))
     raw_tmin = daily.get("temperature_2m_min")
-    if raw_tmin and len(raw_tmin) == n:
+    if raw_tmin and len(raw_tmin) >= n:
         temp_min = np.array(
-            [float(v) if v is not None else float(temp_2m[i] - 4.0) for i, v in enumerate(raw_tmin)],
+            [float(v) if v is not None else float(temp_2m[i] - 4.0) for i, v in enumerate(raw_tmin[:n])],
             dtype=np.float64,
         )
     else:
         temp_min = temp_2m - 4.0
     wind = np.array([v if v is not None else 6.0 for v in _daily_mean_wind(daily, n)], dtype=np.float64)
     raw_wdir = daily.get("wind_direction_10m_dominant")
-    if raw_wdir and len(raw_wdir) == n:
+    if raw_wdir and len(raw_wdir) >= n:
         wind_dir: Optional[np.ndarray] = np.array(
-            [float(v) if v is not None else np.nan for v in raw_wdir], dtype=np.float64
+            [float(v) if v is not None else np.nan for v in raw_wdir[:n]], dtype=np.float64
         )
     else:
         wind_dir = None
-    et0 = np.array([v if v is not None else 2.0 for v in daily["et0_fao_evapotranspiration"]], dtype=np.float64)
+    et0 = np.array([v if v is not None else 2.0 for v in daily["et0_fao_evapotranspiration"][:n]], dtype=np.float64)
 
     hourly = payload.get("hourly", {})
     st_key = "soil_temperature_0_to_7cm" if "soil_temperature_0_to_7cm" in hourly else "soil_temperature_6cm"
@@ -710,10 +726,16 @@ def _parse_open_meteo_payload(
     if st_key in hourly and sm_key in hourly and len(hourly[st_key]) >= n * 24:
         st_h = np.array([v if v is not None else np.nan for v in hourly[st_key][: n * 24]], dtype=np.float64)
         sm_h = np.array([v if v is not None else np.nan for v in hourly[sm_key][: n * 24]], dtype=np.float64)
-        soil_temp = np.nanmean(st_h.reshape(n, 24), axis=1)
-        soil_moist = np.nanmean(sm_h.reshape(n, 24), axis=1)
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore", RuntimeWarning)  # a day without a single hour is handled just below
+            soil_temp = np.nanmean(st_h.reshape(n, 24), axis=1)
+            soil_moist = np.nanmean(sm_h.reshape(n, 24), axis=1)
         soil_temp = np.where(np.isnan(soil_temp), temp_2m + 0.5, soil_temp)
-        soil_moist = np.where(np.isnan(soil_moist), 0.25, soil_moist)
+        wet = np.isfinite(soil_moist)
+        if wet.any():  # the soil model stops earlier than the rain one: keep its last value
+            soil_moist = np.interp(np.arange(n), np.flatnonzero(wet), soil_moist[wet])
+        else:
+            soil_moist = np.full(n, 0.25)
     else:
         soil_temp = temp_2m + 0.5
         soil_moist = np.full(n, 0.25, dtype=np.float64)

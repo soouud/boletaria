@@ -3,6 +3,7 @@
 import numpy as np
 import pytest
 
+from boletus_madrid.model import engine
 from boletus_madrid.recolector import RecolectorService
 from boletus_madrid.vision import IBERIAN_CLASSES
 from boletus_madrid.weather import store
@@ -23,6 +24,13 @@ def _never_the_real_supabase():
         for name in ("BOLETARIA_STORAGE_BACKEND", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
             mp.delenv(name, raising=False)
         yield
+
+
+@pytest.fixture(autouse=True)
+def _weather_services_start_available():
+    # One test with the network down must not leave the next ones without it
+    engine.AEMET_PAUSE.clear()
+    engine.OPEN_METEO_PAUSE.clear()
 
 
 @pytest.fixture

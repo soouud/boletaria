@@ -10,11 +10,12 @@ from pathlib import Path
 import subprocess
 import threading
 import time
-from typing import Any, Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional, Tuple
 import numpy as np
 import requests
 
 from ..config import DATA_DIR, load_dotenv_if_present
+from ..storage.supabase_data import documents_from_env
 from .open_meteo import SOIL_MOISTURE_DAILY_MEMORY, SOIL_MOISTURE_PER_MM, DailyWeatherSeries
 
 
@@ -183,6 +184,7 @@ def _update_hourly_archive(client: "AEMETClient", idema: str, cdir: Path) -> Dic
     Keys are interval END hours in UTC (`fint`), 'YYYY-MM-DDTHH'.
     """
     path = cdir / f"aemet_hourly_{idema}.json"
+    shared_key = f"aemet-horas:{idema}"
     hours: Dict[str, Dict[str, float]] = {}
     try:
         loaded = json.loads(path.read_text(encoding="utf-8"))
@@ -192,6 +194,9 @@ def _update_hourly_archive(client: "AEMETClient", idema: str, cdir: Path) -> Dic
                 return hours
     except (OSError, json.JSONDecodeError):
         pass
+    # The disk of Cloud Run starts empty every day, and yesterday's first hours are only in yesterday's call
+    shared, version = _shared_hours(shared_key)
+    hours = {**shared, **hours}
     try:
         rows = client.get_current_observations(idema)
     except Exception:
@@ -212,7 +217,31 @@ def _update_hourly_archive(client: "AEMETClient", idema: str, cdir: Path) -> Dic
         os.replace(tmp, path)
     except OSError:
         pass
+    if hours != shared:
+        _share_hours(shared_key, hours, version)
     return hours
+
+
+def _shared_hours(key: str) -> Tuple[Dict[str, Dict[str, float]], int]:
+    """Hours other servers and earlier runs already collected. Empty when the app stores its data on disk."""
+    try:
+        documents = documents_from_env()
+        data, version = documents.get(key) if documents is not None else (None, 0)
+    except Exception:
+        return {}, -1
+    return dict((data or {}).get("hours") or {}), version
+
+
+def _share_hours(key: str, hours: Dict[str, Dict[str, float]], version: int) -> None:
+    """Best effort: if another server saved first, its hours are just as good."""
+    if version < 0:
+        return
+    try:
+        documents = documents_from_env()
+        if documents is not None:
+            documents.put(key, {"hours": hours}, version)
+    except Exception:
+        pass
 
 
 def _daily_from_hourly(hours: Dict[str, Dict[str, float]]) -> Dict[str, Dict[str, float]]:
@@ -474,7 +503,12 @@ def blend_station_days(
                 tot = acc.setdefault(d_str, {}).setdefault(var, [0.0, 0.0])
                 tot[0] += weights[idema] * adj
                 tot[1] += weights[idema]
-    return {d: {v: s / w for v, (s, w) in vals.items()} for d, vals in sorted(acc.items())}
+    out = {d: {v: s / w for v, (s, w) in vals.items()} for d, vals in sorted(acc.items())}
+    whole = sum(weights.values())
+    for d, vals in acc.items():
+        # How much of the network this day's rain comes from; a day without rain data is barely a measured day
+        out[d]["station_share"] = round(vals["precip_mm"][1] / whole, 3) if "precip_mm" in vals else 0.01
+    return out
 
 
 def fetch_zone_station_days(
@@ -517,10 +551,11 @@ def fuse_aemet_with_open_meteo(
     aemet_by_date: Dict[str, Dict[str, float]],
     station_elev_m: float = 1159.0,
 ) -> DailyWeatherSeries:
-    """Calibrate an Open-Meteo DailyWeatherSeries with real AEMET mountain station measurements."""
-    if not aemet_by_date:
-        return base_series
+    """Calibrate an Open-Meteo DailyWeatherSeries with real AEMET mountain station measurements.
 
+    The result is always at `station_elev_m`, also when no day matches: the frost and rain corrections of the
+    forecast were learnt at that altitude.
+    """
     precip = base_series.precip_mm.copy()
     temp_2m = base_series.temp_2m_c.copy()
     temp_min = (
@@ -533,6 +568,7 @@ def fuse_aemet_with_open_meteo(
     wind = base_series.wind_kmh.copy()
 
     lapse_shift = -0.0065 * (station_elev_m - base_series.ref_elevation_m)
+    share = np.zeros(len(base_series.dates)) if base_series.station_share is None else base_series.station_share.astype(np.float64).copy()
     matched = 0
     sm_delta = 0.0
     for idx, d_str in enumerate(base_series.dates):
@@ -549,6 +585,7 @@ def fuse_aemet_with_open_meteo(
             soil_temp[idx] = soil_temp[idx] + lapse_shift
             continue
         matched += 1
+        share[idx] = float(rec.get("station_share", 1.0))
         if "precip_mm" in rec:
             precip[idx] = rec["precip_mm"]
         if "temp_2m_c" in rec:
@@ -567,9 +604,6 @@ def fuse_aemet_with_open_meteo(
         if "wind_kmh" in rec:
             wind[idx] = rec["wind_kmh"]
 
-    if matched == 0:
-        return base_series
-
     return DailyWeatherSeries(
         dates=base_series.dates,
         precip_mm=precip,
@@ -579,7 +613,8 @@ def fuse_aemet_with_open_meteo(
         wind_kmh=wind,
         et0_mm=base_series.et0_mm.copy(),
         ref_elevation_m=station_elev_m,
-        source=f"aemet+{base_series.source}",
+        source=f"aemet+{base_series.source}" if matched and not base_series.source.startswith("aemet+") else base_series.source,
         temp_min_c=temp_min,
         wind_dir_deg=base_series.wind_dir_deg.copy() if base_series.wind_dir_deg is not None else None,
+        station_share=share,
     )

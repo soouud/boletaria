@@ -491,6 +491,7 @@ def modelo(zid: str, cfg) -> None:
         keep = old["zones"] != zid
         new = {k: np.concatenate([old[k][keep], v]) for k, v in new.items()}
     np.savez_compressed(sh.ADDED_ZONES_PATH, **new)
+    print("Pon esta huella en model/shadow.py: ADDED_ZONES_SHA256 =", sh.file_sha256(sh.ADDED_ZONES_PATH))
     print(f"comprobado con {known} (diferencia máxima {worst:.1e})")
 
 

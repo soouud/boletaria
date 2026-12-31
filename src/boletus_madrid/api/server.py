@@ -32,7 +32,7 @@ from ..auth import (
     InviteRequiredError,
 )
 from ..auth.service import LoginThrottle, get_privileged_access, require_production_secret, runs_in_production
-from ..config import PROJECT_ROOT
+from ..config import PROJECT_ROOT, use_madrid_time
 from ..storage import MediaStorage, MediaStorageError
 from ..storage.supabase_data import StorageUnavailable, UnknownUserError, documents_from_env
 from ..dev import (
@@ -93,6 +93,7 @@ def create_app(
     account_manager: Optional[MultiUserAccountManager] = None,
     media_storage: Optional[MediaStorage] = None,
 ) -> Flask:
+    use_madrid_time()
     require_production_secret()
     legal_owner = legal_pages.load_owner()
     if runs_in_production() and legal_pages.missing_fields(legal_owner):
