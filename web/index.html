@@ -5785,6 +5785,10 @@
         <button type="button" class="zone-dd-item" data-preset="segovia_montes" data-province="segovia">Montes de Segovia y Valsaín</button>
         <div class="zone-dd-section-lbl" data-province="avila">Ávila · Castilla y León</div>
         <button type="button" class="zone-dd-item" data-preset="avila_gredos" data-province="avila">Sierra de Gredos – El Tiemblo</button>
+        <div class="zone-dd-section-lbl" data-province="guadalajara">Guadalajara · Nueva</div>
+        <button type="button" class="zone-dd-item" data-preset="cantalojas_galve" data-province="guadalajara">Cantalojas – Galve de Sorbe</button>
+        <div class="zone-dd-section-lbl" data-province="burgos">Burgos · Nueva</div>
+        <button type="button" class="zone-dd-item" data-preset="burgos_pinares" data-province="burgos">Pinares de Burgos</button>
         <div class="zone-dd-fav-header" id="zoneDropdownFavHeader" hidden>Mis zonas favoritas</div>
         <div id="zoneDropdownFavList"></div>
       </div>
@@ -5888,6 +5892,8 @@
       <option value="soria">Soria</option>
       <option value="segovia">Segovia</option>
       <option value="avila">Ávila</option>
+      <option value="guadalajara">Guadalajara (nueva)</option>
+      <option value="burgos">Burgos (nueva)</option>
       <option value="all">Todas las provincias</option>
     </select>
 
@@ -6206,7 +6212,7 @@
             <span class="tour-num">1</span>
             <div>
               <strong>Elige comarca, seta y día</strong>
-              <p>Son <strong>ocho comarcas</strong> y <strong>seis setas</strong>. Abajo puedes cambiar entre el modo Simple y el Avanzado, y ver el mapa en relieve o desde arriba. <strong>En rojo está prohibido.</strong> Algunas zonas solo se abren del 22 de septiembre al 21 de diciembre.</p>
+              <p>Son <strong>diez comarcas</strong> y <strong>seis setas</strong>. Abajo puedes cambiar entre el modo Simple y el Avanzado, y ver el mapa en relieve o desde arriba. <strong>En rojo está prohibido.</strong> Algunas zonas solo se abren del 22 de septiembre al 21 de diciembre.</p>
             </div>
           </div>
           <div class="tour-step tour-step-highlight">
@@ -6287,6 +6293,8 @@
               <option value="soria_urbion">Pinares de Urbión</option>
               <option value="segovia_montes">Montes de Segovia y Valsaín</option>
               <option value="avila_gredos">Sierra de Gredos – El Tiemblo (Ávila)</option>
+              <option value="cantalojas_galve">Cantalojas – Galve de Sorbe (Guadalajara)</option>
+              <option value="burgos_pinares">Pinares de Burgos (Quintanar – Neila)</option>
             </select>
           </div>
           <div class="gate-field" id="gateSpeciesWrap" style="display:none">
@@ -6417,6 +6425,12 @@
                 </optgroup>
                 <optgroup label="Ávila · Castilla y León">
                   <option value="avila_gredos">Sierra de Gredos – El Tiemblo</option>
+                </optgroup>
+                <optgroup label="Guadalajara · Castilla-La Mancha">
+                  <option value="cantalojas_galve">Cantalojas – Galve de Sorbe</option>
+                </optgroup>
+                <optgroup label="Burgos · Castilla y León">
+                  <option value="burgos_pinares">Pinares de Burgos (Quintanar – Neila)</option>
                 </optgroup>
                 <optgroup id="modalCustomZonesOptGroup" label="Mis zonas favoritas" hidden></optgroup>
               </select>
@@ -6576,6 +6590,6 @@
     })();
   </script>
   <div id="studioFloatingTip" role="tooltip" aria-hidden="true"></div>
-  <script src="/static/app.js?v=109"></script>
+  <script src="/static/app.js?v=110"></script>
 </body>
 </html>

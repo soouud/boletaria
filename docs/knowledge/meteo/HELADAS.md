@@ -38,6 +38,10 @@ Grados que se suman a la mínima prevista:
 | Pinares de Urbión | −0,8 | −2,2 |
 | Montes de Segovia | −0,5 | −1,5 |
 | Gredos | −0,5 | −0,12 |
+| Cantalojas – Galve (nueva) | – | −1,18 |
+| Pinares de Burgos (nueva) | – | −1,88 |
+
+Las dos nuevas se calcularon el 31-12-2026 con las mismas noches de otoño (77). En días no vistos, las heladas detectadas pasan del 15 al 42 % en Cantalojas y del 18 al 50 % en Burgos. Solo hay un otoño de datos: hay que repasarlas en primavera con las demás.
 
 Salen de los datos de 2025 que ya había y del otoño de 2026.
 

@@ -248,3 +248,65 @@ zones:
       zoom: 11.3
       pitch: 55
       bearing: 10
+
+  cantalojas_galve:
+    name: "Sierra de Ayllón (Cantalojas - Galve de Sorbe)"
+    short_name: "Cantalojas - Galve"
+    region: "Sierra Norte de Guadalajara"
+    province: "Guadalajara"
+    national_maps: true  # montada con scripts/build_zone.py, sin mapas de Madrid ni de Castilla y León
+    crs: "EPSG:25830"
+    bbox_wgs84:
+      min_lon: -3.30
+      max_lon: -3.05
+      min_lat: 41.14
+      max_lat: 41.27
+    resolution_m: 50.0
+    ref_station:
+      idema: "2096B"
+      name: "Liceras"
+      elev_m: 1150.0
+      ine_code: "19065"  # Cantalojas
+    stations:
+      - {idema: "2096B", name: "Liceras", lat: 41.3736, lon: -3.2514, elev_m: 1150.0}
+      - {idema: "3103", name: "Embalse de El Vado", lat: 41.0036, lon: -3.3019, elev_m: 910.0}
+      - {idema: "2135A", name: "Fresno de Cantespino", lat: 41.3728, lon: -3.5072, elev_m: 993.0}
+      - {idema: "3111D", name: "Somosierra", lat: 41.1358, lon: -3.5803, elev_m: 1454.0}
+      - {idema: "3140Y", name: "Mandayona", lat: 40.985, lon: -2.76, elev_m: 990.0}
+    description: "Pinares de pino silvestre y melojares sobre pizarras y cuarcitas. Permisos municipales de Cantalojas, Galve, Condemios, Campisábalos y Albendiego."
+    camera:
+      center: [-3.175, 41.205]
+      zoom: 11.4
+      pitch: 56
+      bearing: -12
+
+  burgos_pinares:
+    name: "Pinares de Burgos (Quintanar - Neila)"
+    short_name: "Pinares de Burgos"
+    region: "Sierra de la Demanda y Urbión"
+    province: "Burgos"
+    national_maps: true
+    crs: "EPSG:25830"
+    bbox_wgs84:
+      min_lon: -3.17
+      max_lon: -2.96
+      min_lat: 41.90
+      max_lat: 42.12
+    resolution_m: 75.0
+    ref_station:
+      idema: "2298"
+      name: "Palacios de la Sierra"
+      elev_m: 1080.0
+      ine_code: "09289"  # Quintanar de la Sierra
+    stations:
+      - {idema: "2298", name: "Palacios de la Sierra", lat: 41.9597, lon: -3.1317, elev_m: 1080.0}
+      - {idema: "2302N", name: "Monterrubio de la Demanda", lat: 42.1464, lon: -3.1097, elev_m: 1197.0}
+      - {idema: "2005Y", name: "Vinuesa-Quintanarejo", lat: 41.9678, lon: -2.7828, elev_m: 1197.0}
+      - {idema: "9115X", name: "Valdezcaray", lat: 42.255, lon: -2.9681, elev_m: 1630.0}
+      - {idema: "2084Y", name: "Ucero", lat: 41.7219, lon: -3.0469, elev_m: 960.0}
+    description: "Pinares de pino silvestre de Quintanar, Canicosa, Regumiel, Vilviestre, Palacios, Neila y Huerta de Arriba. Cada pueblo tiene su norma."
+    camera:
+      center: [-3.06, 42.0]
+      zoom: 11.2
+      pitch: 56
+      bearing: -12

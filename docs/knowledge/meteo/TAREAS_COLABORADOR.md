@@ -95,7 +95,7 @@ openssl rand -hex 32 | tr -d '\n' | gcloud secrets create boletaria-vision-key -
 **3. Calibración personal: arreglada.** Un hallazgo cambia ya el mapa de quien lo guarda, y solo el suyo.
 - **Decisión pendiente:** cuánto debe subir la nota. Los valores ya estaban en el código y nadie los ha comprobado con datos (ver [`TESIS_MODELO.md`](TESIS_MODELO.md)).
 
-**4. Permisos de Soria.** Una noticia de 2025 dice que los montes de Cidones (SO-50002) y de la Junta en Soria (SO-50003) pasaban a Montes de Soria. No he podido abrirla. Si es así, hay que cambiar el permiso que indica la app.
+**4. Permisos de Soria: resuelto.** La asociación [lo confirma en su web](https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/): el permiso de Montes de Soria vale también en Cidones (SO-50002) y en los montes de la Junta en Soria (SO-50003). Ya lo dicen el mapa y Recolector+.
 
 **5. Otros puntos del despliegue** (detalle en [`COSTES.md`](../economics/anexos_2026-12/COSTES.md)):
 - **Memoria:** una copia local pasó de 2 GiB al consultar varias especies y fechas. Subid a 4 GiB o reducid la caché.

@@ -201,17 +201,35 @@ Parte del `dev` con los cambios del colaborador (`713fa92`). El diseño no cambi
 - **Además:** los créditos de las 128 colecciones de citas, en `/aviso-legal`.
 - **Detalle:** [MEZCLA_BOLETUS.md](meteo/MEZCLA_BOLETUS.md).
 
-### 1.22 Una comarca de prueba que no se ve (rama `feat/zona-cantalojas`)
-- **Qué:** Cantalojas–Galve de Sorbe (Guadalajara), montada entera. **En la app no cambia nada:** solo sale con `BOLETARIA_TRIAL_ZONES=1`, y en producción nunca.
-- **Motivo:** ver si el mapa tiene sentido y enseñárselo a alguien de allí antes de decidir si se publica.
-- **De paso, un fallo arreglado:** si una comarca no tenía guía de permisos, Recolector+ daba la de Rascafría. A las ocho actuales no les pasaba, pero le habría pasado a cualquier comarca nueva.
-- **Para revisar:** `scripts/build_trial_zone.py`, `config/trial_*.yaml` y `tests/test_trial_zones.py`, que comprueba que no se escapa nada.
-- **Antes de publicarla,** lo que falta está en [CANTALOJAS_GALVE.md](expansion/CANTALOJAS_GALVE.md), sección 7.
+### 1.22 Dos comarcas nuevas: Cantalojas–Galve y Pinares de Burgos (rama `feat/dos-comarcas`)
+- **Qué:** la app pasa de ocho comarcas a diez, en web y móvil. Salen marcadas como nuevas.
+- **Motivo:** los porcentajes son orientativos también en las otras ocho. Lo que no puede ser orientativo es el permiso, y ahí está el trabajo: [Cantalojas](expansion/CANTALOJAS_GALVE.md) y [Burgos](expansion/BURGOS.md).
+- **El modelo congelado no se toca.** Lo «normal» de cada comarca nueva va en `data/models/added_zones_normals.npz`. La prueba oculta de las colmenillas sigue siendo de ocho comarcas.
+- **Los datos de permisos viven en un solo fichero,** `config/permit_rules.yaml`. De él salen el mapa y las respuestas del chat. **Hay que repasarlo cada septiembre.**
+- **Para otra comarca:** `scripts/build_zone.py`.
+- **Ojo con la memoria del servidor:** con todas las comarcas cargadas y tres setas consultadas sube un 20 % (de 729 a 876 MiB en mi prueba), y ya se había visto justa.
 
-### 1.23 Aviso legal: la frase que pide Castilla y León (rama `feat/zona-cantalojas`)
-- **Qué:** el aviso legal cita «©Junta de Castilla y León» y dice que su cartografía está gratis en www.jcyl.es.
+### 1.23 Aviso legal: los mapas, citados como piden (rama `feat/dos-comarcas`)
+- **Qué:** el aviso legal cita «©Junta de Castilla y León», dice que su cartografía está gratis en www.jcyl.es, y cita al Instituto Geológico.
 - **Motivo:** era una duda pendiente, porque su licencia se llama «no comercial». [Su texto](https://datosabiertos.jcyl.es/web/es/licencia-igcylnc.html) **sí deja cobrar,** con esas dos condiciones. No hay que pedir permiso.
 - **Lo que sigue pendiente antes de cobrar:** el fondo de satélite de Esri y la previsión gratuita de Open-Meteo ([detalle](economics/REVISION_PLAN_ECONOMICO.md)).
+
+### 1.24 Recolector+ ayuda con los permisos (rama `feat/dos-comarcas`)
+Funciona en las diez comarcas.
+
+| Si preguntas | Antes | Ahora |
+|---|---|---|
+| «¿Me vale el permiso de Montes de Soria en Neila?» | Un resumen del pueblo | **«No»**, qué permiso hace falta y cómo sacarlo |
+| «¿Tengo permiso para Regumiel?» | Un resumen del pueblo | **Sí o no** para ese día, según tu cartera |
+| «¿Qué permisos tengo?», «¿cuándo caduca?» | Los cotos de la comarca | Tus permisos, sus fechas y en qué montes valen |
+| «Quiero guardar mi permiso» | Los cotos de la comarca | Cómo hacerlo |
+| «¿Necesito permiso en Quintanar?» | «No consta ningún coto…» | «Sin permiso, hasta 3 kg al día» |
+
+- **Estas respuestas no pasan por Gemini.** Un «sí» equivocado es una multa.
+- **Si no está confirmado quién da el permiso, nunca suena a «adelante».** Lo vigila una prueba.
+- **Datos corregidos en las comarcas de antes:** el permiso de Montes de Soria vale en Cidones y en los montes de la Junta en Soria, y ahora hay precio y teléfono para El Tiemblo y Casillas.
+- **Lo que no hace:** comprar el permiso por ti ni avisarte de que caduca.
+- **Dónde:** `src/boletus_madrid/recolector/permits.py` y `tests/test_added_zones.py`.
 
 ## 2. Propuestas
 

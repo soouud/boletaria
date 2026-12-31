@@ -239,9 +239,9 @@
     "201": {
       "label": "Regulado — Acotado micológico AV-50001 (El Tiemblo). Permiso requerido",
       "municipality": "El Tiemblo",
-      "permit_url": "https://www.eltiemblo.es",
+      "permit_url": "https://micologiacyl.es/areas/av-50001",
       "permit_label": "Consultar permiso — El Tiemblo",
-      "permit_note": "Acotado del Ayuntamiento: el permiso se pide allí o en la Oficina de Turismo. No consta que sirva el de Micocyl.",
+      "permit_note": "Lo da el Ayuntamiento de El Tiemblo (918 625 002): 2 € al día, 3 € dos días o 30 € la temporada para quien viene de fuera. No consta que sirva el de Micocyl.",
       "permit_tokens": [
         "tiemblo",
         "av-50001",
@@ -274,9 +274,9 @@
     "203": {
       "label": "Regulado — Acotado micológico AV-50004 (Casillas). Permiso requerido",
       "municipality": "Casillas",
-      "permit_url": "https://www.micologiacyl.es",
+      "permit_url": "https://micologiacyl.es/areas/av-50004",
       "permit_label": "Consultar permiso — Casillas",
-      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_note": "Lo da el Ayuntamiento de Casillas (918 667 115), y se vende también en bares y tiendas: 10 € al día, 15 € dos días o 30 € la temporada para quien viene de fuera.",
       "permit_tokens": [
         "casillas",
         "av-50004",
@@ -306,9 +306,9 @@
     "221": {
       "label": "Regulado — Acotado micológico BU-50013 (Neila). Permiso requerido",
       "municipality": "Neila",
-      "permit_url": "https://www.micologiacyl.es",
+      "permit_url": "https://micologiacyl.es/areas/bu-50013",
       "permit_label": "Consultar permiso — Neila",
-      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "permit_note": "Lo da el Ayuntamiento de Neila (947 395 464). Pregunta el precio de este año.",
       "permit_tokens": [
         "neila",
         "bu-50013",
@@ -352,13 +352,13 @@
       ]
     },
     "388": {
-      "label": "Regulado — Acotado micológico SO-50002 (Cidones). Permiso requerido",
-      "municipality": "Cidones",
-      "permit_url": "https://www.micologiacyl.es",
-      "permit_label": "Consultar permiso — Cidones",
-      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "label": "Regulado — Acotado micológico SO-50002 (Montes de Soria). Permiso requerido",
+      "municipality": "Montes de Soria",
+      "permit_url": "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+      "permit_label": "Consultar permiso — Montes de Soria",
+      "permit_note": "Vale el permiso de Montes de Soria: 10 € dos días seguidos, máximo 5 kg al día. El de Pinares de Urbión no sirve aquí.",
       "permit_tokens": [
-        "cidones",
+        "montes de soria",
         "so-50002",
         "so-50.002",
         "so-50 002",
@@ -368,12 +368,13 @@
       ]
     },
     "389": {
-      "label": "Regulado — Acotado micológico SO-50003 (Junta de Castilla y León en Soria). Permiso requerido",
-      "municipality": "Junta de Castilla y León en Soria",
-      "permit_url": "https://www.micologiacyl.es",
-      "permit_label": "Consultar permiso — Junta de Castilla y León en Soria",
-      "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
+      "label": "Regulado — Acotado micológico SO-50003 (Montes de la Junta en Soria). Permiso requerido",
+      "municipality": "Montes de la Junta en Soria",
+      "permit_url": "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+      "permit_label": "Consultar permiso — Montes de la Junta en Soria",
+      "permit_note": "Vale el permiso de Montes de Soria: 10 € dos días seguidos, máximo 5 kg al día. El de Pinares de Urbión no sirve aquí.",
       "permit_tokens": [
+        "montes de soria",
         "so-50003",
         "so-50.003",
         "so-50 003",

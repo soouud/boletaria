@@ -19,7 +19,7 @@ import re
 import numpy as np
 
 from audit_legal_zones import load_cyl_bans, load_source
-from boletus_madrid.config import CONFIG_DIR, DATA_DIR, load_zones_config
+from boletus_madrid.config import CONFIG_DIR, DATA_DIR, load_regional_zones
 from boletus_madrid.geo import legal_official as lo
 from boletus_madrid.geo.io import load_raster_stack
 
@@ -95,16 +95,24 @@ CYL_COTOS = {
                    "Parque micológico. El permiso de Pinares de Urbión no sirve aquí.", ["montes de soria"]),
     "SO-50001": ("Pinares de Urbión", "https://www.pinaresdeurbion.es/",
                  "Máximo 5 kg/día. El permiso de Montes de Soria no sirve aquí.", ["pinares de urbion"]),
-    "SO-50002": ("Cidones", CYL_URL, CYL_ASK, ["cidones"]),
-    "SO-50003": ("Junta de Castilla y León en Soria", CYL_URL, CYL_ASK, []),
-    "BU-50013": ("Neila", CYL_URL, CYL_ASK, ["neila"]),
-    "AV-50001": ("El Tiemblo", "https://www.eltiemblo.es",
-                 "Acotado del Ayuntamiento: el permiso se pide allí o en la Oficina de Turismo. No consta que sirva el de Micocyl.",
-                 ["tiemblo"]),
+    # La asociación lo dice en su web: su permiso vale en PMSO-50001, SO-50002 y SO-50003
+    "SO-50002": ("Montes de Soria", "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+                 "Vale el permiso de Montes de Soria: 10 € dos días seguidos, máximo 5 kg al día. El de Pinares de Urbión no sirve aquí.",
+                 ["montes de soria"]),
+    "SO-50003": ("Montes de la Junta en Soria", "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+                 "Vale el permiso de Montes de Soria: 10 € dos días seguidos, máximo 5 kg al día. El de Pinares de Urbión no sirve aquí.",
+                 ["montes de soria"]),
+    "BU-50013": ("Neila", "https://micologiacyl.es/areas/bu-50013",
+                 "Lo da el Ayuntamiento de Neila (947 395 464). Pregunta el precio de este año.", ["neila"]),
+    "AV-50001": ("El Tiemblo", "https://micologiacyl.es/areas/av-50001",
+                 "Lo da el Ayuntamiento de El Tiemblo (918 625 002): 2 € al día, 3 € dos días o 30 € la temporada para quien viene de fuera. "
+                 "No consta que sirva el de Micocyl.", ["tiemblo"]),
     "AV-50003": ("Gredos (Micocyl)", "https://www.micocyl.es/areas/gredos",
                  "5 €/día o 30 €/temporada, máximo 5 kg/día. No entres en montes quemados ni donde trabaje maquinaria: no se permite recolectar.",
                  ["gredos", "50006", "50.006", "50 006"]),
-    "AV-50004": ("Casillas", CYL_URL, CYL_ASK, ["casillas"]),
+    "AV-50004": ("Casillas", "https://micologiacyl.es/areas/av-50004",
+                 "Lo da el Ayuntamiento de Casillas (918 667 115), y se vende también en bares y tiendas: 10 € al día, 15 € dos días o 30 € "
+                 "la temporada para quien viene de fuera.", ["casillas"]),
     "AV-50008": ("Gavilanes", CYL_URL, CYL_ASK, ["gavilanes"]),
 }
 
@@ -202,7 +210,7 @@ def main() -> None:
     forests = {int(f["properties"]["CD_UP"]): f["properties"] for f in src["montes_up"]["features"]}
 
     used = set()
-    targets = [DATA_DIR / "zones" / z for z in load_zones_config()] + [DATA_DIR / "pilot_guadarrama"]
+    targets = [DATA_DIR / "zones" / z for z in load_regional_zones()] + [DATA_DIR / "pilot_guadarrama"]
     for zdir in targets:
         grid, st = load_raster_stack(zdir, official_legal=False, fires=False)
         old = st["legal_zone"]

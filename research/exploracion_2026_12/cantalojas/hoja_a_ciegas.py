@@ -5,10 +5,7 @@ Criterio escrito antes de preguntar: el mapa sirve si la persona coincide en 10 
 Uso:  PYTHONPATH=src python3 research/exploracion_2026_12/cantalojas/hoja_a_ciegas.py
 """
 import json
-import os
 from pathlib import Path
-
-os.environ["BOLETARIA_TRIAL_ZONES"] = "1"
 
 import matplotlib
 
@@ -22,13 +19,25 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy.ndimage import distance_transform_edt, gaussian_filter, uniform_filter
 
-from boletus_madrid.config import CONFIG_DIR, DATA_DIR, load_zones_config, trial_zones_for_web
+from boletus_madrid.config import CONFIG_DIR, DATA_DIR, load_zones_config
 from boletus_madrid.geo.crs import wgs84_to_utm30n
 from boletus_madrid.model.engine import BoletusEngine
 
 ZONE = "cantalojas_galve"
 DATES = ("2027-09-25", "2027-10-10", "2027-10-25", "2027-11-08")
 OUT = Path(__file__).resolve().parents[3] / "docs/knowledge/expansion"
+TOWNS = (
+    ("Cantalojas", -3.2465, 41.2347),
+    ("Galve de Sorbe", -3.1833, 41.2238),
+    ("Condemios de Arriba", -3.1254, 41.2161),
+    ("Condemios de Abajo", -3.1075, 41.2191),
+    ("Campisábalos", -3.1454, 41.2673),
+    ("Somolinos", -3.0578, 41.2452),
+    ("Albendiego", -3.0519, 41.2269),
+    ("Valdepinillos", -3.1806, 41.1677),
+    ("La Huerce", -3.17, 41.1525),
+    ("Aldeanueva de Atienza", -3.0961, 41.1671),
+)
 INK, SOFT = "#1d2320", "#5b645f"
 
 eng = BoletusEngine(pilot_dir=DATA_DIR / "zones" / ZONE, cfg=load_zones_config()[ZONE])
@@ -48,7 +57,7 @@ best, worst = (uniform_filter((trees & m).astype(float), size) / np.maximum(unif
                for m in (season >= third[1], season < third[0]))
 no_fire = uniform_filter(burnt.astype(float), 2 * size + 1) < 1e-6
 mean = uniform_filter(season * trees, size) / np.maximum(uniform_filter(trees.astype(float), size), 1e-6)
-places = [p for p in json.loads((CONFIG_DIR / "trial_places.json").read_text(encoding="utf-8"))["lugares"] if p["k"] == "paraje"]
+places = [p for p in json.loads((CONFIG_DIR / "places_added.json").read_text(encoding="utf-8"))["lugares"] if p["k"] == "paraje" and p["z"] == ZONE]
 cand = []
 for p in places:
     x, y = wgs84_to_utm30n(p["lon"], p["lat"])
@@ -78,7 +87,7 @@ picked = [picked[i] for i in rng.permutation(12)]
 ext = (g.min_x, g.max_x, g.min_y, g.max_y)
 gy, gx = np.gradient(gaussian_filter(st["dem"].astype(float), 0.7), g.resolution_m)
 shade = np.clip(0.80 + 0.55 * (gx * 0.7 + -gy * 0.7), 0.35, 1.0)
-roads = json.loads((DATA_DIR / "raw/trial" / f"{ZONE}_viales.json").read_text(encoding="utf-8"))
+roads = json.loads((DATA_DIR / "raw/added" / f"{ZONE}_viales.json").read_text(encoding="utf-8"))
 halo = [pe.withStroke(linewidth=3, foreground="white")]
 RAMP = ("#e6efe4", "#9fcf9f", "#2f8f4e")  # un solo tono, de claro a oscuro
 
@@ -98,7 +107,7 @@ def finish(fig, ax, handles, name: str):
     lines = [np.array(p) for k, parts in roads["lines"].items() if roads["form"].get(k) == "singleCarriageway" for p in parts]
     ax.add_collection(LineCollection(lines, colors="white", linewidths=2.6, zorder=3))
     ax.add_collection(LineCollection(lines, colors="#8a6d3b", linewidths=1.2, zorder=4))
-    for town, lon, lat in trial_zones_for_web()[0]["towns"]:
+    for town, lon, lat in TOWNS:
         x, y = map(float, wgs84_to_utm30n(lon, lat))
         if g.min_x < x < g.max_x and g.min_y < y < g.max_y:
             ax.plot(x, y, "s", ms=6, color=INK, zorder=6)

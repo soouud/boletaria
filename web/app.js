@@ -272,6 +272,8 @@ const CAMERA_PRESETS = {
   soria_urbion: { center: [-2.82, 41.98], zoom: 11.3, pitch: 58, bearing: -15 },
   segovia_montes: { center: [-4.08, 40.89], zoom: 11.4, pitch: 56, bearing: 14 },
   avila_gredos: { center: [-4.68, 40.365], inspectCenter: [-4.69642, 40.37591], zoom: 11.3, pitch: 55, bearing: 10 },
+  cantalojas_galve: { center: [-3.175, 41.205], zoom: 11.4, pitch: 56, bearing: -12 },
+  burgos_pinares: { center: [-3.065, 42.01], zoom: 11.2, pitch: 56, bearing: -12 },
 };
 
 const PROVINCE_CONFIG = {
@@ -311,39 +313,25 @@ const PROVINCE_CONFIG = {
     tileBounds: [-4.89, 40.25, -4.47, 40.48],
     bounds: [[-5.55, 39.85], [-3.85, 40.88]],
   },
+  guadalajara: {
+    label: "Guadalajara",
+    subtitle: "Cantalojas · Galve de Sorbe · Condemios",
+    coords: "41°12′18″N · 03°10′30″W",
+    drift: { pos: "44% 46%", x0: "3.2%", y0: "-2.6%", x1: "-3.4%", y1: "2.4%" },
+    zones: ["cantalojas_galve"],
+    tileBounds: [-3.31, 41.13, -3.04, 41.28],
+    bounds: [[-3.95, 40.75], [-2.40, 41.68]],
+  },
+  burgos: {
+    label: "Burgos",
+    subtitle: "Quintanar · Canicosa · Vilviestre · Neila",
+    coords: "42°00′36″N · 03°03′54″W",
+    drift: { pos: "56% 34%", x0: "-3.4%", y0: "-2.4%", x1: "3.2%", y1: "2.6%" },
+    zones: ["burgos_pinares"],
+    tileBounds: [-3.18, 41.89, -2.95, 42.13],
+    bounds: [[-3.85, 41.50], [-2.30, 42.52]],
+  },
 };
-
-// Comarcas en prueba: el servidor solo las manda si se activan a propósito (config/trial_zones.yaml)
-const TRIAL_ZONES = Array.isArray(window.BOLETARIA_TRIAL_ZONES) ? window.BOLETARIA_TRIAL_ZONES : [];
-TRIAL_ZONES.forEach((z) => {
-  const key = `prueba_${z.id}`;
-  const [w, s, e, n] = z.tile_bounds;
-  CAMERA_PRESETS[z.id] = z.camera;
-  PROVINCE_CONFIG[key] = {
-    label: `${z.province} (en prueba)`,
-    subtitle: z.short_name,
-    coords: `${z.camera.center[1].toFixed(2)}°N · ${Math.abs(z.camera.center[0]).toFixed(2)}°W`,
-    drift: PROVINCE_CONFIG.segovia.drift,
-    zones: [z.id],
-    tileBounds: z.tile_bounds,
-    bounds: [[w - 0.6, s - 0.4], [e + 0.6, n + 0.4]],
-  };
-  const provinces = document.getElementById("provinceSelect");
-  if (provinces) provinces.insertBefore(new Option(PROVINCE_CONFIG[key].label, key), provinces.querySelector('option[value="all"]'));
-  const favourites = document.getElementById("zoneDropdownFavHeader");
-  if (favourites) {
-    const title = document.createElement("div");
-    title.className = "zone-dd-section-lbl";
-    title.textContent = `${z.province} · En prueba`;
-    const item = document.createElement("button");
-    item.type = "button";
-    item.className = "zone-dd-item";
-    item.dataset.preset = z.id;
-    item.textContent = z.name;
-    title.dataset.province = item.dataset.province = key;
-    favourites.before(title, item);
-  }
-});
 
 const provinceGeoCache = {};
 let provinceLoadSeq = 0;
@@ -542,7 +530,7 @@ function runProvinceTransition(provKey, onSwap) {
       : "Cargando cartografía · 3D";
   }
   if (titleEl) titleEl.textContent = cfg ? cfg.label : "Todas las provincias";
-  if (subEl) subEl.textContent = cfg ? cfg.subtitle : "Madrid · Soria · Segovia · Ávila";
+  if (subEl) subEl.textContent = cfg ? cfg.subtitle : "Madrid · Soria · Segovia · Ávila · Guadalajara · Burgos";
   if (coordsEl) coordsEl.textContent = cfg ? cfg.coords : "40°15′–42°10′N · Sistema Central e Ibérico";
 
   if (mapEl) {
@@ -700,10 +688,22 @@ const MADRID_LANDMARKS = {
     { type: "Feature", properties: { name: "El Tiemblo", kind: "town", zone_id: "avila_gredos" }, geometry: { type: "Point", coordinates: [-4.515, 40.413] } },
     { type: "Feature", properties: { name: "Navaluenga", kind: "town", zone_id: "avila_gredos" }, geometry: { type: "Point", coordinates: [-4.706, 40.411] } },
     { type: "Feature", properties: { name: "Burgohondo", kind: "town", zone_id: "avila_gredos" }, geometry: { type: "Point", coordinates: [-4.787, 40.413] } },
+    // Cantalojas - Galve de Sorbe (lon -3.30..-3.05, lat 41.14..41.27)
+    { type: "Feature", properties: { name: "Cantalojas", kind: "town", zone_id: "cantalojas_galve" }, geometry: { type: "Point", coordinates: [-3.247, 41.235] } },
+    { type: "Feature", properties: { name: "Galve de Sorbe", kind: "town", zone_id: "cantalojas_galve" }, geometry: { type: "Point", coordinates: [-3.183, 41.224] } },
+    { type: "Feature", properties: { name: "Condemios de Arriba", kind: "town", zone_id: "cantalojas_galve" }, geometry: { type: "Point", coordinates: [-3.125, 41.216] } },
+    { type: "Feature", properties: { name: "Campisábalos", kind: "town", zone_id: "cantalojas_galve" }, geometry: { type: "Point", coordinates: [-3.145, 41.267] } },
+    { type: "Feature", properties: { name: "Albendiego", kind: "town", zone_id: "cantalojas_galve" }, geometry: { type: "Point", coordinates: [-3.052, 41.227] } },
+    // Pinares de Burgos (lon -3.17..-2.96, lat 41.90..42.12)
+    { type: "Feature", properties: { name: "Quintanar de la Sierra", kind: "town", zone_id: "burgos_pinares" }, geometry: { type: "Point", coordinates: [-3.041, 41.980] } },
+    { type: "Feature", properties: { name: "Canicosa de la Sierra", kind: "town", zone_id: "burgos_pinares" }, geometry: { type: "Point", coordinates: [-3.041, 41.938] } },
+    { type: "Feature", properties: { name: "Regumiel de la Sierra", kind: "town", zone_id: "burgos_pinares" }, geometry: { type: "Point", coordinates: [-2.985, 41.958] } },
+    { type: "Feature", properties: { name: "Vilviestre del Pinar", kind: "town", zone_id: "burgos_pinares" }, geometry: { type: "Point", coordinates: [-3.085, 41.951] } },
+    { type: "Feature", properties: { name: "Palacios de la Sierra", kind: "town", zone_id: "burgos_pinares" }, geometry: { type: "Point", coordinates: [-3.127, 41.964] } },
+    { type: "Feature", properties: { name: "Neila", kind: "town", zone_id: "burgos_pinares" }, geometry: { type: "Point", coordinates: [-2.996, 42.060] } },
+    { type: "Feature", properties: { name: "Huerta de Arriba", kind: "town", zone_id: "burgos_pinares" }, geometry: { type: "Point", coordinates: [-3.082, 42.117] } },
   ],
 };
-TRIAL_ZONES.forEach((z) => z.towns.forEach(([name, lon, lat]) => MADRID_LANDMARKS.features.push(
-  { type: "Feature", properties: { name, kind: "town", zone_id: z.id }, geometry: { type: "Point", coordinates: [lon, lat] } })));
 
 let noticeTimer = null;
 function showNotice(msg, isOk = false) {
@@ -819,8 +819,9 @@ const BASE_ZONE_DROPDOWN_LABELS = {
   soria_urbion: "Pinares de Urbión",
   segovia_montes: "Montes de Segovia",
   avila_gredos: "Gredos – Ávila",
+  cantalojas_galve: "Cantalojas – Galve",
+  burgos_pinares: "Pinares de Burgos",
 };
-TRIAL_ZONES.forEach((z) => { BASE_ZONE_DROPDOWN_LABELS[z.id] = z.short_name; });
 
 function updateZoneDropdownUi(zoneId) {
   const cz = typeof getCustomZoneById === "function" ? getCustomZoneById(zoneId) : null;
@@ -5840,8 +5841,9 @@ const REC_ZONE_LABELS = {
   soria_urbion: "Pinares de Urbión",
   segovia_montes: "Montes de Segovia y Valsaín",
   avila_gredos: "Sierra de Gredos – El Tiemblo (Ávila)",
+  cantalojas_galve: "Cantalojas – Galve de Sorbe (Guadalajara)",
+  burgos_pinares: "Pinares de Burgos (Quintanar – Neila)",
 };
-TRIAL_ZONES.forEach((z) => { REC_ZONE_LABELS[z.id] = z.name; });
 let recolectorStatus = null;
 let recolectorBusy = false;
 

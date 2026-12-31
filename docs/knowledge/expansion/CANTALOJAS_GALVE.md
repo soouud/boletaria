@@ -1,23 +1,19 @@
-# Cantalojas–Galve de Sorbe: comarca de prueba
+# Cantalojas–Galve de Sorbe
 
-31 de diciembre de 2026. **Montada, pero no publicada:** en la app no aparece. Es el segundo paso del [plan de expansión](PLAN_DE_EXPANSION.md), después de la [parte legal](AYLLON.md).
+31 de diciembre de 2026. **Comarca nueva, ya en la app.** Primero se montó oculta, para probarla. Es el segundo paso del [plan de expansión](PLAN_DE_EXPANSION.md), después de la [parte legal](AYLLON.md).
 
 ## 1. En corto
 
 - **El mapa tiene sentido a primera vista.** Marca como mejor el sur de Cantalojas, Galve y Condemios de Arriba, los tres sitios que un [reportaje local](https://eldecanodeguadalajara.com/index.php/news/21480/reportaje-la-falta-de-lluvias-y-el-incendio-de-la-mierla-dan-al-traste-con-la-campa%C3%B1a-de-setas-en-la-provincia) da como referencia de la provincia.
 - **Las citas no lo confirman.** Con las 24 que hay, elige los sitios igual que el azar. Hace falta alguien que conozca el monte.
 - **Un incendio quemó en julio de 2026 el 16 % del bosque de la comarca.** Mi estudio anterior no lo contaba.
-- **Para publicarla faltan** esa opinión y llamar a los ayuntamientos (sección 7).
+- **Se publica avisando de que es nueva,** igual que las otras ocho, que tampoco tienen demostrado el sitio. Antes del otoño hay que llamar a los ayuntamientos (sección 7).
 
 ![Mapa de boletus de Cantalojas y Galve](img/cantalojas_mapa.png)
 
 ## 2. Cómo verla
 
-```bash
-BOLETARIA_TRIAL_ZONES=1 PYTHONPATH=src python3 scripts/run_server.py
-```
-
-Sale en el selector como «Guadalajara (en prueba)». Sin esa variable no sale nada: ni en el mapa, ni en el chat, ni en el código de la página. Con `BOLETARIA_ENV=production` no se puede activar.
+En la app, en «Guadalajara (nueva)». Para rehacerla, `scripts/build_zone.py cantalojas_galve` y sus pasos.
 
 ## 3. Qué lleva
 
@@ -33,7 +29,7 @@ Sale en el selector como «Guadalajara (en prueba)». Sin esa variable no sale n
 | Tiempo | ERA5 y cinco estaciones de AEMET | Liceras, El Vado, Fresno de Cantespino, Somosierra y Mandayona |
 | Mezcla de los boletus | Modelo congelado, **sin tocarlo** | Solo se añade qué es normal en la comarca. La misma cuenta reproduce Ávila con diferencia cero |
 
-Todo se rehace con `scripts/build_trial_zone.py`, que explica cada paso.
+Todo se rehace con `scripts/build_zone.py`, que explica cada paso. La previsión de heladas lleva su corrección propia: se detecta el 42 % en vez del 15 % ([detalle](../meteo/HELADAS.md)).
 
 ## 4. El incendio de La Mierla
 
@@ -98,14 +94,12 @@ Si se enseña el mapa con colores, es fácil decir «sí, está bien». Por eso 
 
 La Asociación Micológica Alcarreña «La Senderuela» hizo su salida de 2026 en Condemios de Arriba: serían buenas personas para preguntar.
 
-## 7. Qué falta para publicarla
+## 7. Qué falta
 
-1. **La hoja, contestada** por una persona al menos. Mejor dos.
-2. **Llamar a los seis ayuntamientos.** Las ordenanzas son de 2018 a 2021 y ahora está además el incendio.
-3. **Pasarla a la lista de comarcas de verdad.** Eso pide una versión nueva del modelo congelado con nueve comarcas y cambiar «ocho comarcas» en unas veinte frases de la web.
-4. **El móvil:** allí no se ha añadido.
+1. **Llamar a los seis ayuntamientos antes del otoño.** Las ordenanzas son de 2018 a 2021 y ahora está además el incendio. Los teléfonos están en `config/permit_rules.yaml`. **Cantalojas vende el permiso [por internet](https://www.cantalojas.es/permisos-de-setas/).**
+2. **La hoja, contestada,** en cuanto aparezca alguien que conozca la zona.
 
-**El mapa geológico no necesita permiso.** Al principio escribí lo contrario y estaba mal. La [licencia del Instituto Geológico](https://info.igme.es/sigeof/doc/LICENCIA_USO_IGME.pdf) es libre y gratuita, «de uso comercial y no comercial», si se le cita. La frase que me confundió es de otro de sus servicios (MAGNA) y pide hablar con ellos antes de montar un servicio de pago. Ese ya no se usa. Al publicar, basta con añadir al aviso legal: «© CN Instituto Geológico y Minero de España (IGME)».
+**El mapa geológico no necesita permiso.** Al principio escribí lo contrario y estaba mal. La [licencia del Instituto Geológico](https://info.igme.es/sigeof/doc/LICENCIA_USO_IGME.pdf) es libre y gratuita, «de uso comercial y no comercial», si se le cita. La frase que me confundió es de otro de sus servicios (MAGNA) y pide hablar con ellos antes de montar un servicio de pago. Ese ya no se usa. Ya se le cita en el aviso legal.
 
 ## 8. Límites
 

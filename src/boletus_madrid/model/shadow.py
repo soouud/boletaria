@@ -16,11 +16,11 @@ from typing import Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
-from ..config import DATA_DIR, trial_zones_enabled
+from ..config import DATA_DIR
 
 MODEL_ID = "boletaculo-shadow-v1"
 MODEL_PATH = DATA_DIR / "models" / "boletaculo_shadow_v1.npz"
-TRIAL_ZONES_PATH = DATA_DIR / "models" / "trial_zones_normals.npz"
+ADDED_ZONES_PATH = DATA_DIR / "models" / "added_zones_normals.npz"
 MODEL_SHA256 = "4aa1aeb1532ac04be6cb74f3045571418078d908b68754ca2bcb7d99261b7914"
 SPECIES = ("edulis", "pinophilus", "aereus", "reticulatus")
 HISTORY_DAYS = 90
@@ -153,11 +153,11 @@ def file_sha256(path: Path = MODEL_PATH) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def _add_trial_zones(m: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
-    """What is normal in the comarcas on trial (scripts/build_trial_zone.py). What the model learnt does not change."""
-    if not (trial_zones_enabled() and TRIAL_ZONES_PATH.exists()):
+def _with_added_zones(m: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
+    """What is normal in the comarcas added after freezing (scripts/build_zone.py). What the model learnt does not change."""
+    if not ADDED_ZONES_PATH.exists():
         return m
-    extra = np.load(TRIAL_ZONES_PATH, allow_pickle=False)
+    extra = np.load(ADDED_ZONES_PATH, allow_pickle=False)
     return {**m, **{k: np.concatenate([m[k], extra[k].astype(m[k].dtype) if m[k].dtype.kind == "f" else extra[k]]) for k in extra.files}}
 
 
@@ -166,7 +166,7 @@ def load_model(path: Path = MODEL_PATH) -> Optional[Dict[str, np.ndarray]]:
     key = str(path)
     if key not in _CACHE:
         ok = Path(path).exists() and file_sha256(path) == MODEL_SHA256
-        _CACHE[key] = _add_trial_zones(dict(np.load(path, allow_pickle=False).items())) if ok else None
+        _CACHE[key] = _with_added_zones(dict(np.load(path, allow_pickle=False).items())) if ok else None
     return _CACHE[key]
 
 

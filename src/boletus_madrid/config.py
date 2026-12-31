@@ -97,22 +97,15 @@ class ZoneConfig:
     data_sources: Dict[str, Any]
     province: str = "Madrid"
     stations: List[Dict[str, Any]] = field(default_factory=list)
-
-
-def trial_zones_enabled() -> bool:
-    """Zones still being tested (config/trial_zones.yaml): only on request, and never in production."""
-    production = os.environ.get("BOLETARIA_ENV", "").strip().lower() == "production"
-    return os.environ.get("BOLETARIA_TRIAL_ZONES") == "1" and not production
+    national_maps: bool = False
 
 
 def load_zones_config(path: Path = None) -> Dict[str, ZoneConfig]:
-    """Load all study zones from config/madrid_zones.yaml, plus the ones on trial if they are enabled."""
+    """Load all study zones from config/madrid_zones.yaml."""
     pilot_cfg = load_pilot_config()
     cfg_path = path or (CONFIG_DIR / "madrid_zones.yaml")
     with open(cfg_path, "r", encoding="utf-8") as f:
         raw = yaml.safe_load(f)
-    if path is None and trial_zones_enabled():
-        raw["zones"].update(yaml.safe_load((CONFIG_DIR / "trial_zones.yaml").read_text(encoding="utf-8"))["zones"])
 
     out: Dict[str, ZoneConfig] = {}
     for zid, z in raw["zones"].items():
@@ -137,20 +130,11 @@ def load_zones_config(path: Path = None) -> Dict[str, ZoneConfig]:
             data_sources=pilot_cfg.data_sources,
             province=str(z.get("province", "Madrid")),
             stations=list(z.get("stations") or []),
+            national_maps=bool(z.get("national_maps")),
         )
     return out
 
 
-def trial_zones_for_web() -> List[Dict[str, Any]]:
-    """What the map page needs to offer the comarcas on trial. Empty unless they are enabled."""
-    if not trial_zones_enabled():
-        return []
-    raw = yaml.safe_load((CONFIG_DIR / "trial_zones.yaml").read_text(encoding="utf-8"))["zones"]
-    out = []
-    for zid, z in raw.items():
-        b = z["bbox_wgs84"]
-        out.append({
-            "id": zid, "name": z["name"], "short_name": z["short_name"], "province": z["province"], "camera": z["camera"],
-            "tile_bounds": [b["min_lon"], b["min_lat"], b["max_lon"], b["max_lat"]], "towns": z.get("towns", []),
-        })
-    return out
+def load_regional_zones() -> Dict[str, ZoneConfig]:
+    """The zones built from the maps of Madrid and Castilla y León. The others come from scripts/build_zone.py."""
+    return {zid: z for zid, z in load_zones_config().items() if not z.national_maps}

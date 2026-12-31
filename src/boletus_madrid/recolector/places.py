@@ -15,12 +15,13 @@ import unicodedata
 
 import numpy as np
 
-from ..config import CONFIG_DIR, DATA_DIR, trial_zones_enabled
+from ..config import CONFIG_DIR, DATA_DIR
 from ..geo.crs import wgs84_to_utm30n
 from ..geo.io import GridSpec
 from .species_nlp import SPECIES_STOPWORDS
 
 PLACES_PATH = CONFIG_DIR / "places.json"
+ADDED_PLACES_PATH = CONFIG_DIR / "places_added.json"  # scripts/build_zone.py
 POINT_RADIUS_M = 600.0
 SAME_PLACE_KM = 3.0
 
@@ -109,8 +110,7 @@ def _short_keys(p: Dict[str, Any], key: str) -> List[Tuple[str, int]]:
 @lru_cache(maxsize=1)
 def _index() -> Tuple[Dict[str, List[Tuple[int, Dict[str, Any]]]], int]:
     idx: Dict[str, List[Tuple[int, Dict[str, Any]]]] = {}
-    trial = [CONFIG_DIR / "trial_places.json"] if trial_zones_enabled() else []
-    for path in [PLACES_PATH, *trial]:
+    for path in (PLACES_PATH, ADDED_PLACES_PATH):
         if not path.exists():
             continue
         for p in json.loads(path.read_text(encoding="utf-8"))["lugares"]:
@@ -268,6 +268,7 @@ _ZONE_WORDS = {
     "soria_urbion": ("pinares de urbion", "urbion"), "soria_pinar_grande": ("pinar grande", "montes de soria"),
     "segovia_montes": ("montes de segovia",), "alto_guadarrama": ("alto guadarrama",),
     "guadarrama_lozoya": ("valle del lozoya", "valle de lozoya"),
+    "cantalojas_galve": ("sierra de ayllon", "ayllon"), "burgos_pinares": ("pinares burgos", "pinares de burgos"),
 }
 
 
@@ -286,6 +287,7 @@ def find_zone(message: str, phrases: Dict[str, Tuple[str, ...]]) -> Optional[str
 _PROVINCES = {
     "soria": ("soria_pinar_grande", "soria_urbion"), "segovia": ("segovia_montes",), "avila": ("avila_gredos",),
     "madrid": ("guadarrama_lozoya", "alto_guadarrama", "sierra_rincon", "sierra_oeste"),
+    "guadalajara": ("cantalojas_galve",), "burgos": ("burgos_pinares",),
 }
 
 
@@ -317,8 +319,13 @@ def headline(acc: Dict[str, Any]) -> str:
     text = {"coto": "Sí, pero necesitas permiso.",
             "sin_confirmar": "No lo des por permitido: pregunta antes de ir.",
             "sin_coto": "No consta ningún coto, pero puede ser finca privada: entonces necesitas permiso del dueño."}[main]
+    free = next((g["who"] for g in acc["groups"] if g["kind"] == "sin_coto" and g["who"].startswith("Libre")), "")
+    kilos = re.search(r"hasta \d+ kg al día", free)
+    if main == "sin_coto" and kilos:
+        text = f"Sí, y sin permiso: {kilos.group(0)}. Si ves carteles de coto o de finca, mandan ellos."
     if 15 <= s["coto"] and s[main] < 60:
-        text = f"Depende del punto: el {_pct(s['coto'])} es coto y necesita permiso; en lo demás, pregunta antes de ir."
+        rest = f"{kilos.group(0)} salvo cartel" if kilos and s["sin_confirmar"] < 15 else "pregunta antes de ir"
+        text = f"Depende del punto: el {_pct(s['coto'])} es coto y necesita permiso; en lo demás, {rest}."
     burnt = acc["burnt_pct"]
     if burnt >= 80:
         return f"**Este año, mejor no: ha ardido el {_pct(burnt)} de este terreno.** En lo que se salvó: {text[0].lower()}{text[1:]}"

@@ -24,7 +24,7 @@ import requests
 from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import dijkstra
 
-from boletus_madrid.config import DATA_DIR, load_zones_config
+from boletus_madrid.config import DATA_DIR, load_regional_zones
 from boletus_madrid.geo.io import load_raster_stack
 
 RAW = DATA_DIR / "raw" / "access_oficial"
@@ -98,7 +98,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--refresh", action="store_true")
     refresh = ap.parse_args().refresh
-    grids = {z: load_raster_stack(DATA_DIR / "zones" / z, fires=False) for z in load_zones_config()}
+    grids = {z: load_raster_stack(DATA_DIR / "zones" / z, fires=False) for z in load_regional_zones()}
     jobs = {}
     for z, (g, _) in grids.items():
         # Solo lo que cae en la comarca: junto a su borde, los minutos pueden salir algo altos

@@ -1,6 +1,7 @@
 """Context Builder: extracts real, grounded geospatial, microclimate & legal data from BoletusEngine."""
 
 from datetime import date
+from functools import lru_cache
 import math
 import re
 from typing import Any, Dict, List, Optional, Tuple
@@ -9,7 +10,7 @@ import unicodedata
 import yaml
 
 from ..account.store import VALID_SPECIES, VALID_ZONES
-from ..config import CONFIG_DIR, trial_zones_enabled, trial_zones_for_web
+from ..config import CONFIG_DIR, load_zones_config
 from ..model.engine import BoletusEngine, MultiZoneEngine
 from ..model.suitability import is_off_season
 from . import plain
@@ -85,6 +86,21 @@ PLACE_ALERTS: Tuple[Dict[str, Any], ...] = (
                 "de la Sierra Oeste.** No entres en los montes quemados: hay riesgo de caída de árboles y, donde trabaja "
                 "maquinaria, no se permite recolectar en Castilla y León. En el mapa esas zonas ya aparecen sin potencial.",
         "url": "https://www.micocyl.es/noticias/el-monte-quemado-no-es-sitio-para-la-cesta-precauciones-en-la-zona-afectada-por-el-incendio",
+    },
+    {
+        "aliases": ("incendio", "quemad", "fuego", "la mierla"),
+        "general": True,
+        "zones": ("cantalojas_galve",),
+        "text": "**El incendio de La Mierla (julio de 2026) quemó el 16 % del bosque de esta comarca,** sobre todo en Bustares, "
+                "Albendiego y Condemios de Arriba. Cantalojas, Galve y Campisábalos se libraron. No entres en lo quemado: "
+                "pueden caer árboles. En el mapa ya aparece sin potencial.",
+        "url": "https://docm.jccm.es/docm/descargarArchivo.do?ruta=2026/09/03/pdf/2026_6425.pdf&tipo=rutaDocm",
+    },
+    {
+        "aliases": ("tejera negra",),
+        "text": "**En el Hayedo de Tejera Negra está prohibido recolectar setas:** lo dice la ley del Parque Natural de la Sierra Norte "
+                "de Guadalajara. Queda al oeste de lo que cubre el mapa.",
+        "url": "https://boe.es/buscar/doc.php?id=BOE-A-2011-7753",
     },
 )
 
@@ -196,6 +212,8 @@ def evaluate_permit_access(
             "No consta ningún coto de setas aquí. Si es una finca privada necesitas permiso del dueño; "
             "respeta la normativa forestal y los bandos municipales."
         )
+        if str(leg.get("label")).startswith("Libre"):  # a regional rule with its own limit of kilos
+            detail = f"Aquí no consta ningún coto. {permit_note}"
         if sp_cue:
             detail = f"{detail} {sp_cue}"
         return {
@@ -664,33 +682,40 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
 _NO_GUIDE: Dict[str, Any] = {"zone_name": "", "summary": "", "prohibited": "", "cotos": []}
 
 
-def _trial_guides() -> Dict[str, Dict[str, Any]]:
-    """Guides of the comarcas on trial, from the same rules as their legal map (config/trial_legal.yaml)."""
-    if not trial_zones_enabled():
-        return {}
-    rules = yaml.safe_load((CONFIG_DIR / "trial_legal.yaml").read_text(encoding="utf-8"))
-    names = {z["id"]: z["name"] for z in trial_zones_for_web()}
-    out = {}
-    for zid, r in rules.items():
-        cotos = [{
-            "id": f"{zid}_{p['ref']}",
-            "name": f"Montes de {p['owner']}",
-            "aliases": (_norm_text(p["owner"]),),
-            "channel": f"Pregunta en el Ayuntamiento de {p['owner']}.",
-            "fees": "Según la ordenanza municipal.",
-            "quota": p["note"],
-            "portal": p["url"],
-            "steps": "1) Llama al ayuntamiento y confirma que la recogida está abierta; 2) saca el permiso antes de subir; 3) llévalo con el DNI.",
-            "caveat": "Solo vale en los montes de ese pueblo.",
-        } for p in r["permits"]]
-        out[zid] = {"zone_name": names[zid], "cotos": cotos,
-                    "summary": "Comarca en prueba. Cada ayuntamiento vende el permiso de sus montes; fuera de ellos rige la norma de Castilla-La Mancha.",
-                    "prohibited": "Montes quemados y fincas con cartel."}
+@lru_cache(maxsize=1)
+def _guides() -> Dict[str, Dict[str, Any]]:
+    """Every comarca's guide. The newer ones come from the same file as their legal map (config/permit_rules.yaml)."""
+    out = dict(PERMIT_GUIDE_BY_ZONE)
+    rules = yaml.safe_load((CONFIG_DIR / "permit_rules.yaml").read_text(encoding="utf-8"))
+    for zid, zone in load_zones_config().items():
+        if zid not in rules:
+            continue
+        cotos = []
+        for p in rules[zid]["permits"]:
+            phone = f" Teléfono: {p['phone']}{' (' + p['phone_of'] + ')' if p.get('phone_of') else ''}." if p.get("phone") else ""
+            online = bool(p.get("online"))
+            cotos.append({
+                "id": f"{zid}_{p['ref']}",
+                "name": f"{p['owner']}{' — ' + p['where'] if p.get('where') else ''}",
+                "aliases": tuple(dict.fromkeys([_norm_text(p["owner"]), *p.get("aliases", ())])),
+                "channel": p["buy"] + phone,
+                "fees": p["price"],
+                "quota": p["limit"],
+                "portal": p.get("online") or p["source"],
+                "steps": ("1) Entra en la web y elige el día; 2) paga y descarga el permiso; 3) llévalo con el DNI y guárdalo en «Cuenta», apartado «Permisos»."
+                          if online else
+                          "1) Llama y pregunta si la recogida está abierta, el precio y dónde se saca; 2) sácalo antes de subir; "
+                          "3) llévalo con el DNI y guárdalo en «Cuenta», apartado «Permisos»."),
+                "caveat": p["caveat"],
+            })
+        general = rules[zid]["general"]
+        out[zid] = {"zone_name": zone.name, "cotos": cotos, "prohibited": "Montes quemados, de noche y fincas con cartel que lo prohíba.",
+                    "summary": f"Cada coto tiene su permiso y no vale en los demás. Fuera de los cotos: {general['label'].lower()} ({general['name']})."}
     return out
 
 
 def _guide(zone_id: str) -> Dict[str, Any]:
-    return PERMIT_GUIDE_BY_ZONE.get(zone_id) or _trial_guides().get(zone_id) or _NO_GUIDE
+    return _guides().get(zone_id) or _NO_GUIDE
 
 
 def find_matching_permit_guides(
@@ -723,7 +748,7 @@ def find_matching_permit_guides(
         seen = set()
         if not text_norm:
             return found
-        for zid, zinfo in {**PERMIT_GUIDE_BY_ZONE, **_trial_guides()}.items():
+        for zid, zinfo in sorted(_guides().items(), key=lambda kv: kv[0] != active_zone_id):  # first, the comarca on screen
             for coto in zinfo.get("cotos") or []:
                 aliases = coto.get("aliases") or ()
                 if any(a in text_norm for a in aliases):

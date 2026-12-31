@@ -24,7 +24,7 @@ from rasterio.transform import from_origin
 import requests
 from scipy.ndimage import distance_transform_edt
 
-from boletus_madrid.config import DATA_DIR, load_zones_config
+from boletus_madrid.config import DATA_DIR, load_regional_zones
 from boletus_madrid.geo.crs import utm30n_to_wgs84
 from boletus_madrid.geo.io import load_raster_stack
 from boletus_madrid.geo.legal_official import load_legal_refs
@@ -90,7 +90,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--refresh", action="store_true")
     refresh = ap.parse_args().refresh
-    zones = load_zones_config()
+    zones = load_regional_zones()
     refs = load_legal_refs()
     grids = {}
     for zid in zones:

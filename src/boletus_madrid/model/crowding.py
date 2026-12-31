@@ -31,7 +31,8 @@ HIGH, MEDIUM = 1.1, 0.25
 LEVELS = ("baja", "media", "alta")
 MONTHS_ES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
 _FIXED = {(1, 1), (1, 6), (5, 1), (8, 15), (10, 12), (11, 1), (12, 6), (12, 8), (12, 25)}
-_CYL_ZONES = {"soria_pinar_grande", "soria_urbion", "segovia_montes", "avila_gredos"}
+_CYL_ZONES = {"soria_pinar_grande", "soria_urbion", "segovia_montes", "avila_gredos", "burgos_pinares"}
+_CLM_ZONES = {"cantalojas_galve"}
 
 
 @lru_cache(maxsize=64)
@@ -46,11 +47,13 @@ def _easter(year: int) -> date:
 
 
 def _holiday(d: date, zone_id: str) -> bool:
-    """National holidays, plus Madrid's everywhere (most visitors come from there) and Castilla y León's in its zones.
+    """National holidays, plus Madrid's everywhere (most visitors come from there) and each region's own in its zones.
 
     Holidays moved from a Sunday to Monday are decided every year and are not included.
     """
     if (d.month, d.day) in _FIXED or (d.month, d.day) == (5, 2) or zone_id in _CYL_ZONES and (d.month, d.day) == (4, 23):
+        return True
+    if zone_id in _CLM_ZONES and (d.month, d.day) == (5, 31):
         return True
     return d in (_easter(d.year) - timedelta(days=2), _easter(d.year) - timedelta(days=3))
 

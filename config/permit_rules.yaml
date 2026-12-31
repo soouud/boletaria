@@ -1,0 +1,171 @@
+# Quién da el permiso de setas en las comarcas montadas con scripts/build_zone.py.
+# De aquí salen a la vez el mapa legal (legal.npz y config/legal_refs_added.json) y la guía de Recolector+.
+# Datos mirados el 31-12-2026. Normas y fuentes: docs/knowledge/expansion/AYLLON.md y BURGOS.md.
+#
+# permits:     montes con permiso. `montes` son números del catálogo de utilidad pública; `cotos`, claves de la Junta de Castilla y León.
+# ref:         código en el mapa, del 501 en adelante (los de build_legal_layers.py van del 201 al 499 y del 901 para arriba).
+# unconfirmed: montes donde las fuentes no cuadran. El mapa los deja «sin verificar».
+# general:     la norma de la comunidad para todo lo demás (`provinces`: códigos del INE).
+cantalojas_galve:
+  permits:
+    - ref: 501
+      owner: "Cantalojas"
+      montes: [13, 14, 15, 38]
+      phone: "949 303 078"
+      buy: "Por internet en cantalojas.es, o en el ayuntamiento."
+      online: "https://www.cantalojas.es/permisos-de-setas/"
+      price: "5 € al día para quien viene de fuera. Un permiso por persona y día."
+      limit: "Máximo 5 kg al día."
+      caveat: "No se puede el día de una batida de caza ni los cinco anteriores a menos de 500 m. El ayuntamiento puede cerrar la recogida a los de fuera. Deja una copia en el salpicadero."
+      source: "https://boletin.dguadalajara.es/boletin/pdf/BOP260420210079.pdf"
+    - ref: 502
+      owner: "Galve de Sorbe"
+      montes: [23]
+      phone: "949 303 053"
+      buy: "En el ayuntamiento. No nos consta que se venda por internet."
+      price: "5 € al día para quien viene de fuera."
+      limit: "Máximo 5 kg al día."
+      caveat: "No se puede el día de una batida de caza ni los cinco anteriores a menos de 500 m. El ayuntamiento puede cerrar la recogida a los de fuera. Deja una copia en el salpicadero."
+      source: "https://galvedesorbe.es/wp-content/uploads/documentos/ordenanzas/ORDENANZA_MICOLOGICO.pdf"
+    - ref: 503
+      owner: "Condemios de Arriba"
+      montes: [21, 22]
+      phone: "949 303 002"
+      buy: "En el ayuntamiento. No nos consta que se venda por internet."
+      price: "5 € al día para quien viene de fuera."
+      limit: "Máximo 5 kg al día."
+      caveat: "Pregunta si sigue abierto tras el incendio de julio de 2026."
+      source: "https://boletin.dguadalajara.es/boletin/pdf/BOP190120180014.pdf"
+    - ref: 504
+      owner: "Condemios de Abajo"
+      montes: [20]
+      phone: "949 303 285"
+      buy: "En el ayuntamiento."
+      price: "No tenemos confirmado el precio: pregúntalo."
+      limit: "Pregunta el máximo de kilos."
+      caveat: "Pregunta si sigue abierto tras el incendio de julio de 2026."
+      source: "https://boletin.dguadalajara.es/boletin/pdf/BOP210320180057.pdf"
+    - ref: 505
+      owner: "Campisábalos"
+      montes: [12]
+      phone: "949 303 184"
+      buy: "En el ayuntamiento."
+      price: "5 € al día para quien viene de fuera."
+      limit: "Máximo 5 kg al día."
+      caveat: "Hay fincas particulares adheridas que también exigen permiso y no están en este mapa: mira los carteles."
+      source: "https://boletin.dguadalajara.es/boletin/pdf/BOP050220210024.pdf"
+    - ref: 506
+      owner: "Albendiego"
+      montes: [4]
+      phone: "949 307 608"
+      buy: "En el ayuntamiento."
+      price: "5 € al día para quien viene de fuera."
+      limit: "Máximo 5 kg al día."
+      caveat: "Buena parte del monte ardió en julio de 2026: pregunta si sigue abierto."
+      source: "https://boletin.dguadalajara.es/boletin/pdf/BOP120320200050.pdf"
+  general:
+    provinces: [19]
+    name: "Norma de Castilla-La Mancha"
+    label: "Libre hasta 5 kg al día salvo cartel"
+    source: "https://docm.jccm.es/docm/descargarArchivo.do?ruta=2016/11/21/pdf/2016_12542.pdf&tipo=rutaDocm"
+    public: {ref: 511, note: "Hasta 5 kg o 10 litros por persona y día, nunca de noche. No nos consta que haga falta permiso, pero manda el cartel que haya en el monte."}
+    private: {ref: 512, note: "Hasta 5 kg o 10 litros por persona y día, nunca de noche, salvo que el dueño lo prohíba con un cartel. Mira las tablillas antes de entrar."}
+
+burgos_pinares:
+  permits:
+    - ref: 521
+      owner: "Montes de Soria"
+      where: "Canicosa de la Sierra y Regumiel de la Sierra"
+      cotos: [PMSO-50001]
+      phone: "975 233 998"
+      buy: "Por internet en asociacionmontesdesoria.com, o en ayuntamientos y comercios con el cartel."
+      online: "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/"
+      price: "10 € dos días seguidos para quien viene de fuera."
+      limit: "Máximo 5 kg al día."
+      caveat: "Aquí no sirve el permiso de Pinares de Urbión. No se puede donde haya una cacería colectiva."
+      source: "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/"
+    - ref: 522
+      owner: "Vilviestre del Pinar"
+      cotos: [BU-50011]
+      phone: "947 390 651"
+      buy: "En el ayuntamiento."
+      price: "No tenemos confirmado el precio de este año: pregúntalo."
+      limit: "Pregunta el máximo de kilos."
+      caveat: "Solo vale en los montes de Vilviestre."
+      source: "https://micologiacyl.es/areas/bu-50011"
+    - ref: 523
+      owner: "Neila"
+      cotos: [BU-50013]
+      phone: "947 395 464"
+      buy: "En el ayuntamiento."
+      price: "No tenemos confirmado el precio de este año: pregúntalo."
+      limit: "Pregunta el máximo de kilos."
+      caveat: "Solo vale en los montes de Neila."
+      source: "https://micologiacyl.es/areas/bu-50013"
+    - ref: 524
+      owner: "Huerta de Arriba"
+      cotos: [BU-50059]
+      phone: "947 569 579"
+      buy: "En el pueblo: bares, panadería y tienda. No se vende por internet."
+      price: "10 € al día o 40 € la temporada para quien viene de fuera."
+      limit: "Pregunta el máximo de kilos."
+      caveat: "Solo vale en los montes de Huerta de Arriba."
+      source: "https://micologiacyl.es/areas/bu-50059"
+    - ref: 525
+      owner: "Junta de Ledanías"
+      where: "La Ledanía, entre Salas de los Infantes y Palacios"
+      aliases: ["ledania", "ledanias", "salas de los infantes"]
+      cotos: [BU-50026]
+      phone: "947 380 021"
+      phone_of: "Ayuntamiento de Salas de los Infantes"
+      buy: "Pregunta en el Ayuntamiento de Salas de los Infantes: la ficha oficial no dice dónde se vende."
+      price: "La ficha oficial no da el precio."
+      limit: "Pregunta el máximo de kilos."
+      caveat: "Solo vale en los montes de la Ledanía."
+      source: "https://micologiacyl.es/areas/bu-50026"
+    - ref: 526
+      owner: "Demanda-San Millán"
+      where: "montes de Valle de Valdelaguna"
+      aliases: ["demanda", "san millan", "valdelaguna", "tolbanos", "huerta de abajo", "vallejimeno"]
+      code: "BU-50017"
+      montes: [271, 272, 273, 275, 278, 280]
+      phone: "975 239 670"
+      buy: "Por internet en micocyl.es: es un coto de Micocyl."
+      online: "https://www.micocyl.es/areas/demanda-san-millan"
+      price: "10 € al día, 15 € dos días o 60 € la temporada."
+      limit: "Máximo 5 kg al día."
+      caveat: "Está dentro de una reserva de caza: mira en la web el calendario de cacerías antes de ir."
+      source: "https://www.micocyl.es/areas/demanda-san-millan"
+    - ref: 527
+      owner: "Pinares de Urbión"
+      where: "Duruelo de la Sierra"
+      cotos: [SO-50001]
+      phone: "975 370 000"
+      buy: "Por internet en pinaresdeurbion.es, o en los ayuntamientos."
+      online: "https://www.pinaresdeurbion.es/licencias/"
+      price: "10 € dos días o 30 € siete días para quien viene de fuera."
+      limit: "Máximo 5 kg al día."
+      caveat: "Aquí no sirve el permiso de Montes de Soria."
+      source: "https://micologiacyl.es/areas/so-50001"
+    - ref: 529
+      owner: "Pinares Sur de Burgos"
+      where: "Hontoria del Pinar y otros pueblos del consorcio"
+      aliases: ["pinares sur", "hontoria del pinar"]
+      cotos: [BU-50004]
+      buy: "Lo gestiona un consorcio de pueblos. Su teléfono está en la ficha oficial."
+      price: "La ficha oficial no da el precio."
+      limit: "Pregunta el máximo de kilos."
+      caveat: "Solo vale en los montes del consorcio."
+      source: "https://micologiacyl.es/areas/bu-50004"
+  unconfirmed:
+    # Rabanera (254) figura en el consorcio Pinares Sur, pero sus montes no están en el mapa de cotos.
+    # Barbadillo del Pez declaró un coto con «otros» sin publicar el límite: puede incluir Patria (277), de varios pueblos de Valdelaguna.
+    montes: [254, 277]
+    cotos: [BU-50058]  # Palacios de la Sierra, 17 ha: la ficha oficial está vacía
+  general:
+    provinces: [9]
+    name: "Norma de Castilla y León"
+    label: "Libre hasta 3 kg al día sin coto"
+    source: "https://bocyl.jcyl.es/boletines/2017/10/09/pdf/BOCYL-D-09102017-1.pdf"
+    public: {ref: 541, note: "Hasta 3 kg por persona y día, para casa y nunca de noche (Decreto 31/2017). No consta ningún coto, pero si hay carteles de coto, mandan ellos."}
+    private: {ref: 542, note: "Hasta 3 kg por persona y día, para casa y nunca de noche (Decreto 31/2017), salvo que el dueño lo tenga acotado o reservado con carteles."}

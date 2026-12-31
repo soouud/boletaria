@@ -8,7 +8,7 @@ import re
 import numpy as np
 import pytest
 
-from boletus_madrid.config import load_species_profiles, load_zones_config
+from boletus_madrid.config import load_regional_zones, load_species_profiles
 from boletus_madrid.model import blind_morel as bm
 from boletus_madrid.weather.open_meteo import DailyWeatherSeries
 from boletus_madrid.weather.store import WeatherHistoryStore
@@ -26,7 +26,7 @@ def series(end=DAY, n=40, rain=2.0, temp=9.0, drop=None):
 
 def test_the_rule_is_the_one_that_was_frozen():
     assert bm.file_sha256() == bm.MODEL_SHA256, "Una regla congelada no se edita: crea una versión nueva"
-    assert set(bm.load_rule()["zones"]) == set(load_zones_config())
+    assert set(bm.load_rule()["zones"]) == set(load_regional_zones())  # the comarcas there were when it was frozen
     # Values worked out by hand from the published numbers: the code cannot change either
     out = bm.log_score(bm.load_rule(), [104, 104, 60, 150], [58, 0, 58, 58], [8.6, 8.6, 5, 14])
     assert out == pytest.approx(GOLDEN, abs=1e-3)
@@ -42,7 +42,7 @@ def test_a_modified_file_is_not_used(tmp_path):
 
 
 def test_it_answers_in_every_zone_and_rain_helps():
-    for zone in load_zones_config():
+    for zone in load_regional_zones():
         dry, wet = (bm.predict_zone(zone, series(rain=r), [DAY.isoformat()])[bm.SPECIES][0] for r in (0.0, 4.0))
         assert 0 <= dry["score"] < wet["score"] <= 1 and 0 <= dry["better_than_pct"] <= wet["better_than_pct"] <= 100
 
@@ -52,6 +52,7 @@ def test_gaps_and_other_seasons_get_no_answer():
     assert bm.predict_zone("guadarrama_lozoya", series(drop=20), [iso]) == {}
     assert bm.predict_zone("guadarrama_lozoya", series(n=20), [iso]) == {}
     assert bm.predict_zone("no_existe", series(), [iso]) == {}
+    assert bm.predict_zone("burgos_pinares", series(), [iso]) == {}  # added later: it is not part of the test
     assert bm.predict_zone("guadarrama_lozoya", None, [iso]) == {}
     autumn = date(2027, 10, 20)
     assert bm.predict_zone("guadarrama_lozoya", series(end=autumn), [autumn.isoformat()]) == {}

@@ -1,13 +1,13 @@
 # Plan de expansión: qué setas y qué comarcas
 
-31 de diciembre de 2026. **Es un plan de investigación: no compromete nada ni cambia la app.** Parte de la [hoja de ruta por comunidades](../../../data/cotos_registry/es_expansion_roadmap.json) y le añade datos.
+31 de diciembre de 2026. Empezó como un plan de investigación. **Las dos primeras comarcas ya están hechas:** [Cantalojas–Galve](CANTALOJAS_GALVE.md) y [Pinares de Burgos](BURGOS.md). Parte de la [hoja de ruta por comunidades](../../../data/cotos_registry/es_expansion_roadmap.json) y le añade datos.
 
 ## 1. En corto
 
 - **Primera comarca: Sierra de Ayllón** (Riaza, en Segovia, y la Sierra Norte de Guadalajara). Es la que mejor combina citas, bosque y gente cerca.
 - **Primera seta: ninguna decidida.** Este plan proponía el rebozuelo. Se estudió ese mismo día y [no pasó el examen](REBOZUELO.md). Después se estudiaron [las colmenillas](COLMENILLAS.md): aciertan la temporada, pero no el sitio ni apenas el año, y son delicadas.
 - **El modelo ya sirve fuera de las ocho comarcas,** sin tocarlo. Lo que cuesta de una comarca nueva es la parte legal, no la predicción.
-- **Para el otoño de 2027, como mucho una comarca, y hoy por hoy ninguna seta nueva.** De las dos estudiadas, ninguna está lista para el mapa.
+- **Para el otoño de 2027, dos comarcas, y hoy por hoy ninguna seta nueva.** De las dos estudiadas, ninguna está lista para el mapa.
 - **Ninguna seta nueva entra sin que un micólogo revise con qué se confunde.** Vision no reconoce ninguna de las candidatas.
 
 ## 2. Por qué merece la pena
@@ -54,12 +54,12 @@ Se ha mirado un cuadrado de unos 40 km en 38 sitios, igual que en las ocho comar
 
 ### Orden que propongo
 
-**1. Sierra de Ayllón, empezando por Cantalojas y Galve de Sorbe** (Guadalajara). A unas dos horas de Madrid. **La parte legal ya está [investigada](AYLLON.md) y la comarca, [montada como prueba](CANTALOJAS_GALVE.md) sin publicar.** Un incendio quemó en julio de 2026 el 16 % de su bosque.
+**1. Sierra de Ayllón, empezando por Cantalojas y Galve de Sorbe** (Guadalajara). A unas dos horas de Madrid. **La parte legal ya está [investigada](AYLLON.md) y la comarca, [en la app](CANTALOJAS_GALVE.md).** Un incendio quemó en julio de 2026 el 16 % de su bosque.
 - **A favor:** una sola comunidad, mucho bosque y permisos claros: 5 € al día en los montes de los ayuntamientos. El modelo acierta allí la temporada.
 - **En contra:** falta el mapa del suelo. Y tiene menos citas de las que dije: 39 de boletus, no 66.
 - **Riaza, después.** Los límites de `SG-50002` ya se pueden reconstruir, pero algunos montes están «en tramitación». El Hayedo de Tejera Negra está prohibido por ley.
 
-**2. Pinares de Burgos.** Continúa Urbión hacia el oeste, con el mismo bosque y los cotos ya descargados. Es la más fácil. Aporta poca gente nueva, pero completa el destino.
+**2. Pinares de Burgos. [Hecha](BURGOS.md) el 31-12-2026.** Continúa Urbión hacia el oeste, con el mismo bosque y los cotos ya descargados. Es la más fácil. Aporta poca gente nueva, pero completa el destino.
 
 **3. Gredos norte y Tiétar.** Continúa la comarca de El Tiemblo, con cotos ya descargados y todo Madrid cerca. Buena para el níscalo.
 
@@ -105,10 +105,10 @@ La columna de confusiones es orientativa. **La tiene que rehacer un micólogo.**
 5. **Ficha de seguridad** con un micólogo: con qué se confunde y cómo se distingue.
 
 ### Una comarca
-1. **Lo legal primero:** límites oficiales, quién da el permiso, precio, kilos y días prohibidos. Si esto no sale, se para.
-2. **Bosque y suelo.** El mapa forestal es de toda España. El del suelo solo lo tenemos para Madrid y Castilla y León.
+1. **Lo legal primero:** límites oficiales, quién da el permiso, precio, kilos y días prohibidos. Si esto no sale, se para. **En Castilla y León, mirar también Micocyl:** el mapa de la Junta no trae sus cotos.
+2. **Montarla con `scripts/build_zone.py`,** que usa fuentes de toda España: relieve, bosque, suelo, incendios, accesos, nombres y clima.
 3. **El tiempo:** cinco o seis estaciones cercanas y el histórico de 2016 a 2025.
-4. **Accesos, incendios y nombres de lugares.**
+4. **La corrección de heladas,** con `research/exploracion_2026_12/heladas/h8_comarcas_nuevas.py`.
 5. **Examinar** el modelo con las citas de allí.
 6. **Preguntar a alguien del sitio** si el mapa tiene sentido.
 

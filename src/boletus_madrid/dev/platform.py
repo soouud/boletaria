@@ -28,6 +28,8 @@ ZONE_AEMET_STATIONS: Dict[str, Dict[str, str]] = {
     "soria_urbion": {"idema": "2005Y", "name": "Vinuesa-Quintanarejo", "zone_name": "Pinares de Urbión"},
     "segovia_montes": {"idema": "2465", "name": "Segovia", "zone_name": "Montes de Segovia y Valsaín"},
     "avila_gredos": {"idema": "2444", "name": "Ávila", "zone_name": "Sierra de Gredos – El Tiemblo"},
+    "cantalojas_galve": {"idema": "2096B", "name": "Liceras", "zone_name": "Cantalojas – Galve de Sorbe"},
+    "burgos_pinares": {"idema": "2298", "name": "Palacios de la Sierra", "zone_name": "Pinares de Burgos"},
 }
 
 MONTH_SHORT_ES = [

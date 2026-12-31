@@ -31,6 +31,8 @@ VALID_ZONES = (
     "soria_urbion",
     "segovia_montes",
     "avila_gredos",
+    "cantalojas_galve",
+    "burgos_pinares",
 )
 VALID_SPECIES = (
     "edulis",

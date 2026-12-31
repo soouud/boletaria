@@ -11,6 +11,8 @@
     { id: "soria_urbion", name: "Pinares de Urbión (Vinuesa)", center: [-2.82, 41.98] },
     { id: "segovia_montes", name: "Montes de Segovia y Valsaín", center: [-4.08, 40.89] },
     { id: "avila_gredos", name: "Sierra de Gredos – El Tiemblo (Ávila)", center: [-4.68, 40.365] },
+    { id: "cantalojas_galve", name: "Cantalojas – Galve de Sorbe (Liceras)", center: [-3.175, 41.205] },
+    { id: "burgos_pinares", name: "Pinares de Burgos (Palacios)", center: [-3.065, 42.01] },
   ];
 
   const SPECIES = [

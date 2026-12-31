@@ -166,3 +166,4 @@ def test_castilla_y_leon_maps_are_credited_as_their_licence_asks():
     """Decreto 27/2012: para cobrar hay que citar a la Junta y avisar de que sus mapas son gratis en jcyl.es."""
     text = (WEB / "aviso_legal.html").read_text(encoding="utf-8")
     assert "©Junta de Castilla y León" in text and "gratis en <a href=\"https://www.jcyl.es\"" in text
+    assert "© CN Instituto Geológico y Minero de España (IGME)" in text  # el suelo de las comarcas nuevas

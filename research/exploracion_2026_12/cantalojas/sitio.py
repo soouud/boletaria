@@ -2,7 +2,7 @@
 
 citas.json: citas de GBIF de Ayllón (no se guardan aquí: muchas no permiten uso comercial y solo sirven para examinar).
 """
-import os,json; os.environ['BOLETARIA_TRIAL_ZONES']='1'
+import os,json
 import numpy as np; from scipy.ndimage import maximum_filter
 from boletus_madrid.config import load_zones_config,DATA_DIR; from boletus_madrid.model.engine import BoletusEngine; from boletus_madrid.geo.crs import wgs84_to_utm30n
 z='cantalojas_galve'; e=BoletusEngine(pilot_dir=DATA_DIR/'zones'/z,cfg=load_zones_config()[z]); S=e.static; g=e.grid

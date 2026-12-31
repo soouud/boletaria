@@ -50,7 +50,9 @@ export type BaseZoneId =
   | "soria_pinar_grande"
   | "soria_urbion"
   | "segovia_montes"
-  | "avila_gredos";
+  | "avila_gredos"
+  | "cantalojas_galve"
+  | "burgos_pinares";
 
 export type OverlayLayerId =
   | "suitability"
@@ -445,6 +447,24 @@ export const BASE_ZONES: ZoneMeta[] = [
     zoom: 11.3,
     pitch: 55,
     bearing: 10,
+  },
+  {
+    id: "cantalojas_galve",
+    name: "Cantalojas – Galve de Sorbe (Guadalajara) · nueva",
+    shortName: "Cantalojas – Galve",
+    center: [-3.175, 41.205],
+    zoom: 11.4,
+    pitch: 56,
+    bearing: -12,
+  },
+  {
+    id: "burgos_pinares",
+    name: "Pinares de Burgos (Quintanar – Neila) · nueva",
+    shortName: "Pinares de Burgos",
+    center: [-3.065, 42.01],
+    zoom: 11.2,
+    pitch: 56,
+    bearing: -12,
   },
 ];
 

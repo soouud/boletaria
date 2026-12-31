@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""Monta una comarca en prueba (config/trial_zones.yaml) sin tocar las que ya están en la app.
+"""Monta una comarca nueva sin tocar las que ya están en la app.
 
-Los guiones build_*.py recorren todas las comarcas y solo conocen fuentes de Madrid y Castilla y León. Este hace lo
-mismo para una sola y con fuentes de toda España. Pasos, en orden:
+Sirve para las que llevan `national_maps: true` en config/madrid_zones.yaml. Los guiones build_{forest,legal,access,places}*.py
+solo conocen fuentes de Madrid y Castilla y León; este hace lo mismo para una sola comarca y con fuentes de toda España. Pasos, en orden:
   relieve    Modelo del terreno del IGN y sus derivadas (pendiente, sol, agua).
   geologia   Mapa geológico continuo del IGME (GEODE). Se puede usar también en productos de pago, citándolo.
   bosque     Mapa Forestal de España: árbol y cobertura. El suelo sale de la roca.
   pasto      Pastizales (Foto Fija del Mapa Forestal), para la seta de cardo.
   incendios  EFFIS y Sentinel-2, desde 2025.
-  permisos   Montes con ordenanza de setas y normas generales.
+  permisos   Montes con permiso y norma general, según config/permit_rules.yaml.
   accesos    Minutos a pie desde la carretera (red de transportes del IGN).
   lugares    Municipios, montes y parajes (Nomenclátor del IGN).
   clima      Tiempo diario de 2016 a 2025 (ERA5).
   modelo     Lo «normal» de la comarca para el modelo congelado, sin cambiar lo que aprendió.
 
-Uso:  pip install rasterio requests omfiles && PYTHONPATH=src:scripts python3 scripts/build_trial_zone.py cantalojas_galve relieve bosque ...
+Uso:  pip install rasterio requests omfiles && PYTHONPATH=src:scripts python3 scripts/build_zone.py burgos_pinares relieve geologia bosque ...
 """
 
 from __future__ import annotations
@@ -29,15 +29,13 @@ import shutil
 import sys
 import time
 
-os.environ["BOLETARIA_TRIAL_ZONES"] = "1"
-
 import numpy as np
 import requests
 
 from boletus_madrid.config import CONFIG_DIR, DATA_DIR, load_zones_config
 from boletus_madrid.geo.io import load_raster_stack, save_raster_stack
 
-RAW = DATA_DIR / "raw" / "trial"
+RAW = DATA_DIR / "raw" / "added"
 IGN_WCS = "https://servicios.idee.es/wcs-inspire/mdt"
 IEPNB = "https://iepnb.gob.es/geoserver/ows"
 
@@ -228,7 +226,6 @@ def pasto(zid: str, cfg) -> None:
 def incendios(zid: str, cfg) -> None:
     m = _module("build_fire_layers")
     _only_this_zone(m, zid, cfg)
-    m.TILES[zid] = "30/T/VL"
     kept = _keep(DATA_DIR / "validation" / "fire_layers.json")
     m.main()
     _restore(kept, RAW / f"{zid}_fire.json")
@@ -240,56 +237,90 @@ def clima(zid: str, cfg) -> None:
     m.main()
 
 
+def _monte_number(p: dict):
+    """Número del catálogo de utilidad pública. En Guadalajara está en `monte_ca` («GU15»); en las demás, en `cmup`."""
+    m = re.fullmatch(r"GU(\d+)", str(p["monte_ca"]))
+    return int(m.group(1)) if m else p["cmup"]
+
+
+def _cotos() -> dict:
+    """Cotos de la Junta de Castilla y León por clave. Ojo: no trae los que gestiona Micocyl."""
+    d = cached("cyl_cotos.json", "https://idecyl.jcyl.es/geoserver/wfs", dict(
+        service="WFS", version="2.0.0", request="GetFeature", typeNames="micologia:mico_cyl_zonas_reguladas_peri", outputFormat="application/json", srsName="EPSG:25830"))
+    return {f["properties"]["c_clave_id"]: f["geometry"] for f in d["features"] if f.get("geometry")}
+
+
 def permisos(zid: str, cfg) -> None:
     import yaml
 
     from boletus_madrid.geo import legal_official as lo
+    from boletus_madrid.recolector.places import norm_text
 
     g, st = load_raster_stack(DATA_DIR / "zones" / zid, official_legal=False, fires=False)
-    rules = yaml.safe_load((CONFIG_DIR / "trial_legal.yaml").read_text(encoding="utf-8"))[zid]
+    every = yaml.safe_load((CONFIG_DIR / "permit_rules.yaml").read_text(encoding="utf-8"))
+    rules = every[zid]
+    general = rules["general"]
     towns = iepnb(f"{zid}_municipios", "cartografia_base:ttmm", g)
     montes = iepnb(f"{zid}_montes", "propiedad_montes:propiedad_montes_2025", g)
-    inside = burn(g, [(f["geometry"], 1) for f in towns if f["properties"]["pro_ine"] in PROVINCE_INE[rules["province"]]], "uint8") > 0
-    by_id: dict = {}
+    inside = burn(g, [(f["geometry"], 1) for f in towns if int(f["properties"]["pro_ine"]) in general["provinces"]], "uint8") > 0
+    by_number: dict = {}
+    names = [PROVINCES[c] for c in general["provinces"]]
     for f in montes:
-        by_id.setdefault(f["properties"]["monte_ca"], []).append(f["geometry"])
+        if not any(n in f["properties"]["list_nombres_nuts3"] for n in names):
+            continue  # cada provincia numera los suyos desde el 1
+        by_number.setdefault(_monte_number(f["properties"]), []).append(f["geometry"])
     public = burn(g, [(f["geometry"], 1) for f in montes if "Públicos" in str(f["properties"]["nombre_propiedad"])], "uint8") > 0
+    needs_cotos = any(p.get("cotos") for p in [*rules["permits"], rules.get("unconfirmed") or {}])
+    cotos = _cotos() if needs_cotos else {}
+
+    def area(p: dict) -> np.ndarray:
+        missing = [m for m in p.get("montes") or () if m not in by_number] + [c for c in p.get("cotos") or () if c not in cotos]
+        if missing:
+            raise RuntimeError(f"No encuentro estos montes o cotos: {missing}")
+        shapes = [x for m in p.get("montes") or () for x in by_number[m]] + [cotos[c] for c in p.get("cotos") or ()]
+        return burn(g, [(x, 1) for x in shapes], "uint8") > 0
+
     wood = st["host_id"] > 0.5
-    general = rules["general"]
     zone = np.where(wood & ~inside, 1, 2)
     ref = np.where(wood & ~inside, lo.REF_UNLISTED, np.where(public, general["public"]["ref"], general["private"]["ref"]))
     ref[~inside & ~wood] = 0
+    if rules.get("unconfirmed"):
+        mask = area(rules["unconfirmed"])
+        zone[mask], ref[mask] = 1, lo.REF_UNLISTED
     refs = {}
     for kind, name in (("public", "monte público"), ("private", "terreno particular o sin catalogar")):
         refs[general[kind]["ref"]] = {
-            "label": f"Libre hasta 5 kg al día salvo cartel — {name}", "municipality": "Norma de Castilla-La Mancha",
-            "permit_url": general["url"], "permit_label": "Ver la norma (Orden de 15-11-2016)", "permit_note": general[kind]["note"],
-            "permit_tokens": []}
+            "label": f"{general['label']} — {name}", "municipality": general["name"], "permit_url": general["source"],
+            "permit_label": "Ver la norma", "permit_note": general[kind]["note"], "permit_tokens": []}
     ha = g.resolution_m**2 / 1e4
     for p in rules["permits"]:
-        missing = [m for m in p["montes"] if m not in by_id]
-        if missing:
-            raise RuntimeError(f"{p['owner']}: el Ministerio no da los montes {missing}")
-        mask = burn(g, [(x, 1) for m in p["montes"] for x in by_id[m]], "uint8") > 0
+        mask = area(p)
         zone[mask], ref[mask] = 1, p["ref"]
-        numbers = ", ".join(m.removeprefix("GU") for m in p["montes"])
+        code = p.get("code") or ", ".join(p.get("cotos") or ()) or "MUP " + ", ".join(map(str, p["montes"]))
+        # Cómo puede venir escrito en el permiso, ya sin tildes ni signos: el nombre y la clave
+        keys = [k for a, n in re.findall(r"([A-Z]+)-(\d{5})", code) for k in (f"{a} {n}".lower(), f"{a} {n[:2]} {n[2:]}".lower())]
         refs[p["ref"]] = {
-            "label": f"Regulado — montes de {p['owner']} (MUP {numbers}). Permiso requerido", "municipality": p["owner"],
-            "permit_url": p["url"], "permit_label": f"Ver la ordenanza — {p['owner']}", "permit_note": p["note"],
-            "permit_tokens": [p["owner"].lower()]}
-        print(f"  {p['owner']:20s} {mask.sum() * ha:6.0f} ha, {(mask & wood).sum() * ha:6.0f} de bosque")
+            "label": f"Regulado — {p['owner']} ({code}). Permiso requerido", "municipality": p["owner"],
+            "permit_url": p.get("online") or p["source"],
+            "permit_label": f"Sacar el permiso — {p['owner']}" if p.get("online") else f"Ver la fuente oficial — {p['owner']}",
+            "permit_note": " ".join([p["price"], p["limit"], p["caveat"], *([f"Teléfono: {p['phone']}."] if p.get("phone") else [])]),
+            "permit_tokens": [norm_text(p["owner"]), *keys]}
+        print(f"  {p['owner']:32s} {mask.sum() * ha:6.0f} ha, {(mask & wood).sum() * ha:6.0f} de bosque")
     np.savez_compressed(DATA_DIR / "zones" / zid / "legal.npz", legal_zone=zone.astype(np.int16), legal_ref=ref.astype(np.int16),
                         legal_autumn=np.zeros(zone.shape, np.int16))
-    path = CONFIG_DIR / "trial_legal_refs.json"
-    path.write_text(json.dumps({"fuentes": "Ministerio (propiedad de los montes, 2025), ordenanzas municipales y Orden de 15-11-2016",
-                                "refs": {str(k): refs[k] for k in sorted(refs)}}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    path = CONFIG_DIR / "legal_refs_added.json"
+    known = json.loads(path.read_text(encoding="utf-8"))["refs"] if path.exists() else {}
+    others = {str(x["ref"]) for z, r in every.items() if z != zid for x in (*r["permits"], r["general"]["public"], r["general"]["private"])}
+    known = {k: v for k, v in known.items() if k in others} | {str(k): v for k, v in refs.items()}
+    path.write_text(json.dumps({"fuentes": "config/permit_rules.yaml", "refs": {k: known[k] for k in sorted(known, key=int)}},
+                               indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print({n: f"{100 * float((wood & m).sum() / wood.sum()):.0f} % del bosque" for n, m in (
         ("con permiso", (zone == 1) & (ref != lo.REF_UNLISTED)), ("otro monte público", ref == general["public"]["ref"]),
         ("particular", ref == general["private"]["ref"]), ("sin aclarar", ref == lo.REF_UNLISTED))})
 
 
-PROVINCE_INE = {"Guadalajara": ("19", 19)}
 IGN_ROADS = "https://servicios.idee.es/wfs-inspire/transportes"
+PROVINCES = {9: "Burgos", 19: "Guadalajara", 26: "La Rioja", 40: "Segovia", 42: "Soria"}
 IGN_NAMES = "https://www.ign.es/wfs-inspire/ngbe"
 
 
@@ -355,7 +386,7 @@ def accesos(zid: str, cfg) -> None:
 
 
 def lugares(zid: str, cfg) -> None:
-    """Municipios y montes como superficie; parajes, montañas y arroyos como punto (config/trial_places.json)."""
+    """Municipios y montes como superficie; parajes, montañas y arroyos como punto (config/places_added.json)."""
     from boletus_madrid.geo.crs import utm30n_to_wgs84
     from boletus_madrid.recolector.places import core_key, norm_text
 
@@ -372,8 +403,18 @@ def lugares(zid: str, cfg) -> None:
         names[code] = f["properties"]["nombre"]
         layers["municipio"][mask] = code
         total = f["properties"]["area_ha"]
-        prov = "Guadalajara" if f["properties"]["pro_ine"] in PROVINCE_INE["Guadalajara"] else "Segovia"
+        prov = PROVINCES[int(f["properties"]["pro_ine"])]
         out.append({"n": names[code], "k": "municipio", "z": zid, "c": code, "p": prov, "part": round(float(min(1.0, mask.sum() * ha / total)), 2)})
+    n_monte = 0
+    for f in iepnb(f"{zid}_montes", "propiedad_montes:propiedad_montes_2025", g):
+        mask = burn(g, [(f["geometry"], 1)], "uint8") > 0
+        each = [n for n in map(bp.tidy, re.split(r",| y ", re.sub(r" y otros$", "", f["properties"]["monte"], flags=re.I), flags=re.I)) if bp.usable(n)]
+        if not f["properties"]["es_mup"] or mask.sum() * ha < 5 or not each:
+            continue
+        n_monte += 1
+        layers["monte"][mask] = n_monte
+        town = names[int(np.bincount(layers["municipio"][mask]).argmax())]
+        out += [{"n": name, "k": "monte", "z": zid, "c": n_monte, "m": town} for name in each]
     page = _ign(IGN_NAMES, dict(typeNames="gn:NamedPlace", srsName="urn:ogc:def:crs:EPSG::25830", count=20000,
                                 bbox=f"{g.min_x},{g.min_y},{g.max_x},{g.max_y},urn:ogc:def:crs:EPSG::25830"))
     kinds = {"Paraje", "Montaña", "Alineación montañosa", "Depresión", "Llanura", "Paso de montaña", "Vertientes", "Entidad singular", "Núcleos de población", "Capital de EATIM"}
@@ -395,11 +436,13 @@ def lugares(zid: str, cfg) -> None:
         lon, lat = utm30n_to_wgs84(x, y)
         out.append({"n": name, "k": "paraje", "z": zid, "m": names[int(layers["municipio"][r, c])], "lon": round(float(lon), 5), "lat": round(float(lat), 5)})
     np.savez_compressed(DATA_DIR / "zones" / zid / "places.npz", **layers)
+    path = CONFIG_DIR / "places_added.json"
+    others = [o for o in json.loads(path.read_text(encoding="utf-8"))["lugares"] if o["z"] != zid] if path.exists() else []
     out = [o for o in out if core_key(o["n"])]
-    body = ",\n".join(json.dumps(o, ensure_ascii=False, separators=(",", ":")) for o in out)
-    (CONFIG_DIR / "trial_places.json").write_text(
-        '{"fuentes": "Nomenclátor Geográfico Básico de España y límites municipales (IGN)", "lugares": [\n' + body + "\n]}\n", encoding="utf-8")
-    print(len(names) - 1, "municipios y", sum(o["k"] == "paraje" for o in out), "parajes;", seen_kinds)
+    body = ",\n".join(json.dumps(o, ensure_ascii=False, separators=(",", ":")) for o in [*others, *out])
+    path.write_text('{"fuentes": "Nomenclátor Geográfico Básico de España y límites municipales (IGN)", "lugares": [\n' + body + "\n]}\n",
+                    encoding="utf-8")
+    print(len(names) - 1, "municipios,", n_monte, "montes y", sum(o["k"] == "paraje" for o in out), "parajes;", seen_kinds)
 
 
 def zone_normals(zid: str, cfg) -> dict:
@@ -442,7 +485,12 @@ def modelo(zid: str, cfg) -> None:
     worst = max(float(np.nanmax(np.abs(again[k][0] - m[k][z]))) for k in again if again[k].dtype.kind == "f")
     if worst > 1e-3:
         raise RuntimeError(f"La cuenta no reproduce lo congelado en {known}: difiere en {worst}")
-    np.savez_compressed(sh.TRIAL_ZONES_PATH, **zone_normals(zid, cfg))
+    new = zone_normals(zid, cfg)
+    if sh.ADDED_ZONES_PATH.exists():
+        old = dict(np.load(sh.ADDED_ZONES_PATH, allow_pickle=False).items())
+        keep = old["zones"] != zid
+        new = {k: np.concatenate([old[k][keep], v]) for k, v in new.items()}
+    np.savez_compressed(sh.ADDED_ZONES_PATH, **new)
     print(f"comprobado con {known} (diferencia máxima {worst:.1e})")
 
 

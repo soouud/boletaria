@@ -30,7 +30,7 @@ from ..storage.supabase_data import (
 )
 from ..geo.legal_official import is_autumn, load_legal_refs
 from ..vision import IBERIAN_CLASSES
-from . import dates, memory as chat_memory, places, plain
+from . import dates, memory as chat_memory, permits as permit_talk, places, plain
 from .species_nlp import SPECIES_FIELD_KEYWORDS, resolve_species_from_text
 from .context_builder import (
     _resolve_zone_engine,
@@ -1261,8 +1261,48 @@ class RecolectorService:
     @staticmethod
     def _named_guides(message: str, zone_id: str) -> List[Dict[str, Any]]:
         text = places.norm_text(message)
-        return [g for g in find_matching_permit_guides(message, zone_id)
+        hits = [g for g in find_matching_permit_guides(message, zone_id)
                 if any(places.norm_text(a) in text for a in g.get("aliases") or ())]
+        # Two comarcas can share a permit or a word («Micocyl»): the guide of this one is enough
+        return [g for g in hits if g.get("zone_id") == zone_id] or hits
+
+    @staticmethod
+    def _guide_lines(g: Dict[str, Any]) -> str:
+        return (f"**Cómo sacar el permiso — {g['name']}**\n"
+                f"- **Dónde se saca:** {g['channel']}\n- **Precio y límite:** {g['fees']} · {g['quota']}\n"
+                f"- **Paso a paso:** {g['steps']}\n- **Web oficial:** {g['portal']}\n- **Ojo:** {g['caveat']}")
+
+    def _permit_answer(self, ask: Dict[str, str], ctx: Dict[str, Any], found: List[Dict[str, Any]]) -> str:
+        """Direct answer about the user's own permits. Empty: the question goes on as any other."""
+        mine = (ctx.get("normativa") or {}).get("user_permits") or []
+        note = (ctx.get("fecha") or {}).get("nota") or ""
+        if ask["kind"] == "save":
+            return f"**Guardar tu permiso**\n{permit_talk.HOW_TO_SAVE}"
+        if not found:
+            if ask["kind"] == "covers":
+                where = ", ".join(permit_talk.covered_by_name(ask["permit"]))
+                return (f"**Ese permiso vale en los montes de: {where}.** En los demás cotos, no.\n"
+                        "Dime a qué pueblo o paraje quieres ir y te digo si te sirve.")
+            return "\n".join(t for t in (note, permit_talk.wallet(mine, dates.today_madrid(), ctx["date"])) if t)
+        place = found[0]
+        if len(found) > 1 or place["k"] == "fuera":
+            return ""
+        _, _, eng = _resolve_zone_engine(self.engine, place["z"])
+        mask = places.place_mask(eng, place)
+        if not mask.any():
+            return ""
+        acc = places.access_summary(eng, mask, ctx["date"])
+        if ask["kind"] == "covers":
+            text = permit_talk.covers(ask["permit"], place["n"], acc)
+            missing = [g["who"] for g in acc["groups"] if g["kind"] == "coto" and g["pct"] >= permit_talk.MIN_SHARE
+                       and g["who"] not in permit_talk.covered_by_name(ask["permit"])]
+        else:
+            text = permit_talk.held_for(place["n"], acc, mine, place["z"], ctx["zone_name"], ctx["date"])
+            missing = [] if "**Sí:**" in text else [g["who"] for g in acc["groups"] if g["kind"] == "coto" and g["pct"] >= permit_talk.MIN_SHARE]
+        if acc["shares"]["sin_confirmar"] >= permit_talk.MIN_SHARE:
+            missing.append(place["n"])  # the map cannot tell the limits, but the town may have a permit of its own
+        guides = [g for who in missing for g in self._named_guides(who, place["z"])]
+        return "\n\n".join(t for t in (note, text, *(self._guide_lines(g) for g in guides[:2])) if t)
 
     def _emergency_reply(
         self,
@@ -1412,7 +1452,8 @@ class RecolectorService:
             micro, elev = spot["microclimate"], float(spot["terrain"]["elevation_m"])
             rain = f"{float(micro['api_mm']):.0f} litros de lluvia por metro cuadrado en 25 días, suelo a {float(micro['soil_temp_c']):.0f} °C"
             when = "Condiciones habituales en esas fechas" if spot["scores"].get("n_years") else "Condiciones ese día"
-            whose = f", en el coto de {spot['legal']['municipality']}" if spot["legal"].get("permit_tokens") else ", donde tienes que confirmar el permiso"
+            whose = (f", en el coto de {spot['legal']['municipality']}" if spot["legal"].get("permit_tokens") else
+                     ", donde no consta ningún coto" if str(spot["legal"].get("label")).startswith("Libre") else ", donde tienes que confirmar el permiso")
             if spot["scores"].get("n_years"):
                 rain = f"{rain} de media"
                 years = f" Por esas fechas, ahí fueron buenas en {spot['scores']['good_years']} de los últimos {spot['scores']['n_years']} años."
@@ -1683,6 +1724,9 @@ class RecolectorService:
                             f"  · *Pasos:* {g['steps']}\n"
                             f"  · *Web oficial:* {g['portal']} · *Ojo:* {g['caveat']}"
                         )
+                    if len(guides) > 4:
+                        lines.append(f"- **También hay cotos de:** {', '.join(g['name'].split(' — ')[0] for g in guides[4:])}. "
+                                     "Dime el pueblo y te digo cuál te toca.")
                 elif reg:
                     lines.append("- **Cotos de la comarca:** " + "; ".join(
                         f"{c['name']}" + (f" ({c['permit_url']})" if c.get("permit_url") else "") for c in reg
@@ -1818,6 +1862,9 @@ class RecolectorService:
                     "todavía no hay previsión para ese día: el tiempo es el habitual en esas fechas."
                     if ahead > FORECAST_DAYS else "el tiempo es el habitual en esas fechas.")
         place_msg = written.rest if written else clean_msg
+        permit_ask = permit_talk.read(place_msg) if clean_preset is None and intent in ("permits_rules", "general") else None
+        if permit_ask:
+            place_msg, intent = permit_ask["rest"], "permits_rules"  # «el permiso de Soria» is not a question about Soria
 
         ctx = build_zone_context(
             eng=self.engine,
@@ -1893,6 +1940,7 @@ class RecolectorService:
             asks_crowd = ""
 
         # A place named by the user comes first: is gathering allowed there, and with whose permit?
+        found: List[Dict[str, Any]] = []
         place_sectors: List[Dict[str, Any]] = []
         zone_note = ""
         effective_zone_arg_named = False
@@ -2014,7 +2062,12 @@ class RecolectorService:
         else:
             enriched_sectors, map_actions, recommended_spot = [], [], None
 
-        reply_text, highlights = self._build_deterministic_reply(clean_msg, intent, ctx_for_reply, guardrails)
+        permit_text = self._permit_answer(permit_ask, ctx, found) if permit_ask and not guardrails else ""
+        if permit_text:
+            guardrails.append("permit_answer")
+            reply_text, highlights = permit_text, ["Tus permisos"]
+        else:
+            reply_text, highlights = self._build_deterministic_reply(clean_msg, intent, ctx_for_reply, guardrails)
         provider = "boletaculo_pilot_engine"
         edibility_only = "edibility_guardrail" in guardrails and intent != "identify_photo"
         if "place_alert" in guardrails or edibility_only:
@@ -2022,7 +2075,7 @@ class RecolectorService:
         elif "place_answer" in guardrails and ctx["lugar"]["tipo"] != "desconocido":
             enriched_sectors, map_actions, recommended_spot = build_map_actions_from_sectors(ctx, place_sectors)
 
-        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert"} & set(guardrails) and not edibility_only and not self._place_is_final(ctx):
+        if allow_llm and intent != "greeting" and os.environ.get("GEMINI_API_KEY", "").strip() and not {"ip_shield", "place_alert", "permit_answer"} & set(guardrails) and not edibility_only and not self._place_is_final(ctx):
             llm_payload = self._context_for_llm(ctx_for_reply)
             if intent == "permits_rules":
                 pt_muni_llm = ((ctx_for_reply.get("point") or {}).get("legal") or {}).get("municipality")

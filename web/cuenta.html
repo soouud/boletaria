@@ -2428,6 +2428,8 @@
                   <option value="soria_urbion">Pinares de Urbión (Vinuesa – Covaleda)</option>
                   <option value="segovia_montes">Montes de Segovia y Valsaín</option>
                   <option value="avila_gredos">Sierra de Gredos – El Tiemblo (Ávila)</option>
+                  <option value="cantalojas_galve">Cantalojas – Galve de Sorbe (Guadalajara)</option>
+                  <option value="burgos_pinares">Pinares de Burgos (Quintanar – Neila)</option>
                   <optgroup id="profileCustomZonesGroup" label="Mis zonas favoritas" hidden></optgroup>
                 </select>
               </div>
@@ -2613,6 +2615,8 @@
             <option value="soria">Soria</option>
             <option value="segovia">Segovia</option>
             <option value="avila">Ávila</option>
+            <option value="guadalajara">Guadalajara</option>
+            <option value="burgos">Burgos</option>
             <option value="favoritos">Mis zonas favoritas</option>
           </select>
         </div>
@@ -2627,6 +2631,8 @@
             <option value="soria_urbion">Pinares de Urbión (Vinuesa – Covaleda)</option>
             <option value="segovia_montes">Montes de Segovia y Valsaín</option>
             <option value="avila_gredos">Sierra de Gredos – El Tiemblo (Ávila)</option>
+            <option value="cantalojas_galve">Cantalojas – Galve de Sorbe (Guadalajara)</option>
+            <option value="burgos_pinares">Pinares de Burgos (Quintanar – Neila)</option>
             <optgroup id="calCustomZonesGroup" label="Mis zonas favoritas" hidden></optgroup>
           </select>
         </div>
@@ -2901,6 +2907,8 @@
                   <option value="soria_urbion">Pinares de Urbión</option>
                   <option value="segovia_montes">Montes de Segovia y Valsaín</option>
                   <option value="avila_gredos">Sierra de Gredos – El Tiemblo (Ávila)</option>
+                  <option value="cantalojas_galve">Cantalojas – Galve de Sorbe (Guadalajara)</option>
+                  <option value="burgos_pinares">Pinares de Burgos (Quintanar – Neila)</option>
                 </select>
               </div>
               <div class="form-field full">
@@ -5495,6 +5503,8 @@
           soria_urbion: "Pinares de Urbión",
           segovia_montes: "Montes de Segovia",
           avila_gredos: "Gredos – Ávila",
+          cantalojas_galve: "Cantalojas – Galve",
+          burgos_pinares: "Pinares de Burgos",
         };
         list.innerHTML = items.map((h) => {
           const kgTxt = Number(h.kg || 0).toLocaleString("es-ES", { maximumFractionDigits: 2 }) + " kg";
@@ -5529,6 +5539,8 @@
         soria_urbion: { center: [-2.82, 41.98], zoom: 10.6 },
         segovia_montes: { center: [-4.08, 40.89], zoom: 10.7 },
         avila_gredos: { center: [-4.68, 40.365], zoom: 10.6 },
+        cantalojas_galve: { center: [-3.175, 41.205], zoom: 10.8 },
+        burgos_pinares: { center: [-3.065, 42.01], zoom: 10.6 },
       };
       let harvestMap = null;
       let harvestMarker = null;
@@ -5738,18 +5750,28 @@
       const AVILA_BASE_ZONES = [
         { id: "avila_gredos", label: "Sierra de Gredos – El Tiemblo (Ávila)" },
       ];
+      const GUADALAJARA_BASE_ZONES = [
+        { id: "cantalojas_galve", label: "Cantalojas – Galve de Sorbe (Guadalajara)" },
+      ];
+      const BURGOS_BASE_ZONES = [
+        { id: "burgos_pinares", label: "Pinares de Burgos (Quintanar – Neila)" },
+      ];
       function categoryForZoneId(zid) {
         const s = String(zid || "");
         if (s.startsWith("cz-")) return "favoritos";
         if (s.startsWith("soria_")) return "soria";
         if (s.startsWith("segovia_")) return "segovia";
         if (s.startsWith("avila_")) return "avila";
+        if (s.startsWith("cantalojas_")) return "guadalajara";
+        if (s.startsWith("burgos_")) return "burgos";
         return "madrid";
       }
       function baseZonesForCategory(cat) {
         if (cat === "soria") return SORIA_BASE_ZONES;
         if (cat === "segovia") return SEGOVIA_BASE_ZONES;
         if (cat === "avila") return AVILA_BASE_ZONES;
+        if (cat === "guadalajara") return GUADALAJARA_BASE_ZONES;
+        if (cat === "burgos") return BURGOS_BASE_ZONES;
         return MADRID_BASE_ZONES;
       }
       let lastCalendarZoneRendered = "";
@@ -5940,6 +5962,8 @@
           soria_urbion: "Pinares de Urbión",
           segovia_montes: "Montes de Segovia y Valsaín",
           avila_gredos: "Sierra de Gredos – El Tiemblo (Ávila)",
+          cantalojas_galve: "Cantalojas – Galve de Sorbe (Guadalajara)",
+          burgos_pinares: "Pinares de Burgos (Quintanar – Neila)",
         };
         listEl.innerHTML = zones.map((z) => {
           const isFav = z.id === favoriteZoneId;

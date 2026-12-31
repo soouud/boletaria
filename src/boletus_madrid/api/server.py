@@ -32,7 +32,7 @@ from ..auth import (
     InviteRequiredError,
 )
 from ..auth.service import LoginThrottle, get_privileged_access, require_production_secret, runs_in_production
-from ..config import PROJECT_ROOT, trial_zones_for_web
+from ..config import PROJECT_ROOT
 from ..storage import MediaStorage, MediaStorageError
 from ..storage.supabase_data import StorageUnavailable, UnknownUserError, documents_from_env
 from ..dev import (
@@ -735,12 +735,6 @@ def create_app(
     @app.route("/mapa", methods=["GET"])
     @app.route("/studio", methods=["GET"])
     def mapa():
-        trial = trial_zones_for_web()
-        if trial:  # only on a test server: see config/trial_zones.yaml
-            page = (web_dir / "index.html").read_text(encoding="utf-8")
-            data = json.dumps(trial, ensure_ascii=False).replace("<", "\\u003c")
-            return Response(page.replace('<script src="/static/app.js', f'<script>window.BOLETARIA_TRIAL_ZONES = {data};</script>\n  <script src="/static/app.js', 1),
-                            mimetype="text/html")
         return send_from_directory(str(web_dir), "index.html")
 
     @app.route("/ayuda", methods=["GET"])

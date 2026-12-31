@@ -1,0 +1,193 @@
+{
+  "fuentes": "config/permit_rules.yaml",
+  "refs": {
+    "501": {
+      "label": "Regulado — Cantalojas (MUP 13, 14, 15, 38). Permiso requerido",
+      "municipality": "Cantalojas",
+      "permit_url": "https://www.cantalojas.es/permisos-de-setas/",
+      "permit_label": "Sacar el permiso — Cantalojas",
+      "permit_note": "5 € al día para quien viene de fuera. Un permiso por persona y día. Máximo 5 kg al día. No se puede el día de una batida de caza ni los cinco anteriores a menos de 500 m. El ayuntamiento puede cerrar la recogida a los de fuera. Deja una copia en el salpicadero. Teléfono: 949 303 078.",
+      "permit_tokens": [
+        "cantalojas"
+      ]
+    },
+    "502": {
+      "label": "Regulado — Galve de Sorbe (MUP 23). Permiso requerido",
+      "municipality": "Galve de Sorbe",
+      "permit_url": "https://galvedesorbe.es/wp-content/uploads/documentos/ordenanzas/ORDENANZA_MICOLOGICO.pdf",
+      "permit_label": "Ver la fuente oficial — Galve de Sorbe",
+      "permit_note": "5 € al día para quien viene de fuera. Máximo 5 kg al día. No se puede el día de una batida de caza ni los cinco anteriores a menos de 500 m. El ayuntamiento puede cerrar la recogida a los de fuera. Deja una copia en el salpicadero. Teléfono: 949 303 053.",
+      "permit_tokens": [
+        "galve de sorbe"
+      ]
+    },
+    "503": {
+      "label": "Regulado — Condemios de Arriba (MUP 21, 22). Permiso requerido",
+      "municipality": "Condemios de Arriba",
+      "permit_url": "https://boletin.dguadalajara.es/boletin/pdf/BOP190120180014.pdf",
+      "permit_label": "Ver la fuente oficial — Condemios de Arriba",
+      "permit_note": "5 € al día para quien viene de fuera. Máximo 5 kg al día. Pregunta si sigue abierto tras el incendio de julio de 2026. Teléfono: 949 303 002.",
+      "permit_tokens": [
+        "condemios de arriba"
+      ]
+    },
+    "504": {
+      "label": "Regulado — Condemios de Abajo (MUP 20). Permiso requerido",
+      "municipality": "Condemios de Abajo",
+      "permit_url": "https://boletin.dguadalajara.es/boletin/pdf/BOP210320180057.pdf",
+      "permit_label": "Ver la fuente oficial — Condemios de Abajo",
+      "permit_note": "No tenemos confirmado el precio: pregúntalo. Pregunta el máximo de kilos. Pregunta si sigue abierto tras el incendio de julio de 2026. Teléfono: 949 303 285.",
+      "permit_tokens": [
+        "condemios de abajo"
+      ]
+    },
+    "505": {
+      "label": "Regulado — Campisábalos (MUP 12). Permiso requerido",
+      "municipality": "Campisábalos",
+      "permit_url": "https://boletin.dguadalajara.es/boletin/pdf/BOP050220210024.pdf",
+      "permit_label": "Ver la fuente oficial — Campisábalos",
+      "permit_note": "5 € al día para quien viene de fuera. Máximo 5 kg al día. Hay fincas particulares adheridas que también exigen permiso y no están en este mapa: mira los carteles. Teléfono: 949 303 184.",
+      "permit_tokens": [
+        "campisabalos"
+      ]
+    },
+    "506": {
+      "label": "Regulado — Albendiego (MUP 4). Permiso requerido",
+      "municipality": "Albendiego",
+      "permit_url": "https://boletin.dguadalajara.es/boletin/pdf/BOP120320200050.pdf",
+      "permit_label": "Ver la fuente oficial — Albendiego",
+      "permit_note": "5 € al día para quien viene de fuera. Máximo 5 kg al día. Buena parte del monte ardió en julio de 2026: pregunta si sigue abierto. Teléfono: 949 307 608.",
+      "permit_tokens": [
+        "albendiego"
+      ]
+    },
+    "511": {
+      "label": "Libre hasta 5 kg al día salvo cartel — monte público",
+      "municipality": "Norma de Castilla-La Mancha",
+      "permit_url": "https://docm.jccm.es/docm/descargarArchivo.do?ruta=2016/11/21/pdf/2016_12542.pdf&tipo=rutaDocm",
+      "permit_label": "Ver la norma",
+      "permit_note": "Hasta 5 kg o 10 litros por persona y día, nunca de noche. No nos consta que haga falta permiso, pero manda el cartel que haya en el monte.",
+      "permit_tokens": []
+    },
+    "512": {
+      "label": "Libre hasta 5 kg al día salvo cartel — terreno particular o sin catalogar",
+      "municipality": "Norma de Castilla-La Mancha",
+      "permit_url": "https://docm.jccm.es/docm/descargarArchivo.do?ruta=2016/11/21/pdf/2016_12542.pdf&tipo=rutaDocm",
+      "permit_label": "Ver la norma",
+      "permit_note": "Hasta 5 kg o 10 litros por persona y día, nunca de noche, salvo que el dueño lo prohíba con un cartel. Mira las tablillas antes de entrar.",
+      "permit_tokens": []
+    },
+    "521": {
+      "label": "Regulado — Montes de Soria (PMSO-50001). Permiso requerido",
+      "municipality": "Montes de Soria",
+      "permit_url": "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+      "permit_label": "Sacar el permiso — Montes de Soria",
+      "permit_note": "10 € dos días seguidos para quien viene de fuera. Máximo 5 kg al día. Aquí no sirve el permiso de Pinares de Urbión. No se puede donde haya una cacería colectiva. Teléfono: 975 233 998.",
+      "permit_tokens": [
+        "montes de soria",
+        "pmso 50001",
+        "pmso 50 001"
+      ]
+    },
+    "522": {
+      "label": "Regulado — Vilviestre del Pinar (BU-50011). Permiso requerido",
+      "municipality": "Vilviestre del Pinar",
+      "permit_url": "https://micologiacyl.es/areas/bu-50011",
+      "permit_label": "Ver la fuente oficial — Vilviestre del Pinar",
+      "permit_note": "No tenemos confirmado el precio de este año: pregúntalo. Pregunta el máximo de kilos. Solo vale en los montes de Vilviestre. Teléfono: 947 390 651.",
+      "permit_tokens": [
+        "vilviestre del pinar",
+        "bu 50011",
+        "bu 50 011"
+      ]
+    },
+    "523": {
+      "label": "Regulado — Neila (BU-50013). Permiso requerido",
+      "municipality": "Neila",
+      "permit_url": "https://micologiacyl.es/areas/bu-50013",
+      "permit_label": "Ver la fuente oficial — Neila",
+      "permit_note": "No tenemos confirmado el precio de este año: pregúntalo. Pregunta el máximo de kilos. Solo vale en los montes de Neila. Teléfono: 947 395 464.",
+      "permit_tokens": [
+        "neila",
+        "bu 50013",
+        "bu 50 013"
+      ]
+    },
+    "524": {
+      "label": "Regulado — Huerta de Arriba (BU-50059). Permiso requerido",
+      "municipality": "Huerta de Arriba",
+      "permit_url": "https://micologiacyl.es/areas/bu-50059",
+      "permit_label": "Ver la fuente oficial — Huerta de Arriba",
+      "permit_note": "10 € al día o 40 € la temporada para quien viene de fuera. Pregunta el máximo de kilos. Solo vale en los montes de Huerta de Arriba. Teléfono: 947 569 579.",
+      "permit_tokens": [
+        "huerta de arriba",
+        "bu 50059",
+        "bu 50 059"
+      ]
+    },
+    "525": {
+      "label": "Regulado — Junta de Ledanías (BU-50026). Permiso requerido",
+      "municipality": "Junta de Ledanías",
+      "permit_url": "https://micologiacyl.es/areas/bu-50026",
+      "permit_label": "Ver la fuente oficial — Junta de Ledanías",
+      "permit_note": "La ficha oficial no da el precio. Pregunta el máximo de kilos. Solo vale en los montes de la Ledanía. Teléfono: 947 380 021.",
+      "permit_tokens": [
+        "junta de ledanias",
+        "bu 50026",
+        "bu 50 026"
+      ]
+    },
+    "526": {
+      "label": "Regulado — Demanda-San Millán (BU-50017). Permiso requerido",
+      "municipality": "Demanda-San Millán",
+      "permit_url": "https://www.micocyl.es/areas/demanda-san-millan",
+      "permit_label": "Sacar el permiso — Demanda-San Millán",
+      "permit_note": "10 € al día, 15 € dos días o 60 € la temporada. Máximo 5 kg al día. Está dentro de una reserva de caza: mira en la web el calendario de cacerías antes de ir. Teléfono: 975 239 670.",
+      "permit_tokens": [
+        "demanda san millan",
+        "bu 50017",
+        "bu 50 017"
+      ]
+    },
+    "527": {
+      "label": "Regulado — Pinares de Urbión (SO-50001). Permiso requerido",
+      "municipality": "Pinares de Urbión",
+      "permit_url": "https://www.pinaresdeurbion.es/licencias/",
+      "permit_label": "Sacar el permiso — Pinares de Urbión",
+      "permit_note": "10 € dos días o 30 € siete días para quien viene de fuera. Máximo 5 kg al día. Aquí no sirve el permiso de Montes de Soria. Teléfono: 975 370 000.",
+      "permit_tokens": [
+        "pinares de urbion",
+        "so 50001",
+        "so 50 001"
+      ]
+    },
+    "529": {
+      "label": "Regulado — Pinares Sur de Burgos (BU-50004). Permiso requerido",
+      "municipality": "Pinares Sur de Burgos",
+      "permit_url": "https://micologiacyl.es/areas/bu-50004",
+      "permit_label": "Ver la fuente oficial — Pinares Sur de Burgos",
+      "permit_note": "La ficha oficial no da el precio. Pregunta el máximo de kilos. Solo vale en los montes del consorcio.",
+      "permit_tokens": [
+        "pinares sur de burgos",
+        "bu 50004",
+        "bu 50 004"
+      ]
+    },
+    "541": {
+      "label": "Libre hasta 3 kg al día sin coto — monte público",
+      "municipality": "Norma de Castilla y León",
+      "permit_url": "https://bocyl.jcyl.es/boletines/2017/10/09/pdf/BOCYL-D-09102017-1.pdf",
+      "permit_label": "Ver la norma",
+      "permit_note": "Hasta 3 kg por persona y día, para casa y nunca de noche (Decreto 31/2017). No consta ningún coto, pero si hay carteles de coto, mandan ellos.",
+      "permit_tokens": []
+    },
+    "542": {
+      "label": "Libre hasta 3 kg al día sin coto — terreno particular o sin catalogar",
+      "municipality": "Norma de Castilla y León",
+      "permit_url": "https://bocyl.jcyl.es/boletines/2017/10/09/pdf/BOCYL-D-09102017-1.pdf",
+      "permit_label": "Ver la norma",
+      "permit_note": "Hasta 3 kg por persona y día, para casa y nunca de noche (Decreto 31/2017), salvo que el dueño lo tenga acotado o reservado con carteles.",
+      "permit_tokens": []
+    }
+  }
+}

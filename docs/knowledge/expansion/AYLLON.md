@@ -2,7 +2,7 @@
 
 31 de diciembre de 2026. **Investigación, no cambia la app.** Es el primer paso del [plan de expansión](PLAN_DE_EXPANSION.md): si no se aclara dónde hace falta permiso, se para.
 
-> **Falta algo en las cifras de abajo:** no cuentan el incendio de La Mierla (julio de 2026), que quemó el 16 % del bosque de Cantalojas–Galve. Detalle en [CANTALOJAS_GALVE.md](CANTALOJAS_GALVE.md), donde la comarca ya está montada como prueba.
+> **Falta algo en las cifras de abajo:** no cuentan el incendio de La Mierla (julio de 2026), que quemó el 16 % del bosque de Cantalojas–Galve. Detalle en [CANTALOJAS_GALVE.md](CANTALOJAS_GALVE.md), donde se cuenta cómo está montada. **Ya está en la app.**
 
 ## 1. Conclusión
 
@@ -102,8 +102,8 @@ Los correos estaban aplazados hasta que la app sea oficial. **Para empezar por e
 | Tiempo | Disponible: cuatro estaciones a menos de 35 km (Liceras, El Vado, Fresno de Cantespino y Somosierra) |
 | Montes y permisos | Disponible, según la sección 4 |
 | Suelo | Resuelto con el mapa del Instituto Geológico, que permite el uso comercial citándolo |
-| **Modelo congelado** | Resuelto en la prueba, sin tocarlo. Para publicar hace falta una versión nueva con nueve comarcas |
-| Textos | «Ocho comarcas» está escrito en unas veinte frases de la web |
+| **Modelo congelado** | Resuelto sin tocarlo: lo «normal» de cada comarca nueva va en un fichero aparte |
+| Textos | Cambiados: ahora son diez comarcas |
 
 ## 8. Qué haría
 

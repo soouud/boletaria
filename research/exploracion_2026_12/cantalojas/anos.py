@@ -2,7 +2,7 @@
 
 2026 no se usó para nada antes. Uso: desde la raíz, con PYTHONPATH=src:scripts.
 """
-import os; os.environ['BOLETARIA_TRIAL_ZONES']='1'
+import os
 import sys; sys.path.insert(0,'scripts'); sys.argv=['x']
 import numpy as np
 from datetime import date,timedelta

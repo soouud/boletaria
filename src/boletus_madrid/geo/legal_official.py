@@ -18,7 +18,7 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 
-from ..config import CONFIG_DIR, trial_zones_enabled
+from ..config import CONFIG_DIR
 from .io import GridSpec
 from .vector_ingest import rasterize_geojson_polygons
 
@@ -43,11 +43,9 @@ _REFS: Optional[Dict[str, Dict[str, Any]]] = None
 def load_legal_refs() -> Dict[str, Dict[str, Any]]:
     global _REFS
     if _REFS is None:
-        path = CONFIG_DIR / "legal_refs.json"
-        _REFS = json.loads(path.read_text(encoding="utf-8"))["refs"] if path.exists() else {}
-        trial = CONFIG_DIR / "trial_legal_refs.json"
-        if trial_zones_enabled() and trial.exists():
-            _REFS = {**json.loads(trial.read_text(encoding="utf-8"))["refs"], **_REFS}
+        # The second file: scripts/build_zone.py, for the comarcas without regional maps
+        paths = (CONFIG_DIR / "legal_refs.json", CONFIG_DIR / "legal_refs_added.json")
+        _REFS = {k: v for p in paths if p.exists() for k, v in json.loads(p.read_text(encoding="utf-8"))["refs"].items()}
     return _REFS
 
 

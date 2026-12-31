@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from boletus_madrid.config import DATA_DIR, load_zones_config
+from boletus_madrid.config import DATA_DIR, load_regional_zones, load_zones_config
 from boletus_madrid.geo.crs import wgs84_to_utm30n
 from boletus_madrid.geo.io import GridSpec, load_raster_stack, save_raster_stack
 from boletus_madrid.geo.pilot_data import OPEN_HABITAT_CODES, OPEN_HABITAT_LABELS_ES
@@ -174,9 +174,9 @@ def test_pilot_guadarrama_without_landcover_loads_cleanly():
         assert layers.get("open_habitat_id") is None
 
 
-def test_all_eight_zones_landcover_rasters_valid_and_fire_guarded():
+def test_all_zones_landcover_rasters_valid_and_fire_guarded():
     zones = load_zones_config()
-    assert len(zones) == 8
+    assert len(zones) == 10
 
     for zid in zones:
         zdir = DATA_DIR / "zones" / zid
@@ -209,8 +209,7 @@ def test_validation_report_and_sanity_zero_points():
     report_path = DATA_DIR / "validation" / "landcover_layers.json"
     assert report_path.exists(), f"Missing {report_path}"
     report = json.loads(report_path.read_text(encoding="utf-8"))
-    zones = load_zones_config()
-    assert set(report["comarcas"].keys()) == set(zones.keys())
+    assert set(report["comarcas"].keys()) == set(load_regional_zones())
     assert len(report["sanity_checks_cero"]) >= 10
     for chk in report["sanity_checks_cero"]:
         assert chk["ok"] is True, f"Sanity zero failed: {chk}"

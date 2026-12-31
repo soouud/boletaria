@@ -5,7 +5,7 @@ import json
 import numpy as np
 import pytest
 
-from boletus_madrid.config import DATA_DIR, load_zones_config
+from boletus_madrid.config import DATA_DIR, load_regional_zones, load_zones_config
 from boletus_madrid.geo.io import load_raster_stack
 from boletus_madrid.geo.vector_ingest import map_idecyl_lithology
 from boletus_madrid.model.engine import MultiZoneEngine
@@ -46,6 +46,7 @@ def test_every_zone_uses_official_trees():
     report = json.loads((DATA_DIR / "validation" / "forest_layers.json").read_text(encoding="utf-8"))["comarcas"]
     for zone in load_zones_config():
         assert (DATA_DIR / "zones" / zone / "forest.npz").exists()
+    for zone in load_regional_zones():
         # Where Madrid already had a real map, both official sources must tell the same story
         assert report[zone].get("examen_madrid_coincide_pct", 100) > 97
 

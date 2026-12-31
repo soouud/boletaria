@@ -27,7 +27,7 @@ from rasterio.features import rasterize
 from rasterio.transform import from_origin
 import requests
 
-from boletus_madrid.config import DATA_DIR, load_zones_config
+from boletus_madrid.config import DATA_DIR, load_regional_zones
 from boletus_madrid.geo.io import load_raster_stack
 from boletus_madrid.geo.vector_ingest import (
     MFE25_CODE_TO_HOST,
@@ -83,7 +83,7 @@ def main() -> None:
     parser.add_argument("--refresh", action="store_true")
     args = parser.parse_args()
     madrid = _cached("madrid_municipios", args.refresh, MADRID)
-    zones = {z: DATA_DIR / "zones" / z for z in load_zones_config()}
+    zones = {z: DATA_DIR / "zones" / z for z in load_regional_zones()}
     grids = {z: load_raster_stack(d, forest=False, fires=False) for z, d in zones.items()}
 
     def fetch(z):

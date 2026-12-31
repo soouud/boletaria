@@ -80,6 +80,20 @@ export const OFFLINE_PACK_SPECS: OfflinePackSpec[] = [
     estimatedMb: 13.4,
     areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
   },
+  {
+    zoneId: "cantalojas_galve",
+    name: "Cantalojas – Galve de Sorbe (Guadalajara)",
+    shortName: "Cantalojas – Galve",
+    estimatedMb: 13.6,
+    areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
+  },
+  {
+    zoneId: "burgos_pinares",
+    name: "Pinares de Burgos (Quintanar – Neila)",
+    shortName: "Pinares de Burgos",
+    estimatedMb: 13.6,
+    areaLabel: "Datos +10d y cotos · 4 especies (cartografía base requiere carga previa)",
+  },
 ];
 
 export interface OfflinePackMeta {
