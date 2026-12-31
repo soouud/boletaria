@@ -4,6 +4,7 @@ from datetime import date, datetime, timezone
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -366,7 +367,9 @@ class AccountStore:
             )
             return
         self.account_path.parent.mkdir(parents=True, exist_ok=True)
-        tmp_path = self.account_path.with_suffix(self.account_path.suffix + ".tmp")
+        tmp_path = self.account_path.with_name(
+            f"{self.account_path.name}.{os.getpid()}.{threading.get_ident()}.tmp"
+        )
         tmp_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         tmp_path.replace(self.account_path)
 

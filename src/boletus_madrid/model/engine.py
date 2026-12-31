@@ -12,6 +12,7 @@ import json
 import math
 from pathlib import Path
 import threading
+import time
 from typing import Any, Dict, Iterable, Iterator, List, Optional, Tuple
 import numpy as np
 from PIL import Image
@@ -251,6 +252,13 @@ _LEGAL_HELP_URLS = {
 
 GOOD_DAY = 0.55  # same threshold as the «optimal hectares» of the summary
 PRIOR_RAIN_DAYS = 16  # rain kept before the 29-day window: together, the 45 days níscalo responds to
+
+# Request-path AEMET circuit breaker: prevents an unresponsive AEMET OpenData endpoint from
+# holding `_weather_fetch_lock` for 120s and causing cascading HTTP 504 timeouts across Studio.
+_AEMET_LIVE_COOLDOWN_LOCK = threading.Lock()
+_AEMET_LIVE_COOLDOWN_UNTIL = 0.0
+_AEMET_LIVE_COOLDOWN_SECS = 600.0
+_AEMET_LIVE_TIMEOUT_SECS = 4.0
 
 
 def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
@@ -774,18 +782,38 @@ class BoletusEngine:
                     if not ref_station:
                         stations = self.cfg.data_sources.get("aemet_stations", [])
                         ref_station = next((s for s in stations if s.get("idema") == "3104Y"), stations[0] if stations else None)
-                    if ref_station and AEMETClient().is_configured and not past_already_aemet:
-                        if getattr(self.cfg, "stations", None):
-                            aemet_obs = fetch_zone_station_days(
-                                self.cfg, target_iso, fetch=fetch_aemet_daily_summary, max_workers=2
+                    global _AEMET_LIVE_COOLDOWN_UNTIL
+                    with _AEMET_LIVE_COOLDOWN_LOCK:
+                        aemet_in_cooldown = time.monotonic() < _AEMET_LIVE_COOLDOWN_UNTIL
+                    if ref_station and AEMETClient().is_configured and not past_already_aemet and not aemet_in_cooldown:
+                        def _fast_aemet_fetch(idema: str, tdate: str, lookback_days: int = 28) -> Dict[str, Dict[str, float]]:
+                            return fetch_aemet_daily_summary(
+                                idema,
+                                tdate,
+                                lookback_days=lookback_days,
+                                timeout=_AEMET_LIVE_TIMEOUT_SECS,
+                                max_attempts=1,
                             )
+
+                        try:
+                            if getattr(self.cfg, "stations", None):
+                                aemet_obs = fetch_zone_station_days(
+                                    self.cfg, target_iso, fetch=_fast_aemet_fetch, max_workers=3
+                                )
+                            else:
+                                aemet_obs = dict(_fast_aemet_fetch(ref_station["idema"], target_iso))
+                        except Exception:
+                            aemet_obs = {}
+
+                        if not aemet_obs:
+                            with _AEMET_LIVE_COOLDOWN_LOCK:
+                                _AEMET_LIVE_COOLDOWN_UNTIL = time.monotonic() + _AEMET_LIVE_COOLDOWN_SECS
                         else:
-                            aemet_obs = dict(fetch_aemet_daily_summary(ref_station["idema"], target_iso))
-                        series = fuse_aemet_with_open_meteo(
-                            series,
-                            aemet_obs,
-                            station_elev_m=float(ref_station.get("elev_m", 1159.0)),
-                        )
+                            series = fuse_aemet_with_open_meteo(
+                                series,
+                                aemet_obs,
+                                station_elev_m=float(ref_station.get("elev_m", 1159.0)),
+                            )
 
                     # 2) Apply validated out-of-sample orographic rain (Foehn) & valley T_min calibration
                     #    on forecast days (today included: AEMET never supplies it as an observed day).
@@ -2551,6 +2579,36 @@ class BoletusEngine:
                 "geometry": {
                     "type": "Polygon",
                     "coordinates": _rect_coords(-4.85, 40.28, -4.51, 40.45),
+                },
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": "cantalojas_galve",
+                    "name": "Cantalojas - Galve de Sorbe (Guadalajara)",
+                    "status": "active",
+                    "description": "Pinares de pino silvestre y rebollares de la Sierra de Ayllón (Guadalajara). Incendio julio 2026 bloqueado.",
+                    "center_lon": -3.175,
+                    "center_lat": 41.205,
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": _rect_coords(-3.30, 41.14, -3.05, 41.27),
+                },
+            },
+            {
+                "type": "Feature",
+                "properties": {
+                    "id": "burgos_pinares",
+                    "name": "Pinares de Burgos (Quintanar - Neila)",
+                    "status": "active",
+                    "description": "Comarca de Pinares de Burgos: Quintanar de la Sierra, Canicosa, Regumiel, Vilviestre y Neila.",
+                    "center_lon": -3.065,
+                    "center_lat": 42.01,
+                },
+                "geometry": {
+                    "type": "Polygon",
+                    "coordinates": _rect_coords(-3.17, 41.90, -2.96, 42.12),
                 },
             },
         ]

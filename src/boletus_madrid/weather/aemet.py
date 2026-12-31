@@ -102,10 +102,11 @@ class AEMETClient:
 
     BASE_URL = "https://opendata.aemet.es/opendata/api"
 
-    def __init__(self, api_key: Optional[str] = None, timeout: float = 15.0):
+    def __init__(self, api_key: Optional[str] = None, timeout: float = 15.0, max_attempts: int = 3):
         load_dotenv_if_present()
         self.api_key = (api_key or os.environ.get("AEMET_API_KEY") or "").strip() or None
         self.timeout = timeout
+        self.max_attempts = max(1, int(max_attempts))
 
     @property
     def is_configured(self) -> bool:
@@ -116,16 +117,17 @@ class AEMETClient:
 
     def _http_get_bytes(self, url: str, headers: Optional[Dict[str, str]] = None) -> bytes:
         last_exc: Optional[Exception] = None
-        for attempt in range(3):
+        attempts = self.max_attempts
+        for attempt in range(attempts):
             try:
                 resp = requests.get(url, headers=headers or {}, timeout=self.timeout)
-                if resp.status_code == 429 and attempt < 2:
+                if resp.status_code == 429 and attempt < attempts - 1:
                     time.sleep(2.5 * (attempt + 1))
                     continue
                 resp.raise_for_status()
                 return resp.content
             except requests.exceptions.SSLError:
-                cmd = ["/usr/bin/curl", "-fsSL", "--max-time", str(int(max(self.timeout, 15)))]
+                cmd = ["/usr/bin/curl", "-fsSL", "--max-time", str(int(max(self.timeout, 5)))]
                 for k, v in (headers or {}).items():
                     cmd.extend(["-H", f"{k}: {v}"])
                 cmd.append(url)
@@ -133,7 +135,7 @@ class AEMETClient:
                 return res.stdout
             except requests.exceptions.RequestException as exc:
                 last_exc = exc
-                if attempt < 2:
+                if attempt < attempts - 1:
                     time.sleep(1.5 * (attempt + 1))
                     continue
                 raise
@@ -250,9 +252,11 @@ def fetch_aemet_daily_summary(
     lookback_days: int = 28,
     api_key: Optional[str] = None,
     cache_dir: Optional[Path] = None,
+    timeout: float = 15.0,
+    max_attempts: int = 3,
 ) -> Dict[str, Dict[str, float]]:
     """Fetch and normalize daily AEMET records (climatology + last-24h conventional) keyed by YYYY-MM-DD."""
-    client = AEMETClient(api_key=api_key)
+    client = AEMETClient(api_key=api_key, timeout=timeout, max_attempts=max_attempts)
     if not client.is_configured:
         return {}
 
