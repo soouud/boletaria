@@ -356,9 +356,9 @@
         <div class="stat"><div class="s-l">Modelo privado</div><div class="s-v" style="font-size:15px">${esc(pm.status || (pm.enabled ? "activo" : "inactivo"))}</div><div class="s-f">${pm.n_pins != null ? `${pm.n_pins} pines` : "Capa DP-FedAvg"}</div></div>
       </div>
       <div style="margin-top:12px;" class="chips">
-        <span class="chip"><b>Permisos:</b> ${(u.permits || []).length}</span>
-        <span class="chip"><b>PDFs:</b> ${(u.reports || []).length}</span>
-        <span class="chip"><b>Cosechas:</b> ${(u.harvests || []).length}</span>
+        <span class="chip"><b>Permisos:</b> ${fmtInt(k.permits_count)}</span>
+        <span class="chip"><b>PDFs:</b> ${fmtInt(k.reports_count)}</span>
+        <span class="chip"><b>Cosechas:</b> ${fmtInt(k.harvests_count)}</span>
         <span class="chip"><b>Waitlist:</b> ${u.recolector_waitlist ? "sí" : "no"}</span>
       </div>`;
 
@@ -396,7 +396,6 @@
     $("#upTable").innerHTML = ups.length
       ? ups
           .map((f) => {
-            const href = studioHref({ species: f.species, lat: f.lat, lon: f.lon, date: f.date });
             const resPill = f.found
               ? `<span class="pill emerald">+ hallazgo</span>`
               : `<span class="pill slate">− vacío</span>`;
@@ -405,14 +404,12 @@
               <td><i>${esc(speciesName(f.species))}</i></td>
               <td>${resPill}</td>
               <td class="num">${f.kg != null ? fmt(f.kg, 2) : "—"}</td>
-              <td class="mono tiny">${fmt(f.lat, 5)}, ${fmt(f.lon, 5)}</td>
+              <td class="mono tiny">${fmt(f.lat, 2)}, ${fmt(f.lon, 2)}</td>
               <td class="mono tiny">${esc(f.date || "—")}</td>
-              <td class="tiny">${esc(f.notes || "—")}</td>
-              <td><a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener">Abrir en Studio ↗</a></td>
             </tr>`;
           })
           .join("")
-      : `<tr><td colspan="8" class="empty">Sin chinchetas de usuario registradas.</td></tr>`;
+      : `<tr><td colspan="6" class="empty">Sin chinchetas de usuario registradas.</td></tr>`;
   }
 
   function bindUsersForm() {
@@ -536,15 +533,15 @@
           .map((it) => {
             const pColor = it.corruption_prob_pct < 15 ? "var(--emerald)" : it.corruption_prob_pct <= 45 ? "var(--amber)" : "var(--red)";
             const reasonsHtml = (it.reasons || []).map((r) => `<div class="tiny">• ${esc(r)}</div>`).join("");
-            const href = studioHref({ zone: it.zone_id, species: it.species, lat: it.lat, lon: it.lon, date: it.date });
+            const href = studioHref({ zone: it.zone_id, species: it.species, date: it.date });
             return `<tr>
               <td class="mono">#${esc(it.finding_id)}${it.out_of_confidence ? ' <span class="pill red" style="margin-left:3px;">!</span>' : ""}</td>
               <td><i>${esc(speciesName(it.species))}</i> ${it.found ? '<span class="pill emerald">+</span>' : '<span class="pill slate">−</span>'}<div class="mono tiny">${esc(it.date)}</div></td>
-              <td>${esc(zoneName(it.zone_id))}<div class="mono tiny">${fmt(it.lat, 5)}, ${fmt(it.lon, 5)}</div></td>
-              <td class="num"><b style="color:${pColor}">${fmt(it.corruption_prob_pct, 1, "%")}</b><div class="bar"><span style="width:${Math.min(100, it.corruption_prob_pct)}%;background:${pColor}"></span></div></td>
+              <td>${esc(zoneName(it.zone_id))}<div class="mono tiny">${fmt(it.lat, 2)}, ${fmt(it.lon, 2)}</div></td>
+              <td class="num"><b style="color:${pColor}">${fmt(it.corruption_prob_pct, 0, "%")}</b><div class="bar"><span style="width:${Math.min(100, it.corruption_prob_pct)}%;background:${pColor}"></span></div></td>
               <td>${bandPill(it.band)}</td>
-              <td class="num">${fmt(it.static_habitat_pct, 1, "%")}</td>
-              <td class="num"><b>${fmt(it.final_suitability_pct, 1, "%")}</b><div class="tiny">din. ${fmt(it.dynamic_fruiting_pct, 1, "%")}</div></td>
+              <td class="num">${fmt(it.static_habitat_pct, 0, "%")}</td>
+              <td class="num"><b>${fmt(it.final_suitability_pct, 0, "%")}</b><div class="tiny">din. ${fmt(it.dynamic_fruiting_pct, 0, "%")}</div></td>
               <td class="tiny">${esc(it.limiting_factor || "—")}${it.legal_label ? `<div class="muted">${esc(it.legal_label)}</div>` : ""}</td>
               <td class="tiny"><span class="mono">${fmt(it.walk_min, 0)} min</span><div>${esc(it.nearest_parking || "—")}</div></td>
               <td style="min-width:190px;">${reasonsHtml || "—"}</td>
@@ -553,7 +550,7 @@
                 <button class="btn sm ok${it.decision === "approved" ? " on" : ""}" data-dec="approved" data-fid="${it.finding_id}">Aprobar</button>
                 <button class="btn sm warn${it.decision === "quarantined" ? " on" : ""}" data-dec="quarantined" data-fid="${it.finding_id}">Cuarentena</button>
                 <button class="btn sm bad${it.decision === "rejected" ? " on" : ""}" data-dec="rejected" data-fid="${it.finding_id}">Rechazar</button>
-                <a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir en Studio">↗</a>
+                <a class="btn sm" href="${esc(href)}" target="_blank" rel="noopener" title="Abrir la comarca en Studio">↗</a>
               </div></td>
             </tr>`;
           })

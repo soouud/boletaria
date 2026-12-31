@@ -79,7 +79,7 @@ Los setales son un tesoro para quien los tiene. Esto es lo que se quiere promete
 
 | Promesa | Hoy | Qué falta |
 |---|---|---|
-| **1. Son privados** | Ningún usuario los ve, y no se envían a Gemini. La consola interna no muestra los de las cuentas | Se guardan **sin cifrar** en Supabase: quien tenga las claves del servidor puede leerlos. No se puede decir «ni nosotros» |
+| **1. Son privados** | Ningún usuario los ve, y no se envían a Gemini. La consola interna solo enseña especie, fecha y una zona aproximada de 5 km, sin notas ni dueño, y no la ven los inversores | Se guardan **sin cifrar** en Supabase: quien tenga las claves del servidor puede leerlos. No se puede decir «ni nosotros» |
 | **2. Ayudan al mapa común sin revelarse** | No se usan para eso | Pedir permiso aparte, y la regla de abajo |
 | **3. Tu mapa es mejor que el de quien no tiene** | **Cierto en tus sitios conocidos.** Sin demostrar para descubrir sitios nuevos | Decirlo con esas palabras |
 

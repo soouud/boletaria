@@ -571,11 +571,13 @@ def create_app(
             resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
         return resp
 
-    def _has_dev_access() -> bool:
+    def _has_dev_access(path: str = "") -> bool:
         if _is_admin_or_webhook():
             return True
         access = _current_user_access()
-        return bool(access["can_view_technology"] or access["can_view_investors"])
+        # An investor sees the console, but nobody's spots
+        about_people = path.startswith(("/api/dev/users-pins", "/api/dev/pin-audit", "/api/dev/internal-pins", "/api/dev/active-learning"))
+        return bool(access["can_view_technology"] or access["can_view_investors"] and not about_people)
 
     inspect_rl_lock = threading.Lock()
     inspect_rl_buckets: Dict[str, deque] = {}
@@ -700,7 +702,7 @@ def create_app(
             if not _has_dev_access():
                 return jsonify({"error": "Acceso restringido — Contenido confidencial de Boletaria."}), 403
         if req_path_low == "/dev" or req_path_low.startswith("/api/dev/"):
-            if not _has_dev_access():
+            if not _has_dev_access(req_path_low):
                 if req_path_low.startswith("/api/"):
                     return jsonify({"error": "Acceso restringido — Consola interna de Boletaria."}), 403
                 return _render_restricted_response(request.path, "Desarrollo interno")
@@ -2977,7 +2979,7 @@ def create_app(
         species = request.args.get("species", "edulis")
         target_date = request.args.get("date") or None
         try:
-            return jsonify(build_active_learning(eng, store, d_store, species=species, target_date=target_date))
+            return jsonify(build_active_learning(eng, d_store, species=species, target_date=target_date))
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 

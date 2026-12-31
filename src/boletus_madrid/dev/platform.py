@@ -502,7 +502,7 @@ def build_overview(data_dir: Path) -> Dict[str, Any]:
 
 
 def list_all_admin_findings(findings_store: Any) -> List[Dict[str, Any]]:
-    """Return all user findings across SQLite or Supabase for internal /api/dev/* admin views."""
+    """Every user's findings, with the exact spot: only for calculations. What the console shows goes through `_blur`."""
     rest = getattr(findings_store, "_rest", None)
     table = getattr(findings_store, "TABLE", None)
     columns = getattr(findings_store, "COLUMNS", None)
@@ -511,6 +511,20 @@ def list_all_admin_findings(findings_store: Any) -> List[Dict[str, Any]]:
         rows = rest.select_all(table, {"select": columns, "order": "finding_date.desc,num_id.desc"})
         return [to_dict(r) for r in rows]
     return list(findings_store.list_findings())
+
+
+def _blur(finding: Dict[str, Any]) -> Dict[str, Any]:
+    """A user's finding without what gives the spot away: no notes, no owner, and the place only to about 5 km."""
+    return {
+        **{k: finding.get(k) for k in ("id", "species", "found", "kg", "date")},
+        "lon": round(round(float(finding["lon"]) / 0.06) * 0.06, 2),
+        "lat": round(round(float(finding["lat"]) / 0.05) * 0.05, 2),
+    }
+
+
+def _coarse(value: float, step: int = 10) -> int:
+    """Exact scores and minutes would point at one cell of the map as well as its coordinates do."""
+    return int(round(float(value) / step)) * step
 
 
 # ----------------------------------------------------------- users & pins KPIs
@@ -553,12 +567,9 @@ def build_users_and_pins(acc_store: Any, findings_store: Any, dev_store: DevPlat
             "favorite_species": user.get("favorite_species", ""),
             "avatar_url": user.get("avatar_url", ""),
             "recolector_waitlist": bool(acc_payload.get("recolector_waitlist", False)),
-            "private_model": acc_payload.get("private_model") or {},
-            "permits": permits,
-            "reports": reports,
-            "harvests": harvests,
+            "private_model": {k: v for k, v in (acc_payload.get("private_model") or {}).items() if k != "recent_pins"},
         },
-        "user_pins": findings,
+        "user_pins": [_blur(f) for f in findings],
         "internal_pins": internal_pins,
     }
 
@@ -642,13 +653,13 @@ def build_pin_audit(eng: Any, findings_store: Any, dev_store: DevPlatformStore) 
             out_of_confidence = bool(prob_pct >= 50.0 or (found and static_hab_pct < 15.0))
 
             if static_hab_pct < 25.0:
-                reasons.append(f"Hábitat estático bajo ({static_hab_pct:.1f}%)")
+                reasons.append(f"Hábitat estático bajo (unos {_coarse(static_hab_pct)} de 100)")
             if dyn_pct < 20.0:
-                reasons.append(f"Fructificación dinámica desfavorable ({dyn_pct:.1f}%)")
+                reasons.append(f"Fructificación dinámica desfavorable (unos {_coarse(dyn_pct)} de 100)")
             if legal.get("zone_id") == 0:
                 reasons.append("Punto en zona de recolección prohibida")
             if walk_min < 15.0:
-                reasons.append(f"Sesgo de accesibilidad cercano ({walk_min:.0f} min)")
+                reasons.append("Sesgo de accesibilidad cercano (menos de 15 min)")
             if not reasons:
                 reasons.append("Hábitat, fenología y acceso coherentes con Boletáculo®")
 
@@ -661,23 +672,21 @@ def build_pin_audit(eng: Any, findings_store: Any, dev_store: DevPlatformStore) 
 
         dec_rec = decisions.get(str(fid)) or {}
         items.append({
+            **_blur(f),
             "finding_id": fid,
             "species": sp,
             "found": found,
-            "kg": f.get("kg"),
-            "lon": round(lon, 5),
-            "lat": round(lat, 5),
             "date": f_date,
             "zone_id": zone_id,
             "in_bounds": in_bounds,
-            "static_habitat_pct": round(static_hab_pct, 1),
-            "dynamic_fruiting_pct": round(dyn_pct, 1),
-            "final_suitability_pct": round(final_pct, 1),
+            "static_habitat_pct": _coarse(static_hab_pct),
+            "dynamic_fruiting_pct": _coarse(dyn_pct),
+            "final_suitability_pct": _coarse(final_pct),
             "limiting_factor": limiting_factor,
             "legal_label": legal_label,
             "nearest_parking": nearest_parking,
-            "walk_min": round(float(walk_min), 1),
-            "corruption_prob_pct": round(prob_pct, 1),
+            "walk_min": _coarse(walk_min, 30),
+            "corruption_prob_pct": _coarse(prob_pct, 5),
             "band": band,
             "reasons": reasons,
             "out_of_confidence": out_of_confidence,
@@ -709,7 +718,6 @@ def _zone_engines_map(eng: Any) -> Dict[str, Any]:
 
 def build_active_learning(
     eng: Any,
-    findings_store: Any,
     dev_store: DevPlatformStore,
     species: str = "edulis",
     target_date: Optional[str] = None,
@@ -736,9 +744,8 @@ def build_active_learning(
         ),
     }
 
-    all_pins = list(list_all_admin_findings(findings_store)) + list(dev_store.list_internal_pins())
     pin_xy: List[Tuple[float, float]] = []
-    for p in all_pins:
+    for p in dev_store.list_internal_pins():  # the team's only: counting users' pins around each block would draw their spots
         try:
             px, py = wgs84_to_utm30n(float(p["lon"]), float(p["lat"]))
             pin_xy.append((float(px), float(py)))
