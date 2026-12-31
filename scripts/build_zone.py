@@ -311,7 +311,7 @@ def permisos(zid: str, cfg) -> None:
     path = CONFIG_DIR / "legal_refs_added.json"
     known = json.loads(path.read_text(encoding="utf-8"))["refs"] if path.exists() else {}
     others = {str(x["ref"]) for z, r in every.items() if z != zid for x in (*r["permits"], r["general"]["public"], r["general"]["private"])}
-    known = {k: v for k, v in known.items() if k in others} | {str(k): v for k, v in refs.items()}
+    known = {**{k: v for k, v in known.items() if k in others}, **{str(k): v for k, v in refs.items()}}
     path.write_text(json.dumps({"fuentes": "config/permit_rules.yaml", "refs": {k: known[k] for k in sorted(known, key=int)}},
                                indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print({n: f"{100 * float((wood & m).sum() / wood.sum()):.0f} % del bosque" for n, m in (

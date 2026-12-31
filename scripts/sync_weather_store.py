@@ -30,6 +30,40 @@ def _default_species_list() -> list[str]:
     return list(load_species_profiles().keys())
 
 
+def _check_backfill(
+    store: WeatherHistoryStore,
+    zid: str,
+    start_iso: str,
+    yest_iso: str,
+    aemet_enabled: bool,
+    shadow_start_iso: str = "",
+) -> tuple[bool, bool]:
+    """Return `(needs_short_backfill, needs_shadow_tmin_backfill)` for one zone.
+
+    Checks `temp_min_c IS NULL` across the full 90-day shadow window (`shadow_start_iso`) when enabled,
+    so an older observed row with `temp_min_c = NULL` in days -90..-36 triggers a 90-day backfill
+    instead of silently disabling `when_blend` (`engine._when_level` requires non-null `temp_min_c`).
+    """
+    check_start = min(start_iso, shadow_start_iso) if shadow_start_iso else start_iso
+    try:
+        rows = store.load_rows(zid, check_start, yest_iso)
+    except Exception:
+        return False, False
+    short_obs = [r for d, r in rows.items() if d >= start_iso and int(r.get("is_observed", 0)) == 1]
+    if not short_obs:
+        needs_short = True
+    else:
+        missing_tmin_short = any(r.get("temp_min_c") is None for r in short_obs)
+        missing_aemet = aemet_enabled and not any("aemet" in str(r.get("source", "")).lower() for r in short_obs)
+        needs_short = missing_tmin_short or missing_aemet
+    missing_tmin_shadow = bool(shadow_start_iso) and any(
+        r.get("temp_min_c") is None
+        for d, r in rows.items()
+        if d >= shadow_start_iso and int(r.get("is_observed", 0)) == 1
+    )
+    return needs_short, missing_tmin_shadow
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Sync persistent local weather history store for all Boletaria zones.")
     parser.add_argument("--lookback", type=int, default=35, help="Past days to ensure stored (default: 35).")
@@ -71,18 +105,6 @@ def main() -> None:
         (today_dt - timedelta(days=shadow_lookback)).isoformat() if shadow_lookback > 0 else start_iso
     )
 
-    def _needs_backfill(zid: str) -> bool:
-        try:
-            rows = store.load_rows(zid, start_iso, yest_iso)
-            obs_rows = [r for r in rows.values() if int(r.get("is_observed", 0)) == 1]
-            if not obs_rows:
-                return True
-            missing_tmin = any(r.get("temp_min_c") is None for r in obs_rows)
-            missing_aemet = aemet_enabled and not any("aemet" in str(r.get("source", "")).lower() for r in obs_rows)
-            return missing_tmin or missing_aemet
-        except Exception:
-            return False
-
     target_desc = "supabase" if store.backend == "supabase" else str(store.db_path)
     print(f"Syncing {len(selected)} zones -> {store.backend} ({target_desc}) (today={today_iso}, AEMET={aemet_enabled})")
     ok_zones = []
@@ -98,11 +120,19 @@ def main() -> None:
             lon_c = 0.5 * (zcfg.bbox_wgs84.min_lon + zcfg.bbox_wgs84.max_lon)
 
             missing_span = store.get_missing_observed_span(zid, start_iso, yest_iso)
-            needs_shadow_backfill = (
-                shadow_lookback > 0
-                and store.get_missing_observed_span(zid, shadow_start_iso, yest_iso) is not None
+            needs_short_backfill, missing_tmin_shadow = _check_backfill(
+                store,
+                zid,
+                start_iso,
+                yest_iso,
+                aemet_enabled,
+                shadow_start_iso=shadow_start_iso if shadow_lookback > 0 else "",
             )
-            needs_full = args.force_full or (missing_span is not None) or needs_shadow_backfill or _needs_backfill(zid)
+            needs_shadow_backfill = shadow_lookback > 0 and (
+                missing_tmin_shadow
+                or store.get_missing_observed_span(zid, shadow_start_iso, yest_iso) is not None
+            )
+            needs_full = args.force_full or (missing_span is not None) or needs_shadow_backfill or needs_short_backfill
             # Validated AEMET climatology lands ~4 days late: re-read enough days for it to replace provisional ones.
             # If the frozen shadow model is present and 90-day history is incomplete, backfill 90d once so
             # shadow_predictions populates automatically on Cloud Run daily sync without manual flags.
@@ -199,12 +229,13 @@ def _record_blind_morel(store: WeatherHistoryStore, zone_ids: list[str], today_d
     targets = [d for d in (today_dt + timedelta(days=k) for k in range(11)) if bm.in_season(d)]
     if not targets:
         return
-    if bm.load_rule() is None:
+    rule = bm.load_rule()
+    if rule is None:
         print("[colmenillas] No hay regla congelada válida: no se registra nada.")
         return
     start = (today_dt - timedelta(days=bm.RAIN_DAYS - 1)).isoformat()
     total, short = 0, []
-    for zid in zone_ids:
+    for zid in [z for z in zone_ids if z in rule["zones"]]:
         try:
             series = next((s for d in reversed(targets) if (s := store.load_series(zid, start, d.isoformat())) is not None), None)
             pred = bm.predict_zone(zid, series, [d.isoformat() for d in targets])

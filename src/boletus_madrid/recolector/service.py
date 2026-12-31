@@ -1298,12 +1298,20 @@ class RecolectorService:
                        and g["who"] not in permit_talk.covered_by_name(ask["permit"])]
         else:
             text = permit_talk.held_for(place["n"], acc, mine, place["z"], ctx["zone_name"], ctx["date"])
-            missing = [] if "**Sí:**" in text else [g["who"] for g in acc["groups"] if g["kind"] == "coto" and g["pct"] >= permit_talk.MIN_SHARE]
+            missing = permit_talk.missing_cotos_for(acc, mine, place["z"], ctx["zone_name"], ctx["date"])
         if acc["shares"]["sin_confirmar"] >= permit_talk.MIN_SHARE:
             missing.append(place["n"])  # the map cannot tell the limits, but the town may have a permit of its own
-        guides = [g for who in missing for g in self._named_guides(who, place["z"])]
+        guides: List[Dict[str, Any]] = []
+        seen_guide_ids = set()
+        for who in missing:
+            for g in self._named_guides(who, place["z"]):
+                gid = g.get("id") or g.get("name")
+                if gid not in seen_guide_ids:
+                    seen_guide_ids.add(gid)
+                    guides.append(g)
         fire = places.fire_line(acc)
-        return "\n\n".join(t for t in (note, text, fire, *(self._guide_lines(g) for g in guides[:2])) if t)
+        head_blocks = (note, fire, text) if (acc["burnt_pct"] >= 50 and fire) else (note, text, fire)
+        return "\n\n".join(t for t in (*head_blocks, *(self._guide_lines(g) for g in guides[:2])) if t)
 
     def _emergency_reply(
         self,
@@ -2136,7 +2144,8 @@ class RecolectorService:
                 "url": "/cuenta?" + urlencode(q_params) + "#permisos",
                 "note": "Guarda tu PDF o foto de la licencia en tu cartera de permisos.",
             }
-            if has_doc_phrase and "adjuntar" not in reply_text.lower() and "/cuenta" not in reply_text.lower():
+            already_confirmed = "permit_answer" in guardrails and "**Sí:**" in reply_text
+            if has_doc_phrase and not already_confirmed and "adjuntar" not in reply_text.lower() and "/cuenta" not in reply_text.lower():
                 reply_text = (
                     reply_text
                     + "\n\n**¿Ya tienes tu documento o licencia del coto?** Puedes adjuntar directamente el PDF o foto "

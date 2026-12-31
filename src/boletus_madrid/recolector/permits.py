@@ -20,9 +20,12 @@ _PAPER = r"(?:permisos?|licencias?|pases?|carnets?)"
 _SAVE = re.compile(rf"\b(?:guard\w+|anad\w+|adjunt\w+|sub(?:ir|o|e)|met(?:er|o)|apunt\w+)\b.{{0,25}}\b{_PAPER}\b")
 _WALLET = re.compile(
     rf"\b(?:que {_PAPER} tengo|caduca\w*|sigue (?:valiendo|vigente|en vigor)|tengo (?:algun |alguna |el |la |un |una |ya )?{_PAPER})\b"
+    rf"|\b(?:vale|valen|valdria|sirve|sirven|serviria) mis? {_PAPER}\b"
+    rf"|\bcon mis? {_PAPER} (?:puedo|podemos|me dejan|se puede|vale|valen|sirve|sirven)\b"
+    rf"|\b(?:puedo|podemos) ir\b.{{0,45}}\bcon mis? {_PAPER}\b"
     rf"|^(?:\w+ ){{0,3}}mis? {_PAPER}$")  # «mis permisos» alone; «el mejor sitio con mis permisos» asks for a place
 _BUY = re.compile(r"\b(?:sac\w+|compr\w+|consegu\w+|consig\w+|pedir|pido|tramit\w+|cuesta|cuestan|precio|vende\w*)\b")
-_VALID = re.compile(rf"\b(?:si tengo|vale|valen|valdria|sirve|sirven|serviria|con (?:el|la|mi|ese|esa|este|esta) {_PAPER})\b")
+_VALID = re.compile(rf"\b(?:vale|valen|valdria|sirve|sirven|serviria|con (?:el|la|mi|ese|esa|este|esta) {_PAPER})\b")
 _WHOSE = re.compile(rf"\b{_PAPER} (?:de setas |micologic[oa] )?(?:de |del |para )(?:el |la |los |las )?(.+?)(?= (?:me|nos|se|puedo|podemos|vale|valen|sirve|sirven|en|a|al|para|tambien|y)\b|$)")
 HOW_TO_SAVE = (
     "Pulsa el botón de abajo y sube el PDF o una foto, o escríbelo en «Cuenta», apartado «Permisos». Pon el nombre del coto como sale "
@@ -142,11 +145,40 @@ def held_for(place: str, acc: Dict[str, Any], permits: List[Dict[str, Any]], zon
             m = res["matching_permit"]
             parts.append(f"**Sí:** tu permiso «{m['coto_name']}» ({m['code']}) vale el {_day(target_iso)} {area}.")
         elif res["status"] == "permit_expired":
-            old = next(p for p in permits if _permit_covers_official_coto(p, g["info"]["permit_tokens"]) and not p.get("is_demo"))
-            _, why = _is_permit_valid_on_date(old, target_iso)
-            iso = re.search(r"\d{4}-\d\d-\d\d", why)
-            why = why.replace(iso.group(0), _day(iso.group(0))) if iso else why
-            parts.append(f"**No para el {_day(target_iso)}:** tu permiso «{old.get('coto_name')}» ({old.get('code')}) {why}. Necesitas otro {area}.")
+            matched = res.get("matching_permit")
+            old = matched if isinstance(matched, dict) else next(
+                (p for p in permits if _permit_covers_official_coto(p, g["info"]["permit_tokens"]) and not p.get("is_demo")),
+                None,
+            )
+            if old is None:
+                parts.append(f"**No para el {_day(target_iso)}:** tu permiso guardado está fuera de vigencia. Necesitas otro {area}.")
+            else:
+                why = str(old.get("reason") or "") or _is_permit_valid_on_date(old, target_iso)[1]
+                iso = re.search(r"\d{4}-\d\d-\d\d", why)
+                why = why.replace(iso.group(0), _day(iso.group(0))) if iso else why
+                parts.append(f"**No para el {_day(target_iso)}:** tu permiso «{old.get('coto_name')}» ({old.get('code') or 'sin código'}) {why}. Necesitas otro {area}.")
         else:
             parts.append(f"**No tienes ninguno guardado** que valga {area}.")
     return " ".join([*parts, _rest(acc)]).rstrip()
+
+
+def missing_cotos_for(
+    acc: Dict[str, Any],
+    permits: List[Dict[str, Any]],
+    zone_id: str,
+    zone_name: str,
+    target_iso: str,
+) -> List[str]:
+    """Coto owners in `acc` NOT authorized by the user's saved permits on `target_iso`."""
+    missing: List[str] = []
+    for g in _cotos(acc):
+        res = evaluate_permit_access(
+            g["info"],
+            zone_id=zone_id,
+            zone_name=zone_name,
+            target_date_iso=target_iso,
+            user_permits=permits,
+        )
+        if res["status"] != "authorized":
+            missing.append(g["who"])
+    return missing

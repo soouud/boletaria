@@ -167,3 +167,4 @@ def test_castilla_y_leon_maps_are_credited_as_their_licence_asks():
     text = (WEB / "aviso_legal.html").read_text(encoding="utf-8")
     assert "©Junta de Castilla y León" in text and "gratis en <a href=\"https://www.jcyl.es\"" in text
     assert "© CN Instituto Geológico y Minero de España (IGME)" in text  # el suelo de las comarcas nuevas
+    assert "MITECO" in text and "Castilla-La Mancha" in text

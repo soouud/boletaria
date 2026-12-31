@@ -132,3 +132,54 @@ def test_the_sync_logs_the_factor(engine, monkeypatch):
     sync._prerecord_calendar_snapshots(engine._weather_store, [ZONE], ["edulis", "niscalo"], date(2024, 11, 5))
     rows = engine._weather_store.load_shadow_predictions(ZONE, model_id=wb.TABLES_ID)
     assert {r["species"] for r in rows} == {"edulis"} and len(rows) == 11 and all(0.5 <= r["score"] <= 2 for r in rows)
+
+
+def test_backfill_detects_null_tmin_in_90d_shadow_window(tmp_path):
+    """An old observed row with temp_min_c=NULL in days -90..-36 must trigger a 90d backfill."""
+    import sqlite3
+    from boletus_madrid.weather.store import WeatherHistoryStore
+
+    spec = importlib.util.spec_from_file_location("sync_ws_bf", ROOT / "scripts" / "sync_weather_store.py")
+    sync = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sync)
+
+    store = WeatherHistoryStore(tmp_path / "w.db")
+    today_dt = date(2026, 12, 31)
+    n = 95
+    days = [(today_dt - timedelta(days=n - 1 - i)).isoformat() for i in range(n)]
+    ones = np.full(n, 5.0)
+    store.upsert_series(
+        ZONE,
+        DailyWeatherSeries(
+            dates=days,
+            precip_mm=ones,
+            temp_2m_c=np.full(n, 10.0),
+            soil_temp_c=np.full(n, 9.0),
+            soil_moisture=np.full(n, 0.28),
+            wind_kmh=np.full(n, 8.0),
+            et0_mm=np.full(n, 1.5),
+            ref_elevation_m=1371.0,
+            source="aemet+open-meteo-live",
+            temp_min_c=np.full(n, 3.0),
+        ),
+        today_iso=today_dt.isoformat(),
+    )
+    yest_iso = (today_dt - timedelta(days=1)).isoformat()
+    start_iso = (today_dt - timedelta(days=35)).isoformat()
+    shadow_start_iso = (today_dt - timedelta(days=shadow.HISTORY_DAYS)).isoformat()
+
+    assert sync._check_backfill(store, ZONE, start_iso, yest_iso, True, shadow_start_iso) == (False, False)
+
+    # Null out temp_min_c on day -60 (outside the 35d short window, inside the 90d shadow window)
+    old_day = (today_dt - timedelta(days=60)).isoformat()
+    with sqlite3.connect(tmp_path / "w.db") as conn:
+        conn.execute("UPDATE daily_weather SET temp_min_c = NULL WHERE zone_id = ? AND date = ?", (ZONE, old_day))
+    store._read_cache.clear()
+    assert sync._check_backfill(store, ZONE, start_iso, yest_iso, True, shadow_start_iso) == (False, True)
+
+    # Null out temp_min_c on day -10 (inside both windows)
+    recent_day = (today_dt - timedelta(days=10)).isoformat()
+    with sqlite3.connect(tmp_path / "w.db") as conn:
+        conn.execute("UPDATE daily_weather SET temp_min_c = NULL WHERE zone_id = ? AND date = ?", (ZONE, recent_day))
+    store._read_cache.clear()
+    assert sync._check_backfill(store, ZONE, start_iso, yest_iso, True, shadow_start_iso) == (True, True)

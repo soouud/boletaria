@@ -244,6 +244,8 @@ _LEGAL_HELP_URLS = {
     "soria_pinar_grande": "https://www.micologiacyl.es",
     "soria_urbion": "https://www.micologiacyl.es",
     "avila_gredos": "https://www.micologiacyl.es",
+    "cantalojas_galve": "https://docm.jccm.es/docm/descargarArchivo.do?ruta=2016/11/21/pdf/2016_12542.pdf&tipo=rutaDocm",
+    "burgos_pinares": "https://www.micologiacyl.es",
 }
 
 

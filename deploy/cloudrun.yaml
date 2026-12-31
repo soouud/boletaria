@@ -40,7 +40,7 @@ spec:
           resources:
             limits:
               cpu: "2"
-              memory: 2Gi
+              memory: 4Gi
           env:
             - name: BOLETARIA_ENV
               value: "production"

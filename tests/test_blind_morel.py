@@ -81,6 +81,19 @@ def test_the_daily_sync_logs_it_in_spring_only(tmp_path):
     assert len(store.load_shadow_predictions(zone, model_id=bm.MODEL_ID)) == 7
 
 
+def test_the_daily_sync_skips_zones_added_after_freezing_without_false_warning(tmp_path, capsys):
+    sync, store = _sync(), WeatherHistoryStore(tmp_path / "w.db")
+    for z in ("guadarrama_lozoya", "cantalojas_galve", "burgos_pinares"):
+        store.upsert_series(z, series(end=DAY + timedelta(days=6), n=46), today_iso=DAY.isoformat())
+    sync._record_blind_morel(store, ["guadarrama_lozoya", "cantalojas_galve", "burgos_pinares", "sierra_rincon"], DAY)
+    out = capsys.readouterr().out
+    assert "cantalojas_galve" not in out and "burgos_pinares" not in out
+    assert "Faltan días de tiempo en sierra_rincon." in out
+    assert len(store.load_shadow_predictions("guadarrama_lozoya", model_id=bm.MODEL_ID)) == 7
+    assert store.load_shadow_predictions("cantalojas_galve", model_id=bm.MODEL_ID) == []
+    assert store.load_shadow_predictions("burgos_pinares", model_id=bm.MODEL_ID) == []
+
+
 def test_no_screen_or_endpoint_uses_it():
     assert bm.SPECIES not in load_species_profiles()
     for folder in ("src/boletus_madrid/api", "src/boletus_madrid/recolector", "src/boletus_madrid/reports", "src/boletus_madrid/account", "web", "mobile/src"):

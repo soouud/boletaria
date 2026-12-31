@@ -204,7 +204,7 @@ else
     --allow-unauthenticated
     --port=8080
     --cpu=2
-    --memory=2Gi
+    --memory=4Gi
     --concurrency=40
     --timeout=120
     --min-instances="${MIN_INSTANCES}"
