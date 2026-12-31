@@ -631,13 +631,13 @@ class BoletusEngine:
 
     def _findings_here(self, species: str) -> List[Dict[str, Any]]:
         """Active findings that fall inside this comarca."""
-        here = []
-        for rec in active_findings(species, self.findings_store):
-            ux, uy = wgs84_to_utm30n(rec["lon"], rec["lat"])
-            rf, cf = self.grid.xy_to_rowcol(float(ux), float(uy))
-            if 0 <= int(np.rint(rf)) < self.grid.height and 0 <= int(np.rint(cf)) < self.grid.width:
-                here.append(rec)
-        return here
+        return [r for r in active_findings(species, self.findings_store) if self.cell_at(r["lon"], r["lat"]) is not None]
+
+    def cell_at(self, lon: float, lat: float) -> Optional[Tuple[int, int]]:
+        """Row and column of a point, or None outside this comarca."""
+        x, y = wgs84_to_utm30n(lon, lat)
+        r, c = (int(np.rint(v)) for v in self.grid.xy_to_rowcol(float(x), float(y)))
+        return (r, c) if 0 <= r < self.grid.height and 0 <= c < self.grid.width else None
 
     def _apply_findings_update(
         self,
@@ -1203,12 +1203,8 @@ class BoletusEngine:
         pt_rc = None
         point_prohibited = False
         if lon is not None and lat is not None:
-            ux, uy = wgs84_to_utm30n(lon, lat)
-            rf, cf = self.grid.xy_to_rowcol(float(ux), float(uy))
-            ri, ci = int(np.rint(rf)), int(np.rint(cf))
-            if 0 <= ri < self.grid.height and 0 <= ci < self.grid.width:
-                pt_rc = (ri, ci)
-                point_prohibited = bool(int(legal[ri, ci]) == 0)
+            pt_rc = self.cell_at(lon, lat)
+            point_prohibited = pt_rc is not None and bool(int(legal[pt_rc]) == 0)
 
         # Find index of base_iso inside full_series.dates
         if base_iso in full_series.dates:
@@ -3732,6 +3728,25 @@ class MultiZoneEngine:
             all_features.extend(feats)
         return {"type": "FeatureCollection", "features": all_features}
 
+    def _zones_around(self, lon: float, lat: float, zone_id: Optional[str] = None) -> Iterator[str]:
+        """Comarcas where a point may be: the one on screen, then those whose box holds it or, failing that, the nearest.
+
+        The boxes come from the configuration, so the other comarcas are not even read from disk.
+        """
+        if zone_id and zone_id in self.engines:
+            yield zone_id
+
+        def far_and_distance(zid: str) -> Tuple[bool, float]:
+            b = self.zones_cfg[zid].bbox_wgs84
+            inside = b.min_lon - 0.02 <= lon <= b.max_lon + 0.02 and b.min_lat - 0.02 <= lat <= b.max_lat + 0.02
+            return not inside, (lon - 0.5 * (b.min_lon + b.max_lon)) ** 2 + (lat - 0.5 * (b.min_lat + b.max_lat)) ** 2
+
+        for n, zid in enumerate(sorted(self.engines, key=far_and_distance)):
+            if n and far_and_distance(zid)[0]:
+                return
+            if zid != zone_id:
+                yield zid
+
     def inspect_point(
         self,
         lon: float,
@@ -3745,35 +3760,8 @@ class MultiZoneEngine:
         zone_id: Optional[str] = None,
         public_api: bool = False,
     ) -> Dict[str, Any]:
-        if zone_id and zone_id in self.engines:
-            pref_eng = self.engines[zone_id]
-            pref_res = pref_eng.inspect_point(
-                lon, lat, species, target_date, scenario, hour_solar, use_live_weather,
-                base_date=base_date, public_api=public_api,
-            )
-            if pref_res.get("in_bounds"):
-                pref_res["zone_id"] = zone_id
-                pref_res["zone_name"] = pref_eng.cfg.name
-                return pref_res
-
-        # Check zone config bounding boxes first so inspecting in one province never loads other provinces from disk
-        ordered_zids = sorted(
-            self.engines.keys(),
-            key=lambda zid: (
-                0 if (
-                    self.zones_cfg[zid].bbox_wgs84.min_lon - 0.02 <= lon <= self.zones_cfg[zid].bbox_wgs84.max_lon + 0.02
-                    and self.zones_cfg[zid].bbox_wgs84.min_lat - 0.02 <= lat <= self.zones_cfg[zid].bbox_wgs84.max_lat + 0.02
-                ) else 1,
-                (lon - 0.5 * (self.zones_cfg[zid].bbox_wgs84.min_lon + self.zones_cfg[zid].bbox_wgs84.max_lon)) ** 2
-                + (lat - 0.5 * (self.zones_cfg[zid].bbox_wgs84.min_lat + self.zones_cfg[zid].bbox_wgs84.max_lat)) ** 2,
-            ),
-        )
         best_out: Optional[Dict[str, Any]] = None
-        for zid in ordered_zids:
-            b = self.zones_cfg[zid].bbox_wgs84
-            near_box = (b.min_lon - 0.02 <= lon <= b.max_lon + 0.02) and (b.min_lat - 0.02 <= lat <= b.max_lat + 0.02)
-            if not near_box and best_out is not None:
-                break
+        for zid in self._zones_around(lon, lat, zone_id):
             eng = self.engines[zid]
             res = eng.inspect_point(
                 lon, lat, species, target_date, scenario, hour_solar, use_live_weather,
@@ -3819,14 +3807,9 @@ class MultiZoneEngine:
         custom_circle: Optional[Tuple[float, float, float]] = None,
     ) -> Dict[str, Any]:
         zid = zone_id if (zone_id and zone_id in self.engines) else self.default_zone_id
-        # Auto-select the zone containing (lon, lat) when a point is provided
-        if lon is not None and lat is not None:
-            ux, uy = wgs84_to_utm30n(lon, lat)
-            for cand_id, cand_eng in self.engines.items():
-                rf, cf = cand_eng.grid.xy_to_rowcol(float(ux), float(uy))
-                if 0 <= int(np.rint(rf)) < cand_eng.grid.height and 0 <= int(np.rint(cf)) < cand_eng.grid.width:
-                    zid = cand_id
-                    break
+        if lon is not None and lat is not None:  # the comarca of the point, chosen as its card does
+            around = self._zones_around(lon, lat, zone_id)
+            zid = next((z for z in around if self.engines[z].cell_at(lon, lat) is not None), zid)
         data = self.engines[zid].forecast_evolution(
             species=species,
             base_date=base_date,

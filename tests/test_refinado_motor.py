@@ -270,3 +270,19 @@ def test_the_calendar_links_to_the_same_number(client, autumn):
                 for window, band in shown.items():
                     best = autumn.forecast_evolution(species, d["date"], 1, f"climatology_{window}", zone_id=ZONE)["days"][0]
                     assert best["max_suitability_pct"] == band["pct"], (window, d["date"])
+
+
+# --------------------------------------------------------------------------- two comarcas side by side
+def test_card_and_curve_choose_the_same_comarca(autumn):
+    """In the strip Urbión and Burgos share, the card said 0 and the curve 76.5, after loading the ten comarcas."""
+    seen = set()
+    for lat in (41.96, 41.99, 42.0311, 42.05):
+        for zone in ("burgos_pinares", "soria_urbion", None):
+            where = dict(lon=-2.96028, lat=lat, species="edulis", zone_id=zone, scenario="autumn_bloom")
+            card = autumn.inspect_point(**where, target_date=DAY, base_date=DAY)
+            days = autumn.forecast_evolution(**where, base_date=DAY, days=3)
+            assert card["zone_id"] == days["zone_id"] == (zone or card["zone_id"])
+            assert days["days"][0].get("point_suitability_pct", 0.0) == card["scores"]["final_suitability_pct"]
+            seen.add((lat, card["scores"]["final_suitability_pct"]))
+    assert len(seen) > 4  # they do differ from one comarca to the other
+    assert set(autumn.engines.loaded_keys()) == {ZONE, "burgos_pinares", "soria_urbion"}
