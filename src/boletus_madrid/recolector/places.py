@@ -336,6 +336,13 @@ def headline(acc: Dict[str, Any]) -> str:
     return f"**{text}**"
 
 
+def fire_line(acc: Dict[str, Any]) -> str:
+    if acc["burnt_pct"] < 1:
+        return ""
+    return (f"- **Incendio:** ha ardido el {_pct(acc['burnt_pct'])} de este terreno. No entres en la parte quemada: "
+            "pueden caer árboles y hay trabajos con maquinaria.")
+
+
 def access_lines(acc: Dict[str, Any], permit_status: Any) -> List[str]:
     """One line per legal situation. `permit_status(legal_info)` says whether the user already holds that permit."""
     lines: List[str] = []
@@ -360,9 +367,8 @@ def access_lines(acc: Dict[str, Any], permit_status: Any) -> List[str]:
             lines.append(f"- **{g['who'].replace(' — ', ', ')}{share}:** {note}{url}")
         else:
             lines.append(f"- **Sin coto conocido{share}:** respeta los bandos municipales y pide permiso si es finca privada.")
-    if acc["burnt_pct"] >= 1:
-        lines.append(f"- **Incendio:** ha ardido el {_pct(acc['burnt_pct'])} de este terreno. No entres en la parte quemada: "
-                     "pueden caer árboles y hay trabajos con maquinaria.")
+    if fire_line(acc):
+        lines.append(fire_line(acc))
     return [re.sub(r" {2,}", " ", line) for line in lines]
 
 

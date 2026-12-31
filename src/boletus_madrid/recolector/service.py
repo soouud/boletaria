@@ -1302,7 +1302,8 @@ class RecolectorService:
         if acc["shares"]["sin_confirmar"] >= permit_talk.MIN_SHARE:
             missing.append(place["n"])  # the map cannot tell the limits, but the town may have a permit of its own
         guides = [g for who in missing for g in self._named_guides(who, place["z"])]
-        return "\n\n".join(t for t in (note, text, *(self._guide_lines(g) for g in guides[:2])) if t)
+        fire = places.fire_line(acc)
+        return "\n\n".join(t for t in (note, text, fire, *(self._guide_lines(g) for g in guides[:2])) if t)
 
     def _emergency_reply(
         self,
@@ -2062,7 +2063,9 @@ class RecolectorService:
         else:
             enriched_sectors, map_actions, recommended_spot = [], [], None
 
-        permit_text = self._permit_answer(permit_ask, ctx, found) if permit_ask and not guardrails else ""
+        # A named closed place (Hayedo de Montejo, Laguna Negra...) keeps its own answer, whatever permit there is
+        closed = permit_ask and find_place_alert(f"{clean_msg} {ctx.get('aviso', '')}", ctx["zone_id"], general=False)
+        permit_text = self._permit_answer(permit_ask, ctx, found) if permit_ask and not guardrails and not closed else ""
         if permit_text:
             guardrails.append("permit_answer")
             reply_text, highlights = permit_text, ["Tus permisos"]

@@ -115,6 +115,17 @@ def test_where_nobody_is_confirmed_it_never_sounds_like_go_ahead(chat, question)
     assert reply.startswith(("**No lo des por permitido", "**No:", "**Depende del punto")) and "no está confirmado quién da el permiso" in reply, reply[:300]
 
 
+@pytest.mark.parametrize("question, zone", [
+    ("¿Tengo permiso para el Hayedo de Montejo?", "sierra_rincon"), ("¿Me vale el permiso de Cantalojas en el Hayedo de Tejera Negra?", "cantalojas_galve")])
+def test_no_permit_opens_a_closed_place(chat, question, zone):
+    assert "está prohibido recolectar setas" in chat(question, zone)
+
+
+def test_a_yes_never_hides_the_fire(chat):
+    assert "ha ardido el" in chat("¿Tengo permiso para Albendiego?", "cantalojas_galve")
+    assert "ha ardido el" in chat("¿Me vale el permiso de El Tiemblo en El Tiemblo?", "avila_gredos")
+
+
 def test_my_permits_come_with_their_dates_and_where_they_are_valid(chat):
     reply = chat("¿Qué permisos tengo?")
     assert "MS-1" in reply and "CAN-7" in reply and "31 de octubre de 2027" in reply
