@@ -46,7 +46,7 @@ from ..weather.aemet import (
     fuse_aemet_with_open_meteo,
     get_aemet_key_expiry,
 )
-from ..weather.downscale import downscale_microclimate
+from ..weather.downscale import downscale_microclimate, rule_maps, shock_maps, species_signals, terrain_terms, weather_maps
 from ..weather.open_meteo import (
     DailyWeatherSeries,
     apply_orographic_forecast_calibration,
@@ -60,6 +60,7 @@ from ..weather.store import WeatherHistoryStore
 from . import crowding
 from .findings import FindingsStore, active_findings, findings_key
 from . import shadow, when_blend
+from .map_memory import MapCache
 from .suitability import compute_dynamic_fruiting, compute_static_habitat
 
 
@@ -301,6 +302,16 @@ class _Pause:
 # One zone whose stations are down says nothing about the rest; two in a row say the service is down
 AEMET_PAUSE = _Pause(600.0, zones_to_stop_all=2)
 OPEN_METEO_PAUSE = _Pause(120.0)
+
+
+def _weather_key(w: DailyWeatherSeries) -> str:
+    """The weather itself as a cache key: two equal series share their maps, and a corrected one never gets old maps."""
+    prior = w.prior_precip_mm if len(w.precip_mm) < 29 else None  # only used to complete the last 29 days
+    parts = (w.precip_mm, w.temp_2m_c, w.temp_min_c, w.soil_temp_c, w.soil_moisture, w.wind_kmh, w.et0_mm, prior)
+    h = hashlib.sha256(repr(float(w.ref_elevation_m)).encode())
+    for a in parts:
+        h.update(b"-" if a is None else np.asarray(a, dtype=np.float64).tobytes() + b"|")
+    return h.hexdigest()
 
 
 def _doy_to_solar_key(target_date: str) -> Tuple[int, str]:
@@ -567,15 +578,16 @@ class BoletusEngine:
 
         self._cache_lock = threading.Lock()
         self._weather_store = WeatherHistoryStore()
-        self._typical_cache: "OrderedDict[Tuple[Any, ...], Any]" = OrderedDict()
+        self._typical_cache = MapCache(max_items=6, lives=3)
         self._weather_cache: Dict[str, DailyWeatherSeries] = {}
-        self._static_cache: Dict[Tuple[str, str], Dict[str, np.ndarray]] = {}
-        self._result_cache: "OrderedDict[Tuple[Any, ...], Dict[str, np.ndarray]]" = OrderedDict()
+        self._static_cache = MapCache()
+        self._result_cache = MapCache()
         # The personal layer sits on top of the shared result and never replaces it
-        self._personal_cache: "OrderedDict[Tuple[Any, ...], Dict[str, np.ndarray]]" = OrderedDict()
-        self._sun_cache: Dict[Tuple[int, float], Tuple[np.ndarray, float, float]] = {}
-        self._terrain_tile_cache: "OrderedDict[Tuple[int, int, int], bytes]" = OrderedDict()
-        self._layer_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
+        self._personal_cache = MapCache()
+        self._weather_maps = MapCache()  # keyed by the weather itself: it never needs emptying
+        self._sun_cache = MapCache()
+        self._terrain_tile_cache = MapCache()
+        self._layer_tile_cache = MapCache()
         self._forecast_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
         self._improving_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
         self._hist_multiyear_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
@@ -1072,14 +1084,29 @@ class BoletusEngine:
         return self._slice_weather_window(full_series, end_idx)
 
     def _get_static_habitat(self, species: str, solar_key: str) -> Dict[str, np.ndarray]:
-        skey = (species, solar_key)
-        with self._cache_lock:
-            if skey in self._static_cache:
-                return self._static_cache[skey]
-        res = compute_static_habitat(self.static, self.profiles[species], season_solar_key=solar_key)
-        with self._cache_lock:
-            self._static_cache[skey] = res
-        return res
+        return self._static_cache.get_or_make(
+            (species, solar_key),
+            lambda: compute_static_habitat(self.static, self.profiles[species], season_solar_key=solar_key),
+        )
+
+    def _terrain(self, solar_key: str, ref_elevation_m: float) -> Dict[str, np.ndarray]:
+        return self._weather_maps.get_or_make(
+            ("terrain", solar_key, float(ref_elevation_m)),
+            lambda: terrain_terms(self.static, ref_elevation_m, solar_key),
+        )
+
+    def _microclimate(self, weather: DailyWeatherSeries, solar_key: str, profile: Dict[str, Any]) -> Dict[str, np.ndarray]:
+        """Maps of one day of weather. Those that do not depend on the species are computed and kept once for all."""
+        day, signals = (solar_key, _weather_key(weather)), species_signals(profile)
+
+        def terrain() -> Dict[str, np.ndarray]:
+            return self._terrain(solar_key, weather.ref_elevation_m)
+
+        return {
+            **self._weather_maps.get_or_make(("day", *day), lambda: weather_maps(terrain(), weather)),
+            **self._weather_maps.get_or_make(("shock", *day, signals), lambda: shock_maps(terrain(), weather, signals)),
+            **(rule_maps(terrain(), weather, profile) if profile.get("fruiting_rule") else {}),
+        }
 
     def build_circle_mask(
         self,
@@ -1555,43 +1582,40 @@ class BoletusEngine:
             use_live_weather=use_live_weather,
             base_date=base_date,
         )
-        cache_key = (species, target_iso, live_edition() if use_live_weather else scenario, effective_base)
+        # «climatology» is the ten-year one under its old name: the same maps
+        mode = live_edition() if use_live_weather else "climatology_10y" if scenario == "climatology" else scenario
+        cache_key = (species, target_iso, mode, effective_base)
         bundle = self._evaluate_shared(cache_key, species, target_iso, scenario, use_live_weather, effective_base)
         records = self._findings_here(species)
         if not records:
             return bundle
-        personal_key = (*cache_key, findings_key(records))
-        with self._cache_lock:
-            layer = self._personal_cache.get(personal_key)
-            if layer is not None:
-                self._personal_cache.move_to_end(personal_key)
-        if layer is None:
+
+        def personal_layer() -> Dict[str, np.ndarray]:
             guild = str(self.profiles[species].get("guild", "ectomycorrhizal_mixed"))
             st_adj, dyn_adj, final_adj, boost_pct = self._apply_findings_update(
                 records, target_iso, bundle["static_habitat"], bundle["dynamic_fruiting"], guild=guild,
             )
-            layer = {
+            return {
                 "static_habitat": st_adj,
                 "dynamic_fruiting": dyn_adj,
                 "final_suitability": final_adj,
                 "findings_boost_pct": boost_pct,
             }
-            with self._cache_lock:
-                self._personal_cache[personal_key] = layer
-                if len(self._personal_cache) > 24:
-                    self._personal_cache.popitem(last=False)
-        return {**bundle, **layer}
+
+        return {**bundle, **self._personal_cache.get_or_make((*cache_key, findings_key(records)), personal_layer)}
 
     def _evaluate_shared(
         self, cache_key: Tuple[Any, ...], species: str, target_iso: str, scenario: str, use_live_weather: bool,
         effective_base: Optional[str],
     ) -> Dict[str, np.ndarray]:
         """The map without anybody's findings, cached for everyone."""
-        with self._cache_lock:
-            if cache_key in self._result_cache:
-                self._result_cache.move_to_end(cache_key)
-                return self._result_cache[cache_key]
+        return self._result_cache.get_or_make(
+            cache_key, lambda: self._evaluate_now(species, target_iso, scenario, use_live_weather, effective_base)
+        )
 
+    def _evaluate_now(
+        self, species: str, target_iso: str, scenario: str, use_live_weather: bool, effective_base: Optional[str]
+    ) -> Dict[str, np.ndarray]:
         doy, solar_key = _doy_to_solar_key(target_iso)
         profile = self.profiles[species]
         weather = self._get_weather_for_date(
@@ -1609,26 +1633,21 @@ class BoletusEngine:
             window = scenario if scenario in ("climatology_2y", "climatology_5y") else "climatology_10y"
             micro, dyn_res = self._typical_day(species, target_iso, window, static_res["static_habitat"])
         else:
-            micro = downscale_microclimate(self.static, weather, solar_key=solar_key, profile=profile)
+            micro = self._microclimate(weather, solar_key, profile)
             dyn_res = compute_dynamic_fruiting(static_res["static_habitat"], micro, profile, doy=doy)
             if use_live_weather:
                 level = self._when_level(species, target_iso, weather)
                 dyn_res = self._blend_when(species, dyn_res, static_res["static_habitat"], weather, doy, level)
 
         final = np.clip(static_res["static_habitat"] * dyn_res["dynamic_fruiting"], 0.0, 1.0).astype(np.float32)
-        bundle = {
+        return {
             **static_res,
             **micro,
             **dyn_res,
             "final_suitability": final,
-            "findings_boost_pct": np.zeros_like(final),
+            "findings_boost_pct": np.broadcast_to(np.float32(0.0), final.shape),
             "solar_active": self.static[solar_key],
         }
-        with self._cache_lock:
-            self._result_cache[cache_key] = bundle
-            if len(self._result_cache) > 64:
-                self._result_cache.popitem(last=False)
-        return bundle
 
     def _when_level(self, species: str, target_iso: str, weather: DailyWeatherSeries) -> Optional[float]:
         """Level of the frozen season-and-year model for a real date, or None if any of its 90 days is missing."""
@@ -1671,7 +1690,7 @@ class BoletusEngine:
         profile = self.profiles[species]
         doy, solar_key = _doy_to_solar_key(target_date)
         weather = self._get_weather_for_date(target_date, use_live_weather=True, base_date=base_date)
-        micro = downscale_microclimate(self.static, weather, solar_key=solar_key, profile=profile)
+        micro = self._microclimate(weather, solar_key, profile)
         return compute_dynamic_fruiting(self._get_static_habitat(species, solar_key)["static_habitat"], micro, profile, doy=doy)
 
     def _past_level(self, species: str, year: int, doy: int) -> Optional[float]:
@@ -1752,11 +1771,9 @@ class BoletusEngine:
         Arrays are cached compactly (float16 for micro/dyn means, uint8 [0..255] for per-year fruiting)
         with an LRU cap of 6 entries per zone (covers a full 5-week calendar month without thrashing) to bound Cloud Run RAM.
         """
-        key = (species, week, scenario)
-        with self._cache_lock:
-            if key in self._typical_cache:
-                self._typical_cache.move_to_end(key)
-                return self._typical_cache[key]
+        return self._typical_cache.get_or_make((species, week, scenario), lambda: self._run_typical_week(species, week, scenario))
+
+    def _run_typical_week(self, species: str, week: int, scenario: str) -> Tuple[Dict[str, np.ndarray], Dict[str, np.ndarray], np.ndarray]:
         day = (date(2025, 1, 4) + timedelta(days=7 * week)).isoformat()
         day_doy, solar_key = _doy_to_solar_key(day)
         profile = self.profiles[species]
@@ -1766,24 +1783,20 @@ class BoletusEngine:
         dyn: Dict[str, np.ndarray] = {}
         each = np.empty((len(years), *habitat.shape), dtype=np.uint8)
         for i, w in enumerate(years):
-            m = downscale_microclimate(self.static, w, solar_key=solar_key, profile=profile)
+            m = downscale_microclimate(self.static, w, solar_key=solar_key, profile=profile, terrain=self._terrain(solar_key, w.ref_elevation_m))
             d = compute_dynamic_fruiting(habitat, m, profile, doy=day_doy)
             d = self._blend_when(species, d, habitat, w, day_doy, self._past_level(species, int(w.dates[-1][:4]), day_doy))
             each[i] = np.rint(np.clip(d["dynamic_fruiting"], 0.0, 1.0) * 255.0).astype(np.uint8)
             for total, part in ((micro, m), (dyn, d)):
                 for k, v in part.items():
+                    v = v[:1, :1] if v.strides == (0, 0) else v  # the same number on every slope
                     total[k] = total[k] + v if k in total else v.astype(np.float32)
         n = np.float32(len(years))
-        out = (
+        return (
             {k: (v / n).astype(np.float16) for k, v in micro.items()},
             {k: (v / n).astype(np.float16) for k, v in dyn.items()},
             each,
         )
-        with self._cache_lock:
-            self._typical_cache[key] = out
-            if len(self._typical_cache) > 6:
-                self._typical_cache.popitem(last=False)
-        return out
 
     def _typical_day(
         self, species: str, target_iso: str, scenario: str, habitat: np.ndarray
@@ -1801,20 +1814,24 @@ class BoletusEngine:
             if w > 1e-6:
                 weights[k % 52] = weights.get(k % 52, 0.0) + w
         total = sum(weights.values())
-        micro: Dict[str, np.ndarray] = {}
-        dyn: Dict[str, np.ndarray] = {}
-        each: Any = 0.0
-        for week, w in weights.items():
-            m, d, y = self._typical_week(species, week, scenario)
-            f = np.float32(w / total)
-            each = each + f * (y.astype(np.float32) / np.float32(255.0))
-            for out, part in ((micro, m), (dyn, d)):
-                for k, v in part.items():
+        weeks = [(np.float32(w / total), self._typical_week(species, week, scenario)) for week, w in weights.items()]
+
+        def average(part: int) -> Dict[str, np.ndarray]:
+            out: Dict[str, np.ndarray] = {}
+            for f, maps in weeks:
+                for k, v in maps[part].items():
                     vf = v.astype(np.float32)
                     out[k] = out[k] + f * vf if k in out else f * vf
-        if "when_factor" in dyn:
-            dyn.update(when_blend.one_number_maps(habitat.shape, dyn["months_score"].flat[0], dyn["when_factor"].flat[0]))
-        dyn["good_years"] = (each * habitat >= GOOD_DAY).sum(axis=0)
+            return {k: v if v.shape == habitat.shape else np.broadcast_to(v, habitat.shape) for k, v in out.items()}
+
+        profile = self.profiles[species]
+        alike = species_signals(profile), species if profile.get("fruiting_rule") else None
+        micro = self._weather_maps.get_or_make(("typical", scenario, doy, *alike), lambda: average(0))
+        dyn = average(1)
+        each: Any = 0.0
+        for f, (_, _, y) in weeks:
+            each = each + f * (y.astype(np.float32) / np.float32(255.0))
+        dyn["good_years"] = (each * habitat >= GOOD_DAY).sum(axis=0, dtype=np.uint8)
         dyn["n_years"] = np.array(len(each))
         return micro, dyn
 
@@ -2146,9 +2163,10 @@ class BoletusEngine:
         doy, _ = _doy_to_solar_key(target_date)
         hr_q = round(hour_solar * 2.0) / 2.0
         key = (doy, hr_q)
-        if key not in self._sun_cache:
+
+        def light() -> Tuple[np.ndarray, float, float]:
             lat_c = 0.5 * (self.cfg.bbox_wgs84.min_lat + self.cfg.bbox_wgs84.max_lat)
-            illum, elev, az = compute_instant_illumination(
+            return compute_instant_illumination(
                 self.static["dem"],
                 self.static["slope_rad"],
                 self.static["aspect_rad"],
@@ -2157,8 +2175,8 @@ class BoletusEngine:
                 hour_solar=hr_q,
                 lat_deg=lat_c,
             )
-            self._sun_cache[key] = (illum, elev, az)
-        return self._sun_cache[key]
+
+        return self._sun_cache.get_or_make(key, light)
 
     def inspect_point(
         self,
@@ -3293,31 +3311,23 @@ class BoletusEngine:
     def render_terrain_rgb_tile(self, z: int, x: int, y: int) -> bytes:
         """Render a 256x256 Mapbox Terrain-RGB PNG tile with C1 smooth regional tapering."""
         tkey = (z, x, y)
-        with self._cache_lock:
-            if tkey in self._terrain_tile_cache:
-                self._terrain_tile_cache.move_to_end(tkey)
-                return self._terrain_tile_cache[tkey]
+        def draw() -> bytes:
+            base_elev = 400.0
+            contrib = self._zone_terrain_contrib(z, x, y, base_elev=base_elev)
+            if contrib is None:
+                elev = np.full((256, 256), base_elev, dtype=np.float64)
+            else:
+                taper, edge_elev = contrib
+                elev = base_elev + (edge_elev - base_elev) * taper
 
-        base_elev = 400.0
-        contrib = self._zone_terrain_contrib(z, x, y, base_elev=base_elev)
-        if contrib is None:
-            elev = np.full((256, 256), base_elev, dtype=np.float64)
-        else:
-            taper, edge_elev = contrib
-            elev = base_elev + (edge_elev - base_elev) * taper
+            # Terrain-RGB encoding: height = -10000 + ((R*256*256 + G*256 + B) * 0.1)
+            encoded = np.clip(np.rint((elev + 10000.0) * 10.0), 0, 16777215).astype(np.uint32)
+            r = ((encoded >> 16) & 0xFF).astype(np.uint8)
+            g = ((encoded >> 8) & 0xFF).astype(np.uint8)
+            b = (encoded & 0xFF).astype(np.uint8)
+            return self._encode_png(np.stack([r, g, b], axis=-1), "RGB")
 
-        # Terrain-RGB encoding: height = -10000 + ((R*256*256 + G*256 + B) * 0.1)
-        encoded = np.clip(np.rint((elev + 10000.0) * 10.0), 0, 16777215).astype(np.uint32)
-        r = ((encoded >> 16) & 0xFF).astype(np.uint8)
-        g = ((encoded >> 8) & 0xFF).astype(np.uint8)
-        b = (encoded & 0xFF).astype(np.uint8)
-        png_bytes = self._encode_png(np.stack([r, g, b], axis=-1), "RGB")
-
-        with self._cache_lock:
-            self._terrain_tile_cache[tkey] = png_bytes
-            if len(self._terrain_tile_cache) > 512:
-                self._terrain_tile_cache.popitem(last=False)
-        return png_bytes
+        return self._terrain_tile_cache.get_or_make(tkey, draw)
 
     def _render_layer_rgba(
         self,
@@ -3463,27 +3473,19 @@ class BoletusEngine:
             effective_base,
             findings_key(self._findings_here(species)) if layer in PERSONAL_LAYERS else None,
         )
-        with self._cache_lock:
-            if lkey in self._layer_tile_cache:
-                self._layer_tile_cache.move_to_end(lkey)
-                return self._layer_tile_cache[lkey]
+        def draw() -> bytes:
+            rgba = self._render_layer_rgba(
+                layer=layer, z=z, x=x, y=y, species=species,
+                target_date=target_date, scenario=scenario,
+                hour_solar=hour_solar, use_live_weather=use_live_weather,
+                hide_prohibited=hide_prohibited,
+                base_date=base_date,
+            )
+            if rgba is None:
+                rgba = np.zeros((256, 256, 4), dtype=np.uint8)
+            return self._encode_png(rgba, "RGBA")
 
-        rgba = self._render_layer_rgba(
-            layer=layer, z=z, x=x, y=y, species=species,
-            target_date=target_date, scenario=scenario,
-            hour_solar=hour_solar, use_live_weather=use_live_weather,
-            hide_prohibited=hide_prohibited,
-            base_date=base_date,
-        )
-        if rgba is None:
-            rgba = np.zeros((256, 256, 4), dtype=np.uint8)
-        png_bytes = self._encode_png(rgba, "RGBA")
-
-        with self._cache_lock:
-            self._layer_tile_cache[lkey] = png_bytes
-            if len(self._layer_tile_cache) > 512:
-                self._layer_tile_cache.popitem(last=False)
-        return png_bytes
+        return self._layer_tile_cache.get_or_make(lkey, draw)
 
 
 class _LazyZoneEngineMap(Mapping):
@@ -3570,8 +3572,8 @@ class MultiZoneEngine:
         self.engines: _LazyZoneEngineMap = _LazyZoneEngineMap(zone_specs, findings_store=self.findings_store)
 
         self._cache_lock = threading.Lock()
-        self._terrain_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
-        self._layer_tile_cache: "OrderedDict[Tuple[Any, ...], bytes]" = OrderedDict()
+        self._terrain_tile_cache = MapCache()
+        self._layer_tile_cache = MapCache()
         self._improving_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
         self._cotos_by_zone: Dict[str, List[Dict[str, Any]]] = {}
         self._contours_by_zone: Dict[Tuple[int, str], List[Dict[str, Any]]] = {}
@@ -3877,60 +3879,52 @@ class MultiZoneEngine:
         target_ids = self._resolve_target_zone_ids(allowed_zones)
         zones_key = tuple(target_ids) if allowed_zones is not None else None
         tkey = (z, x, y, zones_key)
-        with self._cache_lock:
-            if tkey in self._terrain_tile_cache:
-                self._terrain_tile_cache.move_to_end(tkey)
-                return self._terrain_tile_cache[tkey]
+        def draw() -> bytes:
+            tile_min_lon, tile_min_lat, tile_max_lon, tile_max_lat = tile_bounds_wgs84(z, x, y)
+            pad_deg = 0.045
+            base_elev = 400.0
+            w_sum = np.zeros((256, 256), dtype=np.float64)
+            delta_sum = np.zeros((256, 256), dtype=np.float64)
+            in_count = np.zeros((256, 256), dtype=np.float64)
+            in_elev_sum = np.zeros((256, 256), dtype=np.float64)
+            any_overlap = False
 
-        tile_min_lon, tile_min_lat, tile_max_lon, tile_max_lat = tile_bounds_wgs84(z, x, y)
-        pad_deg = 0.045
-        base_elev = 400.0
-        w_sum = np.zeros((256, 256), dtype=np.float64)
-        delta_sum = np.zeros((256, 256), dtype=np.float64)
-        in_count = np.zeros((256, 256), dtype=np.float64)
-        in_elev_sum = np.zeros((256, 256), dtype=np.float64)
-        any_overlap = False
+            for zid in target_ids:
+                b = self.zones_cfg[zid].bbox_wgs84
+                if (
+                    tile_max_lon < b.min_lon - pad_deg
+                    or tile_min_lon > b.max_lon + pad_deg
+                    or tile_max_lat < b.min_lat - pad_deg
+                    or tile_min_lat > b.max_lat + pad_deg
+                ):
+                    continue
+                eng = self.engines[zid]
+                contrib = eng._zone_terrain_contrib(z, x, y, base_elev=base_elev)
+                if contrib is None:
+                    continue
+                any_overlap = True
+                taper, edge_elev = contrib
+                interior = taper >= 0.999
+                if np.any(interior):
+                    in_count += interior.astype(np.float64)
+                    in_elev_sum += np.where(interior, edge_elev, 0.0)
+                w_sum += taper
+                delta_sum += taper * (edge_elev - base_elev)
 
-        for zid in target_ids:
-            b = self.zones_cfg[zid].bbox_wgs84
-            if (
-                tile_max_lon < b.min_lon - pad_deg
-                or tile_min_lon > b.max_lon + pad_deg
-                or tile_max_lat < b.min_lat - pad_deg
-                or tile_min_lat > b.max_lat + pad_deg
-            ):
-                continue
-            eng = self.engines[zid]
-            contrib = eng._zone_terrain_contrib(z, x, y, base_elev=base_elev)
-            if contrib is None:
-                continue
-            any_overlap = True
-            taper, edge_elev = contrib
-            interior = taper >= 0.999
-            if np.any(interior):
-                in_count += interior.astype(np.float64)
-                in_elev_sum += np.where(interior, edge_elev, 0.0)
-            w_sum += taper
-            delta_sum += taper * (edge_elev - base_elev)
+            if not any_overlap:
+                elev = np.full((256, 256), base_elev, dtype=np.float64)
+            else:
+                blended = base_elev + delta_sum / np.maximum(w_sum, 1.0)
+                has_in = in_count > 0.0
+                elev = np.where(has_in, in_elev_sum / np.maximum(in_count, 1.0), blended)
 
-        if not any_overlap:
-            elev = np.full((256, 256), base_elev, dtype=np.float64)
-        else:
-            blended = base_elev + delta_sum / np.maximum(w_sum, 1.0)
-            has_in = in_count > 0.0
-            elev = np.where(has_in, in_elev_sum / np.maximum(in_count, 1.0), blended)
+            encoded = np.clip(np.rint((elev + 10000.0) * 10.0), 0, 16777215).astype(np.uint32)
+            r = ((encoded >> 16) & 0xFF).astype(np.uint8)
+            g = ((encoded >> 8) & 0xFF).astype(np.uint8)
+            b_ch = (encoded & 0xFF).astype(np.uint8)
+            return BoletusEngine._encode_png(np.stack([r, g, b_ch], axis=-1), "RGB")
 
-        encoded = np.clip(np.rint((elev + 10000.0) * 10.0), 0, 16777215).astype(np.uint32)
-        r = ((encoded >> 16) & 0xFF).astype(np.uint8)
-        g = ((encoded >> 8) & 0xFF).astype(np.uint8)
-        b_ch = (encoded & 0xFF).astype(np.uint8)
-        png_bytes = BoletusEngine._encode_png(np.stack([r, g, b_ch], axis=-1), "RGB")
-
-        with self._cache_lock:
-            self._terrain_tile_cache[tkey] = png_bytes
-            if len(self._terrain_tile_cache) > 512:
-                self._terrain_tile_cache.popitem(last=False)
-        return png_bytes
+        return self._terrain_tile_cache.get_or_make(tkey, draw)
 
     def render_layer_tile(
         self,
@@ -3963,40 +3957,32 @@ class MultiZoneEngine:
             zones_key,
             findings_key(active_findings(species, self.findings_store)) if layer in PERSONAL_LAYERS else None,
         )
-        with self._cache_lock:
-            if lkey in self._layer_tile_cache:
-                self._layer_tile_cache.move_to_end(lkey)
-                return self._layer_tile_cache[lkey]
+        def draw() -> bytes:
+            tile_min_lon, tile_min_lat, tile_max_lon, tile_max_lat = tile_bounds_wgs84(z, x, y)
+            pad_deg = 0.015
+            canvas = np.zeros((256, 256, 4), dtype=np.uint8)
+            for zid in target_ids:
+                b = self.zones_cfg[zid].bbox_wgs84
+                if (
+                    tile_max_lon < b.min_lon - pad_deg
+                    or tile_min_lon > b.max_lon + pad_deg
+                    or tile_max_lat < b.min_lat - pad_deg
+                    or tile_min_lat > b.max_lat + pad_deg
+                ):
+                    continue
+                eng = self.engines[zid]
+                arr = eng._render_layer_rgba(
+                    layer=layer, z=z, x=x, y=y, species=species,
+                    target_date=target_date, scenario=scenario,
+                    hour_solar=hour_solar, use_live_weather=use_live_weather,
+                    hide_prohibited=hide_prohibited,
+                    base_date=base_date,
+                )
+                if arr is None:
+                    continue
+                mask = arr[:, :, 3] > canvas[:, :, 3]
+                canvas[mask] = arr[mask]
 
-        tile_min_lon, tile_min_lat, tile_max_lon, tile_max_lat = tile_bounds_wgs84(z, x, y)
-        pad_deg = 0.015
-        canvas = np.zeros((256, 256, 4), dtype=np.uint8)
-        for zid in target_ids:
-            b = self.zones_cfg[zid].bbox_wgs84
-            if (
-                tile_max_lon < b.min_lon - pad_deg
-                or tile_min_lon > b.max_lon + pad_deg
-                or tile_max_lat < b.min_lat - pad_deg
-                or tile_min_lat > b.max_lat + pad_deg
-            ):
-                continue
-            eng = self.engines[zid]
-            arr = eng._render_layer_rgba(
-                layer=layer, z=z, x=x, y=y, species=species,
-                target_date=target_date, scenario=scenario,
-                hour_solar=hour_solar, use_live_weather=use_live_weather,
-                hide_prohibited=hide_prohibited,
-                base_date=base_date,
-            )
-            if arr is None:
-                continue
-            mask = arr[:, :, 3] > canvas[:, :, 3]
-            canvas[mask] = arr[mask]
+            return BoletusEngine._encode_png(canvas, "RGBA")
 
-        png_bytes = BoletusEngine._encode_png(canvas, "RGBA")
-
-        with self._cache_lock:
-            self._layer_tile_cache[lkey] = png_bytes
-            if len(self._layer_tile_cache) > 512:
-                self._layer_tile_cache.popitem(last=False)
-        return png_bytes
+        return self._layer_tile_cache.get_or_make(lkey, draw)

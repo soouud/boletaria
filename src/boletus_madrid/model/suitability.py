@@ -289,7 +289,7 @@ def _fitted_fruiting(
         "final_suitability": np.clip(static_habitat * fruiting, 0.0, 1.0).astype(np.float32),
         "temp_score": temp.astype(np.float32),
         "api_score": np.clip(rain, 0.0, 1.0).astype(np.float32),
-        "season_score": np.full_like(rain, min(season, 1.0), dtype=np.float32),
+        "season_score": np.broadcast_to(np.float32(min(season, 1.0)), rain.shape),  # one number: it takes no memory
     }
 
 
@@ -360,8 +360,8 @@ def compute_dynamic_fruiting(
         "temp_score": temp_score.astype(np.float32),
         "api_score": api_score.astype(np.float32),
         "moisture_score": moisture_score.astype(np.float32),
-        "shock_score": shock.astype(np.float32),
+        "shock_score": shock.astype(np.float32, copy=False),
     }
     if season_windows and doy is not None:
-        out["season_score"] = np.full_like(final_suitability, season_gate, dtype=np.float32)
+        out["season_score"] = np.broadcast_to(np.float32(season_gate), final_suitability.shape)
     return out

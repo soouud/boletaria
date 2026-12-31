@@ -1,0 +1,146 @@
+"""One answer for each question, wherever it is asked, and memory for the ten comarcas."""
+
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date, timedelta
+import gc
+
+import numpy as np
+import pytest
+
+from boletus_madrid.model import engine as engine_mod
+from boletus_madrid.model.engine import MultiZoneEngine
+from boletus_madrid.model.findings import FindingsStore
+from boletus_madrid.model.map_memory import MEMORY, MapCache, MapMemory
+from boletus_madrid.weather import open_meteo, store
+from boletus_madrid.weather.downscale import downscale_microclimate, terrain_terms
+from boletus_madrid.weather.open_meteo import DailyWeatherSeries
+
+ZONE, OTHER = "guadarrama_lozoya", "alto_guadarrama"
+TODAY = date(2026, 10, 20)
+DAY = TODAY.isoformat()
+
+
+def ahead(k: int) -> str:
+    return (TODAY + timedelta(days=k)).isoformat()
+
+
+class Today(date):
+    @classmethod
+    def today(cls):
+        return cls(TODAY.year, TODAY.month, TODAY.day)
+
+
+def fill(eng, year=2024):
+    """A real autumn of the archive, stored as the morning sync leaves it."""
+    days = [TODAY + timedelta(days=k) for k in range(-130, 15)]
+    archive = eng._load_10y_archive()
+    t, tn, rain, wind, et0 = np.array([archive["records"][d.replace(year=year).isoformat()] for d in days], float).T
+    eng._weather_store.upsert_series(eng.cfg.zone_id, DailyWeatherSeries(
+        dates=[d.isoformat() for d in days], precip_mm=rain, temp_2m_c=t, soil_temp_c=t, soil_moisture=np.full(len(days), 0.27),
+        wind_kmh=wind, et0_mm=et0, ref_elevation_m=archive["elevation_m"], source="open-meteo-live", temp_min_c=tn), today_iso=DAY)
+
+
+@pytest.fixture
+def no_network(monkeypatch):
+    def down(*_, **__):
+        raise ConnectionError("sin red")
+
+    monkeypatch.setattr(engine_mod, "fetch_open_meteo_series", down)
+
+
+@pytest.fixture
+def autumn(monkeypatch, tmp_path, no_network):
+    """The app on 20 October 2026, just after the sync, with nothing kept from other tests."""
+    from boletus_madrid.api import server
+
+    for mod in (engine_mod, store, open_meteo, server):
+        monkeypatch.setattr(mod, "date", Today)
+    for mod in (store, open_meteo):
+        monkeypatch.setattr(mod, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(engine_mod, "_local_day", lambda _: DAY)
+    monkeypatch.setattr(store, "DEFAULT_WEATHER_DB", tmp_path / "w.db")
+    multi = MultiZoneEngine(findings_store=FindingsStore(db_path=tmp_path / "f.db"))
+    fill(multi.engines[ZONE])
+    return multi
+
+
+# --------------------------------------------------------------------------- memory
+def test_all_the_caches_share_one_limit():
+    memory = MapMemory(max_mb=1.0)
+    a, b = MapCache(memory=memory), MapCache(memory=memory)
+    half = lambda: np.zeros(100_000, np.float32)  # noqa: E731
+    a["old"], b["x"] = half(), half()
+    assert "old" in a and memory.used_bytes == 800_000  # asking for it makes it the most recent
+    a["new"] = half()
+    assert list(a) == ["old", "new"] and "x" not in b and memory.used_bytes <= memory.max_bytes
+    shared = half()
+    a.clear()
+    b["1"], b["2"] = {"m": shared}, {"m": shared[:10]}
+    assert memory.used_bytes == 400_000  # the same map twice takes the room of one
+    del b
+    gc.collect()
+    a["y"] = np.zeros(1, np.float32)
+    assert memory.used_bytes == 4  # nobody uses that cache any more
+
+
+def test_what_costs_ten_times_more_goes_later():
+    memory = MapMemory(max_mb=1.0)
+    costly, cheap = MapCache(memory=memory, lives=2), MapCache(memory=memory)
+    costly["week"] = np.zeros(100_000, np.float32)
+    seen = []
+    for k in range(6):
+        cheap[k] = np.zeros(100_000, np.float32)
+        seen.append(len(costly))
+    assert seen[0] == 1 and seen[-1] == 0 and sum(seen) > 2
+
+
+def test_ten_comarcas_fit_and_scores_do_not_change(autumn, monkeypatch):
+    before = autumn.engines[ZONE].evaluate("edulis", DAY, "dry_windy")["final_suitability"].copy()
+    monkeypatch.setattr(MEMORY, "max_bytes", int(60e6))
+    for zone in (ZONE, OTHER):
+        for sp in ("edulis", "niscalo"):
+            for k in range(6):
+                autumn.engines[zone].evaluate(sp, ahead(k), "dry_windy")
+                assert MEMORY.used_bytes <= 60e6
+        for hour in range(24):
+            autumn.engines[zone].get_instant_sun(DAY, hour)
+    assert MEMORY.used_bytes <= 60e6 and not isinstance(autumn.engines[ZONE]._sun_cache, dict)
+    assert np.array_equal(autumn.engines[ZONE].evaluate("edulis", DAY, "dry_windy")["final_suitability"], before)
+
+
+def test_species_share_the_maps_that_are_the_same(autumn):
+    eng = autumn.engines[ZONE]
+    a, b, c = (eng.evaluate(sp, DAY, "dry_windy") for sp in ("edulis", "aereus", "niscalo"))
+    for name in ("soil_temp_c", "soil_moisture", "api_mm", "air_temp_min_c", "effective_wind_kmh"):
+        assert a[name] is b[name] is c[name]
+    assert a["thermal_shock_score"] is b["thermal_shock_score"] is not c["thermal_shock_score"]
+    assert a["season_score"].strides == a["findings_boost_pct"].strides == (0, 0)
+
+
+def test_threads_that_want_the_same_map_compute_it_once(autumn, monkeypatch):
+    calls = []
+    formula = engine_mod.compute_dynamic_fruiting
+    monkeypatch.setattr(engine_mod, "compute_dynamic_fruiting", lambda *a, **k: calls.append(1) or formula(*a, **k))
+    with ThreadPoolExecutor(4) as pool:
+        maps = list(pool.map(lambda _: autumn.engines[ZONE].evaluate("edulis", DAY, "dry_windy")["final_suitability"], range(8)))
+    assert len(calls) == 1 and all(m is maps[0] for m in maps)
+
+
+def test_what_was_being_computed_when_the_cache_was_emptied_is_not_kept():
+    cache = MapCache(memory=MapMemory(1.0))
+    assert cache.get_or_make("k", lambda: cache.clear() or 7) == 7 and "k" not in cache
+    with pytest.raises(ZeroDivisionError):
+        cache.get_or_make("k", lambda: 1 / 0)
+    assert cache.get_or_make("k", lambda: 8) == 8 == cache["k"]
+
+
+def test_the_terrain_prepared_once_gives_the_same_maps(autumn):
+    eng = autumn.engines[ZONE]
+    for sp in ("edulis", "niscalo", "cardo"):
+        for w in eng._typical_years(DAY, "climatology_2y"):
+            key, profile = "solar_mid_autumn", eng.profiles[sp]
+            whole = downscale_microclimate(eng.static, w, solar_key=key, profile=profile)
+            ready = downscale_microclimate(eng.static, w, solar_key=key, profile=profile, terrain=terrain_terms(eng.static, w.ref_elevation_m, key))
+            split = eng._microclimate(w, key, profile)
+            assert set(whole) == set(ready) == set(split)
+            assert all(np.array_equal(whole[k], ready[k]) and np.array_equal(whole[k], split[k]) for k in whole)
