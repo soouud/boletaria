@@ -1,0 +1,265 @@
+{
+ "_que_es": "Sierra de Ayllón, parte legal, 2026-12-31. Montes de utilidad pública con permiso de setas y hectáreas de bosque por situación. Confirmar con Micocyl y los ayuntamientos antes de usarlo en la app",
+ "guadalajara_montes_con_permiso": {
+  "Cantalojas": [
+   13,
+   14,
+   15,
+   38
+  ],
+  "Galve de Sorbe": [
+   23
+  ],
+  "Condemios de Arriba": [
+   21,
+   22
+  ],
+  "Condemios de Abajo": [
+   20
+  ],
+  "Campisábalos": [
+   12
+  ],
+  "Albendiego": [
+   4
+  ]
+ },
+ "guadalajara_campo_del_numero": "monte_ca de propiedad_montes_2025 (iepnb.gob.es): GU15, no cd_monte",
+ "tejera_negra": "prohibido, Ley 5/2011 anejo 2.2.1.6; dentro del monte GU233 Los Cuarteles",
+ "segovia_SG50002_en_la_zona": {
+  "en_vigor_numero_mup": [
+   "60",
+   "61",
+   "62",
+   "63",
+   "64",
+   "71",
+   "72",
+   "80",
+   "81",
+   "82",
+   "83",
+   "84",
+   "90",
+   "91",
+   "93",
+   "94",
+   "95",
+   "96",
+   "187",
+   "188",
+   "189",
+   "190",
+   "191",
+   "211",
+   "212",
+   "214",
+   "219",
+   "220",
+   "221",
+   "244",
+   "250",
+   "288"
+  ],
+  "en_tramitacion_numero_mup": [
+   "65",
+   "69",
+   "70",
+   "73",
+   "74",
+   "76",
+   "79",
+   "86",
+   "87",
+   "89",
+   "228",
+   "251",
+   "274",
+   "275"
+  ],
+  "fuente": "https://www.micocyl.es/areas/montes-de-segovia; límites en IDECyL montes:montes_cyl_mup_vw"
+ },
+ "bosque_ha": {
+  "Propuesta entera": {
+   "SEG permiso en vigor (SG-50002/5/3)": 2818,
+   "SEG en tramitación": 678,
+   "SEG otro monte público": 227,
+   "SEG particular o sin dato": 2774,
+   "GUA Los Cuarteles (Hayedo dentro)": 2838,
+   "GUA permiso municipal": 11866,
+   "GUA otro monte público": 6623,
+   "GUA particular o sin dato": 6931
+  },
+  "Riaza-Hayedo": {
+   "SEG permiso en vigor (SG-50002/5/3)": 4946,
+   "SEG en tramitación": 1130,
+   "SEG otro monte público": 138,
+   "SEG particular o sin dato": 3061,
+   "GUA Los Cuarteles (Hayedo dentro)": 2838,
+   "GUA permiso municipal": 3111,
+   "GUA otro monte público": 3168,
+   "GUA particular o sin dato": 954
+  },
+  "Cantalojas-Galve-Condemios": {
+   "SEG permiso en vigor (SG-50002/5/3)": 102,
+   "SEG en tramitación": 0,
+   "SEG otro monte público": 0,
+   "SEG particular o sin dato": 111,
+   "GUA Los Cuarteles (Hayedo dentro)": 0,
+   "GUA permiso municipal": 10151,
+   "GUA otro monte público": 3114,
+   "GUA particular o sin dato": 5109
+  }
+ },
+ "citas_nuevas_por_comarca_candidata": {
+  "Riaza-Ayllón": {
+   "boletus_total_y_nuevas": [
+    50,
+    16
+   ],
+   "niscalo_total_y_nuevas": [
+    11,
+    5
+   ]
+  },
+  "Sierra Norte Guadalajara": {
+   "boletus_total_y_nuevas": [
+    66,
+    39
+   ],
+   "niscalo_total_y_nuevas": [
+    17,
+    11
+   ]
+  },
+  "Gredos norte": {
+   "boletus_total_y_nuevas": [
+    10,
+    10
+   ],
+   "niscalo_total_y_nuevas": [
+    25,
+    24
+   ]
+  },
+  "Tiétar": {
+   "boletus_total_y_nuevas": [
+    11,
+    11
+   ],
+   "niscalo_total_y_nuevas": [
+    38,
+    38
+   ]
+  },
+  "Pinares de Burgos": {
+   "boletus_total_y_nuevas": [
+    10,
+    2
+   ],
+   "niscalo_total_y_nuevas": [
+    6,
+    2
+   ]
+  },
+  "Demanda burgalesa": {
+   "boletus_total_y_nuevas": [
+    0,
+    0
+   ],
+   "niscalo_total_y_nuevas": [
+    3,
+    3
+   ]
+  },
+  "Cameros": {
+   "boletus_total_y_nuevas": [
+    35,
+    25
+   ],
+   "niscalo_total_y_nuevas": [
+    14,
+    10
+   ]
+  },
+  "Moncayo": {
+   "boletus_total_y_nuevas": [
+    61,
+    61
+   ],
+   "niscalo_total_y_nuevas": [
+    18,
+    18
+   ]
+  },
+  "Almazán": {
+   "boletus_total_y_nuevas": [
+    2,
+    2
+   ],
+   "niscalo_total_y_nuevas": [
+    6,
+    6
+   ]
+  },
+  "Tierra de Pinares": {
+   "boletus_total_y_nuevas": [
+    0,
+    0
+   ],
+   "niscalo_total_y_nuevas": [
+    1,
+    1
+   ]
+  },
+  "Albarracín": {
+   "boletus_total_y_nuevas": [
+    22,
+    22
+   ],
+   "niscalo_total_y_nuevas": [
+    20,
+    20
+   ]
+  },
+  "Ezcaray": {
+   "boletus_total_y_nuevas": [
+    2,
+    2
+   ],
+   "niscalo_total_y_nuevas": [
+    0,
+    0
+   ]
+  },
+  "Alto Tajo": {
+   "boletus_total_y_nuevas": [
+    2,
+    2
+   ],
+   "niscalo_total_y_nuevas": [
+    0,
+    0
+   ]
+  }
+ },
+ "examen_del_modelo": {
+  "temporada": {
+   "citas": 57,
+   "app": [
+    0.73,
+    0.62,
+    0.83
+   ],
+   "calendario": 0.77
+  },
+  "años": {
+   "citas": 62,
+   "app": [
+    0.6,
+    0.46,
+    0.73
+   ]
+  }
+ }
+}

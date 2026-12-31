@@ -40,24 +40,24 @@ Se ha mirado un cuadrado de unos 40 km en 38 sitios, igual que en las ocho comar
 |---|---|---|---|
 | *Referencia: Lozoya* | *168* | *7,3 M* | *Los tenemos* |
 | *Referencia: Urbión* | *51* | *0,7 M* | *Los tenemos* |
-| **Sierra de Ayllón, lado de Guadalajara** | 83 | 6,8 M | Hay que averiguarlos |
-| **Sierra de Ayllón, lado de Riaza** | 61 | 7,2 M | En la capa de la Junta, incompletos |
-| **Gredos norte y Tiétar** | 35 y 49 | 7,1 M | Los tenemos |
-| **Pinares de Burgos** (Quintanar) | 16 | 0,7 M | Los tenemos: 50 % del terreno |
-| **Cameros** (La Rioja) | 49 | 1,0 M | Tabla oficial con mapas |
+| **Sierra de Ayllón, lado de Guadalajara** | 50 | 6,8 M | Claros: ordenanzas de seis pueblos |
+| **Sierra de Ayllón, lado de Riaza** | 21 | 7,2 M | Claros en su mayoría |
+| **Gredos norte y Tiétar** | 34 y 49 | 7,1 M | Los tenemos |
+| **Pinares de Burgos** (Quintanar) | 4 | 0,7 M | Los tenemos: 50 % del terreno |
+| **Cameros** (La Rioja) | 35 | 1,0 M | Tabla oficial con mapas |
 | Moncayo | 79 | 1,3 M | Dos comunidades y normas confusas |
 | Albarracín | 42 | Muy poca | Un solo parque con 23 pueblos |
 | Ultzama (Navarra) | **429** | 2,3 M | Permisos muy limitados |
 | Berguedà (Barcelona) | 329 | 5,8 M | Monte privado, sin red única |
 
-Los cuadrados de Riaza y Guadalajara se tocan: sus citas no se pueden sumar.
+**Cifras corregidas el mismo día:** antes contaban también citas de comarcas que ya tenemos. Ahora, en las candidatas, solo las nuevas. Los cuadrados de Riaza y Guadalajara se tocan: sus citas no se pueden sumar.
 
 ### Orden que propongo
 
-**1. Sierra de Ayllón.** A unos 120 km de Madrid y pegada a la Sierra del Rincón, que ya tenemos.
-- **A favor:** el lado de Guadalajara tiene más citas de boletus que seis de las ocho comarcas actuales.
-- **En contra:** son dos comunidades con normas distintas. En Castilla-La Mancha hay un límite general de 5 kg, y algunos pueblos regulan por su cuenta. El Hayedo de Tejera Negra puede estar prohibido: **las fuentes no coinciden y hay que preguntarlo.**
-- **El escollo:** a la capa oficial de la Junta le falta `SG-50002`, el acotado que cubre Riaza y Ayllón. Sin él, la app diría «sin coto conocido» donde hace falta permiso.
+**1. Sierra de Ayllón, empezando por Cantalojas y Galve de Sorbe** (Guadalajara). A unas dos horas de Madrid. **La parte legal ya está [investigada](AYLLON.md) y se puede seguir.**
+- **A favor:** una sola comunidad, mucho bosque y permisos claros: 5 € al día en los montes de los ayuntamientos. El modelo acierta allí la temporada.
+- **En contra:** falta el mapa del suelo. Y tiene menos citas de las que dije: 39 de boletus, no 66.
+- **Riaza, después.** Los límites de `SG-50002` ya se pueden reconstruir, pero algunos montes están «en tramitación». El Hayedo de Tejera Negra está prohibido por ley.
 
 **2. Pinares de Burgos.** Continúa Urbión hacia el oeste, con el mismo bosque y los cotos ya descargados. Es la más fácil. Aporta poca gente nueva, pero completa el destino.
 
@@ -133,7 +133,7 @@ Los límites de 40, 60 y 0,65 son criterio mío, a partir de lo que ha hecho fal
 
 | Cuándo | Qué | Se decide |
 |---|---|---|
-| **Enero y febrero de 2027** | Los cotos de la Sierra de Ayllón: preguntar a la Junta por `SG-50002` y a Castilla-La Mancha por Tejera Negra. Buscar un micólogo | Si Ayllón sigue adelante |
+| **Enero y febrero de 2027** | Montar Cantalojas–Galve como prueba, sin publicarla. Buscar un micólogo | Si el mapa tiene sentido |
 | **Febrero y marzo** | Micólogo: ¿tiene sentido la senderuela? Desplegar la prueba oculta de las colmenillas | Si se estudia la senderuela |
 | **Abril a junio: beta** | Nada nuevo en la app. **Preguntar a los invitados qué seta y qué sierra echan de menos** | Si se cambia el orden |
 | **Mayo y junio** | Preguntar a los invitados si ven rebozuelos o colmenillas | Repetir los exámenes con citas nuevas |
