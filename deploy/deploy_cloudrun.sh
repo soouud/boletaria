@@ -178,6 +178,7 @@ else
     "AEMET_API_KEY:aemet-api-key"
     "GEMINI_API_KEY:gemini-api-key"
     "BOLETARIA_VISION_KEY:boletaria-vision-key"
+    "BOLETARIA_INVITE_CODES:boletaria-invite-codes"  # sin él nadie puede crear una cuenta en la beta
   )
   SECRET_PAIRS=()
   for entry in "${SECRET_MAP[@]}"; do

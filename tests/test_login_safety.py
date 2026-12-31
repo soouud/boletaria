@@ -179,3 +179,37 @@ def test_the_google_button_stays_hidden_unless_a_test_server_says_so(tmp_path, m
     client = create_app(account_path=tmp_path / "account.json", auth_store=AuthStore(db_path=tmp_path / "auth.db")).test_client()
     assert client.get("/api/auth/invite").get_json()["google_dev_login"] is False
     assert client.post("/api/auth/google", json={"email": "ana@example.com", "adult": True}).status_code == 401
+
+
+def _closed_beta(tmp_path, monkeypatch):
+    monkeypatch.setenv("BOLETARIA_PRIVATE_GATE", "1")
+    monkeypatch.setenv("BOLETARIA_INVITE_ONLY", "1")
+    monkeypatch.setenv("BOLETARIA_INVITE_CODES", "seta-2027, otro-codigo\n")
+    return create_app(account_path=tmp_path / "account.json", auth_store=AuthStore(db_path=tmp_path / "auth.db")).test_client()
+
+
+def test_an_invitation_opens_the_sign_up_page_and_nothing_else(tmp_path, monkeypatch):
+    client = _closed_beta(tmp_path, monkeypatch)
+    page = client.get("/login?invite=Seta-2027")
+    assert page.status_code == 200 and b"adultInput" in page.data and page.headers["Cache-Control"] == "no-store"
+    assert client.get("/acceso?invite=otro-codigo").status_code == 200
+    for closed in ("/login", "/login?invite=", "/studio?invite=seta-2027", "/?invite=seta-2027", "/finde?invite=seta-2027"):
+        assert client.get(closed).status_code == 302, closed
+    assert client.get("/api/zones?invite=seta-2027").status_code == 401
+    form = {"email": "ana@example.com", "password": "una-clave-larga", "name": "Ana", "adult": True}
+    assert client.post("/api/auth/register", json=form).status_code == 403
+    assert client.post("/api/auth/register", json={**form, "invite_code": "seta-2027"}).status_code == 201
+    assert client.get("/studio").status_code == 200  # already inside
+
+
+def test_wrong_invitations_are_explained_and_limited(tmp_path, monkeypatch):
+    client = _closed_beta(tmp_path, monkeypatch)
+    for _ in range(LoginThrottle.MAX_PER_ADDRESS):
+        assert client.get("/login?invite=inventado").headers["Location"].endswith("/cuenta?invitacion=no-valida")
+    assert client.get("/login?invite=seta-2027").headers["Location"].endswith("/cuenta?invitacion=espera")
+
+
+def test_without_codes_no_invitation_works(tmp_path, monkeypatch):
+    client = _closed_beta(tmp_path, monkeypatch)
+    monkeypatch.delenv("BOLETARIA_INVITE_CODES")
+    assert client.get("/login?invite=seta-2027").status_code == 302

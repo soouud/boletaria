@@ -5769,6 +5769,14 @@
         if (frm && !show) frm.hidden = true;
       }
 
+      (function explainInvitation() {
+        const why = {
+          "no-valida": "El enlace de invitación no es válido o ha caducado. Pide otro a quien te lo envió.",
+          "espera": "Demasiados intentos seguidos. Prueba de nuevo dentro de 15 minutos.",
+        }[new URLSearchParams(window.location.search).get("invitacion")];
+        if (why) showPrivateGateError(why);
+      })();
+
       async function fetchPrivateGateConfig() {
         try {
           const inviteResp = await fetch("/api/auth/invite", { headers: { Accept: "application/json" } });

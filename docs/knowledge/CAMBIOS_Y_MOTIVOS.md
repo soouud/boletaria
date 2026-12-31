@@ -150,7 +150,13 @@ Parte del `dev` con los cambios del colaborador (`3bea0c6`). Medidos con las mis
 - **Motivo:** Ni la web ni el móvil abren la ventana de Google: solo envían el correo que se escribe. En producción el servidor lo rechaza, así que hoy el botón no funciona allí. Fuera de producción deja entrar con cualquier correo, porque es un modo de pruebas: **ningún servidor abierto al público debe funcionar sin `BOLETARIA_ENV=production`.**
 - **Para recuperarlo:** crear unas credenciales de Google, abrir su ventana de acceso en la web y en el móvil, y enviar el `id_token` que devuelve. El servidor ya sabe comprobarlo. Y volver a citarlo en `/privacidad`.
 
-**⚠️ Pendiente de decidir: cómo crean su cuenta los invitados.** Con la beta cerrada (`BOLETARIA_PRIVATE_GATE`, encendida por defecto en producción), el enlace `/login?invite=CÓDIGO` acaba en `/cuenta`, donde solo se puede entrar. **Desde la web, un invitado no puede registrarse.** O se crean las cuentas a mano, o se deja pasar a `/login` a quien traiga un código válido.
+### 1.17 El enlace de invitación deja crear la cuenta
+
+- **Qué:** con la beta cerrada, `/login?invite=CÓDIGO` abre la pantalla de registro si el código es válido. **Es la única página que abre:** todo lo demás sigue cerrado hasta que se crea la cuenta.
+- **Motivo:** el enlace acababa en `/cuenta`, donde solo se puede entrar. Ningún invitado podía registrarse desde la web.
+- **Un código no válido** lleva a `/cuenta` con una explicación, y cuenta para el límite de intentos.
+- **⚠️ Al desplegar:** crear el secreto `boletaria-invite-codes` (`docs/CLOUD_DEPLOY.md`, 2.2). El script no configuraba ningún código y borraba los que se pusieran a mano en Cloud Run. Con `--use-yaml` hay que añadirlo a `cloudrun.yaml`.
+- **Un mismo código vale para muchas personas** y no caduca. Para cerrar la puerta, se cambia el secreto y se vuelve a desplegar.
 
 ## 2. Propuestas
 

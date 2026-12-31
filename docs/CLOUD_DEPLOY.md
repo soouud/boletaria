@@ -89,6 +89,9 @@ printf '%s' "TU_SUPABASE_JWT_SECRET"        | gcloud secrets create supabase-jwt
 printf '%s' "TU_SUPABASE_SERVICE_ROLE_KEY"  | gcloud secrets create supabase-service-role-key --data-file=-
 printf '%s' "TU_AEMET_API_KEY"              | gcloud secrets create aemet-api-key --data-file=-
 printf '%s' "TU_GEMINI_API_KEY"             | gcloud secrets create gemini-api-key --data-file=-
+
+# Códigos de invitación de la beta, separados por comas. Sin este secreto nadie puede crear una cuenta
+printf '%s' "$(openssl rand -hex 6)"         | gcloud secrets create boletaria-invite-codes --data-file=-
 ```
 
 ### 2.3. Build con Cloud Build y Deploy

@@ -679,6 +679,17 @@ def create_app(
                 if req_path_low.startswith("/api/") or req_path_low.startswith("/tiles/"):
                     return jsonify({"error": "authentication_required"}), 401
                 raw_path = request.path or "/"
+                invite = request.args.get("invite") or ""
+                if raw_path in ("/login", "/acceso") and invite:
+                    # Somebody invited comes to open an account: the only page a valid code opens
+                    if _too_many_attempts() is not None:
+                        return redirect("/cuenta?invitacion=espera", code=302)
+                    if _is_valid_invite_code(invite):
+                        page = login_page()
+                        page.headers["Cache-Control"] = "no-store"
+                        return page
+                    login_throttle.failed("", _client_address())
+                    return redirect("/cuenta?invitacion=no-valida", code=302)
                 if raw_path in ("/", "/cuenta", "/cuenta.html", "/login", "/acceso"):
                     return redirect("/cuenta", code=302)
                 if raw_path.startswith("/") and not raw_path.startswith("//"):
@@ -944,7 +955,7 @@ def create_app(
         clean = str(code or "").strip().lower()
         if not clean:
             return False
-        return clean in _valid_invite_codes()
+        return any(hmac.compare_digest(clean.encode(), known.encode()) for known in _valid_invite_codes())
 
     login_throttle = LoginThrottle()
 
