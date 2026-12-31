@@ -597,6 +597,7 @@ class BoletusEngine:
         self._cache_lock = threading.Lock()
         self._weather_store = WeatherHistoryStore()
         self._typical_cache = MapCache(max_items=6, lives=3)
+        self._usual_spots: "OrderedDict[Tuple[Any, ...], Tuple[float, float, float, float]]" = OrderedDict()
         self._weather_cache: Dict[str, DailyWeatherSeries] = {}
         self._static_cache = MapCache()
         self._result_cache = MapCache()
@@ -1796,24 +1797,83 @@ class BoletusEngine:
         profile = self.profiles[species]
         habitat = self._get_static_habitat(species, solar_key)["static_habitat"]
         years = self._typical_years(day, scenario)
+        # The calendar shows the last 10, 5 and 2 years: the short ones come for free out of the long one
+        last_year = int(self._load_10y_archive()["end_year"])
+        short = {f"dynamic_fruiting_{n}y": n for n in (5, 2)} if scenario == "climatology_10y" else {}
         micro: Dict[str, np.ndarray] = {}
         dyn: Dict[str, np.ndarray] = {}
+        counts: Dict[str, int] = {}
         each = np.empty((len(years), *habitat.shape), dtype=np.uint8)
         for i, w in enumerate(years):
             m = downscale_microclimate(self.static, w, solar_key=solar_key, profile=profile, terrain=self._terrain(solar_key, w.ref_elevation_m))
             d = compute_dynamic_fruiting(habitat, m, profile, doy=day_doy)
             d = self._blend_when(species, d, habitat, w, day_doy, self._past_level(species, int(w.dates[-1][:4]), day_doy))
             each[i] = np.rint(np.clip(d["dynamic_fruiting"], 0.0, 1.0) * 255.0).astype(np.uint8)
+            d.update({k: d["dynamic_fruiting"] for k, n in short.items() if int(w.dates[-1][:4]) > last_year - n})
             for total, part in ((micro, m), (dyn, d)):
                 for k, v in part.items():
                     v = v[:1, :1] if v.strides == (0, 0) else v  # the same number on every slope
                     total[k] = total[k] + v if k in total else v.astype(np.float32)
-        n = np.float32(len(years))
+                    counts[k] = counts.get(k, 0) + 1
         return (
-            {k: (v / n).astype(np.float16) for k, v in micro.items()},
-            {k: (v / n).astype(np.float16) for k, v in dyn.items()},
+            {k: (v / np.float32(counts[k])).astype(np.float16) for k, v in micro.items()},
+            {k: (v / np.float32(counts[k])).astype(np.float16) for k, v in dyn.items()},
             each,
         )
+
+    def _nearest_weeks(self, species: str, target_iso: str, scenario: str) -> List[Tuple[np.float32, Any]]:
+        """The typical weeks around a date with their weight: a triangle of two weeks at each side."""
+        doy = min(date.fromisoformat(target_iso[:10]).timetuple().tm_yday, 365)
+        pos = (doy - 4) / 7.0
+        weights: Dict[int, float] = {}
+        for k in range(math.floor(pos) - 1, math.floor(pos) + 3):
+            w = 1.0 - abs(pos - k) / 2.0
+            if w > 1e-6:
+                weights[k % 52] = weights.get(k % 52, 0.0) + w
+        total = sum(weights.values())
+        return [(np.float32(w / total), self._typical_week(species, week, scenario)) for week, w in weights.items()]
+
+    def usual_day(self, species: str, target_iso: str, years: int = 10) -> Dict[str, np.ndarray]:
+        """The score `evaluate` gives for what is usual on a date, without the rest of its maps: for a whole month at once."""
+        name = "dynamic_fruiting" if years == 10 else f"dynamic_fruiting_{years}y"
+        habitat = self._get_static_habitat(species, _doy_to_solar_key(target_iso)[1])["static_habitat"]
+        fruiting = sum(f * dyn[name].astype(np.float32) for f, (_, dyn, _) in self._nearest_weeks(species, target_iso, "climatology_10y"))
+        return {"static_habitat": habitat, "final_suitability": np.clip(habitat * fruiting, 0.0, 1.0).astype(np.float32)}
+
+    def best_legal_spot(
+        self, res: Dict[str, np.ndarray], day_iso: str, custom_circle: Optional[Tuple[float, float, float]] = None
+    ) -> Tuple[float, float, float, float]:
+        """Score, longitude, latitude and altitude of the best cell where one may pick that day."""
+        mask = self.legal_grid(day_iso) != 0
+        area = self._area_mask(custom_circle)
+        if area is not None:
+            mask = mask & area
+        if not np.any(mask):
+            bb = self.cfg.bbox_wgs84
+            lon, lat = custom_circle[:2] if custom_circle else (0.5 * (bb.min_lon + bb.max_lon), 0.5 * (bb.min_lat + bb.max_lat))
+            return 0.0, round(float(lon), 5), round(float(lat), 5), 0.0
+        suit = res["final_suitability"]
+        r, c = divmod(int(np.argmax(np.where(mask, suit, -1.0))), suit.shape[1])
+        if suit[r, c] <= 0.0:  # nothing that day: the best wood, at least
+            r, c = divmod(int(np.argmax(np.where(mask, res["static_habitat"], -1.0))), suit.shape[1])
+        x, y = self.grid.rowcol_to_xy(np.array([r]), np.array([c]))
+        lon, lat = utm30n_to_wgs84(x, y)
+        return round(float(suit[r, c]) * 100.0, 1), round(float(lon[0]), 5), round(float(lat[0]), 5), round(float(self.static["dem"][r, c]), 0)
+
+    def usual_best_spot(
+        self, species: str, target_iso: str, years: int, custom_circle: Optional[Tuple[float, float, float]] = None
+    ) -> Tuple[float, float, float, float]:
+        key = (species, target_iso, years, self._circle_key(custom_circle))
+        with self._cache_lock:
+            if key in self._usual_spots:
+                self._usual_spots.move_to_end(key)
+                return self._usual_spots[key]
+        spot = self.best_legal_spot(self.usual_day(species, target_iso, years), target_iso, custom_circle)
+        with self._cache_lock:
+            self._usual_spots[key] = spot
+            if len(self._usual_spots) > 2000:  # some twenty months of calendar
+                self._usual_spots.popitem(last=False)
+        return spot
 
     def _typical_day(
         self, species: str, target_iso: str, scenario: str, habitat: np.ndarray
@@ -1824,19 +1884,14 @@ class BoletusEngine:
         scored 99.9 % on every day of October. `good_years` counts the years with an optimal score (GOOD_DAY) around the date.
         """
         doy = min(date.fromisoformat(target_iso[:10]).timetuple().tm_yday, 365)
-        pos = (doy - 4) / 7.0
-        weights: Dict[int, float] = {}
-        for k in range(math.floor(pos) - 1, math.floor(pos) + 3):  # triangle of two weeks at each side
-            w = 1.0 - abs(pos - k) / 2.0
-            if w > 1e-6:
-                weights[k % 52] = weights.get(k % 52, 0.0) + w
-        total = sum(weights.values())
-        weeks = [(np.float32(w / total), self._typical_week(species, week, scenario)) for week, w in weights.items()]
+        weeks = self._nearest_weeks(species, target_iso, scenario)
 
         def average(part: int) -> Dict[str, np.ndarray]:
             out: Dict[str, np.ndarray] = {}
             for f, maps in weeks:
                 for k, v in maps[part].items():
+                    if k in ("dynamic_fruiting_5y", "dynamic_fruiting_2y"):  # only for `usual_day`
+                        continue
                     vf = v.astype(np.float32)
                     out[k] = out[k] + f * vf if k in out else f * vf
             return {k: v if v.shape == habitat.shape else np.broadcast_to(v, habitat.shape) for k, v in out.items()}

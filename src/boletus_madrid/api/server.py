@@ -48,7 +48,6 @@ from ..dev import (
     rainfall_history_to_csv,
 )
 from ..dev.platform import list_all_admin_findings
-from ..geo.crs import utm30n_to_wgs84
 from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine, OutOfCoverage, is_forecast_source
 from ..model.suitability import is_off_season
 from ..model.weekend import build_weekend
@@ -1747,31 +1746,8 @@ def create_app(
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
-        def _best_legal_spot(eval_res: Dict[str, Any], day_iso: str):
-            day_mask = zone_eng.legal_grid(day_iso) != 0
-            if circle_mask is not None:
-                day_mask = day_mask & circle_mask
-            if not np.any(day_mask):
-                c_lon = custom_circle[0] if custom_circle else 0.5 * (zone_eng.cfg.bbox_wgs84.min_lon + zone_eng.cfg.bbox_wgs84.max_lon)
-                c_lat = custom_circle[1] if custom_circle else 0.5 * (zone_eng.cfg.bbox_wgs84.min_lat + zone_eng.cfg.bbox_wgs84.max_lat)
-                return 0.0, round(float(c_lon), 5), round(float(c_lat), 5), 0.0
-            suit = eval_res["final_suitability"]
-            masked = np.where(day_mask, suit, -1.0)
-            flat_idx = int(np.argmax(masked))
-            best_r, best_c = divmod(flat_idx, suit.shape[1])
-            best_val = float(suit[best_r, best_c])
-            if best_val <= 0.0 and "static_habitat" in eval_res:
-                stat_masked = np.where(day_mask, eval_res["static_habitat"], -1.0)
-                flat_idx = int(np.argmax(stat_masked))
-                best_r, best_c = divmod(flat_idx, suit.shape[1])
-                best_val = float(suit[best_r, best_c])
-            x_arr, y_arr = zone_eng.grid.rowcol_to_xy(np.array([best_r]), np.array([best_c]))
-            lon_arr, lat_arr = utm30n_to_wgs84(x_arr, y_arr)
-            t_lon = round(float(lon_arr[0]), 5)
-            t_lat = round(float(lat_arr[0]), 5)
-            t_elev = round(float(zone_eng.static["dem"][best_r, best_c]), 0)
-            pct_val = round(best_val * 100.0, 1)
-            return pct_val, t_lon, t_lat, t_elev
+        def _best_legal_spot(eval_res: Dict[str, Any], day_iso: str) -> Tuple[float, float, float, float]:
+            return zone_eng.best_legal_spot(eval_res, day_iso, custom_circle)
 
         # Index user's harvests & positive Studio findings by date for overlay & monthly totals
         all_harvests = list(user.get("harvests") or [])
@@ -1810,30 +1786,26 @@ def create_app(
 
         days: List[Dict[str, Any]] = []
         total_month_kg = 0.0
-        clim_spot_cache: Dict[Tuple[int, bool], Tuple[float, float, float, float]] = {}
         for dnum in range(1, n_days + 1):
             d = date(year, month, dnum)
             iso = d.isoformat()
             is_today_flag = d == today
             fcd = None if is_free_plan else fc_days.get(iso)
 
-            # Reuse weekly climatology spot evaluation when multi-year historical bands already supply 10y pct,
-            # avoiding 25+ redundant full-grid climatology passes per calendar request.
-            hist_windows_day = hist_by_date.get(iso)
-            if hist_windows_day and "10y" in hist_windows_day:
-                is_autumn_legal = (month, dnum) >= (9, 22) and (month, dnum) <= (12, 21)
-                c_key = (d.isocalendar()[1], is_autumn_legal)
-                if c_key not in clim_spot_cache:
-                    ev_hist = zone_eng.evaluate(
-                        species=species,
-                        target_date=iso,
-                        scenario="climatology",
-                        use_live_weather=False,
-                    )
-                    clim_spot_cache[c_key] = _best_legal_spot(ev_hist, iso)
-                _, h_lon, h_lat, h_elev = clim_spot_cache[c_key]
-                hist_pct = float(hist_windows_day["10y"]["pct"])
-            else:
+            # What is usual that day is the best score of its map, the one the link opens. From the year-by-year run
+            # comes only how much the years differ from each other.
+            hist_windows_day = {}
+            for window, band in (hist_by_date.get(iso) or {}).items():
+                w_pct, w_lon, w_lat, w_elev = zone_eng.usual_best_spot(species, iso, int(window[:-1]), custom_circle)
+                hist_windows_day[window] = {
+                    **band,
+                    "pct": w_pct,
+                    "low": round(max(0.0, w_pct - band["spread"]), 1),
+                    "high": round(min(100.0, w_pct + band["spread"]), 1),
+                }
+                if window == "10y":
+                    hist_pct, h_lon, h_lat, h_elev = w_pct, w_lon, w_lat, w_elev
+            if "10y" not in hist_windows_day:
                 ev_hist = zone_eng.evaluate(
                     species=species,
                     target_date=iso,

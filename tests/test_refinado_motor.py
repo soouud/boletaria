@@ -255,3 +255,18 @@ def test_the_margin_looks_at_the_soil_of_the_place(client, autumn, tmp_path):
         got.append(curve(client, lon=lon, lat=lat)["days"][10])
     assert abs(float(res["soil_temp_c"].ravel()[near]) - low) < 0.5 < float(res["soil_temp_c"].ravel()[warm]) - low
     assert got[0]["uncertainty_pct"] > got[1]["uncertainty_pct"] + 3 and got[0]["confidence_level"] == "baja"
+
+
+def test_the_calendar_links_to_the_same_number(client, autumn):
+    """10 November said 91 % in the calendar and 83 % on the card its own link opened."""
+    eng = autumn.engines[ZONE]
+    for species, month in (("edulis", 11), ("niscalo", 9)):
+        for d in calendar(client, species=species, year=2027, month=month, live="false")["days"]:
+            shown = {w: d["historical_by_window"][w] for w in ("10y", "5y", "2y")}
+            assert d["suitability_pct"] == shown["10y"]["pct"] and shown["10y"]["low"] <= shown["10y"]["pct"] <= shown["10y"]["high"]
+            if d["day"] % 6 == 1:
+                card = eng.inspect_point(d["target_lon"], d["target_lat"], species, d["date"], "climatology_10y")
+                assert card["scores"]["final_suitability_pct"] == d["suitability_pct"], d["date"]
+                for window, band in shown.items():
+                    best = autumn.forecast_evolution(species, d["date"], 1, f"climatology_{window}", zone_id=ZONE)["days"][0]
+                    assert best["max_suitability_pct"] == band["pct"], (window, d["date"])
