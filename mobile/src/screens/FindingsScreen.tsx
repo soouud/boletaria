@@ -156,7 +156,7 @@ export function FindingsScreen({
   };
 
   const foundCount =
-    privateModel?.found_count ?? findings.filter((item) => item.found !== false).length;
+    privateModel?.found_count ?? findings.filter((item) => item.found !== false && !item.spot).length;
   const emptyCount =
     privateModel?.empty_count ?? findings.filter((item) => item.found === false).length;
 

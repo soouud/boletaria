@@ -2726,7 +2726,7 @@ async function refreshFindings() {
       row.className = "finding-row";
       const kgTxt = (item.found && item.kg != null && Number(item.kg) > 0) ? ` · <strong>${Number(item.kg)} kg</strong>` : "";
       const tag = item.found
-        ? "<strong style='color:#facc15'>Hallazgo</strong>"
+        ? `<strong style='color:#facc15'>${item.spot ? "Setal" : "Hallazgo"}</strong>`
         : "<span style='color:#94a3b8'>Sin éxito</span>";
       row.innerHTML = `
         <button class="go-pin">${tag}${kgTxt} · <em>${formatSpeciesShort(item.species)}</em><br/><span style="color:#94a3b8">${item.date} (${item.lat.toFixed(3)}, ${item.lon.toFixed(3)})</span></button>
@@ -2801,6 +2801,7 @@ async function logFindingAt(lon, lat, found) {
   }
 }
 
+// Marks a place of the user's. The server knows it by its note: it does not count as having found mushrooms
 async function savePrivateSetalAt(lon, lat) {
   const st = getState();
   try {
@@ -2824,7 +2825,7 @@ async function savePrivateSetalAt(lon, lat) {
     await refreshFindings();
     refreshOverlay();
     refreshAccountState();
-    showNotice("Setal guardado en tu Boletáculo® Privado (0 bytes GPS compartidos).", true);
+    showNotice("Setal guardado. Solo lo ves tú.", true);
   } catch (_) {
     showNotice("No se pudo conectar con el servidor para guardar el setal.");
   }
@@ -4025,7 +4026,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     : `
       <div class="private-setal-box">
         <button type="button" class="private-setal-btn" id="btnSavePrivateSetal">Guardar setal en Boletáculo&reg; Privado</button>
-        <div class="private-setal-note">Calibra tu capa personal sin compartir GPS (para registrar peso de recolección, usa la pestaña <strong>Informe</strong>). <a href="/ayuda/boletaculo-privado" target="_blank" rel="noopener">Cómo funciona</a></div>
+        <div class="private-setal-note">Marca un sitio tuyo: sube solo en tu mapa y nadie más lo ve. Si has encontrado setas, apúntalo en la pestaña <strong>Informe</strong> o en tu diario. <a href="/ayuda/boletaculo-privado" target="_blank" rel="noopener">Cómo funciona</a></div>
       </div>
     `;
 
@@ -5017,6 +5018,15 @@ function addAuditPoint(lon, lat, label = null, month = null, timeSlot = null, kg
   renderAuditUI();
 }
 
+// The report only asks for the month: its 15th, the last time that month came
+function lastDayFor(month) {
+  const today = getTodayIso();
+  const mm = String(month).padStart(2, "0");
+  const day = `${today.slice(0, 4)}-${mm}-15`;
+  if (day <= today) return day;
+  return mm === today.slice(5, 7) ? today : `${Number(today.slice(0, 4)) - 1}-${mm}-15`;
+}
+
 async function saveAuditFindings() {
   const check = validateAuditFields({ focusFirst: true });
   if (!check.ok) return;
@@ -5035,13 +5045,12 @@ async function saveAuditFindings() {
   let savedCount = 0;
   try {
     for (const pt of auditPoints) {
-      const moStr = String(pt.month || defs.month || 10).padStart(2, "0");
       const payload = {
         species: defs.species || st.species,
         zone: st.zone,
         lon: pt.lon,
         lat: pt.lat,
-        date: `2026-${moStr}-15`,
+        date: lastDayFor(pt.month || defs.month || 10),
         found: true,
         notes: pt.label || "Registrado desde Informe",
       };

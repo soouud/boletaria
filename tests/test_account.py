@@ -233,8 +233,9 @@ def test_account_lifecycle_and_private_model(tmp_path):
     # 9. Optimal calendar endpoint for favorite zone/species (+ Studio deep-links, location & Studio weight sync)
     today_for_oct = date.today()
     oct_year = today_for_oct.year + (1 if today_for_oct.month > 10 else 0)
-    oct_14 = f"{oct_year}-10-14"
-    oct_16 = f"{oct_year}-10-16"
+    last_oct = today_for_oct.year - (0 if today_for_oct.month > 10 else 1)  # an outing cannot be in the future
+    oct_14 = f"{last_oct}-10-14"
+    oct_16 = f"{last_oct}-10-16"
     r_harv_add = client.post(
         "/api/account/harvests",
         json={
@@ -284,11 +285,18 @@ def test_account_lifecycle_and_private_model(tmp_path):
         for h in acc_after_pin["harvests"]
     )
 
+    past = client.get(f"/api/account/calendar?zone=guadarrama_lozoya&species=edulis&year={last_oct}&month=10").get_json()
+    assert abs(past["total_month_kg"] - 4.2) < 0.01
+    past_days = {d["day"]: d for d in past["days"]}
+    assert past_days[14]["harvests_kg"] == 2.4
+    assert past_days[14]["has_find"] is True
+    assert past_days[16]["has_find"] is True
+    assert past_days[12]["has_find"] is False
+
     r_cal = client.get(f"/api/account/calendar?zone=guadarrama_lozoya&species=edulis&year={oct_year}&month=10")
     assert r_cal.status_code == 200
     cal_json = r_cal.get_json()
     assert cal_json["month"] == 10
-    assert abs(cal_json["total_month_kg"] - 4.2) < 0.01
     assert "metric_description" in cal_json
     assert len(cal_json["days"]) == 31
     assert len(cal_json["best_days"]) >= 1
@@ -296,12 +304,6 @@ def test_account_lifecycle_and_private_model(tmp_path):
     assert all(d["rating"] in ("optimo", "favorable", "bajo") for d in cal_json["days"])
     assert all("studio_url" in d and "target_lon" in d and "target_lat" in d and "scenario" in d and "has_find" in d for d in cal_json["days"])
     day14 = next(d for d in cal_json["days"] if d["day"] == 14)
-    day16 = next(d for d in cal_json["days"] if d["day"] == 16)
-    day12 = next(d for d in cal_json["days"] if d["day"] == 12)
-    assert day14["harvests_kg"] == 2.4
-    assert day14["has_find"] is True
-    assert day16["has_find"] is True
-    assert day12["has_find"] is False
 
     # Climatology day studio_url -> /api/inspect must match exact calendar suitability_pct
     qs_clim = parse_qs(urlparse(day14["studio_url"]).query)

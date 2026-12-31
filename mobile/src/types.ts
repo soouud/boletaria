@@ -197,6 +197,8 @@ export interface FindingRecord {
   lat: number;
   date: string;
   found: boolean;
+  /** A place marked with «Guardar setal»: it does not say that mushrooms were found. */
+  spot?: boolean;
   notes?: string;
   kg?: number | null;
 }

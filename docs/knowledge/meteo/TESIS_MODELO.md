@@ -218,7 +218,7 @@ Lo mismo vale para «viajes en balde» (−52 %) y «grandes floradas perdidas»
 | Tus setales no afectan a otros usuarios | ✅ | **Probado con dos cuentas**: lo que guarda una no cambia nada en la otra |
 | «Tu capa personal calibra para ti» | 🟡 | **Arreglado en esta rama:** antes no hacía nada, y ahora un hallazgo sube la nota de 65 a 74 en su sitio. Cuánto debe subir **no está comprobado con datos** |
 | «Aprendizaje federado» que mejora el motor | 🔴 | No existe en la app. Hay un estudio simulado con 5 usuarios ficticios |
-| «0 bytes GPS compartidos», nunca salen de tu cuenta | 🟡 | No se comparten con usuarios, pero **sí se guardan en vuestro servidor**. Hay que decirlo |
+| «0 bytes GPS compartidos», nunca salen de tu cuenta | ✅ Retirado de Studio | No se comparten con usuarios, pero **sí se guardan en vuestro servidor**. Ahora dice «Solo lo ves tú», y `/privacidad` explica quién puede acceder |
 | «Coordenadas cifradas» (Inversores) | 🔴 | La app no las cifra. Puede que el proveedor cifre el disco, que es otra cosa |
 | — | 🔴 | Cada foto se guarda marcada «para entrenamiento» y no he encontrado dónde se pide permiso. Tampoco hay página de política de privacidad |
 

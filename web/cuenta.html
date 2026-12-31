@@ -3434,7 +3434,7 @@
             const row = document.createElement("div");
             row.className = "pin-item";
             const statusTag = pin.found
-              ? `<strong style="color:var(--moss)">Hallazgo</strong>`
+              ? `<strong style="color:var(--moss)">${pin.spot ? "Setal" : "Hallazgo"}</strong>`
               : `<span style="color:var(--muted)">Sin éxito</span>`;
             const studioHref = "/studio?lat=" + encodeURIComponent(String(pin.lat)) +
               "&lon=" + encodeURIComponent(String(pin.lon)) +
@@ -5738,7 +5738,7 @@
           if (!resp.ok) { toastIn("harvestToast", data.error || "No se pudo eliminar la colecta.", true); return; }
           applyAccountState(data);
           if (activeTab === "calendario") loadCalendar();
-          toastIn("harvestToast", "Colecta eliminada.", false);
+          toastIn("harvestToast", data.deleted_finding_id ? "Colecta eliminada, con el setal que creó." : "Colecta eliminada.", false);
         } catch (_) {
           toastIn("harvestToast", "Error de conexión al eliminar.", true);
         }

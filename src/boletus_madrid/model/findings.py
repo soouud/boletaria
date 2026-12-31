@@ -12,6 +12,11 @@ from ..config import DATA_DIR
 from ..storage.supabase_data import SupabaseRest, is_uuid
 
 
+# «Guardar setal», in the web and in the phone, sends one of these notes. It marks a place of the user's, which goes up
+# on their map, but it does not say that there are mushrooms now: only a finding or a diary entry says that.
+SPOT_NOTES = ("Setal guardado en Boletáculo Privado", "Setal privado (app móvil)")
+_NO_DAY = "1900-01-01"
+
 _ENGINE_STORE = object()  # outside a web request the engine reads its own store (tests, local scripts)
 _active: ContextVar[Any] = ContextVar("active_findings", default=_ENGINE_STORE)
 
@@ -38,8 +43,9 @@ def reset_findings() -> None:
 def active_findings(species: str, store: Optional["FindingsStore"]) -> List[Dict[str, Any]]:
     records = _active.get()
     if records is _ENGINE_STORE:
-        return store.list_findings(species=species) if store is not None else []
-    return [r for r in records if r["species"] == species]
+        records = store.list_findings(species=species) if store is not None else []
+    # Without a recent day, a marked spot keeps its place and does not count as a flush under way
+    return [{**r, "date": _NO_DAY} if r.get("spot") else r for r in records if r["species"] == species]
 
 
 def findings_key(records: List[Dict[str, Any]]) -> Optional[str]:
@@ -52,6 +58,10 @@ def findings_key(records: List[Dict[str, Any]]) -> Optional[str]:
         return None
     rows = sorted((r["species"], r["lon"], r["lat"], r["date"], bool(r["found"])) for r in records)
     return hashlib.sha256(repr(rows).encode("utf-8")).hexdigest()
+
+
+def _with_spot(record: Dict[str, Any]) -> Dict[str, Any]:
+    return {**record, "spot": record["found"] and record["notes"] in SPOT_NOTES}
 
 
 def findings_version(user_id: str, records: List[Dict[str, Any]]) -> str:
@@ -110,7 +120,7 @@ class FindingsStore:
 
     @staticmethod
     def _row_to_dict(r: sqlite3.Row) -> Dict[str, Any]:
-        return {
+        return _with_spot({
             "id": int(r["id"]),
             "species": str(r["species"]),
             "found": bool(r["found"]),
@@ -121,7 +131,7 @@ class FindingsStore:
             "kg": (round(float(r["kg"]), 2) if r["kg"] is not None else None),
             "created_at": str(r["created_at"]),
             "user_id": str(r["user_id"] or "default"),
-        }
+        })
 
     def add_finding(
         self,
@@ -157,7 +167,7 @@ class FindingsStore:
             )
             conn.commit()
             fid = int(cur.lastrowid)
-        return {
+        return _with_spot({
             "id": fid,
             "species": species,
             "found": bool(found),
@@ -168,7 +178,7 @@ class FindingsStore:
             "kg": clean_kg,
             "created_at": created_at,
             "user_id": uid,
-        }
+        })
 
     def list_findings(
         self,
@@ -296,7 +306,7 @@ class SupabaseFindingsStore(FindingsStore):
     @staticmethod
     def _to_dict(r: Dict[str, Any]) -> Dict[str, Any]:
         kg = float(r.get("kg") or 0.0)
-        return {
+        return _with_spot({
             "id": int(r["num_id"]),
             "species": str(r["species"]),
             "found": bool(r["found"]),
@@ -307,7 +317,7 @@ class SupabaseFindingsStore(FindingsStore):
             "kg": round(kg, 2) if kg > 0.0 else None,  # the column has no NULL: 0 means "not weighed"
             "created_at": str(r["created_at"]),
             "user_id": str(r["user_id"]),
-        }
+        })
 
     def add_finding(
         self, species: str, lon: float, lat: float, target_date: str, found: bool = True, notes: str = "",

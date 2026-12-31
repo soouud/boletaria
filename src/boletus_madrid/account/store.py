@@ -197,8 +197,8 @@ def build_private_model_summary(findings: List[Dict[str, Any]]) -> Dict[str, Any
     """Compute private Bayesian personal layer stats from the user's local findings."""
     items = list(findings or [])
     total_pins = len(items)
-    found_count = sum(1 for item in items if bool(item.get("found")))
-    empty_count = total_pins - found_count
+    found_count = sum(1 for item in items if item.get("found") and not item.get("spot"))
+    empty_count = sum(1 for item in items if not item.get("found"))
 
     species_counts: Dict[str, int] = {sp: 0 for sp in VALID_SPECIES}
     for item in items:
@@ -849,7 +849,7 @@ class AccountStore:
             clean_kg = float(kg)
         except (TypeError, ValueError):
             raise ValueError("Indica una cantidad válida en kilogramos.")
-        if clean_kg <= 0.0 or clean_kg > 50.0:
+        if not 0.0 < clean_kg <= 50.0:  # written so that NaN does not get through
             raise ValueError("Los kilos recolectados deben estar entre 0,1 y 50,0 kg.")
 
         clean_lon: Optional[float] = None
@@ -905,6 +905,26 @@ class AccountStore:
         data["updated_at"] = _utc_now_iso()
         self._write_raw(data)
         return True
+
+    @retry_on_conflict
+    def link_harvest(self, harvest_id: str, finding_id: int) -> None:
+        """Remember which spot of the map was created by this diary entry."""
+        data = self._read_raw()
+        for h in data["harvests"]:
+            if str(h.get("id")) == str(harvest_id):
+                h.update(finding_id=int(finding_id), made_pin=True)
+                self._write_raw(data)
+
+    @retry_on_conflict
+    def unlink_finding(self, finding_id: int) -> None:
+        """A deleted spot leaves its kilos in the diary, but not the place."""
+        data = self._read_raw()
+        linked = [h for h in data["harvests"] if h.get("finding_id") == int(finding_id)]
+        for h in linked:
+            h.update(finding_id=None, lon=None, lat=None)
+        if linked:
+            data["updated_at"] = _utc_now_iso()
+            self._write_raw(data)
 
     # ------------------------------------------------------------------ vision images (training pool)
     def save_vision_image(

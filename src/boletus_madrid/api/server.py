@@ -53,9 +53,10 @@ from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine
 from ..model.suitability import is_off_season
 from ..model.weekend import build_weekend
 from ..model.findings import (
-    FindingsStore, SupabaseFindingsStore, findings_version, reset_findings, set_findings,
+    SPOT_NOTES, FindingsStore, SupabaseFindingsStore, findings_version, reset_findings, set_findings,
 )
 from ..recolector import QuotaExceededError, RecolectorService, VisionUnavailable
+from ..recolector.dates import today_madrid
 from ..reports import evaluate_audit_points, generate_audit_report_pdf
 from ..weather.open_meteo import load_ai_ensemble_divergence
 
@@ -80,6 +81,36 @@ def _is_free_calendar_plan(plan_name: Any) -> bool:
     if not s:
         return True
     return any(tok in s for tok in ("explorer", "free", "gratis", "básico", "basico"))
+
+
+def _coords(raw_lon: Any, raw_lat: Any) -> Tuple[float, float]:
+    try:
+        lon, lat = float(raw_lon), float(raw_lat)
+    except (TypeError, ValueError):
+        raise ValueError("Falta el sitio, o las coordenadas no son válidas.") from None
+    if not (-180.0 <= lon <= 180.0 and -90.0 <= lat <= 90.0):  # neither NaN nor infinity get through
+        raise ValueError("Falta el sitio, o las coordenadas no son válidas.")
+    return lon, lat
+
+
+def _yes_or_no(payload: Dict[str, Any], key: str, default: bool) -> bool:
+    """`bool("false")` is True: a wasted trip would be saved as a finding."""
+    value = payload.get(key, default)
+    if not isinstance(value, bool):
+        raise ValueError(f"El campo «{key}» solo puede ser verdadero o falso.")
+    return value
+
+
+def _outing_day(raw: Any, *, spot: bool = False) -> str:
+    """The day of an outing, never later than today. A spot marked while looking at the forecast gets today's date."""
+    today = today_madrid()
+    try:
+        day = date.fromisoformat(str(raw)[:10]) if raw else today
+    except ValueError:
+        raise ValueError("La fecha debe tener el formato AAAA-MM-DD.") from None
+    if day > today and not spot:
+        raise ValueError("La fecha no puede ser posterior a hoy. Apunta la salida cuando la hayas hecho.")
+    return min(day, today).isoformat()
 
 
 def create_app(
@@ -1576,7 +1607,6 @@ def create_app(
         assert uid is not None
         u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
-        h_date = str(payload.get("date") or date.today().isoformat())[:10]
         h_species = str(payload.get("species") or "edulis").strip()
         h_notes = str(payload.get("notes") or "")
         h_zone = payload.get("zone")
@@ -1586,16 +1616,11 @@ def create_app(
         raw_lat = payload.get("lat")
         lon_f: Optional[float] = None
         lat_f: Optional[float] = None
-        if raw_lon not in (None, "") and raw_lat not in (None, ""):
-            try:
-                lon_f = float(raw_lon)
-                lat_f = float(raw_lat)
-            except (TypeError, ValueError):
-                return jsonify({"error": "Coordenadas de ubicación inválidas."}), 400
-            if not (math.isfinite(lon_f) and math.isfinite(lat_f)):
-                return jsonify({"error": "Coordenadas de ubicación inválidas."}), 400
-
         try:
+            h_date = _outing_day(payload.get("date"))
+            sync_pin = _yes_or_no(payload, "sync_pin", True)
+            if raw_lon not in (None, "") and raw_lat not in (None, ""):
+                lon_f, lat_f = _coords(raw_lon, raw_lat)
             created = u_acc.add_harvest(
                 harvest_date=h_date,
                 species=h_species,
@@ -1609,7 +1634,6 @@ def create_app(
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
-        sync_pin = payload.get("sync_pin", True)
         if sync_pin and lon_f is not None and lat_f is not None:
             finding_rec = store.add_finding(
                 species=created["species"],
@@ -1622,6 +1646,7 @@ def create_app(
                 user_id=uid,
             )
             _invalidate_user_findings(uid)
+            u_acc.link_harvest(created["id"], finding_rec["id"])
             created["finding_id"] = finding_rec["id"]
 
         return jsonify({**u_acc.build_payload(store.list_findings(user_id=uid)), "harvest": created}), 201
@@ -1633,9 +1658,15 @@ def create_app(
             return err
         assert uid is not None
         u_acc = _user_account_store(uid)
+        # The spot that the diary created goes with it. One saved on the map stays: it was there on its own
+        pin = next((h.get("finding_id") for h in u_acc.get_user().get("harvests") or []
+                    if str(h.get("id")) == harvest_id and h.get("made_pin")), None)
+        if pin is not None:
+            store.delete_finding(pin, user_id=uid)
+            _invalidate_user_findings(uid)
         if not u_acc.delete_harvest(harvest_id):
             return jsonify({"error": "Registro de colecta no encontrado."}), 404
-        return jsonify(u_acc.build_payload(store.list_findings(user_id=uid)))
+        return jsonify({**u_acc.build_payload(store.list_findings(user_id=uid)), "deleted_finding_id": pin})
 
     @app.route("/api/account/calendar", methods=["GET"])
     def account_calendar():
@@ -1781,7 +1812,7 @@ def create_app(
 
         pos_findings_by_date: Dict[str, List[Dict[str, Any]]] = {}
         for f_item in store.list_findings(user_id=uid):
-            if f_item.get("found"):
+            if f_item.get("found") and not f_item.get("spot"):
                 f_date = str(f_item.get("date") or "")[:10]
                 if f_date:
                     pos_findings_by_date.setdefault(f_date, []).append(f_item)
@@ -2413,23 +2444,17 @@ def create_app(
         assert uid is not None
         u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
-        try:
-            lon = float(payload["lon"])
-            lat = float(payload["lat"])
-        except (KeyError, TypeError, ValueError):
-            return jsonify({"error": "Fields 'lon' and 'lat' (float) are required."}), 400
-
         species = str(payload.get("species", "edulis"))
         if species not in eng.profiles:
             return jsonify({"error": f"Unknown species '{species}'."}), 400
 
-        target_date = str(payload.get("date") or date.today().isoformat())[:10]
+        notes = str(payload.get("notes") or "").strip()
         try:
-            date.fromisoformat(target_date)
-        except ValueError:
-            return jsonify({"error": "La fecha debe tener el formato AAAA-MM-DD."}), 400
-        found = bool(payload.get("found", True))
-        notes = str(payload.get("notes", ""))
+            lon, lat = _coords(payload.get("lon"), payload.get("lat"))
+            found = _yes_or_no(payload, "found", True)
+            target_date = _outing_day(payload.get("date"), spot=found and notes in SPOT_NOTES)
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
 
         raw_kg = payload.get("kg")
         kg_val: Optional[float] = None
@@ -2505,6 +2530,7 @@ def create_app(
         if err is not None:
             return err
         assert uid is not None
+        _user_account_store(uid).unlink_finding(finding_id)  # first: if the next step fails, they can try again
         deleted = store.delete_finding(finding_id, user_id=uid)
         if not deleted:
             return jsonify({"error": "Finding not found."}), 404

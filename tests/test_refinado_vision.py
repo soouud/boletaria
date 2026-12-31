@@ -1,5 +1,6 @@
 """What people read about poisonous mushrooms, what a photo keeps, and what a saved spot changes."""
 
+from datetime import date, timedelta
 import io
 import json
 import shutil
@@ -10,17 +11,20 @@ from PIL import Image, ImageFile
 import pytest
 
 from boletus_madrid.account import AccountStore
+from boletus_madrid.api import server
 from boletus_madrid.config import PROJECT_ROOT, load_pilot_config
 from boletus_madrid.geo.io import save_raster_stack
 from boletus_madrid.geo.pilot_data import build_pilot_static_layers
+from boletus_madrid.model import crowding, weekend
 from boletus_madrid.model.engine import BoletusEngine
-from boletus_madrid.model.findings import FindingsStore
+from boletus_madrid.model.findings import SPOT_NOTES, FindingsStore, active_findings, set_findings
 from boletus_madrid.recolector import toxic
 from boletus_madrid.recolector.service import (
     COOKING_NOTICE_ES, EMERGENCY_REPLY_ES, VISION_WARNING_ES, QuotaExceededError, RecolectorService, VisionUnavailable,
 )
 from boletus_madrid.vision import IBERIAN_CLASSES, loader
 from boletus_madrid.vision.server import create_vision_app
+from test_supabase_storage import _register, cloud, container, pilot_dir  # noqa: F401 (fixtures)
 
 
 @pytest.fixture(scope="module")
@@ -278,3 +282,145 @@ def test_an_answer_that_is_not_probabilities_is_no_answer(service, monkeypatch, 
     monkeypatch.setattr("urllib.request.urlopen", lambda *a, **k: io.BytesIO(body))
     with pytest.raises(VisionUnavailable):
         service.analyze_photo(photo())
+
+
+# ------------------------------------------------------------------ 4. the internal console
+def test_the_console_shows_nobodys_spot(cloud, container, monkeypatch):
+    app = container()
+    ana, ana_auth, ana_uid = _register(app, "ana")
+    pin = {**SPOT, "lon": -3.82321, "lat": 40.88765, "notes": "junto al arroyo", "kg": 1.5}
+    assert ana.post("/api/findings", json=pin, headers=ana_auth).status_code == 201
+    other, auth, _ = _register(app, "otra")
+    private = ("/api/dev/users-pins", "/api/dev/pin-audit", "/api/dev/active-learning", "/api/dev/internal-pins/x")
+    monkeypatch.setenv("BOLETARIA_INVESTORS_EMAILS", "otra@example.com")
+    assert other.get("/dev", headers=auth).status_code == 200  # the console itself, yes
+    assert [other.get(url, headers=auth).status_code for url in private[:3]] == [403] * 3
+    assert other.delete(private[3], headers=auth).status_code == 403
+
+    monkeypatch.setenv("BOLETARIA_TECH_EMAILS", "otra@example.com")
+    pages = [other.get(url, headers=auth) for url in private[:2]]
+    for page in pages:
+        text = page.get_data(as_text=True)
+        assert page.status_code == 200 and not any(x in text for x in ("40.88", "-3.82", "arroyo", ana_uid))
+    seen, audited = pages[0].get_json()["user_pins"][0], pages[1].get_json()["items"][0]
+    assert (seen["lon"], seen["lat"]) == (audited["lon"], audited["lat"]) == (-3.84, 40.9)
+    assert audited["static_habitat_pct"] % 10 == 0 and audited["walk_min"] % 30 == 0  # they would point at one cell
+
+
+# ------------------------------------------------------------------ 7 to 10. findings
+LON, LAT = -3.7937, 40.8812
+TODAY = date(2026, 11, 10)
+SPOT = {"species": "edulis", "lon": LON, "lat": LAT, "date": "2026-11-09", "found": True}
+
+
+@pytest.fixture
+def client(engine, tmp_path, monkeypatch):
+    monkeypatch.setattr(server, "today_madrid", lambda: TODAY)
+    monkeypatch.setenv("BOLETARIA_PRIVATE_GATE", "0")
+    monkeypatch.delenv("BOLETARIA_REQUIRE_AUTH", raising=False)
+    store = FindingsStore(tmp_path / "f.db")
+    monkeypatch.setattr(engine, "findings_store", store)
+    return server.create_app(engine=engine, findings_store=store, account_path=tmp_path / "a.json").test_client()
+
+
+def pins(client):
+    return client.get("/api/findings").get_json()["items"]
+
+
+def diary(client):
+    return client.get("/api/account").get_json()["harvests"]
+
+
+def scores_at(client):
+    got = client.get(f"/api/inspect?lon={LON}&lat={LAT}&species=edulis&date=2026-11-10&scenario=dry_windy").get_json()["scores"]
+    return got["static_habitat_pct"], got["dynamic_fruiting_pct"]
+
+
+def test_the_weekend_of_everybody_uses_nobodys_findings(client, engine, monkeypatch):
+    assert client.post("/api/findings", json=SPOT).status_code == 201
+    seen = []
+    monkeypatch.setattr(weekend, "zone_weekend", lambda zone, eng, *_: seen.append(
+        active_findings("edulis", eng.findings_store)) or {"zone_id": zone, "_pct": 1.0, "species": "edulis"})
+    set_findings(None)  # what every request does first
+    weekend.build_weekend({"a": engine, "b": engine}, TODAY)
+    assert seen == [[], []]
+
+
+def test_an_outing_cannot_be_in_the_future(client):
+    for url, more in (("/api/findings", {}), ("/api/account/harvests", {"kg": 1.0})):
+        res = client.post(url, json={**SPOT, **more, "date": "2026-11-11"})
+        assert res.status_code == 400 and "posterior a hoy" in res.get_json()["error"]
+        assert client.post(url, json={**SPOT, **more, "date": "2026-11-10"}).status_code == 201
+    assert {p["date"] for p in pins(client)} == {"2026-11-10"}
+
+
+@pytest.mark.parametrize("note", SPOT_NOTES)
+def test_marking_a_spot_is_not_having_found_mushrooms(client, note):
+    habitat, now = scores_at(client)
+    # Marked while looking at the forecast: today's date, and no error in the phones already installed
+    saved = client.post("/api/findings", json={**SPOT, "date": "2026-11-18", "notes": note}).get_json()
+    assert saved["spot"] and saved["date"] == "2026-11-10"
+    marked = scores_at(client)
+    assert marked[0] > habitat and marked[1] == now  # the place goes up, but nobody has said that there are mushrooms
+    model = client.get("/api/account").get_json()["private_model"]
+    assert (model["total_pins"], model["found_count"], model["empty_count"]) == (1, 0, 0)
+    calendar = client.get("/api/account/calendar?zone=guadarrama_lozoya&species=edulis&year=2026&month=11").get_json()["days"]
+    assert calendar[9]["date"] == "2026-11-10" and calendar[9]["has_find"] is False
+    client.delete(f"/api/findings/{saved['id']}")
+    client.post("/api/findings", json={**SPOT, "date": "2026-11-10"})
+    assert scores_at(client) > marked and scores_at(client)[1] > now
+
+
+def test_both_apps_send_the_note_that_marks_a_spot():
+    assert f'notes: "{SPOT_NOTES[0]}"' in (WEB / "app.js").read_text(encoding="utf-8")
+    assert f'params.notes || "{SPOT_NOTES[1]}"' in (PROJECT_ROOT / "mobile/src/api/client.ts").read_text(encoding="utf-8")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="hace falta node")
+def test_the_report_never_saves_a_future_day():
+    code = (WEB / "app.js").read_text(encoding="utf-8")
+    code = code[code.index("function lastDayFor("):code.index("async function saveAuditFindings()")]
+    script = code + """
+let today; const getTodayIso = () => today; const out = [];
+for (const [t, m] of [["2027-02-03", 10], ["2026-11-10", 11], ["2026-11-20", 11], ["2026-11-20", 5]]) { today = t; out.push(lastDayFor(m)); }
+console.log(out.join());"""
+    out = subprocess.run(["node", "-e", script], capture_output=True, text=True, timeout=30)
+    assert out.stdout.strip() == "2026-10-15,2026-11-10,2026-11-15,2026-05-15"
+
+
+def test_deleting_takes_what_it_was_linked_to(client):
+    # From the diary: its spot goes with it
+    harvest = client.post("/api/account/harvests", json={**SPOT, "kg": 1.0}).get_json()["harvest"]
+    assert diary(client)[0]["finding_id"] == pins(client)[0]["id"]
+    res = client.delete(f"/api/account/harvests/{harvest['id']}").get_json()
+    assert res["deleted_finding_id"] == harvest["finding_id"] and pins(client) == [] and diary(client) == []
+    # From the map: the kilos stay in the diary, without the place
+    pin = client.post("/api/findings", json={**SPOT, "kg": 1.2}).get_json()
+    assert client.delete(f"/api/findings/{pin['id']}").status_code == 200
+    left = diary(client)[0]
+    assert left["kg"] == 1.2 and (left["lon"], left["lat"], left["finding_id"]) == (None, None, None)
+    # And deleting the diary entry of a spot saved on the map leaves the spot
+    pin = client.post("/api/findings", json={**SPOT, "kg": 2.0}).get_json()
+    assert client.delete(f"/api/account/harvests/{pin['harvest_id']}").get_json()["deleted_finding_id"] is None
+    assert [p["id"] for p in pins(client)] == [pin["id"]]
+
+
+@pytest.mark.parametrize("wrong", [
+    {"found": "false"}, {"found": 0}, {"found": None}, {"lon": float("inf")}, {"lon": float("nan")}, {"lon": 400, "lat": 95},
+    {"lon": 40.9, "lat": -181}, {"lon": None}, {"date": "ayer"}, {"kg": float("nan")}, {"kg": 60},
+])
+def test_what_makes_no_sense_is_not_saved(client, wrong):
+    res = client.post("/api/findings", data=json.dumps({**SPOT, **wrong}), content_type="application/json")
+    assert res.status_code == 400 and res.get_json()["error"]
+    wrong = {"sync_pin" if k == "found" else k: v for k, v in wrong.items()}
+    if wrong != {"lon": None}:  # a diary entry may have no place
+        res = client.post("/api/account/harvests", data=json.dumps({**SPOT, "kg": 1.0, **wrong}), content_type="application/json")
+        assert res.status_code == 400
+        assert diary(client) == []
+    assert pins(client) == []
+
+
+# ------------------------------------------------------------------ 12. holidays
+def test_the_ninth_of_november_is_a_holiday_in_madrid():
+    assert crowding.is_non_working(date(2027, 11, 9)) and crowding.is_non_working(date(2027, 11, 8))  # Tuesday, and the day between
+    assert not crowding.is_non_working(date(2027, 11, 10))
