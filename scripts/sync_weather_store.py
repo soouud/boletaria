@@ -108,6 +108,8 @@ def main() -> None:
     target_desc = "supabase" if store.backend == "supabase" else str(store.db_path)
     print(f"Syncing {len(selected)} zones -> {store.backend} ({target_desc}) (today={today_iso}, AEMET={aemet_enabled})")
     ok_zones = []
+    consecutive_aemet_zero = 0
+    aemet_circuit_open = False
     if args.calendar_only:
         ok_zones = [z for z in selected if z in zones_cfg]
     else:
@@ -125,7 +127,7 @@ def main() -> None:
                 zid,
                 start_iso,
                 yest_iso,
-                aemet_enabled,
+                aemet_enabled and not aemet_circuit_open,
                 shadow_start_iso=shadow_start_iso if shadow_lookback > 0 else "",
             )
             needs_shadow_backfill = shadow_lookback > 0 and (
@@ -150,7 +152,7 @@ def main() -> None:
                     series = store.merge_series(stored_past, series, source_label=series.source)
                 ref_station = getattr(zcfg, "ref_station", None)
                 aemet_days = 0
-                if ref_station and aemet_enabled:
+                if ref_station and aemet_enabled and not aemet_circuit_open:
                     # Anchor strictly observed past days to official AEMET mountain station measurements;
                     # future (+1..+14d) stays governed by the validated Motor Boletaria ensemble + orographic calibration.
                     # Two at a time and a pause between zones: AEMET limits requests per minute.
@@ -158,6 +160,16 @@ def main() -> None:
                         zcfg, today_iso, max_workers=2, lookback_days=req_lookback
                     )
                     aemet_days = len(aemet_obs)
+                    if aemet_days > 0:
+                        consecutive_aemet_zero = 0
+                    else:
+                        consecutive_aemet_zero += 1
+                        if consecutive_aemet_zero >= 2:
+                            aemet_circuit_open = True
+                            print(
+                                "  [WARN] AEMET sin respuesta en 2 comarcas seguidas: "
+                                "circuit breaker abierto para completar el resto con Open-Meteo+AIFS+oro."
+                            )
                     series = fuse_aemet_with_open_meteo(
                         series, aemet_obs, station_elev_m=float(ref_station.get("elev_m", 1159.0))
                     )
@@ -172,7 +184,7 @@ def main() -> None:
                 )
             except Exception as exc:
                 print(f"  [ERR] {zid:20s} -> {exc}")
-            if aemet_enabled and idx < len(selected) - 1:
+            if aemet_enabled and not aemet_circuit_open and idx < len(selected) - 1:
                 time.sleep(6.0)
 
         print(f"\nSynced {len(ok_zones)}/{len(selected)} zones.")
