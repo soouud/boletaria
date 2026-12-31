@@ -56,23 +56,23 @@
       kicker: "Paso 01 · Lectura del monte",
       title: "Primero observamos el bosque entero",
       body:
-        "Cada ladera recibe una cantidad distinta de sol, viento y lluvia. Nuestra inteligencia artificial analiza el relieve y el tipo de arbolado para entender cómo respira el monte en cada rincón.",
+        "Cada ladera recibe una cantidad distinta de sol, viento y lluvia. Boletaria mira el relieve y los árboles para saber qué rincones guardan mejor la humedad.",
       badge: "Vista general · Relieve y bosque 3D",
       targetT: 0.08,
     },
     {
-      kicker: "Paso 02 · Comparativa Boletáculo®",
-      title: "Comparamos dos laderas vecinas al detalle",
+      kicker: "Paso 02 · Dos laderas vecinas",
+      title: "Una puede estar bien y la otra no",
       body:
-        "Aunque estén a pocos minutos andando, dos zonas pueden comportarse de forma opuesta. Boletáculo® cruza cinco factores sencillos —lluvia, humedad, temperatura, orientación y hábitat— y puntúa cada punto del 0 al 100.",
+        "Aunque estén a cinco minutos andando. Boletáculo® junta la lluvia, la humedad, la temperatura, la orientación y el bosque, y le pone a cada sitio una nota de 0 a 100.",
       badge: "Comparando dos zonas candidatas",
       targetT: 0.52,
     },
     {
       kicker: "Paso 03 · El rincón elegido",
-      title: "Bajamos al suelo donde brota el boletus",
+      title: "El mejor rincón de los dos",
       body:
-        "Cuando la humedad aguanta bajo el musgo y el pinar protege del sol directo, aparecen las condiciones que busca el boletus. Así vas directo a las zonas con más opciones y evitas caminar en balde.",
+        "El musgo guarda la humedad y el pinar tapa el sol: es lo que busca el boleto. No te asegura la cesta, pero empiezas a andar por donde hay más opciones.",
       badge: "Zona A · Suelo de pinar umbrío",
       targetT: 0.96,
     },

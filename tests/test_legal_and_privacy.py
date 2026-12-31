@@ -134,3 +134,21 @@ def test_the_frost_figure_matches_its_study_and_the_correction_in_use():
     for page in ("ayuda.html", "ayuda_modelo.html"):
         text = (WEB / page).read_text(encoding="utf-8")
         assert f"{pct} % de noches" in text and "56 % de noches" not in text
+
+
+def test_no_page_says_that_a_photo_rules_out_poisonous_mushrooms():
+    for page in [*WEB.glob("*.html"), *WEB.glob("*.js")]:
+        text = page.read_text(encoding="utf-8")
+        assert not re.search(r"100(,0)? ?% (de )?(descart|de las especies t)", text), page.name
+
+
+def test_every_public_page_says_something_when_its_link_is_shared():
+    for name in ("landing", "planes", "qa", "compromiso", "contacto", "ayuda", "ayuda_especies", "recolector", "finde", "login", "cuenta"):
+        text = (WEB / f"{name}.html").read_text(encoding="utf-8")
+        assert 'name="description"' in text and 'property="og:image"' in text, name
+    assert (WEB / "images" / "compartir.jpg").exists()
+
+
+def test_the_data_we_reuse_is_credited():
+    text = (WEB / "aviso_legal.html").read_text(encoding="utf-8")
+    assert all(who in text for who in ("AEMET", "Instituto Geográfico Nacional", "Mapa Forestal de España", "Copernicus", "GBIF"))

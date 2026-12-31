@@ -4,11 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Preguntas frecuentes (Q&amp;A) — Boletaria</title>
+  <meta name="description" content="Qué comarcas y setas cubre, cuánto acierta, quién ve tus setales y qué permiso hace falta." />
+  <meta property="og:site_name" content="Boletaria" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Preguntas frecuentes de Boletaria" />
+  <meta property="og:description" content="Qué comarcas y setas cubre, cuánto acierta, quién ve tus setales y qué permiso hace falta." />
+  <meta property="og:image" content="https://boletaria.es/static/images/compartir.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=18" />
   <script src="/static/header_auth.js?v=5" defer></script>
   <style>
     :root {
@@ -49,7 +57,7 @@
     }
     .qa-eyebrow {
       font-family: var(--qa-mono);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -98,7 +106,7 @@
     }
     .qa-stat-lbl {
       font-family: var(--qa-mono);
-      font-size: 9.5px;
+      font-size: 12px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--qa-muted);
@@ -175,7 +183,7 @@
     }
     .qa-count-badge {
       font-family: var(--qa-mono);
-      font-size: 11px;
+      font-size: 13px;
       color: var(--qa-muted);
       white-space: nowrap;
       padding-left: 10px;
@@ -187,7 +195,7 @@
       background: var(--qa-paper);
       color: var(--qa-ink);
       font-family: var(--qa-mono);
-      font-size: 10.5px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -217,7 +225,7 @@
       background: transparent;
       color: var(--qa-ink-soft);
       font-family: var(--qa-mono);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -293,7 +301,7 @@
     }
     .qa-cat-tag {
       font-family: var(--qa-mono);
-      font-size: 9.5px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.07em;
       text-transform: uppercase;
@@ -379,7 +387,7 @@
     }
     .qa-ledger th {
       font-family: var(--qa-mono);
-      font-size: 10.5px;
+      font-size: 12px;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       text-align: left;
@@ -418,7 +426,7 @@
       background: var(--qa-moss);
       color: #FAF8F3;
       font-family: var(--qa-mono);
-      font-size: 11px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: uppercase;
@@ -450,7 +458,7 @@
     .qa-bottom-card small {
       display: block;
       font-family: var(--qa-mono);
-      font-size: 10px;
+      font-size: 12px;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
@@ -568,15 +576,15 @@
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
         </span>
-        <input class="qa-search-input" id="qaSearchInput" type="search" placeholder="Buscar por tema: comarcas, cotos, incendios, Vision, privacidad, precios..." aria-label="Buscar en preguntas frecuentes" />
+        <input class="qa-search-input" id="qaSearchInput" type="search" placeholder="Buscar: permisos, incendios, precios, privacidad…" aria-label="Buscar en preguntas frecuentes" />
         <button type="button" class="qa-search-clear" id="qaSearchClear" aria-label="Limpiar búsqueda">&times;</button>
         <span class="qa-count-badge" id="qaCountBadge">14 de 14</span>
         <button type="button" class="qa-expand-all-btn" id="qaExpandAllBtn" aria-pressed="false">Abrir todas</button>
       </div>
       <div class="qa-tabs" role="tablist" aria-label="Filtrar por categoría">
         <button type="button" class="qa-tab is-active" role="tab" aria-selected="true" data-cat="all">Todas</button>
-        <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="modelo">Modelo y meteo</button>
-        <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="mapas">Mapas y legal</button>
+        <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="modelo">Qué es y cuánto acierta</button>
+        <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="mapas">El mapa</button>
         <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="recolector">Recolector+ y Vision</button>
         <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="privacidad">Privacidad y cuenta</button>
         <button type="button" class="qa-tab" role="tab" aria-selected="false" data-cat="planes">Planes</button>
@@ -588,66 +596,67 @@
         <summary>
           <span class="qa-num">01</span>
           <span class="qa-q-title">¿Por qué se llama «Boletaria»?</span>
-          <span class="qa-cat-tag">Modelo y meteo</span>
+          <span class="qa-cat-tag">Qué es</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p><strong>Raíz latina:</strong> el nombre une <em>boletus</em> (el término latino con el que los autores clásicos ya designaban a los hongos más apreciados) con el sufijo locativo y colectivo <em>-aria</em> («lugar donde abunda algo» o «repertorio y atlas dedicado a», como en <em>herbaria</em> o <em>silvaria</em>). Literalmente significa <strong>«el territorio o atlas de los boletus»</strong>, una raíz clásica que acoge con naturalidad tanto a los cuatro boletus nobles como a otras grandes setas ibéricas (níscalo y seta de cardo).</p>
-          <p><strong>El guiño visual a la IA (Boletar<em>ia</em>):</strong> las dos últimas letras en negrita cursiva, rematadas con el punto marrón del sombrero del <em>Boletus</em>, resumen nuestra misión: unir el conocimiento micológico de campo con <strong>Boletáculo&reg;</strong>, nuestro motor de inteligencia artificial geoespacial, para planificar salidas con rigor y respeto al monte.</p>
+          <p>Une <em>boletus</em>, la palabra latina para las setas más apreciadas, con <em>-aria</em>, que significa «lugar donde abunda algo», como en <em>herbaria</em>. <strong>Es «el territorio de los boletus»</strong>, aunque también tienen sitio el níscalo y la seta de cardo.</p>
+          <p>Las dos últimas letras, Boletar<strong><em>ia</em></strong>, son un guiño a la inteligencia artificial. El punto marrón es el sombrero de un boleto.</p>
         </div>
       </details>
 
       <details class="qa-item" data-cat="modelo" id="comarcas-especies">
         <summary>
           <span class="qa-num">02</span>
-          <span class="qa-q-title">¿Qué comarcas y especies cubre actualmente Boletaria?</span>
-          <span class="qa-cat-tag">Modelo y meteo</span>
+          <span class="qa-q-title">¿Qué comarcas y qué setas cubre?</span>
+          <span class="qa-cat-tag">Qué es</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p>Actualmente Boletaria ofrece cartografía 3D de alta resolución y seguimiento meteorológico diario en <strong>8 comarcas micológicas activas</strong> (4 en la Comunidad de Madrid y 4 en Castilla y León):</p>
+          <p><strong>Ocho comarcas</strong>, con el tiempo actualizado cada día:</p>
           <ul>
-            <li><strong>Comunidad de Madrid (4 comarcas):</strong> <em>Valle del Lozoya – Morcuera – Canencia</em>, <em>Alto Guadarrama (Navacerrada – Fuenfría)</em>, <em>Sierra del Rincón (Montejo – Puebla)</em> y <em>Sierra Oeste (Cenicientos – Cadalso – Rozas)</em>.</li>
-            <li><strong>Castilla y León (4 comarcas):</strong> <em>Pinar Grande – Montes de Soria</em>, <em>Pinares de Urbión</em>, <em>Montes de Segovia y Valsaín</em> y <em>Sierra de Gredos – El Tiemblo (Ávila)</em>.</li>
+            <li><strong>Madrid:</strong> Valle del Lozoya, Morcuera y Canencia; Alto Guadarrama (Navacerrada y Fuenfría); Sierra del Rincón (Montejo y Puebla); y Sierra Oeste (Cenicientos, Cadalso y Rozas).</li>
+            <li><strong>Castilla y León:</strong> Pinar Grande y Montes de Soria; Pinares de Urbión; Montes de Segovia y Valsaín; y Sierra de Gredos, en El Tiemblo (Ávila).</li>
           </ul>
-          <p>La plataforma modela <strong>6 especies emblemáticas</strong> en tres gremios ecológicos:</p>
+          <p><strong>Seis setas:</strong></p>
           <ul>
-            <li><strong>4 especies de <em>Boletus</em> ibéricos:</strong> <em>Boletus edulis</em> (hongo blanco o calabaza), <em>Boletus pinophilus</em> (hongo rojo o pinícola), <em>Boletus aereus</em> (hongo negro o suro) y <em>Boletus reticulatus</em> (hongo de verano).</li>
-            <li><strong>Níscalo (<em>Lactarius deliciosus</em> / <em>L. sanguifluus</em>) — <em>Modelo ecológico · En validación</em>:</strong> conocido también como <em>mízcalo</em> (Ávila, Segovia y Soria), <em>robellón / rebollón</em> o <em>guíscano</em>. Estricto de pinares ácidos y calizos en otoño (septiembre–diciembre).</li>
-            <li><strong>Seta de cardo (<em>Pleurotus eryngii</em>) — <em>Modelo ecológico · En validación</em>:</strong> especie <strong>no forestal</strong> que crece en pastizales abiertos sobre raíces de cardo corredor (<em>Eryngium campestre</em>), con <strong>doble temporada: primavera (marzo–mayo) y otoño (octubre–diciembre)</strong>.</li>
+            <li><strong>Cuatro boletos:</strong> <em>Boletus edulis</em> (hongo blanco o calabaza), <em>Boletus pinophilus</em> (hongo rojo o pinícola), <em>Boletus aereus</em> (hongo negro) y <em>Boletus reticulatus</em> (hongo de verano).</li>
+            <li><strong>Níscalo</strong> (en pruebas): también mízcalo, robellón o guíscano. Sale en pinares, de septiembre a diciembre.</li>
+            <li><strong>Seta de cardo</strong> (en pruebas): no es de bosque. Sale en pastos abiertos con cardo corredor, en primavera y en otoño.</li>
           </ul>
-          <p>Si quieres proponer nuevas sierras prioritarias, escríbenos desde <a class="ext-link" href="/contacto">Contáctanos</a>.</p>
+          <p>¿Echas de menos tu sierra? <a class="ext-link" href="/contacto">Escríbenos</a>.</p>
         </div>
       </details>
 
       <details class="qa-item" data-cat="modelo" id="como-funciona-boletaculo">
         <summary>
           <span class="qa-num">03</span>
-          <span class="qa-q-title">¿Cómo funciona Boletáculo&reg; y qué está probado hoy con honestidad?</span>
-          <span class="qa-cat-tag">Modelo y meteo</span>
+          <span class="qa-q-title">¿Cómo funciona Boletáculo&reg; y cuánto acierta?</span>
+          <span class="qa-cat-tag">Qué es</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p>Una app del tiempo general da un único dato por municipio, pero en montaña una umbría húmeda a 1.500 m puede estar en plena brotación mientras una solana cercana permanece seca.</p>
-          <p><strong>Boletáculo&reg;</strong> combina relieve 3D, cartografía forestal, litológica y de <strong>pastizales abiertos oficial</strong> (para distinguir bosques de <em>Boletus</em>/níscalo y praderas de seta de cardo), radiación solar con sombras de montaña, <strong>5–6 estaciones oficiales de montaña por comarca</strong> (ponderadas por cota y distancia) y <strong>modelos meteorológicos probabilísticos de nueva generación</strong>. Para fechas futuras lejanas usa el <strong>clima habitual real año a año (2016–2025)</strong> en bandas de 2, 5 y 10 años, evitando las medias suavizadas que inflaban artificialmente las notas.</p>
-          <p><strong>Qué está comprobado hoy y qué sigue en prueba:</strong> tenemos verificada la reducción del error meteorológico de sierra frente a estaciones oficiales, la detección de terreno adecuado frente al azar y la ordenación de años cosecheros comparable a la lluvia acumulada; en cambio, la precisión fina ladera-contra-ladera dentro de buen bosque y los nuevos modelos de Níscalo y Seta de cardo (<em>Modelo ecológico · En validación</em>) siguen en validación con salidas de campo sistemáticas.</p>
-          <p data-restricted="technology">Tienes todo el detalle técnico y las pruebas de validación en <a class="ext-link" href="/ayuda/modelo" data-restricted="technology">Tecnología</a>.</p>
+          <p>Una app del tiempo da un solo dato por pueblo. En la montaña, una ladera a la sombra puede estar llena de setas y la de enfrente, seca.</p>
+          <p><strong>Boletáculo&reg;</strong> mira cada ladera: qué árboles hay, la altitud, el sol y la sombra, el suelo, y la lluvia y el frío de las últimas semanas, medidos en varias estaciones de montaña de cada comarca. Para fechas lejanas, sin previsión, usa lo que pasó esos mismos días entre 2016 y 2025.</p>
+          <p><strong>Lo que hemos comprobado:</strong> acierta más que una previsión normal con la temperatura de la sierra, distingue un buen terreno de otro cualquiera y sabe en qué época conviene salir.</p>
+          <p><strong>Lo que todavía no sabemos:</strong> cuál es la mejor ladera dentro de un mismo pinar, ni qué año será bueno. El níscalo y la seta de cardo son más recientes y siguen en pruebas.</p>
+          <p data-restricted="technology">Tienes todo el detalle técnico y las pruebas en <a class="ext-link" href="/ayuda/modelo" data-restricted="technology">Tecnología</a>.</p>
         </div>
       </details>
 
       <details class="qa-item" data-cat="mapas" id="studio-modos-temas">
         <summary>
           <span class="qa-num">04</span>
-          <span class="qa-q-title">¿Qué diferencia hay entre el modo Simple y Avanzado, temas Claro/Oscuro y vista 3D/2D en Studio?</span>
-          <span class="qa-cat-tag">Mapas y legal</span>
+          <span class="qa-q-title">¿Qué cambia entre el modo Simple y el Avanzado del mapa?</span>
+          <span class="qa-cat-tag">El mapa</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p>En <a class="ext-link" href="/studio">Boletaria Studio</a> (tanto en web como en la app móvil) puedes adaptar el visor en un clic:</p>
+          <p>En <a class="ext-link" href="/studio">Boletaria Studio</a>, que es el mapa, puedes elegir:</p>
           <ul>
-            <li><strong>Modo Simple:</strong> recomendación clara tipo semáforo, 4 datos clave del enclave, verificación directa de permiso y Top 5 mejores sectores legales sin ruido visual.</li>
-            <li><strong>Modo Avanzado:</strong> despliega capas temáticas (Idoneidad, Hábitat estático, Humedad del suelo, TWI, Temperatura del suelo, Radiación solar, Sombras 3D en vivo y Zonificación legal), escenarios meteorológicos (tiempo real y bandas de 2 / 5 / 10 años), desglose completo de factores, alerta de helada nocturna y zonas que más mejoran a +10 días.</li>
-            <li><strong>Tema Claro Papel-Beige / Oscuro y Relieve 3D / Cenital:</strong> alterna entre cartografía editorial clara u oscura según la luz exterior, y entre relieve 3D (para leer pendientes y vaguadas) o vista cenital 2D (para comprobar cotas cada 100 m y lindes exactos de cotos). Las etiquetas del mapa están filtradas para mantener el relieve limpio y legible.</li>
+            <li><strong>Simple:</strong> si el sitio está bien, regular o mal, los cuatro datos que importan, si necesitas permiso y los cinco mejores sitios. Para la mayoría basta.</li>
+            <li><strong>Avanzado:</strong> todas las capas (bosque, suelo, humedad, temperatura, sol y sombra), qué parte de la nota viene de cada cosa, el aviso de helada y las zonas que más mejoran.</li>
+            <li><strong>Claro u oscuro, en relieve o desde arriba:</strong> el relieve ayuda a ver las vaguadas; desde arriba se ven mejor los límites de los cotos.</li>
           </ul>
         </div>
       </details>
@@ -655,110 +664,111 @@
       <details class="qa-item" data-cat="mapas" id="zonas-prohibidas-incendios">
         <summary>
           <span class="qa-num">05</span>
-          <span class="qa-q-title">¿Cómo funcionan las zonas prohibidas, el Uso Restringido B estacional y la capa de incendios?</span>
-          <span class="qa-cat-tag">Mapas y legal</span>
+          <span class="qa-q-title">¿Cómo sé dónde está prohibido o dónde ha habido un incendio?</span>
+          <span class="qa-cat-tag">El mapa</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p>La legalidad y el estado real del monte mandan siempre por delante de la meteorología:</p>
+          <p>Si está prohibido, da igual cómo venga el tiempo: eso va primero.</p>
           <ul>
-            <li><strong>Zonas prohibidas permanentes:</strong> en parques nacionales y reservas integrales (como el Parque Nacional de la Sierra de Guadarrama o el Hayedo de Montejo), Boletaria cubre el perímetro con una <strong>malla roja</strong> y oculta el porcentaje, los factores y la curva de previsión.</li>
-            <li><strong>Uso Restringido B (estacional):</strong> en enclaves donde la recolección solo está autorizada en otoño (del <strong>22 de septiembre al 21 de diciembre</strong>), la malla roja se activa automáticamente en cualquier fecha fuera de ese periodo y pasa a regulación abierta durante la ventana legal.</li>
-            <li><strong>Incendios forestales 2025–2026:</strong> las superficies quemadas recientes (como los sectores afectados en Ávila y Sierra Oeste) aparecen señalizadas con su propia capa y con potencial anulado, para no recomendar monte dañado.</li>
+            <li><strong>Prohibido siempre:</strong> los parques nacionales y las reservas, como el Hayedo de Montejo, salen cubiertos con una <strong>malla roja</strong> y sin nota.</li>
+            <li><strong>Solo en otoño:</strong> hay zonas donde se puede recolectar únicamente del <strong>22 de septiembre al 21 de diciembre</strong>. El resto del año salen en rojo.</li>
+            <li><strong>Incendios de 2025 y 2026:</strong> lo quemado, sobre todo en Ávila y en la Sierra Oeste, aparece marcado y con la nota a cero.</li>
           </ul>
-          <p>¿Detectas un límite o bando actualizado? Pulsa <strong>«Notificar error / Contáctanos»</strong> en el Inspector para abrir <a class="ext-link" href="/contacto">Contáctanos</a> con las coordenadas y la fecha precargadas.</p>
+          <p><strong>En el monte manda la señal, el bando del ayuntamiento o el agente forestal.</strong> Si ves algo que ha cambiado, pulsa «Notificar error» en el mapa o <a class="ext-link" href="/contacto">escríbenos</a>.</p>
         </div>
       </details>
 
       <details class="qa-item" data-cat="mapas" id="factor-humano-afluencia">
         <summary>
           <span class="qa-num">06</span>
-          <span class="qa-q-title">¿Por qué un potencial del 80 % no garantiza encontrar boletus? (Afluencia y factor humano)</span>
-          <span class="qa-cat-tag">Mapas y legal</span>
+          <span class="qa-q-title">Si marca un 80 %, ¿encontraré setas seguro?</span>
+          <span class="qa-cat-tag">El mapa</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p><strong>Boletáculo&reg; mide las condiciones ecológicas y climáticas de brotación, pero no puede ver si otro recolector ya ha recorrido esa misma ladera unas horas antes.</strong></p>
-          <p>Para no distorsionar el modelo biológico, la <strong>afluencia esperada se estima por separado</strong> a partir de la accesibilidad a pie, la cercanía a aparcamientos o pistas y los días de mayor tránsito (fines de semana y festivos), mostrándose como un indicador aparte del porcentaje de idoneidad.</p>
+          <p><strong>No.</strong> El porcentaje dice cuánto acompañan el bosque y el tiempo. No es la probabilidad de encontrar setas: un 80 % no significa ocho de cada diez.</p>
+          <p>Tampoco puede saber si alguien ha pasado por allí una hora antes. Por eso la gente que se espera aparece aparte, como <strong>afluencia baja, media o alta</strong>. Es una estimación según lo cerca que está el coche y si es fin de semana.</p>
         </div>
       </details>
 
       <details class="qa-item" data-cat="mapas" id="calendario-evolucion">
         <summary>
           <span class="qa-num">07</span>
-          <span class="qa-q-title">¿Cómo se leen el Calendario, las bandas históricas 2 / 5 / 10 años y la evolución diaria?</span>
-          <span class="qa-cat-tag">Mapas y legal</span>
+          <span class="qa-q-title">¿Cómo se lee el calendario?</span>
+          <span class="qa-cat-tag">El mapa</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p>En <a class="ext-link" href="/cuenta#calendario">Calendario</a> cada casilla muestra el potencial máximo en terreno legal recolectable para tu comarca y especie:</p>
+          <p>En el <a class="ext-link" href="/cuenta#calendario">Calendario</a>, cada casilla dice cómo está ese día el mejor sitio permitido de tu comarca:</p>
           <ul>
-            <li><strong>Días observados (borde continuo):</strong> datos reales ya medidos en montaña; una vez pasado el día, su puntuación queda fija para consultar un histórico fiable.</li>
-            <li><strong>Previsión +1 a +10 días (borde discontinuo naranja):</strong> curva limpia de 14 días (Motor Boletaria frente a la serie histórica) con margen meteorológico ±% y evolución día a día al pulsar cualquier fecha para ver si la previsión ha subido, bajado o se mantiene estable.</li>
-            <li><strong>Serie histórica real año a año (borde doble azul):</strong> para fechas lejanas puedes comparar <strong>bandas de 2, 5 o 10 años</strong> (2016–2025) y ver en cuántos años recientes hubo buenas condiciones por esas fechas.</li>
+            <li><strong>Borde continuo:</strong> días que ya han pasado, con el tiempo medido.</li>
+            <li><strong>Borde naranja discontinuo:</strong> los próximos 10 días, con la previsión. Pulsa uno para ver si ha ido a mejor o a peor.</li>
+            <li><strong>Borde azul doble:</strong> fechas más lejanas. Es lo habitual en los últimos 2, 5 o 10 años, no una previsión.</li>
           </ul>
-          <p>Además, puedes pulsar <strong>+</strong> en cualquier día para registrar tus kilos y notas en el <strong>Diario de cestas</strong> y sincronizar opcionalmente el punto como setal privado en Studio.</p>
+          <p>Con el botón <strong>+</strong> apuntas tus kilos y tus notas. Si quieres, el sitio se guarda también como setal privado.</p>
         </div>
       </details>
 
       <details class="qa-item" data-cat="recolector" id="que-hace-recolector">
         <summary>
           <span class="qa-num">08</span>
-          <span class="qa-q-title">¿Qué puede hacer Recolector+ antes y durante una salida?</span>
+          <span class="qa-q-title">¿Qué le puedo preguntar a Recolector+?</span>
           <span class="qa-cat-tag">Recolector+ y Vision</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p><strong>Recolector+</strong> está disponible en <a class="ext-link" href="/recolector">/recolector</a>, en el panel lateral de Studio y en la app móvil. Está conectado directamente a los datos reales del motor:</p>
+          <p>Lo que preguntarías a alguien que conoce el monte. Está en <a class="ext-link" href="/recolector">su página</a> y dentro del mapa.</p>
           <ul>
-            <li><strong>5.922 lugares oficiales y nombres regionales:</strong> reconoce parajes, montes, puertos, pueblos y cotos de las 8 comarcas, entiende nombres regionales (<em>níscalo, mízcalo, robellón, seta de cardo</em>) y te abre el punto exacto en Studio 3D.</li>
-            <li><strong>Fechas en lenguaje natural y memoria de 6 horas:</strong> entiende expresiones como «este finde», «el sábado que viene» o «puente de noviembre», y recuerda el contexto de tu conversación durante 6 horas de forma aislada para tu usuario.</li>
-            <li><strong>Guardas legales y de incendio primero:</strong> antes de mirar la meteorología comprueba si el enclave está prohibido, fuera del periodo autorizado en Uso Restringido B o afectado por incendios recientes.</li>
-            <li><strong>Verificación de permisos reales:</strong> cruza el coto con los permisos vigentes de tu cartera (sin contar nunca permisos de ejemplo) para decirte si ya tienes licencia o cómo tramitarla.</li>
+            <li><strong>Por un sitio:</strong> «¿Puedo ir a la Morcuera?». Conoce casi 6.000 parajes, montes, puertos y pueblos de las ocho comarcas.</li>
+            <li><strong>Por un día:</strong> «este finde», «el sábado que viene» o «el puente de noviembre».</li>
+            <li><strong>Por un permiso:</strong> cuál hace falta, cuánto cuesta, cómo se saca y si ya tienes uno guardado que valga.</li>
+            <li><strong>Y seguir la conversación:</strong> «¿y el domingo?». Se acuerda durante unas horas.</li>
           </ul>
+          <p>Siempre mira primero si está prohibido o quemado. <strong>No puede decirte si una seta se come.</strong></p>
         </div>
       </details>
 
       <details class="qa-item" data-cat="recolector" id="boletaculo-vision">
         <summary>
           <span class="qa-num">09</span>
-          <span class="qa-q-title">¿Cómo funciona Boletáculo Vision y certifica que una seta sea comestible?</span>
+          <span class="qa-q-title">¿Puede Vision decirme si una seta se come?</span>
           <span class="qa-cat-tag">Recolector+ y Vision</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p><strong>Boletáculo Vision</strong> analiza fotografías subidas desde Recolector+, Studio o la pestaña <a class="ext-link" href="/cuenta#imagenes">Imágenes</a> de tu cuenta. Aplica un umbral de confianza estricto —si el modelo no tiene certeza suficiente o la foto no es clara, lo dice abiertamente sin inventar especies por color— y muestra un <strong>aviso peligro-primero</strong> ante posibles confusiones con especies tóxicas o amargas (como <em>Amanita</em>, <em>Clitocybe</em> blancos mortales de pradera, <em>Lactarius torminosus</em>, <em>Rubroboletus satanas</em>, <em>Caloboletus calopus</em> o <em>Tylopilus felleus</em>).</p>
-          <p>Los análisis de Boletáculo Vision <strong>no descuentan consultas de chat</strong> de Recolector+, y tus imágenes se guardan únicamente en tu galería privada.</p>
           <div class="callout-danger">
-            <strong>No. Nunca consumas una seta basándote únicamente en una fotografía o en un resultado de IA.</strong> Tanto Boletáculo Vision como Recolector+ son herramientas estrictamente orientativas; factores como la luz, el ángulo, la madurez del ejemplar o la falta de visión de poros y corte pueden inducir a error. <strong>Ningún diagnóstico digital garantiza comestibilidad ni sustituye la determinación presencial de un micólogo experto acreditado antes del consumo.</strong>
+            <strong>No. Nunca comas una seta por lo que diga una foto o una inteligencia artificial.</strong> Solo puede decirlo un micólogo con la seta en la mano.
           </div>
+          <p><strong>Boletáculo Vision</strong> mira tu foto y te dice a qué se parece más. <strong>Solo distingue diez boletos.</strong> Todo lo demás lo llama «otra seta», y <strong>no reconoce las Amanitas mortales</strong>. A veces también se equivoca con los boletos.</p>
+          <p>Si la foto no es clara, te lo dice. Analizar fotos no gasta consultas de Recolector+. Las fotos se guardan solo en tu cuenta, sin la ubicación.</p>
         </div>
       </details>
 
       <details class="qa-item" data-cat="privacidad" id="permisos-qr">
         <summary>
           <span class="qa-num">10</span>
-          <span class="qa-q-title">¿Cómo funciona la cartera de permisos y códigos QR?</span>
+          <span class="qa-q-title">¿Para qué sirve la cartera de permisos?</span>
           <span class="qa-cat-tag">Privacidad y cuenta</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p>En <a class="ext-link" href="/cuenta#permisos">Permisos y códigos QR</a> centralizas tus licencias de cotos regulados con adjunto en <strong>PDF o fotografía</strong>, fechas de vigencia, código y cupo diario.</p>
-          <p>Tanto el Inspector de Boletaria Studio como Recolector+ comprueban automáticamente si ya tienes un permiso activo para el coto que estás mirando y muestran el distintivo de <strong>«Permiso activo verificado»</strong>. Recuerda que la tarjeta QR de la cartera es una ayuda de organización personal y <strong>no sustituye al documento oficial</strong> cuando te lo solicite la guardería forestal.</p>
+          <p>En <a class="ext-link" href="/cuenta#permisos">Permisos y códigos QR</a> guardas tus permisos: el PDF o la foto, las fechas y los kilos que te dejan coger. El mapa y Recolector+ te avisan si el que tienes vale para el sitio que miras.</p>
+          <p>Es una ayuda para tenerlos a mano. <strong>No sustituye al documento oficial</strong> si te lo pide un agente forestal.</p>
         </div>
       </details>
 
       <details class="qa-item" data-cat="privacidad" id="quien-ve-mis-setales">
         <summary>
           <span class="qa-num">11</span>
-          <span class="qa-q-title">¿Quién puede ver mis chinchetas, mi diario de colectas o mi capa privada de Boletáculo&reg;?</span>
+          <span class="qa-q-title">¿Quién puede ver mis setales?</span>
           <span class="qa-cat-tag">Privacidad y cuenta</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
           <p><strong>Tus setales son tuyos.</strong> En micología nadie quiere que sus sitios aparezcan en el mapa de otro. <strong>Ningún otro usuario puede ver tus setales</strong>, tus salidas sin éxito, tu diario, tus permisos ni tus fotos. Tampoco hacemos mapas de calor ni listas públicas de zonas con hallazgos.</p>
-          <p><strong>Tu mapa conoce tus sitios.</strong> Cada setal que guardas y cada salida sin suerte ajustan tu capa personal aislada por usuario, y la de nadie más. Puedes ver cómo en la <a class="ext-link" href="/ayuda/boletaculo-privado">guía de Boletáculo&reg; Privado</a>.</p>
-          <p>Los datos de tu cuenta se almacenan en nuestros servidores en la nube (Supabase) asociados únicamente a tu sesión para que los conserves sincronizados entre web y móvil. No los vendemos ni los usamos para otros fines sin preguntarte antes.</p>
+          <p><strong>Tu mapa conoce tus sitios.</strong> Cada setal que guardas y cada salida sin suerte ajustan tu mapa, y el de nadie más. Puedes ver cómo en la <a class="ext-link" href="/ayuda/boletaculo-privado">guía de Boletáculo&reg; Privado</a>.</p>
+          <p>No vendemos tus datos ni los usamos para otra cosa sin preguntarte. En <a class="ext-link" href="/privacidad">Privacidad</a> te contamos qué guardamos, dónde y cómo borrarlo.</p>
         </div>
       </details>
 
@@ -840,18 +850,19 @@
       <details class="qa-item" data-cat="privacidad" id="movil-y-buenas-practicas">
         <summary>
           <span class="qa-num">14</span>
-          <span class="qa-q-title">¿Cómo accedo desde el móvil y qué buenas prácticas micológicas promueve Boletaria?</span>
+          <span class="qa-q-title">¿Quién puede usar Boletaria, y cómo la uso en el móvil?</span>
           <span class="qa-cat-tag">Privacidad y cuenta</span>
           <span class="qa-plus" aria-hidden="true"></span>
         </summary>
         <div class="qa-body">
-          <p><strong>Web móvil y sincronización:</strong> puedes usar Boletaria directamente desde el navegador de tu teléfono o añadirla a la pantalla de inicio como PWA (y próximamente en App Store y Google Play). Con tu sesión en <a class="ext-link" href="/cuenta">Espacio Personal</a>, tus zonas favoritas, permisos QR, diario de colectas, fotos y setales privados permanecen sincronizados.</p>
-          <p><strong>Cuatro reglas esenciales en el monte</strong> (recogidas en <a class="ext-link" href="/compromiso">Nuestro Compromiso</a>):</p>
+          <p><strong>Es solo para mayores de 18 años.</strong> Durante la beta hace falta invitación.</p>
+          <p>En el móvil funciona desde el navegador, y puedes añadirla a la pantalla de inicio. Tus setales, permisos y notas son los mismos que en el ordenador. Las apps para iPhone y Android llegarán más adelante.</p>
+          <p><strong>Y cuatro costumbres para cuidar el monte</strong>, que explicamos en <a class="ext-link" href="/compromiso">Nuestro compromiso</a>:</p>
           <ul>
-            <li><strong>Autoconsumo prudente y cupo legal:</strong> respeta siempre el tope de cada coto y muévete en un objetivo responsable de 2 a 4 kg por persona y día.</li>
-            <li><strong>Talla mínima y banco de esporas:</strong> no recojas botones inmaduros menores de 4 cm y deja entre un 20 % y un 30 % de ejemplares maduros para asegurar la esporulación.</li>
-            <li><strong>Cesta rígida transpirable y navaja limpia:</strong> usa siempre cesta aireada (nunca bolsas de plástico cerradas) para dispersar esporas al caminar.</li>
-            <li><strong>Cero rastrillado del mantillo:</strong> extrae con limpieza y vuelve a cubrir suavemente el hueco con pinocha para proteger el micelio. Boletaria jamás incluirá rankings de kilos ni retos de capturas.</li>
+            <li>Coge solo lo que vayas a comer, entre 2 y 4 kg, y nunca más de lo que deja el coto.</li>
+            <li>Deja las setas de menos de 4 cm y algunas de las grandes, para que suelten esporas.</li>
+            <li>Lleva cesta, nunca bolsa de plástico, y una navaja limpia.</li>
+            <li>No rastrilles. Tapa el hueco con pinocha.</li>
           </ul>
         </div>
       </details>
@@ -881,7 +892,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <div class="footer-brand-lockup"><img class="brand-mark-footer" src="/static/images/logos/boletaria_mark_light.svg" alt="" aria-hidden="true" /><span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span></div>
-          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+          <p>Cómo está el monte hoy, ladera a ladera, y dónde está permitido recolectar.</p>
           <div class="footer-stores" aria-label="Próxima disponibilidad en tiendas móviles">
             <a class="store-badge" href="/login" title="App iOS próximamente en App Store">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -920,10 +931,10 @@
         </div>
       </div>
       <div class="footer-disclaimer">
-        <strong>Aviso legal y seguridad micológica:</strong> Los índices y diagnósticos de Boletaria son orientativos y no sustituyen la determinación presencial de un micólogo antes del consumo. Respeta permisos, cupos y zonas protegidas.
+        <strong>Aviso legal y seguridad micológica:</strong> Boletaria orienta, pero no decide por ti. Enseña siempre tus setas a un micólogo antes de comerlas, y respeta permisos, límites de kilos y zonas prohibidas.
       </div>
       <div class="footer-bottom">
-        <span>&copy; 2026 Boletaria. Todos los derechos reservados. &middot; <a href="/privacidad" style="color:inherit">Privacidad</a> &middot; <a href="/aviso-legal" style="color:inherit">Aviso legal</a></span>
+        <span>&copy; 2026&ndash;2027 Boletaria. Todos los derechos reservados. &middot; <a href="/privacidad" style="color:inherit">Privacidad</a> &middot; <a href="/aviso-legal" style="color:inherit">Aviso legal</a></span>
         <a class="footer-social-link" href="https://www.instagram.com/boletaria.es/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Boletaria" title="Instagram">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>

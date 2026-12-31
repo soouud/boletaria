@@ -781,7 +781,7 @@ def build_page_4_mobile_gnss_cv(total_pages: int):
     draw_card(ax, 0.068, 0.074, 0.864, 0.066, facecolor=WARM, edgecolor=TERRACOTTA, lw=0.8, radius=0.008)
     draw_wrapped(
         ax, 0.084, 0.128,
-        "Ventaja estratégica de producto: al unir localización L1/L5 ajustada a MDT IGN, validación fotográfica FungiTastic (100 % descarte de tóxicas) y registro de colecta en la misma pantalla de campo, cada nuevo hallazgo mejora la experiencia privada del recolector sin sacrificar la integridad científica del modelo (análisis completo de sensibilidad GNSS disponible en el Paper técnico de Tecnología).",
+        "Ventaja estratégica de producto: al unir localización L1/L5 ajustada a MDT IGN, orientación por foto y registro de colecta en la misma pantalla de campo, cada nuevo hallazgo mejora la experiencia privada del recolector sin sacrificar la integridad científica del modelo (análisis completo de sensibilidad GNSS disponible en el Paper técnico de Tecnología).",
         max_width=0.832, fontsize=7.4, color=SOFT, family=SERIF, linespacing=1.26,
     )
     return fig

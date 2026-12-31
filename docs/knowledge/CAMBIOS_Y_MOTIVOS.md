@@ -158,6 +158,23 @@ Parte del `dev` con los cambios del colaborador (`3bea0c6`). Medidos con las mis
 - **⚠️ Al desplegar:** crear el secreto `boletaria-invite-codes` (`docs/CLOUD_DEPLOY.md`, 2.2). El script no configuraba ningún código y borraba los que se pusieran a mano en Cloud Run. Con `--use-yaml` hay que añadirlo a `cloudrun.yaml`.
 - **Un mismo código vale para muchas personas** y no caduca. Para cerrar la puerta, se cambia el secreto y se vuelve a desplegar.
 
+### 1.18 Textos de las páginas, letra y móvil (rama `feat/refinar-paginas`)
+
+Parte del `dev` con los cambios del colaborador (`713fa92`). El diseño no cambia.
+
+- **⚠️ Una afirmación falsa y peligrosa, corregida.** La Guía del Explorador y la cuenta decían que Vision «descartó el 100 % de las especies tóxicas». En la prueba con 585 fotos de setas peligrosas o amargas, 16 pasaron por comestibles, y 4 aun con el filtro. Preguntas frecuentes decía además que avisaba de *Amanita* y *Clitocybe*, que no reconoce. Ahora las páginas lo cuentan como es, y una prueba impide que vuelva.
+- **Textos en castellano llano** en portada, planes, preguntas frecuentes, recorrido, contacto, compromiso, Recolector+, cuenta, tutorial del mapa y pie. Fuera «multigremio», «TWI», «fenología bimodal» o «gremios ecológicos».
+- **El porcentaje:** se dice en más sitios que no es la probabilidad de encontrar setas.
+- **Nombres de proveedores** (Supabase, AEMET, MFE, IDECyL): fuera de las páginas de ayuda y del tutorial, como pide `AGENTS.md`. Como las licencias exigen citar las fuentes, los créditos están ahora en `/aviso-legal`.
+- **Letra:** el mínimo pasa de 9 a 12 puntos. Se exceptúan las maquetas del mapa y los dibujos.
+- **Móvil:** `/ayuda` y la Guía del Explorador se salían de la pantalla.
+- **Al compartir un enlace** sale un título, una frase y una imagen (`web/images/compartir.jpg`). La dirección de la imagen supone que la web estará en `https://boletaria.es`.
+- **Contacto:** ya no promete respuesta en 24–48 horas.
+
+**Pendiente de decidir:**
+1. **«Inteligencia artificial».** La portada llama así a Boletáculo. La nota de cada ladera sale de una fórmula ajustada con datos, no de una inteligencia artificial. Recolector+ y Vision sí lo son. Convendría decirlo con precisión.
+2. **El titular de la portada,** «Descubre dónde y cuándo brotan los boletus», promete más de lo demostrado y deja fuera al níscalo y la seta de cardo. El de Planes, «Saber cómo está el monte hoy, antes de salir», es más exacto.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

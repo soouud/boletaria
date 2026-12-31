@@ -8,18 +8,18 @@
 
   const SCENE_META = {
     forecast: {
-      title: "Anticipa el pico a +10 días",
-      desc: "Mueve el deslizador para ver cómo responde cada ladera tras la lluvia y cómo evoluciona el margen de confianza de Motor Boletaria.",
+      title: "Mira los próximos 10 días",
+      desc: "Mueve el deslizador para ver cómo cambia cada ladera después de llover, y cuánto nos fiamos de cada día.",
       chip: "Lozoya–Morcuera · Proyección +10d · Boletus edulis",
     },
     layers: {
-      title: "Capas térmicas y microclima 3D",
-      desc: "Alterna entre idoneidad biológica, temperatura del suelo (°C), humedad topográfica (TWI) y zonificación legal sobre curvas de nivel cada 100 m.",
+      title: "Las capas del mapa",
+      desc: "Elige qué quieres ver: la nota, la temperatura del suelo, dónde se queda el agua o dónde está permitido.",
       chip: "Lozoya–Morcuera · Capas 3D · Cotas cada 100 m",
     },
     inspector: {
-      title: "Inspecciona cada ladera al instante",
-      desc: "Pulsa cualquiera de los 3 puntos del mapa para consultar idoneidad, 5 niveles cualitativos, microclima redondeado y normativa del coto.",
+      title: "Pulsa un sitio y míralo",
+      desc: "Pulsa uno de los tres puntos del mapa para ver su nota, por qué la tiene y qué permiso necesita.",
       chip: "Lozoya–Morcuera · Inspector Microclimático",
     },
   };
@@ -43,31 +43,31 @@
   const LAYERS = {
     suitability: {
       eyebrow: "Potencial de brotación",
-      title: "Idoneidad Boletáculo® 3D",
+      title: "Cómo está cada ladera",
       ticks: ["0% Nula", "35% Media", "70% Óptima", "100%"],
       signal: "Señal: hábitat del bosque + activación climática real",
-      desc: "Prioriza qué laderas reúnen hoy árbol huésped, humedad de mantillo y temperatura óptima para fructificar.",
+      desc: "En verde, donde hoy se juntan el árbol, la humedad y la temperatura que necesita la seta.",
     },
     soil_temp: {
       eyebrow: "Capa térmica de suelo",
       title: "Temperatura del suelo (°C)",
       ticks: ["<5 °C Helada", "7–15 °C Activo", ">24 °C Freno"],
       signal: "Señal: ventana térmica del micelio y riesgo de helada",
-      desc: "Distingue las cotas templadas donde el micelio fructifica (7–15 °C) frente a cumbres heladas (<5 °C) o solanas secas.",
+      desc: "Dónde el suelo está templado y dónde está helado o reseco.",
     },
     twi: {
       eyebrow: "Hidrología del relieve",
-      title: "Humedad Topográfica (TWI)",
+      title: "Dónde se queda el agua",
       ticks: ["Cresta seca", "Media ladera", "Vaguada húmeda"],
       signal: "Señal: convergencia de escorrentía en vaguadas",
-      desc: "Localiza barrancos y fondos cóncavos que conservan agua días después de la lluvia frente a lomas que drenan rápido.",
+      desc: "Barrancos y vaguadas que guardan el agua días después de llover, y lomas que se secan antes.",
     },
     legal: {
       eyebrow: "Normativa sobre relieve",
-      title: "Zonificación Legal y Cotos",
+      title: "Permisos y prohibiciones",
       ticks: ["Prohibido (PN)", "Coto regulado", "Régimen libre"],
       signal: "Señal: límites oficiales + filtro Ocultar Parque Nacional",
-      desc: "Separa áreas de prohibición estricta (rojo), cotos municipales con permiso diario (ámbar) y zonas libres.",
+      desc: "Rojo: prohibido. Ámbar: coto, hace falta permiso. El resto: sin coto conocido.",
     },
   };
 
@@ -91,7 +91,7 @@
         ["~11 °C", "T suelo estimada"],
         ["0,31 m³/m³", "Humedad edáfica"],
         ["~45 mm", "Lluvia acumulada"],
-        ["8,6", "Humedad topog. (TWI)"],
+        ["8,6", "Humedad del terreno"],
       ],
       factors: [
         { name: "Huésped vegetal (P. sylvestris)", tier: "Óptimo", level: 5 },
@@ -118,7 +118,7 @@
         ["~15 °C", "T suelo estimada"],
         ["0,14 m³/m³", "Humedad edáfica"],
         ["~10 mm", "Lluvia acumulada"],
-        ["4,2", "Humedad topog. (TWI)"],
+        ["4,2", "Humedad del terreno"],
       ],
       factors: [
         { name: "Huésped vegetal (P. sylvestris)", tier: "Óptimo", level: 5 },

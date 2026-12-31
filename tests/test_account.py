@@ -352,7 +352,7 @@ def test_cuenta_studio_ui_and_all_10_avatars(tmp_path):
     r_cuenta = client.get("/cuenta")
     assert r_cuenta.status_code == 200
     body_c = r_cuenta.data
-    assert b"Beta v0" in body_c
+    assert b"Beta v0" not in body_c
     assert b"Bolet\xc3\xa1culo" in body_c
     assert b"Bolet\xc3\xa1culo\xc2\xae" not in body_c
     assert b"Bolet\xc3\xa1culo&reg;" not in body_c

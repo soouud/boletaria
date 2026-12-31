@@ -4,15 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Recorrido por Boletaria Studio — Boletaria</title>
+  <meta name="description" content="Un recorrido corto: qué laderas están bien, los próximos 10 días, dónde está prohibido y qué permiso hace falta." />
+  <meta property="og:site_name" content="Boletaria" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Cómo funciona el mapa de Boletaria" />
+  <meta property="og:description" content="Un recorrido corto: qué laderas están bien, los próximos 10 días, dónde está prohibido y qué permiso hace falta." />
+  <meta property="og:image" content="https://boletaria.es/static/images/compartir.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/help_editorial.css?v=17" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=18" />
   <link rel="stylesheet" href="/static/studio_showcase.css?v=2" />
   <script src="/static/header_auth.js?v=5" defer></script>
   <script src="/static/toc_scrollspy.js?v=1" defer></script>
-  <script src="/static/studio_showcase.js?v=2" defer></script>
+  <script src="/static/studio_showcase.js?v=3" defer></script>
 </head>
 <body>
   <header>
@@ -37,9 +45,9 @@
   </header>
 
   <div class="hero">
-    <div class="hero-eyebrow">Guía interactiva · 8 Comarcas · 6 Especies (4 Boletus + Níscalo + Seta de cardo)</div>
+    <div class="hero-eyebrow">Guía paso a paso</div>
     <h1>Recorrido por Boletaria Studio</h1>
-    <p>Explora en vivo cómo funciona el visor 3D (con tema <strong>Claro Papel-Beige / Oscuro</strong> y modo <strong>Simple / Avanzado</strong>), su motor multigremio para <strong>6 especies</strong> (bosques y pastizales abiertos), sus capas oficiales de legalidad e incendios, el Inspector de ladera, <strong>Recolector+</strong> y la proyección meteorológica multi-estación de <strong>Motor Boletaria</strong>.</p>
+    <p>Boletaria Studio es el mapa. Aquí ves, sin tener que entrar, cómo se lee: <strong>qué laderas están bien</strong>, cómo irán los próximos días, dónde está prohibido y qué permiso hace falta.</p>
   </div>
 
   <!-- Expansive Asymmetric Cofounder-Style Interactive Studio Showcase -->
@@ -57,8 +65,8 @@
           </div>
 
           <div class="ss-rail-head">
-            <h2 class="ss-rail-title" id="ssRailTitle">Anticipa el pico a +10 días</h2>
-            <p class="ss-rail-desc" id="ssRailDesc">Mueve el deslizador para ver cómo responde cada ladera tras la lluvia y cómo evoluciona el margen de confianza de Motor Boletaria.</p>
+            <h2 class="ss-rail-title" id="ssRailTitle">Mira los próximos 10 días</h2>
+            <p class="ss-rail-desc" id="ssRailDesc">Mueve el deslizador para ver cómo cambia cada ladera después de llover, y cuánto nos fiamos de cada día.</p>
           </div>
         </div>
 
@@ -66,8 +74,8 @@
           <button type="button" class="ss-tab is-active" role="tab" aria-selected="true" data-go="forecast">
             <span class="ss-num">01</span>
             <span class="ss-tab-copy">
-              <strong>Proyección +10 días y confianza</strong>
-              <small>Deslizador +0d..+10d, lluvia y banda de margen</small>
+              <strong>Los próximos 10 días</strong>
+              <small>La nota, la lluvia y el margen de cada día</small>
             </span>
             <span class="ss-progress" aria-hidden="true"></span>
           </button>
@@ -75,8 +83,8 @@
           <button type="button" class="ss-tab" role="tab" aria-selected="false" data-go="layers">
             <span class="ss-num">02</span>
             <span class="ss-tab-copy">
-              <strong>Capas térmicas y microclima 3D</strong>
-              <small>Idoneidad, T° del suelo, humedad TWI y cotos</small>
+              <strong>Las capas del mapa</strong>
+              <small>Nota, temperatura, humedad y cotos</small>
             </span>
             <span class="ss-progress" aria-hidden="true"></span>
           </button>
@@ -241,7 +249,7 @@
             <span id="ssLegendEyebrow">Potencial de brotación</span>
             <span>Cotas 100 m</span>
           </div>
-          <h3 class="ss-card-title" id="ssLegendTitle">Idoneidad Boletáculo® 3D</h3>
+          <h3 class="ss-card-title" id="ssLegendTitle">Cómo está cada ladera</h3>
           <div class="ss-legend-ramp" aria-hidden="true"></div>
           <div class="ss-legend-ticks" id="ssLegendTicks"></div>
           <div class="ss-legend-signal" id="ssLegendSignal"></div>
@@ -253,7 +261,7 @@
           <span class="ss-dock-lbl">Capas 3D</span>
           <button type="button" class="ss-layer-btn is-active" data-layer="suitability" aria-pressed="true">Idoneidad 3D</button>
           <button type="button" class="ss-layer-btn" data-layer="soil_temp" aria-pressed="false">Temp. suelo (°C)</button>
-          <button type="button" class="ss-layer-btn" data-layer="twi" aria-pressed="false">Humedad (TWI)</button>
+          <button type="button" class="ss-layer-btn" data-layer="twi" aria-pressed="false">Humedad</button>
           <button type="button" class="ss-layer-btn" data-layer="legal" aria-pressed="false">Legal y cotos</button>
         </div>
 
@@ -299,31 +307,31 @@
   <div class="layout">
     <nav class="toc">
       <h2>Recorrido</h2>
-      <a href="#interfaz">1. Vista general de Boletaria Studio</a>
-      <a href="#proyeccion-10d">2. Proyección (+10 días) y clima real</a>
-      <a href="#ecosistema-recolector">3. Capas oficiales, Recolector+ y Cuenta</a>
+      <a href="#interfaz">1. Las partes de la pantalla</a>
+      <a href="#proyeccion-10d">2. Los próximos 10 días</a>
+      <a href="#ecosistema-recolector">3. Permisos, Recolector+ y tu cuenta</a>
     </nav>
 
     <main>
       <section id="interfaz">
-        <h2>1. Vista general de Boletaria Studio</h2>
-        <p><strong>Boletaria Studio</strong> cubre <strong>8 comarcas activas</strong> (4 en Madrid y 4 en Castilla y León) y <strong>6 especies emblemáticas</strong> (<strong>4 <em>Boletus</em> ibéricos</strong> + <strong>Níscalo</strong> en pinares ácidos y calizos + <strong>Seta de cardo</strong> en pastizales abiertos con fenología bimodal primavera y otoño, marcadas con el distintivo honesto <em>Modelo ecológico · En validación</em>) sobre relieve 3D con cotas cada 100 m y cambio al instante entre tema <strong>Claro Papel-Beige / Oscuro</strong> y modo <strong>Simple / Avanzado</strong>:</p>
+        <h2>1. Las partes de la pantalla</h2>
+        <p>Cubre <strong>8 comarcas</strong> de Madrid, Soria, Segovia y Ávila, y <strong>6 setas</strong>: cuatro boletos, el níscalo y la seta de cardo, estas dos últimas en pruebas. La pantalla tiene tres partes:</p>
 
         <div class="anatomy-trio">
           <div class="anatomy-card">
-            <div class="anatomy-kicker">Barra superior y dock</div>
-            <strong>8 comarcas, 3D/2D y tema</strong>
-            <p>Salta entre Madrid, Soria, Segovia y Ávila; alterna vista 3D/Cenital, modo Simple/Avanzado y tema Claro Papel-Beige u Oscuro.</p>
+            <div class="anatomy-kicker">Arriba</div>
+            <strong>Dónde y cómo lo ves</strong>
+            <p>Eliges la comarca, si quieres verlo en relieve o desde arriba, y el modo Simple o Avanzado.</p>
           </div>
           <div class="anatomy-card">
-            <div class="anatomy-kicker">Panel izquierdo</div>
-            <strong>Capas oficiales y curva +10d</strong>
-            <p>Especie, clima habitual 2016–2025 (2 / 5 / 10 años), capas térmicas/TWI/legales/incendios, deslizador +10d y banda de confianza.</p>
+            <div class="anatomy-kicker">A la izquierda</div>
+            <strong>Qué seta y qué día</strong>
+            <p>La seta, la fecha y las capas: cotos, zonas prohibidas, incendios, humedad y temperatura.</p>
           </div>
           <div class="anatomy-card">
-            <div class="anatomy-kicker">Panel derecho</div>
-            <strong>Inspector Microclimático</strong>
-            <p>Potencial, 5 niveles, helada nocturna, bosque y litología MFE/IDECyL, afluencia estimada aparte y verificación de tus permisos.</p>
+            <div class="anatomy-kicker">A la derecha</div>
+            <strong>El sitio que has pulsado</strong>
+            <p>Su nota y por qué, qué bosque hay, si puede helar, si habrá gente y si tu permiso vale.</p>
           </div>
         </div>
 
@@ -339,35 +347,35 @@
 
       <section id="proyeccion-10d">
         <span id="proyeccion-gps" aria-hidden="true"></span>
-        <h2>2. Cómo funciona la proyección (+10 días) y la meteorología</h2>
-        <p>Un brote micológico depende tanto de la lluvia acumulada de las últimas semanas como de las temperaturas de los próximos días. Para resolver el tramo crítico de +4 a +10 días en montaña, <strong>Motor Boletaria</strong> ejecuta cuatro pasos encadenados:</p>
+        <h2>2. Cómo se calculan los próximos 10 días</h2>
+        <p>Las setas dependen de la lluvia que ya ha caído y del frío o el calor que viene. Lo hacemos en cuatro pasos:</p>
 
         <!-- Visual 4-Step Pipeline -->
         <div class="proj-pipeline">
           <div class="proj-pipe-step">
-            <div class="proj-pipe-num">01 · MULTI-ESTACIÓN AEMET</div>
-            <strong>5–6 estaciones/comarca</strong>
-            <p>Lluvia, temperaturas y viento observados en estaciones oficiales AEMET ponderadas por cota y distancia.</p>
+            <div class="proj-pipe-num">01 · LO QUE HA PASADO</div>
+            <strong>Lluvia y temperatura medidas</strong>
+            <p>De 5 o 6 estaciones oficiales por comarca. Cuentan más las que están cerca y a una altitud parecida.</p>
           </div>
           <div class="proj-pipe-step is-core">
-            <div class="proj-pipe-num">02 · METEOROLOGÍA Y CLIMA</div>
-            <strong>+10d y 2016–2025 real</strong>
-            <p>Previsión a +10 días y clima habitual año a año (bandas de 2, 5 y 10 años) sin medias suavizadas.</p>
+            <div class="proj-pipe-num">02 · LO QUE VIENE</div>
+            <strong>La previsión</strong>
+            <p>Hasta 10 días. Más allá usamos lo que pasó esos mismos días entre 2016 y 2025.</p>
           </div>
           <div class="proj-pipe-step">
-            <div class="proj-pipe-num">03 · RELIEVE Y BOSQUE</div>
-            <strong>Microclima MFE/IDECyL</strong>
-            <p>Ajusta suelo, humedad, helada nocturna y radiación según cota, pendiente, bosque y litología oficial.</p>
+            <div class="proj-pipe-num">03 · EL TERRENO</div>
+            <strong>Cada ladera es distinta</strong>
+            <p>Ajustamos la temperatura y la humedad según la altitud, la pendiente, el sol, los árboles y el suelo.</p>
           </div>
           <div class="proj-pipe-step">
-            <div class="proj-pipe-num">04 · TRANSPARENCIA</div>
-            <strong>Curva + Confianza</strong>
-            <p>Potencial diario con margen <em>Alta / Media / Baja</em>, evolución diaria en Cuenta y afluencia aparte.</p>
+            <div class="proj-pipe-num">04 · CUÁNTO FIARSE</div>
+            <strong>Una nota con su margen</strong>
+            <p>Cada día lleva su margen. Cuanto más lejos, más ancho. En tu cuenta ves cómo ha ido cambiando.</p>
           </div>
         </div>
 
-        <h3>Auditoría meteorológica en montaña ibérica: previsión estándar vs. Motor Boletaria</h3>
-        <p>Auditado retrospectivamente sobre <strong>2 otoños completos</strong> en <strong>4 sierras ibéricas</strong> (Guadarrama sur, Guadarrama norte, Urbión y Gredos): <strong>1.848 jornadas meteorológicas</strong> y <strong>600 mapas del propio índice</strong> comparando la previsión a +5/+7 días frente al clima observado o reanalizado posterior (consistencia meteorológica del índice, no cosechas medidas en campo).</p>
+        <h3>¿Acierta más que una previsión normal?</h3>
+        <p>Con el tiempo de la sierra, sí. Lo hemos comparado con lo que midieron después las estaciones, en <strong>dos otoños</strong> y <strong>cuatro sierras</strong>. <strong>Mide si acertamos el tiempo, no cuántas setas salieron.</strong></p>
 
         <!-- 4-KPI Highlight Strip -->
         <div class="proj-kpi-grid">
@@ -515,34 +523,34 @@
         </div>
 
         <div class="callout" id="idoneidad-vs-probabilidad">
-          <strong>Idoneidad frente a probabilidad real:</strong> un <strong>84 % de potencial</strong> indica que el bosque, la cota y las condiciones meteorológicas recientes están muy alineados para la especie elegida, no una probabilidad literal del 84 % de llenar la cesta. Las métricas meteorológicas superiores miden error frente a estaciones oficiales independientes y coherencia del propio índice a +7 días; la precisión real de fructificación se comprobará con salidas de campo sistemáticas.
+          <strong>El porcentaje no es la probabilidad de encontrar setas.</strong> Un <strong>84 % de potencial</strong> dice que el bosque, la altitud y el tiempo de las últimas semanas acompañan mucho. No quiere decir que 84 de cada 100 veces vuelvas con la cesta llena. Eso lo iremos comprobando con salidas al monte.
         </div>
 
         <div class="proj-cta-row">
-          <a class="btn-primary" href="/studio">Probar proyección +10d en Boletaria Studio &rarr;</a>
-          <a class="proj-secondary-link" href="/ayuda/evolucion-10-dias">Simulador interactivo de lluvia, frío y viento &rarr;</a>
+          <a class="btn-primary" href="/studio">Abrir el mapa &rarr;</a>
+          <a class="proj-secondary-link" href="/ayuda/evolucion-10-dias">Ver cómo influyen la lluvia, el frío y el viento &rarr;</a>
         </div>
       </section>
 
       <section id="ecosistema-recolector">
-        <h2>3. Capas oficiales, Recolector+, Vision y tu Espacio Personal</h2>
-        <p>Además del visor 3D, Boletaria conecta cartografía oficial verificada, asistente conversacional con guardas de legalidad y tu espacio privado sincronizado en la nube:</p>
+        <h2>3. Permisos, Recolector+ y tu cuenta</h2>
+        <p>Además del mapa, tienes esto:</p>
 
         <div class="anatomy-trio">
           <div class="anatomy-card">
-            <div class="anatomy-kicker">Capas oficiales reales</div>
-            <strong>Legalidad, incendios, bosque y pastizales</strong>
-            <p>Malla roja dinámica en reservas prohibidas y en <strong>Uso Restringido B</strong> fuera del periodo autorizado (22-sep a 21-dic), capa de <strong>incendios 2025–2026</strong> (Ávila y Sierra Oeste), bosque/litología oficial MFE/IDECyL, <strong>capa oficial de pastizales abiertos</strong> para seta de cardo y <strong>afluencia estimada separada</strong> del porcentaje.</p>
+            <div class="anatomy-kicker">Lo que está permitido</div>
+            <strong>Cotos, prohibiciones e incendios</strong>
+            <p>En rojo, donde está prohibido, también las zonas que solo se abren <strong>del 22 de septiembre al 21 de diciembre</strong>. Los <strong>incendios de 2025 y 2026</strong> salen marcados. En el monte manda siempre la señal o el agente forestal.</p>
           </div>
           <div class="anatomy-card">
             <div class="anatomy-kicker">Recolector+ y Vision</div>
-            <strong>5.922 lugares, alias regionales y seguridad</strong>
-            <p>Resuelve <strong>5.922 lugares oficiales</strong> en las 8 comarcas, fechas en lenguaje natural, nombres regionales (<em>níscalo / mízcalo / robellón</em>, <em>seta de cardo</em>), <strong>memoria de 6 h</strong> y <strong>legalidad e incendios antes que el tiempo</strong>. <strong>Boletáculo Vision</strong> aplica aviso peligro-primero y nunca inventa especie por color.</p>
+            <strong>Pregunta con tus palabras</strong>
+            <p><strong>Recolector+</strong> conoce casi 6.000 parajes y entiende «este finde». <strong>Vision</strong> te dice a qué boleto se parece tu foto, pero <strong>no reconoce las Amanitas mortales</strong> ni sirve para decidir si una seta se come.</p>
           </div>
           <div class="anatomy-card">
-            <div class="anatomy-kicker">Espacio Personal en Supabase</div>
-            <strong>Capa personal y evolución diaria</strong>
-            <p>Tus setales calibran tu <strong>capa personal aislada por usuario</strong> guardada en Supabase (nunca visible para otros). En <a class="ext-link" href="/cuenta#calendario">Cuenta</a> dispones de bandas climáticas <strong>2 / 5 / 10 años</strong>, gráfica de <strong>evolución diaria</strong>, cartera de permisos QR y diario de colectas.</p>
+            <div class="anatomy-kicker">Tu cuenta</div>
+            <strong>Tus setales, solo tuyos</strong>
+            <p>Lo que apuntas ajusta tu mapa y el de nadie más. En <a class="ext-link" href="/cuenta#calendario">tu cuenta</a> tienes también el calendario, los permisos y tu diario de salidas.</p>
           </div>
         </div>
 
@@ -550,12 +558,12 @@
           <a class="page-nav-card" href="/explorador">
             <small>Siguiente apartado</small>
             <strong>Guía del Explorador</strong>
-            <span>Láminas a tinta y fotos reales de las 6 especies (4 <em>Boletus</em>, Níscalo y Seta de cardo), confusiones tóxicas y hospedadores clave.</span>
+            <span>Dibujos y fotos de las seis setas, con cuáles se confunden y en qué bosque salen.</span>
           </a>
           <a class="page-nav-card" href="/recolector">
             <small>Asistente micológico</small>
             <strong>Abrir Recolector+ y Vision</strong>
-            <span>Pregunta por cualquiera de los 5.922 lugares oficiales, fechas próximas, cotos regulados o analiza una fotografía.</span>
+            <span>Pregunta por un sitio, un día o un permiso, o sube una foto.</span>
           </a>
         </div>
       </section>
@@ -567,7 +575,7 @@
       <div class="footer-grid">
         <div class="footer-brand">
           <div class="footer-brand-lockup"><img class="brand-mark-footer" src="/static/images/logos/boletaria_mark_light.svg" alt="" aria-hidden="true" /><span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span></div>
-          <p>Cartografía micológica 3D de precisión e inteligencia artificial privada sobre fuentes geoespaciales y meteorológicas oficiales en España.</p>
+          <p>Cómo está el monte hoy, ladera a ladera, y dónde está permitido recolectar.</p>
           <div class="footer-stores" aria-label="Próxima disponibilidad en tiendas móviles">
             <a class="store-badge" href="/login" title="App iOS próximamente en App Store">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -606,10 +614,10 @@
         </div>
       </div>
       <div class="footer-disclaimer">
-        <strong>Aviso legal y seguridad micológica:</strong> Los índices y diagnósticos de Boletaria son orientativos y no sustituyen la determinación presencial de un micólogo antes del consumo. Respeta permisos, cupos y zonas protegidas.
+        <strong>Aviso legal y seguridad micológica:</strong> Boletaria orienta, pero no decide por ti. Enseña siempre tus setas a un micólogo antes de comerlas, y respeta permisos, límites de kilos y zonas prohibidas.
       </div>
       <div class="footer-bottom">
-        <span>&copy; 2026 Boletaria. Todos los derechos reservados. &middot; <a href="/privacidad" style="color:inherit">Privacidad</a> &middot; <a href="/aviso-legal" style="color:inherit">Aviso legal</a></span>
+        <span>&copy; 2026&ndash;2027 Boletaria. Todos los derechos reservados. &middot; <a href="/privacidad" style="color:inherit">Privacidad</a> &middot; <a href="/aviso-legal" style="color:inherit">Aviso legal</a></span>
         <a class="footer-social-link" href="https://www.instagram.com/boletaria.es/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Boletaria" title="Instagram">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2.5" y="2.5" width="19" height="19" rx="5"></rect>

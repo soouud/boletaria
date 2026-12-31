@@ -513,7 +513,7 @@ const LAYER_LEGENDS: Record<OverlayLayerId, LayerLegendSpec> = {
       "Marrón y amarillo indican suelo seco; verde marca humedad equilibrada; azul señala suelos muy húmedos.",
   },
   twi: {
-    title: "Índice Topográfico (TWI)",
+    title: "Dónde se queda el agua",
     stops: [
       { offset: "0%", color: "#B45309" },
       { offset: "35%", color: "#EAB308" },
@@ -1844,7 +1844,7 @@ export function MapScreen({
       detail = `Lluvia 25d: ${rain25d ?? "—"} mm · TWI: ${inspectData.terrain?.twi ?? "—"}`;
     } else if (layer === "twi") {
       const twi = Number(inspectData.terrain?.twi ?? 0);
-      value = `TWI ${twi.toFixed(2)}`;
+      value = `Índice ${twi.toFixed(1)}`;
       if (twi < 6.0) {
         badge = "Cresta / drenaje rápido";
         badgeTone = "warn";

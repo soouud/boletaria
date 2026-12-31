@@ -136,8 +136,9 @@ def test_flask_api_and_tiles(tmp_path):
         assert b"Boletus pinophilus" in r_exp.data
         assert b"boletus_montana.png" in r_exp.data
         _assert_header_and_footer(r_exp.data)
-        assert b"100,0 %" in r_exp.data
-        assert b"75,0 %" in r_exp.data
+        # Vision let 16 of 585 dangerous or bitter mushrooms through as edible: never say it rules them out
+        assert "100 % de las especies" not in r_exp.get_data(as_text=True) and b"descartado" not in r_exp.data
+        assert "no reconoce las Amanitas mortales" in r_exp.get_data(as_text=True)
         assert b"Rubroboletus satanas" in r_exp.data
         for host_id in (
             b'id="pino-silvestre"',
@@ -308,7 +309,7 @@ def test_flask_api_and_tiles(tmp_path):
     _assert_header_and_footer(r_qa.data)
     assert b"Cartograf\xc3\xada micol\xc3\xb3gica de precisi\xc3\xb3n en monta\xc3\xb1a" not in r_qa.data
     assert b"Por qu\xc3\xa9 se llama" in r_qa.data
-    assert b"Ra\xc3\xadz latina" in r_qa.data
+    assert "no reconoce las Amanitas mortales" in r_qa.get_data(as_text=True)
     assert b"boletaria_cesta_qa.png" in r_qa.data
     assert b'<details class="qa-item" open' not in r_qa.data
     assert b"Instrucciones de uso" in r_qa.data
@@ -320,7 +321,7 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"MFE25" not in r_qa.data
     assert b"SAIH" not in r_qa.data
     assert b"DP-FedAvg" not in r_qa.data
-    assert b"modelos meteorol\xc3\xb3gicos probabil\xc3\xadsticos de nueva generaci\xc3\xb3n" in r_qa.data.lower()
+    assert "No es la probabilidad de encontrar setas" in r_qa.get_data(as_text=True)
     assert b"Sporas.io" not in r_qa.data
     assert b"Random Forest" not in r_qa.data
     assert b"OpenFold" not in r_qa.data

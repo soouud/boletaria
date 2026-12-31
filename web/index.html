@@ -5916,9 +5916,9 @@
       <label for="overlayLayer">Capa</label>
       <select id="overlayLayer">
         <option value="suitability">Idoneidad Boletus</option>
-        <option value="static_habitat">Hábitat Estático (Huésped + Suelo + TWI)</option>
+        <option value="static_habitat">El terreno: bosque, suelo y relieve</option>
         <option value="soil_moisture">Humedad del Suelo</option>
-        <option value="twi">Índice Topográfico de Humedad (TWI)</option>
+        <option value="twi">Dónde se queda el agua (relieve)</option>
         <option value="soil_temp">Temperatura del Suelo (°C)</option>
         <option value="solar">Radiación Solar Diaria (kWh/m²)</option>
         <option value="sun_instant">Sombras Orográficas en Vivo (Hora Solar)</option>
@@ -6205,35 +6205,35 @@
           <div class="tour-step">
             <span class="tour-num">1</span>
             <div>
-              <strong>8 comarcas en 3D, capas oficiales y tema Claro / Oscuro</strong>
-              <p>Salta entre las <strong>8 comarcas activas</strong> (4 de Madrid y 4 de Castilla y León) y elige entre las <strong>6 especies activas</strong> (4 especies de <em>Boletus</em>, <em>Níscalo</em> y <em>Seta de cardo</em>). Alterna entre modo <strong>Simple / Avanzado</strong>, vista <strong>3D / Cenital</strong> y tema <strong>Claro Papel-Beige / Oscuro</strong> desde el dock inferior. Las zonas prohibidas y el <strong>Uso Restringido B</strong> (fuera de 22-sep a 21-dic) se sombrean con malla roja dinámica, junto a la capa de <strong>incendios 2025–2026</strong> y etiquetas limpias sin ruido.</p>
+              <strong>Elige comarca, seta y día</strong>
+              <p>Son <strong>ocho comarcas</strong> y <strong>seis setas</strong>. Abajo puedes cambiar entre el modo Simple y el Avanzado, y ver el mapa en relieve o desde arriba. <strong>En rojo está prohibido.</strong> Algunas zonas solo se abren del 22 de septiembre al 21 de diciembre.</p>
             </div>
           </div>
           <div class="tour-step tour-step-highlight">
             <span class="tour-num">2</span>
             <div>
-              <strong>Cómo calcula la predicción Boletáculo® (meteo multi-estación y clima real)</strong>
-              <p><strong>Boletáculo®</strong> combina <strong>5–6 estaciones oficiales AEMET por comarca</strong>, vegetación y litología oficial (MFE/IDECyL) y el <strong>clima habitual año a año (2016–2025, bandas de 2 / 5 / 10 años)</strong>. Separa <strong>Hábitat H</strong> y <strong>Clima F</strong> en un potencial de 0 a 100 %.</p>
+              <strong>Qué significa el porcentaje</strong>
+              <p>Dice cuánto acompañan <strong>el bosque y el tiempo</strong> en cada ladera, de 0 a 100. <strong>No es la probabilidad de encontrar setas.</strong></p>
               <div class="tour-example-box">
-                <strong>Ejemplo real — Pinar de Rascafría (1.550 m, 18 de octubre):</strong> tras 42 mm de lluvia real en 15 días y bajada nocturna a 6 °C, el hábitat (<strong>H = 86 %</strong>) y el impulso climático (<strong>F = 82 %</strong>) se combinan en un <strong class="ex-ok">84 % de potencial de brotación</strong>. Tras 3 semanas secas con viento sur, H sigue al <strong>86 %</strong>, pero F cae al <strong>18 %</strong> y el potencial baja al <strong class="ex-low">28 %</strong> (el <em>factor limitante</em> te dice exactamente por qué).
+                <strong>Por ejemplo, un pinar de Rascafría en octubre:</strong> después de llover bien y refrescar por la noche, puede marcar un <strong class="ex-ok">84 %</strong>. Tras tres semanas secas y con viento, el mismo pinar baja al <strong class="ex-low">28 %</strong>. El bosque es el mismo; ha cambiado el tiempo.
               </div>
               <div class="tour-human-note">
-                <strong>Afluencia estimada aparte:</strong> el porcentaje mide condiciones ecológicas y climáticas de brotación; la afluencia esperada se estima por separado según accesibilidad y días de mayor tránsito.
+                <strong>¿Y la gente?</strong> el mapa no sabe si alguien ha pasado antes que tú. Por eso te dice, aparte, si se espera poca o mucha gente.
               </div>
             </div>
           </div>
           <div class="tour-step">
             <span class="tour-num">3</span>
             <div>
-              <strong>Inspector Microclimático, +10 días y Recolector+</strong>
-              <p>Pulsa cualquier ladera para ver los factores, el riesgo de helada nocturna, la verificación automática de tus <strong>permisos guardados</strong> y la curva <strong>+10 días con banda de confianza</strong>. Guarda tus setales en tu <strong>capa personal aislada en Supabase</strong> o consulta a <strong>Recolector+</strong> (5.922 lugares oficiales, fechas en lenguaje natural, memoria de 6 h, guardas legales/incendio primero y Vision con aviso peligro-primero).</p>
+              <strong>Pulsa una ladera</strong>
+              <p>Verás su nota y por qué la tiene, si puede helar, qué permiso necesitas y cómo irán los próximos 10 días. También puedes guardarla como setal: <strong>solo lo verás tú</strong>. Y si prefieres preguntar, está <strong>Recolector+</strong>.</p>
             </div>
           </div>
           <div class="tour-step">
             <span class="tour-num">4</span>
             <div>
-              <strong>Calendario, evolución diaria y dosier PDF</strong>
-              <p>Planifica por mes en <a href="/cuenta#calendario" style="color:inherit;text-decoration:underline">Calendario</a> con bandas de 2 / 5 / 10 años y gráfica de evolución diaria, o cambia a la pestaña <em>Informe</em> para descargar un dosier A4 en PDF de tus setales.</p>
+              <strong>Elige el mejor día</strong>
+              <p>El <a href="/cuenta#calendario" style="color:inherit;text-decoration:underline">Calendario</a> te enseña el mes entero. Y en la pestaña <em>Informe</em> puedes descargar un PDF con tus setales.</p>
             </div>
           </div>
         </div>
@@ -6576,6 +6576,6 @@
     })();
   </script>
   <div id="studioFloatingTip" role="tooltip" aria-hidden="true"></div>
-  <script src="/static/app.js?v=107"></script>
+  <script src="/static/app.js?v=108"></script>
 </body>
 </html>
