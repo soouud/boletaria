@@ -49,7 +49,7 @@ from ..dev import (
 )
 from ..dev.platform import list_all_admin_findings
 from ..geo.crs import utm30n_to_wgs84
-from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine, is_forecast_source
+from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine, OutOfCoverage, is_forecast_source
 from ..model.suitability import is_off_season
 from ..model.weekend import build_weekend
 from ..model.findings import (
@@ -210,6 +210,10 @@ def create_app(
     @app.teardown_request
     def _forget_findings(_exc):
         reset_findings()
+
+    def _bad_request(exc: ValueError) -> Tuple[Response, int]:
+        code = getattr(exc, "code", None)
+        return jsonify({"error": str(exc), **({"code": code} if code else {})}), 400
 
     def _invalidate_user_findings(uid: str) -> None:
         with findings_lock:
@@ -1709,12 +1713,12 @@ def create_app(
         # Monthly mask for multi-year band summary; individual days evaluate legal_grid(day_iso) != 0
         # so autumn-only areas match sync_weather_store.py on Sept/Dec boundary days.
         legal_mask = (zone_eng.legal_grid(month_start.isoformat()) != 0) & (zone_eng.legal_grid(month_end.isoformat()) != 0)
-        circle_mask: Optional[np.ndarray] = None
-        if custom_circle is not None:
-            cmask = zone_eng.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
-            if np.any(cmask):
-                circle_mask = cmask
-                legal_mask = legal_mask & cmask
+        try:
+            circle_mask = zone_eng._area_mask(custom_circle)
+        except OutOfCoverage as exc:
+            return _bad_request(exc)
+        if circle_mask is not None:
+            legal_mask = legal_mask & circle_mask
 
         from boletus_madrid.weather import store as weather_store_mod
         _get_cal_mv = getattr(weather_store_mod, "current_calendar_model_version", None)
@@ -2590,7 +2594,7 @@ def create_app(
                 resp_data["zone_name"] = custom_zone["name"]
             return jsonify(resp_data)
         except ValueError as exc:
-            return jsonify({"error": str(exc)}), 400
+            return _bad_request(exc)
 
     @app.route("/api/forecast", methods=["GET"])
     def forecast():
@@ -2643,7 +2647,7 @@ def create_app(
                 resp_data["zone_name"] = custom_zone["name"]
             return jsonify(resp_data)
         except ValueError as exc:
-            return jsonify({"error": str(exc)}), 400
+            return _bad_request(exc)
 
     @app.route("/api/species", methods=["GET"])
     def list_species():
@@ -2746,7 +2750,7 @@ def create_app(
                 resp_data["custom_zone"] = custom_zone
             return jsonify(resp_data)
         except ValueError as exc:
-            return jsonify({"error": str(exc)}), 400
+            return _bad_request(exc)
 
     @app.route("/api/inspect", methods=["GET"])
     def inspect_point():

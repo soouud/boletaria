@@ -179,3 +179,16 @@ def test_usual_weather_is_never_shown_as_a_forecast(client, autumn, monkeypatch)
     client.post("/api/account/profile", json={"plan": "pro"})
     good = calendar(client)
     assert good["forecast_unavailable"] is False and sum(d["is_forecast"] for d in good["days"]) == 11
+
+
+def test_a_zone_without_map_gets_a_clear_answer(client):
+    """«Mi zona de Lugo» used to show the 15.529 good hectares of Lozoya."""
+    made = client.post("/api/account/custom-zones", json={"name": "Lugo", "center_lon": -7.5, "center_lat": 43.0, "radius_km": 2.0})
+    zone = made.get_json()["custom_zone"]["id"]
+    for path in ("summary", "forecast", "improving_sectors", "account/calendar"):
+        res = client.get(f"/api/{path}?zone={zone}&species=edulis&date={DAY}&scenario=dry_windy&live=false")
+        assert res.status_code == 400 and res.get_json()["code"] == "fuera_de_cobertura", path
+        assert res.get_json()["error"] == "Tu zona queda fuera de las comarcas que cubrimos."
+    inside = client.post("/api/account/custom-zones", json={"name": "Morcuera", "center_lon": -3.83, "center_lat": 40.86, "radius_km": 1.0})
+    ok = client.get(f"/api/summary?zone={inside.get_json()['custom_zone']['id']}&species=edulis&date={DAY}&scenario=autumn_bloom&live=false")
+    assert ok.status_code == 200 and 0 < ok.get_json()["stats"]["optimal_harvestable_ha"] <= 320

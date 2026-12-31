@@ -3073,11 +3073,17 @@ async function refreshImprovingSectors() {
     const resp = await fetch(`/api/improving_sectors?${qs.toString()}`);
     const data = await resp.json();
     if (reqId !== improvingReqSeq) return;
+    const box = document.getElementById("improvingSectors");
+    if (data.code === "fuera_de_cobertura") {
+      if (box) box.textContent = data.error;
+      const spots = map.getSource("improving-spots");
+      if (spots) spots.setData({ type: "FeatureCollection", features: [] });
+      return;
+    }
     if (data.error) return;
 
     const titleEl = document.getElementById("impTitle");
     const subEl = document.getElementById("impSubtitle");
-    const box = document.getElementById("improvingSectors");
     const sectors = (data.sectors || []).slice(0, 5);
 
     const startD = new Date(`${anchorDate}T12:00:00`);
@@ -3289,6 +3295,13 @@ async function refreshForecast() {
     const resp = await fetch(`/api/forecast?${qs.toString()}`);
     const data = await resp.json();
     if (reqId !== forecastReqSeq) return;
+    if (data.code === "fuera_de_cobertura") {
+      lastForecast = null;
+      document.getElementById("fcTrend").textContent = data.error;
+      document.getElementById("fcPeak").textContent = "";
+      document.getElementById("fcChart").innerHTML = "";
+      return;
+    }
     if (data.error || !data.days || data.days.length === 0) return;
     lastForecast = data;
 
@@ -3590,6 +3603,14 @@ async function refreshSummary() {
     const resp = await fetch(`/api/summary?${qs.toString()}`, { signal: summaryAbortCtrl.signal });
     data = await resp.json();
     if (reqId !== summaryReqSeq) return;
+    if (data.code === "fuera_de_cobertura") {
+      ["statHa", "statMax", "statRain", "statTemp"].forEach((id) => {
+        document.getElementById(id).textContent = "—";
+      });
+      document.getElementById("topSectors").textContent = data.error;
+      showNotice(data.error);
+      return;
+    }
     if (!resp.ok || data.error) {
       if (st.live === "true") setWeatherBadgeState("offline", "Estado: Desconectado", "#f87171");
       return;

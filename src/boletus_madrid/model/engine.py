@@ -567,6 +567,15 @@ class _ReadableStore:
         return call
 
 
+class OutOfCoverage(ValueError):
+    """The user drew a zone where there is no map. It used to get the scores of a whole other comarca under its own name."""
+
+    code = "fuera_de_cobertura"
+
+    def __init__(self) -> None:
+        super().__init__("Tu zona queda fuera de las comarcas que cubrimos.")
+
+
 class BoletusEngine:
     """High-level geospatial suitability engine with caching and tile rendering."""
 
@@ -1127,6 +1136,15 @@ class BoletusEngine:
         radius_m = max(150.0, float(radius_km) * 1000.0)
         return dist_sq <= (radius_m ** 2)
 
+    def _area_mask(self, custom_circle: Optional[Tuple[float, float, float]]) -> Optional[np.ndarray]:
+        """Cells inside the user's own zone, or None when the whole comarca is asked for."""
+        if custom_circle is None:
+            return None
+        mask = self.build_circle_mask(*custom_circle)
+        if not np.any(mask):
+            raise OutOfCoverage()
+        return mask
+
     @staticmethod
     def _circle_key(custom_circle: Optional[Tuple[float, float, float]]) -> Optional[Tuple[float, float, float]]:
         if not custom_circle:
@@ -1175,13 +1193,7 @@ class BoletusEngine:
         profile = self.profiles[species]
         legal = self.legal_grid(base_iso)
         pixel_ha = (self.grid.resolution_m ** 2) / 10000.0
-        area_mask = (
-            self.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
-            if custom_circle is not None
-            else None
-        )
-        if area_mask is not None and not np.any(area_mask):
-            area_mask = None
+        area_mask = self._area_mask(custom_circle)
 
         # Locate optional inspected point
         pt_rc = None
@@ -1414,13 +1426,7 @@ class BoletusEngine:
             self.legal_grid(base_iso),
             self.legal_grid((date.fromisoformat(base_iso) + timedelta(days=days)).isoformat()),
         )
-        area_mask = (
-            self.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
-            if custom_circle is not None
-            else None
-        )
-        if area_mask is not None and not np.any(area_mask):
-            area_mask = None
+        area_mask = self._area_mask(custom_circle)
 
         if base_iso in full_series.dates:
             base_idx = full_series.dates.index(base_iso)
@@ -2424,13 +2430,7 @@ class BoletusEngine:
 
         suit = res["final_suitability"]
         legal = self.legal_grid(target_date)
-        area_mask = (
-            self.build_circle_mask(custom_circle[0], custom_circle[1], custom_circle[2])
-            if custom_circle is not None
-            else None
-        )
-        if area_mask is not None and not np.any(area_mask):
-            area_mask = None
+        area_mask = self._area_mask(custom_circle)
         harvestable_high = (suit >= 0.55) & (legal != 0)
         if area_mask is not None:
             harvestable_high = harvestable_high & area_mask
@@ -3830,6 +3830,8 @@ class MultiZoneEngine:
         weather_source = ""
         zone_name = ""
         for zid, eng in target_engines:
+            if zid_norm is None and custom_circle is not None and not np.any(eng.build_circle_mask(*custom_circle)):
+                continue
             res = eng.find_improving_sectors(
                 species=species,
                 base_date=base_date,
