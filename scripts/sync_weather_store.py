@@ -158,6 +158,7 @@ def main() -> None:
 
     if ok_zones:
         _record_shadow_model(store, ok_zones, today_dt)
+        _record_blind_morel(store, ok_zones, today_dt)
 
     print(json.dumps(store.get_stats(), indent=2, ensure_ascii=False))
 
@@ -189,6 +190,32 @@ def _record_shadow_model(store: WeatherHistoryStore, zone_ids: list[str], today_
     print(f"[shadow] {shadow.MODEL_ID}: {total} predicciones registradas (no se muestran).")
     if short:
         print(f"[shadow] Sin {shadow.HISTORY_DAYS} días guardados en {', '.join(short)}: usa --force-full --lookback 90 una vez.")
+
+
+def _record_blind_morel(store: WeatherHistoryStore, zone_ids: list[str], today_dt: date) -> None:
+    """Log the frozen morel rule in spring (+0..+10d). Internal only; a failure here must never break the sync."""
+    from boletus_madrid.model import blind_morel as bm
+
+    targets = [d for d in (today_dt + timedelta(days=k) for k in range(11)) if bm.in_season(d)]
+    if not targets:
+        return
+    if bm.load_rule() is None:
+        print("[colmenillas] No hay regla congelada válida: no se registra nada.")
+        return
+    start = (today_dt - timedelta(days=bm.RAIN_DAYS - 1)).isoformat()
+    total, short = 0, []
+    for zid in zone_ids:
+        try:
+            series = next((s for d in reversed(targets) if (s := store.load_series(zid, start, d.isoformat())) is not None), None)
+            pred = bm.predict_zone(zid, series, [d.isoformat() for d in targets])
+            total += store.upsert_shadow_predictions(bm.MODEL_ID, zid, today_dt.isoformat(), pred)
+            if not pred:
+                short.append(zid)
+        except Exception as exc:
+            print(f"[colmenillas] {zid}: {exc}")
+    print(f"[colmenillas] {bm.MODEL_ID}: {total} notas registradas (no se muestran).")
+    if short:
+        print(f"[colmenillas] Faltan días de tiempo en {', '.join(short)}.")
 
 
 def _prerecord_calendar_snapshots(

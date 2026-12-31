@@ -1,0 +1,80 @@
+{
+ "_que_es": "Examen a ciegas de la regla congelada de las colmenillas (colmenillas-blind-v1) con citas de 1983 a 2009, que no se habían usado. Nota del día de la cita frente a la misma fecha de los demás años; 0,5 es azar. [media, IC95 bajo, IC95 alto] remuestreando años. Condiciones escritas antes de bajar el tiempo. Se repite con scripts/examine_blind_morel.py --from-year 1983 --to-year 2009, que da 0,593 en vez de 0,589 porque no corrige la altitud",
+ "centro": {
+  "citas": 103,
+  "años": 16,
+  "personas": 41,
+  "por_cita": [
+   0.589,
+   0.501,
+   0.706
+  ],
+  "por_año": [
+   0.545,
+   0.434,
+   0.657
+  ],
+  "solo_lluvia_por_cita": [
+   0.571,
+   0.477,
+   0.685
+  ],
+  "solo_lluvia_por_año": [
+   0.514,
+   0.396,
+   0.635
+  ]
+ },
+ "resto_de_España": {
+  "citas": 261,
+  "años": 27,
+  "personas": 105,
+  "por_cita": [
+   0.634,
+   0.578,
+   0.686
+  ],
+  "por_año": [
+   0.593,
+   0.522,
+   0.661
+  ],
+  "solo_lluvia_por_cita": [
+   0.617,
+   0.55,
+   0.675
+  ],
+  "solo_lluvia_por_año": [
+   0.56,
+   0.482,
+   0.635
+  ]
+ },
+ "nota_de_la_primavera_frente_a_abundancia_1984_2009": {
+  "centro": 0.01,
+  "España": 0.12
+ },
+ "cuanto_dice_cada_primavera_nueva_en_el_centro": {
+  "_nota": "Remuestreo del estudio: entre qué valores caería el resultado (90 %) aunque la regla funcione",
+  "1": [
+   0.23,
+   0.9
+  ],
+  "2": [
+   0.32,
+   0.88
+  ],
+  "4": [
+   0.4,
+   0.84
+  ],
+  "6": [
+   0.48,
+   0.82
+  ],
+  "10": [
+   0.53,
+   0.79
+  ]
+ }
+}

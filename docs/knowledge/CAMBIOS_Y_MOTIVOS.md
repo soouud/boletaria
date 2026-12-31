@@ -175,6 +175,12 @@ Parte del `dev` con los cambios del colaborador (`713fa92`). El diseño no cambi
 1. **«Inteligencia artificial».** La portada llama así a Boletáculo. La nota de cada ladera sale de una fórmula ajustada con datos, no de una inteligencia artificial. Recolector+ y Vision sí lo son. Convendría decirlo con precisión.
 2. **El titular de la portada,** «Descubre dónde y cuándo brotan los boletus», promete más de lo demostrado y deja fuera al níscalo y la seta de cardo. El de Planes, «Saber cómo está el monte hoy, antes de salir», es más exacto. **Decidido: se queda como está.**
 
+### 1.19 Prueba oculta de las colmenillas (rama `feat/boletus-y-expansion`)
+- **Qué:** de febrero a mediados de junio, `scripts/sync_weather_store.py` guarda cada día la nota de una regla congelada para las colmenillas, en la tabla que ya usaba el modelo congelado. **Ninguna pantalla la enseña** y no se añade ninguna seta a la app.
+- **Motivo:** ver si sirve antes de ofrecer nada. Con citas de 1983 a 2009 que nunca había visto acierta 0,59 en el centro (0,50 es azar): muy poco para decir a nadie que es una buena semana.
+- **Comprobar al revisar:** en primavera, la salida de la sincronización debe decir `[colmenillas] … notas registradas (no se muestran)`. No hace falta tocar la base de datos.
+- **Detalle:** [COLMENILLAS.md](expansion/COLMENILLAS.md) y [plan de expansión](expansion/PLAN_DE_EXPANSION.md).
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

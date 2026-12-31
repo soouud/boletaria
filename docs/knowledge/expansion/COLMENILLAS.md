@@ -1,13 +1,14 @@
 # Colmenillas: resultado de la investigación
 
-31 de diciembre de 2026. **Estudio, no cambia la app.** El método y el mínimo para aprobar se escribieron antes de medir.
+31 de diciembre de 2026. **No cambia nada de lo que se ve en la app.** El método y el mínimo para aprobar se escribieron antes de medir.
 
 ## 1. Conclusión
 
-- **Cuándo salir: aprueba.** Es la primera seta nueva que pasa el examen.
+- **La temporada: aprueba.** La regla sabe que es cosa de marzo a mayo, igual que un calendario.
+- **Si el año viene bueno o malo: casi nada.** Con citas antiguas que nunca había visto, acierta 0,59, y 0,50 es azar ([sección 6](#6-examen-a-ciegas-con-citas-antiguas)).
 - **Dónde: no.** Ningún mapa de los que tenemos dice en qué sitio buscar.
 - **Seguridad: es lo que más pesa.** Crudas o poco hechas son tóxicas, y su confusión más peligrosa sale en los mismos meses.
-- **Recomendación: no ponerla en el mapa.** Estudiar un **aviso de temporada por comarca**, sin señalar sitios, y solo si lo aprueba un micólogo.
+- **Recomendación: no ponerla en el mapa ni anunciar «buena semana».** Como mucho, una nota de calendario, y solo si lo aprueba un micólogo.
 
 ## 2. Qué se probó
 
@@ -36,7 +37,7 @@ Dos recetas, ajustadas con 220 citas de licencia libre de fuera del centro:
 
 **No hay que emocionarse con el 0,91.** Casi todos los buscadores salen en otoño, y separar abril de octubre es fácil. Si se comparan solo días de marzo a mayo, la regla da 0,72 y el calendario 0,75.
 
-**Lo que aporta el tiempo es el año:** decir si esta primavera viene buena o mala. Ahí el margen va de 0,54 a 0,78.
+**Lo que podría aportar el tiempo es el año:** decir si esta primavera viene buena o mala. Aquí el margen va de 0,54 a 0,78, pero **el examen de la sección 6 lo rebaja mucho.**
 
 **Año a año, en Lozoya:** las dos primaveras que peor puntúa, 2017 y 2023, son de las que menos citas tienen: 2 y 1. Es una pista, no una prueba. Sin esos dos años, la relación casi desaparece (de 0,43 a 0,20).
 
@@ -66,21 +67,58 @@ Dos recetas, ajustadas con 220 citas de licencia libre de fuera del centro:
 - **La confusión peligrosa es *Gyromitra*, que puede matar** y está prohibida para la venta. En el centro hay 76 citas y **67 son de marzo a mayo, justo cuando salen las colmenillas.** Al revés que con el rebozuelo, aquí la época no ayuda.
 - **Vision no reconoce ninguna de las dos.**
 
-## 6. Qué haría
+## 6. Examen a ciegas con citas antiguas
 
-1. **Primavera de 2027: prueba a ciegas.** Queda congelada la regla y se guarda su nota cada día sin enseñarla. En junio se compara con las citas nuevas.
-2. **Preguntar en la beta** a los invitados si han visto colmenillas, y si han salido sin encontrarlas.
+Al preparar la prueba de primavera vi que **un solo año no examina casi nada:** aunque la regla funcione, el resultado de una primavera caería entre 0,23 y 0,90. En cambio, había 103 citas del centro de 1983 a 2009, de 16 años distintos, que nunca se habían usado. Se escribieron las condiciones, se bajó el tiempo de esos años y se pasó la regla ya congelada, una vez.
+
+| ¿Distingue el día de la cita de la misma fecha de otros años? | Regla | Solo lluvia de 29 días |
+|---|---|---|
+| **Centro**, 103 citas | **0,59** (0,50 a 0,71) | 0,57 |
+| Centro, si cada año pesa igual | 0,55 (0,43 a 0,66) | 0,51 |
+| Resto de España, 261 citas | 0,63 (0,58 a 0,69) | 0,62 |
+| Resto de España, si cada año pesa igual | 0,59 (0,52 a 0,66) | 0,56 |
+
+- **Pasa la condición que me puse, pero por una milésima** (el margen empieza en 0,501). Si cada año pesa igual, no pasa.
+- **En el resto de España sí hay algo real, pero pequeño.** Contar la lluvia hace casi lo mismo.
+- **No sabe qué primavera da más colmenillas:** entre 1984 y 2009, la nota de la primavera no tiene relación con cuántas se citaron (0,01 en el centro y 0,12 en España). El conteo es tosco, pero no hay señal.
+- **El 0,67 del estudio era optimista.** Me quedo con «entre 0,55 y 0,60».
+
+## 7. La prueba en marcha
+
+**Qué hace.** De febrero a mediados de junio, la sincronización diaria guarda la nota de cada comarca para hoy y los 10 días siguientes. Va a la tabla interna `shadow_predictions`, con el nombre `colmenillas-blind-v1`. **Ninguna pantalla la lee**, y una prueba lo vigila.
+
+- La regla está en `data/models/colmenillas_blind_v1.json` con su huella. Si alguien cambia el fichero, se deja de usar.
+- Si faltan días de tiempo, no responde.
+- **No hay que hacer nada más que desplegar.** Usa la tabla que ya existe.
+
+**Para qué sirve de verdad.** Para comparar con lo que cuenten los invitados y para ver cuánto se equivoca la previsión a varios días. El examen con citas no lo necesita: se puede repetir cada julio.
+
+```bash
+PYTHONPATH=src:scripts python3 scripts/examine_blind_morel.py --from-year 2027
+```
+
+**Reglas para decidir, escritas ahora:**
+
+1. **Se abandona** si con dos primaveras nuevas o más la media del centro, con cada año pesando igual y juntando las antiguas, baja de 0,50.
+2. **Se decide una sola vez, en julio de 2030.** Se acepta si esa misma media queda por encima de 0,50 con todo su margen. Con cuatro primaveras más es difícil: hoy va de 0,43 a 0,66.
+3. **Hasta entonces, la app no dice que una semana es buena para colmenillas.**
+
+## 8. Qué haría
+
+1. **Dejar la prueba en marcha** en la beta. No cuesta nada.
+2. **Preguntar a los invitados** si han visto colmenillas, y si han salido sin encontrarlas.
 3. **Micólogo.** Sin su visto bueno sobre *Gyromitra* y la cocción, no se publica nada.
-4. **Primavera de 2028, si todo va bien: aviso de temporada.** Algo como «En Lozoya, buenas condiciones para colmenillas esta semana», con el aviso de cocinarlas bien siempre delante. **Sin mapa ni porcentajes por ladera.**
+4. **Si queréis mencionarlas,** que sea como calendario: «de marzo a mayo, antes en zonas bajas», con el aviso de cocinarlas bien. Para eso no hace falta ningún modelo.
 
-**Una duda sobre el aviso:** animar a buscar una seta peligrosa sin poder ayudar a reconocerla es una decisión vuestra, no del modelo. No avisar también es una opción razonable.
+**No mencionarlas también es razonable:** es animar a buscar una seta delicada sin poder ayudar a reconocerla.
 
-## 7. Límites
+## 9. Límites
 
 - No se han separado las especies de colmenilla, que viven en sitios distintos.
 - El examen usa días de cita, no cantidades.
 - El tiempo es el de ERA5, en cuadros de unos 25 km.
-- En la beta habrá unas 12 citas nuevas del centro. La prueba a ciegas dirá poco por sí sola: hará falta más de una primavera.
+- Las citas antiguas son sobre todo de asociaciones y herbarios: 30 de las 103 son de 2006.
+- En nuestras ocho comarcas casi no hay citas públicas de colmenillas: menos de una al año.
 - Las citas de licencia no comercial solo se han usado para examinar.
 
-Cifras y regla congelada en `data/validation/colmenillas_when_study.json`; código en `research/exploracion_2026_12/colmenillas/`.
+Cifras en `data/validation/colmenillas_when_study.json` y `colmenillas_blind_exam.json`; código en `research/exploracion_2026_12/colmenillas/`.

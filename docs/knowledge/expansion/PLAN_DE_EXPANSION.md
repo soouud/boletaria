@@ -5,7 +5,7 @@
 ## 1. En corto
 
 - **Primera comarca: Sierra de Ayllón** (Riaza, en Segovia, y la Sierra Norte de Guadalajara). Es la que mejor combina citas, bosque y gente cerca.
-- **Primera seta: ninguna decidida.** Este plan proponía el rebozuelo. Se estudió ese mismo día y [no pasó el examen](REBOZUELO.md). Después se estudiaron [las colmenillas](COLMENILLAS.md): se puede decir **cuándo**, pero no **dónde**, y son delicadas.
+- **Primera seta: ninguna decidida.** Este plan proponía el rebozuelo. Se estudió ese mismo día y [no pasó el examen](REBOZUELO.md). Después se estudiaron [las colmenillas](COLMENILLAS.md): aciertan la temporada, pero no el sitio ni apenas el año, y son delicadas.
 - **El modelo ya sirve fuera de las ocho comarcas,** sin tocarlo. Lo que cuesta de una comarca nueva es la parte legal, no la predicción.
 - **Para el otoño de 2027, como mucho una comarca, y hoy por hoy ninguna seta nueva.** De las dos estudiadas, ninguna está lista para el mapa.
 - **Ninguna seta nueva entra sin que un micólogo revise con qué se confunde.** Vision no reconoce ninguna de las candidatas.
@@ -80,7 +80,7 @@ Los cuadrados de Riaza y Guadalajara se tocan: sus citas no se pueden sumar.
 | **Parasol** | 94 % en otoño | **495** | **201** | *Lepiota* pequeñas: **mortales** | Fácil de calcular, pero no llena ningún hueco |
 | **Perrechico** | Abril a junio | 55 | 36 | *Entoloma* e *Inocybe*: graves | Investigar: pocos datos |
 | **Marzuelo** | **93 % antes de mayo** | 29 | 14 | Pocas en esa época | La que mejor llena el invierno, pero faltan datos |
-| **Colmenillas** | Marzo a mayo | 147 | 110 | *Gyromitra*: mortal. Y crudas son tóxicas | **Estudiadas: solo valdrían como aviso de temporada.** Salen en sitios muy distintos, también en quemados, que la app descarta |
+| **Colmenillas** | Marzo a mayo | 147 | 110 | *Gyromitra*: mortal. Y crudas son tóxicas | **Estudiadas: solo valdrían como nota de calendario.** Salen en sitios muy distintos, también en quemados, que la app descarta |
 | Negrilla y capuchina | Otoño y diciembre | 160 y 62 | 69 y 23 | *Tricholoma* tóxicos | Más adelante |
 | Oronja, champiñón silvestre | Otoño | 55 y 93 | 33 y 73 | *Amanitas* mortales | **No** |
 
@@ -88,13 +88,15 @@ La columna de confusiones es orientativa. **La tiene que rehacer un micólogo.**
 
 **Por qué ya no es el rebozuelo.** En el centro sale en mayo y junio, y en el resto de España, sobre todo en verano y otoño. No hay de dónde aprender su época. [Aquí está el estudio](REBOZUELO.md).
 
-**Qué pasó con las colmenillas.** Aprueban en «cuándo». En «dónde» no hay mapa que sirva, y *Gyromitra*, que puede matar, sale en los mismos meses. Como mucho, serían un aviso por comarca en 2028. [Aquí está el estudio](COLMENILLAS.md).
+**Qué pasó con las colmenillas.** Aciertan la temporada, como un calendario. No hay mapa que diga dónde. Con citas antiguas nunca vistas, apenas distinguen un año bueno de uno malo. Y *Gyromitra*, que puede matar, sale en los mismos meses. Queda una [prueba oculta en marcha](COLMENILLAS.md) que se decide en 2030.
 
 **Qué queda por estudiar.** La senderuela es la que tiene más datos de las que quedan con temporada en primavera, y vive en pastizal, que ya está en el mapa. Pero se confunde con setas mortales: antes de medir nada, preguntaría a un micólogo.
 
 ## 6. Cómo se investiga cada una
 
 ### Una seta
+**Reservar siempre las citas anteriores a 2010 para el examen final.** Son de muchos años distintos y valen más que esperar una primavera.
+
 0. **Comprobar que su época de fuera se parece a la del centro.** Si no, se para aquí.
 1. **Leer lo publicado** sobre qué lluvia y qué temperatura necesita.
 2. **Bajar las citas** y separar las libres, que sirven para ajustar, de las demás, que solo sirven para examinar.
@@ -132,7 +134,7 @@ Los límites de 40, 60 y 0,65 son criterio mío, a partir de lo que ha hecho fal
 | Cuándo | Qué | Se decide |
 |---|---|---|
 | **Enero y febrero de 2027** | Los cotos de la Sierra de Ayllón: preguntar a la Junta por `SG-50002` y a Castilla-La Mancha por Tejera Negra. Buscar un micólogo | Si Ayllón sigue adelante |
-| **Febrero y marzo** | Micólogo: ¿tiene sentido la senderuela? Preparar la prueba a ciegas de las colmenillas | Si se estudia la senderuela |
+| **Febrero y marzo** | Micólogo: ¿tiene sentido la senderuela? Desplegar la prueba oculta de las colmenillas | Si se estudia la senderuela |
 | **Abril a junio: beta** | Nada nuevo en la app. **Preguntar a los invitados qué seta y qué sierra echan de menos** | Si se cambia el orden |
 | **Mayo y junio** | Preguntar a los invitados si ven rebozuelos o colmenillas | Repetir los exámenes con citas nuevas |
 | **Julio y agosto** | Montar la comarca, si ha pasado | — |
@@ -161,6 +163,6 @@ Los límites de 40, 60 y 0,65 son criterio mío, a partir de lo que ha hecho fal
 - El cuadrado de 40 km es el mismo para todas: no son los límites reales de ninguna comarca.
 - «Gente cerca» es una estimación con distancias en línea recta y solo grandes ciudades. A Albarracín se va aunque esté lejos.
 - Las normas de La Rioja, Castilla-La Mancha y Aragón vienen del buscador, no de su boletín oficial.
-- Solo se han examinado el rebozuelo, que no pasó, y las colmenillas, que pasan a medias. A las demás les puede ocurrir lo mismo.
+- Solo se han examinado el rebozuelo, que no pasó, y las colmenillas, que pasan por los pelos. A las demás les puede ocurrir lo mismo.
 
 **Fuentes:** citas de [GBIF](https://www.gbif.org) consultadas el 31-12-2026; acotados de la Junta de Castilla y León; [normativa del Parque Natural de la Sierra Norte de Guadalajara](https://medionatural.castillalamancha.es/rap/espacios-naturales-protegidos/enp-parque-natural/parque-natural-sierra-norte-de-guadalajara/normativa); [permisos de Segovia](https://www.micocyl.es/areas/montes-de-segovia); [acotados de La Rioja](https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja); [setas tóxicas, Gobierno de Navarra](https://portalsalud.navarra.es/es/w/acordeon-setas). Cifras en `data/validation/expansion_screening.json`; código en `research/exploracion_2026_12/expansion/`.
