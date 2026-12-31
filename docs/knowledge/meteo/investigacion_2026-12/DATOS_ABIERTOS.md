@@ -84,7 +84,7 @@ En Castilla y León y Madrid, 559 de 593 son no comerciales (todas las fechas). 
 - **Gestión forestal de CyL (GESFOR):** rodales y 100.699 parcelas de inventario, pero los campos que vi están vacíos o solo describen la parcela.
 - **LiDAR PNOA:** la tercera cobertura (2022-2026) busca 5 puntos/m² y ofrece altura normalizada. EXTRACTO; disponibilidad por hoja sin confirmar.
 - **Suelo:** [SoilGrids](https://www.isric.org/explore/soilgrids/) (250 m, CC BY) y LUCAS son demasiado gruesos para una ladera. ITACYL tiene muestras y mapas con licencia que parece no comercial. EXTRACTO. No mejoran claramente la litología actual (OPINIÓN).
-- **Alerta de licencia:** el servicio de IDECyL que ya usáis para litología declara `licencia-IGCYL-NC` (VERIFICADO), mientras la ficha de zonas reguladas dice «uso libre y gratuito» citando a la Junta. Existe [licencia comercial](https://laadministracionaldia.inap.es/noticia.asp?id=1103267) (EXTRACTO). Hay que aclararlo antes de cobrar.
+- **Alerta de licencia:** el servicio de IDECyL que ya usáis para litología declara `licencia-IGCYL-NC` (VERIFICADO), mientras la ficha de zonas reguladas dice «uso libre y gratuito» citando a la Junta. Existe [licencia comercial](https://laadministracionaldia.inap.es/noticia.asp?id=1103267) (EXTRACTO). ~~Hay que aclararlo antes de cobrar.~~ **Aclarado el 31-12-2026:** el [texto de la licencia](https://datosabiertos.jcyl.es/web/es/licencia-igcylnc.html) autoriza el uso comercial si se cita a la Junta y se avisa de que los mapas están gratis en www.jcyl.es.
 
 ## 5. Qué haría, en orden
 

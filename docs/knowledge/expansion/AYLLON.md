@@ -101,7 +101,7 @@ Los correos estaban aplazados hasta que la app sea oficial. **Para empezar por e
 | Árboles | Disponible: mapa del Ministerio |
 | Tiempo | Disponible: cuatro estaciones a menos de 35 km (Liceras, El Vado, Fresno de Cantespino y Somosierra) |
 | Montes y permisos | Disponible, según la sección 4 |
-| Suelo | Resuelto en la prueba con el mapa del Instituto Geológico. **Para publicar hay que pedirles permiso** |
+| Suelo | Resuelto con el mapa del Instituto Geológico, que permite el uso comercial citándolo |
 | **Modelo congelado** | Resuelto en la prueba, sin tocarlo. Para publicar hace falta una versión nueva con nueve comarcas |
 | Textos | «Ocho comarcas» está escrito en unas veinte frases de la web |
 

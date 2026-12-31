@@ -293,7 +293,7 @@ La última es el resultado meteorológico más sólido: se ajustó con 2025 y se
 | 4 | ¿Dejamos el modelo nuevo en paralelo toda la beta? | Sí, y decidir después del otoño de 2027 | |
 | 5 | ¿Quién organiza las salidas de otoño de 2027? Parejas de sitios con el mismo árbol, uno de nota alta y otro de baja, sin que quien busca sepa cuál es | Prepararlas antes de septiembre | |
 | 6 | ¿Cómo resolvemos la licencia de Vision? | Pedir permiso a los autores y, a la vez, entrenar otro modelo | |
-| 7 | ¿Es correcta la licencia de la litología? El servicio de la Junta de Castilla y León que usa la app declara una licencia no comercial | Preguntarlo antes de cobrar | |
+| 7 | ¿Es correcta la licencia de la litología? El servicio de la Junta de Castilla y León que usa la app declara una licencia no comercial | **Resuelto (31-12-2026):** su texto autoriza también el uso comercial, citándola. Ya se cita como pide | – |
 | 8 | ¿Pedimos a los usuarios que aporten sus salidas, con permiso, para comprobar y mejorar el mapa? | Sí, en la beta. El [aprendizaje federado](ai-ip/APRENDIZAJE_COLABORATIVO.md), más adelante | |
 | 9 | ¿Sustituimos el detector de hallazgos falsos por algo más simple? Una pregunta de un toque por comarca, un voto por persona y ninguna ubicación obligatoria | Sí, en la beta. [Propuesta](ai-ip/HALLAZGOS_FALSOS.md) y [boceto](../bocetos/PREGUNTA_DEL_LUNES.md) | |
 | 10 | ¿Ciframos los setales en el servidor? Protege de una filtración, pero si solo el usuario tiene la clave, perderla es perderlos | Decidirlo antes de abrir al público | |

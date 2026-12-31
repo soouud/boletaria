@@ -125,4 +125,4 @@ Se repite con `scripts/exploracion_boletaculo/` (todo lo de aquí) y `scripts/ru
 
 ## 9. Licencia de la litología
 
-El servicio de la Junta de Castilla y León que usa la app declara una licencia no comercial, y otra ficha dice «uso libre». Hay que preguntarlo antes de cobrar.
+**Resuelto el 31-12-2026: se puede cobrar.** El servicio se llama «licencia IGCYL-NC», pero [su texto](https://datosabiertos.jcyl.es/web/es/licencia-igcylnc.html) autoriza también el uso comercial, sin pedir nada. A cambio hay que citar «©Junta de Castilla y León» y avisar de que esos mapas están gratis en www.jcyl.es. Ya está en el aviso legal.

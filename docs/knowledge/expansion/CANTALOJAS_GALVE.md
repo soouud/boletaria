@@ -7,7 +7,7 @@
 - **El mapa tiene sentido a primera vista.** Marca como mejor el sur de Cantalojas, Galve y Condemios de Arriba, los tres sitios que un [reportaje local](https://eldecanodeguadalajara.com/index.php/news/21480/reportaje-la-falta-de-lluvias-y-el-incendio-de-la-mierla-dan-al-traste-con-la-campa%C3%B1a-de-setas-en-la-provincia) da como referencia de la provincia.
 - **Las citas no lo confirman.** Con las 24 que hay, elige los sitios igual que el azar. Hace falta alguien que conozca el monte.
 - **Un incendio quemó en julio de 2026 el 16 % del bosque de la comarca.** Mi estudio anterior no lo contaba.
-- **Para publicarla faltan** esa opinión, llamar a los ayuntamientos y un permiso del Instituto Geológico (sección 6).
+- **Para publicarla faltan** esa opinión y llamar a los ayuntamientos (sección 7).
 
 ![Mapa de boletus de Cantalojas y Galve](img/cantalojas_mapa.png)
 
@@ -25,7 +25,7 @@ Sale en el selector como «Guadalajara (en prueba)». Sin esa variable no sale n
 |---|---|---|
 | Relieve | IGN | 304 km², de 1.074 a 1.927 m |
 | Árboles | Mapa Forestal de España | 21.300 ha: 14.200 de pinar, 2.100 de melojar, 1.900 de encina y 3.100 de jara |
-| Roca y suelo | Instituto Geológico (IGME) | Pizarra y cuarcita en la sierra; **caliza al norte**, un 24 % del bosque sin quemar |
+| Roca y suelo | Instituto Geológico (IGME) | Pizarra y cuarcita en la sierra; **caliza al norte**, un 23 % del bosque sin quemar |
 | Incendios | EFFIS y Sentinel-2 | 3.400 ha de bosque quemadas |
 | Permisos | Ordenanzas y montes del Ministerio | Seis pueblos con permiso, el 49 % del bosque |
 | Accesos | Red de transportes del IGN | La mitad del bosque, a más de 33 min andando |
@@ -102,9 +102,10 @@ La Asociación Micológica Alcarreña «La Senderuela» hizo su salida de 2026 e
 
 1. **La hoja, contestada** por una persona al menos. Mejor dos.
 2. **Llamar a los seis ayuntamientos.** Las ordenanzas son de 2018 a 2021 y ahora está además el incendio.
-3. **Permiso del Instituto Geológico.** Su servicio de mapas dice que no se puede usar en un producto de pago sin hablar antes con ellos. Para esta prueba vale; para publicarla, no. Afecta solo al suelo.
-4. **Pasarla a la lista de comarcas de verdad.** Eso pide una versión nueva del modelo congelado con nueve comarcas y cambiar «ocho comarcas» en unas veinte frases de la web.
-5. **El móvil:** allí no se ha añadido.
+3. **Pasarla a la lista de comarcas de verdad.** Eso pide una versión nueva del modelo congelado con nueve comarcas y cambiar «ocho comarcas» en unas veinte frases de la web.
+4. **El móvil:** allí no se ha añadido.
+
+**El mapa geológico no necesita permiso.** Al principio escribí lo contrario y estaba mal. La [licencia del Instituto Geológico](https://info.igme.es/sigeof/doc/LICENCIA_USO_IGME.pdf) es libre y gratuita, «de uso comercial y no comercial», si se le cita. La frase que me confundió es de otro de sus servicios (MAGNA) y pide hablar con ellos antes de montar un servicio de pago. Ese ya no se usa. Al publicar, basta con añadir al aviso legal: «© CN Instituto Geológico y Minero de España (IGME)».
 
 ## 8. Límites
 

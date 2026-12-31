@@ -4,7 +4,7 @@
 Los guiones build_*.py recorren todas las comarcas y solo conocen fuentes de Madrid y Castilla y León. Este hace lo
 mismo para una sola y con fuentes de toda España. Pasos, en orden:
   relieve    Modelo del terreno del IGN y sus derivadas (pendiente, sol, agua).
-  geologia   Mapa geológico del IGME. Su servicio no se puede usar en un producto de pago sin hablar antes con ellos.
+  geologia   Mapa geológico continuo del IGME (GEODE). Se puede usar también en productos de pago, citándolo.
   bosque     Mapa Forestal de España: árbol y cobertura. El suelo sale de la roca.
   pasto      Pastizales (Foto Fija del Mapa Forestal), para la seta de cardo.
   incendios  EFFIS y Sentinel-2, desde 2025.
@@ -116,16 +116,15 @@ def bosque(zid: str, cfg) -> None:
           f"suelo con dato en el {100 * np.isfinite(ph).mean():.0f} %")
 
 
-IGME = "https://mapas.igme.es/gis/services/Cartografia_Geologica/{}/MapServer/WMSServer"
-# Contornos: MAGNA, que se dibuja sin tramas. Descripción: GEODE, porque MAGNA deja hojas enteras sin texto
-IGME_SHAPES, IGME_ROCKS = ("IGME_MAGNA_50", "0"), ("IGME_Geode_50", "1")
+IGME = "https://mapas.igme.es/gis/services/Cartografia_Geologica/IGME_Geode_50/MapServer/WMSServer"
+IGME_LAYER = "1"  # «Recintos geología»
 
 
-def _igme(service: str, params: dict, good) -> bytes:
+def _igme(params: dict, good) -> bytes:
     """El servicio del IGME falla a ratos: se insiste."""
     for _ in range(10):
         try:
-            r = requests.get(IGME.format(service), timeout=40, params=dict(service="WMS", version="1.1.1", srs="EPSG:25830", styles="", **params))
+            r = requests.get(IGME, timeout=40, params=dict(service="WMS", version="1.1.1", srs="EPSG:25830", styles="", **params))
             if good(r.content):
                 return r.content
         except requests.RequestException:
@@ -139,18 +138,22 @@ def geologia(zid: str, cfg) -> None:
     import io
 
     from PIL import Image
-    from scipy.ndimage import distance_transform_edt, find_objects, label
+    from scipy.ndimage import binary_opening, distance_transform_edt, find_objects, label
 
     g, _ = load_raster_stack(DATA_DIR / "zones" / zid, forest=False, fires=False)
     k = 4  # píxeles de imagen por celda
     box = f"{g.min_x},{g.min_y},{g.max_x},{g.max_y}"
-    png = _igme(IGME_SHAPES[0], dict(request="GetMap", bbox=box, width=g.width * k, height=g.height * k, layers=IGME_SHAPES[1], format="image/png"),
+    png = _igme(dict(request="GetMap", bbox=box, width=g.width * k, height=g.height * k, layers=IGME_LAYER, format="image/png"),
                 lambda b: b[:4] == b"\x89PNG")
     im = np.asarray(Image.open(io.BytesIO(png)).convert("RGB")).astype(np.int64)
     colour = im[..., 0] * 65536 + im[..., 1] * 256 + im[..., 2]
     values, counts = np.unique(colour, return_counts=True)
+    # Contactos y tramas rayadas son líneas finas encima del color: se borran y se rellenan con el color de al lado
+    solid = [v for v in values[counts >= 100] if v != 0 and binary_opening(colour == v, np.ones((3, 3), bool)).sum() >= 48]
+    known = np.isin(colour, solid)
+    colour = colour[tuple(distance_transform_edt(~known, return_distances=False, return_indices=True))]
     patches, n = np.zeros(colour.shape, np.int32), 0
-    for v in values[counts >= 100]:
+    for v in solid:
         part, m = label(colour == v)
         patches[part > 0] = part[part > 0] + n
         n += m
@@ -166,8 +169,8 @@ def geologia(zid: str, cfg) -> None:
         r, c = np.unravel_index(int(d.argmax()), d.shape)
         x = g.min_x + (sl[1].start + c - 0.5) * step
         y = g.max_y - (sl[0].start + r - 0.5) * step
-        raw = _igme(IGME_ROCKS[0], dict(request="GetFeatureInfo", bbox=f"{x - 50},{y - 50},{x + 50},{y + 50}", width=101, height=101, x=50, y=50,
-                         layers=IGME_ROCKS[1], query_layers=IGME_ROCKS[1], info_format="application/geo+json"), lambda b: b'"features"' in b)
+        raw = _igme(dict(request="GetFeatureInfo", bbox=f"{x - 50},{y - 50},{x + 50},{y + 50}", width=101, height=101, x=50, y=50,
+                         layers=IGME_LAYER, query_layers=IGME_LAYER, info_format="application/geo+json"), lambda b: b'"features"' in b)
         found = json.loads(raw)["features"]
         return i, str(found[0]["properties"].get("Descripción Unidad Geológica") or "").strip() if found else ""
 

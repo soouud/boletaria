@@ -208,6 +208,11 @@ Parte del `dev` con los cambios del colaborador (`713fa92`). El diseño no cambi
 - **Para revisar:** `scripts/build_trial_zone.py`, `config/trial_*.yaml` y `tests/test_trial_zones.py`, que comprueba que no se escapa nada.
 - **Antes de publicarla,** lo que falta está en [CANTALOJAS_GALVE.md](expansion/CANTALOJAS_GALVE.md), sección 7.
 
+### 1.23 Aviso legal: la frase que pide Castilla y León (rama `feat/zona-cantalojas`)
+- **Qué:** el aviso legal cita «©Junta de Castilla y León» y dice que su cartografía está gratis en www.jcyl.es.
+- **Motivo:** era una duda pendiente, porque su licencia se llama «no comercial». [Su texto](https://datosabiertos.jcyl.es/web/es/licencia-igcylnc.html) **sí deja cobrar,** con esas dos condiciones. No hay que pedir permiso.
+- **Lo que sigue pendiente antes de cobrar:** el fondo de satélite de Esri y la previsión gratuita de Open-Meteo ([detalle](economics/REVISION_PLAN_ECONOMICO.md)).
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

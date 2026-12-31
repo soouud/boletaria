@@ -160,3 +160,9 @@ def test_the_collections_behind_the_boletus_score_are_credited():
     text = (WEB / "aviso_legal.html").read_text(encoding="utf-8")
     with (WEB.parent / "docs/knowledge/meteo/MODELO_CONGELADO_CREDITOS.csv").open(encoding="utf-8") as f:
         assert all(row["enlace"] in text for row in csv.DictReader(f))
+
+
+def test_castilla_y_leon_maps_are_credited_as_their_licence_asks():
+    """Decreto 27/2012: para cobrar hay que citar a la Junta y avisar de que sus mapas son gratis en jcyl.es."""
+    text = (WEB / "aviso_legal.html").read_text(encoding="utf-8")
+    assert "©Junta de Castilla y León" in text and "gratis en <a href=\"https://www.jcyl.es\"" in text
