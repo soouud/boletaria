@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import subprocess
 import warnings
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 from urllib.parse import urlencode
 import numpy as np
 import requests
@@ -41,6 +41,13 @@ class DailyWeatherSeries:
     wind_dir_deg: Optional[np.ndarray] = None  # dominant daily 10m wind direction (deg FROM) for Foehn/orographic calibration
     prior_precip_mm: Optional[np.ndarray] = None  # daily rain of the days just before dates[0], for species that look further back
     station_share: Optional[np.ndarray] = None  # per day, share of the zone's stations that measured it: 0 = weather model only
+
+    @property
+    def aemet_dates(self) -> Optional[FrozenSet[str]]:
+        """Exact YYYY-MM-DD dates with real AEMET station measurements, or None if nobody kept track."""
+        if self.station_share is None:
+            return None
+        return frozenset(str(d)[:10] for d, share in zip(self.dates, self.station_share) if share > 0)
 
 
 def fetch_open_meteo_series(

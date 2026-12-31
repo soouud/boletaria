@@ -3,10 +3,13 @@
 import numpy as np
 import pytest
 
+from boletus_madrid.config import use_madrid_time
 from boletus_madrid.model import engine
 from boletus_madrid.recolector import RecolectorService
 from boletus_madrid.vision import IBERIAN_CLASSES
 from boletus_madrid.weather import store
+
+use_madrid_time()  # like the server, and before any test module asks what day it is
 
 
 @pytest.fixture(scope="session", autouse=True)
