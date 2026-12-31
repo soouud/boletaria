@@ -250,6 +250,19 @@ def test_a_service_that_does_not_answer_is_asked_once_not_once_per_page(live):
     assert len(world["calls"]) == 1
 
 
+def test_a_short_network_cut_is_over_in_three_minutes(live, monkeypatch):
+    eng, world, today, zone = live
+    now = {"time": 1_800_000_000.0, "monotonic": 5_000.0}
+    for name in now:
+        monkeypatch.setattr(engine_mod.time, name, lambda name=name: now[name])
+    world["down"] = True
+    assert "climatolog" in eng.get_weather(today.isoformat(), use_live_weather=True).source
+    world["down"] = False
+    for name in now:
+        now[name] += 181
+    assert _rain(eng, today) == pytest.approx(29.0, abs=0.1)
+
+
 def test_one_zone_without_stations_does_not_leave_the_others_without_theirs():
     p = engine_mod._Pause(600.0, zones_to_stop_all=2)
     p.failed("cantalojas_galve")

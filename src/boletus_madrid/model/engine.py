@@ -255,14 +255,17 @@ GOOD_DAY = 0.55  # same threshold as the «optimal hectares» of the summary
 PRIOR_RAIN_DAYS = 16  # rain kept before the 29-day window: together, the 45 days níscalo responds to
 
 _AEMET_LIVE_TIMEOUT_SECS = 4.0
-_LIVE_EDITION_SECS = 1200.0
+_LIVE_EDITION_SECS, _LIVE_RETRY_SECS = 1200.0, 180.0
 
 
 def live_edition() -> str:
-    """Part of the key of everything computed from live weather: a new one every 20 minutes.
+    """Part of the key of everything computed from live weather: a new one every 20 minutes, or every 3 while the
+    weather service has been failing.
 
     Without it a process kept until its last day what it loaded before the morning sync, or during a network cut.
     """
+    if OPEN_METEO_PAUSE.failed_within(_LIVE_EDITION_SECS):
+        return f"live-reintento{int(time.time() // _LIVE_RETRY_SECS)}"
     return f"live{int(time.time() // _LIVE_EDITION_SECS)}"
 
 
@@ -273,6 +276,10 @@ class _Pause:
         self.seconds, self.zones_to_stop_all = seconds, zones_to_stop_all
         self._lock = threading.Lock()
         self._until: Dict[str, float] = {}
+        self._last_failure = -float("inf")
+
+    def failed_within(self, seconds: float) -> bool:
+        return time.monotonic() - self._last_failure < seconds
 
     def active(self, zone_id: str) -> bool:
         now = time.monotonic()
@@ -282,11 +289,13 @@ class _Pause:
 
     def failed(self, zone_id: str) -> None:
         with self._lock:
-            self._until[zone_id] = time.monotonic() + self.seconds
+            self._last_failure = time.monotonic()
+            self._until[zone_id] = self._last_failure + self.seconds
 
     def clear(self) -> None:
         with self._lock:
             self._until.clear()
+            self._last_failure = -float("inf")
 
 
 # One zone whose stations are down says nothing about the rest; two in a row say the service is down
