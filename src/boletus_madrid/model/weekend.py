@@ -10,6 +10,7 @@ import numpy as np
 
 from ..geo.crs import utm30n_to_wgs84
 from .engine import _classify_weather_mode
+from .findings import use_findings
 from .suitability import is_off_season
 
 # Limits for the whole comarca, not for its best corner as in the calendar: in a good autumn every comarca has one.
@@ -167,11 +168,13 @@ def _plain_name(profile: Dict[str, Any]) -> str:
 def build_weekend(engines: Dict[str, Any], today: date) -> Dict[str, Any]:
     days = weekend_days(today)
     items = list(engines.items())
-    if len(items) > 1:
-        with ThreadPoolExecutor(max_workers=min(4, len(items))) as pool:
-            zones = list(pool.map(lambda pair: zone_weekend(pair[0], pair[1], days, today), items))
-    else:
-        zones = [zone_weekend(zid, eng, days, today) for zid, eng in items]
+
+    def for_everybody(item: Tuple[str, Any]) -> Dict[str, Any]:
+        with use_findings(None):  # a thread does not inherit whose findings the request uses
+            return zone_weekend(*item, days, today)
+
+    with ThreadPoolExecutor(max_workers=min(4, len(items))) as pool:
+        zones = list(pool.map(for_everybody, items))
     zones.sort(key=lambda z: (-z["_pct"], z["zone_id"]))
     in_season = any(z["species"] for z in zones)
     with_forecast = [z.get("from_forecast", True) for z in zones if z["species"]]

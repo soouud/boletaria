@@ -47,11 +47,11 @@ def _easter(year: int) -> date:
 
 
 def _holiday(d: date, zone_id: str) -> bool:
-    """National holidays, plus Madrid's everywhere (most visitors come from there) and each region's own in its zones.
+    """National holidays, plus Madrid's everywhere, region and city (most visitors come from there), and each region's own in its zones.
 
     Holidays moved from a Sunday to Monday are decided every year and are not included.
     """
-    if (d.month, d.day) in _FIXED or (d.month, d.day) == (5, 2) or zone_id in _CYL_ZONES and (d.month, d.day) == (4, 23):
+    if (d.month, d.day) in _FIXED or (d.month, d.day) in ((5, 2), (11, 9)) or zone_id in _CYL_ZONES and (d.month, d.day) == (4, 23):
         return True
     if zone_id in _CLM_ZONES and (d.month, d.day) == (5, 31):
         return True
