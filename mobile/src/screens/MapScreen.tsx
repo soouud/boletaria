@@ -1933,7 +1933,9 @@ export function MapScreen({
     if (!days.length) return null;
     const hasPoint = days[0].point_suitability_pct !== undefined;
     const valOf = (d: ForecastResponse["days"][number]) =>
-      hasPoint ? Number(d.point_suitability_pct ?? 0) : Number(d.mean_suitability_pct ?? 0);
+      hasPoint
+        ? Number(d.point_suitability_pct ?? 0)
+        : Number(d.max_suitability_pct ?? d.mean_suitability_pct ?? 0);
 
     const first = valOf(days[0]);
     const last = valOf(days[days.length - 1]);
@@ -2267,7 +2269,11 @@ export function MapScreen({
     !isProhibited && (tenDayWindowActive || isFreePlan) ? (
       <View style={styles.fcCard}>
         <View style={styles.rowBetween}>
-          <Text style={styles.fcSectionTitle}>Proyección +10 días en este punto</Text>
+          <Text style={styles.fcSectionTitle}>
+            {forecastSummary?.hasPoint
+              ? "Proyección +10 días en este punto"
+              : "Proyección +10 días (mejor sector recolectable)"}
+          </Text>
           {!isFreePlan && forecastSummary && !forecastData?.point_prohibited ? (
             <Text style={styles.fcTrendText}>{forecastSummary.trendLabel}</Text>
           ) : (
@@ -2348,9 +2354,10 @@ export function MapScreen({
                 ? days
                     .map((d, idx) => {
                       const x = padL + (idx / Math.max(days.length - 1, 1)) * innerW;
+                      const refPct = Number(d.max_suitability_pct ?? d.mean_suitability_pct ?? 0);
                       const y =
                         padT +
-                        innerH * (1 - Math.max(0, Math.min(100, d.mean_suitability_pct)) / 100);
+                        innerH * (1 - Math.max(0, Math.min(100, refPct)) / 100);
                       return `${x.toFixed(1)},${y.toFixed(1)}`;
                     })
                     .join(" ")
@@ -2443,7 +2450,11 @@ export function MapScreen({
                   <View style={styles.fcLegendRow}>
                     <View style={styles.fcLegItem}>
                       <View style={[styles.fcLegLine, { backgroundColor: p.accent }]} />
-                      <Text style={styles.fcLegText}>Idoneidad (%)</Text>
+                      <Text style={styles.fcLegText}>
+                        {forecastSummary.hasPoint
+                          ? "Idoneidad punto (%)"
+                          : "Mejor sector recolectable (%)"}
+                      </Text>
                     </View>
                     <View style={styles.fcLegItem}>
                       <View

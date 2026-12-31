@@ -3017,7 +3017,12 @@ function updateForecastDayUI(off) {
   const d = lastForecast && lastForecast.days && lastForecast.days[off];
   if (labelEl) {
     if (d) {
-      const v = d.point_suitability_pct !== undefined ? d.point_suitability_pct : d.mean_suitability_pct;
+      const v =
+        d.point_suitability_pct !== undefined
+          ? d.point_suitability_pct
+          : d.max_suitability_pct !== undefined
+          ? d.max_suitability_pct
+          : d.mean_suitability_pct;
       const confPart =
         d.confidence_label && d.uncertainty_pct > 0
           ? ` ±${d.uncertainty_pct}% · ${forecastTrust(d.confidence_label)}`
@@ -3184,13 +3189,18 @@ async function refreshForecast() {
     }
     const activeOff = fcSlider ? parseInt(fcSlider.value, 10) || 0 : 0;
     const hasPoint = days[0].point_suitability_pct !== undefined;
-    const primaryVal = (d) => (hasPoint ? d.point_suitability_pct : d.mean_suitability_pct);
+    const primaryVal = (d) =>
+      hasPoint
+        ? d.point_suitability_pct
+        : d.max_suitability_pct !== undefined
+        ? d.max_suitability_pct
+        : d.mean_suitability_pct;
 
     const titleEl = document.getElementById("fcTitle");
     if (titleEl) {
       titleEl.textContent = hasPoint
         ? "Proyección +10 días en el lugar marcado"
-        : "Proyección +10 días (media de la zona)";
+        : "Proyección +10 días (mejor sector recolectable)";
     }
 
     const delta = primaryVal(days[days.length - 1]) - primaryVal(days[0]);
@@ -3289,7 +3299,8 @@ async function refreshForecast() {
 
     const zonePts = days.map((d, i) => {
       const x = padL + (i / Math.max(days.length - 1, 1)) * innerW;
-      const y = padT + innerH * (1 - d.mean_suitability_pct / maxSuit);
+      const refPct = d.max_suitability_pct !== undefined ? d.max_suitability_pct : d.mean_suitability_pct;
+      const y = padT + innerH * (1 - refPct / maxSuit);
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     }).join(" ");
 
@@ -3308,7 +3319,8 @@ async function refreshForecast() {
         const x = padL + (i / Math.max(days.length - 1, 1)) * innerW - 4;
         const bh = (d.precip_mm / maxRain) * (innerH * 0.65);
         const y = padT + innerH - bh;
-        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="8" height="${bh.toFixed(1)}" rx="2" fill="rgba(56,189,248,0.48)"><title>${d.date}: lluvia prevista ${d.precip_mm} mm | lugar marcado ${primaryVal(d)}%</title></rect>`;
+        const valLbl = hasPoint ? "lugar marcado" : "mejor sector recolectable";
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="8" height="${bh.toFixed(1)}" rx="2" fill="rgba(56,189,248,0.48)"><title>${d.date}: lluvia prevista ${d.precip_mm} mm | ${valLbl} ${primaryVal(d)}%</title></rect>`;
       })
       .join("");
 
@@ -3327,7 +3339,11 @@ async function refreshForecast() {
             : d.frost_risk_level === "moderado"
             ? ` | Posible helada débil (~${d.temp_min_c}°C)`
             : "";
-        return `<circle class="fc-dot" data-day-idx="${i}" data-base-fill="${dFill}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.1" fill="${dFill}" stroke="rgba(15,23,42,0.55)" stroke-width="0.6" style="cursor:pointer"><title>Día +${d.day_offset} (${d.date}): lugar marcado ${primaryVal(d)}% | media zona ${d.mean_suitability_pct}% | lluvia ${d.precip_mm} mm${confTip}${frostTip}</title></circle>`;
+        const zoneBestPct = d.max_suitability_pct !== undefined ? d.max_suitability_pct : d.mean_suitability_pct;
+        const primaryTip = hasPoint
+          ? `lugar marcado ${primaryVal(d)}% | mejor sector ${zoneBestPct}%`
+          : `mejor sector recolectable ${primaryVal(d)}%`;
+        return `<circle class="fc-dot" data-day-idx="${i}" data-base-fill="${dFill}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.1" fill="${dFill}" stroke="rgba(15,23,42,0.55)" stroke-width="0.6" style="cursor:pointer"><title>Día +${d.day_offset} (${d.date}): ${primaryTip} | lluvia ${d.precip_mm} mm${confTip}${frostTip}</title></circle>`;
       })
       .join("");
 

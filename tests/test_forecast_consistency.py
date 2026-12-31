@@ -168,3 +168,72 @@ def test_real_point_407509_minus404846_consistency():
                 base_date=today_iso,
             )
             assert abs(insp["scores"]["final_suitability_pct"] - d["point_suitability_pct"]) <= 0.1
+
+
+def test_studio_forecast_and_summary_align_with_calendar_and_exclude_prohibited(tmp_path):
+    from boletus_madrid.account.store import AccountStore
+
+    # 1. Alignment between forecast_evolution, get_summary, and /api/account/calendar (plus inspect=1)
+    cfg = load_pilot_config()
+    cfg.resolution_m = 150.0
+    pilot_dir = tmp_path / "pilot_align"
+    grid, layers = build_pilot_static_layers(cfg)
+    save_raster_stack(pilot_dir, grid, layers)
+
+    eng = BoletusEngine(pilot_dir=pilot_dir, cfg=cfg)
+    acc_path = tmp_path / "account.json"
+    acc = AccountStore(acc_path)
+    acc.update_profile({"plan": "pro"})
+    app = create_app(engine=eng, account_path=acc_path)
+    client = app.test_client()
+
+    today = date.today()
+    today_iso = today.isoformat()
+    r_cal = client.get(
+        f"/api/account/calendar?zone=guadarrama_lozoya&species=edulis&year={today.year}&month={today.month}&live=false"
+    )
+    assert r_cal.status_code == 200
+    cal_data = r_cal.get_json()
+    cal_today = next(d for d in cal_data["days"] if d["date"] == today_iso)
+    assert "&inspect=1" in cal_today["studio_url"]
+
+    fc = eng.forecast_evolution(species="edulis", base_date=today_iso, days=10, scenario="autumn_bloom", use_live_weather=False)
+    assert fc["days"][0]["max_suitability_pct"] == cal_today["suitability_pct"]
+
+    summary = eng.get_summary(species="edulis", target_date=today_iso, scenario="autumn_bloom", use_live_weather=False)
+    assert summary["stats"]["max_suitability_pct"] == int(round(cal_today["suitability_pct"]))
+
+    # 2. Prohibited pixels (legal == 0) must NEVER inflate max_suitability_pct in forecast_evolution or get_summary
+    eval_res = eng.evaluate(species="edulis", target_date="2026-10-18", scenario="autumn_bloom", use_live_weather=False)
+    suit = eval_res["final_suitability"]
+    orig_legal = eng.static["legal_zone"].copy()
+    try:
+        # Mark every pixel with suitability >= 0.35 as prohibited (legal == 0)
+        high_mask = suit >= 0.35
+        assert np.any(high_mask)
+        eng.static["legal_zone"] = np.where(high_mask, 0.0, 2.0).astype(np.float32)
+        eng._forecast_cache.clear()
+
+        fc_masked = eng.forecast_evolution(
+            species="edulis", base_date="2026-10-18", days=3, scenario="autumn_bloom", use_live_weather=False
+        )
+        sum_masked = eng.get_summary(
+            species="edulis", target_date="2026-10-18", scenario="autumn_bloom", use_live_weather=False
+        )
+        assert fc_masked["days"][0]["max_suitability_pct"] < 35.1
+        assert sum_masked["stats"]["max_suitability_pct"] <= 35
+
+        # When every pixel is prohibited, both return strictly 0
+        eng.static["legal_zone"] = np.zeros_like(orig_legal, dtype=np.float32)
+        eng._forecast_cache.clear()
+        fc_zero = eng.forecast_evolution(
+            species="edulis", base_date="2026-10-18", days=2, scenario="autumn_bloom", use_live_weather=False
+        )
+        sum_zero = eng.get_summary(
+            species="edulis", target_date="2026-10-18", scenario="autumn_bloom", use_live_weather=False
+        )
+        assert fc_zero["days"][0]["max_suitability_pct"] == 0.0
+        assert sum_zero["stats"]["max_suitability_pct"] == 0
+    finally:
+        eng.static["legal_zone"] = orig_legal
+        eng._forecast_cache.clear()

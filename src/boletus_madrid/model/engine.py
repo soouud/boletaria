@@ -1124,16 +1124,17 @@ class BoletusEngine:
                 )
             suit = res["final_suitability"]
             legal = self.legal_grid(d_str)
+            legal_ok = ((legal != 0) & area_mask) if area_mask is not None else (legal != 0)
             if area_mask is not None:
-                opt_ha = float(np.sum((suit >= 0.55) & (legal != 0) & area_mask)) * pixel_ha
+                opt_ha = float(np.sum((suit >= 0.55) & legal_ok)) * pixel_ha
                 mean_suit = float(np.mean(suit[area_mask]))
-                max_suit = float(np.max(suit[area_mask]))
+                max_suit = float(np.max(suit[legal_ok])) if np.any(legal_ok) else 0.0
                 mean_st = float(np.mean(res["soil_temp_c"][area_mask]))
                 mean_sm = float(np.mean(res["soil_moisture"][area_mask]))
             else:
-                opt_ha = float(np.sum((suit >= 0.55) & (legal != 0))) * pixel_ha
+                opt_ha = float(np.sum((suit >= 0.55) & legal_ok)) * pixel_ha
                 mean_suit = float(np.mean(suit))
-                max_suit = float(np.max(suit))
+                max_suit = float(np.max(suit[legal_ok])) if np.any(legal_ok) else 0.0
                 mean_st = float(np.mean(res["soil_temp_c"]))
                 mean_sm = float(np.mean(res["soil_moisture"]))
 
@@ -1188,7 +1189,7 @@ class BoletusEngine:
                     prim = (
                         float(it["point_suitability_pct"])
                         if "point_suitability_pct" in it
-                        else float(it["mean_suitability_pct"])
+                        else float(it["max_suitability_pct"])
                     )
                     sp, conf_lv, conf_lb = _thermal_cliff_uncertainty(
                         base_spread_pct=float(dv["spread_pct"]),
@@ -1230,7 +1231,8 @@ class BoletusEngine:
                         "avg_uncertainty_pct": round(avg_sp, 1),
                     }
 
-        delta = timeline[-1]["mean_suitability_pct"] - timeline[0]["mean_suitability_pct"] if len(timeline) >= 2 else 0.0
+        prim_key = "point_suitability_pct" if (pt_rc is not None and not point_prohibited) else "max_suitability_pct"
+        delta = timeline[-1][prim_key] - timeline[0][prim_key] if len(timeline) >= 2 else 0.0
         if delta >= 3.0:
             trend = f"En ascenso (+{delta:.1f} pts en {len(timeline) - 1} días)"
         elif delta <= -3.0:
@@ -1238,7 +1240,7 @@ class BoletusEngine:
         else:
             trend = f"Estable ({delta:+.1f} pts)"
 
-        peak = max(timeline, key=lambda x: x["mean_suitability_pct"]) if timeline else None
+        peak = max(timeline, key=lambda x: x[prim_key]) if timeline else None
         out = {
             "zone_name": self.cfg.name,
             "species": species,
@@ -2326,13 +2328,14 @@ class BoletusEngine:
                     })
         sectors.sort(key=lambda s: (s["point_suitability_pct"], s["mean_suitability_pct"]), reverse=True)
 
+        legal_ok = ((legal != 0) & area_mask) if area_mask is not None else (legal != 0)
         if area_mask is not None:
-            stat_max = float(np.max(suit[area_mask])) * 100.0
+            stat_max = float(np.max(suit[legal_ok])) * 100.0 if np.any(legal_ok) else 0.0
             stat_mean = float(np.mean(suit[area_mask])) * 100.0
             stat_st = float(np.mean(res["soil_temp_c"][area_mask]))
             stat_sm = float(np.mean(res["soil_moisture"][area_mask]))
         else:
-            stat_max = float(np.max(suit)) * 100.0
+            stat_max = float(np.max(suit[legal_ok])) * 100.0 if np.any(legal_ok) else 0.0
             stat_mean = float(np.mean(suit)) * 100.0
             stat_st = float(np.mean(res["soil_temp_c"]))
             stat_sm = float(np.mean(res["soil_moisture"]))

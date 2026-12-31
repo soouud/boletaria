@@ -1995,7 +1995,7 @@ def create_app(
 
             studio_url = (
                 f"/studio?zone={req_zone}&species={species}&date={iso}"
-                f"&lon={t_lon:.5f}&lat={t_lat:.5f}&scenario={day_scenario}"
+                f"&lon={t_lon:.5f}&lat={t_lat:.5f}&scenario={day_scenario}&inspect=1"
             )
             if day_scenario == "climatology":
                 studio_url += "&live=0"
