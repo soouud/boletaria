@@ -147,6 +147,7 @@ def downscale_microclimate(
         "valley_inversion_c": valley_inversion_c.astype(np.float32),
         "api_mm": api.astype(np.float32),
         "rain_pulse_10_20d_mm": rain_pulse_window.astype(np.float32),
+        "rain_29d_mm": (_rain_sum(weather, 29) * orographic_factor).astype(np.float32),
         "soil_moisture": soil_moisture_local.astype(np.float32),
         "effective_wind_kmh": effective_wind.astype(np.float32),
         "thermal_shock_score": thermal_shock_score.astype(np.float32),

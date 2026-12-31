@@ -23,9 +23,9 @@ from ..weather.downscale import downscale_microclimate
 from . import shadow
 from .suitability import compute_dynamic_fruiting
 
-TABLES_ID = "boletus-when-blend-v1"
-TABLES_PATH = DATA_DIR / "models" / "boletus_when_blend_v1.json"
-TABLES_SHA256 = "de970152f37cff7bf81142d533ccbeeb80b7d75da630c657872e4e45ee6af8de"
+TABLES_ID = "boletus-when-blend-v2"
+TABLES_PATH = DATA_DIR / "models" / "boletus_when_blend_v2.json"
+TABLES_SHA256 = "ed802a8df4ac9e08114397bf5b39c40ce8b793936511b88485a084731907318d"
 FIRST_PAST_YEAR = 2010  # first year of `past_scores` in the frozen model
 
 _CACHE: Dict[str, Any] = {}

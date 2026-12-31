@@ -307,17 +307,27 @@ def compute_dynamic_fruiting(
     sm = microclimate["soil_moisture"]
     shock = microclimate["thermal_shock_score"]
 
+    eps = 1e-6
     tc = profile["soil_temp_c"]
     temp_score = smooth_trapezoid(t_soil, tc["min"], tc["opt_low"], tc["opt_high"], tc["max"])
 
     ap = profile["api_mm"]
-    api_score = smooth_trapezoid(api, ap["min"], ap["opt_low"], ap["opt_high"], ap["max"])
-
     sm_low, sm_high = profile["soil_moisture_opt"]
-    moisture_score = smooth_trapezoid(sm, sm_low * 0.55, sm_low, sm_high, min(sm_high * 1.45, 0.55))
+    # `soft_limits` (docs/knowledge/meteo/MEZCLA_BOLETUS.md): being wet never lowers the score, dry topsoil lowers it
+    # without cutting it to zero, and cold soil fades it out instead of dropping 26 points in a hundredth of a degree.
+    # What does bring it to zero is a month with almost no rain, or frozen ground.
+    soft = profile.get("soft_limits")
+    if soft:
+        api_score = np.where(api >= ap["opt_low"], 1.0, smooth_trapezoid(api, ap["min"], ap["opt_low"], ap["opt_high"], ap["max"]))
+        moisture_score = np.where(sm >= sm_low, 1.0, smooth_trapezoid(sm, sm_low * 0.55, sm_low, sm_high, 0.55))
+        moisture_floor = float(soft["dry_soil_floor"])
+        limits = np.clip(microclimate["rain_29d_mm"] / float(soft["rain_min_mm"]), 0.0, 1.0) * np.clip(temp_score / float(soft["cold_fade"]), 0.0, 1.0)
+    else:
+        api_score = smooth_trapezoid(api, ap["min"], ap["opt_low"], ap["opt_high"], ap["max"])
+        moisture_score = smooth_trapezoid(sm, sm_low * 0.55, sm_low, sm_high, min(sm_high * 1.45, 0.55))
+        moisture_floor, limits = eps, np.where((temp_score <= 0.02) | (moisture_score <= 0.02), 0.0, 1.0)
 
     # Dynamic fruiting requires water + thermal range + shock trigger (LOYO-calibrated on AEMET 2011-2026 + ERA5)
-    eps = 1e-6
     api_floor = 0.12
     dw = profile.get("dynamic_weights")
     if isinstance(dw, dict):
@@ -330,11 +340,11 @@ def compute_dynamic_fruiting(
 
     dynamic_fruiting = (
         (np.maximum(temp_score, eps) ** w_t)
-        * (np.maximum(moisture_score, eps) ** w_m)
+        * (np.maximum(moisture_score, moisture_floor) ** w_m)
         * (np.maximum(api_score, api_floor) ** w_a)
         * (np.maximum(0.15 + 0.85 * shock, eps) ** w_s)
     )
-    dynamic_fruiting = np.where((temp_score <= 0.02) | (moisture_score <= 0.02), 0.0, dynamic_fruiting)
+    dynamic_fruiting = dynamic_fruiting * limits
 
     season_windows = profile.get("season_windows")
     rare = float(profile.get("off_season_factor") or 0.0)

@@ -8,6 +8,7 @@ species:
     season_windows: [[166, 334]]  # 15 de junio a 30 de noviembre, con 14 días de subida y de bajada
     off_season_factor: 0.1  # fuera de temporada es raro, no imposible: 2 de cada 100 citas del centro
     when_blend: true  # la fecha: mitad fórmula, mitad modelo congelado (docs/knowledge/meteo/MEZCLA_BOLETUS.md)
+    soft_limits: {dry_soil_floor: 0.12, rain_min_mm: 10.0, cold_fade: 0.10}  # más lluvia nunca resta; un mes sin lluvia, cero
     validation_stage: "validado_gbif_aemet"
     min_cap_cm: 4
     summary: "Sombrero pardo-avellana viscoso en húmedo y pie blanco-crema con fino retículo superior. Carne blanca e inmutable."
@@ -64,6 +65,7 @@ species:
     season_windows: [[121, 334]]  # 1 de mayo a 30 de noviembre, con 14 días de subida y de bajada
     off_season_factor: 0.1  # fuera de temporada es raro, no imposible: 2 de cada 100 citas del centro
     when_blend: true  # la fecha: mitad fórmula, mitad modelo congelado (docs/knowledge/meteo/MEZCLA_BOLETUS.md)
+    soft_limits: {dry_soil_floor: 0.12, rain_min_mm: 10.0, cold_fade: 0.10}  # más lluvia nunca resta; un mes sin lluvia, cero
     validation_stage: "validado_gbif_aemet"
     min_cap_cm: 4
     summary: "Sombrero rojo caoba o borgoña robusto y pie grueso con tonos rojizos y retículo marcado."
@@ -120,6 +122,7 @@ species:
     season_windows: [[135, 334]]  # 15 de mayo a 30 de noviembre, con 14 días de subida y de bajada
     off_season_factor: 0.1  # fuera de temporada es raro, no imposible: 2 de cada 100 citas del centro
     when_blend: true  # la fecha: mitad fórmula, mitad modelo congelado (docs/knowledge/meteo/MEZCLA_BOLETUS.md)
+    soft_limits: {dry_soil_floor: 0.12, rain_min_mm: 10.0, cold_fade: 0.10}  # más lluvia nunca resta; un mes sin lluvia, cero
     validation_stage: "validado_gbif_aemet"
     min_cap_cm: 4
     summary: "Sombrero pardo muy oscuro o bronce aterciopelado y carne muy compacta. Especie termófila."
@@ -176,6 +179,7 @@ species:
     season_windows: [[121, 319]]  # 1 de mayo a 15 de noviembre, con 14 días de subida y de bajada
     off_season_factor: 0.1  # fuera de temporada es raro, no imposible: 2 de cada 100 citas del centro
     when_blend: true  # la fecha: mitad fórmula, mitad modelo congelado (docs/knowledge/meteo/MEZCLA_BOLETUS.md)
+    soft_limits: {dry_soil_floor: 0.12, rain_min_mm: 10.0, cold_fade: 0.10}  # más lluvia nunca resta; un mes sin lluvia, cero
     validation_stage: "validado_gbif_aemet"
     min_cap_cm: 4
     summary: "Sombrero pardo claro seco y aterciopelado (a veces cuarteado) y pie completamente cubierto por una red blanca."
