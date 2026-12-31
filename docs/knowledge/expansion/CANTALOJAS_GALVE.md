@@ -19,7 +19,7 @@ En la app, en «Guadalajara (nueva)». Para rehacerla, `scripts/build_zone.py ca
 
 | Pieza | De dónde sale | Resultado |
 |---|---|---|
-| Relieve | IGN | 304 km², de 1.074 a 1.927 m |
+| Relieve | IGN, con 128 celdas corregidas (abajo) | 304 km², de 1.074 a 1.927 m |
 | Árboles | Mapa Forestal de España | 21.300 ha: 14.200 de pinar, 2.100 de melojar, 1.900 de encina y 3.100 de jara |
 | Roca y suelo | Instituto Geológico (IGME) | Pizarra y cuarcita en la sierra; **caliza al norte**, un 23 % del bosque sin quemar |
 | Incendios | EFFIS y Sentinel-2 | 3.400 ha de bosque quemadas |
@@ -30,6 +30,13 @@ En la app, en «Guadalajara (nueva)». Para rehacerla, `scripts/build_zone.py ca
 | Mezcla de los boletus | Modelo congelado, **sin tocarlo** | Solo se añade qué es normal en la comarca. La misma cuenta reproduce Ávila con diferencia cero |
 
 Todo se rehace con `scripts/build_zone.py`, que explica cada paso. La previsión de heladas lleva su corrección propia: se detecta el 42 % en vez del 15 % ([detalle](../meteo/HELADAS.md)).
+
+**El relieve del IGN venía con picos falsos.** Al suroeste (41,195 N, 3,267 O), el láser recogió rebotes que no son suelo, de hasta 378 m. En 128 celdas la altitud estaba mal (90 m de media), y la pendiente, el sol y los minutos a pie de alrededor también. Un melojar a unos 1.500 m salía a 1.831.
+- **Cómo se arregla:** el paso `relieve` baja el modelo entero a 5 m, quita lo que sobresale más de 25 m en menos de 25 m de ancho y corrige solo las celdas afectadas. Si aun así quedan más de tres celdas a 60 m de sus vecinas, se para.
+- **Qué cambia:** la nota de *edulis* se mueve más de 5 puntos en unas 70 ha, y casi siempre sube. Árbol, permisos, incendio y las respuestas de la hoja a ciegas no cambian.
+- **Qué no arregla:** un hueco falso más ancho. Hoy el servicio del IGN da uno de unos 200 m en Pinar Grande; nuestro mapa guardado no lo tiene.
+
+**El bosque de la orilla del río ya no cuenta como agua.** Eran 134 celdas (34 ha) con 0 en tres boletus; ahora llevan el suelo de al lado.
 
 ## 4. El incendio de La Mierla
 
