@@ -1,275 +1,848 @@
 {
- "_que_es": "Mezcla de la fórmula de la app y el modelo congelado para la fecha de los boletus (boletus-when-blend-v1), 2026-12-31. AUC emparejado por cita, 0,5 es azar. Ds: días con buscadores de setas (temporada); A: misma fecha de otros años. modernas: 2010-2026 no usadas para ajustar; viejas: 1975-2009. diferencia: [media, IC95 bajo, alto] remuestreando años",
+ "_que_es": "Segunda versión de la fecha de los boletus (soft_limits + boletus-when-blend-v2), 2026-12-31. AUC emparejado por cita, 0,5 es azar. temporada: frente a días con buscadores de setas; años: misma fecha de otros años. modernas: 2010-2026 no usadas para ajustar, sin los días de 2023 sin humedad del suelo; viejas: 1975-2009. Diferencias: [media, IC95 bajo, alto] remuestreando años. *_antes: primera versión de la fórmula y de la mezcla",
  "citas": {
-  "modernas edulis Ds": {
-   "citas": 776,
-   "antes": 0.678,
-   "mezcla": 0.714,
-   "diferencia": [
-    0.037,
-    0.023,
-    0.053
-   ]
-  },
-  "modernas edulis A": {
-   "citas": 783,
-   "antes": 0.53,
-   "mezcla": 0.548,
-   "diferencia": [
-    0.017,
-    0.008,
-    0.027
-   ]
-  },
-  "modernas pinophilus Ds": {
-   "citas": 167,
-   "antes": 0.616,
-   "mezcla": 0.626,
-   "diferencia": [
-    0.011,
-    -0.014,
-    0.031
-   ]
-  },
-  "modernas pinophilus A": {
-   "citas": 167,
-   "antes": 0.553,
-   "mezcla": 0.568,
-   "diferencia": [
-    0.016,
-    -0.0,
-    0.037
-   ]
-  },
-  "modernas aereus Ds": {
-   "citas": 421,
-   "antes": 0.687,
-   "mezcla": 0.698,
-   "diferencia": [
-    0.01,
-    0.003,
-    0.017
-   ]
-  },
-  "modernas aereus A": {
-   "citas": 428,
-   "antes": 0.627,
-   "mezcla": 0.642,
-   "diferencia": [
+  "modernas edulis temporada": {
+   "citas": 708,
+   "formula_antes": 0.709,
+   "formula_ahora": 0.753,
+   "mezcla_antes": 0.748,
+   "mezcla_ahora": 0.788,
+   "congelado": 0.799,
+   "calendario": 0.786,
+   "mejora_de_la_mezcla": [
+    0.039,
     0.015,
-    0.006,
-    0.024
-   ]
-  },
-  "modernas reticulatus Ds": {
-   "citas": 641,
-   "antes": 0.688,
-   "mezcla": 0.71,
-   "diferencia": [
-    0.022,
-    0.014,
-    0.032
-   ]
-  },
-  "modernas reticulatus A": {
-   "citas": 644,
-   "antes": 0.574,
-   "mezcla": 0.598,
-   "diferencia": [
-    0.025,
-    0.016,
-    0.035
-   ]
-  },
-  "modernas boletus Ds": {
-   "citas": 2005,
-   "antes": 0.678,
-   "mezcla": 0.702,
-   "diferencia": [
-    0.024,
-    0.016,
-    0.033
-   ]
-  },
-  "modernas boletus A": {
-   "citas": 2022,
-   "antes": 0.566,
-   "mezcla": 0.586,
-   "diferencia": [
-    0.019,
-    0.014,
-    0.024
-   ]
-  },
-  "modernas centro Ds": {
-   "citas": 398,
-   "antes": 0.686,
-   "mezcla": 0.705,
-   "diferencia": [
-    0.02,
-    0.008,
-    0.032
-   ]
-  },
-  "modernas centro A": {
-   "citas": 402,
-   "antes": 0.589,
-   "mezcla": 0.616,
-   "diferencia": [
-    0.027,
-    0.015,
-    0.036
-   ]
-  },
-  "viejas edulis Ds": {
-   "citas": 238,
-   "antes": 0.638,
-   "mezcla": 0.674,
-   "diferencia": [
-    0.036,
-    0.022,
-    0.054
-   ]
-  },
-  "viejas edulis A": {
-   "citas": 242,
-   "antes": 0.577,
-   "mezcla": 0.591,
-   "diferencia": [
-    0.014,
-    0.005,
-    0.022
-   ]
-  },
-  "viejas pinophilus Ds": {
-   "citas": 87,
-   "antes": 0.605,
-   "mezcla": 0.642,
-   "diferencia": [
-    0.037,
-    0.018,
-    0.056
-   ]
-  },
-  "viejas pinophilus A": {
-   "citas": 87,
-   "antes": 0.576,
-   "mezcla": 0.602,
-   "diferencia": [
-    0.026,
-    0.011,
-    0.042
-   ]
-  },
-  "viejas aereus Ds": {
-   "citas": 198,
-   "antes": 0.674,
-   "mezcla": 0.706,
-   "diferencia": [
-    0.032,
-    0.009,
-    0.057
-   ]
-  },
-  "viejas aereus A": {
-   "citas": 201,
-   "antes": 0.629,
-   "mezcla": 0.655,
-   "diferencia": [
-    0.025,
-    0.012,
-    0.036
-   ]
-  },
-  "viejas reticulatus Ds": {
-   "citas": 205,
-   "antes": 0.71,
-   "mezcla": 0.746,
-   "diferencia": [
-    0.036,
-    0.026,
-    0.044
-   ]
-  },
-  "viejas reticulatus A": {
-   "citas": 212,
-   "antes": 0.616,
-   "mezcla": 0.641,
-   "diferencia": [
-    0.025,
-    0.009,
-    0.042
-   ]
-  },
-  "viejas boletus Ds": {
-   "citas": 728,
-   "antes": 0.664,
-   "mezcla": 0.699,
-   "diferencia": [
-    0.035,
-    0.026,
-    0.045
-   ]
-  },
-  "viejas boletus A": {
-   "citas": 742,
-   "antes": 0.602,
-   "mezcla": 0.624,
-   "diferencia": [
-    0.021,
-    0.012,
+    0.06
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.078,
+    0.05,
+    0.101
+   ],
+   "mezcla_ahora_menos_calendario": [
+    0.002,
+    -0.022,
     0.03
    ]
   },
-  "viejas centro Ds": {
-   "citas": 68,
-   "antes": 0.725,
-   "mezcla": 0.756,
-   "diferencia": [
-    0.03,
-    0.007,
-    0.046
+  "modernas edulis años": {
+   "citas": 715,
+   "formula_antes": 0.554,
+   "formula_ahora": 0.581,
+   "mezcla_antes": 0.575,
+   "mezcla_ahora": 0.599,
+   "congelado": 0.623,
+   "mejora_de_la_mezcla": [
+    0.024,
+    -0.021,
+    0.076
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.045,
+    -0.007,
+    0.106
    ]
   },
-  "viejas centro A": {
-   "citas": 72,
-   "antes": 0.597,
-   "mezcla": 0.613,
-   "diferencia": [
-    0.016,
-    -0.013,
-    0.04
+  "modernas edulis nota 0 el día de la cita": {
+   "antes": 0.048,
+   "ahora": 0.001
+  },
+  "modernas pinophilus temporada": {
+   "citas": 151,
+   "formula_antes": 0.641,
+   "formula_ahora": 0.68,
+   "mezcla_antes": 0.655,
+   "mezcla_ahora": 0.685,
+   "congelado": 0.723,
+   "calendario": 0.724,
+   "mejora_de_la_mezcla": [
+    0.03,
+    0.008,
+    0.051
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.044,
+    0.004,
+    0.075
+   ],
+   "mezcla_ahora_menos_calendario": [
+    -0.039,
+    -0.081,
+    0.005
    ]
+  },
+  "modernas pinophilus años": {
+   "citas": 151,
+   "formula_antes": 0.593,
+   "formula_ahora": 0.621,
+   "mezcla_antes": 0.612,
+   "mezcla_ahora": 0.642,
+   "congelado": 0.663,
+   "mejora_de_la_mezcla": [
+    0.03,
+    -0.004,
+    0.06
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.049,
+    0.01,
+    0.089
+   ]
+  },
+  "modernas pinophilus nota 0 el día de la cita": {
+   "antes": 0.06,
+   "ahora": 0.0
+  },
+  "modernas aereus temporada": {
+   "citas": 398,
+   "formula_antes": 0.702,
+   "formula_ahora": 0.759,
+   "mezcla_antes": 0.714,
+   "mezcla_ahora": 0.772,
+   "congelado": 0.743,
+   "calendario": 0.737,
+   "mejora_de_la_mezcla": [
+    0.059,
+    0.024,
+    0.098
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.07,
+    0.035,
+    0.109
+   ],
+   "mezcla_ahora_menos_calendario": [
+    0.036,
+    -0.0,
+    0.074
+   ]
+  },
+  "modernas aereus años": {
+   "citas": 406,
+   "formula_antes": 0.646,
+   "formula_ahora": 0.681,
+   "mezcla_antes": 0.661,
+   "mezcla_ahora": 0.694,
+   "congelado": 0.699,
+   "mejora_de_la_mezcla": [
+    0.033,
+    -0.009,
+    0.082
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.048,
+    0.005,
+    0.096
+   ]
+  },
+  "modernas aereus nota 0 el día de la cita": {
+   "antes": 0.15,
+   "ahora": 0.027
+  },
+  "modernas reticulatus temporada": {
+   "citas": 595,
+   "formula_antes": 0.707,
+   "formula_ahora": 0.734,
+   "mezcla_antes": 0.731,
+   "mezcla_ahora": 0.753,
+   "congelado": 0.775,
+   "calendario": 0.744,
+   "mejora_de_la_mezcla": [
+    0.021,
+    0.009,
+    0.033
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.046,
+    0.03,
+    0.063
+   ],
+   "mezcla_ahora_menos_calendario": [
+    0.009,
+    -0.019,
+    0.03
+   ]
+  },
+  "modernas reticulatus años": {
+   "citas": 600,
+   "formula_antes": 0.602,
+   "formula_ahora": 0.627,
+   "mezcla_antes": 0.629,
+   "mezcla_ahora": 0.649,
+   "congelado": 0.664,
+   "mejora_de_la_mezcla": [
+    0.02,
+    -0.009,
+    0.043
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.047,
+    0.016,
+    0.075
+   ]
+  },
+  "modernas reticulatus nota 0 el día de la cita": {
+   "antes": 0.075,
+   "ahora": 0.013
+  },
+  "modernas boletus temporada": {
+   "citas": 1852,
+   "formula_antes": 0.702,
+   "formula_ahora": 0.743,
+   "mezcla_antes": 0.728,
+   "mezcla_ahora": 0.765,
+   "congelado": 0.773,
+   "calendario": 0.757,
+   "mejora_de_la_mezcla": [
+    0.037,
+    0.02,
+    0.052
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.063,
+    0.045,
+    0.081
+   ],
+   "mezcla_ahora_menos_calendario": [
+    0.008,
+    -0.007,
+    0.021
+   ]
+  },
+  "modernas boletus años": {
+   "citas": 1872,
+   "formula_antes": 0.593,
+   "formula_ahora": 0.621,
+   "mezcla_antes": 0.614,
+   "mezcla_ahora": 0.639,
+   "congelado": 0.656,
+   "mejora_de_la_mezcla": [
+    0.025,
+    -0.007,
+    0.061
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.046,
+    0.011,
+    0.085
+   ]
+  },
+  "modernas boletus nota 0 el día de la cita": {
+   "antes": 0.08,
+   "ahora": 0.011
+  },
+  "modernas centro temporada": {
+   "citas": 365,
+   "formula_antes": 0.704,
+   "formula_ahora": 0.742,
+   "mezcla_antes": 0.727,
+   "mezcla_ahora": 0.762,
+   "congelado": 0.77,
+   "calendario": 0.765,
+   "mejora_de_la_mezcla": [
+    0.035,
+    0.01,
+    0.066
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.058,
+    0.03,
+    0.091
+   ],
+   "mezcla_ahora_menos_calendario": [
+    -0.003,
+    -0.038,
+    0.023
+   ]
+  },
+  "modernas centro años": {
+   "citas": 372,
+   "formula_antes": 0.615,
+   "formula_ahora": 0.645,
+   "mezcla_antes": 0.646,
+   "mezcla_ahora": 0.667,
+   "congelado": 0.69,
+   "mejora_de_la_mezcla": [
+    0.021,
+    -0.008,
+    0.061
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.052,
+    0.02,
+    0.092
+   ]
+  },
+  "modernas centro nota 0 el día de la cita": {
+   "antes": 0.105,
+   "ahora": 0.019
+  },
+  "viejas edulis temporada": {
+   "citas": 238,
+   "formula_antes": 0.638,
+   "formula_ahora": 0.652,
+   "mezcla_antes": 0.674,
+   "mezcla_ahora": 0.676,
+   "congelado": 0.715,
+   "calendario": 0.701,
+   "mejora_de_la_mezcla": [
+    0.003,
+    -0.01,
+    0.021
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.038,
+    0.019,
+    0.063
+   ],
+   "mezcla_ahora_menos_calendario": [
+    -0.025,
+    -0.073,
+    0.019
+   ]
+  },
+  "viejas edulis años": {
+   "citas": 242,
+   "formula_antes": 0.578,
+   "formula_ahora": 0.576,
+   "mezcla_antes": 0.591,
+   "mezcla_ahora": 0.593,
+   "congelado": 0.604,
+   "mejora_de_la_mezcla": [
+    0.002,
+    -0.033,
+    0.027
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.015,
+    -0.022,
+    0.045
+   ]
+  },
+  "viejas edulis nota 0 el día de la cita": {
+   "antes": 0.037,
+   "ahora": 0.025
+  },
+  "viejas pinophilus temporada": {
+   "citas": 87,
+   "formula_antes": 0.605,
+   "formula_ahora": 0.626,
+   "mezcla_antes": 0.642,
+   "mezcla_ahora": 0.646,
+   "congelado": 0.635,
+   "calendario": 0.657,
+   "mejora_de_la_mezcla": [
+    0.004,
+    -0.04,
+    0.062
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.041,
+    -0.001,
+    0.097
+   ],
+   "mezcla_ahora_menos_calendario": [
+    -0.011,
+    -0.089,
+    0.047
+   ]
+  },
+  "viejas pinophilus años": {
+   "citas": 87,
+   "formula_antes": 0.576,
+   "formula_ahora": 0.572,
+   "mezcla_antes": 0.602,
+   "mezcla_ahora": 0.587,
+   "congelado": 0.646,
+   "mejora_de_la_mezcla": [
+    -0.015,
+    -0.059,
+    0.03
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.011,
+    -0.037,
+    0.059
+   ]
+  },
+  "viejas pinophilus nota 0 el día de la cita": {
+   "antes": 0.011,
+   "ahora": 0.0
+  },
+  "viejas aereus temporada": {
+   "citas": 198,
+   "formula_antes": 0.674,
+   "formula_ahora": 0.712,
+   "mezcla_antes": 0.706,
+   "mezcla_ahora": 0.729,
+   "congelado": 0.727,
+   "calendario": 0.703,
+   "mejora_de_la_mezcla": [
+    0.023,
+    -0.002,
+    0.043
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.055,
+    0.023,
+    0.083
+   ],
+   "mezcla_ahora_menos_calendario": [
+    0.027,
+    -0.001,
+    0.062
+   ]
+  },
+  "viejas aereus años": {
+   "citas": 201,
+   "formula_antes": 0.63,
+   "formula_ahora": 0.67,
+   "mezcla_antes": 0.655,
+   "mezcla_ahora": 0.687,
+   "congelado": 0.7,
+   "mejora_de_la_mezcla": [
+    0.032,
+    -0.043,
+    0.081
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.057,
+    -0.025,
+    0.11
+   ]
+  },
+  "viejas aereus nota 0 el día de la cita": {
+   "antes": 0.129,
+   "ahora": 0.035
+  },
+  "viejas reticulatus temporada": {
+   "citas": 205,
+   "formula_antes": 0.711,
+   "formula_ahora": 0.728,
+   "mezcla_antes": 0.746,
+   "mezcla_ahora": 0.761,
+   "congelado": 0.764,
+   "calendario": 0.751,
+   "mejora_de_la_mezcla": [
+    0.015,
+    -0.004,
+    0.033
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.05,
+    0.031,
+    0.068
+   ],
+   "mezcla_ahora_menos_calendario": [
+    0.01,
+    -0.026,
+    0.059
+   ]
+  },
+  "viejas reticulatus años": {
+   "citas": 212,
+   "formula_antes": 0.616,
+   "formula_ahora": 0.616,
+   "mezcla_antes": 0.641,
+   "mezcla_ahora": 0.639,
+   "congelado": 0.639,
+   "mejora_de_la_mezcla": [
+    -0.002,
+    -0.029,
+    0.029
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.023,
+    -0.017,
+    0.068
+   ]
+  },
+  "viejas reticulatus nota 0 el día de la cita": {
+   "antes": 0.038,
+   "ahora": 0.009
+  },
+  "viejas boletus temporada": {
+   "citas": 728,
+   "formula_antes": 0.664,
+   "formula_ahora": 0.686,
+   "mezcla_antes": 0.699,
+   "mezcla_ahora": 0.711,
+   "congelado": 0.722,
+   "calendario": 0.71,
+   "mejora_de_la_mezcla": [
+    0.012,
+    0.001,
+    0.023
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.047,
+    0.033,
+    0.059
+   ],
+   "mezcla_ahora_menos_calendario": [
+    0.001,
+    -0.02,
+    0.022
+   ]
+  },
+  "viejas boletus años": {
+   "citas": 742,
+   "formula_antes": 0.602,
+   "formula_ahora": 0.612,
+   "mezcla_antes": 0.624,
+   "mezcla_ahora": 0.631,
+   "congelado": 0.645,
+   "mejora_de_la_mezcla": [
+    0.007,
+    -0.027,
+    0.036
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.028,
+    -0.011,
+    0.063
+   ]
+  },
+  "viejas boletus nota 0 el día de la cita": {
+   "antes": 0.059,
+   "ahora": 0.02
+  },
+  "viejas centro temporada": {
+   "citas": 68,
+   "formula_antes": 0.725,
+   "formula_ahora": 0.754,
+   "mezcla_antes": 0.756,
+   "mezcla_ahora": 0.772,
+   "congelado": 0.782,
+   "calendario": 0.787,
+   "mejora_de_la_mezcla": [
+    0.016,
+    -0.012,
+    0.066
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.047,
+    0.022,
+    0.085
+   ],
+   "mezcla_ahora_menos_calendario": [
+    -0.015,
+    -0.111,
+    0.057
+   ]
+  },
+  "viejas centro años": {
+   "citas": 72,
+   "formula_antes": 0.597,
+   "formula_ahora": 0.613,
+   "mezcla_antes": 0.613,
+   "mezcla_ahora": 0.622,
+   "congelado": 0.622,
+   "mejora_de_la_mezcla": [
+    0.009,
+    -0.037,
+    0.05
+   ],
+   "mezcla_ahora_menos_formula_de_antes": [
+    0.025,
+    -0.042,
+    0.088
+   ]
+  },
+  "viejas centro nota 0 el día de la cita": {
+   "antes": 0.083,
+   "ahora": 0.042
   }
  },
  "cosechas_edulis_cesefor_correlacion_de_rangos": {
   "semanas_5_otoños": {
-   "app": 0.44,
-   "congelado": 0.57,
-   "mezcla": 0.48
+   "formula_antes": 0.44,
+   "mezcla_antes": 0.47,
+   "mezcla_ahora": 0.51
   },
-  "años_1995_2022": {
-   "app": 0.51,
-   "congelado": 0.39,
-   "mezcla": 0.53,
-   "mezcla_menos_app_ic95": [
-    -0.04,
-    0.08
+  "años_1995_2022_15sep_30nov": {
+   "formula_antes": 0.53,
+   "mezcla_antes": 0.52,
+   "mezcla_ahora": 0.54,
+   "ahora_menos_antes_ic95": [
+    -0.07,
+    0.12
    ]
   }
  },
- "dias_con_nota_0_55_o_mas": {
-  "antes": {
-   "edulis": 0.145,
-   "pinophilus": 0.214,
-   "aereus": 0.164,
-   "reticulatus": 0.163
+ "primera_version_publicada_con_el_hueco_de_2023": {
+  "_que_es": "Mezcla de la fórmula de la app y el modelo congelado para la fecha de los boletus (boletus-when-blend-v1), 2026-12-31. AUC emparejado por cita, 0,5 es azar. Ds: días con buscadores de setas (temporada); A: misma fecha de otros años. modernas: 2010-2026 no usadas para ajustar; viejas: 1975-2009. diferencia: [media, IC95 bajo, alto] remuestreando años",
+  "citas": {
+   "modernas edulis Ds": {
+    "citas": 776,
+    "antes": 0.678,
+    "mezcla": 0.714,
+    "diferencia": [
+     0.037,
+     0.023,
+     0.053
+    ]
+   },
+   "modernas edulis A": {
+    "citas": 783,
+    "antes": 0.53,
+    "mezcla": 0.548,
+    "diferencia": [
+     0.017,
+     0.008,
+     0.027
+    ]
+   },
+   "modernas pinophilus Ds": {
+    "citas": 167,
+    "antes": 0.616,
+    "mezcla": 0.626,
+    "diferencia": [
+     0.011,
+     -0.014,
+     0.031
+    ]
+   },
+   "modernas pinophilus A": {
+    "citas": 167,
+    "antes": 0.553,
+    "mezcla": 0.568,
+    "diferencia": [
+     0.016,
+     -0.0,
+     0.037
+    ]
+   },
+   "modernas aereus Ds": {
+    "citas": 421,
+    "antes": 0.687,
+    "mezcla": 0.698,
+    "diferencia": [
+     0.01,
+     0.003,
+     0.017
+    ]
+   },
+   "modernas aereus A": {
+    "citas": 428,
+    "antes": 0.627,
+    "mezcla": 0.642,
+    "diferencia": [
+     0.015,
+     0.006,
+     0.024
+    ]
+   },
+   "modernas reticulatus Ds": {
+    "citas": 641,
+    "antes": 0.688,
+    "mezcla": 0.71,
+    "diferencia": [
+     0.022,
+     0.014,
+     0.032
+    ]
+   },
+   "modernas reticulatus A": {
+    "citas": 644,
+    "antes": 0.574,
+    "mezcla": 0.598,
+    "diferencia": [
+     0.025,
+     0.016,
+     0.035
+    ]
+   },
+   "modernas boletus Ds": {
+    "citas": 2005,
+    "antes": 0.678,
+    "mezcla": 0.702,
+    "diferencia": [
+     0.024,
+     0.016,
+     0.033
+    ]
+   },
+   "modernas boletus A": {
+    "citas": 2022,
+    "antes": 0.566,
+    "mezcla": 0.586,
+    "diferencia": [
+     0.019,
+     0.014,
+     0.024
+    ]
+   },
+   "modernas centro Ds": {
+    "citas": 398,
+    "antes": 0.686,
+    "mezcla": 0.705,
+    "diferencia": [
+     0.02,
+     0.008,
+     0.032
+    ]
+   },
+   "modernas centro A": {
+    "citas": 402,
+    "antes": 0.589,
+    "mezcla": 0.616,
+    "diferencia": [
+     0.027,
+     0.015,
+     0.036
+    ]
+   },
+   "viejas edulis Ds": {
+    "citas": 238,
+    "antes": 0.638,
+    "mezcla": 0.674,
+    "diferencia": [
+     0.036,
+     0.022,
+     0.054
+    ]
+   },
+   "viejas edulis A": {
+    "citas": 242,
+    "antes": 0.577,
+    "mezcla": 0.591,
+    "diferencia": [
+     0.014,
+     0.005,
+     0.022
+    ]
+   },
+   "viejas pinophilus Ds": {
+    "citas": 87,
+    "antes": 0.605,
+    "mezcla": 0.642,
+    "diferencia": [
+     0.037,
+     0.018,
+     0.056
+    ]
+   },
+   "viejas pinophilus A": {
+    "citas": 87,
+    "antes": 0.576,
+    "mezcla": 0.602,
+    "diferencia": [
+     0.026,
+     0.011,
+     0.042
+    ]
+   },
+   "viejas aereus Ds": {
+    "citas": 198,
+    "antes": 0.674,
+    "mezcla": 0.706,
+    "diferencia": [
+     0.032,
+     0.009,
+     0.057
+    ]
+   },
+   "viejas aereus A": {
+    "citas": 201,
+    "antes": 0.629,
+    "mezcla": 0.655,
+    "diferencia": [
+     0.025,
+     0.012,
+     0.036
+    ]
+   },
+   "viejas reticulatus Ds": {
+    "citas": 205,
+    "antes": 0.71,
+    "mezcla": 0.746,
+    "diferencia": [
+     0.036,
+     0.026,
+     0.044
+    ]
+   },
+   "viejas reticulatus A": {
+    "citas": 212,
+    "antes": 0.616,
+    "mezcla": 0.641,
+    "diferencia": [
+     0.025,
+     0.009,
+     0.042
+    ]
+   },
+   "viejas boletus Ds": {
+    "citas": 728,
+    "antes": 0.664,
+    "mezcla": 0.699,
+    "diferencia": [
+     0.035,
+     0.026,
+     0.045
+    ]
+   },
+   "viejas boletus A": {
+    "citas": 742,
+    "antes": 0.602,
+    "mezcla": 0.624,
+    "diferencia": [
+     0.021,
+     0.012,
+     0.03
+    ]
+   },
+   "viejas centro Ds": {
+    "citas": 68,
+    "antes": 0.725,
+    "mezcla": 0.756,
+    "diferencia": [
+     0.03,
+     0.007,
+     0.046
+    ]
+   },
+   "viejas centro A": {
+    "citas": 72,
+    "antes": 0.597,
+    "mezcla": 0.613,
+    "diferencia": [
+     0.016,
+     -0.013,
+     0.04
+    ]
+   }
   },
-  "mezcla": {
-   "edulis": 0.135,
-   "pinophilus": 0.207,
-   "aereus": 0.139,
-   "reticulatus": 0.142
+  "cosechas_edulis_cesefor_correlacion_de_rangos": {
+   "semanas_5_otoños": {
+    "app": 0.44,
+    "congelado": 0.57,
+    "mezcla": 0.48
+   },
+   "años_1995_2022": {
+    "app": 0.51,
+    "congelado": 0.39,
+    "mezcla": 0.53,
+    "mezcla_menos_app_ic95": [
+     -0.04,
+     0.08
+    ]
+   }
+  },
+  "dias_con_nota_0_55_o_mas": {
+   "antes": {
+    "edulis": 0.145,
+    "pinophilus": 0.214,
+    "aereus": 0.164,
+    "reticulatus": 0.163
+   },
+   "mezcla": {
+    "edulis": 0.135,
+    "pinophilus": 0.207,
+    "aereus": 0.139,
+    "reticulatus": 0.142
+   }
   }
  }
 }

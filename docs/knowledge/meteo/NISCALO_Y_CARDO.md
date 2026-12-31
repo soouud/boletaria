@@ -36,11 +36,13 @@ La fórmula venía de los boletus con otros números. La pieza de **humedad del 
 
 | ¿Distingue el día de la cita de…? | Níscalo antes | **Ahora** | Seta de cardo antes | **Ahora** |
 |---|---|---|---|---|
-| Días con gente en el campo | 0,85 | **0,93** ✔ | 0,67 | **0,83** ✔ |
-| Días con buscadores de setas | 0,68 | **0,76** ✔ | 0,61 | **0,67** ✔ |
-| La misma fecha de otros años | 0,54 | 0,66 | 0,55 | 0,66 |
+| Días con gente en el campo | 0,89 | **0,94** ✔ | 0,71 | **0,82** ✔ |
+| Días con buscadores de setas | 0,71 | **0,76** ✔ | 0,62 | **0,68** ✔ |
+| La misma fecha de otros años | 0,58 | **0,67** ✔ | 0,59 | **0,65** ✔ |
 
-✔ La mejora se mantiene con el margen de error. En la última fila se queda al borde en el centro, pero en toda España sí es clara para las dos especies.
+✔ La mejora se mantiene con el margen de error.
+
+**Tabla corregida el 31-12-2026.** El archivo de tiempo no tiene la humedad del suelo del otoño de 2023, y la columna «antes» salía peor de lo que era ([detalle](MEZCLA_BOLETUS.md#corrección-de-lo-publicado)). Sin esos días la mejora es algo menor, pero ya es clara en las tres filas. La regla nueva no usa la humedad del suelo, así que no cambia.
 
 **Frente a un calendario sin tiempo:** en «buscadores de setas» empata (0,76 en níscalo y 0,66 en cardo). Lo que añade el tiempo es distinguir años, donde el calendario da 0,53.
 

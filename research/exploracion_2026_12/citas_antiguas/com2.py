@@ -25,7 +25,7 @@ class Per:
             for f in glob.glob(f'{S}bol2/era/{k}_*.npy'):
                 d=int(f.split('_')[-1][:-4])-E0; a=np.load(f)[:,ix[:,0],ix[:,1]]; n=a.shape[2]; p=max(0,-d); e=min(n,s.N-d)
                 if e>p: b=a[:,:,p:e]; ds=A[:,:,d+p:d+e]; ok=np.isfinite(b); ds[ok]=b[ok]
-            W.update({q:np.nan_to_num(A[j]) for j,q in enumerate(v)})
+            W.update({q:(A[j] if k=='sm1' else np.nan_to_num(A[j])) for j,q in enumerate(v)})  # sm1: faltan del 11-9 al 7-12-2023; un hueco no es suelo seco
         return W
 REL=ts._dem(); _ec={}
 def alt_celda(c):

@@ -30,6 +30,8 @@ De los artículos encontrados, solo uno mide el tiempo que necesita: en [pinares
 - **La última fila es la buena noticia:** 0,66, con margen de 0,56 a 0,75. El tiempo cuenta.
 - **La última columna es una sorpresa.** La fórmula que la app ya usa para el boletus de verano (*B. reticulatus*) ordena los días del rebozuelo mejor que la regla hecha para él. Tiene lógica: los dos salen en mayo y junio bajo robles.
 
+*Nota del 31-12-2026: a esa última columna le falta la humedad del suelo del otoño de 2023 y podría ser algo mejor. No cambia la conclusión.*
+
 **No la doy por buena.** Entraba en el examen como rival, no como candidata. Elegirla después de ver la nota sería hacer trampa.
 
 ## 4. Por qué falla la época

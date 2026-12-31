@@ -54,7 +54,7 @@ España y Portugal. 0,50 es azar. Entre paréntesis, el margen.
 
 Tiene sentido: la lluvia de 45 días cambia poco de un día a otro. Las citas de herbario y las de sitio impreciso tampoco dan peor resultado que las demás. **Se pueden usar para entrenar.**
 
-**El modelo: sí, en los boletus.** La app va por detrás del calendario en la temporada, con las citas modernas (0,68 frente a 0,75) y con las antiguas (0,66 frente a 0,71). Dos conjuntos distintos dicen lo mismo, así que no es mala suerte. Una causa probable es que la fórmula trata igual todos los días de una temporada muy larga.
+**El modelo: sí, en los boletus.** La app va por detrás del calendario en la temporada, con las citas modernas (0,70 frente a 0,76, cifras [corregidas](MEZCLA_BOLETUS.md#corrección-de-lo-publicado)) y con las antiguas (0,66 frente a 0,71). Dos conjuntos distintos dicen lo mismo, así que no es mala suerte. Una causa probable es que la fórmula trata igual todos los días de una temporada muy larga.
 
 **Donde sí bajan más de lo que explica el azar es en la temporada** del níscalo (de 0,78 a 0,71) y del modelo congelado con *edulis* y *pinophilus*. No sé por qué. Puede ser que entonces se saliera al monte en otras fechas, o que la temporada se haya movido.
 
@@ -77,7 +77,7 @@ Elegí el de cada una **mirando solo las citas modernas** y lo comprobé con las
 
 **Solo cambiaría el «cuándo».** El «dónde», la ladera, seguiría igual.
 
-**Hecho el mismo día:** [la mezcla](MEZCLA_BOLETUS.md) está en la rama `feat/boletus-y-expansion`, con las cosechas comprobadas.
+**Hecho el mismo día:** [la mezcla](MEZCLA_BOLETUS.md), con las cosechas comprobadas. En su segunda versión ya iguala al calendario.
 
 ## 5. Las citas quedan guardadas para entrenar
 
