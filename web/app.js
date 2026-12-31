@@ -2717,7 +2717,7 @@ const LAYER_METADATA = {
     explain: "Marrón y amarillo indican suelo seco; verde marca humedad equilibrada ideal para el micelio; azul claro y azul intenso señalan suelos muy húmedos o saturados.",
   },
   twi: {
-    title: "Dónde se queda el agua",
+    title: "Índice Topográfico de Humedad (TWI)",
     gradient: "linear-gradient(90deg, #b45309 0%, #eab308 35%, #22c55e 60%, #0ea5e9 82%, #2563eb 100%)",
     ticks: ["4 Cresta", "7 Ladera", "9 Vaguada", "11,5+ Hoya"],
     explain: "Mide dónde acumula agua el relieve por gravedad: marrón en crestas que drenan rápido, verde en laderas frescas y azul en vaguadas y barrancos húmedos.",
@@ -2817,7 +2817,7 @@ function buildThematicLayerHeroHtml(layerId, d, st, isProhibitedZone) {
     extraLine = `Lluvia acumulada (25d): <strong>~${d.microclimate.api_mm} mm</strong> · TWI topográfico: <strong>${d.terrain.twi}</strong>`;
   } else if (layerId === "twi") {
     const twi = Number(d.terrain.twi);
-    valueHtml = `Índice ${twi.toFixed(1)}`;
+    valueHtml = `TWI ${twi.toFixed(2)}`;
     let cls = "";
     let lbl = "Vaguada húmeda";
     if (twi < 6.0) { cls = "warn"; lbl = "Cresta / drenaje rápido"; }

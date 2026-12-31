@@ -568,7 +568,7 @@ export const OVERLAY_LAYERS: Array<{ id: OverlayLayerId; label: string }> = [
   { id: "suitability", label: "Idoneidad de brotación" },
   { id: "static_habitat", label: "Hábitat Estático" },
   { id: "soil_moisture", label: "Humedad del Suelo" },
-  { id: "twi", label: "Dónde se queda el agua" },
+  { id: "twi", label: "Índice Topográfico (TWI)" },
   { id: "soil_temp", label: "Temperatura del Suelo" },
   { id: "solar", label: "Radiación Solar Diaria" },
   { id: "sun_instant", label: "Sombras Orográficas (Hora Solar)" },
