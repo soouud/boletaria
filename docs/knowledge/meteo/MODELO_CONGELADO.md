@@ -119,7 +119,7 @@ Se repite con `x4_…` y `x5_…`; cifras en `data/validation/shadow_v2_leave_on
 PYTHONPATH=src python3 scripts/sync_weather_store.py --force-full --lookback 90
 ```
 
-⚠️ Esa base de datos es un fichero local. Si el servidor se recrea sin conservarla, se pierde el registro de las previsiones. Lo ya ocurrido se puede recalcular siempre, porque el modelo no cambia.
+⚠️ Esa base de datos es un fichero local. Si el servidor se recrea sin conservarla, se pierde el registro de las previsiones. El modelo se puede volver a calcular sobre el tiempo definitivo, pero **no lo que se dijo aquel día**: el tiempo de los últimos días se corrige después.
 
 ## 6. Límites
 
