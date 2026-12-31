@@ -1,9 +1,81 @@
 """Terrain derivatives: slope, aspect, topographic position index (TPI), and MFD TWI."""
 
 import heapq
-from typing import Dict
+from typing import Dict, Tuple
 import numpy as np
-from scipy.ndimage import uniform_filter
+from scipy.interpolate import griddata
+from scipy.ndimage import (
+    binary_dilation,
+    grey_closing,
+    grey_opening,
+    maximum_filter,
+    median_filter,
+    minimum_filter,
+    uniform_filter,
+)
+
+SPIKE_M = 25.0  # a real needle or pit under 25 m wide is not this tall; the noise of the IGN model is, up to 378 m
+CLIFF_M = 60.0  # height over the neighbours that only a few real cliffs reach (one cell in three comarcas, none in the rest)
+
+
+def clean_spikes(fine: np.ndarray, height_m: float = SPIKE_M, cells: int = 5) -> Tuple[np.ndarray, np.ndarray]:
+    """Remove needles and pits narrower than `cells` from the 5 m terrain model: (clean model, cells replaced).
+
+    The IGN model keeps returns of the laser that never touched the ground, in lines, as in the south-west of Cantalojas.
+    A slope or a ridge wider than that stays as it is.
+    """
+    dem = fine.astype(np.float32).copy()
+    noise = np.zeros(dem.shape, dtype=bool)
+    size = (cells, cells)
+    for _ in range(8):  # what hides next to a needle shows up once the needle is gone
+        found = False
+        for tall in (dem - grey_opening(dem, size) > height_m, grey_closing(dem, size) - dem > height_m):
+            new = tall & ~noise
+            if not new.any():
+                continue
+            found = True
+            noise |= binary_dilation(new)
+            rim = binary_dilation(noise, iterations=3) & ~noise
+            holes = np.argwhere(noise)
+            fill = griddata(np.argwhere(rim), dem[rim], holes, method="linear")
+            near = griddata(np.argwhere(rim), dem[rim], holes, method="nearest")  # corners outside the rim
+            dem[noise] = np.where(np.isfinite(fill), fill, near)
+        if not found:
+            break
+    return dem, noise
+
+
+def repair_dem(dem: np.ndarray, fine: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Correct the cells of a coarse model that took their height from a spike: (corrected model, cells replaced).
+
+    `fine` is the 5 m model of the same rectangle. A cell is wrong when it has noise inside and its height does not exist
+    in the clean ground of that cell; then its noisy neighbours are also redone. All the other cells keep their value.
+    Noise wider than 25 m survives in the clean model, so a new height only counts if it suits the neighbours better.
+    """
+    k = fine.shape[0] // dem.shape[0]
+    if fine.shape != (dem.shape[0] * k, dem.shape[1] * k):
+        raise ValueError("El modelo de 5 m no coincide con la malla")
+    clean, noise = clean_spikes(fine)
+    blocks = (dem.shape[0], k, dem.shape[1], k)
+    noisy = noise.reshape(blocks).any(axis=(1, 3))
+    mean = clean.reshape(blocks).mean(axis=(1, 3))
+    centre = np.s_[k // 2 :: k, k // 2 :: k]
+    top, bottom = maximum_filter(clean, k + 1)[centre], minimum_filter(clean, k + 1)[centre]
+    wrong = noisy & ((dem > top + 2.0) | (dem < bottom - 2.0))
+    wrong |= noisy & (np.abs(dem - mean) > 10.0) & binary_dilation(wrong, np.ones((3, 3), dtype=bool), iterations=2)
+    out, done = dem.astype(np.float64), np.zeros(dem.shape, dtype=bool)
+    while True:  # among many spikes the median is also wrong, until some of them are gone
+        around = median_filter(out, 5)
+        better = wrong & ~done & (np.abs(mean - around) < np.abs(out - around))
+        if not better.any():
+            return out.astype(np.float32), done
+        out[better], done = np.rint(mean[better]), done | better
+
+
+def cliff_cells(dem: np.ndarray, height_m: float = CLIFF_M) -> np.ndarray:
+    """Cells much higher or lower than the median of the 5x5 around them: a few real cliffs, or a broken model."""
+    d = dem.astype(np.float64)
+    return np.abs(d - median_filter(d, 5)) > height_m
 
 
 def fill_depressions(dem: np.ndarray, epsilon: float = 1e-4) -> np.ndarray:

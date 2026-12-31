@@ -69,16 +69,48 @@ def burn(g, shapes: list, dtype="float32", fill=0, all_touched=False) -> np.ndar
                      fill=fill, dtype=dtype, all_touched=all_touched)
 
 
-def relieve(zid: str, cfg) -> None:
-    from boletus_madrid.geo.pilot_data import build_pilot_grid, build_zone_static_layers
+def _mdt(name: str, box: tuple, width: int, height: int, how: str) -> np.ndarray:
+    """Un trozo del modelo del terreno de 5 m del IGN, muestreado a `width` x `height`."""
+    import tifffile
 
-    g = build_pilot_grid(cfg)
-    tif = cached(f"{zid}_mdt.tif", IGN_WCS, dict(
+    tif = cached(f"{name}.tif", IGN_WCS, dict(
         SERVICE="WCS", VERSION="1.0.0", REQUEST="GetCoverage", COVERAGE="Elevacion25830_5", CRS="EPSG:25830",
-        BBOX=f"{g.min_x},{g.min_y},{g.max_x},{g.max_y}", WIDTH=g.width, HEIGHT=g.height, FORMAT="GEOTIFFINT16", INTERPOLATION="bilinear"), binary=True)
+        BBOX=",".join(map(str, box)), WIDTH=width, HEIGHT=height, FORMAT="GEOTIFFINT16", INTERPOLATION=how), binary=True)
     if tif.read_bytes()[:4] not in (b"II*\x00", b"MM\x00*"):
         tif.unlink()
         raise RuntimeError("El IGN no ha devuelto un mapa de alturas")
+    return tifffile.imread(str(tif))
+
+
+def _mdt_5m(zid: str, g) -> np.ndarray:
+    """La comarca entera a 5 m, en trozos de 10 km como mucho."""
+    k = int(round(g.resolution_m / 5.0))
+    n = 2000 // k
+    out = np.empty((g.height * k, g.width * k), np.int16)
+    for r in range(0, g.height, n):
+        for c in range(0, g.width, n):
+            h, w = min(n, g.height - r), min(n, g.width - c)
+            box = (g.min_x + c * g.resolution_m, g.max_y - (r + h) * g.resolution_m, g.min_x + (c + w) * g.resolution_m, g.max_y - r * g.resolution_m)
+            out[r * k : (r + h) * k, c * k : (c + w) * k] = _mdt(f"{zid}_mdt5_{r}_{c}", box, w * k, h * k, "nearest")
+    return out
+
+
+def relieve(zid: str, cfg) -> None:
+    import tifffile
+
+    from boletus_madrid.geo.pilot_data import build_pilot_grid, build_zone_static_layers
+    from boletus_madrid.geo.terrain import cliff_cells, repair_dem
+
+    g = build_pilot_grid(cfg)
+    dem = _mdt(f"{zid}_mdt", (g.min_x, g.min_y, g.max_x, g.max_y), g.width, g.height, "bilinear")
+    # El modelo del IGN trae rebotes del láser que no son suelo: en Cantalojas, picos de hasta 378 m
+    dem, wrong = repair_dem(dem, _mdt_5m(zid, g))
+    cliffs = cliff_cells(dem)
+    print(f"{int(wrong.sum())} celdas con picos falsos, corregidas; {int(cliffs.sum())} a más de 60 m de sus vecinas (riscos)")
+    if cliffs.sum() > 3:
+        raise RuntimeError(f"El relieve sigue roto: {np.argwhere(cliffs)[:10].tolist()} (fila, columna). Míralo antes de seguir")
+    tif = RAW / f"{zid}_mdt_limpio.tif"
+    tifffile.imwrite(str(tif), dem)
     grid, layers = build_zone_static_layers(cfg, dem_override_path=tif)
     # Lo que ese guion inventa por altitud (árbol, suelo y permisos) no vale aquí: lo ponen los pasos siguientes
     layers["host_id"][:] = 0
