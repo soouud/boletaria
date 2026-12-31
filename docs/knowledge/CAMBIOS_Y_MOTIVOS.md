@@ -181,6 +181,13 @@ Parte del `dev` con los cambios del colaborador (`713fa92`). El diseño no cambi
 - **Comprobar al revisar:** en primavera, la salida de la sincronización debe decir `[colmenillas] … notas registradas (no se muestran)`. No hace falta tocar la base de datos.
 - **Detalle:** [COLMENILLAS.md](expansion/COLMENILLAS.md) y [plan de expansión](expansion/PLAN_DE_EXPANSION.md).
 
+### 1.20 Examen con citas antiguas y citas guardadas para entrenar (rama `feat/boletus-y-expansion`)
+- **Qué:** se examinan los modelos de la app con 1.577 citas de 1975 a 2009 que nunca habían visto. Las de licencia libre quedan en `data/training/` para entrenar. **No cambia la app.**
+- **Resultado:** el níscalo y la seta de cardo aprueban. En los boletus, la app acierta la temporada peor que un calendario, y el modelo congelado lo hace mejor.
+- **Motivo de guardarlas así:** las no comerciales no se pueden usar para ajustar un producto de pago. De esas solo se guarda el número de GBIF.
+- **Pendiente de decidir:** usar en los boletus una mezcla de la app y el modelo congelado para el «cuándo».
+- **Detalle:** [EXAMEN_CITAS_ANTIGUAS.md](meteo/EXAMEN_CITAS_ANTIGUAS.md).
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

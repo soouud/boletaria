@@ -78,6 +78,10 @@ Hecho el 22-12-2026. Las notas del modelo se calcularon y se sellaron **antes** 
 
 Las cifras de Cesefor no están en este repositorio: su aviso legal no permite reproducirlas sin autorización. Consultarlas para esta comprobación interna es otra cosa. Sobre usarlas para entrenar, ver los argumentos en el [informe](../INFORME_PARA_DECIDIR.md#se-pueden-usar-esas-cosechas-para-entrenar). Se repite con `scripts/exploracion_boletaculo/x1_…` a `x3_…`; correlaciones en `data/validation/shadow_exam_cesefor.json`.
 
+### Examen 3: citas de 1975 a 2009. Aprueba
+
+Hecho el 31-12-2026, con citas que ni él ni la app habían visto. Gana a la app en la temporada (0,73 frente a 0,66 en los cuatro boletus juntos). En los años va por delante (0,64 frente a 0,60), pero esa ventaja podría ser casualidad. **No anula el examen 1:** con cosechas reales, la app distinguía mejor los años. La propuesta es mezclar los dos: [detalle](EXAMEN_CITAS_ANTIGUAS.md).
+
 ### Versión 2: aprender de las cosechas. No aceptada
 
 Hecho el 22-12-2026, con las reglas escritas antes de ajustar. **La app no tiene versión 2.**

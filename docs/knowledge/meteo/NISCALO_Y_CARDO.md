@@ -55,6 +55,10 @@ Pinares de *Pinus pinaster* seguidos por Cesefor, en los partes públicos de Mic
 
 La diferencia en los años puede ser casualidad (entre −0,38 y +0,08), pero **no se puede decir que la regla nueva acierte mejor el año**. Es lo mismo que pasó con los boletus.
 
+### Examen a ciegas con citas de 1975 a 2009
+
+Hecho el 31-12-2026. **Las dos reglas se sostienen:** distinguen años (níscalo 0,60 y seta de cardo 0,64) e igualan al calendario en la temporada (0,71 y 0,70). Bajan un poco respecto a las cifras de arriba y, con solo 50 níscalos en el centro, ahí quedan al borde (0,57). [Detalle](EXAMEN_CITAS_ANTIGUAS.md).
+
 ## 5. Dónde
 
 - **Níscalo:** frente a sitios de otras setas, el mapa acierta 0,61. Dentro del pinar, 0,54. Altitud, pendiente, orientación, cobertura, edad del pinar y tipo de pino se quedan entre 0,45 y 0,52.

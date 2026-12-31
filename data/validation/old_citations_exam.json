@@ -1,0 +1,1409 @@
+{
+ "_que_es": "Examen con citas de 1975-2009, nunca usadas, de los modelos que ya existían el 2026-12-31. AUC emparejado por cita, 0,5 es azar; [media, IC95 bajo, alto] remuestreando años. temporada: frente a 30 días con citas de hongos a 50 km el mismo año. año: frente a la misma fecha de otros años. España y Portugal",
+ "examen": {
+  "edulis": {
+   "temporada": {
+    "citas": 238,
+    "años": 25,
+    "lluvia45": [
+     0.473,
+     0.422,
+     0.519
+    ],
+    "calendario": [
+     0.705,
+     0.668,
+     0.742
+    ],
+    "app": [
+     0.637,
+     0.603,
+     0.667
+    ],
+    "receta": [
+     0.705,
+     0.672,
+     0.738
+    ],
+    "congelado": [
+     0.722,
+     0.679,
+     0.765
+    ],
+    "app_menos_calendario": [
+     -0.068,
+     -0.115,
+     -0.024
+    ],
+    "congelado_menos_app": [
+     0.085,
+     0.037,
+     0.132
+    ]
+   },
+   "año": {
+    "citas": 242,
+    "años": 25,
+    "lluvia45": [
+     0.515,
+     0.416,
+     0.601
+    ],
+    "calendario": [
+     0.528,
+     0.518,
+     0.536
+    ],
+    "app": [
+     0.578,
+     0.515,
+     0.629
+    ],
+    "receta": [
+     0.555,
+     0.466,
+     0.634
+    ],
+    "congelado": [
+     0.604,
+     0.519,
+     0.688
+    ],
+    "app_menos_calendario": [
+     0.05,
+     -0.009,
+     0.1
+    ],
+    "congelado_menos_app": [
+     0.027,
+     -0.022,
+     0.075
+    ]
+   },
+   "centro": {
+    "Ds": {
+     "citas": 35,
+     "app": [
+      0.742,
+      0.624,
+      0.817
+     ],
+     "congelado": [
+      0.842,
+      0.792,
+      0.88
+     ],
+     "calendario": [
+      0.83,
+      0.797,
+      0.896
+     ]
+    },
+    "A": {
+     "citas": 35,
+     "app": [
+      0.576,
+      0.342,
+      0.721
+     ],
+     "congelado": [
+      0.6,
+      0.355,
+      0.79
+     ],
+     "calendario": [
+      0.538,
+      0.5,
+      0.574
+     ]
+    }
+   }
+  },
+  "pinophilus": {
+   "temporada": {
+    "citas": 87,
+    "años": 19,
+    "lluvia45": [
+     0.564,
+     0.476,
+     0.636
+    ],
+    "calendario": [
+     0.661,
+     0.594,
+     0.729
+    ],
+    "app": [
+     0.613,
+     0.539,
+     0.669
+    ],
+    "receta": [
+     0.628,
+     0.542,
+     0.701
+    ],
+    "congelado": [
+     0.636,
+     0.563,
+     0.684
+    ],
+    "app_menos_calendario": [
+     -0.048,
+     -0.127,
+     0.012
+    ],
+    "congelado_menos_app": [
+     0.023,
+     -0.024,
+     0.075
+    ]
+   },
+   "año": {
+    "citas": 87,
+    "años": 19,
+    "lluvia45": [
+     0.5,
+     0.412,
+     0.595
+    ],
+    "calendario": [
+     0.523,
+     0.5,
+     0.552
+    ],
+    "app": [
+     0.576,
+     0.486,
+     0.665
+    ],
+    "receta": [
+     0.586,
+     0.497,
+     0.663
+    ],
+    "congelado": [
+     0.646,
+     0.579,
+     0.714
+    ],
+    "app_menos_calendario": [
+     0.053,
+     -0.032,
+     0.137
+    ],
+    "congelado_menos_app": [
+     0.069,
+     0.001,
+     0.146
+    ]
+   },
+   "centro": {
+    "Ds": {
+     "citas": 10,
+     "app": [
+      0.627,
+      0.383,
+      0.749
+     ],
+     "congelado": [
+      0.66,
+      0.378,
+      0.79
+     ],
+     "calendario": [
+      0.647,
+      0.376,
+      0.787
+     ]
+    },
+    "A": {
+     "citas": 10,
+     "app": [
+      0.46,
+      0.33,
+      0.702
+     ],
+     "congelado": [
+      0.562,
+      0.492,
+      0.695
+     ],
+     "calendario": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  "aereus": {
+   "temporada": {
+    "citas": 198,
+    "años": 21,
+    "lluvia45": [
+     0.494,
+     0.442,
+     0.545
+    ],
+    "calendario": [
+     0.706,
+     0.664,
+     0.75
+    ],
+    "app": [
+     0.682,
+     0.646,
+     0.733
+    ],
+    "receta": [
+     0.692,
+     0.652,
+     0.741
+    ],
+    "congelado": [
+     0.736,
+     0.704,
+     0.776
+    ],
+    "app_menos_calendario": [
+     -0.023,
+     -0.07,
+     0.039
+    ],
+    "congelado_menos_app": [
+     0.054,
+     0.018,
+     0.078
+    ]
+   },
+   "año": {
+    "citas": 201,
+    "años": 21,
+    "lluvia45": [
+     0.572,
+     0.448,
+     0.672
+    ],
+    "calendario": [
+     0.523,
+     0.509,
+     0.538
+    ],
+    "app": [
+     0.63,
+     0.598,
+     0.67
+    ],
+    "receta": [
+     0.575,
+     0.482,
+     0.648
+    ],
+    "congelado": [
+     0.7,
+     0.619,
+     0.76
+    ],
+    "app_menos_calendario": [
+     0.106,
+     0.073,
+     0.15
+    ],
+    "congelado_menos_app": [
+     0.07,
+     -0.024,
+     0.141
+    ]
+   },
+   "centro": {
+    "Ds": {
+     "citas": 10,
+     "app": [
+      0.795,
+      0.618,
+      0.95
+     ],
+     "congelado": [
+      0.717,
+      0.57,
+      0.87
+     ],
+     "calendario": [
+      0.57,
+      0.359,
+      0.789
+     ]
+    },
+    "A": {
+     "citas": 10,
+     "app": [
+      0.77,
+      0.592,
+      0.886
+     ],
+     "congelado": [
+      0.698,
+      0.461,
+      0.842
+     ],
+     "calendario": [
+      0.5,
+      0.5,
+      0.5
+     ]
+    }
+   }
+  },
+  "reticulatus": {
+   "temporada": {
+    "citas": 205,
+    "años": 22,
+    "lluvia45": [
+     0.421,
+     0.352,
+     0.509
+    ],
+    "calendario": [
+     0.754,
+     0.71,
+     0.789
+    ],
+    "app": [
+     0.702,
+     0.663,
+     0.739
+    ],
+    "receta": [
+     0.749,
+     0.705,
+     0.79
+    ],
+    "congelado": [
+     0.76,
+     0.726,
+     0.794
+    ],
+    "app_menos_calendario": [
+     -0.052,
+     -0.094,
+     0.003
+    ],
+    "congelado_menos_app": [
+     0.057,
+     0.029,
+     0.079
+    ]
+   },
+   "año": {
+    "citas": 212,
+    "años": 22,
+    "lluvia45": [
+     0.493,
+     0.424,
+     0.584
+    ],
+    "calendario": [
+     0.533,
+     0.511,
+     0.551
+    ],
+    "app": [
+     0.616,
+     0.576,
+     0.66
+    ],
+    "receta": [
+     0.51,
+     0.447,
+     0.59
+    ],
+    "congelado": [
+     0.639,
+     0.583,
+     0.7
+    ],
+    "app_menos_calendario": [
+     0.083,
+     0.041,
+     0.135
+    ],
+    "congelado_menos_app": [
+     0.023,
+     -0.021,
+     0.069
+    ]
+   },
+   "centro": {
+    "Ds": {
+     "citas": 13,
+     "app": [
+      0.685,
+      0.544,
+      0.855
+     ],
+     "congelado": [
+      0.833,
+      0.7,
+      0.95
+     ],
+     "calendario": [
+      0.915,
+      0.753,
+      0.987
+     ]
+    },
+    "A": {
+     "citas": 17,
+     "app": [
+      0.62,
+      0.526,
+      0.69
+     ],
+     "congelado": [
+      0.657,
+      0.521,
+      0.745
+     ],
+     "calendario": [
+      0.559,
+      0.5,
+      0.628
+     ]
+    }
+   }
+  },
+  "niscalo": {
+   "temporada": {
+    "citas": 663,
+    "años": 32,
+    "lluvia45": [
+     0.548,
+     0.516,
+     0.588
+    ],
+    "calendario": [
+     0.709,
+     0.668,
+     0.749
+    ],
+    "app": [
+     0.708,
+     0.67,
+     0.754
+    ],
+    "app_menos_calendario": [
+     -0.001,
+     -0.02,
+     0.02
+    ]
+   },
+   "año": {
+    "citas": 743,
+    "años": 34,
+    "lluvia45": [
+     0.58,
+     0.518,
+     0.63
+    ],
+    "calendario": [
+     0.523,
+     0.516,
+     0.531
+    ],
+    "app": [
+     0.598,
+     0.541,
+     0.65
+    ],
+    "app_menos_calendario": [
+     0.075,
+     0.018,
+     0.127
+    ]
+   },
+   "centro": {
+    "Ds": {
+     "citas": 43,
+     "app": [
+      0.646,
+      0.586,
+      0.72
+     ],
+     "calendario": [
+      0.672,
+      0.604,
+      0.736
+     ]
+    },
+    "A": {
+     "citas": 50,
+     "app": [
+      0.568,
+      0.5,
+      0.643
+     ],
+     "calendario": [
+      0.533,
+      0.513,
+      0.555
+     ]
+    }
+   }
+  },
+  "cardo": {
+   "temporada": {
+    "citas": 85,
+    "años": 25,
+    "lluvia45": [
+     0.6,
+     0.532,
+     0.66
+    ],
+    "calendario": [
+     0.7,
+     0.642,
+     0.779
+    ],
+    "app": [
+     0.703,
+     0.632,
+     0.791
+    ],
+    "app_menos_calendario": [
+     0.003,
+     -0.041,
+     0.056
+    ]
+   },
+   "año": {
+    "citas": 92,
+    "años": 26,
+    "lluvia45": [
+     0.637,
+     0.542,
+     0.706
+    ],
+    "calendario": [
+     0.529,
+     0.504,
+     0.556
+    ],
+    "app": [
+     0.636,
+     0.561,
+     0.693
+    ],
+    "app_menos_calendario": [
+     0.107,
+     0.02,
+     0.168
+    ]
+   },
+   "centro": {
+    "Ds": {
+     "citas": 21,
+     "app": [
+      0.754,
+      0.642,
+      0.869
+     ],
+     "calendario": [
+      0.768,
+      0.672,
+      0.868
+     ]
+    },
+    "A": {
+     "citas": 21,
+     "app": [
+      0.597,
+      0.481,
+      0.695
+     ],
+     "calendario": [
+      0.579,
+      0.529,
+      0.633
+     ]
+    }
+   }
+  }
+ },
+ "n1_modernas_antiguas_y_rango_esperable_90": {
+  "edulis app Ds": [
+   0.674,
+   0.637,
+   0.631,
+   0.725
+  ],
+  "edulis app A": [
+   0.53,
+   0.578,
+   0.488,
+   0.622
+  ],
+  "edulis congelado Ds": [
+   0.795,
+   0.722,
+   0.75,
+   0.818
+  ],
+  "edulis congelado A": [
+   0.63,
+   0.604,
+   0.554,
+   0.675
+  ],
+  "pinophilus app Ds": [
+   0.626,
+   0.613,
+   0.575,
+   0.712
+  ],
+  "pinophilus app A": [
+   0.552,
+   0.576,
+   0.515,
+   0.672
+  ],
+  "pinophilus congelado Ds": [
+   0.709,
+   0.636,
+   0.653,
+   0.789
+  ],
+  "pinophilus congelado A": [
+   0.663,
+   0.646,
+   0.573,
+   0.693
+  ],
+  "aereus app Ds": [
+   0.695,
+   0.682,
+   0.651,
+   0.743
+  ],
+  "aereus app A": [
+   0.627,
+   0.63,
+   0.547,
+   0.682
+  ],
+  "aereus congelado Ds": [
+   0.735,
+   0.736,
+   0.659,
+   0.769
+  ],
+  "aereus congelado A": [
+   0.701,
+   0.7,
+   0.593,
+   0.742
+  ],
+  "reticulatus app Ds": [
+   0.686,
+   0.702,
+   0.663,
+   0.732
+  ],
+  "reticulatus app A": [
+   0.574,
+   0.616,
+   0.548,
+   0.643
+  ],
+  "reticulatus congelado Ds": [
+   0.772,
+   0.76,
+   0.735,
+   0.803
+  ],
+  "reticulatus congelado A": [
+   0.673,
+   0.639,
+   0.587,
+   0.686
+  ],
+  "niscalo app Ds": [
+   0.777,
+   0.708,
+   0.739,
+   0.789
+  ],
+  "niscalo app A": [
+   0.625,
+   0.598,
+   0.564,
+   0.639
+  ],
+  "cardo app Ds": [
+   0.68,
+   0.703,
+   0.6,
+   0.734
+  ],
+  "cardo app A": [
+   0.65,
+   0.636,
+   0.586,
+   0.701
+  ],
+  "boletus app Ds": [
+   0.678,
+   0.665,
+   0.658,
+   0.712
+  ],
+  "boletus app A": [
+   0.567,
+   0.602,
+   0.537,
+   0.634
+  ],
+  "boletus congelado Ds": [
+   0.768,
+   0.726,
+   0.736,
+   0.784
+  ],
+  "boletus congelado A": [
+   0.661,
+   0.645,
+   0.59,
+   0.685
+  ]
+ },
+ "n2_calidad": {
+  "boletus precision <=1 km Ds": [
+   493,
+   0.727,
+   0.698,
+   0.754
+  ],
+  "boletus precision <=1 km A": [
+   500,
+   0.652,
+   0.577,
+   0.726
+  ],
+  "boletus precision sin dato o peor Ds": [
+   235,
+   0.725,
+   0.683,
+   0.764
+  ],
+  "boletus precision sin dato o peor A": [
+   242,
+   0.63,
+   0.558,
+   0.705
+  ],
+  "boletus tipo herbario Ds": [
+   208,
+   0.725,
+   0.683,
+   0.769
+  ],
+  "boletus tipo herbario A": [
+   217,
+   0.654,
+   0.588,
+   0.715
+  ],
+  "boletus tipo observación Ds": [
+   520,
+   0.727,
+   0.702,
+   0.753
+  ],
+  "boletus tipo observación A": [
+   525,
+   0.641,
+   0.568,
+   0.711
+  ],
+  "boletus salida colectiva (>=10 setas) Ds": [
+   292,
+   0.706,
+   0.659,
+   0.749
+  ],
+  "boletus salida colectiva (>=10 setas) A": [
+   298,
+   0.615,
+   0.512,
+   0.697
+  ],
+  "boletus salida suelta Ds": [
+   436,
+   0.74,
+   0.708,
+   0.768
+  ],
+  "boletus salida suelta A": [
+   444,
+   0.665,
+   0.607,
+   0.72
+  ],
+  "niscalo precision <=1 km Ds": [
+   350,
+   0.693,
+   0.637,
+   0.76
+  ],
+  "niscalo precision <=1 km A": [
+   418,
+   0.588,
+   0.523,
+   0.65
+  ],
+  "niscalo precision sin dato o peor Ds": [
+   313,
+   0.725,
+   0.684,
+   0.768
+  ],
+  "niscalo precision sin dato o peor A": [
+   325,
+   0.612,
+   0.544,
+   0.671
+  ],
+  "niscalo tipo herbario Ds": [
+   201,
+   0.71,
+   0.656,
+   0.767
+  ],
+  "niscalo tipo herbario A": [
+   207,
+   0.618,
+   0.537,
+   0.681
+  ],
+  "niscalo tipo observación Ds": [
+   462,
+   0.708,
+   0.659,
+   0.759
+  ],
+  "niscalo tipo observación A": [
+   536,
+   0.591,
+   0.529,
+   0.644
+  ],
+  "niscalo salida colectiva (>=10 setas) Ds": [
+   203,
+   0.727,
+   0.689,
+   0.768
+  ],
+  "niscalo salida colectiva (>=10 setas) A": [
+   207,
+   0.666,
+   0.602,
+   0.719
+  ],
+  "niscalo salida suelta Ds": [
+   460,
+   0.7,
+   0.648,
+   0.76
+  ],
+  "niscalo salida suelta A": [
+   536,
+   0.572,
+   0.512,
+   0.626
+  ],
+  "cardo precision <=1 km Ds": [
+   29,
+   0.774,
+   0.664,
+   0.858
+  ],
+  "cardo precision <=1 km A": [
+   30,
+   0.589,
+   0.499,
+   0.681
+  ],
+  "cardo precision sin dato o peor Ds": [
+   56,
+   0.667,
+   0.592,
+   0.766
+  ],
+  "cardo precision sin dato o peor A": [
+   62,
+   0.659,
+   0.565,
+   0.719
+  ],
+  "cardo tipo herbario Ds": [
+   56,
+   0.709,
+   0.615,
+   0.83
+  ],
+  "cardo tipo herbario A": [
+   58,
+   0.667,
+   0.571,
+   0.731
+  ],
+  "cardo tipo observación Ds": [
+   29,
+   0.692,
+   0.588,
+   0.791
+  ],
+  "cardo tipo observación A": [
+   34,
+   0.583,
+   0.482,
+   0.647
+  ],
+  "cardo salida suelta Ds": [
+   72,
+   0.714,
+   0.643,
+   0.794
+  ],
+  "cardo salida suelta A": [
+   78,
+   0.617,
+   0.545,
+   0.672
+  ]
+ },
+ "n3_ruido_a_proposito_en_citas_modernas": {
+  "niscalo nada 0": {
+   "Ds": 0.771,
+   "A": 0.62
+  },
+  "niscalo fecha 3": {
+   "Ds": 0.76,
+   "A": 0.618
+  },
+  "niscalo fecha 7": {
+   "Ds": 0.759,
+   "A": 0.616
+  },
+  "niscalo fecha 14": {
+   "Ds": 0.75,
+   "A": 0.617
+  },
+  "niscalo sitio 10": {
+   "Ds": 0.763,
+   "A": 0.613
+  },
+  "niscalo sitio 25": {
+   "Ds": 0.751,
+   "A": 0.607
+  },
+  "niscalo azar 10": {
+   "Ds": 0.76,
+   "A": 0.614
+  },
+  "niscalo azar 25": {
+   "Ds": 0.752,
+   "A": 0.604
+  },
+  "niscalo azar 50": {
+   "Ds": 0.73,
+   "A": 0.599
+  },
+  "edulis nada 0": {
+   "Ds": 0.803,
+   "A": 0.633
+  },
+  "edulis fecha 3": {
+   "Ds": 0.798,
+   "A": 0.622
+  },
+  "edulis fecha 7": {
+   "Ds": 0.778,
+   "A": 0.609
+  },
+  "edulis fecha 14": {
+   "Ds": 0.753,
+   "A": 0.572
+  },
+  "edulis sitio 10": {
+   "Ds": 0.798,
+   "A": 0.634
+  },
+  "edulis sitio 25": {
+   "Ds": 0.801,
+   "A": 0.638
+  },
+  "edulis azar 10": {
+   "Ds": 0.788,
+   "A": 0.613
+  },
+  "edulis azar 25": {
+   "Ds": 0.78,
+   "A": 0.617
+  },
+  "edulis azar 50": {
+   "Ds": 0.761,
+   "A": 0.576
+  },
+  "cardo nada 0": {
+   "Ds": 0.67,
+   "A": 0.656
+  },
+  "cardo fecha 3": {
+   "Ds": 0.666,
+   "A": 0.653
+  },
+  "cardo fecha 7": {
+   "Ds": 0.663,
+   "A": 0.645
+  },
+  "cardo fecha 14": {
+   "Ds": 0.635,
+   "A": 0.641
+  },
+  "cardo sitio 10": {
+   "Ds": 0.672,
+   "A": 0.654
+  },
+  "cardo sitio 25": {
+   "Ds": 0.64,
+   "A": 0.648
+  },
+  "cardo azar 10": {
+   "Ds": 0.655,
+   "A": 0.648
+  },
+  "cardo azar 25": {
+   "Ds": 0.652,
+   "A": 0.611
+  },
+  "cardo azar 50": {
+   "Ds": 0.649,
+   "A": 0.612
+  }
+ },
+ "un_modelo_por_seta": {
+  "edulis": {
+   "elegida": "congelado",
+   "frente_a_la_app_en_antiguas": [
+    0.057,
+    0.02,
+    0.098
+   ],
+   "tabla": {
+    "lluvia45": [
+     0.51,
+     0.572,
+     0.473,
+     0.514
+    ],
+    "calendario": [
+     0.781,
+     0.537,
+     0.705,
+     0.528
+    ],
+    "app": [
+     0.674,
+     0.532,
+     0.637,
+     0.576
+    ],
+    "receta": [
+     0.782,
+     0.58,
+     0.705,
+     0.556
+    ],
+    "congelado": [
+     0.795,
+     0.63,
+     0.722,
+     0.606
+    ],
+    "app+cal": [
+     0.726,
+     0.556,
+     0.673,
+     0.58
+    ],
+    "app+cong": [
+     0.761,
+     0.596,
+     0.692,
+     0.605
+    ],
+    "cong+cal": [
+     0.796,
+     0.619,
+     0.725,
+     0.596
+    ]
+   }
+  },
+  "pinophilus": {
+   "elegida": "congelado",
+   "frente_a_la_app_en_antiguas": [
+    0.046,
+    -0.007,
+    0.101
+   ],
+   "tabla": {
+    "lluvia45": [
+     0.548,
+     0.646,
+     0.564,
+     0.5
+    ],
+    "calendario": [
+     0.724,
+     0.536,
+     0.661,
+     0.523
+    ],
+    "app": [
+     0.626,
+     0.552,
+     0.613,
+     0.576
+    ],
+    "receta": [
+     0.722,
+     0.646,
+     0.628,
+     0.586
+    ],
+    "congelado": [
+     0.709,
+     0.663,
+     0.636,
+     0.646
+    ],
+    "app+cal": [
+     0.703,
+     0.565,
+     0.647,
+     0.578
+    ],
+    "app+cong": [
+     0.699,
+     0.629,
+     0.635,
+     0.629
+    ],
+    "cong+cal": [
+     0.723,
+     0.64,
+     0.653,
+     0.62
+    ]
+   }
+  },
+  "aereus": {
+   "elegida": "app+cong",
+   "frente_a_la_app_en_antiguas": [
+    0.064,
+    0.027,
+    0.092
+   ],
+   "tabla": {
+    "lluvia45": [
+     0.482,
+     0.604,
+     0.494,
+     0.574
+    ],
+    "calendario": [
+     0.723,
+     0.534,
+     0.706,
+     0.52
+    ],
+    "app": [
+     0.695,
+     0.626,
+     0.682,
+     0.632
+    ],
+    "receta": [
+     0.729,
+     0.603,
+     0.692,
+     0.578
+    ],
+    "congelado": [
+     0.735,
+     0.701,
+     0.736,
+     0.704
+    ],
+    "app+cal": [
+     0.74,
+     0.625,
+     0.721,
+     0.623
+    ],
+    "app+cong": [
+     0.751,
+     0.695,
+     0.735,
+     0.708
+    ],
+    "cong+cal": [
+     0.734,
+     0.673,
+     0.723,
+     0.664
+    ]
+   }
+  },
+  "reticulatus": {
+   "elegida": "congelado",
+   "frente_a_la_app_en_antiguas": [
+    0.039,
+    0.014,
+    0.066
+   ],
+   "tabla": {
+    "lluvia45": [
+     0.478,
+     0.593,
+     0.421,
+     0.49
+    ],
+    "calendario": [
+     0.742,
+     0.524,
+     0.754,
+     0.533
+    ],
+    "app": [
+     0.686,
+     0.572,
+     0.702,
+     0.615
+    ],
+    "receta": [
+     0.745,
+     0.59,
+     0.749,
+     0.506
+    ],
+    "congelado": [
+     0.772,
+     0.672,
+     0.76,
+     0.636
+    ],
+    "app+cal": [
+     0.733,
+     0.575,
+     0.743,
+     0.614
+    ],
+    "app+cong": [
+     0.746,
+     0.642,
+     0.748,
+     0.647
+    ],
+    "cong+cal": [
+     0.766,
+     0.641,
+     0.764,
+     0.621
+    ]
+   }
+  },
+  "niscalo": {
+   "elegida": "app",
+   "frente_a_la_app_en_antiguas": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tabla": {
+    "lluvia45": [
+     0.617,
+     0.636,
+     0.548,
+     0.588
+    ],
+    "calendario": [
+     0.764,
+     0.525,
+     0.709,
+     0.52
+    ],
+    "app": [
+     0.777,
+     0.625,
+     0.708,
+     0.608
+    ],
+    "app+cal": [
+     0.776,
+     0.606,
+     0.714,
+     0.592
+    ],
+    "cal+lluvia": [
+     0.734,
+     0.621,
+     0.648,
+     0.586
+    ]
+   }
+  },
+  "cardo": {
+   "elegida": "app",
+   "frente_a_la_app_en_antiguas": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "tabla": {
+    "lluvia45": [
+     0.563,
+     0.618,
+     0.6,
+     0.643
+    ],
+    "calendario": [
+     0.674,
+     0.542,
+     0.7,
+     0.527
+    ],
+    "app": [
+     0.68,
+     0.651,
+     0.703,
+     0.649
+    ],
+    "app+cal": [
+     0.684,
+     0.631,
+     0.7,
+     0.625
+    ],
+    "cal+lluvia": [
+     0.649,
+     0.62,
+     0.66,
+     0.636
+    ]
+   }
+  }
+ }
+}
