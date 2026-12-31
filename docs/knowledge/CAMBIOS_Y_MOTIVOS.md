@@ -173,7 +173,7 @@ Parte del `dev` con los cambios del colaborador (`713fa92`). El diseño no cambi
 
 **Pendiente de decidir:**
 1. **«Inteligencia artificial».** La portada llama así a Boletáculo. La nota de cada ladera sale de una fórmula ajustada con datos, no de una inteligencia artificial. Recolector+ y Vision sí lo son. Convendría decirlo con precisión.
-2. **El titular de la portada,** «Descubre dónde y cuándo brotan los boletus», promete más de lo demostrado y deja fuera al níscalo y la seta de cardo. El de Planes, «Saber cómo está el monte hoy, antes de salir», es más exacto.
+2. **El titular de la portada,** «Descubre dónde y cuándo brotan los boletus», promete más de lo demostrado y deja fuera al níscalo y la seta de cardo. El de Planes, «Saber cómo está el monte hoy, antes de salir», es más exacto. **Decidido: se queda como está.**
 
 ## 2. Propuestas
 

@@ -1,0 +1,245 @@
+{
+ "_que_es": "Estudio de las colmenillas (género Morchella), 2026-12-31. AUC emparejado por cita, 0,5 es azar. Dp: días con gente en el campo; Ds: días con buscadores de setas; A: misma fecha de otros años. Regla elegida antes de abrir el centro. Mínimo escrito: Ds 0,65, no menor que el calendario - 0,02, y A > 0,5 con margen",
+ "citas": {
+  "total": 954,
+  "libres_fuera_del_centro": 220,
+  "centro": 134,
+  "centro_precisas": 35,
+  "dentro_de_las_8_comarcas": 13
+ },
+ "cuando": "aprueba",
+ "donde": "no util",
+ "examen": {
+  "centro Dp": {
+   "n": 103,
+   "regla": 0.858,
+   "calendario": 0.849,
+   "lluvia 29": 0.74,
+   "calor 29": 0.841,
+   "solo calor": 0.829,
+   "ic": [
+    0.816,
+    0.9
+   ],
+   "menos_calendario": [
+    -0.011,
+    0.027
+   ]
+  },
+  "centro Ds": {
+   "n": 134,
+   "regla": 0.912,
+   "calendario": 0.915,
+   "lluvia 29": 0.646,
+   "calor 29": 0.879,
+   "solo calor": 0.896,
+   "ic": [
+    0.876,
+    0.945
+   ],
+   "menos_calendario": [
+    -0.019,
+    0.012
+   ]
+  },
+  "centro A": {
+   "n": 134,
+   "regla": 0.67,
+   "calendario": 0.55,
+   "lluvia 29": 0.643,
+   "calor 29": 0.673,
+   "solo calor": 0.613,
+   "ic": [
+    0.538,
+    0.775
+   ],
+   "menos_calendario": [
+    0.0,
+    0.221
+   ]
+  },
+  "resto de España Dp": {
+   "n": 304,
+   "regla": 0.859,
+   "calendario": 0.83,
+   "lluvia 29": 0.682,
+   "calor 29": 0.786,
+   "solo calor": 0.753,
+   "ic": [
+    0.843,
+    0.881
+   ],
+   "menos_calendario": [
+    0.008,
+    0.047
+   ]
+  },
+  "resto de España Ds": {
+   "n": 347,
+   "regla": 0.918,
+   "calendario": 0.91,
+   "lluvia 29": 0.611,
+   "calor 29": 0.833,
+   "solo calor": 0.836,
+   "ic": [
+    0.898,
+    0.934
+   ],
+   "menos_calendario": [
+    -0.004,
+    0.019
+   ]
+  },
+  "resto de España A": {
+   "n": 353,
+   "regla": 0.646,
+   "calendario": 0.545,
+   "lluvia 29": 0.638,
+   "calor 29": 0.64,
+   "solo calor": 0.565,
+   "ic": [
+    0.56,
+    0.705
+   ],
+   "menos_calendario": [
+    0.021,
+    0.158
+   ]
+  },
+  "centro Dp dentro de marzo-mayo": {
+   "n": 98,
+   "regla": 0.769,
+   "calendario": 0.748,
+   "lluvia 29": 0.666,
+   "calor 29": 0.745,
+   "solo calor": 0.74,
+   "ic": [
+    0.69,
+    0.834
+   ],
+   "menos_calendario": [
+    -0.027,
+    0.065
+   ]
+  },
+  "centro Ds dentro de marzo-mayo": {
+   "n": 117,
+   "regla": 0.721,
+   "calendario": 0.747,
+   "lluvia 29": 0.561,
+   "calor 29": 0.682,
+   "solo calor": 0.711,
+   "ic": [
+    0.661,
+    0.777
+   ],
+   "menos_calendario": [
+    -0.09,
+    0.041
+   ]
+  },
+  "resto de España Dp dentro de marzo-mayo": {
+   "n": 278,
+   "regla": 0.678,
+   "calendario": 0.638,
+   "lluvia 29": 0.597,
+   "calor 29": 0.652,
+   "solo calor": 0.638,
+   "ic": [
+    0.638,
+    0.72
+   ],
+   "menos_calendario": [
+    0.009,
+    0.076
+   ]
+  },
+  "resto de España Ds dentro de marzo-mayo": {
+   "n": 276,
+   "regla": 0.671,
+   "calendario": 0.678,
+   "lluvia 29": 0.512,
+   "calor 29": 0.576,
+   "solo calor": 0.594,
+   "ic": [
+    0.64,
+    0.698
+   ],
+   "menos_calendario": [
+    -0.039,
+    0.034
+   ]
+  }
+ },
+ "regla_congelada": {
+  "formula": "exp(a*ln(epoca+0,01) + b*raiz(lluvia 29 dias, mm) + c*T + d*T^2 - techo), con tope en 1; T=(media de 20 dias - 10)/5",
+  "epoca_dia_del_pico": 103.86673220920777,
+  "epoca_anchura_antes_dias": 17.999872251003815,
+  "epoca_anchura_despues_dias": 25.366062843604254,
+  "a_b_c_d": [
+   0.943616200038622,
+   0.15203653557862573,
+   -0.19288572049202896,
+   -0.3542552985381617
+  ],
+  "techo": 1.4784582768716958
+ },
+ "donde_AUC_frente_a_otras_setas": {
+  "arbol_de_ribera": [
+   0.58,
+   0.49,
+   0.7
+  ],
+  "fondo_de_valle": [
+   0.51,
+   0.42,
+   0.68
+  ],
+  "mas_bajo": [
+   0.65,
+   0.56,
+   0.76
+  ],
+  "sin_arbol_en_el_mapa": [
+   0.52,
+   0.47,
+   0.58
+  ]
+ },
+ "donde_AUC_frente_al_azar": {
+  "arbol_de_ribera": [
+   0.58,
+   0.49,
+   0.69
+  ],
+  "fondo_de_valle": [
+   0.59,
+   0.5,
+   0.73
+  ],
+  "mas_bajo": [
+   0.53,
+   0.43,
+   0.63
+  ],
+  "sin_arbol_en_el_mapa": [
+   0.41,
+   0.34,
+   0.49
+  ]
+ },
+ "confusiones_centro": {
+  "Gyromitra": {
+   "citas": 76,
+   "marzo_a_mayo": 67
+  },
+  "Verpa": {
+   "citas": 48,
+   "marzo_a_mayo": 47
+  }
+ },
+ "nota_de_la_primavera_y_citas_por_año": {
+  "correlacion_de_rangos": 0.43,
+  "sin_2017_ni_2023": 0.2
+ }
+}

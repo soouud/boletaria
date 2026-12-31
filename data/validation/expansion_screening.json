@@ -1,0 +1,1174 @@
+{
+ "_que_es": "Cribado para el plan de expansión, 2026-12-31. Citas de GBIF desde 2010. «centro»: 39,9-42,3 N y 6,2-1,8 O. «libres_ajuste»: licencia CC0 o CC BY, precisión de 5 km o mejor, península y sur de Francia. Comarcas: cuadrado de unos 40 km alrededor del punto; coto_pct con la capa de acotados de la Junta, en 28 km, a la que le faltan acotados como SG-50002",
+ "setas": {
+  "Boletus edulis": {
+   "es2010": 963,
+   "centro": 195,
+   "libres_ajuste": 150,
+   "mes_centro": {
+    "10": 111,
+    "11": 57,
+    "9": 20,
+    "6": 4,
+    "12": 3
+   }
+  },
+  "Boletus pinophilus": {
+   "es2010": 218,
+   "centro": 75,
+   "libres_ajuste": 29,
+   "mes_centro": {
+    "10": 25,
+    "6": 16,
+    "11": 15,
+    "5": 13,
+    "9": 3,
+    "3": 1,
+    "4": 1,
+    "12": 1
+   }
+  },
+  "Boletus aereus": {
+   "es2010": 526,
+   "centro": 76,
+   "libres_ajuste": 49,
+   "mes_centro": {
+    "10": 18,
+    "6": 15,
+    "11": 15,
+    "5": 10,
+    "9": 9,
+    "7": 7,
+    "8": 2
+   }
+  },
+  "Boletus reticulatus": {
+   "es2010": 735,
+   "centro": 93,
+   "libres_ajuste": 97,
+   "mes_centro": {
+    "6": 39,
+    "5": 18,
+    "11": 10,
+    "7": 9,
+    "10": 8,
+    "9": 6,
+    "1": 1,
+    "4": 1,
+    "8": 1
+   }
+  },
+  "Lactarius deliciosus": {
+   "es2010": 1534,
+   "centro": 327,
+   "libres_ajuste": 129,
+   "mes_centro": {
+    "11": 152,
+    "10": 101,
+    "12": 59,
+    "9": 9,
+    "1": 6
+   }
+  },
+  "Lactarius sanguifluus": {
+   "es2010": 459,
+   "centro": 32,
+   "libres_ajuste": 33,
+   "mes_centro": {
+    "11": 14,
+    "10": 13,
+    "12": 3,
+    "7": 1,
+    "9": 1
+   }
+  },
+  "Pleurotus eryngii": {
+   "es2010": 572,
+   "centro": 232,
+   "libres_ajuste": 21,
+   "mes_centro": {
+    "11": 88,
+    "10": 43,
+    "12": 32,
+    "5": 22,
+    "4": 16,
+    "9": 9,
+    "3": 7,
+    "6": 7,
+    "2": 5,
+    "1": 3
+   }
+  },
+  "Cantharellus cibarius": {
+   "es2010": 448,
+   "centro": 21,
+   "libres_ajuste": 105,
+   "mes_centro": {
+    "6": 8,
+    "9": 4,
+    "1": 2,
+    "7": 2,
+    "12": 2,
+    "8": 1,
+    "10": 1,
+    "11": 1
+   }
+  },
+  "Cantharellus pallens": {
+   "es2010": 638,
+   "centro": 48,
+   "libres_ajuste": 83,
+   "mes_centro": {
+    "6": 32,
+    "5": 10,
+    "2": 1,
+    "4": 1,
+    "7": 1,
+    "10": 1,
+    "11": 1,
+    "12": 1
+   }
+  },
+  "Craterellus cornucopioides": {
+   "es2010": 361,
+   "centro": 13,
+   "libres_ajuste": 46,
+   "mes_centro": {
+    "1": 4,
+    "2": 2,
+    "10": 2,
+    "12": 2,
+    "3": 1,
+    "4": 1,
+    "11": 1
+   }
+  },
+  "Craterellus lutescens": {
+   "es2010": 402,
+   "centro": 18,
+   "libres_ajuste": 22,
+   "mes_centro": {
+    "10": 11,
+    "8": 2,
+    "11": 2,
+    "1": 1,
+    "9": 1,
+    "12": 1
+   }
+  },
+  "Craterellus tubaeformis": {
+   "es2010": 140,
+   "centro": 23,
+   "libres_ajuste": 86,
+   "mes_centro": {
+    "11": 9,
+    "12": 6,
+    "10": 5,
+    "5": 1,
+    "8": 1,
+    "9": 1
+   }
+  },
+  "Hydnum repandum": {
+   "es2010": 798,
+   "centro": 36,
+   "libres_ajuste": 125,
+   "mes_centro": {
+    "11": 14,
+    "12": 11,
+    "10": 8,
+    "9": 2,
+    "3": 1
+   }
+  },
+  "Morchella": {
+   "es2010": 809,
+   "centro": 150,
+   "libres_ajuste": 110,
+   "mes_centro": {
+    "4": 92,
+    "5": 38,
+    "3": 13,
+    "1": 2,
+    "6": 2
+   }
+  },
+  "Calocybe gambosa": {
+   "es2010": 251,
+   "centro": 55,
+   "libres_ajuste": 36,
+   "mes_centro": {
+    "5": 29,
+    "4": 14,
+    "6": 8,
+    "9": 2,
+    "3": 1,
+    "10": 1
+   }
+  },
+  "Marasmius oreades": {
+   "es2010": 995,
+   "centro": 339,
+   "libres_ajuste": 131,
+   "mes_centro": {
+    "11": 143,
+    "5": 64,
+    "10": 55,
+    "4": 26,
+    "12": 16,
+    "6": 15,
+    "9": 15,
+    "3": 3,
+    "2": 1,
+    "8": 1
+   }
+  },
+  "Hygrophorus marzuolus": {
+   "es2010": 189,
+   "centro": 29,
+   "libres_ajuste": 14,
+   "mes_centro": {
+    "4": 13,
+    "3": 12,
+    "2": 2,
+    "5": 2
+   }
+  },
+  "Hygrophorus latitabundus": {
+   "es2010": 147,
+   "centro": 15,
+   "libres_ajuste": 13,
+   "mes_centro": {
+    "11": 12,
+    "10": 3
+   }
+  },
+  "Tricholoma portentosum": {
+   "es2010": 152,
+   "centro": 62,
+   "libres_ajuste": 23,
+   "mes_centro": {
+    "11": 38,
+    "12": 13,
+    "10": 9,
+    "9": 2
+   }
+  },
+  "Tricholoma terreum": {
+   "es2010": 909,
+   "centro": 160,
+   "libres_ajuste": 69,
+   "mes_centro": {
+    "11": 79,
+    "12": 40,
+    "10": 26,
+    "1": 8,
+    "3": 4,
+    "2": 1,
+    "7": 1,
+    "9": 1
+   }
+  },
+  "Macrolepiota procera": {
+   "es2010": 2494,
+   "centro": 495,
+   "libres_ajuste": 201,
+   "mes_centro": {
+    "11": 252,
+    "10": 174,
+    "9": 40,
+    "12": 22,
+    "6": 5,
+    "1": 1,
+    "7": 1
+   }
+  },
+  "Amanita caesarea": {
+   "es2010": 401,
+   "centro": 55,
+   "libres_ajuste": 33,
+   "mes_centro": {
+    "10": 23,
+    "9": 11,
+    "11": 8,
+    "6": 7,
+    "5": 2,
+    "7": 2,
+    "4": 1,
+    "8": 1
+   }
+  },
+  "Agaricus campestris": {
+   "es2010": 435,
+   "centro": 93,
+   "libres_ajuste": 73,
+   "mes_centro": {
+    "11": 39,
+    "10": 24,
+    "5": 11,
+    "12": 7,
+    "9": 5,
+    "1": 3,
+    "4": 2,
+    "7": 2
+   }
+  },
+  "Lepista nuda": {
+   "es2010": 1017,
+   "centro": 194,
+   "libres_ajuste": 72,
+   "mes_centro": {
+    "11": 104,
+    "12": 51,
+    "10": 11,
+    "3": 10,
+    "1": 9,
+    "2": 7,
+    "4": 1,
+    "5": 1
+   }
+  },
+  "Suillus luteus": {
+   "es2010": 713,
+   "centro": 210,
+   "libres_ajuste": 60,
+   "mes_centro": {
+    "11": 98,
+    "10": 94,
+    "9": 13,
+    "12": 5
+   }
+  },
+  "Imleria badia": {
+   "es2010": 409,
+   "centro": 82,
+   "libres_ajuste": 118,
+   "mes_centro": {
+    "10": 38,
+    "11": 34,
+    "9": 3,
+    "5": 2,
+    "7": 2,
+    "12": 2,
+    "6": 1
+   }
+  },
+  "Russula cyanoxantha": {
+   "es2010": 566,
+   "centro": 41,
+   "libres_ajuste": 117,
+   "mes_centro": {
+    "5": 15,
+    "6": 9,
+    "10": 8,
+    "11": 5,
+    "9": 3,
+    "4": 1
+   }
+  },
+  "Terfezia arenaria": {
+   "es2010": 27,
+   "centro": 4,
+   "libres_ajuste": 7,
+   "mes_centro": {
+    "4": 4
+   }
+  },
+  "Coprinus comatus": {
+   "es2010": 1763,
+   "centro": 377,
+   "libres_ajuste": 114,
+   "mes_centro": {
+    "11": 131,
+    "10": 91,
+    "4": 49,
+    "5": 35,
+    "9": 20,
+    "3": 16,
+    "12": 16,
+    "6": 15,
+    "8": 2,
+    "1": 1,
+    "2": 1
+   }
+  },
+  "Pleurotus ostreatus": {
+   "es2010": 664,
+   "centro": 125,
+   "libres_ajuste": 27,
+   "mes_centro": {
+    "11": 59,
+    "10": 37,
+    "12": 13,
+    "2": 4,
+    "3": 4,
+    "1": 3,
+    "9": 3,
+    "4": 1,
+    "8": 1
+   }
+  }
+ },
+ "comarcas": {
+  "*Lozoya": {
+   "bol": 111,
+   "nis": 57,
+   "car": 27,
+   "nue": 264,
+   "hongos": 8827,
+   "pob": 7.3,
+   "madrid": 68,
+   "cerca": "Madrid",
+   "lat": 40.88,
+   "lon": -3.82
+  },
+  "*Alto Guadarrama": {
+   "bol": 105,
+   "nis": 70,
+   "car": 44,
+   "nue": 290,
+   "hongos": 10533,
+   "pob": 7.3,
+   "madrid": 63,
+   "cerca": "Madrid",
+   "lat": 40.775,
+   "lon": -4.03
+  },
+  "*Rincón": {
+   "bol": 60,
+   "nis": 45,
+   "car": 11,
+   "nue": 107,
+   "hongos": 4809,
+   "pob": 7.2,
+   "madrid": 96,
+   "cerca": "Madrid",
+   "lat": 41.06,
+   "lon": -3.48
+  },
+  "*Sierra Oeste": {
+   "bol": 13,
+   "nis": 7,
+   "car": 0,
+   "nue": 54,
+   "hongos": 1543,
+   "pob": 6.9,
+   "madrid": 76,
+   "cerca": "Toledo",
+   "lat": 40.3,
+   "lon": -4.375
+  },
+  "*Pinar Grande": {
+   "bol": 25,
+   "nis": 12,
+   "car": 2,
+   "nue": 43,
+   "hongos": 1159,
+   "pob": 0.7,
+   "madrid": 221,
+   "cerca": "Logroño",
+   "lat": 41.82,
+   "lon": -2.88,
+   "coto_pct": 60,
+   "cotos": [
+    "BU-50011",
+    "PMSO-50001",
+    "SO-50001",
+    "SO-50002",
+    "SO-50005",
+    "SO-50007",
+    "SO-50014"
+   ]
+  },
+  "*Urbión": {
+   "bol": 35,
+   "nis": 16,
+   "car": 0,
+   "nue": 47,
+   "hongos": 1516,
+   "pob": 0.7,
+   "madrid": 245,
+   "cerca": "Logroño",
+   "lat": 41.98,
+   "lon": -2.82,
+   "coto_pct": 68,
+   "cotos": [
+    "BU-50013",
+    "PMSO-50001",
+    "SO-50001",
+    "SO-50002",
+    "SO-50003",
+    "SO-50005",
+    "SO-50007",
+    "SO-50019"
+   ]
+  },
+  "*Segovia": {
+   "bol": 63,
+   "nis": 43,
+   "car": 18,
+   "nue": 161,
+   "hongos": 5131,
+   "pob": 7.3,
+   "madrid": 80,
+   "cerca": "Madrid",
+   "lat": 40.89,
+   "lon": -4.08,
+   "coto_pct": 21,
+   "cotos": [
+    "SG-50001",
+    "SG-50005",
+    "SG-50012",
+    "SG-50020"
+   ]
+  },
+  "*Gredos-Tiemblo": {
+   "bol": 11,
+   "nis": 11,
+   "car": 4,
+   "nue": 50,
+   "hongos": 1144,
+   "pob": 7.1,
+   "madrid": 108,
+   "cerca": "Toledo",
+   "lat": 40.365,
+   "lon": -4.68,
+   "coto_pct": 14,
+   "cotos": [
+    "AV-50001",
+    "AV-50003",
+    "AV-50004"
+   ]
+  },
+  "Pinares de Burgos": {
+   "bol": 10,
+   "nis": 6,
+   "car": 0,
+   "nue": 34,
+   "hongos": 667,
+   "pob": 0.7,
+   "madrid": 235,
+   "cerca": "Burgos",
+   "lat": 41.98,
+   "lon": -3.08,
+   "coto_pct": 50,
+   "cotos": [
+    "BU-50004",
+    "BU-50011",
+    "BU-50013",
+    "BU-50020",
+    "BU-50026",
+    "BU-50059",
+    "PMSO-50001",
+    "SO-50001",
+    "SO-50002"
+   ]
+  },
+  "Demanda burgalesa": {
+   "bol": 0,
+   "nis": 3,
+   "car": 0,
+   "nue": 33,
+   "hongos": 489,
+   "pob": 1.7,
+   "madrid": 268,
+   "cerca": "Burgos",
+   "lat": 42.23,
+   "lon": -3.15,
+   "coto_pct": 24,
+   "cotos": [
+    "BU-50001",
+    "BU-50059",
+    "BU-50067",
+    "BU-50071"
+   ]
+  },
+  "Montaña Palentina": {
+   "bol": 5,
+   "nis": 0,
+   "car": 3,
+   "nue": 20,
+   "hongos": 481,
+   "pob": 1.6,
+   "madrid": 365,
+   "cerca": "Santander",
+   "lat": 42.87,
+   "lon": -4.5,
+   "coto_pct": 3,
+   "cotos": [
+    "PA-50017",
+    "PA-50028",
+    "PA-50036",
+    "PA-50037",
+    "PA-50047"
+   ]
+  },
+  "Sanabria": {
+   "bol": 15,
+   "nis": 0,
+   "car": 0,
+   "nue": 10,
+   "hongos": 340,
+   "pob": 0.2,
+   "madrid": 405,
+   "cerca": "León",
+   "lat": 42.1,
+   "lon": -6.68,
+   "coto_pct": 4,
+   "cotos": [
+    "PMZA-50001",
+    "ZA-50007",
+    "ZA-50008",
+    "ZA-50009",
+    "ZA-50011"
+   ]
+  },
+  "Aliste-Culebra": {
+   "bol": 9,
+   "nis": 0,
+   "car": 0,
+   "nue": 6,
+   "hongos": 113,
+   "pob": 0.4,
+   "madrid": 361,
+   "cerca": "León",
+   "lat": 41.92,
+   "lon": -6.35,
+   "coto_pct": 23,
+   "cotos": [
+    "PMZA-50001",
+    "ZA-50007",
+    "ZA-50010",
+    "ZA-50011",
+    "ZA-50013",
+    "ZA-50014",
+    "ZA-50016",
+    "ZA-50023",
+    "ZA-50036"
+   ]
+  },
+  "Sierra de Francia": {
+   "bol": 6,
+   "nis": 0,
+   "car": 0,
+   "nue": 21,
+   "hongos": 700,
+   "pob": 0.2,
+   "madrid": 265,
+   "cerca": "Salamanca",
+   "lat": 40.49,
+   "lon": -6.11,
+   "coto_pct": 34,
+   "cotos": [
+    "PMSA-50001"
+   ]
+  },
+  "El Rebollar": {
+   "bol": 18,
+   "nis": 2,
+   "car": 0,
+   "nue": 38,
+   "hongos": 731,
+   "pob": 0.2,
+   "madrid": 325,
+   "cerca": "Salamanca",
+   "lat": 40.33,
+   "lon": -6.65,
+   "coto_pct": 20,
+   "cotos": [
+    "PMSA-50001",
+    "SA-50003"
+   ]
+  },
+  "Bierzo-Ancares": {
+   "bol": 5,
+   "nis": 1,
+   "car": 0,
+   "nue": 17,
+   "hongos": 685,
+   "pob": 1.0,
+   "madrid": 464,
+   "cerca": "León",
+   "lat": 42.72,
+   "lon": -6.7,
+   "coto_pct": 6,
+   "cotos": [
+    "LE-50049"
+   ]
+  },
+  "Riaza-Ayllón": {
+   "bol": 50,
+   "nis": 11,
+   "car": 11,
+   "nue": 82,
+   "hongos": 3599,
+   "pob": 7.2,
+   "madrid": 121,
+   "cerca": "Madrid",
+   "lat": 41.24,
+   "lon": -3.47,
+   "coto_pct": 4,
+   "cotos": [
+    "SG-50003",
+    "SG-50005"
+   ]
+  },
+  "Tierra de Pinares": {
+   "bol": 0,
+   "nis": 1,
+   "car": 3,
+   "nue": 11,
+   "hongos": 411,
+   "pob": 7.4,
+   "madrid": 144,
+   "cerca": "Valladolid",
+   "lat": 41.24,
+   "lon": -4.45,
+   "coto_pct": 2,
+   "cotos": [
+    "SG-50008"
+   ]
+  },
+  "Almazán": {
+   "bol": 2,
+   "nis": 6,
+   "car": 1,
+   "nue": 7,
+   "hongos": 194,
+   "pob": 0.2,
+   "madrid": 191,
+   "cerca": "Logroño",
+   "lat": 41.45,
+   "lon": -2.6,
+   "coto_pct": 17,
+   "cotos": [
+    "PMSO-50001",
+    "SO-50017"
+   ]
+  },
+  "Moncayo": {
+   "bol": 61,
+   "nis": 18,
+   "car": 5,
+   "nue": 149,
+   "hongos": 3779,
+   "pob": 1.3,
+   "madrid": 283,
+   "cerca": "Zaragoza",
+   "lat": 41.78,
+   "lon": -1.83,
+   "coto_pct": 11,
+   "cotos": [
+    "PMSO-50001",
+    "SO-50002",
+    "SO-50003",
+    "SO-50012"
+   ]
+  },
+  "Gredos norte": {
+   "bol": 10,
+   "nis": 25,
+   "car": 0,
+   "nue": 30,
+   "hongos": 896,
+   "pob": 7.1,
+   "madrid": 145,
+   "cerca": "Salamanca",
+   "lat": 40.38,
+   "lon": -5.02,
+   "coto_pct": 18,
+   "cotos": [
+    "AV-50003",
+    "AV-50008",
+    "AV-50013"
+   ]
+  },
+  "Tiétar": {
+   "bol": 11,
+   "nis": 38,
+   "car": 0,
+   "nue": 47,
+   "hongos": 1112,
+   "pob": 7.1,
+   "madrid": 152,
+   "cerca": "Toledo",
+   "lat": 40.22,
+   "lon": -5.05,
+   "coto_pct": 11,
+   "cotos": [
+    "AV-50003",
+    "AV-50008",
+    "AV-50013"
+   ]
+  },
+  "Sierra Norte Guadalajara": {
+   "bol": 66,
+   "nis": 17,
+   "car": 12,
+   "nue": 82,
+   "hongos": 3271,
+   "pob": 6.8,
+   "madrid": 122,
+   "cerca": "Madrid",
+   "lat": 41.2,
+   "lon": -3.27
+  },
+  "Alto Tajo": {
+   "bol": 2,
+   "nis": 0,
+   "car": 2,
+   "nue": 14,
+   "hongos": 254,
+   "pob": 0,
+   "madrid": 196,
+   "cerca": "Zaragoza",
+   "lat": 40.68,
+   "lon": -1.95
+  },
+  "Serranía de Cuenca": {
+   "bol": 11,
+   "nis": 25,
+   "car": 2,
+   "nue": 46,
+   "hongos": 1044,
+   "pob": 0,
+   "madrid": 199,
+   "cerca": "Madrid",
+   "lat": 40.33,
+   "lon": -1.9
+  },
+  "Albarracín": {
+   "bol": 22,
+   "nis": 20,
+   "car": 10,
+   "nue": 79,
+   "hongos": 2397,
+   "pob": 0,
+   "madrid": 231,
+   "cerca": "Zaragoza",
+   "lat": 40.5,
+   "lon": -1.6
+  },
+  "Gúdar": {
+   "bol": 4,
+   "nis": 7,
+   "car": 9,
+   "nue": 29,
+   "hongos": 1238,
+   "pob": 2.0,
+   "madrid": 330,
+   "cerca": "Castellón",
+   "lat": 40.38,
+   "lon": -0.7
+  },
+  "Jacetania": {
+   "bol": 36,
+   "nis": 21,
+   "car": 0,
+   "nue": 155,
+   "hongos": 4465,
+   "pob": 1.1,
+   "madrid": 468,
+   "cerca": "Pamplona",
+   "lat": 42.68,
+   "lon": -0.6
+  },
+  "Sobrarbe": {
+   "bol": 22,
+   "nis": 30,
+   "car": 0,
+   "nue": 60,
+   "hongos": 1986,
+   "pob": 0.2,
+   "madrid": 511,
+   "cerca": "Lleida",
+   "lat": 42.52,
+   "lon": 0.1
+  },
+  "Ezcaray": {
+   "bol": 2,
+   "nis": 0,
+   "car": 1,
+   "nue": 29,
+   "hongos": 673,
+   "pob": 1.7,
+   "madrid": 282,
+   "cerca": "Logroño",
+   "lat": 42.3,
+   "lon": -3.0
+  },
+  "Cameros": {
+   "bol": 35,
+   "nis": 14,
+   "car": 1,
+   "nue": 49,
+   "hongos": 1877,
+   "pob": 1.0,
+   "madrid": 263,
+   "cerca": "Logroño",
+   "lat": 42.07,
+   "lon": -2.68
+  },
+  "Ultzama": {
+   "bol": 307,
+   "nis": 122,
+   "car": 9,
+   "nue": 1091,
+   "hongos": 22979,
+   "pob": 2.3,
+   "madrid": 432,
+   "cerca": "Pamplona",
+   "lat": 43.0,
+   "lon": -1.67
+  },
+  "Irati-Roncesvalles": {
+   "bol": 115,
+   "nis": 26,
+   "car": 0,
+   "nue": 265,
+   "hongos": 6299,
+   "pob": 1.3,
+   "madrid": 454,
+   "cerca": "Pamplona",
+   "lat": 42.97,
+   "lon": -1.25
+  },
+  "Jerte-Vera": {
+   "bol": 27,
+   "nis": 1,
+   "car": 0,
+   "nue": 31,
+   "hongos": 882,
+   "pob": 0.2,
+   "madrid": 235,
+   "cerca": "Salamanca",
+   "lat": 40.15,
+   "lon": -5.8
+  },
+  "Sierra de Gata": {
+   "bol": 13,
+   "nis": 1,
+   "car": 0,
+   "nue": 34,
+   "hongos": 521,
+   "pob": 0.2,
+   "madrid": 320,
+   "cerca": "Salamanca",
+   "lat": 40.25,
+   "lon": -6.6
+  },
+  "Villuercas": {
+   "bol": 6,
+   "nis": 0,
+   "car": 0,
+   "nue": 5,
+   "hongos": 196,
+   "pob": 0.3,
+   "madrid": 231,
+   "cerca": "Cáceres-Badajoz",
+   "lat": 39.5,
+   "lon": -5.4
+  },
+  "Aracena": {
+   "bol": 21,
+   "nis": 13,
+   "car": 0,
+   "nue": 55,
+   "hongos": 955,
+   "pob": 1.5,
+   "madrid": 492,
+   "cerca": "Sevilla",
+   "lat": 37.9,
+   "lon": -6.65
+  },
+  "Alcornocales": {
+   "bol": 22,
+   "nis": 8,
+   "car": 0,
+   "nue": 73,
+   "hongos": 1991,
+   "pob": 3.3,
+   "madrid": 616,
+   "cerca": "Málaga-Cádiz",
+   "lat": 36.4,
+   "lon": -5.5
+  },
+  "Berguedà": {
+   "bol": 57,
+   "nis": 272,
+   "car": 0,
+   "nue": 277,
+   "hongos": 12529,
+   "pob": 5.8,
+   "madrid": 653,
+   "cerca": "Girona",
+   "lat": 42.15,
+   "lon": 1.85
+  },
+  "Ripollès": {
+   "bol": 36,
+   "nis": 72,
+   "car": 0,
+   "nue": 156,
+   "hongos": 4928,
+   "pob": 5.5,
+   "madrid": 695,
+   "cerca": "Girona",
+   "lat": 42.3,
+   "lon": 2.2
+  },
+  "Montseny": {
+   "bol": 52,
+   "nis": 32,
+   "car": 0,
+   "nue": 235,
+   "hongos": 6729,
+   "pob": 6.0,
+   "madrid": 693,
+   "cerca": "Girona",
+   "lat": 41.78,
+   "lon": 2.4
+  },
+  "Val d'Aran": {
+   "bol": 29,
+   "nis": 7,
+   "car": 0,
+   "nue": 61,
+   "hongos": 2206,
+   "pob": 0,
+   "madrid": 589,
+   "cerca": "Lleida",
+   "lat": 42.72,
+   "lon": 0.8
+  },
+  "Prades": {
+   "bol": 10,
+   "nis": 15,
+   "car": 0,
+   "nue": 32,
+   "hongos": 3066,
+   "pob": 5.9,
+   "madrid": 529,
+   "cerca": "Tarragona",
+   "lat": 41.3,
+   "lon": 1.0
+  },
+  "Redes": {
+   "bol": 20,
+   "nis": 0,
+   "car": 0,
+   "nue": 56,
+   "hongos": 3856,
+   "pob": 1.0,
+   "madrid": 437,
+   "cerca": "Oviedo-Gijón",
+   "lat": 43.15,
+   "lon": -5.45
+  },
+  "Courel": {
+   "bol": 21,
+   "nis": 0,
+   "car": 0,
+   "nue": 53,
+   "hongos": 1477,
+   "pob": 1.5,
+   "madrid": 489,
+   "cerca": "Vigo-Ourense",
+   "lat": 42.6,
+   "lon": -7.15
+  },
+  "Izki": {
+   "bol": 16,
+   "nis": 3,
+   "car": 5,
+   "nue": 54,
+   "hongos": 2600,
+   "pob": 2.5,
+   "madrid": 354,
+   "cerca": "Vitoria",
+   "lat": 42.7,
+   "lon": -2.5
+  }
+ },
+ "el_modelo_fuera_del_centro": {
+  "_nota": "AUC emparejado, 0,5 es azar. Días de la cita frente a días con buscadores de setas (Ds). La regla del níscalo se ajustó en parte con citas de esas regiones",
+  "boletus": {
+   "centro": [
+    0.7,
+    398
+   ],
+   "Navarra, País Vasco, Rioja y Cantabria": [
+    0.7,
+    630
+   ],
+   "Asturias, Galicia y norte de León": [
+    0.69,
+    257
+   ],
+   "Aragón, Pirineo oeste": [
+    0.64,
+    84
+   ],
+   "Cataluña": [
+    0.7,
+    182
+   ],
+   "Teruel, Cuenca y Levante": [
+    0.81,
+    18
+   ],
+   "Oeste y sur": [
+    0.71,
+    131
+   ]
+  },
+  "niscalo": {
+   "centro": [
+    0.76,
+    360
+   ],
+   "Navarra, País Vasco, Rioja y Cantabria": [
+    0.78,
+    261
+   ],
+   "Asturias, Galicia y norte de León": [
+    0.8,
+    64
+   ],
+   "Aragón, Pirineo oeste": [
+    0.77,
+    126
+   ],
+   "Cataluña": [
+    0.76,
+    330
+   ],
+   "Teruel, Cuenca y Levante": [
+    0.78,
+    92
+   ],
+   "Oeste y sur": [
+    0.73,
+    159
+   ]
+  },
+  "cardo": {
+   "centro": [
+    0.68,
+    209
+   ],
+   "Navarra, País Vasco, Rioja y Cantabria": [
+    0.76,
+    50
+   ],
+   "Teruel, Cuenca y Levante": [
+    0.7,
+    28
+   ],
+   "Oeste y sur": [
+    0.62,
+    76
+   ]
+  }
+ }
+}
