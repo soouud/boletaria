@@ -800,11 +800,11 @@ def test_calendar_forecast_drift_enriched_fields_and_no_aemet_leak(tmp_path, mon
     t2_iso = (today + timedelta(days=2)).isoformat()
     issued_prev = (today - timedelta(days=3)).isoformat()
 
-    # Simulate Cloud Run API replica: no local divergence cache, live forecast active,
-    # today's confidence bands hydrated from daily sync, and prior snapshots in history.
+    # A live forecast whose curve already carries its margins, and earlier forecasts in the history
     fake_fc_days = [
         {"date": today_iso, "precip_mm": 4.0, "soil_temp_c": 12.0, "temp_min_c": 6.0},
-        {"date": t1_iso, "precip_mm": 6.0, "soil_temp_c": 12.0, "temp_min_c": 6.0},
+        {"date": t1_iso, "precip_mm": 6.0, "soil_temp_c": 12.0, "temp_min_c": 6.0, "uncertainty_pct": 5.5,
+         "band_low_pct": 24.5, "band_high_pct": 35.5, "confidence_level": "media", "confidence_label": "Media"},
         {"date": t2_iso, "precip_mm": 2.0, "soil_temp_c": 12.0, "temp_min_c": 6.0},
     ]
     monkeypatch.setattr(
@@ -817,14 +817,7 @@ def test_calendar_forecast_drift_enriched_fields_and_no_aemet_leak(tmp_path, mon
             "days": fake_fc_days,
         },
     )
-    monkeypatch.setattr(engine._weather_store, "is_divergence_cache_fresh", lambda *a, **kw: False)
     monkeypatch.setattr(engine._weather_store, "has_forecast_snapshot_today", lambda *a, **kw: True)
-    monkeypatch.setattr(
-        engine._weather_store,
-        "load_today_calendar_confidence",
-        lambda **kw: {t1_iso: {"uncertainty_pct": 5.5, "confidence_level": "media"}},
-        raising=False,
-    )
     monkeypatch.setattr(engine._weather_store, "upsert_calendar_forecasts", lambda *a, **kw: 0)
     monkeypatch.setattr(
         engine._weather_store,
@@ -847,7 +840,7 @@ def test_calendar_forecast_drift_enriched_fields_and_no_aemet_leak(tmp_path, mon
     app = create_app(engine=engine, account_path=tmp_path / "account_cal_drift.json")
     client = app.test_client()
 
-    # 1) Live month: verify enriched forecast_drift fields + Cloud Run confidence hydration
+    # 1) Live month: verify enriched forecast_drift fields + the margins of the curve
     r_live = client.get(f"/api/account/calendar?species=edulis&year={today.year}&month={today.month}&live=true")
     assert r_live.status_code == 200
     cal_live = r_live.get_json()
@@ -873,7 +866,7 @@ def test_calendar_forecast_drift_enriched_fields_and_no_aemet_leak(tmp_path, mon
         r_next = client.get(f"/api/account/calendar?species=edulis&year={t1_dt.year}&month={t1_dt.month}&live=true")
         assert r_next.status_code == 200
         by_target.update({t["target_date"]: t for t in r_next.get_json()["forecast_drift"]["targets"]})
-    # Hydrated from load_today_calendar_confidence despite missing local divergence cache
+    # Copied from the curve (where the curve takes them from: tests/test_refinado_motor.py)
     assert by_target[t1_iso]["uncertainty_pct"] == 5.5
     assert by_target[t1_iso]["confidence_level"] == "media"
     assert by_target[t2_iso]["delta_pct"] is None

@@ -395,6 +395,9 @@ def _thermal_cliff_uncertainty(
     return sp, lvl, lbl
 
 
+_CONFIDENCE_LABELS = {"alta": "Alta", "media": "Media", "baja": "Baja"}
+
+
 def _classify_frost_risk(tmin_c: float, valley_inv_c: float = 0.0) -> Dict[str, Any]:
     """Classify nocturnal frost risk for a terrain pixel or zone (public-safe, integer-rounded)."""
     valley_inv = bool(valley_inv_c <= -0.5)
@@ -1213,6 +1216,7 @@ class BoletusEngine:
             base_idx = max(0, len(full_series.dates) - 1 - days)
 
         timeline: List[Dict[str, Any]] = []
+        soils: List[Tuple[float, float]] = []  # of the place asked about and of the whole comarca
         base_dt = date.fromisoformat(base_iso)
         for offset in range(days + 1):
             end_idx = base_idx + offset
@@ -1278,75 +1282,16 @@ class BoletusEngine:
                 tmin_day = float(np.percentile(tmin_arr, 15))
                 vinv_day = float(np.percentile(vinv_arr, 15))
             frost_day = _classify_frost_risk(tmin_day, vinv_day)
+            zone_soil = float(np.mean(res["soil_temp_c"]))
+            soils.append((float(res["soil_temp_c"][pt_rc]) if pt_rc is not None else mean_st, zone_soil))
             item["temp_min_c"] = frost_day["temp_min_c"]
             item["frost_risk_level"] = frost_day["level"]
             item["frost_alert"] = frost_day["level"] == "alto"
             timeline.append(item)
 
-        # Attach real AIFS vs IFS ensemble divergence / confidence band (0 extra API calls)
         confidence_summary: Dict[str, Any] = {"has_ai_spread": False}
-        if use_live_weather and timeline:
-            bb = self.cfg.bbox_wgs84
-            lat_c = 0.5 * (bb.min_lat + bb.max_lat)
-            lon_c = 0.5 * (bb.min_lon + bb.max_lon)
-            div_map = load_ai_ensemble_divergence(
-                lat=lat_c,
-                lon=lon_c,
-                dates=[it["date"] for it in timeline],
-            )
-            if div_map:
-                med_dt: List[float] = []
-                med_dp: List[float] = []
-                med_sp: List[float] = []
-                med_levels: List[str] = []
-                for it in timeline:
-                    dv = div_map.get(it["date"])
-                    if not dv:
-                        continue
-                    prim = (
-                        float(it["point_suitability_pct"])
-                        if "point_suitability_pct" in it
-                        else float(it["max_suitability_pct"])
-                    )
-                    sp, conf_lv, conf_lb = _thermal_cliff_uncertainty(
-                        base_spread_pct=float(dv["spread_pct"]),
-                        conf_level=str(dv["confidence_level"]),
-                        conf_label=str(dv["confidence_label"]),
-                        soil_temp_c=float(it["soil_temp_c"]),
-                        temp_min_c=float(it["temp_min_c"]),
-                        species=species,
-                        day_offset=int(it["day_offset"]),
-                        primary_pct=prim,
-                    )
-                    it["uncertainty_pct"] = round(sp, 1)
-                    it["band_low_pct"] = round(max(0.0, prim - sp), 1)
-                    it["band_high_pct"] = round(min(100.0, prim + sp), 1)
-                    it["confidence_level"] = conf_lv
-                    it["confidence_label"] = conf_lb
-                    if int(it["day_offset"]) >= 5:
-                        med_dt.append(float(dv["delta_temp_c"]))
-                        med_dp.append(float(dv["delta_precip_mm"]))
-                        med_sp.append(sp)
-                        med_levels.append(conf_lv)
-
-                if med_dt:
-                    avg_dt = float(np.mean(med_dt))
-                    avg_dp = float(np.mean(med_dp))
-                    avg_sp = float(np.mean(med_sp)) if med_sp else 0.0
-                    n_baja = sum(1 for lv in med_levels if lv == "baja")
-                    n_alta = sum(1 for lv in med_levels if lv == "alta")
-                    if n_baja >= 2 or avg_dt >= 2.2 or avg_dp >= 5.0:
-                        ov_lvl, ov_lbl = "baja", "Baja"
-                    elif n_alta >= max(1, len(med_levels) - 1) and avg_dt <= 1.0 and avg_dp <= 2.0:
-                        ov_lvl, ov_lbl = "alta", "Alta"
-                    else:
-                        ov_lvl, ov_lbl = "media", "Media"
-                    confidence_summary = {
-                        "has_ai_spread": True,
-                        "level": ov_lvl,
-                        "label": ov_lbl,
-                        "avg_uncertainty_pct": round(avg_sp, 1),
-                    }
+        if use_live_weather and is_forecast_source(full_series.source):
+            confidence_summary = self._add_confidence(timeline, soils, species)
 
         prim_key = "point_suitability_pct" if (pt_rc is not None and not point_prohibited) else "max_suitability_pct"
         delta = timeline[-1][prim_key] - timeline[0][prim_key] if len(timeline) >= 2 else 0.0
@@ -1378,6 +1323,66 @@ class BoletusEngine:
             if len(self._forecast_cache) > 128:
                 self._forecast_cache.popitem(last=False)
         return out
+
+    def _add_confidence(self, timeline: List[Dict[str, Any]], soils: List[Tuple[float, float]], species: str) -> Dict[str, Any]:
+        """Write in each day of the curve how sure its weather is, and return the summary. The calendar copies it from here.
+
+        It comes from comparing two weather models, if this machine has a recent comparison (two days at most), and if not
+        from what the morning sync stored for the whole comarca.
+        """
+        bb, today = self.cfg.bbox_wgs84, date.today()
+        centre = dict(lat=0.5 * (bb.min_lat + bb.max_lat), lon=0.5 * (bb.min_lon + bb.max_lon))
+        dates = [it["date"] for it in timeline]
+        models: Dict[str, Dict[str, Any]] = {}
+        stored: Dict[str, Dict[str, Any]] = {}
+        if self._weather_store.is_divergence_cache_fresh(**centre, today=today, max_age_days=2):
+            models = load_ai_ensemble_divergence(**centre, dates=dates, today=today)
+        if not models:
+            try:
+                zone_id = str(getattr(self.cfg, "zone_id", None) or "guadarrama_lozoya")
+                stored = self._weather_store.load_today_calendar_confidence(zone_id, species, today.isoformat(), dates)
+            except Exception:
+                stored = {}
+        later: List[Tuple[float, str]] = []
+        for it, (soil, zone_soil) in zip(timeline, soils):
+            known = models.get(it["date"]) or stored.get(it["date"])
+            if not known:
+                continue
+            level = str(known["confidence_level"])
+            spread = float(known["spread_pct"] if models else known["uncertainty_pct"])
+            prim = float(it.get("point_suitability_pct", it["max_suitability_pct"]))
+            near_limit = partial(
+                _thermal_cliff_uncertainty, temp_min_c=float(it["temp_min_c"]), species=species, day_offset=int(it["day_offset"]))
+            label = _CONFIDENCE_LABELS.get(level, level.capitalize())
+            # What was stored already counts a soil near its limit when the average of the comarca is there
+            if not stored or near_limit(0.0, level, label, round(zone_soil, 1))[0] == 0.0:
+                spread, level, label = near_limit(spread, level, label, round(soil, 1), primary_pct=prim)
+            elif prim < 1.5:
+                spread = min(spread, 2.5)
+            it["uncertainty_pct"] = round(spread, 1)
+            it["band_low_pct"] = round(max(0.0, prim - spread), 1)
+            it["band_high_pct"] = round(min(100.0, prim + spread), 1)
+            it["confidence_level"] = level
+            it["confidence_label"] = label
+            if int(it["day_offset"]) >= 5:
+                later.append((spread, level))
+        if not later:
+            return {"has_ai_spread": False}
+        levels = [level for _, level in later]
+        far = [m for d, m in models.items() if d in dates[5:]]
+        gap_t, gap_p = (float(np.mean([m[k] for m in far])) if far else 0.0 for k in ("delta_temp_c", "delta_precip_mm"))
+        if levels.count("baja") >= 2 or gap_t >= 2.2 or gap_p >= 5.0:
+            overall = "baja"
+        elif levels.count("alta") >= max(1, len(levels) - 1) and gap_t <= 1.0 and gap_p <= 2.0:
+            overall = "alta"
+        else:
+            overall = "media"
+        return {
+            "has_ai_spread": True,
+            "level": overall,
+            "label": _CONFIDENCE_LABELS[overall],
+            "avg_uncertainty_pct": round(float(np.mean([spread for spread, _ in later])), 1),
+        }
 
     def _get_wgs84_bbox_mask(self, margin_deg: float = 0.0006) -> np.ndarray:
         """Boolean grid mask of pixels strictly inside cfg.bbox_wgs84 (excludes tilted UTM corner overhang)."""

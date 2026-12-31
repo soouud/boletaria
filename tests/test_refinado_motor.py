@@ -3,10 +3,13 @@
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 import gc
+import json
 
 import numpy as np
 import pytest
 
+from boletus_madrid.config import load_zones_config
+from boletus_madrid.geo.crs import utm30n_to_wgs84
 from boletus_madrid.model import engine as engine_mod
 from boletus_madrid.model.engine import MultiZoneEngine
 from boletus_madrid.model.findings import FindingsStore
@@ -99,7 +102,7 @@ def test_ten_comarcas_fit_and_scores_do_not_change(autumn, monkeypatch):
     monkeypatch.setattr(MEMORY, "max_bytes", int(60e6))
     for zone in (ZONE, OTHER):
         for sp in ("edulis", "niscalo"):
-            for k in range(6):
+            for k in range(1, 7):
                 autumn.engines[zone].evaluate(sp, ahead(k), "dry_windy")
                 assert MEMORY.used_bytes <= 60e6
         for hour in range(24):
@@ -192,3 +195,63 @@ def test_a_zone_without_map_gets_a_clear_answer(client):
     inside = client.post("/api/account/custom-zones", json={"name": "Morcuera", "center_lon": -3.83, "center_lat": 40.86, "radius_km": 1.0})
     ok = client.get(f"/api/summary?zone={inside.get_json()['custom_zone']['id']}&species=edulis&date={DAY}&scenario=autumn_bloom&live=false")
     assert ok.status_code == 200 and 0 < ok.get_json()["stats"]["optimal_harvestable_ha"] <= 320
+
+
+def models(folder, issued: str, gap_c: float) -> None:
+    """The comparison of two weather models as a machine leaves it on its disk."""
+    bb = load_zones_config()[ZONE].bbox_wgs84
+    days = [(date.fromisoformat(issued) + timedelta(days=k)).isoformat() for k in range(16)]
+    daily = {"time": days}
+    for name, shift in (("ecmwf_aifs025_single", gap_c), ("ecmwf_ifs025", 0.0)):
+        daily[f"temperature_2m_mean_{name}"], daily[f"precipitation_sum_{name}"] = [10.0 + shift] * 16, [1.0] * 16
+    path = folder / "weather_cache" / f"openmeteo_aifs_ifs_{(bb.min_lat + bb.max_lat) / 2:.3f}_{(bb.min_lon + bb.max_lon) / 2:.3f}_{issued}.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps({"daily": daily}))
+
+
+def margins(days):
+    return {d["date"]: (d.get("uncertainty_pct"), d.get("confidence_level"), d.get("band_low_pct")) for d in days if DAY < d["date"] <= ahead(10)}
+
+
+def curve(client, **extra):
+    query = "&".join(f"{k}={v}" for k, v in extra.items())
+    return client.get(f"/api/forecast?zone={ZONE}&species=edulis&date={DAY}&live=true&{query}").get_json()
+
+
+def test_curve_and_calendar_say_the_same_about_the_forecast(client, autumn, tmp_path):
+    client.post("/api/account/profile", json={"plan": "pro"})
+    # 1) What the morning sync stored, on a server that never saw the weather models. The curve said nothing
+    eng = autumn.engines[ZONE]
+    eng._weather_store.upsert_calendar_forecasts(ZONE, "edulis", DAY, [
+        {"target_date": ahead(k), "suitability_pct": 50.0, "uncertainty_pct": 3.0 + k / 2, "confidence_level": "media"} for k in range(11)])
+    fc, cal = curve(client), calendar(client)
+    assert margins(fc["days"]) == margins(cal["days"]) and fc["confidence_summary"]["has_ai_spread"] is True
+    assert margins(fc["days"])[ahead(6)][:2] == (6.0, "media")
+    # 2) A comparison from nine days ago says nothing about today's forecast: still what the sync stored
+    models(tmp_path, ahead(-9), 9.0)
+    eng.invalidate_cache()
+    assert margins(curve(client)["days"]) == margins(calendar(client)["days"]) == margins(fc["days"])
+    # 3) Today's, in both
+    models(tmp_path, DAY, 0.1)
+    eng.invalidate_cache()
+    fresh = margins(curve(client)["days"])
+    assert fresh == margins(calendar(client)["days"]) != margins(fc["days"]) and None not in fresh[ahead(3)]
+
+
+def test_the_margin_looks_at_the_soil_of_the_place(client, autumn, tmp_path):
+    """A slope about to freeze used to get the margin of the average soil of the comarca."""
+    models(tmp_path, DAY, 0.1)
+    eng, day = autumn.engines[ZONE], ahead(10)
+    res = eng.evaluate("edulis", day, use_live_weather=True, base_date=DAY)
+    low = eng.profiles["edulis"]["soil_temp_c"]["min"]
+    ok = (eng.legal_grid(day) != 0) & (res["final_suitability"] > 0.02)
+    near = np.argmin(np.where(ok, np.abs(res["soil_temp_c"] - low), 99.0))
+    warm = np.argmax(np.where(ok, res["soil_temp_c"], -99.0))
+    got = []
+    for cell in (near, warm):
+        r, c = divmod(int(cell), eng.grid.width)
+        x, y = eng.grid.rowcol_to_xy(np.array([r]), np.array([c]))
+        lon, lat = (float(v[0]) for v in utm30n_to_wgs84(x, y))
+        got.append(curve(client, lon=lon, lat=lat)["days"][10])
+    assert abs(float(res["soil_temp_c"].ravel()[near]) - low) < 0.5 < float(res["soil_temp_c"].ravel()[warm]) - low
+    assert got[0]["uncertainty_pct"] > got[1]["uncertainty_pct"] + 3 and got[0]["confidence_level"] == "baja"

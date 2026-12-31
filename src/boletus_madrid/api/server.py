@@ -58,7 +58,6 @@ from ..model.findings import (
 from ..recolector import QuotaExceededError, RecolectorService, VisionUnavailable
 from ..recolector.dates import today_madrid
 from ..reports import evaluate_audit_points, generate_audit_report_pdf
-from ..weather.open_meteo import load_ai_ensemble_divergence
 
 
 MONTH_NAMES_ES = [
@@ -1728,8 +1727,6 @@ def create_app(
         fc: Dict[str, Any] = {}
         fc_days: Dict[str, Dict[str, Any]] = {}
         live_fc_active = False
-        div_map: Dict[str, Dict[str, Any]] = {}
-        cached_conf_map: Dict[str, Dict[str, Any]] = {}
         try:
             if not is_free_plan and not (month_end < today or month_start > fc_end):
                 kw: Dict[str, Any] = {"zone_id": zone} if multi else {}
@@ -1747,32 +1744,6 @@ def create_app(
                 live_fc_active = bool(live and fc_days and is_forecast_source(fc.get("weather_source")))
                 if live and not live_fc_active:
                     fc_days = {}  # no weather service answered: these days are shown as what they are, the usual weather
-                if live_fc_active:
-                    bb = zone_eng.cfg.bbox_wgs84
-                    lat_c = 0.5 * (bb.min_lat + bb.max_lat)
-                    lon_c = 0.5 * (bb.min_lon + bb.max_lon)
-                    if zone_eng._weather_store.is_divergence_cache_fresh(
-                        lat_c, lon_c, today=today, max_age_days=2
-                    ):
-                        div_map = load_ai_ensemble_divergence(
-                            lat=lat_c,
-                            lon=lon_c,
-                            dates=sorted(fc_days.keys()),
-                            today=today,
-                        )
-                    if not div_map and not is_custom_zone:
-                        _load_conf = getattr(zone_eng._weather_store, "load_today_calendar_confidence", None)
-                        if callable(_load_conf):
-                            try:
-                                cached_conf_map = _load_conf(
-                                    zone_id=zone,
-                                    species=species,
-                                    issued_date=today_iso,
-                                    target_dates=sorted(fc_days.keys()),
-                                    model_version=cal_model_version,
-                                ) or {}
-                            except Exception:
-                                cached_conf_map = {}
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
@@ -1989,38 +1960,10 @@ def create_app(
                     conf_level, conf_label = "alta", "Alta"
                     unc_pct = 0.0
                     band_lo, band_hi = pct, pct
-                else:
-                    dv = div_map.get(iso)
-                    if dv is not None:
-                        from boletus_madrid.model.engine import _thermal_cliff_uncertainty
-                        st_day = float(fcd.get("soil_temp_c", 12.0)) if fcd is not None else 12.0
-                        tm_day = float(fcd.get("temp_min_c", 8.0)) if fcd is not None else 8.0
-                        sp, conf_level, conf_label = _thermal_cliff_uncertainty(
-                            base_spread_pct=float(dv["spread_pct"]),
-                            conf_level=str(dv["confidence_level"]),
-                            conf_label=str(dv["confidence_label"]),
-                            soil_temp_c=st_day,
-                            temp_min_c=tm_day,
-                            species=species,
-                            day_offset=int(day_offset),
-                            primary_pct=pct,
-                        )
-                        unc_pct = round(sp, 1)
-                        band_lo = round(max(0.0, pct - sp), 1)
-                        band_hi = round(min(100.0, pct + sp), 1)
-                    else:
-                        cc = cached_conf_map.get(iso)
-                        if cc and cc.get("uncertainty_pct") is not None:
-                            sp = float(cc["uncertainty_pct"])
-                            unc_pct = round(sp, 1)
-                            conf_level = str(cc.get("confidence_level") or "").strip().lower() or None
-                            conf_label = (
-                                {"alta": "Alta", "media": "Media", "baja": "Baja"}.get(conf_level, conf_level.capitalize())
-                                if conf_level
-                                else None
-                            )
-                            band_lo = round(max(0.0, pct - sp), 1)
-                            band_hi = round(min(100.0, pct + sp), 1)
+                else:  # the same margin as the curve of the Studio, which is where these days come from
+                    unc_pct = fcd.get("uncertainty_pct")
+                    conf_level, conf_label = fcd.get("confidence_level"), fcd.get("confidence_label")
+                    band_lo, band_hi = fcd.get("band_low_pct"), fcd.get("band_high_pct")
             elif is_free_plan and is_today_flag and live_fc_active:
                 conf_level, conf_label = "alta", "Alta"
                 unc_pct = 0.0
