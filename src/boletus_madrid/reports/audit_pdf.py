@@ -126,6 +126,7 @@ FACTOR_ORDER = [
     "Lluvia acumulada (25 días)",
     "Choque térmico",
     "Estacionalidad",
+    "Últimos tres meses",
     "Lluvia de las últimas semanas",  # níscalo and seta de cardo use these two instead of the four weather factors above
     "Temperatura de las últimas semanas",
 ]
@@ -140,6 +141,7 @@ FACTOR_SHORT = {
     "Lluvia acumulada (25 días)": "Lluvia 25d",
     "Choque térmico": "Choque T.",
     "Estacionalidad": "Época",
+    "Últimos tres meses": "3 meses",
     "Lluvia de las últimas semanas": "Lluvia sem.",
     "Temperatura de las últimas semanas": "Temp. sem.",
 }

@@ -1,6 +1,6 @@
 # El modelo congelado (`boletaculo-shadow-v1`)
 
-Congelado el 2026-12-22. **Calcula cada día junto a la fórmula de la app y no aparece en ninguna pantalla.** De dónde sale: [propuesta](PROPUESTA_BOLETACULO_2.md).
+Congelado el 2026-12-22. **Desde el 31-12-2026 es la mitad del «cuándo» de los boletus: [la mezcla](MEZCLA_BOLETUS.md).** Antes se calculaba sin enseñarlo; lo que sigue se escribió entonces. De dónde sale: [propuesta](PROPUESTA_BOLETACULO_2.md).
 
 ## 1. Qué es
 

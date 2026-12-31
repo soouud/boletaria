@@ -232,6 +232,7 @@ const SIMPLE_LIMITING_MAP: Record<string, string> = {
   "Lluvia acumulada (25 días)": "ha llovido poco durante las últimas 3 semanas",
   "Lluvia antecedente (API)": "ha llovido poco durante las últimas 3 semanas",
   "Choque térmico": "falta el contraste suave de lluvia previa y enfriamiento nocturno",
+  "Últimos tres meses": "los últimos tres meses no se parecen a los que suelen traer boletus en estas fechas",
   "Lluvia de las últimas semanas": "ha llovido poco en las últimas semanas",
   "Temperatura de las últimas semanas": "las últimas semanas han sido demasiado frías o demasiado cálidas",
 };
@@ -406,6 +407,8 @@ const FACTOR_EXPLANATIONS: Record<string, string> = {
     "Precipitación acumulada ponderada de las últimas 3–4 semanas necesaria para activar la brotación.",
   "Choque térmico":
     "Combina un episodio de lluvia relevante hace 10–20 días con un enfriamiento suave posterior.",
+  "Últimos tres meses":
+    "Compara la época del año y el tiempo de los últimos tres meses con los días en que se han encontrado boletus. Vale para toda la comarca.",
   "Lluvia de las últimas semanas":
     "Lluvia del último mes y medio (níscalo) o del último mes (seta de cardo). Cuanta más, mejor.",
   "Temperatura de las últimas semanas":

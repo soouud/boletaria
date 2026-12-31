@@ -214,6 +214,7 @@ function getSimpleLimitingReason(factorName, spKey) {
     "Lluvia antecedente (API)": "ha llovido poco durante las últimas 3 semanas",
     "Choque térmico": "falta el contraste suave de lluvia previa y enfriamiento nocturno",
     "Estacionalidad": "la fecha queda fuera de la época habitual de fructificación",
+    "Últimos tres meses": "los últimos tres meses no se parecen a los que suelen traer boletus en estas fechas",
     "Lluvia de las últimas semanas": "ha llovido poco en las últimas semanas",
     "Temperatura de las últimas semanas": "las últimas semanas han sido demasiado frías o demasiado cálidas",
   };
@@ -256,6 +257,8 @@ const FACTOR_EXPLANATIONS = {
     "Lluvia caída en el último mes y medio (níscalo) o en el último mes (seta de cardo). Cuanta más, mejor: estas especies no salen peor por un otoño muy lluvioso.",
   "Temperatura de las últimas semanas":
     "Temperatura media de los últimos 20 días. Estas especies salen mejor con unos 11 °C de media; el frío intenso y el calor las frenan.",
+  "Últimos tres meses":
+    "Compara la época del año y el tiempo de los últimos tres meses con los días en que se han encontrado boletus. Vale para toda la comarca: no dice qué ladera es mejor.",
   "Choque térmico":
     "Detonante biológico que combina un episodio de lluvia relevante hace 10–20 días con un posterior enfriamiento suave sin heladas ni viento seco.",
 };

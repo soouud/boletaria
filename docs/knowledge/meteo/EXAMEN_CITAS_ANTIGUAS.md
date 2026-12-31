@@ -77,6 +77,8 @@ Elegí el de cada una **mirando solo las citas modernas** y lo comprobé con las
 
 **Solo cambiaría el «cuándo».** El «dónde», la ladera, seguiría igual.
 
+**Hecho el mismo día:** [la mezcla](MEZCLA_BOLETUS.md) está en la rama `feat/boletus-y-expansion`, con las cosechas comprobadas.
+
 ## 5. Las citas quedan guardadas para entrenar
 
 En `data/training/`, con su propia [guía](../../../data/training/README.md):

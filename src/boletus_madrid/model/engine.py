@@ -57,6 +57,7 @@ from ..weather.open_meteo import (
 from ..weather.store import WeatherHistoryStore
 from . import crowding
 from .findings import FindingsStore, active_findings, findings_key
+from . import shadow, when_blend
 from .suitability import compute_dynamic_fruiting, compute_static_habitat
 
 
@@ -1539,6 +1540,9 @@ class BoletusEngine:
         else:
             micro = downscale_microclimate(self.static, weather, solar_key=solar_key, profile=profile)
             dyn_res = compute_dynamic_fruiting(static_res["static_habitat"], micro, profile, doy=doy)
+            if use_live_weather:
+                level = self._when_level(species, target_iso, weather)
+                dyn_res = self._blend_when(species, dyn_res, static_res["static_habitat"], weather, doy, level)
 
         final = np.clip(static_res["static_habitat"] * dyn_res["dynamic_fruiting"], 0.0, 1.0).astype(np.float32)
         bundle = {
@@ -1554,6 +1558,47 @@ class BoletusEngine:
             if len(self._result_cache) > 64:
                 self._result_cache.popitem(last=False)
         return bundle
+
+    def _when_level(self, species: str, target_iso: str, weather: DailyWeatherSeries) -> Optional[float]:
+        """Level of the frozen season-and-year model for a real date, or None if any of its 90 days is missing."""
+        zone_id = str(getattr(self.cfg, "zone_id", "guadarrama_lozoya"))
+        if not when_blend.uses_blend(self.profiles[species]) or weather.temp_min_c is None or weather.dates[-1] != target_iso:
+            return None
+        before = date.fromisoformat(weather.dates[0])
+        first = date.fromisoformat(target_iso) - timedelta(days=shadow.HISTORY_DAYS)
+        # Fixed blocks of days, so that the eleven dates of a forecast share the same one or two reads
+        block = date.fromordinal(first.toordinal() // 16 * 16)
+        try:
+            rows = self._weather_store.load_rows(zone_id, block.isoformat(), (block + timedelta(days=95)).isoformat())
+        except Exception:
+            return None
+        days = [(first + timedelta(days=i)).isoformat() for i in range((before - first).days)]
+        old = [rows.get(d) or {} for d in days]
+        if any(r.get(k) is None for r in old for k in ("precip_mm", "temp_2m_c", "temp_min_c", "ref_elevation_m")):
+            return None
+        shift = np.array([-0.0065 * (weather.ref_elevation_m - float(r["ref_elevation_m"])) for r in old])
+        col = lambda k: np.array([float(r[k]) for r in old])  # noqa: E731
+        months = replace(
+            weather, dates=days + list(weather.dates), precip_mm=np.concatenate([col("precip_mm"), weather.precip_mm]),
+            temp_2m_c=np.concatenate([col("temp_2m_c") + shift, weather.temp_2m_c]),
+            temp_min_c=np.concatenate([col("temp_min_c") + shift, weather.temp_min_c]),
+        )
+        return when_blend.level_from_weather(zone_id, species, months, target_iso)
+
+    def _blend_when(
+        self, species: str, dyn: Dict[str, np.ndarray], habitat: np.ndarray, weather: DailyWeatherSeries, doy: int, level: Optional[float]
+    ) -> Dict[str, np.ndarray]:
+        """Multiply every slope by the same factor (model/when_blend.py). Without a level nothing changes."""
+        profile = self.profiles[species]
+        if level is None or not when_blend.uses_blend(profile):
+            return dyn
+        reference, limit = when_blend.reference_fruiting(str(self.cfg.zone_id), weather, profile, doy)
+        return when_blend.apply(dyn, habitat, when_blend.factor(reference, level), limit, level)
+
+    def _past_level(self, species: str, year: int, doy: int) -> Optional[float]:
+        if not when_blend.uses_blend(self.profiles[species]):
+            return None
+        return when_blend.level_in_past_year(str(getattr(self.cfg, "zone_id", "")), species, year, doy)
 
     _HIST_10Y_ARCHIVE_CACHE: Dict[str, Tuple[float, Optional[Dict[str, Any]]]] = {}
 
@@ -1644,6 +1689,7 @@ class BoletusEngine:
         for i, w in enumerate(years):
             m = downscale_microclimate(self.static, w, solar_key=solar_key, profile=profile)
             d = compute_dynamic_fruiting(habitat, m, profile, doy=day_doy)
+            d = self._blend_when(species, d, habitat, w, day_doy, self._past_level(species, int(w.dates[-1][:4]), day_doy))
             each[i] = np.rint(np.clip(d["dynamic_fruiting"], 0.0, 1.0) * 255.0).astype(np.uint8)
             for total, part in ((micro, m), (dyn, d)):
                 for k, v in part.items():
@@ -1687,6 +1733,8 @@ class BoletusEngine:
                 for k, v in part.items():
                     vf = v.astype(np.float32)
                     out[k] = out[k] + f * vf if k in out else f * vf
+        if "when_factor" in dyn:
+            dyn.update(when_blend.one_number_maps(habitat.shape, dyn["months_score"].flat[0], dyn["when_factor"].flat[0]))
         dyn["good_years"] = (each * habitat >= GOOD_DAY).sum(axis=0)
         dyn["n_years"] = np.array(len(each))
         return micro, dyn
@@ -1957,6 +2005,7 @@ class BoletusEngine:
                 )
                 d_doy = date(year, month, dnum).timetuple().tm_yday
                 dyn_res = compute_dynamic_fruiting(sub_hab, micro, profile, doy=d_doy)
+                dyn_res = self._blend_when(species, dyn_res, sub_hab, ws, d_doy, self._past_level(species, yr, d_doy))
                 best_pct = float(np.max(dyn_res["final_suitability"])) * 100.0
                 per_day_by_yr[dnum].append(best_pct)
 
@@ -2116,6 +2165,8 @@ class BoletusEngine:
             factors["Choque térmico"] = float(res["shock_score"][r, c])
         if "season_score" in res:
             factors["Estacionalidad"] = float(res["season_score"][r, c])
+        if "months_score" in res:
+            factors["Últimos tres meses"] = float(res["months_score"][r, c])
         limiting_factor = min(factors, key=factors.get)
 
         if fire:

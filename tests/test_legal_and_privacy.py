@@ -152,3 +152,11 @@ def test_every_public_page_says_something_when_its_link_is_shared():
 def test_the_data_we_reuse_is_credited():
     text = (WEB / "aviso_legal.html").read_text(encoding="utf-8")
     assert all(who in text for who in ("AEMET", "Instituto Geográfico Nacional", "Mapa Forestal de España", "Copernicus", "GBIF"))
+
+
+def test_the_collections_behind_the_boletus_score_are_credited():
+    """CC BY asks for it as soon as what was learnt from them is shown."""
+    import csv
+    text = (WEB / "aviso_legal.html").read_text(encoding="utf-8")
+    with (WEB.parent / "docs/knowledge/meteo/MODELO_CONGELADO_CREDITOS.csv").open(encoding="utf-8") as f:
+        assert all(row["enlace"] in text for row in csv.DictReader(f))

@@ -16,6 +16,8 @@ Documento vivo de la rama `feat/niscalo-y-cardo`. Parte del `dev` del 29 de dici
 7. **Que un profesional lea `/privacidad` y `/aviso-legal`** antes de invitar a nadie.
 8. **Que la clave de Gemini sea de un proyecto de pago.** Hasta donde sabemos, Google lo exige para usuarios europeos, y en el nivel gratuito puede usar lo que se escribe para mejorar sus productos. Confirmarlo en sus condiciones.
 9. **Los contratos de tratamiento de datos** con Supabase y Google. Suelen aceptarse desde su panel.
+10. **La nota de los boletus cambia** (1.21). Mirar un par de laderas conocidas y decidir si os convence. Se apaga con una línea por seta.
+11. **Que la sincronización diaria guarda 90 días de tiempo** (1.21). Sin ellos, la mezcla no actúa y los boletus siguen con la fórmula de antes.
 
 ## 1. Cambios hechos
 
@@ -185,8 +187,19 @@ Parte del `dev` con los cambios del colaborador (`713fa92`). El diseño no cambi
 - **Qué:** se examinan los modelos de la app con 1.577 citas de 1975 a 2009 que nunca habían visto. Las de licencia libre quedan en `data/training/` para entrenar. **No cambia la app.**
 - **Resultado:** el níscalo y la seta de cardo aprueban. En los boletus, la app acierta la temporada peor que un calendario, y el modelo congelado lo hace mejor.
 - **Motivo de guardarlas así:** las no comerciales no se pueden usar para ajustar un producto de pago. De esas solo se guarda el número de GBIF.
-- **Pendiente de decidir:** usar en los boletus una mezcla de la app y el modelo congelado para el «cuándo».
+- **De aquí sale** la mezcla de los boletus (1.21).
 - **Detalle:** [EXAMEN_CITAS_ANTIGUAS.md](meteo/EXAMEN_CITAS_ANTIGUAS.md).
+
+### 1.21 Boletus: la fecha se decide entre dos modelos (rama `feat/boletus-y-expansion`)
+- **Qué:** la nota de los cuatro boletus es ahora mitad fórmula y mitad modelo congelado. Todas las laderas de una comarca se multiplican por el mismo número, así que **no cambia cuál es mejor**.
+- **Motivo:** la app acertaba la temporada de los boletus peor que un calendario, con citas modernas y con antiguas.
+- **Resultado:** temporada de 0,66 a **0,70** y años de 0,60 a **0,62** con citas de 1975–2009 (0,50 es azar). Con las cosechas de Cesefor mejora las semanas y no empeora los años. Es una mejora pequeña.
+- **Se nota en:** el otoño destaca más y junio menos, salvo en *reticulatus*. La ficha tiene una línea nueva, «Últimos tres meses».
+- **Comprobar al revisar:** que la sincronización diaria tiene 90 días guardados (los baja sola). Sin ellos, la app sigue con la fórmula de antes.
+- **Se apaga** quitando `when_blend: true` en `config/species_profiles.yaml`.
+- **Decidir con conocimiento:** cambia una regla nuestra. Dijimos que el modelo congelado no se enseñaría si suspendía su primer examen, y solo lo aprobó a medias.
+- **Además:** los créditos de las 128 colecciones de citas, en `/aviso-legal`.
+- **Detalle:** [MEZCLA_BOLETUS.md](meteo/MEZCLA_BOLETUS.md).
 
 ## 2. Propuestas
 

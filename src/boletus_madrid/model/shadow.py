@@ -1,4 +1,4 @@
-"""Frozen season-and-year model, run in parallel to the app's formula and never shown.
+"""Frozen season-and-year model. Logged every day, and half of the «when» of the boletus score (model/when_blend.py).
 
 Answers «how good is this date in this zone», not «where». It learns from open-licence citations and only
 needs what the app already stores every day: rain, mean and minimum temperature of the last 90 days.
@@ -111,21 +111,17 @@ def build_features(
 
 # --------------------------------------------------------------------------- prediction, numpy only
 def _trees(m: Dict[str, np.ndarray], X: np.ndarray) -> np.ndarray:
-    """Sum of decision trees stored as flat arrays. Leaves have feature = -1."""
+    """Sum of decision trees stored as flat arrays, all walked down at once. Leaves have feature = -1."""
     feat, thr, left, right, value = (m[f"tree_{k}"] for k in ("feature", "threshold", "left", "right", "value"))
-    total = np.zeros(len(X))
-    rows = np.arange(len(X))
-    for root in m["tree_roots"]:
-        node = np.full(len(X), root)
-        while True:
-            f = feat[node]
-            inner = f >= 0
-            if not inner.any():
-                break
-            go_left = X[rows, np.maximum(f, 0)] <= thr[node]
-            node = np.where(inner, np.where(go_left, left[node], right[node]), node)
-        total += value[node]
-    return total
+    rows = np.arange(len(X))[None, :]
+    node = np.repeat(np.asarray(m["tree_roots"])[:, None], len(X), axis=1)
+    while True:
+        f = feat[node]
+        inner = f >= 0
+        if not inner.any():
+            return value[node].sum(axis=0)
+        go_left = X[rows, np.maximum(f, 0)] <= thr[node]
+        node = np.where(inner, np.where(go_left, left[node], right[node]), node)
 
 
 def _networks(m: Dict[str, np.ndarray], X: np.ndarray) -> np.ndarray:
@@ -165,7 +161,9 @@ def load_model(path: Path = MODEL_PATH) -> Optional[Dict[str, np.ndarray]]:
     return _CACHE[key]
 
 
-def predict_zone(zone_id: str, series: Any, targets: Sequence[str]) -> Dict[str, List[Dict[str, Any]]]:
+def predict_zone(
+    zone_id: str, series: Any, targets: Sequence[str], species: Sequence[str] = SPECIES
+) -> Dict[str, List[Dict[str, Any]]]:
     """Score per species and date for a zone, from a DailyWeatherSeries that covers the previous 90 days.
 
     `better_than_pct`: share of the reference years whose same week scored lower. It returns nothing for
@@ -195,7 +193,8 @@ def predict_zone(zone_id: str, series: Any, targets: Sequence[str]) -> Dict[str,
     doy = day_of_year(days)
     normal = {k: m[f"normal_{k}"][z] for k in (f"{r}_{s}" for r in _RARE for s in ("mean", "std"))}
     out: Dict[str, List[Dict[str, Any]]] = {}
-    for s, sp in enumerate(SPECIES):
+    for sp in species:
+        s = SPECIES.index(sp)
         score = raw_score(m, build_features(signals, normal, m["calendar"][s], np.array(idx), doy))
         past = m["past_scores"][z, s][:, (doy[idx] - 1) // 7]  # years x requested dates
         better = np.nanmean(past < score, axis=0) * 100.0

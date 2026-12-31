@@ -228,6 +228,7 @@ def _prerecord_calendar_snapshots(
     so every comarca accumulates continuous day-by-day forecast drift even without visits."""
     import numpy as np
     from boletus_madrid.config import DATA_DIR, load_zones_config
+    from boletus_madrid.model import when_blend
     from boletus_madrid.model.engine import BoletusEngine, _thermal_cliff_uncertainty
     from boletus_madrid.weather.open_meteo import load_ai_ensemble_divergence
 
@@ -246,7 +247,7 @@ def _prerecord_calendar_snapshots(
             lon_c = 0.5 * (bb.min_lon + bb.max_lon)
             div_map = load_ai_ensemble_divergence(lat=lat_c, lon=lon_c, dates=target_dates)
             for sp_name in species_list:
-                rows_to_save = []
+                rows_to_save, blend_rows = [], []
                 for offset, d_iso in enumerate(target_dates):
                     ev = zeng.evaluate(
                         species=sp_name,
@@ -256,6 +257,9 @@ def _prerecord_calendar_snapshots(
                         base_date=today_iso,
                     )
                     suit = ev["final_suitability"]
+                    if "when_factor" in ev:  # so that the formula alone can still be recovered and examined later
+                        blend_rows.append({"date": d_iso, "score": round(float(ev["when_factor"].flat[0]), 4),
+                                           "better_than_pct": round(float(ev["months_score"].flat[0]) * 100.0, 1)})
                     lm = zeng.legal_grid(d_iso) != 0
                     if np.any(lm):
                         pct = round(float(np.max(np.where(lm, suit, -1.0))) * 100.0, 1)
@@ -295,6 +299,8 @@ def _prerecord_calendar_snapshots(
                     rows=rows_to_save,
                     model_version=current_calendar_model_version(),
                 )
+                if blend_rows:
+                    store.upsert_shadow_predictions(when_blend.TABLES_ID, zid, today_iso, {sp_name: blend_rows})
             print(f"  [CAL] {zid:20s} -> {len(species_list) * len(target_dates)} rows saved")
         except Exception as exc:
             print(f"  [CAL ERR] {zid:20s} -> {exc}")

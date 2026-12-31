@@ -685,7 +685,7 @@
       <h2>Contenido</h2>
       <a href="#motor-boletaculo">1. Boletáculo&reg; y capas oficiales</a>
       <a href="#motor-meteorologico">2. Motor meteorológico de montaña</a>
-      <a href="#validacion-honesta">3. Validación honesta y modelo en sombra</a>
+      <a href="#validacion-honesta">3. Validación honesta y modelo de temporada</a>
       <a href="#recolector-plus">4. Recolector+ y Boletáculo Vision</a>
       <a href="#privacidad-datos">5. Capa personal, privacidad y app móvil</a>
       <a href="#documentacion-referencia">6. Documentación de referencia</a>
@@ -1280,7 +1280,7 @@
       </section>
 
       <section id="validacion-honesta">
-        <h2>3. Validación honesta y modelo en sombra (<code>shadow_v1</code>)</h2>
+        <h2>3. Validación honesta y modelo de temporada (<code>shadow_v1</code>)</h2>
         <p>Separamos de forma estricta lo que ya está demostrado con datos independientes de lo que sigue en examen ciego. Todas las pruebas evalúan años o estaciones que el modelo no ha visto durante su ajuste.</p>
 
         <div class="validation-split-grid" aria-label="Qué está probado hoy frente a qué está en examen ciego">
@@ -1299,7 +1299,7 @@
             <h3>Lo que todavía no está resuelto</h3>
             <ul>
               <li><strong>Ladera frente a ladera dentro de un buen bosque:</strong> distinguir dos puntos igualmente buenos dentro del mismo bosque sigue cerca del azar (<code>0,53</code> frente a otras setas de bosque). Requerirá salidas controladas en otoño de 2027 anotando también salidas sin hallazgos.</li>
-              <li><strong>Modelo en sombra (<code>shadow_v1</code>):</strong> modelo congelado de 60 variables climáticas (entrenado con 1.039 citas de licencia libre) que corre en paralelo sin mostrarse al usuario. Mejoró la ordenación semanal en 5 otoños de Cesefor (<code>r = 0,47</code> vs. <code>0,24</code>), pero empató/quedó debajo en años (<code>0,45</code> vs. <code>0,53</code>), por lo que permanece oculto según nuestra regla previa.</li>
+              <li><strong>Modelo de temporada (<code>shadow_v1</code>), usado a medias:</strong> aprendió de 1.039 citas de licencia libre. En 5 otoños de Cesefor ordenó mejor las semanas (<code>r = 0,47</code> frente a <code>0,24</code>), pero no los años (<code>0,45</code> frente a <code>0,53</code>). Por eso solo pone la mitad de la fecha de los boletus, junto a la fórmula. La mezcla mejora con citas de 1975&ndash;2026 que no se usaron para aprender y no empeora con las cosechas. La mejora es pequeña y el próximo examen a ciegas es el otoño de 2027.</li>
               <li><strong>Rechazo honesto de <code>v2</code> (N=28 años):</strong> probamos una versión 2 combinada con las cosechas anuales y la descartamos porque no superaba a la lluvia ni mejoraba las semanas.</li>
               <li><strong>Níscalo y Seta de cardo (<code>Modelo ecológico · En validación</code>):</strong> ambos modelos se basan en capas oficiales de pinares / pastizales abiertos, fenología bimodal (primavera + otoño en seta de cardo) y ecofisiología ibérica; se muestran claramente marcados como <em>en validación</em> hasta completar sus exámenes con salidas medidas en campo.</li>
             </ul>

@@ -19,7 +19,7 @@ _WEAK_POINT = {
     "pH suelo": "el tipo de suelo", "Humedad edáfica": "la humedad del suelo", "Temperatura suelo": "la temperatura del suelo",
     "Lluvia acumulada (25 días)": "la lluvia", "Lluvia de las últimas semanas": "la lluvia",
     "Temperatura de las últimas semanas": "la temperatura", "Choque térmico": "que aún no ha refrescado tras la lluvia",
-    "Estacionalidad": "la época del año",
+    "Estacionalidad": "la época del año", "Últimos tres meses": "cómo han venido los últimos tres meses",
 }
 
 
