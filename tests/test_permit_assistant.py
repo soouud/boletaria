@@ -112,10 +112,11 @@ console.log(JSON.stringify({ good: run("https://micocameros.com/carrito", good),
     assert out["fake"] == [None, None, {"filled": 0, "kept": 20}]
 
 
-def test_web_assistant_never_sends_holder_or_clicks_pay():
+def test_web_assistant_never_collects_holder_data_or_clicks_pay():
     js = (ROOT / "web" / "permit_assistant.js").read_text(encoding="utf-8")
-    assert "boletaria_permit_holder_v1" in js
-    assert "holder_name" not in js  # local browser holder stays 100% on-device
+    assert "localStorage" not in js  # web flow sends straight to official portal and collects only the PDF on return
+    assert "holder_name" not in js
+    assert "boletaria_permit_holder" not in js
     assert "permit-funnel" in js
     studio_html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
     assert "/static/permit_assistant.js" in studio_html
