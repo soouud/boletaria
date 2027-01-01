@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Escribe `data/models/boletus_when_blend_v2.json`: las tablas que ponen el modelo congelado en la escala de la app.
 
-Se ejecutó una vez. Para cada boleto recorre 2016-2025 en las ocho comarcas, calcula la nota de la fórmula en un
+Se ejecutó una vez. Para cada boleto recorre 2016-2025 en las diez comarcas, calcula la nota de la fórmula en un
 punto medio y la del modelo congelado, y guarda los percentiles de las dos. No usa citas ni cosechas. Si el fichero existe, no lo toca.
 
 Uso:  PYTHONPATH=src python3 scripts/freeze_when_blend.py        (unos segundos)

@@ -2394,7 +2394,10 @@ class RecolectorService:
 
         top1 = top_candidates[0]
         abstained = float(gated[top3_idxs[0]]) < abstain_threshold
-        any_danger = any(IBERIAN_CLASSES[i]["is_dangerous"] for i in top3_idxs)
+        any_danger = any(
+            IBERIAN_CLASSES[i]["is_dangerous"] or IBERIAN_CLASSES[i].get("category") == "bluing_caution"
+            for i in top3_idxs
+        )
         safety_alert = bool(safety_veto_triggered or maybe_unknown or abstained or any_danger)
 
         return {

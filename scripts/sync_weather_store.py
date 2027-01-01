@@ -148,7 +148,7 @@ def main() -> None:
                     series, zone_id=zid, today_iso=today_iso
                 )
                 # If the daily climatology answered, the settled days it does not bring will not come later either
-                asked = recent_iso if any(d < recent_iso for d in aemet_obs) else None
+                asked = recent_iso if sum(1 for d in aemet_obs if d < recent_iso) >= 3 else None
                 n_up = store.upsert_series(zid, series, today_iso=today_iso, asked_before=asked)
                 ok_zones.append(zid)
                 last4 = sum(1 for d, s in zip(series.dates, series.station_share) if s > 0 and d >= four_ago_iso) if ref_station else 0

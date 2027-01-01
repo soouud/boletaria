@@ -130,8 +130,12 @@ def without_hidden_data(image_bytes: bytes) -> bytes:
     with open_photo(image_bytes) as img:
         fmt = img.format if img.format in ("PNG", "WEBP") else "JPEG"
         try:
-            ImageOps.exif_transpose(img, in_place=True)  # the rotation also lived in the hidden data
-            upright = img.convert("RGB") if fmt == "JPEG" and img.mode not in ("L", "RGB", "CMYK") else img
+            transposed = ImageOps.exif_transpose(img)  # the rotation also lived in the hidden data
+            upright = (
+                transposed.convert("RGB")
+                if fmt == "JPEG" and transposed.mode not in ("L", "RGB", "CMYK")
+                else transposed
+            )
             clean = Image.new(upright.mode, upright.size)
             clean.paste(upright)
             if upright.mode == "P" and upright.getpalette():

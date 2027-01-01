@@ -208,14 +208,14 @@ def _with_place(fmt, **more):
     exif = Image.Exif()
     exif[0x010F] = "Móvil"
     exif[0x0112] = 6  # turned phone
-    exif.get_ifd(0x8825).update({1: "N", 2: (40.0, 53.0, 49.0), 3: "W", 4: (3.0, 54.0, 54.0)})
+    exif[0x8825] = {1: "N", 2: (40.0, 53.0, 49.0), 3: "W", 4: (3.0, 54.0, 54.0)}
     return photo(fmt, exif=exif, **more)
 
 
 @pytest.mark.parametrize("fmt", ["JPEG", "PNG", "WEBP", "MPO", "AVIF"])
 def test_no_format_keeps_the_place_where_the_photo_was_taken(tmp_path, fmt):
     Image.init()
-    if fmt not in Image.SAVE:
+    if fmt not in Image.SAVE or (fmt == "MPO" and fmt not in Image.SAVE_ALL):
         pytest.skip(f"Pillow sin {fmt}")
     more = {"save_all": True, "append_images": [Image.new("RGB", (32, 24))]} if fmt == "MPO" else {}
     data = _with_place(fmt, **more)

@@ -132,3 +132,5 @@ def test_the_sync_logs_the_factor(engine, monkeypatch):
     sync._prerecord_calendar_snapshots(engine._weather_store, [ZONE], ["edulis", "niscalo"], date(2024, 11, 5))
     rows = engine._weather_store.load_shadow_predictions(ZONE, model_id=wb.TABLES_ID)
     assert {r["species"] for r in rows} == {"edulis"} and len(rows) == 11 and all(0.5 <= r["score"] <= 2 for r in rows)
+    formula_rows = engine._weather_store.load_shadow_predictions(ZONE, model_id=wb.FORMULA_ID)
+    assert {r["species"] for r in formula_rows} == {"edulis"} and len(formula_rows) == 11 and all(0 <= r["score"] <= 100 for r in formula_rows)
