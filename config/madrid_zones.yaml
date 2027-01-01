@@ -310,3 +310,70 @@ zones:
       zoom: 11.2
       pitch: 56
       bearing: -12
+
+  # ── Ocultas: montadas para examinarlas, sin enseñarlas ──
+  # No salen en la app ni en la tarea diaria. Se ven con BOLETARIA_HIDDEN_ZONES=1, nunca en producción.
+  # docs/knowledge/expansion/NAVARRA.md
+  navarra_ultzama:
+    name: "Ultzama (Navarra)"
+    short_name: "Ultzama"
+    region: "Valles atlánticos de Navarra"
+    province: "Navarra"
+    national_maps: true
+    hidden: true
+    crs: "EPSG:25830"
+    bbox_wgs84:
+      min_lon: -1.7695
+      max_lon: -1.583
+      min_lat: 42.9355
+      max_lat: 43.0705
+    resolution_m: 50.0
+    ref_station:
+      idema: "9257X"
+      name: "Embalse de Eugi"
+      elev_m: 615.0
+      ine_code: "31236"  # Ultzama
+    stations:
+      - {idema: "9257X", name: "Embalse de Eugi", lat: 42.9706, lon: -1.5169, elev_m: 615.0}
+      - {idema: "9274X", name: "Irurtzun", lat: 42.9189, lon: -1.835, elev_m: 432.0}
+      - {idema: "1033X", name: "Areso", lat: 43.085, lon: -1.9508, elev_m: 520.0}
+      - {idema: "1002Y", name: "Irurita", lat: 43.1358, lon: -1.5431, elev_m: 183.0}
+      - {idema: "1021Y", name: "Articutza", lat: 43.2122, lon: -1.7978, elev_m: 305.0}
+    description: "Hayedos y robledales húmedos. Permiso del parque micológico de Ultzama."
+    camera:
+      center: [-1.675, 43.0]
+      zoom: 11.6
+      pitch: 56
+      bearing: -12
+
+  navarra_erro:
+    name: "Erro - Roncesvalles (Navarra)"
+    short_name: "Erro - Roncesvalles"
+    region: "Prepirineo de Navarra"
+    province: "Navarra"
+    national_maps: true
+    hidden: true
+    crs: "EPSG:25830"
+    bbox_wgs84:
+      min_lon: -1.5235
+      max_lon: -1.236
+      min_lat: 42.867
+      max_lat: 43.062
+    resolution_m: 50.0
+    ref_station:
+      idema: "9228T"
+      name: "Roncesvalles"
+      elev_m: 947.0
+      ine_code: "31092"  # Erro
+    stations:
+      - {idema: "9228T", name: "Roncesvalles", lat: 43.0078, lon: -1.3256, elev_m: 947.0}
+      - {idema: "9257X", name: "Embalse de Eugi", lat: 42.9706, lon: -1.5169, elev_m: 615.0}
+      - {idema: "9228J", name: "Oroz-Betelu", lat: 42.8961, lon: -1.3003, elev_m: 635.0}
+      - {idema: "9995Y", name: "Valcarlos", lat: 43.0911, lon: -1.3008, elev_m: 334.0}
+      - {idema: "1002Y", name: "Irurita", lat: 43.1358, lon: -1.5431, elev_m: 183.0}
+    description: "Hayedos, pinares y robledales entre Erro, Burguete y Roncesvalles. Permiso del parque micológico Erro-Roncesvalles."
+    camera:
+      center: [-1.38, 42.965]
+      zoom: 11.1
+      pitch: 56
+      bearing: -12

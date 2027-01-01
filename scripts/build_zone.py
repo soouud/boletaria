@@ -354,7 +354,7 @@ def permisos(zid: str, cfg) -> None:
 
 
 IGN_ROADS = "https://servicios.idee.es/wfs-inspire/transportes"
-PROVINCES = {9: "Burgos", 19: "Guadalajara", 26: "La Rioja", 40: "Segovia", 42: "Soria"}
+PROVINCES = {9: "Burgos", 19: "Guadalajara", 20: "Gipuzkoa", 26: "La Rioja", 31: "Navarra", 40: "Segovia", 42: "Soria"}
 IGN_NAMES = "https://www.ign.es/wfs-inspire/ngbe"
 
 
@@ -535,7 +535,7 @@ STEPS = {"relieve": relieve, "geologia": geologia, "bosque": bosque, "pasto": pa
 
 def main() -> None:
     zid, steps = sys.argv[1], sys.argv[2:]
-    cfg = load_zones_config()[zid]
+    cfg = load_zones_config(include_hidden=True)[zid]  # también las que aún no se enseñan
     for s in steps:
         print(f"== {s}")
         STEPS[s](zid, cfg)

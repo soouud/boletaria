@@ -106,10 +106,18 @@ class ZoneConfig:
     province: str = "Madrid"
     stations: List[Dict[str, Any]] = field(default_factory=list)
     national_maps: bool = False
+    hidden: bool = False
 
 
-def load_zones_config(path: Path = None) -> Dict[str, ZoneConfig]:
-    """Load all study zones from config/madrid_zones.yaml."""
+def hidden_zones_enabled() -> bool:
+    """The comarcas marked `hidden` are built and examined but not offered. They can only be seen outside production."""
+    production = os.environ.get("BOLETARIA_ENV", "").strip().lower() == "production" or bool(os.environ.get("K_SERVICE"))
+    return os.environ.get("BOLETARIA_HIDDEN_ZONES") == "1" and not production
+
+
+def load_zones_config(path: Path = None, include_hidden: bool = False) -> Dict[str, ZoneConfig]:
+    """Load all study zones from config/madrid_zones.yaml. The hidden ones are left out unless asked for."""
+    show_hidden = include_hidden or hidden_zones_enabled()
     pilot_cfg = load_pilot_config()
     cfg_path = path or (CONFIG_DIR / "madrid_zones.yaml")
     with open(cfg_path, "r", encoding="utf-8") as f:
@@ -117,6 +125,8 @@ def load_zones_config(path: Path = None) -> Dict[str, ZoneConfig]:
 
     out: Dict[str, ZoneConfig] = {}
     for zid, z in raw["zones"].items():
+        if z.get("hidden") and not show_hidden:
+            continue
         b = z["bbox_wgs84"]
         out[zid] = ZoneConfig(
             zone_id=zid,
@@ -139,6 +149,7 @@ def load_zones_config(path: Path = None) -> Dict[str, ZoneConfig]:
             province=str(z.get("province", "Madrid")),
             stations=list(z.get("stations") or []),
             national_maps=bool(z.get("national_maps")),
+            hidden=bool(z.get("hidden")),
         )
     return out
 
