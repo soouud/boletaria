@@ -40,8 +40,9 @@ Grados que se suman a la mínima prevista:
 | Gredos | −0,5 | −0,12 |
 | Cantalojas – Galve (nueva) | – | −1,18 |
 | Pinares de Burgos (nueva) | – | −1,88 |
+| Sierra de Cameros (nueva) | – | 0,00 |
 
-Las dos nuevas se calcularon el 31-12-2026 con las mismas noches de otoño (77). En días no vistos, las heladas detectadas pasan del 15 al 42 % en Cantalojas y del 18 al 50 % en Burgos. Solo hay un otoño de datos: hay que repasarlas en primavera con las demás.
+Las dos nuevas se calcularon el 31-12-2026 con las mismas noches de otoño (77). En días no vistos, las heladas detectadas pasan del 15 al 42 % en Cantalojas y del 18 al 50 % en Burgos. En Cameros, el 1-1-2027, salió 0,05 con 76 noches: la previsión ya detecta el 76 % de las heladas y se queda en 0. Solo hay un otoño de datos: hay que repasarlas en primavera con las demás.
 
 Salen de los datos de 2025 que ya había y del otoño de 2026.
 

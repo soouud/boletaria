@@ -120,7 +120,7 @@ Lo demás ya funciona con mapas de toda España: `scripts/build_zone.py` monta r
 | Cuándo | Qué | Se sigue si… |
 |---|---|---|
 | **Enero y febrero** ✅ | **[Hecho](NAVARRA.md): suspende.** Montar **Ultzama y Erro sin publicarlas.** Examinar por primera vez si el mapa acierta la ladera, limitando cuánto pesa cada persona | Acierta más que «cualquier hayedo», con todo el margen por encima del azar. **Si no, también es una respuesta:** el mapa se seguirá contando como hasta ahora |
-| **Febrero** | Enseñar a la app los **días prohibidos.** Montar **Cameros** | Un lunes de octubre, la app dice «hoy no» en todas las pantallas |
+| **Febrero** ✅ | **[Hecho](CAMEROS.md).** Enseñar a la app los **días prohibidos.** Montar **Cameros** | Un lunes de octubre, la app dice «hoy no» en todas las pantallas |
 | **Marzo** | Llamar o escribir a los cotos y comprobar precios de 2027 | Tenemos confirmados los permisos de las tres |
 | **Abril a junio: beta** | Nada nuevo a la vista. Preguntar a los invitados qué sierra echan de menos | – |
 | **Julio y agosto** | Publicar las tres con el aviso de «nueva». Empezar **Albarracín** | La beta va bien. Nada de esto debe retrasarla |

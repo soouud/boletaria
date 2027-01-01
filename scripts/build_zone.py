@@ -374,7 +374,7 @@ def permisos(zid: str, cfg) -> None:
             **({"no_contour": True} if general.get("unknown") else {})}
     ha = g.resolution_m**2 / 1e4
     for p in rules["permits"]:
-        mask = area(p)
+        mask = area(p) & ~inside if p.get("outside") else area(p)
         zone[mask], ref[mask] = 1, p["ref"]
         code = p.get("code") or ", ".join(p.get("cotos") or ()) or ("acotado oficial" if p.get("acotados") else "MUP " + ", ".join(map(str, p["montes"])))
         # Cómo puede venir escrito en el permiso, ya sin tildes ni signos: el nombre y la clave
@@ -388,7 +388,7 @@ def permisos(zid: str, cfg) -> None:
             "permit_url": p.get("online") or p["source"],
             "permit_label": f"Sacar el permiso — {p['owner']}" if p.get("online") else f"Ver la fuente oficial — {p['owner']}",
             "permit_note": " ".join([p["price"], p["limit"], p["caveat"], *([f"Teléfono: {p['phone']}."] if p.get("phone") else [])]),
-            "permit_tokens": [norm_text(p["owner"]), *keys],
+            "permit_tokens": [norm_text(p["owner"]), *map(norm_text, p.get("tokens") or ()), *keys],
             **p_closed}
         print(f"  {p['owner']:32s} {mask.sum() * ha:6.0f} ha, {(mask & wood).sum() * ha:6.0f} de bosque")
     np.savez_compressed(DATA_DIR / "zones" / zid / "legal.npz", legal_zone=zone.astype(np.int16), legal_ref=ref.astype(np.int16),

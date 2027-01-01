@@ -4247,7 +4247,7 @@
             badgeEl.className = "cal-detail-badge";
           }
         }
-        if (pctEl) pctEl.textContent = pctTxt;
+        if (pctEl) pctEl.textContent = day.closed ? "No se puede" : pctTxt;
 
         const hasLiveMargin =
           !forceHistorical &&
@@ -4257,7 +4257,9 @@
           Number(day.uncertainty_pct) > 0;
 
         if (rangeEl) {
-          if (hasLiveMargin && day.band_low_pct != null && day.band_high_pct != null) {
+          if (day.closed) {
+            rangeEl.hidden = true;
+          } else if (hasLiveMargin && day.band_low_pct != null && day.band_high_pct != null) {
             rangeEl.hidden = false;
             rangeEl.textContent =
               "Rango " + Math.round(Number(day.band_low_pct)) + "–" + Math.round(Number(day.band_high_pct)) +

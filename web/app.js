@@ -4091,7 +4091,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     : "";
 
   const mainScoreHtml = isProhibitedZone
-    ? `<div class="prohibited-score-dim prohibited-score-wrap" aria-label="Porcentaje oculto en zona prohibida"><span class="prohibited-score-pixel" title="Oculto en zona prohibida"><span class="prohibited-pixel-noise" aria-hidden="true">••%</span></span> <span style="font-size:12px;font-weight:600;color:#fca5a5">prohibido recolectar</span></div>`
+    ? `<div class="prohibited-score-dim prohibited-score-wrap" aria-label="Porcentaje oculto en zona prohibida"><span class="prohibited-score-pixel" title="Oculto en zona prohibida"><span class="prohibited-pixel-noise" aria-hidden="true">••%</span></span> <span style="font-size:12px;font-weight:600;color:#fca5a5">${d.legal.closed_day ? "ese día no se puede ir" : "prohibido recolectar"}</span></div>`
     : `<div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px">${scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${scoreSubtitle}</span></div>`;
 
   const staticHabScoreTxt = isProhibitedZone

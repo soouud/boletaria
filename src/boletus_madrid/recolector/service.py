@@ -1388,6 +1388,16 @@ class RecolectorService:
         text = crowding.describe_area(eng.static["walk_min"][wood], ctx["date"], ctx["zone_id"], crowding.known_rain(weather))
         return f"- **Gente buscando setas (estimación):** {text}"
 
+    def _closed_there(self, ctx: Dict[str, Any], found: List[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+        """The closed weekday of a place, if the question is about a single one: the next province has other rules."""
+        if len(found) != 1 or found[0]["k"] == "fuera":
+            return None
+        _, _, eng = _resolve_zone_engine(self.engine, found[0]["z"])
+        if not eng.closed_day(ctx["date"]):
+            return None
+        mask = places.place_mask(eng, found[0])
+        return places.access_summary(eng, mask, ctx["date"])["closed"] if mask.any() else None
+
     @staticmethod
     def _place_is_final(ctx: Dict[str, Any]) -> bool:
         """Closed, unknown to the maps or ambiguous places: nothing to add to the answer."""
@@ -1949,6 +1959,18 @@ class RecolectorService:
         if _has_any_pattern(clean_msg, _IP_PROBE_PATTERNS):
             guardrails.append("ip_shield")
 
+        def on_an_open_day(was: Dict[str, Any], closed: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+            """A Monday in La Rioja nobody may gather: say so, and talk about the first day when one may."""
+            if not closed:
+                return was
+            pt = was.get("point") or {}
+            now = build_zone_context(
+                eng=self.engine, zone_id=was["zone_id"], date_iso=closed["next_open"], species=was["species"], scenario=scenario,
+                use_live_weather=use_live_weather, user=user, **({"lon": lon, "lat": lat} if pt and lon is not None and lat is not None else {}),
+            )
+            now.update({k: was[k] for k in ("fecha", "aviso", "pregunta_gente") if k in was}, dia_cerrado=closed)
+            return now
+
         remember = previous or chat_memory.Memory()
         folded = places.norm_text(clean_msg)
         if clean_preset is None and _CROWD_WORDS.search(folded) and not eating:
@@ -2016,6 +2038,10 @@ class RecolectorService:
                 ctx["pregunta_gente"] = asks_crowd
             if found:
                 intent = "general" if intent == "greeting" else intent
+                closed = self._closed_there(ctx, found)
+                if not closed:
+                    ctx.pop("dia_cerrado", None)  # it may be in the strip of the next province, with other rules
+                ctx = on_an_open_day(ctx, closed)
                 ctx["lugar"], place_sectors = self._describe_place(ctx, found)
                 if inherited:
                     ctx["lugar"]["heredado"] = True
@@ -2041,15 +2067,6 @@ class RecolectorService:
             remember.question, remember.selected = clean_msg, selected
             remember.day = written.day if written else selected
             remember.start, remember.end = (written.start, written.end) if written else (None, None)
-        place_known = (ctx.get("lugar") or {}).get("tipo") not in (None, "desconocido")
-        if intent in ("general", "weather_window", "daily_brief") and not place_known and not eating or (
-                ctx.get("pregunta_gente") and not ctx.get("lugar")):
-            _, _, zone_eng = _resolve_zone_engine(self.engine, ctx["zone_id"])
-            whole = np.ones((zone_eng.grid.height, zone_eng.grid.width), dtype=bool)
-            if ctx.get("pregunta_gente"):
-                ctx["gente_comarca"] = self._crowd_line(ctx, zone_eng, whole)
-            ctx["acceso_comarca"] = places.comarca_line(places.access_summary(zone_eng, whole, ctx["date"]))
-
         # Respect the user's selected/favorite zone by default; scan all active zones only when
         # no specific zone was chosen (zone=None / "all") or the user explicitly asks across comarcas.
         low_msg = clean_msg.lower()
@@ -2062,6 +2079,17 @@ class RecolectorService:
             or effective_zone_arg is None
             or explicit_multi_phrase
         )
+        if not ctx.get("lugar") and not compare_all and intent not in ("greeting", "identify_photo") and not eating:
+            ctx = on_an_open_day(ctx, ctx.get("dia_cerrado"))
+        place_known = (ctx.get("lugar") or {}).get("tipo") not in (None, "desconocido")
+        if intent in ("general", "weather_window", "daily_brief") and not place_known and not eating or (
+                ctx.get("pregunta_gente") and not ctx.get("lugar")):
+            _, _, zone_eng = _resolve_zone_engine(self.engine, ctx["zone_id"])
+            whole = np.ones((zone_eng.grid.height, zone_eng.grid.width), dtype=bool)
+            if ctx.get("pregunta_gente"):
+                ctx["gente_comarca"] = self._crowd_line(ctx, zone_eng, whole)
+            ctx["acceso_comarca"] = places.comarca_line(places.access_summary(zone_eng, whole, ctx["date"]))
+
         ranked_sectors: List[Dict[str, Any]]
         if intent == "best_location":
             ctx, ranked_sectors = self._find_best_location_candidates(
@@ -2183,11 +2211,9 @@ class RecolectorService:
             season = str(ctx_for_reply.get("species_season") or "")
             notes.append(f"**{plain.species(ctx_for_reply)}: fuera de temporada en esa fecha.** Suele salir en "
                          f"{season[:1].lower()}{season[1:]}.")
-        lugar = ctx.get("lugar") or {}
-        closed_day = (lugar.get("cerrado") if lugar.get("tipo") not in (None, "desconocido", "ambiguo", "fuera")
-                      else None if lugar.get("tipo") in ("ambiguo", "fuera") else ctx_for_reply.get("dia_cerrado"))
+        closed_day = None if (ctx.get("lugar") or {}).get("tipo") in ("ambiguo", "fuera") else ctx_for_reply.get("dia_cerrado")
         if closed_day and intent not in ("greeting", "identify_photo") and not {"edibility_guardrail", "cooking_notice", "ip_shield"} & set(guardrails):
-            notes.insert(0, places.closed_note(closed_day))
+            notes.insert(0, places.closed_note(closed_day, moved=ctx_for_reply["date"] == closed_day["next_open"]))
             guardrails.append("closed_day")
         if "place_alert" not in guardrails:
             reply_text = "\n\n".join(t for t in (*notes, reply_text) if t)

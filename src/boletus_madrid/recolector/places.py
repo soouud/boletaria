@@ -51,7 +51,7 @@ niscalo niscalos noche norma normas norte noviembre nuevo octubre oeste olmo oto
 permiso permisos perro perros pico piedra pino pinos pinar pinares plaza pozo pozos prado prados prevision primavera
 puente puerto pueblo raso refugio regalo rey rio riscos risco robledal robledo roble robles rocio sabado salida santo sector
 sendero seta setas setal sierra sitio sol solana sombra suelo suerte sur tarde temporada tierra tiempo todo torre tres
-umbria valle valles vega verano verde viernes viento vina vinas vista vuelta zona zonas soria segovia avila burgos castilla
+umbria valle valles vega verano verde viernes viento vina vinas vista vuelta zona zonas soria segovia avila burgos rioja castilla
 leon espana guadarrama gredos urbion edulis aereus pinophilus reticulatus boletaria boletaculo recolector studio llano cano
 arenal blanca blanco calva canto carril chico cogote conejo corona cruces cubo cuento cuervo data diente disco era eras
 fallo gorda hondo horno isla joya ladron lomo llega llana macho madre mala manga mayor medica mira molar muelle muerto oso
@@ -104,6 +104,8 @@ def _short_keys(p: Dict[str, Any], key: str) -> List[Tuple[str, int]]:
         return [(k, 5) for k in map(core_key, (*heads, *_ALIASES.get(p["n"], ()))) if k and k != key]
     words = key.split()
     rest = words[1:]
+    if set(rest) <= {*_PROVINCES, "la"}:  # «Pico la Rioja» keeps its full name: «La Rioja» alone is the province
+        return []
     return [(" ".join(rest), _GENERIC_RANK[words[0]])] if words[0] in _GENERIC_RANK and _specific(rest) else []
 
 
@@ -199,7 +201,7 @@ def unknown_place(message: str) -> Optional[str]:
     for m in _UNKNOWN.finditer(message):
         words = norm_text(m.group(1)).split()
         no_art = " ".join(words[1:] if words and words[0] in _ARTICLES else words)
-        if no_art in _NOT_A_SPOT_PHRASES:
+        if no_art in _NOT_A_SPOT_PHRASES or no_art in _PROVINCES:
             continue
         if not _NOT_A_SPOT & set(words) and (_specific(words) or sum(w[:1].isupper() for w in m.group(1).split()[1:]) >= 1):
             return m.group(1)
@@ -344,10 +346,10 @@ def headline(acc: Dict[str, Any]) -> str:
     return f"**{text}**"
 
 
-def closed_note(closed: Dict[str, Any]) -> str:
-    """A day of the week when nobody may gather, before anything else."""
+def closed_note(closed: Dict[str, Any], moved: bool = False) -> str:
+    """A day of the week when nobody may gather, before anything else. `moved`: the answer is about the next open day."""
     return (f"**El {closed['day_text']} no se puede ir.** {closed['rule']}. "
-            f"El primer día que se puede es el **{closed['next_open_text']}**.")
+            f"El primer día que se puede es el **{closed['next_open_text']}**{', y de ese día te hablo:' if moved else '.'}")
 
 
 def fire_line(acc: Dict[str, Any]) -> str:

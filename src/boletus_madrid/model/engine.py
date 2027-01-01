@@ -2570,6 +2570,8 @@ class BoletusEngine:
 
         suit = res["final_suitability"]
         legal = self.legal_grid(target_date)
+        if self.closed_day(target_date):  # nor the strip of the next province, where that rule does not apply
+            legal = np.zeros_like(legal)
         area_mask = self._area_mask(custom_circle)
         harvestable_high = (suit >= 0.55) & (legal != 0)
         if area_mask is not None:

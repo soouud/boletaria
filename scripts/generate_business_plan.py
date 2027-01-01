@@ -202,7 +202,7 @@ def construir_html(d: dict) -> str:
 
     producto = sec("El producto", "Un aficionado se pregunta tres cosas antes de salir: cómo está el monte, si puede coger setas allí y qué es lo que ha encontrado.",
         tabla(("Pieza", "Qué hace", "Cómo está hoy"), (
-            ("<b>Mapa</b>", "Nota de condiciones de cada ladera para seis setas, con previsión a 10 días", "Funciona en diez comarcas de seis provincias"),
+            ("<b>Mapa</b>", "Nota de condiciones de cada ladera para seis setas, con previsión a 10 días", "Funciona en once comarcas de siete provincias"),
             ("<b>Permisos</b>", "Dónde se puede, quién da el permiso, cuánto cuesta y cuántos kilos. Zonas prohibidas e incendios", "Funciona. Hay que revisarlo cada otoño"),
             ("<b>Recolector+</b>", "Contesta preguntas sobre sitios, fechas y permisos", "Funciona con respuestas propias. Falta activar y probar la inteligencia artificial"),
             ("<b>Vision</b>", "Dice a qué boletus se parece una foto. No sirve para decidir si se come", "En pruebas. Su base no permite uso comercial"),

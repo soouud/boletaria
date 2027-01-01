@@ -617,9 +617,9 @@ def test_ayuda_evolucion_legacy_redirects_301_and_watches_validate_zone_species(
     rp_html = r_rp.data.decode("utf-8")
     for expected in (
         "Recolector+",
-        "144",
-        "76 municipios",
-        "6.700+",
+        "148",
+        "77 municipios",
+        "7.479",
         "Ejemplo ilustrativo",
         "Rascafría",
         ".rp-vision-box strong { color: #FAF9F5; }",

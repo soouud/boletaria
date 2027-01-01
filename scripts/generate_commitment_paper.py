@@ -997,7 +997,7 @@ def build_page_6(data: dict, total_pages: int):
         ("3. Zonas prohibidas, primero", DANGER,
          "Las reservas, como el Hayedo de Montejo o las del Parque Nacional de la Sierra de Guadarrama, salen marcadas y nunca se recomiendan. Donde solo se puede en otoño, el mapa lo sabe y cambia con la fecha. El bosque quemado tampoco se recomienda."),
         ("4. Cada coto, con su permiso", OCEAN,
-         "En las diez comarcas, la app dice quién da el permiso, cuánto cuesta, cuántos kilos se pueden coger y dónde se saca. Donde no está claro, lo dice y manda a preguntar. Pagar el permiso ayuda a cuidar el monte."),
+         "En las once comarcas, la app dice quién da el permiso, cuánto cuesta, cuántos kilos se pueden coger y dónde se saca. Donde no está claro, lo dice y manda a preguntar. Pagar el permiso ayuda a cuidar el monte."),
         ("5. Consejos de campo en Recolector+", OCHRE,
          "El asistente recuerda la talla mínima, la cesta y el cupo prudente de 2–4 kg. Una foto nunca sirve para decidir si una seta se come: la app se equivoca y no reconoce las Amanitas mortales. Ante la duda, un micólogo."),
     ]

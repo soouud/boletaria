@@ -317,10 +317,19 @@ Funciona en las diez comarcas.
 - **Comarcas ocultas:** `hidden: true` en `madrid_zones.yaml`. No salen en el mapa, el chat, los permisos ni la tarea diaria. Se ven con `BOLETARIA_HIDDEN_ZONES=1`, nunca en producción.
 - **Incendios:** en los hayedos, la hoja nueva de primavera parecía bosque quemado. Si hay muchas falsas alarmas, solo cuenta lo que está dentro del límite oficial del fuego. Las capas de las diez comarcas no se han rehecho ni cambian.
 
-### 1.36 Días de la semana prohibidos, y Cameros a medias (rama `feat/cameros`)
+### 1.36 Días de la semana prohibidos
 - **Qué:** la app ya sabe que hay sitios donde no se puede coger setas ciertos días de la semana. Hace falta para La Rioja: lunes y martes, salvo festivos.
 - **Cómo:** cada permiso puede llevar `closed_weekdays` y `region` (`src/boletus_madrid/closed_days.py`). Ese día el mapa sale vacío, con un aviso y el primer día que se puede. Las curvas y el calendario guardan la nota, pero lo marcan y nunca lo recomiendan.
-- **Ninguna comarca lo usa todavía.** Cameros está a medias: [CAMEROS.md](expansion/CAMEROS.md).
+
+### 1.37 Sierra de Cameros, terminada (rama `feat/cameros`)
+- **Qué:** la comarca número once. El colaborador montó el bosque, el suelo, los incendios y las pantallas. Aquí se añadió lo que necesitaba los datos de AEMET y se repasó todo: [CAMEROS.md](expansion/CAMEROS.md).
+- **Permisos leídos en el boletín oficial.** Se corrigió Viniegra de Arriba (12 kg de hongos y 4 del resto) y se añadieron los enlaces para comprar y el día anterior a las batidas.
+- **La parte de Soria del recuadro** tenía «sin confirmar» el 22 % del bosque. Ahora lleva sus cotos, y allí no se cierran los lunes.
+- **El chat, un día prohibido, lo dice primero y habla del primer día que se puede.** Antes llegaba a recomendar un sitio o a decir «muy buen momento».
+- **Un permiso se reconoce como viene escrito.** «Ayuntamiento de Lumbreras» no valía, porque en el mapa el pueblo es «Lumbreras de Cameros». Ahora cada permiso puede llevar otros nombres (`tokens`).
+- **«La Rioja», «Soria» o «Burgos» a secas son la provincia,** aunque haya un monte que se llame así.
+- **Cifras de las páginas:** 148 zonas de regulación y 7.479 lugares. Una prueba las cuenta, para que no vuelvan a quedarse viejas.
+- **En las otras diez comarcas no cambia ninguna nota.**
 
 ## 2. Propuestas
 

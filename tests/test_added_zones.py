@@ -19,7 +19,6 @@ from boletus_madrid.recolector.service import RecolectorService
 
 ROOT = Path(__file__).resolve().parents[1]
 NEW = ("cantalojas_galve", "burgos_pinares", "rioja_cameros")
-WITH_FROZEN_NORMALS = ("cantalojas_galve", "burgos_pinares")
 HIDDEN = tuple(z for z, c in load_zones_config(include_hidden=True).items() if c.hidden)  # built but not offered: tests/test_hidden_zones.py
 RULES = yaml.safe_load((ROOT / "config/permit_rules.yaml").read_text(encoding="utf-8"))
 
@@ -64,12 +63,12 @@ def test_the_frozen_model_only_gains_what_is_normal_there():
     m = shadow.load_model()
     frozen = np.load(shadow.MODEL_PATH, allow_pickle=False)
     n = len(frozen["zones"])
-    assert tuple(m["zones"][n:]) == WITH_FROZEN_NORMALS + HIDDEN
+    assert set(m["zones"][n:]) == {*NEW, *HIDDEN}
     for k in frozen.files:
         per_zone = k in ("zones", "zone_elev_m", "past_scores", "stations") or k.startswith("normal_")
         v = frozen[k]
         assert np.array_equal(m[k][:n] if per_zone else m[k], v, equal_nan=v.dtype.kind == "f"), k
-    assert all(when_blend.level_in_past_year(z, "edulis", 2023, 290) is not None for z in WITH_FROZEN_NORMALS)
+    assert all(when_blend.level_in_past_year(z, "edulis", 2023, 290) is not None for z in NEW)
 
 
 def test_a_comarca_never_borrows_the_permits_of_another():

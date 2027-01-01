@@ -254,9 +254,9 @@
     "581": {
       "label": "Regulado — Villoslada de Cameros (MUP 141). Permiso requerido",
       "municipality": "Villoslada de Cameros",
-      "permit_url": "https://micocebollera.com/",
+      "permit_url": "https://micocebollera.com/listado-areas-recoleccion.php",
       "permit_label": "Sacar el permiso — Villoslada de Cameros",
-      "permit_note": "5 € por persona y día. Máximo 6 kg al día. El permiso vale para una zona y un día concretos. Prohibido con batida de caza, a menos de 100 m de puestos de paloma y los lunes y martes (salvo festivos). Teléfono: 941 468 002.",
+      "permit_note": "5 € por persona y día. Máximo 6 kg al día. Vale para una zona y un día: elige la zona al comprarlo. No se puede donde haya batida de caza, ni a menos de 100 m de los puestos de paloma. Teléfono: 941 468 002.",
       "permit_tokens": [
         "villoslada de cameros"
       ],
@@ -270,11 +270,12 @@
     "582": {
       "label": "Regulado — Lumbreras de Cameros (MUP 97). Permiso requerido",
       "municipality": "Lumbreras de Cameros",
-      "permit_url": "https://micocebollera.com/",
+      "permit_url": "https://micocebollera.com/listado-areas-recoleccion.php",
       "permit_label": "Sacar el permiso — Lumbreras de Cameros",
-      "permit_note": "5 € por persona y día. Máximo 6 kg al día. El permiso vale para una zona y un día concretos. Prohibido con batida de caza y los lunes y martes (salvo festivos). Teléfono: 941 468 131.",
+      "permit_note": "5 € por persona y día. Máximo 6 kg al día. Vale para una zona y un día: elige la zona al comprarlo. No se puede donde haya batida de caza, ni a menos de 100 m de los puestos de paloma. Teléfono: 941 468 131.",
       "permit_tokens": [
-        "lumbreras de cameros"
+        "lumbreras de cameros",
+        "lumbreras"
       ],
       "closed_weekdays": [
         0,
@@ -286,9 +287,9 @@
     "583": {
       "label": "Regulado — Ortigosa de Cameros (MUP 108). Permiso requerido",
       "municipality": "Ortigosa de Cameros",
-      "permit_url": "https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja",
-      "permit_label": "Ver la fuente oficial — Ortigosa de Cameros",
-      "permit_note": "5 € por persona y día. Máximo 6 kg al día. Permiso personal e intransferible. Prohibido durante batidas de caza y los lunes y martes (salvo festivos). Teléfono: 941 462 001.",
+      "permit_url": "https://ortigosa.gestionreservas.es/",
+      "permit_label": "Sacar el permiso — Ortigosa de Cameros",
+      "permit_note": "5 € por persona y día. Máximo 6 kg al día. Solo vale para la pista que elijas al comprarlo. No se puede donde haya batida de caza. Teléfono: 941 462 001.",
       "permit_tokens": [
         "ortigosa de cameros"
       ],
@@ -302,11 +303,12 @@
     "584": {
       "label": "Regulado — El Rasillo de Cameros (MUP 118). Permiso requerido",
       "municipality": "El Rasillo de Cameros",
-      "permit_url": "https://micocameros.com/",
+      "permit_url": "https://micocameros.com/area-recoleccion",
       "permit_label": "Sacar el permiso — El Rasillo de Cameros",
-      "permit_note": "5 € por persona y día. Máximo 3 kg al día para visitantes (BOR 3-2-2020). Permiso personal junto al DNI. Prohibido los lunes y martes (salvo festivos). Teléfono: 941 462 101.",
+      "permit_note": "5 € por persona y día. Máximo 3 kg al día para quien viene de fuera. Los 3 kg son los de la ordenanza; la web de venta pone 6: pregunta antes de pasarte. Solo mayores de edad. No se puede en la zona de una batida de caza, ni ese día ni el anterior. Teléfono: 941 462 101.",
       "permit_tokens": [
-        "el rasillo de cameros"
+        "el rasillo de cameros",
+        "el rasillo"
       ],
       "closed_weekdays": [
         0,
@@ -318,9 +320,9 @@
     "585": {
       "label": "Regulado — Nieva de Cameros (MUP 107). Permiso requerido",
       "municipality": "Nieva de Cameros",
-      "permit_url": "https://nievadecameros.com/",
+      "permit_url": "https://nievadecameros.com/area-recoleccion",
       "permit_label": "Sacar el permiso — Nieva de Cameros",
-      "permit_note": "6 € por persona y día. Máximo 5 kg al día. Permiso nominativo acompañado del DNI. Prohibido durante batidas de caza y los lunes y martes (salvo festivos). Teléfono: 618 273 575.",
+      "permit_note": "6 € por persona y día. Máximo 5 kg al día. El coto incluye además fincas particulares que no están en el mapa: mira el plano del permiso. Meter el coche por las pistas cuesta 3 € más. No se puede en la zona de una batida de caza, ni ese día ni el anterior. Teléfono: 618 273 575.",
       "permit_tokens": [
         "nieva de cameros"
       ],
@@ -334,9 +336,9 @@
     "586": {
       "label": "Regulado — Viniegra de Arriba (MUP 64, 65). Permiso requerido",
       "municipality": "Viniegra de Arriba",
-      "permit_url": "https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja",
-      "permit_label": "Ver la fuente oficial — Viniegra de Arriba",
-      "permit_note": "10 € por persona y día (confirmar tarifa de temporada con el ayuntamiento). Confirma el máximo de kilos al sacar el permiso (3 kg por defecto en La Rioja). Prohibido los lunes y martes (salvo festivos). Teléfono: 941 378 152.",
+      "permit_url": "https://micoviniegradearriba.com/",
+      "permit_label": "Sacar el permiso — Viniegra de Arriba",
+      "permit_note": "10 € por persona y día. Máximo 12 kg de hongos al día, y 4 kg de níscalos y otras setas. Un permiso de otro pueblo no vale aquí. Teléfono: 941 378 152.",
       "permit_tokens": [
         "viniegra de arriba"
       ],
@@ -347,12 +349,59 @@
       "region": "La Rioja",
       "closed_source": "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
     },
+    "587": {
+      "label": "Regulado — Montes de Soria (PMSO-50001, SO-50003). Permiso requerido",
+      "municipality": "Montes de Soria",
+      "permit_url": "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+      "permit_label": "Sacar el permiso — Montes de Soria",
+      "permit_note": "10 € dos días seguidos para quien viene de fuera. Máximo 5 kg al día. Aquí no sirven los permisos de La Rioja ni el de Pinares de Urbión. No se puede donde haya una cacería colectiva. Teléfono: 975 233 998.",
+      "permit_tokens": [
+        "montes de soria",
+        "pmso 50001",
+        "pmso 50 001",
+        "so 50003",
+        "so 50 003"
+      ],
+      "closed_weekdays": [],
+      "region": "La Rioja",
+      "closed_source": "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
+    },
+    "588": {
+      "label": "Regulado — Pinares de Urbión (SO-50001). Permiso requerido",
+      "municipality": "Pinares de Urbión",
+      "permit_url": "https://www.pinaresdeurbion.es/",
+      "permit_label": "Sacar el permiso — Pinares de Urbión",
+      "permit_note": "Mira el precio en su web. Máximo 5 kg al día. Aquí no sirven los permisos de La Rioja ni el de Montes de Soria.",
+      "permit_tokens": [
+        "pinares de urbion",
+        "so 50001",
+        "so 50 001"
+      ],
+      "closed_weekdays": [],
+      "region": "La Rioja",
+      "closed_source": "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
+    },
+    "589": {
+      "label": "Regulado — La Póveda de Soria (SO-50004). Permiso requerido",
+      "municipality": "La Póveda de Soria",
+      "permit_url": "https://micologiacyl.es/areas/so-50004",
+      "permit_label": "Ver la fuente oficial — La Póveda de Soria",
+      "permit_note": "La ficha oficial no da el precio. Pregunta el máximo de kilos. Aquí no sirven los permisos de La Rioja.",
+      "permit_tokens": [
+        "la poveda de soria",
+        "so 50004",
+        "so 50 004"
+      ],
+      "closed_weekdays": [],
+      "region": "La Rioja",
+      "closed_source": "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
+    },
     "591": {
-      "label": "Libre hasta 3 kg al día sin coto (cerrado lunes y martes) — monte público",
+      "label": "Libre hasta 3 kg al día sin coto — monte público",
       "municipality": "Norma de La Rioja",
       "permit_url": "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales",
       "permit_label": "Ver la norma",
-      "permit_note": "Hasta 3 kg por persona y día en montes sin coto (Decreto 1/2015), solo de sol a sol y con cesta. En La Rioja no se puede coger setas los lunes ni los martes, salvo festivos. Si hay carteles de coto, mandan ellos.",
+      "permit_note": "Hasta 3 kg por persona y día en montes sin coto (Decreto 1/2015), solo de sol a sol y con cesta. Ni lunes ni martes, salvo festivos. Si hay carteles de coto, mandan ellos.",
       "permit_tokens": [],
       "closed_weekdays": [
         0,
@@ -362,11 +411,11 @@
       "closed_source": "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
     },
     "592": {
-      "label": "Libre hasta 3 kg al día sin coto (cerrado lunes y martes) — terreno particular o sin catalogar",
+      "label": "Libre hasta 3 kg al día sin coto — terreno particular o sin catalogar",
       "municipality": "Norma de La Rioja",
       "permit_url": "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales",
       "permit_label": "Ver la norma",
-      "permit_note": "Hasta 3 kg por persona y día si no está acotado ni vedado (Decreto 1/2015). En La Rioja no se puede coger setas los lunes ni los martes, salvo festivos. Si hay carteles, mandan ellos.",
+      "permit_note": "Hasta 3 kg por persona y día si no está acotado ni vedado (Decreto 1/2015). Ni lunes ni martes, salvo festivos. Si hay carteles, mandan ellos.",
       "permit_tokens": [],
       "closed_weekdays": [
         0,
@@ -380,7 +429,7 @@
       "municipality": "Norma de La Rioja",
       "permit_url": "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales",
       "permit_label": "Ver la norma",
-      "permit_note": "No está confirmado si este monte exige permiso de coto: pregunta en el ayuntamiento antes de ir. Hasta 3 kg por persona y día en montes sin coto (Decreto 1/2015), solo de sol a sol y con cesta. En La Rioja no se puede coger setas los lunes ni los martes, salvo festivos. Si hay carteles de coto, mandan ellos.",
+      "permit_note": "No está confirmado si este monte exige permiso de coto: pregunta en el ayuntamiento antes de ir. Hasta 3 kg por persona y día en montes sin coto (Decreto 1/2015), solo de sol a sol y con cesta. Ni lunes ni martes, salvo festivos. Si hay carteles de coto, mandan ellos.",
       "permit_tokens": [],
       "no_contour": true,
       "closed_weekdays": [

@@ -3166,8 +3166,9 @@
       box-shadow: 4px 4px 0 rgba(25, 25, 24, 0.16);
     }
     #closedDayNotice[hidden] { display: none; }
+    @media (max-width: 720px) { #closedDayNotice { top: 150px; } }
     #closedDayNotice button {
-      display: inline-block;
+      display: block;
       margin-top: 8px;
       min-height: 40px;
       padding: 8px 14px;
@@ -6247,7 +6248,7 @@
             <span class="tour-num">1</span>
             <div>
               <strong>Elige comarca, seta y día</strong>
-              <p>Son <strong>diez comarcas</strong> y <strong>seis setas</strong>. Abajo puedes cambiar entre el modo Simple y el Avanzado, y ver el mapa en relieve o desde arriba. <strong>En rojo está prohibido.</strong> Algunas zonas solo se abren del 22 de septiembre al 21 de diciembre.</p>
+              <p>Son <strong>once comarcas</strong> y <strong>seis setas</strong>. Abajo puedes cambiar entre el modo Simple y el Avanzado, y ver el mapa en relieve o desde arriba. <strong>En rojo está prohibido.</strong> Algunas zonas solo se abren del 22 de septiembre al 21 de diciembre.</p>
             </div>
           </div>
           <div class="tour-step tour-step-highlight">
@@ -6629,6 +6630,6 @@
     })();
   </script>
   <div id="studioFloatingTip" role="tooltip" aria-hidden="true"></div>
-  <script src="/static/app.js?v=113"></script>
+  <script src="/static/app.js?v=114"></script>
 </body>
 </html>

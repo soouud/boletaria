@@ -219,83 +219,129 @@ navarra_erro:
     private: {ref: 574, note: "No consta que aquí haya coto, y puede ser terreno particular: pregunta al dueño o al ayuntamiento. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos."}
 
 rioja_cameros:
+  # Ordenanzas leídas una a una en el Boletín Oficial de La Rioja el 1-1-2027 (docs/knowledge/expansion/CAMEROS.md)
   permits:
     - ref: 581
       owner: "Villoslada de Cameros"
-      where: "montes acotados de Villoslada de Cameros (Cebollera)"
+      where: "Montes Madres, en la Sierra de Cebollera"
       aliases: ["villoslada", "villoslada de cameros", "cebollera", "hoyo mayor"]
       montes: [141]
       phone: "941 468 002"
       phone_of: "Ayuntamiento de Villoslada de Cameros"
-      buy: "Por internet en micocebollera.com (se vende para hoy y los cinco días siguientes)."
-      online: "https://micocebollera.com/"
+      buy: "Por internet en micocebollera.com. Solo se vende para hoy y los cinco días siguientes."
+      online: "https://micocebollera.com/listado-areas-recoleccion.php"
       price: "5 € por persona y día."
       limit: "Máximo 6 kg al día."
-      caveat: "El permiso vale para una zona y un día concretos. Prohibido con batida de caza, a menos de 100 m de puestos de paloma y los lunes y martes (salvo festivos)."
-      source: "https://micocebollera.com/normativa-para-recoleccion-de-setas.php"
+      caveat: "Vale para una zona y un día: elige la zona al comprarlo. No se puede donde haya batida de caza, ni a menos de 100 m de los puestos de paloma."
+      source: "https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=3703388-1-PDF-502967"
     - ref: 582
       owner: "Lumbreras de Cameros"
-      where: "monte acotado de Lumbreras (MUP 97, Cebollera)"
+      tokens: ["lumbreras"]
+      where: "Dehesa Lastornal, en la Sierra de Cebollera"
       aliases: ["lumbreras", "lumbreras de cameros", "piqueras"]
       montes: [97]
       phone: "941 468 131"
       phone_of: "Ayuntamiento de Lumbreras de Cameros"
-      buy: "Por internet en micocebollera.com (se vende para hoy y los cinco días siguientes)."
-      online: "https://micocebollera.com/"
+      buy: "Por internet en micocebollera.com. Solo se vende para hoy y los cinco días siguientes."
+      online: "https://micocebollera.com/listado-areas-recoleccion.php"
       price: "5 € por persona y día."
       limit: "Máximo 6 kg al día."
-      caveat: "El permiso vale para una zona y un día concretos. Prohibido con batida de caza y los lunes y martes (salvo festivos)."
-      source: "https://micocebollera.com/normativa-para-recoleccion-de-setas.php"
+      caveat: "Vale para una zona y un día: elige la zona al comprarlo. No se puede donde haya batida de caza, ni a menos de 100 m de los puestos de paloma."
+      source: "https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=3941057-1-PDF-504812"
     - ref: 583
       owner: "Ortigosa de Cameros"
-      where: "monte acotado de Ortigosa de Cameros (MUP 108)"
+      where: "Dehesa Boyal y agregados"
       aliases: ["ortigosa", "ortigosa de cameros"]
       montes: [108]
       phone: "941 462 001"
       phone_of: "Ayuntamiento de Ortigosa de Cameros"
-      buy: "Por internet en la plataforma de permisos del Ayuntamiento de Ortigosa de Cameros."
+      buy: "Por internet en ortigosa.gestionreservas.es."
+      online: "https://ortigosa.gestionreservas.es/"
       price: "5 € por persona y día."
       limit: "Máximo 6 kg al día."
-      caveat: "Permiso personal e intransferible. Prohibido durante batidas de caza y los lunes y martes (salvo festivos)."
-      source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja"
+      caveat: "Solo vale para la pista que elijas al comprarlo. No se puede donde haya batida de caza."
+      source: "https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=15403800-1-PDF-536368"
     - ref: 584
       owner: "El Rasillo de Cameros"
-      where: "monte acotado de El Rasillo de Cameros (MUP 118)"
+      tokens: ["el rasillo"]
+      where: "Agenzana, Pinar y Vacariza"
       aliases: ["el rasillo", "rasillo", "el rasillo de cameros"]
       montes: [118]
       phone: "941 462 101"
       phone_of: "Ayuntamiento de El Rasillo de Cameros"
-      buy: "Por internet en micocameros.com."
-      online: "https://micocameros.com/"
+      buy: "Solo por internet, en micocameros.com. Hay 25 permisos al día."
+      online: "https://micocameros.com/area-recoleccion"
       price: "5 € por persona y día."
-      limit: "Máximo 3 kg al día para visitantes (BOR 3-2-2020)."
-      caveat: "Permiso personal junto al DNI. Prohibido los lunes y martes (salvo festivos)."
-      source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja"
+      limit: "Máximo 3 kg al día para quien viene de fuera."
+      caveat: "Los 3 kg son los de la ordenanza; la web de venta pone 6: pregunta antes de pasarte. Solo mayores de edad. No se puede en la zona de una batida de caza, ni ese día ni el anterior."
+      source: "https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=12087680-1-PDF-529588"
     - ref: 585
       owner: "Nieva de Cameros"
-      where: "acotado micológico de Nieva de Cameros y Montemediano (MUP 107)"
+      where: "montes de Nieva y Montemediano"
       aliases: ["nieva", "nieva de cameros", "montemediano"]
       montes: [107]
       phone: "618 273 575"
       phone_of: "Ayuntamiento de Nieva de Cameros"
       buy: "Por internet en nievadecameros.com."
-      online: "https://nievadecameros.com/"
+      online: "https://nievadecameros.com/area-recoleccion"
       price: "6 € por persona y día."
       limit: "Máximo 5 kg al día."
-      caveat: "Permiso nominativo acompañado del DNI. Prohibido durante batidas de caza y los lunes y martes (salvo festivos)."
-      source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja"
+      caveat: "El coto incluye además fincas particulares que no están en el mapa: mira el plano del permiso. Meter el coche por las pistas cuesta 3 € más. No se puede en la zona de una batida de caza, ni ese día ni el anterior."
+      source: "https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=38144337-1-PDF-574186"
     - ref: 586
       owner: "Viniegra de Arriba"
-      where: "montes acotados de Viniegra de Arriba (MUP 64 y 65)"
+      where: "Collado de San Millán y Robledal"
       aliases: ["viniegra", "viniegra de arriba"]
       montes: [64, 65]
       phone: "941 378 152"
       phone_of: "Ayuntamiento de Viniegra de Arriba"
-      buy: "Consulta y tramita el permiso en el Ayuntamiento de Viniegra de Arriba."
-      price: "10 € por persona y día (confirmar tarifa de temporada con el ayuntamiento)."
-      limit: "Confirma el máximo de kilos al sacar el permiso (3 kg por defecto en La Rioja)."
-      caveat: "Prohibido los lunes y martes (salvo festivos)."
-      source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja"
+      buy: "Por internet en micoviniegradearriba.com."
+      online: "https://micoviniegradearriba.com/"
+      price: "10 € por persona y día."
+      limit: "Máximo 12 kg de hongos al día, y 4 kg de níscalos y otras setas."
+      caveat: "Un permiso de otro pueblo no vale aquí."
+      source: "https://ias1.larioja.org/boletin/Bor_Boletin_visor_Servlet?referencia=32281687-1-PDF-565908"
+    # El recuadro coge un trozo de Soria. Allí manda Castilla y León: se puede ir lunes y martes.
+    # outside: solo fuera de `provinces`, para que la raya entre las dos provincias no abra un lunes en La Rioja
+    - ref: 587
+      owner: "Montes de Soria"
+      where: "parte de Soria: Vinuesa, El Royo y Sotillo del Rincón"
+      aliases: ["montes de soria"]
+      cotos: [PMSO-50001, SO-50003]
+      closed_weekdays: []
+      outside: true
+      phone: "975 233 998"
+      buy: "Por internet en asociacionmontesdesoria.com, o en ayuntamientos y comercios con el cartel."
+      online: "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/"
+      price: "10 € dos días seguidos para quien viene de fuera."
+      limit: "Máximo 5 kg al día."
+      caveat: "Aquí no sirven los permisos de La Rioja ni el de Pinares de Urbión. No se puede donde haya una cacería colectiva."
+      source: "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/"
+    - ref: 588
+      owner: "Pinares de Urbión"
+      where: "parte de Soria: Montenegro de Cameros"
+      aliases: ["pinares de urbion", "montenegro", "montenegro de cameros"]
+      cotos: [SO-50001]
+      closed_weekdays: []
+      outside: true
+      buy: "Por internet en pinaresdeurbion.es."
+      online: "https://www.pinaresdeurbion.es/"
+      price: "Mira el precio en su web."
+      limit: "Máximo 5 kg al día."
+      caveat: "Aquí no sirven los permisos de La Rioja ni el de Montes de Soria."
+      source: "https://www.pinaresdeurbion.es/"
+    - ref: 589
+      owner: "La Póveda de Soria"
+      where: "parte de Soria, al otro lado del puerto de Piqueras"
+      aliases: ["la poveda", "poveda de soria", "la poveda de soria"]
+      cotos: [SO-50004]
+      closed_weekdays: []
+      outside: true
+      buy: "Pregunta en el Ayuntamiento de La Póveda de Soria: la ficha oficial no dice dónde se vende."
+      price: "La ficha oficial no da el precio."
+      limit: "Pregunta el máximo de kilos."
+      caveat: "Aquí no sirven los permisos de La Rioja."
+      source: "https://micologiacyl.es/areas/so-50004"
   unconfirmed:
     # La Pineda (99), Dehesa de las Matas (98) y Terrazas y Peña Oreja (100): no salen en la tabla de cotos, pero el permiso de Cebollera alude a los MUP de la localidad.
     ref: 593
@@ -306,7 +352,7 @@ rioja_cameros:
     region: "La Rioja"
     closed_source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
     name: "Norma de La Rioja"
-    label: "Libre hasta 3 kg al día sin coto (cerrado lunes y martes)"
+    label: "Libre hasta 3 kg al día sin coto"
     source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
-    public: {ref: 591, note: "Hasta 3 kg por persona y día en montes sin coto (Decreto 1/2015), solo de sol a sol y con cesta. En La Rioja no se puede coger setas los lunes ni los martes, salvo festivos. Si hay carteles de coto, mandan ellos."}
-    private: {ref: 592, note: "Hasta 3 kg por persona y día si no está acotado ni vedado (Decreto 1/2015). En La Rioja no se puede coger setas los lunes ni los martes, salvo festivos. Si hay carteles, mandan ellos."}
+    public: {ref: 591, note: "Hasta 3 kg por persona y día en montes sin coto (Decreto 1/2015), solo de sol a sol y con cesta. Ni lunes ni martes, salvo festivos. Si hay carteles de coto, mandan ellos."}
+    private: {ref: 592, note: "Hasta 3 kg por persona y día si no está acotado ni vedado (Decreto 1/2015). Ni lunes ni martes, salvo festivos. Si hay carteles, mandan ellos."}
