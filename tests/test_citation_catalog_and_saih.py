@@ -109,16 +109,37 @@ def test_saih_daily_delta_handles_normal_oct1_reset_and_glitches():
 
 
 class _FakeRest:
+    """Matches the real `SupabaseRest.request(...)` interface used by `SupabaseDocuments`."""
+
     def __init__(self) -> None:
-        self.docs: Dict[str, Any] = {}
+        self.rows: Dict[str, Dict[str, Any]] = {}
 
-    def select_one(self, table: str, params: Dict[str, str]) -> Any:
-        key = params["key"].replace("eq.", "")
-        return {"data": self.docs[key]} if key in self.docs else None
-
-    def upsert(self, table: str, rows: List[Dict[str, Any]], on_conflict: str = "key") -> None:
-        for r in rows:
-            self.docs[r["key"]] = r["data"]
+    def request(
+        self,
+        method: str,
+        table: str,
+        params: Any = None,
+        body: Any = None,
+        prefer: str = "",
+    ) -> Any:
+        assert table == "app_documents"
+        params = params or {}
+        if method == "GET":
+            key = str(params.get("key", "")).replace("eq.", "")
+            return [self.rows[key]] if key in self.rows else []
+        if method == "POST":
+            assert body["user_id"] is None and body["version"] == 1
+            self.rows[body["key"]] = {"key": body["key"], "data": body["data"], "version": 1}
+            return None
+        if method == "PATCH":
+            key = str(params.get("key", "")).replace("eq.", "")
+            cur = self.rows.get(key)
+            if not cur or f"eq.{cur['version']}" != params.get("version"):
+                return []
+            cur["data"] = body["data"]
+            cur["version"] = body["version"]
+            return [{"version": cur["version"]}]
+        raise AssertionError(f"Unexpected method {method}")
 
 
 class _FakeStore:
@@ -140,10 +161,12 @@ def test_saih_shadow_recorder_persists_two_days_and_computes_zone_rain():
 
     r1 = record_saih_daily_shadow(store, "2027-01-01", snapshot=snap_d1, catalog=cat)
     assert r1["ok"] is True and r1["persisted_supabase"] is True and r1["deltas_computed"] == 0
+    assert store._rest.rows["saih-duero-daily"]["version"] == 1
 
     r2 = record_saih_daily_shadow(store, "2027-01-02", snapshot=snap_d2, catalog=cat)
-    assert r2["ok"] is True and r2["deltas_computed"] == 2
-    saved = store._rest.docs["saih-duero-daily"]["days"]["2027-01-02"]
+    assert r2["ok"] is True and r2["persisted_supabase"] is True and r2["deltas_computed"] == 2
+    assert store._rest.rows["saih-duero-daily"]["version"] == 2
+    saved = store._rest.rows["saih-duero-daily"]["data"]["days"]["2027-01-02"]
     assert saved["deltas_mm"] == {"2101": 6.0, "PL-46": 12.0}
     z_pg = saved["zones"]["soria_pinar_grande"]
     assert z_pg["active_gauges"] == 2

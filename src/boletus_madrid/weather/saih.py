@@ -180,16 +180,23 @@ def record_saih_daily_shadow(
     if not filtered:
         return {"ok": False, "reason": "saih_no_response"}
 
-    # Persist rolling 45-day snapshot history in Supabase app_documents (when store has _rest)
+    # Persist rolling 45-day snapshot history in Supabase `app_documents` via real SupabaseDocuments
+    # (or local JSON fallback under `data/weather_cache/` when running with SQLite)
     doc: Dict[str, Any] = {"days": {}}
+    existing_ver = 0
     rest = getattr(store, "_rest", None)
+    docs_client = None
     if rest is not None:
         try:
-            existing = rest.select_one("app_documents", {"key": f"eq.{SAIH_DOC_KEY}", "select": "data"})
-            if isinstance(existing, dict) and isinstance(existing.get("data"), dict):
-                doc = existing["data"]
+            from ..storage.supabase_data import SupabaseDocuments
+
+            docs_client = SupabaseDocuments(rest)
+            loaded, existing_ver = docs_client.get(SAIH_DOC_KEY)
+            if isinstance(loaded, dict):
+                doc = loaded
         except Exception:
             doc = {"days": {}}
+            existing_ver = 0
 
     days_map: Dict[str, Any] = dict(doc.get("days") or {})
     prev_dates = sorted(d for d in days_map.keys() if d < today_iso)
@@ -212,13 +219,9 @@ def record_saih_daily_shadow(
         "days": {k: days_map[k] for k in keep_keys},
     }
     persisted = False
-    if rest is not None:
+    if docs_client is not None:
         try:
-            rest.upsert(
-                "app_documents",
-                [{"key": SAIH_DOC_KEY, "user_id": None, "data": new_doc, "version": 1}],
-                on_conflict="key",
-            )
+            docs_client.put(SAIH_DOC_KEY, new_doc, existing_ver, user_id=None)
             persisted = True
         except Exception:
             persisted = False
