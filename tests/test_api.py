@@ -611,13 +611,15 @@ def test_ayuda_evolucion_legacy_redirects_301_and_watches_validate_zone_species(
     assert r_red.headers.get("Location", "").endswith("/ayuda/evolucion-10-dias")
     assert client.get("/ayuda/evolucion-10-dias").status_code == 200
 
-    # /recolector-plus product showcase serves clean HTML with safety notices and no vendor leaks
+    # /recolector-plus product showcase serves clean HTML with cotos coverage, safety notices and no vendor leaks
     r_rp = client.get("/recolector-plus")
     assert r_rp.status_code == 200
     rp_html = r_rp.data.decode("utf-8")
-    for expected in ("Recolector+", "112", "micólogo", "Amanitas", "is-reel", 'id="rpStage"'):
+    for expected in ("Recolector+", "136", "6.816", "micólogo", "Amanitas", "is-reel", 'id="rpStage"'):
         assert expected in rp_html, f"Missing {expected!r} in /recolector-plus"
-    for forbidden in ("AEMET", "ERA5", "Open-Meteo", "Gemini", "Supabase", "GBIF", "iNaturalist", "Pro+", "39,00"):
+    assert "rpPlayBtn" not in rp_html
+    assert "Llama ya al 112" not in rp_html
+    for forbidden in ("AEMET", "ERA5", "Open-Meteo", "Gemini", "Supabase", "GBIF", "iNaturalist", "Micocyl", "Cesefor", "Pro+", "39,00"):
         assert forbidden.lower() not in rp_html.lower(), f"Forbidden term {forbidden!r} leaked in /recolector-plus"
 
     # Watch validation: reject unknown species or zone_id; accept known zones and cz-/custom_

@@ -26,7 +26,7 @@
       --rp-moss-glow: rgba(47, 133, 90, 0.34);
       --rp-terra-glow: rgba(201, 100, 66, 0.32);
       --rp-sky-glow: rgba(56, 138, 178, 0.28);
-      --rp-ruby-glow: rgba(220, 68, 55, 0.30);
+      --rp-amber-glow: rgba(180, 130, 58, 0.30);
     }
 
     body {
@@ -179,7 +179,7 @@
     }
     .rp-stage[data-scene="permits"]::before { background: var(--rp-terra-glow); transform: translate(-20px, 24px); }
     .rp-stage[data-scene="memory"]::before { background: var(--rp-sky-glow); transform: translate(10px, 16px); }
-    .rp-stage[data-scene="safety"]::before { background: var(--rp-ruby-glow); transform: translate(-12px, 10px); }
+    .rp-stage[data-scene="field"]::before { background: var(--rp-amber-glow); transform: translate(-12px, 10px); }
 
     .rp-stage-grid {
       display: grid;
@@ -302,7 +302,7 @@
     }
     .rp-stage[data-scene="permits"] .rp-chap.is-active .rp-chap-num { color: #f6a082; }
     .rp-stage[data-scene="memory"] .rp-chap.is-active .rp-chap-num { color: #7dd3fc; }
-    .rp-stage[data-scene="safety"] .rp-chap.is-active .rp-chap-num { color: #fca5a5; }
+    .rp-stage[data-scene="field"] .rp-chap.is-active .rp-chap-num { color: #fcd34d; }
     .rp-chap-title {
       display: block;
       font-size: 14.5px;
@@ -712,16 +712,109 @@
       line-height: 1.42;
       font-weight: 500;
     }
-    .rp-emergency-card {
-      border-radius: 13px;
-      background: #FEF2F2;
-      border: 1.5px solid #DC2626;
-      color: #7F1D1D;
-      padding: 10px 11px;
-      font-size: 11.8px;
-      line-height: 1.45;
+    .rp-field-norm-strip {
+      margin-top: 7px;
+      border-radius: 10px;
+      background: #EEF5F0;
+      border: 1px solid rgba(47, 93, 70, 0.24);
+      color: #214332;
+      padding: 8px 10px;
+      font-size: 11.2px;
+      line-height: 1.42;
     }
-    .rp-emergency-card strong { color: #991B1B; }
+    .rp-field-norm-strip strong { color: #1A3628; }
+
+    /* ── Cotos & Normativa Deep Spotlight ─────────────────────────────────── */
+    .rp-cotos-panel {
+      border-radius: 26px;
+      background: #F4F1E8;
+      border: 1px solid rgba(25, 25, 24, 0.14);
+      padding: 36px 34px;
+    }
+    .rp-cotos-stats {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin: 24px 0 26px;
+    }
+    .rp-cotos-stat {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+    }
+    .rp-cotos-stat-val {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(1.9rem, 3vw, 2.5rem);
+      font-weight: 600;
+      line-height: 1.05;
+      color: var(--moss);
+      letter-spacing: -0.02em;
+      margin-bottom: 4px;
+    }
+    .rp-cotos-stat-label {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 3px;
+    }
+    .rp-cotos-stat-sub {
+      font-size: 12.5px;
+      color: var(--text-soft);
+      line-height: 1.45;
+      margin: 0;
+    }
+    .rp-cotos-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .rp-cotos-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+    .rp-cotos-item-kicker {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .rp-cotos-item h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.28rem;
+      font-weight: 500;
+      margin: 0 0 6px;
+      color: var(--ink);
+    }
+    .rp-cotos-item p {
+      font-size: 14px;
+      line-height: 1.56;
+      color: var(--text-soft);
+      margin: 0;
+    }
+    .rp-cotos-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(25, 25, 24, 0.1);
+    }
+    .rp-cotos-pill {
+      font-size: 12px;
+      font-weight: 500;
+      color: #2D2B26;
+      background: #FFFFFF;
+      border: 1px solid rgba(25, 25, 24, 0.14);
+      padding: 5px 11px;
+      border-radius: 999px;
+    }
 
     /* Simulated bottom composer inside phone */
     .rp-composer {
@@ -1011,6 +1104,8 @@
       .rp-bento { grid-template-columns: 1fr; }
       .rp-card.is-wide { grid-column: auto; }
       .rp-honesty { grid-template-columns: 1fr; }
+      .rp-cotos-panel { padding: 24px 18px; border-radius: 20px; }
+      .rp-cotos-stats, .rp-cotos-grid { grid-template-columns: 1fr; }
     }
     @media (prefers-reduced-motion: reduce) {
       .rp-beacon, .rp-scan-line, .rp-dots i, .rp-caret { animation: none; }
@@ -1024,6 +1119,7 @@
     </a>
     <nav class="nav-links">
       <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
+      <a href="/recolector-plus" class="active">Recolector+</a>
       <a href="/qa">Preguntas frecuentes</a>
       <a href="/compromiso">Nuestro compromiso</a>
       <a href="/planes">Planes</a>
@@ -1040,12 +1136,12 @@
   </header>
 
   <section class="rp-hero">
-    <div class="rp-eyebrow"><span class="rp-beacon" aria-hidden="true"></span>Recolector+ · Asistente de campo</div>
+    <div class="rp-eyebrow"><span class="rp-beacon" aria-hidden="true"></span>Recolector+ · Asistente de campo y cotos</div>
     <h1>Pregúntale al monte <em>antes de ponerte las botas.</em></h1>
-    <p class="rp-hero-sub">Un asistente especializado para tus salidas al monte: sabe dónde acompañan el bosque y el tiempo, comprueba qué permiso exige cada ladera, recuerda tu conversación y prioriza tu seguridad.</p>
+    <p class="rp-hero-sub">Un compañero de campo en castellano llano: te orienta sobre dónde acompañan el bosque y el tiempo, cruza toda la normativa de cotos, permisos y zonas prohibidas de 136 entidades, y recuerda tu conversación.</p>
     <div class="rp-hero-actions">
       <a class="rp-btn-primary" href="/recolector">Probar Recolector+ &rarr;</a>
-      <a class="rp-btn-secondary" href="#stage">Verlo en acción &darr;</a>
+      <a class="rp-btn-secondary" href="#cotos-normativa">Ver cobertura de cotos &darr;</a>
     </div>
   </section>
 
@@ -1055,25 +1151,21 @@
       <div class="rp-stage-grid">
         <div class="rp-rail">
           <div class="rp-rail-top">
-            <span class="rp-stage-badge">Recolector+ · Demostración interactiva</span>
+            <span class="rp-stage-badge" id="rpStageBadge">Escena 01 de 04 · Pulsa cada capítulo para verlo</span>
             <div class="rp-stage-controls">
-              <button type="button" class="rp-ctrl-btn" id="rpReplayBtn" title="Volver a reproducir esta escena">Repetir</button>
-              <button type="button" class="rp-ctrl-btn" id="rpPlayBtn" aria-pressed="false" title="Pausar o reanudar la reproducción automática">
-                <span class="rp-ctrl-dot" aria-hidden="true"></span>
-                <span id="rpPlayLabel">Pausar</span>
-              </button>
+              <button type="button" class="rp-ctrl-btn" id="rpReplayBtn" title="Volver a reproducir esta escena">Repetir escena</button>
             </div>
           </div>
 
           <h2 class="rp-scene-heading" id="rpSceneTitle">Del monte a tu pantalla en una pregunta.</h2>
-          <p class="rp-scene-copy" id="rpSceneCopy">Pregunta en castellano llano. Recolector+ cruza diez comarcas, seis especies, lluvia reciente y zonas prohibidas para darte un punto concreto en Studio 3D.</p>
+          <p class="rp-scene-copy" id="rpSceneCopy">Pregunta como hablarías con un amigo de monte. Recolector+ cruza diez comarcas, seis especies, lluvia reciente y zonas prohibidas para darte un punto concreto en Studio 3D.</p>
 
           <div class="rp-chapters" role="tablist" aria-label="Escenas de Recolector+">
             <button type="button" class="rp-chap is-active" role="tab" aria-selected="true" data-scene-btn="where">
               <span class="rp-chap-num">01</span>
               <span>
-                <span class="rp-chap-title">Dónde ir este sábado</span>
-                <span class="rp-chap-sub">Mejor ladera legal, altitud, lluvia y salto directo a Studio 3D.</span>
+                <span class="rp-chap-title">Dónde escaparte mañana</span>
+                <span class="rp-chap-sub">Mejor ladera legal, lluvia acumulada, altitud y salto directo a Studio 3D.</span>
               </span>
               <span class="rp-chap-bar" aria-hidden="true"><span class="rp-chap-fill"></span></span>
             </button>
@@ -1081,8 +1173,8 @@
             <button type="button" class="rp-chap" role="tab" aria-selected="false" data-scene-btn="permits">
               <span class="rp-chap-num">02</span>
               <span>
-                <span class="rp-chap-title">Permisos y fronteras de coto</span>
-                <span class="rp-chap-sub">Comprueba tu cartera QR, avisa de cotos vecinos y excluye zonas prohibidas.</span>
+                <span class="rp-chap-title">Cotos, fronteras y tu cartera QR</span>
+                <span class="rp-chap-sub">Distingue ayuntamientos vecinos, comprueba tu licencia y avisa de plazos reales.</span>
               </span>
               <span class="rp-chap-bar" aria-hidden="true"><span class="rp-chap-fill"></span></span>
             </button>
@@ -1091,16 +1183,16 @@
               <span class="rp-chap-num">03</span>
               <span>
                 <span class="rp-chap-title">Memoria de conversación</span>
-                <span class="rp-chap-sub">«¿Y el domingo?», «¿Y de níscalos?» sin volver a explicar el sitio.</span>
+                <span class="rp-chap-sub">«¿Y si subo el domingo?», «¿Y si tiro a por níscalos?» sin empezar de cero.</span>
               </span>
               <span class="rp-chap-bar" aria-hidden="true"><span class="rp-chap-fill"></span></span>
             </button>
 
-            <button type="button" class="rp-chap" role="tab" aria-selected="false" data-scene-btn="safety">
+            <button type="button" class="rp-chap" role="tab" aria-selected="false" data-scene-btn="field">
               <span class="rp-chap-num">04</span>
               <span>
-                <span class="rp-chap-title">Foto orientativa y seguridad 112</span>
-                <span class="rp-chap-sub">Aviso honesto en cada imagen y protocolo inmediato ante síntomas.</span>
+                <span class="rp-chap-title">Foto en el monte e incendios vetados</span>
+                <span class="rp-chap-sub">Orientación con Boletáculo Vision y exclusión automática de zonas quemadas y cotos.</span>
               </span>
               <span class="rp-chap-bar" aria-hidden="true"><span class="rp-chap-fill"></span></span>
             </button>
@@ -1137,12 +1229,81 @@
     </section>
   </div>
 
+  <!-- Dedicated Cotos & Normativa Spotlight -->
+  <section class="rp-section" id="cotos-normativa">
+    <div class="rp-cotos-panel">
+      <div class="rp-sec-head" style="margin-bottom:0">
+        <span class="rp-sec-kicker">El trabajo duro ya hecho por ti</span>
+        <h2>Toda la normativa de cotos, permisos y vetos, ordenada ladera a ladera.</h2>
+        <p>Saber dónde llovió solo es la mitad de la salida: la otra mitad es no llevarte una multa ni perder la mañana en un monte acotado sin pase. Recolector+ reúne la normativa dispersa en bandos municipales, parques micológicos y reservas para respondértela en segundos.</p>
+      </div>
+
+      <div class="rp-cotos-stats">
+        <div class="rp-cotos-stat">
+          <div class="rp-cotos-stat-val">136</div>
+          <div class="rp-cotos-stat-label">Municipios y entidades normativas</div>
+          <p class="rp-cotos-stat-sub">Reglas de acceso, fronteras de coto, tarifas orientativas, cupos de kilos y organismos gestores recopilados.</p>
+        </div>
+        <div class="rp-cotos-stat">
+          <div class="rp-cotos-stat-val">6.816</div>
+          <div class="rp-cotos-stat-label">Parajes, puertos y pinares oficiales</div>
+          <p class="rp-cotos-stat-sub">Dices el puerto o el valle por su nombre de toda la vida y Recolector+ sabe exactamente en qué coto cae.</p>
+        </div>
+        <div class="rp-cotos-stat">
+          <div class="rp-cotos-stat-val">10 comarcas</div>
+          <div class="rp-cotos-stat-label">En 6 provincias cubiertas</div>
+          <p class="rp-cotos-stat-sub">Madrid, Soria, Segovia, Ávila, Guadalajara y Burgos, con vedas estacionales e incendios 2025–2026 integrados.</p>
+        </div>
+      </div>
+
+      <div class="rp-cotos-grid">
+        <article class="rp-cotos-item">
+          <span class="rp-cotos-item-kicker">01 · Fronteras de cotos vecinos</span>
+          <h3>Sabe cuándo cambias de ayuntamiento al cruzar un collado</h3>
+          <p>Distingue entre montes colindantes con permisos distintos (como Rascafría, Canencia, Lozoya y Miraflores; o Montes de Soria frente a Pinares de Urbión; o Valsaín frente a Montes de Segovia) para evitar confusiones en el terreno.</p>
+        </article>
+
+        <article class="rp-cotos-item">
+          <span class="rp-cotos-item-kicker">02 · Comprobación sin adivinanzas</span>
+          <h3>Tu cartera QR verificada sobre reglas reales</h3>
+          <p>Cuando guardas tu permiso en «Cuenta» y preguntas si te vale para un monte o un domingo concreto, el servidor lo comprueba sobre la normativa oficial y las fechas exactas — nunca improvisando una respuesta.</p>
+        </article>
+
+        <article class="rp-cotos-item">
+          <span class="rp-cotos-item-kicker">03 · Tarifas, cupos y antelación real</span>
+          <h3>Te avisa si el pase tarda 24–48 h en tramitarse</h3>
+          <p>Te indica precio diario o de temporada, límite de kilos, enlace al portal oficial y si hace falta pedirlo con días laborables de margen (como en varios ayuntamientos de sierra) antes de arrancar el coche.</p>
+        </article>
+
+        <article class="rp-cotos-item">
+          <span class="rp-cotos-item-kicker">04 · Zonas vetadas, vedas e incendios</span>
+          <h3>Excluye lo prohibido antes de sugerirte un punto</h3>
+          <p>Filtra automáticamente Parques Nacionales, el Hayedo de Montejo y la Reserva de la Biosfera, las zonas con veda estacional (abiertas solo del 22 sep al 21 dic) y los perímetros quemados de 2025–2026.</p>
+        </article>
+      </div>
+
+      <div class="rp-cotos-pills" aria-label="Ejemplos de cotos y montes recogidos">
+        <span class="rp-cotos-pill">Rascafría y Oteruelo</span>
+        <span class="rp-cotos-pill">Puerto de Canencia</span>
+        <span class="rp-cotos-pill">Montes de Lozoya</span>
+        <span class="rp-cotos-pill">Miraflores de la Sierra</span>
+        <span class="rp-cotos-pill">Parque Micológico Montes de Soria</span>
+        <span class="rp-cotos-pill">Pinares de Urbión</span>
+        <span class="rp-cotos-pill">Montes de Valsaín</span>
+        <span class="rp-cotos-pill">Montes de Segovia</span>
+        <span class="rp-cotos-pill">Acotado de Gredos</span>
+        <span class="rp-cotos-pill">Cantalojas – Galve de Sorbe</span>
+        <span class="rp-cotos-pill">Pinares de Burgos</span>
+      </div>
+    </div>
+  </section>
+
   <!-- Apple-Style Bento Features -->
   <section class="rp-section">
     <div class="rp-sec-head">
       <span class="rp-sec-kicker">Diseñado para el monte</span>
       <h2>Respuestas claras, sin jerga ni rodeos.</h2>
-      <p>Pensado para consultar antes de salir de casa o en el aparcamiento del puerto, con el mismo rigor que Boletaria Studio.</p>
+      <p>Pensado para consultar tomando el café antes de salir o en el aparcamiento del puerto, con el mismo rigor que Boletaria Studio.</p>
     </div>
 
     <div class="rp-bento">
@@ -1152,7 +1313,7 @@
           <h3>Castellano llano, anclado en datos</h3>
           <p>Nada de índices crípticos ni unidades de laboratorio. Te dice primero si merece la pena salir, cuánta lluvia ha caído en litros por metro cuadrado, si el suelo está húmedo o helado y a qué altitud conviene mirar.</p>
         </div>
-        <div class="rp-quote-chip">«Sí merece la pena subir el sábado: 62 l/m² en 25 días, suelo húmedo a 11 °C y rebollar a 1.295 m.»</div>
+        <div class="rp-quote-chip">«Pinta bien para mañana: unos 60 l/m² en tres semanas, suelo húmedo a 11 °C y rebollar a 1.300 m.»</div>
       </article>
 
       <article class="rp-card is-dark">
@@ -1167,8 +1328,8 @@
       <article class="rp-card">
         <div>
           <div class="rp-card-icon" aria-hidden="true">&#128203;</div>
-          <h3>Permisos verificados al detalle</h3>
-          <p>Distingue cotos vecinos (como Rascafría y Canencia, o Montes de Soria y Pinares de Urbión), revisa tu cartera QR y avisa siempre cuando un monte no está confirmado.</p>
+          <h3>Salto directo a Boletaria Studio 3D</h3>
+          <p>Cuando te sugiere un paraje legal, abre la tarjeta con fecha, especie y coordenadas listas para explorar la ladera en 3D con un solo toque.</p>
         </div>
       </article>
 
@@ -1176,15 +1337,15 @@
         <div>
           <div class="rp-card-icon" aria-hidden="true">&#128172;</div>
           <h3>Recuerda de qué hablabas</h3>
-          <p>Empieza por una zona («¿Cómo está la Morcuera?») y sigue natural («¿Y el domingo?», «¿Y de níscalos?»). Mantiene el hilo sin repetir nada.</p>
+          <p>Empieza por una zona («¿Cómo ves la Morcuera?») y sigue natural («¿Y si subo el domingo?», «¿Y si tiro a por níscalos?»). Mantiene el hilo durante horas sin repetir nada.</p>
         </div>
       </article>
 
       <article class="rp-card">
         <div>
           <div class="rp-card-icon" aria-hidden="true">&#128737;</div>
-          <h3>Seguridad ante todo</h3>
-          <p>Rechaza mitos populares como el del ajo, nunca certifica que una seta sea comestible y muestra al instante el 112 y Toxicología si alguien refiere malestar.</p>
+          <h3>Rigor micológico honesto</h3>
+          <p>Descarta mitos populares como el del ajo o la cuchara de plata, no se inventa montes fuera de cobertura y recuerda siempre que ninguna foto sustituye a un micólogo.</p>
         </div>
       </article>
     </div>
@@ -1265,11 +1426,13 @@
 
   <script>
     (function () {
-      if (new URLSearchParams(window.location.search).get("reel") === "1") {
+      const isReel = new URLSearchParams(window.location.search).get("reel") === "1";
+      if (isReel) {
         document.body.classList.add("is-reel");
       }
 
       const stage = document.getElementById("rpStage");
+      const badgeEl = document.getElementById("rpStageBadge");
       const titleEl = document.getElementById("rpSceneTitle");
       const copyEl = document.getElementById("rpSceneCopy");
       const feed = document.getElementById("rpChatFeed");
@@ -1277,32 +1440,31 @@
       const sendBtn = document.getElementById("rpSendBtn");
       const pillZone = document.getElementById("rpPillZone");
       const pillDate = document.getElementById("rpPillDate");
-      const playBtn = document.getElementById("rpPlayBtn");
-      const playLabel = document.getElementById("rpPlayLabel");
       const replayBtn = document.getElementById("rpReplayBtn");
       const chapBtns = Array.from(document.querySelectorAll("[data-scene-btn]"));
 
       const SCENES = [
         {
           id: "where",
-          duration: 9200,
+          duration: 5400,
+          reelHold: 4200,
           zone: "Alto Guadarrama",
           date: "Sáb 23 oct",
           title: "Del monte a tu pantalla en una pregunta.",
-          copy: "Pregunta en castellano llano. Recolector+ cruza diez comarcas, seis especies, lluvia reciente y zonas prohibidas para darte un punto concreto en Studio 3D.",
+          copy: "Pregunta como hablarías con un amigo de monte. Recolector+ cruza diez comarcas, seis especies, lluvia reciente y zonas prohibidas para darte un punto concreto en Studio 3D.",
           steps: [
-            { at: 150, type: "type", text: "¿Dónde voy este sábado a por boletus?" },
-            { at: 1750, type: "send", text: "¿Dónde voy este sábado a por boletus?" },
-            { at: 2050, type: "think", label: "Revisando 10 comarcas y lluvia reciente" },
+            { at: 150, type: "type", text: "Oye, me apetece escaparme mañana a por boletus sin hacerme 2 h de coche. ¿Cómo pinta la sierra?" },
+            { at: 2150, type: "send", text: "Oye, me apetece escaparme mañana a por boletus sin hacerme 2 h de coche. ¿Cómo pinta la sierra?" },
+            { at: 2400, type: "think", label: "Revisando lluvia reciente, 10 comarcas y zonas permitidas" },
             {
-              at: 3250,
+              at: 3650,
               type: "bot",
               html:
-                "<p><strong>Sí merece la pena salir este sábado 23 de octubre.</strong> Ha llovido bastante (62 l/m² en 25 días) y el suelo está húmedo y a buena temperatura.</p>" +
-                "<p>El mejor punto permitido está en <strong>Alto Guadarrama</strong>, en rebollar a 1.295 m. Evita el Parque Nacional, donde está prohibido recolectar.</p>" +
+                "<p><strong>Pinta bien para mañana, sí.</strong> En Alto Guadarrama han caído unos 60 l/m² en tres semanas y el suelo aguanta fresco y húmedo.</p>" +
+                "<p>Yo me acercaría al rebollar de <strong>Navacerrada – Fuenfría</strong>, sobre los 1.300 m. Ojo con meterte en el Parque Nacional, que ahí está prohibido coger setas.</p>" +
                 '<div class="rp-sector-card">' +
                   '<div class="rp-sector-top">' +
-                    '<div><div class="rp-sector-name">Sector #1 · Navacerrada – Fuenfría</div><div class="rp-sector-sub">Rebollar · 1.295 m · Sin coto conocido</div></div>' +
+                    '<div><div class="rp-sector-name">Sector #1 · Navacerrada – Fuenfría</div><div class="rp-sector-sub">Rebollar · 1.295 m · Fuera de Parque Nacional</div></div>' +
                     '<div class="rp-score-ring" style="--pct:79"><span>79%</span></div>' +
                   '</div>' +
                   '<svg class="rp-topo-mini" viewBox="0 0 320 58" aria-hidden="true">' +
@@ -1319,107 +1481,109 @@
         },
         {
           id: "permits",
-          duration: 9400,
+          duration: 5400,
+          reelHold: 4400,
           zone: "Lozoya · Canencia",
           date: "Sáb 23 oct",
           title: "Cotos, fronteras y tu cartera QR, sin dudas.",
-          copy: "Si tienes el permiso de un pueblo vecino, Recolector+ te avisa al instante, te da los pasos oficiales y te recuerda si hace falta tramitarlo con antelación.",
+          copy: "Si ya tienes permiso de un pueblo vecino, Recolector+ te avisa al instante, te da tarifa, cupo y plazo real, y lo contrasta con tu cartera sin improvisar.",
           steps: [
-            { at: 150, type: "type", text: "Ya tengo el permiso de Rascafría, ¿me vale para Canencia?" },
-            { at: 2050, type: "send", text: "Ya tengo el permiso de Rascafría, ¿me vale para Canencia?" },
-            { at: 2350, type: "think", label: "Comprobando cotos y tu cartera QR" },
+            { at: 150, type: "type", text: "Ya saqué el permiso de Rascafría para este mes, ¿me vale si cruzo a Canencia?" },
+            { at: 2050, type: "send", text: "Ya saqué el permiso de Rascafría para este mes, ¿me vale si cruzo a Canencia?" },
+            { at: 2300, type: "think", label: "Comprobando normativa municipal y tu cartera QR" },
             {
-              at: 3400,
+              at: 3500,
               type: "bot",
               html:
-                "<p><strong>No: el permiso de Rascafría no vale en Canencia.</strong> Son ayuntamientos distintos y cada coto exige su propio pase.</p>" +
+                "<p><strong>Cuidado ahí, que no te vale:</strong> aunque están pegados, Canencia tiene su propio coto municipal y el pase de Rascafría no te cubre.</p>" +
+                "<p>Si te apetece acercarte, conviene pedirlo antes de salir porque no se tramita en el momento:</p>" +
                 '<div class="rp-permit-card">' +
                   '<div class="rp-permit-head"><span>&#9888;</span><span>Coto Micológico de Canencia</span></div>' +
                   '<div class="rp-permit-rows">' +
                     '<div class="rp-permit-kv">Tarifa / cupo<strong>5 €/día · 10 kg</strong></div>' +
                     '<div class="rp-permit-kv">Antelación<strong>24–48 h laborables</strong></div>' +
                   '</div>' +
-                  '<p style="font-size:11.2px;color:#5E5B52;margin:0 0 7px">Trámite en Sede Electrónica o Ayuntamiento (no se saca al instante con tarjeta en el monte).</p>' +
-                  '<span class="rp-permit-pill">&#128206; Adjuntar licencia en Permisos y QR</span>' +
+                  '<p style="font-size:11.2px;color:#5E5B52;margin:0 0 7px">Sede Electrónica o Ayuntamiento · Comprobado sobre normativa recopilada (136 entidades).</p>' +
+                  '<span class="rp-permit-pill">&#128206; Guardar pase en tu cartera QR</span>' +
                 '</div>'
             }
           ]
         },
         {
           id: "memory",
-          duration: 9800,
+          duration: 8400,
+          reelHold: 4000,
           zone: "La Morcuera",
           date: "Sáb 23 oct",
           title: "Habla seguido. Recuerda dónde estás mirando.",
-          copy: "Cambia de día o de especie en dos palabras. Mantiene el lugar y el contexto de permisos sin que tengas que empezar de cero.",
+          copy: "Cambia de día o de especie en dos palabras. Mantiene el puerto, el bosque y el permiso que toca sin que tengas que repetir nada.",
           steps: [
-            { at: 150, type: "send", text: "¿Cómo está la Morcuera?" },
+            { at: 150, type: "type", text: "¿Cómo ves la Morcuera para el sábado?" },
+            { at: 1250, type: "send", text: "¿Cómo ves la Morcuera para el sábado?" },
             {
-              at: 950,
+              at: 1950,
               type: "bot",
-              html: "<p><strong>Sí, merece la pena subir</strong> (72 % a 1.345 m en rebollar). Necesitas el permiso diario de Rascafría.</p>"
+              html: "<p><strong>Bastante animada</strong> (72 % en rebollar a 1.345 m). Si subes, recuerda llevar el permiso diario de Rascafría.</p>"
             },
-            { at: 2400, type: "type", text: "¿Y el domingo?" },
-            { at: 3250, type: "send", text: "¿Y el domingo?", date: "Dom 24 oct" },
+            { at: 2950, type: "type", text: "¿Y si subo el domingo mejor?" },
+            { at: 3950, type: "send", text: "¿Y si subo el domingo mejor?", date: "Dom 24 oct" },
             {
-              at: 4050,
+              at: 4650,
               type: "bot",
-              html: "<p><strong>Domingo 24 de octubre · La Morcuera:</strong> se mantiene en <strong>73 %</strong> con suelo a 12 °C y afluencia media.</p>"
+              html: "<p><strong>Muy parecido el domingo 24</strong> (73 %), suelo a 12 °C y algo más tranquilo si madrugas un poco.</p>"
             },
-            { at: 5500, type: "type", text: "¿Y de níscalos?" },
-            { at: 6350, type: "send", text: "¿Y de níscalos?", zone: "La Morcuera · Níscalo" },
+            { at: 5650, type: "type", text: "¿Y si me tiro a por níscalos?" },
+            { at: 6650, type: "send", text: "¿Y si me tiro a por níscalos?", zone: "La Morcuera · Níscalo" },
             {
-              at: 7150,
+              at: 7350,
               type: "bot",
-              html: "<p><strong>Níscalo en La Morcuera (dom 24):</strong> pinar a <strong>1.654 m</strong> con un <strong>51 %</strong> de acompañamiento. Mismo permiso de Rascafría.</p>"
+              html: "<p>Para <strong>níscalo</strong> sube algo más al pinar, por los <strong>1.650 m</strong> (51 %). Te sigue valiendo el mismo permiso de Rascafría.</p>"
             }
           ]
         },
         {
-          id: "safety",
-          duration: 9800,
-          zone: "Seguridad",
-          date: "Siempre activa",
-          title: "Foto orientativa. Y seguridad sin atajos.",
-          copy: "Boletáculo Vision orienta entre boletos parecidos con aviso claro de sus límites. Y si alguien se encuentra mal tras comer setas, prioridad absoluta al 112.",
+          id: "field",
+          duration: 5800,
+          reelHold: 4400,
+          zone: "Ávila · Gredos",
+          date: "Dom 24 oct",
+          title: "Foto en el monte e incendios bajo control.",
+          copy: "Boletáculo Vision te orienta entre boletos parecidos sin esconder sus límites, mientras el filtro territorial te recuerda zonas quemadas y cotos activos en tu comarca.",
           steps: [
-            { at: 150, type: "send", text: "📷 Foto adjunta · ¿Es un edulis?" },
-            { at: 950, type: "think", label: "Analizando especies ibéricas y filtro de seguridad" },
+            { at: 150, type: "type", text: "📷 Me he cruzado con este boleto en un pinar de Gredos, ¿qué pinta tiene y puedo coger aquí?" },
+            { at: 2150, type: "send", text: "📷 Me he cruzado con este boleto en un pinar de Gredos, ¿qué pinta tiene y puedo coger aquí?" },
+            { at: 2400, type: "think", label: "Analizando foto y comprobando cotos e incendios 2025–2026" },
             {
-              at: 2150,
+              at: 3750,
               type: "bot",
               html:
+                "<p><strong>¡Buena pinta!</strong> Por foto apunta sobre todo a <em>Boletus edulis</em>, aunque en pinares conviene fijarse en si azulea al corte por si fuera un <em>Neoboletus</em>.</p>" +
                 '<div class="rp-vision-box">' +
                   '<div class="rp-scan-line" aria-hidden="true"></div>' +
                   '<div class="rp-vision-row"><span><strong>Boletus edulis</strong></span><span style="display:inline-flex;align-items:center">78%<span class="rp-vision-bar"><i style="width:78%"></i></span></span></div>' +
                   '<div class="rp-vision-row"><span>Neoboletus erythropus (tóxico crudo)</span><span style="display:inline-flex;align-items:center">14%<span class="rp-vision-bar is-warn"><i style="width:14%"></i></span></span></div>' +
                   '<div class="rp-vision-row"><span>Otra seta no boletus</span><span style="display:inline-flex;align-items:center">8%<span class="rp-vision-bar is-warn"><i style="width:8%"></i></span></span></div>' +
                 '</div>' +
-                '<div class="rp-safety-strip"><strong>Solo orientación:</strong> no sirve para decidir si se come ni reconoce las <em>Amanitas</em> mortales. Enséñasela siempre a un micólogo.</div>'
-            },
-            { at: 5400, type: "type", text: "He comido setas y me encuentro mal" },
-            { at: 6600, type: "send", text: "He comido setas y me encuentro mal" },
-            {
-              at: 7050,
-              type: "bot",
-              html:
-                '<div class="rp-emergency-card">' +
-                  '<p><strong>Llama ya al 112</strong> o al Servicio de Información Toxicológica: <strong>91 562 04 20</strong> (24 h).</p>' +
-                  '<p style="margin-top:5px">Hazlo aunque los síntomas sean leves. Guarda restos y apunta a qué hora se comieron.</p>' +
-                '</div>'
+                '<div class="rp-field-norm-strip"><strong>Control legal en Ávila – Gredos:</strong> zona dentro del Acotado de Gredos (requiere permiso). Perímetros quemados de 2025–2026 excluidos automáticamente del mapa.</div>' +
+                '<div class="rp-safety-strip" style="margin-top:7px"><strong>Orientación fotográfica:</strong> no decide si una seta se come ni reconoce las <em>Amanitas</em> mortales. Confírmala siempre con un micólogo.</div>'
             }
           ]
         }
       ];
 
       let sceneIdx = 0;
-      let isPlaying = true;
       let timers = [];
+      let typingTimers = [];
       let rafId = null;
       let sceneStartTs = 0;
-      let elapsedBeforePause = 0;
+
+      function clearTypingTimers() {
+        typingTimers.forEach((id) => clearTimeout(id));
+        typingTimers = [];
+      }
 
       function clearTimers() {
+        clearTypingTimers();
         timers.forEach((id) => clearTimeout(id));
         timers = [];
         if (rafId) {
@@ -1436,18 +1600,22 @@
       }
 
       function resetInput() {
-        inputEl.textContent = "Pregunta por un sitio, una fecha o un permiso…";
+        clearTypingTimers();
+        inputEl.textContent = "Escribe tu pregunta…";
         inputEl.classList.add("is-placeholder");
       }
 
-      function typeIntoInput(text, durationMs) {
+      function typeIntoInput(text, budgetMs) {
+        clearTypingTimers();
         inputEl.classList.remove("is-placeholder");
         const chars = Array.from(text);
-        const step = Math.max(18, Math.floor((durationMs || 1200) / Math.max(1, chars.length)));
+        const safeBudget = Math.max(420, (budgetMs || 1100) - 240);
+        const step = Math.max(10, Math.min(28, safeBudget / Math.max(1, chars.length)));
         chars.forEach((_, idx) => {
-          timers.push(setTimeout(() => {
-            inputEl.innerHTML = chars.slice(0, idx + 1).join("").replace(/</g, "&lt;") + '<span class="rp-caret"></span>';
-          }, idx * step));
+          typingTimers.push(setTimeout(() => {
+            const slice = chars.slice(0, idx + 1).join("").replace(/</g, "&lt;");
+            inputEl.innerHTML = slice + '<span class="rp-caret"></span>';
+          }, Math.round(idx * step)));
         });
       }
 
@@ -1472,13 +1640,17 @@
       }
 
       function tickProgress() {
-        if (!isPlaying) return;
         const sc = SCENES[sceneIdx];
+        const total = isReel ? sc.duration + (sc.reelHold || 3600) : sc.duration;
         const elapsed = performance.now() - sceneStartTs;
-        const pct = (elapsed / sc.duration) * 100;
+        const pct = (elapsed / total) * 100;
         updateProgressBars(pct);
-        if (elapsed >= sc.duration) {
-          startScene((sceneIdx + 1) % SCENES.length);
+        if (elapsed >= total) {
+          updateProgressBars(100);
+          rafId = null;
+          if (isReel) {
+            startScene((sceneIdx + 1) % SCENES.length);
+          }
           return;
         }
         rafId = requestAnimationFrame(tickProgress);
@@ -1487,9 +1659,11 @@
       function startScene(idx) {
         clearTimers();
         sceneIdx = idx;
-        elapsedBeforePause = 0;
         const sc = SCENES[idx];
         stage.dataset.scene = sc.id;
+        if (badgeEl) {
+          badgeEl.textContent = "Escena 0" + (idx + 1) + " de 0" + SCENES.length + " · Pulsa cada capítulo para verlo";
+        }
         titleEl.textContent = sc.title;
         copyEl.textContent = sc.copy;
         pillZone.textContent = sc.zone;
@@ -1504,14 +1678,17 @@
         });
         updateProgressBars(0);
 
-        sc.steps.forEach((st) => {
+        sc.steps.forEach((st, stepIdx) => {
           timers.push(setTimeout(() => {
             if (st.type === "type") {
-              typeIntoInput(st.text, 1100);
+              const nextSend = sc.steps.slice(stepIdx + 1).find((s) => s.type === "send");
+              const budget = nextSend ? nextSend.at - st.at : 1100;
+              typeIntoInput(st.text, budget);
             } else if (st.type === "send") {
+              clearTypingTimers();
+              resetInput();
               sendBtn.classList.add("is-pressed");
               timers.push(setTimeout(() => sendBtn.classList.remove("is-pressed"), 180));
-              resetInput();
               if (st.zone) flashPill(pillZone, st.zone);
               if (st.date) flashPill(pillDate, st.date);
               appendBubble("rp-msg-user", st.text.replace(/</g, "&lt;"));
@@ -1526,11 +1703,7 @@
         });
 
         sceneStartTs = performance.now();
-        if (isPlaying) {
-          rafId = requestAnimationFrame(tickProgress);
-        } else {
-          updateProgressBars(100);
-        }
+        rafId = requestAnimationFrame(tickProgress);
       }
 
       chapBtns.forEach((btn, i) => {
@@ -1539,22 +1712,6 @@
 
       if (replayBtn) {
         replayBtn.addEventListener("click", () => startScene(sceneIdx));
-      }
-
-      if (playBtn) {
-        playBtn.addEventListener("click", () => {
-          isPlaying = !isPlaying;
-          playBtn.classList.toggle("is-paused", !isPlaying);
-          playBtn.setAttribute("aria-pressed", String(!isPlaying));
-          playLabel.textContent = isPlaying ? "Pausar" : "Reanudar";
-          if (isPlaying) {
-            sceneStartTs = performance.now() - elapsedBeforePause;
-            rafId = requestAnimationFrame(tickProgress);
-          } else {
-            elapsedBeforePause = performance.now() - sceneStartTs;
-            if (rafId) cancelAnimationFrame(rafId);
-          }
-        });
       }
 
       document.addEventListener("keydown", (ev) => {
