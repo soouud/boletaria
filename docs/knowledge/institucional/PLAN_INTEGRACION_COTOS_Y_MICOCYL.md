@@ -4,6 +4,8 @@ Fecha: 25 de diciembre de 2026 · Documento de estrategia producto, técnica e i
 Ámbito base: 8 comarcas activas de Boletaria (**276.234 ha** en Madrid, Segovia, Ávila y Soria · **118 referencias legales** en `config/legal_refs.json`)  
 Documentos de referencia: `config/legal_refs.json`, `data/cotos_espana_catalogo.json`, `docs/knowledge/institucional/DOSIER_AYUNTAMIENTOS.md`, `docs/knowledge/economics/anexos_2026-12/INSTITUCIONAL.md`
 
+> **1 de enero de 2027:** los portales mirados uno a uno, lo que ha cambiado con los agentes de compra y el orden propuesto están en [PERMISOS_DESDE_LA_APP.md](PERMISOS_DESDE_LA_APP.md).
+
 ---
 
 ## 1. Resumen ejecutivo
