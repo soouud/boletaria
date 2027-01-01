@@ -353,6 +353,7 @@ Funciona en las diez comarcas.
 - **En Rascafría no pone el día:** esa web lo escribe como mes/día/año, y una confusión sería una multa.
 - **Dos piezas nuevas en el móvil:** `expo-secure-store` y `expo-document-picker`. Hay que volver a montar la app.
 - **`scripts/check_permit_links.py` avisa también si una web cambia sus casillas.**
+- **De paso:** en un móvil, la página de Recolector+ se cortaba por los lados al llegar una respuesta. Arreglado.
 - **Sin comprobar:** en un teléfono de verdad, el pago y la vuelta desde la app del banco.
 
 ### 1.38 El modelo de los boletus funciona igual sin iNaturalist (estudio; la app no cambia)
