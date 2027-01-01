@@ -1,5 +1,5 @@
 import { ApiHttpError, clearStaleAuthToken, getAuthToken, normalizeBaseUrl } from "./client";
-import { AccountPayload, CustomZone, PermitRecord, SpeciesId } from "../types";
+import { AccountPayload, CustomZone, PermitPlan, PermitRecord, SpeciesId } from "../types";
 
 export { ApiHttpError };
 
@@ -304,4 +304,35 @@ export async function deletePermit(
     { method: "DELETE" },
     12000
   );
+}
+
+export interface WeekendZone {
+  zone_id: string;
+  zone_name: string;
+  level: string;
+  level_label: string;
+  species: string | null;
+  species_name: string;
+  trial: boolean;
+  compared: string;
+  others: string[];
+  access: string;
+  warnings: string[];
+  from_forecast?: boolean;
+  studio_url: string;
+  permit: { where: string; url: string; plan?: PermitPlan | null } | null;
+}
+
+export interface WeekendResponse {
+  title: string;
+  days: string[];
+  zones: WeekendZone[];
+  in_season: boolean;
+  from_forecast: boolean;
+  next_season: { species_name: string; month: string } | null;
+}
+
+/** La primera vez del día el servidor mira todas las comarcas: puede tardar */
+export async function getWeekend(baseUrl: string): Promise<WeekendResponse> {
+  return requestJson<WeekendResponse>(baseUrl, "/api/weekend", undefined, 60000);
 }

@@ -393,6 +393,14 @@ Repasa lo que se subió a `dev` el 1 de enero por la noche. Cada cosa se encontr
 - **En el asistente del móvil se puede volver a tocar un teléfono:** solo marca, no llama.
 - **Una pieza nueva en el móvil:** `expo-file-system`.
 
+### 1.37f «¿Dónde voy este fin de semana?», en el móvil (rama `feat/finde-movil`)
+
+- **Qué:** la misma pantalla que `/finde` en la web, dentro de «Calendario», en la pestaña **«Este finde»**. Las comarcas de mejor a peor, en palabras y sin porcentajes, con el permiso y el acceso al mapa.
+- **El botón del permiso abre el asistente,** en el móvil y también en la web. Antes, en `/finde`, era un enlace suelto.
+- **Sin cobertura** enseña lo último que se vio y lo dice. Si ese fin de semana ya pasó, no lo enseña.
+- **Un aviso de permiso lleva a «Permisos»,** no al calendario.
+- **De paso:** fuera de temporada decía «Pleurotus eryngii» y ahora dice «Seta de cardo».
+
 ### 1.38 El modelo de los boletus funciona igual sin iNaturalist (estudio; la app no cambia)
 - **Por qué:** sus condiciones prohíben entrenar modelos comerciales con sus datos, y el modelo congelado aprendió en parte de ellos.
 - **Había más dependencia de la que creíamos.** Eran suyas 186 de las 1.088 citas, pero también todos los «días con gente» con que se comparaban.

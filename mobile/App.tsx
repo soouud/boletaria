@@ -27,7 +27,7 @@ import { VoxelSplash, VoxelSplashMode } from "./src/components/VoxelSplash";
 import { onPermitNoticeTap, refreshPermitNotices } from "./src/permits/notices";
 import { keepPapers } from "./src/permits/papers";
 import { PermitAssistant } from "./src/permits/PermitAssistant";
-import { CalendarPermitsScreen } from "./src/screens/CalendarPermitsScreen";
+import { CalendarPermitsScreen, SegmentTab } from "./src/screens/CalendarPermitsScreen";
 import { FindingsScreen } from "./src/screens/FindingsScreen";
 import { FocusRequest, MapScreen } from "./src/screens/MapScreen";
 import { RecolectorScreen } from "./src/screens/RecolectorScreen";
@@ -86,6 +86,7 @@ function BoletariaMobileApp() {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<TabKey>("map");
   const [zonesSubTab, setZonesSubTab] = useState<ZonesSubTab>("zones");
+  const [calendarStart, setCalendarStart] = useState<SegmentTab>("calendario");
 
   const [serverUrl, setServerUrl] = useState<string>(DEFAULT_SERVER_URL);
   const [bootLoaded, setBootLoaded] = useState<boolean>(false);
@@ -613,7 +614,11 @@ function BoletariaMobileApp() {
     refreshPermitNotices(account.permits || []);
     keepPapers(account.permits || [], serverUrl, getAuthToken(), getTodayIso());
   }, [account, serverUrl]);
-  useEffect(() => onPermitNoticeTap(() => setTab("calendar")), []);
+  const openPermits = useCallback(() => {
+    setCalendarStart("permisos");
+    setTab("calendar");
+  }, []);
+  useEffect(() => onPermitNoticeTap(openPermits), [openPermits]);
   const favoriteZoneId = account?.user?.favorite_zone || "guadarrama_lozoya";
   const favoriteSpecies = (account?.user?.favorite_species as SpeciesId) || species;
 
@@ -720,7 +725,7 @@ function BoletariaMobileApp() {
               onChangeZoneId={setActiveZoneId}
               customZones={customZones}
               permits={permits}
-              onOpenPermits={() => setTab("calendar")}
+              onOpenPermits={openPermits}
               onGetPermit={setPermitPlan}
               studioTheme={studioTheme}
               onChangeStudioTheme={setStudioTheme}
@@ -774,6 +779,8 @@ function BoletariaMobileApp() {
                   permits={permits}
                   onRefreshAccount={syncAccount}
                   onOpenDayOnMap={handleOpenDayOnMap}
+                  onGetPermit={setPermitPlan}
+                  startAt={calendarStart}
                   onOpenPlans={() => {
                     setTab("account");
                   }}
@@ -948,7 +955,10 @@ function BoletariaMobileApp() {
               <TouchableOpacity
                 key={item.key}
                 style={[styles.tabBtn, isCenterStudio && styles.tabBtnCenter]}
-                onPress={() => setTab(item.key)}
+                onPress={() => {
+                  setCalendarStart("calendario");
+                  setTab(item.key);
+                }}
                 activeOpacity={0.78}
               >
                 <View
