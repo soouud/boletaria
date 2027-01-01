@@ -1,6 +1,6 @@
 /* Boletaria Studio — Phase 0 PWA Service Worker */
-const SHELL_CACHE = "boletaria-shell-v22";
-const TILE_CACHE = "boletaria-tiles-v7";
+const SHELL_CACHE = "boletaria-shell-v23";
+const TILE_CACHE = "boletaria-tiles-v8";
 const MAX_TILE_ENTRIES = 220;
 
 const SHELL_URLS = [
@@ -12,6 +12,21 @@ const SHELL_URLS = [
   "/static/images/icons/icon-192.png",
   "/static/images/icons/icon-512.png"
 ];
+
+function isCacheableResponse(resp) {
+  if (!resp || !resp.ok) return false;
+  const cc = (resp.headers.get("Cache-Control") || "").toLowerCase();
+  if (cc.includes("no-store") || cc.includes("private")) return false;
+  return true;
+}
+
+function offlineResponse() {
+  return new Response("Sin conexión — Boletaria necesita red para cargar este recurso.", {
+    status: 503,
+    statusText: "Service Unavailable",
+    headers: { "Content-Type": "text/plain; charset=utf-8" }
+  });
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -49,6 +64,15 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
+  // Never cache internal dev console assets or private documents
+  if (
+    url.pathname === "/static/dev.js" ||
+    (url.pathname.startsWith("/static/docs/") &&
+      url.pathname !== "/static/docs/boletaria_compromiso_sostenibilidad.pdf")
+  ) {
+    return;
+  }
+
   // Never cache dynamic mutations or Recolector+/account API calls
   if (url.pathname.startsWith("/api/")) {
     if (
@@ -63,10 +87,10 @@ self.addEventListener("fetch", (event) => {
           const cached = await cache.match(req);
           const networkPromise = fetch(req)
             .then((resp) => {
-              if (resp && resp.ok) cache.put(req, resp.clone());
+              if (isCacheableResponse(resp)) cache.put(req, resp.clone());
               return resp;
             })
-            .catch(() => cached);
+            .catch(() => cached || offlineResponse());
           return cached || networkPromise;
         })
       );
@@ -83,13 +107,13 @@ self.addEventListener("fetch", (event) => {
         const cached = await cache.match(req);
         const networkPromise = fetch(req)
           .then((resp) => {
-            if (resp && resp.ok) {
+            if (isCacheableResponse(resp)) {
               cache.put(req, resp.clone());
               trimCache(TILE_CACHE, MAX_TILE_ENTRIES).catch(() => {});
             }
             return resp;
           })
-          .catch(() => cached);
+          .catch(() => cached || offlineResponse());
         return cached || networkPromise;
       })
     );
@@ -106,13 +130,25 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(req)
         .then((resp) => {
-          if (resp && resp.ok) {
+          if (isCacheableResponse(resp)) {
             const copy = resp.clone();
             caches.open(SHELL_CACHE).then((cache) => cache.put(req, copy)).catch(() => {});
           }
           return resp;
         })
-        .catch(() => caches.match(req))
+        .catch(async () => {
+          const cached = await caches.match(req);
+          if (cached) return cached;
+          if (
+            url.pathname === "/studio" ||
+            url.pathname === "/mapa" ||
+            url.pathname === "/cuenta"
+          ) {
+            const fallback = await caches.match(req, { ignoreSearch: true });
+            if (fallback) return fallback;
+          }
+          return offlineResponse();
+        })
     );
   }
 });

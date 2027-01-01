@@ -11,6 +11,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,700&display=swap" rel="stylesheet" />
   <link href="/static/vendor/maplibre-gl-4.7.1/maplibre-gl.css" rel="stylesheet" />
   <script src="/static/vendor/maplibre-gl-4.7.1/maplibre-gl.js"></script>
+  <script src="/static/header_auth.js?v=6"></script>
   <style>
     :root {
       --bg: #0b1220;
@@ -104,9 +105,8 @@
     .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
     .grid { display: grid; gap: 18px; }
     .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .grid.cols-al { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
-    @media (max-width: 1100px) { .grid.cols-2, .grid.cols-3, .grid.cols-al { grid-template-columns: 1fr; } }
+    @media (max-width: 1100px) { .grid.cols-2, .grid.cols-al { grid-template-columns: 1fr; } }
 
     .kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; position: relative; overflow: hidden; }
@@ -146,7 +146,6 @@
 
     /* ------------------------------------------------------------- forms */
     .form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px 14px; }
-    .form-grid .span-2 { grid-column: span 2; }
     .form-grid .span-all { grid-column: 1 / -1; }
     label.field { display: flex; flex-direction: column; gap: 5px; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
     label.field .opt { text-transform: none; letter-spacing: 0; color: var(--dim); font-weight: 400; }
@@ -192,7 +191,6 @@
     .chart { width: 100%; }
     .chart svg { width: 100%; height: auto; display: block; }
     .chart text { font-family: var(--mono); fill: var(--muted); font-size: 10.5px; }
-    .chart .axis line, .chart .axis path { stroke: rgba(148,163,184,0.25); }
     .chart .grid-line { stroke: rgba(148,163,184,0.10); }
     .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin-top: 8px; }
     .chart-legend i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }

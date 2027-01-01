@@ -1243,7 +1243,6 @@ function getState() {
     basemap: document.getElementById("basemap").value,
     opacity: parseFloat(document.getElementById("opacity").value),
     focusZonesOnly: document.getElementById("focusZonesOnly") ? document.getElementById("focusZonesOnly").checked : true,
-    showZones: document.getElementById("showZones") ? document.getElementById("showZones").checked : true,
     showCotos: document.getElementById("showCotos") ? document.getElementById("showCotos").checked : false,
     showContours: document.getElementById("showContours") ? document.getElementById("showContours").checked : true,
     showRoadsParkings: document.getElementById("showRoadsParkings") ? document.getElementById("showRoadsParkings").checked : true,
@@ -2730,7 +2729,7 @@ function syncHtmlMarkersToViewport(st) {
     return ll.lng >= minLon && ll.lng <= maxLon && ll.lat >= minLat && ll.lat <= maxLat;
   };
 
-  const showZoneLabels = st.showZones && z < 10.6;
+  const showZoneLabels = z < 10.6;
   zoneMarkers.forEach((m) => setAttached(m, showZoneLabels && inView(m)));
 
   const showLegalPills = st.showCotos || st.hideProhibited === "true";
@@ -2791,9 +2790,8 @@ function applyBasemapVisibility(st) {
   map.setMaxBounds(st.focusZonesOnly ? getActiveProvinceBounds() : null);
   map.setMinZoom(st.focusZonesOnly ? 8.6 : 4.5);
 
-  const zVis = st.showZones ? "visible" : "none";
   ["zones-planned-fill", "zones-planned-line", "zones-active-line"].forEach((id) => {
-    map.setLayoutProperty(id, "visibility", zVis);
+    map.setLayoutProperty(id, "visibility", "visible");
   });
   const cVis = st.showCotos ? "visible" : "none";
   ["cotos-regulated-casing", "cotos-prohibited-casing", "cotos-regulated-line", "cotos-prohibited-line"].forEach((id) => {
@@ -2839,7 +2837,6 @@ function applyBasemapVisibility(st) {
 }
 
 async function loadSpeciesCatalog() {
-  updateSpeciesCard();
   try {
     const resp = await fetch("/api/species");
     const remote = await resp.json();
@@ -2849,45 +2846,9 @@ async function loadSpeciesCatalog() {
         ...(remote[k] || {}),
       };
     });
-    updateSpeciesCard();
   } catch (err) {
     console.warn("Could not load species catalog:", err);
   }
-}
-
-function updateSpeciesCard() {
-  const img = document.getElementById("speciesImg");
-  const titleEl = document.getElementById("speciesTitle");
-  if (!img || !titleEl) return;
-  const spKey = document.getElementById("species").value;
-  const info = getSpeciesInfo(spKey);
-  img.src = info.image_url;
-  img.alt = info.scientific_name;
-  titleEl.textContent = info.group === "otras_setas"
-    ? `${info.common_name.split("/")[0].trim()} (${info.scientific_name})`
-    : `${info.scientific_name} (${info.common_name})`;
-  document.getElementById("speciesDesc").textContent = info.summary || "";
-
-  const lines = [];
-  if (info.validation_stage === "modelo_ecologico") {
-    lines.push(`<span style="display:inline-block;font-family:var(--font-mono);font-size:10px;letter-spacing:0.05em;text-transform:uppercase;padding:2px 6px;border:1px solid var(--border-strong);background:var(--surface-inset);margin-bottom:4px">Modelo ecológico · En validación</span>`);
-  }
-  if (info.season_label || info.season) lines.push(`<strong>Época:</strong> ${info.season_label || info.season}`);
-  if (info.habitat) lines.push(`<strong>Hábitat:</strong> ${info.habitat}`);
-  if (info.elev_label) {
-    lines.push(`<strong>Altitud óptima:</strong> ${info.elev_label}`);
-  } else if (info.elevation_m) {
-    lines.push(`<strong>Altitud óptima:</strong> ${info.elevation_m.opt_low}–${info.elevation_m.opt_high} m`);
-  }
-  if (info.temp_label) {
-    lines.push(`<strong>Temp. suelo óptima:</strong> ${info.temp_label}`);
-  } else if (info.soil_temp_c) {
-    lines.push(`<strong>Temp. suelo óptima:</strong> ${info.soil_temp_c.opt_low}–${info.soil_temp_c.opt_high} °C`);
-  }
-  if (info.min_cap_cm) {
-    lines.push(`<strong>Talla mín. orientativa:</strong> ${info.min_cap_cm} cm`);
-  }
-  document.getElementById("speciesMeta").innerHTML = lines.join("<br/>");
 }
 
 async function refreshFindings() {
@@ -2940,58 +2901,6 @@ async function refreshFindings() {
     });
   } catch (err) {
     console.warn("Could not load findings:", err);
-  }
-}
-
-async function logFindingAt(lon, lat, found) {
-  const st = getState();
-  const payload = {
-    species: st.species,
-    zone: st.zone,
-    lon,
-    lat,
-    date: st.date,
-    found,
-  };
-  let loggedKg = null;
-  if (found) {
-    const kgInp = document.getElementById("pinWeightKg");
-    const kgRaw = (kgInp ? kgInp.value : "").trim();
-    if (kgRaw) {
-      const parsedKg = parseFloat(kgRaw.replace(",", "."));
-      if (!Number.isFinite(parsedKg) || parsedKg <= 0 || parsedKg > 50) {
-        showNotice("Indica un peso válido entre 0,1 y 50 kg.");
-        return;
-      }
-      loggedKg = Math.round(parsedKg * 100) / 100;
-      payload.kg = loggedKg;
-    }
-  }
-  try {
-    const resp = await fetch("/api/findings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    if (!resp.ok) {
-      if (resp.status === 404) {
-        showNotice("El servidor en marcha es antiguo (falta /api/findings). Reinicia run_server.py y recarga.");
-      } else {
-        showNotice(`Error al guardar el registro (HTTP ${resp.status}).`);
-      }
-      return;
-    }
-    const kgInp = document.getElementById("pinWeightKg");
-    if (kgInp) kgInp.value = "";
-    await refreshFindings();
-    refreshOverlay();
-    refreshAccountState();
-    const okMsg = loggedKg != null
-      ? `Hallazgo guardado (${loggedKg} kg en diario) y modelo actualizado.`
-      : "Hallazgo guardado y modelo actualizado.";
-    showNotice(found ? okMsg : "Registro sin éxito guardado.", true);
-  } catch (err) {
-    showNotice("No se pudo conectar con el servidor para guardar el hallazgo.");
   }
 }
 
@@ -3225,7 +3134,6 @@ function refreshOverlay(opts = {}) {
   if (!fromForecastSlider) {
     syncForecastAndImprovingVisibility(st);
     renderActiveLayerLegend(st.layer);
-    updateSpeciesCard();
     map.setPaintProperty("boletus-layer", "raster-opacity", st.opacity);
     applyBasemapVisibility(st);
     refreshImprovingSectors();
@@ -4442,7 +4350,6 @@ function startStudio() {
     });
   }, 50);
   loadSpeciesCatalog();
-  updateSpeciesCard();
   if (mapShellEl && mapShellEl.classList.contains("report-mode-active")) {
     try {
       map.setTerrain(null);
@@ -4744,7 +4651,7 @@ syncSolarHourVisibility();
 renderActiveLayerLegend();
 syncForecastAndImprovingVisibility(getState());
 
-["basemap", "showZones", "showCotos", "showContours", "showRoadsParkings", "showLandmarks", "showImproving", "showFindings", "focusZonesOnly"].forEach((id) => {
+["basemap", "showCotos", "showContours", "showRoadsParkings", "showLandmarks", "showImproving", "showFindings", "focusZonesOnly"].forEach((id) => {
   const el = document.getElementById(id);
   if (el) el.addEventListener("change", () => applyBasemapVisibility(getState()));
 });
@@ -5567,59 +5474,11 @@ function renderGateAvatarPicker() {
     btn.dataset.avatarId = av.id;
     const shortLbl = av.label.split(" ")[0];
     btn.title = av.label;
-    btn.innerHTML = `<img src="${av.url}" alt="${av.label}" /><span>${shortLbl}</span>`;
+    btn.innerHTML = `<img src="${av.url}" alt="${av.label}" loading="lazy" /><span>${shortLbl}</span>`;
     btn.addEventListener("click", () => updateGateAvatarSelection(av.id));
     picker.appendChild(btn);
   });
   updateGateAvatarSelection(gateSelectedAvatarId);
-}
-
-function renderModalAvatarGrid(currentAvatarId) {
-  const grid = document.getElementById("modalAvatarGrid");
-  if (!grid) return;
-  const avatars = getAvatarCatalog();
-  grid.innerHTML = "";
-  avatars.forEach((av) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "avatar-pick-btn" + (av.id === currentAvatarId ? " selected" : "");
-    btn.dataset.avatarId = av.id;
-    const shortLbl = av.label.split(" ")[0];
-    btn.title = av.label;
-    btn.innerHTML = `<img src="${av.url}" alt="${av.label}" /><span>${shortLbl}</span>`;
-    btn.addEventListener("click", async () => {
-      await updateUserAvatarLive(av.id);
-    });
-    grid.appendChild(btn);
-  });
-}
-
-async function updateUserAvatarLive(avatarId) {
-  const av = getAvatarById(avatarId);
-  const headerImg = document.getElementById("headerAvatarImg");
-  const modalImg = document.getElementById("modalAvatarPreview");
-  const modalLbl = document.getElementById("modalAvatarLabel");
-  if (headerImg) headerImg.src = av.url;
-  if (modalImg) modalImg.src = av.url;
-  if (modalLbl) modalLbl.textContent = av.label;
-  document.querySelectorAll("#modalAvatarGrid .avatar-pick-btn").forEach((btn) => {
-    btn.classList.toggle("selected", btn.dataset.avatarId === av.id);
-  });
-  try {
-    const resp = await fetch("/api/account/profile", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ avatar_id: av.id }),
-    });
-    const data = await resp.json();
-    if (resp.ok) {
-      applyAccountState(data, { triggerTourIfReady: false });
-      const stEl = document.getElementById("modalSaveStatus");
-      if (stEl) stEl.textContent = `Avatar actualizado a ${av.label}.`;
-    }
-  } catch (err) {
-    console.warn("Could not save avatar:", err);
-  }
 }
 
 function openAccountModal() {
@@ -5712,7 +5571,6 @@ function applyAccountState(data, opts = {}) {
 
   // Render pickers
   renderGateAvatarPicker();
-  renderModalAvatarGrid(av.id);
 
   // Access gate visibility
   const gate = document.getElementById("studioAuthGate");
@@ -5769,23 +5627,17 @@ function applyAccountState(data, opts = {}) {
   // Private Boletáculo® model section
   const elModelVer = document.getElementById("modalModelVersion");
   const elCalStatus = document.getElementById("modalCalibrationStatus");
-  const elPriv = document.getElementById("modalPrivacyMode");
   const elTot = document.getElementById("modalTotalPins");
   const elFound = document.getElementById("modalFoundCount");
   const elEmpty = document.getElementById("modalEmptyCount");
-  const elRad = document.getElementById("modalRadiusM");
-  const elDays = document.getElementById("modalNicheDays");
   const elSpBreak = document.getElementById("modalSpeciesBreakdown");
   const elPins = document.getElementById("modalPinsList");
 
   if (elModelVer) elModelVer.textContent = pm.model_version || "Boletáculo® v0.4 + capa privada (0 chinchetas)";
   if (elCalStatus) elCalStatus.textContent = pm.calibration_status || "Base (sin chinchetas privadas)";
-  if (elPriv) elPriv.textContent = pm.privacy_mode || "Solo en tu cuenta";
   if (elTot) elTot.textContent = String(pm.total_pins || 0);
   if (elFound) elFound.textContent = String(pm.found_count || 0);
   if (elEmpty) elEmpty.textContent = String(pm.empty_count || 0);
-  if (elRad) elRad.textContent = `${pm.radius_m || 180} m`;
-  if (elDays) elDays.textContent = `${pm.active_niche_days || 12} días`;
 
   if (elSpBreak) {
     const spc = pm.species_counts || {};
@@ -5998,6 +5850,12 @@ document.getElementById("modalLogoutBtn")?.addEventListener("click", async () =>
   try { localStorage.removeItem("boletaria_recolector_active_session_v1"); } catch (_) {}
   if (window.boletariaAuth && typeof window.boletariaAuth.clearToken === "function") {
     try { window.boletariaAuth.clearToken(); } catch (_) {}
+  }
+  if (typeof caches !== "undefined" && typeof caches.keys === "function") {
+    try {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((k) => caches.delete(k)));
+    } catch (_) {}
   }
   window.location.href = "/login";
 });

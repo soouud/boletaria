@@ -24,7 +24,7 @@
   <link rel="stylesheet" href="/static/help_editorial.css?v=18" />
   <link href="/static/vendor/maplibre-gl-4.7.1/maplibre-gl.css" rel="stylesheet" />
   <script src="/static/vendor/maplibre-gl-4.7.1/maplibre-gl.js"></script>
-  <script src="/static/header_auth.js?v=5"></script>
+  <script src="/static/header_auth.js?v=6"></script>
   <style>
     [data-restricted="investors"],
     [data-restricted="technology"] {
@@ -40,27 +40,6 @@
       max-width: 1080px;
       margin: 0 auto;
       padding: 36px 32px 84px;
-    }
-    .version-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 5px 13px;
-      border-radius: 999px;
-      background: var(--surface-warm);
-      border: 1px solid var(--border);
-      color: var(--moss);
-      font-size: 12px;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      margin-bottom: 14px;
-    }
-    .version-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--moss);
-      display: inline-block;
     }
     .profile-hero-card {
       background: var(--surface);
@@ -188,105 +167,6 @@
       font-size: 22px;
       font-weight: 500;
       color: var(--text);
-    }
-    .plan-locked-note {
-      background: rgba(59, 91, 70, 0.08);
-      border: 1px solid rgba(59, 91, 70, 0.24);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 13px;
-      color: var(--text-soft);
-      margin-bottom: 14px;
-      line-height: 1.5;
-    }
-    .plan-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
-    }
-    @media (max-width: 960px) {
-      .plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 580px) {
-      .plan-grid { grid-template-columns: 1fr; }
-    }
-    .plan-card {
-      text-align: left;
-      font-family: inherit;
-      background: var(--bg);
-      border: 1.5px solid var(--border);
-      border-radius: 14px;
-      padding: 15px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      cursor: pointer;
-      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
-    }
-    .plan-card:hover:not(:disabled) {
-      border-color: var(--moss);
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(59, 91, 70, 0.08);
-    }
-    .plan-card.active {
-      border-color: var(--moss);
-      background: rgba(59, 91, 70, 0.06);
-      box-shadow: 0 6px 18px rgba(59, 91, 70, 0.10);
-    }
-    .plan-card:disabled {
-      cursor: default;
-      opacity: 0.78;
-    }
-    .plan-card-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-    }
-    .plan-card-name {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text);
-    }
-    .plan-card-pill {
-      font-size: 12px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(59, 91, 70, 0.12);
-      color: var(--moss);
-    }
-    .plan-card-price {
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 22px;
-      font-weight: 600;
-      color: var(--text);
-      line-height: 1.1;
-    }
-    .plan-card-cadence {
-      font-family: "Inter", sans-serif;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--muted);
-    }
-    .plan-card-list {
-      margin: 2px 0 0;
-      padding-left: 16px;
-      font-size: 12px;
-      color: var(--text-soft);
-      line-height: 1.45;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-    .plan-card-foot {
-      margin-top: auto;
-      padding-top: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--moss);
     }
     .account-danger-box {
       margin-top: 18px;
@@ -496,30 +376,6 @@
       outline: none;
       border-color: var(--moss);
       background: var(--surface);
-    }
-    .auth-tabs {
-      display: inline-flex;
-      gap: 4px;
-      padding: 4px;
-      background: var(--surface-warm);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      margin-bottom: 16px;
-    }
-    .auth-tab {
-      border: none;
-      background: transparent;
-      color: var(--text-soft);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .auth-tab.active {
-      background: var(--surface);
-      color: var(--text);
-      box-shadow: 0 2px 6px rgba(25, 25, 24, 0.08);
     }
     .form-actions {
       display: flex;
@@ -756,16 +612,6 @@
       font-weight: 700;
       text-align: center;
     }
-    .tab-soon {
-      padding: 1px 8px;
-      border-radius: 999px;
-      background: rgba(201, 100, 66, 0.12);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
     .cuenta-panel { margin-bottom: 28px; }
     .panel-head { margin-bottom: 18px; }
     .panel-head h2 {
@@ -887,9 +733,6 @@
     }
     .cal-legend-row span { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; }
     .lg-dot { width: 15px; height: 15px; border-radius: 5px; display: inline-block; border: 1.5px solid transparent; flex-shrink: 0; }
-    .lg-optimo { background: #3B5B46; }
-    .lg-favorable { background: #F6E4B4; border-color: #E4B95A; }
-    .lg-bajo { background: #ECE8DD; border-color: #CFC8B7; }
     .lg-real { width: 18px; height: 18px; background: #FFFFFF; border: 2px solid #9A9386; }
     .lg-forecast { width: 18px; height: 18px; background: #FFF7F4; border: 2.5px dashed #C96442; }
     .lg-historical { width: 18px; height: 18px; background: #EFF6FF; border: 3px double #2563EB; box-shadow: inset 0 0 0 1px rgba(37, 99, 235, 0.22); }
@@ -952,29 +795,6 @@
     .cal-cell.p-70 .cal-found-icon,
     .cal-cell.p-80 .cal-found-icon,
     .cal-cell.p-90 .cal-found-icon { color: #FAF9F5; }
-    .cal-add-kg {
-      appearance: none;
-      border: 1px solid rgba(25, 25, 24, 0.18);
-      background: rgba(255, 255, 255, 0.72);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 700;
-      width: 20px;
-      height: 20px;
-      padding: 0;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      cursor: pointer;
-      line-height: 1;
-    }
-    .cal-cell.r-optimo .cal-add-kg,
-    .cal-cell.p-70 .cal-add-kg,
-    .cal-cell.p-80 .cal-add-kg,
-    .cal-cell.p-90 .cal-add-kg { background: rgba(250, 249, 245, 0.20); color: #FAF9F5; border-color: rgba(250, 249, 245, 0.42); }
-    .cal-add-kg:hover { background: var(--accent); color: #FAF9F5; border-color: var(--accent); }
     .harvest-loc-box {
       margin-top: 6px;
       border: 1px solid var(--border);
@@ -1983,7 +1803,6 @@
     }
     .rec-card h3 { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 19px; font-weight: 500; margin: 0 0 4px; }
     .rec-card p { margin: 0; font-size: 13.5px; color: var(--text-soft); }
-    .rec-card .rec-icon { font-size: 22px; display: block; margin-bottom: 6px; }
     .btn-moss.on { background: var(--surface); color: var(--moss); }
     /* Read-only registered email text */
     .readonly-email-box {
@@ -2537,7 +2356,7 @@
             <h2 style="margin-bottom:4px">Mi Boletáculo Privado</h2>
             <p class="ed-card-sub" id="pmModelVersion" style="margin:0">Boletáculo v0.4 + capa privada (0 setales)</p>
           </div>
-          <img src="/static/images/boletaculo_brujula.png" alt="Ilustración de brújula de montaña representando tu Boletáculo privado" style="width:132px;height:auto;background:transparent;border:none;flex-shrink:0;filter:drop-shadow(0 6px 12px rgba(25,25,24,0.08))" />
+          <img src="/static/images/boletaculo_brujula.png" alt="Ilustración de brújula de montaña representando tu Boletáculo privado" loading="lazy" style="width:132px;height:auto;background:transparent;border:none;flex-shrink:0;filter:drop-shadow(0 6px 12px rgba(25,25,24,0.08))" />
         </div>
 
         <div class="callout" style="margin-top:0">
@@ -2599,52 +2418,52 @@
       </div>
       <div class="avatar-grid" id="cuentaAvatarGrid">
         <button type="button" class="avatar-card selected" data-avatar-id="avatar_01_explorador">
-          <img src="/static/images/avatars/avatar_01_explorador.png" alt="Explorador de Sierra" />
+          <img src="/static/images/avatars/avatar_01_explorador.png" alt="Explorador de Sierra" loading="lazy" />
           <span class="avatar-card-name">Explorador de Sierra</span>
           <span class="avatar-card-tag">Brújula, mapa topográfico y pinares de altura</span>
         </button>
         <button type="button" class="avatar-card" data-avatar-id="avatar_02_micologo">
-          <img src="/static/images/avatars/avatar_02_micologo.png" alt="Micólogo de Campo" />
+          <img src="/static/images/avatars/avatar_02_micologo.png" alt="Micólogo de Campo" loading="lazy" />
           <span class="avatar-card-name">Micólogo de Campo</span>
           <span class="avatar-card-tag">Lupa botánica y taxonomía de precisión</span>
         </button>
         <button type="button" class="avatar-card" data-avatar-id="avatar_03_montanero">
-          <img src="/static/images/avatars/avatar_03_montanero.png" alt="Montañero Invernal" />
+          <img src="/static/images/avatars/avatar_03_montanero.png" alt="Montañero Invernal" loading="lazy" />
           <span class="avatar-card-name">Montañero Invernal</span>
           <span class="avatar-card-tag">Cumbres frescas, niebla y cotas altas</span>
         </button>
         <button type="button" class="avatar-card" data-avatar-id="avatar_04_fotografo">
-          <img src="/static/images/avatars/avatar_04_fotografo.png" alt="Fotógrafo Naturalista" />
+          <img src="/static/images/avatars/avatar_04_fotografo.png" alt="Fotógrafo Naturalista" loading="lazy" />
           <span class="avatar-card-name">Fotógrafo Naturalista</span>
           <span class="avatar-card-tag">Luz rasante de otoño en el sotobosque</span>
         </button>
         <button type="button" class="avatar-card" data-avatar-id="avatar_05_chef">
-          <img src="/static/images/avatars/avatar_05_chef.png" alt="Chef Micológico" />
+          <img src="/static/images/avatars/avatar_05_chef.png" alt="Chef Micológico" loading="lazy" />
           <span class="avatar-card-name">Chef Micológico</span>
           <span class="avatar-card-tag">Cocina de temporada y respeto al producto</span>
         </button>
         <button type="button" class="avatar-card" data-avatar-id="avatar_06_botanico">
-          <img src="/static/images/avatars/avatar_06_botanico.png" alt="Botánico del Bosque" />
+          <img src="/static/images/avatars/avatar_06_botanico.png" alt="Botánico del Bosque" loading="lazy" />
           <span class="avatar-card-name">Botánico del Bosque</span>
           <span class="avatar-card-tag">Robles, hayas, pinos y simbiosis micorrícica</span>
         </button>
         <button type="button" class="avatar-card" data-avatar-id="avatar_07_guardabosques">
-          <img src="/static/images/avatars/avatar_07_guardabosques.png" alt="Guardabosques" />
+          <img src="/static/images/avatars/avatar_07_guardabosques.png" alt="Guardabosques" loading="lazy" />
           <span class="avatar-card-name">Guardabosques</span>
           <span class="avatar-card-tag">Custodia forestal y recolección sostenible</span>
         </button>
         <button type="button" class="avatar-card" data-avatar-id="avatar_08_meteorologo">
-          <img src="/static/images/avatars/avatar_08_meteorologo.png" alt="Meteorólogo de Montaña" />
+          <img src="/static/images/avatars/avatar_08_meteorologo.png" alt="Meteorólogo de Montaña" loading="lazy" />
           <span class="avatar-card-name">Meteorólogo de Montaña</span>
           <span class="avatar-card-tag">Lluvias acumuladas, humedad y choque térmico</span>
         </button>
         <button type="button" class="avatar-card" data-avatar-id="avatar_09_cartografo">
-          <img src="/static/images/avatars/avatar_09_cartografo.png" alt="Cartógrafo 3D" />
+          <img src="/static/images/avatars/avatar_09_cartografo.png" alt="Cartógrafo 3D" loading="lazy" />
           <span class="avatar-card-name">Cartógrafo 3D</span>
           <span class="avatar-card-tag">Curvas de nivel, TWI y relieve digital</span>
         </button>
         <button type="button" class="avatar-card" data-avatar-id="avatar_10_artesano">
-          <img src="/static/images/avatars/avatar_10_artesano.png" alt="Cestero Tradicional" />
+          <img src="/static/images/avatars/avatar_10_artesano.png" alt="Cestero Tradicional" loading="lazy" />
           <span class="avatar-card-name">Cestero Tradicional</span>
           <span class="avatar-card-tag">Cesta de mimbre, navaja limpia y paso ligero</span>
         </button>
@@ -3061,7 +2880,7 @@
         <div class="vision-modal-body">
           <div class="vision-modal-grid">
             <div>
-              <img id="imageDetailPhoto" class="vision-modal-photo" src="" alt="Fotografía analizada" />
+              <img id="imageDetailPhoto" class="vision-modal-photo" src="" alt="Fotografía analizada" loading="lazy" />
               <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
                 <span class="meta-pill" id="imageDetailDate">—</span>
               </div>
@@ -3108,7 +2927,7 @@
     <div class="footer-inner">
       <div class="footer-grid">
         <div class="footer-brand">
-          <div class="footer-brand-lockup"><img class="brand-mark-footer" src="/static/images/logos/boletaria_mark_light.svg" alt="" aria-hidden="true" /><span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span></div>
+          <div class="footer-brand-lockup"><img class="brand-mark-footer" src="/static/images/logos/boletaria_mark_light.svg" alt="" aria-hidden="true" loading="lazy" /><span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span></div>
           <p>Cómo está el monte hoy, ladera a ladera, y dónde está permitido recolectar.</p>
           <div class="footer-stores" aria-label="Próxima disponibilidad en tiendas móviles">
             <a class="store-badge" href="/login" title="App iOS próximamente en App Store">
@@ -3342,7 +3161,7 @@
           btn.className = "avatar-card" + (av.id === currentId ? " selected" : "");
           btn.dataset.avatarId = av.id;
           btn.innerHTML = `
-            <img src="${av.url}" alt="${av.label}" />
+            <img src="${av.url}" alt="${av.label}" loading="lazy" />
             <span class="avatar-card-name">${av.label}</span>
             <span class="avatar-card-tag">${av.tagline || ""}</span>
           `;
@@ -3660,7 +3479,7 @@
               '<div class="permit-doc-preview" id="permitDocPrev-' + esc(p.id) + '" hidden>' +
                 (isPdf
                   ? '<iframe src="' + esc(p.document_url) + '" title="Vista previa PDF de la licencia"></iframe>'
-                  : '<img src="' + esc(p.document_url) + '" alt="Licencia adjunta" />') +
+                  : '<img src="' + esc(p.document_url) + '" alt="Licencia adjunta" loading="lazy" />') +
               '</div>'
             : "";
           const attachExistingBtn = !p.is_demo
@@ -3683,7 +3502,7 @@
             // El permiso de verdad, o nada: un dibujo con pinta de QR le parecería falso a un guarda
             (hasDoc
               ? '<a class="permit-paper" href="' + esc(p.document_url) + '" target="_blank" rel="noopener">' +
-                  (isPdf ? "<strong>PDF</strong>" : '<img src="' + esc(p.document_url) + '" alt="" />') + "<span>Ver el permiso</span></a>"
+                  (isPdf ? "<strong>PDF</strong>" : '<img src="' + esc(p.document_url) + '" alt="" loading="lazy" />') + "<span>Ver el permiso</span></a>"
               : "") +
             docBlock +
             '<div class="permit-actions"><span class="meta-pill">' + (p.is_demo ? "Permiso de demostración" : "Permiso propio") + "</span>" +
@@ -6390,6 +6209,12 @@
           await fetch("/api/account/logout", { method: "POST" });
         } catch (_) {}
         clearLocalAuthTokens();
+        if (typeof caches !== "undefined" && typeof caches.keys === "function") {
+          try {
+            const keys = await caches.keys();
+            await Promise.all(keys.map((k) => caches.delete(k)));
+          } catch (_) {}
+        }
         window.location.href = "/login";
       });
 

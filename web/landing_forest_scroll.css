@@ -505,10 +505,6 @@
     gap: 12px;
   }
 
-  .forest-scroll-hint {
-    display: none;
-  }
-
   .forest-step-pills {
     width: 100%;
     display: grid;
@@ -599,8 +595,7 @@
 @media (prefers-reduced-motion: reduce) {
   .forest-caption-card,
   .forest-radar-panel,
-  .forest-boletus-badge,
-  .forest-progress-fill {
+  .forest-boletus-badge {
     transition: none !important;
   }
 }

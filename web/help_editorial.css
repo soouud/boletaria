@@ -489,30 +489,6 @@ strong { color: var(--text); font-weight: 600; }
   gap: 14px;
   flex-wrap: wrap;
 }
-.disclaimer-box {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--boletus-brown);
-  border-radius: 10px;
-  padding: 14px 18px;
-  margin: 18px 0 6px 0;
-  font-size: 13.5px;
-  color: var(--text-soft);
-  line-height: 1.6;
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  overflow-wrap: break-word;
-}
-.disclaimer-box strong { color: var(--text); }
-
-.qa-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-top: 16px;
-}
 details.qa-item {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -567,18 +543,6 @@ details.qa-item .qa-body p {
 details.qa-item .qa-body p:last-child,
 details.qa-item .qa-body ul:last-child { margin-bottom: 0; }
 
-.biz-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 16px;
-}
-.pricing-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 18px;
-}
 .pricing-card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -630,12 +594,9 @@ details.qa-item .qa-body ul:last-child { margin-bottom: 0; }
   margin-bottom: 5px;
 }
 
-@media (max-width: 980px) {
-  .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
 @media (max-width: 720px) {
   .brand-title { font-size: 26px; }
-  .papers-dual, .biz-grid, .pricing-grid { grid-template-columns: 1fr; }
+  .papers-dual { grid-template-columns: 1fr; }
 }
 
 /* Headline results (user-facing, minimal) */
@@ -685,29 +646,6 @@ details.qa-item .qa-body ul:last-child { margin-bottom: 0; }
   -webkit-hyphens: auto;
   overflow-wrap: break-word;
 }
-.paper-cta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  background: var(--surface-warm);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 18px 22px;
-}
-.paper-cta p {
-  margin: 0;
-  font-size: 14px;
-  color: var(--text-soft);
-  flex: 1 1 320px;
-  text-align: justify;
-  text-justify: inter-word;
-  hyphens: auto;
-  -webkit-hyphens: auto;
-  overflow-wrap: break-word;
-}
-.paper-cta > p > strong:first-child { font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 18px; font-weight: 500; display: block; margin-bottom: 4px; color: var(--text); text-align: left; }
 @media (max-width: 700px) {
   .headline-grid { grid-template-columns: 1fr; }
 }
@@ -915,19 +853,6 @@ a.ext-link:hover { border-bottom-color: var(--accent); }
 }
 
 /* Sustainability Simulator Card (compromiso.html) */
-.sim-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 22px 24px;
-  margin-top: 18px;
-}
-.sim-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
-}
 .sim-preset-btn {
   appearance: none;
   border: 1px solid var(--border);
@@ -949,16 +874,6 @@ a.ext-link:hover { border-bottom-color: var(--accent); }
   background: var(--text);
   border-color: var(--text);
   color: var(--bg);
-}
-.sim-controls {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px 20px;
-  padding: 16px 18px;
-  background: var(--surface-warm);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  margin-bottom: 18px;
 }
 .sim-field label {
   display: flex;
@@ -1061,7 +976,7 @@ a.ext-link:hover { border-bottom-color: var(--accent); }
   line-height: 1.55;
 }
 @media (max-width: 720px) {
-  .sim-controls, .sim-kpis { grid-template-columns: 1fr; }
+  .sim-kpis { grid-template-columns: 1fr; }
 }
 
 /* Global Editorial Footbar — softened forest moss with fine architectural drafting grid */
@@ -1262,228 +1177,8 @@ footer.site-footer .brand-dot {
   color: var(--text-soft);
 }
 
-/* Open Evolutionary Timeline (ayuda_modelo.html) */
-.evo-timeline {
-  margin-top: 22px;
-  overflow-x: clip;
-}
-.evo-track {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px 16px;
-}
-.evo-step {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-.evo-rail {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 12px;
-  position: relative;
-}
-.evo-dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: var(--moss);
-  border: 2px solid var(--bg);
-  box-shadow: 0 0 0 1.5px var(--moss);
-  flex-shrink: 0;
-}
-.evo-step.is-current .evo-dot {
-  background: var(--accent);
-  box-shadow: 0 0 0 2px rgba(201, 100, 66, 0.28), 0 0 0 1.5px var(--accent);
-}
-.evo-step.is-next .evo-dot {
-  background: var(--bg);
-  border-color: var(--moss);
-  box-shadow: 0 0 0 1.5px rgba(59, 91, 70, 0.45);
-}
-.evo-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--moss);
-  background: rgba(59, 91, 70, 0.09);
-  border: 1px solid rgba(59, 91, 70, 0.22);
-  border-radius: 999px;
-  padding: 2px 9px;
-  white-space: nowrap;
-  flex-shrink: 0;
-}
-.evo-step.is-current .evo-badge {
-  color: var(--accent);
-  background: rgba(201, 100, 66, 0.11);
-  border-color: rgba(201, 100, 66, 0.36);
-}
-.evo-step.is-next .evo-badge {
-  color: var(--text-soft);
-  background: var(--surface-warm);
-  border-color: var(--border);
-}
-.evo-line {
-  flex: 1 1 auto;
-  height: 2px;
-  background: linear-gradient(90deg, rgba(59, 91, 70, 0.42) 0%, var(--border) 100%);
-  border-radius: 2px;
-}
-.evo-step.is-current .evo-line {
-  background: linear-gradient(90deg, rgba(201, 100, 66, 0.55) 0%, rgba(59, 91, 70, 0.28) 100%);
-}
-.evo-step.is-next .evo-line {
-  height: 0;
-  background: none;
-  border-top: 2px dashed rgba(201, 100, 66, 0.52);
-  mask-image: linear-gradient(90deg, #000 35%, transparent 100%);
-  -webkit-mask-image: linear-gradient(90deg, #000 35%, transparent 100%);
-}
-@media (min-width: 761px) {
-  .evo-step:not(:nth-child(3n)) .evo-line {
-    margin-right: -16px;
-  }
-  .evo-step:nth-child(3) .evo-line {
-    background: linear-gradient(90deg, rgba(59, 91, 70, 0.36) 0%, rgba(229, 225, 214, 0) 100%);
-  }
-}
-.evo-card {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 14px 15px 16px;
-  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
-}
-.evo-card:hover {
-  border-color: rgba(201, 100, 66, 0.45);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(25, 25, 24, 0.05);
-}
-.evo-step.is-current .evo-card {
-  border-color: rgba(201, 100, 66, 0.42);
-  background: #FFFDF9;
-  box-shadow: 0 6px 20px rgba(201, 100, 66, 0.07);
-}
-.evo-step.is-next .evo-card {
-  border-style: dashed;
-  border-color: rgba(59, 91, 70, 0.36);
-  background: #FCFBF7;
-}
-.evo-illus {
-  height: 138px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin-bottom: 12px;
-  padding: 6px 4px;
-  border-radius: 10px;
-  background: radial-gradient(ellipse at 50% 62%, #F5F1E7 0%, rgba(250, 249, 245, 0) 76%);
-}
-.evo-illus img {
-  display: block;
-  max-height: 128px;
-  max-width: 100%;
-  width: auto;
-  height: auto;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 8px rgba(92, 58, 33, 0.08));
-}
-.evo-card h3 {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 17px;
-  font-weight: 500;
-  line-height: 1.24;
-  margin: 0 0 6px 0;
-  color: var(--text);
-}
-.evo-card p {
-  margin: 0;
-  font-size: 13px;
-  line-height: 1.52;
-  color: var(--text-soft);
-}
-.evo-metric {
-  margin-top: auto;
-  padding-top: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--moss);
-}
-.evo-step.is-current .evo-metric {
-  color: var(--accent);
-}
-
-/* Open-ended infinity horizon block */
-.evo-infinity {
-  margin-top: 22px;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 20px 24px;
-  border-radius: 14px;
-  background: linear-gradient(90deg, var(--surface-warm) 0%, #FAF9F5 68%, rgba(250, 249, 245, 0.25) 100%);
-  border: 1px dashed rgba(201, 100, 66, 0.42);
-  border-right-color: rgba(201, 100, 66, 0.14);
-}
-.evo-infinity-copy {
-  flex: 1 1 380px;
-  min-width: 0;
-}
-.evo-infinity-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--accent);
-  margin-bottom: 5px;
-}
-.evo-infinity-copy h3 {
-  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  font-size: 20px;
-  font-weight: 500;
-  margin: 0 0 6px 0;
-  color: var(--text);
-}
-.evo-infinity-copy p {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.58;
-  color: var(--text-soft);
-}
-.evo-infinity-visual {
-  flex: 0 0 210px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-}
-.evo-infinity-visual svg {
-  width: 100%;
-  height: auto;
-  display: block;
-}
-
 @media (max-width: 760px) {
   .predict-trio { grid-template-columns: 1fr; }
-  .evo-track { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
-  .evo-infinity { flex-direction: column; align-items: flex-start; gap: 14px; padding: 18px 18px; }
-  .evo-infinity-visual { flex: 0 0 auto; width: 100%; max-width: 240px; justify-content: flex-start; }
-}
-@media (max-width: 520px) {
-  .evo-track { grid-template-columns: 1fr; gap: 18px; }
-  .evo-illus { height: 128px; }
-  .evo-illus img { max-height: 118px; }
 }
 
 /* Guía del Explorador (Setas + Hospedadores ibéricos) */

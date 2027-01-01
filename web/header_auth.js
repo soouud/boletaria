@@ -108,6 +108,7 @@
       return {
         tier: "free",
         shortLabel: "Gratis",
+        badge: "Gratis",
         canUseRecolector: false,
         canDownloadOffline: false
       };
@@ -115,11 +116,13 @@
     if (
       raw.indexOf("profesional") !== -1 ||
       raw.indexOf("guía") !== -1 ||
-      raw.indexOf("guia") !== -1
+      raw.indexOf("guia") !== -1 ||
+      raw.indexOf("b2b") !== -1
     ) {
       return {
         tier: "professional",
         shortLabel: "Profesional",
+        badge: "Profesional",
         canUseRecolector: true,
         canDownloadOffline: true
       };
@@ -132,6 +135,7 @@
       return {
         tier: "pro_plus",
         shortLabel: "Pro+",
+        badge: "Pro+",
         canUseRecolector: true,
         canDownloadOffline: true
       };
@@ -139,6 +143,7 @@
     return {
       tier: "pro",
       shortLabel: "Pro",
+      badge: "Pro",
       canUseRecolector: true,
       canDownloadOffline: true
     };
@@ -356,6 +361,17 @@
     }
   }
 
+  async function clearBrowserCaches() {
+    try {
+      if (typeof window !== "undefined" && "caches" in window && window.caches && typeof window.caches.keys === "function") {
+        var keys = await window.caches.keys();
+        await Promise.all(keys.map(function (k) { return window.caches.delete(k); }));
+      }
+    } catch (_err) {
+      /* ignore cache storage errors */
+    }
+  }
+
   async function logout(options) {
     try {
       await window.fetch("/api/account/logout", {
@@ -366,6 +382,7 @@
       /* ignore network errors on logout */
     }
     clearToken();
+    await clearBrowserCaches();
     paint({
       user: { signed_in: false },
       access: { can_view_investors: false, can_view_technology: false }
@@ -379,6 +396,7 @@
     getToken: getToken,
     setToken: setToken,
     clearToken: clearToken,
+    clearBrowserCaches: clearBrowserCaches,
     logout: logout
   };
 
