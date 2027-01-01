@@ -130,7 +130,10 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
       },
     ]);
 
-  const openOutside = () => Linking.openURL(pageUrl || plan.url).catch(() => {});
+  const openOutside = () => {
+    const target = /^https:\/\//i.test(pageUrl) ? pageUrl : plan.url;
+    if (/^https:\/\//i.test(target)) Linking.openURL(target).catch(() => {});
+  };
 
   const openWeb = () => {
     if (Platform.OS === "web") {
@@ -159,8 +162,11 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
 
   /** La app del banco se abre con su propio tipo de enlace: eso lo lleva el teléfono, no esta ventana */
   const allowNavigation = (req: { url: string; isTopFrame?: boolean }) => {
-    if (/^(https|about|blob|data):/i.test(req.url)) return true;
-    if (req.isTopFrame !== false && !/^(http|javascript|file):/i.test(req.url)) Linking.openURL(req.url).catch(() => {});
+    if (/^(https|about|blob):/i.test(req.url)) return true;
+    if (req.isTopFrame === false && /^data:/i.test(req.url)) return true;
+    if (req.isTopFrame !== false && !/^(http|javascript|file|data|tel|sms|mailto|content):/i.test(req.url)) {
+      Linking.openURL(req.url).catch(() => {});
+    }
     return false;
   };
 
@@ -294,6 +300,7 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
             ) : (
               <View style={styles.card}>
                 <Text style={styles.text}>En esta web tendrás que escribir tú los datos. Ten a mano el DNI y la tarjeta.</Text>
+                {holder ? button("Borrar mis datos guardados", dropHolder, "soft") : null}
               </View>
             )}
 
@@ -324,7 +331,10 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
               onLoadStart={() => setLoading(true)}
               onLoadEnd={() => setLoading(false)}
               onNavigationStateChange={(nav: { url?: string }) => nav.url && setPageUrl(nav.url)}
-              onFileDownload={({ nativeEvent }: any) => Linking.openURL(nativeEvent.downloadUrl).catch(() => {})}
+              onFileDownload={({ nativeEvent }: any) => {
+                const u = String(nativeEvent?.downloadUrl || "");
+                if (/^https:\/\//i.test(u)) Linking.openURL(u).catch(() => {});
+              }}
               onMessage={(e: any) => onPageMessage(String(e.nativeEvent?.data || ""))}
               style={{ flex: 1 }}
             />

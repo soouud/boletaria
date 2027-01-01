@@ -85,7 +85,7 @@ export function fillScript(portal: PermitPortal, holder: PermitHolder, dateIso: 
     var star = t[0].indexOf("*"), start = star < 0 ? t[0] : t[0].slice(0, star);
     var box = Array.prototype.find.call(document.querySelectorAll("input, textarea"), function (e) {
       var same = star < 0 ? e.name === start : String(e.name).indexOf(start) === 0;
-      return same && !e.readOnly && !e.disabled && e.type !== "hidden" && e.getClientRects().length > 0;
+      return same && !e.readOnly && !e.disabled && !/^(hidden|checkbox|radio|submit|button|file)$/i.test(String(e.type || "")) && e.getClientRects().length > 0;
     });
     if (!box) return;
     if (box.value && box.value !== t[1]) { kept += 1; return; }

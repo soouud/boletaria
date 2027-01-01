@@ -456,7 +456,8 @@ function BoletariaMobileApp() {
     rememberedSessionRef.current = null;
     await api.logout();
     setAuthTokenState(null);
-    refreshPermitNotices([]);
+    setPermitPlan(null);
+    await refreshPermitNotices([]);
     setAccount(null);
     setFindings([]);
     setTab("map");
@@ -468,7 +469,8 @@ function BoletariaMobileApp() {
     rememberedSessionRef.current = null;
     await api.deleteAccount();
     setAuthTokenState(null);
-    refreshPermitNotices([]);
+    setPermitPlan(null);
+    await refreshPermitNotices([]);
     setAccount(null);
     setFindings([]);
     setTab("map");

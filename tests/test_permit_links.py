@@ -98,7 +98,12 @@ def test_la_ficha_del_punto_y_el_dia_cerrado(cameros):
 
 
 def test_la_web_y_el_movil_pintan_el_boton():
+    from boletus_madrid.permit_links import permit_plan
+
     web = (ROOT / "web" / "app.js").read_text(encoding="utf-8")
-    assert 'class="legal-buy" href="${d.legal.permit_url}" target="_blank" rel="noopener"' in web and "${buyHtml}" in web
+    assert 'class="legal-buy" href="${escapeRecHtml(safePermitUrl)}" target="_blank" rel="noopener noreferrer"' in web and "${buyHtml}" in web
+    # A closed weekday in La Rioja must never produce an online permit_plan
+    assert permit_plan(REFS["581"], "2027-10-04", date(2027, 10, 4)) is None
+    assert permit_plan(REFS["581"], "2027-10-06", date(2027, 10, 4)) is not None
     phone = (ROOT / "mobile" / "src" / "screens" / "MapScreen.tsx").read_text(encoding="utf-8")
     assert "Linking.openURL(buyPermitUrl)" in phone and "  Linking,\n" in phone

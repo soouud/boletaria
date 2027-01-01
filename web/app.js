@@ -3937,8 +3937,9 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     : (d.legal.label || "Coto Micológico Municipal");
 
   // The portal's own form; for some cotos it opens on the day being looked at
-  const buyHtml = d.legal.permit_button && d.legal.permit_url
-    ? `<a class="legal-buy" href="${d.legal.permit_url}" target="_blank" rel="noopener">${d.legal.permit_button}&nbsp;&#8599;</a>`
+  const safePermitUrl = typeof d.legal.permit_url === "string" && /^https:\/\//i.test(d.legal.permit_url) ? d.legal.permit_url : "";
+  const buyHtml = d.legal.permit_button && safePermitUrl
+    ? `<a class="legal-buy" href="${escapeRecHtml(safePermitUrl)}" target="_blank" rel="noopener noreferrer">${escapeRecHtml(d.legal.permit_button)}&nbsp;&#8599;</a>`
     : "";
   const sellsOnline = String(d.legal.permit_button || "").startsWith("Sacar");
 
@@ -6465,7 +6466,7 @@ async function sendRecolectorChat(message, presetId = null) {
       return `<div class="rec-spot-card" style="margin-top:8px">
           <span class="rec-spot-kicker">Permiso de ${escapeRecHtml(p.coto)}</span>
           <span class="rec-spot-meta">Lo rellenas y lo pagas tú, en su web oficial.</span>
-          <a class="rec-spot-cta" href="${escapeRecHtml(p.url)}" target="_blank" rel="noopener">${escapeRecHtml(p.button)}&nbsp;&#8599;</a>
+          <a class="rec-spot-cta" href="${escapeRecHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeRecHtml(p.button)}&nbsp;&#8599;</a>
           <a class="legal-sub-link" href="/cuenta?${escapeRecHtml(save.toString())}#permisos" target="_blank" rel="noopener">Ya lo tengo: guardarlo</a>
         </div>`;
     }).join("");

@@ -51,11 +51,16 @@ async function rebuild(): Promise<void> {
     await mod.setNotificationChannelAsync(CHANNEL, { name: "Permisos de setas", importance: mod.AndroidImportance.DEFAULT });
   }
   for (const r of permitReminders(wallet, new Date())) {
-    await mod.scheduleNotificationAsync({
-      identifier: r.id,
-      content: { title: r.title, body: r.body, data: { open: "permits" } },
-      trigger: { type: mod.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: CHANNEL },
-    });
+    if (r.at.getTime() <= Date.now() + 5000) continue;
+    try {
+      await mod.scheduleNotificationAsync({
+        identifier: r.id,
+        content: { title: r.title, body: r.body, data: { open: "permits" } },
+        trigger: { type: mod.SchedulableTriggerInputTypes.DATE, date: r.at, channelId: CHANNEL },
+      });
+    } catch {
+      // un aviso suelto que falle no impide programar los siguientes
+    }
   }
 }
 
@@ -79,12 +84,23 @@ export async function askForPermitNotices(): Promise<boolean> {
   }
 }
 
-/** Tocar un aviso lleva a la cartera. Devuelve cómo dejar de escuchar */
+/** Tocar un aviso lleva a la cartera (en marcha o al abrir la app). Devuelve cómo dejar de escuchar */
 export function onPermitNoticeTap(open: () => void): () => void {
   const mod = notifications();
   if (!mod) return () => {};
+  let active = true;
+  if (typeof mod.getLastNotificationResponseAsync === "function") {
+    mod.getLastNotificationResponseAsync()
+      .then((r) => {
+        if (active && r?.notification.request.content.data?.open === "permits") open();
+      })
+      .catch(() => {});
+  }
   const sub = mod.addNotificationResponseReceivedListener((r) => {
     if (r.notification.request.content.data?.open === "permits") open();
   });
-  return () => sub.remove();
+  return () => {
+    active = false;
+    sub.remove();
+  };
 }

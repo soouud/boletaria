@@ -42,6 +42,7 @@ export function permitReminders(permits: PermitRecord[], now: Date): PermitRemin
     if (p.is_demo || !last) continue;
     const first = day(p.valid_from) || last;
     const long = daysBetween(first, last) + 1;
+    if (long < 1) continue;
     const name = p.coto_name || "tu coto";
     const add = (kind: string, at: Date, title: string, body: string) => {
       if (at > now) out.push({ id: `permiso-${p.id}-${kind}`, title, body, at });

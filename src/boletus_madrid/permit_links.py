@@ -32,9 +32,10 @@ def permit_link(ref: Dict[str, Any], date_iso: str, today: date) -> Dict[str, st
         return {}
     text = str(ref.get("permit_label") or "").split(" — ")[0]
     day = date.fromisoformat(str(date_iso)[:10])
-    if _has_day_link(ref, day, today):
+    day_tpl = str(ref.get("permit_day_url") or "")
+    if _has_day_link(ref, day, today) and day_tpl.startswith("https://"):
         noon = datetime(day.year, day.month, day.day, 12, tzinfo=timezone.utc)
-        return {"permit_url": ref["permit_day_url"].format(noon=int(noon.timestamp())),
+        return {"permit_url": day_tpl.format(noon=int(noon.timestamp())),
                 "permit_button": f"{text} para el {closed_days.day_words(day.isoformat())}"}
     if text != BUY and urlparse(url).path in ("", "/"):
         return {"permit_url": url}  # a front page that says nothing about this permit
@@ -50,6 +51,8 @@ def permit_plan(ref: Dict[str, Any], date_iso: str, today: date) -> Optional[Dic
         return None
     note = str(ref.get("permit_note") or "")
     day = date.fromisoformat(str(date_iso)[:10])
+    if closed_days.closes(ref, day.isoformat()):
+        return None
     two_days = "€ dos días seguidos" in note and not re.search(r"€(?: por persona y día|/día| al día)", note)
     kilos = re.search(r"(\d+) kg", note)
     return {
