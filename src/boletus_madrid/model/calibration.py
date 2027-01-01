@@ -71,7 +71,6 @@ def evaluate_occurrences(
         # Sample background pseudo-absences from the same zone
         zid = insp.get("zone_id", engine.default_zone_id)
         z_eng = engine.engines[zid]
-        b = z_eng.cfg.bbox_wgs84
         res = z_eng.evaluate(species, raw_date, scenario, use_live_weather)
         suit_grid = res["final_suitability"]
         rr = rng.integers(0, suit_grid.shape[0], size=n_background_per_presence)

@@ -75,49 +75,50 @@ def load_raster_stack(
     with open(in_dir / "grid_meta.json", "r", encoding="utf-8") as f:
         meta = json.load(f)
     grid = GridSpec(**meta)
-    npz = np.load(in_dir / "layers.npz")
-    layers = {k: npz[k] for k in npz.files}
+    with np.load(in_dir / "layers.npz") as npz:
+        layers = {k: npz[k] for k in npz.files}
     forest_path = in_dir / "forest.npz"
     if forest and forest_path.exists():
-        real = np.load(forest_path)
-        if real["host_id"].shape != (grid.height, grid.width):
-            raise ValueError(f"{forest_path} no coincide con la malla: ejecuta scripts/build_forest_layers.py")
-        layers["host_id"] = real["host_id"].astype(np.float32)
-        layers["tree_species"] = real["tree_species"].astype(np.float32)
-        layers["forest_official"] = real["forest_official"].astype(np.float32)
-        # -1 = no official value there: keep the previous one
-        for key, scale in (("fcc_pct", 1.0), ("soil_ph_x100", 0.01), ("soil_sand_pct", 1.0)):
-            name = key.replace("_x100", "")
-            layers[name] = np.where(real[key] >= 0, real[key] * scale, layers[name]).astype(np.float32)
+        with np.load(forest_path) as real:
+            if real["host_id"].shape != (grid.height, grid.width):
+                raise ValueError(f"{forest_path} no coincide con la malla: ejecuta scripts/build_forest_layers.py")
+            layers["host_id"] = real["host_id"].astype(np.float32)
+            layers["tree_species"] = real["tree_species"].astype(np.float32)
+            layers["forest_official"] = real["forest_official"].astype(np.float32)
+            # -1 = no official value there: keep the previous one
+            for key, scale in (("fcc_pct", 1.0), ("soil_ph_x100", 0.01), ("soil_sand_pct", 1.0)):
+                name = key.replace("_x100", "")
+                layers[name] = np.where(real[key] >= 0, real[key] * scale, layers[name]).astype(np.float32)
     landcover_path = in_dir / "landcover.npz"
     if landcover_path.exists():
-        lc = np.load(landcover_path)
-        if lc["open_habitat_id"].shape != (grid.height, grid.width):
-            raise ValueError(f"{landcover_path} no coincide con la malla: ejecuta scripts/build_landcover_layers.py")
-        layers["open_habitat_id"] = lc["open_habitat_id"].astype(np.float32)
+        with np.load(landcover_path) as lc:
+            if lc["open_habitat_id"].shape != (grid.height, grid.width):
+                raise ValueError(f"{landcover_path} no coincide con la malla: ejecuta scripts/build_landcover_layers.py")
+            layers["open_habitat_id"] = lc["open_habitat_id"].astype(np.float32)
     access_path = in_dir / "access.npz"
     if access_path.exists():
-        walk = np.load(access_path)["walk_min"]
+        with np.load(access_path) as acc_npz:
+            walk = acc_npz["walk_min"]
         if walk.shape != (grid.height, grid.width):
             raise ValueError(f"{access_path} no coincide con la malla: ejecuta scripts/build_access_layers.py")
         layers["walk_min"] = walk.astype(np.float32)
     legal_path = in_dir / "legal.npz"
     if official_legal and legal_path.exists():
-        legal = np.load(legal_path)
-        for k in legal.files:
-            if legal[k].shape != (grid.height, grid.width):
-                raise ValueError(f"{legal_path} no coincide con la malla: ejecuta scripts/build_legal_layers.py")
-            layers[k] = legal[k].astype(np.float32)
+        with np.load(legal_path) as legal:
+            for k in legal.files:
+                if legal[k].shape != (grid.height, grid.width):
+                    raise ValueError(f"{legal_path} no coincide con la malla: ejecuta scripts/build_legal_layers.py")
+                layers[k] = legal[k].astype(np.float32)
     fire_path = in_dir / "fire.npz"
     if fires is None:
         fires = os.environ.get("BOLETARIA_IGNORE_FIRES") != "1"
     if fires and fire_path.exists() and "host_id" in layers:
-        fire = np.load(fire_path)
-        burnt = fire["fire_year"] > 0
-        if burnt.shape != (grid.height, grid.width):
-            raise ValueError(f"{fire_path} no coincide con la malla: ejecuta scripts/build_fire_layers.py")
-        severity = fire["fire_dnbr"].astype(np.float32) / 1000.0
-        layers["fire_year"] = fire["fire_year"].astype(np.float32)
+        with np.load(fire_path) as fire:
+            burnt = fire["fire_year"] > 0
+            if burnt.shape != (grid.height, grid.width):
+                raise ValueError(f"{fire_path} no coincide con la malla: ejecuta scripts/build_fire_layers.py")
+            severity = fire["fire_dnbr"].astype(np.float32) / 1000.0
+            layers["fire_year"] = fire["fire_year"].astype(np.float32)
         layers["fire_dnbr"] = severity
         layers["host_id"] = np.where(burnt, 0.0, layers["host_id"]).astype(np.float32)
         if "open_habitat_id" in layers:

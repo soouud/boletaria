@@ -21,11 +21,12 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
-# Mobile app & tests (not needed in backend Cloud Run image)
+# Mobile app, research & tests (not needed in backend Cloud Run image)
 mobile/
 tests/
 docs/
 deploy/
+research/
 
 # Runtime caches, private user data, and heavy raw/model artifacts
 data/vision_images/
@@ -36,6 +37,14 @@ data/users/
 data/permits/
 data/raw/
 data/repositorio/
+data/training/
+data/zones/*/geotiff/
+data/pilot_guadarrama/geotiff/
+data/models/fungitastic_2829_labels.json
+data/cotos_espana_catalogo.json
+data/cotos_registry/es_cyl.json
+data/cotos_registry/es_expansion_roadmap.json
+data/cotos_registry/schema.json
 # Comarcas ocultas: quitar la línea al publicarlas (lo vigila tests/test_hidden_zones.py)
 data/zones/navarra_ultzama/
 data/zones/navarra_erro/

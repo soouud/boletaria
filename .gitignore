@@ -34,3 +34,6 @@ mobile/dist/
 
 # Modelos de Vision entrenados en local
 data/models/vision_open/
+
+# Batería de validación Recolector+
+data/validation/recolector_bateria.*

@@ -582,6 +582,15 @@ class OutOfCoverage(ValueError):
         super().__init__("Tu zona queda fuera de las comarcas que cubrimos.")
 
 
+ALLOWED_CONTOUR_STEPS_M = (50, 100, 200)
+
+
+def normalize_contour_step_m(step_m: int) -> int:
+    """Snap any requested contour interval to the closest allowed step in {50, 100, 200}."""
+    val = int(step_m)
+    return min(ALLOWED_CONTOUR_STEPS_M, key=lambda allowed: (abs(allowed - val), allowed))
+
+
 class BoletusEngine:
     """High-level geospatial suitability engine with caching and tile rendering."""
 
@@ -590,6 +599,7 @@ class BoletusEngine:
         pilot_dir: Optional[Path] = None,
         cfg: Optional[PilotConfig] = None,
         findings_store: Optional[FindingsStore] = None,
+        weather_store: Optional[WeatherHistoryStore] = None,
     ):
         self.cfg = cfg or load_pilot_config()
         self.profiles = load_species_profiles()
@@ -598,7 +608,7 @@ class BoletusEngine:
         self.findings_store = findings_store
 
         self._cache_lock = threading.Lock()
-        self._weather_store = WeatherHistoryStore()
+        self._weather_store = weather_store if weather_store is not None else WeatherHistoryStore()
         self._typical_cache = MapCache(max_items=10, lives=3)
         self._usual_spots: "OrderedDict[Tuple[Any, ...], Tuple[float, float, float, float]]" = OrderedDict()
         self._weather_cache: Dict[str, DailyWeatherSeries] = {}
@@ -1715,15 +1725,21 @@ class BoletusEngine:
         return when_blend.level_in_past_year(str(getattr(self.cfg, "zone_id", "")), species, year, doy)
 
     _HIST_10Y_ARCHIVE_CACHE: Dict[str, Tuple[float, Optional[Dict[str, Any]]]] = {}
+    _HIST_10Y_ARCHIVE_LOCK = threading.Lock()
 
     def _load_10y_archive(self) -> Optional[Dict[str, Any]]:
         zone_id = str(getattr(self.cfg, "zone_id", None) or "guadarrama_lozoya")
         # Shipped with the code (scripts/build_climate_archive.py): every machine gives the same answer
         shipped = DATA_DIR / "climate" / f"{zone_id}_2016_2025.json.gz"
         if shipped.exists():
-            if zone_id not in self._HIST_10Y_ARCHIVE_CACHE:
-                self._HIST_10Y_ARCHIVE_CACHE[zone_id] = (0.0, json.loads(gzip.decompress(shipped.read_bytes())))
-            return self._HIST_10Y_ARCHIVE_CACHE[zone_id][1]
+            with self._HIST_10Y_ARCHIVE_LOCK:
+                cached_shipped = self._HIST_10Y_ARCHIVE_CACHE.get(zone_id)
+                if cached_shipped is not None:
+                    return cached_shipped[1]
+            loaded_shipped = json.loads(gzip.decompress(shipped.read_bytes()))
+            with self._HIST_10Y_ARCHIVE_LOCK:
+                self._HIST_10Y_ARCHIVE_CACHE[zone_id] = (0.0, loaded_shipped)
+            return loaded_shipped
         hist_dir = DATA_DIR / "weather_cache" / "historical_10y"
         cand_path: Optional[Path] = None
         if hist_dir.exists():
@@ -1736,7 +1752,8 @@ class BoletusEngine:
             mtime = cand_path.stat().st_mtime
         except OSError:
             return None
-        cached = self._HIST_10Y_ARCHIVE_CACHE.get(zone_id)
+        with self._HIST_10Y_ARCHIVE_LOCK:
+            cached = self._HIST_10Y_ARCHIVE_CACHE.get(zone_id)
         if cached is not None and cached[0] == mtime:
             return cached[1]
         loaded: Optional[Dict[str, Any]] = None
@@ -1746,7 +1763,8 @@ class BoletusEngine:
                 loaded = raw
         except (OSError, json.JSONDecodeError):
             loaded = None
-        self._HIST_10Y_ARCHIVE_CACHE[zone_id] = (mtime, loaded)
+        with self._HIST_10Y_ARCHIVE_LOCK:
+            self._HIST_10Y_ARCHIVE_CACHE[zone_id] = (mtime, loaded)
         return loaded
 
     def _typical_years(self, target_iso: str, scenario: str) -> List[DailyWeatherSeries]:
@@ -1830,13 +1848,6 @@ class BoletusEngine:
                 weights[k % 52] = weights.get(k % 52, 0.0) + w
         total = sum(weights.values())
         return [(np.float32(w / total), self._typical_week(species, week, scenario)) for week, w in weights.items()]
-
-    def usual_day(self, species: str, target_iso: str, years: int = 10) -> Dict[str, np.ndarray]:
-        """The score `evaluate` gives for what is usual on a date, without the rest of its maps: for a whole month at once."""
-        name = "dynamic_fruiting" if years == 10 else f"dynamic_fruiting_{years}y"
-        habitat = self._get_static_habitat(species, _doy_to_solar_key(target_iso)[1])["static_habitat"]
-        fruiting = sum(f * dyn[name].astype(np.float32) for f, (_, dyn, _) in self._nearest_weeks(species, target_iso, "climatology_10y"))
-        return {"static_habitat": habitat, "final_suitability": np.clip(habitat * fruiting, 0.0, 1.0).astype(np.float32)}
 
     def best_legal_spot(
         self, res: Dict[str, np.ndarray], day_iso: str, custom_circle: Optional[Tuple[float, float, float]] = None
@@ -1965,7 +1976,7 @@ class BoletusEngine:
             out: Dict[str, np.ndarray] = {}
             for f, maps in weeks:
                 for k, v in maps[part].items():
-                    if k in ("dynamic_fruiting_5y", "dynamic_fruiting_2y"):  # only for `usual_day`
+                    if k in ("dynamic_fruiting_5y", "dynamic_fruiting_2y"):  # only for `usual_best_spots`
                         continue
                     vf = v.astype(np.float32)
                     out[k] = out[k] + f * vf if k in out else f * vf
@@ -3383,9 +3394,11 @@ class BoletusEngine:
 
     def get_contours_geojson(self, step_m: int = 100) -> Dict[str, Any]:
         """Extract real elevation contour lines (IGN MDT05) and 200 m elevation labels as GeoJSON."""
-        step_m = max(25, int(step_m))
-        if step_m in self._contours_geojson_cache:
-            return self._contours_geojson_cache[step_m]
+        step_m = normalize_contour_step_m(step_m)
+        with self._cache_lock:
+            cached = self._contours_geojson_cache.get(step_m)
+        if cached is not None:
+            return cached
 
         zone_id = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
         elev_raw = self.static.get("elevation", self.static["dem"]).astype(np.float64)
@@ -3479,7 +3492,8 @@ class BoletusEngine:
                         })
 
         fc = {"type": "FeatureCollection", "features": features}
-        self._contours_geojson_cache[step_m] = fc
+        with self._cache_lock:
+            self._contours_geojson_cache[step_m] = fc
         return fc
 
     def _tile_overlap_mask(
@@ -3708,9 +3722,11 @@ class _LazyZoneEngineMap(Mapping):
         self,
         specs: Dict[str, Tuple[Path, ZoneConfig]],
         findings_store: FindingsStore,
+        weather_store: Optional[WeatherHistoryStore] = None,
     ):
         self._specs: Dict[str, Tuple[Path, ZoneConfig]] = dict(specs)
         self._findings_store = findings_store
+        self._weather_store = weather_store
         self._loaded: Dict[str, BoletusEngine] = {}
         self._lock = threading.Lock()
 
@@ -3728,6 +3744,7 @@ class _LazyZoneEngineMap(Mapping):
                     pilot_dir=zdir,
                     cfg=zcfg,
                     findings_store=self._findings_store,
+                    weather_store=self._weather_store,
                 )
                 self._loaded[zid] = eng
             return eng
@@ -3778,7 +3795,12 @@ class MultiZoneEngine:
         if not zone_specs:
             raise RuntimeError(f"No built zones found under {self.zones_root}. Run scripts/build_pilot_layers.py --all-zones.")
 
-        self.engines: _LazyZoneEngineMap = _LazyZoneEngineMap(zone_specs, findings_store=self.findings_store)
+        self._weather_store = WeatherHistoryStore()
+        self.engines: _LazyZoneEngineMap = _LazyZoneEngineMap(
+            zone_specs,
+            findings_store=self.findings_store,
+            weather_store=self._weather_store,
+        )
 
         self._cache_lock = threading.Lock()
         self._terrain_tile_cache = MapCache()
@@ -3866,16 +3888,18 @@ class MultiZoneEngine:
 
     def get_contours_geojson(self, step_m: int = 100, zone_ids: Optional[Iterable[str]] = None) -> Dict[str, Any]:
         """Aggregate elevation contours and labels only for requested active zones (avoids computing other provinces)."""
-        step_m = max(25, int(step_m))
+        step_m = normalize_contour_step_m(step_m)
         target_ids = self._resolve_target_zone_ids(zone_ids)
         all_features: List[Dict[str, Any]] = []
         for zid in target_ids:
             ckey = (step_m, zid)
-            feats = self._contours_by_zone.get(ckey)
+            with self._cache_lock:
+                feats = self._contours_by_zone.get(ckey)
             if feats is None:
                 fc = self.engines[zid].get_contours_geojson(step_m=step_m)
                 feats = list(fc.get("features", []))
-                self._contours_by_zone[ckey] = feats
+                with self._cache_lock:
+                    self._contours_by_zone[ckey] = feats
             all_features.extend(feats)
         return {"type": "FeatureCollection", "features": all_features}
 
@@ -3974,26 +3998,6 @@ class MultiZoneEngine:
         data["zone_id"] = zid
         return data
 
-    def _get_wgs84_bbox_mask(self, margin_deg: float = 0.0006) -> np.ndarray:
-        """Boolean grid mask of pixels strictly inside cfg.bbox_wgs84 (excludes tilted UTM corner overhang)."""
-        mask = getattr(self, "_wgs84_bbox_mask_cache", None)
-        if mask is not None:
-            return mask
-        rows = np.arange(self.grid.height, dtype=np.float64)
-        cols = np.arange(self.grid.width, dtype=np.float64)
-        rr, cc = np.meshgrid(rows, cols, indexing="ij")
-        xx, yy = self.grid.rowcol_to_xy(rr, cc)
-        lon_g, lat_g = utm30n_to_wgs84(xx, yy)
-        bb = self.cfg.bbox_wgs84
-        mask = (
-            (lon_g >= bb.min_lon + margin_deg)
-            & (lon_g <= bb.max_lon - margin_deg)
-            & (lat_g >= bb.min_lat + margin_deg)
-            & (lat_g <= bb.max_lat - margin_deg)
-        )
-        self._wgs84_bbox_mask_cache = mask
-        return mask
-
     def find_improving_sectors(
         self,
         species: str = "edulis",
@@ -4048,11 +4052,11 @@ class MultiZoneEngine:
         if improving:
             improving.sort(key=lambda x: (x["delta_pct"], x["future_peak_pct"]), reverse=True)
             chosen = improving[:top_n]
-            mode = "improving"
+            ranking_mode = "improving"
         else:
             all_sectors.sort(key=lambda x: x["future_peak_pct"], reverse=True)
             chosen = all_sectors[:top_n]
-            mode = "best_resilient"
+            ranking_mode = "best_resilient"
 
         out_mz = {
             "zone_id": zid_norm,
@@ -4060,7 +4064,7 @@ class MultiZoneEngine:
             "species": species,
             "base_date": base_date,
             "days": days,
-            "mode": mode,
+            "mode": ranking_mode,
             "weather_source": weather_source,
             "weather_source_label": _public_weather_source_label(weather_source),
             "weather_mode": _classify_weather_mode(weather_source),

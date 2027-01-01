@@ -13,10 +13,11 @@ import re
 import subprocess
 import threading
 import time
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 import urllib.error
 from urllib.parse import urlencode
 import urllib.request
+import weakref
 import numpy as np
 
 from ..account import AccountStore
@@ -523,7 +524,7 @@ class RecolectorService:
         self._vision_load_attempted = False
         self._vision_proc: Optional[subprocess.Popen] = None
         self._vision_worker_failed = False
-        atexit.register(self._shutdown_vision_worker)
+        self._atexit_handler: Optional[Callable[[], None]] = None
 
     # ------------------------------------------------------------------ global Gemini circuit-breaker
     @staticmethod
@@ -2295,7 +2296,27 @@ class RecolectorService:
     def _can_run_venv_vision_worker(self) -> bool:
         return bool(self.checkpoint_path.exists() and self._venv_vision_python() is not None)
 
+    def _register_vision_atexit(self) -> None:
+        if self._atexit_handler is not None:
+            return
+        self_ref = weakref.ref(self)
+
+        def _cleanup() -> None:
+            inst = self_ref()
+            if inst is not None:
+                inst._shutdown_vision_worker()
+
+        self._atexit_handler = _cleanup
+        atexit.register(_cleanup)
+
     def _shutdown_vision_worker(self) -> None:
+        handler = getattr(self, "_atexit_handler", None)
+        if handler is not None:
+            self._atexit_handler = None
+            try:
+                atexit.unregister(handler)
+            except Exception:
+                pass
         proc = self._vision_proc
         self._vision_proc = None
         if proc is not None and proc.poll() is None:
@@ -2345,6 +2366,7 @@ class RecolectorService:
                 self._vision_worker_failed = True
                 return None
             self._vision_proc = proc
+            self._register_vision_atexit()
             return proc
         except Exception:
             self._vision_worker_failed = True

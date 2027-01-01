@@ -158,8 +158,8 @@ def _with_added_zones(m: Dict[str, np.ndarray]) -> Dict[str, np.ndarray]:
     """What is normal in the comarcas added after freezing (scripts/build_zone.py). What the model learnt does not change."""
     if not ADDED_ZONES_PATH.exists() or file_sha256(ADDED_ZONES_PATH) != ADDED_ZONES_SHA256:
         return m  # without them those comarcas use the formula alone
-    extra = np.load(ADDED_ZONES_PATH, allow_pickle=False)
-    return {**m, **{k: np.concatenate([m[k], extra[k].astype(m[k].dtype) if m[k].dtype.kind == "f" else extra[k]]) for k in extra.files}}
+    with np.load(ADDED_ZONES_PATH, allow_pickle=False) as extra:
+        return {**m, **{k: np.concatenate([m[k], extra[k].astype(m[k].dtype) if m[k].dtype.kind == "f" else extra[k]]) for k in extra.files}}
 
 
 def load_model(path: Path = MODEL_PATH) -> Optional[Dict[str, np.ndarray]]:
@@ -167,7 +167,11 @@ def load_model(path: Path = MODEL_PATH) -> Optional[Dict[str, np.ndarray]]:
     key = str(path)
     if key not in _CACHE:
         ok = Path(path).exists() and file_sha256(path) == MODEL_SHA256
-        _CACHE[key] = _with_added_zones(dict(np.load(path, allow_pickle=False).items())) if ok else None
+        if ok:
+            with np.load(path, allow_pickle=False) as npz:
+                _CACHE[key] = _with_added_zones({k: npz[k] for k in npz.files})
+        else:
+            _CACHE[key] = None
     return _CACHE[key]
 
 

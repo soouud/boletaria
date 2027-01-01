@@ -15,7 +15,7 @@ Antes de investigar o tomar decisiones de producto, diseño, IA, móvil, cotos o
 **Regla de actualización:** Al cerrar cualquier avance significativo en uno de estos dominios, actualiza el documento correspondiente en `docs/knowledge/` y el registro en `docs/knowledge/README.md`.
 
 ## 2. Propiedad Intelectual (IP) en Páginas Públicas y Papers
-- **Nunca expongas** en páginas públicas (`web/landing.html`, `web/ayuda*.html`, `web/qa.html`) ni en los PDFs públicos (`scripts/generate_papers.py --edition public`) nombres concretos de fuentes/proveedores primarios, ecuaciones exactas, pesos, umbrales calibrados ni detalles replicables de arquitectura ML/CV.
+- **Nunca expongas** en páginas públicas (`web/landing.html`, `web/ayuda*.html`, `web/qa.html`) ni en el dosier público (`scripts/generate_dossier.py`) nombres concretos de fuentes/proveedores primarios, ecuaciones exactas, pesos, umbrales calibrados ni detalles replicables de arquitectura ML/CV.
 - El detalle matemático y técnico completo solo se genera bajo `--edition internal` (NDA) o vive en código/documentación interna (`docs/knowledge/ai-ip/`).
 - Consulta `docs/knowledge/ai-ip/IP_AUDIT_AND_PROTECTION.md` y ejecuta `tests/test_api.py` (que contiene aserciones negativas anti-fuga de IP).
 

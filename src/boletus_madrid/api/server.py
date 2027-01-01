@@ -3,7 +3,6 @@
 import base64
 import calendar as _calendar
 from collections import OrderedDict, deque
-from contextlib import closing
 import hmac
 from html import escape as _html_escape
 import json
@@ -49,7 +48,14 @@ from ..dev import (
     rainfall_history_to_csv,
 )
 from ..dev.platform import list_all_admin_findings
-from ..model.engine import PERSONAL_LAYERS, BoletusEngine, MultiZoneEngine, OutOfCoverage, is_forecast_source
+from ..model.engine import (
+    PERSONAL_LAYERS,
+    BoletusEngine,
+    MultiZoneEngine,
+    OutOfCoverage,
+    is_forecast_source,
+    normalize_contour_step_m,
+)
 from ..model.suitability import is_off_season
 from ..model.weekend import build_weekend
 from ..model.findings import (
@@ -57,7 +63,6 @@ from ..model.findings import (
 )
 from ..recolector import QuotaExceededError, RecolectorService, VisionUnavailable
 from ..recolector.dates import today_madrid
-from ..reports import evaluate_audit_points, generate_audit_report_pdf
 
 
 MONTH_NAMES_ES = [
@@ -133,6 +138,7 @@ def create_app(
     web_dir = PROJECT_ROOT / "web"
     app = Flask(__name__, static_folder=str(web_dir), static_url_path="/static")
     app.config["SEND_FILE_MAX_AGE_DEFAULT"] = 0
+    app.config["MAX_CONTENT_LENGTH"] = 20 * 1024 * 1024
     # None in development (local files); in production everything a user saves goes to Supabase
     documents = documents_from_env()
     store = findings_store
@@ -267,10 +273,17 @@ def create_app(
     def _unknown_user(exc):
         return jsonify({"error": "Sesión inválida o cuenta eliminada."}), 401
 
+    @app.errorhandler(413)
+    def _payload_too_large(_exc):
+        return jsonify({
+            "error": "El archivo o petición supera el límite máximo permitido de 20 MB.",
+            "code": "PAYLOAD_TOO_LARGE",
+        }), 413
+
     AUTH_COOKIE_NAME = "boletaria_token"
 
     def _set_auth_cookie(resp: Response, token: str) -> Response:
-        is_prod = os.environ.get("BOLETARIA_ENV", "").strip().lower() == "production"
+        is_prod = runs_in_production()
         resp.set_cookie(
             AUTH_COOKIE_NAME,
             token,
@@ -298,10 +311,6 @@ def create_app(
         if cookie_tok:
             return cookie_tok, "cookie"
         return None, None
-
-    def _extract_bearer_token() -> Optional[str]:
-        token, _ = _extract_auth_token_with_source()
-        return token
 
     def _resolve_auth_context(
         *,
@@ -586,12 +595,15 @@ def create_app(
                 avatar_id=avatar_id,
                 favorite_zone=favorite_zone,
                 favorite_species=favorite_species,
+                preserve_plan=True,
+                preserve_email=True,
             )
         else:
             u_store.login(
                 email=auth_user["email"],
                 name=auth_user.get("name") or None,
                 avatar_id=avatar_id,
+                preserve_email=True,
             )
         if adult:
             u_store.confirm_adult()
@@ -605,8 +617,15 @@ def create_app(
             "Content-Type, Authorization, Accept, X-Requested-With, X-Boletaria-Admin-Key",
         )
         resp.headers.setdefault("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE, OPTIONS")
-        if request.path.startswith("/static/vendor/") and resp.status_code == 200:
-            resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        if resp.status_code == 200:
+            path_low = request.path.lower()
+            if path_low.startswith("/static/vendor/"):
+                resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+            elif path_low.startswith("/static/") and not path_low.startswith("/static/docs/") and path_low != "/static/dev.js":
+                if request.args.get("v"):
+                    resp.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+                elif path_low.startswith("/static/images/"):
+                    resp.headers["Cache-Control"] = "public, max-age=86400"
         return resp
 
     def _has_dev_access(path: str = "") -> bool:
@@ -655,7 +674,7 @@ def create_app(
         return None
 
     def _is_dev_mode() -> bool:
-        return os.environ.get("BOLETARIA_ENV", "").strip().lower() != "production"
+        return not runs_in_production()
 
     def _is_private_gate_enabled() -> bool:
         raw = os.environ.get("BOLETARIA_PRIVATE_GATE")
@@ -712,6 +731,12 @@ def create_app(
             resp.headers["Access-Control-Allow-Methods"] = "GET, POST, PUT, PATCH, DELETE, OPTIONS"
             resp.headers["Access-Control-Max-Age"] = "86400"
             return resp
+        max_len = app.config.get("MAX_CONTENT_LENGTH")
+        if max_len is not None and request.content_length is not None and request.content_length > max_len:
+            return jsonify({
+                "error": "El archivo o petición supera el límite máximo permitido de 20 MB.",
+                "code": "PAYLOAD_TOO_LARGE",
+            }), 413
         req_path_low = request.path.lower()
         if req_path_low.startswith("/static/") and req_path_low.endswith(".html"):
             return jsonify({"error": "Recurso no disponible directamente."}), 404
@@ -907,6 +932,10 @@ def create_app(
     @app.route("/api/contact", methods=["POST"])
     def api_contact():
         payload = request.get_json(silent=True) or {}
+        uid, claims, err = _resolve_auth_context(allow_default_when_global_required=True)
+        contact_uid: Optional[str] = (
+            uid if (err is None and claims is not None and uid and uid != "default") else None
+        )
         try:
             saved = acc_store.save_contact_message(
                 name=payload.get("name", ""),
@@ -915,6 +944,7 @@ def create_app(
                 subject=payload.get("subject", "Consulta Boletaria"),
                 message=payload.get("message", ""),
                 metadata=payload.get("metadata") if isinstance(payload.get("metadata"), dict) else {},
+                user_id=contact_uid,
             )
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
@@ -1286,8 +1316,8 @@ def create_app(
         if err is not None:
             return err
         assert uid is not None
-        zone_id = request.args.get("zone_id") or request.args.get("zone") or None
-        species = request.args.get("species") or None
+        zone_id = (request.args.get("zone_id") or request.args.get("zone") or "").strip() or None
+        species = (request.args.get("species") or "").strip() or None
         auth.remove_watch(user_id=uid, watch_date=watch_date, zone_id=zone_id, species=species)
         return jsonify({"deleted": True, "watches": auth.list_watches(uid)}), 200
 
@@ -1323,11 +1353,23 @@ def create_app(
         assert uid is not None
         u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
+        is_authenticated = claims is not None and uid != "default"
+        req_email = payload.get("email", "")
+        if is_authenticated:
+            existing_email = str(
+                u_acc.get_user().get("email")
+                or (auth.get_user_by_id(uid) or {}).get("email")
+                or claims.get("email")
+                or ""
+            ).strip()
+            if existing_email:
+                req_email = existing_email
         try:
             u_acc.login(
-                email=payload.get("email", ""),
+                email=req_email,
                 name=payload.get("name"),
                 avatar_id=payload.get("avatar_id"),
+                preserve_email=is_authenticated,
             )
             return jsonify(_build_account_payload(uid, claims))
         except ValueError as exc:
@@ -1341,13 +1383,27 @@ def create_app(
         assert uid is not None
         u_acc = _user_account_store(uid)
         payload = request.get_json(silent=True) or {}
+        is_authenticated = claims is not None and uid != "default"
+        plan_locked = _env_flag("BOLETARIA_LOCK_PLAN_SWITCH", False) and not _is_admin_or_webhook()
+        req_email = payload.get("email", "")
+        if is_authenticated:
+            existing_email = str(
+                u_acc.get_user().get("email")
+                or (auth.get_user_by_id(uid) or {}).get("email")
+                or claims.get("email")
+                or ""
+            ).strip()
+            if existing_email:
+                req_email = existing_email
         try:
             u_acc.register(
                 name=payload.get("name", ""),
-                email=payload.get("email", ""),
+                email=req_email,
                 avatar_id=payload.get("avatar_id"),
                 favorite_zone=payload.get("favorite_zone"),
                 favorite_species=payload.get("favorite_species"),
+                preserve_plan=(plan_locked or is_authenticated),
+                preserve_email=is_authenticated,
             )
             return jsonify(_build_account_payload(uid, claims)), 201
         except ValueError as exc:
@@ -1400,7 +1456,12 @@ def create_app(
             c_lat = float(payload.get("center_lat"))
         except (TypeError, ValueError):
             return jsonify({"error": "Coordenadas de centro inválidas."}), 400
-        radius_km = payload.get("radius_km", 1.5)
+        try:
+            radius_km = float(payload.get("radius_km", 1.5))
+        except (TypeError, ValueError):
+            return jsonify({"error": "El parámetro 'radius_km' debe ser un número válido."}), 400
+        if not math.isfinite(radius_km):
+            return jsonify({"error": "El parámetro 'radius_km' debe ser un número válido."}), 400
         base_zone_id = payload.get("base_zone_id")
         if not base_zone_id or base_zone_id not in VALID_ZONES:
             if isinstance(eng, MultiZoneEngine):
@@ -1416,7 +1477,7 @@ def create_app(
                 name=payload.get("name", ""),
                 center_lon=c_lon,
                 center_lat=c_lat,
-                radius_km=float(radius_km),
+                radius_km=radius_km,
                 base_zone_id=base_zone_id,
                 set_favorite=bool(payload.get("set_favorite", False)),
                 shape=payload.get("shape"),
@@ -2550,10 +2611,9 @@ def create_app(
     @app.route("/api/contours", methods=["GET"])
     def contours():
         try:
-            step_m = int(request.args.get("step", "100"))
+            step_m = normalize_contour_step_m(int(request.args.get("step", "100")))
         except ValueError:
             step_m = 100
-        step_m = max(25, min(step_m, 500))
         zone_ids = _parse_zones_param()
         if isinstance(eng, MultiZoneEngine):
             return jsonify(eng.get_contours_geojson(step_m=step_m, zone_ids=zone_ids))
@@ -2730,12 +2790,15 @@ def create_app(
         u_acc = _user_account_store(uid)
         species = request.args.get("species", "edulis")
         base_date = request.args.get("date") or date.today().isoformat()
-        days = int(request.args.get("days", "10"))
+        try:
+            days = int(request.args.get("days", "10"))
+            top_n = max(1, min(int(request.args.get("top_n", "5")), 10))
+        except ValueError:
+            return jsonify({"error": "Parameters 'days' and 'top_n' must be valid integers."}), 400
         scenario = request.args.get("scenario", "autumn_bloom")
         live = request.args.get("live", "false").lower() == "true"
         raw_zone_id = request.args.get("zone") or None
         zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id, user_acc=u_acc)
-        top_n = max(1, min(int(request.args.get("top_n", "5")), 10))
         _use_own_findings(uid)
         try:
             if isinstance(eng, MultiZoneEngine):
@@ -2778,15 +2841,20 @@ def create_app(
         u_acc = _user_account_store(uid)
         species = request.args.get("species", "edulis")
         base_date = request.args.get("date") or date.today().isoformat()
-        days = int(request.args.get("days", "10"))
         scenario = request.args.get("scenario", "autumn_bloom")
         raw_zone_id = request.args.get("zone", None)
         zone_id, custom_zone, custom_circle = _resolve_custom_zone_param(raw_zone_id, user_acc=u_acc)
         live = request.args.get("live", "false").lower() == "true"
         lon = request.args.get("lon")
         lat = request.args.get("lat")
-        lon_f = float(lon) if lon is not None else None
-        lat_f = float(lat) if lat is not None else None
+        try:
+            days = int(request.args.get("days", "10"))
+            lon_f = float(lon) if lon is not None else None
+            lat_f = float(lat) if lat is not None else None
+        except ValueError:
+            return jsonify({"error": "Parameters 'days', 'lon', and 'lat' must be valid numbers."}), 400
+        if (lon_f is not None and not math.isfinite(lon_f)) or (lat_f is not None and not math.isfinite(lat_f)):
+            return jsonify({"error": "Parameters 'lon' and 'lat' must be finite numbers."}), 400
         _use_own_findings(uid)
         try:
             if isinstance(eng, MultiZoneEngine):
@@ -2945,7 +3013,12 @@ def create_app(
         target_date = request.args.get("date") or date.today().isoformat()
         base_date = request.args.get("base_date") or None
         scenario = request.args.get("scenario", "autumn_bloom")
-        hour_solar = float(request.args.get("hour", "13.0"))
+        try:
+            hour_solar = float(request.args.get("hour", "13.0"))
+        except ValueError:
+            return jsonify({"error": "Parameter 'hour' must be a valid float."}), 400
+        if not math.isfinite(hour_solar):
+            return jsonify({"error": "Parameter 'hour' must be a finite float."}), 400
         live = request.args.get("live", "false").lower() == "true"
         raw_zone = request.args.get("zone") or None
         zone, _, _ = _resolve_custom_zone_param(raw_zone, user_acc=u_acc)
@@ -2986,7 +3059,12 @@ def create_app(
         target_date = request.args.get("date") or date.today().isoformat()
         base_date = request.args.get("base_date") or None
         scenario = request.args.get("scenario", "autumn_bloom")
-        hour_solar = float(request.args.get("hour", "13.0"))
+        try:
+            hour_solar = float(request.args.get("hour", "13.0"))
+        except ValueError:
+            return jsonify({"error": "Parameter 'hour' must be a valid float."}), 400
+        if not math.isfinite(hour_solar):
+            return jsonify({"error": "Parameter 'hour' must be a finite float."}), 400
         live = request.args.get("live", "false").lower() == "true"
         hide_prohibited = request.args.get("hide_prohibited", "true").lower() == "true"
         allowed_zones = _parse_zones_param()
@@ -3093,6 +3171,8 @@ def create_app(
         default_time_slot = str(payload.get("time_slot") or "mediodia").strip().lower()
 
         try:
+            from ..reports.audit_pdf import evaluate_audit_points, generate_audit_report_pdf
+
             audit_data = evaluate_audit_points(
                 eng=eng,
                 points=clean_points,

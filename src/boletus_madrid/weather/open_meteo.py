@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import threading
 import warnings
 from typing import Any, Dict, FrozenSet, List, Optional, Tuple
 from urllib.parse import urlencode
@@ -200,13 +201,13 @@ def fetch_open_meteo_series(
         )
         payload = json.loads(res.stdout.decode("utf-8"))
 
-    tmp_file = cache_file.with_suffix(f".tmp.{os.getpid()}")
+    tmp_file = cache_file.with_suffix(f".tmp.{os.getpid()}.{threading.get_ident()}")
     with open(tmp_file, "w", encoding="utf-8") as f:
         json.dump(payload, f)
     os.replace(tmp_file, cache_file)
 
     if is_live_window and start >= today - timedelta(days=35) and end <= today + timedelta(days=15):
-        tmp_live = live_cache_file.with_suffix(f".tmp.{os.getpid()}")
+        tmp_live = live_cache_file.with_suffix(f".tmp.{os.getpid()}.{threading.get_ident()}")
         with open(tmp_live, "w", encoding="utf-8") as f:
             json.dump(payload, f)
         os.replace(tmp_live, live_cache_file)
@@ -276,7 +277,7 @@ def _fetch_ai_ensemble_daily_payload(
         return None
 
     try:
-        tmp = ai_cache.with_suffix(f".tmp.{os.getpid()}")
+        tmp = ai_cache.with_suffix(f".tmp.{os.getpid()}.{threading.get_ident()}")
         tmp.write_text(json.dumps(payload), encoding="utf-8")
         os.replace(tmp, ai_cache)
     except OSError:

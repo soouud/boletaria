@@ -108,14 +108,6 @@ TIME_SLOT_CONFIG: Dict[str, Dict[str, Any]] = {
     "noche": {"label": "Noche", "hour_solar": 21.5, "approx": "~21:30"},
 }
 
-SCENARIO_LABELS_ES = {
-    "autumn_bloom": "Otoño óptimo (lluvias +14 d)",
-    "early_warm_storm": "Tormenta fin de verano",
-    "dry_windy": "Sequía + viento norte",
-    "late_frost": "Helada tardía noviembre",
-    "live": "Tiempo real (AEMET + Open-Meteo)",
-}
-
 FACTOR_ORDER = [
     "Huésped vegetal",
     "Altitud",
@@ -529,7 +521,6 @@ def evaluate_audit_points(
         autumn_150m_pct = round(float(np.max(aut_eval["final_suitability"][r0:r1, c0:c1])) * 100.0, 1)
         habitat_150m_pct = round(float(np.max(aut_eval["static_habitat"][r0:r1, c0:c1])) * 100.0, 1)
 
-        slope_deg = float(cur["terrain"]["slope_deg"])
         month = int(str(cur["date"])[5:7])
         walk_grid = z_eng.static.get("walk_min")
         walk_min = float(walk_grid[ri, ci]) if walk_grid is not None else None
@@ -893,8 +884,7 @@ def _draw_zone_satellite_card(
         ax_m.text(0.5, 0.5, "Mapa comarcal no disponible", fontfamily=_sans_family(), fontsize=7.5, color=MUTED, ha="center", va="center")
         src_text = "Fuente: sin cartografía local"
     else:
-        origin_arg = "upper" if crop_data["mode"] == "esri" else "upper"
-        ax_m.imshow(crop_data["image"], extent=crop_data["extent"], origin=origin_arg, aspect="auto", zorder=1)
+        ax_m.imshow(crop_data["image"], extent=crop_data["extent"], origin="upper", aspect="auto", zorder=1)
         if crop_data["mode"] == "mdt_fcc" and "dem" in crop_data:
             dem_c = crop_data["dem"]
             ex = crop_data["extent"]
@@ -1490,16 +1480,24 @@ def generate_audit_report_pdf(audit_data: Dict[str, Any], preview_dir: Optional[
                 pages.append(fig_l)
 
             out_buf = io.BytesIO()
-            with PdfPages(out_buf) as pdf:
-                meta = pdf.infodict()
-                meta["Title"] = f"Boletaria — Auditoría de Setales ({audit_data['species_name']})"
-                meta["Author"] = "Boletaria"
-                meta["Subject"] = "Informe técnico personalizado de fiabilidad micológica 3D"
-                for i_p, fig_p in enumerate(pages, start=1):
-                    pdf.savefig(fig_p, facecolor=BG)
-                    if preview_dir is not None:
-                        preview_dir.mkdir(parents=True, exist_ok=True)
-                        fig_p.savefig(preview_dir / f"page_{i_p}.png", dpi=150, facecolor=BG)
+            try:
+                with PdfPages(out_buf) as pdf:
+                    meta = pdf.infodict()
+                    meta["Title"] = f"Boletaria — Auditoría de Setales ({audit_data['species_name']})"
+                    meta["Author"] = "Boletaria"
+                    meta["Subject"] = "Informe técnico personalizado de fiabilidad micológica 3D"
+                    for i_p, fig_p in enumerate(pages, start=1):
+                        try:
+                            pdf.savefig(fig_p, facecolor=BG)
+                            if preview_dir is not None:
+                                preview_dir.mkdir(parents=True, exist_ok=True)
+                                fig_p.savefig(preview_dir / f"page_{i_p}.png", dpi=150, facecolor=BG)
+                        finally:
+                            fig_p.clear()
+            finally:
+                for fig_p in pages:
+                    fig_p.clear()
+                pages.clear()
 
             glyph_warns = [str(w.message) for w in caught if "Glyph" in str(w.message) or "missing" in str(w.message).lower()]
             if glyph_warns:

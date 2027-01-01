@@ -17,11 +17,10 @@ dependencies = [
     "matplotlib",
     "requests",
     "pyyaml",
-    "pandas",
 ]
 
 [project.optional-dependencies]
-gis = ["rasterio", "geopandas", "pyproj"]
+gis = ["rasterio"]
 dev = ["pytest"]
 cloud = ["gunicorn>=22.0"]
 

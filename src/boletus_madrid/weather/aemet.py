@@ -164,10 +164,6 @@ class AEMETClient:
         """Fetch latest conventional hourly station observations (last 24h)."""
         return self._get_json(f"/observacion/convencional/datos/estacion/{idema}")
 
-    def get_municipality_forecast(self, ine_code: str) -> List[Dict[str, Any]]:
-        """Fetch 7-day daily official forecast for a Spanish municipality (5-digit INE code)."""
-        return self._get_json(f"/prediccion/especifica/municipio/diaria/{ine_code}")
-
 
 _AEMET_SETTLE_DAYS = 10
 _AEMET_RECENT_TTL_S = 3 * 3600
@@ -389,73 +385,6 @@ def fetch_aemet_daily_summary(
         json.dump(payload_to_save, f)
     os.replace(tmp_file, cache_file)
     return records_by_date
-
-
-def fetch_aemet_forecast_7d(
-    ine_code: str,
-    api_key: Optional[str] = None,
-    cache_dir: Optional[Path] = None,
-) -> Dict[str, Dict[str, float]]:
-    """Fetch 7-day AEMET municipal forecast (mean temp, wind, max precip probability).
-
-    Values refer to the TOWN's altitude, not to the zone's reference station (e.g. Cercedilla ~1190 m
-    vs. Puerto de Navacerrada 1894 m, ~4.6 C apart). Never pass them to `fuse_aemet_with_open_meteo`.
-    """
-    client = AEMETClient(api_key=api_key)
-    if not client.is_configured or not ine_code:
-        return {}
-
-    cdir = cache_dir or (DATA_DIR / "weather_cache")
-    cdir.mkdir(parents=True, exist_ok=True)
-    cache_file = cdir / f"aemet_fc_{ine_code}_{date.today().isoformat()}.json"
-
-    if cache_file.exists():
-        try:
-            with open(cache_file, "r", encoding="utf-8") as f:
-                return json.load(f)
-        except json.JSONDecodeError:
-            try:
-                cache_file.unlink()
-            except OSError:
-                pass
-
-    out: Dict[str, Dict[str, float]] = {}
-    try:
-        raw = client.get_municipality_forecast(ine_code)
-        days = raw[0].get("prediccion", {}).get("dia", []) if raw else []
-        for d in days:
-            d_str = str(d.get("fecha", ""))[:10]
-            if len(d_str) != 10:
-                continue
-            entry: Dict[str, float] = {}
-            temp = d.get("temperatura", {})
-            tmax = parse_aemet_float(temp.get("maxima"))
-            tmin = parse_aemet_float(temp.get("minima"))
-            if tmax is not None and tmin is not None:
-                entry["temp_2m_c"] = 0.5 * (tmax + tmin)
-            if tmin is not None:
-                entry["temp_min_c"] = tmin
-            # Extract max wind speed across day periods
-            winds = [parse_aemet_float(v.get("velocidad")) for v in d.get("viento", []) if isinstance(v, dict)]
-            winds_clean = [w for w in winds if w is not None]
-            if winds_clean:
-                entry["wind_kmh"] = float(np.mean(winds_clean))
-            # Extract precipitation probability (%)
-            probs = [parse_aemet_float(p.get("value")) for p in d.get("probPrecipitacion", []) if isinstance(p, dict)]
-            probs_clean = [p for p in probs if p is not None]
-            if probs_clean:
-                entry["precip_prob_pct"] = float(max(probs_clean))
-            if entry:
-                out[d_str] = entry
-    except Exception:
-        return {}
-
-    if out:
-        tmp_file = cache_file.with_suffix(f".tmp.{os.getpid()}")
-        with open(tmp_file, "w", encoding="utf-8") as f:
-            json.dump(out, f)
-        os.replace(tmp_file, cache_file)
-    return out
 
 
 # Station blend. Chosen on 484 mountain cases with the station hidden (docs/knowledge/meteo/CINCO_ESTACIONES.md):

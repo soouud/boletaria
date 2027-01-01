@@ -422,18 +422,23 @@ class AccountStore:
         email: str,
         name: Optional[str] = None,
         avatar_id: Optional[str] = None,
+        *,
+        preserve_email: bool = False,
     ) -> Dict[str, Any]:
         clean_email = self._validate_email(email)
         clean_avatar = self._validate_avatar_id(avatar_id)
         data = self._read_raw()
 
+        existing_email = str(data.get("email") or "").strip().lower()
+        effective_email = existing_email if (preserve_email and existing_email) else clean_email
+
         clean_name = str(name or "").strip()
         if clean_name:
             data["name"] = clean_name
-        elif not data.get("name") or data.get("email") != clean_email:
-            data["name"] = _infer_name_from_email(clean_email)
+        elif not data.get("name") or data.get("email") != effective_email:
+            data["name"] = _infer_name_from_email(effective_email)
 
-        data["email"] = clean_email
+        data["email"] = effective_email
         if clean_avatar:
             data["avatar_id"] = clean_avatar
         data["signed_in"] = True
@@ -452,6 +457,9 @@ class AccountStore:
         avatar_id: Optional[str] = None,
         favorite_zone: Optional[str] = None,
         favorite_species: Optional[str] = None,
+        *,
+        preserve_plan: bool = False,
+        preserve_email: bool = False,
     ) -> Dict[str, Any]:
         clean_name = str(name or "").strip()
         if not clean_name:
@@ -461,14 +469,19 @@ class AccountStore:
 
         data = self._read_raw()
         data["name"] = clean_name
-        data["email"] = clean_email
+        existing_email = str(data.get("email") or "").strip().lower()
+        if not (preserve_email and existing_email):
+            data["email"] = clean_email
         if clean_avatar:
             data["avatar_id"] = clean_avatar
         if favorite_zone in VALID_ZONES:
             data["favorite_zone"] = favorite_zone
         if favorite_species in VALID_SPECIES:
             data["favorite_species"] = favorite_species
-        data["plan"] = DEFAULT_PLAN
+        if preserve_plan:
+            data["plan"] = data.get("plan") or DEFAULT_PLAN
+        else:
+            data["plan"] = DEFAULT_PLAN
         data["signed_in"] = True
         data["created_at"] = data.get("created_at") or _utc_now_iso()
         data["updated_at"] = _utc_now_iso()
@@ -1166,15 +1179,22 @@ class AccountStore:
         subject: str,
         message: str,
         metadata: Optional[Dict[str, Any]] = None,
+        user_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         clean_email = self._validate_email(email)
         clean_msg = str(message or "").strip()
         if len(clean_msg) < 5:
             raise ValueError("Escribe un mensaje un poco más detallado (mínimo 5 caracteres).")
+        effective_uid = (
+            str(user_id).strip()
+            if user_id
+            else (str(self.user_id).strip() if self.user_id else None)
+        )
         ticket_id = f"cnt-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}-{uuid4().hex[:6]}"
         record = {
             "id": ticket_id,
             "created_at": _utc_now_iso(),
+            "user_id": effective_uid,
             "name": str(name or "").strip()[:120],
             "email": clean_email,
             "topic": str(topic or "general").strip()[:60],
@@ -1187,7 +1207,7 @@ class AccountStore:
                 "POST", "contact_messages", prefer="return=minimal",
                 body={
                     **{k: record[k] for k in ("name", "email", "topic", "subject", "message", "created_at")},
-                    "user_id": self.user_id if is_uuid(self.user_id) else None,
+                    "user_id": effective_uid if is_uuid(effective_uid) else None,
                     "metadata_json": {**record["metadata"], "ticket_id": ticket_id},
                 },
             )
@@ -1293,10 +1313,6 @@ class MultiUserAccountManager:
             )
             self._stores[safe_id] = store
             return store
-
-    def for_user(self, user_id: Optional[str] = None) -> AccountStore:
-        """Alias for ``get_store(user_id)``."""
-        return self.get_store(user_id)
 
     def delete_user(self, user_id: str) -> bool:
         """Delete an isolated user's JSON account file and associated permits/media."""

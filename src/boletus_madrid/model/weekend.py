@@ -173,7 +173,7 @@ def build_weekend(engines: Dict[str, Any], today: date) -> Dict[str, Any]:
         with use_findings(None):  # a thread does not inherit whose findings the request uses
             return zone_weekend(*item, days, today)
 
-    with ThreadPoolExecutor(max_workers=min(4, len(items))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1, min(2, len(items)))) as pool:
         zones = list(pool.map(for_everybody, items))
     zones.sort(key=lambda z: (-z["_pct"], z["zone_id"]))
     in_season = any(z["species"] for z in zones)

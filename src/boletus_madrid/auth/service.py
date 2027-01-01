@@ -739,8 +739,7 @@ class AuthStore:
             if v_name and not resolved_name:
                 resolved_name = v_name[:120]
         else:
-            env = os.environ.get("BOLETARIA_ENV", "development").strip().lower()
-            if env == "production":
+            if runs_in_production():
                 raise InvalidCredentialsError(
                     "Se requiere un id_token verificado de Google en producción."
                 )

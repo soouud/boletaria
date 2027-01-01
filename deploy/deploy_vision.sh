@@ -7,7 +7,7 @@
 #   openssl rand -hex 32 | tr -d '\n' | gcloud secrets create boletaria-vision-key --data-file=-
 set -euo pipefail
 
-PROJECT_ID="" CHECKPOINT="" REGION="europe-southwest1" SERVICE="boletaria-vision"
+PROJECT_ID="" CHECKPOINT="" REGION="europe-west1" SERVICE="boletaria-vision"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --project) PROJECT_ID="$2"; shift 2 ;;

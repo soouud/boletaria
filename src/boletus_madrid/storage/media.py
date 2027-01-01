@@ -3,7 +3,6 @@
 Supports:
 - ``BOLETARIA_STORAGE_BACKEND=local`` (default): stores media under ``DATA_DIR/media``
 - ``BOLETARIA_STORAGE_BACKEND=supabase``: Supabase Storage REST API (upload, download, delete, signed URLs)
-- ``BOLETARIA_STORAGE_BACKEND=gcs``: Google Cloud Storage JSON/XML REST API (upload, download, delete, URL helpers)
 
 Zero mandatory third-party dependencies (pure Python stdlib).
 """
@@ -19,12 +18,12 @@ import shutil
 import time
 from typing import Any, Dict, List, Optional
 import urllib.error
-from urllib.parse import quote, urlencode
+from urllib.parse import quote
 import urllib.request
 
 from ..config import DATA_DIR
 
-VALID_BACKENDS = ("local", "supabase", "gcs")
+VALID_BACKENDS = ("local", "supabase")
 
 
 class MediaStorageError(RuntimeError):
@@ -42,9 +41,6 @@ class MediaStorage:
         supabase_url: Optional[str] = None,
         supabase_key: Optional[str] = None,
         supabase_bucket: Optional[str] = None,
-        gcs_bucket: Optional[str] = None,
-        gcs_access_token: Optional[str] = None,
-        gcs_public_base_url: Optional[str] = None,
         timeout_seconds: float = 15.0,
     ):
         raw_backend = (backend or os.environ.get("BOLETARIA_STORAGE_BACKEND") or "local").strip().lower()
@@ -69,25 +65,6 @@ class MediaStorage:
             or os.environ.get("SUPABASE_STORAGE_BUCKET")
             or "boletaria-media"
         ).strip()
-
-        # Google Cloud Storage configuration
-        self.gcs_bucket = (
-            gcs_bucket
-            or os.environ.get("BOLETARIA_GCS_BUCKET")
-            or os.environ.get("GCS_BUCKET")
-            or ""
-        ).strip()
-        self.gcs_access_token = (
-            gcs_access_token
-            or os.environ.get("BOLETARIA_GCS_ACCESS_TOKEN")
-            or os.environ.get("GCS_ACCESS_TOKEN")
-            or ""
-        ).strip()
-        self.gcs_public_base_url = (
-            gcs_public_base_url
-            or os.environ.get("GCS_PUBLIC_BASE_URL")
-            or "https://storage.googleapis.com"
-        ).strip().rstrip("/")
 
         if self.backend == "local":
             self.local_root.mkdir(parents=True, exist_ok=True)
@@ -115,10 +92,6 @@ class MediaStorage:
                 "Supabase Storage requires SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and SUPABASE_STORAGE_BUCKET."
             )
 
-    def _require_gcs_config(self) -> None:
-        if not self.gcs_bucket:
-            raise MediaStorageError("GCS Storage requires GCS_BUCKET (or BOLETARIA_GCS_BUCKET).")
-
     def _supabase_headers(
         self,
         content_type: Optional[str] = None,
@@ -133,30 +106,6 @@ class MediaStorage:
         if extra:
             headers.update(extra)
         return headers
-
-    def _gcs_headers(self, content_type: Optional[str] = None) -> Dict[str, str]:
-        headers: Dict[str, str] = {}
-        if self.gcs_access_token:
-            headers["Authorization"] = f"Bearer {self.gcs_access_token}"
-        if content_type:
-            headers["Content-Type"] = content_type
-        return headers
-
-    def info(self) -> Dict[str, Any]:
-        """Return non-secret configuration metadata for health/diagnostics."""
-        if self.backend == "local":
-            return {"backend": "local", "local_root": str(self.local_root), "configured": True}
-        if self.backend == "supabase":
-            return {
-                "backend": "supabase",
-                "bucket": self.supabase_bucket,
-                "configured": bool(self.supabase_url and self.supabase_key and self.supabase_bucket),
-            }
-        return {
-            "backend": "gcs",
-            "bucket": self.gcs_bucket,
-            "configured": bool(self.gcs_bucket),
-        }
 
     @staticmethod
     def _is_not_found(exc: urllib.error.HTTPError) -> bool:
@@ -197,59 +146,29 @@ class MediaStorage:
                 "path": str(dest),
             }
 
-        if self.backend == "supabase":
-            self._require_supabase_config()
-            encoded_key = quote(clean, safe="/")
-            url = f"{self.supabase_url}/storage/v1/object/{quote(self.supabase_bucket, safe='')}/{encoded_key}"
-            req = urllib.request.Request(
-                url,
-                data=payload,
-                method="POST",
-                headers=self._supabase_headers(
-                    content_type=content_type,
-                    extra={"x-upsert": "true"},
-                ),
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
-                    body = resp.read().decode("utf-8", errors="replace")
-            except urllib.error.HTTPError as exc:
-                detail = exc.read().decode("utf-8", errors="replace")
-                raise MediaStorageError(f"Supabase upload failed ({exc.code}): {detail}") from exc
-            except Exception as exc:
-                raise MediaStorageError(f"Supabase upload failed: {exc}") from exc
-            return {
-                "backend": "supabase",
-                "bucket": self.supabase_bucket,
-                "key": clean,
-                "size": len(payload),
-                "content_type": content_type,
-                "response": body,
-            }
-
-        # GCS
-        self._require_gcs_config()
-        url = (
-            f"https://storage.googleapis.com/upload/storage/v1/b/{quote(self.gcs_bucket, safe='')}/o"
-            f"?{urlencode({'uploadType': 'media', 'name': clean})}"
-        )
+        self._require_supabase_config()
+        encoded_key = quote(clean, safe="/")
+        url = f"{self.supabase_url}/storage/v1/object/{quote(self.supabase_bucket, safe='')}/{encoded_key}"
         req = urllib.request.Request(
             url,
             data=payload,
             method="POST",
-            headers=self._gcs_headers(content_type=content_type),
+            headers=self._supabase_headers(
+                content_type=content_type,
+                extra={"x-upsert": "true"},
+            ),
         )
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
                 body = resp.read().decode("utf-8", errors="replace")
         except urllib.error.HTTPError as exc:
             detail = exc.read().decode("utf-8", errors="replace")
-            raise MediaStorageError(f"GCS upload failed ({exc.code}): {detail}") from exc
+            raise MediaStorageError(f"Supabase upload failed ({exc.code}): {detail}") from exc
         except Exception as exc:
-            raise MediaStorageError(f"GCS upload failed: {exc}") from exc
+            raise MediaStorageError(f"Supabase upload failed: {exc}") from exc
         return {
-            "backend": "gcs",
-            "bucket": self.gcs_bucket,
+            "backend": "supabase",
+            "bucket": self.supabase_bucket,
             "key": clean,
             "size": len(payload),
             "content_type": content_type,
@@ -266,41 +185,23 @@ class MediaStorage:
                 return None
             return path.read_bytes()
 
-        if self.backend == "supabase":
-            self._require_supabase_config()
-            encoded_key = quote(clean, safe="/")
-            url = f"{self.supabase_url}/storage/v1/object/{quote(self.supabase_bucket, safe='')}/{encoded_key}"
-            req = urllib.request.Request(
-                url,
-                method="GET",
-                headers=self._supabase_headers(),
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
-                    return resp.read()
-            except urllib.error.HTTPError as exc:
-                if self._is_not_found(exc):
-                    return None
-                raise MediaStorageError(f"Supabase download failed ({exc.code}).") from exc
-            except Exception as exc:
-                raise MediaStorageError(f"Supabase download failed: {exc}") from exc
-
-        # GCS
-        self._require_gcs_config()
-        url = (
-            f"https://storage.googleapis.com/storage/v1/b/{quote(self.gcs_bucket, safe='')}"
-            f"/o/{quote(clean, safe='')}?alt=media"
+        self._require_supabase_config()
+        encoded_key = quote(clean, safe="/")
+        url = f"{self.supabase_url}/storage/v1/object/{quote(self.supabase_bucket, safe='')}/{encoded_key}"
+        req = urllib.request.Request(
+            url,
+            method="GET",
+            headers=self._supabase_headers(),
         )
-        req = urllib.request.Request(url, method="GET", headers=self._gcs_headers())
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
                 return resp.read()
         except urllib.error.HTTPError as exc:
-            if exc.code == 404:
+            if self._is_not_found(exc):
                 return None
-            raise MediaStorageError(f"GCS download failed ({exc.code}).") from exc
+            raise MediaStorageError(f"Supabase download failed ({exc.code}).") from exc
         except Exception as exc:
-            raise MediaStorageError(f"GCS download failed: {exc}") from exc
+            raise MediaStorageError(f"Supabase download failed: {exc}") from exc
 
     # ------------------------------------------------------------------ exists & delete
     def exists(self, key: str) -> bool:
@@ -322,41 +223,23 @@ class MediaStorage:
             except OSError:
                 return False
 
-        if self.backend == "supabase":
-            self._require_supabase_config()
-            encoded_key = quote(clean, safe="/")
-            url = f"{self.supabase_url}/storage/v1/object/{quote(self.supabase_bucket, safe='')}/{encoded_key}"
-            req = urllib.request.Request(
-                url,
-                method="DELETE",
-                headers=self._supabase_headers(),
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=self.timeout_seconds):
-                    return True
-            except urllib.error.HTTPError as exc:
-                if self._is_not_found(exc):
-                    return False
-                raise MediaStorageError(f"Supabase delete failed ({exc.code}).") from exc
-            except Exception as exc:
-                raise MediaStorageError(f"Supabase delete failed: {exc}") from exc
-
-        # GCS
-        self._require_gcs_config()
-        url = (
-            f"https://storage.googleapis.com/storage/v1/b/{quote(self.gcs_bucket, safe='')}"
-            f"/o/{quote(clean, safe='')}"
+        self._require_supabase_config()
+        encoded_key = quote(clean, safe="/")
+        url = f"{self.supabase_url}/storage/v1/object/{quote(self.supabase_bucket, safe='')}/{encoded_key}"
+        req = urllib.request.Request(
+            url,
+            method="DELETE",
+            headers=self._supabase_headers(),
         )
-        req = urllib.request.Request(url, method="DELETE", headers=self._gcs_headers())
         try:
             with urllib.request.urlopen(req, timeout=self.timeout_seconds):
                 return True
         except urllib.error.HTTPError as exc:
-            if exc.code == 404:
+            if self._is_not_found(exc):
                 return False
-            raise MediaStorageError(f"GCS delete failed ({exc.code}).") from exc
+            raise MediaStorageError(f"Supabase delete failed ({exc.code}).") from exc
         except Exception as exc:
-            raise MediaStorageError(f"GCS delete failed: {exc}") from exc
+            raise MediaStorageError(f"Supabase delete failed: {exc}") from exc
 
     def _supabase_list(self, prefix: str) -> List[str]:
         """Every object key under a folder. Supabase lists one level at a time; folders have no id."""
@@ -388,11 +271,9 @@ class MediaStorage:
             count = sum(1 for p in root.rglob("*") if p.is_file()) if root.is_dir() else 0
             shutil.rmtree(root, ignore_errors=True)
             return count
-        if self.backend == "supabase":
-            self._require_supabase_config()
-            keys = self._supabase_list(clean)
-            return sum(1 for key in keys if self.delete(key))
-        raise MediaStorageError("delete_prefix no está disponible en GCS.")
+        self._require_supabase_config()
+        keys = self._supabase_list(clean)
+        return sum(1 for key in keys if self.delete(key))
 
     # ------------------------------------------------------------------ signed URLs
     def get_signed_url(self, key: str, expires_in: int = 3600) -> str:
@@ -406,48 +287,32 @@ class MediaStorage:
             sig = hmac.new(secret, f"{clean}:{exp}".encode("utf-8"), hashlib.sha256).hexdigest()[:24]
             return f"/media/{quote(clean, safe='/')}?exp={exp}&sig={sig}"
 
-        if self.backend == "supabase":
-            self._require_supabase_config()
-            encoded_key = quote(clean, safe="/")
-            url = f"{self.supabase_url}/storage/v1/object/sign/{quote(self.supabase_bucket, safe='')}/{encoded_key}"
-            body = json.dumps({"expiresIn": ttl}).encode("utf-8")
-            req = urllib.request.Request(
-                url,
-                data=body,
-                method="POST",
-                headers=self._supabase_headers(content_type="application/json"),
-            )
-            try:
-                with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
-                    data = json.loads(resp.read().decode("utf-8"))
-            except urllib.error.HTTPError as exc:
-                detail = exc.read().decode("utf-8", errors="replace")
-                raise MediaStorageError(f"Supabase signed URL failed ({exc.code}): {detail}") from exc
-            except Exception as exc:
-                raise MediaStorageError(f"Supabase signed URL failed: {exc}") from exc
-
-            signed_path = str(data.get("signedURL") or data.get("signedUrl") or "")
-            if not signed_path:
-                raise MediaStorageError("Supabase signed URL response missing 'signedURL'.")
-            if signed_path.startswith("http://") or signed_path.startswith("https://"):
-                return signed_path
-            if signed_path.startswith("/storage/v1"):
-                return f"{self.supabase_url}{signed_path}"
-            if not signed_path.startswith("/"):
-                signed_path = "/" + signed_path
-            return f"{self.supabase_url}/storage/v1{signed_path}"
-
-        # GCS
-        self._require_gcs_config()
+        self._require_supabase_config()
         encoded_key = quote(clean, safe="/")
-        base_url = f"{self.gcs_public_base_url}/{quote(self.gcs_bucket, safe='')}/{encoded_key}"
-        signing_secret = os.environ.get("BOLETARIA_GCS_SIGNING_SECRET", "").strip()
-        if signing_secret:
-            exp = int(time.time()) + ttl
-            sig = hmac.new(
-                signing_secret.encode("utf-8"),
-                f"{self.gcs_bucket}/{clean}:{exp}".encode("utf-8"),
-                hashlib.sha256,
-            ).hexdigest()
-            return f"{base_url}?{urlencode({'expires': exp, 'signature': sig})}"
-        return base_url
+        url = f"{self.supabase_url}/storage/v1/object/sign/{quote(self.supabase_bucket, safe='')}/{encoded_key}"
+        body = json.dumps({"expiresIn": ttl}).encode("utf-8")
+        req = urllib.request.Request(
+            url,
+            data=body,
+            method="POST",
+            headers=self._supabase_headers(content_type="application/json"),
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=self.timeout_seconds) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            detail = exc.read().decode("utf-8", errors="replace")
+            raise MediaStorageError(f"Supabase signed URL failed ({exc.code}): {detail}") from exc
+        except Exception as exc:
+            raise MediaStorageError(f"Supabase signed URL failed: {exc}") from exc
+
+        signed_path = str(data.get("signedURL") or data.get("signedUrl") or "")
+        if not signed_path:
+            raise MediaStorageError("Supabase signed URL response missing 'signedURL'.")
+        if signed_path.startswith("http://") or signed_path.startswith("https://"):
+            return signed_path
+        if signed_path.startswith("/storage/v1"):
+            return f"{self.supabase_url}{signed_path}"
+        if not signed_path.startswith("/"):
+            signed_path = "/" + signed_path
+        return f"{self.supabase_url}/storage/v1{signed_path}"

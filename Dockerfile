@@ -27,7 +27,7 @@ RUN pip install --upgrade pip \
 COPY config ./config
 COPY data ./data
 COPY web ./web
-COPY scripts ./scripts
+COPY scripts/sync_weather_store.py scripts/send_daily_alerts.py ./scripts/
 
 RUN mkdir -p \
         /app/data/weather_cache \

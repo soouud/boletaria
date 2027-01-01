@@ -14,41 +14,44 @@ def terrain_terms(
     solar_stats: Optional[Tuple[float, float]] = None,
 ) -> Dict[str, np.ndarray]:
     """The part of the downscaling that does not depend on the weather: half of its time, and the same for every day."""
-    dem = static_layers["dem"].astype(np.float64)
-    twi = static_layers["twi"].astype(np.float64)
-    fcc = static_layers["fcc_pct"].astype(np.float64) / 100.0
-    wind_exp = static_layers["wind_exposure"].astype(np.float64)
-    sand_pct = static_layers["soil_sand_pct"].astype(np.float64)
-    solar = static_layers.get(solar_key, static_layers["solar_mid_autumn"]).astype(np.float64)
+    dem = static_layers["dem"].astype(np.float32)
+    twi = static_layers["twi"].astype(np.float32)
+    fcc = static_layers["fcc_pct"].astype(np.float32) / np.float32(100.0)
+    wind_exp = static_layers["wind_exposure"].astype(np.float32)
+    sand_pct = static_layers["soil_sand_pct"].astype(np.float32)
+    solar = static_layers.get(solar_key, static_layers["solar_mid_autumn"]).astype(np.float32)
 
     # Solar radiation anomaly (centered around mean, normalized)
     if solar_stats is not None:
         solar_mean = float(solar_stats[0])
         solar_std = max(float(solar_stats[1]), 0.25)
     else:
-        solar_mean = float(np.mean(solar))
-        solar_std = max(float(np.std(solar)), 0.25)
-    solar_anom = np.clip((solar - solar_mean) / solar_std, -2.5, 2.5)
-    elev_diff = dem - ref_elevation_m
+        solar_mean = float(np.mean(solar, dtype=np.float64))
+        solar_std = max(float(np.std(solar, dtype=np.float64)), 0.25)
+    solar_anom = np.clip((solar - np.float32(solar_mean)) / np.float32(solar_std), np.float32(-2.5), np.float32(2.5)).astype(np.float32)
+    elev_diff = (dem - np.float32(ref_elevation_m)).astype(np.float32)
     return {
         "elev_diff": elev_diff,
         # Open clearings heat/cool faster with solar radiation; dense canopy buffers temperature
-        "rad_temp_offset": 1.45 * solar_anom * (1.0 - 0.65 * fcc),
+        "rad_temp_offset": (np.float32(1.45) * solar_anom * (np.float32(1.0) - np.float32(0.65) * fcc)).astype(np.float32),
         # Mountains receive slightly more rain than valley ref station (+3.5% per 100 m)
-        "orographic_factor": np.clip(1.0 + 0.00035 * elev_diff, 0.85, 1.30),
+        "orographic_factor": np.clip(np.float32(1.0) + np.float32(0.00035) * elev_diff, np.float32(0.85), np.float32(1.30)).astype(np.float32),
         # Dense canopy intercepts ~0.4 - 1.2 mm per rainy day (LOYO-calibrated on Madrid GBIF)
-        "interception_mm": interception_max * (fcc ** 1.3),
+        "interception_mm": (np.float32(interception_max) * (fcc ** np.float32(1.3))).astype(np.float32),
         # Sheltered valleys & forest interior reduce wind substantially
-        "wind_open": 0.45 + 0.85 * wind_exp,
-        "wind_canopy": 1.0 - 0.55 * fcc,
+        "wind_open": (np.float32(0.45) + np.float32(0.85) * wind_exp).astype(np.float32),
+        "wind_canopy": (np.float32(1.0) - np.float32(0.55) * fcc).astype(np.float32),
         # Local ET0 multiplier from solar radiation and canopy shade
-        "et0_shade": (0.55 + 0.22 * solar_anom) * (1.0 - 0.60 * fcc),
+        "et0_shade": ((np.float32(0.55) + np.float32(0.22) * solar_anom) * (np.float32(1.0) - np.float32(0.60) * fcc)).astype(np.float32),
         # TWI redistribution: wet hollows hold moisture longer, ridges dry faster
-        "twi_moisture": 0.045 * np.clip((twi - 6.8) / 2.5, -1.0, 1.5),
-        "drainage_sand_factor": np.clip(1.0 - 0.004 * (sand_pct - 60.0), 0.85, 1.12),
+        "twi_moisture": (np.float32(0.045) * np.clip((twi - np.float32(6.8)) / np.float32(2.5), np.float32(-1.0), np.float32(1.5))).astype(np.float32),
+        "drainage_sand_factor": np.clip(np.float32(1.0) - np.float32(0.004) * (sand_pct - np.float32(60.0)), np.float32(0.85), np.float32(1.12)).astype(np.float32),
         # Sheltered, convergent valley bottoms (high TWI, low wind exposure, lower canopy cover) pool cold air
-        "valley_hollow": np.clip((twi - 7.4) / 3.2, 0.0, 1.0) * np.clip(1.0 - wind_exp * 1.15, 0.0, 1.0),
-        "canopy_buffer": 1.0 - 0.35 * fcc,
+        "valley_hollow": (
+            np.clip((twi - np.float32(7.4)) / np.float32(3.2), np.float32(0.0), np.float32(1.0))
+            * np.clip(np.float32(1.0) - wind_exp * np.float32(1.15), np.float32(0.0), np.float32(1.0))
+        ).astype(np.float32),
+        "canopy_buffer": (np.float32(1.0) - np.float32(0.35) * fcc).astype(np.float32),
     }
 
 
@@ -65,9 +68,9 @@ def _rain_reaching_ground(terrain: Dict[str, np.ndarray], weather: DailyWeatherS
     rain = float(weather.precip_mm[len(weather.precip_mm) - 1 - days_ago])
     if rain <= 0.2:
         return None
-    out = rain * terrain["orographic_factor"]
+    out = np.float32(rain) * terrain["orographic_factor"]
     out -= terrain["interception_mm"]
-    return np.maximum(out, 0.0, out=out)
+    return np.maximum(out, np.float32(0.0), out=out)
 
 
 def weather_maps(terrain: Dict[str, np.ndarray], weather: DailyWeatherSeries, lambda_decay: float = 0.030) -> Dict[str, np.ndarray]:
@@ -79,11 +82,11 @@ def weather_maps(terrain: Dict[str, np.ndarray], weather: DailyWeatherSeries, la
     t_soil_min_5d = float(np.min(weather.soil_temp_c[-5:])) + lapse_offset + 0.5 * rad_temp_offset
 
     # Orographic precipitation & canopy interception -> Antecedent Precipitation Index (API)
-    api = np.zeros_like(lapse_offset)
+    api = np.zeros_like(terrain["elev_diff"], dtype=np.float32)
     for k in range(min(len(weather.precip_mm), 26)):
         p_eff = _rain_reaching_ground(terrain, weather, k)
         if p_eff is not None:
-            p_eff *= np.exp(-lambda_decay * k)
+            p_eff *= np.float32(np.exp(-lambda_decay * k))
             api += p_eff
 
     # Local wind & evapotranspiration adjustment -> soil moisture redistribution
@@ -132,7 +135,7 @@ def shock_maps(
 ) -> Dict[str, np.ndarray]:
     """Rain pulse and thermal shock (8-22 days default for Boletus; parameterized per species)."""
     pulse_lo, pulse_hi, frost_lo, frost_hi, wind_thresh_kmh = signals
-    rain_pulse_window = np.zeros_like(terrain["elev_diff"])
+    rain_pulse_window = np.zeros_like(terrain["elev_diff"], dtype=np.float32)
     for k in range(pulse_lo, min(len(weather.precip_mm), pulse_hi + 1)):
         p_eff = _rain_reaching_ground(terrain, weather, k)
         if p_eff is not None:
