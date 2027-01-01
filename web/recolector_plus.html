@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Recolector+ — Tu asistente de campo micológico | Boletaria</title>
+  <meta name="description" content="Descubre Recolector+ en acción: dónde acompaña el bosque y el tiempo, qué permiso hace falta en cada ladera, memoria de campo y seguridad micológica." />
+  <meta property="og:site_name" content="Boletaria" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:title" content="Recolector+ — Pregúntale al monte antes de salir" />
+  <meta property="og:description" content="Dónde ir, qué permiso necesitas y qué zonas evitar. Asistente micológico de campo en castellano llano." />
+  <meta property="og:image" content="https://boletaria.es/static/images/compartir.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/svg+xml" href="/static/images/favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/help_editorial.css?v=18" />
+  <script src="/static/header_auth.js?v=5" defer></script>
+  <style>
+    :root {
+      --rp-obsidian: #0E1210;
+      --rp-obsidian-2: #151B18;
+      --rp-border-dark: rgba(250, 249, 245, 0.12);
+      --rp-moss-glow: rgba(47, 133, 90, 0.34);
+      --rp-terra-glow: rgba(201, 100, 66, 0.32);
+      --rp-sky-glow: rgba(56, 138, 178, 0.28);
+      --rp-ruby-glow: rgba(220, 68, 55, 0.30);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      overflow-x: hidden;
+    }
+
+    /* ── Keynote Hero ─────────────────────────────────────────────────────── */
+    .rp-hero {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 68px 28px 42px;
+      text-align: center;
+    }
+    .rp-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(47, 93, 70, 0.09);
+      border: 1px solid rgba(47, 93, 70, 0.22);
+      color: var(--moss);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 22px;
+    }
+    .rp-beacon {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55);
+      animation: rpBeacon 2.2s ease-out infinite;
+    }
+    @keyframes rpBeacon {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      70% { box-shadow: 0 0 0 8px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    .rp-hero h1 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(2.5rem, 5.4vw, 4.35rem);
+      font-weight: 500;
+      line-height: 1.04;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      margin: 0 auto 20px;
+      max-width: 18ch;
+    }
+    .rp-hero h1 em {
+      font-style: italic;
+      color: var(--moss);
+    }
+    .rp-hero-sub {
+      font-size: clamp(1.05rem, 1.8vw, 1.24rem);
+      line-height: 1.58;
+      color: var(--text-soft);
+      max-width: 58ch;
+      margin: 0 auto 30px;
+    }
+    .rp-hero-actions {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .rp-btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 24px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #FAF9F5;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, box-shadow 0.2s ease;
+      box-shadow: 0 10px 26px rgba(25, 25, 24, 0.16);
+    }
+    .rp-btn-primary:hover {
+      background: var(--moss);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(47, 93, 70, 0.24);
+    }
+    .rp-btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      font-size: 14.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .rp-btn-secondary:hover {
+      border-color: var(--ink);
+      background: rgba(25, 25, 24, 0.04);
+    }
+
+    /* ── Obsidian Apple Keynote Stage ─────────────────────────────────────── */
+    .rp-stage-shell {
+      max-width: 1200px;
+      margin: 12px auto 0;
+      padding: 0 20px;
+    }
+    .rp-stage {
+      position: relative;
+      border-radius: 28px;
+      background: var(--rp-obsidian);
+      color: #FAF9F5;
+      overflow: hidden;
+      border: 1px solid rgba(25, 25, 24, 0.22);
+      box-shadow: 0 32px 84px rgba(14, 18, 16, 0.24), 0 2px 10px rgba(14, 18, 16, 0.12);
+      padding: 36px 40px 38px;
+      isolation: isolate;
+    }
+    .rp-stage::before,
+    .rp-stage::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      z-index: -1;
+      border-radius: 50%;
+      filter: blur(78px);
+      transition: background 0.8s ease, transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rp-stage::before {
+      width: 520px;
+      height: 520px;
+      top: -170px;
+      right: -120px;
+      background: var(--rp-moss-glow);
+    }
+    .rp-stage::after {
+      width: 420px;
+      height: 420px;
+      bottom: -180px;
+      left: -100px;
+      background: rgba(47, 93, 70, 0.18);
+    }
+    .rp-stage[data-scene="permits"]::before { background: var(--rp-terra-glow); transform: translate(-20px, 24px); }
+    .rp-stage[data-scene="memory"]::before { background: var(--rp-sky-glow); transform: translate(10px, 16px); }
+    .rp-stage[data-scene="safety"]::before { background: var(--rp-ruby-glow); transform: translate(-12px, 10px); }
+
+    .rp-stage-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 410px);
+      gap: 44px;
+      align-items: center;
+    }
+
+    /* Left narrative rail */
+    .rp-rail-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .rp-stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(250, 249, 245, 0.72);
+    }
+    .rp-stage-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .rp-ctrl-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--rp-border-dark);
+      background: rgba(250, 249, 245, 0.06);
+      color: #FAF9F5;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .rp-ctrl-btn:hover {
+      background: rgba(250, 249, 245, 0.12);
+      border-color: rgba(250, 249, 245, 0.28);
+    }
+    .rp-ctrl-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+    .rp-ctrl-btn.is-paused .rp-ctrl-dot {
+      background: #f59e0b;
+    }
+
+    .rp-scene-heading {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(1.9rem, 3.2vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin: 0 0 14px;
+      color: #FAF9F5;
+      min-height: 2.2em;
+      transition: opacity 0.28s ease;
+    }
+    .rp-scene-copy {
+      font-size: 15.5px;
+      line-height: 1.62;
+      color: rgba(250, 249, 245, 0.74);
+      margin: 0 0 28px;
+      max-width: 48ch;
+      min-height: 3.3em;
+    }
+
+    .rp-chapters {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .rp-chap {
+      position: relative;
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(250, 249, 245, 0.08);
+      background: rgba(250, 249, 245, 0.03);
+      color: #FAF9F5;
+      cursor: pointer;
+      overflow: hidden;
+      transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+    }
+    .rp-chap:hover {
+      background: rgba(250, 249, 245, 0.065);
+      border-color: rgba(250, 249, 245, 0.18);
+    }
+    .rp-chap.is-active {
+      background: rgba(250, 249, 245, 0.09);
+      border-color: rgba(250, 249, 245, 0.28);
+    }
+    .rp-chap-num {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(250, 249, 245, 0.44);
+      padding-top: 2px;
+    }
+    .rp-chap.is-active .rp-chap-num {
+      color: #6ee7b7;
+    }
+    .rp-stage[data-scene="permits"] .rp-chap.is-active .rp-chap-num { color: #f6a082; }
+    .rp-stage[data-scene="memory"] .rp-chap.is-active .rp-chap-num { color: #7dd3fc; }
+    .rp-stage[data-scene="safety"] .rp-chap.is-active .rp-chap-num { color: #fca5a5; }
+    .rp-chap-title {
+      display: block;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #FAF9F5;
+      margin-bottom: 3px;
+    }
+    .rp-chap-sub {
+      display: block;
+      font-size: 13px;
+      color: rgba(250, 249, 245, 0.62);
+      line-height: 1.4;
+    }
+    .rp-chap-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2.5px;
+      width: 100%;
+      background: rgba(250, 249, 245, 0.06);
+    }
+    .rp-chap-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #34d399, #a7f3d0);
+      transition: width 0.08s linear;
+    }
+    .rp-stage[data-scene="permits"] .rp-chap.is-active .rp-chap-fill {
+      background: linear-gradient(90deg, #c96442, #fbbf24);
+    }
+    .rp-stage[data-scene="memory"] .rp-chap.is-active .rp-chap-fill {
+      background: linear-gradient(90deg, #38bdf8, #818cf8);
+    }
+    .rp-stage[data-scene="safety"] .rp-chap.is-active .rp-chap-fill {
+      background: linear-gradient(90deg, #f87171, #fbbf24);
+    }
+
+    /* ── Floating Titanium iPhone Frame ───────────────────────────────────── */
+    .rp-device-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .rp-phone {
+      position: relative;
+      width: 100%;
+      max-width: 392px;
+      height: 668px;
+      border-radius: 48px;
+      padding: 11px;
+      background: linear-gradient(145deg, #3a3d3b 0%, #1c1e1d 45%, #2b2e2c 100%);
+      box-shadow:
+        0 34px 72px rgba(0, 0, 0, 0.56),
+        inset 0 0 0 1.5px rgba(255, 255, 255, 0.16),
+        inset 0 0 0 3px rgba(0, 0, 0, 0.65);
+      transform: perspective(1200px) rotateY(-2deg) rotateX(1deg);
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rp-phone:hover {
+      transform: perspective(1200px) rotateY(0deg) rotateX(0deg);
+    }
+    .rp-screen {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 38px;
+      background: #FAF9F5;
+      color: #191918;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* iOS status bar + Dynamic Island */
+    .rp-ios-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 24px 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #191918;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .rp-island {
+      position: absolute;
+      left: 50%;
+      top: 9px;
+      transform: translateX(-50%);
+      width: 96px;
+      height: 24px;
+      border-radius: 999px;
+      background: #0F1110;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 9px;
+    }
+    .rp-island-lens {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #3b82f6 0%, #111827 65%);
+    }
+
+    /* App header inside phone */
+    .rp-app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px 10px;
+      border-bottom: 1px solid rgba(25, 25, 24, 0.09);
+      background: rgba(250, 249, 245, 0.92);
+      flex-shrink: 0;
+    }
+    .rp-app-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      font-size: 14px;
+      color: #191918;
+    }
+    .rp-app-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #2F5D46;
+      box-shadow: 0 0 0 3px rgba(47, 93, 70, 0.16);
+    }
+    .rp-context-pills {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+    .rp-ctx-pill {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: #F1EDE2;
+      color: #2D2B26;
+      border: 1px solid rgba(25, 25, 24, 0.09);
+      transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+    }
+    .rp-ctx-pill.is-flash {
+      background: #2F5D46;
+      color: #FAF9F5;
+      transform: scale(1.06);
+    }
+
+    /* Chat feed inside phone */
+    .rp-chat-feed {
+      flex: 1;
+      padding: 14px 14px 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      scroll-behavior: smooth;
+    }
+    .rp-chat-feed::-webkit-scrollbar { width: 0; height: 0; }
+
+    .rp-msg {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+      animation: rpPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes rpPopIn {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .rp-msg-user {
+      align-self: flex-end;
+      max-width: 84%;
+      padding: 10px 13px;
+      border-radius: 18px 18px 5px 18px;
+      background: #191918;
+      color: #FAF9F5;
+      font-size: 13px;
+      line-height: 1.42;
+      font-weight: 500;
+      box-shadow: 0 6px 16px rgba(25, 25, 24, 0.14);
+    }
+    .rp-thinking {
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(47, 93, 70, 0.08);
+      border: 1px solid rgba(47, 93, 70, 0.18);
+      color: #2F5D46;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .rp-dots {
+      display: inline-flex;
+      gap: 3px;
+    }
+    .rp-dots i {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #2F5D46;
+      animation: rpDotPulse 1s ease-in-out infinite;
+    }
+    .rp-dots i:nth-child(2) { animation-delay: 0.16s; }
+    .rp-dots i:nth-child(3) { animation-delay: 0.32s; }
+    @keyframes rpDotPulse {
+      0%, 80%, 100% { opacity: 0.25; transform: scale(0.8); }
+      40% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .rp-msg-bot {
+      align-self: flex-start;
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 16px 16px 16px 5px;
+      background: #FFFFFF;
+      border: 1px solid rgba(25, 25, 24, 0.09);
+      font-size: 12.6px;
+      line-height: 1.5;
+      color: #2D2B26;
+      box-shadow: 0 4px 14px rgba(25, 25, 24, 0.05);
+    }
+    .rp-msg-bot strong { color: #191918; }
+    .rp-msg-bot p { margin: 0 0 7px; }
+    .rp-msg-bot p:last-child { margin-bottom: 0; }
+
+    /* Interactive Sector Card inside phone */
+    .rp-sector-card {
+      margin-top: 8px;
+      border-radius: 13px;
+      border: 1px solid rgba(47, 93, 70, 0.22);
+      background: linear-gradient(180deg, #F5FAF7 0%, #FFFFFF 100%);
+      padding: 10px 11px;
+      overflow: hidden;
+    }
+    .rp-sector-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .rp-sector-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: #191918;
+      line-height: 1.25;
+    }
+    .rp-sector-sub {
+      font-size: 10.5px;
+      color: #5E5B52;
+      margin-top: 2px;
+    }
+    .rp-score-ring {
+      flex-shrink: 0;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: conic-gradient(#2F5D46 calc(var(--pct, 79) * 1%), #E5DFD2 0);
+      display: grid;
+      place-items: center;
+    }
+    .rp-score-ring span {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      display: grid;
+      place-items: center;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #2F5D46;
+    }
+    .rp-topo-mini {
+      width: 100%;
+      height: 58px;
+      border-radius: 9px;
+      background: #17241D;
+      margin-bottom: 8px;
+      display: block;
+    }
+    .rp-studio-cta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #2F5D46;
+      color: #FAF9F5;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    /* Permit boundary card */
+    .rp-permit-card {
+      margin-top: 8px;
+      border-radius: 13px;
+      border: 1px solid rgba(201, 100, 66, 0.34);
+      background: #FFF9F6;
+      padding: 10px 11px;
+    }
+    .rp-permit-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #9A4123;
+      margin-bottom: 6px;
+    }
+    .rp-permit-rows {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .rp-permit-kv {
+      background: #FFFFFF;
+      border: 1px solid rgba(201, 100, 66, 0.16);
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 10.5px;
+      color: #5E5B52;
+    }
+    .rp-permit-kv strong {
+      display: block;
+      font-size: 11.5px;
+      color: #191918;
+      margin-top: 1px;
+    }
+    .rp-permit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(47, 93, 70, 0.1);
+      color: #2F5D46;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Vision scan & emergency cards */
+    .rp-vision-box {
+      position: relative;
+      border-radius: 13px;
+      background: #141A16;
+      padding: 12px;
+      color: #FAF9F5;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .rp-scan-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #34d399, transparent);
+      box-shadow: 0 0 14px #34d399;
+      animation: rpScan 2.2s ease-in-out infinite;
+    }
+    @keyframes rpScan {
+      0%, 100% { top: 10%; opacity: 0.25; }
+      50% { top: 86%; opacity: 1; }
+    }
+    .rp-vision-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(250, 249, 245, 0.08);
+    }
+    .rp-vision-row:last-child { border-bottom: 0; }
+    .rp-vision-bar {
+      width: 72px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(250, 249, 245, 0.14);
+      overflow: hidden;
+      margin-left: 8px;
+    }
+    .rp-vision-bar i {
+      display: block;
+      height: 100%;
+      background: #34d399;
+    }
+    .rp-vision-bar.is-warn i { background: #f59e0b; }
+
+    .rp-safety-strip {
+      border-radius: 10px;
+      background: #FEF3C7;
+      border: 1px solid #F59E0B;
+      color: #78350F;
+      padding: 8px 10px;
+      font-size: 11.2px;
+      line-height: 1.42;
+      font-weight: 500;
+    }
+    .rp-emergency-card {
+      border-radius: 13px;
+      background: #FEF2F2;
+      border: 1.5px solid #DC2626;
+      color: #7F1D1D;
+      padding: 10px 11px;
+      font-size: 11.8px;
+      line-height: 1.45;
+    }
+    .rp-emergency-card strong { color: #991B1B; }
+
+    /* Simulated bottom composer inside phone */
+    .rp-composer {
+      flex-shrink: 0;
+      padding: 10px 12px 16px;
+      border-top: 1px solid rgba(25, 25, 24, 0.08);
+      background: #FAF9F5;
+    }
+    .rp-input-mock {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 9px 8px 13px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1px solid rgba(25, 25, 24, 0.14);
+      font-size: 12.2px;
+      color: #5E5B52;
+      min-height: 38px;
+    }
+    .rp-input-text {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #191918;
+    }
+    .rp-input-text.is-placeholder { color: #9A958A; }
+    .rp-caret {
+      display: inline-block;
+      width: 1.5px;
+      height: 13px;
+      background: #2F5D46;
+      vertical-align: -2px;
+      margin-left: 1px;
+      animation: rpBlink 0.9s step-end infinite;
+    }
+    @keyframes rpBlink { 50% { opacity: 0; } }
+    .rp-send-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #2F5D46;
+      color: #FAF9F5;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      transition: transform 0.15s ease;
+    }
+    .rp-send-circle.is-pressed { transform: scale(0.86); }
+    .rp-home-bar {
+      width: 112px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(25, 25, 24, 0.22);
+      margin: 10px auto 0;
+    }
+
+    /* ── Apple-Style Bento Grid ───────────────────────────────────────────── */
+    .rp-section {
+      max-width: 1160px;
+      margin: 82px auto 0;
+      padding: 0 24px;
+    }
+    .rp-sec-head {
+      max-width: 680px;
+      margin-bottom: 34px;
+    }
+    .rp-sec-kicker {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--moss);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .rp-sec-head h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(1.95rem, 3.4vw, 2.85rem);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+    .rp-sec-head p {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-soft);
+      margin: 0;
+    }
+
+    .rp-bento {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .rp-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 26px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .rp-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(25, 25, 24, 0.06);
+    }
+    .rp-card.is-dark {
+      background: #141917;
+      border-color: rgba(250, 249, 245, 0.12);
+      color: #FAF9F5;
+    }
+    .rp-card.is-dark p { color: rgba(250, 249, 245, 0.72); }
+    .rp-card.is-wide { grid-column: span 2; }
+    .rp-card-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      background: rgba(47, 93, 70, 0.1);
+      color: var(--moss);
+    }
+    .rp-card.is-dark .rp-card-icon {
+      background: rgba(110, 231, 183, 0.14);
+      color: #6ee7b7;
+    }
+    .rp-card h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 500;
+      margin: 0 0 6px;
+      line-height: 1.2;
+    }
+    .rp-card p {
+      font-size: 14.5px;
+      line-height: 1.58;
+      color: var(--text-soft);
+      margin: 0;
+    }
+    .rp-quote-chip {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 12px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: #F5F2EA;
+      color: #2D2B26;
+      border: 1px solid var(--border);
+    }
+    .rp-card.is-dark .rp-quote-chip {
+      background: rgba(250, 249, 245, 0.07);
+      border-color: rgba(250, 249, 245, 0.12);
+      color: #E7E3D7;
+    }
+
+    /* ── Honest Limits Strip ──────────────────────────────────────────────── */
+    .rp-honesty {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .rp-honesty-box {
+      border-radius: 22px;
+      padding: 28px 26px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+    .rp-honesty-box.is-no {
+      background: #FAF6F2;
+      border-color: rgba(201, 100, 66, 0.25);
+    }
+    .rp-honesty-box h3 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: 1.45rem;
+      margin: 0 0 14px;
+    }
+    .rp-honesty-box ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text-soft);
+    }
+    .rp-honesty-box li strong { color: var(--ink); }
+
+    /* ── Final Keynote CTA ────────────────────────────────────────────────── */
+    .rp-final-cta {
+      max-width: 1160px;
+      margin: 78px auto 72px;
+      padding: 0 24px;
+    }
+    .rp-final-box {
+      border-radius: 28px;
+      padding: 54px 36px;
+      text-align: center;
+      background: linear-gradient(135deg, #131916 0%, #1F352A 100%);
+      color: #FAF9F5;
+      box-shadow: 0 26px 64px rgba(19, 25, 22, 0.2);
+    }
+    .rp-final-box h2 {
+      font-family: "Newsreader", Georgia, serif;
+      font-size: clamp(2rem, 3.8vw, 3.1rem);
+      font-weight: 500;
+      line-height: 1.08;
+      margin: 0 0 14px;
+      letter-spacing: -0.025em;
+    }
+    .rp-final-box p {
+      font-size: 16px;
+      color: rgba(250, 249, 245, 0.78);
+      max-width: 52ch;
+      margin: 0 auto 28px;
+      line-height: 1.6;
+    }
+    .rp-btn-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      background: #FAF9F5;
+      color: #191918;
+      font-size: 14.5px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .rp-btn-light:hover {
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+    .rp-btn-ghost-light {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      border: 1px solid rgba(250, 249, 245, 0.28);
+      color: #FAF9F5;
+      font-size: 14.5px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .rp-btn-ghost-light:hover {
+      background: rgba(250, 249, 245, 0.08);
+    }
+
+    /* Clean recording mode (?reel=1) for promo / Instagram video capture */
+    body.is-reel header,
+    body.is-reel .rp-hero,
+    body.is-reel .rp-section,
+    body.is-reel .rp-final-cta,
+    body.is-reel footer {
+      display: none !important;
+    }
+    body.is-reel {
+      background: #0E1210;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+    body.is-reel .rp-stage-shell {
+      margin: 0;
+      width: 100%;
+      max-width: 1120px;
+      padding: 0;
+    }
+
+    @media (max-width: 960px) {
+      .rp-stage { padding: 26px 20px 28px; border-radius: 22px; }
+      .rp-stage-grid { grid-template-columns: 1fr; gap: 28px; }
+      .rp-phone { height: 610px; transform: none; }
+      .rp-bento { grid-template-columns: 1fr; }
+      .rp-card.is-wide { grid-column: auto; }
+      .rp-honesty { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .rp-beacon, .rp-scan-line, .rp-dots i, .rp-caret { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="/">
+      <span class="brand-title" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span>
+    </a>
+    <nav class="nav-links">
+      <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
+      <a href="/qa">Preguntas frecuentes</a>
+      <a href="/compromiso">Nuestro compromiso</a>
+      <a href="/planes">Planes</a>
+      <a href="/negocio" data-restricted="investors">Inversores</a>
+    </nav>
+    <div class="header-actions">
+      <a class="header-recolector-btn active" href="/recolector" title="Abrir asistente Recolector+">
+        <span class="rec-pulse-dot" aria-hidden="true"></span>
+        <span>Recolector+</span>
+      </a>
+      <a class="btn-primary" href="/studio">Boletaria Studio</a>
+      <a class="header-auth-btn" id="headerAccountBtn" href="/login">Iniciar sesión</a>
+    </div>
+  </header>
+
+  <section class="rp-hero">
+    <div class="rp-eyebrow"><span class="rp-beacon" aria-hidden="true"></span>Recolector+ · Asistente de campo</div>
+    <h1>Pregúntale al monte <em>antes de ponerte las botas.</em></h1>
+    <p class="rp-hero-sub">Un asistente especializado para tus salidas al monte: sabe dónde acompañan el bosque y el tiempo, comprueba qué permiso exige cada ladera, recuerda tu conversación y prioriza tu seguridad.</p>
+    <div class="rp-hero-actions">
+      <a class="rp-btn-primary" href="/recolector">Probar Recolector+ &rarr;</a>
+      <a class="rp-btn-secondary" href="#stage">Verlo en acción &darr;</a>
+    </div>
+  </section>
+
+  <!-- Apple-Keynote Choreographed Showcase Stage -->
+  <div class="rp-stage-shell" id="stage">
+    <section class="rp-stage" id="rpStage" data-scene="where" aria-label="Demostración interactiva de Recolector+ en acción">
+      <div class="rp-stage-grid">
+        <div class="rp-rail">
+          <div class="rp-rail-top">
+            <span class="rp-stage-badge">Recolector+ · Demostración interactiva</span>
+            <div class="rp-stage-controls">
+              <button type="button" class="rp-ctrl-btn" id="rpReplayBtn" title="Volver a reproducir esta escena">Repetir</button>
+              <button type="button" class="rp-ctrl-btn" id="rpPlayBtn" aria-pressed="false" title="Pausar o reanudar la reproducción automática">
+                <span class="rp-ctrl-dot" aria-hidden="true"></span>
+                <span id="rpPlayLabel">Pausar</span>
+              </button>
+            </div>
+          </div>
+
+          <h2 class="rp-scene-heading" id="rpSceneTitle">Del monte a tu pantalla en una pregunta.</h2>
+          <p class="rp-scene-copy" id="rpSceneCopy">Pregunta en castellano llano. Recolector+ cruza diez comarcas, seis especies, lluvia reciente y zonas prohibidas para darte un punto concreto en Studio 3D.</p>
+
+          <div class="rp-chapters" role="tablist" aria-label="Escenas de Recolector+">
+            <button type="button" class="rp-chap is-active" role="tab" aria-selected="true" data-scene-btn="where">
+              <span class="rp-chap-num">01</span>
+              <span>
+                <span class="rp-chap-title">Dónde ir este sábado</span>
+                <span class="rp-chap-sub">Mejor ladera legal, altitud, lluvia y salto directo a Studio 3D.</span>
+              </span>
+              <span class="rp-chap-bar" aria-hidden="true"><span class="rp-chap-fill"></span></span>
+            </button>
+
+            <button type="button" class="rp-chap" role="tab" aria-selected="false" data-scene-btn="permits">
+              <span class="rp-chap-num">02</span>
+              <span>
+                <span class="rp-chap-title">Permisos y fronteras de coto</span>
+                <span class="rp-chap-sub">Comprueba tu cartera QR, avisa de cotos vecinos y excluye zonas prohibidas.</span>
+              </span>
+              <span class="rp-chap-bar" aria-hidden="true"><span class="rp-chap-fill"></span></span>
+            </button>
+
+            <button type="button" class="rp-chap" role="tab" aria-selected="false" data-scene-btn="memory">
+              <span class="rp-chap-num">03</span>
+              <span>
+                <span class="rp-chap-title">Memoria de conversación</span>
+                <span class="rp-chap-sub">«¿Y el domingo?», «¿Y de níscalos?» sin volver a explicar el sitio.</span>
+              </span>
+              <span class="rp-chap-bar" aria-hidden="true"><span class="rp-chap-fill"></span></span>
+            </button>
+
+            <button type="button" class="rp-chap" role="tab" aria-selected="false" data-scene-btn="safety">
+              <span class="rp-chap-num">04</span>
+              <span>
+                <span class="rp-chap-title">Foto orientativa y seguridad 112</span>
+                <span class="rp-chap-sub">Aviso honesto en cada imagen y protocolo inmediato ante síntomas.</span>
+              </span>
+              <span class="rp-chap-bar" aria-hidden="true"><span class="rp-chap-fill"></span></span>
+            </button>
+          </div>
+        </div>
+
+        <div class="rp-device-col">
+          <div class="rp-phone" aria-label="Vista previa de Recolector+ en teléfono">
+            <div class="rp-screen">
+              <div class="rp-ios-top">
+                <span>08:42</span>
+                <div class="rp-island" aria-hidden="true"><span class="rp-island-lens"></span></div>
+                <span>5G · 94%</span>
+              </div>
+              <div class="rp-app-bar">
+                <span class="rp-app-brand"><span class="rp-app-dot" aria-hidden="true"></span>Recolector+</span>
+                <div class="rp-context-pills" id="rpContextPills">
+                  <span class="rp-ctx-pill" id="rpPillZone">Alto Guadarrama</span>
+                  <span class="rp-ctx-pill" id="rpPillDate">Sáb 23 oct</span>
+                </div>
+              </div>
+              <div class="rp-chat-feed" id="rpChatFeed" aria-live="polite"></div>
+              <div class="rp-composer">
+                <div class="rp-input-mock">
+                  <span class="rp-input-text is-placeholder" id="rpInputText">Pregunta por un sitio, una fecha o un permiso…</span>
+                  <span class="rp-send-circle" id="rpSendBtn" aria-hidden="true">&uarr;</span>
+                </div>
+                <div class="rp-home-bar" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Apple-Style Bento Features -->
+  <section class="rp-section">
+    <div class="rp-sec-head">
+      <span class="rp-sec-kicker">Diseñado para el monte</span>
+      <h2>Respuestas claras, sin jerga ni rodeos.</h2>
+      <p>Pensado para consultar antes de salir de casa o en el aparcamiento del puerto, con el mismo rigor que Boletaria Studio.</p>
+    </div>
+
+    <div class="rp-bento">
+      <article class="rp-card is-wide">
+        <div>
+          <div class="rp-card-icon" aria-hidden="true">&#9729;</div>
+          <h3>Castellano llano, anclado en datos</h3>
+          <p>Nada de índices crípticos ni unidades de laboratorio. Te dice primero si merece la pena salir, cuánta lluvia ha caído en litros por metro cuadrado, si el suelo está húmedo o helado y a qué altitud conviene mirar.</p>
+        </div>
+        <div class="rp-quote-chip">«Sí merece la pena subir el sábado: 62 l/m² en 25 días, suelo húmedo a 11 °C y rebollar a 1.295 m.»</div>
+      </article>
+
+      <article class="rp-card is-dark">
+        <div>
+          <div class="rp-card-icon" aria-hidden="true">&#128274;</div>
+          <h3>Tus setales, solo tuyos</h3>
+          <p>Ningún otro usuario puede ver tus setales ni tus hallazgos. Si alguien pregunta dónde han encontrado setas otros usuarios, Recolector+ responde que esos datos son estrictamente privados.</p>
+        </div>
+        <div class="rp-quote-chip">0 ubicaciones compartidas entre usuarios.</div>
+      </article>
+
+      <article class="rp-card">
+        <div>
+          <div class="rp-card-icon" aria-hidden="true">&#128203;</div>
+          <h3>Permisos verificados al detalle</h3>
+          <p>Distingue cotos vecinos (como Rascafría y Canencia, o Montes de Soria y Pinares de Urbión), revisa tu cartera QR y avisa siempre cuando un monte no está confirmado.</p>
+        </div>
+      </article>
+
+      <article class="rp-card">
+        <div>
+          <div class="rp-card-icon" aria-hidden="true">&#128172;</div>
+          <h3>Recuerda de qué hablabas</h3>
+          <p>Empieza por una zona («¿Cómo está la Morcuera?») y sigue natural («¿Y el domingo?», «¿Y de níscalos?»). Mantiene el hilo sin repetir nada.</p>
+        </div>
+      </article>
+
+      <article class="rp-card">
+        <div>
+          <div class="rp-card-icon" aria-hidden="true">&#128737;</div>
+          <h3>Seguridad ante todo</h3>
+          <p>Rechaza mitos populares como el del ajo, nunca certifica que una seta sea comestible y muestra al instante el 112 y Toxicología si alguien refiere malestar.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Honest Limits Section -->
+  <section class="rp-section">
+    <div class="rp-sec-head">
+      <span class="rp-sec-kicker">Honestidad por delante</span>
+      <h2>Qué hace Recolector+ y qué nunca te prometerá.</h2>
+    </div>
+
+    <div class="rp-honesty">
+      <div class="rp-honesty-box">
+        <h3>&#10003; Qué hace hoy</h3>
+        <ul>
+          <li><strong>Orienta sobre las condiciones del monte</strong> en diez comarcas de seis provincias y seis especies (cuatro boletos, níscalo y seta de cardo).</li>
+          <li><strong>Avisa si es fuera de temporada</strong> (por ejemplo, boletus en invierno o primavera) sin animarte a salir en balde.</li>
+          <li><strong>Filtra zonas prohibidas e incendios</strong> antes de recomendarte cualquier sector en Boletaria Studio 3D.</li>
+          <li><strong>Comprueba permisos oficiales</strong>, tarifas, cupos de kilos y validez de los que tengas guardados en tu cartera.</li>
+        </ul>
+      </div>
+
+      <div class="rp-honesty-box is-no">
+        <h3>&#10005; Qué nunca hace</h3>
+        <ul>
+          <li><strong>No promete que llenarás la cesta:</strong> el porcentaje indica cuánto acompañan el bosque y el tiempo, no probabilidad de encontrar setas.</li>
+          <li><strong>No certifica si una seta se puede comer</strong> por texto ni por foto. Solo un micólogo con la seta en la mano puede confirmarlo.</li>
+          <li><strong>Vision no reconoce las <em>Amanitas</em> mortales:</strong> orienta entre diez boletos ibéricos muy parecidos, siempre con aviso de precaución.</li>
+          <li><strong>No se inventa sitios fuera de cobertura:</strong> si preguntas por una zona que no cubrimos, te lo dice claramente.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="rp-final-cta">
+    <div class="rp-final-box">
+      <h2>Pruébalo en tu próxima salida.</h2>
+      <p>Gratis incluye 5 consultas de bienvenida para probarlo; en Plan Pro tienes 50 consultas al mes, previsión a 10 días y cartera de permisos integrada.</p>
+      <div class="rp-hero-actions">
+        <a class="rp-btn-light" href="/recolector">Abrir Recolector+ &rarr;</a>
+        <a class="rp-btn-ghost-light" href="/planes">Ver planes y precios</a>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-brand-lockup"><img class="brand-mark-footer" src="/static/images/logos/boletaria_mark_light.svg" alt="" aria-hidden="true" /><span class="brand-title" style="font-size:26px" aria-label="Boletaria">Boletar<em class="brand-ia"><span class="brand-i">ı<span class="brand-dot" aria-hidden="true"></span></span>a</em></span></div>
+          <p>Cómo está el monte hoy, ladera a ladera, y dónde está permitido recolectar.</p>
+        </div>
+        <div class="footer-col">
+          <h3>Plataforma</h3>
+          <a href="/login?next=%2Fstudio" data-studio-href="/studio">Boletaria Studio</a>
+          <a href="/recolector-plus">Recolector+</a>
+          <a href="/planes">Planes</a>
+          <a href="/ayuda/modelo" data-restricted="technology">Tecnología</a>
+          <a href="/qa">Preguntas frecuentes</a>
+        </div>
+        <div class="footer-col">
+          <h3>Campo y Ética</h3>
+          <a href="/compromiso">Nuestro compromiso</a>
+          <a href="/ayuda">Recorrido por Boletaria Studio</a>
+          <a href="/contacto">Contáctanos</a>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <strong>Aviso legal y seguridad micológica:</strong> Boletaria orienta, pero no decide por ti. Enseña siempre tus setas a un micólogo antes de comerlas, y respeta permisos, límites de kilos y zonas prohibidas.
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026&ndash;2027 Boletaria. Todos los derechos reservados. &middot; <a href="/privacidad" style="color:inherit">Privacidad</a> &middot; <a href="/aviso-legal" style="color:inherit">Aviso legal</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      if (new URLSearchParams(window.location.search).get("reel") === "1") {
+        document.body.classList.add("is-reel");
+      }
+
+      const stage = document.getElementById("rpStage");
+      const titleEl = document.getElementById("rpSceneTitle");
+      const copyEl = document.getElementById("rpSceneCopy");
+      const feed = document.getElementById("rpChatFeed");
+      const inputEl = document.getElementById("rpInputText");
+      const sendBtn = document.getElementById("rpSendBtn");
+      const pillZone = document.getElementById("rpPillZone");
+      const pillDate = document.getElementById("rpPillDate");
+      const playBtn = document.getElementById("rpPlayBtn");
+      const playLabel = document.getElementById("rpPlayLabel");
+      const replayBtn = document.getElementById("rpReplayBtn");
+      const chapBtns = Array.from(document.querySelectorAll("[data-scene-btn]"));
+
+      const SCENES = [
+        {
+          id: "where",
+          duration: 9200,
+          zone: "Alto Guadarrama",
+          date: "Sáb 23 oct",
+          title: "Del monte a tu pantalla en una pregunta.",
+          copy: "Pregunta en castellano llano. Recolector+ cruza diez comarcas, seis especies, lluvia reciente y zonas prohibidas para darte un punto concreto en Studio 3D.",
+          steps: [
+            { at: 150, type: "type", text: "¿Dónde voy este sábado a por boletus?" },
+            { at: 1750, type: "send", text: "¿Dónde voy este sábado a por boletus?" },
+            { at: 2050, type: "think", label: "Revisando 10 comarcas y lluvia reciente" },
+            {
+              at: 3250,
+              type: "bot",
+              html:
+                "<p><strong>Sí merece la pena salir este sábado 23 de octubre.</strong> Ha llovido bastante (62 l/m² en 25 días) y el suelo está húmedo y a buena temperatura.</p>" +
+                "<p>El mejor punto permitido está en <strong>Alto Guadarrama</strong>, en rebollar a 1.295 m. Evita el Parque Nacional, donde está prohibido recolectar.</p>" +
+                '<div class="rp-sector-card">' +
+                  '<div class="rp-sector-top">' +
+                    '<div><div class="rp-sector-name">Sector #1 · Navacerrada – Fuenfría</div><div class="rp-sector-sub">Rebollar · 1.295 m · Sin coto conocido</div></div>' +
+                    '<div class="rp-score-ring" style="--pct:79"><span>79%</span></div>' +
+                  '</div>' +
+                  '<svg class="rp-topo-mini" viewBox="0 0 320 58" aria-hidden="true">' +
+                    '<path d="M0 46 Q75 18 155 34 T320 22" fill="none" stroke="rgba(110,231,183,0.28)" stroke-width="1.4"/>' +
+                    '<path d="M0 36 Q85 10 170 25 T320 14" fill="none" stroke="rgba(110,231,183,0.45)" stroke-width="1.4"/>' +
+                    '<path d="M0 54 Q95 30 190 42 T320 34" fill="none" stroke="rgba(110,231,183,0.18)" stroke-width="1.2"/>' +
+                    '<circle cx="198" cy="24" r="13" fill="rgba(52,211,153,0.22)"/>' +
+                    '<circle cx="198" cy="24" r="5.2" fill="#34d399" stroke="#FAF9F5" stroke-width="1.8"/>' +
+                  '</svg>' +
+                  '<div class="rp-studio-cta"><span>Abrir punto en Boletaria Studio 3D</span><span>&nearr;</span></div>' +
+                '</div>'
+            }
+          ]
+        },
+        {
+          id: "permits",
+          duration: 9400,
+          zone: "Lozoya · Canencia",
+          date: "Sáb 23 oct",
+          title: "Cotos, fronteras y tu cartera QR, sin dudas.",
+          copy: "Si tienes el permiso de un pueblo vecino, Recolector+ te avisa al instante, te da los pasos oficiales y te recuerda si hace falta tramitarlo con antelación.",
+          steps: [
+            { at: 150, type: "type", text: "Ya tengo el permiso de Rascafría, ¿me vale para Canencia?" },
+            { at: 2050, type: "send", text: "Ya tengo el permiso de Rascafría, ¿me vale para Canencia?" },
+            { at: 2350, type: "think", label: "Comprobando cotos y tu cartera QR" },
+            {
+              at: 3400,
+              type: "bot",
+              html:
+                "<p><strong>No: el permiso de Rascafría no vale en Canencia.</strong> Son ayuntamientos distintos y cada coto exige su propio pase.</p>" +
+                '<div class="rp-permit-card">' +
+                  '<div class="rp-permit-head"><span>&#9888;</span><span>Coto Micológico de Canencia</span></div>' +
+                  '<div class="rp-permit-rows">' +
+                    '<div class="rp-permit-kv">Tarifa / cupo<strong>5 €/día · 10 kg</strong></div>' +
+                    '<div class="rp-permit-kv">Antelación<strong>24–48 h laborables</strong></div>' +
+                  '</div>' +
+                  '<p style="font-size:11.2px;color:#5E5B52;margin:0 0 7px">Trámite en Sede Electrónica o Ayuntamiento (no se saca al instante con tarjeta en el monte).</p>' +
+                  '<span class="rp-permit-pill">&#128206; Adjuntar licencia en Permisos y QR</span>' +
+                '</div>'
+            }
+          ]
+        },
+        {
+          id: "memory",
+          duration: 9800,
+          zone: "La Morcuera",
+          date: "Sáb 23 oct",
+          title: "Habla seguido. Recuerda dónde estás mirando.",
+          copy: "Cambia de día o de especie en dos palabras. Mantiene el lugar y el contexto de permisos sin que tengas que empezar de cero.",
+          steps: [
+            { at: 150, type: "send", text: "¿Cómo está la Morcuera?" },
+            {
+              at: 950,
+              type: "bot",
+              html: "<p><strong>Sí, merece la pena subir</strong> (72 % a 1.345 m en rebollar). Necesitas el permiso diario de Rascafría.</p>"
+            },
+            { at: 2400, type: "type", text: "¿Y el domingo?" },
+            { at: 3250, type: "send", text: "¿Y el domingo?", date: "Dom 24 oct" },
+            {
+              at: 4050,
+              type: "bot",
+              html: "<p><strong>Domingo 24 de octubre · La Morcuera:</strong> se mantiene en <strong>73 %</strong> con suelo a 12 °C y afluencia media.</p>"
+            },
+            { at: 5500, type: "type", text: "¿Y de níscalos?" },
+            { at: 6350, type: "send", text: "¿Y de níscalos?", zone: "La Morcuera · Níscalo" },
+            {
+              at: 7150,
+              type: "bot",
+              html: "<p><strong>Níscalo en La Morcuera (dom 24):</strong> pinar a <strong>1.654 m</strong> con un <strong>51 %</strong> de acompañamiento. Mismo permiso de Rascafría.</p>"
+            }
+          ]
+        },
+        {
+          id: "safety",
+          duration: 9800,
+          zone: "Seguridad",
+          date: "Siempre activa",
+          title: "Foto orientativa. Y seguridad sin atajos.",
+          copy: "Boletáculo Vision orienta entre boletos parecidos con aviso claro de sus límites. Y si alguien se encuentra mal tras comer setas, prioridad absoluta al 112.",
+          steps: [
+            { at: 150, type: "send", text: "📷 Foto adjunta · ¿Es un edulis?" },
+            { at: 950, type: "think", label: "Analizando especies ibéricas y filtro de seguridad" },
+            {
+              at: 2150,
+              type: "bot",
+              html:
+                '<div class="rp-vision-box">' +
+                  '<div class="rp-scan-line" aria-hidden="true"></div>' +
+                  '<div class="rp-vision-row"><span><strong>Boletus edulis</strong></span><span style="display:inline-flex;align-items:center">78%<span class="rp-vision-bar"><i style="width:78%"></i></span></span></div>' +
+                  '<div class="rp-vision-row"><span>Neoboletus erythropus (tóxico crudo)</span><span style="display:inline-flex;align-items:center">14%<span class="rp-vision-bar is-warn"><i style="width:14%"></i></span></span></div>' +
+                  '<div class="rp-vision-row"><span>Otra seta no boletus</span><span style="display:inline-flex;align-items:center">8%<span class="rp-vision-bar is-warn"><i style="width:8%"></i></span></span></div>' +
+                '</div>' +
+                '<div class="rp-safety-strip"><strong>Solo orientación:</strong> no sirve para decidir si se come ni reconoce las <em>Amanitas</em> mortales. Enséñasela siempre a un micólogo.</div>'
+            },
+            { at: 5400, type: "type", text: "He comido setas y me encuentro mal" },
+            { at: 6600, type: "send", text: "He comido setas y me encuentro mal" },
+            {
+              at: 7050,
+              type: "bot",
+              html:
+                '<div class="rp-emergency-card">' +
+                  '<p><strong>Llama ya al 112</strong> o al Servicio de Información Toxicológica: <strong>91 562 04 20</strong> (24 h).</p>' +
+                  '<p style="margin-top:5px">Hazlo aunque los síntomas sean leves. Guarda restos y apunta a qué hora se comieron.</p>' +
+                '</div>'
+            }
+          ]
+        }
+      ];
+
+      let sceneIdx = 0;
+      let isPlaying = true;
+      let timers = [];
+      let rafId = null;
+      let sceneStartTs = 0;
+      let elapsedBeforePause = 0;
+
+      function clearTimers() {
+        timers.forEach((id) => clearTimeout(id));
+        timers = [];
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function flashPill(el, text) {
+        if (!el || !text || el.textContent === text) return;
+        el.textContent = text;
+        el.classList.add("is-flash");
+        timers.push(setTimeout(() => el.classList.remove("is-flash"), 520));
+      }
+
+      function resetInput() {
+        inputEl.textContent = "Pregunta por un sitio, una fecha o un permiso…";
+        inputEl.classList.add("is-placeholder");
+      }
+
+      function typeIntoInput(text, durationMs) {
+        inputEl.classList.remove("is-placeholder");
+        const chars = Array.from(text);
+        const step = Math.max(18, Math.floor((durationMs || 1200) / Math.max(1, chars.length)));
+        chars.forEach((_, idx) => {
+          timers.push(setTimeout(() => {
+            inputEl.innerHTML = chars.slice(0, idx + 1).join("").replace(/</g, "&lt;") + '<span class="rp-caret"></span>';
+          }, idx * step));
+        });
+      }
+
+      function removeThinking() {
+        feed.querySelectorAll(".rp-thinking").forEach((n) => n.remove());
+      }
+
+      function appendBubble(cls, html) {
+        const div = document.createElement("div");
+        div.className = "rp-msg " + cls;
+        div.innerHTML = html;
+        feed.appendChild(div);
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function updateProgressBars(pct) {
+        chapBtns.forEach((btn, i) => {
+          const fill = btn.querySelector(".rp-chap-fill");
+          if (!fill) return;
+          fill.style.width = i === sceneIdx ? Math.min(100, Math.max(0, pct)) + "%" : "0%";
+        });
+      }
+
+      function tickProgress() {
+        if (!isPlaying) return;
+        const sc = SCENES[sceneIdx];
+        const elapsed = performance.now() - sceneStartTs;
+        const pct = (elapsed / sc.duration) * 100;
+        updateProgressBars(pct);
+        if (elapsed >= sc.duration) {
+          startScene((sceneIdx + 1) % SCENES.length);
+          return;
+        }
+        rafId = requestAnimationFrame(tickProgress);
+      }
+
+      function startScene(idx) {
+        clearTimers();
+        sceneIdx = idx;
+        elapsedBeforePause = 0;
+        const sc = SCENES[idx];
+        stage.dataset.scene = sc.id;
+        titleEl.textContent = sc.title;
+        copyEl.textContent = sc.copy;
+        pillZone.textContent = sc.zone;
+        pillDate.textContent = sc.date;
+        feed.innerHTML = "";
+        resetInput();
+
+        chapBtns.forEach((btn, i) => {
+          const active = i === idx;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        updateProgressBars(0);
+
+        sc.steps.forEach((st) => {
+          timers.push(setTimeout(() => {
+            if (st.type === "type") {
+              typeIntoInput(st.text, 1100);
+            } else if (st.type === "send") {
+              sendBtn.classList.add("is-pressed");
+              timers.push(setTimeout(() => sendBtn.classList.remove("is-pressed"), 180));
+              resetInput();
+              if (st.zone) flashPill(pillZone, st.zone);
+              if (st.date) flashPill(pillDate, st.date);
+              appendBubble("rp-msg-user", st.text.replace(/</g, "&lt;"));
+            } else if (st.type === "think") {
+              removeThinking();
+              appendBubble("rp-thinking", '<span class="rp-dots"><i></i><i></i><i></i></span><span>' + st.label + "</span>");
+            } else if (st.type === "bot") {
+              removeThinking();
+              appendBubble("rp-msg-bot", st.html);
+            }
+          }, st.at));
+        });
+
+        sceneStartTs = performance.now();
+        if (isPlaying) {
+          rafId = requestAnimationFrame(tickProgress);
+        } else {
+          updateProgressBars(100);
+        }
+      }
+
+      chapBtns.forEach((btn, i) => {
+        btn.addEventListener("click", () => startScene(i));
+      });
+
+      if (replayBtn) {
+        replayBtn.addEventListener("click", () => startScene(sceneIdx));
+      }
+
+      if (playBtn) {
+        playBtn.addEventListener("click", () => {
+          isPlaying = !isPlaying;
+          playBtn.classList.toggle("is-paused", !isPlaying);
+          playBtn.setAttribute("aria-pressed", String(!isPlaying));
+          playLabel.textContent = isPlaying ? "Pausar" : "Reanudar";
+          if (isPlaying) {
+            sceneStartTs = performance.now() - elapsedBeforePause;
+            rafId = requestAnimationFrame(tickProgress);
+          } else {
+            elapsedBeforePause = performance.now() - sceneStartTs;
+            if (rafId) cancelAnimationFrame(rafId);
+          }
+        });
+      }
+
+      document.addEventListener("keydown", (ev) => {
+        if (ev.target && /INPUT|TEXTAREA|SELECT/.test(ev.target.tagName)) return;
+        if (ev.key === "ArrowRight") startScene((sceneIdx + 1) % SCENES.length);
+        if (ev.key === "ArrowLeft") startScene((sceneIdx + SCENES.length - 1) % SCENES.length);
+      });
+
+      startScene(0);
+    })();
+  </script>
+</body>
+</html>

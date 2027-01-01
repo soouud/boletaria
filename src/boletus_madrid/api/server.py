@@ -882,6 +882,10 @@ def create_app(
     def recolector_page():
         return send_from_directory(str(web_dir), "recolector.html")
 
+    @app.route("/recolector-plus", methods=["GET"])
+    def recolector_plus_showcase():
+        return send_from_directory(str(web_dir), "recolector_plus.html")
+
     @app.route("/tutoriales", methods=["GET"])
     @app.route("/tutoriales.html", methods=["GET"])
     def tutoriales():
