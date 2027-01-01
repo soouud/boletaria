@@ -618,6 +618,7 @@ def test_ayuda_evolucion_legacy_redirects_301_and_watches_validate_zone_species(
     for expected in ("Recolector+", "136", "6.816", "micólogo", "Amanitas", "is-reel", 'id="rpStage"'):
         assert expected in rp_html, f"Missing {expected!r} in /recolector-plus"
     assert "rpPlayBtn" not in rp_html
+    assert "rpReplayBtn" not in rp_html
     assert "Llama ya al 112" not in rp_html
     for forbidden in ("AEMET", "ERA5", "Open-Meteo", "Gemini", "Supabase", "GBIF", "iNaturalist", "Micocyl", "Cesefor", "Pro+", "39,00"):
         assert forbidden.lower() not in rp_html.lower(), f"Forbidden term {forbidden!r} leaked in /recolector-plus"
