@@ -96,6 +96,9 @@ export interface CalendarDay {
   is_forecast: boolean;
   is_historical: boolean;
   is_today: boolean;
+  /** Día de la semana en que no se puede coger setas (lunes y martes en La Rioja) */
+  closed?: boolean;
+  closed_text?: string;
   off_season?: boolean;
   target_lon?: number;
   target_lat?: number;

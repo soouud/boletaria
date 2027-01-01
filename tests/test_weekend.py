@@ -64,8 +64,11 @@ def _fake_zone(scores):
             v = np.full((30, 30), scores[species] / 100.0)
             return {"final_suitability": v, "static_habitat": np.ones((30, 30))}
 
-        def legal_grid(self, _):
+        def legal_grid(self, _, weekly=True):
             return np.full((30, 30), 2)
+
+        def closed_day(self, _):
+            return None
 
         def legal_info(self, *_a, **_k):
             return {"zone_id": 2}
@@ -122,8 +125,11 @@ def test_climatology_10y_skipped_when_not_from_forecast():
             v = np.full((30, 30), 0.75)
             return {"final_suitability": v, "static_habitat": np.ones((30, 30))}
 
-        def legal_grid(self, _):
+        def legal_grid(self, _, weekly=True):
             return np.full((30, 30), 2)
+
+        def closed_day(self, _):
+            return None
 
         def legal_info(self, *_a, **_k):
             return {"zone_id": 2}

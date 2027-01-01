@@ -10,11 +10,12 @@ Such observers are not exactly pickers; daily permits sold would be the right da
 from __future__ import annotations
 
 from datetime import date, timedelta
-from functools import lru_cache
 import math
 from typing import Any, Dict, Optional, Tuple
 
 import numpy as np
+
+from ..closed_days import is_public_holiday
 
 # Visits per area of woodland fall with the walk from the nearest road: 1 at the road, a few per cent beyond an hour
 WALK_SCALE_MIN = 14.0
@@ -30,20 +31,8 @@ HIGH, MEDIUM = 1.1, 0.25
 
 LEVELS = ("baja", "media", "alta")
 MONTHS_ES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre")
-_FIXED = {(1, 1), (1, 6), (5, 1), (8, 15), (10, 12), (11, 1), (12, 6), (12, 8), (12, 25)}
 _CYL_ZONES = {"soria_pinar_grande", "soria_urbion", "segovia_montes", "avila_gredos", "burgos_pinares"}
 _CLM_ZONES = {"cantalojas_galve"}
-
-
-@lru_cache(maxsize=64)
-def _easter(year: int) -> date:
-    a, (b, c) = year % 19, divmod(year, 100)
-    d, e = divmod(b, 4)
-    h = (19 * a + b - d - (b - (b + 8) // 25 + 1) // 3 + 15) % 30
-    i, k = divmod(c, 4)
-    m = (32 + 2 * e + 2 * i - h - k) % 7
-    month, day = divmod(h + m - 7 * ((a + 11 * h + 22 * m) // 451) + 114, 31)
-    return date(year, month, day + 1)
 
 
 def _holiday(d: date, zone_id: str) -> bool:
@@ -51,11 +40,11 @@ def _holiday(d: date, zone_id: str) -> bool:
 
     Holidays moved from a Sunday to Monday are decided every year and are not included.
     """
-    if (d.month, d.day) in _FIXED or (d.month, d.day) in ((5, 2), (11, 9)) or zone_id in _CYL_ZONES and (d.month, d.day) == (4, 23):
+    if (d.month, d.day) in ((5, 2), (11, 9)) or zone_id in _CYL_ZONES and (d.month, d.day) == (4, 23):
         return True
     if zone_id in _CLM_ZONES and (d.month, d.day) == (5, 31):
         return True
-    return d in (_easter(d.year) - timedelta(days=2), _easter(d.year) - timedelta(days=3))
+    return is_public_holiday(d, "La Rioja" if zone_id == "rioja_cameros" else "")
 
 
 def is_non_working(d: date, zone_id: str = "") -> bool:

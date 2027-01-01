@@ -196,10 +196,10 @@ def evaluate_permit_access(
             "requires_permit": False,
             "municipality": area,
             "permit_url": permit_url,
-            "label_es": "Recolección prohibida",
+            "label_es": "Ese día no se puede" if leg.get("closed_day") else "Recolección prohibida",
             "detail_es": (
                 f"{leg['label']}. {permit_note}"
-                if leg.get("autumn_only")
+                if leg.get("autumn_only") or leg.get("closed_day")
                 else f"Zona estrictamente prohibida ({area}): no se permite recolectar ni siquiera con permiso municipal."
             ),
             "matching_permit": None,
@@ -1068,6 +1068,7 @@ def build_zone_context(
             "temp_min_c": d.get("temp_min_c"),
             "soil_temp_c": d["soil_temp_c"],
             "optimal_harvestable_ha": d["optimal_harvestable_ha"],
+            **({"prohibido_ese_dia": True} if d.get("closed") else {}),
         }
         for d in (forecast.get("days") or [])
     ]
@@ -1111,4 +1112,5 @@ def build_zone_context(
         },
         "point": point_ctx,
         "normativa": normativa,
+        **({"dia_cerrado": summary["closed_day"]} if summary.get("closed_day") else {}),
     }

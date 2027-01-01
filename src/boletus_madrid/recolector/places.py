@@ -238,13 +238,15 @@ def access_summary(engine: Any, mask: np.ndarray, date_iso: str) -> Dict[str, An
     burnt = mask & (engine.static["fire_year"] > 0) if "fire_year" in engine.static else np.zeros_like(mask)
     wood = mask & (engine.static["host_id"] > 0.5)
     base = wood if wood.sum() >= max(10, 0.02 * total) else mask
-    legal = engine.legal_grid(date_iso)
+    # The permits of the place, as on any other day; whether that day of the week is closed goes apart, in `closed`
+    legal = engine.legal_grid(date_iso, weekly=False)
+    closed = base & (legal != 0) & (engine.legal_grid(date_iso) == 0)
     code = np.rint(engine.static["legal_ref"]).astype(np.int64) if "legal_ref" in engine.static else np.zeros_like(legal)
     groups: Dict[Tuple[str, str], Dict[str, Any]] = {}
     pairs, first, counts = np.unique(code[base] * 10 + legal[base], return_index=True, return_counts=True)
     cells = np.flatnonzero(base)
     for pos, n in zip(first, counts):
-        info = engine.legal_info(*map(int, np.unravel_index(cells[pos], mask.shape)), date_iso)
+        info = engine.legal_info(*map(int, np.unravel_index(cells[pos], mask.shape)), date_iso, weekly=False)
         if info["zone_id"] == 0:
             kind = "otono" if info.get("autumn_only") else "prohibido"
         elif info["zone_id"] == 1:
@@ -260,7 +262,8 @@ def access_summary(engine: Any, mask: np.ndarray, date_iso: str) -> Dict[str, An
     shares = {k: sum(r["pct"] for r in rows if r["kind"] == k)
               for k in ("prohibido", "otono", "coto", "sin_confirmar", "sin_coto")}
     return {"groups": rows, "shares": shares, "burnt_pct": 100.0 * float(burnt.sum()) / max(1, total),
-            "wooded": base is wood, "cells": total}
+            "wooded": base is wood, "cells": total, "closed_pct": 100.0 * float(closed.sum()) / size,
+            "closed": engine.closed_day(date_iso) if closed.sum() >= 0.5 * size else None}
 
 
 # How people name a whole comarca, besides its official name
@@ -270,6 +273,7 @@ _ZONE_WORDS = {
     "segovia_montes": ("montes de segovia",), "alto_guadarrama": ("alto guadarrama",),
     "guadarrama_lozoya": ("valle del lozoya", "valle de lozoya"),
     "cantalojas_galve": ("sierra de ayllon", "ayllon"), "burgos_pinares": ("pinares burgos", "pinares de burgos"),
+    "rioja_cameros": ("cameros", "sierra de cameros", "cebollera", "sierra de cebollera", "sierra cebollera"),
 }
 
 
@@ -288,7 +292,7 @@ def find_zone(message: str, phrases: Dict[str, Tuple[str, ...]]) -> Optional[str
 _PROVINCES = {
     "soria": ("soria_pinar_grande", "soria_urbion"), "segovia": ("segovia_montes",), "avila": ("avila_gredos",),
     "madrid": ("guadarrama_lozoya", "alto_guadarrama", "sierra_rincon", "sierra_oeste"),
-    "guadalajara": ("cantalojas_galve",), "burgos": ("burgos_pinares",),
+    "guadalajara": ("cantalojas_galve",), "burgos": ("burgos_pinares",), "rioja": ("rioja_cameros",),
 }
 
 
@@ -297,7 +301,7 @@ def find_province(message: str, zones_cfg: Dict[str, Any]) -> Tuple[str, Tuple[s
     words = norm_text(message).split()
     for name, zones in _PROVINCES.items():
         if name in words:
-            return {"avila": "Ávila"}.get(name, name.capitalize()), tuple(z for z in zones if z in zones_cfg)
+            return {"avila": "Ávila", "rioja": "La Rioja"}.get(name, name.capitalize()), tuple(z for z in zones if z in zones_cfg)
     return "", ()
 
 
@@ -306,11 +310,14 @@ def _pct(v: float) -> str:
 
 
 def is_banned(acc: Dict[str, Any]) -> bool:
-    return acc["shares"]["prohibido"] + acc["shares"]["otono"] >= 97
+    return acc["shares"]["prohibido"] + acc["shares"]["otono"] + acc.get("closed_pct", 0.0) >= 97
 
 
 def headline(acc: Dict[str, Any]) -> str:
     """One sentence that answers «can I gather here?»."""
+    if acc.get("closed"):  # the sentence about that day goes first in the answer: closed_note()
+        other_days = headline({**acc, "closed": None, "closed_pct": 0.0})
+        return f"**Los demás días:** {other_days.replace('**', '')}"
     s = acc["shares"]
     banned = s["prohibido"] + s["otono"]
     if is_banned(acc):
@@ -335,6 +342,12 @@ def headline(acc: Dict[str, Any]) -> str:
     if banned >= 3:
         return f"**Cuidado: en el {_pct(banned)} del bosque está prohibido.** En el resto: {text[0].lower()}{text[1:]}"
     return f"**{text}**"
+
+
+def closed_note(closed: Dict[str, Any]) -> str:
+    """A day of the week when nobody may gather, before anything else."""
+    return (f"**El {closed['day_text']} no se puede ir.** {closed['rule']}. "
+            f"El primer día que se puede es el **{closed['next_open_text']}**.")
 
 
 def fire_line(acc: Dict[str, Any]) -> str:

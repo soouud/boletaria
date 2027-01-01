@@ -1489,7 +1489,7 @@ class RecolectorService:
         return {"tipo": place["k"], "nombre": name, "texto": "\n".join(lines), "breve": brief, "permisos": permits_block, "tiempo": conditions, "gente": crowd,
                 "gestores": [place["n"]] * (place["k"] == "municipio") + (
                     [g["who"] for g in acc["groups"] if g["kind"] == "coto" and g["pct"] >= 5] or [str(place.get("m") or place["n"])]),
-                "prohibido": places.is_banned(acc), "reparto_pct": {k: round(v, 1) for k, v in acc["shares"].items()}, "quemado_pct": round(acc["burnt_pct"], 1)}, sectors
+                "prohibido": places.is_banned(acc), "cerrado": acc.get("closed"), "reparto_pct": {k: round(v, 1) for k, v in acc["shares"].items()}, "quemado_pct": round(acc["burnt_pct"], 1)}, sectors
 
     def _build_deterministic_reply(
         self,
@@ -1527,7 +1527,7 @@ class RecolectorService:
             )
             highlights.append("No tengo acceso a cómo funciona por dentro.")
 
-        if pt and pt.get("in_bounds") and pt.get("legal", {}).get("zone_id") == 0:
+        if pt and pt.get("in_bounds") and pt.get("legal", {}).get("zone_id") == 0 and not pt["legal"].get("closed_day"):
             guardrails.append("prohibited_zone")
             prefix_parts.append(
                 f"**Zona prohibida:** El punto marcado cae en **{pt['legal']['label']}**, "
@@ -2183,6 +2183,12 @@ class RecolectorService:
             season = str(ctx_for_reply.get("species_season") or "")
             notes.append(f"**{plain.species(ctx_for_reply)}: fuera de temporada en esa fecha.** Suele salir en "
                          f"{season[:1].lower()}{season[1:]}.")
+        lugar = ctx.get("lugar") or {}
+        closed_day = (lugar.get("cerrado") if lugar.get("tipo") not in (None, "desconocido", "ambiguo", "fuera")
+                      else None if lugar.get("tipo") in ("ambiguo", "fuera") else ctx_for_reply.get("dia_cerrado"))
+        if closed_day and intent not in ("greeting", "identify_photo") and not {"edibility_guardrail", "cooking_notice", "ip_shield"} & set(guardrails):
+            notes.insert(0, places.closed_note(closed_day))
+            guardrails.append("closed_day")
         if "place_alert" not in guardrails:
             reply_text = "\n\n".join(t for t in (*notes, reply_text) if t)
 

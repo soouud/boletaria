@@ -746,6 +746,22 @@ function showNotice(msg, isOk = false) {
   }, isOk ? 3000 : 6000);
 }
 
+// A day of the week when nobody may gather there (in La Rioja, Mondays and Tuesdays). It stays until the day or the comarca changes.
+function showClosedDay(closed) {
+  const el = document.getElementById("closedDayNotice");
+  if (!el) return;
+  el.hidden = !closed;
+  if (!closed) return;
+  el.querySelector("[data-closed-text]").textContent = closed.text;
+  const btn = el.querySelector("button");
+  btn.textContent = `Ver el ${closed.next_open_text}`;
+  btn.onclick = () => {
+    const dateEl = document.getElementById("targetDate");
+    dateEl.value = closed.next_open;
+    dateEl.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+}
+
 function getTodayIso() {
   const now = new Date();
   const y = now.getFullYear();
@@ -2998,7 +3014,7 @@ function buildThematicLayerHeroHtml(layerId, d, st, isProhibitedZone) {
     badgeHtml = `<span class="layer-metric-badge ${inSun ? "warn" : "cold"}">${inSun ? "Sol directo" : "Sombra orográfica"} (${st.hour}h)</span>`;
     extraLine = `Elevación solar: <strong>${d.terrain.sun_elev_deg}°</strong> · Orientación: <strong>${d.terrain.aspect_deg}°</strong>`;
   } else if (layerId === "legal") {
-    const lLbl = d.legal.zone_id === 0 ? "Prohibido" : d.legal.zone_id === 1 ? "Coto regulado" : "Sin coto conocido";
+    const lLbl = d.legal.closed_day ? "Ese día no se puede" : d.legal.zone_id === 0 ? "Prohibido" : d.legal.zone_id === 1 ? "Coto regulado" : "Sin coto conocido";
     const cls = d.legal.zone_id === 0 ? "danger" : d.legal.zone_id === 1 ? "warn" : "";
     valueHtml = lLbl;
     badgeHtml = `<span class="layer-metric-badge ${cls}">${d.legal.municipality || d.zone_name || "Madrid"}</span>`;
@@ -3181,7 +3197,7 @@ function updateForecastDayUI(off) {
           : d.confidence_label
           ? ` · ${forecastTrust(d.confidence_label)}`
           : "";
-      const frostPart = d.frost_alert ? " · ❄ Helada" : "";
+      const frostPart = (d.closed ? " · Ese día no se puede ir" : "") + (d.frost_alert ? " · ❄ Helada" : "");
       if (off === 0 && isTodayAnchor) {
         labelEl.textContent = `Hoy (+0d · ${v}%${confPart}${frostPart})`;
       } else {
@@ -3487,7 +3503,7 @@ async function refreshForecast() {
     const dots = pts
       .map((p, i) => {
         const d = days[i];
-        const dFill = hasAiBand && d.confidence_level ? (dotFillByConf[d.confidence_level] || "#10b981") : "#10b981";
+        const dFill = d.closed ? "#8A877D" : hasAiBand && d.confidence_level ? (dotFillByConf[d.confidence_level] || "#10b981") : "#10b981";
         const confTip =
           hasAiBand && d.confidence_label
             ? ` | ${forecastTrust(d.confidence_label)}${d.uncertainty_pct > 0 ? ` (±${d.uncertainty_pct}%)` : ""}`
@@ -3502,7 +3518,7 @@ async function refreshForecast() {
         const primaryTip = hasPoint
           ? `lugar marcado ${primaryVal(d)}% | mejor sector ${zoneBestPct}%`
           : `mejor sector recolectable ${primaryVal(d)}%`;
-        return `<circle class="fc-dot" data-day-idx="${i}" data-base-fill="${dFill}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.1" fill="${dFill}" stroke="rgba(15,23,42,0.55)" stroke-width="0.6" style="cursor:pointer"><title>Día +${d.day_offset} (${d.date}): ${primaryTip} | lluvia ${d.precip_mm} mm${confTip}${frostTip}</title></circle>`;
+        return `<circle class="fc-dot" data-day-idx="${i}" data-base-fill="${dFill}" cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3.1" fill="${dFill}" stroke="rgba(15,23,42,0.55)" stroke-width="0.6" style="cursor:pointer"><title>Día +${d.day_offset} (${d.date}): ${d.closed ? "ese día no se puede ir | " : ""}${primaryTip} | lluvia ${d.precip_mm} mm${confTip}${frostTip}</title></circle>`;
       })
       .join("");
 
@@ -3616,6 +3632,7 @@ async function refreshSummary() {
     data = await resp.json();
     if (reqId !== summaryReqSeq) return;
     if (data.code === "fuera_de_cobertura") {
+      showClosedDay(null);
       ["statHa", "statMax", "statRain", "statTemp"].forEach((id) => {
         document.getElementById(id).textContent = "—";
       });
@@ -3634,8 +3651,9 @@ async function refreshSummary() {
     return;
   }
 
-  document.getElementById("statHa").textContent = `${data.stats.optimal_harvestable_ha} ha`;
-  document.getElementById("statMax").textContent = `${data.stats.max_suitability_pct}%`;
+  showClosedDay(data.closed_day);
+  document.getElementById("statHa").textContent = data.closed_day ? "—" : `${data.stats.optimal_harvestable_ha} ha`;
+  document.getElementById("statMax").textContent = data.closed_day ? "—" : `${data.stats.max_suitability_pct}%`;
   document.getElementById("statRain").textContent = `${data.mean_precip_25d_mm} mm`;
   document.getElementById("statTemp").textContent = `${data.stats.mean_soil_temp_c} °C`;
   const srcLabel = String(data.weather_source_label || data.weather_source || "");
@@ -3683,7 +3701,9 @@ async function refreshSummary() {
   const isToday = st.date === getTodayIso();
   if (!data.top_sectors || data.top_sectors.length === 0) {
     let hint = "Sin sectores óptimos bajo este escenario o época.";
-    if (st.zone === "sierra_oeste" && st.species !== "aereus") {
+    if (data.closed_day) {
+      hint = `${data.closed_day.text} Puedes ir desde el ${data.closed_day.next_open_text}.`;
+    } else if (st.zone === "sierra_oeste" && st.species !== "aereus") {
       hint = "Sierra Oeste es hábitat cálido de encinar/castañar: cambia a <strong>Boletus aereus</strong>, capa <em>Hábitat Estático</em> o escenario <em>Otoño óptimo</em>.";
     } else if (st.live === "true" && st.layer === "suitability") {
       hint = isToday
@@ -3899,7 +3919,12 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     : (d.legal.label || "Coto Micológico Municipal");
 
   let legalSectionHtml = "";
-  if (isProhibitedZone) {
+  if (d.legal.closed_day) {
+    legalSectionHtml = `
+      <div class="badge ${legalClass}">${d.legal.label}</div>
+      <div class="prohibited-report-card">${d.legal.permit_note}</div>
+    `;
+  } else if (isProhibitedZone) {
     const contactParams = new URLSearchParams({
       motivo: "coto_prohibido",
       zona: String(d.zone_name || st.zone || ""),
@@ -3989,7 +4014,11 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   let simpleCardClass = "simple-guide-card studio-simple-only";
   let simpleHeadline = "";
   let simpleAdvice = "";
-  if (d.legal.zone_id === 0) {
+  if (d.legal.closed_day) {
+    simpleCardClass += " level-ban";
+    simpleHeadline = "Ese día no se puede ir";
+    simpleAdvice = d.legal.permit_note;
+  } else if (d.legal.zone_id === 0) {
     simpleCardClass += " level-ban";
     simpleHeadline = "Recolección prohibida en este punto";
     simpleAdvice = "Este enclave pertenece a una zona protegida. Elige uno de los mejores sectores legales del panel izquierdo.";
@@ -4021,7 +4050,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     </div>
   `;
 
-  selectedPointProhibited = isProhibitedZone;
+  selectedPointProhibited = isProhibitedZone && !d.legal.closed_day;  // the curve says which days are open
   lastInspectedPoint = {
     lon,
     lat,

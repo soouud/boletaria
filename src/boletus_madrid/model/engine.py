@@ -27,6 +27,7 @@ from scipy.ndimage import (
     maximum_filter,
 )
 
+from .. import closed_days
 from ..config import DATA_DIR, PilotConfig, ZoneConfig, load_pilot_config, load_species_profiles, load_zones_config
 from ..geo.crs import tile_bounds_wgs84, tile_pixel_lonlat, utm30n_to_wgs84, wgs84_to_utm30n
 from ..geo.io import GridSpec, load_raster_stack, sample_bilinear
@@ -611,6 +612,7 @@ class BoletusEngine:
         self._improving_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
         self._hist_multiyear_cache: "OrderedDict[Tuple[Any, ...], Dict[str, Any]]" = OrderedDict()
         self._cotos_geojson_cache: Optional[Dict[str, Any]] = None
+        self._weekday_refs_cache: Optional[Dict[int, Dict[str, Any]]] = None
         self._contours_geojson_cache: Dict[int, Dict[str, Any]] = {}
         self._weather_fetch_lock = threading.Lock()
         self._months_pause_until = -float("inf")
@@ -1198,7 +1200,7 @@ class BoletusEngine:
         fc_days = max(10, days)
         full_series = self.get_weather(base_iso, scenario=scenario, use_live_weather=use_live_weather, forecast_days=fc_days)
         profile = self.profiles[species]
-        legal = self.legal_grid(base_iso)
+        legal = self.legal_grid(base_iso, weekly=False)
         pixel_ha = (self.grid.resolution_m ** 2) / 10000.0
         area_mask = self._area_mask(custom_circle)
 
@@ -1214,7 +1216,7 @@ class BoletusEngine:
         every_day = self._evaluate_days(species, full_series, base_iso, days, scenario, use_live_weather)
         for offset, (d_str, precip_day, res) in enumerate(every_day):
             suit = res["final_suitability"]
-            legal = self.legal_grid(d_str)
+            legal = self.legal_grid(d_str, weekly=False)  # the curve keeps its value on a closed day, marked as such
             legal_ok = ((legal != 0) & area_mask) if area_mask is not None else (legal != 0)
             if area_mask is not None:
                 opt_ha = float(np.sum((suit >= 0.55) & legal_ok)) * pixel_ha
@@ -1239,6 +1241,8 @@ class BoletusEngine:
                 "max_suitability_pct": round(max_suit * 100.0, 1),
                 "optimal_harvestable_ha": round(opt_ha, 1),
             }
+            if self._weekday_refs():
+                item["closed"] = self.closed_day(d_str) is not None
             if pt_rc is not None and not point_prohibited:
                 # A day outside the autumn-only season counts as 0: the point cannot be picked then
                 day_ok = legal[pt_rc[0], pt_rc[1]] != 0
@@ -1272,7 +1276,8 @@ class BoletusEngine:
         else:
             trend = f"Estable ({delta:+.1f} pts)"
 
-        peak = max(timeline, key=lambda x: x[prim_key]) if timeline else None
+        open_days = [x for x in timeline if not x.get("closed")]
+        peak = max(open_days or timeline, key=lambda x: x[prim_key]) if timeline else None
         out = {
             "zone_name": self.cfg.name,
             "species": species,
@@ -1288,6 +1293,8 @@ class BoletusEngine:
             "confidence_summary": confidence_summary,
             "days": timeline,
         }
+        if self._weekday_refs():
+            out["closed_day"] = self.closed_day(base_iso)
         if not use_live_weather or fc_key[3] == self._live_mode():
             with self._cache_lock:
                 self._forecast_cache[fc_key] = out
@@ -1399,15 +1406,16 @@ class BoletusEngine:
         full_series = self.get_weather(base_iso, scenario=scenario, use_live_weather=use_live_weather, forecast_days=max(10, days))
         # Pickable on both ends of the horizon (some areas are autumn-only)
         legal = np.minimum(
-            self.legal_grid(base_iso),
-            self.legal_grid((date.fromisoformat(base_iso) + timedelta(days=days)).isoformat()),
+            self.legal_grid(base_iso, weekly=False),
+            self.legal_grid((date.fromisoformat(base_iso) + timedelta(days=days)).isoformat(), weekly=False),
         )
         area_mask = self._area_mask(custom_circle)
 
         # Every day of the curve, so that the best day announced is the best one the curve shows
         every_day = self._evaluate_days(species, full_series, base_iso, days, scenario, use_live_weather)
         grids = [(d_str, res["final_suitability"]) for d_str, _, res in every_day]
-        peak_suit = np.max(np.stack([suit for _, suit in grids]), axis=0)
+        allowed = {d_str: self.closed_day(d_str) is None for d_str, _ in grids}  # never announce a day when it is forbidden
+        peak_suit = np.max(np.stack([suit for i, (d_str, suit) in enumerate(grids) if i == 0 or allowed[d_str]]), axis=0)
         today_suit = grids[0][1]
         step = max(1, int(round(600.0 / self.grid.resolution_m)))
         # Prefer interior legal pixels (>=1 cell away from prohibited boundaries) and strictly inside WGS84 zone bbox
@@ -1465,7 +1473,7 @@ class BoletusEngine:
                 best_date = grids[0][0]
                 for off, (d_str, f_grid) in enumerate(grids):
                     fv = float(f_grid[ri_r, ci_r]) * 100.0
-                    if fv > pt_best_pct + 1e-6:
+                    if allowed[d_str] and fv > pt_best_pct + 1e-6:
                         pt_best_pct = fv
                         best_off = off
                         best_date = d_str
@@ -1826,8 +1834,11 @@ class BoletusEngine:
     def best_legal_spot(
         self, res: Dict[str, np.ndarray], day_iso: str, custom_circle: Optional[Tuple[float, float, float]] = None
     ) -> Tuple[float, float, float, float]:
-        """Score, longitude, latitude and altitude of the best cell where one may pick that day."""
-        mask = self.legal_grid(day_iso) != 0
+        """Score, longitude, latitude and altitude of the best cell where one may pick that day.
+
+        Days closed by the weekday rule keep their score: the calendar marks them and does not recommend them.
+        """
+        mask = self.legal_grid(day_iso, weekly=False) != 0
         area = self._area_mask(custom_circle)
         if area is not None:
             mask = mask & area
@@ -1870,7 +1881,7 @@ class BoletusEngine:
         if not missing:
             return out
 
-        mask = self.legal_grid(target_iso) != 0
+        mask = self.legal_grid(target_iso, weekly=False) != 0
         area = self._area_mask(custom_circle)
         if area is not None:
             mask = mask & area
@@ -2109,7 +2120,7 @@ class BoletusEngine:
         solar_stats = (float(np.mean(solar_full)), max(float(np.std(solar_full)), 0.25))
 
         if legal_mask is None:
-            eff_mask = self.legal_grid(mid_iso) != 0
+            eff_mask = self.legal_grid(mid_iso, weekly=False) != 0
         else:
             eff_mask = legal_mask.astype(bool)
 
@@ -2648,6 +2659,7 @@ class BoletusEngine:
                 "mean_soil_moisture": round(stat_sm, 2),
             },
             "top_sectors": sectors[:5],
+            **({"closed_day": self.closed_day(target_date)} if self._weekday_refs() else {}),
         }
 
     def get_zones_geojson(self) -> Dict[str, Any]:
@@ -3011,12 +3023,42 @@ class BoletusEngine:
         lon, lat = utm30n_to_wgs84(ux[0], uy[0])
         return round(float(lon), 5), round(float(lat), 5)
 
-    def legal_grid(self, date_iso: str) -> np.ndarray:
-        """Legal class per pixel on a date: autumn-only pixels are prohibited the rest of the year."""
+    def _weekday_refs(self) -> Dict[int, Dict[str, Any]]:
+        """The permits of this comarca that close some days of the week: none outside La Rioja."""
+        if self._weekday_refs_cache is None:
+            here = np.unique(np.rint(self.static["legal_ref"]).astype(np.int32)) if "legal_ref" in self.static else []
+            refs = load_legal_refs()
+            self._weekday_refs_cache = {int(k): refs[str(int(k))] for k in here if refs.get(str(int(k)), {}).get("closed_weekdays")}
+        return self._weekday_refs_cache
+
+    def closed_day(self, date_iso: str) -> Optional[Dict[str, Any]]:
+        """Why nobody may gather here that day of the week and when one may again, or None."""
+        ref = next((r for r in self._weekday_refs().values() if closed_days.closes(r, date_iso)), None)
+        if ref is None:
+            return None
+        opens = closed_days.next_open(ref, date_iso)
+        return {
+            "date": str(date_iso)[:10],
+            "day_text": closed_days.day_words(date_iso),
+            "rule": closed_days.rule_words(ref),
+            "text": f"El {closed_days.day_words(date_iso)} no se puede. {closed_days.rule_words(ref)}.",
+            "next_open": opens,
+            "next_open_text": closed_days.day_words(opens),
+            "url": str(ref.get("closed_source") or ref.get("permit_url") or ""),
+        }
+
+    def legal_grid(self, date_iso: str, weekly: bool = True) -> np.ndarray:
+        """Legal class per pixel on a date: autumn-only pixels are prohibited the rest of the year.
+
+        With `weekly=False`, as if the rule about the days of the week did not exist: for curves, months and permits.
+        """
         legal = np.rint(self.static["legal_zone"]).astype(np.int16)
         only_autumn = self.static.get("legal_autumn")
         if only_autumn is not None and not is_autumn(date_iso):
             legal[only_autumn > 0.5] = 0
+        closed = [code for code, ref in self._weekday_refs().items() if closed_days.closes(ref, date_iso)] if weekly else []
+        if closed:
+            legal[np.isin(np.rint(self.static["legal_ref"]).astype(np.int32), closed)] = 0
         return legal
 
     def _tree_label(self, r: int, c: int, host_id: int) -> str:
@@ -3053,10 +3095,10 @@ class BoletusEngine:
                     "Los boletos dependen de árboles vivos, así que aquí no se estima potencial.",
         }
 
-    def legal_info(self, r: int, c: int, date_iso: str) -> Dict[str, Any]:
+    def legal_info(self, r: int, c: int, date_iso: str, weekly: bool = True) -> Dict[str, Any]:
         """Legal status of a pixel on a date, with the authority that issues the permit there."""
         base_id = int(np.rint(self.static["legal_zone"][r, c]))
-        legal_id = int(self.legal_grid(date_iso)[r, c])
+        legal_id = int(self.legal_grid(date_iso, weekly)[r, c])
         zone_id = getattr(self.cfg, "zone_id", "guadarrama_lozoya")
         code = int(np.rint(self.static["legal_ref"][r, c])) if "legal_ref" in self.static else 0
         ref = load_legal_refs().get(str(code))
@@ -3078,6 +3120,12 @@ class BoletusEngine:
             info["permit_note"] = f"Solo en otoño: Uso Restringido B del Parque Nacional. {ref['permit_note']}"
             if legal_id == 0:
                 info["label"] = "Prohibido en esta fecha — aquí solo se permite recolectar en otoño, con permiso"
+        elif base_id != 0 and legal_id == 0 and closed_days.closes(ref, date_iso):
+            opens = closed_days.next_open(ref, date_iso)
+            info["closed_day"] = True
+            info["next_open"] = opens
+            info["label"] = f"Ese día no se puede — {closed_days.rule_words(ref)[0].lower()}{closed_days.rule_words(ref)[1:]}"
+            info["permit_note"] = f"Puedes ir desde el {closed_days.day_words(opens)}. {ref['label'].split('. Permiso requerido')[0]}. {ref['permit_note']}"
         return info
 
     def get_cotos_geojson(self) -> Dict[str, Any]:
