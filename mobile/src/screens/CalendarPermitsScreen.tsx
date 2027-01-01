@@ -2049,7 +2049,7 @@ export function CalendarPermitsScreen({
                         </Text>
                       </View>
 
-                      <Text style={styles.permitCodeText}>{p.code}</Text>
+                      {/^DOC-\d{4}-/.test(p.code) ? null : <Text style={styles.permitCodeText}>{p.code}</Text>}
                     </View>
 
                     {p.is_demo ? null : (

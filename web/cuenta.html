@@ -3677,7 +3677,8 @@
                 "<div><b>Cupo diario:</b> " + esc(quota) + "</div>" +
                 (p.notes ? "<div>" + esc(p.notes) + "</div>" : "") +
               "</div>" +
-              '<div class="permit-code">' + esc(p.code) + "</div>" +
+              // DOC-2027-… lo pone Boletaria cuando no se escribe el número: no es el del permiso
+              (/^DOC-\d{4}-/.test(p.code || "") ? "" : '<div class="permit-code">' + esc(p.code) + "</div>") +
             "</div>" +
             // El permiso de verdad, o nada: un dibujo con pinta de QR le parecería falso a un guarda
             (hasDoc

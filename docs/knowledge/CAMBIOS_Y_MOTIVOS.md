@@ -370,6 +370,29 @@ Funciona en las diez comarcas.
   - **Otros tres interruptores de Ajustes tampoco tienen quien mande su aviso:** la zona favorita al 70 %, las lluvias y el resumen de Recolector+.
 - **Sin comprobar:** en un teléfono de verdad. Aquí se ha probado con relojes y un teléfono simulados.
 
+### 1.37e Repaso del asistente en la web, los aparcamientos y la cartera (rama `fix/asistente-web-y-cartera`)
+
+Repasa lo que se subió a `dev` el 1 de enero por la noche. Cada cosa se encontró usándola.
+
+**Podía acabar en multa o en susto**
+- **La ficha del mapa decía «5 kg/día» en todos los cotos,** escrito a mano. En El Rasillo son 3. Ahora lo dice el servidor, y si no consta, no se inventa (Valsaín). Tampoco se guarda un 5 en la cartera cuando nadie lo ha escrito.
+- **El mapa mandaba a aparcar en un acceso de emergencias.** El guion usaba el comentario de OpenStreetMap como si fuera el nombre. Fuera ese y otros ocho: camiones, autobuses, minusválidos, un camping, un supermercado, eventos y provisionales. Quedan 340.
+- **El recordatorio del calendario salía en otro día** si se cambiaba la fecha al guardar.
+- **El «código QR» de la cartera era un dibujo** que ningún lector entiende. En su lugar sale el PDF o la foto. El móvil guarda una copia y la abre **sin cobertura**. Si no hay documento, lo dice: los datos apuntados no son un permiso.
+
+**Licencias**
+- **Carreteras del Instituto Geográfico Nacional en vez de Esri.** Es gratis y admite uso comercial citando la fuente (CC BY 4.0). Esri sin cuenta es una de las dos cosas que [impiden cobrar](economics/REVISION_PLAN_ECONOMICO.md). **El satélite de Esri sigue pendiente.**
+- **Se cita a OpenStreetMap** en el mapa y en el aviso legal: su licencia lo exige.
+
+**Lo demás**
+- **Si se cae un servidor de mapas, la ficha del punto sale igual.** Antes, con Esri caído, no aparecía nunca.
+- **La ventana del permiso enseña el precio y las advertencias,** con letra más grande. La frase «Lo tramitas y lo pagas directamente en su web oficial» salía en negro sobre verde oscuro.
+- **El contador de permisos solo apunta cotos que existen y tiene un tope por minuto.** Sin cuenta se le podían meter cotos inventados. La privacidad lo explica.
+- **Fuera tres interruptores de Ajustes** que prometían avisos que nadie manda. Vuelven cuando se manden.
+- **Textos:** ya no dice «se guarda cifrado», que daba a entender más de lo que es, ni que la app avisa de las comarcas nuevas.
+- **En el asistente del móvil se puede volver a tocar un teléfono:** solo marca, no llama.
+- **Una pieza nueva en el móvil:** `expo-file-system`.
+
 ### 1.38 El modelo de los boletus funciona igual sin iNaturalist (estudio; la app no cambia)
 - **Por qué:** sus condiciones prohíben entrenar modelos comerciales con sus datos, y el modelo congelado aprendió en parte de ellos.
 - **Había más dependencia de la que creíamos.** Eran suyas 186 de las 1.088 citas, pero también todos los «días con gente» con que se comparaban.

@@ -19,6 +19,12 @@ interface PermitPaperProps {
   onChanged: () => Promise<void> | void;
 }
 
+function validity(p: PermitRecord): string {
+  if (!p.valid_to) return "Míralo en el permiso";
+  if (p.valid_from === p.valid_to) return `solo el ${dayToSpanish(p.valid_to)}`;
+  return `${p.valid_from ? `del ${dayToSpanish(p.valid_from)} al ` : "hasta el "}${dayToSpanish(p.valid_to)}`;
+}
+
 /** El permiso para enseñarlo en el monte: el PDF o la foto de verdad. Sin documento, lo dice: los datos solos no son un permiso */
 export function PermitPaper({ permit, apiBaseUrl, onClose, onChanged }: PermitPaperProps) {
   const insets = useSafeAreaInsets();
@@ -121,8 +127,8 @@ export function PermitPaper({ permit, apiBaseUrl, onClose, onChanged }: PermitPa
           )}
 
           <View style={styles.table}>
-            {row("Número", permit.code)}
-            {row("Vale", permit.valid_to ? `${permit.valid_from ? `del ${dayToSpanish(permit.valid_from)} al ` : "hasta el "}${dayToSpanish(permit.valid_to)}` : "Míralo en el permiso")}
+            {/^DOC-\d{4}-/.test(permit.code) ? null : row("Número", permit.code)}
+            {row("Vale", validity(permit))}
             {permit.holder_name ? row("Titular", permit.holder_name) : null}
             {permit.municipality ? row("Municipio", permit.municipality) : null}
             {row("Máximo", permit.daily_quota_kg ? `${permit.daily_quota_kg} kg al día` : "Míralo en el permiso")}

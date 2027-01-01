@@ -29,7 +29,7 @@
 | **7c. Heladas** | `docs/knowledge/meteo/` | `HELADAS.md` | Corrección 2.3 de la mínima y cifra de la web (2026-12-29) |
 | **7b. Níscalo y seta de cardo** | `docs/knowledge/meteo/` | `NISCALO_Y_CARDO.md` | Regla nueva de época, lluvia y temperatura (2026-12-29); en validación |
 | **8. Ayuntamientos y cotos** | `docs/knowledge/institucional/` | `DOSIER_AYUNTAMIENTOS.md` | Borrador; falta el contacto |
-| **8b. Permisos desde la app** | `docs/knowledge/institucional/` | `PLAN_INTEGRACION_COTOS_Y_MICOCYL.md` (el plan), **`PERMISOS_DESDE_LA_APP.md`** (los portales, los asistentes que compran y el orden) | Los enlaces exactos y el asistente del móvil, hechos (2027-01-01); falta probarlo en un teléfono |
+| **8b. Permisos desde la app** | `docs/knowledge/institucional/` | `PLAN_INTEGRACION_COTOS_Y_MICOCYL.md` (el plan), **`PERMISOS_DESDE_LA_APP.md`** (los portales, los asistentes que compran y el orden) | Enlaces, asistente, aviso y cartera con el permiso real, hechos (2027-01-02); falta probarlo en un teléfono |
 
 ---
 
