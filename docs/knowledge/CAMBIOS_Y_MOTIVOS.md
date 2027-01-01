@@ -347,6 +347,7 @@ Falta decidirlas. Cada una lleva la prueba que la motiva.
 |---|---|---|
 | **I** | **La pregunta del lunes** ([boceto](../bocetos/PREGUNTA_DEL_LUNES.md)) | Saber si la app acierta. Convendría ampliarla al níscalo |
 | **J** | **Aviso «esta semana mejora tu zona»** | Traer de vuelta a la gente en temporada. Ya se pueden vigilar fechas; faltaría hacerlo por comarca |
+| **L** | **Sacar el permiso desde la app** ([investigación](institucional/PERMISOS_DESDE_LA_APP.md)) | Un toque abre el formulario oficial del coto y, donde se puede, del día. Recolector+ lo prepara, el usuario paga en la web oficial y la app lo guarda. **Nunca compra sola.** Con el portal de Cesefor y Cameros se cubre la mitad del bosque con permiso |
 | **K** | **Menos letra pequeña y menos botones en el móvil** | En el mapa web hay unos 50 textos de menos de 11 puntos y 28 botones pequeños. La cabecera no cabe en 390 puntos de ancho |
 
 ### Probado y descartado
