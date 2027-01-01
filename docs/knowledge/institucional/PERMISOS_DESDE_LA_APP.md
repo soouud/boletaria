@@ -64,8 +64,8 @@ Hasta el 1 de enero, la app mandaba a páginas más generales y la ficha del pun
 > *(Al volver, adjuntas el PDF y queda en «Permisos».)*
 
 **Reglas que no se saltan:**
-- **Nunca pulsa «pagar»** ni ve la tarjeta.
-- **El DNI no sale del teléfono** si no se quiere.
+- **Nunca pulsa «pagar»** ni lee la tarjeta.
+- **El DNI no llega a Boletaria:** solo a la web oficial, y cuando se toca el botón.
 - **Si no está claro qué permiso es, no abre nada:** dice a quién llamar.
 - **Avisa de las trampas:** lunes y martes en La Rioja, imprimirlo en Erro, otro coto al cruzar la raya.
 
