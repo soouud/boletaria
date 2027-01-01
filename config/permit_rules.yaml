@@ -4,6 +4,8 @@
 #
 # permits:     montes con permiso. `montes` son números del catálogo de utilidad pública; `cotos`, claves de la Junta de Castilla y León.
 # ref:         código en el mapa, del 501 en adelante (los de build_legal_layers.py van del 201 al 499 y del 901 para arriba).
+# online:      la página donde se compra, lo más cerca del formulario que deje un enlace. Comprobar con scripts/check_permit_links.py
+# online_day:  la misma, con el día puesto ({noon}). Solo vale para hoy y los cinco días siguientes (src/boletus_madrid/permit_links.py).
 # unconfirmed: montes donde las fuentes no cuadran. El mapa los deja «sin verificar».
 # general:     la norma de la comunidad para todo lo demás (`provinces`: códigos del INE).
 cantalojas_galve:
@@ -78,8 +80,8 @@ burgos_pinares:
       where: "Canicosa de la Sierra y Regumiel de la Sierra"
       cotos: [PMSO-50001]
       phone: "975 233 998"
-      buy: "Por internet en asociacionmontesdesoria.com, o en ayuntamientos y comercios con el cartel."
-      online: "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/"
+      buy: "Por internet en permisos.micologiacyl.es, o en ayuntamientos y comercios con el cartel."
+      online: "https://permisos.micologiacyl.es/acotado/montes-de-soria/expedicion_permiso_online"
       price: "10 € dos días seguidos para quien viene de fuera."
       limit: "Máximo 5 kg al día."
       caveat: "Aquí no sirve el permiso de Pinares de Urbión. No se puede donde haya una cacería colectiva."
@@ -130,8 +132,8 @@ burgos_pinares:
       code: "BU-50017"
       montes: [271, 272, 273, 275, 278, 280]
       phone: "975 239 670"
-      buy: "Por internet en micocyl.es: es un coto de Micocyl."
-      online: "https://www.micocyl.es/areas/demanda-san-millan"
+      buy: "Por internet en permisos.micologiacyl.es, el portal de Micocyl."
+      online: "https://permisos.micologiacyl.es/acotado/demanda-san-millan/expedicion_permiso_online"
       price: "10 € al día, 15 € dos días o 60 € la temporada."
       limit: "Máximo 5 kg al día."
       caveat: "Está dentro de una reserva de caza: mira en la web el calendario de cacerías antes de ir."
@@ -256,7 +258,7 @@ rioja_cameros:
       phone: "941 462 001"
       phone_of: "Ayuntamiento de Ortigosa de Cameros"
       buy: "Por internet en ortigosa.gestionreservas.es."
-      online: "https://ortigosa.gestionreservas.es/"
+      online: "https://ortigosa.gestionreservas.es/compra-de-permisos"
       price: "5 € por persona y día."
       limit: "Máximo 6 kg al día."
       caveat: "Solo vale para la pista que elijas al comprarlo. No se puede donde haya batida de caza."
@@ -269,8 +271,9 @@ rioja_cameros:
       montes: [118]
       phone: "941 462 101"
       phone_of: "Ayuntamiento de El Rasillo de Cameros"
-      buy: "Solo por internet, en micocameros.com. Hay 25 permisos al día."
+      buy: "Solo por internet, en micocameros.com. Hay 25 permisos al día. Solo se vende para hoy y los cinco días siguientes."
       online: "https://micocameros.com/area-recoleccion"
+      online_day: "https://micocameros.com/carrito?a=27&f={noon}"
       price: "5 € por persona y día."
       limit: "Máximo 3 kg al día para quien viene de fuera."
       caveat: "Los 3 kg son los de la ordenanza; la web de venta pone 6: pregunta antes de pasarte. Solo mayores de edad. No se puede en la zona de una batida de caza, ni ese día ni el anterior."
@@ -282,8 +285,9 @@ rioja_cameros:
       montes: [107]
       phone: "618 273 575"
       phone_of: "Ayuntamiento de Nieva de Cameros"
-      buy: "Por internet en nievadecameros.com."
+      buy: "Por internet en nievadecameros.com. Solo se vende para hoy y los cinco días siguientes."
       online: "https://nievadecameros.com/area-recoleccion"
+      online_day: "https://nievadecameros.com/solicitar_permiso?a=28&f={noon}"
       price: "6 € por persona y día."
       limit: "Máximo 5 kg al día."
       caveat: "El coto incluye además fincas particulares que no están en el mapa: mira el plano del permiso. Meter el coche por las pistas cuesta 3 € más. No se puede en la zona de una batida de caza, ni ese día ni el anterior."
@@ -296,7 +300,7 @@ rioja_cameros:
       phone: "941 378 152"
       phone_of: "Ayuntamiento de Viniegra de Arriba"
       buy: "Por internet en micoviniegradearriba.com."
-      online: "https://micoviniegradearriba.com/"
+      online: "https://micoviniegradearriba.com/tipo-de-permiso"
       price: "10 € por persona y día."
       limit: "Máximo 12 kg de hongos al día, y 4 kg de níscalos y otras setas."
       caveat: "Un permiso de otro pueblo no vale aquí."
@@ -311,8 +315,8 @@ rioja_cameros:
       closed_weekdays: []
       outside: true
       phone: "975 233 998"
-      buy: "Por internet en asociacionmontesdesoria.com, o en ayuntamientos y comercios con el cartel."
-      online: "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/"
+      buy: "Por internet en permisos.micologiacyl.es, o en ayuntamientos y comercios con el cartel."
+      online: "https://permisos.micologiacyl.es/acotado/montes-de-soria/expedicion_permiso_online"
       price: "10 € dos días seguidos para quien viene de fuera."
       limit: "Máximo 5 kg al día."
       caveat: "Aquí no sirven los permisos de La Rioja ni el de Pinares de Urbión. No se puede donde haya una cacería colectiva."
@@ -325,7 +329,7 @@ rioja_cameros:
       closed_weekdays: []
       outside: true
       buy: "Por internet en pinaresdeurbion.es."
-      online: "https://www.pinaresdeurbion.es/"
+      online: "https://www.pinaresdeurbion.es/licencias/"
       price: "Mira el precio en su web."
       limit: "Máximo 5 kg al día."
       caveat: "Aquí no sirven los permisos de La Rioja ni el de Montes de Soria."

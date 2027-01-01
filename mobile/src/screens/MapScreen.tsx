@@ -6,6 +6,7 @@ import {
   Dimensions,
   Keyboard,
   LayoutAnimation,
+  Linking,
   Modal,
   PanResponder,
   Platform,
@@ -2125,6 +2126,9 @@ export function MapScreen({
     ? `Coto de ${inspectData.legal.municipality}`
     : inspectData?.legal?.label || "Coto micológico";
 
+  const buyPermitUrl = inspectData?.legal?.permit_button ? inspectData.legal.permit_url || "" : "";
+  const sellsOnline = !!inspectData?.legal?.permit_button?.startsWith("Sacar");
+
   const regulatedCotoCard = isRegulatedCoto ? (
     matchedPermit ? (
       <View style={styles.cotoCardVerified}>
@@ -2181,21 +2185,36 @@ export function MapScreen({
         <Text style={styles.cotoCardDesc}>
           {cotoUnconfirmed && inspectData?.legal?.permit_note
             ? inspectData.legal.permit_note
-            : "Zona acotada con permiso municipal obligatorio. Consulta tarifas, cupos vigentes y cómo obtener el pase."}
+            : sellsOnline
+            ? "Aquí hace falta permiso. Lo eliges y lo pagas en su web oficial. Precio y kilos, en Recolector+."
+            : "Aquí hace falta permiso. No nos consta que se venda por internet. Dónde se saca y cuánto cuesta, en Recolector+."}
         </Text>
         {isAutumnOnly ? (
           <Text style={[styles.cotoCardDesc, { fontWeight: "700", marginTop: 2 }]}>
             Aquí solo se permite recolectar en otoño.
           </Text>
         ) : null}
+        {buyPermitUrl ? (
+          <TouchableOpacity
+            style={styles.cotoBuyBtn}
+            onPress={() => Linking.openURL(buyPermitUrl).catch(() => {})}
+            activeOpacity={0.82}
+            accessibilityRole="link"
+          >
+            <Text style={styles.cotoBuyBtnText}>{inspectData?.legal?.permit_button}</Text>
+            <Ionicons name="open-outline" size={16} color={p.onAccent} />
+          </TouchableOpacity>
+        ) : null}
         <View style={styles.cotoActionRow}>
           <TouchableOpacity
-            style={[styles.cotoAskBtn, { flex: 1 }]}
+            style={[buyPermitUrl ? styles.cotoSecondaryBtn : styles.cotoAskBtn, { flex: 1 }]}
             onPress={handleAskCoto}
             activeOpacity={0.82}
           >
-            <Ionicons name="chatbubble-ellipses-outline" size={14} color={p.onAccent} />
-            <Text style={styles.cotoAskBtnText}>Consultar coto en Recolector+</Text>
+            <Ionicons name="chatbubble-ellipses-outline" size={14} color={buyPermitUrl ? p.accentBright : p.onAccent} />
+            <Text style={buyPermitUrl ? styles.cotoSecondaryBtnText : styles.cotoAskBtnText}>
+              {buyPermitUrl ? "Precio y dudas" : "Consultar coto en Recolector+"}
+            </Text>
           </TouchableOpacity>
           {onOpenPermits ? (
             <TouchableOpacity
@@ -5671,6 +5690,21 @@ const createStyles = (p: StudioPalette) => {
       paddingHorizontal: 8,
     },
     cotoAskBtnText: { color: p.onAccent, fontSize: 11.5, fontWeight: "700" },
+    cotoBuyBtn: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      backgroundColor: p.moss,
+      borderColor: p.accentBorder,
+      borderWidth: 1,
+      borderRadius: 0,
+      minHeight: 44,
+      paddingVertical: 10,
+      paddingHorizontal: 10,
+      marginTop: 4,
+    },
+    cotoBuyBtnText: { color: p.onAccent, fontSize: 14, fontWeight: "700", textAlign: "center", flexShrink: 1 },
     cotoSecondaryBtn: {
       flexDirection: "row",
       alignItems: "center",

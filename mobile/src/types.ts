@@ -276,6 +276,8 @@ export interface InspectResponse {
     municipality?: string;
     notes?: string;
     permit_url?: string;
+    /** Texto del botón que abre `permit_url`. Sin él no hay botón: no se sabe dónde se saca */
+    permit_button?: string;
     permit_note?: string;
     permit_tokens?: string[];
     autumn_only?: boolean;

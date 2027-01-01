@@ -80,7 +80,7 @@
     "521": {
       "label": "Regulado — Montes de Soria (PMSO-50001). Permiso requerido",
       "municipality": "Montes de Soria",
-      "permit_url": "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-de-soria/expedicion_permiso_online",
       "permit_label": "Sacar el permiso — Montes de Soria",
       "permit_note": "10 € dos días seguidos para quien viene de fuera. Máximo 5 kg al día. Aquí no sirve el permiso de Pinares de Urbión. No se puede donde haya una cacería colectiva. Teléfono: 975 233 998.",
       "permit_tokens": [
@@ -140,7 +140,7 @@
     "526": {
       "label": "Regulado — Demanda-San Millán (BU-50017). Permiso requerido",
       "municipality": "Demanda-San Millán",
-      "permit_url": "https://www.micocyl.es/areas/demanda-san-millan",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/demanda-san-millan/expedicion_permiso_online",
       "permit_label": "Sacar el permiso — Demanda-San Millán",
       "permit_note": "10 € al día, 15 € dos días o 60 € la temporada. Máximo 5 kg al día. Está dentro de una reserva de caza: mira en la web el calendario de cacerías antes de ir. Teléfono: 975 239 670.",
       "permit_tokens": [
@@ -287,7 +287,7 @@
     "583": {
       "label": "Regulado — Ortigosa de Cameros (MUP 108). Permiso requerido",
       "municipality": "Ortigosa de Cameros",
-      "permit_url": "https://ortigosa.gestionreservas.es/",
+      "permit_url": "https://ortigosa.gestionreservas.es/compra-de-permisos",
       "permit_label": "Sacar el permiso — Ortigosa de Cameros",
       "permit_note": "5 € por persona y día. Máximo 6 kg al día. Solo vale para la pista que elijas al comprarlo. No se puede donde haya batida de caza. Teléfono: 941 462 001.",
       "permit_tokens": [
@@ -304,6 +304,7 @@
       "label": "Regulado — El Rasillo de Cameros (MUP 118). Permiso requerido",
       "municipality": "El Rasillo de Cameros",
       "permit_url": "https://micocameros.com/area-recoleccion",
+      "permit_day_url": "https://micocameros.com/carrito?a=27&f={noon}",
       "permit_label": "Sacar el permiso — El Rasillo de Cameros",
       "permit_note": "5 € por persona y día. Máximo 3 kg al día para quien viene de fuera. Los 3 kg son los de la ordenanza; la web de venta pone 6: pregunta antes de pasarte. Solo mayores de edad. No se puede en la zona de una batida de caza, ni ese día ni el anterior. Teléfono: 941 462 101.",
       "permit_tokens": [
@@ -321,6 +322,7 @@
       "label": "Regulado — Nieva de Cameros (MUP 107). Permiso requerido",
       "municipality": "Nieva de Cameros",
       "permit_url": "https://nievadecameros.com/area-recoleccion",
+      "permit_day_url": "https://nievadecameros.com/solicitar_permiso?a=28&f={noon}",
       "permit_label": "Sacar el permiso — Nieva de Cameros",
       "permit_note": "6 € por persona y día. Máximo 5 kg al día. El coto incluye además fincas particulares que no están en el mapa: mira el plano del permiso. Meter el coche por las pistas cuesta 3 € más. No se puede en la zona de una batida de caza, ni ese día ni el anterior. Teléfono: 618 273 575.",
       "permit_tokens": [
@@ -336,7 +338,7 @@
     "586": {
       "label": "Regulado — Viniegra de Arriba (MUP 64, 65). Permiso requerido",
       "municipality": "Viniegra de Arriba",
-      "permit_url": "https://micoviniegradearriba.com/",
+      "permit_url": "https://micoviniegradearriba.com/tipo-de-permiso",
       "permit_label": "Sacar el permiso — Viniegra de Arriba",
       "permit_note": "10 € por persona y día. Máximo 12 kg de hongos al día, y 4 kg de níscalos y otras setas. Un permiso de otro pueblo no vale aquí. Teléfono: 941 378 152.",
       "permit_tokens": [
@@ -352,7 +354,7 @@
     "587": {
       "label": "Regulado — Montes de Soria (PMSO-50001, SO-50003). Permiso requerido",
       "municipality": "Montes de Soria",
-      "permit_url": "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-de-soria/expedicion_permiso_online",
       "permit_label": "Sacar el permiso — Montes de Soria",
       "permit_note": "10 € dos días seguidos para quien viene de fuera. Máximo 5 kg al día. Aquí no sirven los permisos de La Rioja ni el de Pinares de Urbión. No se puede donde haya una cacería colectiva. Teléfono: 975 233 998.",
       "permit_tokens": [
@@ -369,7 +371,7 @@
     "588": {
       "label": "Regulado — Pinares de Urbión (SO-50001). Permiso requerido",
       "municipality": "Pinares de Urbión",
-      "permit_url": "https://www.pinaresdeurbion.es/",
+      "permit_url": "https://www.pinaresdeurbion.es/licencias/",
       "permit_label": "Sacar el permiso — Pinares de Urbión",
       "permit_note": "Mira el precio en su web. Máximo 5 kg al día. Aquí no sirven los permisos de La Rioja ni el de Montes de Soria.",
       "permit_tokens": [

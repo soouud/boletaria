@@ -78,8 +78,8 @@ def tag_cotos(cotos: dict) -> dict:
         refs[p["ref"]] = {
             "label": f"Regulado — {name} ({p['Clave']}). Permiso requerido",
             "municipality": issuer,
-            "permit_url": links[0] if links else PARK_URL,
-            "permit_label": f"Obtener permiso — {issuer}",
+            "permit_url": SEGOVIA_SALE.get(str(p["Clave"])) or (links[0] if links else PARK_URL),
+            "permit_label": f"{'Ver cómo se saca' if issuer in IN_PERSON else 'Sacar el permiso'} — {issuer}",
             "permit_note": NOTES.get(issuer, "Permiso de Micocyl: 5 €/día, máximo 5 kg/día."),
             "permit_tokens": list(TOKENS.get(issuer, ())),
         }
@@ -89,17 +89,22 @@ def tag_cotos(cotos: dict) -> dict:
 # Titular de cada acotado de Castilla y León en nuestras comarcas, deducido del monte público que ocupa:
 # (nombre, enlace del permiso, nota, textos que debe llevar el permiso además del código)
 CYL_URL = "https://www.micologiacyl.es"
+SALE = "https://permisos.micologiacyl.es/acotado/{}/expedicion_permiso_online"  # el formulario de cada coto en el portal de Cesefor
+SEGOVIA_SALE = {"SG-50002": SALE.format("montes-de-segovia"), "SG-50005": SALE.format("montes-comunidad-castilla-y-leon-en-segovia")}
+ONLINE = ("SO-50001", "PMSO-50001", "SO-50002", "SO-50003", "AV-50003")
+IN_PERSON = ("Lozoya",)  # su web explica dónde se saca, pero no lo vende
+CYL_CARD = ("SO-50005", "SO-50007", "SO-50014", "SO-50019")  # con ficha propia: titular y teléfono
 CYL_ASK = "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar."
 CYL_COTOS = {
-    "PMSO-50001": ("Montes de Soria", "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+    "PMSO-50001": ("Montes de Soria", SALE.format("montes-de-soria"),
                    "Parque micológico. El permiso de Pinares de Urbión no sirve aquí.", ["montes de soria"]),
-    "SO-50001": ("Pinares de Urbión", "https://www.pinaresdeurbion.es/",
+    "SO-50001": ("Pinares de Urbión", "https://www.pinaresdeurbion.es/licencias/",
                  "Máximo 5 kg/día. El permiso de Montes de Soria no sirve aquí.", ["pinares de urbion"]),
     # La asociación lo dice en su web: su permiso vale en PMSO-50001, SO-50002 y SO-50003
-    "SO-50002": ("Montes de Soria", "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+    "SO-50002": ("Montes de Soria", SALE.format("montes-de-soria"),
                  "Vale el permiso de Montes de Soria: 10 € dos días seguidos, máximo 5 kg al día. El de Pinares de Urbión no sirve aquí.",
                  ["montes de soria"]),
-    "SO-50003": ("Montes de la Junta en Soria", "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
+    "SO-50003": ("Montes de la Junta en Soria", SALE.format("montes-de-soria"),
                  "Vale el permiso de Montes de Soria: 10 € dos días seguidos, máximo 5 kg al día. El de Pinares de Urbión no sirve aquí.",
                  ["montes de soria"]),
     "BU-50013": ("Neila", "https://micologiacyl.es/areas/bu-50013",
@@ -107,7 +112,7 @@ CYL_COTOS = {
     "AV-50001": ("El Tiemblo", "https://micologiacyl.es/areas/av-50001",
                  "Lo da el Ayuntamiento de El Tiemblo (918 625 002): 2 € al día, 3 € dos días o 30 € la temporada para quien viene de fuera. "
                  "No consta que sirva el de Micocyl.", ["tiemblo"]),
-    "AV-50003": ("Gredos (Micocyl)", "https://www.micocyl.es/areas/gredos",
+    "AV-50003": ("Gredos (Micocyl)", SALE.format("gredos"),
                  "5 €/día o 30 €/temporada, máximo 5 kg/día. No entres en montes quemados ni donde trabaje maquinaria: no se permite recolectar.",
                  ["gredos", "50006", "50.006", "50 006"]),
     "AV-50004": ("Casillas", "https://micologiacyl.es/areas/av-50004",
@@ -122,7 +127,7 @@ def tag_cyl_cotos(cotos: dict) -> dict:
     for i, f in enumerate(sorted(cotos["features"], key=lambda f: f["properties"]["c_clave_id"]), 201):
         key = f["properties"]["c_clave_id"]
         f["properties"]["ref"] = i
-        name, url, note, tokens = CYL_COTOS.get(key, (key, CYL_URL, CYL_ASK, []))
+        name, url, note, tokens = CYL_COTOS.get(key, (key, f"https://micologiacyl.es/areas/{key.lower()}" if key in CYL_CARD else CYL_URL, CYL_ASK, []))
         prefix, num = key.split("-")
         full = [f"{prefix}{a}{num[:2]}{b}{num[2:]}".lower() for a in "- " for b in ("", ".", " ")]
         refs[i] = {
@@ -130,7 +135,7 @@ def tag_cyl_cotos(cotos: dict) -> dict:
                      f"{'' if name == key else f' ({name})'}. Permiso requerido",
             "municipality": name,
             "permit_url": url,
-            "permit_label": f"Consultar permiso — {name}",
+            "permit_label": f"{'Sacar el permiso' if key in ONLINE else 'Ver la ficha oficial'} — {name}",
             "permit_note": note,
             "permit_tokens": tokens + full,
         }

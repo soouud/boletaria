@@ -1,12 +1,12 @@
 {
-  "generado": "2026-12-22",
+  "generado": "2027-01-01",
   "fuentes": "Parque Nacional de la Sierra de Guadarrama (mapa de setas, 24-10-2025) IDEM Comunidad de Madrid, IDECyL Junta de Castilla y León y avisos de Micocyl",
   "refs": {
     "1": {
       "label": "Regulado — La Sierra, La Raya, Las Dehesas y otros (MUP 013). Permiso requerido",
       "municipality": "Miraflores de la Sierra",
       "permit_url": "https://www.mirafloresdelasierra.es/producto/autorizacion-para-recoleccion-de-setas/",
-      "permit_label": "Obtener permiso — Miraflores de la Sierra",
+      "permit_label": "Sacar el permiso — Miraflores de la Sierra",
       "permit_note": "Foráneos: 5 €/día (hasta 10 kg). Consulta el calendario de batidas antes de salir.",
       "permit_tokens": [
         "miraflores"
@@ -16,7 +16,7 @@
       "label": "Regulado — Soto Garganta (MUP 085). Permiso requerido",
       "municipality": "Lozoya",
       "permit_url": "https://www.lozoya.es/coto-micologico/",
-      "permit_label": "Obtener permiso — Lozoya",
+      "permit_label": "Ver cómo se saca — Lozoya",
       "permit_note": "Sin compra online para visitantes: el permiso diario se saca presencialmente en puntos autorizados del municipio.",
       "permit_tokens": [
         "lozoya"
@@ -26,7 +26,7 @@
       "label": "Regulado — La Umbría y otros (MUP 087). Permiso requerido",
       "municipality": "Lozoya",
       "permit_url": "https://www.lozoya.es/coto-micologico/",
-      "permit_label": "Obtener permiso — Lozoya",
+      "permit_label": "Ver cómo se saca — Lozoya",
       "permit_note": "Sin compra online para visitantes: el permiso diario se saca presencialmente en puntos autorizados del municipio.",
       "permit_tokens": [
         "lozoya"
@@ -36,7 +36,7 @@
       "label": "Regulado — Cantero de la Compuerta (MUP 095). Permiso requerido",
       "municipality": "Rascafría",
       "permit_url": "https://www.rascafria.org/informacion-micologica/",
-      "permit_label": "Obtener permiso — Rascafría",
+      "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
         "rascafria"
@@ -46,7 +46,7 @@
       "label": "Regulado — Ladera y Dehesa Boyal (MUP 096). Permiso requerido",
       "municipality": "Rascafría",
       "permit_url": "https://www.rascafria.org/informacion-micologica/",
-      "permit_label": "Obtener permiso — Rascafría",
+      "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
         "rascafria"
@@ -56,7 +56,7 @@
       "label": "Regulado — Tercio de Santa Ana y Otros (MUP 097). Permiso requerido",
       "municipality": "Rascafría",
       "permit_url": "https://www.rascafria.org/informacion-micologica/",
-      "permit_label": "Obtener permiso — Rascafría",
+      "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
         "rascafria"
@@ -66,7 +66,7 @@
       "label": "Regulado — Dehesa Boyal y Arroturas (MUP 112). Permiso requerido",
       "municipality": "Rascafría",
       "permit_url": "https://www.rascafria.org/informacion-micologica/",
-      "permit_label": "Obtener permiso — Rascafría",
+      "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
         "rascafria"
@@ -76,7 +76,7 @@
       "label": "Regulado — Los Robledos (MUP 114). Permiso requerido",
       "municipality": "Rascafría",
       "permit_url": "https://www.rascafria.org/informacion-micologica/",
-      "permit_label": "Obtener permiso — Rascafría",
+      "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
         "rascafria"
@@ -86,7 +86,7 @@
       "label": "Regulado — Soto de Arriba (MUP 115). Permiso requerido",
       "municipality": "Rascafría",
       "permit_url": "https://www.rascafria.org/informacion-micologica/",
-      "permit_label": "Obtener permiso — Rascafría",
+      "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
         "rascafria"
@@ -96,7 +96,7 @@
       "label": "Regulado — Tras las Suertes (MUP 116). Permiso requerido",
       "municipality": "Rascafría",
       "permit_url": "https://www.rascafria.org/informacion-micologica/",
-      "permit_label": "Obtener permiso — Rascafría",
+      "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
         "rascafria"
@@ -106,7 +106,7 @@
       "label": "Regulado — Perímetro Aguirre (MUP 140). Permiso requerido",
       "municipality": "Miraflores de la Sierra",
       "permit_url": "https://www.mirafloresdelasierra.es/producto/autorizacion-para-recoleccion-de-setas/",
-      "permit_label": "Obtener permiso — Miraflores de la Sierra",
+      "permit_label": "Sacar el permiso — Miraflores de la Sierra",
       "permit_note": "Foráneos: 5 €/día (hasta 10 kg). Consulta el calendario de batidas antes de salir.",
       "permit_tokens": [
         "miraflores"
@@ -116,7 +116,7 @@
       "label": "Regulado — Perímetro Aguirre (MUP 141). Permiso requerido",
       "municipality": "Manzanares el Real / Soto del Real",
       "permit_url": "https://setaspedrizasanblas.es/",
-      "permit_label": "Obtener permiso — Manzanares el Real / Soto del Real",
+      "permit_label": "Sacar el permiso — Manzanares el Real / Soto del Real",
       "permit_note": "Permiso online. Máximo 5 kg/día.",
       "permit_tokens": [
         "pedriza",
@@ -129,7 +129,7 @@
       "label": "Regulado — Hueco de San Blas (MUP 142). Permiso requerido",
       "municipality": "Manzanares el Real / Soto del Real",
       "permit_url": "https://setaspedrizasanblas.es/",
-      "permit_label": "Obtener permiso — Manzanares el Real / Soto del Real",
+      "permit_label": "Sacar el permiso — Manzanares el Real / Soto del Real",
       "permit_note": "Permiso online. Máximo 5 kg/día.",
       "permit_tokens": [
         "pedriza",
@@ -142,7 +142,7 @@
       "label": "Regulado — El Risco (MUP 143). Permiso requerido",
       "municipality": "Manzanares el Real / Soto del Real",
       "permit_url": "https://setaspedrizasanblas.es/",
-      "permit_label": "Obtener permiso — Manzanares el Real / Soto del Real",
+      "permit_label": "Sacar el permiso — Manzanares el Real / Soto del Real",
       "permit_note": "Permiso online. Máximo 5 kg/día.",
       "permit_tokens": [
         "pedriza",
@@ -155,7 +155,7 @@
       "label": "Regulado — La Morcuera (MUP 151). Permiso requerido",
       "municipality": "Rascafría",
       "permit_url": "https://www.rascafria.org/informacion-micologica/",
-      "permit_label": "Obtener permiso — Rascafría",
+      "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
         "rascafria"
@@ -165,7 +165,7 @@
       "label": "Regulado — Las Calderuelas y otros (MUP 153). Permiso requerido",
       "municipality": "Rascafría",
       "permit_url": "https://www.rascafria.org/informacion-micologica/",
-      "permit_label": "Obtener permiso — Rascafría",
+      "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
         "rascafria"
@@ -175,7 +175,7 @@
       "label": "Regulado — La Camorza (MUP 163). Permiso requerido",
       "municipality": "Manzanares el Real / Soto del Real",
       "permit_url": "https://setaspedrizasanblas.es/",
-      "permit_label": "Obtener permiso — Manzanares el Real / Soto del Real",
+      "permit_label": "Sacar el permiso — Manzanares el Real / Soto del Real",
       "permit_note": "Permiso online. Máximo 5 kg/día.",
       "permit_tokens": [
         "pedriza",
@@ -188,7 +188,7 @@
       "label": "Regulado — El Pinganillo (MUP 176). Permiso requerido",
       "municipality": "Rascafría",
       "permit_url": "https://www.rascafria.org/informacion-micologica/",
-      "permit_label": "Obtener permiso — Rascafría",
+      "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
         "rascafria"
@@ -198,7 +198,7 @@
       "label": "Regulado — Montes de Valsaín (SG-50001). Permiso requerido",
       "municipality": "Montes de Valsaín (OAPN)",
       "permit_url": "https://www.reservasparquesnacionales.es/real/parquesnac/usu/html/detalle-actividad-oapn.aspx?cen=27&act=26",
-      "permit_label": "Obtener permiso — Montes de Valsaín (OAPN)",
+      "permit_label": "Sacar el permiso — Montes de Valsaín (OAPN)",
       "permit_note": "Pase propio del Organismo Autónomo Parques Nacionales. El permiso de Micocyl no sirve aquí.",
       "permit_tokens": [
         "valsain"
@@ -207,8 +207,8 @@
     "21": {
       "label": "Regulado — Montes de Segovia (SG-50002). Permiso requerido",
       "municipality": "Montes de Segovia (Micocyl)",
-      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-de-segovia/",
-      "permit_label": "Obtener permiso — Montes de Segovia (Micocyl)",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-de-segovia/expedicion_permiso_online",
+      "permit_label": "Sacar el permiso — Montes de Segovia (Micocyl)",
       "permit_note": "Permiso de Micocyl: 5 €/día, máximo 5 kg/día.",
       "permit_tokens": [
         "montes de segovia",
@@ -223,8 +223,8 @@
     "23": {
       "label": "Regulado — Montes de la Comunidad de Castilla y León en Segovia (SG-50005). Permiso requerido",
       "municipality": "Montes de la Junta en Segovia (Micocyl)",
-      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-comunidad-castilla-y-leon-en-segovia/",
-      "permit_label": "Obtener permiso — Montes de la Junta en Segovia (Micocyl)",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-comunidad-castilla-y-leon-en-segovia/expedicion_permiso_online",
+      "permit_label": "Sacar el permiso — Montes de la Junta en Segovia (Micocyl)",
       "permit_note": "Permiso de Micocyl: 5 €/día, máximo 5 kg/día.",
       "permit_tokens": [
         "montes de segovia",
@@ -240,7 +240,7 @@
       "label": "Regulado — Acotado micológico AV-50001 (El Tiemblo). Permiso requerido",
       "municipality": "El Tiemblo",
       "permit_url": "https://micologiacyl.es/areas/av-50001",
-      "permit_label": "Consultar permiso — El Tiemblo",
+      "permit_label": "Ver la ficha oficial — El Tiemblo",
       "permit_note": "Lo da el Ayuntamiento de El Tiemblo (918 625 002): 2 € al día, 3 € dos días o 30 € la temporada para quien viene de fuera. No consta que sirva el de Micocyl.",
       "permit_tokens": [
         "tiemblo",
@@ -255,8 +255,8 @@
     "202": {
       "label": "Regulado — Acotado micológico AV-50003 (Gredos (Micocyl)). Permiso requerido",
       "municipality": "Gredos (Micocyl)",
-      "permit_url": "https://www.micocyl.es/areas/gredos",
-      "permit_label": "Consultar permiso — Gredos (Micocyl)",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/gredos/expedicion_permiso_online",
+      "permit_label": "Sacar el permiso — Gredos (Micocyl)",
       "permit_note": "5 €/día o 30 €/temporada, máximo 5 kg/día. No entres en montes quemados ni donde trabaje maquinaria: no se permite recolectar.",
       "permit_tokens": [
         "gredos",
@@ -275,7 +275,7 @@
       "label": "Regulado — Acotado micológico AV-50004 (Casillas). Permiso requerido",
       "municipality": "Casillas",
       "permit_url": "https://micologiacyl.es/areas/av-50004",
-      "permit_label": "Consultar permiso — Casillas",
+      "permit_label": "Ver la ficha oficial — Casillas",
       "permit_note": "Lo da el Ayuntamiento de Casillas (918 667 115), y se vende también en bares y tiendas: 10 € al día, 15 € dos días o 30 € la temporada para quien viene de fuera.",
       "permit_tokens": [
         "casillas",
@@ -291,7 +291,7 @@
       "label": "Regulado — Acotado micológico AV-50008 (Gavilanes). Permiso requerido",
       "municipality": "Gavilanes",
       "permit_url": "https://www.micologiacyl.es",
-      "permit_label": "Consultar permiso — Gavilanes",
+      "permit_label": "Ver la ficha oficial — Gavilanes",
       "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
       "permit_tokens": [
         "gavilanes",
@@ -307,7 +307,7 @@
       "label": "Regulado — Acotado micológico BU-50013 (Neila). Permiso requerido",
       "municipality": "Neila",
       "permit_url": "https://micologiacyl.es/areas/bu-50013",
-      "permit_label": "Consultar permiso — Neila",
+      "permit_label": "Ver la ficha oficial — Neila",
       "permit_note": "Lo da el Ayuntamiento de Neila (947 395 464). Pregunta el precio de este año.",
       "permit_tokens": [
         "neila",
@@ -322,8 +322,8 @@
     "360": {
       "label": "Regulado — Parque micológico PMSO-50001 (Montes de Soria). Permiso requerido",
       "municipality": "Montes de Soria",
-      "permit_url": "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
-      "permit_label": "Consultar permiso — Montes de Soria",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-de-soria/expedicion_permiso_online",
+      "permit_label": "Sacar el permiso — Montes de Soria",
       "permit_note": "Parque micológico. El permiso de Pinares de Urbión no sirve aquí.",
       "permit_tokens": [
         "montes de soria",
@@ -338,8 +338,8 @@
     "387": {
       "label": "Regulado — Acotado micológico SO-50001 (Pinares de Urbión). Permiso requerido",
       "municipality": "Pinares de Urbión",
-      "permit_url": "https://www.pinaresdeurbion.es/",
-      "permit_label": "Consultar permiso — Pinares de Urbión",
+      "permit_url": "https://www.pinaresdeurbion.es/licencias/",
+      "permit_label": "Sacar el permiso — Pinares de Urbión",
       "permit_note": "Máximo 5 kg/día. El permiso de Montes de Soria no sirve aquí.",
       "permit_tokens": [
         "pinares de urbion",
@@ -354,8 +354,8 @@
     "388": {
       "label": "Regulado — Acotado micológico SO-50002 (Montes de Soria). Permiso requerido",
       "municipality": "Montes de Soria",
-      "permit_url": "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
-      "permit_label": "Consultar permiso — Montes de Soria",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-de-soria/expedicion_permiso_online",
+      "permit_label": "Sacar el permiso — Montes de Soria",
       "permit_note": "Vale el permiso de Montes de Soria: 10 € dos días seguidos, máximo 5 kg al día. El de Pinares de Urbión no sirve aquí.",
       "permit_tokens": [
         "montes de soria",
@@ -370,8 +370,8 @@
     "389": {
       "label": "Regulado — Acotado micológico SO-50003 (Montes de la Junta en Soria). Permiso requerido",
       "municipality": "Montes de la Junta en Soria",
-      "permit_url": "https://asociacionmontesdesoria.com/permiso-de-recoleccion-de-setas/",
-      "permit_label": "Consultar permiso — Montes de la Junta en Soria",
+      "permit_url": "https://permisos.micologiacyl.es/acotado/montes-de-soria/expedicion_permiso_online",
+      "permit_label": "Sacar el permiso — Montes de la Junta en Soria",
       "permit_note": "Vale el permiso de Montes de Soria: 10 € dos días seguidos, máximo 5 kg al día. El de Pinares de Urbión no sirve aquí.",
       "permit_tokens": [
         "montes de soria",
@@ -386,8 +386,8 @@
     "391": {
       "label": "Regulado — Acotado micológico SO-50005. Permiso requerido",
       "municipality": "SO-50005",
-      "permit_url": "https://www.micologiacyl.es",
-      "permit_label": "Consultar permiso — SO-50005",
+      "permit_url": "https://micologiacyl.es/areas/so-50005",
+      "permit_label": "Ver la ficha oficial — SO-50005",
       "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
       "permit_tokens": [
         "so-50005",
@@ -401,8 +401,8 @@
     "392": {
       "label": "Regulado — Acotado micológico SO-50007. Permiso requerido",
       "municipality": "SO-50007",
-      "permit_url": "https://www.micologiacyl.es",
-      "permit_label": "Consultar permiso — SO-50007",
+      "permit_url": "https://micologiacyl.es/areas/so-50007",
+      "permit_label": "Ver la ficha oficial — SO-50007",
       "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
       "permit_tokens": [
         "so-50007",
@@ -416,8 +416,8 @@
     "399": {
       "label": "Regulado — Acotado micológico SO-50014. Permiso requerido",
       "municipality": "SO-50014",
-      "permit_url": "https://www.micologiacyl.es",
-      "permit_label": "Consultar permiso — SO-50014",
+      "permit_url": "https://micologiacyl.es/areas/so-50014",
+      "permit_label": "Ver la ficha oficial — SO-50014",
       "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
       "permit_tokens": [
         "so-50014",
@@ -431,8 +431,8 @@
     "403": {
       "label": "Regulado — Acotado micológico SO-50019. Permiso requerido",
       "municipality": "SO-50019",
-      "permit_url": "https://www.micologiacyl.es",
-      "permit_label": "Consultar permiso — SO-50019",
+      "permit_url": "https://micologiacyl.es/areas/so-50019",
+      "permit_label": "Ver la ficha oficial — SO-50019",
       "permit_note": "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar.",
       "permit_tokens": [
         "so-50019",

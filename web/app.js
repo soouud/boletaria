@@ -3936,6 +3936,12 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     ? `Coto de ${d.legal.municipality}`
     : (d.legal.label || "Coto Micológico Municipal");
 
+  // The portal's own form; for some cotos it opens on the day being looked at
+  const buyHtml = d.legal.permit_button && d.legal.permit_url
+    ? `<a class="legal-buy" href="${d.legal.permit_url}" target="_blank" rel="noopener">${d.legal.permit_button} &#8599;</a>`
+    : "";
+  const sellsOnline = String(d.legal.permit_button || "").startsWith("Sacar");
+
   let legalSectionHtml = "";
   if (d.legal.closed_day) {
     legalSectionHtml = `
@@ -3989,8 +3995,11 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       legalSectionHtml = `
         <div class="legal-unified-card">
           <div class="legal-unified-title">${cotoUnconfirmed ? d.legal.label : `Regulado — ${cotoDisplayName}`}</div>
-          <div>${cotoUnconfirmed ? d.legal.permit_note : "Zona acotada con permiso municipal obligatorio. Para más información sobre cómo conseguir el pase, tarifas y cupos vigentes, consulta Recolector+."}</div>
+          <div>${cotoUnconfirmed ? d.legal.permit_note : sellsOnline
+            ? "Aquí hace falta permiso. Lo eliges y lo pagas en su web oficial. Precio y kilos, en Recolector+."
+            : "Aquí hace falta permiso. No nos consta que se venda por internet. Dónde se saca y cuánto cuesta, en Recolector+."}</div>
           ${autumnOnlyHtml}
+          ${buyHtml}
           <button type="button" class="legal-rec-cta" id="btnAskCotoRecolector">Consultar información del coto en Recolector+</button>
           <div><a class="legal-sub-link" href="/cuenta?${attachQs.toString()}#permisos">Ya tengo licencia · Adjuntar documento</a></div>
         </div>

@@ -356,7 +356,7 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "channel": "Online inmediato (código QR / PDF) o presencial en Ayuntamiento / Oficina de Turismo (Pl. de la Villa, 1).",
                 "fees": "5 € (1 día) · 10 € (2 días) · residentes locales con tarifa reducida/gratuita.",
                 "quota": "Máx. 10 kg/día por persona (uso recreativo).",
-                "portal": "https://www.rascafria.org",
+                "portal": "https://www.rascafria.org/informacion-micologica/",
                 "steps": (
                     "1) Entra en rascafria.org (sección Coto Micológico) o acude al Ayuntamiento / Turismo; "
                     "2) Elige fecha(s) y abona la tasa con tarjeta (5 €/1 día, 10 €/2 días); "
@@ -371,7 +371,7 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "channel": "Online con tarjeta bancaria o presencial en Oficina de Turismo (Pl. de España).",
                 "fees": "5 €/día (pase recreativo foráneo).",
                 "quota": "5 a 10 kg/día según bando vigente de campaña.",
-                "portal": "https://www.mirafloresdelasierra.es",
+                "portal": "https://www.mirafloresdelasierra.es/producto/autorizacion-para-recoleccion-de-setas/",
                 "steps": (
                     "1) Accede a mirafloresdelasierra.es (Trámites / Permiso Micológico) o pasa por Turismo; "
                     "2) Selecciona el día de salida y realiza el pago online; "
@@ -455,7 +455,7 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "channel": "Online inmediato en la Central de Reservas de Parques Nacionales (OAPN).",
                 "fees": "Aprox. 5 €/día (foráneos; consultar tarifa de campaña al reservar).",
                 "quota": "Máx. 5 kg/día (uso recreativo).",
-                "portal": "https://www.reservasparquesnacionales.es",
+                "portal": "https://www.reservasparquesnacionales.es/real/parquesnac/usu/html/detalle-actividad-oapn.aspx?cen=27&act=26",
                 "steps": (
                     "1) Entra en reservasparquesnacionales.es y selecciona Montes de Valsaín → Aprovechamiento micológico; "
                     "2) Elige fecha, introduce DNI y paga online; "
@@ -467,14 +467,14 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "id": "micocyl_espinar",
                 "name": "Micocyl Segovia — El Espinar / San Rafael (SG-50.002 / SG-50.005)",
                 "aliases": ("micocyl", "el espinar", "san rafael", "guadarrama segovia", "puerto de los leones"),
-                "channel": "Online inmediato 24/7 con tarjeta en micocyl.es (descarga PDF/SMS al instante).",
+                "channel": "Por internet, a cualquier hora, en permisos.micologiacyl.es. Llega en PDF o por SMS.",
                 "fees": "5 € (1 día) · 8 € (2 días) · 40 € (temporada recreativa foráneo).",
                 "quota": "Máx. 5 kg/día (recreativo).",
-                "portal": "https://www.micocyl.es",
+                "portal": "https://permisos.micologiacyl.es/acotado/montes-de-segovia/expedicion_permiso_online",
                 "steps": (
-                    "1) Entra en micocyl.es → Expedición de permisos; "
-                    "2) Selecciona el Parque Micológico de Montes de Segovia (El Espinar); "
-                    "3) Introduce tus datos, paga con tarjeta y guarda el PDF/código en tu móvil (y añádelo a tu cartera en /cuenta#permisos)."
+                    "1) Abre el enlace: es el formulario de Montes de Segovia; "
+                    "2) pon tus datos, tu código postal y el día, y paga con tarjeta; "
+                    "3) guarda el PDF en el móvil y en «Cuenta», apartado «Permisos»."
                 ),
                 "caveat": "Válido solo en montes adheridos a Micocyl Segovia; NO válido en Valsaín ni en la vertiente de Madrid.",
             },
@@ -571,14 +571,14 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "id": "montes_de_soria",
                 "name": "Parque Micológico Montes de Soria (PMSO-50.001)",
                 "aliases": ("pinar grande", "montes de soria", "navaleno", "san leonardo", "cabrejas", "abejar", "amogable", "soria"),
-                "channel": "Online inmediato en permisos.micologiacyl.es o asociacionmontesdesoria.com (también puntos físicos locales).",
+                "channel": "Por internet en permisos.micologiacyl.es, o en ayuntamientos y comercios con el cartel.",
                 "fees": "10 € (2 días consecutivos recreativo foráneo) · 3 € (temporada local) · 10 € (temporada vinculado recreativo).",
                 "quota": "Máx. 5 kg/persona/día en modalidad recreativa (autoconsumo).",
-                "portal": "https://permisos.micologiacyl.es",
+                "portal": "https://permisos.micologiacyl.es/acotado/montes-de-soria/expedicion_permiso_online",
                 "steps": (
-                    "1) Entra en permisos.micologiacyl.es o asociacionmontesdesoria.com; "
-                    "2) Selecciona Parque Micológico Montes de Soria (PMSO-50.001) y tu modalidad; "
-                    "3) Descarga el justificante digital/PDF y llévalo siempre junto al DNI en el monte."
+                    "1) Abre el enlace: es el formulario de Montes de Soria; "
+                    "2) pon tus datos, tu código postal y el primer día, y paga; "
+                    "3) descarga el permiso y llévalo junto al DNI."
                 ),
                 "caveat": "El permiso de Montes de Soria NO sirve en el Coto Pinares de Urbión (gestión independiente).",
             },
@@ -599,9 +599,9 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "channel": "Online y puntos locales autorizados desde pinaresdeurbion.es.",
                 "fees": "Tarifa independiente de Montes de Soria según modalidad (consultar campaña vigente en pinaresdeurbion.es).",
                 "quota": "Máx. 5 kg/persona/día en modalidad recreativa.",
-                "portal": "https://pinaresdeurbion.es",
+                "portal": "https://www.pinaresdeurbion.es/licencias/",
                 "steps": (
-                    "1) Entra en pinaresdeurbion.es y comprueba que tu rodal entra en los MUP del coto; "
+                    "1) Abre el enlace, apartado «Licencias», y comprueba que tu monte es del coto; "
                     "2) Adquiere el pase correspondiente (diario, de fin de semana o vinculado); "
                     "3) Respeta las zonas de máxima protección del Parque Natural Laguna Negra."
                 ),
@@ -621,14 +621,14 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "id": "micocyl_segovia",
                 "name": "Montes de Segovia (Micocyl SG-50002 / SG-50005)",
                 "aliases": ("segovia", "montes de segovia", "navafria", "el espinar", "micocyl"),
-                "channel": "Online inmediato en micocyl.es (reconocimiento mutuo SG-50002 y SG-50005).",
+                "channel": "Por internet en permisos.micologiacyl.es. El mismo permiso vale en SG-50002 y SG-50005.",
                 "fees": "5 € (1 día) · 8 € (2 días) · 40 € (temporada foráneo) · 15 € (provincial/vinculado) · 5 € (local).",
                 "quota": "Máx. 5 kg/persona/día recreativo (50 kg/día comercial).",
-                "portal": "https://www.micocyl.es",
+                "portal": "https://permisos.micologiacyl.es/acotado/montes-de-segovia/expedicion_permiso_online",
                 "steps": (
-                    "1) Entra en micocyl.es → Expedición de permisos; "
-                    "2) Selecciona Montes de Segovia (SG-50002); "
-                    "3) Descarga el permiso con código QR y llévalo junto al DNI."
+                    "1) Abre el enlace: es el formulario de Montes de Segovia; "
+                    "2) pon tus datos, tu código postal y el día, y paga; "
+                    "3) descarga el permiso y llévalo junto al DNI."
                 ),
                 "caveat": "El permiso Micocyl NO es válido en Montes de Valsaín ni en Zonas de Reserva del Parque Nacional.",
             },
@@ -639,7 +639,7 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "channel": "Central de Reservas de Parques Nacionales (reservasparquesnacionales.es) o Centro Montes de Valsaín.",
                 "fees": "Pase de 1 o 2 días para visitantes foráneos; temporada para empadronados en Segovia (consultar campaña vigente).",
                 "quota": "Autoconsumo según resolución anual OAPN.",
-                "portal": "https://www.reservasparquesnacionales.es",
+                "portal": "https://www.reservasparquesnacionales.es/real/parquesnac/usu/html/detalle-actividad-oapn.aspx?cen=27&act=26",
                 "steps": (
                     "1) Accede a reservasparquesnacionales.es → Montes de Valsaín; "
                     "2) Verifica cupo y zonas excluidas (Umbría de Siete Picos y zonas de reserva); "
@@ -662,14 +662,14 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "id": "micocyl_avila_gredos",
                 "name": "Acotado Micocyl Gredos (AV-50003)",
                 "aliases": ("avila", "ávila", "gredos", "navaluenga", "burgohondo", "hoyocasero", "alberche"),
-                "channel": "Online inmediato en micocyl.es o puntos físicos locales autorizados.",
+                "channel": "Por internet en permisos.micologiacyl.es, o en los puntos de venta de la zona.",
                 "fees": "5 € (1 día recreativo foráneo) · 30 € (temporada recreativa foráneo); tarifas reducidas para locales/vinculados.",
                 "quota": "Máx. 5 kg/persona/día en modalidad recreativa (autoconsumo).",
-                "portal": "https://www.micocyl.es",
+                "portal": "https://permisos.micologiacyl.es/acotado/gredos/expedicion_permiso_online",
                 "steps": (
-                    "1) Entra en micocyl.es → Expedición de permisos; "
-                    "2) Selecciona Ávila, acotado Gredos (AV-50003); "
-                    "3) Descarga el justificante con QR y llévalo junto al DNI. No sirve en El Tiemblo ni en Casillas."
+                    "1) Abre el enlace: es el formulario de Gredos (AV-50003); "
+                    "2) pon tus datos, tu código postal y el día, y paga; "
+                    "3) descarga el permiso y llévalo junto al DNI. No sirve en El Tiemblo ni en Casillas."
                 ),
                 "caveat": "Prohibida la recolección nocturna, rastrillos y bolsas de plástico (Decreto 31/2017 CyL).",
             },

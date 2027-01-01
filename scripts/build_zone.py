@@ -386,6 +386,7 @@ def permisos(zid: str, cfg) -> None:
         refs[p["ref"]] = {
             "label": f"Regulado — {p['owner']} ({code}). Permiso requerido", "municipality": p["owner"],
             "permit_url": p.get("online") or p["source"],
+            **({"permit_day_url": p["online_day"]} if p.get("online_day") else {}),
             "permit_label": f"Sacar el permiso — {p['owner']}" if p.get("online") else f"Ver la fuente oficial — {p['owner']}",
             "permit_note": " ".join([p["price"], p["limit"], p["caveat"], *([f"Teléfono: {p['phone']}."] if p.get("phone") else [])]),
             "permit_tokens": [norm_text(p["owner"]), *map(norm_text, p.get("tokens") or ()), *keys],
