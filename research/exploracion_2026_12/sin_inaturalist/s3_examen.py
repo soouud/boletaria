@@ -91,8 +91,17 @@ def resumen():
     for t in ("Dp", "Ds", "A"):
         for z in R["actual"][t]: print(t, z, R["actual"][t][z]["citas"], " | ".join(f"{v} {R[v][t][z]['nota'][0]:.3f} {R[v][t][z].get('diferencia_con_la_actual', '')}" for v in VERSIONES))
 
+def candidato(v):
+    """La versión que sirve, entrenada con todos los años y con lo normal de cada comarca. Se queda aquí: la app no lo lee."""
+    import freeze_shadow_model as fz
+    sh.MODEL_ID, sh.MODEL_PATH = "boletaculo-shadow-v2-candidato", Path(__file__).resolve().parent / "boletaculo_shadow_v2_candidato.npz"
+    X, cited, sp, doy, year = aprende(v)  # `freeze` espera la tabla entera: aquí ya viene solo lo que se aprende
+    tp = np.load(SAL / "estricta.npz")["tp"] if v == "estricta" else np.full(len(cited), "Dp")
+    fz.freeze(dict(X=X, cited=cited, sp=sp, doy=doy, free=np.ones(len(cited), bool), centre=np.zeros(len(cited), bool), tp=tp, spain=np.zeros(len(cited), bool)), fit, fit_calendar, with_calendar, DATA)
+
 if __name__ == "__main__":
     if sys.argv[2] == "tabla": tabla()
     elif sys.argv[2] == "examen":
         with ProcessPoolExecutor(3) as ex: list(ex.map(vuelta, [(v, k) for k in range(len(FOLDS)) for v in VERSIONES]))
     elif sys.argv[2] == "resumen": resumen()
+    elif sys.argv[2] == "candidato": candidato(sys.argv[3])
