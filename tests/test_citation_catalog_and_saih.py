@@ -175,3 +175,26 @@ def test_saih_shadow_recorder_persists_two_days_and_computes_zone_rain():
     # Direct summary helper sanity check
     summ = summarize_zones_from_snapshot(cat, snap_d2, saved["deltas_mm"])
     assert summ["soria_pinar_grande"]["rain_24h_mm"] == z_pg["rain_24h_mm"]
+
+
+def test_saih_daily_delta_rejects_multiday_gaps_and_frozen_sensors():
+    prev = {
+        "PL-46": {"p_anio_mm": 410.0, "actualizacion": "2026-11-10 06:30"},
+        "PL-47": {"p_anio_mm": 500.0, "actualizacion": "2026-11-10 06:30"},
+    }
+    curr = {
+        "PL-46": {"p_anio_mm": 438.0, "actualizacion": "2026-11-13 06:30"},
+        "PL-47": {"p_anio_mm": 500.0, "actualizacion": "2026-11-10 06:30"},
+    }
+    # 3-day gap: never attribute 3 days of rain to a single day
+    assert compute_daily_rain_delta(prev, curr, prev_date_iso="2026-11-10", curr_date_iso="2026-11-13") == {}
+
+    # Consecutive day, but PL-47 is frozen (unchanged `actualizacion`): must be skipped, not recorded as 0.0 mm
+    curr_next = {
+        "PL-46": {"p_anio_mm": 414.5, "actualizacion": "2026-11-11 06:30"},
+        "PL-47": {"p_anio_mm": 500.0, "actualizacion": "2026-11-10 06:30"},
+    }
+    assert compute_daily_rain_delta(prev, curr_next, prev_date_iso="2026-11-10", curr_date_iso="2026-11-11") == {
+        "PL-46": 4.5
+    }
+

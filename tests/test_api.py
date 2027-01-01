@@ -615,11 +615,22 @@ def test_ayuda_evolucion_legacy_redirects_301_and_watches_validate_zone_species(
     r_rp = client.get("/recolector-plus")
     assert r_rp.status_code == 200
     rp_html = r_rp.data.decode("utf-8")
-    for expected in ("Recolector+", "136", "6.816", "micólogo", "Amanitas", "is-reel", 'id="rpStage"'):
+    for expected in (
+        "Recolector+",
+        "136",
+        "69 municipios",
+        "6.816",
+        "Ejemplo ilustrativo",
+        "Rascafría",
+        ".rp-vision-box strong { color: #FAF9F5; }",
+        "micólogo",
+        "Amanitas",
+        "is-reel",
+        'id="rpStage"',
+    ):
         assert expected in rp_html, f"Missing {expected!r} in /recolector-plus"
-    assert "rpPlayBtn" not in rp_html
-    assert "rpReplayBtn" not in rp_html
-    assert "Llama ya al 112" not in rp_html
+    for absent in ("rpPlayBtn", "rpReplayBtn", "Llama ya al 112", "Navacerrada", "¡Buena pinta!", "Gratis incluye 5 consultas"):
+        assert absent not in rp_html, f"Unexpected {absent!r} in /recolector-plus"
     for forbidden in ("AEMET", "ERA5", "Open-Meteo", "Gemini", "Supabase", "GBIF", "iNaturalist", "Micocyl", "Cesefor", "Pro+", "39,00"):
         assert forbidden.lower() not in rp_html.lower(), f"Forbidden term {forbidden!r} leaked in /recolector-plus"
 

@@ -11,7 +11,7 @@ hasta completar la contraste contra AEMET).
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -88,18 +88,34 @@ def compute_daily_rain_delta(
     prev_date_iso: Optional[str] = None,
     curr_date_iso: Optional[str] = None,
 ) -> Dict[str, float]:
-    """Compute per-gauge rainfall (mm) between two consecutive hydrological-year cumulative snapshots.
+    """Compute per-gauge 24h rainfall (mm) between two consecutive daily snapshots.
 
-    Handles Oct 1 hydrological-year reset cleanly and rejects implausible negative or >250 mm spikes.
+    - Rejects multi-day gaps (`curr_date - prev_date != 1 day`) so missed runs never pile
+      several days of rainfall onto a single date.
+    - Skips frozen/stopped gauges whose `actualizacion` timestamp did not advance since
+      the previous snapshot (never records a false `0.0 mm`).
+    - Handles Oct 1 hydrological-year reset cleanly and rejects implausible negative or >250 mm spikes.
     """
     if not prev_snapshot or not curr_snapshot:
         return {}
+    if prev_date_iso and curr_date_iso:
+        try:
+            gap_days = (date.fromisoformat(curr_date_iso[:10]) - date.fromisoformat(prev_date_iso[:10])).days
+        except ValueError:
+            gap_days = 1
+        if gap_days != 1:
+            return {}
     deltas: Dict[str, float] = {}
     is_oct1_reset = bool(curr_date_iso and curr_date_iso[5:10] == "10-01")
     for code, cur in curr_snapshot.items():
         cur_cum = _safe_float(cur.get("p_anio_mm"))
         prev_rec = prev_snapshot.get(code)
         if cur_cum is None or not isinstance(prev_rec, dict):
+            continue
+        cur_upd = str(cur.get("actualizacion") or "").strip()
+        prev_upd = str(prev_rec.get("actualizacion") or "").strip()
+        if cur_upd and prev_upd and cur_upd == prev_upd:
+            # Gauge did not emit a newer reading since yesterday -> treat as missing, not 0 mm
             continue
         prev_cum = _safe_float(prev_rec.get("p_anio_mm"))
         if prev_cum is None:
@@ -202,11 +218,19 @@ def record_saih_daily_shadow(
     prev_dates = sorted(d for d in days_map.keys() if d < today_iso)
     prev_date = prev_dates[-1] if prev_dates else None
     prev_snap = (days_map[prev_date].get("gauges") if prev_date and isinstance(days_map[prev_date], dict) else None)
+    gap_days: Optional[int] = None
+    if prev_date:
+        try:
+            gap_days = (date.fromisoformat(today_iso[:10]) - date.fromisoformat(prev_date[:10])).days
+        except ValueError:
+            gap_days = None
     deltas = compute_daily_rain_delta(prev_snap, filtered, prev_date_iso=prev_date, curr_date_iso=today_iso)
     zone_summary = summarize_zones_from_snapshot(cat, filtered, deltas)
 
     days_map[today_iso] = {
         "captured_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "prev_date": prev_date,
+        "gap_days": gap_days,
         "gauges": filtered,
         "deltas_mm": deltas,
         "zones": zone_summary,

@@ -2273,7 +2273,7 @@ class BoletusEngine:
             "by_date": by_date,
             "meta": {
                 "available_windows": avail_wins,
-                "default_window": 2 if 2 in avail_wins else avail_wins[0],
+                "default_window": 10 if 10 in avail_wins else avail_wins[-1],
                 "year_ranges": year_ranges,
                 "n_years_total": len(used_years),
                 "aemet_anchored": bool(archive.get("aemet_fused", False)),

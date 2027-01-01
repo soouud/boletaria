@@ -2782,9 +2782,9 @@
               <span>Serie histórica</span>
             </label>
             <div class="cal-drift-seg" id="calDriftHistWinSeg" role="group" aria-label="Ventana de años de la serie histórica">
-              <button type="button" data-hist-win="2y" class="is-active">2 años</button>
+              <button type="button" data-hist-win="2y">2 años</button>
               <button type="button" data-hist-win="5y">5 años</button>
-              <button type="button" data-hist-win="10y">10 años</button>
+              <button type="button" data-hist-win="10y" class="is-active">10 años</button>
             </div>
             <label class="cal-drift-check" id="calDriftHistBandWrap" title="Mostrar la banda de variabilidad interanual (±1 desviación estándar) de la serie histórica">
               <input type="checkbox" id="calDriftShowHistBand" />
@@ -4528,7 +4528,7 @@
       let driftTodayIso = "";
       let driftControlsBound = false;
       let driftShowHist = true;
-      let driftHistWindow = "2y";
+      let driftHistWindow = "10y";
       let driftShowHistBand = false;
       let driftShowFcBand = true;
       let driftHistMeta = null;

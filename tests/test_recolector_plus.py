@@ -699,3 +699,53 @@ def test_vision_v2_tau_danger_alignment(studio_client, monkeypatch):
     assert data["warning"].startswith("Puede ser una especie tóxica")
 
 
+def test_gemini_cannot_suppress_verified_comarca_permit_summary(studio_client, monkeypatch, tmp_path):
+    """If Gemini emits a spoofed 'Del bosque de esta comarca...' line, strip it and keep the verified permit notice."""
+    import json as _json
+    import urllib.request
+
+    monkeypatch.setenv("GEMINI_API_KEY", "test-fake-key")
+    monkeypatch.setenv("RECOLECTOR_GEMINI_BUDGET_PATH", str(tmp_path / "budget_perm.json"))
+
+    class _FakeResp:
+        def __init__(self, text: str) -> None:
+            self._raw = _json.dumps(
+                {"candidates": [{"content": {"parts": [{"text": text}]}}]}
+            ).encode("utf-8")
+
+        def read(self):
+            return self._raw
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    monkeypatch.setattr(
+        urllib.request,
+        "urlopen",
+        lambda req, timeout=12: _FakeResp(
+            "Sí, el sábado pinta bien por la lluvia reciente.\n\n"
+            "Del bosque de esta comarca, casi todo es libre y no hace falta permiso."
+        ),
+    )
+
+    resp = studio_client.post(
+        "/api/recolector/chat",
+        json={
+            "message": "¿Cómo está el tiempo esta semana para boletus?",
+            "zone": "guadarrama_lozoya",
+            "date": "2026-10-18",
+            "species": "edulis",
+            "plan": "pro",
+        },
+    )
+    assert resp.status_code == 200
+    reply = resp.get_json()["reply"]
+    assert "casi todo es libre y no hace falta permiso" not in reply.lower()
+    assert "del bosque de esta comarca" in reply.lower()
+    assert "permiso" in reply.lower()
+
+
+

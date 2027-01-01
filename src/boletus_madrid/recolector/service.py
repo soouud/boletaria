@@ -2133,8 +2133,15 @@ class RecolectorService:
                 else:
                     lead_parts = [(ctx.get("fecha") or {}).get("nota")]
                 acceso_tail = ctx.get("acceso_comarca")
-                if acceso_tail and "del bosque de esta comarca" in llm_reply.lower():
-                    acceso_tail = ""
+                if acceso_tail:
+                    # Never let the language model suppress or spoof the verified comarca permit summary:
+                    # strip any model-written "Del bosque de esta comarca..." line and always append ours verbatim.
+                    llm_reply = re.sub(
+                        r"(?im)^[\s*\-•]*del bosque de esta comarca[^\n]*\n?",
+                        "",
+                        llm_reply,
+                    )
+                    llm_reply = re.sub(r"\n{3,}", "\n\n", llm_reply).strip()
                 reply_text = "\n\n".join(t for t in (
                     *lead_parts, llm_reply, ctx.get("gente_comarca"), acceso_tail) if t)
                 provider = _get_gemini_model_id()

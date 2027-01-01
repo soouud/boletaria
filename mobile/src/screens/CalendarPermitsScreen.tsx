@@ -318,7 +318,7 @@ export function CalendarPermitsScreen({
   const [selectedSpecies, setSelectedSpecies] = useState<SpeciesId>(
     favoriteSpecies || "edulis"
   );
-  const [histWindow, setHistWindow] = useState<HistWindowKey>("2y");
+  const [histWindow, setHistWindow] = useState<HistWindowKey>("10y");
   const [selectedDayDate, setSelectedDayDate] = useState<string | null>(null);
   const [showOffSeasonSparkline, setShowOffSeasonSparkline] = useState<boolean>(false);
   const [permit503Error, setPermit503Error] = useState<string | null>(null);

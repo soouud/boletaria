@@ -665,6 +665,7 @@
       overflow: hidden;
       margin-bottom: 8px;
     }
+    .rp-vision-box strong { color: #FAF9F5; }
     .rp-scan-line {
       position: absolute;
       left: 0;
@@ -1137,7 +1138,7 @@
 
   <section class="rp-hero">
     <h1>Pregúntale al monte <em>antes de ponerte las botas.</em></h1>
-    <p class="rp-hero-sub">Un compañero de campo en castellano llano: te orienta sobre dónde acompañan el bosque y el tiempo, cruza toda la normativa de cotos, permisos y zonas prohibidas de 136 entidades, y recuerda tu conversación.</p>
+    <p class="rp-hero-sub">Un compañero de campo en castellano llano: te orienta sobre dónde acompañan el bosque y el tiempo, cruza la normativa de cotos, permisos y zonas prohibidas de 136 zonas de regulación, y recuerda tu conversación.</p>
   </section>
 
   <!-- Apple-Keynote Choreographed Showcase Stage -->
@@ -1146,7 +1147,7 @@
       <div class="rp-stage-grid">
         <div class="rp-rail">
           <div class="rp-rail-top">
-            <span class="rp-stage-badge" id="rpStageBadge">Escena 01 de 04 · Pulsa cada capítulo para verlo</span>
+            <span class="rp-stage-badge" id="rpStageBadge">Escena 01 de 04 · Ejemplo ilustrativo · Pulsa cada capítulo</span>
           </div>
 
           <h2 class="rp-scene-heading" id="rpSceneTitle">Del monte a tu pantalla en una pregunta.</h2>
@@ -1202,7 +1203,7 @@
               <div class="rp-app-bar">
                 <span class="rp-app-brand"><span class="rp-app-dot" aria-hidden="true"></span>Recolector+</span>
                 <div class="rp-context-pills" id="rpContextPills">
-                  <span class="rp-ctx-pill" id="rpPillZone">Alto Guadarrama</span>
+                  <span class="rp-ctx-pill" id="rpPillZone">Valle del Lozoya</span>
                   <span class="rp-ctx-pill" id="rpPillDate">Sáb 23 oct</span>
                 </div>
               </div>
@@ -1233,8 +1234,8 @@
       <div class="rp-cotos-stats">
         <div class="rp-cotos-stat">
           <div class="rp-cotos-stat-val">136</div>
-          <div class="rp-cotos-stat-label">Municipios y entidades normativas</div>
-          <p class="rp-cotos-stat-sub">Reglas de acceso, fronteras de coto, tarifas orientativas, cupos de kilos y organismos gestores recopilados.</p>
+          <div class="rp-cotos-stat-label">Zonas de normativa cartografiadas</div>
+          <p class="rp-cotos-stat-sub">De 69 municipios y titulares: reglas de acceso, fronteras de coto, tarifas orientativas y cupos de kilos.</p>
         </div>
         <div class="rp-cotos-stat">
           <div class="rp-cotos-stat-val">6.816</div>
@@ -1294,7 +1295,7 @@
   <section class="rp-final-cta">
     <div class="rp-final-box">
       <h2>Pruébalo en tu próxima salida.</h2>
-      <p>Gratis incluye 5 consultas de bienvenida para probarlo; en Plan Pro tienes 50 consultas al mes, previsión a 10 días y cartera de permisos integrada.</p>
+      <p>Actualmente en beta privada por invitación. En el lanzamiento de otoño de 2027, el Plan Pro incluirá 50 consultas al mes, previsión a 10 días y cartera de permisos integrada.</p>
       <div class="rp-hero-actions">
         <a class="rp-btn-light" href="/recolector">Abrir Recolector+ &rarr;</a>
         <a class="rp-btn-ghost-light" href="/planes">Ver planes y precios</a>
@@ -1356,23 +1357,23 @@
           id: "where",
           duration: 5400,
           reelHold: 4200,
-          zone: "Alto Guadarrama",
+          zone: "Valle del Lozoya",
           date: "Sáb 23 oct",
           title: "Del monte a tu pantalla en una pregunta.",
           copy: "Pregunta como hablarías con un amigo de monte. Recolector+ cruza diez comarcas, seis especies, lluvia reciente y zonas prohibidas para darte un punto concreto en Studio 3D.",
           steps: [
             { at: 150, type: "type", text: "Oye, me apetece escaparme mañana a por boletus sin hacerme 2 h de coche. ¿Cómo pinta la sierra?" },
             { at: 2150, type: "send", text: "Oye, me apetece escaparme mañana a por boletus sin hacerme 2 h de coche. ¿Cómo pinta la sierra?" },
-            { at: 2400, type: "think", label: "Revisando lluvia reciente, 10 comarcas y zonas permitidas" },
+            { at: 2400, type: "think", label: "Revisando lluvia reciente, 10 comarcas y cotos activos" },
             {
               at: 3650,
               type: "bot",
               html:
-                "<p><strong>Pinta bien para mañana, sí.</strong> En Alto Guadarrama han caído unos 60 l/m² en tres semanas y el suelo aguanta fresco y húmedo.</p>" +
-                "<p>Yo me acercaría al rebollar de <strong>Navacerrada – Fuenfría</strong>, sobre los 1.300 m. Ojo con meterte en el Parque Nacional, que ahí está prohibido coger setas.</p>" +
+                "<p><strong>Pinta bien para mañana, sí.</strong> En el Valle del Lozoya han caído unos 60 l/m² en tres semanas y el suelo aguanta fresco y húmedo.</p>" +
+                "<p>Yo me acercaría al rebollar regulado de <strong>Rascafría – Oteruelo</strong>, sobre los 1.320 m. Necesitas el permiso municipal de Rascafría y evita el Parque Nacional, donde está prohibido recolectar.</p>" +
                 '<div class="rp-sector-card">' +
                   '<div class="rp-sector-top">' +
-                    '<div><div class="rp-sector-name">Sector #1 · Navacerrada – Fuenfría</div><div class="rp-sector-sub">Rebollar · 1.295 m · Fuera de Parque Nacional</div></div>' +
+                    '<div><div class="rp-sector-name">Sector #1 · Rascafría – Oteruelo</div><div class="rp-sector-sub">Rebollar · 1.320 m · Coto regulado (con permiso)</div></div>' +
                     '<div class="rp-score-ring" style="--pct:79"><span>79%</span></div>' +
                   '</div>' +
                   '<svg class="rp-topo-mini" viewBox="0 0 320 58" aria-hidden="true">' +
@@ -1411,7 +1412,7 @@
                     '<div class="rp-permit-kv">Tarifa / cupo<strong>5 €/día · 10 kg</strong></div>' +
                     '<div class="rp-permit-kv">Antelación<strong>24–48 h laborables</strong></div>' +
                   '</div>' +
-                  '<p style="font-size:11.2px;color:#5E5B52;margin:0 0 7px">Sede Electrónica o Ayuntamiento · Comprobado sobre normativa recopilada (136 entidades).</p>' +
+                  '<p style="font-size:11.2px;color:#5E5B52;margin:0 0 7px">Sede Electrónica o Ayuntamiento · Comprobado sobre 136 zonas de normativa recopiladas.</p>' +
                   '<span class="rp-permit-pill">&#128206; Guardar pase en tu cartera QR</span>' +
                 '</div>'
             }
@@ -1465,7 +1466,7 @@
               at: 3750,
               type: "bot",
               html:
-                "<p><strong>¡Buena pinta!</strong> Por foto apunta sobre todo a <em>Boletus edulis</em>, aunque en pinares conviene fijarse en si azulea al corte por si fuera un <em>Neoboletus</em>.</p>" +
+                "<p><strong>Solo orientación visual:</strong> una foto nunca confirma si una seta se come. Entre los diez boletos que conoce Vision, el parecido es mayor con <em>Boletus edulis</em>; revisa si los poros enrojecen o la carne azulea al corte.</p>" +
                 '<div class="rp-vision-box">' +
                   '<div class="rp-scan-line" aria-hidden="true"></div>' +
                   '<div class="rp-vision-row"><span><strong>Boletus edulis</strong></span><span style="display:inline-flex;align-items:center">78%<span class="rp-vision-bar"><i style="width:78%"></i></span></span></div>' +
@@ -1473,7 +1474,7 @@
                   '<div class="rp-vision-row"><span>Otra seta no boletus</span><span style="display:inline-flex;align-items:center">8%<span class="rp-vision-bar is-warn"><i style="width:8%"></i></span></span></div>' +
                 '</div>' +
                 '<div class="rp-field-norm-strip"><strong>Control legal en Ávila – Gredos:</strong> zona dentro del Acotado de Gredos (requiere permiso). Perímetros quemados de 2025–2026 excluidos automáticamente del mapa.</div>' +
-                '<div class="rp-safety-strip" style="margin-top:7px"><strong>Orientación fotográfica:</strong> no decide si una seta se come ni reconoce las <em>Amanitas</em> mortales. Confírmala siempre con un micólogo.</div>'
+                '<div class="rp-safety-strip" style="margin-top:7px"><strong>Límites de Vision:</strong> no sirve para decidir si se come ni reconoce las <em>Amanitas</em> mortales. Enséñasela siempre a un micólogo antes de consumirla.</div>'
             }
           ]
         }
@@ -1570,7 +1571,7 @@
         const sc = SCENES[idx];
         stage.dataset.scene = sc.id;
         if (badgeEl) {
-          badgeEl.textContent = "Escena 0" + (idx + 1) + " de 0" + SCENES.length + " · Pulsa cada capítulo para verlo";
+          badgeEl.textContent = "Escena 0" + (idx + 1) + " de 0" + SCENES.length + " · Ejemplo ilustrativo · Pulsa cada capítulo";
         }
         titleEl.textContent = sc.title;
         copyEl.textContent = sc.copy;

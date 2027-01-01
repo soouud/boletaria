@@ -1782,7 +1782,7 @@ def create_app(
             if hist_multi
             else {
                 "available_windows": [2, 5, 10],
-                "default_window": 2,
+                "default_window": 10,
                 "year_ranges": {"2y": "2 años", "5y": "5 años", "10y": "10 años"},
                 "n_years_total": 0,
             }
