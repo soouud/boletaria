@@ -64,6 +64,7 @@ def test_forecast_curve_matches_inspect_and_summary_across_scenarios(tmp_path):
 
 def test_live_auto_anchor_prevents_curve_vs_inspect_divergence(tmp_path, monkeypatch):
     import boletus_madrid.model.engine as engine_mod
+    import boletus_madrid.weather.store as weather_store_mod
 
     cfg = load_pilot_config()
     cfg.resolution_m = 150.0
@@ -115,6 +116,7 @@ def test_live_auto_anchor_prevents_curve_vs_inspect_divergence(tmp_path, monkeyp
             today_iso: {"precip_mm": 0.0, "temp_mean_c": 12.4, "wind_kmh": 7.5},
         }
 
+    monkeypatch.setattr(weather_store_mod, "DEFAULT_WEATHER_DB", tmp_path / "weather_history.db")
     monkeypatch.setattr(engine_mod, "fetch_open_meteo_series", _fake_open_meteo)
     monkeypatch.setattr(engine_mod, "AEMETClient", _FakeAEMETClient)
     monkeypatch.setattr(engine_mod, "fetch_aemet_daily_summary", _fake_aemet_daily)
