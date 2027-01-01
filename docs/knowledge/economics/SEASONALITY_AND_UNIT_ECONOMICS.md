@@ -1,5 +1,7 @@
 # Análisis de Estacionalidad, Estrés de Picos y Unit Economics a 36 Meses — Boletaria
 
+> **Anterior a diciembre de 2026 y sustituido.** El plan vigente es [este PDF](../pdfs/Boletaria_06_Plan_de_Negocio.pdf). Aquí hay precios, clientes de empresa y costes que ya no valen.
+
 > **Propósito:** Modelar cuantitativamente el riesgo central del negocio micológico en España —la hiperestacionalidad de demanda, el *churn* post-pico y los picos de tráfico de 48 horas— y calcular los *unit economics*, la necesidad real de caja (*runway*) y el *break-even* en 3 escenarios a 36 meses.  
 > **Fuente única de verdad:** Todos los resultados numéricos proceden directamente de ejecutar `python3 docs/knowledge/economics/unit_economics_model.py` y se persisten en [`scenarios_summary.json`](./scenarios_summary.json).
 

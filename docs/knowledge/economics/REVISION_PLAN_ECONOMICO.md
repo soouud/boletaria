@@ -1,5 +1,7 @@
 # Revisión del plan económico
 
+> **El plan vigente es [este PDF](../pdfs/Boletaria_06_Plan_de_Negocio.pdf) y sus cuentas están en [PLAN_NUMEROS.xlsx](PLAN_NUMEROS.xlsx)** (1-1-2027). Los de los apartados 1, 3 y 7 no contaban autónomo, gestoría, seguro ni el pase de 90 días. Las decisiones de este documento siguen vigentes.
+
 Diciembre de 2026. Documento interno. **Los planes y precios acordados ya están reflejados en las páginas web** para el lanzamiento de otoño de 2027; el cobro y los límites comerciales del código siguen en preparación (ver apartado 4).
 
 Revisa `web/negocio.html`, `web/planes.html`, `MARKET_AND_VIABILITY.md` y `SEASONALITY_AND_UNIT_ECONOMICS.md`. El detalle y las fuentes están en los anexos: [competencia](anexos_2026-12/COMPETENCIA.md), [costes](anexos_2026-12/COSTES.md) y [clientes institucionales](anexos_2026-12/INSTITUCIONAL.md).
@@ -286,7 +288,7 @@ El dosier está en [`docs/knowledge/institucional/`](../institucional/). **No lo
 
 **En la página de inversores (`web/negocio.html`):** ✅ **ya aplicado** en la rama: se retiraron «métricas auditadas», las 145 entidades B2B, «aprendizaje federado», «coordenadas cifradas», la ronda de 298.000 € y los 25 M€ sin fuente; se dejó constancia de que Vision está preparado pendiente de despliegue y licencia, y se retiró el PDF obsoleto `web/docs/boletaria_plan_negocio.pdf`.
 
-**En `scripts/generate_business_plan.py` (si se vuelve a generar PDF en el futuro):** quitar Amazon (líneas 454, 1538–1613, 1709 y 1775) y actualizar con las cifras del proyecto individual.
+**En `scripts/generate_business_plan.py`:** ✅ **hecho** (1-1-2027). Escrito de nuevo, con las cuentas de la hoja.
 
 **En `unit_economics_model.py`:** suelo fijo de 210 a 85 €; cálculo por usuario de 0,022 a 0,006 €; Open-Meteo a 99 $ desde el primer cobro; consulta de 0,0078 a 0,002 €; una sola tabla de precios. La lista completa está en [costes, apartado 3](anexos_2026-12/COSTES.md).
 

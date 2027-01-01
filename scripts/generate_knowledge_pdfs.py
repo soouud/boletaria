@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Generate editorial-grade PDF dossiers from Boletaria's persistent knowledge base.
 
-Outputs 6 structured PDFs in docs/knowledge/pdfs/:
+Outputs 5 structured PDFs in docs/knowledge/pdfs/:
   1. Boletaria_01_Guia_Diseno_y_Figma.pdf
   2. Boletaria_02_Licencias_Cotos_e_Intermediacion.pdf
   3. Boletaria_03_Recolector_Plus_Arquitectura_y_Prompts.pdf
   4. Boletaria_04_Version_Movil_y_Beta_Telefono.pdf
   5. Boletaria_05_IA_Blindaje_IP_Sentinel2_y_Vision.pdf
-  6. Boletaria_06_Viabilidad_Economica_y_Estacionalidad.pdf
+
+Number 06, the business plan, comes from scripts/generate_business_plan.py.
 """
 
 from __future__ import annotations
@@ -366,19 +367,6 @@ DOSSIERS: List[DossierSpec] = [
             ("Auditoría y Blindaje de Propiedad Intelectual", KNOWLEDGE_DIR / "ai-ip" / "IP_AUDIT_AND_PROTECTION.md"),
             ("Plan de Incorporación de Sentinel-2", KNOWLEDGE_DIR / "ai-ip" / "SENTINEL2_INTEGRATION_PLAN.md"),
             ("Evaluación y Hoja de Ruta — Boletáculo Vision", KNOWLEDGE_DIR / "ai-ip" / "CV_MODEL_EVALUATION.md"),
-        ],
-    ),
-    DossierSpec(
-        number="06",
-        filename="Boletaria_06_Viabilidad_Economica_y_Estacionalidad.pdf",
-        title="Viabilidad Económica, Mercado y Estacionalidad",
-        subtitle="Auditoría financiera, estudio TAM/SAM/SOM España-Europa, estrés de picos de otoño y unit economics a 36 meses.",
-        classification="Confidencial · Dirección y Finanzas",
-        accent=OCHRE,
-        hero_image=PROJECT_ROOT / "web" / "images" / "boletaculo_cofre_setal.png",
-        source_files=[
-            ("Estudio de Mercado y Auditoría de Viabilidad", KNOWLEDGE_DIR / "economics" / "MARKET_AND_VIABILITY.md"),
-            ("Estacionalidad, Picos y Unit Economics (36m)", KNOWLEDGE_DIR / "economics" / "SEASONALITY_AND_UNIT_ECONOMICS.md"),
         ],
     ),
 ]

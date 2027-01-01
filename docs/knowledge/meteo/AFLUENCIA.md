@@ -31,7 +31,7 @@ La app dice si en un punto y un día cabe esperar **poca, media o mucha gente** 
 
 La fórmula anterior (`estimate_human_crowding`, en `model/integrity.py`) usaba 10 aparcamientos escritos a mano, y tráfico y ocupación fijos. En Soria medía la distancia a Montejo, a más de 85 km. Solo la usan ya los scripts de documentos antiguos.
 
-**Pendiente:** el plan de negocio y otros PDF la presentan como «modelo validado» y «experimento real en la Morcuera». Son salidas de la fórmula, no mediciones. Ya está corregido en el dosier técnico y en el PDF de sostenibilidad (1-1-2027). Falta `scripts/generate_business_plan.py`.
+**Pendiente:** el plan de negocio y otros PDF la presentan como «modelo validado» y «experimento real en la Morcuera». Son salidas de la fórmula, no mediciones. ✅ Corregido el 1-1-2027 en el dosier técnico, el PDF de sostenibilidad y el plan de negocio.
 
 ## Cómo mejorarlo
 

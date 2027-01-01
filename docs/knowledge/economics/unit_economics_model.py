@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Modelo económico, estacional y de unit economics a 36 meses para Boletaria.
+"""SUSTITUIDO (enero de 2027): las cuentas vigentes están en PLAN_NUMEROS.xlsx y scripts/generate_business_plan.py.
+
+Modelo económico, estacional y de unit economics a 36 meses para Boletaria.
 
 Usa exclusivamente la biblioteca estándar de Python para garantizar
 reproducibilidad total sin dependencias externas.

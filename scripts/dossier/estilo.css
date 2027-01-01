@@ -1,11 +1,11 @@
-/* Dosier técnico en A4. Letra grande: el cuerpo va a 11 puntos. */
+/* Dosier técnico y plan de negocio, en A4. Letra grande: el cuerpo va a 11 puntos. */
 @font-face { font-family: Newsreader; src: url(NEWSREADER) format("woff2"); font-weight: 200 800; }
 @font-face { font-family: Newsreader; src: url(NEWSREADER_ITALICA) format("woff2"); font-weight: 200 800; font-style: italic; }
 @font-face { font-family: Inter; src: url(INTER) format("woff2"); font-weight: 100 900; }
 @font-face { font-family: Inter; src: url(INTER_ITALICA) format("woff2"); font-weight: 100 900; font-style: italic; }
 @page {
   size: A4; margin: 17mm 18mm 18mm;
-  @bottom-left { content: "Boletaria · Dosier técnico · PIE_FECHA"; font: 8.5pt Inter, sans-serif; color: #5F5C55; }
+  @bottom-left { content: "PIE_DE_PAGINA"; font: 8.5pt Inter, sans-serif; color: #5F5C55; }
   @bottom-right { content: counter(page); font: 600 9pt Inter, sans-serif; color: #191918; }
 }
 @page portada { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }

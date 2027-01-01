@@ -46,8 +46,8 @@ def _datos(ruta: Path, tipo: str) -> str:
     return f"data:{tipo};base64,{base64.b64encode(ruta.read_bytes()).decode()}"
 
 
-def _estilo() -> str:
-    css = (PIEZAS / "estilo.css").read_text(encoding="utf-8").replace("PIE_FECHA", FECHA)
+def _estilo(pie: str = f"Boletaria · Dosier técnico · {FECHA}") -> str:
+    css = (PIEZAS / "estilo.css").read_text(encoding="utf-8").replace("PIE_DE_PAGINA", pie)
     f = PIEZAS / "fonts"
     for clave, nombre in (("NEWSREADER_ITALICA", "newsreader-latin-wght-italic"), ("NEWSREADER", "newsreader-latin-wght-normal"),
                           ("INTER_ITALICA", "inter-latin-wght-italic"), ("INTER", "inter-latin-wght-normal")):

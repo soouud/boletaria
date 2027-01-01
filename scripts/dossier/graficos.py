@@ -1,6 +1,6 @@
-"""Gráficos del dosier: barras horizontales en SVG, cada una con su nombre y su cifra.
+"""Gráficos del dosier y del plan de negocio, en SVG. Cada barra lleva su nombre y su cifra.
 
-Un solo tipo de gráfico en todo el documento, para que se lea siempre igual. El color
+El dosier usa un solo tipo, para que se lea siempre igual. El color
 dice de quién es la barra y nunca es la única pista: el nombre va al lado.
 
     nuestro     Boletaria hoy
@@ -11,6 +11,7 @@ Terracota y azul pasan la prueba de daltonismo sobre blanco (ΔE 16,6).
 """
 from __future__ import annotations
 
+import math
 from decimal import ROUND_HALF_UP, Decimal
 from html import escape
 
@@ -67,6 +68,55 @@ def barras(grupos, *, base=0.0, tope=None, decimales=0, unidad="", marca=None,
         piezas.append(f'<path d="M{x0} {arriba - 3} V{y - 2}" stroke="{SUAVE}" stroke-width="1"/>')
         y += 9
     alto = y - 8
+    return (f'<svg viewBox="0 0 {ancho} {alto}" width="{ancho}" height="{alto}" role="img" '
+            f'font-family="Inter, sans-serif">{"".join(piezas)}</svg>')
+
+
+def desvios(filas, *, unidad=" €", ancho=658, etiqueta=250, alto_barra=17):
+    """Barras a un lado y a otro del cero: `filas` es [(nombre, valor), …]."""
+    x0, x1 = etiqueta + 74, ancho - 74
+    menos, mas = min(min(v for _, v in filas), 0), max(max(v for _, v in filas), 0)
+    cero = x0 + (0 - menos) / (mas - menos) * (x1 - x0)
+    k, y, piezas = (x1 - x0) / (mas - menos), 4, []
+    for nombre, v in filas:
+        w = max(abs(v) * k, 1.5)
+        color = COLORES["rival"] if v > 0 else COLORES["nuestro"]
+        x = cero if v > 0 else cero - w
+        piezas.append(f'<text x="{etiqueta}" y="{y + 13}" text-anchor="end" font-size="12.5" fill="{TINTA}">{escape(nombre)}</text>'
+                      f'<rect x="{x:.1f}" y="{y}" width="{w:.1f}" height="{alto_barra}" rx="3" fill="{color}"/>')
+        ancla, tx = ("start", cero + w + 7) if v > 0 else ("end", cero - w - 7)
+        signo = "+" if v > 0 else "−"
+        piezas.append(f'<text x="{tx:.1f}" y="{y + 13}" text-anchor="{ancla}" font-size="13" font-weight="600" fill="{TINTA}">'
+                      f'{signo}{numero(abs(v))}{unidad}</text>')
+        y += alto_barra + 6
+    piezas.append(f'<path d="M{cero:.1f} 0 V{y - 2}" stroke="{SUAVE}" stroke-width="1"/>')
+    return (f'<svg viewBox="0 0 {ancho} {y}" width="{ancho}" height="{y}" role="img" '
+            f'font-family="Inter, sans-serif">{"".join(piezas)}</svg>')
+
+
+def lineas(series, momentos, *, unidad=" €", ancho=658, alto=250):
+    """`series`: [(nombre, [valores], tipo), …]. Cada línea lleva su nombre y su cifra al final."""
+    x0, x1, y0, y1 = 66, ancho - 178, 12, alto - 28
+    valores = [v for _, vs, _ in series for v in vs] + [0]
+    paso = next(p for p in (1000, 2000, 5000, 10000, 20000, 50000) if (max(valores) - min(valores)) / p <= 7)
+    lo, hi = math.floor(min(valores) / paso) * paso, math.ceil(max(valores) / paso) * paso
+    px = lambda i: x0 + i * (x1 - x0) / (len(momentos) - 1)
+    py = lambda v: y1 - (v - lo) / (hi - lo) * (y1 - y0)
+    piezas = []
+    for v in range(lo, hi + 1, paso):
+        piezas.append(f'<path d="M{x0} {py(v):.1f} H{x1}" stroke="{SUAVE if v == 0 else LINEA}" stroke-width="1"/>'
+                      f'<text x="{x0 - 9}" y="{py(v) + 4:.1f}" text-anchor="end" font-size="11.5" fill="{SUAVE}">'
+                      f'{"−" if v < 0 else ""}{numero(abs(v))}</text>')
+    for i, m in enumerate(momentos):
+        piezas.append(f'<text x="{px(i):.1f}" y="{alto - 8}" text-anchor="middle" font-size="12.5" fill="{TINTA}">{escape(m)}</text>')
+    for nombre, vs, tipo in series:
+        puntos = " ".join(f"{px(i):.1f},{py(v):.1f}" for i, v in enumerate(vs))
+        piezas.append(f'<polyline points="{puntos}" fill="none" stroke="{COLORES[tipo]}" stroke-width="2.5" stroke-linejoin="round"/>')
+        piezas += [f'<circle cx="{px(i):.1f}" cy="{py(v):.1f}" r="4.5" fill="{COLORES[tipo]}" stroke="#fff" stroke-width="2"/>'
+                   for i, v in enumerate(vs)]
+        fin = vs[-1]
+        piezas.append(f'<text x="{x1 + 13}" y="{py(fin) + 4.5:.1f}" font-size="13" fill="{TINTA}">{escape(nombre)} '
+                      f'<tspan font-weight="600">{"−" if fin < 0 else ""}{numero(abs(fin))}{unidad}</tspan></text>')
     return (f'<svg viewBox="0 0 {ancho} {alto}" width="{ancho}" height="{alto}" role="img" '
             f'font-family="Inter, sans-serif">{"".join(piezas)}</svg>')
 

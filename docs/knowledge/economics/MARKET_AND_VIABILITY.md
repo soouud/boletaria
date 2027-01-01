@@ -1,5 +1,7 @@
 # Estudio de Mercado y Revisión Crítica de Viabilidad Económica — Boletaria
 
+> **Anterior a diciembre de 2026 y sustituido.** El plan vigente es [este PDF](../pdfs/Boletaria_06_Plan_de_Negocio.pdf). Aquí hay precios, clientes de empresa y costes que ya no valen.
+
 > **Ámbito:** Auditoría cuantitativa del plan de negocio actual (`web/negocio.html` y `scripts/generate_business_plan.py`), dimensionamiento de mercado bottom-up (España y Europa), análisis de segmentos B2C/B2B y posicionamiento competitivo de precios.  
 > **Reproducibilidad:** Todas las métricas económicas de este documento coinciden al 100 % con [`unit_economics_model.py`](./unit_economics_model.py) y [`scenarios_summary.json`](./scenarios_summary.json).
 

@@ -29,7 +29,7 @@ def test_retired_plans_and_prices_are_gone(name):
     page = text(name) if name.endswith(".html") else (ROOT / name).read_text(encoding="utf-8")
     for old in ("Pro+", "99,00", "8,99", "16,99", "39,00", "5,90", "199 €", "1.800 €", "390 €", "200 consultas",
                 "+2 días", "3 consultas", "3 al mes", "5 setales"):
-        assert old not in page, old
+        assert not re.search(r"(?<![\d.])" + re.escape(old), page), old  # «390 €», but not «23.390 €»
 
 
 def test_the_investors_page_makes_no_unproven_claims():
