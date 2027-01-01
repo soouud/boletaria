@@ -19,12 +19,13 @@ from boletus_madrid.recolector.service import RecolectorService
 
 ROOT = Path(__file__).resolve().parents[1]
 NEW = ("cantalojas_galve", "burgos_pinares")
+HIDDEN = tuple(z for z, c in load_zones_config(include_hidden=True).items() if c.hidden)  # built but not offered: tests/test_hidden_zones.py
 RULES = yaml.safe_load((ROOT / "config/permit_rules.yaml").read_text(encoding="utf-8"))
 
 
 def test_every_comarca_is_in_every_list_of_the_app():
     zones = set(load_zones_config())
-    assert zones == set(VALID_ZONES) and set(NEW) == zones - set(load_regional_zones()) == set(RULES)
+    assert zones == set(VALID_ZONES) and set(NEW) == zones - set(load_regional_zones()) == set(RULES) - set(HIDDEN)
     for name in ("web/app.js", "web/index.html", "web/cuenta.html", "web/recolector.html", "web/landing.html", "web/dev.js",
                  "web/dev.html", "mobile/src/types.ts", "mobile/src/utils/offlinePacks.ts"):
         text = (ROOT / name).read_text(encoding="utf-8")
@@ -62,7 +63,7 @@ def test_the_frozen_model_only_gains_what_is_normal_there():
     m = shadow.load_model()
     frozen = np.load(shadow.MODEL_PATH, allow_pickle=False)
     n = len(frozen["zones"])
-    assert tuple(m["zones"][n:]) == NEW
+    assert tuple(m["zones"][n:]) == NEW + HIDDEN
     for k in frozen.files:
         per_zone = k in ("zones", "zone_elev_m", "past_scores", "stations") or k.startswith("normal_")
         v = frozen[k]

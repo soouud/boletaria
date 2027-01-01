@@ -172,6 +172,8 @@ def load_zone_bboxes(yaml_path: Path = ZONES_YAML) -> Dict[str, Dict[str, float]
     zones = raw.get("zones") or {}
     out: Dict[str, Dict[str, float]] = {}
     for zid, zcfg in zones.items():
+        if zcfg.get("hidden"):
+            continue
         bb = zcfg["bbox_wgs84"]
         out[str(zid)] = {
             "min_lon": float(bb["min_lon"]),

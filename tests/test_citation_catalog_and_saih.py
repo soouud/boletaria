@@ -74,7 +74,7 @@ def test_unified_open_citations_strict_license_and_hygiene():
 
 def test_saih_pluviometers_catalog_covers_all_10_zones():
     zones_cfg = yaml.safe_load((ROOT / "config" / "madrid_zones.yaml").read_text(encoding="utf-8"))
-    expected_zones = set((zones_cfg.get("zones") or zones_cfg).keys())
+    expected_zones = {z for z, c in (zones_cfg.get("zones") or zones_cfg).items() if not c.get("hidden")}
     cat = load_saih_catalog(SAIH_CONFIG_PATH)
     assert set(cat["zones"].keys()) == expected_zones
     # Key Duero mountain comarcas have direct close mountain gauges

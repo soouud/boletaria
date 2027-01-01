@@ -39,7 +39,7 @@ def test_a_modified_file_is_not_used(tmp_path):
 
 def test_its_normal_weather_was_made_with_the_stations_the_app_uses():
     m = shadow.load_model()
-    now = {z: [s["idema"] for s in cfg.stations] for z, cfg in load_zones_config().items()}
+    now = {z: [s["idema"] for s in cfg.stations] for z, cfg in load_zones_config(include_hidden=True).items()}
     frozen = {z: s.split(",") for z, s in zip(m["zones"].tolist(), m["stations"].tolist())}
     assert set(frozen) == set(now)
     # Every frozen v1 station must remain in the zone list in its core prefix; minor low-weight
