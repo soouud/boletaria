@@ -146,6 +146,8 @@ La altitud se corrige como en el apartado 3. **Solo para comarcas con más de 1.
 
 **Además se mirará, sin que decida:** la comparación con otras setas de la misma persona; lo mismo en Ultzama y Erro; y qué aporta cada uno de los cambios.
 
+**Un cambio, anotado antes de calcular ninguna nota.** El servidor de geología del IGME está caído. La roca de las dos comarcas del examen sale de la [litología del Gobierno de Navarra](https://idena.navarra.es) (1:25.000, CC BY 4.0), traducida a acidez con la misma regla que usa la app. Solo cuentan los sitios con roca conocida, así que se queda fuera la parte guipuzcoana de Aralar.
+
 **Si aprueba,** la corrección queda aceptada para el norte húmedo. **Si suspende,** Navarra sigue oculta y se dice.
 
 ## 9. Límites
