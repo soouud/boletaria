@@ -284,6 +284,17 @@ Funciona en las diez comarcas.
 - **Pluviómetros SAIH Duero en sombra (`config/saih_pluviometers.yaml`, `src/boletus_madrid/weather/saih.py`):** 9 de 10 comarcas mapeadas a los pluviómetros oficiales públicos de la Confederación Hidrográfica del Duero (`datos.chduero.es`, sin clave API), destacando `PL-46` Pinar Grande, `PL-47` Covaleda, `PL-45a` Quintanar de la Sierra, `2525` Valsaín y `PL-51` El Muyo. `sync_weather_store.py` registra una instantánea diaria en `app_documents['saih-duero-daily']` para validar lluvia 24 h frente a AEMET antes de tocar producción. Detalle y diagnóstico de la caída de AEMET (`1 ene 2027`, clave válida hasta marzo 2027) en [ESTACIONES_Y_PLUVIOMETROS.md](meteo/ESTACIONES_Y_PLUVIOMETROS.md).
 - **Cloud Run en modo económico:** resuelto el aviso del punto 1.30 — `deploy_cloudrun.sh` usa `--cpu-throttling`, `1 vCPU`, `2 GiB`, `1 worker` (`BOLETARIA_MAP_MEMORY_MB=650`) para aprovechar la capa gratuita durante la beta.
 
+### 1.32 La meta es ganar dinero y el mínimo, sostenerse (rama `fix/plan-sostenible`)
+- **Decisión del 1-1-2027:** el objetivo es generar beneficios y, como mínimo, que Boletaria se sostenga sola. Sustituye a «no perder dinero». El plan no dice que ya sea rentable, porque aún no hay clientes de pago.
+- **Las cuentas, con el servidor en modo económico** (apartado 1.31): 122 € al mes en vez de 170. Sostenerse pide **143 clientes, y 210** sin la cuota reducida de autónomo. Para que queden 300 € al mes limpios, 459. Hoja, PDF, página de inversores y `PLAN_PERSONAL.md` dicen lo mismo. **Los 122 € son un cálculo:** hay que compararlos con la primera factura.
+- **Recolector+:** si Gemini escribe por su cuenta «del bosque de esta comarca…», se quita aunque vaya en mitad de un párrafo. Antes solo se quitaba al principio de una línea, y salían juntas la frase falsa y la buena.
+- **Pluviómetros del Duero:** se guarda la primera lectura del día. Si la tarea se repetía por la tarde, la lluvia de ese día cubría 36 horas y la del siguiente, 12.
+- **`/recolector-plus`:** el ejemplo usa la Morcuera, que en el mapa es coto de Rascafría (Oteruelo no consta). La escena de la foto ya no da trucos para reconocer la seta.
+- **`deploy/cloudrun.yaml`** seguía con el servidor caro; ahora es igual que `deploy_cloudrun.sh`.
+- **Una prueba** esperaba aún el calendario de 2 años, y fallaba en `dev`.
+- **Vigilar:** con un proceso y 2 GB, la memoria llegó a 1,6 GB tras 60 calendarios. Si la máquina se reinicia sola, subir a 3 GB.
+- **⚠️ La clave de AEMET caduca el 20 de marzo de 2027,** antes de la beta. Hay que pedir otra.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

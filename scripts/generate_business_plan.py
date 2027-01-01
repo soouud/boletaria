@@ -57,6 +57,7 @@ def leer_hoja(ruta: Path = HOJA):
     res, eq = libro["Resumen"], libro["Punto de equilibrio"]
     de_la_hoja = {n: [res[f"{c}{f}"].value for f in (6, 7, 8, 9, 10, 11)] for n, c in zip(ESCENARIOS, "BCD")}
     de_la_hoja["equilibrio"] = [eq[f"C{f}"].value for f in (7, 8, 9)]
+    de_la_hoja["ganar_300"] = eq["C12"].value
     de_la_hoja["sin_ventas"] = libro["2027 mes a mes"]["B13"].value
     return s, de_la_hoja
 
@@ -109,15 +110,17 @@ def equilibrio(s):
         - s["consultas_cliente"] * s["consulta"]
     cobrar = (s["servidores"] - s["servidores_beta"] + s["paga_autonomo"] * s["autonomo_reducido"] + s["gestoria"]) * s["meses_2027"] + s["seguro"]
     fundador = deja(s, s["fundadores"])[2] - s["consultas_cliente"] * s["consulta"]
-    return {"cliente_medio": medio, "gasto": casos, "clientes": {k: math.ceil(v / medio) for k, v in casos.items()},
+    # Lo que queda al mes para el proyecto, ya con impuestos y con la cuota normal de autónomo
+    ganar = {str(x): math.ceil((casos["cuota_normal"] + x * 12 / (1 - s["irpf"])) / medio) for x in (100, 300, 1000)}
+    return {"cliente_medio": medio, "para_ganar_al_mes": ganar, "gasto": casos, "clientes": {k: math.ceil(v / medio) for k, v in casos.items()},
             "cobrar_en_2027": cobrar, "fundadores_si_llegan_solos": math.ceil(cobrar / fundador),
             "fundadores_contando_captarlos": math.ceil(cobrar / (fundador - s["captar"]))}
 
 
 CAMBIOS = (("El doble de personas registradas", dict(multiplica=2)), ("Paga el 5 % y no el 3,5 %", dict(pagan=.05)),
-           ("Solo 1 de cada 10 elige el pase", dict(eligen_pase=.10)), ("Servidores a 110 € al mes", dict(servidores=110)),
+           ("Solo 1 de cada 10 elige el pase", dict(eligen_pase=.10)), ("Servidores a 62 € al mes", dict(servidores=62)),
            ("Todo vendido por la web", dict(por_web=1)), ("Pro a 39 € y no a 44,90 €", dict(pro=39)),
-           ("Servidores a 215 € al mes", dict(servidores=215)), ("Otoño de 2028 malo", dict(otono=[1, .5, 1])),
+           ("Servidores a 170 € al mes", dict(servidores=170)), ("Otoño de 2028 malo", dict(otono=[1, .5, 1])),
            ("Captar a un cliente cuesta 12 €", dict(captar=12)), ("Paga el 2,1 %", dict(pagan=.021)),
            ("La mitad de personas registradas", dict(multiplica=.5)))
 
@@ -141,6 +144,8 @@ def comprobar(datos, de_la_hoja):
             sys.exit(f"La hoja y el programa no dan lo mismo en «{e}»: {mios} frente a {de_la_hoja[e]}. ¿Se guardó la hoja recalculada?")
     if list(datos["equilibrio"]["clientes"].values()) != de_la_hoja["equilibrio"]:
         sys.exit("La hoja y el programa no dan los mismos clientes para no perder dinero.")
+    if datos["equilibrio"]["para_ganar_al_mes"]["300"] != de_la_hoja["ganar_300"]:
+        sys.exit("La hoja y el programa no dan los mismos clientes para ganar 300 € al mes.")
     if abs(datos["si_no_se_vende_nada_en_2027"] - de_la_hoja["sin_ventas"]) > .01:
         sys.exit("La hoja y el programa no dan la misma pérdida de 2027 sin ventas.")
 
@@ -177,23 +182,23 @@ def construir_html(d: dict) -> str:
 
     portada = f"""<section class="portada"><div class="marca">Boletaria</div><img src="{dibujo}" alt="" style="width:88mm">
 <h1>Plan de negocio</h1><p class="bajada">Qué es, cuánto cuesta, cuánta gente hace falta y cuándo merece la pena empezar a cobrar.</p>
-<div class="datos"><div><b>{cl['cuota_reducida']}</b><span>clientes para no perder</span></div><div><b>44,90&nbsp;€</b><span>Pro, al año</span></div>
+<div class="datos"><div><b>{cl['cuota_normal']}</b><span>clientes para sostenerse</span></div><div><b>44,90&nbsp;€</b><span>Pro, al año</span></div>
 <div><b>{FECHA.capitalize()}</b><span>documento interno</span></div></div></section>"""
 
-    esencial = sec("En corto", "Un proyecto independiente, sin empleados ni financiación externa. El objetivo es generar beneficios y crecer con los propios ingresos.",
+    esencial = sec("En corto", "Un proyecto independiente, sin empleados ni financiación externa. La meta es ganar dinero. El mínimo, que se sostenga solo.",
         '<div class="tres"><section>' + lista(
-            "<b>Rentable y autofinanciado, sin depender de financiación externa.</b> Con los números del escenario central genera margen propio; para escalar a beneficios mayores hace falta crecer en usuarios y comarcas.",
-            f"<b>Hacen falta {cl['cuota_reducida']} clientes al año para no perder dinero,</b> y {cl['cuota_normal']} cuando acabe la cuota reducida de autónomo.",
-            f"<b>En 2027 se arriesga poco:</b> unos {eur(-central[0]['resultado'])} en el caso central y {eur(d['si_no_se_vende_nada_en_2027'])} si no se vende nada.",
-            f"<b>En tres años quedarían unos {ganancia}</b> en el caso central, ya pagados los impuestos. En el prudente se pierden {eur(-esc['Prudente'][2]['acumulado'])}.",
+            f"<b>El mínimo, sostenerse:</b> {cl['cuota_reducida']} clientes al año durante los primeros 24 meses, y {cl['cuota_normal']} después, cuando acabe la cuota reducida de autónomo.",
+            f"<b>La meta, ganar dinero:</b> para que queden 300 € al mes, ya con impuestos, hacen falta unos {eq['para_ganar_al_mes']['300']} clientes.",
+            f"<b>El primer año hay que poner dinero:</b> unos {eur(-central[0]['resultado'])} en el caso central y {eur(d['si_no_se_vende_nada_en_2027'])} si no se vende nada.",
+            f"<b>En el caso central se sostiene desde 2028</b> y en tres años quedarían unos {ganancia}, ya pagados los impuestos. En el prudente se pierden {eur(-esc['Prudente'][2]['acumulado'])}.",
             "<b>Lo que decide el resultado es cuánta gente llega y cuánta paga.</b> El precio y los servidores pesan mucho menos.") + "</section></div>",
         f'<div class="aviso"><b>Son hipótesis, no previsiones.</b> Todavía no hay usuarios de pago. Lo útil de estas cuentas es ver qué tendría que pasar para que salga bien.</div>',
         h3("La decisión más importante de 2027"),
         f"<p>No empezar a cobrar en otoño si no hay al menos <b>{eq['fundadores_si_llegan_solos']} personas</b> dispuestas a pagar. Cobrar obliga a contratar servicios, "
         f"darse de alta y tener seguro: son {eur(eq['cobrar_en_2027'])} más que seguir gratis hasta diciembre. Con menos gente, un otoño gratis sale más barato.</p>",
         h3("Qué hay en este documento"),
-        lista("El producto y qué falta por hacer", "Planes, precios y competencia", "Lo que cuesta y cuántos clientes hacen falta",
-              "Tres escenarios, y qué pesa más", "Cuándo cobrar, cuándo parar y el calendario", "Lo que ya no vale de los planes anteriores"))
+        lista("El producto y qué falta por hacer", "Planes, precios y competencia", "Lo que cuesta",
+              "Tres escenarios, y cuántos clientes lo sostienen y dan beneficio", "Cuándo cobrar, cuándo parar y el calendario", "Lo que ya no vale de los planes anteriores"))
 
     producto = sec("El producto", "Un aficionado se pregunta tres cosas antes de salir: cómo está el monte, si puede coger setas allí y qué es lo que ha encontrado.",
         tabla(("Pieza", "Qué hace", "Cómo está hoy"), (
@@ -252,20 +257,26 @@ def construir_html(d: dict) -> str:
         h3("Dentro de «servidores y servicios»"),
         tabla(("Al mes", "Euros", "Comentario"), (
             ("Datos del tiempo", "85", "Plan comercial, obligatorio en cuanto se cobra. Bajaría a 25 si dejamos de pedir el histórico"),
-            ("Servidor", "35 a 97", "35 si se paga por petición; de 75 a 97 tal como está configurado"),
+            ("Servidor", "4", "Se paga solo cuando alguien entra. Con una máquina siempre lista, unos 16 más"),
             ("Base de datos", "22", "Cuentas, setales y fotos"), ("Tiendas, dominio y varios", "11", "La cuota anual de Apple, sobre todo"),
             ("Inteligencia artificial", "0 a 20", f"Cada consulta cuesta unos {numero(s['consulta'], 3)} €. Hay un tope diario")), numericas=False),
-        f"<p>El plan cuenta con <b>{numero(s['servidores'])} € al mes</b>. Con la configuración de hoy saldría por entre 193 y 215 €, y cambiando la "
-        "forma de pago del servidor, por unos 153 €. Hay que probar antes que la app no se vuelva lenta. Falta contar lo que cueste la licencia de Vision.</p>")
+        f"<p>El plan cuenta con <b>{numero(s['servidores'])} € al mes</b>. Es un cálculo para unas 1.000 personas activas: hay que "
+        "compararlo con la primera factura. Falta contar lo que cueste la licencia de Vision.</p>",
+        h3("Cómo se cambia este plan"),
+        "<p>Las cuentas están en la hoja <b>PLAN_NUMEROS.xlsx</b>. Se cambian las celdas amarillas, y este documento se vuelve a generar con esas cifras.</p>",
+        h3("De dónde salen las cifras"),
+        "<p>Los precios del servidor se leyeron en la página oficial. Los demás (competencia, tiendas, datos del tiempo, gestoría y seguro) vienen del buscador. "
+        "Las cuotas de autónomo son las del Real Decreto-ley 46/2026, según varias asesorías. Antes de firmar nada hay que abrir cada página. Este documento no "
+        "sustituye a un asesor fiscal.</p>")
 
-    clientes = sec("Cuántos clientes hacen falta", f"Un cliente medio deja {numero(eq['cliente_medio'], 0)} € al año, contando Pro y pase y lo que cuesta atraerlo.",
-        figura("Clientes de pago al año para no perder dinero", barras([(None, [
-            ("Contando solo servidores", cl["solo_servidores"], "antes"), ("Con la cuota reducida", cl["cuota_reducida"], "nuestro"),
-            ("Con la cuota normal", cl["cuota_normal"], "nuestro")])], etiqueta=190)),
-        f"<p>Si paga el {pct(s['escenarios']['Central']['pagan'])} de quien se registra, {cl['cuota_reducida']} clientes son unas "
-        f"<b>{numero(math.ceil(cl['cuota_reducida'] / s['escenarios']['Central']['pagan'] / 10) * 10)} personas registradas</b>. "
-        "Con clientes que repiten hacen falta menos.</p>",
-        "<p>La cifra de 62 que se dio en diciembre contaba solo servidores y solo clientes de Pro.</p>", seguido=True)
+    gana = eq["para_ganar_al_mes"]
+    personas = lambda n: numero(math.ceil(n / s["escenarios"]["Central"]["pagan"] / 100) * 100)
+    clientes = sec("De sostenerse a ganar dinero", f"Un cliente medio deja {numero(eq['cliente_medio'], 0)} € al año, contando Pro y pase y lo que cuesta atraerlo.",
+        figura("Clientes de pago al año", barras([
+            ("El mínimo: que se sostenga", [("Los primeros 24 meses", cl["cuota_reducida"], "antes"), ("Después", cl["cuota_normal"], "antes")]),
+            ("La meta: lo que queda al mes, tras impuestos", [(f"{numero(int(k))} €", n, "nuestro") for k, n in gana.items()])], etiqueta=190)),
+        f"<p>Si paga el {pct(s['escenarios']['Central']['pagan'])} de quien se registra, sostenerse pide unas {personas(cl['cuota_normal'])} personas registradas; ganar 300 € al mes, unas {personas(gana['300'])}, y ganar 1.000, unas "
+        f"{personas(gana['1000'])}. Es para todo el proyecto, sin repartir. Con más ingresos sube la cuota de autónomo, y harían falta algunos más. Con clientes que repiten, menos registros.</p>")
 
     filas = [("Personas registradas en total", *(numero(reg[e]) for e in ESCENARIOS)),
              ("De cada 100, pagan", *(numero(s["escenarios"][e]["pagan"] * 100, 1) for e in ESCENARIOS)),
@@ -280,21 +291,21 @@ def construir_html(d: dict) -> str:
         tabla(("", *ESCENARIOS), filas),
         f"<p class='pie'>Los resultados de cada año son antes de impuestos. Para el total se supone que lo ganado paga un {numero(s['irpf'] * 100)} %, "
         "un tramo habitual cuando hay otro sueldo.</p>",
-        "<p><b>El prudente no deja dinero ningún año.</b> Si a finales de 2028 los números se parecen a esa columna, lo sensato es dejar de cobrar y volver a gratis.</p>",
+        "<p><b>El prudente no llega a sostenerse ningún año.</b> Si a finales de 2028 los números se parecen a esa columna, lo sensato es dejar de cobrar y volver a gratis.</p>",
         "<p><b>De dónde salen los porcentajes.</b> Que pague el 2,1 % y repita el 28 % es lo normal en otras apps de suscripción. Cuánta gente se registrará es una "
         "suposición: nadie lo sabe.</p>")
 
     pesa = sec("Qué pesa más", f"Cuánto cambian los {ganancia} del caso central al mover una sola cosa.",
         figura("Diferencia en tres años", desvios([(n, round(x, -1)) for n, x in d["que_pesa_mas"]])),
         lista("<b>Lo que más renta es llegar a gente sin pagar anuncios:</b> asociaciones micológicas, guías y prensa local.",
-              "<b>El otoño manda.</b> Un año seco se lleva casi todo lo ganado. No conviene gastar contando con el siguiente.",
+              "<b>El otoño manda.</b> Un año seco se lleva dos tercios de lo ganado. No conviene gastar contando con el siguiente.",
               "<b>Bajar el precio no arregla nada.</b> A 39 € habría que vender un "
-              f"{numero((v['pro'][2] / deja(s, 39)[2] - 1) * 100)} % más para quedar igual."))
+              f"{numero((v['pro'][2] / deja(s, 39)[2] - 1) * 100)} % más para quedar igual."), seguido=True)
 
     decidir = sec("Cuándo cobrar y cuándo parar", "Cuatro fechas para decidir con datos y no con ganas.",
         tabla(("Cuándo", "Va bien si…", "Si no, qué hacer"), (
             ("<b>30&nbsp;de&nbsp;junio</b>", "La mitad de los invitados vuelve sola", "Si vuelve menos de 1 de cada 5, arreglar el producto antes de lanzar"),
-            ("<b>15&nbsp;de&nbsp;agosto</b>", "Hay 150 apuntados a Fundadores", "Otoño gratis. Apuntarse no es pagar: por eso se pide el doble"),
+            ("<b>15&nbsp;de&nbsp;agosto</b>", f"Hay {numero(round(2 * eq['fundadores_si_llegan_solos'], -1))} apuntados a Fundadores", "Otoño gratis. Apuntarse no es pagar: por eso se pide el doble"),
             ("<b>Fin&nbsp;de&nbsp;2027</b>", f"{eq['fundadores_si_llegan_solos']} clientes o más", "Con menos de 30, no renovar los servicios de pago"),
             ("<b>Fin&nbsp;de&nbsp;2028</b>", f"{cl['cuota_reducida']} clientes o más", "Con menos de 100, volver a gratis antes de que suba la cuota de autónomo")), numericas=False),
         "<p class='pie'>Los porcentajes de uso son una opinión. Las cifras de clientes salen de la hoja.</p>",
@@ -322,28 +333,22 @@ def construir_html(d: dict) -> str:
               "Si se pide permiso a los autores de la base de Vision o se entrena otra."),
         h3("Qué preguntar a una gestoría"),
         lista("Si hay que darse de alta de autónomo desde el primer cobro, teniendo ya otro trabajo.", "Si corresponde la cuota reducida de 80 €, y cuánto se paga después.",
-              "Qué conviene siendo dos: que facture una, una sociedad o una comunidad de bienes."), seguido=True)
+              "Qué conviene siendo dos: que facture una, una sociedad o una comunidad de bienes."))
 
     antes = sec("Lo que ya no vale", "Hay varios planes anteriores por la web y los documentos. Esto es lo que ha cambiado.",
         tabla(("Antes", "Ahora", "Por qué"), (
-            ("Ronda de 298.000 € y un equipo", "Proyecto independiente, autofinanciado", "Decidido en diciembre de 2026: ganar dinero sin necesitar financiación externa"),
+            ("Ronda de 298.000 € y un equipo", "Proyecto independiente, que crece con lo que ingrese", "Decidido en enero de 2027"),
             ("Pro a 39 € al año y Pro+ a 99 €", "Un solo Pro a 44,90 €", "El Pro+ vendía cosas que aún no existen"),
             ("145 entidades y 280 restaurantes de pago", "0 € de empresas", "No hay ninguna firmada, y vender setas exige registro sanitario"),
             ("62 clientes para no perder", f"{cl['cuota_reducida']}, y luego {cl['cuota_normal']}", "No contaba autónomo, gestoría, seguro ni el pase"),
             ("34.000 registrados en todos los casos", f"{numero(reg['Central'])} en el central", "Era el mismo número en los tres escenarios"),
             ("Servidores en Amazon, 330 € al mes", f"En Google, unos {numero(s['servidores'])} €", "Nunca se usó Amazon"),
             ("La afluencia es un «modelo validado»", "Es una estimación con visitas reales, y va aparte", "El «experimento de la Morcuera» era una salida de la fórmula")),
-            numericas=False, clase="larga"),
-        h3("Cómo se cambia este plan"),
-        "<p>Las cuentas están en la hoja <b>PLAN_NUMEROS.xlsx</b>. Se cambian las celdas amarillas, y este documento se vuelve a generar con esas cifras.</p>",
-        h3("De dónde salen las cifras"),
-        "<p>Los precios del servidor se leyeron en la página oficial. Los demás (competencia, tiendas, datos del tiempo, gestoría y seguro) vienen del buscador. "
-        "Las cuotas de autónomo son las del Real Decreto-ley 46/2026, según varias asesorías. Antes de firmar nada hay que abrir cada página. Este documento no "
-        "sustituye a un asesor fiscal.</p>", seguido=True)
+            numericas=False, clase="larga"), seguido=True)
 
     return (f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Boletaria · Plan de negocio · {FECHA}</title><style>'
-            f"{_estilo(f'Boletaria · Plan de negocio · {FECHA}')}</style></head><body>{portada}{esencial}{producto}{planes}{mercado}{costes}{clientes}"
-            f"{escenarios}{pesa}{riesgos}{decidir}{antes}</body></html>")
+            f"{_estilo(f'Boletaria · Plan de negocio · {FECHA}')}</style></head><body>{portada}{esencial}{producto}{planes}{mercado}{costes}"
+            f"{escenarios}{clientes}{pesa}{riesgos}{decidir}{antes}</body></html>")
 
 
 def main() -> None:

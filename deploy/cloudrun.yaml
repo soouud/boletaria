@@ -23,7 +23,7 @@ spec:
         # Cambiar minScale a "1" en producción si se desea evitar cualquier cold start
         autoscaling.knative.dev/minScale: "0"
         autoscaling.knative.dev/maxScale: "10"
-        run.googleapis.com/cpu-throttling: "false"
+        run.googleapis.com/cpu-throttling: "true"  # igual que deploy_cloudrun.sh: se paga por petición
         run.googleapis.com/startup-cpu-boost: "true"
         run.googleapis.com/execution-environment: gen2
     spec:
@@ -39,8 +39,8 @@ spec:
               containerPort: 8080
           resources:
             limits:
-              cpu: "2"
-              memory: 4Gi
+              cpu: "1"
+              memory: 2Gi
           env:
             - name: BOLETARIA_ENV
               value: "production"
@@ -65,6 +65,10 @@ spec:
               value: "300"
             - name: RECOLECTOR_DAILY_USER_LIMIT
               value: "5"
+            - name: BOLETARIA_MAP_MEMORY_MB
+              value: "650"
+            - name: GUNICORN_WORKERS
+              value: "1"
             # URL del proyecto Supabase (ej. https://xxxxxxxxxxxx.supabase.co)
             - name: SUPABASE_URL
               value: "https://REPLACE_SUPABASE_REF.supabase.co"

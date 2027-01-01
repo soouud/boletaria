@@ -175,9 +175,9 @@ def record_saih_daily_shadow(
     snapshot: Optional[Dict[str, Dict[str, Any]]] = None,
     catalog: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """Record today's SAIH Duero snapshot for configured gauges into `app_documents` (or local fallback).
+    """Record today's SAIH Duero snapshot for configured gauges into `app_documents`. Without Supabase nothing is kept.
 
-    Never raises; returns a concise summary dict for sync logging.
+    One reading per day, the first one. Never raises; returns a concise summary dict for sync logging.
     """
     cat = catalog if catalog is not None else load_saih_catalog()
     needed_codes = {
@@ -196,8 +196,7 @@ def record_saih_daily_shadow(
     if not filtered:
         return {"ok": False, "reason": "saih_no_response"}
 
-    # Persist rolling 45-day snapshot history in Supabase `app_documents` via real SupabaseDocuments
-    # (or local JSON fallback under `data/weather_cache/` when running with SQLite)
+    # Persist rolling 45-day snapshot history in Supabase `app_documents`
     doc: Dict[str, Any] = {"days": {}}
     existing_ver = 0
     rest = getattr(store, "_rest", None)
@@ -215,6 +214,10 @@ def record_saih_daily_shadow(
             existing_ver = 0
 
     days_map: Dict[str, Any] = dict(doc.get("days") or {})
+    if (days_map.get(today_iso) or {}).get("gauges"):
+        # The first reading of the day stays: a second run hours later would make today's rain
+        # cover more than 24 h and tomorrow's less.
+        return {"ok": False, "reason": "already_recorded_today"}
     prev_dates = sorted(d for d in days_map.keys() if d < today_iso)
     prev_date = prev_dates[-1] if prev_dates else None
     prev_snap = (days_map[prev_date].get("gauges") if prev_date and isinstance(days_map[prev_date], dict) else None)

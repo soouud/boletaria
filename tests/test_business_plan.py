@@ -34,7 +34,8 @@ def test_la_pagina_de_inversores_dice_lo_mismo_que_el_plan():
     pagina = _texto((RAIZ / "web" / "negocio.html").read_text(encoding="utf-8"))
     eq, esc = DATOS["equilibrio"], DATOS["escenarios"]
     for cifra in (f"{eq['clientes']['cuota_reducida']} Clientes al año", f"{eq['clientes']['cuota_normal']} cuando acabe",
-                  f"~{plan.eur(eq['gasto']['cuota_reducida'])}", plan.eur(eq["gasto"]["cuota_normal"]),
+                  f"{eq['para_ganar_al_mes']['300']} Clientes para ganar 300 €",
+                  plan.eur(eq["gasto"]["cuota_reducida"]), plan.eur(eq["gasto"]["cuota_normal"]),
                   f"~{plan.eur(-esc['Central'][0]['resultado'])}", plan.eur(DATOS["si_no_se_vende_nada_en_2027"]),
                   f"{eq['fundadores_si_llegan_solos']} Fundadores"):
         assert cifra in pagina, cifra

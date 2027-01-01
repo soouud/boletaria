@@ -699,7 +699,8 @@ def test_vision_v2_tau_danger_alignment(studio_client, monkeypatch):
     assert data["warning"].startswith("Puede ser una especie tóxica")
 
 
-def test_gemini_cannot_suppress_verified_comarca_permit_summary(studio_client, monkeypatch, tmp_path):
+@pytest.mark.parametrize("junto", [False, True], ids=["en_su_linea", "en_mitad_del_parrafo"])
+def test_gemini_cannot_suppress_verified_comarca_permit_summary(studio_client, monkeypatch, tmp_path, junto):
     """If Gemini emits a spoofed 'Del bosque de esta comarca...' line, strip it and keep the verified permit notice."""
     import json as _json
     import urllib.request
@@ -726,7 +727,7 @@ def test_gemini_cannot_suppress_verified_comarca_permit_summary(studio_client, m
         urllib.request,
         "urlopen",
         lambda req, timeout=12: _FakeResp(
-            "Sí, el sábado pinta bien por la lluvia reciente.\n\n"
+            "Sí, el sábado pinta bien por la lluvia reciente." + (" " if junto else "\n\n") +
             "Del bosque de esta comarca, casi todo es libre y no hace falta permiso."
         ),
     )
@@ -746,6 +747,3 @@ def test_gemini_cannot_suppress_verified_comarca_permit_summary(studio_client, m
     assert "casi todo es libre y no hace falta permiso" not in reply.lower()
     assert "del bosque de esta comarca" in reply.lower()
     assert "permiso" in reply.lower()
-
-
-

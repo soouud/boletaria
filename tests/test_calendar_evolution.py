@@ -283,8 +283,9 @@ def test_past_calendar_forecast_history_falls_back_single_era_without_mixing(tmp
 
 def test_cuenta_calendar_chart_ux_defaults_and_interactions():
     html = (Path(__file__).resolve().parents[1] / "web" / "cuenta.html").read_text(encoding="utf-8")
-    assert 'let driftHistWindow = "2y";' in html
-    assert '<button type="button" data-hist-win="2y" class="is-active">2 años</button>' in html
+    # Ten years, as in the calendar cells and the map: with two, the same day showed two numbers
+    assert 'let driftHistWindow = "10y";' in html
+    assert '<button type="button" data-hist-win="10y" class="is-active">10 años</button>' in html
     assert "opacity: 0.52;" not in html
     assert 'closest("[data-drift-col], [data-drift-pick]")' in html
     assert "Cómo evolucionó la previsión (−10d) para el " in html

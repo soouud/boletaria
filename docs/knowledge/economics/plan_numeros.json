@@ -14,7 +14,7 @@
   "tienda": 0.15,
   "captar": 5,
   "servidores_beta": 26,
-  "servidores": 170,
+  "servidores": 122,
   "extra_activo": 0.009,
   "activos": 0.15,
   "meses_2027": 5,
@@ -87,25 +87,25 @@
     "anio": 2027,
     "clientes": 16.8,
     "ingresos": 364.27482374876035,
-    "gastos": 2432.3657931034486,
-    "resultado": -2068.0909693546882,
-    "acumulado": -2068.0909693546882
+    "gastos": 2192.3657931034486,
+    "resultado": -1828.0909693546882,
+    "acumulado": -1828.0909693546882
    },
    {
     "anio": 2028,
     "clientes": 57.20400000000001,
     "ingresos": 1573.521325029818,
-    "gastos": 4200.846111724138,
-    "resultado": -2627.3247866943198,
-    "acumulado": -4695.4157560490075
+    "gastos": 3624.846111724138,
+    "resultado": -2051.32478669432,
+    "acumulado": -3879.4157560490085
    },
    {
     "anio": 2029,
     "clientes": 100.01712,
     "ingresos": 2795.024970016613,
-    "gastos": 5077.843283696551,
-    "resultado": -2282.818313679938,
-    "acumulado": -6978.2340697289455
+    "gastos": 4501.843283696551,
+    "resultado": -1706.818313679938,
+    "acumulado": -5586.234069728946
    }
   ],
   "Central": [
@@ -113,25 +113,25 @@
     "anio": 2027,
     "clientes": 70.0,
     "ingresos": 1517.811765619835,
-    "gastos": 2726.593103448276,
-    "resultado": -1208.781337828441,
-    "acumulado": -1208.781337828441
+    "gastos": 2486.593103448276,
+    "resultado": -968.7813378284411,
+    "acumulado": -968.7813378284411
    },
    {
     "anio": 2028,
     "clientes": 235.20000000000002,
     "ingresos": 6432.509733143803,
-    "gastos": 5126.190068965518,
-    "resultado": 1306.3196641782852,
-    "acumulado": -385.7999493961215
+    "gastos": 4550.190068965518,
+    "resultado": 1882.3196641782852,
+    "acumulado": 217.0800506038786
    },
    {
     "anio": 2029,
     "clientes": 434.672,
     "ingresos": 12125.865999799538,
-    "gastos": 6690.839666206896,
-    "resultado": 5435.026333592642,
-    "acumulado": 3038.266640767243
+    "gastos": 6114.839666206896,
+    "resultado": 6011.026333592642,
+    "acumulado": 4004.026640767243
    }
   ],
   "Bueno": [
@@ -139,49 +139,54 @@
     "anio": 2027,
     "clientes": 200.0,
     "ingresos": 5307.979933884297,
-    "gastos": 3429.0689655172414,
-    "resultado": 1878.9109683670554,
-    "acumulado": 1183.7139100712448
+    "gastos": 3189.0689655172414,
+    "resultado": 2118.9109683670554,
+    "acumulado": 1334.913910071245
    },
    {
     "anio": 2028,
     "clientes": 640.0,
     "ingresos": 17804.56060661157,
-    "gastos": 7047.513793103449,
-    "resultado": 10757.046813508121,
-    "acumulado": 7960.653402581362
+    "gastos": 6471.513793103449,
+    "resultado": 11333.046813508121,
+    "acumulado": 8474.733402581362
    },
    {
     "anio": 2029,
     "clientes": 1238.0,
     "ingresos": 34639.63619033058,
-    "gastos": 10154.114827586207,
-    "resultado": 24485.521362744374,
-    "acumulado": 23386.531861110318
+    "gastos": 9578.114827586207,
+    "resultado": 25061.521362744374,
+    "acumulado": 24263.491861110317
    }
   ]
  },
  "equilibrio": {
   "cliente_medio": 22.897656392134508,
+  "para_ganar_al_mes": {
+   "100": 293,
+   "300": 459,
+   "1000": 1042
+  },
   "gasto": {
-   "solo_servidores": 2040,
-   "cuota_reducida": 3850,
-   "cuota_normal": 5368.36
+   "solo_servidores": 1464,
+   "cuota_reducida": 3274,
+   "cuota_normal": 4792.36
   },
   "clientes": {
-   "solo_servidores": 90,
-   "cuota_reducida": 169,
-   "cuota_normal": 235
+   "solo_servidores": 64,
+   "cuota_reducida": 143,
+   "cuota_normal": 210
   },
-  "cobrar_en_2027": 1620,
-  "fundadores_si_llegan_solos": 75,
-  "fundadores_contando_captarlos": 97
+  "cobrar_en_2027": 1380,
+  "fundadores_si_llegan_solos": 64,
+  "fundadores_contando_captarlos": 82
  },
- "si_no_se_vende_nada_en_2027": 2345.5,
+ "si_no_se_vende_nada_en_2027": 2105.5,
  "que_pesa_mas": [
   [
    "El doble de personas registradas",
-   10947.759397933914
+   10858.959397933915
   ],
   [
    "Paga el 5 % y no el 3,5 %",
@@ -189,39 +194,39 @@
   ],
   [
    "Solo 1 de cada 10 elige el pase",
-   1834.7438875239668
+   1834.7438875239664
   ],
   [
-   "Servidores a 110 € al mes",
-   1207.1999999999998
+   "Servidores a 62 € al mes",
+   1207.2000000000003
   ],
   [
    "Todo vendido por la web",
    660.2591749766975
   ],
   [
-   "Servidores a 215 € al mes",
-   -905.4000000000001
+   "Servidores a 170 € al mes",
+   -965.7599999999998
   ],
   [
    "Pro a 39 € y no a 44,90 €",
-   -1082.4988936391408
+   -1082.4988936391405
   ],
   [
    "Otoño de 2028 malo",
-   -2918.408880743754
+   -2705.288880743754
   ],
   [
    "Captar a un cliente cuesta 12 €",
-   -3020.161724254035
+   -2959.6000000000004
   ],
   [
    "Paga el 2,1 %",
-   -4721.078828790353
+   -4507.958828790353
   ],
   [
    "La mitad de personas registradas",
-   -5780.49893251064
+   -5567.378932510639
   ]
  ]
 }

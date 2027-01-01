@@ -198,3 +198,30 @@ def test_saih_daily_delta_rejects_multiday_gaps_and_frozen_sensors():
         "PL-46": 4.5
     }
 
+
+def test_saih_keeps_the_first_reading_of_the_day(monkeypatch):
+    """A second run in the afternoon must not turn 24 h of rain into 36 today and 12 tomorrow."""
+    from boletus_madrid.storage import supabase_data
+
+    saved = {}
+
+    class _Docs:
+        def __init__(self, rest):
+            pass
+
+        def get(self, key):
+            return saved.get(key, (None, 0))
+
+        def put(self, key, data, version, user_id=None):
+            saved[key] = (data, version + 1)
+
+    class _Store:
+        _rest = object()
+
+    monkeypatch.setattr(supabase_data, "SupabaseDocuments", _Docs)
+    cat = {"zones": {"z": {"pluviometers": [{"codigo": "A", "distance_km": 5}]}}}
+    for day, hour, mm in (("2027-02-01", "06:30", 300), ("2027-02-02", "06:30", 310), ("2027-02-02", "18:00", 325), ("2027-02-03", "06:30", 330)):
+        record_saih_daily_shadow(_Store(), day, {"A": {"codigo": "A", "actualizacion": f"{day} {hour}", "p_anio_mm": mm}}, cat)
+    days = next(iter(saved.values()))[0]["days"]
+    assert days["2027-02-02"]["deltas_mm"] == {"A": 10.0}
+    assert days["2027-02-03"]["deltas_mm"] == {"A": 20.0}

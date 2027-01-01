@@ -6,11 +6,12 @@ Del 30 de diciembre de 2026, revisado el 1 de enero de 2027. **El plan completo,
 
 ## 1. En corto
 
-- **El objetivo es ganar dinero sin necesitar financiación externa.** Con estos números ya genera margen propio en el escenario central y deja un beneficio real en el bueno; como sueldo completo aún haría falta escalar comarcas y base de usuarios.
-- **Hacen falta unos 170 clientes para no perder dinero, y unos 235 cuando acabe la cuota reducida de autónomo.** Los 62 de la revisión anterior contaban solo servidores.
-- **Lo que arriesgas en 2027 es poco:** unos 1.200 € en el escenario central y unos 2.350 € si no se vende nada.
+- **La meta es ganar dinero. El mínimo, que se sostenga solo** (decidido el 1-1-2027), sin financiación externa.
+- **Para sostenerse hacen falta unos 143 clientes, y unos 210 cuando acabe la cuota reducida de autónomo.** Los 62 de la revisión anterior contaban solo servidores.
+- **Para que queden 300 € al mes limpios, unos 459 clientes;** para 1.000 €, unos 1.040. Es para todo el proyecto, sin repartir. Para que te queden 300 € a ti, unos 709.
+- **En el escenario central se sostiene desde 2028.** El primer año hay que poner unos 970 €, y unos 2.110 € si no se vende nada.
 - **Lo que decide el resultado es cuánta gente llega y cuánta paga.** El precio y los servidores pesan mucho menos.
-- **No abras el cobro en 2027 sin unas 75 a 100 personas dispuestas a pagar.** Por debajo, un otoño gratis sale más barato.
+- **No abras el cobro en 2027 sin unas 65 a 80 personas dispuestas a pagar.** Por debajo, un otoño gratis sale más barato.
 
 ## 2. Tres años
 
@@ -20,15 +21,15 @@ Del 30 de diciembre de 2026, revisado el 1 de enero de 2027. **El plan completo,
 | Pagan / repiten | 2,1 % / 28 % | 3,5 % / 36 % | 5 % / 45 % |
 | Clientes en 2029 | 100 | 435 | 1.240 |
 | Ingresos de 2029, sin IVA ni comisiones | 2.800 € | 12.100 € | 34.600 € |
-| Resultado de 2027 | −2.070 € | −1.210 € | 1.880 € |
-| Resultado de 2028 | −2.630 € | 1.310 € | 10.760 € |
-| Resultado de 2029 | −2.280 € | 5.440 € | 24.490 € |
-| **Acumulado en tres años, después de impuestos** | **−6.980 €** | **3.040 €** | **23.390 €** |
-| Tu mitad por hora de trabajo, en 2029 | −3,66 € | 5,49 € | 24,72 € |
+| Resultado de 2027 | −1.830 € | −970 € | 2.120 € |
+| Resultado de 2028 | −2.050 € | 1.880 € | 11.330 € |
+| Resultado de 2029 | −1.710 € | 6.010 € | 25.060 € |
+| **Acumulado en tres años, después de impuestos** | **−5.590 €** | **4.000 €** | **24.260 €** |
+| Tu mitad por hora de trabajo, en 2029 | −2,74 € | 6,07 € | 25,30 € |
 
 Los resultados de cada año son antes de impuestos. «Tu mitad» supone repartir a partes iguales con el colaborador, **que no está acordado**, y seis horas tuyas a la semana.
 
-**El prudente no llega a dejar dinero en ninguno de los tres años.** Si a finales de 2028 los números se parecen a esa columna, lo sensato es dejar de cobrar y volver a gratis.
+**El prudente no llega a sostenerse en ninguno de los tres años.** Si a finales de 2028 los números se parecen a esa columna, lo sensato es dejar de cobrar y volver a gratis.
 
 ## 3. Qué ha cambiado desde la revisión anterior
 
@@ -38,39 +39,40 @@ Los resultados de cada año son antes de impuestos. «Tu mitad» supone repartir
 | Pase de 90 días | Sin contar en el punto de equilibrio | Lo eligen 4 de cada 10. Deja la mitad que un Pro |
 | Registrados en tres años | 34.000 en todos los casos | 18.000 en el central |
 | Impuesto sobre lo que ganas | Sin contar | 37 % sobre lo que quede |
-| Clientes para no perder | 62 | 169, y luego 235 |
+| Servidores, cobrando | 170 € al mes | 122 € al mes, con el servidor en modo económico. Falta compararlo con la factura |
+| Clientes para sostenerse | 62 | 143, y luego 210 |
 
 ## 4. Qué pesa más
 
-Cuánto cambia el acumulado del escenario central (3.040 €) al mover una sola cosa:
+Cuánto cambia el acumulado del escenario central (4.000 €) al mover una sola cosa:
 
 | Cambio | Efecto en tres años |
 |---|---|
-| El doble de registrados | **+10.950 €** |
-| La mitad de registrados | **−5.780 €** |
+| El doble de registrados | **+10.860 €** |
+| La mitad de registrados | **−5.570 €** |
 | Paga el 5 % en vez del 3,5 % | **+4.730 €** |
-| Paga el 2,1 % | **−4.720 €** |
-| Captar a cada cliente cuesta 12 € y no 5 € | −3.020 € |
-| Un otoño malo en 2028 (mitad de ventas) | −2.920 € |
+| Paga el 2,1 % | **−4.510 €** |
+| Captar a cada cliente cuesta 12 € y no 5 € | −2.960 € |
+| Un otoño malo en 2028 (mitad de ventas) | −2.710 € |
 | Solo 1 de cada 10 elige el pase | +1.830 € |
-| Servidores a 110 € al mes | +1.210 € |
-| Servidores a 215 € al mes, como está configurado hoy con una máquina siempre lista | −910 € |
+| Servidores a 62 € al mes, sin pedir el histórico del tiempo | +1.210 € |
+| Servidores a 170 € al mes | −970 € |
 | Pro a 39 € en vez de 44,90 € | −1.080 € |
 | Vender todo por la web y nada en tiendas | +660 € |
 
 **Tres lecturas:**
 1. **El trabajo que más renta es el de llegar a gente sin pagar anuncios:** asociaciones micológicas, guías, prensa local.
-2. **El otoño manda.** En Montes de Soria, los permisos de 2026 fueron menos de la mitad que los de 2024. Un año seco se lleva casi todo lo ganado: no gastes por adelantado contando con el otoño siguiente.
+2. **El otoño manda.** En Montes de Soria, los permisos de 2026 fueron menos de la mitad que los de 2024. Un año seco se lleva dos tercios de lo ganado: no gastes por adelantado contando con el otoño siguiente.
 3. **El pase de 24,90 € compite con el Pro.** Quien solo sale en otoño ahorra 20 € al año. No lo quitaría, pero lo ofrecería después del Pro y solo desde 2028.
 
 ## 5. Cuándo empezar a cobrar
 
-Cobrar de agosto a diciembre de 2027 cuesta unos **1.620 € más** que seguir gratis: servicios de pago, autónomo, gestoría y seguro. Un cliente de Fundadores deja unos 22 €.
+Cobrar de agosto a diciembre de 2027 cuesta unos **1.380 € más** que seguir gratis: servicios de pago, autónomo, gestoría y seguro. Un cliente de Fundadores deja unos 22 €.
 
-- **Con 75 personas o más que lleguen solas, compensa.** Si cuesta traerlas, unas 97.
+- **Con 64 personas o más que lleguen solas, compensa.** Si cuesta traerlas, unas 82.
 - **Con menos,** un otoño gratis sale algo mejor y guarda los meses de cuota reducida para 2028.
 
-**Cómo decidirlo:** abre en mayo una lista de «quiero ser Fundador por 29 €» y mira cuántos hay el 15 de agosto. Apuntarse no es pagar, así que pide el doble: unas 150 personas.
+**Cómo decidirlo:** abre en mayo una lista de «quiero ser Fundador por 29 €» y mira cuántos hay el 15 de agosto. Apuntarse no es pagar, así que pide el doble: unas 130 personas.
 
 El otoño gratis solo vale si no se cobra nada: el plan gratuito de Open-Meteo excluye las apps con suscripción.
 
@@ -79,9 +81,9 @@ El otoño gratis solo vale si no se cobra nada: el plan gratuito de Open-Meteo e
 | Cuándo | Bien | Mal, y qué hacer |
 |---|---|---|
 | **30 de junio de 2027** | La mitad de los invitados vuelve sola | Menos de 1 de cada 5: arreglar el producto antes de lanzar |
-| **15 de agosto de 2027** | 150 apuntados a Fundadores | Menos: otoño gratis |
-| **Diciembre de 2027** | 75 clientes o más | Menos de 30: no renovar los servicios de pago |
-| **Diciembre de 2028** | 170 clientes o más | Menos de 100: volver a gratis antes de que suba la cuota de autónomo |
+| **15 de agosto de 2027** | 130 apuntados a Fundadores | Menos: otoño gratis |
+| **Diciembre de 2027** | 64 clientes o más | Menos de 30: no renovar los servicios de pago |
+| **Diciembre de 2028** | 143 clientes o más | Menos de 100: volver a gratis antes de que suba la cuota de autónomo |
 
 Los porcentajes de uso son opinión; las cifras de clientes salen de la hoja.
 

@@ -44,7 +44,7 @@
 
 ### 3. Viabilidad Económica y Planes Acordados (2026-12)
 - **Planes vigentes en las páginas (lanzamiento otoño 2027, cobro y límites en preparación):** **Gratis** (`0 €`, permisos/cierres completos, nivel y tendencia por comarca, mapa detallado de una comarca, setales sin límite, `5` consultas de bienvenida, `3` fotos en Vision y `7` días de Pro), **Pro Anual** (`44,90 €/año`), **Pase de temporada** (`24,90 €` / 90 días sin renovación), **Fundadores** (`29 €/año`, plazas limitadas desde agosto de 2027), **Guía** (sin cuota en pruebas) y **Coto verificado** (`0 €`). Retirados `Pro+` (`99 €`) y la cuota mensual.
-- **Infraestructura real (`docs/knowledge/economics/anexos_2026-12/COSTES.md`):** Google Cloud Run en Bélgica (4 GiB; CPU por petición, recomendada y sin activar) + Supabase Pro + Open-Meteo comercial + PNOA (IGN). Gasto estimado cobrando: `~170 €/mes` en servidores y `~3.850 €/año` con autónomo, gestoría y seguro: `169` clientes para no perder (`235` sin la cuota reducida). Ver `docs/knowledge/pdfs/Boletaria_06_Plan_de_Negocio.pdf`.
+- **Infraestructura real (`docs/knowledge/economics/anexos_2026-12/COSTES.md`):** Google Cloud Run en Bélgica (1 vCPU y 2 GiB, CPU por petición desde el 1-1-2027) + Supabase Pro + Open-Meteo comercial + PNOA (IGN). Gasto estimado cobrando: `~122 €/mes` en servidores y `~3.270 €/año` con autónomo, gestoría y seguro: `143` clientes para sostenerse (`210` sin la cuota reducida). Ver `docs/knowledge/pdfs/Boletaria_06_Plan_de_Negocio.pdf`.
 
 ### 4. Recolector+ — Piloto Operativo en Studio
 - Implementado en `src/boletus_madrid/recolector/` + `src/boletus_madrid/api/server.py` + `web/index.html` + `web/app.js` + `tests/test_recolector_plus.py`.

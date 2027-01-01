@@ -2135,9 +2135,10 @@ class RecolectorService:
                 acceso_tail = ctx.get("acceso_comarca")
                 if acceso_tail:
                     # Never let the language model suppress or spoof the verified comarca permit summary:
-                    # strip any model-written "Del bosque de esta comarca..." line and always append ours verbatim.
+                    # strip any model-written "Del bosque de esta comarca..." sentence, wherever it is in the
+                    # paragraph, and always append ours verbatim.
                     llm_reply = re.sub(
-                        r"(?im)^[\s*\-•]*del bosque de esta comarca[^\n]*\n?",
+                        r"(?i)[ \t]*(?:[*\-•]+[ \t]*)*del bosque de esta comarca(?:[^.\n]|\.(?=\d))*(?:\.\**|(?=\n)|$)",
                         "",
                         llm_reply,
                     )
