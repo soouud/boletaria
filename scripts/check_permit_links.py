@@ -1,4 +1,5 @@
-"""Open every link that the «Sacar el permiso» button can give and check that it is still the right coto.
+"""Open every link that the «Sacar el permiso» button can give and check that it is still the right coto, and that the boxes the
+phone fills in (mobile/src/permits/portals.json) are still there.
 
 Uses the network, so it is not part of the tests. Run it before every season and whenever a permit changes:
     PYTHONPATH=src python3 scripts/check_permit_links.py
@@ -10,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 from http.cookiejar import CookieJar
 import html
+import json
 import re
 import sys
 import unicodedata
@@ -17,6 +19,7 @@ from urllib.parse import urljoin
 import urllib.request
 
 from boletus_madrid import closed_days
+from boletus_madrid.config import PROJECT_ROOT
 from boletus_madrid.geo.legal_official import load_legal_refs
 from boletus_madrid.permit_links import DAYS_AHEAD, permit_link
 from boletus_madrid.recolector.dates import today_madrid
@@ -29,11 +32,15 @@ EXPECTED = {
 }
 
 
+FORMS = ("expedicion_permiso_online", "/carrito?", "/solicitar_permiso?", "/permiso-recolector-")  # the links that open the form itself
+PORTALS = json.loads((PROJECT_ROOT / "mobile" / "src" / "permits" / "portals.json").read_text(encoding="utf-8"))
+
+
 def plain(text: str) -> str:
     return unicodedata.normalize("NFKD", html.unescape(re.sub(r"<[^>]+>", " ", text))).encode("ascii", "ignore").decode().lower()
 
 
-def read(url: str) -> str:
+def read(url: str) -> tuple:
     """The page after its redirects, also those that come in a `Refresh` header, as in the portal of Castilla y León."""
     web = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(CookieJar()))
     web.addheaders = [("User-Agent", "Mozilla/5.0")]
@@ -44,15 +51,19 @@ def read(url: str) -> str:
         if not target:
             break
         url = urljoin(url, target.group(1))
-    return plain(body)
+    return body, url
 
 
 def check(job: tuple) -> tuple:
     name, url = job
     wanted = next((w for piece, w in EXPECTED.items() if piece in url), name.split(" de ")[-1].split(" (")[0])
     try:
-        ok = plain(wanted) in read(url)
-        return name, url, "bien" if ok else f"REVISAR: no aparece «{wanted}»"
+        page, where = read(url)
+        if plain(wanted) not in plain(page):
+            return name, url, f"REVISAR: no aparece «{wanted}»"
+        fields = next((p["fields"] for p in PORTALS if where.split("/")[2] in p["hosts"]), {}) if any(x in url for x in FORMS) else {}
+        gone = [f for f in fields if f'name="{f.split("*")[0]}' not in page]
+        return name, url, f"REVISAR: faltan casillas {gone}" if gone else "bien, y se rellena" if fields else "bien"
     except Exception as e:  # noqa: BLE001 — a portal that is down is a result, not a failure of the script
         return name, url, f"NO ABRE: {e}"
 
@@ -68,10 +79,10 @@ def main() -> int:
                 if link.get("permit_button"):
                     jobs.add((str(ref["municipality"]), link["permit_url"]))
     with ThreadPoolExecutor(6) as pool:
-        rows = sorted(pool.map(check, sorted(jobs)), key=lambda r: (r[2] == "bien", r))
+        rows = sorted(pool.map(check, sorted(jobs)), key=lambda r: (r[2].startswith("bien"), r))
     for name, url, state in rows:
         print(f"{state:42s} {name:34s} {url}")
-    bad = sum(state != "bien" for *_, state in rows)
+    bad = sum(not state.startswith("bien") for *_, state in rows)
     print(f"\n{len(rows) - bad} de {len(rows)} enlaces, bien")
     return 1 if bad else 0
 

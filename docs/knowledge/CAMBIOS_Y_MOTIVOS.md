@@ -342,6 +342,19 @@ Funciona en las diez comarcas.
 - **Comprobado:** se abrieron los 44 enlaces el 1 de enero de 2027. Para repetirlo antes de cada temporada: `scripts/check_permit_links.py`. No rellena ni compra nada.
 - **Sin comprobar:** el paso de pago, porque exige comprar, y el formulario de Urbión, que aquí no llegaba a dibujarse.
 
+### 1.37c El asistente del permiso (rama `feat/asistente-permisos`)
+
+- **Qué:** en el móvil, «Sacar el permiso» abre tres pasos. **Prepara:** qué permiso es, el día, el precio y los kilos. **En su web:** se abre la oficial dentro de la app y, al tocar «Rellenar mis datos», escribe nombre, DNI y contacto. **Guárdalo:** adjuntar el PDF o una foto y queda en la cartera.
+- **Por qué:** lo difícil es saber qué permiso toca y teclear los datos en el móvil. Comprar por la gente se descartó: [los motivos](institucional/PERMISOS_DESDE_LA_APP.md).
+- **Recolector+ pone el botón debajo de la respuesta,** en la web y en el móvil. Si el día está cerrado, para el primero en que se puede. Con más de tres cotos no pone ninguno: pregunta el pueblo.
+- **El DNI no sale del teléfono.** Va cifrado, se borra al cerrar sesión y no llega al servidor, ni siquiera al guardar el permiso. La página de privacidad lo cuenta.
+- **Lo que nunca hace:** pulsar «pagar», aceptar condiciones, cambiar lo que ya está escrito o rellenar en otra página. Las webs van en una lista dentro de la app (`mobile/src/permits/portals.json`), y una prueba lo comprueba con una página falsa.
+- **Rellena en:** el portal de Cesefor (Montes de Soria, Segovia, Gredos y Demanda), Cebollera, El Rasillo, Nieva y Rascafría. Comprobado en las webs reales el 1 de enero de 2027, con datos inventados y sin enviar nada. En las demás se escribe a mano.
+- **En Rascafría no pone el día:** esa web lo escribe como mes/día/año, y una confusión sería una multa.
+- **Dos piezas nuevas en el móvil:** `expo-secure-store` y `expo-document-picker`. Hay que volver a montar la app.
+- **`scripts/check_permit_links.py` avisa también si una web cambia sus casillas.**
+- **Sin comprobar:** en un teléfono de verdad, el pago y la vuelta desde la app del banco.
+
 ### 1.38 El modelo de los boletus funciona igual sin iNaturalist (estudio; la app no cambia)
 - **Por qué:** sus condiciones prohíben entrenar modelos comerciales con sus datos, y el modelo congelado aprendió en parte de ellos.
 - **Había más dependencia de la que creíamos.** Eran suyas 186 de las 1.088 citas, pero también todos los «días con gente» con que se comparaban.
@@ -358,7 +371,7 @@ Falta decidirlas. Cada una lleva la prueba que la motiva.
 |---|---|---|
 | **I** | **La pregunta del lunes** ([boceto](../bocetos/PREGUNTA_DEL_LUNES.md)) | Saber si la app acierta. Convendría ampliarla al níscalo |
 | **J** | **Aviso «esta semana mejora tu zona»** | Traer de vuelta a la gente en temporada. Ya se pueden vigilar fechas; faltaría hacerlo por comarca |
-| **L** | **Sacar el permiso desde la app** ([investigación](institucional/PERMISOS_DESDE_LA_APP.md)) | El botón con el enlace exacto ya está (1.37b). Falta que Recolector+ lo prepare y que la app lo guarde. Paga siempre el usuario, en la web oficial. **Nunca compra sola.** Con el portal de Cesefor y Cameros se cubre la mitad del bosque con permiso |
+| **L** | **Sacar el permiso desde la app** ([investigación](institucional/PERMISOS_DESDE_LA_APP.md)) | Hechos el botón (1.37b) y el asistente (1.37c). Faltan el aviso de que un permiso caduca y preguntar a Cesefor si la app puede emitirlos. **Nunca compra sola.** Con el portal de Cesefor y Cameros se cubre la mitad del bosque con permiso |
 | **K** | **Menos letra pequeña y menos botones en el móvil** | En el mapa web hay unos 50 textos de menos de 11 puntos y 28 botones pequeños. La cabecera no cabe en 390 puntos de ancho |
 
 ### Probado y descartado

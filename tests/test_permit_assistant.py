@@ -47,7 +47,7 @@ def test_los_botones_salen_de_lo_que_dice_la_respuesta():
 def test_el_plan_no_lleva_datos_personales():
     for ref in REFS.values():
         plan = permit_plan(ref, SATURDAY, TODAY)
-        assert plan is None or set(plan) == {"coto", "url", "button", "note", "date", "valid_to", "quota_kg", "past"}
+        assert plan is None or set(plan) == {"coto", "url", "button", "note", "date", "day_text", "valid_to", "quota_kg", "past"}
 
 
 def test_solo_rellena_casillas_de_las_webs_de_la_lista():
@@ -69,9 +69,8 @@ def test_no_paga_ni_manda_el_dni():
     holder = (PERMITS / "holder.ts").read_text(encoding="utf-8")
     assert "WHEN_UNLOCKED_THIS_DEVICE_ONLY" in holder and "AsyncStorage" not in holder
     screen = (PERMITS / "PermitAssistant.tsx").read_text(encoding="utf-8")
-    assert re.search(r"holder_name: holder \? `\$\{holder\.nombre\}", screen)
     save = screen[screen.index("await createPermit("):screen.index("await onSaved()")]
-    assert not re.search(r"dni|correo|movil|\.cp\b", save)  # al servidor solo va el nombre, como al guardar cualquier permiso
+    assert "holder" not in save  # ni el nombre: la pantalla promete que Boletaria no lo recibe
     client = (ROOT / "mobile" / "src" / "api" / "client.ts").read_text(encoding="utf-8")
     assert "await forgetHolder()" in client[client.index("async function clearAuthSession"):][:300]
 
@@ -82,7 +81,7 @@ def test_el_rellenado_en_una_pagina_de_mentira(tmp_path):
         'import portals from "./portals.json";', "const portals = " + (PERMITS / "portals.json").read_text(encoding="utf-8") + ";")
     (tmp_path / "fill.ts").write_text(source, encoding="utf-8")
     (tmp_path / "run.mjs").write_text("""
-import { cleanDni, dniLooksWrong, fillScript, portalFor, readFillResult } from "./fill.ts";
+import { cleanDni, dayFromSpanish, dayToSpanish, dniLooksWrong, fillScript, portalFor, readFillResult } from "./fill.ts";
 class HTMLInputElement { constructor(name, o = {}) { Object.assign(this, { name, tagName: "INPUT", type: "text", style: {}, events: [], shown: true }, o); this._v = o.start || ""; }
   get value() { return this._v; } set value(v) { this._v = v; } getClientRects() { return this.shown ? [1] : []; } dispatchEvent(e) { this.events.push(e.type); } }
 const me = { nombre: " Ana ", apellidos: "Pérez \\"Gil\\"", dni: "12.345.678-z", correo: "a@example.com", movil: "+34 600 000 000", cp: "28001" };
@@ -95,6 +94,7 @@ const good = boxes(), bad = boxes(), plain = boxes();
 console.log(JSON.stringify({ good: run("https://micocameros.com/carrito", good), values: good.map((b) => b.value), events: good[0].events,
   bad: run("https://micocameros.com.malo.example/carrito", bad), badValues: bad.map((b) => b.value), plain: run("http://micocameros.com/carrito", plain),
   portals: ["https://micocameros.com@malo.example/", "http://micocameros.com/", "https://malo.example/?https://micocameros.com/", "https://MICOCAMEROS.com/carrito"].map((u) => !!portalFor(u)),
+  days: [dayToSpanish("2027-10-02"), dayFromSpanish("2/10/2027"), dayFromSpanish("31/02/2027"), dayFromSpanish("2027-10-02")],
   dni: ["12345678Z", "12345678A", "X1234567L", "AAA123456", "1234"].map(dniLooksWrong), clean: cleanDni("12.345.678-z"),
   fake: [readFillResult("no"), readFillResult('{"type":"otra"}'), readFillResult('{"type":"permit-filled","filled":"<b>","kept":999}')] }));
 """, encoding="utf-8")
@@ -108,4 +108,5 @@ console.log(JSON.stringify({ good: run("https://micocameros.com/carrito", good),
     assert out["bad"] is None and out["badValues"][:2] == ["", ""] and out["plain"] is None
     assert out["portals"] == [False, False, False, True]
     assert out["dni"] == [False, True, False, False, True] and out["clean"] == "12345678Z"
+    assert out["days"] == ["02/10/2027", "2027-10-02", None, None]
     assert out["fake"] == [None, None, {"filled": 0, "kept": 20}]

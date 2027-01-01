@@ -21,7 +21,7 @@ import { WebView } from "react-native-webview";
 import { createPermit, PermitDocument } from "../api/calendar";
 import { LIGHT_THEME } from "../theme";
 import type { PermitPlan } from "../types";
-import { cleanDni, dniLooksWrong, fillScript, PermitHolder, portalFor, readFillResult } from "./fill";
+import { cleanDni, dayFromSpanish, dayToSpanish, dniLooksWrong, fillScript, PermitHolder, portalFor, readFillResult } from "./fill";
 import { EMPTY_HOLDER, forgetHolder, loadHolder, saveHolder } from "./holder";
 
 const NativeWebView = WebView as unknown as React.ComponentType<any>;
@@ -76,8 +76,8 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
     setMessage("");
     setCode("");
     setDoc(null);
-    setValidFrom(plan.date);
-    setValidTo(plan.valid_to);
+    setValidFrom(dayToSpanish(plan.date));
+    setValidTo(dayToSpanish(plan.valid_to));
     loadHolder().then((saved) => {
       setHolder(saved);
       setDraft(saved || EMPTY_HOLDER);
@@ -174,8 +174,10 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
       Alert.alert("Falta el permiso", "Adjunta el PDF o una foto, o escribe el número que trae.");
       return;
     }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(validFrom) || !/^\d{4}-\d{2}-\d{2}$/.test(validTo) || validTo < validFrom) {
-      Alert.alert("Revisa las fechas", "Van así: año-mes-día. Por ejemplo, 2027-10-09.");
+    const from = dayFromSpanish(validFrom);
+    const to = dayFromSpanish(validTo);
+    if (!from || !to || to < from) {
+      Alert.alert("Revisa las fechas", "Van así: día/mes/año. Por ejemplo, 09/10/2027.");
       return;
     }
     setSaving(true);
@@ -185,10 +187,9 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
         {
           coto_name: plan.coto,
           municipality: plan.coto,
-          holder_name: holder ? `${holder.nombre} ${holder.apellidos}`.trim() : "",
           code: code.trim(),
-          valid_from: validFrom,
-          valid_to: validTo,
+          valid_from: from,
+          valid_to: to,
           daily_quota_kg: plan.quota_kg,
         },
         doc
@@ -238,7 +239,7 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
         {step === "prepare" ? (
           <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
             <View style={styles.card}>
-              <Text style={styles.cardTitle}>Antes de pagar</Text>
+              <Text style={styles.cardTitle}>Para el {plan.day_text}</Text>
               <Text style={styles.text}>{plan.note}</Text>
               <Text style={styles.small}>El precio y las normas pueden cambiar: manda lo que diga la web oficial.</Text>
             </View>
@@ -256,9 +257,13 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
                       {button("Borrar", dropHolder, "soft")}
                     </View>
                   </>
+                ) : !editing ? (
+                  <>
+                    <Text style={styles.text}>Si los guardas en el teléfono, puedo escribirlos por ti en la web oficial.</Text>
+                    {button("Poner mis datos", () => setEditing(true), "soft")}
+                  </>
                 ) : (
                   <>
-                    <Text style={styles.text}>Si los guardas, puedo escribirlos por ti en la web oficial.</Text>
                     {FIELDS.map((f) => (
                       <View key={f.key}>
                         <Text style={styles.label}>{f.label}</Text>
@@ -277,7 +282,7 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
                   </>
                 )}
                 <Text style={styles.small}>
-                  Se guardan cifrados, solo en este teléfono. Boletaria no los recibe. Se borran al cerrar sesión.
+                  Van cifrados y solo están en este teléfono: Boletaria no los recibe. Se borran al cerrar sesión.
                 </Text>
               </View>
             ) : (
@@ -342,11 +347,11 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
                 <View style={styles.row}>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.label}>Vale desde</Text>
-                    <TextInput value={validFrom} onChangeText={setValidFrom} style={styles.input} />
+                    <TextInput value={validFrom} onChangeText={setValidFrom} style={styles.input} keyboardType="numbers-and-punctuation" />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.label}>Hasta</Text>
-                    <TextInput value={validTo} onChangeText={setValidTo} style={styles.input} />
+                    <TextInput value={validTo} onChangeText={setValidTo} style={styles.input} keyboardType="numbers-and-punctuation" />
                   </View>
                 </View>
                 <Text style={styles.small}>Comprueba las fechas con las del permiso: son las que usará la app para decirte si vale.</Text>

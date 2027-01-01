@@ -41,8 +41,20 @@ export function cleanDni(raw: string): string {
   return String(raw || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
+/** 2027-10-02 ↔ 02/10/2027 */
+export function dayToSpanish(iso: string): string {
+  return iso.slice(0, 10).split("-").reverse().join("/");
+}
+
+export function dayFromSpanish(text: string): string | null {
+  const m = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})$/.exec(text.trim());
+  if (!m) return null;
+  const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  const day = new Date(`${iso}T12:00:00Z`);
+  return !Number.isNaN(day.getTime()) && day.toISOString().slice(0, 10) === iso ? iso : null;
+}
+
 function values(holder: PermitHolder, dateIso: string): Record<string, string> {
-  const [y, m, d] = dateIso.slice(0, 10).split("-");
   const phone = holder.movil.replace(/\D/g, "");
   return {
     nombre: holder.nombre.trim(),
@@ -52,7 +64,7 @@ function values(holder: PermitHolder, dateIso: string): Record<string, string> {
     correo: holder.correo.trim(),
     movil: phone.length === 11 && phone.startsWith("34") ? phone.slice(2) : phone,
     cp: holder.cp.replace(/\D/g, ""),
-    dia: `${d}/${m}/${y}`,
+    dia: dayToSpanish(dateIso),
   };
 }
 

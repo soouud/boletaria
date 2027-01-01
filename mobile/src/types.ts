@@ -632,6 +632,8 @@ export interface PermitPlan {
   button: string;
   note: string;
   date: string;
+  /** «sábado 2 de octubre» */
+  day_text: string;
   valid_to: string;
   quota_kg: number;
 }

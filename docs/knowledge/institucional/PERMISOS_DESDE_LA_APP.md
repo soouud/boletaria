@@ -1,6 +1,6 @@
 # Sacar el permiso desde Boletaria: qué se puede hacer
 
-1 de enero de 2027. Investigación. **El camino A, el enlace exacto, ya está hecho** (rama `feat/enlaces-permisos`); lo demás, no. Pone al día el [plan del 25 de diciembre](PLAN_INTEGRACION_COTOS_Y_MICOCYL.md), que sigue siendo la base. Aquí va lo nuevo: los portales mirados uno a uno y lo que ha pasado fuera.
+1 de enero de 2027. Investigación. **Hechos los caminos A, el enlace exacto, y B, el asistente** (ramas `feat/enlaces-permisos` y `feat/asistente-permisos`). Lo demás, no. Pone al día el [plan del 25 de diciembre](PLAN_INTEGRACION_COTOS_Y_MICOCYL.md), que sigue siendo la base. Aquí va lo nuevo: los portales mirados uno a uno y lo que ha pasado fuera.
 
 ## 1. En corto
 
@@ -46,7 +46,7 @@ Hasta el 1 de enero, la app mandaba a páginas más generales y la ficha del pun
 | | Qué es | Qué hace falta | Veredicto |
 |---|---|---|---|
 | **A. El enlace exacto** | «Sacar el permiso» abre el formulario de ese coto y, donde se pueda, de ese día | Nada. Son enlaces | **Hecho** |
-| **B. El asistente que prepara** | Recolector+ dice qué permiso es, cuánto cuesta y para qué día. En el móvil rellena nombre y DNI, guardados solo en el teléfono. **El usuario revisa y paga en la web oficial.** Al volver, guarda el PDF | Programarlo. Es el «Paso 1» del plan, y no está empezado | **El siguiente.** Es lo que más se parece a lo que pides |
+| **B. El asistente que prepara** | Recolector+ dice qué permiso es, cuánto cuesta y para qué día. En el móvil rellena nombre y DNI, guardados solo en el teléfono. **El usuario revisa y paga en la web oficial.** Al volver, guarda el PDF | Era el «Paso 1» del plan. Falta probarlo en un teléfono | **Hecho.** Rellena en Cesefor, Cebollera, El Rasillo, Nieva y Rascafría |
 | **C. Punto de expedición** | Boletaria emite el permiso de Micocyl. [Su web](https://www.micocyl.es/puntos-privados) deja cobrar hasta 1 € por la gestión | Pedir el alta y saber si vale para una app. Hoy son bares y tiendas | **Preguntar,** cuando la app sea pública |
 | **D. Estar dentro de Muse** | Un «conector»: quien pregunte a Muse por un permiso recibe nuestra respuesta. [Meta los admite de otras empresas](https://gobignews.com/ai/meta-opens-muse-connectors-to-developers) y los revisa antes | Ser públicos y decidir qué se da gratis | **Más adelante.** Sería publicidad, no ingresos |
 | **E. Un agente propio que compre** | Nuestro Muse | Tarjetas, DNI, reclamaciones y el enfado de los gestores | **No** |
@@ -61,7 +61,7 @@ Hasta el 1 de enero, la app mandaba a páginas más generales y la ficha del pun
 >
 > *(Se abre la web oficial en ese día, con tu nombre y tu DNI escritos. Lo revisas y pagas.)*
 >
-> **Recolector+:** ¿Lo guardo? Ya lo tienes en «Permisos», también sin cobertura.
+> *(Al volver, adjuntas el PDF y queda en «Permisos».)*
 
 **Reglas que no se saltan:**
 - **Nunca pulsa «pagar»** ni ve la tarjeta.
@@ -85,7 +85,7 @@ La red de Micocyl [expidió 23.000 permisos en 2026](https://www.micocyl.es/noti
 ## 7. Orden que propongo
 
 1. ✅ **A, hecho.** Los enlaces están cambiados, y `scripts/check_permit_links.py` comprueba que siguen abriendo el coto que toca.
-2. **Febrero y marzo: B,** empezando por el portal de Cesefor y por Cameros: juntos, la mitad del bosque con permiso.
+2. ✅ **B, hecho** para el portal de Cesefor, tres webs de Cameros y Rascafría. **Queda probarlo en un teléfono, con una compra de verdad.**
 3. **En la beta:** ver cuánta gente toca el botón y cuánta vuelve con el permiso guardado. **Se sigue si vuelve al menos una de cada tres.**
 4. **Con la app pública: C.** Una pregunta a Cesefor, con esas cifras en la mano.
 5. **D,** solo si alguien llega preguntando por ello.
@@ -94,7 +94,7 @@ La red de Micocyl [expidió 23.000 permisos en 2026](https://www.micocyl.es/noti
 
 - **El paso de pago de cada web.** Para verlo hay que comprar un permiso de verdad.
 - **Si la página oficial se abre bien dentro de la app.**
-- **Si rellenar los datos funciona.** Solo se han visto los campos; no se ha probado.
+- **La vuelta desde la app del banco** al pagar dentro de Boletaria.
 - **Las condiciones completas** de los puntos de expedición y de los conectores de Muse.
 - **Muse con permisos de setas.** No se ha probado. Su funcionamiento se ha leído sobre todo en prensa.
 - **El aviso legal de Cesefor** no dice nada de enlazar ni de rellenar. Antes de B conviene que lo mire un abogado.
