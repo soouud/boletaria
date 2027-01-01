@@ -63,6 +63,7 @@ import {
   NightFrostRiskInfo,
   OVERLAY_LAYERS,
   OverlayLayerId,
+  PermitPlan,
   PermitRecord,
   SPECIES_GROUPS,
   SPECIES_OPTIONS,
@@ -334,6 +335,8 @@ interface Props {
   customZones: CustomZone[];
   permits?: PermitRecord[];
   onOpenPermits?: () => void;
+  /** Abre el asistente del permiso */
+  onGetPermit?: (plan: PermitPlan) => void;
   studioTheme?: StudioThemeMode;
   onChangeStudioTheme?: (mode: StudioThemeMode) => void;
   signedIn: boolean;
@@ -747,6 +750,7 @@ export function MapScreen({
   customZones,
   permits = [],
   onOpenPermits,
+  onGetPermit,
   studioTheme: studioThemeProp,
   onChangeStudioTheme,
   signedIn,
@@ -2197,7 +2201,11 @@ export function MapScreen({
         {buyPermitUrl ? (
           <TouchableOpacity
             style={styles.cotoBuyBtn}
-            onPress={() => Linking.openURL(buyPermitUrl).catch(() => {})}
+            onPress={() => {
+              const plan = inspectData?.legal?.permit_plan;
+              if (plan && onGetPermit) onGetPermit(plan);
+              else Linking.openURL(buyPermitUrl).catch(() => {});
+            }}
             activeOpacity={0.82}
             accessibilityRole="link"
           >

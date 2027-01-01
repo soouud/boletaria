@@ -1,0 +1,47 @@
+[
+  {
+    "hosts": ["permisos.micologiacyl.es"],
+    "fields": {
+      "nif": "dni",
+      "nombre": "nombre",
+      "apellidos": "apellidos",
+      "telefono": "movil",
+      "email": "correo",
+      "fecha_recoleccion": "dia"
+    },
+    "left": "Te queda a ti: el municipio (escribe tu código postal), el tipo de permiso y aceptar las condiciones."
+  },
+  {
+    "hosts": ["micocameros.com", "micocebollera.com"],
+    "fields": {
+      "nombre1": "completo",
+      "dni1": "dni",
+      "nombre_comprador": "completo",
+      "email_comprador": "correo",
+      "telefono_comprador": "movil",
+      "cp_comprador": "cp"
+    },
+    "left": "Te queda a ti: comprobar el día, decir si vais más personas o lleváis coche, y pagar."
+  },
+  {
+    "hosts": ["nievadecameros.com"],
+    "fields": {
+      "persona[]": "completo",
+      "dni[]": "dni",
+      "nombre_comprador": "completo",
+      "email_comprador": "correo",
+      "telefono_comprador": "movil",
+      "cp_comprador": "cp"
+    },
+    "left": "Te queda a ti: comprobar el día, decir si vais más personas o lleváis coche, y pagar."
+  },
+  {
+    "hosts": ["tienda.rascafria.org"],
+    "fields": {
+      "_woo_vou_recipient_name[*]": "dni",
+      "_woo_vou_recipient_message[*]": "completo"
+    },
+    "left": "Te queda a ti: el día. Ojo, esta web lo escribe al revés: primero el mes y luego el día.",
+    "before": "Elige antes el tipo y la duración: hasta entonces no salen las casillas."
+  }
+]

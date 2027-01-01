@@ -23,6 +23,7 @@ from ..account import AccountStore
 from ..config import DATA_DIR, PROJECT_ROOT
 from ..geo.crs import utm30n_to_wgs84
 from ..model import crowding
+from ..permit_links import plans_in
 from ..storage.supabase_data import (
     StorageUnavailable, SupabaseDocuments, documents_from_env, is_uuid, retry_on_conflict,
 )
@@ -1269,6 +1270,14 @@ class RecolectorService:
                 f"- **Dónde se saca:** {g['channel']}\n- **Precio y límite:** {g['fees']} · {g['quota']}\n"
                 f"- **Paso a paso:** {g['steps']}\n- **Web oficial:** {g['portal']}\n- **Ojo:** {g['caveat']}")
 
+    @staticmethod
+    def _permit_plans(reply: str, ctx: Dict[str, Any]) -> List[Dict[str, Any]]:
+        """Permits to get with one tap: those the answer links to, except the past ones and the ones already in the wallet."""
+        mine = (ctx.get("normativa") or {}).get("user_permits") or []
+        refs = {k: r for k, r in load_legal_refs().items() if r.get("permit_tokens") and evaluate_permit_access(
+            {**r, "zone_id": 1}, zone_id=ctx["zone_id"], zone_name=ctx["zone_name"], target_date_iso=ctx["date"], user_permits=mine)["status"] != "authorized"}
+        return [p for p in plans_in(reply, refs, ctx["date"], dates.today_madrid()) if not p["past"]]
+
     def _permit_answer(self, ask: Dict[str, str], ctx: Dict[str, Any], found: List[Dict[str, Any]]) -> str:
         """Direct answer about the user's own permits. Empty: the question goes on as any other."""
         mine = (ctx.get("normativa") or {}).get("user_permits") or []
@@ -1328,6 +1337,7 @@ class RecolectorService:
             "reply": text, "memory": chat_memory.dump(chat_memory.load(memory) or chat_memory.Memory()), "preset_id": None,
             "intent": "emergency" if guardrail == "emergency" else "general",
             "structured_highlights": [], "top_sectors": [], "map_actions": [], "recommended_spot": None, "permit_upload_action": None,
+            "permit_plans": [],
             "context_summary": {
                 "zone_id": clean_zone,
                 "zone_name": clean_zone,
@@ -2206,6 +2216,8 @@ class RecolectorService:
                     "con el botón de abajo, y se guarda en **Permisos y Códigos QR**."
                 )
 
+        permit_plans = [] if eating or {"prohibited_zone", "place_alert", "ip_shield"} & set(guardrails) else self._permit_plans(reply_text, ctx_for_reply)
+
         made_up = plain.is_made_up(ctx_for_reply["scenario"]) and intent not in ("greeting", "permits_rules", "identify_photo", "daily_brief")
         notes = [zone_note, plain.MADE_UP_NOTE if made_up and not {"edibility_guardrail", "cooking_notice", "ip_shield"} & set(guardrails) else ""]
         if ctx_for_reply["temporada"]["fuera_de_temporada"] and intent not in ("greeting", "permits_rules", "identify_photo") and not (
@@ -2233,6 +2245,7 @@ class RecolectorService:
             "map_actions": map_actions,
             "recommended_spot": recommended_spot,
             "permit_upload_action": permit_upload_action,
+            "permit_plans": permit_plans,
             "context_summary": {
                 "zone_id": ctx_for_reply["zone_id"],
                 "zone_name": ctx_for_reply["zone_name"],

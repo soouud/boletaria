@@ -2086,7 +2086,18 @@
           }
           const isGreeting = data.intent === "greeting";
           const attachAction = data.permit_upload_action;
-          const attachHtml = attachAction && attachAction.url
+          const plansHtml = (data.permit_plans || []).map((p) => {
+            const save = new URLSearchParams({ adjuntar: "1", coto: p.coto, municipio: p.coto, desde: p.date, hasta: p.valid_to, kg: p.quota_kg });
+            return `<div class="rec-spot-card">
+                <div class="rec-spot-info">
+                  <span class="rec-spot-kicker">Permiso de ${esc(p.coto)}</span>
+                  <span class="rec-spot-title">Lo rellenas y lo pagas tú, en su web oficial</span>
+                  <span class="rec-spot-meta"><a href="/cuenta?${esc(save.toString())}#permisos" target="_blank" rel="noopener">Ya lo tengo: guardarlo</a></span>
+                </div>
+                <a class="rec-spot-cta" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.button)}&nbsp;&#8599;</a>
+              </div>`;
+          }).join("");
+          const attachHtml = plansHtml || (attachAction && attachAction.url
             ? `<div class="rec-spot-card">
                 <div class="rec-spot-info">
                   <span class="rec-spot-kicker">Cartera digital · Preparado para OCR</span>
@@ -2095,7 +2106,7 @@
                 </div>
                 <a class="rec-spot-cta" href="${esc(attachAction.url)}" target="_blank" rel="noopener">${esc(attachAction.label || "Adjuntar documento")} &#8599;</a>
               </div>`
-            : "";
+            : "");
           const html = `
             <div>${formatMd(data.reply || "")}</div>
             ${isGreeting ? "" : renderMapActionsHtml(data.recommended_spot, data.map_actions)}

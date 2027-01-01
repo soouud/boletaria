@@ -6460,13 +6460,22 @@ async function sendRecolectorChat(message, presetId = null) {
     }
     const isGreeting = data.intent === "greeting";
     const attachAction = data.permit_upload_action;
-    const attachHtml = attachAction && attachAction.url
+    const plansHtml = (data.permit_plans || []).map((p) => {
+      const save = new URLSearchParams({ adjuntar: "1", coto: p.coto, municipio: p.coto, desde: p.date, hasta: p.valid_to, kg: p.quota_kg });
+      return `<div class="rec-spot-card" style="margin-top:8px">
+          <span class="rec-spot-kicker">Permiso de ${escapeRecHtml(p.coto)}</span>
+          <span class="rec-spot-meta">Lo rellenas y lo pagas tú, en su web oficial.</span>
+          <a class="rec-spot-cta" href="${escapeRecHtml(p.url)}" target="_blank" rel="noopener">${escapeRecHtml(p.button)}&nbsp;&#8599;</a>
+          <a class="legal-sub-link" href="/cuenta?${escapeRecHtml(save.toString())}#permisos" target="_blank" rel="noopener">Ya lo tengo: guardarlo</a>
+        </div>`;
+    }).join("");
+    const attachHtml = plansHtml || (attachAction && attachAction.url
       ? `<div class="rec-spot-card" style="margin-top:8px">
           <span class="rec-spot-kicker">Cartera digital · Preparado para OCR</span>
           <span class="rec-spot-meta">${escapeRecHtml(attachAction.note || "")}</span>
           <a class="rec-spot-cta" href="${escapeRecHtml(attachAction.url)}" target="_blank" rel="noopener">${escapeRecHtml(attachAction.label || "Adjuntar documento")} &#8599;</a>
         </div>`
-      : "";
+      : "");
     const html = `
       <div>${formatRecSimpleMd(data.reply || "")}</div>
       ${isGreeting ? "" : renderSectorButtonsHtml(data.top_sectors, data.recommended_spot, data.map_actions)}

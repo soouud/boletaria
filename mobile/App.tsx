@@ -24,6 +24,7 @@ import {
 import { BoletariaWordmark } from "./src/components/BoletariaWordmark";
 import { BoletusTabIcon } from "./src/components/TabIcons";
 import { VoxelSplash, VoxelSplashMode } from "./src/components/VoxelSplash";
+import { PermitAssistant } from "./src/permits/PermitAssistant";
 import { CalendarPermitsScreen } from "./src/screens/CalendarPermitsScreen";
 import { FindingsScreen } from "./src/screens/FindingsScreen";
 import { FocusRequest, MapScreen } from "./src/screens/MapScreen";
@@ -37,6 +38,7 @@ import {
   CustomZone,
   FindingRecord,
   getPlanTier,
+  PermitPlan,
   ScenarioId,
   SpeciesId,
 } from "./src/types";
@@ -447,6 +449,8 @@ function BoletariaMobileApp() {
     [api, activeZoneId, species, syncFindings]
   );
 
+  const [permitPlan, setPermitPlan] = useState<PermitPlan | null>(null);
+
   const handleLogout = useCallback(async () => {
     rememberedSessionRef.current = null;
     await api.logout();
@@ -703,6 +707,7 @@ function BoletariaMobileApp() {
               customZones={customZones}
               permits={permits}
               onOpenPermits={() => setTab("calendar")}
+              onGetPermit={setPermitPlan}
               studioTheme={studioTheme}
               onChangeStudioTheme={setStudioTheme}
               signedIn={Boolean(account?.user?.signed_in)}
@@ -735,6 +740,7 @@ function BoletariaMobileApp() {
               pendingPrompt={pendingPrompt}
               onConsumePendingPrompt={() => setPendingPrompt(null)}
               onJumpToPoint={handleJumpToPointFromRecolector}
+              onGetPermit={setPermitPlan}
               onOpenPlans={() => {
                 setTab("account");
               }}
@@ -848,6 +854,14 @@ function BoletariaMobileApp() {
             </View>
           ) : null}
         </View>
+
+        <PermitAssistant
+          plan={permitPlan}
+          apiBaseUrl={serverUrl}
+          signedIn={Boolean(account?.user?.signed_in)}
+          onClose={() => setPermitPlan(null)}
+          onSaved={syncAccount}
+        />
 
         {/* Web-aligned Editorial Light Bottom Tab Bar — Calendario left, Studio highlighted center */}
         <View style={[styles.tabBar, { paddingBottom: Math.max(8, insets.bottom) }]}>

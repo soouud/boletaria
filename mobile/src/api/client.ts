@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { forgetHolder } from "../permits/holder";
 import { NativeModules } from "react-native";
 import {
   AccountPayload,
@@ -121,6 +122,7 @@ export async function clearStaleAuthToken(): Promise<void> {
 
 export async function clearAuthSession(): Promise<void> {
   setAuthToken(null);
+  await forgetHolder().catch(() => {}); // el DNI y el nombre de los permisos, que solo están en el teléfono
   await AsyncStorage.multiRemove([
     AUTH_SESSION_KEY,
     CACHE_ACCOUNT_KEY,

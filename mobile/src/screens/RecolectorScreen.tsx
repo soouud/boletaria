@@ -41,10 +41,11 @@ import {
   sendRecolectorChat,
   StoredVisionImage,
 } from "../api/recolector";
+import { getTodayIso } from "../api/client";
 import { BottomSheetModal } from "../components/BottomSheetModal";
 import { BoletusTabIcon } from "../components/TabIcons";
 import { LIGHT_THEME } from "../theme";
-import { formatSpeciesShortName, getPlanTier, SpeciesId } from "../types";
+import { formatSpeciesShortName, getPlanTier, PermitPlan, SpeciesId } from "../types";
 
 export interface PinContext {
   lon: number;
@@ -66,6 +67,8 @@ export interface RecolectorScreenProps {
   pendingPrompt?: { id: number; text: string; pin?: PinContext } | null;
   onConsumePendingPrompt?: () => void;
   onJumpToPoint?: (lon: number, lat: number, zoneId?: string, dateIso?: string) => void;
+  /** Abre el asistente del permiso */
+  onGetPermit?: (plan: PermitPlan) => void;
   onOpenPlans?: () => void;
   onAccountUpdated?: () => Promise<void>;
 }
@@ -246,6 +249,7 @@ export function RecolectorScreen({
   pendingPrompt,
   onConsumePendingPrompt,
   onJumpToPoint,
+  onGetPermit,
   onOpenPlans,
   onAccountUpdated,
 }: RecolectorScreenProps) {
@@ -928,6 +932,31 @@ export function RecolectorScreen({
     );
   };
 
+  /** «Sacar el permiso para el sábado»: los de días pasados, en una conversación vieja, ya no salen */
+  const renderPermitPlans = (plans?: PermitPlan[]) => {
+    const pending = (plans || []).filter((plan) => plan.date >= getTodayIso());
+    if (!onGetPermit || !pending.length) return null;
+    return (
+      <View style={styles.permitPlans}>
+        {pending.map((plan) => (
+          <TouchableOpacity
+            key={plan.url}
+            style={styles.permitPlanBtn}
+            onPress={() => onGetPermit(plan)}
+            activeOpacity={0.82}
+            accessibilityRole="button"
+          >
+            <Text style={styles.permitPlanText}>
+              {plan.button}
+              {pending.length > 1 ? ` · ${plan.coto}` : ""}
+            </Text>
+          </TouchableOpacity>
+        ))}
+        <Text style={styles.permitPlanNote}>Te ayudo a rellenarlo. Lo revisas y lo pagas tú, en su web oficial.</Text>
+      </View>
+    );
+  };
+
   const renderSpotSection = (payload: {
     recommended_spot?: RecolectorMapAction | null;
     recommended_point?: RecolectorMapAction | null;
@@ -1250,6 +1279,7 @@ export function RecolectorScreen({
       <View key={msg.id} style={styles.assistantBubble}>
         <FormattedMarkdown text={msg.text || chat?.reply || ""} />
         {!isGreeting && chat ? renderSpotSection(chat) : null}
+        {chat ? renderPermitPlans(chat.permit_plans) : null}
       </View>
     );
   };
@@ -2342,6 +2372,18 @@ const styles = StyleSheet.create({
     color: LIGHT_THEME.muted,
     fontSize: 12,
   },
+  permitPlans: { marginTop: 10, gap: 8 },
+  permitPlanBtn: {
+    minHeight: 48,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 10,
+    backgroundColor: LIGHT_THEME.moss,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  permitPlanText: { color: LIGHT_THEME.onAccent, fontSize: 16, fontWeight: "700", textAlign: "center" },
+  permitPlanNote: { color: LIGHT_THEME.muted, fontSize: 13, lineHeight: 18 },
   permitPill: {
     alignSelf: "flex-start",
     flexDirection: "row",

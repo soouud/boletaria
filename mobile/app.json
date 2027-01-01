@@ -72,7 +72,8 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-audio"
+      "expo-audio",
+      "expo-secure-store"
     ]
   }
 }

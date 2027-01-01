@@ -278,6 +278,8 @@ export interface InspectResponse {
     permit_url?: string;
     /** Texto del botón que abre `permit_url`. Sin él no hay botón: no se sabe dónde se saca */
     permit_button?: string;
+    /** Solo si se vende por internet y el día no ha pasado */
+    permit_plan?: PermitPlan;
     permit_note?: string;
     permit_tokens?: string[];
     autumn_only?: boolean;
@@ -622,3 +624,14 @@ export const BASEMAP_OPTIONS: Array<{ id: BasemapId; label: string }> = [
   { id: "opentopo", label: "Topográfico de montaña" },
   { id: "hillshade", label: "Relieve 3D puro" },
 ];
+
+/** Lo que dice el servidor para ayudar a sacar un permiso. Nunca lleva datos personales */
+export interface PermitPlan {
+  coto: string;
+  url: string;
+  button: string;
+  note: string;
+  date: string;
+  valid_to: string;
+  quota_kg: number;
+}

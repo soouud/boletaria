@@ -40,7 +40,7 @@ from ..geo.legal_official import (
 )
 from ..geo.pilot_data import HOST_LABELS_ES, LEGAL_LABELS_ES
 from ..geo.solar import compute_instant_illumination
-from ..permit_links import permit_link
+from ..permit_links import permit_link, permit_plan
 from ..weather.aemet import (
     AEMETClient,
     fetch_aemet_daily_summary,
@@ -3142,6 +3142,9 @@ class BoletusEngine:
             from ..recolector.dates import today_madrid  # the assistant imports this module
 
             info.update(permit_link(ref, date_iso, today_madrid()))
+            plan = permit_plan(ref, date_iso, today_madrid())
+            if plan and not plan["past"]:
+                info["permit_plan"] = plan
         if code in (REF_UNVERIFIED_BAN, REF_UNLISTED) and zone_id in _LEGAL_HELP_URLS:
             info["permit_url"] = _LEGAL_HELP_URLS[zone_id]
         if base_id == 1 and self.static["legal_autumn"][r, c] > 0.5:

@@ -26,7 +26,7 @@ from boletus_madrid.geo.io import load_raster_stack
 PARK_URL = "https://www.parquenacionalsierraguadarrama.es/normativa/actividades-prug/329-recogida-setas"
 FOREST_URL = "https://www.comunidad.madrid/servicios/medio-rural/aprovechamientos-forestales"
 NOTES = {
-    "Rascafría": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
+    "Rascafría": "5 €/día para quien viene de fuera, hasta 10 kg/día. Por internet, o en la Oficina de Turismo los fines de semana.",
     "Miraflores de la Sierra": "Foráneos: 5 €/día (hasta 10 kg). Consulta el calendario de batidas antes de salir.",
     "Lozoya": "Sin compra online para visitantes: el permiso diario se saca presencialmente en puntos autorizados del municipio.",
     "Manzanares el Real / Soto del Real": "Permiso online. Máximo 5 kg/día.",
@@ -102,7 +102,7 @@ CYL_CARD = ("SO-50005", "SO-50007", "SO-50014", "SO-50019")  # con ficha propia:
 CYL_ASK = "La fuente oficial no indica cómo se obtiene el permiso. Pregunta al titular antes de recolectar."
 CYL_COTOS = {
     "PMSO-50001": ("Montes de Soria", SALE.format("montes-de-soria"),
-                   "Parque micológico. El permiso de Pinares de Urbión no sirve aquí.", ["montes de soria"]),
+                   "10 € dos días seguidos para quien viene de fuera, máximo 5 kg al día. El permiso de Pinares de Urbión no sirve aquí.", ["montes de soria"]),
     "SO-50001": ("Pinares de Urbión", "https://www.pinaresdeurbion.es/licencias/",
                  "Máximo 5 kg/día. El permiso de Montes de Soria no sirve aquí.", ["pinares de urbion"]),
     # La asociación lo dice en su web: su permiso vale en PMSO-50001, SO-50002 y SO-50003

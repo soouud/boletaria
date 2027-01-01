@@ -1,4 +1,4 @@
-import { AccountPayload, SpeciesId } from "../types";
+import { AccountPayload, PermitPlan, SpeciesId } from "../types";
 import { getAuthToken, normalizeBaseUrl } from "./client";
 
 export interface RecolectorQuota {
@@ -91,6 +91,7 @@ export interface RecolectorChatResponse {
     url?: string;
     note?: string;
   } | null;
+  permit_plans?: PermitPlan[];
   context_summary?: {
     zone_id?: string;
     zone_name?: string;

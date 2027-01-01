@@ -156,6 +156,13 @@ export interface CreatePermitPayload {
   notes?: string;
 }
 
+/** El PDF o la foto del permiso, tal como lo da el selector de archivos del teléfono */
+export interface PermitDocument {
+  uri: string;
+  name: string;
+  type: string;
+}
+
 export interface CreatePermitResponse extends AccountPayload {
   permit: PermitRecord;
 }
@@ -177,7 +184,7 @@ async function requestJson<T>(
       ? { Authorization: `Bearer ${token}` }
       : {};
     const bodyHeaders: Record<string, string> =
-      init?.body != null ? { "Content-Type": "application/json" } : {};
+      init?.body != null && !(init.body instanceof FormData) ? { "Content-Type": "application/json" } : {};
     const resp = await fetch(`${cleanBase}${path}`, {
       ...init,
       signal: controller.signal,
@@ -244,8 +251,15 @@ export async function getMonthlyCalendar(
 
 export async function createPermit(
   baseUrl: string,
-  payload: CreatePermitPayload
+  payload: CreatePermitPayload,
+  doc?: PermitDocument | null
 ): Promise<CreatePermitResponse> {
+  if (doc) {
+    const form = new FormData();
+    Object.entries(payload).forEach(([k, v]) => v != null && form.append(k, String(v)));
+    form.append("document", doc as unknown as Blob);
+    return requestJson<CreatePermitResponse>(baseUrl, "/api/account/permits", { method: "POST", body: form }, 60000);
+  }
   return requestJson<CreatePermitResponse>(
     baseUrl,
     "/api/account/permits",
