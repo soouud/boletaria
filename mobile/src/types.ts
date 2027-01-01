@@ -52,7 +52,8 @@ export type BaseZoneId =
   | "segovia_montes"
   | "avila_gredos"
   | "cantalojas_galve"
-  | "burgos_pinares";
+  | "burgos_pinares"
+  | "rioja_cameros";
 
 export type OverlayLayerId =
   | "suitability"
@@ -278,6 +279,9 @@ export interface InspectResponse {
     permit_note?: string;
     permit_tokens?: string[];
     autumn_only?: boolean;
+    /** Lunes o martes en La Rioja: ese día no se puede, otros sí */
+    closed_day?: boolean;
+    next_open?: string;
     species_legal_note?: string;
     private_pasture_notice?: string;
   };
@@ -319,6 +323,7 @@ export interface ForecastDay {
   mean_suitability_pct: number;
   point_suitability_pct?: number;
   precip_mm?: number;
+  closed?: boolean;
 }
 
 export interface ForecastResponse {

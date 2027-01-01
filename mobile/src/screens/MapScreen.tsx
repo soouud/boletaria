@@ -45,6 +45,7 @@ import { BottomSheetModal } from "../components/BottomSheetModal";
 import { Map3DCanvas, Map3DCanvasHandle } from "../components/Map3DCanvas";
 import { BoletusTabIcon } from "../components/TabIcons";
 import { SERIF_FONT } from "../theme";
+import { closedDay } from "../utils/closedDays";
 import { hasOfflinePack } from "../utils/offlinePacks";
 import { playSetalSavedSound, playZoneCreatedSound } from "../utils/sounds";
 import {
@@ -1632,6 +1633,9 @@ export function MapScreen({
   };
 
   const isProhibited = Boolean(inspectData?.legal && inspectData.legal.zone_id === 0);
+  // Un lunes o martes en La Rioja: el sitio es bueno otros días, así que no se trata como una reserva
+  const isClosedDay = Boolean(inspectData?.legal?.closed_day);
+  const closedToday = closedDay(activeCustomZone?.base_zone_id || activeZoneId, effectiveDate);
   const isRegulatedCoto = Boolean(inspectData?.legal && inspectData.legal.zone_id === 1);
   const cotoUnconfirmed = Boolean(
     Array.isArray(inspectData?.legal?.permit_tokens) && inspectData!.legal!.permit_tokens!.length === 0
@@ -1772,6 +1776,14 @@ export function MapScreen({
     );
     const isGrassland = activeSpeciesObj.guild === "grassland_eryngium";
 
+    if (isClosedDay) {
+      return {
+        tone: "ban" as const,
+        badge: "ESE DÍA, NO",
+        headline: "Ese día no se puede ir",
+        advice: inspectData.legal?.permit_note || "",
+      };
+    }
     if (isProhibited) {
       return {
         tone: "ban" as const,
@@ -1813,7 +1825,7 @@ export function MapScreen({
       headline: "Probabilidad baja en esta fecha",
       advice: `Poco probable encontrar brotación aquí ahora mismo porque ${simpleLimReason}. Prueba otra fecha o los mejores sectores.`,
     };
-  }, [inspectData, isProhibited, limName, activeSpeciesObj.guild]);
+  }, [inspectData, isProhibited, isClosedDay, limName, activeSpeciesObj.guild]);
 
   // Thematic layer hero calculation
   const thematicHero = useMemo(() => {
@@ -1962,7 +1974,8 @@ export function MapScreen({
         ? `En descenso (${delta.toFixed(1)} pts)`
         : `Estable (${delta >= 0 ? "+" : ""}${delta.toFixed(1)} pts)`;
 
-    const peakDay = days.reduce((best, cur) => (valOf(cur) > valOf(best) ? cur : best), days[0]);
+    const openDays = days.some((d) => !d.closed) ? days.filter((d) => !d.closed) : days;
+    const peakDay = openDays.reduce((best, cur) => (valOf(cur) > valOf(best) ? cur : best), openDays[0]);
     const activeIdx = Math.max(
       0,
       days.findIndex((d) => d.date === effectiveDate)
@@ -2090,7 +2103,7 @@ export function MapScreen({
       ? `previsto (+${diffToday}d · ${formatShortEsDate(effectiveDate)})`
       : `idoneidad (${formatShortEsDate(effectiveDate)})`;
 
-  const saveSetalButton = !isProhibited ? (
+  const saveSetalButton = !isProhibited || isClosedDay ? (
     <TouchableOpacity
       style={[styles.saveSetalBtn, savingPin && { opacity: 0.6 }]}
       onPress={handleSavePrivateSetal}
@@ -2281,7 +2294,7 @@ export function MapScreen({
   };
 
   const pointForecastCard =
-    !isProhibited && (tenDayWindowActive || isFreePlan) ? (
+    (!isProhibited || isClosedDay) && (tenDayWindowActive || isFreePlan) ? (
       <View style={styles.fcCard}>
         <View style={styles.rowBetween}>
           <Text style={styles.fcSectionTitle}>
@@ -2673,6 +2686,20 @@ export function MapScreen({
           ]}
         >
           <Text style={styles.toastText}>{toastMsg}</Text>
+        </View>
+      ) : null}
+
+      {/* Día de la semana prohibido: se queda hasta cambiar de día o de comarca */}
+      {closedToday && !creatorOpen && !inspectData ? (
+        <View style={styles.closedDayBanner} accessibilityRole="alert">
+          <Text style={styles.closedDayText}>{closedToday.text}</Text>
+          <TouchableOpacity
+            style={styles.closedDayBtn}
+            onPress={() => applyDateChange(closedToday.nextOpen)}
+            activeOpacity={0.85}
+          >
+            <Text style={styles.closedDayBtnText}>{`Ver el ${closedToday.nextOpenText}`}</Text>
+          </TouchableOpacity>
         </View>
       ) : null}
 
@@ -3253,7 +3280,9 @@ export function MapScreen({
                     {isProhibited ? (
                       <View style={styles.prohibitedPill}>
                         <Ionicons name="ban-outline" size={14} color={p.danger} />
-                        <Text style={styles.prohibitedText}>••% · Prohibido recolectar</Text>
+                        <Text style={styles.prohibitedText}>
+                          {isClosedDay ? "Ese día no se puede ir" : "••% · Prohibido recolectar"}
+                        </Text>
                       </View>
                     ) : (
                       <View style={styles.scoreLine}>
@@ -3278,7 +3307,9 @@ export function MapScreen({
                         ]}
                       >
                         <Text style={styles.legalChipText} numberOfLines={1}>
-                          {matchedPermit
+                          {isClosedDay
+                            ? "Ese día no se puede ir"
+                            : matchedPermit
                             ? "Permiso verificado"
                             : inspectData.legal.municipality || inspectData.legal.label}
                         </Text>
@@ -3367,7 +3398,9 @@ export function MapScreen({
                     {isProhibited ? (
                       <View style={styles.prohibitedPill}>
                         <Ionicons name="ban-outline" size={14} color={p.danger} />
-                        <Text style={styles.prohibitedText}>••% · Prohibido recolectar</Text>
+                        <Text style={styles.prohibitedText}>
+                          {isClosedDay ? "Ese día no se puede ir" : "••% · Prohibido recolectar"}
+                        </Text>
                       </View>
                     ) : (
                       <View style={styles.scoreLine}>
@@ -3392,7 +3425,9 @@ export function MapScreen({
                         ]}
                       >
                         <Text style={styles.legalChipText} numberOfLines={1}>
-                          {matchedPermit
+                          {isClosedDay
+                            ? "Ese día no se puede ir"
+                            : matchedPermit
                             ? "Permiso verificado"
                             : inspectData.legal.municipality || inspectData.legal.label}
                         </Text>
@@ -3795,10 +3830,13 @@ export function MapScreen({
                   {/* Prohibited explanation */}
                   {isProhibited ? (
                     <View style={styles.prohibitedNote}>
-                      <Text style={styles.prohibitedNoteTitle}>Zona marcada como prohibida</Text>
+                      <Text style={styles.prohibitedNoteTitle}>
+                        {isClosedDay ? inspectData.legal?.label : "Zona marcada como prohibida"}
+                      </Text>
                       <Text style={styles.prohibitedNoteText}>
-                        El porcentaje y la previsión permanecen ocultos porque la recolección está
-                        prohibida en este enclave.
+                        {isClosedDay
+                          ? inspectData.legal?.permit_note
+                          : "El porcentaje y la previsión permanecen ocultos porque la recolección está prohibida en este enclave."}
                       </Text>
                     </View>
                   ) : null}
@@ -6008,6 +6046,29 @@ const createStyles = (p: StudioPalette) => {
       zIndex: 12,
       backgroundColor: "rgba(236, 72, 153, 0.04)",
     },
+    closedDayBanner: {
+      position: "absolute",
+      top: 58,
+      left: 62,
+      right: 62,
+      zIndex: 24,
+      gap: 10,
+      backgroundColor: p.panel,
+      borderColor: p.danger,
+      borderWidth: 1,
+      borderLeftWidth: 4,
+      padding: 12,
+      ...archShadow,
+    },
+    closedDayText: { color: p.text, fontSize: 15, lineHeight: 21 },
+    closedDayBtn: {
+      alignSelf: "flex-start",
+      minHeight: 44,
+      justifyContent: "center",
+      paddingHorizontal: 14,
+      backgroundColor: p.text,
+    },
+    closedDayBtnText: { color: p.panel, fontSize: 15, fontWeight: "700" },
     drawBanner: {
       position: "absolute",
       top: 58,

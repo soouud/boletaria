@@ -1127,9 +1127,9 @@ export function CalendarPermitsScreen({
 
                             <View style={styles.cellBottomBlock}>
                               <Text style={[styles.cellPctText, { color: step.text }]}>
-                                {Number.isFinite(pct) ? `${Math.round(pct)}%` : "—"}
+                                {day.closed ? "No" : Number.isFinite(pct) ? `${Math.round(pct)}%` : "—"}
                               </Text>
-                              {uncVal != null ? (
+                              {uncVal != null && !day.closed ? (
                                 <Text
                                   style={[
                                     styles.cellUncText,
@@ -1235,7 +1235,9 @@ export function CalendarPermitsScreen({
                         selectedDay.off_season || selectedDayDriftTarget?.off_season
                       );
 
-                      const sourceTag = isOffSeason
+                      const sourceTag = selectedDay.closed
+                        ? "Ese día no se puede ir"
+                        : isOffSeason
                         ? "Fuera de temporada"
                         : info.isToday
                         ? "Hoy · Tiempo real"

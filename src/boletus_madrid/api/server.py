@@ -1714,7 +1714,7 @@ def create_app(
         zone_eng = eng.engines[zone] if multi else eng
         # Monthly mask for multi-year band summary; individual days evaluate legal_grid(day_iso) != 0
         # so autumn-only areas match sync_weather_store.py on Sept/Dec boundary days.
-        legal_mask = (zone_eng.legal_grid(month_start.isoformat()) != 0) & (zone_eng.legal_grid(month_end.isoformat()) != 0)
+        legal_mask = (zone_eng.legal_grid(month_start.isoformat(), weekly=False) != 0) & (zone_eng.legal_grid(month_end.isoformat(), weekly=False) != 0)
         try:
             circle_mask = zone_eng._area_mask(custom_circle)
         except OutOfCoverage as exc:
@@ -2098,8 +2098,11 @@ def create_app(
             )
             if day_scenario == "climatology":
                 studio_url += "&live=0"
+            closed = zone_eng.closed_day(iso)
             days.append({
                 "date": iso,
+                "closed": closed is not None,
+                "closed_text": closed["text"] if closed else "",
                 "day": dnum,
                 "weekday": WEEKDAYS_ES[d.weekday()],
                 "day_offset": day_offset,
@@ -2403,6 +2406,7 @@ def create_app(
             rank_pool = []
             rank_scope = "past_month"
 
+        rank_pool = [x for x in rank_pool if not x["closed"]]  # never recommend a day when it is forbidden
         ranked = sorted(rank_pool, key=lambda x: (-x["suitability_pct"], x["date"]))
         best_days = [x["date"] for x in ranked[:3] if x["rating"] != "bajo"]
         best_days.sort()
@@ -2437,6 +2441,9 @@ def create_app(
                 f"Mejor ventana en {month_name} de {year}: {best['weekday']} {best['day']} "
                 f"({best['suitability_pct']:.0f}% de idoneidad máxima recolectable para {species_name} en {zone_name}, {basis_note})."
             )
+        elif is_free_plan and rank_scope == "live_window" and zone_eng.closed_day(today_iso):
+            shut = zone_eng.closed_day(today_iso)
+            recommendation = f"Hoy no se puede: {shut['rule'][0].lower()}{shut['rule'][1:]}. Puedes ir desde el {shut['next_open_text']}."
         elif rank_scope == "live_window":
             recommendation = (
                 f"Sin días óptimos en los próximos 10 días para {species_name} en {zone_name}."

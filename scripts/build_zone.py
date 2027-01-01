@@ -97,7 +97,15 @@ def _mdt_5m(zid: str, g) -> np.ndarray:
 
 
 # Riscos mirados uno a uno en el modelo de 5 m: laderas que bajan de verdad hasta el río, no rebotes del láser (fila, columna)
-CHECKED_CLIFFS = {"navarra_erro": {(275, 460), (407, 323), (408, 330), (414, 333)}}
+CHECKED_CLIFFS = {
+    "navarra_erro": {(275, 460), (407, 323), (408, 330), (414, 333)},
+    # Cañones del Najerilla y del Iregua, cortados de Viguera y Torrecilla y el circo de Cebollera
+    "rioja_cameros": {
+        (0, 130), (0, 285), (0, 286), (0, 287), (3, 281), (4, 280), (6, 124), (10, 114), (13, 139), (14, 141), (17, 146), (22, 90), (26,
+        81), (49, 224), (50, 224), (51, 66), (55, 77), (58, 90), (90, 17), (94, 26), (94, 38), (95, 38), (97, 39), (101, 36), (103, 38),
+        (103, 75), (105, 38), (107, 1), (109, 8), (111, 7), (112, 7), (114, 78), (115, 74), (117, 20), (118, 20), (142, 109), (146, 103),
+        (147, 103), (196, 0), (202, 0), (300, 138), (319, 0), (320, 8), (344, 0), (393, 42)},
+}
 
 
 def relieve(zid: str, cfg) -> None:

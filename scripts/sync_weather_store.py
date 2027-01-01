@@ -293,7 +293,7 @@ def _prerecord_calendar_snapshots(
                         base_date=today_iso,
                     )
                     suit = ev["final_suitability"]
-                    lm = zeng.legal_grid(d_iso) != 0
+                    lm = zeng.legal_grid(d_iso, weekly=False) != 0  # as in the calendar: a closed Monday keeps its score
 
                     def best_pct(scores: np.ndarray) -> float:
                         return max(0.0, round(float(np.max(np.where(lm, scores, -1.0))) * 100.0, 1)) if np.any(lm) else 0.0
