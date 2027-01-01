@@ -4650,6 +4650,9 @@
         if (firstFc >= 0) {
           return Math.max(0, Math.min(maxStart, firstFc - 3));
         }
+        if (todayIso && series[series.length - 1].target_date < todayIso) {
+          return maxStart;
+        }
         return 0;
       }
 
@@ -4986,6 +4989,19 @@
           };
           wrap.addEventListener("pointerup", endDrag);
           wrap.addEventListener("pointercancel", endDrag);
+          let wheelAccum = 0;
+          wrap.addEventListener("wheel", (ev) => {
+            if (!lastCalendarPayload || driftSeriesCache.length <= DRIFT_WINDOW_SIZE) return;
+            if (Math.abs(ev.deltaX) <= Math.abs(ev.deltaY)) return;
+            ev.preventDefault();
+            wheelAccum += ev.deltaX;
+            const stepPx = 42;
+            if (Math.abs(wheelAccum) >= stepPx) {
+              const deltaDays = wheelAccum > 0 ? Math.floor(wheelAccum / stepPx) : Math.ceil(wheelAccum / stepPx);
+              wheelAccum -= deltaDays * stepPx;
+              setDriftWindowStart(driftWindowStart + deltaDays);
+            }
+          }, { passive: false });
           wrap.addEventListener("click", (ev) => {
             if (driftDragState.moved) {
               driftDragState.moved = false;
