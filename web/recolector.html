@@ -2095,7 +2095,7 @@
                   <span class="rec-spot-title">Lo rellenas y lo pagas tú, en su web oficial</span>
                   <span class="rec-spot-meta"><a href="/cuenta?${esc(save.toString())}#permisos" target="_blank" rel="noopener">Ya lo tengo: guardarlo</a></span>
                 </div>
-                <a class="rec-spot-cta" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">${esc(p.button)}&nbsp;&#8599;</a>
+                <a class="rec-spot-cta" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" data-permit-assistant="1" data-bpa-coto="${esc(p.coto)}" data-bpa-url="${esc(p.url)}" data-bpa-button="${esc(p.button)}" data-bpa-date="${esc(p.date || "")}" data-bpa-valid-to="${esc(p.valid_to || p.date || "")}" data-bpa-quota="${esc(p.quota_kg || 5)}">${esc(p.button)}&nbsp;&#8599;</a>
               </div>`;
           }).join("");
           const attachHtml = plansHtml || (attachAction && attachAction.url
@@ -2347,7 +2347,23 @@
           navigator.serviceWorker.register("/sw.js").catch(() => {});
         });
       }
+
+      document.addEventListener("click", (ev) => {
+        if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+        const link = ev.target && ev.target.closest ? ev.target.closest("a[data-permit-assistant]") : null;
+        if (!link || !window.BoletariaPermitAssistant) return;
+        const ok = window.BoletariaPermitAssistant.open({
+          coto: link.dataset.bpaCoto || "",
+          url: link.dataset.bpaUrl || link.getAttribute("href") || "",
+          button: link.dataset.bpaButton || link.textContent.trim(),
+          date: link.dataset.bpaDate || "",
+          valid_to: link.dataset.bpaValidTo || link.dataset.bpaDate || "",
+          quota_kg: Number(link.dataset.bpaQuota) || 5,
+        });
+        if (ok) ev.preventDefault();
+      });
     })();
   </script>
+  <script src="/static/permit_assistant.js?v=1"></script>
 </body>
 </html>

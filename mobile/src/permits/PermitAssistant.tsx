@@ -56,6 +56,7 @@ const FIELDS: Array<{ key: keyof PermitHolder; label: string; keyboard?: "email-
 export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }: PermitAssistantProps) {
   const insets = useSafeAreaInsets();
   const webRef = useRef<any>(null);
+  const flowIdRef = useRef<string>("");
   const [step, setStep] = useState<Step>("prepare");
   const [holder, setHolder] = useState<PermitHolder | null>(null);
   const [draft, setDraft] = useState<PermitHolder>(EMPTY_HOLDER);
@@ -69,8 +70,25 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
   const [doc, setDoc] = useState<PermitDocument | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const reportFunnel = (funnelStep: "opened" | "portal_opened" | "saved", hasDoc = false) => {
+    if (!plan || !apiBaseUrl) return;
+    fetch(`${apiBaseUrl.replace(/\/+$/, "")}/api/metrics/permit-funnel`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        step: funnelStep,
+        surface: "mobile",
+        coto: plan.coto,
+        portal_host: hostOf(plan.url),
+        flow_id: flowIdRef.current,
+        has_document: hasDoc,
+      }),
+    }).catch(() => {});
+  };
+
   useEffect(() => {
     if (!plan) return;
+    flowIdRef.current = `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
     setStep("prepare");
     setEditing(false);
     setPageUrl(plan.url);
@@ -79,6 +97,7 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
     setDoc(null);
     setValidFrom(dayToSpanish(plan.date));
     setValidTo(dayToSpanish(plan.valid_to));
+    reportFunnel("opened");
     loadHolder().then((saved) => {
       setHolder(saved);
       setDraft(saved || EMPTY_HOLDER);
@@ -132,7 +151,10 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
 
   const openOutside = () => {
     const target = /^https:\/\//i.test(pageUrl) ? pageUrl : plan.url;
-    if (/^https:\/\//i.test(target)) Linking.openURL(target).catch(() => {});
+    if (/^https:\/\//i.test(target)) {
+      reportFunnel("portal_opened");
+      Linking.openURL(target).catch(() => {});
+    }
   };
 
   const openWeb = () => {
@@ -140,6 +162,7 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
       openOutside();
       return;
     }
+    reportFunnel("portal_opened");
     setMessage(firstPortal?.before || "");
     setStep("web");
   };
@@ -201,6 +224,7 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
         },
         doc
       );
+      reportFunnel("saved", Boolean(doc));
       await onSaved();
       const told = await askForPermitNotices();
       if (told) await refreshPermitNotices();

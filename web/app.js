@@ -542,10 +542,14 @@ function runProvinceTransition(provKey, onSwap) {
   const ov = document.getElementById("provinceTransitionOverlay");
   const key = (provKey === "all" || PROVINCE_CONFIG[provKey]) ? provKey : "madrid";
   if (!ov) {
-    if (typeof map !== "undefined" && map) map.setMaxBounds(null);
+    if (typeof map !== "undefined" && map) {
+      if (map.stop) map.stop();
+      map.setMaxBounds(null);
+      try { map.setTerrain(null); } catch (_) {}
+    }
     loadProvinceVectorData(key).then(() => {
-      scopeRasterSourcesToProvince(key);
       if (typeof onSwap === "function") onSwap();
+      scopeRasterSourcesToProvince(key);
       applyBasemapVisibility(getState());
     });
     return;
@@ -568,8 +572,8 @@ function runProvinceTransition(provKey, onSwap) {
       : "Cargando cartografía · 3D";
   }
   if (titleEl) titleEl.textContent = cfg ? cfg.label : "Todas las provincias";
-  if (subEl) subEl.textContent = cfg ? cfg.subtitle : "Madrid · Soria · Segovia · Ávila · Guadalajara · Burgos";
-  if (coordsEl) coordsEl.textContent = cfg ? cfg.coords : "40°15′–42°10′N · Sistema Central e Ibérico";
+  if (subEl) subEl.textContent = cfg ? cfg.subtitle : "Madrid · Soria · Segovia · Ávila · Guadalajara · Burgos · La Rioja";
+  if (coordsEl) coordsEl.textContent = cfg ? cfg.coords : "40°15′–42°16′N · Sistema Central e Ibérico";
 
   if (mapEl) {
     const d = (cfg && cfg.drift) || { pos: "50% 48%", x0: "-3.4%", y0: "-2.4%", x1: "3.4%", y1: "2.4%" };
@@ -596,22 +600,45 @@ function runProvinceTransition(provKey, onSwap) {
   ov.setAttribute("aria-hidden", "false");
   ov.classList.add("active");
 
-  // Release maxBounds immediately so jumping to a distant province is never clamped
-  if (typeof map !== "undefined" && map && map.setMaxBounds) {
-    map.setMaxBounds(null);
+  // Stop any active camera animation and release maxBounds immediately so jumping to a distant province is never clamped
+  if (typeof map !== "undefined" && map) {
+    if (map.stop) map.stop();
+    if (map.setMaxBounds) map.setMaxBounds(null);
   }
 
   const reducedMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const dataPromise = loadProvinceVectorData(key);
   const fadeInPromise = new Promise((res) => setTimeout(res, reducedMotion ? 20 : 210));
-  const minDisplayPromise = new Promise((res) => setTimeout(res, reducedMotion ? 160 : 1050));
+  const minDisplayPromise = new Promise((res) => setTimeout(res, reducedMotion ? 160 : 900));
 
-  // Wait for BOTH fade-in AND focus-mask/vector data before jumping camera so the new province is never covered by the old mask
+  // Wait for BOTH fade-in AND focus-mask/vector data, then jump camera with terrain disabled BEFORE rescoping DEM/rasters
   const swapPromise = Promise.all([dataPromise, fadeInPromise]).then(() => {
     if (seq !== provinceTransitionSeq) return;
-    scopeRasterSourcesToProvince(key);
+    if (typeof map !== "undefined" && map) {
+      if (map.stop) map.stop();
+      if (map.setMaxBounds) map.setMaxBounds(null);
+      try { map.setTerrain(null); } catch (_) {}
+    }
     if (typeof onSwap === "function") onSwap();
+    scopeRasterSourcesToProvince(key);
     applyBasemapVisibility(getState());
+    // Safety net: ensure camera actually landed inside target province bounds after terrain + maxBounds re-apply
+    if (cfg && typeof map !== "undefined" && map && map.getCenter) {
+      const c = map.getCenter();
+      const [[minLng, minLat], [maxLng, maxLat]] = cfg.bounds;
+      if (c.lng < minLng || c.lng > maxLng || c.lat < minLat || c.lat > maxLat) {
+        const fallbackPreset = CAMERA_PRESETS[cfg.zones[0]];
+        if (fallbackPreset) {
+          map.jumpTo({
+            center: fallbackPreset.center,
+            zoom: fallbackPreset.zoom,
+            pitch: is3D ? fallbackPreset.pitch : 0,
+            bearing: is3D ? fallbackPreset.bearing : 0,
+          });
+        }
+      }
+      if (map.triggerRepaint) map.triggerRepaint();
+    }
     if (typeof map !== "undefined" && map && map.once) {
       return new Promise((res) => {
         let settled = false;
@@ -1238,8 +1265,8 @@ if (typeof maplibregl === "undefined") {
   throw new Error("MapLibre GL JS not loaded");
 }
 
-const STUDY_BOUNDS = [-5.05, 40.10, -2.50, 42.20];
-const STUDY_MAX_BOUNDS = [[-5.35, 39.90], [-2.15, 42.45]];
+const STUDY_BOUNDS = [-5.05, 40.10, -2.48, 42.28];
+const STUDY_MAX_BOUNDS = [[-5.35, 39.90], [-2.10, 42.58]];
 const INIT_PROVINCE_KEY = getActiveProvinceKey();
 const INIT_TILE_BOUNDS = getProvinceTileBounds(INIT_PROVINCE_KEY);
 activeRasterProvinceKey = INIT_PROVINCE_KEY;
@@ -2562,6 +2589,7 @@ function flyToPreset(key, opts = {}) {
     pitch: is3D ? p.pitch : 0,
     bearing: is3D ? p.bearing : 0,
   };
+  if (map && map.stop) map.stop();
   if (opts.instant) {
     map.jumpTo(camTarget);
   } else {
@@ -3748,6 +3776,23 @@ async function refreshSummary() {
 async function inspectCoords(lon, lat, opts = {}) {
   const reqId = ++inspectReqSeq;
   selectedCoords = [lon, lat];
+
+  // Place/move the architectural pin immediately so switching comarcas or clicking the map feels instant
+  // instead of waiting for /api/inspect to finish behind tile requests.
+  if (typeof map !== "undefined" && map) {
+    const prevLL = marker ? marker.getLngLat() : null;
+    const samePos = prevLL && Math.abs(prevLL.lng - lon) < 1e-6 && Math.abs(prevLL.lat - lat) < 1e-6;
+    if (!marker) {
+      const pinEl = createArchitecturalPinElement(true);
+      marker = new maplibregl.Marker({ element: pinEl, anchor: "bottom", offset: [0, 5], opacityWhenCovered: "1" })
+        .setLngLat([lon, lat])
+        .addTo(map);
+      marker._color = "#34d399";
+    } else if (!samePos) {
+      marker.setLngLat([lon, lat]);
+    }
+  }
+
   const st = getState();
   const qs = new URLSearchParams({
     lon: lon.toFixed(5),
@@ -3767,7 +3812,7 @@ async function inspectCoords(lon, lat, opts = {}) {
   try {
     if (inspectAbortCtrl) inspectAbortCtrl.abort();
     inspectAbortCtrl = new AbortController();
-    const resp = await fetch(`/api/inspect?${qs.toString()}`, { signal: inspectAbortCtrl.signal });
+    const resp = await fetch(`/api/inspect?${qs.toString()}`, { signal: inspectAbortCtrl.signal, priority: "high" });
     d = await resp.json();
   } catch (err) {
     if (err && err.name === "AbortError") return;
@@ -3938,10 +3983,11 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
 
   // The portal's own form; for some cotos it opens on the day being looked at
   const safePermitUrl = typeof d.legal.permit_url === "string" && /^https:\/\//i.test(d.legal.permit_url) ? d.legal.permit_url : "";
-  const buyHtml = d.legal.permit_button && safePermitUrl
-    ? `<a class="legal-buy" href="${escapeRecHtml(safePermitUrl)}" target="_blank" rel="noopener noreferrer">${escapeRecHtml(d.legal.permit_button)}&nbsp;&#8599;</a>`
-    : "";
   const sellsOnline = String(d.legal.permit_button || "").startsWith("Sacar");
+  const buyCotoLabel = String(d.legal.municipality || d.legal.label || "Coto micológico");
+  const buyHtml = d.legal.permit_button && safePermitUrl
+    ? `<a class="legal-buy" href="${escapeRecHtml(safePermitUrl)}" target="_blank" rel="noopener noreferrer"${sellsOnline ? ` data-permit-assistant="1" data-bpa-coto="${escapeRecHtml(buyCotoLabel)}" data-bpa-url="${escapeRecHtml(safePermitUrl)}" data-bpa-button="${escapeRecHtml(d.legal.permit_button)}" data-bpa-date="${escapeRecHtml(st.date || "")}" data-bpa-valid-to="${escapeRecHtml(st.date || "")}" data-bpa-quota="5"` : ""}>${escapeRecHtml(d.legal.permit_button)}&nbsp;&#8599;</a>`
+    : "";
 
   let legalSectionHtml = "";
   if (d.legal.closed_day) {
@@ -4439,9 +4485,8 @@ document.getElementById("provinceSelect")?.addEventListener("change", (e) => {
       const curZone = document.getElementById("zoneSelect")?.value || "";
       const cz = getCustomZoneById(curZone);
       const baseCur = (cz && cz.base_zone_id) ? cz.base_zone_id : curZone;
-      if (!allowed.includes(baseCur)) {
-        flyToPreset(allowed[0], { instant: true, inspectCenter: true });
-      }
+      const targetZone = allowed.includes(baseCur) ? curZone : allowed[0];
+      flyToPreset(targetZone, { instant: true, inspectCenter: true });
       showNotice(`Provincia activa: ${PROVINCE_CONFIG[provKey].label} (solo capas y teselas de esta provincia cargadas).`, true);
     } else {
       showNotice("Todas las provincias cargadas.", true);
@@ -6025,6 +6070,21 @@ function createArchitecturalPinElement(inBounds) {
 renderGateAvatarPicker();
 refreshAccountState({ triggerTourIfReady: true });
 
+document.addEventListener("click", (ev) => {
+  if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+  const link = ev.target && ev.target.closest ? ev.target.closest("a[data-permit-assistant]") : null;
+  if (!link || !window.BoletariaPermitAssistant) return;
+  const ok = window.BoletariaPermitAssistant.open({
+    coto: link.dataset.bpaCoto || "",
+    url: link.dataset.bpaUrl || link.getAttribute("href") || "",
+    button: link.dataset.bpaButton || link.textContent.trim(),
+    date: link.dataset.bpaDate || "",
+    valid_to: link.dataset.bpaValidTo || link.dataset.bpaDate || "",
+    quota_kg: Number(link.dataset.bpaQuota) || 5,
+  });
+  if (ok) ev.preventDefault();
+});
+
 /* ===== Recolector+ Pilot Drawer, Calendar Brief & Boletáculo Vision ===== */
 const REC_ZONE_LABELS = {
   guadarrama_lozoya: "Lozoya – Morcuera",
@@ -6466,7 +6526,7 @@ async function sendRecolectorChat(message, presetId = null) {
       return `<div class="rec-spot-card" style="margin-top:8px">
           <span class="rec-spot-kicker">Permiso de ${escapeRecHtml(p.coto)}</span>
           <span class="rec-spot-meta">Lo rellenas y lo pagas tú, en su web oficial.</span>
-          <a class="rec-spot-cta" href="${escapeRecHtml(p.url)}" target="_blank" rel="noopener noreferrer">${escapeRecHtml(p.button)}&nbsp;&#8599;</a>
+          <a class="rec-spot-cta" href="${escapeRecHtml(p.url)}" target="_blank" rel="noopener noreferrer" data-permit-assistant="1" data-bpa-coto="${escapeRecHtml(p.coto)}" data-bpa-url="${escapeRecHtml(p.url)}" data-bpa-button="${escapeRecHtml(p.button)}" data-bpa-date="${escapeRecHtml(p.date || "")}" data-bpa-valid-to="${escapeRecHtml(p.valid_to || p.date || "")}" data-bpa-quota="${escapeRecHtml(p.quota_kg || 5)}">${escapeRecHtml(p.button)}&nbsp;&#8599;</a>
           <a class="legal-sub-link" href="/cuenta?${escapeRecHtml(save.toString())}#permisos" target="_blank" rel="noopener">Ya lo tengo: guardarlo</a>
         </div>`;
     }).join("");

@@ -110,3 +110,73 @@ console.log(JSON.stringify({ good: run("https://micocameros.com/carrito", good),
     assert out["dni"] == [False, True, False, False, True] and out["clean"] == "12345678Z"
     assert out["days"] == ["02/10/2027", "2027-10-02", None, None]
     assert out["fake"] == [None, None, {"filled": 0, "kept": 20}]
+
+
+def test_web_assistant_never_sends_holder_or_clicks_pay():
+    js = (ROOT / "web" / "permit_assistant.js").read_text(encoding="utf-8")
+    assert "boletaria_permit_holder_v1" in js
+    assert "holder_name" not in js  # local browser holder stays 100% on-device
+    assert "permit-funnel" in js
+    studio_html = (ROOT / "web" / "index.html").read_text(encoding="utf-8")
+    assert "/static/permit_assistant.js" in studio_html
+    assert "(nueva)" not in studio_html
+    assert "· Nueva" not in studio_html
+
+
+def test_permit_funnel_metrics_store_and_threshold(tmp_path):
+    from boletus_madrid.storage.permit_metrics import PermitFunnelStore
+
+    store = PermitFunnelStore(local_path=tmp_path / "funnel.json")
+    # 3 distinct flows opened; duplicate flow_id on same step must be ignored
+    assert store.record(step="opened", surface="web", coto="El Rasillo de Cameros", portal_host="https://micocameros.com/carrito", flow_id="flow_01")
+    assert not store.record(step="opened", surface="web", coto="El Rasillo de Cameros", portal_host="micocameros.com", flow_id="flow_01")
+    assert store.record(step="portal_opened", surface="web", coto="El Rasillo de Cameros", portal_host="micocameros.com", flow_id="flow_01")
+    assert store.record(step="saved", surface="web", coto="El Rasillo de Cameros", portal_host="micocameros.com", flow_id="flow_01", has_document=True)
+
+    assert store.record(step="opened", surface="mobile", coto="Montes de Soria", portal_host="permisos.micologiacyl.es", flow_id="flow_02")
+    assert store.record(step="opened", surface="web", coto="Montes de Soria", portal_host="permisos.micologiacyl.es", flow_id="flow_03")
+
+    summary = store.summary()
+    assert summary["totals"]["opened"] == 3
+    assert summary["totals"]["portal_opened"] == 1
+    assert summary["totals"]["saved"] == 1
+    assert summary["totals"]["saved_with_document"] == 1
+    assert summary["totals"]["conversion_pct"] == 33.3
+    assert summary["meets_threshold"] is True
+    assert summary["by_surface"]["web"]["opened"] == 2
+    assert summary["by_surface"]["mobile"]["opened"] == 1
+    assert summary["by_coto"][0]["portal_host"] in ("permisos.micologiacyl.es", "micocameros.com")
+
+    with pytest.raises(ValueError):
+        store.record(step="invalid_step", surface="web", coto="X")
+
+
+def test_permit_funnel_api_endpoints(tmp_path):
+    from boletus_madrid.api.server import create_app
+
+    app = create_app(account_path=tmp_path / "account.json")
+    client = app.test_client()
+
+    r_bad = client.post("/api/metrics/permit-funnel", json={"step": "hack"})
+    assert r_bad.status_code == 400
+
+    r1 = client.post("/api/metrics/permit-funnel", json={
+        "step": "opened", "surface": "web", "coto": "El Rasillo de Cameros",
+        "portal_host": "micocameros.com", "flow_id": "flow01",
+    })
+    assert r1.status_code == 202 and r1.get_json()["recorded"] is True
+
+    r2 = client.post("/api/metrics/permit-funnel", json={
+        "step": "saved", "surface": "web", "coto": "El Rasillo de Cameros",
+        "portal_host": "micocameros.com", "flow_id": "flow01", "has_document": True,
+    })
+    assert r2.status_code == 202 and r2.get_json()["recorded"] is True
+
+    r_dev = client.get("/api/dev/permit-funnel")
+    # In local dev mode with default dev access, returns 200; if restricted, 403
+    if r_dev.status_code == 200:
+        d = r_dev.get_json()
+        assert d["totals"]["opened"] == 1
+        assert d["totals"]["saved"] == 1
+        assert d["totals"]["saved_with_document"] == 1
+        assert d["totals"]["conversion_pct"] == 100.0

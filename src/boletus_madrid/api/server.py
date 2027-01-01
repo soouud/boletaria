@@ -34,6 +34,7 @@ from ..auth import (
 from ..auth.service import LoginThrottle, get_privileged_access, require_production_secret, runs_in_production
 from ..config import PROJECT_ROOT, use_madrid_time
 from ..storage import MediaStorage, MediaStorageError
+from ..storage.permit_metrics import PermitFunnelStore
 from ..storage.supabase_data import StorageUnavailable, UnknownUserError, documents_from_env
 from ..dev import (
     DevPlatformStore,
@@ -152,6 +153,10 @@ def create_app(
         account_path=account_path, contacts=documents.rest if documents is not None else None,
     )
     media_store = media_storage or MediaStorage(local_root=acc_store.account_path.parent / "media")
+    permit_funnel_store = PermitFunnelStore(
+        local_path=acc_store.account_path.parent / "permit_funnel_metrics.json",
+        documents=documents,
+    )
     acc_manager = account_manager or MultiUserAccountManager(
         default_store=acc_store, documents=documents, media=media_store if documents is not None else None,
     )
@@ -3072,6 +3077,25 @@ def create_app(
         except ValueError as exc:
             return jsonify({"error": str(exc)}), 400
 
+    @app.route("/api/metrics/permit-funnel", methods=["POST"])
+    def record_permit_funnel_metric():
+        payload = request.get_json(silent=True) or {}
+        try:
+            recorded = permit_funnel_store.record(
+                step=payload.get("step", ""),
+                surface=payload.get("surface", "web"),
+                coto=payload.get("coto", ""),
+                portal_host=payload.get("portal_host", ""),
+                flow_id=payload.get("flow_id", ""),
+                has_document=bool(payload.get("has_document", False)),
+            )
+        except ValueError as exc:
+            return jsonify({"error": str(exc)}), 400
+        except StorageUnavailable:
+            # Telemetry must never block the user from buying or saving a permit
+            return jsonify({"ok": False, "recorded": False}), 202
+        return jsonify({"ok": True, "recorded": recorded}), 202
+
     # ------------------------------------------------------------------ /dev
     @app.route("/dev", methods=["GET"])
     def dev_console():
@@ -3080,6 +3104,10 @@ def create_app(
     @app.route("/api/dev/overview", methods=["GET"])
     def dev_overview():
         return jsonify(build_overview(d_store.data_dir))
+
+    @app.route("/api/dev/permit-funnel", methods=["GET"])
+    def dev_permit_funnel():
+        return jsonify(permit_funnel_store.summary())
 
     @app.route("/api/dev/users-pins", methods=["GET"])
     def dev_users_pins():
