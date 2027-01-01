@@ -331,6 +331,17 @@ Funciona en las diez comarcas.
 - **Cifras de las páginas:** 148 zonas de regulación y 7.479 lugares. Una prueba las cuenta, para que no vuelvan a quedarse viejas.
 - **En las otras diez comarcas no cambia ninguna nota.**
 
+### 1.37b El botón «Sacar el permiso» (rama `feat/enlaces-permisos`)
+
+- **Qué:** la ficha de un punto con coto vuelve a tener un botón, en la web y en el móvil. Abre la página donde se compra ese permiso. En El Rasillo y Nieva, también con el día puesto: «Sacar el permiso para el sábado 2 de enero».
+- **Por qué:** el 17 de diciembre se quitó para llevar todo a Recolector+, y desde entonces la ficha no daba ningún enlace. El [plan de los permisos](institucional/PLAN_INTEGRACION_COTOS_Y_MICOCYL.md) lo vuelve a pedir. Además, varios enlaces iban a una portada y había que buscar el coto.
+- **Enlaces más directos:** Montes de Soria, Segovia, Gredos y Demanda abren el formulario de su coto en el portal de Cesefor. Rascafría, La Pedriza, Urbión, Ortigosa y Viniegra, su página de compra. Cuatro acotados de Soria, su ficha con el titular y, en dos, el teléfono.
+- **El día solo va en el enlace si el portal lo vende:** hoy y los cinco siguientes, nunca en lunes ni martes. Con otro día, Nieva da «página no encontrada» y El Rasillo no deja comprar.
+- **Donde no consta que se venda por internet,** el botón dice «Ver cómo se saca», «Ver la ficha oficial» o «Ver la fuente oficial». En Gavilanes no hay botón: no existe página que ayude.
+- **Recolector+ y «este fin de semana» dan el mismo enlace,** porque todos lo piden a `src/boletus_madrid/permit_links.py`.
+- **Comprobado:** se abrieron los 44 enlaces el 1 de enero de 2027. Para repetirlo antes de cada temporada: `scripts/check_permit_links.py`. No rellena ni compra nada.
+- **Sin comprobar:** el paso de pago, porque exige comprar, y el formulario de Urbión, que aquí no llegaba a dibujarse.
+
 ### 1.38 El modelo de los boletus funciona igual sin iNaturalist (estudio; la app no cambia)
 - **Por qué:** sus condiciones prohíben entrenar modelos comerciales con sus datos, y el modelo congelado aprendió en parte de ellos.
 - **Había más dependencia de la que creíamos.** Eran suyas 186 de las 1.088 citas, pero también todos los «días con gente» con que se comparaban.
@@ -347,7 +358,7 @@ Falta decidirlas. Cada una lleva la prueba que la motiva.
 |---|---|---|
 | **I** | **La pregunta del lunes** ([boceto](../bocetos/PREGUNTA_DEL_LUNES.md)) | Saber si la app acierta. Convendría ampliarla al níscalo |
 | **J** | **Aviso «esta semana mejora tu zona»** | Traer de vuelta a la gente en temporada. Ya se pueden vigilar fechas; faltaría hacerlo por comarca |
-| **L** | **Sacar el permiso desde la app** ([investigación](institucional/PERMISOS_DESDE_LA_APP.md)) | Un toque abre el formulario oficial del coto y, donde se puede, del día. Recolector+ lo prepara, el usuario paga en la web oficial y la app lo guarda. **Nunca compra sola.** Con el portal de Cesefor y Cameros se cubre la mitad del bosque con permiso |
+| **L** | **Sacar el permiso desde la app** ([investigación](institucional/PERMISOS_DESDE_LA_APP.md)) | El botón con el enlace exacto ya está (1.37b). Falta que Recolector+ lo prepare, el usuario paga en la web oficial y la app lo guarda. **Nunca compra sola.** Con el portal de Cesefor y Cameros se cubre la mitad del bosque con permiso |
 | **K** | **Menos letra pequeña y menos botones en el móvil** | En el mapa web hay unos 50 textos de menos de 11 puntos y 28 botones pequeños. La cabecera no cabe en 390 puntos de ancho |
 
 ### Probado y descartado

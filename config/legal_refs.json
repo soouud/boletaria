@@ -35,7 +35,7 @@
     "4": {
       "label": "Regulado — Cantero de la Compuerta (MUP 095). Permiso requerido",
       "municipality": "Rascafría",
-      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_url": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
       "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
@@ -45,7 +45,7 @@
     "5": {
       "label": "Regulado — Ladera y Dehesa Boyal (MUP 096). Permiso requerido",
       "municipality": "Rascafría",
-      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_url": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
       "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
@@ -55,7 +55,7 @@
     "6": {
       "label": "Regulado — Tercio de Santa Ana y Otros (MUP 097). Permiso requerido",
       "municipality": "Rascafría",
-      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_url": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
       "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
@@ -65,7 +65,7 @@
     "7": {
       "label": "Regulado — Dehesa Boyal y Arroturas (MUP 112). Permiso requerido",
       "municipality": "Rascafría",
-      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_url": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
       "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
@@ -75,7 +75,7 @@
     "8": {
       "label": "Regulado — Los Robledos (MUP 114). Permiso requerido",
       "municipality": "Rascafría",
-      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_url": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
       "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
@@ -85,7 +85,7 @@
     "9": {
       "label": "Regulado — Soto de Arriba (MUP 115). Permiso requerido",
       "municipality": "Rascafría",
-      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_url": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
       "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
@@ -95,7 +95,7 @@
     "10": {
       "label": "Regulado — Tras las Suertes (MUP 116). Permiso requerido",
       "municipality": "Rascafría",
-      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_url": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
       "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
@@ -115,7 +115,7 @@
     "13": {
       "label": "Regulado — Perímetro Aguirre (MUP 141). Permiso requerido",
       "municipality": "Manzanares el Real / Soto del Real",
-      "permit_url": "https://setaspedrizasanblas.es/",
+      "permit_url": "https://setaspedrizasanblas.es/permisos-2/",
       "permit_label": "Sacar el permiso — Manzanares el Real / Soto del Real",
       "permit_note": "Permiso online. Máximo 5 kg/día.",
       "permit_tokens": [
@@ -128,7 +128,7 @@
     "14": {
       "label": "Regulado — Hueco de San Blas (MUP 142). Permiso requerido",
       "municipality": "Manzanares el Real / Soto del Real",
-      "permit_url": "https://setaspedrizasanblas.es/",
+      "permit_url": "https://setaspedrizasanblas.es/permisos-2/",
       "permit_label": "Sacar el permiso — Manzanares el Real / Soto del Real",
       "permit_note": "Permiso online. Máximo 5 kg/día.",
       "permit_tokens": [
@@ -141,7 +141,7 @@
     "15": {
       "label": "Regulado — El Risco (MUP 143). Permiso requerido",
       "municipality": "Manzanares el Real / Soto del Real",
-      "permit_url": "https://setaspedrizasanblas.es/",
+      "permit_url": "https://setaspedrizasanblas.es/permisos-2/",
       "permit_label": "Sacar el permiso — Manzanares el Real / Soto del Real",
       "permit_note": "Permiso online. Máximo 5 kg/día.",
       "permit_tokens": [
@@ -154,7 +154,7 @@
     "16": {
       "label": "Regulado — La Morcuera (MUP 151). Permiso requerido",
       "municipality": "Rascafría",
-      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_url": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
       "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
@@ -164,7 +164,7 @@
     "17": {
       "label": "Regulado — Las Calderuelas y otros (MUP 153). Permiso requerido",
       "municipality": "Rascafría",
-      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_url": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
       "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [
@@ -174,7 +174,7 @@
     "18": {
       "label": "Regulado — La Camorza (MUP 163). Permiso requerido",
       "municipality": "Manzanares el Real / Soto del Real",
-      "permit_url": "https://setaspedrizasanblas.es/",
+      "permit_url": "https://setaspedrizasanblas.es/permisos-2/",
       "permit_label": "Sacar el permiso — Manzanares el Real / Soto del Real",
       "permit_note": "Permiso online. Máximo 5 kg/día.",
       "permit_tokens": [
@@ -187,7 +187,7 @@
     "19": {
       "label": "Regulado — El Pinganillo (MUP 176). Permiso requerido",
       "municipality": "Rascafría",
-      "permit_url": "https://www.rascafria.org/informacion-micologica/",
+      "permit_url": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
       "permit_label": "Sacar el permiso — Rascafría",
       "permit_note": "Permiso recreativo diario online con QR (hasta 10 kg/día) o presencial en la Oficina de Turismo (fines de semana).",
       "permit_tokens": [

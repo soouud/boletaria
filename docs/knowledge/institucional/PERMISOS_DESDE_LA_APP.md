@@ -1,6 +1,6 @@
 # Sacar el permiso desde Boletaria: qué se puede hacer
 
-1 de enero de 2027. Investigación; **la app no cambia.** Pone al día el [plan del 25 de diciembre](PLAN_INTEGRACION_COTOS_Y_MICOCYL.md), que sigue siendo la base. Aquí va lo nuevo: los portales mirados uno a uno y lo que ha pasado fuera.
+1 de enero de 2027. Investigación. **El camino A, el enlace exacto, ya está hecho** (rama `feat/enlaces-permisos`); lo demás, no. Pone al día el [plan del 25 de diciembre](PLAN_INTEGRACION_COTOS_Y_MICOCYL.md), que sigue siendo la base. Aquí va lo nuevo: los portales mirados uno a uno y lo que ha pasado fuera.
 
 ## 1. En corto
 
@@ -29,23 +29,23 @@ Hectáreas de bosque con permiso en las once comarcas, según dónde se vende. S
 | Dónde se vende | Bosque | Qué pide | ¿Enlace directo? |
 |---|---|---|---|
 | **Portal de Cesefor** (`permisos.micologiacyl.es`) | **40 %** | NIF, nombre, apellidos, teléfono o correo, código postal del padrón, fecha y modalidad. Lo manda en PDF o por SMS | **Sí,** al formulario de cada coto |
-| **Cuatro webs de Cameros,** muy parecidas entre sí | **12 %** | Nombre y DNI de cada persona, matrícula, código postal, correo y teléfono | **Sí, a la zona y al día,** en tres: Cebollera, El Rasillo y Nieva. En Viniegra, a la página de la venta |
-| Pinares de Urbión | 16 % | Tienda propia | Por mirar |
-| Valsaín | 6 % | Central de reservas del Estado | No se ha mirado |
-| Rascafría, Miraflores, Pedriza y Ortigosa | 5 % | Cada una la suya | En parte |
+| **Cuatro webs de Cameros,** muy parecidas entre sí | **12 %** | Nombre y DNI de cada persona, matrícula, código postal, correo y teléfono | **Sí, al día,** en El Rasillo y Nieva. En Cebollera, a la lista de zonas: la app no sabe cuál toca. En Viniegra, a la página de la venta |
+| Pinares de Urbión | 16 % | Tienda propia | **Sí,** a «Licencias» |
+| Valsaín | 6 % | Central de reservas del Estado | **Sí,** a los pasos para pedirlo |
+| Rascafría, Miraflores, Pedriza y Ortigosa | 5 % | Cada una la suya | **Sí,** a su página de compra |
 | **Sin venta por internet, o no se sabe** | **21 %** | Ayuntamiento, bar o tienda | Teléfono y horario |
 
 **Dos cosas que no sabíamos:**
 - **Montes de Soria ya vende por el portal de Cesefor.** Con un solo sistema se llega al 40 % del bosque con permiso.
-- **En Cameros, el enlace puede llevar la zona y la fecha puestas.** Comprobado en tres de las cuatro webs.
+- **En Cameros, el enlace puede llevar la fecha puesta,** pero solo para hoy y los cinco días siguientes. Con otro día sale una página de error.
 
-Hoy la app manda a páginas más generales: la portada del coto o la lista de zonas.
+Hasta el 1 de enero, la app mandaba a páginas más generales y la ficha del punto no tenía botón.
 
 ## 4. Cinco caminos
 
 | | Qué es | Qué hace falta | Veredicto |
 |---|---|---|---|
-| **A. El enlace exacto** | «Sacar el permiso» abre el formulario de ese coto y, donde se pueda, de ese día | Nada. Son enlaces | **Ya** |
+| **A. El enlace exacto** | «Sacar el permiso» abre el formulario de ese coto y, donde se pueda, de ese día | Nada. Son enlaces | **Hecho** |
 | **B. El asistente que prepara** | Recolector+ dice qué permiso es, cuánto cuesta y para qué día. En el móvil rellena nombre y DNI, guardados solo en el teléfono. **El usuario revisa y paga en la web oficial.** Al volver, guarda el PDF | Programarlo. Es el «Paso 1» del plan, y no está empezado | **El siguiente.** Es lo que más se parece a lo que pides |
 | **C. Punto de expedición** | Boletaria emite el permiso de Micocyl. [Su web](https://www.micocyl.es/puntos-privados) deja cobrar hasta 1 € por la gestión | Pedir el alta y saber si vale para una app. Hoy son bares y tiendas | **Preguntar,** cuando la app sea pública |
 | **D. Estar dentro de Muse** | Un «conector»: quien pregunte a Muse por un permiso recibe nuestra respuesta. [Meta los admite de otras empresas](https://gobignews.com/ai/meta-opens-muse-connectors-to-developers) y los revisa antes | Ser públicos y decidir qué se da gratis | **Más adelante.** Sería publicidad, no ingresos |
@@ -84,7 +84,7 @@ La red de Micocyl [expidió 23.000 permisos en 2026](https://www.micocyl.es/noti
 
 ## 7. Orden que propongo
 
-1. **Enero: A.** Cambiar los enlaces y vigilar con una prueba que siguen abriendo el coto que toca.
+1. ✅ **A, hecho.** Los enlaces están cambiados, y `scripts/check_permit_links.py` comprueba que siguen abriendo el coto que toca.
 2. **Febrero y marzo: B,** empezando por el portal de Cesefor y por Cameros: juntos, la mitad del bosque con permiso.
 3. **En la beta:** ver cuánta gente toca el botón y cuánta vuelve con el permiso guardado. **Se sigue si vuelve al menos una de cada tres.**
 4. **Con la app pública: C.** Una pregunta a Cesefor, con esas cifras en la mano.

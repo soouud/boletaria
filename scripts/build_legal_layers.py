@@ -78,7 +78,7 @@ def tag_cotos(cotos: dict) -> dict:
         refs[p["ref"]] = {
             "label": f"Regulado — {name} ({p['Clave']}). Permiso requerido",
             "municipality": issuer,
-            "permit_url": SEGOVIA_SALE.get(str(p["Clave"])) or (links[0] if links else PARK_URL),
+            "permit_url": SALE_PAGES.get(str(p["Clave"])) or SALE_PAGES.get(issuer) or (links[0] if links else PARK_URL),
             "permit_label": f"{'Ver cómo se saca' if issuer in IN_PERSON else 'Sacar el permiso'} — {issuer}",
             "permit_note": NOTES.get(issuer, "Permiso de Micocyl: 5 €/día, máximo 5 kg/día."),
             "permit_tokens": list(TOKENS.get(issuer, ())),
@@ -90,7 +90,12 @@ def tag_cotos(cotos: dict) -> dict:
 # (nombre, enlace del permiso, nota, textos que debe llevar el permiso además del código)
 CYL_URL = "https://www.micologiacyl.es"
 SALE = "https://permisos.micologiacyl.es/acotado/{}/expedicion_permiso_online"  # el formulario de cada coto en el portal de Cesefor
-SEGOVIA_SALE = {"SG-50002": SALE.format("montes-de-segovia"), "SG-50005": SALE.format("montes-comunidad-castilla-y-leon-en-segovia")}
+# Más directos que los del mapa del Parque Nacional: por clave del coto o por quien da el permiso
+SALE_PAGES = {
+    "SG-50002": SALE.format("montes-de-segovia"), "SG-50005": SALE.format("montes-comunidad-castilla-y-leon-en-segovia"),
+    "Rascafría": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",  # debajo salen el local y el vinculado
+    "Manzanares el Real / Soto del Real": "https://setaspedrizasanblas.es/permisos-2/",
+}
 ONLINE = ("SO-50001", "PMSO-50001", "SO-50002", "SO-50003", "AV-50003")
 IN_PERSON = ("Lozoya",)  # su web explica dónde se saca, pero no lo vende
 CYL_CARD = ("SO-50005", "SO-50007", "SO-50014", "SO-50019")  # con ficha propia: titular y teléfono

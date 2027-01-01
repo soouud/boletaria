@@ -25,7 +25,7 @@ from boletus_madrid.recolector.dates import today_madrid
 EXPECTED = {
     "acotado/montes-de-soria": "PMSO-50001", "acotado/montes-de-segovia": "SG-50002", "acotado/montes-comunidad-castilla-y-leon-en-segovia": "SG-50005",
     "acotado/gredos": "AV-50003", "acotado/demanda-san-millan": "BU-50017", "carrito?a=27": "Disponibilidad", "solicitar_permiso?a=28": "Disponibilidad",
-    "pinaresdeurbion.es": "Pinares de Urbión", "micocebollera.com": "Listado de áreas", "boletin.dguadalajara.es": "", ".pdf": "",
+    "pinaresdeurbion.es": "Pinares de Urbión", "micocebollera.com": "Listado de áreas", "setaspedrizasanblas.es": "Selecciona tu permiso", "boletin.dguadalajara.es": "", ".pdf": "",
 }
 
 

@@ -358,9 +358,9 @@ PERMIT_GUIDE_BY_ZONE: Dict[str, Dict[str, Any]] = {
                 "channel": "Online inmediato (código QR / PDF) o presencial en Ayuntamiento / Oficina de Turismo (Pl. de la Villa, 1).",
                 "fees": "5 € (1 día) · 10 € (2 días) · residentes locales con tarifa reducida/gratuita.",
                 "quota": "Máx. 10 kg/día por persona (uso recreativo).",
-                "portal": "https://www.rascafria.org/informacion-micologica/",
+                "portal": "https://tienda.rascafria.org/tienda/setas/permiso-recolector-foraneo/",
                 "steps": (
-                    "1) Entra en rascafria.org (sección Coto Micológico) o acude al Ayuntamiento / Turismo; "
+                    "1) Abre el enlace: es el permiso de quien viene de fuera, y el de los vecinos sale más abajo. O acude al Ayuntamiento o a Turismo; "
                     "2) Elige fecha(s) y abona la tasa con tarjeta (5 €/1 día, 10 €/2 días); "
                     "3) Descarga el justificante con QR y llévalo junto a tu DNI."
                 ),
