@@ -185,7 +185,7 @@ def test_dev_active_learning_rainfall_and_deepmind_archive(tmp_path, monkeypatch
     real_aemet = DATA_DIR / "weather_cache" / "aemet_historical"
     if real_aemet.exists():
         real_rain = build_rainfall_history(DATA_DIR, zone_id="all")
-        assert len(real_rain["stations"]) == 10
+        assert len(real_rain["stations"]) == 11
         assert len(real_rain["annual_series"]) >= 10
 
     # 3. DeepMind WeatherNext snapshots (capture + manual + delete)
