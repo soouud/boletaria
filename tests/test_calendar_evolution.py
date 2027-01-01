@@ -238,3 +238,53 @@ def test_supabase_migration_004_exists_and_is_idempotent():
     assert "idx_cal_fc_hist_mv_lookup" in sql
     assert "service_role" in sql
     assert "NOTIFY pgrst" in sql
+
+
+def test_past_calendar_forecast_history_falls_back_single_era_without_mixing(tmp_path: Path):
+    db_path = tmp_path / "past_hist.db"
+    store = WeatherHistoryStore(db_path=db_path)
+    cur_mv = current_calendar_model_version()
+
+    # Target 2026-12-30 has a 4-day trajectory under a prior model version ("v3-prev0001")
+    for iss, pct in (("2026-12-20", 42.0), ("2026-12-25", 35.0), ("2026-12-28", 29.0), ("2026-12-30", 24.0)):
+        store.upsert_calendar_forecasts(
+            "guadarrama_lozoya",
+            "edulis",
+            iss,
+            [{"target_date": "2026-12-30", "suitability_pct": pct, "uncertainty_pct": 4.0, "confidence_level": "media"}],
+            model_version="v3-prev0001",
+        )
+    # Also store a single legacy row on 2026-12-20 -> must NOT be mixed into v3-prev0001
+    store.upsert_calendar_forecasts(
+        "guadarrama_lozoya",
+        "edulis",
+        "2026-12-21",
+        [{"target_date": "2026-12-30", "suitability_pct": 88.0}],
+        model_version="legacy",
+    )
+
+    # Strict loader still isolates to current version
+    strict = store.load_calendar_forecast_history("guadarrama_lozoya", "edulis", ["2026-12-30"])
+    assert strict["2026-12-30"] == []
+
+    # Past-day loader falls back to the single best prior era without mixing versions
+    past = store.load_past_calendar_forecast_history(
+        "guadarrama_lozoya",
+        "edulis",
+        ["2026-12-30"],
+        as_of_date="2027-01-01",
+        preferred_model_version=cur_mv,
+    )
+    pts = past["2026-12-30"]
+    assert len(pts) == 4
+    assert {p["model_version"] for p in pts} == {"v3-prev0001"}
+    assert [p["issued_date"] for p in pts] == ["2026-12-20", "2026-12-25", "2026-12-28", "2026-12-30"]
+
+
+def test_cuenta_calendar_chart_ux_defaults_and_interactions():
+    html = (Path(__file__).resolve().parents[1] / "web" / "cuenta.html").read_text(encoding="utf-8")
+    assert 'let driftHistWindow = "2y";' in html
+    assert '<button type="button" data-hist-win="2y" class="is-active">2 años</button>' in html
+    assert "opacity: 0.52;" not in html
+    assert 'closest("[data-drift-col], [data-drift-pick]")' in html
+    assert "Cómo evolucionó la previsión (−10d) para el " in html

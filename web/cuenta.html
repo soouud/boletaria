@@ -1350,7 +1350,7 @@
       margin: 6px 0 0;
     }
     .cal-drift-chart-body.is-dimmed {
-      opacity: 0.52;
+      opacity: 1;
     }
     .cal-drift-controls {
       display: flex;
@@ -2755,9 +2755,9 @@
               <span>Serie histórica</span>
             </label>
             <div class="cal-drift-seg" id="calDriftHistWinSeg" role="group" aria-label="Ventana de años de la serie histórica">
-              <button type="button" data-hist-win="2y">2 años</button>
+              <button type="button" data-hist-win="2y" class="is-active">2 años</button>
               <button type="button" data-hist-win="5y">5 años</button>
-              <button type="button" data-hist-win="10y" class="is-active">10 años</button>
+              <button type="button" data-hist-win="10y">10 años</button>
             </div>
             <label class="cal-drift-check" id="calDriftHistBandWrap" title="Mostrar la banda de variabilidad interanual (±1 desviación estándar) de la serie histórica">
               <input type="checkbox" id="calDriftShowHistBand" />
@@ -4500,13 +4500,13 @@
       let driftTodayIso = "";
       let driftControlsBound = false;
       let driftShowHist = true;
-      let driftHistWindow = "10y";
+      let driftHistWindow = "2y";
       let driftShowHistBand = false;
       let driftShowFcBand = true;
       let driftHistMeta = null;
       let driftDrawerDate = null;
       let driftShowOffSeasonChart = false;
-      const driftDragState = { active: false, moved: false, startX: 0, startWin: 0 };
+      const driftDragState = { active: false, moved: false, captured: false, pointerId: null, startX: 0, startWin: 0 };
 
       function getDriftHistLabel() {
         const yrsNum = driftHistWindow === "2y" ? "2 años" : (driftHistWindow === "5y" ? "5 años" : "10 años");
@@ -4604,6 +4604,7 @@
             delta_from_yesterday_pct: t ? t.delta_from_yesterday_pct : null,
             trend: t ? (t.trend || null) : null,
             model_version: t ? (t.model_version || null) : null,
+            is_prior_model_version: Boolean(t && t.is_prior_model_version),
           };
         });
       }
@@ -4710,6 +4711,34 @@
           : "";
 
         if (target.is_consolidated && !target.is_today) {
+          const pastSnaps = !isFree ? getTargetChronoSnapshots(target) : [];
+          if (pastSnaps.length >= 2) {
+            const oldestP = pastSnaps[0];
+            const latestP = pastSnaps[pastSnaps.length - 1];
+            const oldPPct = Math.round(oldestP.pct);
+            const curPPct = Math.round(latestP.pct);
+            const dPVal = curPPct - oldPPct;
+            const absPD = Math.abs(dPVal);
+            const leadTxtP = oldestP.lead === 1 ? "el día anterior" : (oldestP.lead + " días antes");
+            if (absPD < 3) {
+              const valsP = pastSnaps.map((s) => Math.round(s.pct));
+              return (
+                "<span><strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
+                " · Consolidado:</strong> previsión estable durante " + pastSnaps.length +
+                " registros previos (entre <strong>" + Math.min.apply(null, valsP) + " %</strong> y <strong>" +
+                Math.max.apply(null, valsP) + " %</strong>), cerró en <strong>" + curPPct + " %</strong>" + gapHtml + ".</span>" +
+                '<span class="drift-delta-pill flat">Estable</span>'
+              );
+            }
+            const clsP = dPVal > 0 ? "up" : "down";
+            const deltaTxtP = (dPVal > 0 ? "▲ +" : "▼ −") + absPD + " pts";
+            return (
+              "<span><strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
+              " · Consolidado:</strong> " + esc(leadTxtP) + " apuntaba a <strong>" + oldPPct +
+              " %</strong> y cerró en <strong>" + curPPct + " %</strong>" + gapHtml + ".</span>" +
+              '<span class="drift-delta-pill ' + clsP + '">' + esc(deltaTxtP) + "</span>"
+            );
+          }
           if (hasMotor) {
             return (
               "<span><strong>" + esc(dateLbl) + (offLbl ? " (" + esc(offLbl) + ")" : "") +
@@ -4876,24 +4905,33 @@
           });
         }
 
-        // Bind continuous horizontal drag ONCE on the outer wrap so SVG redraws never break dragging
+        // Bind continuous horizontal drag + delegated day clicks ONCE on the outer wrap
+        // (Only capture pointer AFTER a real drag >6px so clicks on SVG columns/dots always fire!)
         if (wrap) {
           wrap.addEventListener("pointerdown", (ev) => {
             if (ev.button !== 0 || ev.pointerType === "touch") return;
             if (driftSeriesCache.length <= DRIFT_WINDOW_SIZE) return;
             driftDragState.active = true;
             driftDragState.moved = false;
+            driftDragState.captured = false;
+            driftDragState.pointerId = ev.pointerId;
             driftDragState.startX = ev.clientX;
             driftDragState.startWin = driftWindowStart;
-            wrap.classList.add("is-dragging");
-            if (typeof wrap.setPointerCapture === "function") {
-              try { wrap.setPointerCapture(ev.pointerId); } catch (_) {}
-            }
           });
           wrap.addEventListener("pointermove", (ev) => {
             if (!driftDragState.active || !lastCalendarPayload) return;
             const dx = ev.clientX - driftDragState.startX;
-            if (Math.abs(dx) > 6) driftDragState.moved = true;
+            if (!driftDragState.moved && Math.abs(dx) > 6) {
+              driftDragState.moved = true;
+              wrap.classList.add("is-dragging");
+              if (!driftDragState.captured && typeof wrap.setPointerCapture === "function") {
+                try {
+                  wrap.setPointerCapture(ev.pointerId);
+                  driftDragState.captured = true;
+                } catch (_) {}
+              }
+            }
+            if (!driftDragState.moved) return;
             const pxPerDay = Math.max(36, (wrap.clientWidth || 800) / DRIFT_WINDOW_SIZE);
             const shiftDays = Math.round(-dx / pxPerDay);
             const maxStart = Math.max(0, driftSeriesCache.length - DRIFT_WINDOW_SIZE);
@@ -4903,13 +4941,32 @@
               drawDriftWindowSvg(lastCalendarPayload);
             }
           });
-          const endDrag = () => {
+          const endDrag = (ev) => {
             if (!driftDragState.active) return;
             driftDragState.active = false;
             wrap.classList.remove("is-dragging");
+            if (driftDragState.captured && typeof wrap.releasePointerCapture === "function") {
+              try { wrap.releasePointerCapture(ev.pointerId); } catch (_) {}
+            }
+            driftDragState.captured = false;
+            driftDragState.pointerId = null;
+            if (driftDragState.moved) {
+              setTimeout(() => { driftDragState.moved = false; }, 0);
+            }
           };
           wrap.addEventListener("pointerup", endDrag);
           wrap.addEventListener("pointercancel", endDrag);
+          wrap.addEventListener("click", (ev) => {
+            if (driftDragState.moved) {
+              driftDragState.moved = false;
+              return;
+            }
+            const el = ev.target && ev.target.closest ? ev.target.closest("[data-drift-col], [data-drift-pick]") : null;
+            if (!el) return;
+            const iso = el.dataset.driftCol || el.dataset.driftPick;
+            if (!iso) return;
+            selectCalendarDay(iso);
+          });
         }
       }
 
@@ -5183,18 +5240,6 @@
         svg += "</svg>";
         wrap.innerHTML = svg;
 
-        wrap.querySelectorAll("[data-drift-col], [data-drift-pick]").forEach((el) => {
-          el.addEventListener("click", () => {
-            if (driftDragState.moved) {
-              driftDragState.moved = false;
-              return;
-            }
-            const iso = el.dataset.driftCol || el.dataset.driftPick;
-            if (!iso) return;
-            selectCalendarDay(iso);
-          });
-        });
-
         if (sumEl) {
           sumEl.innerHTML = buildDriftSummaryHtml(driftSeriesCache, data.forecast_drift, selectedCalDate, isFree);
         }
@@ -5252,13 +5297,18 @@
 
         if (isPastConsolidated && recorded.length < 2) {
           const obsTxt = target.motor_pct != null ? (Math.round(Number(target.motor_pct)) + " %") : "Sin dato";
+          const singleRec = recorded.length === 1 ? recorded[0] : null;
+          const singleDetail = singleRec
+            ? (" Solo consta un registro previo (" + esc(formatShortDayEs(singleRec.issued_date)) +
+              (singleRec.lead > 0 ? ", −" + singleRec.lead + "d" : "") + ": <strong>" + Math.round(singleRec.pct) + " %</strong>).")
+            : " No había previsiones guardadas en los −10 días previos para esta fecha.";
           box.innerHTML =
             '<div class="cal-drift-drawer-head">' +
               '<div class="cal-drift-drawer-title"><span>Día consolidado · ' + esc(dateLbl) + '</span>' +
               '<span class="drift-delta-pill flat">Observado: ' + esc(obsTxt) + '</span></div>' +
               '<button type="button" class="cal-drift-drawer-close" id="calDriftDrawerClose">Ocultar &times;</button>' +
             '</div>' +
-            '<div class="cal-drift-drawer-single">Jornada ya observada: cerró en <strong>' + esc(obsTxt) + '</strong> frente a <strong>' + histPct + ' %</strong> en la ' + esc(histLbl) + '.</div>';
+            '<div class="cal-drift-drawer-single">Jornada ya observada: cerró en <strong>' + esc(obsTxt) + '</strong> frente a <strong>' + histPct + ' %</strong> en la ' + esc(histLbl) + '.' + singleDetail + '</div>';
           box.hidden = false;
           bindDrawerClose();
           return;
@@ -5314,15 +5364,23 @@
 
         let leadHtml = "";
         let deltaBadge = "";
+        const firstLeadPhrase = firstRec.lead === 1 ? "El día anterior" : (firstRec.lead + " días antes");
         if (absD < 3) {
-          leadHtml = "Previsión estable: lleva <strong>" + recorded.length + " días</strong> entre <strong>" + loV + " %</strong> y <strong>" + hiV + " %</strong>.";
+          leadHtml = isPastConsolidated
+            ? ("Previsión estable durante los <strong>" + recorded.length + " días</strong> previos: se mantuvo entre <strong>" + loV + " %</strong> y <strong>" + hiV + " %</strong> y cerró en <strong>" + lastPct + " %</strong>.")
+            : ("Previsión estable: lleva <strong>" + recorded.length + " días</strong> entre <strong>" + loV + " %</strong> y <strong>" + hiV + " %</strong>.");
           deltaBadge = '<span class="drift-delta-pill flat">Estable (' + recorded.length + ' días)</span>';
         } else {
           const dCls = dTotal > 0 ? "up" : "down";
           const dSign = dTotal > 0 ? "+" : "−";
           const dArrow = dTotal > 0 ? "▲ +" : "▼ −";
-          leadHtml = esc(agoPhrase) + " apuntaba a <strong>" + firstPct + " %</strong> y hoy marca <strong>" + lastPct + " %</strong> (<strong>" + dSign + absD + " pts</strong>).";
+          leadHtml = isPastConsolidated
+            ? (esc(firstLeadPhrase) + " (" + esc(formatShortDayEs(firstRec.issued_date)) + ") apuntaba a <strong>" + firstPct + " %</strong> y cerró en <strong>" + lastPct + " %</strong> (<strong>" + dSign + absD + " pts</strong>).")
+            : (esc(agoPhrase) + " apuntaba a <strong>" + firstPct + " %</strong> y hoy marca <strong>" + lastPct + " %</strong> (<strong>" + dSign + absD + " pts</strong>).");
           deltaBadge = '<span class="drift-delta-pill ' + dCls + '">' + esc(dArrow + absD + " pts") + "</span>";
+        }
+        if (target.is_prior_model_version) {
+          leadHtml += ' <span style="color:var(--muted);font-size:12px">(Registrado con versión anterior del motor.)</span>';
         }
 
         const W = 940;
@@ -5365,9 +5423,11 @@
           const daysAgoFromToday = driftTodayIso
             ? Math.max(0, Math.round((Date.parse(driftTodayIso + "T00:00:00Z") - Date.parse(rec.issued_date + "T00:00:00Z")) / 86400000))
             : rec.lead;
-          const relLbl = daysAgoFromToday === 0
-            ? (rec.is_observed_anchor ? "Observado" : "Hoy")
-            : (daysAgoFromToday === 1 ? "Ayer" : ("Hace " + daysAgoFromToday + "d"));
+          const relLbl = isPastConsolidated
+            ? (rec.is_observed_anchor || rec.lead === 0 ? "Día real" : ("−" + rec.lead + "d"))
+            : (daysAgoFromToday === 0
+              ? (rec.is_observed_anchor ? "Observado" : "Hoy")
+              : (daysAgoFromToday === 1 ? "Ayer" : ("Hace " + daysAgoFromToday + "d")));
 
           svg += '<line x1="' + cx.toFixed(1) + '" y1="' + padT + '" x2="' + cx.toFixed(1) + '" y2="' + (padT + plotH) + '" stroke="#F1EDE2" stroke-width="1" />';
           if (rec.unc > 0 && !target.off_season) {
@@ -5397,9 +5457,12 @@
           })
         ).join("");
 
+        const drawerHeading = isPastConsolidated
+          ? ("Cómo evolucionó la previsión (−10d) para el " + esc(dateLbl))
+          : ("Cómo ha cambiado la previsión para el " + esc(dateLbl));
         box.innerHTML =
           '<div class="cal-drift-drawer-head">' +
-            '<div class="cal-drift-drawer-title"><span>Cómo ha cambiado la previsión para el ' + esc(dateLbl) + "</span>" + deltaBadge + "</div>" +
+            '<div class="cal-drift-drawer-title"><span>' + drawerHeading + "</span>" + deltaBadge + "</div>" +
             '<button type="button" class="cal-drift-drawer-close" id="calDriftDrawerClose">Ocultar &times;</button>' +
           "</div>" +
           '<p class="cal-drift-drawer-lead">' + leadHtml + "</p>" +
@@ -5491,7 +5554,7 @@
               offToggle.textContent = driftShowOffSeasonChart ? "Ocultar gráfica" : "Ver gráfica igualmente";
             }
             chartBody.hidden = !driftShowOffSeasonChart;
-            chartBody.classList.toggle("is-dimmed", driftShowOffSeasonChart);
+            chartBody.classList.remove("is-dimmed");
             if (!driftShowOffSeasonChart) return;
           } else {
             offBanner.hidden = true;

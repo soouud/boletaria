@@ -90,7 +90,7 @@ function isService503(err: unknown): boolean {
 }
 
 function getHistWindowLabel(win: HistWindowKey): string {
-  return HIST_WINDOW_OPTIONS.find((w) => w.id === win)?.label || "10 años";
+  return HIST_WINDOW_OPTIONS.find((w) => w.id === win)?.label || "2 años";
 }
 
 function getHistWindowScenario(win: HistWindowKey): ScenarioId {
@@ -318,7 +318,7 @@ export function CalendarPermitsScreen({
   const [selectedSpecies, setSelectedSpecies] = useState<SpeciesId>(
     favoriteSpecies || "edulis"
   );
-  const [histWindow, setHistWindow] = useState<HistWindowKey>("10y");
+  const [histWindow, setHistWindow] = useState<HistWindowKey>("2y");
   const [selectedDayDate, setSelectedDayDate] = useState<string | null>(null);
   const [showOffSeasonSparkline, setShowOffSeasonSparkline] = useState<boolean>(false);
   const [permit503Error, setPermit503Error] = useState<string | null>(null);

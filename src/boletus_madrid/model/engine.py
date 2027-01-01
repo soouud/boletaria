@@ -596,7 +596,7 @@ class BoletusEngine:
 
         self._cache_lock = threading.Lock()
         self._weather_store = WeatherHistoryStore()
-        self._typical_cache = MapCache(max_items=6, lives=3)
+        self._typical_cache = MapCache(max_items=10, lives=3)
         self._usual_spots: "OrderedDict[Tuple[Any, ...], Tuple[float, float, float, float]]" = OrderedDict()
         self._weather_cache: Dict[str, DailyWeatherSeries] = {}
         self._static_cache = MapCache()
@@ -1844,17 +1844,91 @@ class BoletusEngine:
     def usual_best_spot(
         self, species: str, target_iso: str, years: int, custom_circle: Optional[Tuple[float, float, float]] = None
     ) -> Tuple[float, float, float, float]:
-        key = (species, target_iso, years, self._circle_key(custom_circle))
+        return self.usual_best_spots(species, target_iso, (years,), custom_circle)[years]
+
+    def usual_best_spots(
+        self,
+        species: str,
+        target_iso: str,
+        windows: Tuple[int, ...] = (2, 5, 10),
+        custom_circle: Optional[Tuple[float, float, float]] = None,
+    ) -> Dict[int, Tuple[float, float, float, float]]:
+        """Compute `usual_best_spot` for all requested year windows on one date without repeating mask/week work."""
+        ckey = self._circle_key(custom_circle)
+        out: Dict[int, Tuple[float, float, float, float]] = {}
+        missing: List[int] = []
         with self._cache_lock:
-            if key in self._usual_spots:
-                self._usual_spots.move_to_end(key)
-                return self._usual_spots[key]
-        spot = self.best_legal_spot(self.usual_day(species, target_iso, years), target_iso, custom_circle)
+            for years in windows:
+                key = (species, target_iso, years, ckey)
+                if key in self._usual_spots:
+                    self._usual_spots.move_to_end(key)
+                    out[years] = self._usual_spots[key]
+                else:
+                    missing.append(years)
+        if not missing:
+            return out
+
+        mask = self.legal_grid(target_iso) != 0
+        area = self._area_mask(custom_circle)
+        if area is not None:
+            mask = mask & area
+        if not np.any(mask):
+            bb = self.cfg.bbox_wgs84
+            lon, lat = (
+                custom_circle[:2]
+                if custom_circle
+                else (0.5 * (bb.min_lon + bb.max_lon), 0.5 * (bb.min_lat + bb.max_lat))
+            )
+            zero_spot = (0.0, round(float(lon), 5), round(float(lat), 5), 0.0)
+            with self._cache_lock:
+                for years in missing:
+                    key = (species, target_iso, years, ckey)
+                    self._usual_spots[key] = zero_spot
+                    out[years] = zero_spot
+                while len(self._usual_spots) > 2000:
+                    self._usual_spots.popitem(last=False)
+            return out
+
+        habitat = self._get_static_habitat(species, _doy_to_solar_key(target_iso)[1])["static_habitat"]
+        weeks = self._nearest_weeks(species, target_iso, "climatology_10y")
+        valid_flat = np.flatnonzero(mask.ravel())
+        hab_valid = habitat.ravel()[valid_flat]
+        best_hab_flat = int(valid_flat[int(np.argmax(hab_valid))])
+        cols = habitat.shape[1]
+        dem = self.static["dem"]
+        computed: Dict[int, Tuple[float, float, float, float]] = {}
+        for years in missing:
+            name = "dynamic_fruiting" if years == 10 else f"dynamic_fruiting_{years}y"
+            fruiting_valid: Any = None
+            for f, (_, dyn, _) in weeks:
+                arr = dyn[name]
+                term = (
+                    (f * np.float32(arr.flat[0]))
+                    if arr.size == 1
+                    else (f * arr.ravel()[valid_flat].astype(np.float32))
+                )
+                fruiting_valid = term if fruiting_valid is None else (fruiting_valid + term)
+            suit_valid = np.clip(hab_valid * fruiting_valid, 0.0, 1.0)
+            best_i = int(np.argmax(suit_valid))
+            best_val = float(suit_valid[best_i])
+            flat_idx = int(valid_flat[best_i]) if best_val > 0.0 else best_hab_flat
+            r, c = divmod(flat_idx, cols)
+            x, y = self.grid.rowcol_to_xy(np.array([r]), np.array([c]))
+            lon, lat = utm30n_to_wgs84(x, y)
+            computed[years] = (
+                round(best_val * 100.0, 1),
+                round(float(lon[0]), 5),
+                round(float(lat[0]), 5),
+                round(float(dem[r, c]), 0),
+            )
         with self._cache_lock:
-            self._usual_spots[key] = spot
-            if len(self._usual_spots) > 2000:  # some twenty months of calendar
+            for years, spot in computed.items():
+                key = (species, target_iso, years, ckey)
+                self._usual_spots[key] = spot
+                out[years] = spot
+            while len(self._usual_spots) > 2000:
                 self._usual_spots.popitem(last=False)
-        return spot
+        return out
 
     def _typical_day(
         self, species: str, target_iso: str, scenario: str, habitat: np.ndarray
@@ -2199,7 +2273,7 @@ class BoletusEngine:
             "by_date": by_date,
             "meta": {
                 "available_windows": avail_wins,
-                "default_window": 10 if 10 in avail_wins else avail_wins[-1],
+                "default_window": 2 if 2 in avail_wins else avail_wins[0],
                 "year_ranges": year_ranges,
                 "n_years_total": len(used_years),
                 "aemet_anchored": bool(archive.get("aemet_fused", False)),

@@ -1181,6 +1181,146 @@ class WeatherHistoryStore:
         self._cache_set(cache_key, {k: [dict(p) for p in v] for k, v in grouped.items()})
         return grouped
 
+    def load_past_calendar_forecast_history(
+        self,
+        zone_id: str,
+        species: str,
+        target_dates: List[str],
+        as_of_date: Optional[str] = None,
+        preferred_model_version: Optional[str] = None,
+    ) -> Dict[str, List[Dict[str, Any]]]:
+        """Load historical daily forecast trajectories for past target dates.
+
+        Prefers `preferred_model_version`; for past dates that lack a multi-day history under the
+        current model era (e.g. days recorded before a model update), falls back per-date to the
+        single most recent `model_version` with saved predictions — never mixing versions on one curve.
+        """
+        clean_targets = sorted({str(d)[:10] for d in target_dates if d})
+        if not zone_id or not species or not clean_targets:
+            return {}
+        zid = str(zone_id).strip()
+        if zid.startswith("custom_"):
+            return {d: [] for d in clean_targets}
+        sp = str(species).strip()
+        as_of_iso = str(as_of_date)[:10] if as_of_date else None
+        pref_mv = str(preferred_model_version or current_calendar_model_version())
+
+        grouped = self.load_calendar_forecast_history(
+            zone_id=zid,
+            species=sp,
+            target_dates=clean_targets,
+            as_of_date=as_of_iso,
+            model_version=pref_mv,
+        )
+        need_fallback = [d for d in clean_targets if len(grouped.get(d) or []) < 2]
+        if not need_fallback:
+            return grouped
+
+        cache_key = ("cal_hist_past_fb", zid, sp, tuple(need_fallback), as_of_iso, pref_mv)
+        hit, cached = self._cache_get(cache_key)
+        if hit:
+            for d, pts in cached.items():
+                if pts:
+                    grouped[d] = [dict(p) for p in pts]
+            return grouped
+
+        by_date_mv: Dict[str, Dict[str, List[Dict[str, Any]]]] = {d: {} for d in need_fallback}
+        fb_set = set(need_fallback)
+        if self._rest is not None:
+            params: Dict[str, str] = {
+                "zone_id": f"eq.{zid}",
+                "species": f"eq.{sp}",
+                "and": f"(target_date.gte.{need_fallback[0]},target_date.lte.{need_fallback[-1]})",
+                "select": "issued_date,target_date,suitability_pct,uncertainty_pct,confidence_level,updated_at,model_version",
+                "order": "target_date.asc,issued_date.asc",
+            }
+            if as_of_iso:
+                params["issued_date"] = f"lte.{as_of_iso}"
+            try:
+                raw_rows = self._rest.select_all("calendar_forecast_history", params)
+            except Exception:
+                raw_rows = []
+            for row in raw_rows:
+                t_iso = str(row["target_date"])[:10]
+                iss_iso = str(row["issued_date"])[:10]
+                if t_iso not in fb_set or iss_iso > t_iso:
+                    continue
+                if as_of_iso and iss_iso > as_of_iso:
+                    continue
+                row_mv = str(row.get("model_version") or "legacy")
+                by_date_mv[t_iso].setdefault(row_mv, []).append(
+                    {
+                        "issued_date": iss_iso,
+                        "suitability_pct": round(float(row["suitability_pct"]), 1),
+                        "uncertainty_pct": round(float(row["uncertainty_pct"]), 1)
+                        if row.get("uncertainty_pct") is not None
+                        else None,
+                        "confidence_level": str(row["confidence_level"])
+                        if row.get("confidence_level") is not None
+                        else None,
+                        "updated_at": str(row.get("updated_at") or ""),
+                        "model_version": row_mv,
+                    }
+                )
+        else:
+            placeholders = ",".join("?" for _ in need_fallback)
+            sql = (
+                "SELECT issued_date, target_date, suitability_pct, uncertainty_pct, confidence_level, updated_at, model_version "
+                "FROM calendar_forecast_history "
+                f"WHERE zone_id = ? AND species = ? AND target_date IN ({placeholders}) "
+                "AND issued_date <= target_date "
+            )
+            args: List[Any] = [zid, sp, *need_fallback]
+            if as_of_iso:
+                sql += "AND issued_date <= ? "
+                args.append(as_of_iso)
+            sql += "ORDER BY target_date ASC, issued_date ASC"
+            try:
+                with self._lock:
+                    with self._connect() as conn:
+                        for row in conn.execute(sql, args).fetchall():
+                            t_iso = str(row["target_date"])
+                            row_mv = str(row["model_version"] or "legacy")
+                            by_date_mv[t_iso].setdefault(row_mv, []).append(
+                                {
+                                    "issued_date": str(row["issued_date"]),
+                                    "suitability_pct": round(float(row["suitability_pct"]), 1),
+                                    "uncertainty_pct": round(float(row["uncertainty_pct"]), 1)
+                                    if row["uncertainty_pct"] is not None
+                                    else None,
+                                    "confidence_level": str(row["confidence_level"])
+                                    if row["confidence_level"] is not None
+                                    else None,
+                                    "updated_at": str(row["updated_at"]),
+                                    "model_version": row_mv,
+                                }
+                            )
+            except Exception:
+                pass
+
+        chosen_fb: Dict[str, List[Dict[str, Any]]] = {}
+        for d in need_fallback:
+            candidates = by_date_mv.get(d) or {}
+            if not candidates:
+                continue
+            cur_pts = grouped.get(d) or []
+            # Pick a single consistent model_version: prefer >=2 points, then newest issued_date, then most points
+            best_mv, best_pts = max(
+                candidates.items(),
+                key=lambda kv: (
+                    1 if len(kv[1]) >= 2 else 0,
+                    1 if kv[0] == pref_mv else 0,
+                    kv[1][-1]["issued_date"],
+                    len(kv[1]),
+                ),
+            )
+            if len(best_pts) > len(cur_pts) or (not cur_pts and best_pts):
+                chosen_fb[d] = best_pts
+                grouped[d] = [dict(p) for p in best_pts]
+
+        self._cache_set(cache_key, {k: [dict(p) for p in v] for k, v in chosen_fb.items()})
+        return grouped
+
     def load_today_calendar_confidence(
         self,
         zone_id: str,
