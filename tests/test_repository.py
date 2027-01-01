@@ -79,7 +79,8 @@ def test_el_resumen_cuadra(libres, examen):
 def test_cada_candidata_tiene_su_ficha_de_permisos():
     fichas = leer(REPO / "permisos.csv")
     candidatas = {c["comarca"] for c in leer(REPO / "comarcas.csv") if c["en_la_app"] == "0"}
-    assert {f["comarca"] for f in fichas} == candidatas
+    # Cameros ya está en la app y conserva sus fichas
+    assert candidatas <= {f["comarca"] for f in fichas} <= {c["comarca"] for c in leer(REPO / "comarcas.csv")}
     for f in fichas:
         assert f["comprobado"] in ("pagina_oficial", "norma_leida", "extracto_oficial", "prensa", "sin_comprobar"), f
         # Lo que se da por comprobado tiene que poder volver a abrirse
