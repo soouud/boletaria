@@ -13,6 +13,8 @@
 
 **Sporas dice lo mismo sin querer.** Solo pinta cotos en Castilla y León, La Rioja y Navarra, porque son [las tres comunidades que publican dónde están](https://sporas.io/cotos). Donde hay mapa oficial es fácil. Donde no, hay que ir pueblo a pueblo.
 
+![Mapa de las comarcas: primero Ultzama, Erro y Cameros; después Irati, Roncal, Albarracín y Gredos](img/otras_regiones.png)
+
 ## 2. Por qué Navarra
 
 | | Ultzama y Erro | Lozoya, nuestra mejor comarca |
