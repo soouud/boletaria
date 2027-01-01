@@ -25,6 +25,7 @@ import { BoletariaWordmark } from "./src/components/BoletariaWordmark";
 import { BoletusTabIcon } from "./src/components/TabIcons";
 import { VoxelSplash, VoxelSplashMode } from "./src/components/VoxelSplash";
 import { onPermitNoticeTap, refreshPermitNotices } from "./src/permits/notices";
+import { keepPapers } from "./src/permits/papers";
 import { PermitAssistant } from "./src/permits/PermitAssistant";
 import { CalendarPermitsScreen } from "./src/screens/CalendarPermitsScreen";
 import { FindingsScreen } from "./src/screens/FindingsScreen";
@@ -608,8 +609,10 @@ function BoletariaMobileApp() {
 
   // Los avisos de la cartera se rehacen cuando cambia. Sin cuenta cargada no se tocan: puede ser solo falta de cobertura
   useEffect(() => {
-    if (account) refreshPermitNotices(account.permits || []);
-  }, [account]);
+    if (!account) return;
+    refreshPermitNotices(account.permits || []);
+    keepPapers(account.permits || [], serverUrl, getAuthToken(), getTodayIso());
+  }, [account, serverUrl]);
   useEffect(() => onPermitNoticeTap(() => setTab("calendar")), []);
   const favoriteZoneId = account?.user?.favorite_zone || "guadarrama_lozoya";
   const favoriteSpecies = (account?.user?.favorite_species as SpeciesId) || species;

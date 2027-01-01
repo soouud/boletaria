@@ -58,7 +58,7 @@ def permit_plan(ref: Dict[str, Any], date_iso: str, today: date) -> Optional[Dic
     return {
         "coto": str(ref.get("municipality") or ""), "url": link["permit_url"], "button": link["permit_button"], "note": note,
         "date": day.isoformat(), "day_text": closed_days.day_words(day.isoformat()), "valid_to": (day + timedelta(days=int(two_days))).isoformat(),
-        "quota_kg": int(kilos.group(1)) if kilos else 5, "past": day < today,
+        "quota_kg": int(kilos.group(1)) if kilos else None, "past": day < today,
     }
 
 

@@ -28,6 +28,7 @@ import {
 } from "../api/calendar";
 import { getTodayIso } from "../api/client";
 import { askForPermitNotices, refreshPermitNotices } from "../permits/notices";
+import { PermitPaper } from "../permits/PermitPaper";
 import { permitStatus } from "../permits/reminders";
 import { BottomSheetModal } from "../components/BottomSheetModal";
 import { LIGHT_THEME, SERIF_FONT } from "../theme";
@@ -196,89 +197,6 @@ function formatDateEs(iso?: string): string {
 
 const getPermitStatus = (permit: PermitRecord) => permitStatus(permit, new Date());
 
-function buildDeterministicQrPath(text: string): { size: number; pathData: string } {
-  const N = 21;
-  const str = String(text ?? "");
-  let h = 2166136261 >>> 0;
-  for (let i = 0; i < str.length; i++) {
-    h ^= str.charCodeAt(i);
-    h = Math.imul(h, 16777619) >>> 0;
-  }
-  let state = (h || 0x9e3779b9) >>> 0;
-  const rnd = () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-
-  const grid: boolean[][] = Array.from({ length: N }, () => new Array(N).fill(false));
-  const reserved: boolean[][] = Array.from({ length: N }, () => new Array(N).fill(false));
-
-  const placeFinder = (r0: number, c0: number) => {
-    for (let dr = -1; dr <= 7; dr++) {
-      for (let dc = -1; dc <= 7; dc++) {
-        const r = r0 + dr;
-        const c = c0 + dc;
-        if (r < 0 || c < 0 || r >= N || c >= N) continue;
-        reserved[r][c] = true;
-        const inside = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
-        const ring = dr === 0 || dr === 6 || dc === 0 || dc === 6;
-        const core = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
-        grid[r][c] = inside && (ring || core);
-      }
-    }
-  };
-
-  placeFinder(0, 0);
-  placeFinder(0, N - 7);
-  placeFinder(N - 7, 0);
-
-  for (let i = 8; i < N - 8; i++) {
-    grid[6][i] = i % 2 === 0;
-    reserved[6][i] = true;
-    grid[i][6] = i % 2 === 0;
-    reserved[i][6] = true;
-  }
-
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      if (!reserved[r][c]) {
-        grid[r][c] = rnd() < 0.5;
-      }
-    }
-  }
-
-  const quiet = 2;
-  const size = N + quiet * 2;
-  let pathData = "";
-  for (let r = 0; r < N; r++) {
-    for (let c = 0; c < N; c++) {
-      if (grid[r][c]) {
-        pathData += `M${c + quiet} ${r + quiet}h1v1h-1z`;
-      }
-    }
-  }
-  return { size, pathData };
-}
-
-function DeterministicQrSvg({
-  value,
-  pixelSize,
-}: {
-  value: string;
-  pixelSize: number;
-}) {
-  const { size, pathData } = useMemo(() => buildDeterministicQrPath(value), [value]);
-  return (
-    <Svg width={pixelSize} height={pixelSize} viewBox={`0 0 ${size} ${size}`}>
-      <Rect x={0} y={0} width={size} height={size} fill="#FFFFFF" />
-      <Path d={pathData} fill="#111111" />
-    </Svg>
-  );
-}
-
 export function CalendarPermitsScreen({
   apiBaseUrl,
   userPlan,
@@ -325,7 +243,7 @@ export function CalendarPermitsScreen({
   const [updateNotice, setUpdateNotice] = useState<string | null>(null);
 
   const [pickerOpen, setPickerOpen] = useState<PickerKind>(null);
-  const [activeQrPermit, setActiveQrPermit] = useState<PermitRecord | null>(null);
+  const [activePaper, setActivePaper] = useState<PermitRecord | null>(null);
   const [addPermitOpen, setAddPermitOpen] = useState<boolean>(false);
   const [permitScrollAtTop, setPermitScrollAtTop] = useState<boolean>(true);
   const [deletingPermitId, setDeletingPermitId] = useState<string | null>(null);
@@ -715,7 +633,7 @@ export function CalendarPermitsScreen({
             setPermit503Error(null);
             try {
               await deletePermit(apiBaseUrl, permit.id);
-              if (activeQrPermit?.id === permit.id) setActiveQrPermit(null);
+              if (activePaper?.id === permit.id) setActivePaper(null);
               await onRefreshAccount();
             } catch (err: any) {
               if (isService503(err)) {
@@ -770,7 +688,7 @@ export function CalendarPermitsScreen({
             activeOpacity={0.8}
           >
             <Ionicons
-              name="qr-code-outline"
+              name="document-text-outline"
               size={15}
               color={segment === "permisos" ? LIGHT_THEME.onAccent : LIGHT_THEME.muted}
             />
@@ -780,7 +698,7 @@ export function CalendarPermitsScreen({
                 segment === "permisos" && styles.segmentTextActive,
               ]}
             >
-              Permisos y QR
+              Permisos
             </Text>
             <View
               style={[
@@ -2021,7 +1939,7 @@ export function CalendarPermitsScreen({
           ) : null}
         </ScrollView>
       ) : (
-        /* Permisos y QR View */
+        /* Permisos */
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.content}
@@ -2031,7 +1949,7 @@ export function CalendarPermitsScreen({
             <View style={{ flex: 1 }}>
               <Text style={styles.permitsTitle}>Cartera de permisos</Text>
               <Text style={styles.permitsSubtitle}>
-                Toca cualquier licencia para abrir el código QR a pantalla completa en el monte.
+                Toca un permiso para enseñarlo. Se guarda en el teléfono y se abre sin cobertura.
               </Text>
             </View>
             <TouchableOpacity
@@ -2056,7 +1974,7 @@ export function CalendarPermitsScreen({
 
           {permits.length === 0 ? (
             <View style={styles.emptyPermitsCard}>
-              <Ionicons name="qr-code-outline" size={30} color={LIGHT_THEME.muted} />
+              <Ionicons name="document-text-outline" size={30} color={LIGHT_THEME.muted} />
               <Text style={styles.emptyPermitsTitle}>Tu cartera está vacía</Text>
               <Text style={styles.emptyPermitsText}>
                 Guarda los permisos y certificados de tus cotos micológicos para mostrarlos
@@ -2072,15 +1990,8 @@ export function CalendarPermitsScreen({
           ) : (
             permits.map((p) => {
               const st = getPermitStatus(p);
-              const qrPayload = [
-                p.code,
-                p.coto_name,
-                p.holder_name || "",
-                p.valid_from || "",
-                p.valid_to || "",
-              ].join("|");
               const quotaLabel =
-                p.daily_quota_kg != null ? `${p.daily_quota_kg} kg/día` : "—";
+                p.daily_quota_kg ? `${p.daily_quota_kg} kg/día` : "—";
               const busy = deletingPermitId === p.id;
 
               return (
@@ -2089,7 +2000,7 @@ export function CalendarPermitsScreen({
                   style={styles.permitCard}
                   onPress={() => {
                     Haptics.selectionAsync().catch(() => {});
-                    setActiveQrPermit(p);
+                    setActivePaper(p);
                   }}
                   activeOpacity={0.86}
                 >
@@ -2141,9 +2052,12 @@ export function CalendarPermitsScreen({
                       <Text style={styles.permitCodeText}>{p.code}</Text>
                     </View>
 
-                    <View style={styles.permitQrThumb}>
-                      <DeterministicQrSvg value={qrPayload} pixelSize={84} />
-                    </View>
+                    {p.is_demo ? null : (
+                      <View style={styles.permitPaperTile}>
+                        <Ionicons name={p.has_document ? "document-text" : "document-attach-outline"} size={34} color={p.has_document ? LIGHT_THEME.moss : LIGHT_THEME.muted} />
+                        <Text style={styles.permitPaperText}>{p.has_document ? "Ver" : "Falta el PDF"}</Text>
+                      </View>
+                    )}
                   </View>
 
                   {p.is_demo ? (
@@ -2156,10 +2070,10 @@ export function CalendarPermitsScreen({
                   ) : null}
 
                   <View style={styles.permitActionsRow}>
-                    <View style={styles.qrInspectHint}>
+                    <View style={styles.paperHint}>
                       <Ionicons name="expand-outline" size={14} color={LIGHT_THEME.moss} />
-                      <Text style={styles.qrInspectHintText}>
-                        Tocar para QR de inspección
+                      <Text style={styles.paperHintText}>
+                        {p.has_document ? "Toca para enseñar el permiso" : "Toca para adjuntar el PDF o una foto"}
                       </Text>
                     </View>
 
@@ -2320,126 +2234,12 @@ export function CalendarPermitsScreen({
         ) : null}
       </BottomSheetModal>
 
-      {/* Full-Screen High-Contrast QR Inspection Modal */}
-      <Modal
-        visible={activeQrPermit !== null}
-        animationType="slide"
-        presentationStyle="fullScreen"
-        onRequestClose={() => setActiveQrPermit(null)}
-      >
-        {activeQrPermit ? (
-          <View style={styles.qrModalRoot}>
-            <View style={styles.qrModalTopBar}>
-              <Text style={styles.qrModalBrand}>BOLETARIA · LICENCIA MICOLÓGICA</Text>
-              <TouchableOpacity
-                style={styles.qrModalCloseIcon}
-                onPress={() => setActiveQrPermit(null)}
-              >
-                <Ionicons name="close" size={22} color="#111111" />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView
-              contentContainerStyle={styles.qrModalBody}
-              showsVerticalScrollIndicator={false}
-            >
-              {(() => {
-                const st = getPermitStatus(activeQrPermit);
-                const qrPayload = [
-                  activeQrPermit.code,
-                  activeQrPermit.coto_name,
-                  activeQrPermit.holder_name || "",
-                  activeQrPermit.valid_from || "",
-                  activeQrPermit.valid_to || "",
-                ].join("|");
-                return (
-                  <>
-                    <View
-                      style={[
-                        styles.qrStatusChip,
-                        (st.tone === "valid" || st.tone === "soon") && styles.qrStatusChipValid,
-                        st.tone === "expired" && styles.qrStatusChipExpired,
-                        st.tone === "demo" && styles.qrStatusChipDemo,
-                      ]}
-                    >
-                      <Text
-                        style={[
-                          styles.qrStatusChipText,
-                          (st.tone === "valid" || st.tone === "soon") && { color: "#1B5E36" },
-                          st.tone === "expired" && { color: "#B91C1C" },
-                          st.tone === "demo" && { color: "#92400E" },
-                        ]}
-                      >
-                        {st.label.toUpperCase()}
-                      </Text>
-                    </View>
-
-                    <Text style={styles.qrModalCoto}>{activeQrPermit.coto_name}</Text>
-
-                    {activeQrPermit.is_demo ? (
-                      <View style={styles.qrDemoWarnBanner}>
-                        <Ionicons name="warning" size={18} color="#92400E" />
-                        <Text style={styles.qrDemoWarnText}>
-                          Permiso de muestra: no es válido en el monte ni autoriza la recolección.
-                        </Text>
-                      </View>
-                    ) : null}
-
-                    <View style={styles.qrFrame}>
-                      <DeterministicQrSvg value={qrPayload} pixelSize={236} />
-                    </View>
-
-                    <View style={styles.qrCodeBox}>
-                      <Text style={styles.qrCodeCaption}>CÓDIGO DE PERMISO</Text>
-                      <Text style={styles.qrCodeLarge} selectable>
-                        {activeQrPermit.code}
-                      </Text>
-                    </View>
-
-                    <View style={styles.qrDetailsTable}>
-                      <View style={styles.qrDetailRow}>
-                        <Text style={styles.qrDetailKey}>Titular</Text>
-                        <Text style={styles.qrDetailVal}>
-                          {activeQrPermit.holder_name || "No indicado"}
-                        </Text>
-                      </View>
-                      <View style={styles.qrDetailRow}>
-                        <Text style={styles.qrDetailKey}>Municipio</Text>
-                        <Text style={styles.qrDetailVal}>
-                          {activeQrPermit.municipality || "No indicado"}
-                        </Text>
-                      </View>
-                      <View style={styles.qrDetailRow}>
-                        <Text style={styles.qrDetailKey}>Vigencia</Text>
-                        <Text style={styles.qrDetailVal}>
-                          {formatDateEs(activeQrPermit.valid_from)} –{" "}
-                          {formatDateEs(activeQrPermit.valid_to)}
-                        </Text>
-                      </View>
-                      <View style={[styles.qrDetailRow, { borderBottomWidth: 0 }]}>
-                        <Text style={styles.qrDetailKey}>Cupo diario</Text>
-                        <Text style={styles.qrDetailVal}>
-                          {activeQrPermit.daily_quota_kg != null
-                            ? `${activeQrPermit.daily_quota_kg} kg / día`
-                            : "—"}
-                        </Text>
-                      </View>
-                    </View>
-
-                    <TouchableOpacity
-                      style={styles.qrModalCloseBtn}
-                      onPress={() => setActiveQrPermit(null)}
-                      activeOpacity={0.85}
-                    >
-                      <Text style={styles.qrModalCloseBtnText}>Cerrar vista de inspección</Text>
-                    </TouchableOpacity>
-                  </>
-                );
-              })()}
-            </ScrollView>
-          </View>
-        ) : null}
-      </Modal>
+      <PermitPaper
+        permit={activePaper}
+        apiBaseUrl={apiBaseUrl}
+        onClose={() => setActivePaper(null)}
+        onChanged={onRefreshAccount}
+      />
 
       {/* Add Permit Modal (static dim backdrop + fluid swipe-down with haptic feedback) */}
       <BottomSheetModal
@@ -2672,6 +2472,17 @@ const cardShadow = Platform.select({
 });
 
 const styles = StyleSheet.create({
+  permitPaperTile: {
+    width: 84,
+    minHeight: 84,
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 4,
+    borderWidth: 1,
+    borderColor: LIGHT_THEME.border,
+    borderRadius: LIGHT_THEME.radius.sm,
+  },
+  permitPaperText: { color: LIGHT_THEME.textSoft, fontSize: 13, fontWeight: "600", textAlign: "center" },
   root: { flex: 1, backgroundColor: LIGHT_THEME.bg },
   topHeader: {
     paddingHorizontal: 16,
@@ -3484,25 +3295,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     lineHeight: 16,
   },
-  qrDemoWarnBanner: {
-    width: "100%",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    backgroundColor: "#FFFBEB",
-    borderWidth: 1.5,
-    borderColor: "#F59E0B",
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-  },
-  qrDemoWarnText: {
-    flex: 1,
-    color: "#92400E",
-    fontSize: 12.5,
-    fontWeight: "700",
-    lineHeight: 17,
-  },
   permitsSubtitle: {
     color: LIGHT_THEME.muted,
     fontSize: 12.5,
@@ -3617,13 +3409,6 @@ const styles = StyleSheet.create({
     fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
     marginTop: 4,
   },
-  permitQrThumb: {
-    backgroundColor: "#FFFFFF",
-    padding: 6,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderColor: LIGHT_THEME.borderStrong,
-  },
   permitActionsRow: {
     flexDirection: "row",
     alignItems: "center",
@@ -3632,12 +3417,12 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: LIGHT_THEME.border,
   },
-  qrInspectHint: {
+  paperHint: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
   },
-  qrInspectHintText: {
+  paperHintText: {
     color: LIGHT_THEME.moss,
     fontSize: 12.5,
     fontWeight: "600",
@@ -3716,145 +3501,6 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
 
-  // Full-Screen High-Contrast QR Inspection Modal (Pure white for outdoor legibility)
-  qrModalRoot: {
-    flex: 1,
-    backgroundColor: "#FFFFFF",
-    paddingTop: Platform.OS === "ios" ? 54 : 28,
-  },
-  qrModalTopBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingBottom: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: "#E5E7EB",
-  },
-  qrModalBrand: {
-    color: "#2C4635",
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 1.1,
-  },
-  qrModalCloseIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: "#F3F4F6",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  qrModalBody: {
-    padding: 24,
-    alignItems: "center",
-    gap: 16,
-    paddingBottom: 40,
-  },
-  qrStatusChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    borderRadius: 999,
-    borderWidth: 1.5,
-  },
-  qrStatusChipValid: {
-    backgroundColor: "#ECFDF5",
-    borderColor: "#10B981",
-  },
-  qrStatusChipExpired: {
-    backgroundColor: "#FEF2F2",
-    borderColor: "#EF4444",
-  },
-  qrStatusChipDemo: {
-    backgroundColor: "#FFFBEB",
-    borderColor: "#F59E0B",
-  },
-  qrStatusChipText: {
-    fontSize: 12,
-    fontWeight: "800",
-    letterSpacing: 0.8,
-  },
-  qrModalCoto: {
-    color: "#111111",
-    fontSize: 22,
-    fontWeight: "700",
-    letterSpacing: -0.3,
-    textAlign: "center",
-  },
-  qrFrame: {
-    backgroundColor: "#FFFFFF",
-    padding: 14,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: "#111111",
-  },
-  qrCodeBox: {
-    width: "100%",
-    backgroundColor: "#F9FAFB",
-    borderWidth: 1.5,
-    borderColor: "#D1D5DB",
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    alignItems: "center",
-    gap: 4,
-  },
-  qrCodeCaption: {
-    color: "#6B7280",
-    fontSize: 10.5,
-    fontWeight: "700",
-    letterSpacing: 1,
-  },
-  qrCodeLarge: {
-    color: "#111111",
-    fontSize: 20,
-    fontWeight: "800",
-    fontFamily: Platform.OS === "ios" ? "Menlo" : "monospace",
-    letterSpacing: 0.8,
-    textAlign: "center",
-  },
-  qrDetailsTable: {
-    width: "100%",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-    borderRadius: 12,
-    paddingHorizontal: 14,
-  },
-  qrDetailRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 11,
-    borderBottomWidth: 1,
-    borderBottomColor: "#F3F4F6",
-    gap: 12,
-  },
-  qrDetailKey: {
-    color: "#6B7280",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-  qrDetailVal: {
-    color: "#111111",
-    fontSize: 14,
-    fontWeight: "700",
-    textAlign: "right",
-    flex: 1,
-  },
-  qrModalCloseBtn: {
-    width: "100%",
-    backgroundColor: "#2C4635",
-    borderRadius: 12,
-    paddingVertical: 14,
-    alignItems: "center",
-    marginTop: 6,
-  },
-  qrModalCloseBtnText: {
-    color: "#FFFFFF",
-    fontSize: 14.5,
-    fontWeight: "700",
-  },
 
   // Add Permit Modal Form
   formSheet: {

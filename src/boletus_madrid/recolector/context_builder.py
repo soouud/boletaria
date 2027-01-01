@@ -174,6 +174,15 @@ def _permit_matches_coto(
     return False
 
 
+def quota_of(permit: Dict[str, Any]) -> Optional[float]:
+    """Kilos a day of a saved permit; None if nobody wrote them down. A made-up figure could cost a fine."""
+    return float(permit.get("daily_quota_kg") or 0) or None
+
+
+def quota_words(quota: Optional[float]) -> str:
+    return f", cupo {quota:.0f} kg/día" if quota else ""
+
+
 def evaluate_permit_access(
     legal_info: Optional[Dict[str, Any]],
     *,
@@ -267,7 +276,7 @@ def evaluate_permit_access(
     if matched_active is not None:
         code = str(matched_active.get("code") or "sin código")
         vt = str(matched_active.get("valid_to") or "")
-        quota = float(matched_active.get("daily_quota_kg") or 5.0)
+        quota = quota_of(matched_active)
         vt_txt = f", válido hasta {vt}" if vt else ""
         return {
             "status": "authorized",
@@ -278,7 +287,7 @@ def evaluate_permit_access(
             "label_es": "Permiso vigente en tu cartera",
             "detail_es": (
                 f"Tienes permiso vigente para {coto_label}: «{matched_active.get('coto_name', coto_label)}» "
-                f"(código {code}{vt_txt}, cupo {quota:.0f} kg/día)."
+                f"(código {code}{vt_txt}{quota_words(quota)})."
             ),
             "matching_permit": {
                 "coto_name": str(matched_active.get("coto_name") or ""),
@@ -851,7 +860,7 @@ def _extract_zone_cotos(
                     "code": str(p.get("code") or ""),
                     "valid_from": str(p.get("valid_from") or ""),
                     "valid_to": str(p.get("valid_to") or ""),
-                    "daily_quota_kg": float(p.get("daily_quota_kg") or 5.0),
+                    "daily_quota_kg": quota_of(p),
                     "is_demo": bool(p.get("is_demo")),
                     "valid_on_target_date": ok_date,
                     "validity_note": status_reason,

@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+import re
 import time
 import urllib.parse
 import urllib.request
@@ -31,6 +32,30 @@ OVERPASS_URLS = (
 OUT_PATH = PROJECT_ROOT / "config" / "parkings.json"
 EXCLUDED_ACCESS = {"private", "no", "customers", "residents", "permit", "delivery", "agricultural"}
 EXCLUDED_PARKING = {"underground", "multi-storey", "rooftop", "carports", "garages", "street_side", "lane"}
+
+
+# Lo que OpenStreetMap llama aparcamiento y no sirve para quien va a por setas
+NOT_FOR_ALL = re.compile(
+    r"emergencia|obstaculiz|no aparcar|prohibid|privad|minusv|discapac|movilidad reducida|camion|autob[uú]s|autocar|autocaravana|"
+    r"camping|evento|provisional|\bdia\b|mercadona|supermercado", re.I)
+# El callejero oficial corta los nombres a 40 letras
+FULL_NAMES = {
+    "Area Recreativa de Miraflores de la Sier": "Área Recreativa de Miraflores de la Sierra",
+    "Area Recreativa las Vueltas de la Barran": "Área Recreativa las Vueltas de la Barranca",
+    "Area Recreativa la Tejera-Parque Avellan": "Área Recreativa la Tejera",
+}
+
+
+def tidy(parkings: list[dict]) -> list[dict]:
+    """Quita los que no son para cualquiera y arregla los nombres."""
+    out = []
+    for p in parkings:
+        name = FULL_NAMES.get(p["name"], p["name"])
+        if NOT_FOR_ALL.search(name):
+            continue
+        name = re.sub(r"^Area\b", "Área", name).replace("Aparacmiento", "Aparcamiento").replace("Parquin ", "Parking ")
+        out.append({**p, "name": name})
+    return out
 
 
 def _haversine_m(lon1: float, lat1: float, lon2: float, lat2: float) -> float:
@@ -159,7 +184,10 @@ def main() -> None:
             if not (min_lon <= lon_f <= max_lon and min_lat <= lat_f <= max_lat):
                 continue
             osm_hits += 1
-            name = str(tags.get("name") or tags.get("description") or "").strip()
+            # `description` no es un nombre: ahí la gente avisa («no obstaculizar, es un acceso de emergencia»)
+            if NOT_FOR_ALL.search(" ".join(str(tags.get(k) or "") for k in ("name", "description", "note", "operator"))):
+                continue
+            name = str(tags.get("name") or "").strip()
             cap_raw = str(tags.get("capacity") or "").strip()
             cap = int(cap_raw) if cap_raw.isdigit() else None
             fee = str(tags.get("fee") or "").strip().lower()
@@ -199,6 +227,7 @@ def main() -> None:
         print(f"  {zid}: {osm_hits} OSM raw -> {len(kept)} parkings deduplicados", flush=True)
         all_parkings.extend(kept)
 
+    all_parkings = tidy(all_parkings)
     out = {
         "attribution": "Aparcamientos: © Colaboradores de OpenStreetMap (ODbL) e IGN España",
         "generated_at": time.strftime("%Y-%m-%d"),

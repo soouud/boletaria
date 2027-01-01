@@ -132,11 +132,15 @@ export interface PermitRecord {
   code: string;
   valid_from?: string;
   valid_to?: string;
-  daily_quota_kg?: number;
+  daily_quota_kg?: number | null;
   notes?: string;
   is_demo?: boolean;
   has_document?: boolean;
   document_url?: string;
+  document_mime?: string;
+  document_ext?: string;
+  /** Cuándo se subió: cambia si se cambia el PDF */
+  document_at?: string;
 }
 
 export interface VisionCandidate {
@@ -635,5 +639,6 @@ export interface PermitPlan {
   /** «sábado 2 de octubre» */
   day_text: string;
   valid_to: string;
-  quota_kg: number;
+  /** null si no nos consta: no se inventa */
+  quota_kg: number | null;
 }

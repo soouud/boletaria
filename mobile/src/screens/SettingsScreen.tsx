@@ -887,40 +887,7 @@ export function SettingsScreen({
 
         {prefsSectionOpen ? (
           <>
-            <View style={styles.prefRow}>
-              <View style={styles.prefCopy}>
-                <Text style={styles.prefTitle}>Alertas de brotación óptima</Text>
-                <Text style={styles.prefSub}>
-                  Avisar cuando tu zona favorita alcance el 70% de idoneidad.
-                </Text>
-              </View>
-              <Switch
-                value={prefs.notifOptimal}
-                onValueChange={(v) => updatePref("notifOptimal", v)}
-                trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
-                thumbColor="#FFFFFF"
-              />
-            </View>
-
-            <View style={styles.prefDivider} />
-
-            <View style={styles.prefRow}>
-              <View style={styles.prefCopy}>
-                <Text style={styles.prefTitle}>Lluvias y ventana +10 días</Text>
-                <Text style={styles.prefSub}>
-                  Notificar cambios meteorológicos favorables en tiempo real.
-                </Text>
-              </View>
-              <Switch
-                value={prefs.notifForecast}
-                onValueChange={(v) => updatePref("notifForecast", v)}
-                trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
-                thumbColor="#FFFFFF"
-              />
-            </View>
-
-            <View style={styles.prefDivider} />
-
+            {/* Fuera, hasta que alguien los mande de verdad: zona favorita al 70 %, lluvias y resumen de Recolector+ */}
             <View style={styles.prefRow}>
               <View style={styles.prefCopy}>
                 <Text style={styles.prefTitle}>Recordatorio de permisos y cotos</Text>
@@ -931,23 +898,6 @@ export function SettingsScreen({
               <Switch
                 value={prefs.notifPermits}
                 onValueChange={(v) => updatePref("notifPermits", v)}
-                trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
-                thumbColor="#FFFFFF"
-              />
-            </View>
-
-            <View style={styles.prefDivider} />
-
-            <View style={styles.prefRow}>
-              <View style={styles.prefCopy}>
-                <Text style={styles.prefTitle}>Avisos de Recolector+</Text>
-                <Text style={styles.prefSub}>
-                  Resumen semanal de actividad y consejos de temporada.
-                </Text>
-              </View>
-              <Switch
-                value={prefs.notifRecolector}
-                onValueChange={(v) => updatePref("notifRecolector", v)}
                 trackColor={{ false: LIGHT_THEME.borderStrong, true: LIGHT_THEME.moss }}
                 thumbColor="#FFFFFF"
               />

@@ -645,7 +645,7 @@ def create_app(
             if len(q) >= INSPECT_RL_MAX_REQ:
                 retry_after = max(1, int(math.ceil(q[0] + INSPECT_RL_WINDOW_S - now)))
                 resp = jsonify({
-                    "error": "Demasiadas consultas al inspector en poco tiempo. Espera unos segundos e inténtalo de nuevo.",
+                    "error": "Demasiadas consultas en poco tiempo. Espera unos segundos e inténtalo de nuevo.",
                     "code": "RATE_LIMITED",
                     "retry_after_s": retry_after,
                 })
@@ -2559,7 +2559,7 @@ def create_app(
             return jsonify(eng.get_contours_geojson(step_m=step_m, zone_ids=zone_ids))
         return jsonify(_filter_geojson_by_zones(eng.get_contours_geojson(step_m=step_m), request.args.get("zones"), id_prop="zone_id"))
 
-    parkings_cache: Dict[str, Any] = {"mtime": -1.0, "rows": []}
+    parkings_cache: Dict[str, Any] = {"mtime": -1.0, "rows": [], "attribution": ""}
 
     @app.route("/api/parkings", methods=["GET"])
     def parkings_geojson():
@@ -2571,6 +2571,7 @@ def create_app(
                 try:
                     raw = json.loads(path.read_text(encoding="utf-8"))
                     parkings_cache["rows"] = list(raw.get("parkings") or [])
+                    parkings_cache["attribution"] = str(raw.get("attribution") or "")
                     parkings_cache["mtime"] = mtime
                 except Exception:
                     parkings_cache["rows"] = []
@@ -2598,7 +2599,7 @@ def create_app(
                     "geometry": {"type": "Point", "coordinates": [float(lon), float(lat)]},
                 }
             )
-        resp = jsonify({"type": "FeatureCollection", "features": features})
+        resp = jsonify({"type": "FeatureCollection", "attribution": parkings_cache["attribution"], "features": features})
         resp.headers["Cache-Control"] = "public, max-age=3600"
         return resp
 
@@ -3122,6 +3123,9 @@ def create_app(
 
     @app.route("/api/metrics/permit-funnel", methods=["POST"])
     def record_permit_funnel_metric():
+        too_many = _check_inspect_rate_limit("permit-funnel")
+        if too_many is not None:
+            return too_many
         payload = request.get_json(silent=True) or {}
         try:
             recorded = permit_funnel_store.record(

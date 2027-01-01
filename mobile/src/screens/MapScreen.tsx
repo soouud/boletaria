@@ -2170,7 +2170,7 @@ export function MapScreen({
               onPress={onOpenPermits}
               activeOpacity={0.82}
             >
-              <Ionicons name="qr-code-outline" size={14} color={p.accentBright} />
+              <Ionicons name="document-text-outline" size={14} color={p.accentBright} />
               <Text style={styles.cotoSecondaryBtnText}>Ver permiso</Text>
             </TouchableOpacity>
           ) : null}

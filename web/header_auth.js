@@ -278,7 +278,7 @@
       "</div>" +
       '<div class="hpm-list">' +
         '<a class="hpm-item" role="menuitem" href="/cuenta#calendario"><span>Calendario</span><span class="hpm-item-arrow">&rarr;</span></a>' +
-        '<a class="hpm-item" role="menuitem" href="/cuenta#permisos"><span>Permisos y códigos QR</span><span class="hpm-item-arrow">&rarr;</span></a>' +
+        '<a class="hpm-item" role="menuitem" href="/cuenta#permisos"><span>Permisos</span><span class="hpm-item-arrow">&rarr;</span></a>' +
         '<a class="hpm-item" role="menuitem" href="/cuenta#informes"><span>Mis informes y colectas</span><span class="hpm-item-arrow">&rarr;</span></a>' +
         '<a class="hpm-item" role="menuitem" href="/cuenta#imagenes"><span>Imágenes</span><span class="hpm-item-arrow">&rarr;</span></a>' +
         '<a class="hpm-item" role="menuitem" href="/cuenta#perfil"><span>Mi perfil y Mi Boletáculo</span><span class="hpm-item-arrow">&rarr;</span></a>' +

@@ -1,7 +1,7 @@
 {
   "attribution": "Aparcamientos: © Colaboradores de OpenStreetMap (ODbL) e IGN España",
   "generated_at": "2027-01-01",
-  "count": 349,
+  "count": 340,
   "parkings": [
     {
       "zone_id": "guadarrama_lozoya",
@@ -35,49 +35,49 @@
     },
     {
       "zone_id": "guadarrama_lozoya",
-      "name": "Area Recreativa de Hoya Encavera",
+      "name": "Área Recreativa de Hoya Encavera",
       "lon": -3.77232,
       "lat": 40.94323,
       "kind": "recreativa"
     },
     {
       "zone_id": "guadarrama_lozoya",
-      "name": "Area Recreativa de Miraflores de la Sier",
+      "name": "Área Recreativa de Miraflores de la Sierra",
       "lon": -3.78506,
       "lat": 40.81496,
       "kind": "recreativa"
     },
     {
       "zone_id": "guadarrama_lozoya",
-      "name": "Area Recreativa de la Fuente del Collado",
+      "name": "Área Recreativa de la Fuente del Collado",
       "lon": -3.73153,
       "lat": 40.85387,
       "kind": "recreativa"
     },
     {
       "zone_id": "guadarrama_lozoya",
-      "name": "Area Recreativa del Puerto de Canencia",
+      "name": "Área Recreativa del Puerto de Canencia",
       "lon": -3.76374,
       "lat": 40.86915,
       "kind": "recreativa"
     },
     {
       "zone_id": "guadarrama_lozoya",
-      "name": "Area Recreativa la Isla",
+      "name": "Área Recreativa la Isla",
       "lon": -3.88521,
       "lat": 40.85684,
       "kind": "recreativa"
     },
     {
       "zone_id": "guadarrama_lozoya",
-      "name": "Area Recreativa las Presillas",
+      "name": "Área Recreativa las Presillas",
       "lon": -3.88793,
       "lat": 40.88295,
       "kind": "recreativa"
     },
     {
       "zone_id": "guadarrama_lozoya",
-      "name": "Area recreativa la Dehesa",
+      "name": "Área recreativa la Dehesa",
       "lon": -3.77516,
       "lat": 40.90223,
       "kind": "recreativa"
@@ -370,21 +370,21 @@
     },
     {
       "zone_id": "alto_guadarrama",
-      "name": "Area Recreativa las Berceas",
+      "name": "Área Recreativa las Berceas",
       "lon": -4.06306,
       "lat": 40.77517,
       "kind": "recreativa"
     },
     {
       "zone_id": "alto_guadarrama",
-      "name": "Area Recreativa las Dehesas",
+      "name": "Área Recreativa las Dehesas",
       "lon": -4.06768,
       "lat": 40.76747,
       "kind": "recreativa"
     },
     {
       "zone_id": "alto_guadarrama",
-      "name": "Area Recreativa las Vueltas de la Barran",
+      "name": "Área Recreativa las Vueltas de la Barranca",
       "lon": -3.99349,
       "lat": 40.75867,
       "kind": "recreativa"
@@ -649,7 +649,7 @@
     },
     {
       "zone_id": "sierra_rincon",
-      "name": "Area Recreativa la Tejera-Parque Avellan",
+      "name": "Área Recreativa la Tejera",
       "lon": -3.43985,
       "lat": 41.00524,
       "kind": "recreativa"
@@ -1272,7 +1272,7 @@
     },
     {
       "zone_id": "soria_urbion",
-      "name": "Parquin El Muchachón",
+      "name": "Parking El Muchachón",
       "lon": -2.85552,
       "lat": 41.97539,
       "kind": "parking"
@@ -1413,7 +1413,7 @@
     },
     {
       "zone_id": "segovia_montes",
-      "name": "Aparacmiento Norte",
+      "name": "Aparcamiento Norte",
       "lon": -4.15066,
       "lat": 40.87441,
       "kind": "parking",
@@ -1435,15 +1435,6 @@
       "lat": 40.8729,
       "kind": "parking",
       "capacity": 35,
-      "fee": "no"
-    },
-    {
-      "zone_id": "segovia_montes",
-      "name": "Aparcamiento Minusvalidos",
-      "lon": -4.0993,
-      "lat": 40.93034,
-      "kind": "parking",
-      "capacity": 1,
       "fee": "no"
     },
     {
@@ -1488,14 +1479,6 @@
     },
     {
       "zone_id": "segovia_montes",
-      "name": "Aparcamiento de camiones",
-      "lon": -4.02106,
-      "lat": 40.8764,
-      "kind": "parking",
-      "fee": "no"
-    },
-    {
-      "zone_id": "segovia_montes",
       "name": "Aparcamiento de la Cruz de la Gallega",
       "lon": -4.03514,
       "lat": 40.8785,
@@ -1512,36 +1495,10 @@
     },
     {
       "zone_id": "segovia_montes",
-      "name": "Aparcamiento provisional AVE Segovia",
-      "lon": -4.09757,
-      "lat": 40.91214,
-      "kind": "parking",
-      "capacity": 150,
-      "fee": "no"
-    },
-    {
-      "zone_id": "segovia_montes",
-      "name": "Aparcamiento provisional de Nueva Segovia",
-      "lon": -4.09274,
-      "lat": 40.93024,
-      "kind": "parking",
-      "fee": "no"
-    },
-    {
-      "zone_id": "segovia_montes",
       "name": "Aparcamiento y recinto ferial",
       "lon": -4.09955,
       "lat": 40.94235,
       "kind": "parking",
-      "fee": "no"
-    },
-    {
-      "zone_id": "segovia_montes",
-      "name": "Importante no obstaculizar la vía, es un acceso para servicios de emergencia.",
-      "lon": -4.10037,
-      "lat": 40.86735,
-      "kind": "parking",
-      "capacity": 8,
       "fee": "no"
     },
     {
@@ -2017,13 +1974,6 @@
     },
     {
       "zone_id": "avila_gredos",
-      "name": "Aparcamiento Dia",
-      "lon": -4.58289,
-      "lat": 40.29467,
-      "kind": "parking"
-    },
-    {
-      "zone_id": "avila_gredos",
       "name": "El Regajo o El Castañar",
       "lon": -4.51193,
       "lat": 40.35858,
@@ -2306,25 +2256,11 @@
     },
     {
       "zone_id": "burgos_pinares",
-      "name": "Aparcamiento autobuses",
-      "lon": -3.01273,
-      "lat": 41.95813,
-      "kind": "parking"
-    },
-    {
-      "zone_id": "burgos_pinares",
       "name": "Aparcamiento para turismos",
       "lon": -3.03514,
       "lat": 42.04573,
       "kind": "parking",
       "fee": "no"
-    },
-    {
-      "zone_id": "burgos_pinares",
-      "name": "Camping Arlanza",
-      "lon": -3.02349,
-      "lat": 41.99157,
-      "kind": "parking"
     },
     {
       "zone_id": "burgos_pinares",
@@ -2440,14 +2376,6 @@
       "lon": -2.6904,
       "lat": 42.06045,
       "kind": "parking"
-    },
-    {
-      "zone_id": "rioja_cameros",
-      "name": "Zona de parking para eventos",
-      "lon": -2.53888,
-      "lat": 42.18045,
-      "kind": "parking",
-      "fee": "no"
     },
     {
       "zone_id": "rioja_cameros",

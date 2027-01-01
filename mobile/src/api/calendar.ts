@@ -152,7 +152,7 @@ export interface CreatePermitPayload {
   code: string;
   valid_from?: string;
   valid_to?: string;
-  daily_quota_kg?: number;
+  daily_quota_kg?: number | null;
   notes?: string;
 }
 
@@ -256,7 +256,7 @@ export async function createPermit(
 ): Promise<CreatePermitResponse> {
   if (doc) {
     const form = new FormData();
-    Object.entries(payload).forEach(([k, v]) => v != null && form.append(k, String(v)));
+    Object.entries(payload).forEach(([k, v]) => form.append(k, String(v ?? "")));
     form.append("document", doc as unknown as Blob);
     return requestJson<CreatePermitResponse>(baseUrl, "/api/account/permits", { method: "POST", body: form }, 60000);
   }
@@ -275,11 +275,22 @@ export async function createPermit(
         daily_quota_kg:
           payload.daily_quota_kg != null && Number.isFinite(payload.daily_quota_kg)
             ? payload.daily_quota_kg
-            : 5,
+            : null,
         notes: (payload.notes || "").trim(),
       }),
     },
     12000
+  );
+}
+
+export async function attachPermitDocument(baseUrl: string, id: string, doc: PermitDocument): Promise<CreatePermitResponse> {
+  const form = new FormData();
+  form.append("document", doc as unknown as Blob);
+  return requestJson<CreatePermitResponse>(
+    baseUrl,
+    `/api/account/permits/${encodeURIComponent(id)}/document`,
+    { method: "POST", body: form },
+    60000
   );
 }
 

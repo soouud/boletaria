@@ -8,14 +8,16 @@ Stores zero PII (no user ID, email, name, DNI, IP or document data).
 from __future__ import annotations
 
 from datetime import date, datetime, timezone
+from functools import lru_cache
 import json
 from pathlib import Path
 import re
 import threading
-from typing import Any, Dict, Optional
+from typing import Any, Dict, FrozenSet, Optional, Tuple
 from urllib.parse import urlparse
 
 from ..config import DATA_DIR
+from ..geo.legal_official import load_legal_refs
 from .supabase_data import StorageUnavailable, SupabaseDocuments, retry_on_conflict
 
 METRIC_DOC_KEY = "permit_funnel_metrics"
@@ -24,26 +26,30 @@ VALID_SURFACES = ("web", "mobile")
 MAX_TRACKED_FLOWS = 2000
 MAX_DAILY_BUCKETS = 120
 
+OTHER = "Otro"
 _FLOW_RE = re.compile(r"^[a-zA-Z0-9_-]{4,48}$")
 _HOST_RE = re.compile(r"^[a-z0-9.-]{3,120}$")
 _LOCK = threading.Lock()
 
 
+@lru_cache(maxsize=1)
+def _known() -> Tuple[FrozenSet[str], FrozenSet[str]]:
+    """Cotos and portals of the legal map. Anybody can call the endpoint: whatever is not here is not written down."""
+    refs = [r for r in load_legal_refs().values() if r.get("permit_tokens")]
+    return (frozenset(str(r.get("municipality")) for r in refs),
+            frozenset((urlparse(str(r.get("permit_url") or "")).hostname or "").lower() for r in refs))
+
+
 def _clean_coto(raw: Any) -> str:
     text = re.sub(r"\s+", " ", str(raw or "").strip())
-    # Drop anything that looks like an email address so PII can never sneak into the coto label
-    if "@" in text:
-        text = text.split("@", 1)[0].strip()
-    return text[:80] or "Sin especificar"
+    return text if text in _known()[0] else OTHER
 
 
 def _clean_host(raw: Any) -> str:
     s = str(raw or "").strip().lower()
     if s.startswith(("http://", "https://")):
         s = (urlparse(s).hostname or "").lower()
-    if _HOST_RE.match(s):
-        return s
-    return ""
+    return s if _HOST_RE.match(s) and s in _known()[1] else ""
 
 
 def _clean_flow_id(raw: Any) -> str:

@@ -40,6 +40,7 @@ from .context_builder import (
     find_matching_permit_guides,
     find_place_alert,
     on_day,
+    quota_words,
 )
 
 
@@ -1716,7 +1717,7 @@ class RecolectorService:
                 ]
                 if matching_user_permits:
                     p_items = [
-                        f"{p['coto_name']} ({p['code']}, {'de demostración, no vale en el monte' if p.get('is_demo') else 'vigente' if p.get('valid_on_target_date', True) else 'no vigente'}, cupo {p['daily_quota_kg']:.0f} kg/día)"
+                        f"{p['coto_name']} ({p['code']}, {'de demostración, no vale en el monte' if p.get('is_demo') else 'vigente' if p.get('valid_on_target_date', True) else 'no vigente'}{quota_words(p['daily_quota_kg'])})"
                         for p in matching_user_permits[:2]
                     ]
                     lines.append("- **Tu permiso para este coto:** " + "; ".join(p_items))
@@ -1745,7 +1746,7 @@ class RecolectorService:
                     p_items = []
                     for p in permits[:5]:
                         st_lbl = "de demostración, no vale en el monte" if p.get("is_demo") else "vigente" if p.get("valid_on_target_date", True) else f"no vigente ({p.get('validity_note', '')})"
-                        p_items.append(f"{p['coto_name']} ({p['code']}, {st_lbl}, cupo {p['daily_quota_kg']:.0f} kg/día)")
+                        p_items.append(f"{p['coto_name']} ({p['code']}, {st_lbl}{quota_words(p['daily_quota_kg'])})")
                     lines.append("- **Tus permisos:** " + "; ".join(p_items))
                 else:
                     lines.append("- **Tus permisos:** no tienes ninguno guardado. Puedes añadirlos en «Cuenta», apartado «Permisos».")
@@ -2209,7 +2210,7 @@ class RecolectorService:
                 q_params["coto"] = coto_hint
             permit_upload_action = {
                 "type": "attach_permit_document",
-                "label": "Adjuntar licencia / PDF en Permisos y QR",
+                "label": "Adjuntar el PDF o la foto del permiso",
                 "url": "/cuenta?" + urlencode(q_params) + "#permisos",
                 "note": "Guarda tu PDF o foto de la licencia en tu cartera de permisos.",
             }
@@ -2218,7 +2219,7 @@ class RecolectorService:
                 reply_text = (
                     reply_text
                     + "\n\n**¿Ya tienes tu documento o licencia del coto?** Puedes adjuntar directamente el PDF o foto "
-                    "con el botón de abajo, y se guarda en **Permisos y Códigos QR**."
+                    "con el botón de abajo, y se guarda en «Cuenta», apartado **Permisos**."
                 )
 
         permit_plans = [] if eating or {"prohibited_zone", "place_alert", "ip_shield"} & set(guardrails) else self._permit_plans(reply_text, ctx_for_reply)

@@ -557,7 +557,7 @@ class AccountStore:
         code: str = "",
         valid_from: str = "",
         valid_to: str = "",
-        daily_quota_kg: float = 5.0,
+        daily_quota_kg: Optional[float] = 5.0,  # None or "": nobody knows it
         notes: str = "",
         document_bytes: Optional[bytes] = None,
         document_filename: str = "",
@@ -577,10 +577,10 @@ class AccountStore:
             else:
                 raise ValueError("Indica el código o número del permiso.")
         try:
-            quota = float(daily_quota_kg) if daily_quota_kg not in (None, "") else 5.0
+            quota = float(daily_quota_kg) if daily_quota_kg not in (None, "") else None
         except (TypeError, ValueError):
             raise ValueError("El cupo diario debe ser un número (kg).")
-        if quota < 0:
+        if quota is not None and quota < 0:
             raise ValueError("El cupo diario no puede ser negativo.")
         if has_doc and document_bytes is not None and len(document_bytes) > 15 * 1024 * 1024:
             raise ValueError("El documento adjunto supera el límite de 15 MB.")
@@ -610,6 +610,7 @@ class AccountStore:
                 "document_mime": clean_mime,
                 "document_ext": ext,
                 "document_filename": Path(str(document_filename or uploaded_name)).name,
+                "document_at": _utc_now_iso(),
                 "ocr_status": "pending_ocr",
             }
 
@@ -621,7 +622,7 @@ class AccountStore:
             "code": clean_code,
             "valid_from": str(valid_from or "").strip()[:10],
             "valid_to": str(valid_to or "").strip()[:10],
-            "daily_quota_kg": round(quota, 2),
+            "daily_quota_kg": None if quota is None else round(quota, 2),
             "notes": str(notes or "").strip(),
             "is_demo": False,
             "created_at": _utc_now_iso(),
@@ -687,6 +688,7 @@ class AccountStore:
             target["document_mime"] = clean_mime
             target["document_ext"] = ext
             target["document_filename"] = Path(str(document_filename or f"{pid}{ext}")).name
+            target["document_at"] = _utc_now_iso()  # tells the phone that its copy is old
             target["ocr_status"] = "pending_ocr"
             data["updated_at"] = _utc_now_iso()
             self._write_raw(data)

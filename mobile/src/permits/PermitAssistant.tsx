@@ -183,11 +183,11 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
     setMessage(`He rellenado ${result.filled === 1 ? "1 casilla" : `${result.filled} casillas`}: revísalas.${kept} ${portal.left}`);
   };
 
-  /** La app del banco se abre con su propio tipo de enlace: eso lo lleva el teléfono, no esta ventana */
+  /** La app del banco se abre con su propio tipo de enlace: eso lo lleva el teléfono, no esta ventana. Un `tel:` solo marca, no llama */
   const allowNavigation = (req: { url: string; isTopFrame?: boolean }) => {
     if (/^(https|about|blob):/i.test(req.url)) return true;
     if (req.isTopFrame === false && /^data:/i.test(req.url)) return true;
-    if (req.isTopFrame !== false && !/^(http|javascript|file|data|tel|sms|mailto|content):/i.test(req.url)) {
+    if (req.isTopFrame !== false && !/^(http|javascript|file|data|sms|mailto|content):/i.test(req.url)) {
       Linking.openURL(req.url).catch(() => {});
     }
     return false;

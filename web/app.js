@@ -413,7 +413,7 @@ function scopeRasterSourcesToProvince(provKey) {
   ["roads-layer", "boletus-layer", "dem-hillshade", "opentopo-layer", "pnoa-layer", "sat-layer"].forEach((lid) => {
     if (map.getLayer(lid)) map.removeLayer(lid);
   });
-  ["esri-roads", "boletus-overlay", "local-dem", "opentopo", "pnoa-ortho", "esri-sat"].forEach((sid) => {
+  ["ign-roads", "boletus-overlay", "local-dem", "opentopo", "pnoa-ortho", "esri-sat"].forEach((sid) => {
     if (map.getSource(sid)) map.removeSource(sid);
   });
 
@@ -465,13 +465,13 @@ function scopeRasterSourcesToProvince(provKey) {
     minzoom: 5,
     maxzoom: 13,
   });
-  map.addSource("esri-roads", {
+  map.addSource("ign-roads", {
     type: "raster",
-    tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"],
+    tiles: [IGN_ROADS_TILES],
     tileSize: 256,
     maxzoom: 17,
     bounds: tb,
-    attribution: "Red viaria © Esri, HERE, Garmin, OpenStreetMap",
+    attribution: "Carreteras: CC BY 4.0 scne.es",
   });
 
   map.addLayer(
@@ -540,7 +540,7 @@ function scopeRasterSourcesToProvince(provKey) {
     {
       id: "roads-layer",
       type: "raster",
-      source: "esri-roads",
+      source: "ign-roads",
       layout: { visibility: st.showRoadsParkings ? "visible" : "none" },
       paint: { "raster-opacity": 0.9, "raster-fade-duration": 0 },
     },
@@ -1288,6 +1288,8 @@ if (typeof maplibregl === "undefined") {
 const STUDY_BOUNDS = [-5.05, 40.10, -2.48, 42.28];
 const STUDY_MAX_BOUNDS = [[-5.35, 39.90], [-2.10, 42.58]];
 const INIT_PROVINCE_KEY = getActiveProvinceKey();
+// Carreteras, pistas y pueblos del mapa oficial, transparente para poner encima: gratis y con uso comercial citando la fuente
+const IGN_ROADS_TILES = "https://www.ign.es/wmts/ign-base?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=IGNBaseOrto&STYLE=default&TILEMATRIXSET=GoogleMapsCompatible&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&FORMAT=image/png";
 const INIT_TILE_BOUNDS = getProvinceTileBounds(INIT_PROVINCE_KEY);
 activeRasterProvinceKey = INIT_PROVINCE_KEY;
 
@@ -1351,16 +1353,17 @@ const map = new maplibregl.Map({
         minzoom: 5,
         maxzoom: 13,
       },
-      "esri-roads": {
+      "ign-roads": {
         type: "raster",
-        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"],
+        tiles: [IGN_ROADS_TILES],
         tileSize: 256,
         maxzoom: 17,
         bounds: INIT_TILE_BOUNDS,
-        attribution: "Red viaria © Esri, HERE, Garmin, OpenStreetMap",
+        attribution: "Carreteras: CC BY 4.0 scne.es",
       },
       "parkings-geo": {
         type: "geojson",
+        attribution: "Aparcamientos: © colaboradores de OpenStreetMap",
         data: { type: "FeatureCollection", features: [] },
       },
       "study-zones": {
@@ -1440,7 +1443,7 @@ const map = new maplibregl.Map({
       {
         id: "roads-layer",
         type: "raster",
-        source: "esri-roads",
+        source: "ign-roads",
         layout: { visibility: "visible" },
         paint: { "raster-opacity": 0.9, "raster-fade-duration": 0 },
       },
@@ -2279,15 +2282,16 @@ function applyParkingsFc(fc) {
     el.setAttribute("aria-label", name);
     el.addEventListener("click", (ev) => {
       ev.stopPropagation();
+      const kindLine = p.kind === "recreativa" ? "<div>Área recreativa: no nos consta cuántos coches caben.</div>" : "";
       const capLine = p.capacity ? `<div>Plazas orientativas: <strong>${escapeRecHtml(String(p.capacity))}</strong></div>` : "";
-      const feeLine = p.fee === "yes" ? "<div>De pago / regulado</div>" : (p.fee === "no" ? "<div>Gratuito (según OSM)</div>" : "");
+      const feeLine = p.fee === "yes" ? "<div>De pago / regulado</div>" : (p.fee === "no" ? "<div>Gratuito, según OpenStreetMap</div>" : "");
       const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lon}`)}`;
       new maplibregl.Popup({ offset: 14, maxWidth: "240px" })
         .setLngLat([lon, lat])
         .setHTML(
           `<div class="parking-popup-body">
             <strong>${escapeRecHtml(name)}</strong>
-            ${capLine}${feeLine}
+            ${kindLine}${capLine}${feeLine}
             <div style="font-size:11px;color:#475569;margin-top:2px">Sin datos de ocupación en tiempo real.</div>
             <a href="${gmaps}" target="_blank" rel="noopener noreferrer">Cómo llegar (Google Maps) &#8599;</a>
           </div>`
@@ -2814,7 +2818,7 @@ function applyBasemapVisibility(st) {
   map.setLayoutProperty("landmarks-circle", "visibility", lVis);
   const rpVis = st.showRoadsParkings ? "visible" : "none";
   if (map.getLayer("roads-layer")) {
-    // OpenTopoMap already renders roads in its basemap; overlay Esri roads on Satellite, PNOA, and Hillshade
+    // OpenTopoMap already renders roads in its basemap; overlay the official roads on Satellite, PNOA, and Hillshade
     map.setLayoutProperty("roads-layer", "visibility", (st.showRoadsParkings && !showTopo) ? "visible" : "none");
   }
   if (map.getLayer("parkings-circle")) {
@@ -4055,6 +4059,11 @@ function normalizeTextToken(str) {
     .replace(/[\u0300-\u036f]/g, "");
 }
 
+/** Con esto, el enlace del permiso abre antes la ventana que ayuda (web/permit_assistant.js) */
+function permitPlanAttr(plan) {
+  return plan ? ` data-permit-plan="${escapeRecHtml(JSON.stringify(plan))}"` : "";
+}
+
 function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   if (!legalInfo || legalInfo.zone_id === 0) return null;
   const permits = (accountState && Array.isArray(accountState.permits)) ? accountState.permits : [];
@@ -4100,9 +4109,8 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   // The portal's own form; for some cotos it opens on the day being looked at
   const safePermitUrl = typeof d.legal.permit_url === "string" && /^https:\/\//i.test(d.legal.permit_url) ? d.legal.permit_url : "";
   const sellsOnline = String(d.legal.permit_button || "").startsWith("Sacar");
-  const buyCotoLabel = String(d.legal.municipality || d.legal.label || "Coto micológico");
   const buyHtml = d.legal.permit_button && safePermitUrl
-    ? `<a class="legal-buy" href="${escapeRecHtml(safePermitUrl)}" target="_blank" rel="noopener noreferrer"${sellsOnline ? ` data-permit-assistant="1" data-bpa-coto="${escapeRecHtml(buyCotoLabel)}" data-bpa-url="${escapeRecHtml(safePermitUrl)}" data-bpa-button="${escapeRecHtml(d.legal.permit_button)}" data-bpa-date="${escapeRecHtml(st.date || "")}" data-bpa-valid-to="${escapeRecHtml(st.date || "")}" data-bpa-quota="5"` : ""}>${escapeRecHtml(d.legal.permit_button)}&nbsp;&#8599;</a>`
+    ? `<a class="legal-buy" href="${escapeRecHtml(safePermitUrl)}" target="_blank" rel="noopener noreferrer"${permitPlanAttr(d.legal.permit_plan)}>${escapeRecHtml(d.legal.permit_button)}&nbsp;&#8599;</a>`
     : "";
 
   let legalSectionHtml = "";
@@ -4138,7 +4146,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       municipio: String(d.legal.municipality || ""),
     });
     if (matchedPermit) {
-      const quotaTxt = matchedPermit.daily_quota_kg ? `${matchedPermit.daily_quota_kg} kg/día` : "5 kg/día";
+      const quotaTxt = matchedPermit.daily_quota_kg ? ` · Cupo ${matchedPermit.daily_quota_kg} kg/día` : "";
       const validTxt = (matchedPermit.valid_from || matchedPermit.valid_to)
         ? `${matchedPermit.valid_from || "—"} a ${matchedPermit.valid_to || "—"}`
         : "Vigente";
@@ -4148,10 +4156,10 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
       legalSectionHtml = `
         <div class="legal-unified-card verified">
           <div class="legal-unified-title">Regulado — ${cotoDisplayName} · Permiso activo verificado</div>
-          <div><strong>${matchedPermit.coto_name}</strong> · Cód. <code>${matchedPermit.code}</code> · ${validTxt} · Cupo ${quotaTxt}</div>
+          <div><strong>${matchedPermit.coto_name}</strong> · Cód. <code>${matchedPermit.code}</code> · ${validTxt}${quotaTxt}</div>
           ${autumnOnlyHtml}
           <button type="button" class="legal-rec-cta" id="btnAskCotoRecolector">Consultar dudas del coto en Recolector+</button>
-          <div><a class="legal-sub-link" href="/cuenta#permisos">Ver permiso y código QR en mi cuenta</a>${docLinkHtml}</div>
+          <div><a class="legal-sub-link" href="/cuenta#permisos">Ver el permiso en mi cuenta</a>${docLinkHtml}</div>
         </div>
       `;
     } else {
@@ -4418,7 +4426,14 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
   }
 }
 
-map.on("load", () => {
+// «load» espera a todas las imágenes del fondo: si un servidor de mapas se cae, no llega nunca y la ficha del punto no salía
+let studioStarted = false;
+map.on("load", startStudio);
+map.once("style.load", () => setTimeout(startStudio, 7000));
+
+function startStudio() {
+  if (studioStarted) return;
+  studioStarted = true;
   isMapStyleReady = true;
   setTimeout(() => {
     document.querySelectorAll(".maplibregl-ctrl-attrib.maplibregl-compact-show").forEach((el) => {
@@ -4477,7 +4492,7 @@ map.on("load", () => {
     refreshImprovingSectors();
     inspectCoords(CENTER[0], CENTER[1]);
   }
-});
+}
 
 map.on("click", (e) => {
   if (!isUserSignedIn) {
@@ -6187,21 +6202,6 @@ function createArchitecturalPinElement(inBounds) {
 renderGateAvatarPicker();
 refreshAccountState({ triggerTourIfReady: true });
 
-document.addEventListener("click", (ev) => {
-  if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
-  const link = ev.target && ev.target.closest ? ev.target.closest("a[data-permit-assistant]") : null;
-  if (!link || !window.BoletariaPermitAssistant) return;
-  const ok = window.BoletariaPermitAssistant.open({
-    coto: link.dataset.bpaCoto || "",
-    url: link.dataset.bpaUrl || link.getAttribute("href") || "",
-    button: link.dataset.bpaButton || link.textContent.trim(),
-    date: link.dataset.bpaDate || "",
-    valid_to: link.dataset.bpaValidTo || link.dataset.bpaDate || "",
-    quota_kg: Number(link.dataset.bpaQuota) || 5,
-  });
-  if (ok) ev.preventDefault();
-});
-
 /* ===== Recolector+ Pilot Drawer, Calendar Brief & Boletáculo Vision ===== */
 const REC_ZONE_LABELS = {
   guadarrama_lozoya: "Lozoya – Morcuera",
@@ -6643,7 +6643,7 @@ async function sendRecolectorChat(message, presetId = null) {
       return `<div class="rec-spot-card" style="margin-top:8px">
           <span class="rec-spot-kicker">Permiso de ${escapeRecHtml(p.coto)}</span>
           <span class="rec-spot-meta">Lo rellenas y lo pagas tú, en su web oficial.</span>
-          <a class="rec-spot-cta" href="${escapeRecHtml(p.url)}" target="_blank" rel="noopener noreferrer" data-permit-assistant="1" data-bpa-coto="${escapeRecHtml(p.coto)}" data-bpa-url="${escapeRecHtml(p.url)}" data-bpa-button="${escapeRecHtml(p.button)}" data-bpa-date="${escapeRecHtml(p.date || "")}" data-bpa-valid-to="${escapeRecHtml(p.valid_to || p.date || "")}" data-bpa-quota="${escapeRecHtml(p.quota_kg || 5)}">${escapeRecHtml(p.button)}&nbsp;&#8599;</a>
+          <a class="rec-spot-cta" href="${escapeRecHtml(p.url)}" target="_blank" rel="noopener noreferrer"${permitPlanAttr(p)}>${escapeRecHtml(p.button)}&nbsp;&#8599;</a>
           <a class="legal-sub-link" href="/cuenta?${escapeRecHtml(save.toString())}#permisos" target="_blank" rel="noopener">Ya lo tengo: guardarlo</a>
         </div>`;
     }).join("");

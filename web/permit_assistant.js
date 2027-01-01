@@ -8,6 +8,8 @@
     step: "open", // "open" | "save" | "done"
     flowId: "",
     saving: false,
+    wentToPortal: false,
+    saved: null, // lo que se ha guardado de verdad: las fechas del formulario pueden cambiar
   };
 
   function esc(str) {
@@ -95,22 +97,24 @@
       }
       body.studio-theme-light .bpa-head { border-bottom-color: rgba(20,42,32,0.10); }
       .bpa-step {
-        font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        font-size: 14px; font-weight: 600;
         color: #34d399;
       }
       body.studio-theme-light .bpa-step { color: #167956; }
       .bpa-title {
-        margin: 3px 0 0; font-size: 17px; font-weight: 700; line-height: 1.25;
+        margin: 3px 0 0; font-size: 20px; font-weight: 700; line-height: 1.25;
       }
       .bpa-close {
         background: transparent; border: 1px solid rgba(255,255,255,0.14); color: inherit;
-        width: 32px; height: 32px; border-radius: 8px; cursor: pointer; font-size: 18px; line-height: 1;
+        width: 44px; height: 44px; border-radius: 8px; cursor: pointer; font-size: 18px; line-height: 1;
         flex-shrink: 0;
       }
       body.studio-theme-light .bpa-close { border-color: rgba(20,42,32,0.16); }
+      .bpa-dialog strong { color: inherit; }
+      .bpa-small { font-size: 14px; opacity: 0.8; margin-top: 6px; }
       .bpa-body {
         padding: 16px 18px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;
-        font-size: 13.5px; line-height: 1.48;
+        font-size: 16px; line-height: 1.5;
       }
       .bpa-card {
         background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.10);
@@ -122,10 +126,10 @@
       .bpa-meta-grid {
         display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
       }
-      .bpa-meta-k { font-size: 11px; opacity: 0.72; display: block; }
-      .bpa-meta-v { font-weight: 600; font-size: 13.5px; }
+      .bpa-meta-k { font-size: 14px; opacity: 0.72; display: block; }
+      .bpa-meta-v { font-weight: 600; font-size: 16px; }
       .bpa-note {
-        font-size: 12.5px; opacity: 0.9;
+        font-size: 15px;
         background: rgba(52, 211, 153, 0.09); border: 1px solid rgba(52, 211, 153, 0.25);
         border-radius: 10px; padding: 9px 11px;
       }
@@ -133,7 +137,7 @@
         background: rgba(22, 121, 86, 0.07); border-color: rgba(22, 121, 86, 0.22);
       }
       .bpa-err {
-        font-size: 12.5px; background: rgba(239, 68, 68, 0.13); border: 1px solid rgba(239, 68, 68, 0.35);
+        font-size: 15px; background: rgba(239, 68, 68, 0.13); border: 1px solid rgba(239, 68, 68, 0.35);
         color: #fca5a5; border-radius: 10px; padding: 9px 11px;
       }
       body.studio-theme-light .bpa-err { color: #991b1b; background: #fef2f2; border-color: #fecaca; }
@@ -142,12 +146,13 @@
       }
       @media (max-width: 520px) { .bpa-field-grid, .bpa-meta-grid { grid-template-columns: 1fr; } }
       .bpa-label {
-        display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600;
+        display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: 15px; font-weight: 600;
+        color: inherit; font-family: inherit; text-transform: none; letter-spacing: 0;
       }
-      .bpa-input {
-        width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px;
+      .bpa-dialog .bpa-input {
+        width: 100%; min-height: 46px; margin: 0; box-sizing: border-box; padding: 8px 10px; border-radius: 8px;
         border: 1px solid rgba(255,255,255,0.16); background: rgba(0,0,0,0.28); color: inherit;
-        font-size: 13.5px; font-family: inherit;
+        font-size: 16px; font-family: inherit;
       }
       body.studio-theme-light .bpa-input {
         border-color: rgba(20,42,32,0.22); background: #ffffff;
@@ -163,9 +168,12 @@
         background: rgba(22, 121, 86, 0.04);
       }
       .bpa-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 2px; }
+      /* El botón principal, siempre a la vista aunque haya que bajar para leer */
+      .bpa-body > .bpa-actions { position: sticky; bottom: -18px; padding: 10px 0 18px; margin-bottom: -18px; background: #101916; }
+      body.studio-theme-light .bpa-body > .bpa-actions { background: #ffffff; }
       .bpa-btn {
-        flex: 1 1 auto; min-height: 40px; padding: 9px 14px; border-radius: 10px;
-        font-size: 13.5px; font-weight: 700; cursor: pointer; border: none;
+        flex: 1 1 auto; min-height: 48px; padding: 9px 14px; border-radius: 10px;
+        font-size: 16px; font-weight: 700; cursor: pointer; border: none;
         display: inline-flex; align-items: center; justify-content: center; gap: 6px;
         text-decoration: none;
       }
@@ -181,11 +189,11 @@
       }
       .bpa-link-row {
         display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-        font-size: 12.5px; opacity: 0.85;
+        font-size: 15px;
       }
       .bpa-link {
         background: none; border: none; padding: 0; color: #34d399; cursor: pointer;
-        text-decoration: underline; font-size: 12.5px; font-family: inherit;
+        text-decoration: underline; font-size: 15px; text-align: left; font-family: inherit;
       }
       body.studio-theme-light .bpa-link { color: #167956; }
     `;
@@ -217,14 +225,14 @@
     state.plan = null;
   }
 
-  function downloadIcsReminder(plan) {
-    const day = String(plan.date || "").replace(/-/g, "");
+  function downloadIcsReminder(permit) {
+    const day = String(permit.from || "").replace(/-/g, "");
     if (!/^\d{8}$/.test(day)) return;
-    const nextDayDate = new Date(plan.date + "T12:00:00Z");
+    const nextDayDate = new Date(permit.from + "T12:00:00Z");
     nextDayDate.setUTCDate(nextDayDate.getUTCDate() + 1);
     const nextDay = nextDayDate.toISOString().slice(0, 10).replace(/-/g, "");
     const stamp = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
-    const safeCoto = String(plan.coto || "Coto micológico").replace(/[\r\n;,]/g, " ");
+    const safeCoto = String(permit.coto || "Coto micológico").replace(/[\r\n;,]/g, " ");
     const ics = [
       "BEGIN:VCALENDAR",
       "VERSION:2.0",
@@ -235,16 +243,16 @@
       `DTSTART;VALUE=DATE:${day}`,
       `DTEND;VALUE=DATE:${nextDay}`,
       `SUMMARY:Permiso de setas — ${safeCoto}`,
-      `DESCRIPTION:Lleva el permiso guardado en Boletaria junto con tu DNI. Límite orientativo: ${plan.quota_kg || 5} kg/día.`,
+      `DESCRIPTION:Lleva el permiso original y el DNI.${permit.quota ? ` Máximo ${permit.quota} kg al día.` : ""}`,
       "BEGIN:VALARM",
       "TRIGGER:-PT16H",
       "ACTION:DISPLAY",
-      `DESCRIPTION:Mañana tienes permiso en ${safeCoto}. Revisa el PDF y tu DNI.`,
+      `DESCRIPTION:Mañana tienes permiso en ${safeCoto}. Lleva el original y el DNI.`,
       "END:VALARM",
       "BEGIN:VALARM",
       "TRIGGER:PT7H",
       "ACTION:DISPLAY",
-      `DESCRIPTION:Hoy empieza tu permiso en ${safeCoto}. Llévalo junto con tu DNI.`,
+      `DESCRIPTION:Hoy empieza tu permiso en ${safeCoto}. Lleva el original y el DNI.`,
       "END:VALARM",
       "END:VEVENT",
       "END:VCALENDAR",
@@ -253,7 +261,7 @@
     const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `permiso-${plan.date || "boletaria"}.ics`;
+    a.download = `permiso-${permit.from}.ics`;
     document.body.appendChild(a);
     a.click();
     setTimeout(() => {
@@ -265,6 +273,7 @@
   function openOfficialPortal() {
     if (!state.plan || !/^https:\/\//i.test(state.plan.url || "")) return;
     reportFunnel("portal_opened");
+    state.wentToPortal = true;
     window.open(state.plan.url, "_blank", "noopener,noreferrer");
   }
 
@@ -280,34 +289,34 @@
     let bodyHtml = "";
 
     if (state.step === "open") {
-      const dateTxt = plan.date ? isoToEs(plan.date) : "Elige en la web";
-      const validTxt = plan.valid_to && plan.valid_to !== plan.date ? `${dateTxt} – ${isoToEs(plan.valid_to)}` : dateTxt;
-      const quotaTxt = plan.quota_kg ? `${plan.quota_kg} kg/día` : "Consulta en el coto";
+      const dateTxt = plan.day_text || (plan.date ? isoToEs(plan.date) : "Elígelo en la web");
+      const validTxt = plan.valid_to && plan.valid_to !== plan.date ? `${dateTxt}, hasta el ${isoToEs(plan.valid_to)}` : dateTxt;
+      const quotaTxt = plan.quota_kg ? `${plan.quota_kg} kg al día` : "Míralo en su web";
 
       bodyHtml += `
         <div class="bpa-card">
           <div class="bpa-meta-grid">
-            <div><span class="bpa-meta-k">Fecha prevista</span><span class="bpa-meta-v">${esc(validTxt)}</span></div>
-            <div><span class="bpa-meta-k">Cupo orientativo</span><span class="bpa-meta-v">${esc(quotaTxt)}</span></div>
+            <div><span class="bpa-meta-k">Para el</span><span class="bpa-meta-v">${esc(validTxt)}</span></div>
+            <div><span class="bpa-meta-k">Máximo</span><span class="bpa-meta-v">${esc(quotaTxt)}</span></div>
             <div><span class="bpa-meta-k">Web oficial</span><span class="bpa-meta-v">${esc(hostOf(plan.url))}</span></div>
-            ${plan.price_hint ? `<div><span class="bpa-meta-k">Tarifa</span><span class="bpa-meta-v">${esc(plan.price_hint)}</span></div>` : ""}
           </div>
         </div>
+        ${plan.note ? `<div class="bpa-card"><strong>Antes de pagar</strong><div>${esc(plan.note)}</div><div class="bpa-small">El precio y las normas pueden cambiar: manda lo que diga la web oficial.</div></div>` : ""}
         <div class="bpa-note">
           <strong>Lo tramitas y lo pagas directamente en su web oficial.</strong>
-          Cuando descargues el PDF o hagas una captura del resguardo, vuelve a esta ventana para guardarlo en tu cartera de Boletaria.
-        </div>
-        <div class="bpa-actions">
-          <button type="button" class="bpa-btn bpa-btn-primary" id="bpaGoPortalBtn">${esc(plan.button || "Abrir web oficial")} &#8599;</button>
+          Luego vuelve aquí con el PDF o una foto y lo guardas en tu cartera.
         </div>
         <div class="bpa-link-row">
           <button type="button" class="bpa-link" id="bpaSkipToSaveBtn">Ya tengo el permiso: adjuntar PDF ahora &rarr;</button>
+        </div>
+        <div class="bpa-actions">
+          <button type="button" class="bpa-btn bpa-btn-primary" id="bpaGoPortalBtn">${esc(plan.button || "Abrir web oficial")} &#8599;</button>
         </div>
       `;
     } else if (state.step === "save") {
       bodyHtml += `
         <div class="bpa-note">
-          Hemos abierto <strong>${esc(hostOf(plan.url))}</strong> en otra pestaña. Al terminar, sube aquí el PDF o una foto del resguardo para llevarlo siempre en tu cuenta.
+          ${state.wentToPortal ? `Hemos abierto <strong>${esc(hostOf(plan.url))}</strong> en otra pestaña. Al terminar, sube` : "Sube"} aquí el PDF o una foto del permiso y lo tendrás en tu cuenta.
         </div>
         <form id="bpaSaveForm" style="display:flex;flex-direction:column;gap:10px">
           <div class="bpa-upload-box">
@@ -315,7 +324,7 @@
               <span>PDF o foto del permiso</span>
               <input class="bpa-input" name="document" id="bpaDocInput" type="file" accept="application/pdf,image/*" />
             </label>
-            <div style="font-size:11.5px;opacity:0.78">Se guarda cifrado en tu cuenta privada de Boletaria para que lo tengas disponible en web y móvil.</div>
+            <div class="bpa-small">Se guarda en tu cuenta de Boletaria, para verlo en la web y en el móvil.</div>
           </div>
           <label class="bpa-label">
             <span>Coto o municipio</span>
@@ -338,7 +347,7 @@
             </label>
             <label class="bpa-label">
               <span>Cupo diario (kg)</span>
-              <input class="bpa-input" name="daily_quota_kg" type="number" step="0.5" min="1" max="50" value="${esc(plan.quota_kg || 5)}" />
+              <input class="bpa-input" name="daily_quota_kg" type="number" step="0.5" min="1" max="50" value="${esc(plan.quota_kg || "")}" placeholder="Si lo pone" />
             </label>
           </div>
           <div id="bpaSaveErr"></div>
@@ -351,10 +360,10 @@
     } else if (state.step === "done") {
       bodyHtml += `
         <div class="bpa-note">
-          <strong>¡Guardado en tu cartera!</strong> Ya tienes el permiso de <strong>${esc(plan.coto)}</strong> en <a class="bpa-link" href="/cuenta#permisos">Mi cuenta &rarr; Permisos</a>. Recuerda llevar también el DNI en el monte.
+          <strong>¡Guardado en tu cartera!</strong> Ya tienes el permiso de <strong>${esc(state.saved.coto)}</strong> en <a class="bpa-link" href="/cuenta#permisos">Mi cuenta &rarr; Permisos</a>. Recuerda llevar también el DNI en el monte.
         </div>
         <div class="bpa-actions">
-          ${plan.date ? `<button type="button" class="bpa-btn bpa-btn-soft" id="bpaIcsBtn">Añadir recordatorio al calendario (.ics)</button>` : ""}
+          ${state.saved.from ? `<button type="button" class="bpa-btn bpa-btn-soft" id="bpaIcsBtn">Ponerlo en mi calendario</button>` : ""}
           <button type="button" class="bpa-btn bpa-btn-primary" id="bpaDoneCloseBtn">Listo</button>
         </div>
       `;
@@ -425,6 +434,7 @@
             }
             return;
           }
+          state.saved = { coto: String(fd.get("coto_name") || plan.coto), from: fromVal, quota: String(fd.get("daily_quota_kg") || "") };
           reportFunnel("saved", { has_document: hasDoc });
           state.saving = false;
           if (typeof window.refreshAccountState === "function") {
@@ -442,7 +452,7 @@
         }
       });
     } else if (state.step === "done") {
-      modalEl.querySelector("#bpaIcsBtn")?.addEventListener("click", () => downloadIcsReminder(plan));
+      modalEl.querySelector("#bpaIcsBtn")?.addEventListener("click", () => downloadIcsReminder(state.saved));
       modalEl.querySelector("#bpaDoneCloseBtn")?.addEventListener("click", close);
     }
   }
@@ -457,20 +467,33 @@
         coto: String(plan.coto || "Coto micológico"),
         url: plan.url,
         button: String(plan.button || "Abrir web oficial"),
+        note: String(plan.note || ""),
         date: String(plan.date || ""),
+        day_text: String(plan.day_text || ""),
         valid_to: String(plan.valid_to || plan.date || ""),
-        quota_kg: Number(plan.quota_kg) || 5,
-        price_hint: String(plan.price_hint || ""),
+        quota_kg: Number(plan.quota_kg) || null, // sin dato no se inventa: pasarse de kilos es una multa
       },
       step: "open",
       flowId: makeFlowId(),
       saving: false,
+      wentToPortal: false,
+      saved: null,
     };
     modalEl.hidden = false;
     render();
     reportFunnel("opened");
     return true;
   }
+
+  // Cualquier enlace con `data-permit-plan` abre la ventana. Sin JavaScript, o si algo falla, sigue siendo un enlace normal
+  document.addEventListener("click", (ev) => {
+    if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+    const link = ev.target && ev.target.closest ? ev.target.closest("a[data-permit-plan]") : null;
+    if (!link) return;
+    try {
+      if (open(JSON.parse(link.dataset.permitPlan))) ev.preventDefault();
+    } catch (_) {}
+  });
 
   window.BoletariaPermitAssistant = { open, close };
 })();
