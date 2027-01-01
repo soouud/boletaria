@@ -56,7 +56,7 @@
 
 ### 7. Dosieres PDF Exportados (`docs/knowledge/pdfs/`)
 - **06, plan de negocio:** `python3 scripts/generate_business_plan.py`, a partir de `PLAN_NUMEROS.xlsx` (2027-01-01).
-- **01 a 05:** `python3 scripts/generate_knowledge_pdfs.py`. Los PDF guardados son del 12 de diciembre de 2026 y están anticuados.
+- **01 a 05:** quitados el 2027-01-01. Eran copias de los documentos de `design/`, `cotos/`, `recolector-plus/`, `mobile/` y `ai-ip/`. Si alguien necesita leerlos en PDF: `python3 scripts/generate_knowledge_pdfs.py`.
 
 ### 6. Cotos y Licencias — Registro España e Intermediación
 - **Mapa legal corregido (2026-12-22):** la capa servida es `data/zones/*/legal.npz`, hecha solo con límites oficiales (`scripts/build_legal_layers.py`, `scripts/audit_legal_zones.py`). Antes el Hayedo de Montejo salía como permitido y 4.595 ha de cotos de Lozoya como prohibidas. Cubre las 8 comarcas. En Ávila, el monte Valle de Iruelas está cerrado por el incendio de 2026 y el modelo descuenta el bosque quemado en 2025 y 2026 (`fire.npz`, `scripts/build_fire_layers.py`): ardió el 55 % de la comarca de Gredos – El Tiemblo y el 33 % de la de Sierra Oeste. El árbol y el suelo de Soria, Segovia y Ávila, antes en buena parte inventados, vienen ahora de mapas oficiales (`forest.npz`, `scripts/build_forest_layers.py`); **las cifras publicadas de esas comarcas están por recalcular**. Ver `docs/knowledge/meteo/TAREAS_COLABORADOR.md` §0.

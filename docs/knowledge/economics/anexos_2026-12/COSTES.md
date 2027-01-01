@@ -198,7 +198,7 @@ Con el tope de 30 llamadas diarias, el gasto máximo es inferior a 2 €/mes por
 | `docs/knowledge/mobile/BETA_ON_PHONE_PLAYBOOK.md:90, 108-109, 123-127, 141` | Cloudflare Tunnel, Fly.io, Render: opciones de prueba |
 | `docs/knowledge/recolector-plus/ARCHITECTURE.md:145` | L4/T4 o CPU |
 | `docs/knowledge/ai-ip/SENTINEL2_INTEGRATION_PLAN.md:135` | S3 y máquinas Spot |
-| `docs/knowledge/pdfs/` 04 (págs. 8, 9, 20) y 06 (págs. 3, 11, 12, 15) | Copias en PDF |
+| `docs/knowledge/pdfs/` 04 y 06 | ✅ Quitado el 04 y rehecho el 06 (1-1-2027) |
 
 **Obsoleto:** `docs/knowledge/ai-ip/IP_AUDIT_AND_PROTECTION.md:80, 84` pide quitar «AWS» de `web/negocio.html`, que ya no lo menciona.
 

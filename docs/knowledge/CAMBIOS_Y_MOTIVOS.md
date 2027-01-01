@@ -267,7 +267,6 @@ Funciona en las diez comarcas.
 - **⚠️ Ciencia corregida en ese PDF:** decía que rastrillar baja la cosecha «del 75 al 90 %», y un 45–55 % si se repone el mantillo. El resumen de Luoma et al. (2006) no da porcentajes: dice «muy perjudicial» durante nueve años, y un efecto intermedio si se repone. El ~30 % del pisoteo sí aparece citado en otras fuentes, y el estudio suizo no vio daño en el micelio. **No he podido abrir los dos artículos completos.** El resto de la bibliografía no se ha contrastado.
 - **Cómo se rehace:** `python3 scripts/generate_dossier.py` (necesita Chrome; con `pypdf` pone los números de página). Las cifras se leen de `data/validation/`. `generate_papers.py` queda marcado como antiguo; se puede borrar junto a los `paper_*_v2.py` y `paper_plots_v2.py`. En ese caso, conviene cambiar también su mención en `AGENTS.md`.
 - **La letra del PDF de sostenibilidad:** en un Mac sale como siempre. Aquí no están esas fuentes, así que el que va en la rama usa las de la web. Si se prefiere la de antes, basta con generarlo en un Mac.
-- **Sin corregir:** los PDF internos 01 a 05 de `docs/knowledge/pdfs/` siguen siendo de diciembre. El 06 es el plan de negocio, apartado 1.30.
 - **Comprobar al revisar:** que al descargar el dosier sin permiso de Tecnología dé 403, y leer la página 2.
 
 ### 1.30 Plan de negocio al día (rama `docs/plan-de-negocio`)
@@ -278,6 +277,7 @@ Funciona en las diez comarcas.
 - **Se ha escrito de nuevo `scripts/generate_business_plan.py`** (antes, 1.853 líneas con el plan antiguo). Lo anterior queda en el historial de git.
 - **⚠️ El servidor está configurado en la modalidad cara:** `--no-cpu-throttling` cobra la máquina aunque no haya nadie. Con eso salen entre 193 y 215 € al mes en total; por petición serían unos 153 €. El plan cuenta con 170. Antes de cambiarlo hay que probar que la app no se vuelve lenta.
 - **Es un documento interno.** No está en `web/docs` y no se ofrece en la página.
+- **Se quitan los otros cinco PDF internos** (01 a 05, del 12 de diciembre). Se ha comprobado que eran copias de documentos Markdown que siguen en la rama. Ocupaban 22 MB y se quedaban viejos sin que nadie lo notara.
 
 ## 2. Propuestas
 

@@ -8,7 +8,9 @@ Outputs 5 structured PDFs in docs/knowledge/pdfs/:
   4. Boletaria_04_Version_Movil_y_Beta_Telefono.pdf
   5. Boletaria_05_IA_Blindaje_IP_Sentinel2_y_Vision.pdf
 
-Number 06, the business plan, comes from scripts/generate_business_plan.py.
+They are plain copies of the Markdown files, so they are not kept in the repository: run this
+only when somebody needs a PDF to read. Number 06, the business plan, comes from
+scripts/generate_business_plan.py and is kept.
 """
 
 from __future__ import annotations
