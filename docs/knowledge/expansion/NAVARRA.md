@@ -2,6 +2,12 @@
 
 1 de enero de 2027. Dos comarcas **montadas y ocultas**: no salen en la app ni en la tarea diaria. Son el primer paso de [OTRAS_REGIONES.md](OTRAS_REGIONES.md). Sirven para contestar una pregunta que nunca hemos podido contestar: **¿acierta el mapa la ladera?**
 
+**En corto**
+- **No acierta la ladera:** 52 de cada 100, una moneda al aire. Un modelo que aprende de esas mismas setas tampoco lo consigue. Los mapas que existen no dicen qué rincón de un hayedo es mejor.
+- **Apareció un fallo importante:** la fórmula usa las alturas de Guadarrama. En el norte los boletus salen mucho más abajo, y daba un cero a más de la mitad de los sitios donde la gente los encuentra.
+- **La corrección funciona a medias.** Arregla tres de los cuatro boletus, pero no *B. aereus*. No está aceptada.
+- **No se pueden publicar todavía.** Lo que falta está en el apartado 7.
+
 ## 1. El examen, escrito antes de hacerlo
 
 Este apartado se guardó en el repositorio **antes** de calcular ninguna nota.
