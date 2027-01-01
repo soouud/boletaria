@@ -1415,7 +1415,8 @@ class BoletusEngine:
         every_day = self._evaluate_days(species, full_series, base_iso, days, scenario, use_live_weather)
         grids = [(d_str, res["final_suitability"]) for d_str, _, res in every_day]
         allowed = {d_str: self.closed_day(d_str) is None for d_str, _ in grids}  # never announce a day when it is forbidden
-        peak_suit = np.max(np.stack([suit for i, (d_str, suit) in enumerate(grids) if i == 0 or allowed[d_str]]), axis=0)
+        allowed_suits = [suit for d_str, suit in grids if allowed[d_str]]
+        peak_suit = np.max(np.stack(allowed_suits if allowed_suits else [grids[0][1]]), axis=0)
         today_suit = grids[0][1]
         step = max(1, int(round(600.0 / self.grid.resolution_m)))
         # Prefer interior legal pixels (>=1 cell away from prohibited boundaries) and strictly inside WGS84 zone bbox
@@ -1468,15 +1469,19 @@ class BoletusEngine:
 
                 # Report exact pixel suitability across the +10d horizon so button percentages match Inspector & Forecast 1:1
                 pt_t0_pct = float(today_suit[ri_r, ci_r]) * 100.0
-                pt_best_pct = pt_t0_pct
+                pt_best_pct = -1.0
                 best_off = 0
                 best_date = grids[0][0]
                 for off, (d_str, f_grid) in enumerate(grids):
+                    if not allowed[d_str]:
+                        continue
                     fv = float(f_grid[ri_r, ci_r]) * 100.0
-                    if allowed[d_str] and fv > pt_best_pct + 1e-6:
+                    if fv > pt_best_pct + 1e-6:
                         pt_best_pct = fv
                         best_off = off
                         best_date = d_str
+                if pt_best_pct < 0.0:
+                    pt_best_pct = pt_t0_pct
                 pt_delta = pt_best_pct - pt_t0_pct
                 if pt_best_pct < 5.0 and pt_delta < 1.0:
                     continue

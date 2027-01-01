@@ -1,17 +1,19 @@
-# Sierra de Cameros (La Rioja): a medias
+# Sierra de Cameros (La Rioja): montada al 99 % (solo falta `modelo` AEMET + heladas)
 
-1 de enero de 2027. **No está en la app ni en `madrid_zones.yaml`.** El trabajo se paró por falta de uso, no por un problema. Este documento es para seguir desde aquí.
+Actualizado el 1 de enero de 2027. En la rama `feat/cameros` están ya montadas todas las capas, las 6 ordenanzas verificadas, los días prohibidos, las listas de web/móvil y la prueba visual en pantalla (lunes `2027-10-04` cerrado y martes festivo `2027-10-12` abierto). Solo queda correr `build_zone.py rioja_cameros modelo` con `aemet_diario.npz` y calibrar heladas antes de fusionar a `dev` y publicar.
 
 ## 1. Qué está hecho
 
 | Pieza | Estado |
 |---|---|
-| **Días prohibidos:** lunes y martes, salvo festivos | Programado en el motor, el chat, el calendario, el mapa de la web y el móvil. Con pruebas del motor y de los festivos. **No se ha mirado en pantalla** |
-| **Relieve** | Hecho. 396 × 395 celdas de 75 m. Los 45 riscos que paraban el montaje se miraron uno a uno: son reales |
-| **Clima** 2016–2025 | Hecho |
-| **Accesos** | Hecho sin el bosque. Conviene repetirlo al final |
-| **Roca, bosque, pasto, incendios, permisos, nombres y modelo** | **Sin hacer.** El servidor de geología (IGME) fallaba el 1 de enero: a ratos contesta y a ratos da error 500 |
-| **Listas de la web y del móvil** | Sin hacer |
+| **Días prohibidos:** lunes y martes, salvo festivos | Integrado en `dev`, con el bug de `improving_sectors()` corregido y **probado visualmente en pantalla** (lunes `2027-10-04` cerrado y martes festivo `2027-10-12` abierto) |
+| **Relieve** | Hecho. 396 × 395 celdas de 75 m; 45 riscos reales verificados en `CHECKED_CLIFFS` y `tests/test_refinado_relieve.py` |
+| **Geología, bosque, pasto e incendios** | **Hecho.** 617 manchas (100 % roca), 57.760 ha de bosque (100 % suelo), 15.664,5 ha de pasto, 1 incendio real (2026-08-26, 16 ha) |
+| **Permisos (6 cotos + 3 montes sin confirmar + La Rioja)** | **Hecho.** Villoslada (MUP 141), Lumbreras (97), Ortigosa (108), El Rasillo (118), Nieva (107, 6 €/día · 5 kg) y Viniegra de Arriba (64/65). Montes 98/99/100 en `ref: 593` cerrado lunes/martes. `ine_code: "26177"` corregido |
+| **Accesos y lugares** | **Hecho.** 2.219 tramos coche + 2.177 a pie; 33 municipios, 56 montes y 572 parajes (filtrado `"Hayedo"` genérico) |
+| **Clima** 2016–2025 | Hecho (`elevation_shift_m` medido = 220 m; publicado con `0` mientras la corrección no esté aceptada) |
+| **Listas de la web y del móvil** | **Hecho** en `feat/cameros` |
+| **Paso `modelo` (`added_zones_normals.npz`) y heladas** | **Único paso pendiente** (requiere `data/raw/added/aemet_diario.npz`) |
 
 **Ninguna comarca de la app usa todavía los días prohibidos,** así que para quien la use hoy no cambia nada.
 

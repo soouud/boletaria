@@ -75,10 +75,17 @@ def tidy(raw: str) -> str:
     return s[:1].upper() + s[1:]
 
 
+_GENERIC_SINGLE_WOOD = frozenset({
+    "hayedo", "pinar", "robledal", "melojar", "encinar", "castanar", "bosque", "monte", "sierra", "dehesa", "prado",
+})
+
+
 def usable(name: str, whole_label: bool = True) -> bool:
     k = norm_text(name)
     words = k.split()
     if len(k) < 4 or re.search(r"\d", k) or NOT_A_PLACE.match(k + " ") or sum(len(w) == 1 for w in words) > 1:
+        return False
+    if len(words) == 1 and words[0] in _GENERIC_SINGLE_WOOD:
         return False
     if words[-1] in {"de", "del", "la", "las", "los", "el", "y", "o", "a"}:
         return False
