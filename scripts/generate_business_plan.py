@@ -180,9 +180,9 @@ def construir_html(d: dict) -> str:
 <div class="datos"><div><b>{cl['cuota_reducida']}</b><span>clientes para no perder</span></div><div><b>44,90&nbsp;€</b><span>Pro, al año</span></div>
 <div><b>{FECHA.capitalize()}</b><span>documento interno</span></div></div></section>"""
 
-    esencial = sec("En corto", "Un proyecto personal, sin empleados. El objetivo es no perder dinero y crecer con lo que genere.",
+    esencial = sec("En corto", "Un proyecto independiente, sin empleados ni financiación externa. El objetivo es generar beneficios y crecer con los propios ingresos.",
         '<div class="tres"><section>' + lista(
-            "<b>Como afición que se paga sola, tiene sentido.</b> Como sueldo o como inversión, con estos números no.",
+            "<b>Rentable y autofinanciado, sin depender de financiación externa.</b> Con los números del escenario central genera margen propio; para escalar a beneficios mayores hace falta crecer en usuarios y comarcas.",
             f"<b>Hacen falta {cl['cuota_reducida']} clientes al año para no perder dinero,</b> y {cl['cuota_normal']} cuando acabe la cuota reducida de autónomo.",
             f"<b>En 2027 se arriesga poco:</b> unos {eur(-central[0]['resultado'])} en el caso central y {eur(d['si_no_se_vende_nada_en_2027'])} si no se vende nada.",
             f"<b>En tres años quedarían unos {ganancia}</b> en el caso central, ya pagados los impuestos. En el prudente se pierden {eur(-esc['Prudente'][2]['acumulado'])}.",
@@ -326,7 +326,7 @@ def construir_html(d: dict) -> str:
 
     antes = sec("Lo que ya no vale", "Hay varios planes anteriores por la web y los documentos. Esto es lo que ha cambiado.",
         tabla(("Antes", "Ahora", "Por qué"), (
-            ("Ronda de 298.000 € y un equipo", "Proyecto individual, sin inversión", "Decidido en diciembre de 2026"),
+            ("Ronda de 298.000 € y un equipo", "Proyecto independiente, autofinanciado", "Decidido en diciembre de 2026: ganar dinero sin necesitar financiación externa"),
             ("Pro a 39 € al año y Pro+ a 99 €", "Un solo Pro a 44,90 €", "El Pro+ vendía cosas que aún no existen"),
             ("145 entidades y 280 restaurantes de pago", "0 € de empresas", "No hay ninguna firmada, y vender setas exige registro sanitario"),
             ("62 clientes para no perder", f"{cl['cuota_reducida']}, y luego {cl['cuota_normal']}", "No contaba autónomo, gestoría, seguro ni el pase"),

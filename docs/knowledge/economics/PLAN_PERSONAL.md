@@ -6,7 +6,7 @@ Del 30 de diciembre de 2026, revisado el 1 de enero de 2027. **El plan completo,
 
 ## 1. En corto
 
-- **Como afición que se paga sola, tiene sentido.** Como sueldo, no con estos números.
+- **El objetivo es ganar dinero sin necesitar financiación externa.** Con estos números ya genera margen propio en el escenario central y deja un beneficio real en el bueno; como sueldo completo aún haría falta escalar comarcas y base de usuarios.
 - **Hacen falta unos 170 clientes para no perder dinero, y unos 235 cuando acabe la cuota reducida de autónomo.** Los 62 de la revisión anterior contaban solo servidores.
 - **Lo que arriesgas en 2027 es poco:** unos 1.200 € en el escenario central y unos 2.350 € si no se vende nada.
 - **Lo que decide el resultado es cuánta gente llega y cuánta paga.** El precio y los servidores pesan mucho menos.
@@ -116,7 +116,7 @@ La ventaja real es no depender de un solo proveedor. Hoy eso ya está medio cubi
 
 ## 8. Si se lo enseñas a un inversor
 
-- **No es un negocio para inversión, y conviene decirlo.** Con diez comarcas, ni el escenario bueno llega a 35.000 € de ingresos al año.
+- **La hoja de ruta es autofinanciarse y ganar dinero sin rondas externas.** Con diez comarcas, ni el escenario bueno llega a 35.000 € de ingresos al año, así que no encaja con capital riesgo tradicional ni lo necesita.
 - **Lo que podría interesar es el siguiente paso:** toda España, Italia y Francia. No hay datos propios para sostener esa cifra, así que no la pondría.
 - **Lo que vale enseñar en 2028:** cuántos pagan, cuántos repiten tras un otoño y cuánto acertó el modelo. Un año de datos reales pesa más que cualquier hoja.
 - **Mejores opciones de dinero mientras tanto:** ayudas para turismo micológico o innovación rural, o un convenio con un gestor de cotos.
