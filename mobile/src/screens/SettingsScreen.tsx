@@ -21,6 +21,7 @@ import * as Haptics from "expo-haptics";
 import { BoletariaApi } from "../api/client";
 import { LIGHT_THEME, SERIF_FONT } from "../theme";
 import { AccountUser, AvatarCatalogItem, BaseZoneId, getPlanTier } from "../types";
+import { askForPermitNotices, PREFS_STORAGE_KEY, refreshPermitNotices } from "../permits/notices";
 import { syncNotificationPreferences } from "../utils/notifications";
 import {
   deleteOfflinePack,
@@ -48,7 +49,6 @@ interface Props {
   onDeleteAccount?: () => Promise<void>;
 }
 
-const PREFS_STORAGE_KEY = "boletaria_mobile_device_prefs_v1";
 
 interface DevicePrefs {
   notifOptimal: boolean;
@@ -232,10 +232,24 @@ export function SettingsScreen({
     }
   };
 
+  /** Los avisos de permisos los pone este teléfono, no el servidor */
+  const switchPermitNotices = async (on: boolean) => {
+    const granted = on ? await askForPermitNotices() : true;
+    await refreshPermitNotices();
+    if (!granted) {
+      Alert.alert("El teléfono no deja avisarte", "Activa las notificaciones de Boletaria en los ajustes del teléfono.", [
+        { text: "Ahora no", style: "cancel" },
+        { text: "Abrir ajustes", onPress: () => Linking.openSettings().catch(() => {}) },
+      ]);
+    }
+  };
+
   const updatePref = <K extends keyof DevicePrefs>(key: K, value: DevicePrefs[K]) => {
     const next: DevicePrefs = { ...prefs, [key]: value };
     setPrefs(next);
-    AsyncStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next)).catch(() => {});
+    AsyncStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next))
+      .catch(() => {})
+      .then(() => (key === "notifPermits" ? switchPermitNotices(Boolean(value)) : undefined));
     if (key === "hapticsEnabled" ? value : prefs.hapticsEnabled) {
       Haptics.selectionAsync().catch(() => {});
     }
@@ -911,7 +925,7 @@ export function SettingsScreen({
               <View style={styles.prefCopy}>
                 <Text style={styles.prefTitle}>Recordatorio de permisos y cotos</Text>
                 <Text style={styles.prefSub}>
-                  Avisar antes de que caduque un permiso en tu cartera QR.
+                  Te avisa la tarde antes de ir y cuando uno va a caducar. Funciona sin cobertura.
                 </Text>
               </View>
               <Switch

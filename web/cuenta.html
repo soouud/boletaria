@@ -1923,6 +1923,7 @@
       letter-spacing: 0.02em;
     }
     .permit-badge.vigente { background: rgba(59, 91, 70, 0.12); color: var(--moss); border: 1px solid rgba(59, 91, 70, 0.3); }
+    .permit-badge.pronto { background: #FBF1DC; color: #8A5A00; border: 1px solid rgba(180, 120, 20, 0.45); }
     .permit-badge.caducado { background: #FBF3F1; color: var(--danger); border: 1px solid rgba(180, 67, 50, 0.35); }
     .permit-badge.muestra { background: var(--surface-warm); color: var(--text-soft); border: 1px solid var(--border); }
     .empty-state {
@@ -3667,8 +3668,19 @@
       // ----- Permits -----
       function permitStatus(permit) {
         if (permit.is_demo) return { cls: "muestra", label: "Muestra" };
-        const today = new Date().toISOString().slice(0, 10);
-        if (permit.valid_to && String(permit.valid_to) < today) return { cls: "caducado", label: "Caducado" };
+        // Días que faltan, con la fecha del aparato (toISOString daría la de Londres). Como mobile/src/permits/reminders.ts
+        const now = new Date();
+        const until = (iso) => {
+          const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+          return m ? Math.round((Date.UTC(+m[1], m[2] - 1, +m[3]) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000) : null;
+        };
+        const left = until(permit.valid_to);
+        const start = until(permit.valid_from);
+        if (left !== null) {
+          if (left < 0) return { cls: "caducado", label: "Caducado" };
+          if (start > 0) return { cls: "vigente", label: start === 1 ? "Empieza mañana" : "Empieza el " + fmtDate(permit.valid_from) };
+          if (left <= 7) return { cls: "pronto", label: left === 0 ? "Hoy es el último día" : left === 1 ? "Caduca mañana" : "Caduca en " + left + " días" };
+        }
         return { cls: "vigente", label: "Vigente" };
       }
 

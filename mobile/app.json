@@ -73,7 +73,8 @@
     },
     "plugins": [
       "expo-audio",
-      "expo-secure-store"
+      "expo-secure-store",
+      ["expo-notifications", { "color": "#3B5B46" }]
     ]
   }
 }

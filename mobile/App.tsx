@@ -24,6 +24,7 @@ import {
 import { BoletariaWordmark } from "./src/components/BoletariaWordmark";
 import { BoletusTabIcon } from "./src/components/TabIcons";
 import { VoxelSplash, VoxelSplashMode } from "./src/components/VoxelSplash";
+import { onPermitNoticeTap, refreshPermitNotices } from "./src/permits/notices";
 import { PermitAssistant } from "./src/permits/PermitAssistant";
 import { CalendarPermitsScreen } from "./src/screens/CalendarPermitsScreen";
 import { FindingsScreen } from "./src/screens/FindingsScreen";
@@ -455,6 +456,7 @@ function BoletariaMobileApp() {
     rememberedSessionRef.current = null;
     await api.logout();
     setAuthTokenState(null);
+    refreshPermitNotices([]);
     setAccount(null);
     setFindings([]);
     setTab("map");
@@ -466,6 +468,7 @@ function BoletariaMobileApp() {
     rememberedSessionRef.current = null;
     await api.deleteAccount();
     setAuthTokenState(null);
+    refreshPermitNotices([]);
     setAccount(null);
     setFindings([]);
     setTab("map");
@@ -600,6 +603,12 @@ function BoletariaMobileApp() {
 
   const customZones = account?.custom_zones || [];
   const permits = account?.permits || [];
+
+  // Los avisos de la cartera se rehacen cuando cambia. Sin cuenta cargada no se tocan: puede ser solo falta de cobertura
+  useEffect(() => {
+    if (account) refreshPermitNotices(account.permits || []);
+  }, [account]);
+  useEffect(() => onPermitNoticeTap(() => setTab("calendar")), []);
   const favoriteZoneId = account?.user?.favorite_zone || "guadarrama_lozoya";
   const favoriteSpecies = (account?.user?.favorite_species as SpeciesId) || species;
 

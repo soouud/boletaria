@@ -356,6 +356,20 @@ Funciona en las diez comarcas.
 - **De paso:** en un móvil, la página de Recolector+ se cortaba por los lados al llegar una respuesta. Arreglado.
 - **Sin comprobar:** en un teléfono de verdad, el pago y la vuelta desde la app del banco.
 
+### 1.37d El aviso de los permisos (rama `feat/aviso-permisos`)
+
+- **Qué:** el móvil avisa la tarde de antes de un permiso de pocos días («Mañana tienes permiso… Lleva el original y el DNI»), una semana antes de que caduque uno largo y la mañana de su último día.
+- **Por qué:** en Ajustes ya había un interruptor que prometía avisar antes de que caducara un permiso, y nadie mandaba ese aviso. `scripts/send_daily_alerts.py` solo mira los días vigilados del calendario.
+- **Lo hace el propio teléfono,** sin servidor. Sale sin cobertura y no se manda ningún dato. Se rehace cada vez que cambia la cartera y se borra al cerrar sesión.
+- **Pide permiso para avisar al guardar un permiso** o al encender el interruptor, no al abrir la app.
+- **La cartera dice cuánto queda,** en la web y en el móvil: «Caduca mañana», «Hoy es el último día», «Empieza el…». Antes solo decía «Vigente» o «Caducado», y la web miraba la fecha de Londres. Recolector+ decía «quedan 1 días».
+- **Una pieza nueva en el móvil:** `expo-notifications`. Hay que volver a montar la app.
+- **En la web no hay avisos,** solo la etiqueta.
+- **Encontrado y sin tocar:**
+  - **El «código QR» de la cartera no es un QR:** es un dibujo hecho a partir del número, y un lector no lee nada. En el monte puede parecer un permiso falso.
+  - **Otros tres interruptores de Ajustes tampoco tienen quien mande su aviso:** la zona favorita al 70 %, las lluvias y el resumen de Recolector+.
+- **Sin comprobar:** en un teléfono de verdad. Aquí se ha probado con relojes y un teléfono simulados.
+
 ### 1.38 El modelo de los boletus funciona igual sin iNaturalist (estudio; la app no cambia)
 - **Por qué:** sus condiciones prohíben entrenar modelos comerciales con sus datos, y el modelo congelado aprendió en parte de ellos.
 - **Había más dependencia de la que creíamos.** Eran suyas 186 de las 1.088 citas, pero también todos los «días con gente» con que se comparaban.
@@ -372,7 +386,7 @@ Falta decidirlas. Cada una lleva la prueba que la motiva.
 |---|---|---|
 | **I** | **La pregunta del lunes** ([boceto](../bocetos/PREGUNTA_DEL_LUNES.md)) | Saber si la app acierta. Convendría ampliarla al níscalo |
 | **J** | **Aviso «esta semana mejora tu zona»** | Traer de vuelta a la gente en temporada. Ya se pueden vigilar fechas; faltaría hacerlo por comarca |
-| **L** | **Sacar el permiso desde la app** ([investigación](institucional/PERMISOS_DESDE_LA_APP.md)) | Hechos el botón (1.37b) y el asistente (1.37c). Faltan el aviso de que un permiso caduca y preguntar a Cesefor si la app puede emitirlos. **Nunca compra sola.** Con el portal de Cesefor y Cameros se cubre la mitad del bosque con permiso |
+| **L** | **Sacar el permiso desde la app** ([investigación](institucional/PERMISOS_DESDE_LA_APP.md)) | Hechos el botón (1.37b), el asistente (1.37c) y el aviso (1.37d). Falta preguntar a Cesefor si la app puede emitirlos. **Nunca compra sola.** Con el portal de Cesefor y Cameros se cubre la mitad del bosque con permiso |
 | **K** | **Menos letra pequeña y menos botones en el móvil** | En el mapa web hay unos 50 textos de menos de 11 puntos y 28 botones pequeños. La cabecera no cabe en 390 puntos de ancho |
 
 ### Probado y descartado

@@ -27,6 +27,8 @@ import {
   MonthlyCalendarResponse,
 } from "../api/calendar";
 import { getTodayIso } from "../api/client";
+import { askForPermitNotices, refreshPermitNotices } from "../permits/notices";
+import { permitStatus } from "../permits/reminders";
 import { BottomSheetModal } from "../components/BottomSheetModal";
 import { LIGHT_THEME, SERIF_FONT } from "../theme";
 import { syncCalendarWatchToggle } from "../utils/notifications";
@@ -192,17 +194,7 @@ function formatDateEs(iso?: string): string {
   return m ? `${m[3]}/${m[2]}/${m[1]}` : String(iso);
 }
 
-function getPermitStatus(permit: PermitRecord): {
-  label: "Vigente" | "Caducado" | "Muestra";
-  tone: "valid" | "expired" | "demo";
-} {
-  if (permit.is_demo) return { label: "Muestra", tone: "demo" };
-  const today = getTodayIso();
-  if (permit.valid_to && String(permit.valid_to) < today) {
-    return { label: "Caducado", tone: "expired" };
-  }
-  return { label: "Vigente", tone: "valid" };
-}
+const getPermitStatus = (permit: PermitRecord) => permitStatus(permit, new Date());
 
 function buildDeterministicQrPath(text: string): { size: number; pathData: string } {
   const N = 21;
@@ -696,6 +688,7 @@ export function CalendarPermitsScreen({
       await onRefreshAccount();
       setAddPermitOpen(false);
       resetPermitForm();
+      if (await askForPermitNotices()) await refreshPermitNotices();
     } catch (err: any) {
       if (isService503(err)) {
         setPermit503Error(SERVICE_503_MSG);
@@ -2106,6 +2099,7 @@ export function CalendarPermitsScreen({
                         style={[
                           styles.statusPill,
                           st.tone === "valid" && styles.statusPillValid,
+                          st.tone === "soon" && styles.statusPillSoon,
                           st.tone === "expired" && styles.statusPillExpired,
                           st.tone === "demo" && styles.statusPillDemo,
                         ]}
@@ -2114,6 +2108,7 @@ export function CalendarPermitsScreen({
                           style={[
                             styles.statusPillText,
                             st.tone === "valid" && styles.statusPillTextValid,
+                            st.tone === "soon" && styles.statusPillTextSoon,
                             st.tone === "expired" && styles.statusPillTextExpired,
                             st.tone === "demo" && styles.statusPillTextDemo,
                           ]}
@@ -2362,7 +2357,7 @@ export function CalendarPermitsScreen({
                     <View
                       style={[
                         styles.qrStatusChip,
-                        st.tone === "valid" && styles.qrStatusChipValid,
+                        (st.tone === "valid" || st.tone === "soon") && styles.qrStatusChipValid,
                         st.tone === "expired" && styles.qrStatusChipExpired,
                         st.tone === "demo" && styles.qrStatusChipDemo,
                       ]}
@@ -2370,7 +2365,7 @@ export function CalendarPermitsScreen({
                       <Text
                         style={[
                           styles.qrStatusChipText,
-                          st.tone === "valid" && { color: "#1B5E36" },
+                          (st.tone === "valid" || st.tone === "soon") && { color: "#1B5E36" },
                           st.tone === "expired" && { color: "#B91C1C" },
                           st.tone === "demo" && { color: "#92400E" },
                         ]}
@@ -3591,6 +3586,7 @@ const styles = StyleSheet.create({
     backgroundColor: LIGHT_THEME.accentSoft,
     borderColor: LIGHT_THEME.accentBorder,
   },
+  statusPillSoon: { backgroundColor: LIGHT_THEME.amberSoft, borderColor: LIGHT_THEME.amberBorder },
   statusPillExpired: {
     backgroundColor: LIGHT_THEME.dangerSoft,
     borderColor: LIGHT_THEME.dangerBorder,
@@ -3601,6 +3597,7 @@ const styles = StyleSheet.create({
   },
   statusPillText: { fontSize: 10.5, fontWeight: "700", letterSpacing: 0.4 },
   statusPillTextValid: { color: LIGHT_THEME.moss },
+  statusPillTextSoon: { color: LIGHT_THEME.amber },
   statusPillTextExpired: { color: LIGHT_THEME.danger },
   statusPillTextDemo: { color: LIGHT_THEME.amber },
   permitCotoName: {

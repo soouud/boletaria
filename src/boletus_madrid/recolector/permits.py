@@ -79,7 +79,7 @@ def _lifetime(p: Dict[str, Any], today: date) -> str:
             return f"**caducó el {_day(last)}**"
         if first and date.fromisoformat(first) > today:
             return f"vale del {_day(first)} al {_day(last)}"
-        return f"vale hasta el {_day(last)}" + (" (**hoy es el último día**)" if left == 0 else f" (quedan {left} días)" if left <= 30 else "")
+        return f"vale hasta el {_day(last)}" + (" (**hoy es el último día**)" if left == 0 else " (**caduca mañana**)" if left == 1 else f" (quedan {left} días)" if left <= 30 else "")
     except ValueError:
         return "no entiendo sus fechas: corrígelas en «Cuenta»"
 

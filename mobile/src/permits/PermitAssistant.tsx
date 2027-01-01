@@ -23,6 +23,7 @@ import { LIGHT_THEME } from "../theme";
 import type { PermitPlan } from "../types";
 import { cleanDni, dayFromSpanish, dayToSpanish, dniLooksWrong, fillScript, PermitHolder, portalFor, readFillResult } from "./fill";
 import { EMPTY_HOLDER, forgetHolder, loadHolder, saveHolder } from "./holder";
+import { askForPermitNotices, refreshPermitNotices } from "./notices";
 
 const NativeWebView = WebView as unknown as React.ComponentType<any>;
 const p = LIGHT_THEME;
@@ -195,7 +196,12 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
         doc
       );
       await onSaved();
-      Alert.alert("Permiso guardado", "Lo tienes en «Calendario», apartado «Permisos». Llévalo junto al DNI.");
+      const told = await askForPermitNotices();
+      if (told) await refreshPermitNotices();
+      Alert.alert(
+        "Permiso guardado",
+        `Lo tienes en «Calendario», apartado «Permisos». Llévalo junto al DNI.${told ? " Te avisaré antes de que empiece y cuando vaya a caducar." : ""}`
+      );
       onClose();
     } catch (err: any) {
       Alert.alert("No se ha guardado", err?.message || "Prueba otra vez.");
