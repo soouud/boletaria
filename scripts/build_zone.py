@@ -345,14 +345,32 @@ def permisos(zid: str, cfg) -> None:
     ref[~inside & ~wood] = 0
     if general.get("unknown"):
         zone[inside] = 1
+    unconf_ref = (rules.get("unconfirmed") or {}).get("ref") or lo.REF_UNLISTED
     if rules.get("unconfirmed"):
         mask = area(rules["unconfirmed"])
-        zone[mask], ref[mask] = 1, lo.REF_UNLISTED
+        zone[mask], ref[mask] = 1, unconf_ref
     refs = {}
+    closed_meta = {
+        k: general[k]
+        for k in ("closed_weekdays", "region", "closed_source")
+        if general.get(k) is not None
+    }
+    if unconf_ref != lo.REF_UNLISTED:
+        refs[unconf_ref] = {
+            "label": "Sin confirmar — pregunta en el ayuntamiento",
+            "municipality": general["name"],
+            "permit_url": general["source"],
+            "permit_label": "Ver la norma",
+            "permit_note": "No está confirmado si este monte exige permiso de coto: pregunta en el ayuntamiento antes de ir. " + general["public"]["note"],
+            "permit_tokens": [],
+            "no_contour": True,
+            **closed_meta,
+        }
     for kind, name in (("public", "monte público"), ("private", "terreno particular o sin catalogar")):
         refs[general[kind]["ref"]] = {
             "label": f"{general['label']} — {name}", "municipality": general["name"], "permit_url": general["source"],
             "permit_label": "Ver la norma", "permit_note": general[kind]["note"], "permit_tokens": [],
+            **closed_meta,
             **({"no_contour": True} if general.get("unknown") else {})}
     ha = g.resolution_m**2 / 1e4
     for p in rules["permits"]:
@@ -361,12 +379,17 @@ def permisos(zid: str, cfg) -> None:
         code = p.get("code") or ", ".join(p.get("cotos") or ()) or ("acotado oficial" if p.get("acotados") else "MUP " + ", ".join(map(str, p["montes"])))
         # Cómo puede venir escrito en el permiso, ya sin tildes ni signos: el nombre y la clave
         keys = [k for a, n in re.findall(r"([A-Z]+)-(\d{5})", code) for k in (f"{a} {n}".lower(), f"{a} {n[:2]} {n[2:]}".lower())]
+        p_closed = {
+            **closed_meta,
+            **{k: p[k] for k in ("closed_weekdays", "region", "closed_source") if p.get(k) is not None},
+        }
         refs[p["ref"]] = {
             "label": f"Regulado — {p['owner']} ({code}). Permiso requerido", "municipality": p["owner"],
             "permit_url": p.get("online") or p["source"],
             "permit_label": f"Sacar el permiso — {p['owner']}" if p.get("online") else f"Ver la fuente oficial — {p['owner']}",
             "permit_note": " ".join([p["price"], p["limit"], p["caveat"], *([f"Teléfono: {p['phone']}."] if p.get("phone") else [])]),
-            "permit_tokens": [norm_text(p["owner"]), *keys]}
+            "permit_tokens": [norm_text(p["owner"]), *keys],
+            **p_closed}
         print(f"  {p['owner']:32s} {mask.sum() * ha:6.0f} ha, {(mask & wood).sum() * ha:6.0f} de bosque")
     np.savez_compressed(DATA_DIR / "zones" / zid / "legal.npz", legal_zone=zone.astype(np.int16), legal_ref=ref.astype(np.int16),
                         legal_autumn=np.zeros(zone.shape, np.int16))
@@ -374,7 +397,17 @@ def permisos(zid: str, cfg) -> None:
         refs = {k: {**v, "hidden_zone": zid} for k, v in refs.items()}
     path = CONFIG_DIR / "legal_refs_added.json"
     known = json.loads(path.read_text(encoding="utf-8"))["refs"] if path.exists() else {}
-    others = {str(x["ref"]) for z, r in every.items() if z != zid for x in (*r["permits"], r["general"]["public"], r["general"]["private"])}
+    others = {
+        str(x["ref"])
+        for z, r in every.items()
+        if z != zid
+        for x in (
+            *r["permits"],
+            r["general"]["public"],
+            r["general"]["private"],
+            *([r["unconfirmed"]] if isinstance(r.get("unconfirmed"), dict) and r["unconfirmed"].get("ref") else []),
+        )
+    }
     known = {**{k: v for k, v in known.items() if k in others}, **{str(k): v for k, v in refs.items()}}
     path.write_text(json.dumps({"fuentes": "config/permit_rules.yaml", "refs": {k: known[k] for k in sorted(known, key=int)}},
                                indent=2, ensure_ascii=False) + "\n", encoding="utf-8")

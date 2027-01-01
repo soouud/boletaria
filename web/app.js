@@ -286,6 +286,7 @@ const CAMERA_PRESETS = {
   avila_gredos: { center: [-4.68, 40.365], inspectCenter: [-4.69642, 40.37591], zoom: 11.3, pitch: 55, bearing: 10 },
   cantalojas_galve: { center: [-3.175, 41.205], zoom: 11.4, pitch: 56, bearing: -12 },
   burgos_pinares: { center: [-3.065, 42.01], zoom: 11.2, pitch: 56, bearing: -12 },
+  rioja_cameros: { center: [-2.69, 42.12], zoom: 11.0, pitch: 56, bearing: -12 },
 };
 
 const PROVINCE_CONFIG = {
@@ -342,6 +343,15 @@ const PROVINCE_CONFIG = {
     zones: ["burgos_pinares"],
     tileBounds: [-3.18, 41.89, -2.95, 42.13],
     bounds: [[-3.85, 41.50], [-2.30, 42.52]],
+  },
+  rioja: {
+    label: "La Rioja",
+    subtitle: "Villoslada · Lumbreras · Ortigosa · El Rasillo · Nieva · Viniegra",
+    coords: "42°07′12″N · 02°41′24″W",
+    drift: { pos: "62% 28%", x0: "3.2%", y0: "-2.4%", x1: "-3.4%", y1: "2.6%" },
+    zones: ["rioja_cameros"],
+    tileBounds: [-2.88, 41.98, -2.50, 42.27],
+    bounds: [[-3.45, 41.60], [-1.95, 42.65]],
   },
 };
 
@@ -730,6 +740,13 @@ const MADRID_LANDMARKS = {
     { type: "Feature", properties: { name: "Palacios de la Sierra", kind: "town", zone_id: "burgos_pinares" }, geometry: { type: "Point", coordinates: [-3.127, 41.964] } },
     { type: "Feature", properties: { name: "Neila", kind: "town", zone_id: "burgos_pinares" }, geometry: { type: "Point", coordinates: [-2.996, 42.060] } },
     { type: "Feature", properties: { name: "Huerta de Arriba", kind: "town", zone_id: "burgos_pinares" }, geometry: { type: "Point", coordinates: [-3.082, 42.117] } },
+    // Sierra de Cameros (Cebollera, La Rioja)
+    { type: "Feature", properties: { name: "Villoslada de Cameros", kind: "town", zone_id: "rioja_cameros" }, geometry: { type: "Point", coordinates: [-2.673, 42.114] } },
+    { type: "Feature", properties: { name: "Lumbreras de Cameros", kind: "town", zone_id: "rioja_cameros" }, geometry: { type: "Point", coordinates: [-2.625, 42.104] } },
+    { type: "Feature", properties: { name: "Ortigosa de Cameros", kind: "town", zone_id: "rioja_cameros" }, geometry: { type: "Point", coordinates: [-2.704, 42.175] } },
+    { type: "Feature", properties: { name: "El Rasillo de Cameros", kind: "town", zone_id: "rioja_cameros" }, geometry: { type: "Point", coordinates: [-2.699, 42.194] } },
+    { type: "Feature", properties: { name: "Nieva de Cameros", kind: "town", zone_id: "rioja_cameros" }, geometry: { type: "Point", coordinates: [-2.666, 42.218] } },
+    { type: "Feature", properties: { name: "Viniegra de Arriba", kind: "town", zone_id: "rioja_cameros" }, geometry: { type: "Point", coordinates: [-2.833, 42.094] } },
   ],
 };
 
@@ -865,6 +882,7 @@ const BASE_ZONE_DROPDOWN_LABELS = {
   avila_gredos: "Gredos – Ávila",
   cantalojas_galve: "Cantalojas – Galve",
   burgos_pinares: "Pinares de Burgos",
+  rioja_cameros: "Sierra de Cameros",
 };
 
 function updateZoneDropdownUi(zoneId) {
@@ -6009,6 +6027,7 @@ const REC_ZONE_LABELS = {
   avila_gredos: "Sierra de Gredos – El Tiemblo (Ávila)",
   cantalojas_galve: "Cantalojas – Galve de Sorbe (Guadalajara)",
   burgos_pinares: "Pinares de Burgos (Quintanar – Neila)",
+  rioja_cameros: "Sierra de Cameros (Cebollera, La Rioja)",
 };
 let recolectorStatus = null;
 let recolectorBusy = false;

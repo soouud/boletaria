@@ -30,6 +30,7 @@ ZONE_AEMET_STATIONS: Dict[str, Dict[str, str]] = {
     "avila_gredos": {"idema": "2444", "name": "Ávila", "zone_name": "Sierra de Gredos – El Tiemblo"},
     "cantalojas_galve": {"idema": "2096B", "name": "Liceras", "zone_name": "Cantalojas – Galve de Sorbe"},
     "burgos_pinares": {"idema": "2298", "name": "Palacios de la Sierra", "zone_name": "Pinares de Burgos"},
+    "rioja_cameros": {"idema": "2017Y", "name": "La Póveda de Soria", "zone_name": "Sierra de Cameros (La Rioja)"},
 }
 
 MONTH_SHORT_ES = [

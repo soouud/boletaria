@@ -18,7 +18,8 @@ from boletus_madrid.recolector import context_builder, permits, places
 from boletus_madrid.recolector.service import RecolectorService
 
 ROOT = Path(__file__).resolve().parents[1]
-NEW = ("cantalojas_galve", "burgos_pinares")
+NEW = ("cantalojas_galve", "burgos_pinares", "rioja_cameros")
+WITH_FROZEN_NORMALS = ("cantalojas_galve", "burgos_pinares")
 HIDDEN = tuple(z for z, c in load_zones_config(include_hidden=True).items() if c.hidden)  # built but not offered: tests/test_hidden_zones.py
 RULES = yaml.safe_load((ROOT / "config/permit_rules.yaml").read_text(encoding="utf-8"))
 
@@ -63,12 +64,12 @@ def test_the_frozen_model_only_gains_what_is_normal_there():
     m = shadow.load_model()
     frozen = np.load(shadow.MODEL_PATH, allow_pickle=False)
     n = len(frozen["zones"])
-    assert tuple(m["zones"][n:]) == NEW + HIDDEN
+    assert tuple(m["zones"][n:]) == WITH_FROZEN_NORMALS + HIDDEN
     for k in frozen.files:
         per_zone = k in ("zones", "zone_elev_m", "past_scores", "stations") or k.startswith("normal_")
         v = frozen[k]
         assert np.array_equal(m[k][:n] if per_zone else m[k], v, equal_nan=v.dtype.kind == "f"), k
-    assert all(when_blend.level_in_past_year(z, "edulis", 2023, 290) is not None for z in NEW)
+    assert all(when_blend.level_in_past_year(z, "edulis", 2023, 290) is not None for z in WITH_FROZEN_NORMALS)
 
 
 def test_a_comarca_never_borrows_the_permits_of_another():
@@ -180,6 +181,11 @@ def test_blind_sheet_answers_are_balanced():
 
 
 def test_places_of_the_new_comarcas_are_known():
-    for text, zone in (("setas en Vilviestre del Pinar", "burgos_pinares"), ("setas en Condemios de Arriba", "cantalojas_galve")):
+    for text, zone in (
+        ("setas en Vilviestre del Pinar", "burgos_pinares"),
+        ("setas en Condemios de Arriba", "cantalojas_galve"),
+        ("setas en Villoslada de Cameros", "rioja_cameros"),
+    ):
         assert places.find_places(text, "guadarrama_lozoya")[0]["z"] == zone
     assert places.find_province("setas en Burgos", load_zones_config()) == ("Burgos", ("burgos_pinares",))
+    assert places.find_province("setas en La Rioja", load_zones_config()) == ("La Rioja", ("rioja_cameros",))

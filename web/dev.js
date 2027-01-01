@@ -13,6 +13,7 @@
     { id: "avila_gredos", name: "Sierra de Gredos – El Tiemblo (Ávila)", center: [-4.68, 40.365] },
     { id: "cantalojas_galve", name: "Cantalojas – Galve de Sorbe (Liceras)", center: [-3.175, 41.205] },
     { id: "burgos_pinares", name: "Pinares de Burgos (Palacios)", center: [-3.065, 42.01] },
+    { id: "rioja_cameros", name: "Sierra de Cameros (La Rioja)", center: [-2.69, 42.12] },
   ];
 
   const SPECIES = [

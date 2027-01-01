@@ -311,6 +311,36 @@ zones:
       pitch: 56
       bearing: -12
 
+  rioja_cameros:
+    name: "Sierra de Cameros (Cebollera, La Rioja)"
+    short_name: "Cameros"
+    region: "Sierra de Cebollera"
+    province: "La Rioja"
+    national_maps: true
+    crs: "EPSG:25830"
+    bbox_wgs84:
+      min_lon: -2.87
+      max_lon: -2.51
+      min_lat: 41.993
+      max_lat: 42.258
+    resolution_m: 75.0
+    ref_station:
+      idema: "2017Y"
+      name: "La Póveda de Soria"
+      elev_m: 1260.0
+      ine_code: "26177"  # Villoslada de Cameros
+    stations:
+      - {idema: "2017Y", name: "La Póveda de Soria", lat: 41.9958, lon: -2.4942, elev_m: 1260.0}
+      - {idema: "2005Y", name: "Vinuesa-Quintanarejo", lat: 41.9678, lon: -2.7828, elev_m: 1197.0}
+      - {idema: "9136X", name: "Valvanera", lat: 42.2308, lon: -2.8711, elev_m: 1006.0}
+      - {idema: "9115X", name: "Valdezcaray", lat: 42.255, lon: -2.9681, elev_m: 1630.0}
+    description: "Pinares y hayedos de Villoslada, Lumbreras, Ortigosa, El Rasillo, Nieva y Viniegra de Arriba. Cada pueblo tiene su permiso. En La Rioja no se puede coger setas los lunes ni los martes, salvo festivos."
+    camera:
+      center: [-2.69, 42.12]
+      zoom: 11.0
+      pitch: 56
+      bearing: -12
+
   # ── Ocultas: montadas para examinarlas, sin enseñarlas ──
   # No salen en la app ni en la tarea diaria. Se ven con BOLETARIA_HIDDEN_ZONES=1, nunca en producción.
   # docs/knowledge/expansion/NAVARRA.md

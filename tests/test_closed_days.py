@@ -38,8 +38,14 @@ def test_lunes_y_martes_no_salvo_festivo():
     assert closed_days.easter(2027) == date(2027, 3, 28)
 
 
-def test_ninguna_comarca_de_la_app_cambia():
-    assert not [k for k, r in load_legal_refs().items() if r.get("closed_weekdays")]
+def test_solo_la_rioja_tiene_dias_cerrados_y_cameros_funciona_en_real():
+    closed_refs = {int(k) for k, r in load_legal_refs().items() if r.get("closed_weekdays")}
+    assert closed_refs and all(580 <= k < 600 for k in closed_refs), closed_refs
+    cameros = BoletusEngine(pilot_dir=DATA_DIR / "zones" / "rioja_cameros", cfg=load_zones_config()["rioja_cameros"])
+    assert cameros.closed_day(MONDAY) is not None
+    assert cameros.closed_day(TUESDAY) is not None
+    assert cameros.closed_day("2027-10-12") is None  # martes festivo nacional: abierto
+    assert cameros.closed_day(WEDNESDAY) is None
 
 
 def test_el_mapa_y_la_ficha_de_un_lunes(eng):
@@ -57,6 +63,14 @@ def test_la_curva_guarda_la_nota_pero_no_recomienda_un_dia_cerrado(eng):
     assert [d["date"] for d in f["days"] if d["closed"]] == [MONDAY, TUESDAY, "2027-10-11"]
     assert not f["peak_day"]["closed"] and f["days"][0]["max_suitability_pct"] > 0
     assert f["closed_day"]["next_open"] == WEDNESDAY
+
+
+def test_improving_sectors_nunca_devuelve_un_dia_cerrado_como_peak_date(eng):
+    """Incluso si el lunes cerrado tiene mayor idoneidad que los días abiertos, peak_date debe ser un día permitido."""
+    res = eng.find_improving_sectors(species="edulis", base_date=MONDAY, days=10, scenario="autumn_bloom", use_live_weather=False, top_n=5)
+    assert res["sectors"], "Debería devolver sectores candidatos"
+    for s in res["sectors"]:
+        assert eng.closed_day(s["peak_date"]) is None, f"Sector devolvió día cerrado: {s}"
 
 
 def test_el_chat_lo_dice_primero_y_recuerda_el_permiso(eng):

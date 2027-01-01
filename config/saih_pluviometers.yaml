@@ -337,3 +337,25 @@ zones:
       elev_m: 1445.0
       basin: duero
       distance_km: 17.2
+  rioja_cameros:
+    basin_coverage: ebro_principal_duero_adyacente
+    note: 'Cuenca principal del Ebro (SAIH Ebro); pluviómetros Duero adyacentes en cabecera Urbión-Piqueras como referencia cercana.'
+    pluviometers:
+    - codigo: PL-47
+      name: Pluv. Covaleda, PL-47
+      municipio: Covaleda
+      provincia: Soria
+      lat: 41.95236
+      lon: -2.87213
+      elev_m: 1445.0
+      basin: duero
+      distance_km: 24.0
+    - codigo: '2101'
+      name: Cidones / Cabecera Duero, 2101
+      municipio: Vinuesa
+      provincia: Soria
+      lat: 41.9114
+      lon: -2.7611
+      elev_m: 1110.0
+      basin: duero
+      distance_km: 25.0

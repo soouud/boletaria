@@ -35,6 +35,7 @@ VALID_ZONES = (
     "avila_gredos",
     "cantalojas_galve",
     "burgos_pinares",
+    "rioja_cameros",
 )
 VALID_SPECIES = (
     "edulis",

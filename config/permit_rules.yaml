@@ -217,3 +217,96 @@ navarra_erro:
     source: "https://boe.es/buscar/act.php?id=BOE-A-1991-7362"
     public: {ref: 573, note: "No consta que aquí haya coto, pero puede haber una ordenanza que no hemos encontrado. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos."}
     private: {ref: 574, note: "No consta que aquí haya coto, y puede ser terreno particular: pregunta al dueño o al ayuntamiento. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos."}
+
+rioja_cameros:
+  permits:
+    - ref: 581
+      owner: "Villoslada de Cameros"
+      where: "montes acotados de Villoslada de Cameros (Cebollera)"
+      aliases: ["villoslada", "villoslada de cameros", "cebollera", "hoyo mayor"]
+      montes: [141]
+      phone: "941 468 002"
+      phone_of: "Ayuntamiento de Villoslada de Cameros"
+      buy: "Por internet en micocebollera.com (se vende para hoy y los cinco días siguientes)."
+      online: "https://micocebollera.com/"
+      price: "5 € por persona y día."
+      limit: "Máximo 6 kg al día."
+      caveat: "El permiso vale para una zona y un día concretos. Prohibido con batida de caza, a menos de 100 m de puestos de paloma y los lunes y martes (salvo festivos)."
+      source: "https://micocebollera.com/normativa-para-recoleccion-de-setas.php"
+    - ref: 582
+      owner: "Lumbreras de Cameros"
+      where: "monte acotado de Lumbreras (MUP 97, Cebollera)"
+      aliases: ["lumbreras", "lumbreras de cameros", "piqueras"]
+      montes: [97]
+      phone: "941 468 131"
+      phone_of: "Ayuntamiento de Lumbreras de Cameros"
+      buy: "Por internet en micocebollera.com (se vende para hoy y los cinco días siguientes)."
+      online: "https://micocebollera.com/"
+      price: "5 € por persona y día."
+      limit: "Máximo 6 kg al día."
+      caveat: "El permiso vale para una zona y un día concretos. Prohibido con batida de caza y los lunes y martes (salvo festivos)."
+      source: "https://micocebollera.com/normativa-para-recoleccion-de-setas.php"
+    - ref: 583
+      owner: "Ortigosa de Cameros"
+      where: "monte acotado de Ortigosa de Cameros (MUP 108)"
+      aliases: ["ortigosa", "ortigosa de cameros"]
+      montes: [108]
+      phone: "941 462 001"
+      phone_of: "Ayuntamiento de Ortigosa de Cameros"
+      buy: "Por internet en la plataforma de permisos del Ayuntamiento de Ortigosa de Cameros."
+      price: "5 € por persona y día."
+      limit: "Máximo 6 kg al día."
+      caveat: "Permiso personal e intransferible. Prohibido durante batidas de caza y los lunes y martes (salvo festivos)."
+      source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja"
+    - ref: 584
+      owner: "El Rasillo de Cameros"
+      where: "monte acotado de El Rasillo de Cameros (MUP 118)"
+      aliases: ["el rasillo", "rasillo", "el rasillo de cameros"]
+      montes: [118]
+      phone: "941 462 101"
+      phone_of: "Ayuntamiento de El Rasillo de Cameros"
+      buy: "Por internet en micocameros.com."
+      online: "https://micocameros.com/"
+      price: "5 € por persona y día."
+      limit: "Máximo 3 kg al día para visitantes (BOR 3-2-2020)."
+      caveat: "Permiso personal junto al DNI. Prohibido los lunes y martes (salvo festivos)."
+      source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja"
+    - ref: 585
+      owner: "Nieva de Cameros"
+      where: "acotado micológico de Nieva de Cameros y Montemediano (MUP 107)"
+      aliases: ["nieva", "nieva de cameros", "montemediano"]
+      montes: [107]
+      phone: "618 273 575"
+      phone_of: "Ayuntamiento de Nieva de Cameros"
+      buy: "Por internet en nievadecameros.com."
+      online: "https://nievadecameros.com/"
+      price: "6 € por persona y día."
+      limit: "Máximo 5 kg al día."
+      caveat: "Permiso nominativo acompañado del DNI. Prohibido durante batidas de caza y los lunes y martes (salvo festivos)."
+      source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja"
+    - ref: 586
+      owner: "Viniegra de Arriba"
+      where: "montes acotados de Viniegra de Arriba (MUP 64 y 65)"
+      aliases: ["viniegra", "viniegra de arriba"]
+      montes: [64, 65]
+      phone: "941 378 152"
+      phone_of: "Ayuntamiento de Viniegra de Arriba"
+      buy: "Consulta y tramita el permiso en el Ayuntamiento de Viniegra de Arriba."
+      price: "10 € por persona y día (confirmar tarifa de temporada con el ayuntamiento)."
+      limit: "Confirma el máximo de kilos al sacar el permiso (3 kg por defecto en La Rioja)."
+      caveat: "Prohibido los lunes y martes (salvo festivos)."
+      source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja"
+  unconfirmed:
+    # La Pineda (99), Dehesa de las Matas (98) y Terrazas y Peña Oreja (100): no salen en la tabla de cotos, pero el permiso de Cebollera alude a los MUP de la localidad.
+    ref: 593
+    montes: [98, 99, 100]
+  general:
+    provinces: [26]
+    closed_weekdays: [0, 1]
+    region: "La Rioja"
+    closed_source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
+    name: "Norma de La Rioja"
+    label: "Libre hasta 3 kg al día sin coto (cerrado lunes y martes)"
+    source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
+    public: {ref: 591, note: "Hasta 3 kg por persona y día en montes sin coto (Decreto 1/2015), solo de sol a sol y con cesta. En La Rioja no se puede coger setas los lunes ni los martes, salvo festivos. Si hay carteles de coto, mandan ellos."}
+    private: {ref: 592, note: "Hasta 3 kg por persona y día si no está acotado ni vedado (Decreto 1/2015). En La Rioja no se puede coger setas los lunes ni los martes, salvo festivos. Si hay carteles, mandan ellos."}

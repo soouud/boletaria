@@ -23,7 +23,7 @@ def _sin_permiso(monkeypatch):
 
 
 def test_no_salen_en_la_lista_de_comarcas(monkeypatch):
-    assert len(load_zones_config()) == 10 and not set(HIDDEN) & set(load_zones_config())
+    assert len(load_zones_config()) == 11 and not set(HIDDEN) & set(load_zones_config())
     assert set(HIDDEN) < set(load_zones_config(include_hidden=True))
     monkeypatch.setenv("BOLETARIA_HIDDEN_ZONES", "1")
     assert set(HIDDEN) < set(load_zones_config())

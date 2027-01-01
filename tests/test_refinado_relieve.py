@@ -13,7 +13,18 @@ from boletus_madrid.model.engine import MultiZoneEngine
 
 ZONES = Path(__file__).resolve().parents[1] / "data/zones"
 # Riscos de verdad, vistos uno a uno: (fila, columna)
-CLIFFS = {"alto_guadarrama": [(117, 232)], "soria_urbion": [(6, 238)], "burgos_pinares": [(51, 211)]}
+CLIFFS = {
+    "alto_guadarrama": [(117, 232)],
+    "soria_urbion": [(6, 238)],
+    "burgos_pinares": [(51, 211)],
+    "rioja_cameros": sorted([
+        (0, 130), (0, 285), (0, 286), (0, 287), (3, 281), (4, 280), (6, 124), (10, 114), (13, 139), (14, 141),
+        (17, 146), (22, 90), (26, 81), (49, 224), (50, 224), (51, 66), (55, 77), (58, 90), (90, 17), (94, 26),
+        (94, 38), (95, 38), (97, 39), (101, 36), (103, 38), (103, 75), (105, 38), (107, 1), (109, 8), (111, 7),
+        (112, 7), (114, 78), (115, 74), (117, 20), (118, 20), (142, 109), (146, 103), (147, 103), (196, 0),
+        (202, 0), (300, 138), (319, 0), (320, 8), (344, 0), (393, 42),
+    ]),
+}
 
 
 @pytest.fixture(scope="module")

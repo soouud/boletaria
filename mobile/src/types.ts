@@ -476,6 +476,15 @@ export const BASE_ZONES: ZoneMeta[] = [
     pitch: 56,
     bearing: -12,
   },
+  {
+    id: "rioja_cameros",
+    name: "Sierra de Cameros (Cebollera, La Rioja) · nueva",
+    shortName: "Cameros",
+    center: [-2.69, 42.12],
+    zoom: 11.0,
+    pitch: 56,
+    bearing: -12,
+  },
 ];
 
 export const SPECIES_OPTIONS: SpeciesOption[] = [

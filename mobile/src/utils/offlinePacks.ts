@@ -94,6 +94,13 @@ export const OFFLINE_PACK_SPECS: OfflinePackSpec[] = [
     estimatedMb: 13.6,
     areaLabel: "Datos +10d y cotos · 6 especies (cartografía base requiere carga previa)",
   },
+  {
+    zoneId: "rioja_cameros",
+    name: "Sierra de Cameros (Cebollera, La Rioja)",
+    shortName: "Cameros",
+    estimatedMb: 15.8,
+    areaLabel: "Datos +10d, cotos y días cerrados · 6 especies (cartografía base requiere carga previa)",
+  },
 ];
 
 export interface OfflinePackMeta {
