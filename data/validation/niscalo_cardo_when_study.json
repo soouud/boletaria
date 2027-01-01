@@ -183,5 +183,40 @@
    "pastizal_al_azar_pct": 6,
    "citas_precisas": 121
   }
+ },
+ "centro_corregido_2026-12-31": {
+  "_nota": "La columna «antes» de «cuando» salía peor de lo que era: al archivo de tiempo le falta la humedad del suelo del otoño de 2023. Estas son las cifras buenas, sin esos días. Detalle en docs/knowledge/meteo/NISCALO_Y_CARDO.md",
+  "niscalo": {
+   "Dp": {
+    "antes": 0.89,
+    "ahora": 0.94
+   },
+   "Ds": {
+    "antes": 0.71,
+    "ahora": 0.76,
+    "calendario": 0.76
+   },
+   "A": {
+    "antes": 0.58,
+    "ahora": 0.67,
+    "calendario": 0.53
+   }
+  },
+  "cardo": {
+   "Dp": {
+    "antes": 0.71,
+    "ahora": 0.82
+   },
+   "Ds": {
+    "antes": 0.62,
+    "ahora": 0.68,
+    "calendario": 0.66
+   },
+   "A": {
+    "antes": 0.59,
+    "ahora": 0.65,
+    "calendario": 0.53
+   }
+  }
  }
 }

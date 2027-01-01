@@ -530,7 +530,7 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
     assert client.get("/negocio").status_code == 403
     assert client.get("/ayuda/modelo").status_code == 403
     assert client.get("/static/docs/boletaria_plan_negocio.pdf").status_code == 403
-    assert client.get("/static/docs/boletaria_paper_short.pdf").status_code == 403
+    assert client.get("/static/docs/boletaria_dosier_tecnologia.pdf").status_code == 403
 
     # Register investor-only user -> sets boletaria_token cookie automatically
     inv_client = app.test_client()
@@ -557,7 +557,7 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
     assert inv_client.get("/negocio").status_code == 200
     assert inv_client.get("/static/docs/boletaria_plan_negocio.pdf").status_code == 404
     assert inv_client.get("/ayuda/modelo").status_code == 403
-    assert inv_client.get("/static/docs/boletaria_paper_short.pdf").status_code == 403
+    assert inv_client.get("/static/docs/boletaria_dosier_tecnologia.pdf").status_code == 403
 
     # Logout clears boletaria_token cookie and immediately revokes access
     r_logout = inv_client.post("/api/account/logout")
@@ -576,7 +576,7 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
     assert r_tech.status_code == 200
     assert "boletaria_token=" in r_tech.headers.get("Set-Cookie", "")
     assert tech_client.get("/ayuda/modelo").status_code == 200
-    assert tech_client.get("/static/docs/boletaria_paper_short.pdf").status_code == 200
+    assert tech_client.get("/static/docs/boletaria_dosier_tecnologia.pdf").status_code == 200
     assert tech_client.get("/negocio").status_code == 403
     assert tech_client.get("/static/docs/boletaria_plan_negocio.pdf").status_code == 403
 
@@ -601,7 +601,7 @@ def test_cookie_jwt_bridge_and_confidential_allowlist_access(tmp_path, monkeypat
     bearer_only = app.test_client()
     assert bearer_only.get("/negocio", headers=_auth_hdr(founder_tok)).status_code == 200
     assert bearer_only.get("/ayuda/modelo", headers=_auth_hdr(founder_tok)).status_code == 200
-    assert bearer_only.get("/static/docs/boletaria_paper_long.pdf", headers=_auth_hdr(founder_tok)).status_code == 200
+    assert bearer_only.get("/static/docs/boletaria_dosier_tecnologia.pdf", headers=_auth_hdr(founder_tok)).status_code == 200
     assert bearer_only.get("/static/docs/boletaria_plan_negocio.pdf", headers=_auth_hdr(founder_tok)).status_code == 404
 
 

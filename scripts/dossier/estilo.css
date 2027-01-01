@@ -1,0 +1,86 @@
+/* Dosier técnico en A4. Letra grande: el cuerpo va a 11 puntos. */
+@font-face { font-family: Newsreader; src: url(NEWSREADER) format("woff2"); font-weight: 200 800; }
+@font-face { font-family: Newsreader; src: url(NEWSREADER_ITALICA) format("woff2"); font-weight: 200 800; font-style: italic; }
+@font-face { font-family: Inter; src: url(INTER) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Inter; src: url(INTER_ITALICA) format("woff2"); font-weight: 100 900; font-style: italic; }
+@page {
+  size: A4; margin: 17mm 18mm 18mm;
+  @bottom-left { content: "Boletaria · Dosier técnico · PIE_FECHA"; font: 8.5pt Inter, sans-serif; color: #5F5C55; }
+  @bottom-right { content: counter(page); font: 600 9pt Inter, sans-serif; color: #191918; }
+}
+@page portada { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } }
+:root { --tinta: #191918; --suave: #4A4843; --tenue: #5F5C55; --linea: #E5E1D6; --papel: #FAF9F5; --calido: #F3F0E8;
+  --acento: #C96442; --acento-texto: #A84B2B; --musgo: #3B5B46; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 11pt/1.5 Inter, sans-serif; color: var(--tinta); }
+h1, h2, h3 { font-family: Newsreader, Georgia, serif; font-weight: 500; line-height: 1.16; margin: 0; }
+p { margin: 0 0 7px; orphans: 3; widows: 3; text-wrap: pretty; }
+h2, h3, table.indice td { text-wrap: balance; }
+a { color: inherit; text-decoration: none; }
+ul { margin: 0; padding-left: 18px; } li { margin: 0 0 5px; }
+
+.portada { page: portada; height: 297mm; padding: 24mm 22mm 18mm; background: var(--papel); display: flex; flex-direction: column;
+  break-after: page; }
+.portada .marca { font: 500 20pt Newsreader, serif; }
+.portada img { width: 76mm; margin: 12mm 0 9mm -3mm; }
+.portada h1 { font-size: 42pt; letter-spacing: -.01em; }
+.portada .bajada { font: 400 16pt/1.38 Newsreader, serif; color: var(--suave); margin: 5mm 0 0; max-width: 140mm; }
+.portada .datos { margin-top: auto; display: flex; gap: 12mm; border-top: 1px solid var(--tinta); padding-top: 5mm; }
+.portada .datos b { display: block; font: 500 21pt/1.1 Newsreader, serif; }
+.portada .datos span { font-size: 10pt; color: var(--suave); }
+
+.capitulo { break-before: page; }
+.capitulo.seguido { break-before: auto; padding-top: 26px; }
+.capitulo > header { break-inside: avoid; break-after: avoid; }
+.capitulo > header { border-bottom: 1px solid var(--tinta); padding-bottom: 9px; margin-bottom: 14px; }
+.capitulo > header h2 { font-size: 29pt; }
+.capitulo > header p { font-size: 12pt; color: var(--suave); margin: 5px 0 0; }
+.capitulo h3.suelto { font-size: 16pt; margin: 16px 0 6px; }
+
+/* La pregunta, la respuesta y su gráfico van siempre juntos; las explicaciones pueden pasar de página. */
+.estudio .cab, .estudio .resp { break-inside: avoid; break-after: avoid; }
+.estudio .cuerpo p { break-inside: avoid; }
+.capitulo h3.suelto { break-after: avoid; }
+.estudio { padding: 15px 0 12px; border-top: 1px solid var(--linea); }
+header + .estudio, .tras-tabla + .estudio { border-top: 0; padding-top: 4px; }
+.estudio .cab { display: grid; grid-template-columns: 30px 1fr auto; align-items: baseline; column-gap: 4px; }
+.estudio .n { font: 500 15pt Newsreader, serif; color: var(--acento-texto); }
+.estudio h3 { font-size: 16.5pt; }
+.estudio .resp { font-size: 11.5pt; font-weight: 500; margin: 6px 0 9px 34px; }
+.estudio .cuerpo { margin-left: 34px; color: var(--suave); }
+.estudio .cuerpo b { color: var(--tinta); font-weight: 600; }
+
+.sello { font: 600 9pt/1 Inter, sans-serif; white-space: nowrap; padding: 5px 9px; border-radius: 20px; border: 1px solid; }
+.sello.demostrado { background: #E6EEE8; color: #2F4A39; border-color: #B9CDBF; }
+.sello.hecho { background: #fff; color: #2F4A39; border-color: #3B5B46; }
+.sello.en-parte { background: #FBF0D3; color: #5C4508; border-color: #E4C677; }
+.sello.empate { background: #E7EEF3; color: #26506B; border-color: #B5CBDA; }
+.sello.no-demostrado { background: #FBEDEA; color: #8A2E20; border-color: #E6B9B0; }
+
+figure { margin: 4px 0 11px; padding: 11px 14px 9px; border: 1px solid var(--linea); border-radius: 9px; background: #fff; break-inside: avoid; }
+figcaption { font-size: 10pt; font-weight: 600; color: var(--tinta); margin-bottom: 8px; line-height: 1.35; }
+figure svg, .paneles svg { display: block; width: 100%; height: auto; }
+.pie { font-size: 9.5pt; color: var(--tenue); margin: 5px 0 9px; }
+.paneles { display: grid; gap: 16px; } .paneles.n3 { grid-template-columns: repeat(3, 1fr); } .paneles.n2 { grid-template-columns: 1fr 1fr; }
+.paneles h4 { font: 500 10pt Inter, sans-serif; margin: 0 0 5px; color: var(--suave); }
+
+table { width: 100%; border-collapse: collapse; margin: 4px 0 11px; font-size: 10.5pt; break-inside: avoid; }
+th { text-align: left; font-size: 9.5pt; font-weight: 600; color: var(--tenue); border-bottom: 1px solid var(--tinta); padding: 4px 8px 5px 0; vertical-align: bottom; }
+td { border-bottom: 1px solid var(--linea); padding: 5.5px 8px 5.5px 0; vertical-align: top; color: var(--tinta); }
+table.num th:not(:first-child), table.num td:not(:first-child) { text-align: right; padding-right: 0; padding-left: 10px; font-variant-numeric: tabular-nums; }
+table.larga, table.indice { break-inside: auto; } tr { break-inside: avoid; }
+table.indice { font-size: 10pt; }
+table.indice td { padding: 5px 8px 5px 0; } table.indice td:first-child { width: 26px; color: var(--acento-texto); font-weight: 600; }
+table.indice td:last-child, table.indice th:last-child { text-align: right; padding-right: 0; width: 34px; }
+table.indice tr.grupo td { font: 500 13pt Newsreader, serif; padding-top: 11px; color: var(--tinta); border-bottom-color: var(--tinta); }
+table.indice .sello { font-size: 8.5pt; padding: 3px 7px; }
+
+.tres { display: grid; gap: 12px; margin: 4px 0 14px; }
+.tres section { border: 1px solid var(--linea); border-radius: 9px; padding: 12px 15px 8px; break-inside: avoid; }
+.tres .sello { display: inline-block; margin-bottom: 9px; font-size: 10pt; }
+.aviso { border: 1px solid #E6B9B0; background: #FBF3F1; color: #5E2219; border-radius: 9px; padding: 11px 15px; margin: 10px 0 14px; break-inside: avoid; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 12px; font-size: 10.5pt; }
+.leyenda i { display: inline-block; width: 13px; height: 13px; border-radius: 3px; margin-right: 6px; vertical-align: -2px; }
+.sellos { display: grid; grid-template-columns: 116px 1fr; gap: 7px 12px; margin: 4px 0 12px; align-items: center; }
+.sellos .sello { justify-self: start; }

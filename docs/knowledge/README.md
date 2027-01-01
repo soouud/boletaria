@@ -2,7 +2,7 @@
 
 > **Propósito:** Este directorio es la memoria institucional y operativa viva de Boletaria hacia el lanzamiento **v1.0**. Toda investigación, decisión de producto, especificación técnica, modelo financiero, diseño y auditoría generada en sesiones de trabajo debe quedar registrada y actualizada aquí para que cualquier sesión o agente futuro continúe con contexto completo sin partir de cero.
 >
-> **Última actualización:** 2026-12-22
+> **Última actualización:** 2027-01-01
 
 > **Para decidir cómo seguir, empieza por [`INFORME_PARA_DECIDIR.md`](INFORME_PARA_DECIDIR.md)** (diciembre de 2026): todas las pruebas, sus límites y las decisiones pendientes.
 
@@ -20,6 +20,7 @@
 | **6. Economía y Mercado** | `docs/knowledge/economics/` | `MARKET_AND_VIABILITY.md`, `SEASONALITY_AND_UNIT_ECONOMICS.md`, `unit_economics_model.py`, `scenarios_summary.json`, **`REVISION_PLAN_ECONOMICO.md`** (diciembre de 2026: léelo primero) | Modelo 36m reproducible; supuestos por corregir |
 | **7. Meteorología y Validación** | `docs/knowledge/meteo/` | `HONEST_VALIDATION.md`, `TESIS_MODELO.md`, `AFLUENCIA.md`, `AEMET_SIRVE.md`, `CINCO_ESTACIONES.md`, `PROPUESTA_BOLETACULO_2.md`, `MODELO_CONGELADO.md`, **`CAMBIOS_PARA_REVISAR.md`**, **`TAREAS_COLABORADOR.md`** + `scripts/run_honest_validation.py`, `scripts/run_external_validation.py` | Motor corregido, con 4 o 5 estaciones por comarca. En años empata con la lluvia; desde el 31-12-2026 `shadow_v1` aporta la mitad de la fecha en los 4 boletus (`when_blend`, ver `7f`) |
 | **0. Cambios y motivos** | `docs/knowledge/` | `CAMBIOS_Y_MOTIVOS.md` | Vivo: qué se cambia en la rama, por qué y qué se propone |
+| **0b. Dosier técnico** | `web/docs/`, `scripts/dossier/` | **`boletaria_dosier_tecnologia.pdf`**, `generate_dossier.py` | Todos los estudios con su resultado vigente, en un solo PDF (2027-01-01). Al cerrar un estudio nuevo, añadirlo a `scripts/dossier/estudios.py` y volver a generar |
 | **7g. Revisión del motor** | `docs/knowledge/meteo/` | **`REVISION_MOTOR.md`** | Qué se revisó del tiempo, los modelos, las fotos y los hallazgos, qué se arregló y qué queda (2026-12-31) |
 | **7f. Mezcla de los boletus** | `docs/knowledge/meteo/` | `MEZCLA_BOLETUS.md` | La fecha de los cuatro boletus: mitad fórmula, mitad modelo congelado (2026-12-31) |
 | **7e. Examen con citas antiguas** | `docs/knowledge/meteo/`, `data/training/` | `EXAMEN_CITAS_ANTIGUAS.md`, `README.md` | Los modelos actuales frente a citas de 1975–2009, un modelo por seta y citas guardadas para entrenar (2026-12-31) |

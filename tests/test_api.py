@@ -206,8 +206,7 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"/login?next=/negocio" in r_neg_anon.data
 
     for conf_pdf in (
-        "/static/docs/boletaria_paper_short.pdf",
-        "/static/docs/boletaria_paper_long.pdf",
+        "/static/docs/boletaria_dosier_tecnologia.pdf",
         "/static/docs/boletaria_plan_negocio.pdf",
     ):
         assert client.get(conf_pdf).status_code == 403
@@ -297,8 +296,8 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"Google Maps" not in r_mod_help.data
     assert b"envenenamiento" not in r_mod_help.data
     assert b"Laboratorio 1" not in r_mod_help.data
-    assert b"boletaria_paper_short.pdf" in r_mod_help.data
-    assert b"boletaria_paper_long.pdf" in r_mod_help.data
+    assert b"boletaria_dosier_tecnologia.pdf" in r_mod_help.data
+    assert b"boletaria_paper_" not in r_mod_help.data
     assert b"Recolector+" in r_mod_help.data
     assert b"<code>Recolector+</code>" not in r_mod_help.data
     assert b"uso interno" in r_mod_help.data.lower()
@@ -331,8 +330,7 @@ def test_flask_api_and_tiles(tmp_path):
     assert b"Bolet\xc3\xa1culo&reg;" in r_qa.data
     assert b"Recolector+" in r_qa.data
     assert b"<code>Recolector+</code>" not in r_qa.data
-    assert b"boletaria_paper_short.pdf" not in r_qa.data
-    assert b"boletaria_paper_long.pdf" not in r_qa.data
+    assert b"boletaria_dosier_tecnologia.pdf" not in r_qa.data
     assert b"auditor" not in r_qa.data.lower()
     assert b"marketplace" not in r_qa.data.lower()
     assert b"restaurante" not in r_qa.data.lower()
@@ -384,8 +382,7 @@ def test_flask_api_and_tiles(tmp_path):
     assert r_mockup.data[:4] == b"\x89PNG"
 
     for pdf_url in (
-        "/static/docs/boletaria_paper_short.pdf",
-        "/static/docs/boletaria_paper_long.pdf",
+        "/static/docs/boletaria_dosier_tecnologia.pdf",
         "/static/docs/boletaria_compromiso_sostenibilidad.pdf",
     ):
         r_pdf = client.get(pdf_url)

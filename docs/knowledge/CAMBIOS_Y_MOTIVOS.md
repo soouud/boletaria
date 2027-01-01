@@ -259,6 +259,17 @@ Funciona en las diez comarcas.
 - **Se ajusta con** `BOLETARIA_MAP_MEMORY_MB` (850 por proceso).
 - **Detalle:** [REVISION_MOTOR.md](meteo/REVISION_MOTOR.md).
 
+### 1.29 Un solo dosier técnico, con todos los estudios al día (rama `docs/dosier-unico`)
+- **Qué:** `web/docs/boletaria_dosier_tecnologia.pdf` sustituye a los dos dosieres de diciembre. Son 25 páginas y 39 estudios, cada uno con su pregunta, su resultado de hoy y su veredicto: demostrado, en parte, empate o no demostrado. También se corrigen `/ayuda/modelo` y el PDF de sostenibilidad.
+- **Motivo:** los dosieres eran anteriores a casi todos los estudios y tenían errores. El más grave decía que las coordenadas «nunca abandonan tu dispositivo (0 bytes)», y se guardan en el servidor. También daban Vision por segura sin decir que no conoce las *Amanitas* mortales, y presentaban como logro una cifra que un calendario supera. El dosier lleva una tabla, «Qué ya no decimos», con cada frase y su porqué.
+- **En la página:** fuera nombres de proveedores, umbrales y versiones internas, como pide `AGENTS.md`. El apartado 3 dice qué está demostrado y qué no.
+- **En el PDF de sostenibilidad:** los setales no van cifrados; en el Parque Nacional de Guadarrama no está todo prohibido; la afluencia ya no baja la nota; fuera las zonas que la app no tiene, y dentro Castilla-La Mancha.
+- **⚠️ Ciencia corregida en ese PDF:** decía que rastrillar baja la cosecha «del 75 al 90 %», y un 45–55 % si se repone el mantillo. El resumen de Luoma et al. (2006) no da porcentajes: dice «muy perjudicial» durante nueve años, y un efecto intermedio si se repone. El ~30 % del pisoteo sí aparece citado en otras fuentes, y el estudio suizo no vio daño en el micelio. **No he podido abrir los dos artículos completos.** El resto de la bibliografía no se ha contrastado.
+- **Cómo se rehace:** `python3 scripts/generate_dossier.py` (necesita Chrome; con `pypdf` pone los números de página). Las cifras se leen de `data/validation/`. `generate_papers.py` queda marcado como antiguo; se puede borrar junto a los `paper_*_v2.py` y `paper_plots_v2.py`. En ese caso, conviene cambiar también su mención en `AGENTS.md`.
+- **La letra del PDF de sostenibilidad:** en un Mac sale como siempre. Aquí no están esas fuentes, así que el que va en la rama usa las de la web. Si se prefiere la de antes, basta con generarlo en un Mac.
+- **Sin corregir:** los seis PDF internos de `docs/knowledge/pdfs/` siguen siendo de diciembre. El económico habla de 39 €.
+- **Comprobar al revisar:** que al descargar el dosier sin permiso de Tecnología dé 403, y leer la página 2.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Generate the two editorial scientific PDF papers for Boletaria / Boletáculo® using PdfPages.
 
+SUPERSEDED (January 2027): the site now offers a single dossier, written by
+`scripts/generate_dossier.py`. Several claims in these two papers turned out to be wrong
+(see docs/knowledge/CAMBIOS_Y_MOTIVOS.md, 1.29). Do not publish them in web/docs again.
+
 Author: Boletaria research group · 2026
 Outputs:
   1. web/docs/boletaria_paper_short.pdf (13 pages — didactic visual dossier, zero equations, open timeline)

@@ -44,6 +44,45 @@ SERIF = "Iowan Old Style"
 SERIF_BI = "Georgia"  # Supports native Bold Italic + U+0131 in matplotlib PDF backend
 SANS = "Helvetica Neue"
 
+
+
+def _use_brand_fonts_if_missing() -> None:
+    """Iowan and Helvetica Neue only come with macOS. Elsewhere, use the web's own fonts
+    (Newsreader and Inter, in scripts/dossier/fonts) instead of whatever matplotlib picks."""
+    global SERIF, SERIF_BI, SANS
+    from matplotlib import font_manager
+    installed = {f.name for f in font_manager.fontManager.ttflist}
+    if {SERIF, SERIF_BI, SANS} <= installed:
+        return
+    import tempfile
+    from fontTools.ttLib import TTFont
+    from fontTools.varLib import instancer
+    src, out = Path(__file__).resolve().parent / "dossier" / "fonts", Path(tempfile.mkdtemp())
+    for family, stem in (("Newsreader Boletaria", "newsreader-latin-wght"), ("Inter Boletaria", "inter-latin-wght")):
+        for style in ("normal", "italic"):
+            for weight in (400, 700):
+                font = instancer.instantiateVariableFont(TTFont(src / f"{stem}-{style}.woff2"), {"wght": weight})
+                font.flavor = None
+                sub = ("Bold " if weight == 700 else "") + ("Italic" if style == "italic" else "")
+                for rec in font["name"].names:
+                    if rec.nameID in (1, 16):
+                        rec.string = family
+                    elif rec.nameID in (2, 17):
+                        rec.string = sub.strip() or "Regular"
+                    elif rec.nameID in (4, 6):
+                        rec.string = f"{family.replace(' ', '')}-{sub.replace(' ', '') or 'Regular'}"
+                font["OS/2"].usWeightClass = weight
+                font["OS/2"].fsSelection = (0x20 if weight == 700 else 0) | (0x01 if style == "italic" else 0) or 0x40
+                font["head"].macStyle = (1 if weight == 700 else 0) | (2 if style == "italic" else 0)
+                path = out / f"{family}-{weight}-{style}.ttf"
+                font.save(path)
+                font_manager.fontManager.addfont(str(path))
+    SERIF = SERIF_BI = "Newsreader Boletaria"  # own names, so that a system copy is never picked
+    SANS = "Inter Boletaria"
+
+
+_use_brand_fonts_if_missing()
+
 plt.rcParams.update({
     "font.family": "serif",
     "font.serif": [SERIF, "Georgia", "Times New Roman"],
@@ -171,9 +210,7 @@ def load_verified_data() -> dict:
     data = {}
     val_dir = PROJECT_ROOT / "data" / "validation"
     for key, fname in [
-        ("integrity", "integrity_and_crowding_study.json"),
-        ("morcuera", "morcuera_classifier_demo.json"),
-        ("ablation", "ablation_study.json"),
+        ("crowding", "crowding_study.json"),
     ]:
         p = val_dir / fname
         if p.exists():
@@ -438,7 +475,7 @@ def build_page_1(total_pages: int):
     )
     draw_wrapped(
         ax, 0.068, 0.726,
-        "Síntesis de 29 años de ensayos forestales, productividad ibérica, normativa (Decreto 31/2017, Micocyl, Madrid, La Rioja y Aragón), dinámica a 10 años y salvaguardas de Boletáculo®, nuestro motor basado en IA.",
+        "Síntesis de 29 años de ensayos forestales, productividad ibérica, normas de Castilla y León, Madrid, Castilla-La Mancha y La Rioja, una simulación a 10 años y lo que hace Boletaria para cuidar el monte.",
         max_width=cover_left_w, fontsize=8.25, color=MUTED, family=SERIF, linespacing=1.30,
     )
 
@@ -451,7 +488,7 @@ def build_page_1(total_pages: int):
             color=MOSS, va="top", zorder=5)
     draw_wrapped(
         ax, 0.086, 0.631,
-        "El debate sobre si coger setas agota el monte tiene una respuesta científica precisa: cortar o girar con cuidado el cuerpo fructífero visible (el carpóforo) no daña la red micorrícica subterránea tras casi tres décadas de seguimiento (Egli et al., 2006). Sin embargo, la sobrepresión humana mal gestionada sí desploma la brotación futura: el pisoteo intensivo aplasta los primordios (~30 % menos cosecha), el rastrillado del mantillo rompe las hifas (-75 a -90 %) y la masificación junto a aparcamientos multiplica entre 4x y 6x la capacidad regenerativa real de un pinar ibérico (26–40,5 kg/ha/año).",
+        "El debate sobre si coger setas agota el monte tiene una respuesta científica precisa: cortar o girar con cuidado el cuerpo fructífero visible (el carpóforo) no daña la red micorrícica subterránea tras casi tres décadas de seguimiento (Egli et al., 2006). Sin embargo, la presión mal gestionada sí reduce la cosecha. Donde se pisa mucho salen alrededor de un 30 % menos de setas, aunque ese estudio no vio daño en el micelio. Quitar el mantillo y no reponerlo la hunde durante años (Luoma et al., 2006). Y un sábado masificado puede pedir más setas de las que un pinar produce en todo el año (26–40,5 kg/ha).",
         max_width=0.864 - 0.034, fontsize=8.35, color=SOFT, family=SERIF, linespacing=1.35,
     )
 
@@ -461,11 +498,11 @@ def build_page_1(total_pages: int):
 
     cards = [
         ("~30 %", "Reducción por pisoteo intensivo", TERRACOTTA,
-         "En el ensayo suizo de 29 años (Egli et al., 2006), recolectar sin alterar el suelo fue inocuo, pero pisotear repetidamente las parcelas redujo ~30 % la emergencia de carpóforos al aplastar primordios."),
-        ("-75 a -90 %", "Colapso por rastrillado del mantillo", DANGER,
-         "Levantar pinocha, musgo y humus con rastrillos rompe las raíces micorrizadas superficiales y deseca el micelio (Luoma et al., 2006; Pilz & Norvell), hundiendo la cosecha durante años."),
+         "En el ensayo suizo de 29 años (Egli et al., 2006), recolectar sin alterar el suelo fue inocuo, pero en las parcelas pisadas salieron ~30 % menos setas. No se vio daño en el micelio."),
+        ("9 años", "Lo que duró el daño de quitar el mantillo", DANGER,
+         "Retirar la hojarasca una sola vez y no reponerla fue muy perjudicial para la cosecha, y el efecto seguía nueve años después (Luoma et al., 2006). Reponiéndola, el daño fue intermedio."),
         ("26–40,5 kg", "Productividad real por ha y año", MOSS,
-         "En pinares ibéricos de Pinus sylvestris y P. pinaster (Martínez-Peña et al., 2012; Micocyl), la producción media anual ronda 26–40,5 kg/ha de peso fresco (punto medio ~33 kg/ha/año)."),
+         "En pinares ibéricos de Pinus sylvestris y P. pinaster (Martínez-Peña et al., 2012), la producción media anual ronda 26–40,5 kg/ha de peso fresco (punto medio ~33 kg/ha/año)."),
         ("2–4 kg", "Cupo responsable por persona y día", OCEAN,
          "Limitar la cesta al autoconsumo prudente (2–4 kg/jornada), respetar talla mínima >= 4 cm y dejar un 20–30 % de ejemplares maduros sin recoger protege el banco de esporas y la equidad."),
     ]
@@ -490,9 +527,9 @@ def build_page_1(total_pages: int):
     toc_items = [
         ("Pág. 2 · Evidencia de campo (29 años)", "Egli et al. (2006) frente a rastrillado del mantillo (Luoma et al., 2006)."),
         ("Pág. 3 · Productividad y carga", "26–40,5 kg/ha/año en pinares (Martínez-Peña et al.) y sesgo de acceso."),
-        ("Pág. 4 · Normativa española", "Decreto 31/2017 de CyL, Micocyl, Madrid, La Rioja, Aragón y cupo 2–4 kg."),
-        ("Pág. 5 · Declive a 10 años", "4 mecanismos de desaparición local y simulación multianual comparada."),
-        ("Pág. 6 · Salvaguardas de Boletáculo®", "Privacidad zero-leak, Boletaria Studio, afluencia y Recolector+."),
+        ("Pág. 4 · Normativa española", "Castilla y León, Madrid, Castilla-La Mancha, La Rioja y cupo 2–4 kg."),
+        ("Pág. 5 · Declive a 10 años", "4 mecanismos de declive local y una simulación ilustrativa."),
+        ("Pág. 6 · Qué hace Boletaria", "Setales privados, afluencia, zonas prohibidas, permisos y Recolector+."),
         ("Pág. 7 · Reglas y bibliografía", "Compromiso práctico de recolección y referencias científicas completas."),
     ]
     col_x = [0.084, 0.506]
@@ -541,8 +578,8 @@ def build_page_2(total_pages: int):
          "Analogía árbol-fruto",
          "El boletus visible es solo el órgano reproductor temporal; el organismo perenne es la red de hifas micorrícicas unida a las raíces vivas de pinos, robles o hayas."),
         ("Efecto aislado del pisoteo", TERRACOTTA,
-         "~30 % menos emergencia",
-         "Pisotear repetidamente la parcela compactó el horizonte orgánico y aplastó primordios submilimétricos antes de brotar, reduciendo la cosecha en torno a un 30 %."),
+         "~30 % menos setas",
+         "En las parcelas pisadas salieron en torno a un 30 % menos setas. El estudio no encontró señales de que el pisoteo dañara el micelio en esos años."),
     ]
     for idx, (ct, cc, cstat, cdesc) in enumerate(egli_cards):
         cx = 0.068 + idx * (cw + 0.021)
@@ -555,58 +592,40 @@ def build_page_2(total_pages: int):
 
     y = c_y - 0.018
     y = draw_section_head(
-        ax, y, "2", "Impacto del rastrillado del mantillo: colapso sostenido de -75 a -90 %",
+        ax, y, "2", "Impacto del rastrillado del mantillo: un daño que dura años",
         eyebrow="Evidencia experimental de perturbación del suelo",
     )
 
     y = draw_wrapped(
         ax, 0.068, y,
-        "A diferencia de la recogida limpia sobre el mantillo, apartar la capa de pinocha, hojas y musgo con rastrillos, azadillas o bastones para buscar botones ocultos provoca una lesión estructural directa sobre el micelio activo. Estudios experimentales controlados en bosques de coníferas (Luoma et al., 2006, Forest Ecology and Management, 236: 65–75; Pilz & Norvell, 2003) demostraron que el rastrillado profundo rompe las puntas ectomicorrícicas finas de los primeros 2–5 cm de suelo y expone el sustrato a desecación rápida.\n"
-        "Cuando la hojarasca removida no se repone de inmediato, la producción de carpóforos en las campañas siguientes se desploma entre un 75 % y un 90 % y tarda años en recuperarse. Incluso reponiendo manualmente la pinocha tras rastrillar, las pérdidas medias rondaron el 45–55 % respecto a las parcelas testigo intactas.",
+        "Apartar la capa de pinocha, hojas y musgo para buscar botones ocultos sí hace daño. Un ensayo de diez años con matsutake americano (Luoma et al., 2006, Forest Ecology and Management, 236: 65–75) comparó la recogida cuidadosa con distintas formas de rastrillar.\n"
+        "La recogida cuidadosa no perjudicó la producción en esos diez años. Quitar el mantillo una sola vez y no reponerlo fue muy perjudicial, y el efecto seguía nueve años después. Rastrillar y volver a taparlo tuvo un efecto intermedio. Los autores no probaron a rastrillar todos los años, pero esperan que sea peor.",
         max_width=0.864, fontsize=8.45, color=SOFT, family=SERIF, linespacing=1.35, para_gap=0.005,
     )
 
-    # Chart 1: Experimental Impact Bar Chart
-    ch_top = y - 0.014
-    ch_bot = 0.168
-    ch_h = ch_top - ch_bot
-    draw_card(ax, 0.068, ch_bot, 0.864, ch_h, facecolor=CARD, edgecolor=BORDER, lw=0.85, radius=0.010)
-    ax.text(0.086, ch_top - 0.014, "Impacto experimental por práctica de recolección sobre la cosecha futura",
+    # What each practice did. Words, not bars: the papers' abstracts give no percentage for raking.
+    tb_top = y - 0.014
+    tb_bot = 0.168
+    draw_card(ax, 0.068, tb_bot, 0.864, tb_top - tb_bot, facecolor=CARD, edgecolor=BORDER, lw=0.85, radius=0.010)
+    ax.text(0.086, tb_top - 0.014, "Qué pasó con la cosecha según la forma de recoger",
             fontfamily=SANS, fontsize=7.8, fontweight="bold", color=BOLETUS_BROWN, va="top")
-    ax.text(0.086, ch_top - 0.030, "Producción relativa frente a parcela testigo sin perturbar (100 %); síntesis de Egli et al. (2006) y Luoma et al. (2006)",
-            fontfamily=SERIF, fontsize=7.3, style="italic", color=MUTED, va="top")
-
-    chart_ax = fig.add_axes([0.330, ch_bot + 0.034, 0.575, ch_h - 0.082], facecolor=CARD)
     practices = [
-        "Rastrillado profundo\nsin reposición (Luoma et al.)",
-        "Rastrillado superficial\ncon reposición (Luoma et al.)",
-        "Pisoteo repetido\nen senda/rodal (Egli et al.)",
-        "Corte o torsión limpia\nsin pisoteo (Egli et al.)",
+        ("Cortar o girar con cuidado", "Egli et al. y Luoma et al.", "Sin diferencia", "En 29 y en 10 años de ensayo", MOSS),
+        ("Pisar mucho la parcela", "Egli et al.", "~30 % menos setas", "Sin daño visible en el micelio", OCHRE),
+        ("Rastrillar y volver a tapar", "Luoma et al.", "Daño intermedio", "Menor que sin tapar", TERRACOTTA),
+        ("Quitar el mantillo y no reponerlo", "Luoma et al.", "Muy perjudicial", "Seguía igual nueve años después", DANGER),
     ]
-    vals = [17.5, 45.0, 70.0, 99.0]  # midpoint of -75 to -90% => 10-25% retained (17.5% mean), ~45%, ~70%, ~99-100%
-    colors = [DANGER, TERRACOTTA, OCHRE, MOSS]
-    notes = ["10–25 %  (caída -75 a -90 %)", "~45 %  (caída -55 %)", "~70 % (-30 %)", "~100 %  (sin daño micelio)"]
-
-    y_pos = np.arange(len(practices))
-    bars = chart_ax.barh(y_pos, vals, height=0.54, color=colors, edgecolor="none", zorder=3)
-    chart_ax.axvline(100.0, color=MOSS, linestyle="--", linewidth=1.1, alpha=0.75, zorder=2)
-    chart_ax.axvspan(10.0, 25.0, ymin=0.0, ymax=0.25, color=DANGER, alpha=0.08, zorder=1)
-    # Error bar showing 10-25% range on deep raking
-    chart_ax.errorbar([17.5], [0], xerr=[[7.5], [7.5]], fmt="none", ecolor=INK, elinewidth=1.2, capsize=3.5, zorder=5)
-
-    for b, val, note in zip(bars, vals, notes):
-        txt_x = max(val + 2.5, 28.0) if val < 25 else val + 2.5
-        chart_ax.text(txt_x, b.get_y() + b.get_height() / 2.0, note,
-                      fontfamily=SANS, fontsize=7.0, fontweight="bold", color=INK, va="center")
-
-    chart_ax.set_yticks(y_pos)
-    chart_ax.set_yticklabels(practices, fontfamily=SANS, fontsize=7.2, color=INK)
-    chart_ax.set_xlim(0, 148)
-    chart_ax.set_xlabel("Producción futura relativa de carpóforos (%)", fontfamily=SANS, fontsize=7.2, color=SOFT)
-    chart_ax.grid(axis="x", linestyle=":", linewidth=0.55, color=BORDER, zorder=0)
-    chart_ax.spines["top"].set_visible(False)
-    chart_ax.spines["right"].set_visible(False)
-    chart_ax.tick_params(axis="x", labelsize=7.0, colors=MUTED)
+    row_top = tb_top - 0.040
+    row_h = (row_top - tb_bot - 0.010) / len(practices)
+    for i, (what, who, effect, detail, col) in enumerate(practices):
+        cy = row_top - (i + 0.5) * row_h
+        if i:
+            ax.plot([0.086, 0.914], [cy + row_h / 2.0] * 2, color=BORDER, linewidth=0.6, zorder=3)
+        draw_accent_bar(ax, 0.086, cy - row_h * 0.32, row_h * 0.64, col, w=0.005)
+        ax.text(0.104, cy + 0.008, what, fontfamily=SANS, fontsize=8.0, fontweight="bold", color=INK, va="center")
+        ax.text(0.104, cy - 0.009, who, fontfamily=SERIF, fontsize=7.6, style="italic", color=MUTED, va="center")
+        ax.text(0.480, cy, effect, fontfamily=SERIF_BI, fontsize=12.0, fontweight="bold", color=col, va="center")
+        ax.text(0.690, cy, detail, fontfamily=SERIF, fontsize=7.8, color=SOFT, va="center")
 
     # Bottom takeaway callout
     draw_card(ax, 0.068, 0.078, 0.864, 0.072, facecolor=WARM, edgecolor=BORDER, lw=0.8, radius=0.008)
@@ -615,7 +634,7 @@ def build_page_2(total_pages: int):
             fontfamily=SANS, fontsize=7.5, fontweight="bold", color=TERRACOTTA, va="top")
     draw_wrapped(
         ax, 0.085, 0.122,
-        "La recolección responsable no es incompatible con la conservación del bosque: el verdadero vector de degradación no es cortar setas maduras con cesta, sino compactar el suelo por masificación peatonal (~30 % de merma) y remover el mantillo con rastrillos (-75 a -90 % de colapso productivo).",
+        "La recolección responsable no es incompatible con la conservación del bosque: el verdadero vector de degradación no es cortar setas maduras con cesta, sino pisar mucho el mismo sitio (~30 % menos setas) y quitar el mantillo (un daño que dura años).",
         max_width=0.832, fontsize=7.95, color=SOFT, family=SERIF, linespacing=1.28,
     )
 
@@ -629,12 +648,12 @@ def build_page_3(data: dict, total_pages: int):
 
     y = draw_section_head(
         ax, 0.912, "3", "Productividad real en pinares ibéricos y cálculo de capacidad de carga",
-        eyebrow="Martínez-Peña et al. (2012), Micocyl y de Frutos et al. (2019)",
+        eyebrow="Martínez-Peña et al. (2012) y de Frutos et al. (2019)",
     )
 
     y = draw_wrapped(
         ax, 0.068, y,
-        "Las series permanentes de Cesefor–Micocyl en pinares montanos de Pinus sylvestris y Pinus pinaster en el norte y centro de España (Martínez-Peña et al., 2012, Mycorrhiza) cuantifican con exactitud cuánta biomasa fúngica produce realmente un bosque ibérico. En masas productivas, el rendimiento medio de Boletus edulis se sitúa entre 26 y 40,5 kg/ha/año de peso fresco (media ~33 kg/ha/año), concentrado en masas maduras de 40–70 años, con fuerte variabilidad interanual (otoños secos por debajo de 5 kg/ha frente a picos históricos > 200 kg/ha).",
+        "Las parcelas permanentes en pinares montanos de Pinus sylvestris y Pinus pinaster en el norte y centro de España (Martínez-Peña et al., 2012, Mycorrhiza) miden cuántas setas produce de verdad un bosque ibérico. En masas productivas, el rendimiento medio de Boletus edulis se sitúa entre 26 y 40,5 kg/ha/año de peso fresco (media ~33 kg/ha/año), concentrado en masas maduras de 40–70 años, con fuerte variabilidad interanual (otoños secos por debajo de 5 kg/ha frente a picos históricos > 200 kg/ha).",
         max_width=0.864, fontsize=8.45, color=SOFT, family=SERIF, linespacing=1.34,
     )
 
@@ -652,7 +671,7 @@ def build_page_3(data: dict, total_pages: int):
          "• Producción: 26–40,5 kg/ha/año\n• Reserva esporas (20–30 %) + fauna:\n  ~9–10 kg/ha permanecen en monte.\n• Envolvente sostenible: ~23 kg/ha/año."),
         ("Escenario sostenible (Boletaria)", OCEAN,
          "• 4 recolectores/ha · cesta de 2,5 kg\n• Frecuencia pico estacional (1,35x):\n  D = 2,5 x 4 x 1,35 = 13,5 kg/ha/año\n• Ratio demanda/oferta: 0,41x (equilibrio)."),
-        ("Sábado masificado (de Frutos et al.)", DANGER,
+        ("Sábado masificado (ejemplo)", DANGER,
          "• 20 recolectores/ha · cestas 6–8 kg\n• Demanda potencial en el rodal:\n  D = 120 a 160 kg/ha en pocas semanas\n• Ratio: 4x a 6x la producción anual."),
     ]
     ew = 0.268
@@ -666,18 +685,14 @@ def build_page_3(data: dict, total_pages: int):
                      color=SOFT, family=SERIF, linespacing=1.22, justify=False)
 
     # Verified Crowding / Accessibility Bias explanation
-    crowd = data.get("integrity", {}).get("crowding_study", {})
-    bins = crowd.get("walk_time_bins", [])
-    n_gbif = crowd.get("n_sightings", 91)
-    enrich_15 = bins[0].get("sampling_enrichment", 8.99) if bins else 8.99
-    gbif_30 = crowd.get("gbif_within_30min_pct", 15.4)
-    bg_30 = crowd.get("bg_within_30min_pct", 2.7)
-    auc_acc = crowd.get("accessibility_bias_roc_auc", 0.678)
+    crowd = data["crowding"]["distancia"]
+    bins = crowd["visitas_por_superficie_de_bosque"]
+    n_visits = f"{crowd['visitas']:,}".replace(",", ".")
 
     y = cap_y - 0.014
     y = draw_wrapped(
         ax, 0.068, y,
-        f"¿Por qué se supera tan fácil la capacidad de carga en ciertas laderas? Tal como modelizan de Frutos et al. (2019, Forest Policy and Economics), la presión recolectora no se reparte homogéneamente por el monte, sino que se concentra junto a los aparcamientos. En nuestra auditoría sobre n={n_gbif} citas reales de la Sierra de Guadarrama y Montejo, el radio a < 15 min a pie de un parking concentra {enrich_15:.2f}x más densidad de muestreo ({gbif_30:.1f} % de citas a < 30 min frente a solo {bg_30:.1f} % de la superficie forestal; ROC-AUC de sesgo de acceso = {auc_acc:.3f}).",
+        f"¿Por qué se supera tan fácil la capacidad de carga en ciertas laderas? Porque la gente no se reparte por el monte: se concentra junto a los aparcamientos (de Frutos et al., 2019). Lo hemos medido con {n_visits} visitas de {crowd['personas']} personas en ocho comarcas, entre 2015 y 2026. A menos de cinco minutos del coche hay casi cuatro veces más visitas que la media para la misma superficie de bosque. A los 10 minutos andando hay la mitad, y pasada una hora, veinte veces menos.",
         max_width=0.864, fontsize=8.25, color=SOFT, family=SERIF, linespacing=1.32,
     )
 
@@ -688,7 +703,7 @@ def build_page_3(data: dict, total_pages: int):
     draw_card(ax, 0.068, ch_bot, 0.864, ch_h, facecolor=CARD, edgecolor=BORDER, lw=0.85, radius=0.010)
     ax.text(0.086, ch_top - 0.013, "A. Demanda frente a capacidad del pinar (kg/ha·año)",
             fontfamily=SANS, fontsize=7.5, fontweight="bold", color=BOLETUS_BROWN, va="top")
-    ax.text(0.515, ch_top - 0.013, "B. Concentración por distancia al aparcamiento (n=91)",
+    ax.text(0.515, ch_top - 0.013, f"B. Visitas según los minutos andando desde el coche (n={n_visits})",
             fontfamily=SANS, fontsize=7.5, fontweight="bold", color=TERRACOTTA, va="top")
 
     # Left panel: Demand vs Supply
@@ -715,24 +730,21 @@ def build_page_3(data: dict, total_pages: int):
 
     # Right panel: Walk time enrichment from verified JSON
     ax_r = fig.add_axes([0.555, ch_bot + 0.055, 0.350, ch_h - 0.100], facecolor=CARD)
-    if bins:
-        b_labels = [b["bin"].replace("–", "-") for b in bins]
-        b_enrich = [float(b["sampling_enrichment"]) for b in bins]
-    else:
-        b_labels = ["< 15 min", "15-30 min", "30-60 min", "60-120 min", "> 120 min"]
-        b_enrich = [8.99, 4.55, 1.35, 1.44, 0.64]
-    r_cols = [DANGER, TERRACOTTA, OCHRE, OCEAN, MOSS]
+    b_labels = [k.replace(" min", "").replace("90-256", "> 90") for k in bins]
+    b_enrich = list(bins.values())
+    r_cols = [TERRACOTTA] * len(b_labels)
     xr = np.arange(len(b_labels))
     b_r = ax_r.bar(xr, b_enrich, width=0.56, color=r_cols, zorder=3)
-    ax_r.axhline(1.0, color=MUTED, linestyle="--", linewidth=1.0, zorder=2, label="Reparto neutro (1,0x)")
+    ax_r.axhline(1.0, color=MUTED, linestyle="--", linewidth=1.0, zorder=2, label="Media del monte")
     for b, v in zip(b_r, b_enrich):
-        lbl_y = max(v + 0.25, 1.24)
-        ax_r.text(b.get_x() + b.get_width() / 2.0, lbl_y, f"{v:.2f}x".replace(".", ","),
+        lbl_y = v + 0.10 if v > 1 or v < 0.75 else 1.06
+        ax_r.text(b.get_x() + b.get_width() / 2.0, lbl_y, f"{v:.1f}".replace(".", ","),
                   fontfamily=SANS, fontsize=6.9, fontweight="bold", color=INK, ha="center")
     ax_r.set_xticks(xr)
     ax_r.set_xticklabels(b_labels, fontfamily=SANS, fontsize=6.5, color=INK)
-    ax_r.set_ylim(0, 10.6)
-    ax_r.set_ylabel("Sobrerrepresentación relativa (x)", fontfamily=SANS, fontsize=7.0, color=SOFT)
+    ax_r.set_ylim(0, 4.3)
+    ax_r.set_xlabel("Minutos andando", fontfamily=SANS, fontsize=7.0, color=SOFT)
+    ax_r.set_ylabel("Visitas por superficie de bosque (1 = media)", fontfamily=SANS, fontsize=7.0, color=SOFT)
     ax_r.grid(axis="y", linestyle=":", linewidth=0.5, color=BORDER, zorder=0)
     ax_r.spines["top"].set_visible(False)
     ax_r.spines["right"].set_visible(False)
@@ -748,8 +760,8 @@ def build_page_4(total_pages: int):
     draw_running_chrome(ax, 4, total_pages, "Normativa española y cupos responsables")
 
     y = draw_section_head(
-        ax, 0.912, "4", "Comparativa completa de normativa en España y cupo recomendado (2–4 kg)",
-        eyebrow="Decreto 31/2017 de Castilla y León, Micocyl, Madrid, La Rioja y Aragón",
+        ax, 0.912, "4", "Normas de las zonas de la app y cupo recomendado (2–4 kg)",
+        eyebrow="Castilla y León, Madrid, Castilla-La Mancha y La Rioja",
     )
 
     y = draw_wrapped(
@@ -782,17 +794,17 @@ def build_page_4(total_pages: int):
          "Permiso nominal QR/PDF obligatorio (~5 EUR/día). Tallas mínimas del Decreto 31/2017; prohibido arrancar ejemplares inmaduros o remover humus.",
          "Financiar guardería forestal, señalización de acotados (~170.000 ha en Soria) y ordenación micológica."),
         ("Comunidad de Madrid\n(Guadarrama / Lozoya /\nRascafría / Canencia)",
-         "0 kg en PNSG\n5–10 kg / día en\ncotos locales",
-         "Prohibición total en Parque Nacional Sierra de Guadarrama y Hayedo de Montejo. En montes municipales (Rascafría, Lozoya, Canencia): permiso, navaja < 11 cm y cesta.",
-         "Proteger ecosistemas vulnerables del PNSG y ordenar la alta presión metropolitana del fin de semana."),
+         "0 kg en reservas\n5–10 kg / día en\ncotos locales",
+         "En el Parque Nacional está prohibido en las reservas y en otras zonas. Donde se permite, solo en otoño (22 sept.–21 dic.) y con permiso. Hayedo de Montejo: prohibido. Cotos municipales: permiso y cesta.",
+         "Proteger los ecosistemas más frágiles de la sierra y ordenar la alta presión metropolitana del fin de semana."),
         ("La Rioja\n(decreto regulador\ny acotados)",
          "3 kg / día libre\n5–6 kg / día en\nacotados",
          "En terrenos no acotados prohíbe recoger lunes y martes (salvo festivos). Cesta rígida transpirable; prohibida remoción del suelo y recogida nocturna.",
          "Establecer días de descanso en libres para regeneración y asegurar dispersión continua de esporas."),
-        ("Aragón\n(Decreto 179/2014 /\nAlbarracín / Pirineo)",
-         "3 kg / día libre\n5–12 kg / día en\nacotados",
-         "Tallas mínimas por especie; prohibido cualquier utensilio que remueva el mantillo y recolección nocturna. Prohibido en P.N. Ordesa y Monte Perdido.",
-         "Compatibilizar turismo micológico ordenado (MicoAragón, Albarracín) con conservación pirenaica e ibérica."),
+        ("Castilla-La Mancha\n(Sierra Norte de\nGuadalajara)",
+         "5 kg o 10 litros\n/ día libre\n5 kg con permiso",
+         "Libre salvo que el dueño ponga un cartel. En los montes públicos de varios pueblos (Cantalojas, Galve, Condemios) hace falta el permiso del ayuntamiento. De noche, prohibido.",
+         "Repartir el aprovechamiento entre los pueblos de la sierra y cuidar el hayedo y los pinares de Ayllón."),
         ("Criterio ético\nBoletaria\n(recomendado)",
          "2–4 kg / jornada\n(siempre <= tope\nlegal local)",
          "0 % botones < 4 cm. Dejar intactos el 20–30 % de ejemplares maduros/pasados; tapar el hueco con pinocha tras cortar; usar cesta de mimbre.",
@@ -855,15 +867,15 @@ def build_page_5(total_pages: int):
     draw_running_chrome(ax, 5, total_pages, "Mecanismos de declive y simulación a 10 años")
 
     y = draw_section_head(
-        ax, 0.912, "5", "Los 4 mecanismos de declive y desaparición local del setal",
+        ax, 0.912, "5", "Los 4 mecanismos de declive local del setal",
         eyebrow="Dinámica ecológica acumulada",
     )
 
     mechs = [
         ("1. Compactación y aplastamiento de primordios (~30 %)", TERRACOTTA,
-         "Los primordios bajo la pinocha son milimétricos y extremadamente frágiles. El tránsito intenso junto a parkings compacta el poro edáfico, reduce el oxígeno e infiltra peor el agua, recortando en torno a un 30 % la emergencia (Egli et al., 2006)."),
-        ("2. Ruptura física del micelio por rastrillado (-75 a -90 %)", DANGER,
-         "Levantar la capa superficial de hojarasca y musgo desgarra las hifas activas y las raíces micorrizadas finas, secando el mantillo en pocos días. Sin reposición provoca caídas del 75 % al 90 % en las campañas siguientes (Luoma et al., 2006)."),
+         "Los primordios bajo la pinocha son milimétricos y extremadamente frágiles. El tránsito intenso junto a parkings compacta el poro edáfico, reduce el oxígeno e infiltra peor el agua, y salen en torno a un 30 % menos setas (Egli et al., 2006)."),
+        ("2. Mantillo retirado (un daño de años)", DANGER,
+         "Levantar la capa superficial de hojarasca y musgo desgarra las hifas activas y las raíces micorrizadas finas, secando el mantillo en pocos días. Si no se repone, el daño a la cosecha seguía nueve años después (Luoma et al., 2006)."),
         ("3. Bloqueo de esporulación por botones inmaduros (< 4 cm)", OCEAN,
          "Cosechar ejemplares jóvenes antes de que el himenio libere esporas y transportarlos en bolsas cerradas corta el reclutamiento sexual necesario para renovar genéticamente los setales y colonizar pinos o robles jóvenes."),
         ("4. Sinergia con sequía estival y cambio climático", OCHRE,
@@ -887,7 +899,7 @@ def build_page_5(total_pages: int):
     y_after_mechs = y - 2 * mh - 0.028
     y_after_mechs = draw_section_head(
         ax, y_after_mechs, "6", "Trayectoria multianual a 10 años: práctica responsable, masificación y rastrillado",
-        eyebrow="Modelo ecológico calibrado (año 0 = 100 % · capacidad media = 33 kg/ha/año)",
+        eyebrow="Simulación ilustrativa, no son mediciones (año 0 = 100 % · capacidad media = 33 kg/ha/año)",
     )
 
     ch_top = y_after_mechs - 0.006
@@ -973,36 +985,21 @@ def build_page_6(data: dict, total_pages: int):
 
     y = draw_wrapped(
         ax, 0.068, y,
-        "Una plataforma geoespacial de alta precisión mal diseñada puede acelerar el deterioro del monte si concentra a cientos de usuarios sobre los mismos pines exactos. Por ese motivo, Boletaria Studio y Boletáculo®, nuestro motor basado en IA, incorporan cinco salvaguardas estructurales —desde la IA privada hasta el asistente de campo Recolector+— para desconcentrar, educar y cumplir la ley.",
+        "Una plataforma geoespacial de alta precisión mal diseñada puede acelerar el deterioro del monte si concentra a cientos de usuarios sobre los mismos pines exactos. Por ese motivo, Boletaria Studio y Boletáculo®, nuestro motor basado en IA, incorporan cinco salvaguardas estructurales —desde los setales privados hasta el asistente de campo Recolector+— para desconcentrar, educar y cumplir la ley.",
         max_width=0.864, fontsize=8.45, color=SOFT, family=SERIF, linespacing=1.34,
     )
 
-    # Morcuera experiment snippet from verified JSON
-    morcuera = data.get("morcuera", {})
-    exp_list = morcuera.get("crowding_experiment_morcuera", [])
-    lad_a = exp_list[0] if len(exp_list) > 0 else {}
-    lad_b = exp_list[1] if len(exp_list) > 1 else {}
-    a_tue = lad_a.get("tuesday", {}).get("effective_suitability", 0.6597) * 100.0
-    a_sat = lad_a.get("saturday", {}).get("effective_suitability", 0.4579) * 100.0
-    b_sat = lad_b.get("saturday", {}).get("effective_suitability", 0.7086) * 100.0
-    b_walk = lad_b.get("walk_min", 75.8)
-
-    a_tue_s = f"{a_tue:.1f}".replace(".", ",")
-    a_sat_s = f"{a_sat:.1f}".replace(".", ",")
-    b_walk_s = f"{b_walk:.1f}".replace(".", ",")
-    b_sat_s = f"{b_sat:.1f}".replace(".", ",")
-
     safeguards = [
-        ("1. Privacidad estricta zero-leak (IA bayesiana de Boletáculo® aislada)", MOSS,
-         "Tus coordenadas GPS y setales familiares jamás se publican, venden ni entrenan el mapa de otros usuarios. Cada recolector actualiza únicamente su propio modelo bayesiano cifrado en Boletáculo® (elevando la discriminación en rodales propios sin viralizar ubicaciones sensibles)."),
-        ("2. Modelo de afluencia y desconcentración del monte", TERRACOTTA,
-         f"Boletáculo® integra tiempos de marcha Tobler desde parkings OSM, multiplicador de calendario y presión humana. En nuestra validación en La Morcuera, la ladera cercana al parking cae en sábado del {a_tue_s} % al {a_sat_s} % de idoneidad efectiva, mientras una vaguada a {b_walk_s} min conserva {b_sat_s} %, repartiendo la carga fuera de los cuellos de botella."),
-        ("3. Parques nacionales y reservas ocultables por defecto", DANGER,
-         "El Parque Nacional de la Sierra de Guadarrama y reservas integrales como el Hayedo de Montejo o P.N. de Ordesa figuran delimitados con geovalla clara y opción de ocultación preventiva, evitando recomendar recolecciones en zonas de prohibición absoluta."),
-        ("4. Integración directa con cotos regulados y permisos QR", OCEAN,
-         "Boletaria Studio muestra los cotos oficiales (Micocyl, Rascafría, Lozoya, Miraflores, Ultzama, Albarracín, MicoAragón), sus topes legales de kg/día, días de veda y enlaces oficiales de permiso para canalizar la recaudación hacia la guardería del monte."),
-        ("5. Pedagogía activa y seguridad sanitaria en Recolector+", OCHRE,
-         "El agente de campo Recolector+ (apoyado en visión computacional FungiTastic CV) recuerda de oficio la talla mínima (>= 4 cm), el cupo prudente de 2–4 kg, el uso de cesta transpirable y activa alertas conservadoras ante posibles confusiones con especies tóxicas."),
+        ("1. Tus setales son tuyos", MOSS,
+         "Lo que apuntas se guarda en tu cuenta, en nuestro servidor, y solo cambia tu mapa. No se publica, no se vende y no se enseña a otros usuarios, así que un setal no se hace famoso por la app. No va cifrado: quien administra el servidor podría llegar a verlo. Puedes borrarlo cuando quieras."),
+        ("2. Afluencia para repartir las visitas", TERRACOTTA,
+         "La app estima cuánta gente habrá según la distancia al coche, el día de la semana y la lluvia. Se muestra aparte y no cambia la nota del mapa: sirve para que quien quiera tranquilidad se aleje de los aparcamientos, que es donde más se pisa."),
+        ("3. Zonas prohibidas, primero", DANGER,
+         "Las reservas, como el Hayedo de Montejo o las del Parque Nacional de la Sierra de Guadarrama, salen marcadas y nunca se recomiendan. Donde solo se puede en otoño, el mapa lo sabe y cambia con la fecha. El bosque quemado tampoco se recomienda."),
+        ("4. Cada coto, con su permiso", OCEAN,
+         "En las diez comarcas, la app dice quién da el permiso, cuánto cuesta, cuántos kilos se pueden coger y dónde se saca. Donde no está claro, lo dice y manda a preguntar. Pagar el permiso ayuda a cuidar el monte."),
+        ("5. Consejos de campo en Recolector+", OCHRE,
+         "El asistente recuerda la talla mínima, la cesta y el cupo prudente de 2–4 kg. Una foto nunca sirve para decidir si una seta se come: la app se equivoca y no reconoce las Amanitas mortales. Ante la duda, un micólogo."),
     ]
 
     cur_y = y - 0.012
@@ -1013,7 +1010,7 @@ def build_page_6(data: dict, total_pages: int):
         draw_card(ax, 0.068, cy, 0.864, card_h, facecolor=CARD, edgecolor=BORDER, lw=0.8, radius=0.008)
         draw_accent_bar(ax, 0.068, cy + 0.008, card_h - 0.016, col, w=0.005)
         ax.text(0.088, cy + card_h - 0.013, title, fontfamily=SANS, fontsize=8.0, fontweight="bold", color=col, va="top")
-        draw_wrapped(ax, 0.088, cy + card_h - 0.034, desc, max_width=0.828, fontsize=7.9,
+        draw_wrapped(ax, 0.088, cy + card_h - 0.034, desc, max_width=0.828, fontsize=9.3,
                      color=SOFT, family=SERIF, linespacing=1.30)
         cur_y = cy - gap
 
@@ -1021,14 +1018,14 @@ def build_page_6(data: dict, total_pages: int):
     flow_y = 0.080
     flow_h = 0.122
     draw_card(ax, 0.068, flow_y, 0.864, flow_h, facecolor=WARM, edgecolor=BORDER, lw=0.85, radius=0.009)
-    ax.text(0.086, flow_y + flow_h - 0.011, "Flujo de decisión responsable en tiempo real",
+    ax.text(0.086, flow_y + flow_h - 0.011, "Las cuatro preguntas antes de salir",
             fontfamily=SANS, fontsize=7.6, fontweight="bold", color=BOLETUS_BROWN, va="top")
 
     steps = [
-        ("1. Filtro legal", "Excluye P.N. y\nzona vedada", DANGER),
-        ("2. Carga y afluencia", "Penaliza bordes\nsaturados", TERRACOTTA),
-        ("3. Prior privado", "Tu GPS nunca\nsale del silo", MOSS),
-        ("4. Recolector+", "Talla >= 4 cm y\ncupo 2–4 kg", OCEAN),
+        ("1. ¿Se puede?", "Fuera lo prohibido\ny lo quemado", DANGER),
+        ("2. ¿Con qué permiso?", "Quién lo da\ny cuántos kilos", OCEAN),
+        ("3. ¿Habrá gente?", "Mejor lejos\ndel aparcamiento", TERRACOTTA),
+        ("4. En el monte", "Talla >= 4 cm y\ncesta de 2–4 kg", MOSS),
     ]
     bw = 0.184
     bh = flow_h - 0.042
@@ -1093,20 +1090,20 @@ def build_page_7(total_pages: int):
             "Pilz, D., & Norvell, L. (2003). Ecology and management of commercially harvested chanterelle mushrooms (y guías USDA Forest Service sobre impacto del rastrillado en hongos ectomicorrícicos).",
         ]),
         ("B. Productividad micológica ibérica y economía de la masificación", TERRACOTTA, [
-            "Martínez-Peña, F., Ágreda, T., Águeda, B., Ortega-Martínez, P., & Fernández-Toirán, L. M. (2012). Edible sporocarp production by age class in a Scots pine stand in Northern Spain. Mycorrhiza / Cesefor–Micocyl.",
+            "Martínez-Peña, F., Ágreda, T., Águeda, B., Ortega-Martínez, P., & Fernández-Toirán, L. M. (2012). Edible sporocarp production by age class in a Scots pine stand in Northern Spain. Mycorrhiza, 22(3), 167–174.",
             "de Frutos, P., Rodríguez-Prado, B., Latorre, J., & Martínez-Peña, F. (2019). Environmental valuation and management of wild mushroom picking in Spain. Forest Policy and Economics, 100, 177–187.",
             "Bonet, J. A., Pukkala, T., Fischer, C. R., Palahí, M., Martínez de Aragón, J., & Colinas, C. (2010). Empirical models for predicting the production of wild mushrooms in Scots pine forests in the Central Pyrenees. Annals of Forest Science.",
         ]),
         ("C. Presión humana, accesibilidad y modelización geoespacial", OCEAN, [
             "Tobler, W. (1993). Three presentations on geographical analysis and modeling: Non-isotropic geographic modeling (hiking function). NCGIA Technical Report 93-1, UC Santa Barbara.",
             "Wood, S. A., Guerry, A. D., Silver, J. M., & Lacayo, M. (2013). Using social media to quantify nature-based tourism and recreation. Scientific Reports, 3, 2976.",
-            "Boletaria research group (2026). Integrity and Crowding Study (n=91 GBIF Madrid, accesibilidad Tobler desde parkings OSM) y Morcuera Classifier Demo (data/validation/*.json).",
+            "Boletaria research group (2026). Estudio de afluencia: 1.241 visitas de 269 personas en ocho comarcas, 2015–2026.",
         ]),
         ("D. Normativa forestal y regulación de cotos micológicos en España", BOLETUS_BROWN, [
-            "Junta de Castilla y León (2017). Decreto 31/2017, de 5 de octubre, por el que se regula el Recurso Micológico Silvestre en Castilla y León (BOCyL; cupo general libre de 3 kg/día y talla mínima de 4 cm en B. edulis) y Red Micocyl / Montes de Soria.",
+            "Junta de Castilla y León (2017). Decreto 31/2017, de 5 de octubre, por el que se regula el Recurso Micológico Silvestre en Castilla y León (BOCyL; cupo general libre de 3 kg/día y talla mínima de 4 cm en B. edulis).",
             "Gobierno de La Rioja. Decreto regulador de la recolección micológica en montes de La Rioja (3 kg/día en terrenos libres, días de veda semanal y ordenanzas de cotos acotados).",
-            "Gobierno de Aragón (2014). Decreto 179/2014, de 4 de noviembre, por el que se regula la recolección y el aprovechamiento de setas silvestres en terrenos forestales de Aragón (BOA; MicoAragón, Albarracín).",
-            "Comunidad de Madrid. Ley 30/2014 de Parques Nacionales y PRUG del Parque Nacional de la Sierra de Guadarrama (prohibición estricta), normativa del Hayedo de Montejo y ordenanzas municipales de Rascafría, Lozoya, Miraflores y Canencia.",
+            "Junta de Comunidades de Castilla-La Mancha (2016). Norma que regula la recolección de setas silvestres (DOCM de 21 de noviembre de 2016, anuncio 2016/12542) y ordenanzas municipales de la Sierra Norte de Guadalajara.",
+            "Comunidad de Madrid. Ley 30/2014 de Parques Nacionales, Decreto 18/2020 (PRUG del Parque Nacional de la Sierra de Guadarrama, vertiente madrileña), normativa del Hayedo de Montejo y ordenanzas municipales de Rascafría, Lozoya, Miraflores y Canencia.",
         ]),
     ]
 
@@ -1162,7 +1159,7 @@ def main():
             meta["Title"] = "Boletaria: sobreexplotación micológica, capacidad de carga y conservación del monte"
             meta["Author"] = "Boletaria research group"
             meta["Subject"] = "Dosier científico de sostenibilidad forestal y recolección micológica responsable (2026)"
-            meta["Keywords"] = "Boletaria, Boletaria Studio, Boletáculo®, sostenibilidad micológica, Egli 2006, Luoma 2006, Micocyl, España"
+            meta["Keywords"] = "Boletaria, Boletaria Studio, Boletáculo®, sostenibilidad micológica, Egli 2006, Luoma 2006, España"
             for idx, builder in enumerate(builders, start=1):
                 fig = builder()
                 pdf.savefig(fig, facecolor=BG)

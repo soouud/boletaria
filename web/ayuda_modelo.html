@@ -54,6 +54,8 @@
       height: auto;
     }
 
+    .papers-uno { grid-template-columns: 1fr; }
+
     /* Recolector+ capabilities & editorial showcase */
     .rec-usecases-grid {
       display: grid;
@@ -685,7 +687,7 @@
       <h2>Contenido</h2>
       <a href="#motor-boletaculo">1. Boletáculo&reg; y capas oficiales</a>
       <a href="#motor-meteorologico">2. Motor meteorológico de montaña</a>
-      <a href="#validacion-honesta">3. Validación honesta y modelo de temporada</a>
+      <a href="#validacion-honesta">3. Qué está probado y qué no</a>
       <a href="#recolector-plus">4. Recolector+ y Boletáculo Vision</a>
       <a href="#privacidad-datos">5. Capa personal, privacidad y app móvil</a>
       <a href="#documentacion-referencia">6. Documentación de referencia</a>
@@ -700,7 +702,7 @@
           <div class="predict-pill">
             <span class="predict-kicker">01 · Hábitat</span>
             <strong>Dónde puede vivir el micelio</strong>
-            <p>Cruza litología y arbolado hospedador oficial (MFE / IDECyL), relieve 3D, humedad natural del terreno y sombreado.</p>
+            <p>Cruza suelo y arbolado de mapas oficiales, relieve 3D, humedad natural del terreno y sombreado.</p>
           </div>
           <div class="predict-pill">
             <span class="predict-kicker">02 · Clima de sierra</span>
@@ -718,17 +720,17 @@
           <div class="layer-official-card">
             <span class="val-kicker">Normativa y vedas dinámicas</span>
             <strong>Límites legales oficiales y Uso Restringido B</strong>
-            <p>Cruza las capas oficiales del Parque Nacional de la Sierra de Guadarrama (PNSG), IDEM Madrid e IDECyL: marca en malla roja permanente las reservas (como el Hayedo de Montejo o el cierre del Monte 60 «Valle de Iruelas»), distingue acotados independientes (como El Tiemblo <code>AV-50001</code> frente a Micocyl) y aplica automáticamente la ventana estacional de <strong>Uso Restringido B (solo recolectable del 22 de septiembre al 21 de diciembre)</strong>.</p>
+            <p>Cruza los límites oficiales de parques, reservas y acotados: marca en malla roja permanente las reservas (como el Hayedo de Montejo o el cierre del Monte 60 «Valle de Iruelas»), distingue acotados independientes y aplica automáticamente la ventana estacional de <strong>Uso Restringido B (solo recolectable del 22 de septiembre al 21 de diciembre)</strong>.</p>
           </div>
           <div class="layer-official-card">
             <span class="val-kicker">Seguridad ambiental</span>
-            <strong>Incendios 2025–2026 (EFFIS + Sentinel-2)</strong>
+            <strong>Incendios de 2025 y 2026</strong>
             <p>Los perímetros quemados recientes (especialmente en Ávila Gredos y Sierra Oeste) se superponen en el mapa 3D y quedan excluidos automáticamente de recomendaciones, mejores sectores y respuestas de Recolector+.</p>
           </div>
           <div class="layer-official-card">
             <span class="val-kicker">Bosque, pastizal y sustrato</span>
-            <strong>Mapa Forestal (MFE), litología y pastizales abiertos</strong>
-            <p>Combina arbolado hospedador (separando especies de pino para <em>Boletus</em> y Níscalo) y geología oficial (MFE / IDECyL, diferenciando unidades silíceas y mixtas en Urbión y Laguna Negra) con una <strong>capa dedicada de pastizales abiertos (FCC &lt; 35 %, excluyendo urbano, agua y quemado)</strong> para modelar la Seta de cardo sobre hábitat de <em>Eryngium campestre</em> sin contaminar las máscaras forestales.</p>
+            <strong>Bosque, suelo y pastizales abiertos</strong>
+            <p>Combina arbolado hospedador (separando especies de pino para <em>Boletus</em> y Níscalo) y geología oficial con una <strong>capa propia de pastizales abiertos, sin pueblos, agua ni zonas quemadas</strong> para modelar la Seta de cardo sobre hábitat de <em>Eryngium campestre</em> sin contaminar las máscaras forestales.</p>
           </div>
           <div class="layer-official-card">
             <span class="val-kicker">Presión humana</span>
@@ -742,19 +744,19 @@
         <h2>2. Motor meteorológico de montaña</h2>
 
         <div class="meteo-thesis-box">
-          <p><strong>Por qué la meteorología convencional rompe cualquier modelo micológico:</strong> los <em>Boletus</em> no responden a promedios suaves, sino a <strong>umbrales biológicos extremos</strong>. Si el dato climático de entrada falla en 2 &deg;C al amanecer o en un 35 % de lluvia reciente, el mejor mapa ecológico del mundo recomienda un monte helado o seco.</p>
-          <p>Las previsiones genéricas trabajan en mallas pensadas para ciudades y pierden el microclima real de nuestras sierras. Con el <strong>Motor Boletaria</strong> combinamos <strong>5–6 estaciones meteorológicas oficiales por comarca</strong> (ponderadas por distancia y altitud, incluyendo Sierra Oeste con <code>3338</code> Robledo + respaldo y sincronización diaria automática en Supabase), aplicamos una <strong>calibración orográfica conservadora</strong> (<code>2.3</code>) con <strong>inversión térmica de valle de media cero</strong> (sin doble descuento), y unimos los mejores modelos europeos a corto plazo (+1 a +3 d) con un conjunto híbrido corregido a medio plazo (+4 a +7 d).</p>
+          <p><strong>Por qué importa tanto el tiempo:</strong> los <em>Boletus</em> dependen de la lluvia de las últimas semanas y de las heladas. Si el dato falla en 2 &deg;C al amanecer o en un 35 % de lluvia, el mejor mapa recomienda un monte helado o seco.</p>
+          <p>Las previsiones genéricas trabajan en mallas pensadas para ciudades y pierden el microclima real de nuestras sierras. Con el <strong>Motor Boletaria</strong> combinamos <strong>5–6 estaciones meteorológicas oficiales por comarca</strong> con datos nuevos cada día, corregimos el frío de los valles y, a partir del cuarto día, mezclamos varios modelos de previsión.</p>
         </div>
 
         <div class="meteo-sensitivity-strip" aria-label="Sensibilidad biológica de Boletáculo al dato meteorológico">
           <div class="meteo-sens-card">
             <span class="meteo-sens-metric">&plusmn;2 &deg;C al alba</span>
             <strong>Frontera de helada (0 &deg;C)</strong>
-            <span>Un sesgo cálido oculta una madrugada bajo cero que frena un brote en 24 horas.</span>
+            <span>Un sesgo cálido oculta una madrugada bajo cero que puede frenar el brote.</span>
           </div>
           <div class="meteo-sens-card blue">
             <span class="meteo-sens-metric">&plusmn;35 % lluvia</span>
-            <strong>Umbral hídrico del micelio</strong>
+            <strong>Agua en el suelo</strong>
             <span>En 2–3 semanas separa un suelo dormido de una florada favorable (o distorsiona por completo la previsión).</span>
           </div>
           <div class="meteo-sens-card moss">
@@ -782,9 +784,9 @@
             <span class="meteo-kpi-note">De 12,0 a 10,0 pts (IC95: &minus;24 a &minus;8 %) medido sin usar la estación evaluada.</span>
           </div>
           <div class="meteo-kpi-card brown">
-            <span class="meteo-kpi-val">2&times;</span>
+            <span class="meteo-kpi-val">60 %</span>
             <span class="meteo-kpi-label">Detección de heladas en valle</span>
-            <span class="meteo-kpi-note">Detecta el 60 % de noches &le; 0 &deg;C a +5/+7 d frente al 34 % sin corregir (hasta 3,5&times; mejor aviso en valles fríos).</span>
+            <span class="meteo-kpi-note">Avisa del 60 % de noches de helada con 5 a 7 días. Una previsión general, del 34 %.</span>
           </div>
         </div>
 
@@ -1034,7 +1036,7 @@
               <text x="380" y="290" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.6" fill="#7A766E">Medio plazo (+5 a +7 d frente a estaciones oficiales): &minus;11,0 % error t&eacute;rmico y &minus;21,9 % error en lluvia diaria.</text>
             </svg>
           </div>
-          <figcaption>A corto plazo (+1 a +3 d) combinamos los mejores modelos europeos y corregimos las mínimas de valle; a partir del cuarto día (+4 a +7 d) el conjunto híbrido reduce el error térmico y de precipitación frente a previsiones convencionales.</figcaption>
+          <figcaption>De uno a tres días, la lluvia y la temperatura media son las de la previsión convencional, así que ahí no hay ventaja. A partir del cuarto, la mezcla de modelos se equivoca menos. El mejor modelo público, que no aparece en la gráfica, queda casi igual que la mezcla.</figcaption>
         </figure>
 
         <!-- CHART 3: INDEPENDENT HIDDEN-STATION VALIDATION (MULTI-STATION OFFICIAL NETWORK) -->
@@ -1118,7 +1120,7 @@
               <rect x="418" y="277" width="136" height="10" rx="5" fill="#C96442" />
               <text x="684" y="286" font-family="Inter, sans-serif" font-size="11" font-weight="700" fill="#B25132">&minus;16 %</text>
 
-              <text x="580" y="311" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">484 comarcas ficticias de monta&ntilde;a (2009&ndash;2026) &middot; Calibraci&oacute;n 2.3</text>
+              <text x="580" y="311" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.4" fill="#7A766E">484 comarcas ficticias de monta&ntilde;a (2009&ndash;2026)</text>
             </svg>
           </div>
           <figcaption>Evaluación estricta sin que la estación sea juez y parte: se oculta cada estación de montaña (a 4–10 km) y se estima su clima con las 5–6 vecinas oficiales ponderadas por distancia y altitud. El salto multiestación corrige además los sesgos de lluvia en comarcas antes ligadas a estaciones secas (p. ej. Ávila Gredos: 425 &rarr; 746 mm/año; Pinar Grande: 575 &rarr; 759 mm/año).</figcaption>
@@ -1268,8 +1270,8 @@
           </div>
           <div class="meteo-horizon-box live">
             <span class="meteo-horizon-kicker">02 &middot; Memoria hídrica real</span>
-            <strong>5&ndash;6 estaciones oficiales + Supabase diario</strong>
-            <p>Consolidación diaria automática en Supabase mezclando 5&ndash;6 estaciones oficiales por comarca ponderadas por distancia y altitud, con inversión térmica de media cero.</p>
+            <strong>5&ndash;6 estaciones oficiales, cada día</strong>
+            <p>Cada día se juntan los datos de 5&ndash;6 estaciones por comarca, teniendo en cuenta la distancia y la altitud.</p>
           </div>
           <div class="meteo-horizon-box forecast">
             <span class="meteo-horizon-kicker">03 &middot; Proyección +10 d a 50 m</span>
@@ -1280,28 +1282,30 @@
       </section>
 
       <section id="validacion-honesta">
-        <h2>3. Validación honesta y modelo de temporada (<code>shadow_v1</code>)</h2>
-        <p>Separamos de forma estricta lo que ya está demostrado con datos independientes de lo que sigue en examen ciego. Todas las pruebas evalúan años o estaciones que el modelo no ha visto durante su ajuste.</p>
+        <h2>3. Qué está probado y qué no</h2>
+        <p>Separamos lo que está demostrado de lo que no. Siempre que se puede, el examen se hace con años o estaciones que el modelo no ha visto. Nadie ha salido aún al monte a comprobarlo: eso empieza con la beta de la primavera de 2027. Los 39 estudios, con sus cifras, están en el <a class="ext-link" href="#documentacion-referencia">dosier técnico</a>.</p>
 
         <div class="validation-split-grid" aria-label="Qué está probado hoy frente a qué está en examen ciego">
           <div class="val-status-card proved">
-            <span class="val-kicker">Probado hoy con datos independientes</span>
-            <h3>Lo que el motor ya demuestra</h3>
+            <span class="val-kicker">Demostrado</span>
+            <h3>Lo que ya sabemos que funciona</h3>
             <ul>
-              <li><strong>Buen terreno frente al azar (AUC 0,70):</strong> la fórmula de hábitat distingue un monte adecuado de un punto al azar a &lt;25 km (<code>0,70</code>) y de otros puntos arbolados (<code>0,68</code>).</li>
-              <li><strong>Ordenación de años cosecheros (r = 0,53):</strong> sobre 28 años de cosechas reales medidas semanalmente por Cesefor (1995&ndash;2022, <em>B. edulis</em>), el modelo ordena los años igual que la lluvia acumulada agosto&ndash;octubre (<code>r = 0,53</code>).</li>
-              <li><strong>Ventaja meteorológica real en sierra:</strong> en prueba de estación oculta (&gt;900 m), <code>&minus;24 %</code> de error en T mín. frente a reanálisis estándar, <code>&minus;16 %</code> a <code>&minus;19 %</code> con 5&ndash;6 estaciones frente a 1, <code>&minus;16 %</code> en el error del índice y <code>1,8&times;</code> detección de heladas.</li>
+              <li><strong>Si el año viene bueno o malo.</strong> Comparando la misma fecha de distintos años, acierta entre 60 y 69 de cada 100 veces, según la seta. Un calendario, 53. Echando una moneda al aire, 50.</li>
+              <li><strong>Mejor que las primeras fórmulas.</strong> Boletus, níscalo y seta de cardo aciertan más que antes. Y se sostiene con 1.577 citas de 1975 a 2009 que no se habían usado.</li>
+              <li><strong>El tiempo de la sierra.</strong> Escondiendo cada estación, la mínima se equivoca un <code>24 %</code> menos que el tiempo estimado, y la lluvia un <code>19 %</code> menos con varias estaciones que con una.</li>
+              <li><strong>Las heladas.</strong> Avisa de 60 de cada 100 con cinco a siete días. Una previsión general, de 34.</li>
             </ul>
           </div>
 
           <div class="val-status-card pending">
-            <span class="val-kicker">En examen ciego · sin afirmar todavía</span>
+            <span class="val-kicker">Empate o sin demostrar</span>
             <h3>Lo que todavía no está resuelto</h3>
             <ul>
-              <li><strong>Ladera frente a ladera dentro de un buen bosque:</strong> distinguir dos puntos igualmente buenos dentro del mismo bosque sigue cerca del azar (<code>0,53</code> frente a otras setas de bosque). Requerirá salidas controladas en otoño de 2027 anotando también salidas sin hallazgos.</li>
-              <li><strong>Modelo de temporada (<code>shadow_v1</code>), usado a medias:</strong> aprendió de 1.039 citas de licencia libre. En 5 otoños de Cesefor ordenó mejor las semanas (<code>r = 0,47</code> frente a <code>0,24</code>), pero no los años (<code>0,45</code> frente a <code>0,53</code>). Por eso solo pone la mitad de la fecha de los boletus, junto a la fórmula. La mezcla mejora con citas de 1975&ndash;2026 que no se usaron para aprender y no empeora con las cosechas. La mejora es pequeña y el próximo examen a ciegas es el otoño de 2027.</li>
-              <li><strong>Rechazo honesto de <code>v2</code> (N=28 años):</strong> probamos una versión 2 combinada con las cosechas anuales y la descartamos porque no superaba a la lluvia ni mejoraba las semanas.</li>
-              <li><strong>Níscalo y Seta de cardo (<code>Modelo ecológico · En validación</code>):</strong> ambos modelos se basan en capas oficiales de pinares / pastizales abiertos, fenología bimodal (primavera + otoño en seta de cardo) y ecofisiología ibérica; se muestran claramente marcados como <em>en validación</em> hasta completar sus exámenes con salidas medidas en campo.</li>
+              <li><strong>La temporada, mejor que un calendario.</strong> Hoy empatan: con los boletus, 77 frente a 76 de cada 100. Lo que añade la app es el año.</li>
+              <li><strong>El rincón exacto.</strong> Distingue un buen monte de un punto al azar (70 de cada 100), pero no de otro bosque con otras setas (53). Hacen falta salidas que anoten también los días sin setas.</li>
+              <li><strong>Ordenar los años de cosecha.</strong> Frente a cosechas medidas en parcelas científicas, acierta qué semanas son mejores. Los años los ordena igual que mirar solo la lluvia.</li>
+              <li><strong>Un segundo modelo, descartado.</strong> Probamos a enseñarle también las cosechas. No cumplió lo que le pedíamos y no se usa.</li>
+              <li><strong>Las comarcas nuevas.</strong> En Cantalojas–Galve y Pinares de Burgos hay muy pocas citas para comprobar el sitio. La app avisa de que son nuevas.</li>
             </ul>
           </div>
         </div>
@@ -1327,13 +1331,13 @@
           <div class="rec-usecase-card">
             <span class="rec-usecase-num">03 · Normativa primero</span>
             <h3>Guardas legales e incendios por delante</h3>
-            <p>Prioriza prohibiciones, cierres por incendio (como Monte 60 Valle de Iruelas) y permisos requeridos antes de recomendar cualquier salida.</p>
+            <p>Primero, lo prohibido, lo quemado y el permiso que hace falta: quién lo da, cuánto cuesta y cuántos kilos. Si se nombra una seta tóxica, dice que no se come.</p>
           </div>
 
           <div class="rec-usecase-card">
             <span class="rec-usecase-num">04 · Visión honesta</span>
             <h3>Boletáculo Vision sin respuestas inventadas</h3>
-            <p>Umbral estricto de seguridad (<code>&tau;=0,08</code>), aviso peligro-primero siempre visible (incl. <em>Amanita</em>) y sin fallback por color si el servicio no está disponible.</p>
+            <p>Cada respuesta lleva un aviso de seguridad. No reconoce las <em>Amanitas</em> mortales. Si el servicio no está disponible, lo dice.</p>
           </div>
         </div>
 
@@ -1402,12 +1406,12 @@
               </div>
 
               <div class="rec-safety-gate">
-                <strong>Aviso peligro-primero (&tau;=0,08)</strong>
-                No decidas con una foto si una seta se come. Vision se equivoca, no reconoce todas las especies mortales (<em>Amanita</em> o <em>Clitocybe</em> blancos de pradera) y nunca improvisa resultados por color si el servicio no está disponible.
+                <strong>Aviso de seguridad</strong>
+                No decidas con una foto si una seta se come. Vision se equivoca y no reconoce las <em>Amanitas</em> mortales ni los <em>Clitocybes</em> blancos de pradera. Acierta 82 de cada 100 fotos de las diez especies que conoce.
               </div>
 
               <div class="rec-vision-note">
-                En beta privada (prototipo con pesos base no comerciales). Para el lanzamiento comercial de otoño de 2027 estamos entrenando un modelo abierto Apache-2.0 sobre fotografías exclusivamente CC0 / CC-BY.
+                En pruebas. El modelo de hoy parte de una base que no permite uso comercial. Está previsto cambiarlo por otro con fotos y licencia libres antes de cobrar por él.
               </div>
             </div>
           </div>
@@ -1422,19 +1426,19 @@
         <h2>5. Capa personal, privacidad y app móvil</h2>
         <div class="grid-2">
           <div class="term-card">
-            <strong>Capa personal aislada en Supabase («Aprende reglas, nunca lugares»)</strong>
-            <p>Tus hallazgos, salidas sin éxito y capa personal (<code>?pm=</code>) se guardan aislados en tu cuenta en Supabase y ajustan solo tu mapa sin compartir tus coordenadas GPS con ningún otro usuario. <a class="ext-link" href="/ayuda/boletaculo-privado">Explora cómo funciona Boletáculo&reg; Privado</a>.</p>
+            <strong>Tus setales son tuyos</strong>
+            <p>Tus hallazgos y tus salidas sin setas se guardan en tu cuenta, en nuestro servidor, y solo cambian tu mapa. No se enseñan a otros usuarios. No van cifrados: quien administra el servidor podría llegar a verlos. <a class="ext-link" href="/ayuda/boletaculo-privado">Explora cómo funciona Boletáculo&reg; Privado</a>.</p>
           </div>
           <div class="term-card">
             <strong>Colaboración transparente y sin promesas vacías</strong>
-            <p><strong>Hoy no hay aprendizaje federado (DP-FedAvg) activo</strong> ni enviamos tus setales a ningún modelo global. Cualquier aportación colaborativa futura será siempre voluntaria, con permiso explícito y sin compartir ubicaciones privadas.</p>
+            <p><strong>Hoy la app no aprende de lo que apuntan unos usuarios para enseñárselo a otros.</strong> Lo hemos estudiado y no mejoraría lo que ya hay. Cualquier aportación colaborativa futura será siempre voluntaria, con permiso explícito y sin compartir ubicaciones privadas.</p>
           </div>
         </div>
 
-        <div class="mobile-slot" id="app-movil" style="margin-top:20px" aria-label="App móvil de campo sincronizada con Supabase">
+        <div class="mobile-slot" id="app-movil" style="margin-top:20px" aria-label="App móvil de campo">
           <div class="mobile-slot-kicker">App móvil en desarrollo · iOS y Android</div>
           <h3>Boletaria en el bolsillo, sincronizada con tu cuenta</h3>
-          <p>En pruebas internas sobre los mismos datos oficiales y cuentas en Supabase que Boletaria Studio web.</p>
+          <p>En pruebas internas sobre los mismos datos y cuentas que Boletaria Studio en la web.</p>
           <div class="mobile-slot-frames">
             <div class="mobile-frame-card">
               <span class="mobile-frame-tag">Vista 01 · Studio 3D</span>
@@ -1459,31 +1463,19 @@
         <h2>6. Documentación técnica de referencia</h2>
 
         <div class="internal-docs-box">
-          <span class="internal-docs-label">Documentación técnica de referencia (uso interno — disponible temporalmente para descarga)</span>
-          <p>Los siguientes dosieres elaborados por <strong>Boletaria research group (2026)</strong> ofrecen una lectura ampliada de la visión científica, la validación histórica y la hoja de ruta de <strong>Boletáculo&reg;</strong>. Se mantienen accesibles de forma temporal para consulta técnica de referencia; los anexos metodológicos completos se facilitan exclusivamente bajo acuerdo de confidencialidad (NDA).</p>
+          <span class="internal-docs-label">Uso interno</span>
+          <p>Todos los estudios que hay detrás de la app, en un solo documento. Sustituye a los dos dosieres de diciembre de 2026.</p>
 
-          <div class="papers-dual">
+          <div class="papers-dual papers-uno">
             <div class="paper-card">
               <div>
-                <span class="paper-badge">Dosier ejecutivo corto · 13 páginas · Boletaria research group · 2026</span>
-                <h3>Dosier ejecutivo corto</h3>
-                <p>Resumen visual y argumentado sobre <strong>Boletáculo&reg;</strong>: despliegue en 8 comarcas y 4 provincias, Motor Meteorológico de Montaña, <strong>Vision v2.0</strong> sobre 10.997 imágenes, privacidad de setales (aprendizaje colaborativo en estudio) y realidad de campo.</p>
+                <span class="paper-badge">Boletaria research group · enero de 2027 · 25 páginas · 39 estudios</span>
+                <h3>Dosier técnico</h3>
+                <p>Cada estudio con su pregunta, su resultado de hoy y su veredicto: demostrado, en parte, empate o no demostrado. Incluye lo que ya no decimos y lo que falta por comprobar.</p>
               </div>
               <div class="paper-actions">
-                <a class="btn-primary" href="/static/docs/boletaria_paper_short.pdf" target="_blank" rel="noopener">Leer dosier corto</a>
-                <a href="/static/docs/boletaria_paper_short.pdf" download="Boletaria_Paper_Short.pdf" style="text-decoration:none;font-size:13px;font-weight:500;color:var(--accent)">Descargar PDF</a>
-              </div>
-            </div>
-
-            <div class="paper-card">
-              <div>
-                <span class="paper-badge">Informe técnico completo · 26 páginas · Boletaria research group · 2026</span>
-                <h3>Documento técnico divulgativo</h3>
-                <p>Monografía técnica actualizada con validación histórica a 16 años, generalización zero-shot en 8 comarcas, auditoría completa del Motor Meteorológico de Montaña (Foehn e inversión térmica), <strong>Boletáculo&reg; Vision v2.0</strong> y privacidad de setales (aprendizaje colaborativo en estudio).</p>
-              </div>
-              <div class="paper-actions">
-                <a class="btn-primary" href="/static/docs/boletaria_paper_long.pdf" target="_blank" rel="noopener">Leer documento técnico</a>
-                <a href="/static/docs/boletaria_paper_long.pdf" download="Boletaria_Paper_Long.pdf" style="text-decoration:none;font-size:13px;font-weight:500;color:var(--accent)">Descargar PDF</a>
+                <a class="btn-primary" href="/static/docs/boletaria_dosier_tecnologia.pdf" target="_blank" rel="noopener">Leer el dosier</a>
+                <a href="/static/docs/boletaria_dosier_tecnologia.pdf" download="Boletaria_Dosier_Tecnico.pdf" style="text-decoration:none;font-size:13px;font-weight:500;color:var(--accent)">Descargar PDF</a>
               </div>
             </div>
           </div>
