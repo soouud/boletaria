@@ -28,7 +28,7 @@ def test_hay_un_solo_dosier_y_esta_enlazado():
 
 
 def test_la_pagina_dice_los_mismos_estudios_que_el_dosier():
-    n = sum(len(list(c[2]())) for c in generate_dossier.CAPITULOS)
+    n = sum(len(list(c[3]())) for c in generate_dossier.CAPITULOS)
     pagina = (RAIZ / "web" / "ayuda_modelo.html").read_text(encoding="utf-8")
     assert pagina.count(f"{n} estudios") == 2
 
@@ -65,3 +65,20 @@ def test_el_pdf_de_sostenibilidad_no_repite_lo_corregido():
                   "calibrado (año 0"):
         assert frase not in codigo, frase
     assert "no reconoce las Amanitas mortales" in codigo and "Castilla-La Mancha" in codigo
+
+
+def test_la_pagina_dice_las_paginas_del_pdf():
+    pypdf = pytest.importorskip("pypdf")
+    n = len(pypdf.PdfReader(str(DOCS / "boletaria_dosier_tecnologia.pdf")).pages)
+    assert f"{n} páginas · 39 estudios" in (RAIZ / "web" / "ayuda_modelo.html").read_text(encoding="utf-8")
+
+
+def test_cada_estudio_explica_lo_que_se_hizo():
+    """Se pidió que se entienda cada estudio: por qué se miró, los pasos, el resultado y qué cambia o qué falta."""
+    for capitulo in generate_dossier.CAPITULOS:
+        for e in capitulo[3]():
+            cuerpo = e["cuerpo"]
+            partes = [cuerpo.find(x) for x in ("Por qué se miró.", "Qué se hizo", "Qué salió.")]
+            assert -1 < partes[0] < partes[1] < partes[2], e["pregunta"]
+            assert "<b>En la app.</b>" in cuerpo or "<b>Hasta dónde llega.</b>" in cuerpo, e["pregunta"]
+            assert cuerpo.count("<li>") >= 2, e["pregunta"]

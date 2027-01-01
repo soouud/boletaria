@@ -295,6 +295,12 @@ Funciona en las diez comarcas.
 - **Vigilar:** con un proceso y 2 GB, la memoria llegó a 1,6 GB tras 60 calendarios. Si la máquina se reinicia sola, subir a 3 GB.
 - **⚠️ La clave de AEMET caduca el 20 de marzo de 2027,** antes de la beta. Hay que pedir otra.
 
+### 1.33 El dosier técnico explica cada estudio paso a paso (rama `docs/dosier-y-expansion`)
+- **Qué:** los 39 estudios son los mismos, pero ahora se cuentan en el mismo orden: por qué se miró, qué se hizo paso a paso, qué salió, qué cambió en la app y hasta dónde llega. Pasa de 25 a 40 páginas. Cada capítulo empieza con una entrada, y «Cómo leer este dosier» explica un examen con un ejemplo.
+- **Motivo:** estaba bien, pero era tan corto que no se entendía qué se había hecho en cada estudio.
+- **Un error corregido:** el estudio 14 decía que la nota de los boletus es cero fuera de temporada. Es muy baja, no cero.
+- **Para quien escriba un estudio nuevo:** `scripts/dossier/estudios.py` tiene una función para cada parte (`por_que`, `pasos`, `salio`, `en_la_app`, `limites`). Una prueba avisa si falta alguna.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

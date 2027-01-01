@@ -88,15 +88,30 @@ cosechas de parcelas científicas. La primera prueba de verdad será la beta de 
 otoño de 2027.</div>
 </section>
 <section class="capitulo" id="leer"><header><h2>Cómo leer este dosier</h2></header>
-<p><b>«77 de cada 100».</b> Se cogen dos días, uno en el que alguien encontró la seta y otro cualquiera, y se mira a
-cuál le da más nota la app. Si siempre acertara sería 100. Echando una moneda al aire sale 50. En los artículos
-científicos esto se llama AUC, y 77 se escribe 0,77.</p>
-<p><b>Una cita</b> es el apunte de alguien que encontró una seta en un sitio y un día. Dice dónde hubo, pero no dónde no
-había.</p>
-<p><b>Cada examen se hace con años que el modelo no ha visto.</b> Siempre que se pudo, lo que hacía falta para aprobar se
-escribió antes de mirar el resultado.</p>
+<p>Los estudios se cuentan en el mismo orden: por qué se miró, qué se hizo paso a paso, qué salió, qué cambió en la
+app y hasta dónde llega. Con leer la pregunta y la frase de debajo ya se sabe el resultado.</p>
+<h3 class="suelto">Cómo se hace un examen, con un ejemplo</h3>
+<ol class="pasos">
+<li>Alguien apuntó un boletus en un monte de Segovia un 18 de octubre. Eso es <b>una cita</b>: dice dónde y cuándo hubo una seta.</li>
+<li>Se busca otro día con el que compararlo. Para examinar <b>la temporada</b>, un día en que otros buscaban setas por allí. Para
+examinar <b>el año</b>, ese mismo 18 de octubre, pero de otro año.</li>
+<li>Se le dan a la app los dos días sin decirle cuál es el bueno, y se mira a cuál le pone más nota.</li>
+<li>Se repite con cientos de citas. Si la app elige bien 77 veces de cada 100, aquí se escribe <b>«77 de cada 100»</b>.</li>
+</ol>
+<p>Si acertara siempre sería 100. Echando una moneda al aire sale 50. En los artículos científicos esto se llama AUC, y 77 se
+escribe 0,77. <b>Cada examen se hace con años que el modelo no ha visto.</b> Siempre que se pudo, lo que hacía falta para
+aprobar se escribió antes de mirar el resultado.</p>
+<h3 class="suelto">Palabras que salen mucho</h3>
+<ul>
+<li><b>Fórmula:</b> reglas escritas a mano, como «si ha llovido mucho, sube la nota».</li>
+<li><b>Modelo que aprende:</b> un programa que saca sus propias reglas mirando cientos de citas y el tiempo que hizo antes de cada una.</li>
+<li><b>Un calendario:</b> el rival más sencillo. Solo sabe en qué fechas suelen salir. Si no se le gana, el tiempo no aporta nada.</li>
+<li><b>Cosechas:</b> setas pesadas cada semana en parcelas científicas. Dicen cuántas hay, aunque no vaya nadie a buscarlas.</li>
+<li><b>Margen de error:</b> entre qué dos valores está el resultado de verdad. Con pocas citas, es ancho.</li>
+</ul>
+<h3 class="suelto">Colores y sellos</h3>
 <div class="leyenda"><span><i style="background:{COLORES['nuestro']}"></i>Boletaria hoy</span>
-<span><i style="background:{COLORES['rival']}"></i>Aquello con lo que se compara</span>
+<span><i style="background:{COLORES['rival']}"></i>El rival</span>
 <span><i style="background:{COLORES['antes']}"></i>Antes, o sin corregir</span>
 <span><b>├─┤</b> Margen de error</span></div>
 <div class="sellos">{_sello(SI)}<span>La mejora se mantiene contando el margen de error.</span>
@@ -166,7 +181,7 @@ def construir_html(paginas: dict | None = None) -> str:
     """El documento entero. `paginas` es {ancla: número} para el índice."""
     paginas = paginas or {}
     n, cuerpo, indice = 0, [], []
-    for i, (titulo, bajada, estudios, antes) in enumerate(CAPITULOS, 1):
+    for i, (titulo, bajada, entrada, estudios, antes) in enumerate(CAPITULOS, 1):
         indice.append(f'<tr class="grupo"><td colspan="4">{titulo}</td><td></td></tr>')
         trozos = []
         for e in estudios():
@@ -180,9 +195,10 @@ def construir_html(paginas: dict | None = None) -> str:
         extra = f'<div class="tras-tabla">{antes()}</div>' if antes else ""
         sigue = " seguido" if i == len(CAPITULOS) else ""
         cuerpo.append(f'<section class="capitulo{sigue}" id="c{i}"><header><h2>{titulo}</h2><p>{bajada}</p></header>'
-                      f'{extra}{"".join(trozos)}</section>')
-    tabla_indice = ('<section class="capitulo seguido" id="indice"><header><h2>Todos los estudios</h2>'
-                    f'<p>{n} estudios hechos entre diciembre de 2026 y {FECHA}.</p></header><table class="indice"><thead><tr><th></th>'
+                      f'<p class="entrada">{entrada}</p>{extra}{"".join(trozos)}</section>')
+    tabla_indice = ('<section class="capitulo" id="indice"><header><h2>Todos los estudios</h2>'
+                    f'<p>{n} estudios hechos entre diciembre de 2026 y {FECHA}.</p></header><table class="indice"><colgroup><col style="width:26px"><col style="width:43%">'
+                    '<col><col style="width:106px"><col style="width:34px"></colgroup><thead><tr><th></th>'
                     '<th>Pregunta</th><th>Resultado de hoy</th><th></th><th>Pág.</th></tr></thead><tbody>'
                     + "".join(indice) + "</tbody></table></section>")
     return (f'<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Boletaria · Dosier técnico · {FECHA}</title>'
