@@ -123,7 +123,32 @@ Hecho una sola vez, con las reglas de arriba. 261 sitios de boletus de 21 person
 6. **Que alguien de allí mire el mapa.**
 7. **Al publicarlas:** quitar `hidden: true`, las dos líneas de `.dockerignore`, rehacer `permisos`, y añadirlas al menú del mapa (`web/app.js`) y del móvil.
 
-## 8. Límites
+## 8. Segunda corrección, escrita antes de probarla
+
+2 de enero de 2027. Este apartado se guarda en el repositorio **antes** de mirar el dato nuevo del suelo y de calcular ninguna nota en las comarcas del examen.
+
+**Qué falla en *B. aereus*,** visto en el terreno y sin volver a mirar las setas: en los bosques de Ultzama y Erro, tres reglas pensadas para el centro de España lo dejan casi a cero.
+
+| Regla | Qué pasa allí | Qué se cambia | De dónde sale |
+|---|---|---|---|
+| **Copas** | Un hayedo cerrado vale cero: 76 de cada 100 hectáreas de haya | Las mismas copas que *B. reticulatus*, el otro boletus de verano de esos bosques | En Europa templada se anota en robledales y hayedos, no en dehesas |
+| **Árbol** | La haya vale 0,15 y el roble 0,9 | **La haya pasa a 0,35** | 48 citas libres (CC0 y CC BY, sin iNaturalist) de Bélgica, Gran Bretaña, Dinamarca, Alemania, Suiza y Luxemburgo con el árbol anotado: roble, 56 %; haya, 32 %. En *B. edulis*, 29 % y 34 %. Se reparte como en *edulis*: 0,9 × (32/56) ÷ (34/29) × 0,8 |
+| **Suelo** (para los cuatro boletus) | La acidez se deduce de la roca, y la caliza deja a cero casi la mitad del robledal | **La más ácida de dos:** la que sale de la roca y la medida en los primeros 15 cm por [SoilGrids](https://www.isric.org/explore/soilgrids) (CC BY 4.0) | Con más de 1.200 litros al año, la lluvia lava la cal de arriba |
+
+La altitud se corrige como en el apartado 3. **Solo para comarcas con más de 1.200 litros al año.** Las once de la app no se tocan. **Ningún número se ajusta con las citas de Navarra.**
+
+**El examen se hace en dos comarcas que nadie ha mirado: Baztan–Bidasoa y Aralar.** Hay unas 110 citas de boletus con 250 m de error o menos desde el año 2000, unas 24 de *aereus*. Un sitio cuenta una vez y cada persona pesa como mucho diez sitios, igual que antes. Como allí no hay montado el tiempo, la nota es la del terreno (de 0 a 100).
+
+**Se acepta si se cumplen las tres:**
+1. **Menos del 25 %** de los sitios de boletus tienen menos de 10 puntos.
+2. **En *B. aereus*, menos del 33 %.**
+3. **Da más nota a los sitios de boletus que a un punto cualquiera con árboles a menos de 5 km,** con los dos márgenes por encima de 50. Así no vale con subir la nota a todo.
+
+**Además se mirará, sin que decida:** la comparación con otras setas de la misma persona; lo mismo en Ultzama y Erro; y qué aporta cada uno de los cambios.
+
+**Si aprueba,** la corrección queda aceptada para el norte húmedo. **Si suspende,** Navarra sigue oculta y se dice.
+
+## 9. Límites
 
 - **21 personas** tienen sitios de boletus que se puedan comparar. Es poco para hablar de todo Navarra.
 - Las citas tienen hasta 250 metros de error, y una ladera cambia en menos.
