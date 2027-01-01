@@ -827,6 +827,30 @@
       gap: 12px;
       margin-bottom: 14px;
     }
+    .cal-toolbar-center {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .cal-today-btn {
+      padding: 5px 11px;
+      font-size: 12.5px;
+      border-radius: 999px;
+      border-color: rgba(201, 100, 66, 0.42);
+      color: var(--accent);
+      background: rgba(201, 100, 66, 0.07);
+    }
+    .cal-today-btn:hover:not(:disabled) {
+      background: rgba(201, 100, 66, 0.14);
+      border-color: var(--accent);
+    }
+    .cal-today-btn.is-current {
+      border-color: var(--border);
+      color: var(--muted);
+      background: transparent;
+    }
     .cal-title {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       font-size: 24px;
@@ -2673,7 +2697,10 @@
           <section class="ed-card">
             <div class="cal-toolbar">
               <button type="button" class="btn-secondary" id="calPrevBtn">‹ Anterior</button>
-              <div class="cal-title" id="calTitle">Mes</div>
+              <div class="cal-toolbar-center">
+                <div class="cal-title" id="calTitle">Mes</div>
+                <button type="button" class="btn-secondary cal-today-btn" id="calTodayBtn" title="Volver al mes actual y seleccionar hoy">Hoy</button>
+              </div>
               <button type="button" class="btn-secondary" id="calNextBtn">Siguiente ›</button>
             </div>
             <div id="calConfStrip" class="cal-conf-strip" hidden>
@@ -4176,7 +4203,8 @@
 
       function renderDayDetail(data, iso) {
         const days = (data && data.days) || [];
-        const day = days.find((d) => d.date === iso) || days[0];
+        const leading = (data && data.chart_leading_days) || [];
+        const day = days.find((d) => d.date === iso) || leading.find((d) => d.date === iso) || days[0];
         if (!day) return;
         const isFree = isCalendarFree(data);
         const forceHistorical = isFree && !day.is_today;
@@ -4549,7 +4577,9 @@
       }
 
       function buildUnifiedDriftSeries(data) {
-        const days = Array.isArray(data && data.days) ? data.days : [];
+        const leading = Array.isArray(data && data.chart_leading_days) ? data.chart_leading_days : [];
+        const monthDays = Array.isArray(data && data.days) ? data.days : [];
+        const days = leading.concat(monthDays);
         const drift = data && data.forecast_drift;
         const todayIso = String((data && data.today) || "");
         const targetMap = {};
@@ -5911,6 +5941,7 @@
             return;
           }
           calLoadedOnce = true;
+          syncCalTodayButton(data);
           renderCalendarGrid(data);
           renderBestDays(data);
           renderForecastDrift(data);
@@ -5926,6 +5957,35 @@
             grid.innerHTML = '<div style="grid-column:1 / -1;font-size:13px;color:var(--danger);padding:12px 0">Error de conexión al cargar el calendario.</div>';
           }
         }
+      }
+
+      function syncCalTodayButton(data) {
+        const btn = document.getElementById("calTodayBtn");
+        if (!btn) return;
+        const todayIso = (data && data.today) || "";
+        const now = new Date();
+        const curY = todayIso ? parseInt(todayIso.slice(0, 4), 10) : now.getFullYear();
+        const curM = todayIso ? parseInt(todayIso.slice(5, 7), 10) : (now.getMonth() + 1);
+        const onCurrentMonth = calYear === curY && calMonth === curM;
+        btn.classList.toggle("is-current", onCurrentMonth);
+      }
+
+      function jumpToToday() {
+        const todayIso = (lastCalendarPayload && lastCalendarPayload.today) || driftTodayIso || "";
+        const now = new Date();
+        const targetY = todayIso ? parseInt(todayIso.slice(0, 4), 10) : now.getFullYear();
+        const targetM = todayIso ? parseInt(todayIso.slice(5, 7), 10) : (now.getMonth() + 1);
+        const targetIso = todayIso || (targetY + "-" + String(targetM).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0"));
+        if (calYear === targetY && calMonth === targetM && lastCalendarPayload) {
+          selectCalendarDay(targetIso);
+          setDriftWindowStart(computeDefaultDriftWindowStart(driftSeriesCache, targetIso));
+          syncCalTodayButton(lastCalendarPayload);
+          return;
+        }
+        calYear = targetY;
+        calMonth = targetM;
+        selectedCalDate = targetIso;
+        loadCalendar();
       }
 
       function shiftMonth(delta) {
@@ -6376,6 +6436,7 @@
         if (t && t !== activeTab) activateTab(t, false);
       });
       document.getElementById("calPrevBtn").addEventListener("click", () => shiftMonth(-1));
+      document.getElementById("calTodayBtn").addEventListener("click", () => jumpToToday());
       document.getElementById("calNextBtn").addEventListener("click", () => shiftMonth(1));
       document.getElementById("calCategory").addEventListener("change", () => {
         const favZ = (accountData && accountData.user && accountData.user.favorite_zone) || "guadarrama_lozoya";

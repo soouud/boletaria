@@ -1784,26 +1784,147 @@ def create_app(
             }
         )
 
-        # Pre-fetch stored past weather ONCE for the whole month (avoids up to 31 separate DB/Supabase round-trips)
+        # Trailing days from previous month so the evolution chart still shows -3d..-10d
+        # when today falls near the start of the month (e.g. Jan 1 shows Dec 22..31).
+        leading_dates: List[date] = []
+        if month_start <= today <= month_end:
+            max_lead_prev = 3 if is_free_plan else 10
+            days_in_cur_month_before_today = (today - month_start).days
+            if days_in_cur_month_before_today < max_lead_prev:
+                need_prev = max_lead_prev - days_in_cur_month_before_today
+                leading_dates = [month_start - timedelta(days=k) for k in range(need_prev, 0, -1)]
+
+        # Pre-fetch stored past weather ONCE for leading days + whole month (1 DB/Supabase call)
         past_covered_dates: set = set()
-        if live and month_start < today:
+        if live and (month_start < today or leading_dates):
             past_end_dt = min(month_end, today - timedelta(days=1))
-            past_start_dt = max(month_start, today - timedelta(days=3)) if is_free_plan else month_start
+            if leading_dates:
+                past_start_dt = leading_dates[0]
+            else:
+                past_start_dt = max(month_start, today - timedelta(days=3)) if is_free_plan else month_start
             if past_start_dt <= past_end_dt:
                 try:
-                    bulk_past = zone_eng._weather_store.load_series(
+                    bulk_rows = zone_eng._weather_store.load_rows(
                         zone,
                         (past_start_dt - timedelta(days=28)).isoformat(),
                         past_end_dt.isoformat(),
                     )
-                    if bulk_past is not None and len(bulk_past.dates) >= 29:
-                        avail_set = set(bulk_past.dates)
-                        for dnum_p in range(past_start_dt.day, past_end_dt.day + 1):
-                            dp = date(year, month, dnum_p)
+                    if bulk_rows:
+                        avail_set = set(bulk_rows.keys())
+                        n_span = (past_end_dt - past_start_dt).days + 1
+                        for off_p in range(n_span):
+                            dp = past_start_dt + timedelta(days=off_p)
                             if all((dp - timedelta(days=k)).isoformat() in avail_set for k in range(29)):
                                 past_covered_dates.add(dp.isoformat())
                 except Exception:
                     past_covered_dates = set()
+
+        chart_leading_days: List[Dict[str, Any]] = []
+        if leading_dates:
+            prev_y, prev_m = leading_dates[0].year, leading_dates[0].month
+            prev_hist_multi = zone_eng.compute_historical_multi_year_bands(
+                species=species,
+                year=prev_y,
+                month=prev_m,
+                legal_mask=legal_mask,
+                windows=(2, 5, 10),
+            )
+            prev_hist_by_date = prev_hist_multi["by_date"] if prev_hist_multi else {}
+            for ld in leading_dates:
+                l_iso = ld.isoformat()
+                l_past_ago = (today - ld).days
+                l_hist_windows = {}
+                l_bands = prev_hist_by_date.get(l_iso) or {}
+                l_hist_pct, lh_lon, lh_lat, lh_elev = 0.0, 0.0, 0.0, 0.0
+                if l_bands:
+                    l_win_ints = tuple(int(w[:-1]) for w in l_bands.keys())
+                    l_spots = (
+                        zone_eng.usual_best_spots(species, l_iso, l_win_ints, custom_circle)
+                        if hasattr(zone_eng, "usual_best_spots")
+                        else {w_i: zone_eng.usual_best_spot(species, l_iso, w_i, custom_circle) for w_i in l_win_ints}
+                    )
+                    for w_key, band in l_bands.items():
+                        w_pct, w_lon, w_lat, w_elev = l_spots[int(w_key[:-1])]
+                        l_hist_windows[w_key] = {
+                            **band,
+                            "pct": w_pct,
+                            "low": round(max(0.0, w_pct - band["spread"]), 1),
+                            "high": round(min(100.0, w_pct + band["spread"]), 1),
+                        }
+                        if w_key == "10y":
+                            l_hist_pct, lh_lon, lh_lat, lh_elev = w_pct, w_lon, w_lat, w_elev
+                if "10y" not in l_hist_windows:
+                    ev_lh = zone_eng.evaluate(species=species, target_date=l_iso, scenario="climatology", use_live_weather=False)
+                    l_hist_pct, lh_lon, lh_lat, lh_elev = _best_legal_spot(ev_lh, l_iso)
+                    if not l_hist_windows:
+                        fb_sp = round(max(4.0, min(14.0, l_hist_pct * 0.25 + 3.0)), 1)
+                        l_hist_windows = {
+                            f"{w}y": {
+                                "pct": l_hist_pct,
+                                "low": round(max(0.0, l_hist_pct - fb_sp), 1),
+                                "high": round(min(100.0, l_hist_pct + fb_sp), 1),
+                                "spread": fb_sp,
+                                "years": w,
+                            }
+                            for w in (2, 5, 10)
+                        }
+                l_motor_pct: Optional[float] = None
+                if live and l_iso in past_covered_dates:
+                    ev_l = zone_eng.evaluate(species=species, target_date=l_iso, scenario="autumn_bloom", use_live_weather=True)
+                    w_l = zone_eng._get_weather_for_date(l_iso, scenario="autumn_bloom", use_live_weather=True)
+                    l_precip = float(w_l.precip_mm[-1])
+                    l_pct, l_lon, l_lat, l_elev = _best_legal_spot(ev_l, l_iso)
+                    l_motor_pct = l_pct
+                    l_scen = "live"
+                    l_is_hist = False
+                    if is_free_plan:
+                        l_scen = "climatology"
+                        l_is_hist = True
+                        l_pct, l_lon, l_lat, l_elev = l_hist_pct, lh_lon, lh_lat, lh_elev
+                else:
+                    w_l = zone_eng._get_weather_for_date(l_iso, scenario="climatology", use_live_weather=False)
+                    l_precip = float(w_l.precip_mm[-1])
+                    l_scen = "climatology"
+                    l_is_hist = True
+                    l_pct, l_lon, l_lat, l_elev = l_hist_pct, lh_lon, lh_lat, lh_elev
+                l_harvs = harvests_by_date.get(l_iso, [])
+                l_pins = pos_findings_by_date.get(l_iso, [])
+                l_studio_url = (
+                    f"/studio?zone={req_zone}&species={species}&date={l_iso}"
+                    f"&lon={l_lon:.5f}&lat={l_lat:.5f}&scenario={l_scen}&inspect=1"
+                )
+                if l_scen == "climatology":
+                    l_studio_url += "&live=0"
+                chart_leading_days.append({
+                    "date": l_iso,
+                    "day": ld.day,
+                    "weekday": WEEKDAYS_ES[ld.weekday()],
+                    "day_offset": -l_past_ago,
+                    "suitability_pct": l_pct,
+                    "historical_pct": l_hist_pct,
+                    "historical_by_window": l_hist_windows,
+                    "motor_pct": l_motor_pct,
+                    "rating": _calendar_rating(l_pct),
+                    "precip_mm": round(l_precip, 1),
+                    "scenario": l_scen,
+                    "is_forecast": False,
+                    "is_historical": l_is_hist,
+                    "is_today": False,
+                    "is_leading": True,
+                    "off_season": is_off_season(ld.timetuple().tm_yday, eng.profiles[species]),
+                    "confidence_level": None,
+                    "confidence_label": None,
+                    "uncertainty_pct": None,
+                    "band_low_pct": None,
+                    "band_high_pct": None,
+                    "target_lon": l_lon,
+                    "target_lat": l_lat,
+                    "target_elev_m": l_elev,
+                    "studio_url": l_studio_url,
+                    "harvests": l_harvs,
+                    "harvests_kg": round(sum(float(h.get("kg", 0.0)) for h in l_harvs), 2),
+                    "has_find": bool(l_harvs or l_pins),
+                })
 
         days: List[Dict[str, Any]] = []
         total_month_kg = 0.0
@@ -2052,7 +2173,7 @@ def create_app(
                 if live_fc_active
                 else []
             )
-            vis_past_days = [d_item for d_item in days if d_item["date"] < today_iso]
+            vis_past_days = list(chart_leading_days) + [d_item for d_item in days if d_item["date"] < today_iso]
             if vis_live_fc or vis_past_days:
                 _weather_fresh_today = False
                 if vis_live_fc:
@@ -2140,7 +2261,7 @@ def create_app(
                 yest_iso = (today - timedelta(days=1)).isoformat()
                 drift_targets: List[Dict[str, Any]] = []
                 drift_candidates = [
-                    d_item for d_item in days
+                    d_item for d_item in (list(chart_leading_days) + list(days))
                     if (d_item in vis_live_fc) or (d_item["date"] < today_iso and bool(hist_map.get(d_item["date"])))
                 ]
                 for d_item in drift_candidates:
@@ -2343,6 +2464,7 @@ def create_app(
             "total_month_kg": round(total_month_kg, 2),
             "total_season_kg": total_season_kg,
             "days": days,
+            "chart_leading_days": chart_leading_days,
             "best_days": best_days,
             "forecast_unavailable": forecast_unavailable,
             "recommendation": recommendation,
