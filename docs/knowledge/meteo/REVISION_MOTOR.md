@@ -55,6 +55,8 @@
 - **La fiabilidad de la previsión** también es la misma en la curva y en el calendario.
 - **Una zona propia fuera de nuestras comarcas** enseñaba datos de otra comarca. Ahora dice que queda fuera.
 - **En la franja común de Urbión y Burgos,** la curva y la ficha usaban comarcas distintas.
+- **La ficha culpaba al factor equivocado.** En una ladera de 55 grados con nota 0 decía «ha llovido poco». Ahora también mira la pendiente, el incendio, la helada y el viento.
+- **«Zonas que mejoran»** solo miraba cuatro de los once días. Mira todos.
 
 ## 5. Los modelos
 
@@ -98,5 +100,7 @@
 - **El acierto con la previsión a varios días** sigue sin medirse. Desde ahora se guarda lo necesario.
 
 **Sin probar aquí:** Supabase, AEMET, Open-Meteo y Gemini reales, y la app en un teléfono. Todo se ha probado con respuestas simuladas.
+
+**La batería completa pasa:** 827 pruebas, ninguna falla.
 
 **Pruebas nuevas:** `tests/test_refinado_tiempo.py`, `test_refinado_motor.py`, `test_refinado_relieve.py` y `test_refinado_vision.py`.
