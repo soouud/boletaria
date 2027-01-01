@@ -15,6 +15,8 @@ VERDICTS: Tuple[Tuple[float, str, str, str], ...] = (
 )
 # What the inspector calls each part of the score -> what is holding the place back
 _WEAK_POINT = {
+    "Incendio reciente": "que el monte se recupere del incendio", "Pendiente": "un terreno con menos pendiente",
+    "Heladas recientes": "que deje de helar", "Viento seco": "que pare el viento seco",
     "Huésped vegetal": "el tipo de bosque", "Altitud": "la altitud", "Cobertura dosel (FCC)": "lo cerrado o abierto del bosque",
     "pH suelo": "el tipo de suelo", "Humedad edáfica": "la humedad del suelo", "Temperatura suelo": "la temperatura del suelo",
     "Lluvia acumulada (25 días)": "la lluvia", "Lluvia de las últimas semanas": "la lluvia",

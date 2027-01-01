@@ -119,6 +119,7 @@ SCENARIO_LABELS_ES = {
 FACTOR_ORDER = [
     "Huésped vegetal",
     "Altitud",
+    "Pendiente",
     "Cobertura dosel (FCC)",
     "pH suelo",
     "Humedad edáfica",
@@ -134,6 +135,7 @@ FACTOR_ORDER = [
 FACTOR_SHORT = {
     "Huésped vegetal": "Huésped",
     "Altitud": "Altitud",
+    "Pendiente": "Pendiente",
     "Cobertura dosel (FCC)": "Dosel FCC",
     "pH suelo": "pH suelo",
     "Humedad edáfica": "Hum. suelo",
@@ -589,7 +591,7 @@ def evaluate_audit_points(
     mean_factor_pct = {}
     for fk in FACTOR_ORDER:
         vals = [p["breakdown_pct"][fk] for p in in_pts if fk in p["breakdown_pct"]]
-        if vals or (not n_in and fk in FACTOR_ORDER[:9]):
+        if vals or (not n_in and fk in FACTOR_ORDER[:10]):
             mean_factor_pct[fk] = round(float(np.mean(vals)), 1) if vals else 0.0
 
     summary = {
@@ -1210,7 +1212,7 @@ def _draw_point_card(ax, y_top: float, card_h: float, pt: Dict[str, Any]) -> flo
         ax.text(bx + 0.008, tech_y - 0.007, bt, fontfamily=_sans_family("bold"), fontsize=5.6, fontweight="bold", color=bc, va="top")
         _draw_wrapped(ax, bx + 0.008, tech_y - 0.022, btxt, max_width=col_w - 0.016, fontsize=6.4, color=SOFT, linespacing=1.28, is_sans=True)
 
-    # Factor bars (2 columns, dynamic rows so all 8-9 factors including Estacionalidad render cleanly)
+    # Factor bars (2 columns, dynamic rows so that all the factors fit above the diagnosis)
     fac_y = tech_y - tech_h - 0.011
     ax.text(0.088, fac_y, "DESGLOSE DE FACTORES BIOFÍSICOS (CLIMATOLOGÍA DEL MES vs. ÓPTIMO OTOÑAL EN PARÉNTESIS)",
             fontfamily=_sans_family("bold"), fontsize=5.7, fontweight="bold", color=INK, va="top")
@@ -1218,7 +1220,7 @@ def _draw_point_card(ax, y_top: float, card_h: float, pt: Dict[str, Any]) -> flo
     bd_aut = pt["autumn_breakdown_pct"]
     present_factors = [k for k in FACTOR_ORDER if k in bd_cur]
     rows_per_col = max(4, (len(present_factors) + 1) // 2)
-    row_step = 0.019 if rows_per_col > 4 else 0.024
+    row_step = {4: 0.024, 5: 0.019}.get(rows_per_col, 0.0155)
     row_top = fac_y - (0.015 if rows_per_col > 4 else 0.017)
     for idx_f, fk in enumerate(present_factors):
         col_i = idx_f // rows_per_col

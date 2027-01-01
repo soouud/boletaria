@@ -61,7 +61,7 @@ from . import crowding
 from .findings import FindingsStore, active_findings, findings_key
 from . import shadow, when_blend
 from .map_memory import MapCache
-from .suitability import compute_dynamic_fruiting, compute_static_habitat
+from .suitability import compute_dynamic_fruiting, compute_static_habitat, frost_guard, wind_guard
 
 
 def _resolve_permit_info(zone_id: str, lon: float, lat: float, legal_id: int) -> Dict[str, Any]:
@@ -2307,15 +2307,21 @@ class BoletusEngine:
             crowd = crowding.describe_point(
                 float(self.static["walk_min"][r, c]), target_date, getattr(self.cfg, "zone_id", ""), crowding.known_rain(weather))
 
+        # Whatever can bring the score to zero is here: the lowest one is announced as what the place lacks
         factors = {
+            **({"Incendio reciente": 0.0} if fire else {}),
             "Huésped vegetal": float(res["host_score"][r, c]),
             "Altitud": float(res["elev_score"][r, c]),
+            "Pendiente": float(res["slope_score"][r, c]),
             "Cobertura dosel (FCC)": float(res["fcc_score"][r, c]),
             "pH suelo": float(res["ph_score"][r, c]),
         }
         if profile.get("fruiting_rule"):
             factors["Lluvia de las últimas semanas"] = float(res["api_score"][r, c])
             factors["Temperatura de las últimas semanas"] = float(res["temp_score"][r, c])
+            guards = {"Heladas recientes": float(frost_guard(res["soil_temp_min_5d_c"][r, c], profile)),
+                      "Viento seco": float(wind_guard(res["effective_wind_kmh"][r, c]))}
+            factors.update({k: v for k, v in guards.items() if v < 1.0})  # only on the days they take something away
         else:
             factors["Humedad edáfica"] = float(res["moisture_score"][r, c])
             factors["Temperatura suelo"] = float(res["temp_score"][r, c])

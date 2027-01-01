@@ -249,6 +249,19 @@ def is_off_season(doy: int, profile: Dict[str, Any]) -> bool:
     return compute_season_gate(doy, profile.get("season_windows")) <= 0.0
 
 
+def frost_guard(soil_temp_min_5d_c: Any, profile: Dict[str, Any]) -> Any:
+    """1 on mild days down to 0 on frozen ground, for species with a `fruiting_rule`."""
+    ramp = profile.get("frost_soil_ramp")
+    frost_lo = float(ramp[0]) if (ramp and len(ramp) >= 2) else 1.5
+    # Neutral (>= frost_lo + 0.5 C) -> 1.0; frozen ground (<= frost_lo - 2.0 C) -> 0.0
+    return np.clip((np.asarray(soil_temp_min_5d_c, dtype=np.float64) - (frost_lo - 2.0)) / 2.5, 0.0, 1.0)
+
+
+def wind_guard(effective_wind_kmh: Any) -> Any:
+    """1 up to 25 km/h; a severe dry windstorm brings it down to 0.25."""
+    return np.clip(1.0 - np.maximum(np.asarray(effective_wind_kmh, dtype=np.float64) - 25.0, 0.0) / 25.0, 0.25, 1.0)
+
+
 def _fitted_fruiting(
     static_habitat: np.ndarray, microclimate: Dict[str, np.ndarray], profile: Dict[str, Any], doy: Optional[int]
 ) -> Dict[str, np.ndarray]:
@@ -269,17 +282,9 @@ def _fitted_fruiting(
     # Lightweight acute-freeze & severe desiccating-wind guard (neutral 1.0 on normal mild days)
     guard = np.ones_like(rain, dtype=np.float64)
     if "soil_temp_min_5d_c" in microclimate:
-        frost_cfg = profile.get("frost_soil_ramp")
-        frost_lo = float(frost_cfg[0]) if (frost_cfg and len(frost_cfg) >= 2) else 1.5
-        t_soil_min_5d = microclimate["soil_temp_min_5d_c"].astype(np.float64)
-        # Neutral (>= frost_lo + 0.5 C) -> 1.0; frozen ground (<= frost_lo - 2.0 C) -> 0.0
-        frost_guard = np.clip((t_soil_min_5d - (frost_lo - 2.0)) / 2.5, 0.0, 1.0)
-        guard = guard * frost_guard
+        guard = guard * frost_guard(microclimate["soil_temp_min_5d_c"], profile)
     if "effective_wind_kmh" in microclimate:
-        eff_wind = microclimate["effective_wind_kmh"].astype(np.float64)
-        # Neutral (<= 25 km/h) -> 1.0; severe dry windstorms (> 25 km/h) attenuate down to 0.25
-        wind_guard = np.clip(1.0 - np.maximum(eff_wind - 25.0, 0.0) / 25.0, 0.25, 1.0)
-        guard = guard * wind_guard
+        guard = guard * wind_guard(microclimate["effective_wind_kmh"])
 
     # A dry autumn on the best date would still read `floor`: stretch the scale so that it reads close to zero
     floor = float(rule["floor"])

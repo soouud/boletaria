@@ -223,6 +223,10 @@ function getStudioPalette(mode: StudioThemeMode): StudioPalette {
 }
 
 const SIMPLE_LIMITING_MAP: Record<string, string> = {
+  "Incendio reciente": "el monte ha ardido hace poco",
+  Pendiente: "el terreno tiene demasiada pendiente",
+  "Heladas recientes": "el suelo ha estado helado estos últimos días",
+  "Viento seco": "el viento seco de estos días reseca el suelo",
   "Huésped vegetal": "no hay suficientes árboles compatibles (pinos, robles o castaños) en este punto",
   Altitud: "la altitud queda fuera de la cota habitual de esta especie",
   "Cobertura dosel (FCC)": "el bosque es demasiado abierto o demasiado cerrado en este rodal",
@@ -389,6 +393,14 @@ const QUICK_DATE_OFFSETS = [
 ];
 
 const FACTOR_EXPLANATIONS: Record<string, string> = {
+  "Incendio reciente":
+    "El monte se ha quemado en los últimos años. Los boletus y el níscalo dependen de árboles vivos y el pasto tarda en recuperarse: no entres a recolectar.",
+  Pendiente:
+    "En las laderas muy empinadas la hojarasca y el agua se van ladera abajo y el suelo no guarda humedad.",
+  "Heladas recientes":
+    "El suelo ha estado cerca de helarse en los últimos cinco días. El hielo corta la salida de setas aunque haya llovido.",
+  "Viento seco":
+    "Un viento fuerte y seco reseca la superficie en pocas horas y frena la salida de setas nuevas.",
   "Huésped vegetal":
     "Los boletus necesitan asociarse a raíces de árboles compatibles (pinos, robles, castaños, hayas o encinas).",
   Altitud:

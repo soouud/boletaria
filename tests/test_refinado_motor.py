@@ -8,12 +8,13 @@ import json
 import numpy as np
 import pytest
 
-from boletus_madrid.config import load_zones_config
+from boletus_madrid.config import load_species_profiles, load_zones_config
 from boletus_madrid.geo.crs import utm30n_to_wgs84
 from boletus_madrid.model import engine as engine_mod
 from boletus_madrid.model.engine import MultiZoneEngine
 from boletus_madrid.model.findings import FindingsStore
 from boletus_madrid.model.map_memory import MEMORY, MapCache, MapMemory
+from boletus_madrid.model.suitability import frost_guard, wind_guard
 from boletus_madrid.weather import open_meteo, store
 from boletus_madrid.weather.downscale import downscale_microclimate, terrain_terms
 from boletus_madrid.weather.open_meteo import DailyWeatherSeries
@@ -331,3 +332,23 @@ def test_what_improves_most_peaks_when_its_curve_does(autumn):
             days = eng.forecast_evolution(species, DAY, 10, use_live_weather=True, lon=s["lon"], lat=s["lat"])["days"]
             assert s["future_peak_pct"] == max(d["point_suitability_pct"] for d in days)
             assert days[s["peak_day_offset"]]["point_suitability_pct"] == s["future_peak_pct"]
+
+
+# --------------------------------------------------------------------------- what the place lacks
+def test_the_card_blames_what_really_brings_the_score_to_zero(autumn):
+    """On a slope of 55 degrees with a score of 0 the card said «rain of the last 25 days»."""
+    eng = autumn.engines[ZONE]
+    res = eng.evaluate("edulis", DAY, scenario="autumn_bloom")
+    good = (res["host_score"] > 0.5) & (res["elev_score"] > 0.9) & (res["fcc_score"] > 0.9) & (res["ph_score"] > 0.9)
+    r, c = np.argwhere(good & (res["slope_score"] <= 0.01))[0]
+    x, y = eng.grid.rowcol_to_xy(np.array([r]), np.array([c]))
+    lon, lat = (float(v[0]) for v in utm30n_to_wgs84(x, y))
+    scores = eng.inspect_point(lon, lat, "edulis", DAY, scenario="autumn_bloom")["scores"]
+    assert scores["final_suitability_pct"] == 0 and scores["limiting_factor"] == "Pendiente"
+
+
+def test_frost_appears_only_on_the_days_it_takes_something_away():
+    niscalo = load_species_profiles()["niscalo"]
+    lo = float(niscalo["frost_soil_ramp"][0])
+    assert frost_guard(lo + 5, niscalo) == 1.0 and frost_guard(lo - 2.5, niscalo) == 0.0
+    assert wind_guard(10.0) == 1.0 and wind_guard(80.0) == 0.25
