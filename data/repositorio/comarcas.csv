@@ -1,0 +1,53 @@
+comarca,nombre,comunidad,en_la_app,lat,lon,bosque_ha,bosque_publico_pct,arboles,estaciones_30km,estaciones_30km_sobre_600m
+ultzama,Ultzama–Basaburua,Navarra,0,43.0,-1.72,57285,86,haya 56 % · roble pubescente 10 % · roble 8 %,9,1
+erro,Erro–Roncesvalles,Navarra,0,42.96,-1.42,58491,63,haya 49 % · pino silvestre 28 % · roble pubescente 6 %,9,3
+irati,Irati–Aezkoa–Salazar,Navarra,0,42.93,-1.1,53911,51,haya 45 % · pino silvestre 38 % · roble pubescente 5 %,5,4
+urbasa,Urbasa–Andía,Navarra,0,42.82,-2.12,59165,91,haya 61 % · encina 13 % · quejigo 9 %,7,1
+baztan,Baztan–Bidasoa,Navarra,0,43.18,-1.58,40533,81,haya 45 % · roble 26 % · Quercus rubra 6 %,10,2
+roncal,Roncal,Navarra,0,42.83,-0.9,64827,58,pino silvestre 64 % · haya 22 % · quejigo 4 %,4,4
+aralar,Aralar,Navarra y Gipuzkoa,0,42.99,-2.05,56895,64,haya 51 % · pino de Monterrey 10 % · roble 7 %,9,0
+gorbeia,Gorbeia,País Vasco,0,43.02,-2.8,53096,54,pino de Monterrey 28 % · haya 20 % · quejigo 9 %,10,2
+izki,Izki–Montaña Alavesa,País Vasco,0,42.68,-2.48,47996,81,haya 32 % · quejigo 22 % · encina 15 %,9,2
+urkiola,Urkiola–Aizkorri,País Vasco,0,43.03,-2.47,53851,29,pino de Monterrey 34 % · haya 18 % · pino laricio 8 %,16,3
+cameros,Cameros–Cebollera,La Rioja,0,42.06,-2.62,65041,85,pino silvestre 55 % · melojo 23 % · haya 13 %,3,3
+ezcaray,Ezcaray–Demanda,La Rioja,0,42.28,-3.02,54813,91,melojo 29 % · haya 27 % · pino silvestre 22 %,5,4
+bergueda,Berguedà,Cataluña,0,42.13,1.83,67001,17,pino silvestre 55 % · roble pubescente 13 % · pino laricio 9 %,7,6
+ripolles,Ripollès,Cataluña,0,42.27,2.2,58983,25,pino silvestre 47 % · haya 18 % · pino negro 12 %,6,5
+solsones,Solsonès,Cataluña,0,42.05,1.52,63007,7,pino laricio 54 % · pino silvestre 26 % · encina 8 %,4,3
+cerdanya,Cerdanya–Alt Urgell,Cataluña,0,42.35,1.62,52047,57,pino silvestre 48 % · pino negro 25 % · encina 8 %,5,5
+pallars,Pallars,Cataluña,0,42.52,1.12,45094,80,pino silvestre 33 % · pino negro 28 % · encina 9 %,7,7
+aran,Val d'Aran,Cataluña,0,42.72,0.82,25623,83,abeto 29 % · pino negro 25 % · haya 17 %,8,8
+montseny,Montseny,Cataluña,0,41.78,2.42,69959,3,encina 42 % · alcornoque 14 % · castaño 8 %,9,5
+prades,Prades–Poblet,Cataluña,0,41.33,1.05,45887,11,pino carrasco 46 % · encina 31 % · pino silvestre 12 %,8,1
+ports,Els Ports,Cataluña,0,40.8,0.28,47125,38,pino laricio 34 % · pino carrasco 34 % · pino silvestre 17 %,4,1
+albarracin,Albarracín,Aragón,0,40.38,-1.58,58918,63,pino silvestre 66 % · sabina 17 % · encina 8 %,2,2
+gudar,Gúdar–Maestrazgo,Aragón,0,40.38,-0.68,55087,39,pino silvestre 66 % · pino laricio 13 % · pino resinero 7 %,2,2
+moncayo,Moncayo,Aragón y Castilla y León,0,41.77,-1.83,29045,63,encina 36 % · melojo 16 % · pino silvestre 11 %,3,1
+jacetania,Jacetania,Aragón,0,42.68,-0.55,41678,86,pino silvestre 66 % · pino laricio 8 % · quejigo 8 %,11,11
+sobrarbe,Sobrarbe,Aragón,0,42.48,0.15,59918,48,pino silvestre 40 % · pino laricio 21 % · encina 14 %,7,7
+gredos_norte,Gredos norte,Castilla y León,0,40.33,-5.1,26075,62,pino resinero 48 % · pino silvestre 30 % · melojo 10 %,4,3
+tietar,Valle del Tiétar,Castilla y León,0,40.2,-4.95,51345,26,encina 55 % · pino resinero 32 % · melojo 4 %,5,2
+riaza,Riaza–Ayllón,Castilla y León,0,41.25,-3.45,45084,71,melojo 47 % · pino silvestre 32 % · encina 10 %,4,4
+demanda_bu,Demanda burgalesa,Castilla y León,0,42.2,-3.2,57774,83,melojo 36 % · pino silvestre 35 % · haya 17 %,5,5
+almazan,Almazán,Castilla y León,0,41.5,-2.55,33369,64,pino resinero 65 % · encina 15 % · melojo 7 %,3,3
+palentina,Montaña Palentina,Castilla y León,0,42.87,-4.5,33139,85,melojo 51 % · roble albar 12 % · pino silvestre 10 %,4,4
+sanabria,Sanabria,Castilla y León,0,42.1,-6.68,30982,44,melojo 58 % · pino silvestre 31 % · pino resinero 2 %,1,1
+rebollar,El Rebollar,Castilla y León,0,40.35,-6.7,42167,42,melojo 42 % · pino resinero 32 % · encina 19 %,5,2
+cuenca,Serranía de Cuenca,Castilla-La Mancha,0,40.3,-1.95,74977,67,pino laricio 55 % · pino silvestre 28 % · pino resinero 6 %,1,1
+alto_tajo,Alto Tajo,Castilla-La Mancha,0,40.75,-2.0,69299,50,pino laricio 32 % · sabina 26 % · pino silvestre 14 %,4,4
+jerte,Jerte–Vera,Extremadura,0,40.18,-5.8,37229,30,melojo 80 % · encina 6 % · castaño 4 %,6,5
+aracena,Aracena,Andalucía,0,37.9,-6.6,54437,3,encina 58 % · alcornoque 16 % · Eucalyptus globulus 10 %,3,1
+alcornocales,Los Alcornocales,Andalucía,0,36.45,-5.55,60483,40,alcornoque 66 % · acebuche 17 % · Quercus canariensis 9 %,4,0
+redes,Redes,Asturias,0,43.2,-5.35,40813,71,haya 55 % · castaño 21 % · roble 8 %,4,2
+liebana,Liébana–Saja,Cantabria,0,43.12,-4.45,38808,82,haya 40 % · melojo 24 % · encina 9 %,10,8
+courel,O Courel,Galicia,0,42.62,-7.12,34731,27,melojo 35 % · castaño 28 % · roble 11 %,4,3
+guadarrama_lozoya,Lozoya,Madrid,1,40.88,-3.82,43503,64,pino silvestre 48 % · melojo 32 % · Fraxinus angustifolia 8 %,8,8
+alto_guadarrama,Alto Guadarrama,Madrid,1,40.775,-4.03,49283,70,pino silvestre 58 % · encina 15 % · melojo 9 %,8,8
+sierra_rincon,Sierra del Rincón,Madrid,1,41.06,-3.48,41988,60,melojo 32 % · pino silvestre 29 % · pino resinero 14 %,5,5
+sierra_oeste,Sierra Oeste,Madrid,1,40.3,-4.375,50123,24,encina 53 % · pino piñonero 23 % · pino resinero 11 %,4,4
+soria_pinar_grande,Pinar Grande,Castilla y León,1,41.82,-2.88,75116,65,pino silvestre 43 % · sabina 25 % · pino resinero 16 %,3,3
+soria_urbion,Urbión,Castilla y León,1,41.98,-2.82,68716,90,pino silvestre 77 % · melojo 11 % · haya 6 %,4,4
+segovia_montes,Montes de Segovia,Castilla y León,1,40.89,-4.08,33108,71,pino silvestre 68 % · encina 14 % · melojo 9 %,7,7
+avila_gredos,Ávila y Gredos,Castilla y León,1,40.365,-4.68,50706,34,pino resinero 38 % · encina 22 % · Juniperus oxycedrus 15 %,5,4
+cantalojas_galve,Cantalojas–Galve,Castilla-La Mancha,1,41.22,-3.22,41099,68,pino silvestre 50 % · melojo 26 % · encina 14 %,4,4
+burgos_pinares,Pinares de Burgos,Castilla y León,1,41.98,-3.08,69976,86,pino silvestre 60 % · melojo 23 % · pino resinero 11 %,4,4

@@ -1,0 +1,239 @@
+{
+ "_que_es": "AUC emparejado de la nota de boletus de hoy (0,5 azar), citas de 2010 a 2026 que ningún modelo usó. Cada terna: valor e IC95 por años. temporada: frente a días con buscadores de setas; año: frente a la misma fecha de otros años. Radio de 22 km",
+ "regiones": {
+  "Navarra (Ultzama, Erro, Baztan, Irati)": {
+   "citas": 355,
+   "temporada": [
+    0.75,
+    0.73,
+    0.77
+   ],
+   "calendario": [
+    0.76,
+    0.72,
+    0.8
+   ],
+   "año": [
+    0.65,
+    0.6,
+    0.7
+   ]
+  },
+  "Ultzama–Basaburua": {
+   "citas": 159,
+   "temporada": [
+    0.76,
+    0.72,
+    0.81
+   ],
+   "calendario": [
+    0.76,
+    0.71,
+    0.81
+   ],
+   "año": [
+    0.7,
+    0.64,
+    0.75
+   ]
+  },
+  "Erro–Roncesvalles": {
+   "citas": 132,
+   "temporada": [
+    0.73,
+    0.69,
+    0.76
+   ],
+   "calendario": [
+    0.77,
+    0.71,
+    0.83
+   ],
+   "año": [
+    0.61,
+    0.54,
+    0.66
+   ]
+  },
+  "Baztan–Bidasoa": {
+   "citas": 56,
+   "temporada": [
+    0.75,
+    0.68,
+    0.81
+   ],
+   "calendario": [
+    0.72,
+    0.66,
+    0.79
+   ],
+   "año": [
+    0.65,
+    0.53,
+    0.74
+   ]
+  },
+  "Aralar": {
+   "citas": 43,
+   "temporada": [
+    0.77,
+    0.7,
+    0.84
+   ],
+   "calendario": [
+    0.77,
+    0.71,
+    0.82
+   ],
+   "año": [
+    0.62,
+    0.45,
+    0.74
+   ]
+  },
+  "País Vasco": {
+   "citas": 43,
+   "temporada": [
+    0.76,
+    0.69,
+    0.85
+   ],
+   "calendario": [
+    0.8,
+    0.74,
+    0.85
+   ],
+   "año": [
+    0.66,
+    0.55,
+    0.75
+   ]
+  },
+  "La Rioja y Urbión": {
+   "citas": 33,
+   "temporada": [
+    0.7,
+    0.54,
+    0.79
+   ],
+   "calendario": [
+    0.72,
+    0.54,
+    0.82
+   ],
+   "año": [
+    0.61,
+    0.53,
+    0.75
+   ]
+  },
+  "Pirineo catalán": {
+   "citas": 63,
+   "temporada": [
+    0.79,
+    0.75,
+    0.85
+   ],
+   "calendario": [
+    0.69,
+    0.58,
+    0.79
+   ],
+   "año": [
+    0.67,
+    0.58,
+    0.74
+   ]
+  },
+  "Montseny": {
+   "citas": 21,
+   "temporada": [
+    0.82,
+    0.76,
+    0.87
+   ],
+   "calendario": [
+    0.81,
+    0.75,
+    0.88
+   ],
+   "año": [
+    0.66,
+    0.57,
+    0.74
+   ]
+  },
+  "Pirineo aragonés": {
+   "citas": 36,
+   "temporada": [
+    0.83,
+    0.77,
+    0.88
+   ],
+   "calendario": [
+    0.77,
+    0.7,
+    0.84
+   ],
+   "año": [
+    0.71,
+    0.61,
+    0.81
+   ]
+  },
+  "Moncayo": {
+   "citas": 35,
+   "temporada": [
+    0.78,
+    0.7,
+    0.84
+   ],
+   "calendario": [
+    0.79,
+    0.72,
+    0.86
+   ],
+   "año": [
+    0.68,
+    0.54,
+    0.81
+   ]
+  },
+  "Guadarrama (hoy)": {
+   "citas": 143,
+   "temporada": [
+    0.78,
+    0.72,
+    0.83
+   ],
+   "calendario": [
+    0.82,
+    0.77,
+    0.86
+   ],
+   "año": [
+    0.66,
+    0.57,
+    0.74
+   ]
+  },
+  "Todas": {
+   "citas": 1852,
+   "temporada": [
+    0.76,
+    0.75,
+    0.78
+   ],
+   "calendario": [
+    0.76,
+    0.74,
+    0.77
+   ],
+   "año": [
+    0.64,
+    0.59,
+    0.69
+   ]
+  }
+ }
+}

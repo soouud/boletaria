@@ -1,6 +1,6 @@
 # Plan de expansión: qué setas y qué comarcas
 
-31 de diciembre de 2026. Empezó como un plan de investigación. **Las dos primeras comarcas ya están hechas:** [Cantalojas–Galve](CANTALOJAS_GALVE.md) y [Pinares de Burgos](BURGOS.md). Parte de la [hoja de ruta por comunidades](../../../data/cotos_registry/es_expansion_roadmap.json) y le añade datos.
+31 de diciembre de 2026. Empezó como un plan de investigación. **Las dos primeras comarcas ya están hechas:** [Cantalojas–Galve](CANTALOJAS_GALVE.md) y [Pinares de Burgos](BURGOS.md). **Para otras regiones (Navarra, La Rioja, Aragón, Cataluña, País Vasco), ver [OTRAS_REGIONES.md](OTRAS_REGIONES.md).** Parte de la [hoja de ruta por comunidades](../../../data/cotos_registry/es_expansion_roadmap.json) y le añade datos.
 
 ## 1. En corto
 

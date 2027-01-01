@@ -1,0 +1,68 @@
+grupo,nombre,clase,especie,gbif_taxon
+edulis,Boletus edulis,app,Boletus edulis,5954958
+pinophilus,Boletus pinophilus,app,Boletus pinophilus,5954949
+aereus,Boletus aereus,app,Boletus aereus,8733688
+reticulatus,Boletus reticulatus,app,Boletus reticulatus,5954691
+niscalo,Níscalo,app,Lactarius deliciosus,5248629
+niscalo,Níscalo,app,Lactarius sanguifluus,5248648
+niscalo,Níscalo,app,Lactarius vinosus,5462971
+niscalo,Níscalo,app,Lactarius quieticolor,5248728
+niscalo,Níscalo,app,Lactarius semisanguifluus,5248649
+cardo,Seta de cardo,app,Pleurotus eryngii,9075265
+colmenillas,Colmenillas,candidata,Morchella,2594601
+rebozuelo,Rebozuelo,candidata,Cantharellus cibarius,5249504
+rebozuelo,Rebozuelo,candidata,Cantharellus pallens,5249496
+rebozuelo,Rebozuelo,candidata,Cantharellus alborufescens,5249523
+rebozuelo,Rebozuelo,candidata,Cantharellus ferruginascens,5249494
+trompeta,Trompeta de los muertos,candidata,Craterellus cornucopioides,2554662
+angula,Angula de monte y camagroc,candidata,Craterellus lutescens,8871787
+angula,Angula de monte y camagroc,candidata,Craterellus tubaeformis,2554536
+lengua_vaca,Lengua de vaca,candidata,Hydnum repandum,2554716
+lengua_vaca,Lengua de vaca,candidata,Hydnum rufescens,2544165
+lengua_vaca,Lengua de vaca,candidata,Hydnum albidum,3368245
+senderuela,Senderuela,candidata,Marasmius oreades,2537250
+perrechico,Perrechico,candidata,Calocybe gambosa,8936224
+marzuelo,Marzuelo,candidata,Hygrophorus marzuolus,7244099
+llenega,Llenega negra,candidata,Hygrophorus latitabundus,2538733
+higroforo_rojo,Higróforo rojo,candidata,Hygrophorus russula,2538807
+negrilla,Negrilla,candidata,Tricholoma terreum,5241808
+capuchina,Capuchina,candidata,Tricholoma portentosum,5241860
+gibelurdina,Gibelurdina,candidata,Russula virescens,2551423
+carbonera,Carbonera,candidata,Russula cyanoxantha,2551542
+oronja,Oronja,candidata,Amanita caesarea,5240269
+parasol,Parasol,candidata,Macrolepiota procera,8914748
+pie_azul,Pie azul,candidata,Lepista nuda,5242048
+pie_violeta,Pie violeta,candidata,Lepista personata,5242070
+champinon,Champiñón silvestre,candidata,Agaricus campestris,5243458
+chopo,Seta de chopo,candidata,Cyclocybe aegerita,7941167
+ostra,Seta de ostra,candidata,Pleurotus ostreatus,2526530
+badio,Boleto bayo,candidata,Imleria badia,7832732
+amanita_mortal,Amanitas mortales,peligrosa,Amanita phalloides,5240325
+amanita_mortal,Amanitas mortales,peligrosa,Amanita verna,5240320
+amanita_mortal,Amanitas mortales,peligrosa,Amanita virosa,5240323
+amanita_toxica,Amanita muscaria y pantherina,peligrosa,Amanita muscaria,8168319
+amanita_toxica,Amanita muscaria y pantherina,peligrosa,Amanita pantherina,8961574
+galerina_cortinario,Galerina y cortinarios mortales,peligrosa,Galerina marginata,8118872
+galerina_cortinario,Galerina y cortinarios mortales,peligrosa,Cortinarius orellanus,2528684
+galerina_cortinario,Galerina y cortinarios mortales,peligrosa,Cortinarius rubellus,2528663
+lepiota_mortal,Lepiotas mortales,peligrosa,Lepiota brunneoincarnata,2535390
+lepiota_mortal,Lepiotas mortales,peligrosa,Lepiota helveola,2535393
+lepiota_mortal,Lepiotas mortales,peligrosa,Lepiota subincarnata,2535445
+gyromitra,Bonete (Gyromitra),peligrosa,Gyromitra esculenta,5258510
+gyromitra,Bonete (Gyromitra),peligrosa,Gyromitra gigas,12197740
+seta_olivo,Seta del olivo,peligrosa,Omphalotus olearius,2538088
+seta_olivo,Seta del olivo,peligrosa,Omphalotus illudens,2538084
+entoloma,Entoloma lívido,peligrosa,Entoloma sinuatum,2539308
+clitocybe,Clitocybes blancas,peligrosa,Clitocybe rivulosa,2531052
+clitocybe,Clitocybes blancas,peligrosa,Clitocybe phyllophila,2531103
+inocybe,Inocybe rojiza,peligrosa,Inosperma erubescens,10776858
+tric_toxico,Tricholomas tóxicos,peligrosa,Tricholoma equestre,3324883
+tric_toxico,Tricholomas tóxicos,peligrosa,Tricholoma pardinum,7242174
+boleto_toxico,Boletos tóxicos o amargos,peligrosa,Rubroboletus satanas,7722553
+boleto_toxico,Boletos tóxicos o amargos,peligrosa,Caloboletus calopus,8203051
+boleto_toxico,Boletos tóxicos o amargos,peligrosa,Tylopilus felleus,2524910
+boleto_toxico,Boletos tóxicos o amargos,peligrosa,Neoboletus erythropus,9723190
+boleto_toxico,Boletos tóxicos o amargos,peligrosa,Suillellus luridus,3355021
+lactario_toxico,Lactarios tóxicos,peligrosa,Lactarius torminosus,8122710
+lactario_toxico,Lactarios tóxicos,peligrosa,Lactarius chrysorrheus,5248610
+paxilo,Paxilo enrollado,peligrosa,Paxillus involutus,5240002

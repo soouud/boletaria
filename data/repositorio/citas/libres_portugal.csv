@@ -1,0 +1,192 @@
+grupo,especie,fecha,anio,mes,lat,lon,precision_m,nivel,dudas,tipo,validada,comunidad,provincia,comarca,licencia,fuente,gbif_id
+aereus,Boletus aereus,2023-11-01,2023,11,37.52,-8.7,,C,precision_desconocida,herbario,ejemplar,Beja,Odemira,,CC BY,g101,6954735487
+amanita_mortal,Amanita phalloides,1938-07-23,1938,7,37.77,-25.31,,C,precision_desconocida,herbario,ejemplar,Azores,Povoação,,CC BY,g061,4023672709
+amanita_mortal,Amanita phalloides,2006-11-06,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456344399
+amanita_mortal,Amanita phalloides,2006-11-06,2006,11,41.85,-6.94,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456344436
+amanita_mortal,Amanita phalloides,2006-11-07,2006,11,41.34,-6.71,,C,precision_desconocida,observacion,no_consta,Bragança,Mogadouro,,CC BY,g044,2456344462
+amanita_mortal,Amanita phalloides,2006-11-07,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456344470
+amanita_mortal,Amanita phalloides,2006-11-09,2006,11,41.86,-7.05,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456344413
+amanita_mortal,Amanita phalloides,2006-11-09,2006,11,41.91,-6.72,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344600
+amanita_mortal,Amanita phalloides,2006-11-11,2006,11,41.74,-6.76,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344507
+amanita_mortal,Amanita phalloides,2019-11-21,2019,11,40.83,-7.52,100,A,,herbario,ejemplar,Guarda,Aguiar da Beira,,CC BY,g022,2993070374
+amanita_mortal,Amanita phalloides,2019-11-21,2019,11,40.85,-7.52,10,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070638
+amanita_mortal,Amanita phalloides,2019-11-23,2019,11,40.36,-7.04,10,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993070140
+amanita_mortal,Amanita phalloides,2022-11-23,2022,11,40.2,-8.42,,C,precision_desconocida,herbario,ejemplar,Coimbra,Coimbra,,CC BY,g117,4443688316
+amanita_mortal,Amanita verna,2024-04-04,2024,4,38.53,-8.02,,C,precision_desconocida,herbario,ejemplar,Évora,Évora,,CC BY,g129,6321529317
+amanita_mortal,Amanita phalloides,2024-11-13,2024,11,37.52,-8.7,,C,precision_desconocida,herbario,ejemplar,Beja,Odemira,,CC BY,g101,6954735379
+amanita_toxica,Amanita muscaria,,,,38.55,-9.1,700,D,sin_dia,observacion,no_consta,Setúbal,Sesimbra,,CC BY,g013,1275133257
+amanita_toxica,Amanita muscaria,1998-11-12,1998,11,37.57,-8.53,,C,precision_desconocida,observacion,no_consta,Beja,Odemira,,CC BY,g044,1656631694
+amanita_toxica,Amanita muscaria,,1999,11,37.16,-8.74,,D,sin_dia+precision_desconocida,observacion,no_consta,Faro,Lagos,,CC BY,g044,1656631599
+amanita_toxica,Amanita muscaria,2006-11-07,2006,11,41.91,-6.76,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344563
+amanita_toxica,Amanita muscaria,2006-11-07,2006,11,41.34,-6.71,,C,precision_desconocida,observacion,no_consta,Bragança,Mogadouro,,CC BY,g044,2456344609
+amanita_toxica,Amanita muscaria,2006-11-10,2006,11,41.91,-6.86,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344571
+amanita_toxica,Amanita muscaria,2006-11-10,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344586
+amanita_toxica,Amanita muscaria,2006-11-11,2006,11,41.51,-6.84,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344552
+amanita_toxica,Amanita muscaria,2019-11-21,2019,11,40.85,-7.52,100,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070649
+amanita_toxica,Amanita muscaria,2019-11-22,2019,11,40.41,-7.56,150,A,,observacion,no_consta,Guarda,Manteigas,,CC BY,g022,2993069903
+amanita_toxica,Amanita muscaria,2019-11-22,2019,11,40.39,-7.52,200,A,,observacion,no_consta,Guarda,Manteigas,,CC BY,g022,2993070054
+amanita_toxica,Amanita muscaria,2019-11-23,2019,11,40.38,-7.04,10,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993069695
+amanita_toxica,Amanita muscaria,2019-11-23,2019,11,40.36,-7.04,10,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993070133
+amanita_toxica,Amanita pantherina,2019-11-23,2019,11,40.36,-7.04,100,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993070136
+amanita_toxica,Amanita muscaria,2020-11-07,2020,11,40.97,-7.54,25,A,,observacion,no_consta,Viseu,Moimenta da Beira,,CC BY,g058,5022055054
+amanita_toxica,Amanita muscaria,2020-11-15,2020,11,39.48,-7.55,25,A,,observacion,no_consta,Portalegre,Castelo de Vide,,CC BY,g058,5025599330
+amanita_toxica,Amanita pantherina,2024-11-23,2024,11,37.52,-8.7,,C,precision_desconocida,herbario,ejemplar,Beja,Odemira,,CC BY,g101,6954735392
+angula,Craterellus lutescens,,,,40.2,-8.42,3118,D,sin_dia,herbario,ejemplar,Coimbra,Coimbra,,CC BY,g117,2598872856
+angula,Craterellus lutescens,,1901,12,38.53,-8.88,3804,D,sin_dia,herbario,ejemplar,Setúbal,Setúbal,,CC BY,g117,2598782892
+angula,Craterellus tubaeformis,,1902,11,40.13,-7.52,26684,D,sin_dia,herbario,ejemplar,Castelo Branco,Fundão,,CC BY,g117,2598788482
+angula,Craterellus tubaeformis,2019-11-21,2019,11,40.83,-7.52,20,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070428
+angula,Craterellus tubaeformis,2024-11-28,2024,11,41.64,-7.63,,C,precision_desconocida,herbario,ejemplar,Vila Real,Boticas,,CC BY,g101,6954735386
+badio,Imleria badia,2006-11-07,2006,11,41.52,-6.82,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344968
+badio,Imleria badia,2006-11-10,2006,11,41.91,-6.86,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344727
+badio,Imleria badia,2015-09-22,2015,9,32.78,-16.91,25,A,,observacion,no_consta,Madeira,Santana,,CC BY,g058,5018324850
+badio,Imleria badia,2019-11-21,2019,11,40.83,-7.52,20,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070446
+badio,Imleria badia,2019-11-21,2019,11,40.85,-7.52,10,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070601
+badio,Imleria badia,2019-11-23,2019,11,40.38,-7.04,10,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993069554
+boleto_toxico,Neoboletus erythropus,1993-11-25,1993,11,32.69,-16.99,,C,precision_desconocida,herbario,ejemplar,Madeira,Câmara de Lobos,,CC BY,g061,4023669578
+boleto_toxico,Neoboletus erythropus,2006-11-06,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456344856
+boleto_toxico,Rubroboletus satanas,2006-11-06,2006,11,41.85,-6.94,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456344876
+boleto_toxico,Suillellus luridus,2006-11-07,2006,11,41.89,-6.83,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456345189
+boleto_toxico,Neoboletus erythropus,2006-11-10,2006,11,41.91,-6.86,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344796
+boleto_toxico,Neoboletus erythropus,2019-11-21,2019,11,40.85,-7.52,10,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070563
+boleto_toxico,Neoboletus erythropus,2019-11-22,2019,11,40.39,-7.52,200,A,,observacion,no_consta,Guarda,Manteigas,,CC BY,g022,2993070063
+boleto_toxico,Neoboletus erythropus,2019-11-23,2019,11,40.38,-7.04,10,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993069684
+boleto_toxico,Neoboletus erythropus,2019-11-23,2019,11,40.36,-7.04,10,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993070149
+capuchina,Tricholoma portentosum,2006-11-10,2006,11,41.91,-6.86,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344556
+capuchina,Tricholoma portentosum,2019-11-22,2019,11,40.41,-7.56,150,A,,observacion,no_consta,Guarda,Manteigas,,CC BY,g022,2993070153
+capuchina,Tricholoma portentosum,2019-11-23,2019,11,40.36,-7.04,100,A,,herbario,ejemplar,Guarda,Sabugal,,CC BY,g022,2993069705
+carbonera,Russula cyanoxantha,1993-11-25,1993,11,41.76,-8.14,,C,precision_desconocida,observacion,no_consta,Braga,Terras de Bouro,,CC BY,g044,1656631540
+carbonera,Russula cyanoxantha,2006-11-07,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456345039
+carbonera,Russula cyanoxantha,2006-11-07,2006,11,41.52,-6.82,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456345068
+carbonera,Russula cyanoxantha,2006-11-07,2006,11,41.89,-6.83,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456345172
+carbonera,Russula cyanoxantha,2006-11-09,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456345105
+carbonera,Russula cyanoxantha,2006-11-10,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456345111
+carbonera,Russula cyanoxantha,2006-11-10,2006,11,41.52,-6.82,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456345122
+carbonera,Russula cyanoxantha,2006-11-10,2006,11,41.86,-7.06,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456345165
+carbonera,Russula cyanoxantha,2019-11-21,2019,11,40.83,-7.52,20,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070405
+carbonera,Russula cyanoxantha,2019-11-23,2019,11,40.38,-7.04,10,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993069479
+carbonera,Russula cyanoxantha,2019-11-23,2019,11,40.36,-7.04,100,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993069746
+carbonera,Russula cyanoxantha,2024-03-21,2024,3,38.53,-8.02,,C,precision_desconocida,herbario,ejemplar,Évora,Évora,,CC BY,g081,6189891480
+champinon,Agaricus campestris,1993-05-26,1993,5,38.1,-8.58,700,B,,observacion,no_consta,Setúbal,Grândola,,CC BY,g013,1275115845
+champinon,Agaricus campestris,1994-10-25,1994,10,38.1,-8.58,700,B,,observacion,no_consta,Setúbal,Grândola,,CC BY,g013,1275115855
+champinon,Agaricus campestris,1995-11-14,1995,11,38.1,-8.58,700,B,,observacion,no_consta,Setúbal,Grândola,,CC BY,g013,1275115842
+chopo,Cyclocybe aegerita,2019-11-22,2019,11,40.4,-7.54,20,A,,herbario,ejemplar,Guarda,Manteigas,,CC BY,g022,2993070049
+clitocybe,Clitocybe rivulosa,1999-11-08,1999,11,39.77,-9.03,,C,precision_desconocida,observacion,no_consta,,,,CC BY,g044,1656631765
+clitocybe,Clitocybe rivulosa,1999-11-13,1999,11,39.39,-9.28,,C,precision_desconocida,observacion,no_consta,Leiria,Óbidos,,CC BY,g044,1656631768
+clitocybe,Clitocybe rivulosa,2006-11-06,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456344425
+clitocybe,Clitocybe phyllophila,2006-11-07,2006,11,41.91,-6.76,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344332
+clitocybe,Clitocybe rivulosa,2006-11-07,2006,11,41.91,-6.76,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344371
+clitocybe,Clitocybe phyllophila,2019-11-23,2019,11,40.36,-7.04,100,A,,herbario,ejemplar,Guarda,Sabugal,,CC BY,g022,2993070102
+colmenillas,Morchella elata,1989-04-24,1989,4,41.71,-8.15,,C,precision_desconocida,observacion,no_consta,Braga,Terras de Bouro,,CC BY,g044,1656631542
+colmenillas,Morchella esculenta,1989-04-24,1989,4,41.71,-8.15,,C,precision_desconocida,observacion,no_consta,Braga,Terras de Bouro,,CC BY,g044,1656631549
+edulis,Boletus edulis,,1999,11,39.41,-9.22,,D,sin_dia+precision_desconocida,observacion,no_consta,Leiria,Óbidos,,CC BY,g044,1656631726
+edulis,Boletus edulis,2019-11-21,2019,11,40.81,-7.56,100,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070326
+edulis,Boletus edulis,2019-11-21,2019,11,40.85,-7.52,10,A,,herbario,ejemplar,Guarda,Aguiar da Beira,,CC BY,g022,2993070590
+edulis,Boletus edulis,2019-11-23,2019,11,40.36,-7.04,20,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993070148
+entoloma,Entoloma sinuatum,,1999,11,37.16,-8.74,,D,sin_dia+precision_desconocida,observacion,no_consta,Faro,Lagos,,CC BY,g044,1656631615
+entoloma,Entoloma sinuatum,2006-11-06,2006,11,41.9,-6.74,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344520
+galerina_cortinario,Galerina marginata,1989-04-28,1989,4,41.79,-8.14,,C,precision_desconocida,observacion,no_consta,Braga,Terras de Bouro,,CC BY,g044,1656631520
+galerina_cortinario,Cortinarius orellanus,2006-11-07,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456344445
+gyromitra,Gyromitra esculenta,1989-04-24,1989,4,41.71,-8.15,,C,precision_desconocida,observacion,no_consta,Braga,Terras de Bouro,,CC BY,g044,1656631538
+higroforo_rojo,Hygrophorus russula,2006-11-06,2006,11,41.9,-6.74,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344570
+higroforo_rojo,Hygrophorus russula,2006-11-06,2006,11,41.85,-6.94,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456344620
+higroforo_rojo,Hygrophorus russula,2006-11-06,2006,11,41.52,-6.82,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344661
+higroforo_rojo,Hygrophorus russula,2006-11-09,2006,11,41.86,-7.05,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456345021
+higroforo_rojo,Hygrophorus russula,2006-11-10,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344635
+inocybe,Inosperma erubescens,1989-01-31,1989,1,39.45,-9.19,700,B,,observacion,no_consta,Leiria,Caldas da Rainha,,CC BY,g013,1275136614
+lactario_toxico,Lactarius chrysorrheus,2006-11-06,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456344719
+lactario_toxico,Lactarius chrysorrheus,2006-11-07,2006,11,41.52,-6.82,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456345009
+lactario_toxico,Lactarius chrysorrheus,2006-11-07,2006,11,41.89,-6.83,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456345048
+lactario_toxico,Lactarius chrysorrheus,2006-11-09,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344726
+lactario_toxico,Lactarius chrysorrheus,2006-11-09,2006,11,41.86,-7.05,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456344814
+lactario_toxico,Lactarius chrysorrheus,2019-11-23,2019,11,40.36,-7.04,10,A,,herbario,ejemplar,Guarda,Sabugal,,CC BY,g022,2993069844
+lengua_vaca,Hydnum rufescens,,,,41.78,-8.17,700,D,sin_dia,observacion,no_consta,Braga,Terras de Bouro,,CC BY,g013,1275134400
+lengua_vaca,Hydnum repandum,,,,41.79,-8.13,700,D,sin_dia,observacion,no_consta,Braga,Terras de Bouro,,CC BY,g013,1275134424
+lengua_vaca,Hydnum repandum,,,,38.48,-9.0,700,D,sin_dia,observacion,no_consta,Setúbal,Setúbal,,CC BY,g013,1275134909
+lengua_vaca,Hydnum rufescens,1994-11-23,1994,11,38.1,-8.58,700,B,,observacion,no_consta,Setúbal,Grândola,,CC BY,g013,1275135270
+lengua_vaca,Hydnum repandum,1994-11-23,1994,11,38.1,-8.58,700,B,,observacion,no_consta,Setúbal,Grândola,,CC BY,g013,1275135276
+lengua_vaca,Hydnum rufescens,2006-11-06,2006,11,41.9,-6.74,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456345014
+lengua_vaca,Hydnum rufescens,2006-11-09,2006,11,41.86,-7.05,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456344939
+lengua_vaca,Hydnum repandum,2006-11-10,2006,11,41.86,-7.06,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456344967
+lengua_vaca,Hydnum repandum,2006-11-10,2006,11,41.74,-6.76,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456345007
+lengua_vaca,Hydnum rufescens,2006-11-10,2006,11,41.86,-7.06,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456345144
+lengua_vaca,Hydnum rufescens,2006-11-11,2006,11,41.51,-6.84,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344991
+lengua_vaca,Hydnum repandum,2024-12-14,2024,12,41.64,-7.63,,C,precision_desconocida,herbario,ejemplar,Vila Real,Boticas,,CC BY,g101,6954735420
+lepiota_mortal,Lepiota subincarnata,2006-11-09,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344626
+lepiota_mortal,Lepiota subincarnata,2023-11-19,2023,11,39.88,-8.4,,C,precision_desconocida,herbario,ejemplar,Leiria,Ansião,,CC BY,g101,6954735477
+llenega,Hygrophorus latitabundus,2006-11-06,2006,11,41.52,-6.82,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344801
+negrilla,Tricholoma terreum,2000-11-16,2000,11,41.5,-8.78,,C,precision_desconocida,herbario,ejemplar,Braga,Esposende,,CC BY,g091,125760538
+negrilla,Tricholoma terreum,2023-12-06,2023,12,38.46,-9.04,,C,precision_desconocida,herbario,ejemplar,Setúbal,Sesimbra,,CC BY,g101,6954735399
+niscalo,Lactarius sanguifluus,,1909,1,40.2,-8.42,3118,D,sin_dia,herbario,ejemplar,Coimbra,Coimbra,,CC BY,g117,2598868068
+niscalo,Lactarius sanguifluus,1961-01-16,1961,1,38.72,-9.39,3563,B,,herbario,ejemplar,Lisboa,Cascais,,CC0,g182,1144810484
+niscalo,Lactarius deliciosus,1989-01-13,1989,1,39.56,-8.69,700,B,,observacion,no_consta,Leiria,Batalha,,CC BY,g013,1275107408
+niscalo,Lactarius deliciosus,1989-01-17,1989,1,39.43,-9.2,700,B,,observacion,no_consta,Leiria,Caldas da Rainha,,CC BY,g013,1275107398
+niscalo,Lactarius deliciosus,2000-11-16,2000,11,41.5,-8.78,,C,precision_desconocida,herbario,ejemplar,Braga,Esposende,,CC BY,g091,125739530
+niscalo,Lactarius sanguifluus,2000-11-16,2000,11,41.5,-8.78,,C,precision_desconocida,herbario,ejemplar,Braga,Esposende,,CC BY,g091,125740203
+niscalo,Lactarius sanguifluus,2006-11-06,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456345129
+niscalo,Lactarius deliciosus,2006-11-07,2006,11,41.52,-6.82,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344926
+niscalo,Lactarius semisanguifluus,2006-11-09,2006,11,41.91,-6.72,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456345010
+niscalo,Lactarius deliciosus,2006-11-09,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456345031
+niscalo,Lactarius deliciosus,2019-11-21,2019,11,40.81,-7.56,100,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070060
+niscalo,Lactarius deliciosus,2019-11-21,2019,11,40.83,-7.52,20,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070434
+niscalo,Lactarius deliciosus,2019-11-21,2019,11,40.86,-7.51,10,A,,herbario,ejemplar,Guarda,Aguiar da Beira,,CC BY,g022,2993070629
+niscalo,Lactarius deliciosus,2019-11-23,2019,11,40.36,-7.04,20,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993069841
+oronja,Amanita caesarea,1999-11-20,1999,11,37.4,-7.91,,C,precision_desconocida,observacion,no_consta,Faro,Loulé,,CC BY,g044,1656631702
+oronja,Amanita caesarea,2006-11-06,2006,11,41.85,-6.94,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456344479
+ostra,Pleurotus ostreatus,2006-11-09,2006,11,41.86,-7.05,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456344869
+parasol,Macrolepiota procera,1998-11-12,1998,11,37.57,-8.53,,C,precision_desconocida,observacion,no_consta,Beja,Odemira,,CC BY,g044,1656631710
+parasol,Macrolepiota procera,2006-11-09,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344676
+parasol,Macrolepiota procera,2006-11-10,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344790
+parasol,Macrolepiota procera,2018-10-27,2018,10,40.3,-8.23,,C,precision_desconocida,observacion,no_consta,Coimbra,Penacova,,CC BY,g041,2621966868
+parasol,Macrolepiota procera,2023-10-27,2023,10,41.81,-8.42,250,A,,observacion,no_consta,Viana do Castelo,Ponte da Barca,,CC BY,g058,5027283791
+paxilo,Paxillus involutus,1989-04-24,1989,4,41.79,-8.14,,C,precision_desconocida,observacion,no_consta,Braga,Terras de Bouro,,CC BY,g044,1656631513
+paxilo,Paxillus involutus,1989-04-30,1989,4,41.88,-8.31,,C,precision_desconocida,observacion,no_consta,Viana do Castelo,Arcos de Valdevez,,CC BY,g044,1656631525
+paxilo,Paxillus involutus,1989-04-30,1989,4,41.71,-8.04,,C,precision_desconocida,observacion,no_consta,Vila Real,Montalegre,,CC BY,g044,1656631575
+paxilo,Paxillus involutus,2006-11-07,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456344975
+paxilo,Paxillus involutus,2006-11-09,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344729
+paxilo,Paxillus involutus,2006-11-10,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344996
+paxilo,Paxillus involutus,2019-11-21,2019,11,40.83,-7.52,20,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070418
+paxilo,Paxillus involutus,2019-11-21,2019,11,40.85,-7.52,200,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070459
+paxilo,Paxillus involutus,2019-11-23,2019,11,40.36,-7.04,100,A,,herbario,ejemplar,Guarda,Sabugal,,CC BY,g022,2993069781
+pie_azul,Lepista nuda,,,,38.47,-9.06,,D,sin_dia+precision_desconocida,observacion,no_consta,Setúbal,Sesimbra,,CC0,g041,2621908053
+pie_azul,Lepista nuda,1989-04-28,1989,4,41.7,-8.12,,C,precision_desconocida,observacion,no_consta,Braga,Terras de Bouro,,CC BY,g044,1656631562
+pie_azul,Lepista nuda,2006-11-06,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456344772
+pie_azul,Lepista nuda,2006-11-06,2006,11,41.52,-6.82,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344793
+pie_azul,Lepista nuda,2006-11-07,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456344864
+pie_azul,Lepista nuda,2006-11-09,2006,11,41.91,-6.72,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344769
+pie_azul,Lepista nuda,2006-11-11,2006,11,41.74,-6.76,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344730
+pie_azul,Lepista nuda,2019-11-21,2019,11,40.85,-7.52,10,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070544
+pie_azul,Lepista nuda,2019-11-23,2019,11,40.36,-7.04,10,A,,observacion,no_consta,Guarda,Sabugal,,CC BY,g022,2993069828
+pie_azul,Lepista nuda,2019-12-28,2019,12,38.54,-8.97,,C,precision_desconocida,observacion,no_consta,Setúbal,Palmela,,CC0,g041,2621963784
+pie_violeta,Lepista personata,2006-11-07,2006,11,41.89,-6.83,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344579
+pinophilus,Boletus pinophilus,2006-11-10,2006,11,41.91,-6.86,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456345016
+pinophilus,Boletus pinophilus,2019-11-21,2019,11,40.83,-7.52,20,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070458
+rebozuelo,Cantharellus cibarius,,,,41.73,-8.16,700,D,sin_dia,observacion,no_consta,Braga,Terras de Bouro,,CC BY,g013,1275151087
+rebozuelo,Cantharellus cibarius,,,,38.53,-9.17,700,D,sin_dia,observacion,no_consta,Setúbal,Sesimbra,,CC BY,g013,1275156050
+rebozuelo,Cantharellus cibarius,,,,38.1,-8.58,700,D,sin_dia,observacion,no_consta,Setúbal,Grândola,,CC BY,g013,1275157580
+rebozuelo,Cantharellus cibarius,1993-06-15,1993,6,41.71,-8.04,,C,precision_desconocida,observacion,no_consta,Vila Real,Montalegre,,CC BY,g044,1656631566
+rebozuelo,Cantharellus cibarius,1994-11-09,1994,11,38.1,-8.58,700,B,,observacion,no_consta,Setúbal,Grândola,,CC BY,g013,1275157589
+rebozuelo,Cantharellus cibarius,1996-12-10,1996,12,38.1,-8.58,700,B,,observacion,no_consta,Setúbal,Grândola,,CC BY,g013,1275157622
+rebozuelo,Cantharellus cibarius,2006-11-06,2006,11,41.85,-6.94,,C,precision_desconocida,observacion,no_consta,Bragança,Vinhais,,CC BY,g044,2456344911
+rebozuelo,Cantharellus pallens,2006-11-10,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344950
+rebozuelo,Cantharellus cibarius,2019-11-21,2019,11,40.85,-7.51,1000,B,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070310
+reticulatus,Boletus reticulatus,2006-11-07,2006,11,41.52,-6.82,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344914
+reticulatus,Boletus reticulatus,2022-11-03,2022,11,40.2,-8.42,,C,precision_desconocida,herbario,ejemplar,Coimbra,Coimbra,,CC BY,g117,4443688319
+reticulatus,Boletus reticulatus,2024-11-14,2024,11,37.52,-8.7,,C,precision_desconocida,herbario,ejemplar,Beja,Odemira,,CC BY,g101,6954735390
+senderuela,Marasmius oreades,2006-11-06,2006,11,41.91,-6.72,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344657
+senderuela,Marasmius oreades,2006-11-07,2006,11,41.57,-6.23,,C,precision_desconocida,observacion,no_consta,Bragança,Miranda do Douro,,CC BY,g044,2456344614
+senderuela,Marasmius oreades,2006-11-07,2006,11,41.52,-6.82,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344904
+senderuela,Marasmius oreades,2019-11-21,2019,11,40.83,-7.52,100,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070314
+senderuela,Marasmius oreades,2019-11-21,2019,11,40.85,-7.51,100,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070667
+seta_olivo,Omphalotus olearius,,,,38.47,-9.06,,D,sin_dia+precision_desconocida,observacion,no_consta,Setúbal,Sesimbra,,CC0,g041,2621952315
+seta_olivo,Omphalotus olearius,,1901,12,38.53,-8.88,3804,D,sin_dia,herbario,ejemplar,Setúbal,Setúbal,,CC BY,g117,2598843399
+seta_olivo,Omphalotus olearius,2016-10-29,2016,10,40.3,-8.23,,C,precision_desconocida,observacion,no_consta,Coimbra,Penacova,,CC BY,g041,2621913859
+tric_toxico,Tricholoma equestre,,1999,11,39.41,-9.22,,D,sin_dia+precision_desconocida,observacion,no_consta,Leiria,Óbidos,,CC BY,g044,1656631723
+tric_toxico,Tricholoma equestre,1999-11-08,1999,11,39.75,-8.95,,C,precision_desconocida,observacion,no_consta,Leiria,Marinha Grande,,CC BY,g044,1656631748
+tric_toxico,Tricholoma equestre,1999-11-13,1999,11,39.37,-9.34,,C,precision_desconocida,observacion,no_consta,Leiria,Peniche,,CC BY,g044,1656631734
+tric_toxico,Tricholoma equestre,2006-11-07,2006,11,41.89,-6.83,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344692
+tric_toxico,Tricholoma equestre,2006-11-09,2006,11,41.91,-6.72,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344632
+tric_toxico,Tricholoma equestre,2006-11-09,2006,11,41.48,-6.85,,C,precision_desconocida,observacion,no_consta,Bragança,Macedo de Cavaleiros,,CC BY,g044,2456344832
+tric_toxico,Tricholoma equestre,2019-11-21,2019,11,40.83,-7.52,20,A,,herbario,ejemplar,Guarda,Aguiar da Beira,,CC BY,g022,2993070376
+tric_toxico,Tricholoma equestre,2019-11-21,2019,11,40.85,-7.52,10,A,,observacion,no_consta,Guarda,Aguiar da Beira,,CC BY,g022,2993070505
+trompeta,Craterellus cornucopioides,1994-11-23,1994,11,38.1,-8.58,700,B,,observacion,no_consta,Setúbal,Grândola,,CC BY,g013,1275157643
+trompeta,Craterellus cornucopioides,2006-11-10,2006,11,41.89,-6.83,,C,precision_desconocida,observacion,no_consta,Bragança,Bragança,,CC BY,g044,2456344866

@@ -1,0 +1,1320 @@
+{
+ "generado": "2027-01-01",
+ "repetidas_quitadas": 9561,
+ "totales": {
+  "espana": {
+   "libres": 2450,
+   "en_duda": 658,
+   "solo_examen": 33786
+  },
+  "portugal": {
+   "libres": 191,
+   "en_duda": 290,
+   "solo_examen": 4446
+  },
+  "sur_de_francia": {
+   "libres": 16868,
+   "en_duda": 668,
+   "solo_examen": 3796
+  }
+ },
+ "espana_por_nivel": {
+  "C": {
+   "libres": 423,
+   "en_duda": 203,
+   "solo_examen": 14001
+  },
+  "A": {
+   "libres": 379,
+   "en_duda": 278,
+   "solo_examen": 9733
+  },
+  "B": {
+   "libres": 1379,
+   "en_duda": 98,
+   "solo_examen": 4956
+  },
+  "D": {
+   "libres": 269,
+   "en_duda": 79,
+   "solo_examen": 5096
+  }
+ },
+ "espana_por_validacion": {
+  "experto": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 12470
+  },
+  "comunidad": {
+   "libres": 0,
+   "en_duda": 658,
+   "solo_examen": 9254
+  },
+  "no_consta": {
+   "libres": 1747,
+   "en_duda": 0,
+   "solo_examen": 6446
+  },
+  "ejemplar": {
+   "libres": 703,
+   "en_duda": 0,
+   "solo_examen": 4493
+  },
+  "automatica": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 1123
+  }
+ },
+ "espana_por_comunidad": {
+  "Cataluña": {
+   "libres": 966,
+   "en_duda": 228,
+   "solo_examen": 8716
+  },
+  "Comunidad Foral de Navarra": {
+   "libres": 6,
+   "en_duda": 6,
+   "solo_examen": 6412
+  },
+  "Castilla y León": {
+   "libres": 295,
+   "en_duda": 71,
+   "solo_examen": 2725
+  },
+  "Aragón": {
+   "libres": 395,
+   "en_duda": 45,
+   "solo_examen": 2168
+  },
+  "País Vasco": {
+   "libres": 19,
+   "en_duda": 7,
+   "solo_examen": 2480
+  },
+  "Galicia": {
+   "libres": 66,
+   "en_duda": 131,
+   "solo_examen": 1911
+  },
+  "Andalucía": {
+   "libres": 272,
+   "en_duda": 18,
+   "solo_examen": 1803
+  },
+  "Comunidad de Madrid": {
+   "libres": 43,
+   "en_duda": 58,
+   "solo_examen": 1971
+  },
+  "Comunidad Valenciana": {
+   "libres": 49,
+   "en_duda": 3,
+   "solo_examen": 1365
+  },
+  "Castilla-La Mancha": {
+   "libres": 12,
+   "en_duda": 18,
+   "solo_examen": 1364
+  },
+  "Principado de Asturias": {
+   "libres": 58,
+   "en_duda": 37,
+   "solo_examen": 666
+  },
+  "Cantabria": {
+   "libres": 0,
+   "en_duda": 4,
+   "solo_examen": 575
+  },
+  "Extremadura": {
+   "libres": 1,
+   "en_duda": 6,
+   "solo_examen": 405
+  },
+  "Islas Baleares": {
+   "libres": 175,
+   "en_duda": 7,
+   "solo_examen": 154
+  },
+  "La Rioja": {
+   "libres": 34,
+   "en_duda": 5,
+   "solo_examen": 295
+  },
+  "sin asignar": {
+   "libres": 13,
+   "en_duda": 4,
+   "solo_examen": 252
+  },
+  "Islas Canarias": {
+   "libres": 46,
+   "en_duda": 5,
+   "solo_examen": 106
+  },
+  "La Massana": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 150
+  },
+  "Ordino": {
+   "libres": 0,
+   "en_duda": 3,
+   "solo_examen": 56
+  },
+  "Región de Murcia": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 47
+  },
+  "Sant Julià de Lòria": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 47
+  },
+  "Escaldes-Engordany": {
+   "libres": 0,
+   "en_duda": 1,
+   "solo_examen": 36
+  },
+  "Occitanie": {
+   "libres": 0,
+   "en_duda": 1,
+   "solo_examen": 35
+  },
+  "Encamp": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 15
+  },
+  "Nouvelle-Aquitaine": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 10
+  },
+  "Canillo": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 9
+  },
+  "Andorra la Vella": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 4
+  },
+  "Ceuta y Melilla": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 3
+  },
+  "Viana do Castelo": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 3
+  },
+  "Bragança": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 2
+  },
+  "Portalegre": {
+   "libres": 0,
+   "en_duda": 0,
+   "solo_examen": 1
+  }
+ },
+ "espana_por_seta": {
+  "amanita_toxica": {
+   "libres": 144,
+   "en_duda": 167,
+   "solo_examen": 3740
+  },
+  "niscalo": {
+   "libres": 374,
+   "en_duda": 73,
+   "solo_examen": 2531
+  },
+  "parasol": {
+   "libres": 49,
+   "en_duda": 90,
+   "solo_examen": 2271
+  },
+  "lengua_vaca": {
+   "libres": 113,
+   "en_duda": 8,
+   "solo_examen": 1764
+  },
+  "boleto_toxico": {
+   "libres": 81,
+   "en_duda": 35,
+   "solo_examen": 1690
+  },
+  "rebozuelo": {
+   "libres": 118,
+   "en_duda": 29,
+   "solo_examen": 1507
+  },
+  "negrilla": {
+   "libres": 96,
+   "en_duda": 15,
+   "solo_examen": 1266
+  },
+  "lactario_toxico": {
+   "libres": 164,
+   "en_duda": 5,
+   "solo_examen": 1165
+  },
+  "colmenillas": {
+   "libres": 212,
+   "en_duda": 19,
+   "solo_examen": 1091
+  },
+  "amanita_mortal": {
+   "libres": 69,
+   "en_duda": 18,
+   "solo_examen": 1190
+  },
+  "senderuela": {
+   "libres": 66,
+   "en_duda": 23,
+   "solo_examen": 1103
+  },
+  "pie_azul": {
+   "libres": 67,
+   "en_duda": 0,
+   "solo_examen": 1113
+  },
+  "edulis": {
+   "libres": 53,
+   "en_duda": 28,
+   "solo_examen": 1088
+  },
+  "angula": {
+   "libres": 60,
+   "en_duda": 16,
+   "solo_examen": 771
+  },
+  "carbonera": {
+   "libres": 41,
+   "en_duda": 3,
+   "solo_examen": 798
+  },
+  "reticulatus": {
+   "libres": 28,
+   "en_duda": 22,
+   "solo_examen": 784
+  },
+  "ostra": {
+   "libres": 10,
+   "en_duda": 11,
+   "solo_examen": 675
+  },
+  "champinon": {
+   "libres": 73,
+   "en_duda": 7,
+   "solo_examen": 608
+  },
+  "trompeta": {
+   "libres": 29,
+   "en_duda": 10,
+   "solo_examen": 646
+  },
+  "galerina_cortinario": {
+   "libres": 34,
+   "en_duda": 3,
+   "solo_examen": 614
+  },
+  "aereus": {
+   "libres": 40,
+   "en_duda": 8,
+   "solo_examen": 597
+  },
+  "seta_olivo": {
+   "libres": 80,
+   "en_duda": 15,
+   "solo_examen": 548
+  },
+  "clitocybe": {
+   "libres": 18,
+   "en_duda": 0,
+   "solo_examen": 621
+  },
+  "oronja": {
+   "libres": 23,
+   "en_duda": 9,
+   "solo_examen": 567
+  },
+  "cardo": {
+   "libres": 18,
+   "en_duda": 6,
+   "solo_examen": 526
+  },
+  "paxilo": {
+   "libres": 43,
+   "en_duda": 3,
+   "solo_examen": 496
+  },
+  "tric_toxico": {
+   "libres": 47,
+   "en_duda": 4,
+   "solo_examen": 467
+  },
+  "higroforo_rojo": {
+   "libres": 18,
+   "en_duda": 1,
+   "solo_examen": 446
+  },
+  "badio": {
+   "libres": 4,
+   "en_duda": 9,
+   "solo_examen": 416
+  },
+  "perrechico": {
+   "libres": 34,
+   "en_duda": 1,
+   "solo_examen": 339
+  },
+  "lepiota_mortal": {
+   "libres": 12,
+   "en_duda": 0,
+   "solo_examen": 349
+  },
+  "gibelurdina": {
+   "libres": 5,
+   "en_duda": 6,
+   "solo_examen": 339
+  },
+  "gyromitra": {
+   "libres": 93,
+   "en_duda": 6,
+   "solo_examen": 241
+  },
+  "pinophilus": {
+   "libres": 24,
+   "en_duda": 3,
+   "solo_examen": 279
+  },
+  "entoloma": {
+   "libres": 6,
+   "en_duda": 0,
+   "solo_examen": 275
+  },
+  "capuchina": {
+   "libres": 23,
+   "en_duda": 3,
+   "solo_examen": 232
+  },
+  "llenega": {
+   "libres": 26,
+   "en_duda": 0,
+   "solo_examen": 232
+  },
+  "marzuelo": {
+   "libres": 29,
+   "en_duda": 2,
+   "solo_examen": 223
+  },
+  "pie_violeta": {
+   "libres": 7,
+   "en_duda": 0,
+   "solo_examen": 125
+  },
+  "chopo": {
+   "libres": 12,
+   "en_duda": 0,
+   "solo_examen": 26
+  },
+  "inocybe": {
+   "libres": 7,
+   "en_duda": 0,
+   "solo_examen": 27
+  }
+ },
+ "por_comarca": {
+  "ultzama": {
+   "todas": 2585,
+   "libres": 0,
+   "boletus": 182,
+   "niscalo": 57,
+   "cardo": 4,
+   "boletus_precisas": 130,
+   "niscalo_precisas": 54,
+   "otonos": 16,
+   "otras_setas": {
+    "lengua_vaca": 356,
+    "carbonera": 195,
+    "rebozuelo": 178,
+    "parasol": 133,
+    "marzuelo": 84
+   }
+  },
+  "erro": {
+   "todas": 1430,
+   "libres": 0,
+   "boletus": 140,
+   "niscalo": 63,
+   "cardo": 0,
+   "boletus_precisas": 114,
+   "niscalo_precisas": 52,
+   "otonos": 17,
+   "otras_setas": {
+    "lengua_vaca": 130,
+    "carbonera": 97,
+    "rebozuelo": 79,
+    "angula": 70,
+    "parasol": 57
+   }
+  },
+  "irati": {
+   "todas": 126,
+   "libres": 1,
+   "boletus": 11,
+   "niscalo": 2,
+   "cardo": 0,
+   "boletus_precisas": 4,
+   "niscalo_precisas": 1,
+   "otonos": 9,
+   "otras_setas": {
+    "parasol": 15,
+    "lengua_vaca": 12,
+    "ostra": 7,
+    "rebozuelo": 6,
+    "carbonera": 4
+   }
+  },
+  "urbasa": {
+   "todas": 462,
+   "libres": 0,
+   "boletus": 12,
+   "niscalo": 1,
+   "cardo": 5,
+   "boletus_precisas": 7,
+   "niscalo_precisas": 1,
+   "otonos": 8,
+   "otras_setas": {
+    "lengua_vaca": 53,
+    "parasol": 30,
+    "senderuela": 27,
+    "perrechico": 25,
+    "carbonera": 19
+   }
+  },
+  "baztan": {
+   "todas": 627,
+   "libres": 0,
+   "boletus": 62,
+   "niscalo": 3,
+   "cardo": 0,
+   "boletus_precisas": 41,
+   "niscalo_precisas": 1,
+   "otonos": 14,
+   "otras_setas": {
+    "rebozuelo": 91,
+    "lengua_vaca": 64,
+    "gibelurdina": 32,
+    "carbonera": 31,
+    "ostra": 28
+   }
+  },
+  "roncal": {
+   "todas": 196,
+   "libres": 1,
+   "boletus": 13,
+   "niscalo": 22,
+   "cardo": 0,
+   "boletus_precisas": 5,
+   "niscalo_precisas": 19,
+   "otonos": 7,
+   "otras_setas": {
+    "parasol": 22,
+    "negrilla": 16,
+    "angula": 11,
+    "senderuela": 9,
+    "colmenillas": 5
+   }
+  },
+  "aralar": {
+   "todas": 610,
+   "libres": 2,
+   "boletus": 48,
+   "niscalo": 4,
+   "cardo": 3,
+   "boletus_precisas": 41,
+   "niscalo_precisas": 1,
+   "otonos": 13,
+   "otras_setas": {
+    "rebozuelo": 59,
+    "lengua_vaca": 50,
+    "carbonera": 41,
+    "parasol": 34,
+    "trompeta": 19
+   }
+  },
+  "gorbeia": {
+   "todas": 784,
+   "libres": 9,
+   "boletus": 30,
+   "niscalo": 14,
+   "cardo": 0,
+   "boletus_precisas": 3,
+   "niscalo_precisas": 3,
+   "otonos": 13,
+   "otras_setas": {
+    "lengua_vaca": 47,
+    "rebozuelo": 34,
+    "carbonera": 31,
+    "colmenillas": 31,
+    "ostra": 30
+   }
+  },
+  "izki": {
+   "todas": 262,
+   "libres": 1,
+   "boletus": 12,
+   "niscalo": 3,
+   "cardo": 3,
+   "boletus_precisas": 4,
+   "niscalo_precisas": 0,
+   "otonos": 6,
+   "otras_setas": {
+    "lengua_vaca": 24,
+    "rebozuelo": 13,
+    "colmenillas": 11,
+    "parasol": 11,
+    "carbonera": 11
+   }
+  },
+  "urkiola": {
+   "todas": 216,
+   "libres": 1,
+   "boletus": 9,
+   "niscalo": 3,
+   "cardo": 0,
+   "boletus_precisas": 4,
+   "niscalo_precisas": 0,
+   "otonos": 8,
+   "otras_setas": {
+    "rebozuelo": 23,
+    "carbonera": 18,
+    "lengua_vaca": 12,
+    "parasol": 8,
+    "negrilla": 8
+   }
+  },
+  "cameros": {
+   "todas": 177,
+   "libres": 0,
+   "boletus": 17,
+   "niscalo": 14,
+   "cardo": 1,
+   "boletus_precisas": 5,
+   "niscalo_precisas": 7,
+   "otonos": 8,
+   "otras_setas": {
+    "parasol": 8,
+    "negrilla": 8,
+    "colmenillas": 7,
+    "senderuela": 5,
+    "rebozuelo": 4
+   }
+  },
+  "ezcaray": {
+   "todas": 57,
+   "libres": 0,
+   "boletus": 2,
+   "niscalo": 1,
+   "cardo": 1,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 0,
+   "otonos": 3,
+   "otras_setas": {
+    "parasol": 7,
+    "perrechico": 5,
+    "senderuela": 4,
+    "ostra": 4,
+    "pie_azul": 4
+   }
+  },
+  "bergueda": {
+   "todas": 539,
+   "libres": 6,
+   "boletus": 10,
+   "niscalo": 70,
+   "cardo": 0,
+   "boletus_precisas": 3,
+   "niscalo_precisas": 13,
+   "otonos": 15,
+   "otras_setas": {
+    "negrilla": 44,
+    "angula": 39,
+    "lengua_vaca": 33,
+    "parasol": 31,
+    "pie_azul": 30
+   }
+  },
+  "ripolles": {
+   "todas": 770,
+   "libres": 8,
+   "boletus": 20,
+   "niscalo": 63,
+   "cardo": 0,
+   "boletus_precisas": 6,
+   "niscalo_precisas": 13,
+   "otonos": 16,
+   "otras_setas": {
+    "parasol": 51,
+    "angula": 49,
+    "negrilla": 37,
+    "rebozuelo": 33,
+    "senderuela": 32
+   }
+  },
+  "solsones": {
+   "todas": 123,
+   "libres": 9,
+   "boletus": 1,
+   "niscalo": 8,
+   "cardo": 0,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 1,
+   "otonos": 5,
+   "otras_setas": {
+    "negrilla": 14,
+    "angula": 9,
+    "llenega": 9,
+    "parasol": 8,
+    "pie_azul": 5
+   }
+  },
+  "cerdanya": {
+   "todas": 588,
+   "libres": 4,
+   "boletus": 19,
+   "niscalo": 21,
+   "cardo": 1,
+   "boletus_precisas": 6,
+   "niscalo_precisas": 9,
+   "otonos": 13,
+   "otras_setas": {
+    "negrilla": 44,
+    "parasol": 28,
+    "senderuela": 24,
+    "rebozuelo": 24,
+    "pie_azul": 23
+   }
+  },
+  "pallars": {
+   "todas": 720,
+   "libres": 377,
+   "boletus": 37,
+   "niscalo": 21,
+   "cardo": 1,
+   "boletus_precisas": 5,
+   "niscalo_precisas": 8,
+   "otonos": 10,
+   "otras_setas": {
+    "colmenillas": 47,
+    "rebozuelo": 32,
+    "marzuelo": 28,
+    "senderuela": 27,
+    "parasol": 25
+   }
+  },
+  "aran": {
+   "todas": 345,
+   "libres": 108,
+   "boletus": 16,
+   "niscalo": 9,
+   "cardo": 0,
+   "boletus_precisas": 5,
+   "niscalo_precisas": 6,
+   "otonos": 10,
+   "otras_setas": {
+    "rebozuelo": 27,
+    "lengua_vaca": 18,
+    "parasol": 17,
+    "carbonera": 13,
+    "angula": 11
+   }
+  },
+  "montseny": {
+   "todas": 2149,
+   "libres": 24,
+   "boletus": 24,
+   "niscalo": 22,
+   "cardo": 0,
+   "boletus_precisas": 4,
+   "niscalo_precisas": 2,
+   "otonos": 15,
+   "otras_setas": {
+    "trompeta": 150,
+    "rebozuelo": 143,
+    "parasol": 130,
+    "lengua_vaca": 125,
+    "higroforo_rojo": 77
+   }
+  },
+  "prades": {
+   "todas": 310,
+   "libres": 52,
+   "boletus": 5,
+   "niscalo": 15,
+   "cardo": 0,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 2,
+   "otonos": 8,
+   "otras_setas": {
+    "lengua_vaca": 34,
+    "pie_azul": 26,
+    "negrilla": 19,
+    "parasol": 15,
+    "higroforo_rojo": 13
+   }
+  },
+  "ports": {
+   "todas": 144,
+   "libres": 27,
+   "boletus": 0,
+   "niscalo": 8,
+   "cardo": 0,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 1,
+   "otonos": 6,
+   "otras_setas": {
+    "negrilla": 39,
+    "angula": 10,
+    "parasol": 6,
+    "higroforo_rojo": 5,
+    "pie_azul": 5
+   }
+  },
+  "albarracin": {
+   "todas": 201,
+   "libres": 8,
+   "boletus": 10,
+   "niscalo": 21,
+   "cardo": 7,
+   "boletus_precisas": 5,
+   "niscalo_precisas": 7,
+   "otonos": 9,
+   "otras_setas": {
+    "marzuelo": 16,
+    "colmenillas": 14,
+    "parasol": 13,
+    "perrechico": 12,
+    "senderuela": 11
+   }
+  },
+  "gudar": {
+   "todas": 81,
+   "libres": 9,
+   "boletus": 1,
+   "niscalo": 6,
+   "cardo": 2,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 1,
+   "otonos": 4,
+   "otras_setas": {
+    "colmenillas": 8,
+    "perrechico": 7,
+    "negrilla": 7,
+    "senderuela": 3,
+    "rebozuelo": 3
+   }
+  },
+  "moncayo": {
+   "todas": 505,
+   "libres": 37,
+   "boletus": 39,
+   "niscalo": 30,
+   "cardo": 4,
+   "boletus_precisas": 12,
+   "niscalo_precisas": 18,
+   "otonos": 13,
+   "otras_setas": {
+    "parasol": 35,
+    "rebozuelo": 23,
+    "oronja": 19,
+    "senderuela": 17,
+    "carbonera": 16
+   }
+  },
+  "jacetania": {
+   "todas": 374,
+   "libres": 21,
+   "boletus": 25,
+   "niscalo": 22,
+   "cardo": 0,
+   "boletus_precisas": 5,
+   "niscalo_precisas": 15,
+   "otonos": 13,
+   "otras_setas": {
+    "colmenillas": 64,
+    "parasol": 21,
+    "senderuela": 18,
+    "rebozuelo": 16,
+    "carbonera": 14
+   }
+  },
+  "sobrarbe": {
+   "todas": 214,
+   "libres": 46,
+   "boletus": 16,
+   "niscalo": 30,
+   "cardo": 0,
+   "boletus_precisas": 10,
+   "niscalo_precisas": 18,
+   "otonos": 8,
+   "otras_setas": {
+    "angula": 15,
+    "parasol": 15,
+    "negrilla": 13,
+    "lengua_vaca": 13,
+    "rebozuelo": 13
+   }
+  },
+  "gredos_norte": {
+   "todas": 75,
+   "libres": 2,
+   "boletus": 7,
+   "niscalo": 11,
+   "cardo": 0,
+   "boletus_precisas": 1,
+   "niscalo_precisas": 9,
+   "otonos": 5,
+   "otras_setas": {
+    "parasol": 6,
+    "senderuela": 4,
+    "oronja": 3,
+    "badio": 2,
+    "capuchina": 2
+   }
+  },
+  "tietar": {
+   "todas": 86,
+   "libres": 2,
+   "boletus": 2,
+   "niscalo": 20,
+   "cardo": 0,
+   "boletus_precisas": 2,
+   "niscalo_precisas": 16,
+   "otonos": 7,
+   "otras_setas": {
+    "parasol": 11,
+    "oronja": 8,
+    "trompeta": 3,
+    "rebozuelo": 2,
+    "senderuela": 2
+   }
+  },
+  "riaza": {
+   "todas": 81,
+   "libres": 8,
+   "boletus": 9,
+   "niscalo": 3,
+   "cardo": 4,
+   "boletus_precisas": 3,
+   "niscalo_precisas": 0,
+   "otonos": 6,
+   "otras_setas": {
+    "perrechico": 4,
+    "senderuela": 3,
+    "parasol": 3,
+    "colmenillas": 3,
+    "pie_violeta": 2
+   }
+  },
+  "demanda_bu": {
+   "todas": 31,
+   "libres": 1,
+   "boletus": 0,
+   "niscalo": 2,
+   "cardo": 0,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 2,
+   "otonos": 2,
+   "otras_setas": {
+    "capuchina": 7,
+    "parasol": 2,
+    "senderuela": 1,
+    "angula": 1,
+    "lengua_vaca": 1
+   }
+  },
+  "almazan": {
+   "todas": 43,
+   "libres": 3,
+   "boletus": 0,
+   "niscalo": 5,
+   "cardo": 3,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 3,
+   "otonos": 2,
+   "otras_setas": {
+    "parasol": 6,
+    "senderuela": 5,
+    "champinon": 2,
+    "negrilla": 2,
+    "perrechico": 1
+   }
+  },
+  "palentina": {
+   "todas": 65,
+   "libres": 12,
+   "boletus": 5,
+   "niscalo": 3,
+   "cardo": 1,
+   "boletus_precisas": 3,
+   "niscalo_precisas": 3,
+   "otonos": 5,
+   "otras_setas": {
+    "parasol": 5,
+    "colmenillas": 4,
+    "pie_azul": 4,
+    "ostra": 3,
+    "rebozuelo": 2
+   }
+  },
+  "sanabria": {
+   "todas": 72,
+   "libres": 4,
+   "boletus": 10,
+   "niscalo": 0,
+   "cardo": 0,
+   "boletus_precisas": 4,
+   "niscalo_precisas": 0,
+   "otonos": 7,
+   "otras_setas": {
+    "rebozuelo": 3,
+    "carbonera": 3,
+    "parasol": 3,
+    "colmenillas": 2,
+    "gibelurdina": 2
+   }
+  },
+  "rebollar": {
+   "todas": 100,
+   "libres": 1,
+   "boletus": 16,
+   "niscalo": 1,
+   "cardo": 0,
+   "boletus_precisas": 1,
+   "niscalo_precisas": 0,
+   "otonos": 6,
+   "otras_setas": {
+    "parasol": 13,
+    "angula": 6,
+    "carbonera": 6,
+    "rebozuelo": 5,
+    "pie_azul": 4
+   }
+  },
+  "cuenca": {
+   "todas": 67,
+   "libres": 0,
+   "boletus": 3,
+   "niscalo": 16,
+   "cardo": 0,
+   "boletus_precisas": 1,
+   "niscalo_precisas": 3,
+   "otonos": 8,
+   "otras_setas": {
+    "negrilla": 10,
+    "colmenillas": 6,
+    "parasol": 4,
+    "pie_azul": 3,
+    "perrechico": 3
+   }
+  },
+  "alto_tajo": {
+   "todas": 17,
+   "libres": 0,
+   "boletus": 0,
+   "niscalo": 1,
+   "cardo": 0,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 0,
+   "otonos": 1,
+   "otras_setas": {
+    "perrechico": 3,
+    "negrilla": 2,
+    "higroforo_rojo": 1,
+    "parasol": 1,
+    "champinon": 1
+   }
+  },
+  "jerte": {
+   "todas": 112,
+   "libres": 2,
+   "boletus": 13,
+   "niscalo": 1,
+   "cardo": 0,
+   "boletus_precisas": 2,
+   "niscalo_precisas": 1,
+   "otonos": 8,
+   "otras_setas": {
+    "parasol": 15,
+    "oronja": 7,
+    "rebozuelo": 7,
+    "carbonera": 4,
+    "champinon": 3
+   }
+  },
+  "aracena": {
+   "todas": 201,
+   "libres": 0,
+   "boletus": 20,
+   "niscalo": 11,
+   "cardo": 0,
+   "boletus_precisas": 8,
+   "niscalo_precisas": 4,
+   "otonos": 13,
+   "otras_setas": {
+    "oronja": 22,
+    "parasol": 21,
+    "trompeta": 6,
+    "carbonera": 6,
+    "angula": 5
+   }
+  },
+  "alcornocales": {
+   "todas": 139,
+   "libres": 5,
+   "boletus": 5,
+   "niscalo": 2,
+   "cardo": 0,
+   "boletus_precisas": 1,
+   "niscalo_precisas": 2,
+   "otonos": 4,
+   "otras_setas": {
+    "rebozuelo": 16,
+    "oronja": 9,
+    "parasol": 8,
+    "ostra": 8,
+    "carbonera": 6
+   }
+  },
+  "redes": {
+   "todas": 180,
+   "libres": 11,
+   "boletus": 9,
+   "niscalo": 1,
+   "cardo": 0,
+   "boletus_precisas": 4,
+   "niscalo_precisas": 1,
+   "otonos": 7,
+   "otras_setas": {
+    "parasol": 17,
+    "trompeta": 12,
+    "colmenillas": 9,
+    "rebozuelo": 9,
+    "lengua_vaca": 8
+   }
+  },
+  "liebana": {
+   "todas": 127,
+   "libres": 0,
+   "boletus": 7,
+   "niscalo": 1,
+   "cardo": 0,
+   "boletus_precisas": 4,
+   "niscalo_precisas": 1,
+   "otonos": 4,
+   "otras_setas": {
+    "lengua_vaca": 14,
+    "rebozuelo": 11,
+    "senderuela": 9,
+    "trompeta": 8,
+    "parasol": 8
+   }
+  },
+  "courel": {
+   "todas": 133,
+   "libres": 4,
+   "boletus": 16,
+   "niscalo": 0,
+   "cardo": 0,
+   "boletus_precisas": 4,
+   "niscalo_precisas": 0,
+   "otonos": 9,
+   "otras_setas": {
+    "rebozuelo": 15,
+    "parasol": 8,
+    "lengua_vaca": 6,
+    "angula": 6,
+    "gibelurdina": 3
+   }
+  },
+  "guadarrama_lozoya": {
+   "todas": 539,
+   "libres": 25,
+   "boletus": 56,
+   "niscalo": 34,
+   "cardo": 14,
+   "boletus_precisas": 16,
+   "niscalo_precisas": 16,
+   "otonos": 13,
+   "otras_setas": {
+    "senderuela": 53,
+    "parasol": 49,
+    "badio": 13,
+    "ostra": 10,
+    "pie_azul": 10
+   }
+  },
+  "alto_guadarrama": {
+   "todas": 635,
+   "libres": 8,
+   "boletus": 48,
+   "niscalo": 40,
+   "cardo": 34,
+   "boletus_precisas": 14,
+   "niscalo_precisas": 12,
+   "otonos": 16,
+   "otras_setas": {
+    "parasol": 79,
+    "senderuela": 45,
+    "pie_azul": 30,
+    "badio": 16,
+    "ostra": 13
+   }
+  },
+  "sierra_rincon": {
+   "todas": 425,
+   "libres": 5,
+   "boletus": 37,
+   "niscalo": 26,
+   "cardo": 5,
+   "boletus_precisas": 17,
+   "niscalo_precisas": 11,
+   "otonos": 12,
+   "otras_setas": {
+    "parasol": 30,
+    "ostra": 17,
+    "senderuela": 17,
+    "colmenillas": 12,
+    "pie_azul": 9
+   }
+  },
+  "sierra_oeste": {
+   "todas": 84,
+   "libres": 1,
+   "boletus": 3,
+   "niscalo": 4,
+   "cardo": 0,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 1,
+   "otonos": 6,
+   "otras_setas": {
+    "parasol": 17,
+    "pie_azul": 5,
+    "senderuela": 4,
+    "negrilla": 3,
+    "colmenillas": 1
+   }
+  },
+  "soria_pinar_grande": {
+   "todas": 101,
+   "libres": 6,
+   "boletus": 9,
+   "niscalo": 6,
+   "cardo": 1,
+   "boletus_precisas": 1,
+   "niscalo_precisas": 4,
+   "otonos": 7,
+   "otras_setas": {
+    "parasol": 6,
+    "senderuela": 4,
+    "negrilla": 4,
+    "badio": 3,
+    "angula": 3
+   }
+  },
+  "soria_urbion": {
+   "todas": 105,
+   "libres": 6,
+   "boletus": 10,
+   "niscalo": 5,
+   "cardo": 0,
+   "boletus_precisas": 3,
+   "niscalo_precisas": 2,
+   "otonos": 6,
+   "otras_setas": {
+    "parasol": 6,
+    "marzuelo": 4,
+    "champinon": 3,
+    "badio": 3,
+    "angula": 2
+   }
+  },
+  "segovia_montes": {
+   "todas": 94,
+   "libres": 5,
+   "boletus": 13,
+   "niscalo": 9,
+   "cardo": 1,
+   "boletus_precisas": 2,
+   "niscalo_precisas": 1,
+   "otonos": 10,
+   "otras_setas": {
+    "parasol": 14,
+    "rebozuelo": 6,
+    "badio": 4,
+    "senderuela": 3,
+    "colmenillas": 2
+   }
+  },
+  "avila_gredos": {
+   "todas": 90,
+   "libres": 7,
+   "boletus": 3,
+   "niscalo": 8,
+   "cardo": 3,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 5,
+   "otonos": 7,
+   "otras_setas": {
+    "parasol": 12,
+    "senderuela": 7,
+    "pie_azul": 6,
+    "champinon": 5,
+    "ostra": 2
+   }
+  },
+  "cantalojas_galve": {
+   "todas": 157,
+   "libres": 0,
+   "boletus": 21,
+   "niscalo": 8,
+   "cardo": 4,
+   "boletus_precisas": 7,
+   "niscalo_precisas": 3,
+   "otonos": 10,
+   "otras_setas": {
+    "badio": 13,
+    "parasol": 8,
+    "marzuelo": 8,
+    "senderuela": 4,
+    "perrechico": 4
+   }
+  },
+  "burgos_pinares": {
+   "todas": 65,
+   "libres": 4,
+   "boletus": 2,
+   "niscalo": 4,
+   "cardo": 0,
+   "boletus_precisas": 0,
+   "niscalo_precisas": 1,
+   "otonos": 2,
+   "otras_setas": {
+    "angula": 10,
+    "lengua_vaca": 7,
+    "llenega": 2,
+    "pie_azul": 2,
+    "negrilla": 2
+   }
+  }
+ }
+}

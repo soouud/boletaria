@@ -1,0 +1,20 @@
+comunidad,que_da,nombre,enlace,formato,licencia,uso_de_pago,comprobado,ojo
+Toda España,montes,Montes públicos del Ministerio,https://iepnb.gob.es/geoserver/ows,"WFS, capa propiedad_montes_2025",Servicio «sin restricciones»; las condiciones generales del Ministerio dejan el uso comercial citando,si,servicio_abierto,No dice si hace falta permiso de setas. En Gipuzkoa y parte de Lleida faltan los números de monte
+Toda España,bosque,Mapa Forestal de España,https://iepnb.gob.es/geoserver/ows,"WFS, capa foto_fija_avance_form_arbolada",La misma,si,servicio_abierto,Es el que ya usa la app
+Toda España,relieve,Modelo del terreno del IGN,https://servicios.idee.es/wcs-inspire/mdt,WCS,CC BY 4.0,si,en_uso,Con picos falsos: build_zone.py los busca
+Toda España,suelo,Mapa geológico GEODE,https://mapas.igme.es,Servicio de mapas,"Libre, citando al IGME",si,en_uso,
+Toda España,tiempo,AEMET,https://opendata.aemet.es,API con clave,"Libre, citando a AEMET",si,en_uso,La clave caduca el 20-3-2027
+Navarra,cotos,Acotados micológicos (16),https://idena.navarra.es/descargas/FOREST_Pol_AMicologico.zip,SHP y WFS,CC BY 4.0,si,descargado,Contenido de enero de 2020: contrastar con las condiciones vigentes. Cada uno enlaza a su ordenanza
+Navarra,tiempo,Estaciones de Navarra,https://datosabiertos.navarra.es,"CSV y JSON diarios, sin clave",CC BY 4.0,si,extracto_oficial,"Belate, Oskotz, Irabia, Urbasa, Aralar"
+La Rioja,cotos,Terrenos acotados de setas (20),https://www.larioja.org/medio-ambiente/es/gestion-forestal-incendios-forestales/aprovechamiento-setas/contenido/terrenos-acotados-vedados-setas-trufas-rioja,Tabla con número de monte y mapa de cada uno,"La de IDErioja es CC BY 4.0; la de esta capa, sin confirmar",si,pagina_oficial,Casi todos son montes enteros: basta con el número
+La Rioja,tiempo,SOS Rioja,https://web.larioja.org/dato-abierto/datoabierto?n=opd-94,CSV y JSON,CC BY,si,extracto_oficial,
+Aragón,montes,Montes de IDEAragon,https://idearagon.aragon.es/descargas,"SHP, GeoJSON y WFS",CC BY 4.0,si,extracto_oficial,No hay mapa de zonas reguladas de setas
+Cataluña,montes,Forests públiques,https://agricultura.gencat.cat/ca/serveis/cartografia-sig/bases-cartografiques/boscos/forest-publiques/,SHP y KMZ,"Por defecto, licencia abierta de la Generalitat",por_confirmar,extracto_oficial,
+Cataluña,tiempo,"XEMA, datos abiertos",https://analisi.transparenciacatalunya.cat/ca/Medi-Ambient/Dades-meteorol-giques-de-la-XEMA/nzvn-apee/about_data,"CSV, JSON",Remite a las condiciones de Meteocat,por_confirmar,extracto_oficial,Pedir permiso por escrito
+Cataluña,tiempo,API de Meteocat,https://apidocs.meteocat.gencat.cat,API con clave,Gratis solo para uso personal o de estudio; prohíbe ceder los datos,no,extracto_oficial,
+País Vasco,cotos,No se ha encontrado ninguno,,,,,sin_encontrar,Habría que pedirlos a Gorbeialdea y a cada ayuntamiento
+País Vasco,montes,Montes públicos de Bizkaia,https://datos.gob.es/es/catalogo/l02000048-montes-publicos,Descarga,CC BY 4.0,si,extracto_oficial,
+País Vasco,tiempo,Euskalmet,https://opendata.euskadi.eus,XML por año; API con registro,CC BY,si,extracto_oficial,"Kapildui, Iturrieta, Roitegi y Urkiola"
+Ebro,lluvia,SAIH Ebro,https://www.saihebro.com,Descarga de 365 días,Sin encontrar,por_confirmar,extracto_oficial,
+Castilla y León,cotos,Acotados micológicos de la Junta,https://idecyl.jcyl.es,WFS,"Se contradice: «libre, citando» y «no comercial»; la Junta tiene modalidad comercial",por_confirmar,pagina_oficial,"Trae 237 zonas de 276. Faltan los de Micocyl: AV-50006, SG-50002, VA-50001, PA-50009 y ZA-50024"
+Andalucía,montes,Montes públicos de la Junta,https://portalrediam.cica.es,Descarga trimestral,CC BY 4.0,si,extracto_oficial,

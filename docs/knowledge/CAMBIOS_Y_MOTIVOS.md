@@ -301,6 +301,14 @@ Funciona en las diez comarcas.
 - **Un error corregido:** el estudio 14 decía que la nota de los boletus es cero fuera de temporada. Es muy baja, no cero.
 - **Para quien escriba un estudio nuevo:** `scripts/dossier/estudios.py` tiene una función para cada parte (`por_que`, `pasos`, `salio`, `en_la_app`, `limites`). Una prueba avisa si falta alguna.
 
+### 1.34 Plan para otras regiones y repositorio de citas (rama `docs/dosier-y-expansion`)
+- **Qué:** [OTRAS_REGIONES.md](expansion/OTRAS_REGIONES.md) y `data/repositorio/`. **La app no lee nada de esto todavía.**
+- **El plan:** primero Ultzama y Erro (Navarra) y Cameros (La Rioja); después, Albarracín; Cataluña y País Vasco, más adelante.
+- **El motivo:** la nota de boletus de hoy, sin tocarla, acierta en Navarra como en Guadarrama. Y dentro de esos dos cotos hay 237 citas de boletus con el sitio exacto, el doble que en todo el centro: por fin se podría examinar si el mapa acierta la ladera.
+- **El repositorio:** 54.911 citas de 41 setas, clasificadas por sitio, calidad y licencia; 52 comarcas medidas igual; 59 fichas de permisos que dicen qué está comprobado. Se rehace con `scripts/build_repository.py`. `data/training/` no cambia.
+- **⚠️ iNaturalist:** sus condiciones prohíben entrenar modelos comerciales con sus datos, y el modelo congelado de los boletus aprendió en parte de ellos. Antes de cobrar hay que preguntarlo a un abogado o volver a entrenarlo sin ellos (apartado 8 del plan).
+- **Registro corregido:** `es_expansion_roadmap.json` tenía mal la fecha del decreto de La Rioja, Cebollera, Ezcaray, Gorbeia, Ordesa, Aigüestortes y el permiso impreso de Ultzama.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.
