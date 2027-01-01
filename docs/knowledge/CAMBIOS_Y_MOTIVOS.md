@@ -331,6 +331,12 @@ Funciona en las diez comarcas.
 - **Cifras de las páginas:** 148 zonas de regulación y 7.479 lugares. Una prueba las cuenta, para que no vuelvan a quedarse viejas.
 - **En las otras diez comarcas no cambia ninguna nota.**
 
+### 1.38 El modelo de los boletus funciona igual sin iNaturalist (estudio; la app no cambia)
+- **Por qué:** sus condiciones prohíben entrenar modelos comerciales con sus datos, y el modelo congelado aprendió en parte de ellos.
+- **Había más dependencia de la que creíamos.** Eran suyas 186 de las 1.088 citas, pero también todos los «días con gente» con que se comparaban.
+- **Sin nada suyo acierta lo mismo en el centro:** la temporada, 88 de cada 100, y el año, 68. La regla para darlo por bueno se escribió antes de entrenar.
+- **Hay un candidato preparado, sin conectar.** Qué falta para ponerlo: [SIN_INATURALIST.md](meteo/SIN_INATURALIST.md), apartado 5.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

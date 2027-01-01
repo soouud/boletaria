@@ -176,7 +176,7 @@ def test_pilot_guadarrama_without_landcover_loads_cleanly():
 
 def test_all_zones_landcover_rasters_valid_and_fire_guarded():
     zones = load_zones_config()
-    assert len(zones) == 10
+    assert len(zones) == 11
 
     for zid in zones:
         zdir = DATA_DIR / "zones" / zid

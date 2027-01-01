@@ -110,7 +110,7 @@ def test_wild_european_pleurotus_eryngii_filter():
 # --------------------------------------------------------------------------- 4. 8-zone bbox, season & spatial_250m tagging
 def test_zone_bbox_and_record_normalization():
     bboxes = occ_mod.load_zone_bboxes()
-    assert len(bboxes) == 10
+    assert len(bboxes) == 11
     expected_zones = {
         "guadarrama_lozoya",
         "alto_guadarrama",
@@ -122,6 +122,7 @@ def test_zone_bbox_and_record_normalization():
         "avila_gredos",
         "cantalojas_galve",
         "burgos_pinares",
+        "rioja_cameros",
     }
     assert set(bboxes.keys()) == expected_zones
 
