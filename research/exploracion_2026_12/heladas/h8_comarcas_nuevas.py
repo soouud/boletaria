@@ -3,6 +3,7 @@
 Usa runs.npz de h1_previsiones_archivadas.py ejecutado solo con esas comarcas (allí, Z = las dos nuevas).
 Resultado, en bloques de 10 días no vistos: heladas detectadas, de 15 a 42 % (Cantalojas) y de 18 a 50 % (Burgos).
 El 1-1-2027 se repitió con Cameros y Navarra: Cameros, +0,05 °C; Ultzama, −0,32; Erro, −0,39 (solo 3 y 27 heladas: no se aplican). Burgos volvió a dar −1,91.
+El 2-1-2027, con Albarracín (y Cameros para comprobar: otra vez +0,05): −1,51 °C; 57 heladas, detectadas de 11 a 39 %.
 """
 from rutas_heladas import RP, AEMET
 from h1_previsiones_archivadas import *; from scipy.interpolate import CubicSpline; from boletus_madrid.weather.aemet import blend_station_days

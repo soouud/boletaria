@@ -108,7 +108,16 @@
         "E_SE": 1.0
       },
       "tmin_offset_c": 0.0
+    },
+    "teruel_albarracin": {
+      "rain_mult": 1.0,
+      "rain_mult_by_regime": {
+        "SW_W": 1.0,
+        "NW_N_NE": 1.0,
+        "E_SE": 1.0
+      },
+      "tmin_offset_c": -1.51
     }
   },
-  "notes": "T_min offsets of 2.2 caught 44 % of frosts. The valley cold pool of downscale.py is a zero-mean anomaly, so a zone-mean offset does not subtract it twice. sierra_oeste is held at 0.0 C (0 observed frosts in Oct-Dec 2026). Rain factors are unchanged. Re-audit scheduled for Spring 2027. See docs/knowledge/meteo/HELADAS.md cantalojas_galve and burgos_pinares (added 2026-12-31): T_min only, same 77 autumn-2026 nights, no prior autumn, shrunk towards 0 (77 days vs 20); rain left at 1.0. rioja_cameros (added 2027-01-01): measured the same way on 76 nights, +0.05 C, so it stays at 0.0 (frosts caught 76 %)."
+  "notes": "T_min offsets of 2.2 caught 44 % of frosts. The valley cold pool of downscale.py is a zero-mean anomaly, so a zone-mean offset does not subtract it twice. sierra_oeste is held at 0.0 C (0 observed frosts in Oct-Dec 2026). Rain factors are unchanged. Re-audit scheduled for Spring 2027. See docs/knowledge/meteo/HELADAS.md cantalojas_galve and burgos_pinares (added 2026-12-31): T_min only, same 77 autumn-2026 nights, no prior autumn, shrunk towards 0 (77 days vs 20); rain left at 1.0. rioja_cameros (added 2027-01-01): measured the same way on 76 nights, +0.05 C, so it stays at 0.0 (frosts caught 76 %). teruel_albarracin (added 2027-01-02, hidden): same 76 nights, 57 frosts; frosts caught 11 % to 39 % on held-out 10-day blocks."
 }

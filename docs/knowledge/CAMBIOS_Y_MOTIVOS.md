@@ -401,6 +401,20 @@ Repasa lo que se subió a `dev` el 1 de enero por la noche. Cada cosa se encontr
 - **Un aviso de permiso lleva a «Permisos»,** no al calendario.
 - **De paso:** fuera de temporada decía «Pleurotus eryngii» y ahora dice «Seta de cardo».
 
+### 1.37g Navarra: la corrección de la altitud suspende (estudio; la app no cambia)
+
+- **Por qué:** era la condición para abrir Ultzama y Erro.
+- **Qué se probó:** la altitud según el clima, *B. aereus* en hayedo cerrado y el suelo lavado por la lluvia. Las reglas se guardaron antes de medir, y el examen se hizo en Baztan y Aralar, que nadie había mirado.
+- **Resultado:** quita los ceros (del 67 al 25 % de los sitios), pero acierta qué sitio es mejor 49 de cada 100 veces. Es el tercer intento. **Vía cerrada** ([NAVARRA.md](expansion/NAVARRA.md), apartados 8 y 9).
+- **Sin decidir:** abrirla con calendario y permisos, pero sin colorear laderas.
+
+### 1.37h Sierra de Albarracín, montada y oculta (rama `feat/albarracin`)
+
+- **Qué:** relieve, roca, bosque, pastos, permisos, accesos, lugares, heladas y tiempo normal. No sale en la app ([ALBARRACIN.md](expansion/ALBARRACIN.md)).
+- **Los permisos:** la guía del parque no da los números de monte. Se sacaron encajando su mapa con la capa oficial: salen 40, los que ellos dicen.
+- **La altitud no necesita corrección** y el mapa pone los boletus donde dice el parque.
+- **Un fallo nuestro que ha salido:** la seta de cardo vale cero por encima de 1.500 metros, y allí sale más arriba. Está sin corregir, porque cambia las once comarcas.
+
 ### 1.38 El modelo de los boletus funciona igual sin iNaturalist (estudio; la app no cambia)
 - **Por qué:** sus condiciones prohíben entrenar modelos comerciales con sus datos, y el modelo congelado aprendió en parte de ellos.
 - **Había más dependencia de la que creíamos.** Eran suyas 186 de las 1.088 citas, pero también todos los «días con gente» con que se comparaban.

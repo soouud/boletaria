@@ -440,6 +440,48 @@
       ],
       "region": "La Rioja",
       "closed_source": "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
+    },
+    "601": {
+      "label": "Regulado — Parque Micológico de Albarracín (montes del parque micológico). Permiso requerido",
+      "municipality": "Parque Micológico de Albarracín",
+      "permit_url": "https://micologiaalbarracin.es/permisos/",
+      "permit_label": "Sacar el permiso — Parque Micológico de Albarracín",
+      "permit_note": "5 € un día, 10 € siete días seguidos o 60 € todo el año. Máximo 5 kg al día. Un solo permiso vale para todos los montes del parque. Lleva el DNI. Prohibido de noche y en la zona de una batida de caza. Con menos de 14 años, acompañado de un adulto con permiso. Teléfono: 605 677 581.",
+      "permit_tokens": [
+        "parque micologico de albarracin",
+        "comunidad de albarracin",
+        "micologia albarracin",
+        "parque micologico comunidad de albarracin"
+      ],
+      "hidden_zone": "teruel_albarracin"
+    },
+    "602": {
+      "label": "Libre hasta 3 kg al día — monte público",
+      "municipality": "Norma de Aragón",
+      "permit_url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=821237503131",
+      "permit_label": "Ver la norma",
+      "permit_note": "Hasta 3 kg por persona y día en montes sin regular (Decreto 179/2014 de Aragón), nunca de noche. Si hay carteles de zona regulada o reservada, mandan ellos.",
+      "permit_tokens": [],
+      "hidden_zone": "teruel_albarracin"
+    },
+    "603": {
+      "label": "Libre hasta 3 kg al día — terreno particular o sin catalogar",
+      "municipality": "Norma de Aragón",
+      "permit_url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=821237503131",
+      "permit_label": "Ver la norma",
+      "permit_note": "Hasta 3 kg por persona y día si no hay carteles (Decreto 179/2014 de Aragón), nunca de noche. El dueño puede reservarse las setas: si hay carteles, mandan ellos.",
+      "permit_tokens": [],
+      "hidden_zone": "teruel_albarracin"
+    },
+    "604": {
+      "label": "Sin confirmar — pregunta en el ayuntamiento",
+      "municipality": "Norma de Aragón",
+      "permit_url": "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=821237503131",
+      "permit_label": "Ver la norma",
+      "permit_note": "No está confirmado si este monte exige permiso de coto: pregunta en el ayuntamiento antes de ir. Hasta 3 kg por persona y día en montes sin regular (Decreto 179/2014 de Aragón), nunca de noche. Si hay carteles de zona regulada o reservada, mandan ellos.",
+      "permit_tokens": [],
+      "no_contour": true,
+      "hidden_zone": "teruel_albarracin"
     }
   }
 }

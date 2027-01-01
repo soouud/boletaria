@@ -21,7 +21,7 @@ from ..config import DATA_DIR
 MODEL_ID = "boletaculo-shadow-v1"
 MODEL_PATH = DATA_DIR / "models" / "boletaculo_shadow_v1.npz"
 ADDED_ZONES_PATH = DATA_DIR / "models" / "added_zones_normals.npz"
-ADDED_ZONES_SHA256 = "26c5ba8d7344a49fd702c907e04cca38f341bf630c380ae32787bb82bed2935b"  # scripts/build_zone.py prints the new one
+ADDED_ZONES_SHA256 = "9c7908b8414ce4124109beae2bbe2b7516930c0503f9e06d5fabdb7ece9d1262"  # scripts/build_zone.py prints the new one
 MODEL_SHA256 = "4aa1aeb1532ac04be6cb74f3045571418078d908b68754ca2bcb7d99261b7914"
 SPECIES = ("edulis", "pinophilus", "aereus", "reticulatus")
 HISTORY_DAYS = 90

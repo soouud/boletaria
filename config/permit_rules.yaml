@@ -360,3 +360,32 @@ rioja_cameros:
     source: "https://www.larioja.org/medio-ambiente/es/gestion-forestal/aprovechamiento-setas/contenido/prohibiciones-generales"
     public: {ref: 591, note: "Hasta 3 kg por persona y día en montes sin coto (Decreto 1/2015), solo de sol a sol y con cesta. Ni lunes ni martes, salvo festivos. Si hay carteles de coto, mandan ellos."}
     private: {ref: 592, note: "Hasta 3 kg por persona y día si no está acotado ni vedado (Decreto 1/2015). Ni lunes ni martes, salvo festivos. Si hay carteles, mandan ellos."}
+
+teruel_albarracin:
+  # Los 40 montes del mapa de la guía del recolector, casados con el catálogo el 2-1-2027 (docs/knowledge/expansion/ALBARRACIN.md).
+  # Aquí solo van los 23 que caen en el recuadro
+  permits:
+    - ref: 601
+      owner: "Parque Micológico de Albarracín"
+      where: "Orihuela, Bronchales, Noguera, Griegos, Guadalaviar, Villar del Cobo, Torres, Tramacastilla, Calomarde, Royuela, Frías y Moscardón"
+      tokens: ["comunidad de albarracin", "micologia albarracin", "parque micologico comunidad de albarracin"]
+      aliases: ["albarracin", "parque micologico de albarracin", "sierra de albarracin", "bronchales", "orihuela del tremedal", "orihuela", "noguera", "griegos", "guadalaviar", "villar del cobo", "tramacastilla", "torres de albarracin", "calomarde"]
+      code: "montes del parque micológico"
+      montes: [1, 2, 9, 15, 16, 19, 21, 22, 24, 25, 27, 28, 32, 42, 43, 46, 47, 274, 324, 325, 326, 330, 331]
+      phone: "605 677 581"
+      phone_of: "Parque Micológico, de lunes a viernes de 9:00 a 19:00"
+      buy: "Por internet en micologiaalbarracin.es, o en la oficina de turismo de Albarracín, hoteles, bares y campings de la sierra."
+      online: "https://micologiaalbarracin.es/permisos/"
+      price: "5 € un día, 10 € siete días seguidos o 60 € todo el año."
+      limit: "Máximo 5 kg al día."
+      caveat: "Un solo permiso vale para todos los montes del parque. Lleva el DNI. Prohibido de noche y en la zona de una batida de caza. Con menos de 14 años, acompañado de un adulto con permiso."
+      source: "https://micologiaalbarracin.es/regulacion-2/"
+  # Vega del Tajo (12) sale pintado a medias en la guía. Umbriazo (31) está pintado solo en su punta sur, San Ginés
+  unconfirmed: {montes: [12], ref: 604}
+  general:
+    provinces: [44]
+    name: "Norma de Aragón"
+    label: "Libre hasta 3 kg al día"
+    source: "https://www.boa.aragon.es/cgi-bin/EBOA/BRSCGI?CMD=VEROBJ&MLKOB=821237503131"
+    public: {ref: 602, note: "Hasta 3 kg por persona y día en montes sin regular (Decreto 179/2014 de Aragón), nunca de noche. Si hay carteles de zona regulada o reservada, mandan ellos."}
+    private: {ref: 603, note: "Hasta 3 kg por persona y día si no hay carteles (Decreto 179/2014 de Aragón), nunca de noche. El dueño puede reservarse las setas: si hay carteles, mandan ellos."}

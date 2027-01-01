@@ -4,6 +4,8 @@
 
 > **Actualización del mismo día:** Ultzama y Erro ya están [montadas y ocultas](NAVARRA.md). **El mapa suspendió el examen de la ladera** (52 de cada 100) y apareció un fallo que afecta a todo el norte: la fórmula usa las alturas de Guadarrama y da un cero a más de la mitad de las citas. **Antes de abrir ninguna comarca del norte hay que corregir la altitud y *B. aereus*.** Lo que sigue se escribió antes.
 
+> **2 de enero de 2027.** La altitud y *B. aereus* se corrigieron y se examinaron en Baztan y Aralar: **suspende otra vez** (49 de cada 100), y esa vía se cierra. En el norte húmedo el calendario acierta, pero el mapa no sabe qué ladera es mejor ([NAVARRA.md](NAVARRA.md), apartado 9). **Albarracín ya está [montada y oculta](ALBARRACIN.md).**
+
 ## 1. En corto
 
 1. **Empezar por Navarra: Ultzama y Erro–Roncesvalles.** Es donde más citas hay de toda España, hay un mapa oficial de cotos que se puede usar en una app de pago, y lo que ya tenemos acierta allí igual que en Guadarrama.
@@ -68,7 +70,7 @@ Cifras en `data/validation/boletus_por_region.json`; código en `research/explor
 | **1** | **Ultzama** | 7 € al día, 8 kg | Oficiales, CC BY 4.0 | 86 % | 239 | Media |
 | **1** | **Erro–Roncesvalles** | 5 € al día, 8 kg | Oficiales, CC BY 4.0 | 63 % | 203 | Media |
 | **1** | **Cameros–Cebollera** | 5 € al día, 6 kg | Por número de monte | 85 % | 31 | **Fácil** |
-| **2** | **Albarracín** | 5 € al día, 5 kg | 40 montes: falta casar los números | 63 % | 31 | **Fácil** |
+| **2** | **Albarracín** | 5 € al día, 5 kg | [Hecho](ALBARRACIN.md): los 40 montes | 63 % | 31 | **Fácil** |
 | **2** | Gredos norte y Tiétar | 5 € al día, 5 kg | Casi todos, en la capa de la Junta | 62 % y 26 % | 40 | **Fácil** |
 | **2** | Irati, Salazar y Roncal | Uno por valle, precios sin encontrar | Oficiales, CC BY 4.0 | 51 % y 58 % | 48 | Media |
 | **3** | Ezcaray–Demanda | No hace falta, 3 kg | Sin coto | 91 % | 3 | Fácil, pero sin citas |

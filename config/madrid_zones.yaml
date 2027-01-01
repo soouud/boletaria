@@ -409,3 +409,35 @@ zones:
       zoom: 11.1
       pitch: 56
       bearing: -12
+
+  # docs/knowledge/expansion/ALBARRACIN.md. El recuadro es la parte alta: la comarca entera no cabe en el servidor
+  teruel_albarracin:
+    name: "Sierra de Albarracín (Teruel)"
+    short_name: "Albarracín"
+    region: "Sierra de Albarracín"
+    province: "Teruel"
+    national_maps: true
+    hidden: true
+    crs: "EPSG:25830"
+    bbox_wgs84:
+      min_lon: -1.81
+      max_lon: -1.45
+      min_lat: 40.36
+      max_lat: 40.60
+    resolution_m: 75.0
+    ref_station:
+      idema: "8354X"
+      name: "Albarracín"
+      elev_m: 1130.0
+      ine_code: "44045"  # Bronchales
+    stations:
+      - {idema: "8354X", name: "Albarracín", lat: 40.4197, lon: -1.4414, elev_m: 1130.0}
+      - {idema: "8376", name: "Jabaloyas", lat: 40.2361, lon: -1.4117, elev_m: 1430.0}
+      - {idema: "9374X", name: "Santa Eulalia del Campo", lat: 40.5667, lon: -1.3208, elev_m: 1000.0}
+      - {idema: "9377Y", name: "El Pedregal", lat: 40.7786, lon: -1.5683, elev_m: 1185.0}
+    description: "Pinares de Orihuela, Bronchales, Noguera, Griegos y Guadalaviar. Un solo permiso vale para todos los montes del parque micológico."
+    camera:
+      center: [-1.63, 40.48]
+      zoom: 11.0
+      pitch: 56
+      bearing: -12
