@@ -11,9 +11,11 @@ import yaml
 
 from ..account.store import VALID_SPECIES, VALID_ZONES
 from ..config import CONFIG_DIR, load_zones_config
+from ..geo.legal_official import load_legal_refs
 from ..model.engine import BoletusEngine, MultiZoneEngine
 from ..model.suitability import is_off_season
-from . import plain
+from ..permit_links import permit_link
+from . import dates, plain
 from .species_nlp import species_legal_cue
 
 
@@ -701,6 +703,7 @@ def _guides() -> Dict[str, Dict[str, Any]]:
                 "channel": p["buy"] + phone,
                 "fees": p["price"],
                 "quota": p["limit"],
+                "ref": str(p["ref"]),
                 "portal": p.get("online") or p["source"],
                 "steps": ("1) Entra en la web y elige el día; 2) paga y descarga el permiso; 3) llévalo con el DNI y guárdalo en «Cuenta», apartado «Permisos»."
                           if online else
@@ -712,6 +715,15 @@ def _guides() -> Dict[str, Dict[str, Any]]:
         out[zid] = {"zone_name": zone.name, "cotos": cotos, "prohibited": "Montes quemados, de noche y fincas con cartel que lo prohíba.",
                     "summary": f"Cada coto tiene su permiso y no vale en los demás. Fuera de los cotos: {general['label'].lower()} ({general['name']})."}
     return out
+
+
+def on_day(guide: Dict[str, Any], date_iso: str) -> Dict[str, Any]:
+    """The guide with the link for that day, the same one as the button of the point."""
+    ref = load_legal_refs().get(guide.get("ref") or "") or {}
+    url = permit_link(ref, date_iso, dates.today_madrid()).get("permit_url")
+    if not url or url == guide["portal"]:
+        return guide
+    return {**guide, "portal": url, "steps": guide["steps"].replace("1) Entra en la web y elige el día;", "1) Abre el enlace: ya lleva el día puesto;")}
 
 
 def _guide(zone_id: str) -> Dict[str, Any]:

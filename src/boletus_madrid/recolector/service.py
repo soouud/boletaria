@@ -38,6 +38,7 @@ from .context_builder import (
     evaluate_permit_access,
     find_matching_permit_guides,
     find_place_alert,
+    on_day,
 )
 
 
@@ -1307,7 +1308,7 @@ class RecolectorService:
                     guides.append(g)
         fire = places.fire_line(acc)
         head_blocks = (note, fire, text) if (acc["burnt_pct"] >= 50 and fire) else (note, text, fire)
-        return "\n\n".join(t for t in (*head_blocks, *(self._guide_lines(g) for g in guides[:2])) if t)
+        return "\n\n".join(t for t in (*head_blocks, *(self._guide_lines(g) for g in [on_day(g, ctx["date"]) for g in guides[:2]])) if t)
 
     def _fixed_reply(
         self,
@@ -1575,7 +1576,7 @@ class RecolectorService:
             elif intent == "weather_window" and place.get("tiempo"):
                 text = f"{place['breve']}\n{place['tiempo']}"
             parts = [*prefix_parts, text]
-            for g in guides[:2]:
+            for g in [on_day(g, ctx["date"]) for g in guides[:2]]:
                 doubt = ("" if (place.get("reparto_pct") or {}).get("coto", 0) >= 3 else
                          "El mapa oficial no confirma qué montes cubre este permiso: pregúntalo al pedirlo.\n")
                 parts.append(
@@ -1688,7 +1689,7 @@ class RecolectorService:
             proh = norm.get("prohibited_areas") or []
             permits = norm.get("user_permits") or []
             pt_muni = (pt.get("legal") or {}).get("municipality") if isinstance(pt, dict) else None
-            guides = find_matching_permit_guides(message, ctx["zone_id"], point_municipality=pt_muni)
+            guides = [on_day(g, ctx["date"]) for g in find_matching_permit_guides(message, ctx["zone_id"], point_municipality=pt_muni)]
             is_single_coto = len(guides) == 1
             if is_single_coto:
                 g0 = guides[0]
@@ -2130,7 +2131,8 @@ class RecolectorService:
             llm_payload = self._context_for_llm(ctx_for_reply)
             if intent == "permits_rules":
                 pt_muni_llm = ((ctx_for_reply.get("point") or {}).get("legal") or {}).get("municipality")
-                matched_llm_guides = find_matching_permit_guides(clean_msg, ctx_for_reply["zone_id"], point_municipality=pt_muni_llm)
+                matched_llm_guides = [on_day(g, ctx_for_reply["date"]) for g in find_matching_permit_guides(
+                    clean_msg, ctx_for_reply["zone_id"], point_municipality=pt_muni_llm)]
                 if len(matched_llm_guides) == 1 and isinstance(llm_payload.get("normativa"), dict):
                     norm_copy = dict(llm_payload["normativa"])
                     norm_copy["permit_guide"] = {"cotos": matched_llm_guides}

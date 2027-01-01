@@ -3938,7 +3938,7 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
 
   // The portal's own form; for some cotos it opens on the day being looked at
   const buyHtml = d.legal.permit_button && d.legal.permit_url
-    ? `<a class="legal-buy" href="${d.legal.permit_url}" target="_blank" rel="noopener">${d.legal.permit_button} &#8599;</a>`
+    ? `<a class="legal-buy" href="${d.legal.permit_url}" target="_blank" rel="noopener">${d.legal.permit_button}&nbsp;&#8599;</a>`
     : "";
   const sellsOnline = String(d.legal.permit_button || "").startsWith("Sacar");
 

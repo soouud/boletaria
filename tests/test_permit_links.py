@@ -79,6 +79,15 @@ def test_recolector_manda_al_mismo_sitio_que_la_ficha():
         assert urls[owner] in {c["portal"] for c in context_builder._guide(zone)["cotos"]}, owner
 
 
+
+def test_recolector_tambien_pone_el_dia(monkeypatch):
+    monkeypatch.setattr(dates, "today_madrid", lambda: FRIDAY)
+    guide = next(c for c in context_builder._guide("rioja_cameros")["cotos"] if c["ref"] == "584")
+    saturday = context_builder.on_day(guide, "2027-10-02")
+    assert "f=1822478400" in saturday["portal"] and "ya lleva el día puesto" in saturday["steps"]
+    assert context_builder.on_day(guide, "2027-10-09") == guide and "elige el día" in guide["steps"]
+
+
 def test_la_ficha_del_punto_y_el_dia_cerrado(cameros):
     r, c = np.argwhere(np.rint(cameros.static["legal_ref"]) == 584)[0]
     info = cameros.legal_info(r, c, "2027-10-02")

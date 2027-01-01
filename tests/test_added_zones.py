@@ -98,7 +98,7 @@ def chat(tmp_path_factory):
 @pytest.mark.parametrize("question, zone, start, inside", [
     ("¿Me vale el permiso de Montes de Soria en Neila?", "burgos_pinares", "**No: el permiso de Montes de Soria no vale en Neila", "947 395 464"),
     ("¿Me sirve el permiso de Montes de Soria en Canicosa?", "burgos_pinares", "**Sí: el permiso de Montes de Soria vale en Canicosa", ""),
-    ("¿Me vale el permiso de Pinares de Urbión en Canicosa?", "burgos_pinares", "**No:", "asociacionmontesdesoria.com"),
+    ("¿Me vale el permiso de Pinares de Urbión en Canicosa?", "burgos_pinares", "**No:", "acotado/montes-de-soria/expedicion_permiso_online"),
     ("¿Con el permiso de Cantalojas puedo ir a Galve de Sorbe?", "cantalojas_galve", "**No: el permiso de Cantalojas no vale en Galve", "949 303 053"),
     ("¿Tengo permiso para Cantalojas?", "cantalojas_galve", "**No para el 25 de octubre de 2027:**", "caducó el 2 de octubre de 2027"),
     ("¿Tengo permiso para Regumiel?", "burgos_pinares", "**Sí:** tu permiso «Montes de Soria» (MS-1)", ""),
@@ -137,7 +137,7 @@ def test_how_to_get_one_says_where_how_much_and_whom_to_call(chat):
     online = chat("¿Cómo saco el permiso de Cantalojas?", "cantalojas_galve")
     assert "https://www.cantalojas.es/permisos-de-setas/" in online and "5 € al día" in online and "949 303 078" in online
     demanda = chat("¿Necesito permiso en Tolbaños de Arriba?")
-    assert "micocyl.es/areas/demanda-san-millan" in demanda and "Segovia" not in demanda
+    assert "acotado/demanda-san-millan/expedicion_permiso_online" in demanda and "Segovia" not in demanda
 
 
 def test_no_permit_needed_is_said_first(chat):
