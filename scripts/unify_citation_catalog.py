@@ -157,14 +157,17 @@ def _load_existing_credits() -> Dict[str, Dict[str, Any]]:
                         "es_inaturalist": 1 if dk == INAT_DATASET_KEY else 0,
                     }
     p_nc = RAW_DIR / "niscalo_cardo_credits.csv"
-    if p_nc.exists():
-        with p_nc.open(encoding="utf-8") as f:
+    for p_extra in (p_nc, RAW_DIR / "boletus_2010_2026_credits.csv"):
+        if not p_extra.exists():
+            continue
+        with p_extra.open(encoding="utf-8") as f:
             for r in csv.DictReader(f):
                 dk = str(r.get("dataset_key") or "").strip()
                 if not dk:
                     continue
                 cur = credits.get(dk, {"dataset": dk, "titulo": "", "entidad": "", "licencia": "", "doi": "", "es_inaturalist": 0})
                 cur["titulo"] = cur["titulo"] or str(r.get("title") or "").strip()
+                cur["entidad"] = cur["entidad"] or str(r.get("publisher") or "").strip()
                 cur["licencia"] = _norm_license(r.get("license")) if r.get("license") else cur["licencia"]
                 cur["doi"] = cur["doi"] or str(r.get("doi") or "").strip()
                 cur["es_inaturalist"] = 1 if (dk == INAT_DATASET_KEY or str(r.get("is_inaturalist", "")).lower() == "true") else 0
@@ -274,6 +277,52 @@ def build_unified_catalog() -> Dict[str, Any]:
                         "es_inaturalist": is_inat,
                         "periodo": _period_label(yr),
                         "fuente": "gbif_niscalo_cardo_2010_2026",
+                        "gbif_id": gid,
+                        "dataset": dk,
+                    }
+                )
+
+    # 2b) 2010-2026 open Boletus (strictly CC0 / CC BY verified directly in GBIF)
+    p_bol_open = RAW_DIR / "boletus_2010_2026_open.csv"
+    if p_bol_open.exists():
+        sources_read.append(str(p_bol_open.relative_to(ROOT)))
+        with p_bol_open.open(encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                seta = _norm_group(r.get("seta"), r.get("especie"))
+                fecha = _norm_date(r.get("fecha"))
+                lat, lon = _norm_float(r.get("lat")), _norm_float(r.get("lon"))
+                lic = _norm_license(r.get("licencia"))
+                prec = _norm_float(r.get("precision_m"))
+                if not seta or not fecha or not _is_valid_iberia(lat, lon) or lic not in OPEN_LICENSES:
+                    continue
+                if prec is not None and prec > 15000:
+                    continue
+                rlat, rlon = round(lat, 2), round(lon, 2)
+                dedup = (seta, fecha, rlat, rlon)
+                if dedup in open_seen:
+                    continue
+                open_seen.add(dedup)
+                gid = str(r.get("gbif_id") or "").strip()
+                if gid:
+                    open_gbif_ids.add(gid)
+                dk = str(r.get("dataset_key") or "").strip()
+                yr = int(fecha[:4])
+                is_inat = 1 if (dk == INAT_DATASET_KEY or str(r.get("es_inaturalist", "")).strip() == "1") else 0
+                open_rows.append(
+                    {
+                        "seta": seta,
+                        "especie": str(r.get("especie") or "").strip(),
+                        "fecha": fecha,
+                        "anio": yr,
+                        "lat": rlat,
+                        "lon": rlon,
+                        "pais": str(r.get("pais") or "ES").strip().upper() or "ES",
+                        "precision_m": "" if prec is None else (int(prec) if prec.is_integer() else round(prec, 1)),
+                        "tipo": _norm_tipo(r.get("tipo")),
+                        "licencia": lic,
+                        "es_inaturalist": is_inat,
+                        "periodo": _period_label(yr),
+                        "fuente": "gbif_boletus_2010_2026",
                         "gbif_id": gid,
                         "dataset": dk,
                     }
@@ -429,7 +478,6 @@ def build_unified_catalog() -> Dict[str, Any]:
         },
         "planta_huesped_excluida_eryngium_campestre": host_plant_counts,
         "huecos_conocidos": [
-            "Boletus modernos (2010-2026) con licencia CC0/CC BY verificada: los CSV locales de CyL y Madrid no traían columna de licencia, por lo que se dejan en solo_examen hasta re-descargar filtrando licencia en GBIF.",
             "Ausencias de campo («fui al monte y no había setas»): 0 registros propios todavía; pendiente de la beta de primavera y otoño 2027.",
         ],
     }

@@ -43,5 +43,4 @@ Todas las comarcas leen y ponderan entre **5 y 6 estaciones AEMET** por distanci
 1. **Verificar vuelta de AEMET:** comprobar en los logs del cron que `medidos_ultimos_4_dias` vuelve a `4` y que `cantalojas_galve` y `burgos_pinares` completan su relleno de 90 días.
 2. **Contrastar SAIH Duero vs. AEMET (febrero–marzo 2027):** revisar `app_documents['saih-duero-daily']` tras 30 días de lluvia para decidir si se incorpora como respaldo o refuerzo en las 6–8 comarcas de la vertiente del Duero.
 3. **Recalibración orográfica con previsiones archivadas:** pendiente en `sierra_oeste` (actualmente `×1,00`), `cantalojas_galve`, `burgos_pinares` y verificación de las 5 estaciones en el resto.
-4. **Citas modernas de Boletus (2010–2026) con licencia abierta verificada:** re-descargar desde GBIF filtrando `CC0` / `CC BY` para añadirlas a `data/training/citas_unificadas_libres.csv`.
-5. **Ausencias de campo:** recoger las primeras salidas negativas («fui al monte y no había») durante la beta de primavera y otoño 2027.
+4. **Ausencias de campo:** recoger las primeras salidas negativas («fui al monte y no había») durante la beta de primavera y otoño 2027. *(Las citas modernas abiertas 2010–2026 de los 4 boletus ya quedaron descargadas e integradas en `data/training/citas_unificadas_libres.csv`.)*
