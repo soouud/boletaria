@@ -227,6 +227,7 @@ function getSimpleLimitingReason(factorName, spKey) {
 let weatherStatusInfo = null;
 const openTechSections = new Set();
 const landmarkMarkers = [];
+const parkingMarkers = [];
 const zoneMarkers = [];
 const cotoMarkers = [];
 const contourMarkers = [];
@@ -409,10 +410,10 @@ function scopeRasterSourcesToProvince(provKey) {
   } catch (_) {}
 
   // Remove old raster/DEM layers & sources to immediately purge previous province GPU textures & tile cache
-  ["boletus-layer", "dem-hillshade", "opentopo-layer", "pnoa-layer", "sat-layer"].forEach((lid) => {
+  ["roads-layer", "boletus-layer", "dem-hillshade", "opentopo-layer", "pnoa-layer", "sat-layer"].forEach((lid) => {
     if (map.getLayer(lid)) map.removeLayer(lid);
   });
-  ["boletus-overlay", "local-dem", "opentopo", "pnoa-ortho", "esri-sat"].forEach((sid) => {
+  ["esri-roads", "boletus-overlay", "local-dem", "opentopo", "pnoa-ortho", "esri-sat"].forEach((sid) => {
     if (map.getSource(sid)) map.removeSource(sid);
   });
 
@@ -463,6 +464,14 @@ function scopeRasterSourcesToProvince(provKey) {
     bounds: tb,
     minzoom: 5,
     maxzoom: 13,
+  });
+  map.addSource("esri-roads", {
+    type: "raster",
+    tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"],
+    tileSize: 256,
+    maxzoom: 17,
+    bounds: tb,
+    attribution: "Red viaria © Esri, HERE, Garmin, OpenStreetMap",
   });
 
   map.addLayer(
@@ -524,6 +533,16 @@ function scopeRasterSourcesToProvince(provKey) {
       type: "raster",
       source: "boletus-overlay",
       paint: { "raster-opacity": st.opacity, "raster-resampling": "linear", "raster-fade-duration": 120 },
+    },
+    beforeLayer
+  );
+  map.addLayer(
+    {
+      id: "roads-layer",
+      type: "raster",
+      source: "esri-roads",
+      layout: { visibility: st.showRoadsParkings ? "visible" : "none" },
+      paint: { "raster-opacity": 0.9, "raster-fade-duration": 0 },
     },
     beforeLayer
   );
@@ -1227,6 +1246,7 @@ function getState() {
     showZones: document.getElementById("showZones") ? document.getElementById("showZones").checked : true,
     showCotos: document.getElementById("showCotos") ? document.getElementById("showCotos").checked : false,
     showContours: document.getElementById("showContours") ? document.getElementById("showContours").checked : true,
+    showRoadsParkings: document.getElementById("showRoadsParkings") ? document.getElementById("showRoadsParkings").checked : true,
     showLandmarks: document.getElementById("showLandmarks").checked,
     showImproving: document.getElementById("showImproving").checked,
     showFindings: document.getElementById("showFindings").checked,
@@ -1331,6 +1351,18 @@ const map = new maplibregl.Map({
         minzoom: 5,
         maxzoom: 13,
       },
+      "esri-roads": {
+        type: "raster",
+        tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}"],
+        tileSize: 256,
+        maxzoom: 17,
+        bounds: INIT_TILE_BOUNDS,
+        attribution: "Red viaria © Esri, HERE, Garmin, OpenStreetMap",
+      },
+      "parkings-geo": {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      },
       "study-zones": {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
@@ -1404,6 +1436,13 @@ const map = new maplibregl.Map({
         type: "raster",
         source: "boletus-overlay",
         paint: { "raster-opacity": 1.0, "raster-resampling": "linear", "raster-fade-duration": 120 },
+      },
+      {
+        id: "roads-layer",
+        type: "raster",
+        source: "esri-roads",
+        layout: { visibility: "visible" },
+        paint: { "raster-opacity": 0.9, "raster-fade-duration": 0 },
       },
       {
         id: "focus-mask-fill",
@@ -1576,6 +1615,19 @@ const map = new maplibregl.Map({
           "circle-color": ["match", ["get", "kind"], "city", "#38bdf8", "peak", "#f97316", "pass", "#facc15", "#f8fafc"],
           "circle-stroke-width": 1.5,
           "circle-stroke-color": "#0f172a",
+        },
+      },
+      {
+        id: "parkings-circle",
+        type: "circle",
+        source: "parkings-geo",
+        minzoom: 9.2,
+        paint: {
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 9.5, 3.2, 12.5, 5.2],
+          "circle-color": ["match", ["get", "kind"], "recreativa", "#0f766e", "#2563eb"],
+          "circle-stroke-width": 1.4,
+          "circle-stroke-color": "#f8fafc",
+          "circle-opacity": 0.92,
         },
       },
       {
@@ -2209,6 +2261,47 @@ function applyContoursFc(fc) {
   });
 }
 
+function applyParkingsFc(fc) {
+  const safeFc = (fc && Array.isArray(fc.features)) ? fc : { type: "FeatureCollection", features: [] };
+  const pSrc = map.getSource("parkings-geo");
+  if (pSrc) pSrc.setData(safeFc);
+  while (parkingMarkers.length) parkingMarkers.pop().remove();
+  safeFc.features.forEach((feat) => {
+    if (!feat.geometry || feat.geometry.type !== "Point") return;
+    const p = feat.properties || {};
+    const [lon, lat] = feat.geometry.coordinates;
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = `parking-pill${p.kind === "recreativa" ? " is-recreativa" : ""}`;
+    el.textContent = "P";
+    const name = p.name || "Aparcamiento público";
+    el.title = name;
+    el.setAttribute("aria-label", name);
+    el.addEventListener("click", (ev) => {
+      ev.stopPropagation();
+      const capLine = p.capacity ? `<div>Plazas orientativas: <strong>${escapeRecHtml(String(p.capacity))}</strong></div>` : "";
+      const feeLine = p.fee === "yes" ? "<div>De pago / regulado</div>" : (p.fee === "no" ? "<div>Gratuito (según OSM)</div>" : "");
+      const gmaps = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${lat},${lon}`)}`;
+      new maplibregl.Popup({ offset: 14, maxWidth: "240px" })
+        .setLngLat([lon, lat])
+        .setHTML(
+          `<div class="parking-popup-body">
+            <strong>${escapeRecHtml(name)}</strong>
+            ${capLine}${feeLine}
+            <div style="font-size:11px;color:#475569;margin-top:2px">Sin datos de ocupación en tiempo real.</div>
+            <a href="${gmaps}" target="_blank" rel="noopener noreferrer">Cómo llegar (Google Maps) &#8599;</a>
+          </div>`
+        )
+        .addTo(map);
+    });
+    const m = new maplibregl.Marker({ element: el, anchor: "center", opacityWhenCovered: "1" })
+      .setLngLat([lon, lat]);
+    m._attached = false;
+    m._named = name !== "Aparcamiento público";
+    parkingMarkers.push(m);
+  });
+}
+
 function loadProvinceVectorData(provKey) {
   const key = (provKey === "all" || PROVINCE_CONFIG[provKey]) ? provKey : "madrid";
   rebuildLandmarksForProvince(key);
@@ -2218,6 +2311,7 @@ function loadProvinceVectorData(provKey) {
     applyZonesFc(cached.zones);
     applyCotosFc(cached.cotos);
     applyContoursFc(cached.contours);
+    applyParkingsFc(cached.parkings);
     if (!isRunningProvinceTransition) {
       applyBasemapVisibility(getState());
     }
@@ -2230,13 +2324,15 @@ function loadProvinceVectorData(provKey) {
     fetch(`/api/zones${q}`).then((r) => r.json()),
     fetch(`/api/cotos${q}`).then((r) => r.json()),
     fetch(`/api/contours${q}`).then((r) => r.json()),
+    fetch(`/api/parkings${q}`).then((r) => r.json()).catch(() => ({ type: "FeatureCollection", features: [] })),
   ])
-    .then(([zonesFc, cotosFc, contoursFc]) => {
-      provinceGeoCache[key] = { zones: zonesFc, cotos: cotosFc, contours: contoursFc };
+    .then(([zonesFc, cotosFc, contoursFc, parkingsFc]) => {
+      provinceGeoCache[key] = { zones: zonesFc, cotos: cotosFc, contours: contoursFc, parkings: parkingsFc };
       if (reqSeq !== provinceLoadSeq) return provinceGeoCache[key];
       applyZonesFc(zonesFc);
       applyCotosFc(cotosFc);
       applyContoursFc(contoursFc);
+      applyParkingsFc(parkingsFc);
       if (!isRunningProvinceTransition) {
         applyBasemapVisibility(getState());
       }
@@ -2643,6 +2739,18 @@ function syncHtmlMarkersToViewport(st) {
     setAttached(m, st.showLandmarks && !isTown && inView(m));
   });
 
+  // Show crisp blue 'P' parking badges when zoomed in (capped so mountain villages stay uncluttered)
+  const showParkingPills = Boolean(st.showRoadsParkings) && z >= 11.2;
+  if (!showParkingPills) {
+    parkingMarkers.forEach((m) => setAttached(m, false));
+  } else {
+    const visibleParkings = parkingMarkers.filter(inView);
+    const MAX_PARKING_PILLS = z >= 13.0 ? 28 : 16;
+    const namedFirst = visibleParkings.slice().sort((a, b) => Number(Boolean(b._named)) - Number(Boolean(a._named)));
+    const keepPark = new Set(namedFirst.slice(0, MAX_PARKING_PILLS));
+    parkingMarkers.forEach((m) => setAttached(m, keepPark.has(m)));
+  }
+
   // Cap contour markers in viewport and only show when zoomed in so default view stays uncluttered.
   const showContourLabels = st.showContours && z >= 12.0;
   if (!showContourLabels) {
@@ -2704,6 +2812,14 @@ function applyBasemapVisibility(st) {
 
   const lVis = st.showLandmarks ? "visible" : "none";
   map.setLayoutProperty("landmarks-circle", "visibility", lVis);
+  const rpVis = st.showRoadsParkings ? "visible" : "none";
+  if (map.getLayer("roads-layer")) {
+    // OpenTopoMap already renders roads in its basemap; overlay Esri roads on Satellite, PNOA, and Hillshade
+    map.setLayoutProperty("roads-layer", "visibility", (st.showRoadsParkings && !showTopo) ? "visible" : "none");
+  }
+  if (map.getLayer("parkings-circle")) {
+    map.setLayoutProperty("parkings-circle", "visibility", rpVis);
+  }
   syncHtmlMarkersToViewport(st);
 
   const iVis = (!isFreePlan() && st.showImproving && isLiveTenDayWindowActive(st)) ? "visible" : "none";
@@ -2908,13 +3024,13 @@ async function savePrivateSetalAt(lon, lat) {
 const LAYER_METADATA = {
   suitability: {
     title: "Idoneidad Boletus",
-    gradient: "linear-gradient(90deg, #8c723a 0%, #d99b26 18%, #ea580c 45%, #10b981 74%, #05f5af 100%)",
+    gradient: "linear-gradient(90deg, #4b4844 0%, #6b5b49 12%, #d99b26 35%, #ea580c 52%, #10b981 74%, #05f5af 100%)",
     ticks: ["0% Nula", "35% Media", "70% Óptima", "100%"],
     explain: "Combina hábitat del bosque y clima reciente. Sin color indica 0% o zona prohibida; ocre/naranja es potencial bajo-medio y verde es brotación óptima.",
   },
   static_habitat: {
     title: "Hábitat Estático",
-    gradient: "linear-gradient(90deg, #8c723a 0%, #d99b26 18%, #ea580c 45%, #10b981 74%, #05f5af 100%)",
+    gradient: "linear-gradient(90deg, #4b4844 0%, #6b5b49 12%, #d99b26 35%, #ea580c 52%, #10b981 74%, #05f5af 100%)",
     ticks: ["0% Nulo", "35% Medio", "70% Óptimo", "100%"],
     explain: "Calidad fija del terreno (árbol huésped, altitud, suelo, pendiente y TWI) sin contar la lluvia reciente. Verde marca los rodales estructuralmente ideales.",
   },
@@ -4612,7 +4728,7 @@ syncSolarHourVisibility();
 renderActiveLayerLegend();
 syncForecastAndImprovingVisibility(getState());
 
-["basemap", "showZones", "showCotos", "showContours", "showLandmarks", "showImproving", "showFindings", "focusZonesOnly"].forEach((id) => {
+["basemap", "showZones", "showCotos", "showContours", "showRoadsParkings", "showLandmarks", "showImproving", "showFindings", "focusZonesOnly"].forEach((id) => {
   const el = document.getElementById(id);
   if (el) el.addEventListener("change", () => applyBasemapVisibility(getState()));
 });

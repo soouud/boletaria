@@ -1,0 +1,2625 @@
+{
+  "attribution": "Aparcamientos: © Colaboradores de OpenStreetMap (ODbL) e IGN España",
+  "generated_at": "2027-01-01",
+  "count": 349,
+  "parkings": [
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento Puerto de Canencia",
+      "lon": -3.767,
+      "lat": 40.869,
+      "kind": "trailhead"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento Puerto de la Morcuera",
+      "lon": -3.831,
+      "lat": 40.829,
+      "kind": "trailhead"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento Rascafría / Las Presillas",
+      "lon": -3.88,
+      "lat": 40.904,
+      "kind": "trailhead"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Apartadero que sirve de aparcamiento",
+      "lon": -3.93078,
+      "lat": 40.83052,
+      "kind": "parking",
+      "capacity": 3,
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Area Recreativa de Hoya Encavera",
+      "lon": -3.77232,
+      "lat": 40.94323,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Area Recreativa de Miraflores de la Sier",
+      "lon": -3.78506,
+      "lat": 40.81496,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Area Recreativa de la Fuente del Collado",
+      "lon": -3.73153,
+      "lat": 40.85387,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Area Recreativa del Puerto de Canencia",
+      "lon": -3.76374,
+      "lat": 40.86915,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Area Recreativa la Isla",
+      "lon": -3.88521,
+      "lat": 40.85684,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Area Recreativa las Presillas",
+      "lon": -3.88793,
+      "lat": 40.88295,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Area recreativa la Dehesa",
+      "lon": -3.77516,
+      "lat": 40.90223,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.84168,
+      "lat": 40.84519,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.76534,
+      "lat": 40.86938,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.76404,
+      "lat": 40.87241,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.76478,
+      "lat": 40.87102,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.86033,
+      "lat": 40.909,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.76798,
+      "lat": 40.81104,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.87754,
+      "lat": 40.90208,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.7719,
+      "lat": 40.81261,
+      "kind": "parking",
+      "capacity": 20,
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.88206,
+      "lat": 40.88118,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.84158,
+      "lat": 40.91854,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.88572,
+      "lat": 40.85281,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.7305,
+      "lat": 40.85518,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.79098,
+      "lat": 40.94883,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.76667,
+      "lat": 40.94462,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.76613,
+      "lat": 40.94708,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.75761,
+      "lat": 40.90047,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.71033,
+      "lat": 40.85823,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.88197,
+      "lat": 40.90304,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.89268,
+      "lat": 40.85785,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.88548,
+      "lat": 40.85421,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.83657,
+      "lat": 40.83196,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.87987,
+      "lat": 40.90778,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.89316,
+      "lat": 40.86823,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.8868,
+      "lat": 40.88393,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.8824,
+      "lat": 40.88667,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.88604,
+      "lat": 40.88892,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.81597,
+      "lat": 40.92808,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.87814,
+      "lat": 40.90321,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.86335,
+      "lat": 40.90368,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.70898,
+      "lat": 40.85947,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.70238,
+      "lat": 40.86112,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.75991,
+      "lat": 40.81403,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.817,
+      "lat": 40.92047,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "guadarrama_lozoya",
+      "name": "Aparcamiento público",
+      "lon": -3.88049,
+      "lat": 40.89976,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento Las Dehesas (Cercedilla)",
+      "lon": -4.063,
+      "lat": 40.764,
+      "kind": "trailhead"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento Puerto de Navacerrada",
+      "lon": -4.004,
+      "lat": 40.789,
+      "kind": "trailhead"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento de Albergue Peñalara",
+      "lon": -4.001,
+      "lat": 40.78571,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamientos de Las Dehesas",
+      "lon": -4.06836,
+      "lat": 40.76937,
+      "kind": "parking",
+      "capacity": 240,
+      "fee": "yes"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Area Recreativa las Berceas",
+      "lon": -4.06306,
+      "lat": 40.77517,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Area Recreativa las Dehesas",
+      "lon": -4.06768,
+      "lat": 40.76747,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Area Recreativa las Vueltas de la Barran",
+      "lon": -3.99349,
+      "lat": 40.75867,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Dos Castillas",
+      "lon": -4.00352,
+      "lat": 40.78797,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.01919,
+      "lat": 40.73437,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.01762,
+      "lat": 40.75197,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.01389,
+      "lat": 40.75864,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.00563,
+      "lat": 40.77577,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.00156,
+      "lat": 40.78085,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -3.96079,
+      "lat": 40.81782,
+      "kind": "parking",
+      "capacity": 8
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.03439,
+      "lat": 40.74933,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.00437,
+      "lat": 40.78473,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.06477,
+      "lat": 40.74505,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.00106,
+      "lat": 40.78968,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.05334,
+      "lat": 40.74197,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.04766,
+      "lat": 40.74164,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -3.99741,
+      "lat": 40.7915,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -3.99307,
+      "lat": 40.7517,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -3.99327,
+      "lat": 40.75017,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.00594,
+      "lat": 40.7908,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.04471,
+      "lat": 40.73434,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.00223,
+      "lat": 40.78709,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.01006,
+      "lat": 40.73183,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -3.95497,
+      "lat": 40.73202,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.04603,
+      "lat": 40.74333,
+      "kind": "parking",
+      "capacity": 5,
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -3.94727,
+      "lat": 40.73555,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -3.94612,
+      "lat": 40.73716,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -3.95922,
+      "lat": 40.73294,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -3.99724,
+      "lat": 40.73653,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.06343,
+      "lat": 40.76988,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.06701,
+      "lat": 40.73822,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.00149,
+      "lat": 40.78433,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.06687,
+      "lat": 40.74008,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -4.06781,
+      "lat": 40.73696,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "alto_guadarrama",
+      "name": "Aparcamiento público",
+      "lon": -3.96955,
+      "lat": 40.80592,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento Montejo de la Sierra",
+      "lon": -3.53,
+      "lat": 41.059,
+      "kind": "trailhead"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento Puebla de la Sierra",
+      "lon": -3.445,
+      "lat": 41.013,
+      "kind": "trailhead"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Area Recreativa la Tejera-Parque Avellan",
+      "lon": -3.43985,
+      "lat": 41.00524,
+      "kind": "recreativa"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.57115,
+      "lat": 41.03417,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.49019,
+      "lat": 41.10294,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.45578,
+      "lat": 41.07755,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.45814,
+      "lat": 41.07459,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.54462,
+      "lat": 41.0579,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.55923,
+      "lat": 41.00817,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.54063,
+      "lat": 41.04153,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.48013,
+      "lat": 41.04047,
+      "kind": "parking",
+      "capacity": 8,
+      "fee": "no"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.5555,
+      "lat": 41.02224,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.52262,
+      "lat": 41.04921,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.54402,
+      "lat": 41.06193,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.52497,
+      "lat": 41.06183,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.52552,
+      "lat": 41.06082,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.44817,
+      "lat": 41.08015,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.53156,
+      "lat": 41.05806,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.4646,
+      "lat": 41.09849,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_rincon",
+      "name": "Aparcamiento público",
+      "lon": -3.46571,
+      "lat": 41.09743,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento Cenicientos",
+      "lon": -4.467,
+      "lat": 40.264,
+      "kind": "trailhead"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento Rozas de Puerto Real",
+      "lon": -4.491,
+      "lat": 40.31,
+      "kind": "trailhead"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aventura Amazonia",
+      "lon": -4.32282,
+      "lat": 40.36658,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Cine El Molino",
+      "lon": -4.31557,
+      "lat": 40.36643,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Plaza de la Iglesia",
+      "lon": -4.39143,
+      "lat": 40.23291,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.34203,
+      "lat": 40.35661,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.39832,
+      "lat": 40.3644,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.39688,
+      "lat": 40.36508,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.39278,
+      "lat": 40.36608,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.38673,
+      "lat": 40.3592,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.40406,
+      "lat": 40.36363,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.33986,
+      "lat": 40.35935,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.46341,
+      "lat": 40.31373,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.32898,
+      "lat": 40.36257,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.32755,
+      "lat": 40.36101,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.3932,
+      "lat": 40.3593,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.40082,
+      "lat": 40.36278,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.39637,
+      "lat": 40.36077,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.40283,
+      "lat": 40.36031,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.41086,
+      "lat": 40.35875,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.40676,
+      "lat": 40.35981,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.44026,
+      "lat": 40.30011,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.44185,
+      "lat": 40.36024,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.47093,
+      "lat": 40.33795,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.42605,
+      "lat": 40.30646,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.45093,
+      "lat": 40.30191,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.45129,
+      "lat": 40.30345,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.48542,
+      "lat": 40.30808,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.35036,
+      "lat": 40.27749,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.27653,
+      "lat": 40.24699,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.40319,
+      "lat": 40.34755,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.30911,
+      "lat": 40.27891,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.40053,
+      "lat": 40.36519,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.30303,
+      "lat": 40.27212,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.40212,
+      "lat": 40.36669,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.39653,
+      "lat": 40.36342,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.30278,
+      "lat": 40.27863,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.30155,
+      "lat": 40.27929,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.39153,
+      "lat": 40.23418,
+      "kind": "parking",
+      "capacity": 12,
+      "fee": "no"
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.30528,
+      "lat": 40.3659,
+      "kind": "parking",
+      "capacity": 10
+    },
+    {
+      "zone_id": "sierra_oeste",
+      "name": "Aparcamiento público",
+      "lon": -4.4368,
+      "lat": 40.30047,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento de la piscina",
+      "lon": -3.01188,
+      "lat": 41.83684,
+      "kind": "parking",
+      "capacity": 25
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.75224,
+      "lat": 41.89805,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.78647,
+      "lat": 41.80622,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.78873,
+      "lat": 41.80643,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.77778,
+      "lat": 41.84141,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -3.00113,
+      "lat": 41.84733,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -3.00673,
+      "lat": 41.83689,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.79771,
+      "lat": 41.88981,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.79729,
+      "lat": 41.88876,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.78682,
+      "lat": 41.88719,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.78674,
+      "lat": 41.88605,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -3.0051,
+      "lat": 41.83706,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.78393,
+      "lat": 41.80746,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.77785,
+      "lat": 41.89371,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.85059,
+      "lat": 41.79414,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.78666,
+      "lat": 41.8533,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.785,
+      "lat": 41.8523,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.78164,
+      "lat": 41.85188,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.78058,
+      "lat": 41.85069,
+      "kind": "parking",
+      "capacity": 17,
+      "fee": "no"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.77936,
+      "lat": 41.85006,
+      "kind": "parking",
+      "capacity": 53,
+      "fee": "no"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.77765,
+      "lat": 41.84936,
+      "kind": "parking",
+      "capacity": 55,
+      "fee": "no"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.77684,
+      "lat": 41.84831,
+      "kind": "parking",
+      "capacity": 23,
+      "fee": "no"
+    },
+    {
+      "zone_id": "soria_pinar_grande",
+      "name": "Aparcamiento público",
+      "lon": -2.77751,
+      "lat": 41.84521,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento Paso de la Serrá",
+      "lon": -2.82639,
+      "lat": 41.99837,
+      "kind": "parking",
+      "capacity": 257,
+      "fee": "yes"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Museo del Bosque",
+      "lon": -2.77513,
+      "lat": 41.9311,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Museo del Bosque",
+      "lon": -2.77602,
+      "lat": 41.9322,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Parquin El Muchachón",
+      "lon": -2.85552,
+      "lat": 41.97539,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.6875,
+      "lat": 42.04735,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.68649,
+      "lat": 42.04474,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.78021,
+      "lat": 41.94368,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.78496,
+      "lat": 42.0374,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.92175,
+      "lat": 41.98826,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.7771,
+      "lat": 41.97208,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.87472,
+      "lat": 41.924,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.92071,
+      "lat": 41.95626,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.84519,
+      "lat": 41.92816,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.75927,
+      "lat": 41.91186,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.92766,
+      "lat": 41.95257,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.84486,
+      "lat": 41.9164,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.90662,
+      "lat": 42.00837,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.84315,
+      "lat": 41.99879,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.93394,
+      "lat": 41.99537,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.82566,
+      "lat": 42.00135,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.88393,
+      "lat": 41.93655,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "soria_urbion",
+      "name": "Aparcamiento público",
+      "lon": -2.91549,
+      "lat": 41.97867,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento Puerto de Cotos",
+      "lon": -3.961,
+      "lat": 40.825,
+      "kind": "trailhead"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparacmiento Norte",
+      "lon": -4.15066,
+      "lat": 40.87441,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento Boca del Asno",
+      "lon": -4.02645,
+      "lat": 40.84493,
+      "kind": "parking",
+      "capacity": 135,
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento CENEAM",
+      "lon": -4.02049,
+      "lat": 40.8729,
+      "kind": "parking",
+      "capacity": 35,
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento Minusvalidos",
+      "lon": -4.0993,
+      "lat": 40.93034,
+      "kind": "parking",
+      "capacity": 1,
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento Pontón Alto",
+      "lon": -4.02973,
+      "lat": 40.90401,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento de Las Arenas",
+      "lon": -4.10658,
+      "lat": 40.94739,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento de Las Lastras",
+      "lon": -4.11893,
+      "lat": 40.93995,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento de Las Tejeras",
+      "lon": -4.12444,
+      "lat": 40.94688,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento de Plaza de San Esteban",
+      "lon": -4.1246,
+      "lat": 40.9517,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento de camiones",
+      "lon": -4.02106,
+      "lat": 40.8764,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento de la Cruz de la Gallega",
+      "lon": -4.03514,
+      "lat": 40.8785,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento de la Plaza de Toros de San Lorenzo",
+      "lon": -4.11507,
+      "lat": 40.95247,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento provisional AVE Segovia",
+      "lon": -4.09757,
+      "lat": 40.91214,
+      "kind": "parking",
+      "capacity": 150,
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento provisional de Nueva Segovia",
+      "lon": -4.09274,
+      "lat": 40.93024,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento y recinto ferial",
+      "lon": -4.09955,
+      "lat": 40.94235,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Importante no obstaculizar la vía, es un acceso para servicios de emergencia.",
+      "lon": -4.10037,
+      "lat": 40.86735,
+      "kind": "parking",
+      "capacity": 8,
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Parking de la Fábrica de Cristal",
+      "lon": -4.00861,
+      "lat": 40.90446,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Peñas Pedrigueras",
+      "lon": -4.02713,
+      "lat": 40.85139,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Plaza de la Reina Doña Juana",
+      "lon": -4.12028,
+      "lat": 40.94951,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.11364,
+      "lat": 40.93439,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.08874,
+      "lat": 40.95197,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.0929,
+      "lat": 40.92645,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.00622,
+      "lat": 40.90445,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.03843,
+      "lat": 40.91414,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.112,
+      "lat": 40.92129,
+      "kind": "parking",
+      "capacity": 1144,
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.09339,
+      "lat": 40.91021,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.09648,
+      "lat": 40.91128,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.13288,
+      "lat": 40.95467,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.10711,
+      "lat": 40.94082,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.09651,
+      "lat": 40.9292,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.09554,
+      "lat": 40.93009,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.12217,
+      "lat": 40.94758,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.00952,
+      "lat": 40.906,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.00831,
+      "lat": 40.90168,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.1018,
+      "lat": 40.93993,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.00585,
+      "lat": 40.90592,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.03429,
+      "lat": 40.95029,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.03557,
+      "lat": 40.90587,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.03714,
+      "lat": 40.90442,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.14132,
+      "lat": 40.8565,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.12787,
+      "lat": 40.94377,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.0588,
+      "lat": 40.91578,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.08288,
+      "lat": 40.94999,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.1123,
+      "lat": 40.9133,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.10425,
+      "lat": 40.90654,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.09849,
+      "lat": 40.93438,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.10445,
+      "lat": 40.93661,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.12741,
+      "lat": 40.90901,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.00083,
+      "lat": 40.90058,
+      "kind": "parking",
+      "capacity": 5,
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.07653,
+      "lat": 40.95143,
+      "kind": "parking",
+      "capacity": 8,
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.05431,
+      "lat": 40.91145,
+      "kind": "parking",
+      "capacity": 26,
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.02782,
+      "lat": 40.86145,
+      "kind": "parking",
+      "capacity": 150,
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.05453,
+      "lat": 40.9289,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.02395,
+      "lat": 40.91273,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.1779,
+      "lat": 40.94418,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.1674,
+      "lat": 40.94812,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.03915,
+      "lat": 40.90161,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.10908,
+      "lat": 40.87825,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.13905,
+      "lat": 40.95383,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.07048,
+      "lat": 40.92675,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.07106,
+      "lat": 40.92547,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.10531,
+      "lat": 40.94667,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.01656,
+      "lat": 40.87976,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.11038,
+      "lat": 40.92452,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.03713,
+      "lat": 40.95572,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.09469,
+      "lat": 40.92691,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.03808,
+      "lat": 40.95858,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.17279,
+      "lat": 40.84943,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.10832,
+      "lat": 40.93275,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.11377,
+      "lat": 40.9468,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.00571,
+      "lat": 40.90326,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.11942,
+      "lat": 40.95157,
+      "kind": "parking",
+      "fee": "yes"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.11055,
+      "lat": 40.95564,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.16675,
+      "lat": 40.93956,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "segovia_montes",
+      "name": "Aparcamiento público",
+      "lon": -4.11576,
+      "lat": 40.93318,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento Dia",
+      "lon": -4.58289,
+      "lat": 40.29467,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "El Regajo o El Castañar",
+      "lon": -4.51193,
+      "lat": 40.35858,
+      "kind": "parking",
+      "capacity": 14,
+      "fee": "no"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Parking del mirador estelar de Navaluenga",
+      "lon": -4.733,
+      "lat": 40.40827,
+      "kind": "parking",
+      "capacity": 5,
+      "fee": "no"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.69037,
+      "lat": 40.32551,
+      "kind": "parking",
+      "capacity": 10,
+      "fee": "no"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.70739,
+      "lat": 40.40849,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.81402,
+      "lat": 40.33149,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.78579,
+      "lat": 40.41111,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.70154,
+      "lat": 40.325,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.54109,
+      "lat": 40.42796,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.53729,
+      "lat": 40.42974,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.56637,
+      "lat": 40.31933,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.56759,
+      "lat": 40.32015,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.57332,
+      "lat": 40.40731,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.57968,
+      "lat": 40.32134,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.83979,
+      "lat": 40.29801,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.65443,
+      "lat": 40.30984,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.65453,
+      "lat": 40.30649,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.76092,
+      "lat": 40.30366,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.58153,
+      "lat": 40.29343,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.58269,
+      "lat": 40.29121,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.58115,
+      "lat": 40.31614,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.58711,
+      "lat": 40.29309,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.6566,
+      "lat": 40.31006,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.65261,
+      "lat": 40.30817,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.58245,
+      "lat": 40.29232,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.63663,
+      "lat": 40.30104,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.63531,
+      "lat": 40.30164,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.63539,
+      "lat": 40.29895,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.62432,
+      "lat": 40.29393,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.57502,
+      "lat": 40.34315,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.56408,
+      "lat": 40.41655,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.56198,
+      "lat": 40.41949,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "avila_gredos",
+      "name": "Aparcamiento público",
+      "lon": -4.7,
+      "lat": 40.31793,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "cantalojas_galve",
+      "name": "Aparcamiento público",
+      "lon": -3.13638,
+      "lat": 41.21512,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "cantalojas_galve",
+      "name": "Aparcamiento público",
+      "lon": -3.27507,
+      "lat": 41.22806,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "cantalojas_galve",
+      "name": "Aparcamiento público",
+      "lon": -3.14593,
+      "lat": 41.26908,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "cantalojas_galve",
+      "name": "Aparcamiento público",
+      "lon": -3.28833,
+      "lat": 41.21453,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "cantalojas_galve",
+      "name": "Aparcamiento público",
+      "lon": -3.18299,
+      "lat": 41.22377,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "cantalojas_galve",
+      "name": "Aparcamiento público",
+      "lon": -3.1812,
+      "lat": 41.16786,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "cantalojas_galve",
+      "name": "Aparcamiento público",
+      "lon": -3.17297,
+      "lat": 41.15138,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento autobuses",
+      "lon": -3.01273,
+      "lat": 41.95813,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento para turismos",
+      "lon": -3.03514,
+      "lat": 42.04573,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Camping Arlanza",
+      "lon": -3.02349,
+      "lat": 41.99157,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.01042,
+      "lat": 42.02556,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.05638,
+      "lat": 42.02322,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.04267,
+      "lat": 42.0463,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.04457,
+      "lat": 42.04597,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.01482,
+      "lat": 41.95634,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.0742,
+      "lat": 41.95294,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.03975,
+      "lat": 41.98219,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.12028,
+      "lat": 41.96735,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.02381,
+      "lat": 41.99313,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -2.99321,
+      "lat": 42.06045,
+      "kind": "parking",
+      "capacity": 5,
+      "fee": "no"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.01007,
+      "lat": 42.04333,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "burgos_pinares",
+      "name": "Aparcamiento público",
+      "lon": -3.03802,
+      "lat": 41.93682,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento Paso de la Serrá",
+      "lon": -2.82639,
+      "lat": 41.99837,
+      "kind": "parking",
+      "capacity": 257,
+      "fee": "yes"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Parking cuevas de Ortigosa",
+      "lon": -2.69949,
+      "lat": 42.17758,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Parking de La Blanca",
+      "lon": -2.6904,
+      "lat": 42.06045,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Zona de parking para eventos",
+      "lon": -2.53888,
+      "lat": 42.18045,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.67762,
+      "lat": 42.04727,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.6875,
+      "lat": 42.04735,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.68649,
+      "lat": 42.04474,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.54532,
+      "lat": 42.07977,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.78496,
+      "lat": 42.0374,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.83373,
+      "lat": 42.0947,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.63287,
+      "lat": 42.25657,
+      "kind": "parking",
+      "capacity": 55,
+      "fee": "no"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.68919,
+      "lat": 42.18615,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.69094,
+      "lat": 42.18625,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.79305,
+      "lat": 42.15988,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.59017,
+      "lat": 42.24458,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.86917,
+      "lat": 42.23257,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.6743,
+      "lat": 42.17298,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.53069,
+      "lat": 42.06031,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.84315,
+      "lat": 41.99879,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.82566,
+      "lat": 42.00135,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.54022,
+      "lat": 42.05294,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.64992,
+      "lat": 42.16488,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.64972,
+      "lat": 42.16669,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.51997,
+      "lat": 42.19568,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.62074,
+      "lat": 42.10302,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.67456,
+      "lat": 42.10999,
+      "kind": "parking"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.67113,
+      "lat": 42.1153,
+      "kind": "parking",
+      "fee": "no"
+    },
+    {
+      "zone_id": "rioja_cameros",
+      "name": "Aparcamiento público",
+      "lon": -2.67379,
+      "lat": 42.1144,
+      "kind": "parking"
+    }
+  ]
+}

@@ -1372,33 +1372,84 @@
     }
     .frost-alert-box {
       margin: 8px 0;
-      padding: 7px 9px;
-      border-left: 3px solid #60a5fa;
-      background: rgba(56, 189, 248, 0.10);
-      border-top: 1px solid rgba(56, 189, 248, 0.24);
-      border-right: 1px solid rgba(56, 189, 248, 0.24);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.24);
-      font-size: 11px;
-      line-height: 1.4;
-      color: var(--text-soft);
+      padding: 8px 10px;
+      border-left: 3px solid #38bdf8;
+      background: rgba(14, 116, 144, 0.28);
+      border-top: 1px solid rgba(56, 189, 248, 0.42);
+      border-right: 1px solid rgba(56, 189, 248, 0.42);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.42);
+      font-size: 11.8px;
+      line-height: 1.45;
+      color: #e2f1fc;
     }
     .frost-alert-box.is-high {
-      border-left-color: #38bdf8;
-      background: rgba(14, 165, 233, 0.14);
+      border-left-color: #7dd3fc;
+      background: rgba(3, 105, 161, 0.34);
+      border-color: rgba(125, 211, 252, 0.55);
+      border-left-color: #7dd3fc;
     }
     .frost-alert-box strong {
       display: block;
-      color: #bae6fd;
-      margin-bottom: 2px;
-      font-size: 11.2px;
+      color: #f0f9ff;
+      margin-bottom: 3px;
+      font-size: 12.2px;
+      font-weight: 700;
     }
+    body.studio-theme-light .frost-alert-box,
     body.studio-light .frost-alert-box {
-      background: rgba(14, 116, 144, 0.08);
-      border-color: rgba(14, 116, 144, 0.26);
+      background: #e0f2fe;
+      border-color: #7dd3fc;
       border-left-color: #0284c7;
+      color: #0f2940;
     }
+    body.studio-theme-light .frost-alert-box strong,
     body.studio-light .frost-alert-box strong {
-      color: #0369a1;
+      color: #075985;
+    }
+    .parking-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: #1d4ed8;
+      color: #ffffff;
+      border: 1.5px solid #f8fafc;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      user-select: none;
+    }
+    .parking-pill.is-recreativa {
+      background: #0f766e;
+    }
+    .parking-pill:hover {
+      transform: scale(1.14);
+      z-index: 4;
+    }
+    .parking-popup-body {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.4;
+      color: #111827;
+      min-width: 170px;
+    }
+    .parking-popup-body strong {
+      display: block;
+      font-size: 12.5px;
+      margin-bottom: 3px;
+      color: #0f172a;
+    }
+    .parking-popup-body a {
+      display: inline-block;
+      margin-top: 5px;
+      color: #1d4ed8;
+      font-weight: 600;
+      text-decoration: underline;
     }
     .fc-trend {
       font-size: 12px;
@@ -1637,8 +1688,8 @@
       height: 8px;
       border-radius: 999px;
       margin: 7px 0 4px 0;
-      background: linear-gradient(90deg, rgba(56,72,92,0.5), #d99b26, #ea580c, #10b981, #05f5af);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: linear-gradient(90deg, #4b4844 0%, #6b5b49 12%, #d99b26 35%, #ea580c 52%, #10b981 74%, #05f5af 100%);
+      border: 1px solid rgba(255, 255, 255, 0.10);
     }
     .legend-labels {
       display: flex;
@@ -6104,6 +6155,10 @@
             Mostrar cotas y curvas de nivel (cada 100 m)
           </label>
           <label class="check-row">
+            <input type="checkbox" id="showRoadsParkings" checked />
+            Mostrar carreteras y aparcamientos
+          </label>
+          <label class="check-row">
             <input type="checkbox" id="showLandmarks" checked />
             Mostrar referencias geográficas y puertos
           </label>
@@ -6647,6 +6702,6 @@
   </script>
   <div id="studioFloatingTip" role="tooltip" aria-hidden="true"></div>
   <script src="/static/permit_assistant.js?v=2"></script>
-  <script src="/static/app.js?v=117"></script>
+  <script src="/static/app.js?v=118"></script>
 </body>
 </html>

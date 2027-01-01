@@ -2559,6 +2559,49 @@ def create_app(
             return jsonify(eng.get_contours_geojson(step_m=step_m, zone_ids=zone_ids))
         return jsonify(_filter_geojson_by_zones(eng.get_contours_geojson(step_m=step_m), request.args.get("zones"), id_prop="zone_id"))
 
+    parkings_cache: Dict[str, Any] = {"mtime": -1.0, "rows": []}
+
+    @app.route("/api/parkings", methods=["GET"])
+    def parkings_geojson():
+        path = PROJECT_ROOT / "config" / "parkings.json"
+        rows: List[Dict[str, Any]] = []
+        if path.exists():
+            mtime = path.stat().st_mtime
+            if mtime != parkings_cache["mtime"]:
+                try:
+                    raw = json.loads(path.read_text(encoding="utf-8"))
+                    parkings_cache["rows"] = list(raw.get("parkings") or [])
+                    parkings_cache["mtime"] = mtime
+                except Exception:
+                    parkings_cache["rows"] = []
+            rows = parkings_cache["rows"]
+        zone_ids = _parse_zones_param()
+        allowed = set(zone_ids) if zone_ids else None
+        features = []
+        for p in rows:
+            zid = p.get("zone_id")
+            if allowed is not None and zid not in allowed:
+                continue
+            lon, lat = p.get("lon"), p.get("lat")
+            if lon is None or lat is None:
+                continue
+            features.append(
+                {
+                    "type": "Feature",
+                    "properties": {
+                        "name": p.get("name") or "Aparcamiento público",
+                        "kind": p.get("kind") or "parking",
+                        "zone_id": zid,
+                        "capacity": p.get("capacity"),
+                        "fee": p.get("fee") or "",
+                    },
+                    "geometry": {"type": "Point", "coordinates": [float(lon), float(lat)]},
+                }
+            )
+        resp = jsonify({"type": "FeatureCollection", "features": features})
+        resp.headers["Cache-Control"] = "public, max-age=3600"
+        return resp
+
     @app.route("/api/weather_status", methods=["GET"])
     def weather_status():
         return jsonify(eng.get_weather_status())

@@ -1,6 +1,6 @@
 /* Boletaria Studio — Phase 0 PWA Service Worker */
-const SHELL_CACHE = "boletaria-shell-v19";
-const TILE_CACHE = "boletaria-tiles-v5";
+const SHELL_CACHE = "boletaria-shell-v20";
+const TILE_CACHE = "boletaria-tiles-v6";
 const MAX_TILE_ENTRIES = 220;
 
 const SHELL_URLS = [
@@ -54,7 +54,8 @@ self.addEventListener("fetch", (event) => {
     if (
       url.pathname === "/api/zones" ||
       url.pathname === "/api/cotos" ||
-      url.pathname === "/api/contours"
+      url.pathname === "/api/contours" ||
+      url.pathname === "/api/parkings"
     ) {
       // Stale-while-revalidate for semi-static geospatial overlays
       event.respondWith(
