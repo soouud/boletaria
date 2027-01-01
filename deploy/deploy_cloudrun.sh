@@ -159,6 +159,8 @@ else
     "RECOLECTOR_GEMINI_MODEL=${GEMINI_MODEL:-gemini-3.5-flash-lite}"
     "RECOLECTOR_GLOBAL_DAILY_GEMINI_CAP=${GEMINI_DAILY_CAP:-300}"
     "RECOLECTOR_DAILY_USER_LIMIT=${DAILY_USER_LIMIT:-5}"
+    "BOLETARIA_MAP_MEMORY_MB=${MAP_MEMORY_MB:-650}"
+    "GUNICORN_WORKERS=${GUNICORN_WORKERS:-1}"
   )
   [[ -n "${SUPABASE_URL}" ]] && ENV_PAIRS+=("SUPABASE_URL=${SUPABASE_URL}")
   [[ -n "${APPLE_TEAM_ID}" ]] && ENV_PAIRS+=("BOLETARIA_APPLE_TEAM_ID=${APPLE_TEAM_ID}")
@@ -203,14 +205,14 @@ else
     --platform=managed
     --allow-unauthenticated
     --port=8080
-    --cpu=2
-    --memory=4Gi
+    --cpu="${CLOUDRUN_CPU:-1}"
+    --memory="${CLOUDRUN_MEMORY:-2Gi}"
     --concurrency=40
     --timeout=120
     --min-instances="${MIN_INSTANCES}"
     --max-instances="${MAX_INSTANCES}"
     --cpu-boost
-    --no-cpu-throttling
+    --cpu-throttling
     --execution-environment=gen2
     --set-env-vars="${ENV_STRING}"
   )

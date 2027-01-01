@@ -158,6 +158,7 @@ ENV_PAIRS=(
   "PYTHONPATH=src"
   "BOLETARIA_STORAGE_BACKEND=supabase"
   "SUPABASE_URL=${SUPABASE_URL}"
+  "BOLETARIA_MAP_MEMORY_MB=${MAP_MEMORY_MB:-650}"
 )
 ENV_STRING="$(IFS=,; echo "${ENV_PAIRS[*]}")"
 
@@ -193,7 +194,7 @@ JOB_CMD=(
   --image="${IMAGE_URI}"
   --service-account="${SERVICE_ACCOUNT}"
   --cpu=2
-  --memory=4Gi
+  --memory="${CLOUDRUN_SYNC_MEMORY:-2Gi}"
   --task-timeout=1200s
   --max-retries=1
   --command=python3
