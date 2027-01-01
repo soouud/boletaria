@@ -4262,9 +4262,10 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     ? `<div style="font-size:12.5px;margin:0 0 6px">Por esas fechas hubo condiciones óptimas en <strong>${scores.good_years} de los últimos ${scores.n_years} años</strong>.</div>`
     : "";
 
+  const scoreColor = pctVal >= 70 ? "#10b981" : (pctVal >= 20 ? "#f59e0b" : "#94a3b8");
   const mainScoreHtml = isProhibitedZone
     ? `<div class="prohibited-score-dim prohibited-score-wrap" aria-label="Porcentaje oculto en zona prohibida"><span class="prohibited-score-pixel" title="Oculto en zona prohibida"><span class="prohibited-pixel-noise" aria-hidden="true">••%</span></span> <span style="font-size:12px;font-weight:600;color:#fca5a5">${d.legal.closed_day ? "ese día no se puede ir" : "prohibido recolectar"}</span></div>`
-    : `<div style="font-size:28px;font-weight:800;color:#10b981;margin:4px 0 2px">${scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${scoreSubtitle}</span></div>`;
+    : `<div style="font-size:28px;font-weight:800;color:${scoreColor};margin:4px 0 2px">${scores.final_suitability_pct}% <span style="font-size:12px;font-weight:500;color:#94a3b8">${scoreSubtitle}</span></div>`;
 
   const staticHabScoreTxt = isProhibitedZone
     ? `<span class="prohibited-inline-pixel" aria-label="Oculto">••%</span>`
@@ -4296,7 +4297,9 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
         <span>100%</span>
       </div>
       ${privateSetalHtml}
-      <div class="factor-row studio-advanced-only" style="margin-top:2px;font-size:12px;line-height:1.6">
+      ${legalSectionHtml}
+      ${speciesLegalExtraHtml}
+      <div class="factor-row studio-advanced-only" style="margin-top:6px;font-size:12px;line-height:1.6">
         <span class="factor-name">Hábitat estático<span class="info-tip" data-tip="${habTip}" aria-label="${habTip}">?</span>: ${staticHabScoreTxt}</span>
         <br/>
         <span class="factor-name">Fructificación dinámica<span class="info-tip" data-tip="${fruTip}" aria-label="${fruTip}">?</span>: ${dynamicFruScoreTxt}</span>
@@ -4314,6 +4317,8 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     : `
       ${buildThematicLayerHeroHtml(activeLayer, d, st, isProhibitedZone)}
       ${privateSetalHtml}
+      ${legalSectionHtml}
+      ${speciesLegalExtraHtml}
     `;
 
   const frostObj = d.microclimate && d.microclimate.night_frost_risk ? d.microclimate.night_frost_risk : null;
@@ -4341,13 +4346,9 @@ function findMatchingActivePermit(legalInfo, targetDateIso, zoneId) {
     ${validationBadgeHtml}
     ${primaryBlockHtml}
     ${frostAlertHtml}
-    ${legalSectionHtml}
-    ${speciesLegalExtraHtml}
     ${d.crowd && !isProhibitedZone ? `
-    <div class="limit-box crowd-box" data-level="${d.crowd.level}">
-      <strong>${d.crowd.label} de gente (estimación)</strong>
-      <span>${d.crowd.detail}</span>
-      <span style="opacity:.75">${d.crowd.note}</span>
+    <div class="limit-box crowd-box" data-level="${escapeRecHtml(d.crowd.level || "")}">
+      <strong>${escapeRecHtml(d.crowd.label || "Afluencia")} de gente (estimación)</strong>
     </div>` : ""}
 
     <details class="tech-details studio-advanced-only" data-tech="terrain" ${openTechSections.has("terrain") ? "open" : ""}>
