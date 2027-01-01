@@ -12,6 +12,7 @@ solo conocen fuentes de Madrid y Castilla y León; este hace lo mismo para una s
   accesos    Minutos a pie desde la carretera (red de transportes del IGN).
   lugares    Municipios, montes y parajes (Nomenclátor del IGN).
   clima      Tiempo diario de 2016 a 2025 (ERA5).
+  altitud    Cuántos metros «más arriba» está la comarca según su clima. Hay que copiarlo en la configuración.
   modelo     Lo «normal» de la comarca para el modelo congelado, sin cambiar lo que aprendió.
 
 Uso:  pip install rasterio requests omfiles && PYTHONPATH=src:scripts python3 scripts/build_zone.py burgos_pinares relieve geologia bosque ...
@@ -361,6 +362,8 @@ def permisos(zid: str, cfg) -> None:
         print(f"  {p['owner']:32s} {mask.sum() * ha:6.0f} ha, {(mask & wood).sum() * ha:6.0f} de bosque")
     np.savez_compressed(DATA_DIR / "zones" / zid / "legal.npz", legal_zone=zone.astype(np.int16), legal_ref=ref.astype(np.int16),
                         legal_autumn=np.zeros(zone.shape, np.int16))
+    if cfg.hidden:
+        refs = {k: {**v, "hidden_zone": zid} for k, v in refs.items()}
     path = CONFIG_DIR / "legal_refs_added.json"
     known = json.loads(path.read_text(encoding="utf-8"))["refs"] if path.exists() else {}
     others = {str(x["ref"]) for z, r in every.items() if z != zid for x in (*r["permits"], r["general"]["public"], r["general"]["private"])}
@@ -368,7 +371,7 @@ def permisos(zid: str, cfg) -> None:
     path.write_text(json.dumps({"fuentes": "config/permit_rules.yaml", "refs": {k: known[k] for k in sorted(known, key=int)}},
                                indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print({n: f"{100 * float((wood & m).sum() / wood.sum()):.0f} % del bosque" for n, m in (
-        ("con permiso", (zone == 1) & (ref != lo.REF_UNLISTED)), ("otro monte público", ref == general["public"]["ref"]),
+        ("con permiso", np.isin(ref, [p["ref"] for p in rules["permits"]])), ("otro monte público", ref == general["public"]["ref"]),
         ("particular", ref == general["private"]["ref"]), ("sin aclarar", ref == lo.REF_UNLISTED))})
 
 
@@ -548,8 +551,28 @@ def modelo(zid: str, cfg) -> None:
     print(f"comprobado con {known} (diferencia máxima {worst:.1e})")
 
 
+def elevation_shift(zid: str) -> float:
+    """Metros que hay que sumar a la altitud para que signifique lo mismo que en Guadarrama, donde se hizo la fórmula.
+
+    Sale solo del clima de 2016 a 2025: la diferencia de temperatura media, con las dos comarcas llevadas a nivel del mar.
+    En el norte húmedo los boletus salen mucho más abajo porque hace el mismo fresco. docs/knowledge/expansion/NAVARRA.md, apartado 3.
+    """
+    import gzip
+
+    def at_sea_level(z: str) -> float:
+        d = json.load(gzip.open(DATA_DIR / "climate" / f"{z}_2016_2025.json.gz"))
+        i = d["fields"].index("temp_2m_c")
+        return float(np.mean([r[i] for r in d["records"].values() if r[i] is not None])) + 0.0065 * float(d["elevation_m"])
+
+    return (np.mean([at_sea_level("guadarrama_lozoya"), at_sea_level("alto_guadarrama")]) - at_sea_level(zid)) / 0.0065
+
+
+def altitud(zid: str, cfg) -> None:
+    print(f"elevation_shift_m: {round(elevation_shift(zid), -1):.0f}  # ponlo en config/madrid_zones.yaml; ahora hay {cfg.elevation_shift_m:.0f}")
+
+
 STEPS = {"relieve": relieve, "geologia": geologia, "bosque": bosque, "pasto": pasto, "incendios": incendios,
-         "permisos": permisos, "accesos": accesos, "lugares": lugares, "clima": clima, "modelo": modelo}
+         "permisos": permisos, "accesos": accesos, "lugares": lugares, "clima": clima, "altitud": altitud, "modelo": modelo}
 
 
 def main() -> None:

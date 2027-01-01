@@ -188,6 +188,68 @@
       "permit_label": "Ver la norma",
       "permit_note": "Hasta 3 kg por persona y día, para casa y nunca de noche (Decreto 31/2017), salvo que el dueño lo tenga acotado o reservado con carteles.",
       "permit_tokens": []
+    },
+    "551": {
+      "label": "Regulado — Ultzama (acotado oficial). Permiso requerido",
+      "municipality": "Ultzama",
+      "permit_url": "https://parquemicologicoultzama.com/es/permisos",
+      "permit_label": "Sacar el permiso — Ultzama",
+      "permit_note": "7 € al día, 12 € el fin de semana u 85 € al año. Máximo 8 kg al día. Los permisos del día se pueden acabar. Deja el resguardo en el salpicadero; si no puedes imprimirlo, escribe la fecha y el código. Nunca de noche. Teléfono: 646 184 263.",
+      "permit_tokens": [
+        "ultzama"
+      ],
+      "hidden_zone": "navarra_ultzama"
+    },
+    "561": {
+      "label": "Regulado — Erro - Roncesvalles (acotado oficial). Permiso requerido",
+      "municipality": "Erro - Roncesvalles",
+      "permit_url": "https://www.parquemicologicoerro.com/permisos/",
+      "permit_label": "Sacar el permiso — Erro - Roncesvalles",
+      "permit_note": "5 € al día u 80 € al año, del 1 de junio al 1 de junio. Máximo 8 kg al día. El comprado por internet hay que llevarlo impreso: en el móvil no vale. Deja el resguardo en el salpicadero. Nunca de noche.",
+      "permit_tokens": [
+        "erro roncesvalles"
+      ],
+      "hidden_zone": "navarra_erro"
+    },
+    "571": {
+      "label": "Sin confirmar: pregunta en el ayuntamiento — monte público",
+      "municipality": "Navarra, fuera del acotado",
+      "permit_url": "https://boe.es/buscar/act.php?id=BOE-A-1991-7362",
+      "permit_label": "Ver la norma",
+      "permit_note": "No consta que aquí haya coto, pero puede haber una ordenanza que no hemos encontrado. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos.",
+      "permit_tokens": [],
+      "no_contour": true,
+      "hidden_zone": "navarra_ultzama"
+    },
+    "572": {
+      "label": "Sin confirmar: pregunta en el ayuntamiento — terreno particular o sin catalogar",
+      "municipality": "Navarra, fuera del acotado",
+      "permit_url": "https://boe.es/buscar/act.php?id=BOE-A-1991-7362",
+      "permit_label": "Ver la norma",
+      "permit_note": "No consta que aquí haya coto, y puede ser terreno particular: pregunta al dueño o al ayuntamiento. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos.",
+      "permit_tokens": [],
+      "no_contour": true,
+      "hidden_zone": "navarra_ultzama"
+    },
+    "573": {
+      "label": "Sin confirmar: pregunta en el ayuntamiento — monte público",
+      "municipality": "Navarra, fuera del acotado",
+      "permit_url": "https://boe.es/buscar/act.php?id=BOE-A-1991-7362",
+      "permit_label": "Ver la norma",
+      "permit_note": "No consta que aquí haya coto, pero puede haber una ordenanza que no hemos encontrado. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos.",
+      "permit_tokens": [],
+      "no_contour": true,
+      "hidden_zone": "navarra_erro"
+    },
+    "574": {
+      "label": "Sin confirmar: pregunta en el ayuntamiento — terreno particular o sin catalogar",
+      "municipality": "Navarra, fuera del acotado",
+      "permit_url": "https://boe.es/buscar/act.php?id=BOE-A-1991-7362",
+      "permit_label": "Ver la norma",
+      "permit_note": "No consta que aquí haya coto, y puede ser terreno particular: pregunta al dueño o al ayuntamiento. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos.",
+      "permit_tokens": [],
+      "no_contour": true,
+      "hidden_zone": "navarra_erro"
     }
   }
 }

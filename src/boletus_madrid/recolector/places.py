@@ -15,7 +15,7 @@ import unicodedata
 
 import numpy as np
 
-from ..config import CONFIG_DIR, DATA_DIR
+from ..config import CONFIG_DIR, DATA_DIR, load_zones_config
 from ..geo.crs import wgs84_to_utm30n
 from ..geo.io import GridSpec
 from .species_nlp import SPECIES_STOPWORDS
@@ -110,12 +110,13 @@ def _short_keys(p: Dict[str, Any], key: str) -> List[Tuple[str, int]]:
 @lru_cache(maxsize=1)
 def _index() -> Tuple[Dict[str, List[Tuple[int, Dict[str, Any]]]], int]:
     idx: Dict[str, List[Tuple[int, Dict[str, Any]]]] = {}
+    shown = load_zones_config()  # the comarcas still hidden are on file, but nobody should be sent there
     for path in (PLACES_PATH, ADDED_PLACES_PATH):
         if not path.exists():
             continue
         for p in json.loads(path.read_text(encoding="utf-8"))["lugares"]:
             key = core_key(p["n"])
-            if key:
+            if key and (path is PLACES_PATH or p["z"] in shown):
                 rank = 10 * _KIND_RANK[p["k"]]
                 for k, extra in ((key, 0), *_short_keys(p, key)):
                     idx.setdefault(k, []).append((rank + extra, p))

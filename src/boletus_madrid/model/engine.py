@@ -1106,7 +1106,9 @@ class BoletusEngine:
     def _get_static_habitat(self, species: str, solar_key: str) -> Dict[str, np.ndarray]:
         return self._static_cache.get_or_make(
             (species, solar_key),
-            lambda: compute_static_habitat(self.static, self.profiles[species], season_solar_key=solar_key),
+            lambda: compute_static_habitat(
+                self.static, self.profiles[species], season_solar_key=solar_key,
+                elevation_shift_m=float(getattr(self.cfg, "elevation_shift_m", 0.0) or 0.0)),
         )
 
     def _terrain(self, solar_key: str, ref_elevation_m: float) -> Dict[str, np.ndarray]:

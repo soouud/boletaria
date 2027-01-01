@@ -309,6 +309,14 @@ Funciona en las diez comarcas.
 - **⚠️ iNaturalist:** sus condiciones prohíben entrenar modelos comerciales con sus datos, y el modelo congelado de los boletus aprendió en parte de ellos. Antes de cobrar hay que preguntarlo a un abogado o volver a entrenarlo sin ellos (apartado 8 del plan).
 - **Registro corregido:** `es_expansion_roadmap.json` tenía mal la fecha del decreto de La Rioja, Cebollera, Ezcaray, Gorbeia, Ordesa, Aigüestortes y el permiso impreso de Ultzama.
 
+### 1.35 Ultzama y Erro montadas y ocultas: el mapa suspende en la ladera (rama `feat/navarra-oculta`)
+- **Qué:** dos comarcas de Navarra completas que **no se ven en la app**, y el examen que nunca se había podido hacer: [NAVARRA.md](expansion/NAVARRA.md). Las reglas se guardaron en el repositorio antes de calcular nada.
+- **Resultado:** 52 de cada 100, con margen de 47 a 56. El mapa no acierta la ladera en esos hayedos. Un modelo que aprende de esas mismas citas tampoco: los mapas que existen no dicen qué rincón es mejor.
+- **Un fallo de la fórmula fuera del centro:** las alturas de cada seta son las de Guadarrama. En el norte húmedo daban un cero al 56 % de las citas de boletus.
+- **La corrección, `elevation_shift_m`:** suma a la altitud los metros que dice el clima, sin ajustar nada con citas. Cumple dos de las tres condiciones que se escribieron antes, así que **no está aceptada**. Solo la usan las comarcas ocultas. **En las diez de la app vale 0 y no cambia ninguna nota.**
+- **Comarcas ocultas:** `hidden: true` en `madrid_zones.yaml`. No salen en el mapa, el chat, los permisos ni la tarea diaria. Se ven con `BOLETARIA_HIDDEN_ZONES=1`, nunca en producción.
+- **Incendios:** en los hayedos, la hoja nueva de primavera parecía bosque quemado. Si hay muchas falsas alarmas, solo cuenta lo que está dentro del límite oficial del fuego. Las capas de las diez comarcas no se han rehecho ni cambian.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.

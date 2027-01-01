@@ -18,7 +18,7 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 
-from ..config import CONFIG_DIR
+from ..config import CONFIG_DIR, load_zones_config
 from .io import GridSpec
 from .vector_ingest import rasterize_geojson_polygons
 
@@ -45,7 +45,9 @@ def load_legal_refs() -> Dict[str, Dict[str, Any]]:
     if _REFS is None:
         # The second file: scripts/build_zone.py, for the comarcas without regional maps
         paths = (CONFIG_DIR / "legal_refs.json", CONFIG_DIR / "legal_refs_added.json")
-        _REFS = {k: v for p in paths if p.exists() for k, v in json.loads(p.read_text(encoding="utf-8"))["refs"].items()}
+        shown = load_zones_config()  # a permit of a comarca still hidden is not recognised
+        _REFS = {k: v for p in paths if p.exists() for k, v in json.loads(p.read_text(encoding="utf-8"))["refs"].items()
+                 if v.get("hidden_zone", "guadarrama_lozoya") in shown}
     return _REFS
 
 

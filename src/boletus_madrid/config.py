@@ -107,6 +107,7 @@ class ZoneConfig:
     stations: List[Dict[str, Any]] = field(default_factory=list)
     national_maps: bool = False
     hidden: bool = False
+    elevation_shift_m: float = 0.0  # metres to add so that the height means what it means in Guadarrama: see `elevation_shift`
 
 
 def hidden_zones_enabled() -> bool:
@@ -150,6 +151,7 @@ def load_zones_config(path: Path = None, include_hidden: bool = False) -> Dict[s
             stations=list(z.get("stations") or []),
             national_maps=bool(z.get("national_maps")),
             hidden=bool(z.get("hidden")),
+            elevation_shift_m=float(z.get("elevation_shift_m") or 0.0),
         )
     return out
 

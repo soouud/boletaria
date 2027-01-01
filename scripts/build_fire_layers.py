@@ -38,10 +38,12 @@ TILES = {  # tesela Sentinel-2 que cubre cada comarca
     "guadarrama_lozoya": "30/T/VL", "alto_guadarrama": "30/T/VL", "sierra_rincon": "30/T/VL", "segovia_montes": "30/T/VL",
     "sierra_oeste": "30/T/UK", "avila_gredos": "30/T/UK", "soria_pinar_grande": "30/T/WM", "soria_urbion": "30/T/WM",
     "cantalojas_galve": "30/T/VL", "burgos_pinares": "30/T/VM",
+    "navarra_ultzama": "30/T/XN", "navarra_erro": "30/T/XN",
 }
 SINCE = "2025-01-01"
 MIN_HA = 15.0
 BURNT_DNBR = 0.10
+MAX_FALSE_ALARM = 2.5  # % de bosque sano que parece quemado: en los hayedos, la hoja nueva de primavera
 EDGE_DNBR = 0.27  # fuera del perímetro: por debajo puede ser solo la caída natural de la hoja
 CLEAR = (4, 5, 6, 7, 11)  # clases SCL sin nubes ni sombras
 
@@ -155,6 +157,9 @@ def main() -> None:
             control = forest & ~near & ~any_fire
             d -= np.nanmedian(d[control])
             burnt = burnt_mask(d, inside, near, grid.resolution_m)
+            false_alarm = 100 * float(np.nanmean(d[control] >= 0.27))
+            if false_alarm > MAX_FALSE_ALARM:  # la imagen no vale para buscar fuera del perímetro oficial
+                burnt &= inside
             year[burnt] = t0.year
             severity[burnt] = np.maximum(severity, np.nan_to_num(np.clip(d, 0, 1.5), nan=BURNT_DNBR))[burnt]
             rows.append({
@@ -162,7 +167,7 @@ def main() -> None:
                 "bosque_quemado_ha": round((burnt & forest).sum() * ha),
                 "bosque_con_dano_grave_ha": round((burnt & forest & (severity >= 0.27)).sum() * ha),
                 "bosque_en_perimetro_sin_quemar_ha": round((inside & ~burnt & forest).sum() * ha),
-                "falsa_alarma_bosque_control_pct": round(100 * float(np.nanmean(d[control] >= 0.27)), 2),
+                "falsa_alarma_bosque_control_pct": round(false_alarm, 2),
                 "sin_imagen_pct": round(100 * float(np.isnan(d[inside]).mean()), 1),
                 "escenas": [len(pre), len(post)],
             })

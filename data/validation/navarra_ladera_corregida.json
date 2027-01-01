@@ -1,0 +1,280 @@
+{
+ "_que_es": "AUC emparejado de cada sitio de boletus frente a otros a menos de 5 km (0,5 azar). Reglas escritas antes en docs/knowledge/expansion/NAVARRA.md. Cada persona pesa como mucho 10 sitios",
+ "principal": {
+  "sitios": 261,
+  "personas": 21,
+  "cuadros": 70,
+  "valor": 0.539,
+  "ic95_personas": [
+   0.51,
+   0.571
+  ],
+  "ic95_cuadros": [
+   0.473,
+   0.589
+  ]
+ },
+ "punto_cualquiera_con_arboles": {
+  "sitios": 261,
+  "personas": 21,
+  "cuadros": 70,
+  "valor": 0.617,
+  "ic95_personas": [
+   0.554,
+   0.695
+  ],
+  "ic95_cuadros": [
+   0.549,
+   0.668
+  ]
+ },
+ "por_comarca": {
+  "navarra_ultzama": {
+   "sitios": 137,
+   "personas": 15,
+   "cuadros": 34,
+   "valor": 0.552,
+   "ic95_personas": [
+    0.503,
+    0.619
+   ],
+   "ic95_cuadros": [
+    0.451,
+    0.608
+   ]
+  },
+  "navarra_erro": {
+   "sitios": 124,
+   "personas": 12,
+   "cuadros": 36,
+   "valor": 0.523,
+   "ic95_personas": [
+    0.479,
+    0.56
+   ],
+   "ic95_cuadros": [
+    0.447,
+    0.607
+   ]
+  }
+ },
+ "por_seta": {
+  "edulis": {
+   "sitios": 95,
+   "personas": 17,
+   "cuadros": 51,
+   "valor": 0.559,
+   "ic95_personas": [
+    0.472,
+    0.641
+   ],
+   "ic95_cuadros": [
+    0.458,
+    0.626
+   ]
+  },
+  "pinophilus": {
+   "sitios": 29,
+   "personas": 9,
+   "cuadros": 18,
+   "valor": 0.57,
+   "ic95_personas": [
+    0.448,
+    0.748
+   ],
+   "ic95_cuadros": [
+    0.425,
+    0.713
+   ]
+  },
+  "aereus": {
+   "sitios": 50,
+   "personas": 11,
+   "cuadros": 31,
+   "valor": 0.43,
+   "ic95_personas": [
+    0.271,
+    0.596
+   ],
+   "ic95_cuadros": [
+    0.303,
+    0.578
+   ]
+  },
+  "reticulatus": {
+   "sitios": 87,
+   "personas": 12,
+   "cuadros": 45,
+   "valor": 0.549,
+   "ic95_personas": [
+    0.502,
+    0.62
+   ],
+   "ic95_cuadros": [
+    0.471,
+    0.615
+   ]
+  }
+ },
+ "piezas": {
+  "sin la regla del suelo": {
+   "valor": 0.495,
+   "ic95_personas": [
+    0.447,
+    0.543
+   ],
+   "ic95_cuadros": [
+    0.451,
+    0.547
+   ]
+  },
+  "solo el árbol": {
+   "valor": 0.48,
+   "ic95_personas": [
+    0.425,
+    0.535
+   ],
+   "ic95_cuadros": [
+    0.441,
+    0.526
+   ]
+  },
+  "solo la altitud": {
+   "valor": 0.499,
+   "ic95_personas": [
+    0.476,
+    0.524
+   ],
+   "ic95_cuadros": [
+    0.468,
+    0.525
+   ]
+  },
+  "solo el suelo": {
+   "valor": 0.533,
+   "ic95_personas": [
+    0.481,
+    0.587
+   ],
+   "ic95_cuadros": [
+    0.464,
+    0.587
+   ]
+  },
+  "solo la cubierta": {
+   "valor": 0.534,
+   "ic95_personas": [
+    0.484,
+    0.579
+   ],
+   "ic95_cuadros": [
+    0.487,
+    0.597
+   ]
+  },
+  "solo la humedad del terreno": {
+   "valor": 0.476,
+   "ic95_personas": [
+    0.415,
+    0.535
+   ],
+   "ic95_cuadros": [
+    0.425,
+    0.523
+   ]
+  },
+  "solo la pendiente": {
+   "valor": 0.458,
+   "ic95_personas": [
+    0.409,
+    0.504
+   ],
+   "ic95_cuadros": [
+    0.406,
+    0.521
+   ]
+  },
+  "solo la orientación": {
+   "valor": 0.5,
+   "ic95_personas": [
+    0.455,
+    0.552
+   ],
+   "ic95_cuadros": [
+    0.433,
+    0.553
+   ]
+  }
+ },
+ "mapa_menos_rival": {
+  "solo el árbol": {
+   "valor": 0.059,
+   "ic95_personas": [
+    -0.004,
+    0.125
+   ],
+   "ic95_cuadros": [
+    -0.025,
+    0.126
+   ]
+  },
+  "solo la altitud": {
+   "valor": 0.04,
+   "ic95_personas": [
+    0.004,
+    0.074
+   ],
+   "ic95_cuadros": [
+    -0.02,
+    0.083
+   ]
+  },
+  "sin la regla del suelo": {
+   "valor": 0.044,
+   "ic95_personas": [
+    0.001,
+    0.094
+   ],
+   "ic95_cuadros": [
+    -0.019,
+    0.097
+   ]
+  }
+ },
+ "otras_formas_de_pesar": {
+  "todas las personas igual": {
+   "valor": 0.551,
+   "ic95_personas": [
+    0.478,
+    0.631
+   ],
+   "ic95_cuadros": [
+    0.452,
+    0.649
+   ]
+  },
+  "sin límite": {
+   "valor": 0.511,
+   "ic95_personas": [
+    0.493,
+    0.563
+   ],
+   "ic95_cuadros": [
+    0.448,
+    0.562
+   ]
+  },
+  "comparando con los sitios de todos": {
+   "valor": 0.575,
+   "ic95_personas": [
+    0.518,
+    0.645
+   ],
+   "ic95_cuadros": [
+    0.507,
+    0.625
+   ]
+  }
+ },
+ "aprueba": false
+}

@@ -1,0 +1,110 @@
+{
+ "_que_es": "Exploración: aprender en una comarca de Navarra y examinar en la otra. Misma cuenta que navarra_ladera.json. 0,5 azar",
+ "resultado": {
+  "los cuatro boletus": {
+   "mapa": {
+    "valor": 0.539,
+    "ic95_personas": [
+     0.51,
+     0.571
+    ],
+    "ic95_cuadros": [
+     0.473,
+     0.589
+    ]
+   },
+   "regresión": {
+    "valor": 0.551,
+    "ic95_personas": [
+     0.488,
+     0.625
+    ],
+    "ic95_cuadros": [
+     0.495,
+     0.612
+    ]
+   },
+   "árboles": {
+    "valor": 0.494,
+    "ic95_personas": [
+     0.433,
+     0.556
+    ],
+    "ic95_cuadros": [
+     0.434,
+     0.559
+    ]
+   }
+  },
+  "edulis": {
+   "mapa": {
+    "valor": 0.559,
+    "ic95_personas": [
+     0.472,
+     0.641
+    ],
+    "ic95_cuadros": [
+     0.458,
+     0.626
+    ]
+   },
+   "regresión": {
+    "valor": 0.484,
+    "ic95_personas": [
+     0.392,
+     0.574
+    ],
+    "ic95_cuadros": [
+     0.362,
+     0.571
+    ]
+   },
+   "árboles": {
+    "valor": 0.476,
+    "ic95_personas": [
+     0.405,
+     0.536
+    ],
+    "ic95_cuadros": [
+     0.403,
+     0.561
+    ]
+   }
+  },
+  "reticulatus": {
+   "mapa": {
+    "valor": 0.549,
+    "ic95_personas": [
+     0.502,
+     0.62
+    ],
+    "ic95_cuadros": [
+     0.471,
+     0.615
+    ]
+   },
+   "regresión": {
+    "valor": 0.541,
+    "ic95_personas": [
+     0.426,
+     0.669
+    ],
+    "ic95_cuadros": [
+     0.414,
+     0.682
+    ]
+   },
+   "árboles": {
+    "valor": 0.466,
+    "ic95_personas": [
+     0.316,
+     0.595
+    ],
+    "ic95_cuadros": [
+     0.332,
+     0.599
+    ]
+   }
+  }
+ }
+}

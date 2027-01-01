@@ -321,6 +321,7 @@ zones:
     province: "Navarra"
     national_maps: true
     hidden: true
+    elevation_shift_m: 630  # lo calcula «build_zone.py navarra_ultzama altitud» con el clima
     crs: "EPSG:25830"
     bbox_wgs84:
       min_lon: -1.7695
@@ -353,6 +354,7 @@ zones:
     province: "Navarra"
     national_maps: true
     hidden: true
+    elevation_shift_m: 510  # lo calcula «build_zone.py navarra_erro altitud» con el clima
     crs: "EPSG:25830"
     bbox_wgs84:
       min_lon: -1.5235

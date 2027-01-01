@@ -79,7 +79,7 @@ semanas. Es una orientación, no una promesa.</p></header>
 tiempo es el año.</li>
 <li><b>El sitio lo acierta mejor que al azar, pero no mejor que otro buen bosque.</b></li></ul></section>
 <section>{_sello(NO)}<ul>
-<li><b>El rincón exacto.</b> Con las citas que hay no se puede comprobar.</li>
+<li><b>El rincón exacto.</b> Donde se pudo comprobar, en dos cotos de Navarra, salió una moneda al aire.</li>
 <li><b>Descubrir setales nuevos</b> a partir de los tuyos.</li>
 <li><b>Que una seta se pueda comer.</b> Vision no sirve para eso y no reconoce las <i>Amanitas</i> mortales.</li></ul></section>
 </div>

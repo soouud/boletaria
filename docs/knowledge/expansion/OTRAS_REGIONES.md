@@ -2,6 +2,8 @@
 
 1 de enero de 2027. Continúa el [plan de expansión](PLAN_DE_EXPANSION.md), que se quedaba en el centro. **Es un plan: la app no cambia.** Los datos están en [`data/repositorio/`](../../../data/repositorio/README.md).
 
+> **Actualización del mismo día:** Ultzama y Erro ya están [montadas y ocultas](NAVARRA.md). **El mapa suspendió el examen de la ladera** (52 de cada 100) y apareció un fallo que afecta a todo el norte: la fórmula usa las alturas de Guadarrama y da un cero a más de la mitad de las citas. **Antes de abrir ninguna comarca del norte hay que corregir la altitud y *B. aereus*.** Lo que sigue se escribió antes.
+
 ## 1. En corto
 
 1. **Empezar por Navarra: Ultzama y Erro–Roncesvalles.** Es donde más citas hay de toda España, hay un mapa oficial de cotos que se puede usar en una app de pago, y lo que ya tenemos acierta allí igual que en Guadarrama.
@@ -117,7 +119,7 @@ Lo demás ya funciona con mapas de toda España: `scripts/build_zone.py` monta r
 
 | Cuándo | Qué | Se sigue si… |
 |---|---|---|
-| **Enero y febrero** | Montar **Ultzama y Erro sin publicarlas.** Examinar por primera vez si el mapa acierta la ladera, limitando cuánto pesa cada persona | Acierta más que «cualquier hayedo», con todo el margen por encima del azar. **Si no, también es una respuesta:** el mapa se seguirá contando como hasta ahora |
+| **Enero y febrero** ✅ | **[Hecho](NAVARRA.md): suspende.** Montar **Ultzama y Erro sin publicarlas.** Examinar por primera vez si el mapa acierta la ladera, limitando cuánto pesa cada persona | Acierta más que «cualquier hayedo», con todo el margen por encima del azar. **Si no, también es una respuesta:** el mapa se seguirá contando como hasta ahora |
 | **Febrero** | Enseñar a la app los **días prohibidos.** Montar **Cameros** | Un lunes de octubre, la app dice «hoy no» en todas las pantallas |
 | **Marzo** | Llamar o escribir a los cotos y comprobar precios de 2027 | Tenemos confirmados los permisos de las tres |
 | **Abril a junio: beta** | Nada nuevo a la vista. Preguntar a los invitados qué sierra echan de menos | – |

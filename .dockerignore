@@ -36,6 +36,9 @@ data/users/
 data/permits/
 data/raw/
 data/repositorio/
+# Comarcas ocultas: quitar la línea al publicarlas (lo vigila tests/test_hidden_zones.py)
+data/zones/navarra_ultzama/
+data/zones/navarra_erro/
 data/validation/
 data/user_account.json
 data/recolector_usage.json

@@ -1,0 +1,224 @@
+{
+ "_que_es": "Citas de boletus de 2010 a 2026: a cuántas da un cero la regla de altitud, tal cual y sumando los metros que dice el clima (docs/knowledge/expansion/NAVARRA.md, apartado 3)",
+ "regiones": {
+  "norte húmedo": {
+   "metros_que_se_suman": 578,
+   "todos": {
+    "citas": 815,
+    "altitud_mediana": 673,
+    "equivalente_mediana": 1239,
+    "cero_antes_pct": 56,
+    "cero_ahora_pct": 6
+   },
+   "por_seta": {
+    "edulis": {
+     "citas": 351,
+     "altitud_mediana": 723,
+     "equivalente_mediana": 1259,
+     "cero_antes_pct": 62,
+     "cero_ahora_pct": 8
+    },
+    "pinophilus": {
+     "citas": 50,
+     "altitud_mediana": 802,
+     "equivalente_mediana": 1288,
+     "cero_antes_pct": 94,
+     "cero_ahora_pct": 14
+    },
+    "aereus": {
+     "citas": 125,
+     "altitud_mediana": 588,
+     "equivalente_mediana": 1159,
+     "cero_antes_pct": 34,
+     "cero_ahora_pct": 10
+    },
+    "reticulatus": {
+     "citas": 289,
+     "altitud_mediana": 648,
+     "equivalente_mediana": 1236,
+     "cero_antes_pct": 52,
+     "cero_ahora_pct": 1
+    }
+   }
+  },
+  "resto": {
+   "metros_que_se_suman": -22,
+   "todos": {
+    "citas": 153,
+    "altitud_mediana": 631,
+    "equivalente_mediana": 542,
+    "cero_antes_pct": 44,
+    "cero_ahora_pct": 46
+   },
+   "por_seta": {
+    "edulis": {
+     "citas": 31,
+     "altitud_mediana": 627,
+     "equivalente_mediana": 517,
+     "cero_antes_pct": 81,
+     "cero_ahora_pct": 81
+    },
+    "aereus": {
+     "citas": 85,
+     "altitud_mediana": 610,
+     "equivalente_mediana": 501,
+     "cero_antes_pct": 34,
+     "cero_ahora_pct": 35
+    },
+    "reticulatus": {
+     "citas": 33,
+     "altitud_mediana": 776,
+     "equivalente_mediana": 754,
+     "cero_antes_pct": 36,
+     "cero_ahora_pct": 42
+    }
+   }
+  },
+  "centro": {
+   "metros_que_se_suman": 23,
+   "todos": {
+    "citas": 372,
+    "altitud_mediana": 1155,
+    "equivalente_mediana": 1262,
+    "cero_antes_pct": 11,
+    "cero_ahora_pct": 6
+   },
+   "por_seta": {
+    "edulis": {
+     "citas": 145,
+     "altitud_mediana": 1199,
+     "equivalente_mediana": 1300,
+     "cero_antes_pct": 8,
+     "cero_ahora_pct": 3
+    },
+    "pinophilus": {
+     "citas": 52,
+     "altitud_mediana": 1352,
+     "equivalente_mediana": 1337,
+     "cero_antes_pct": 31,
+     "cero_ahora_pct": 15
+    },
+    "aereus": {
+     "citas": 80,
+     "altitud_mediana": 912,
+     "equivalente_mediana": 1050,
+     "cero_antes_pct": 10,
+     "cero_ahora_pct": 8
+    },
+    "reticulatus": {
+     "citas": 95,
+     "altitud_mediana": 1178,
+     "equivalente_mediana": 1253,
+     "cero_antes_pct": 6,
+     "cero_ahora_pct": 3
+    }
+   }
+  },
+  "Pirineo aragonés": {
+   "metros_que_se_suman": 460,
+   "todos": {
+    "citas": 135,
+    "altitud_mediana": 825,
+    "equivalente_mediana": 1156,
+    "cero_antes_pct": 50,
+    "cero_ahora_pct": 19
+   },
+   "por_seta": {
+    "edulis": {
+     "citas": 64,
+     "altitud_mediana": 559,
+     "equivalente_mediana": 1152,
+     "cero_antes_pct": 61,
+     "cero_ahora_pct": 23
+    },
+    "reticulatus": {
+     "citas": 48,
+     "altitud_mediana": 765,
+     "equivalente_mediana": 1088,
+     "cero_antes_pct": 50,
+     "cero_ahora_pct": 8
+    }
+   }
+  },
+  "Portugal": {
+   "metros_que_se_suman": 522,
+   "todos": {
+    "citas": 350,
+    "altitud_mediana": 302,
+    "equivalente_mediana": 774,
+    "cero_antes_pct": 85,
+    "cero_ahora_pct": 31
+   },
+   "por_seta": {
+    "edulis": {
+     "citas": 111,
+     "altitud_mediana": 450,
+     "equivalente_mediana": 913,
+     "cero_antes_pct": 87,
+     "cero_ahora_pct": 44
+    },
+    "pinophilus": {
+     "citas": 30,
+     "altitud_mediana": 743,
+     "equivalente_mediana": 1080,
+     "cero_antes_pct": 90,
+     "cero_ahora_pct": 73
+    },
+    "aereus": {
+     "citas": 66,
+     "altitud_mediana": 186,
+     "equivalente_mediana": 593,
+     "cero_antes_pct": 85,
+     "cero_ahora_pct": 23
+    },
+    "reticulatus": {
+     "citas": 143,
+     "altitud_mediana": 266,
+     "equivalente_mediana": 773,
+     "cero_antes_pct": 83,
+     "cero_ahora_pct": 17
+    }
+   }
+  },
+  "Cataluña": {
+   "metros_que_se_suman": 415,
+   "todos": {
+    "citas": 175,
+    "altitud_mediana": 1124,
+    "equivalente_mediana": 1523,
+    "cero_antes_pct": 25,
+    "cero_ahora_pct": 33
+   },
+   "por_seta": {
+    "edulis": {
+     "citas": 64,
+     "altitud_mediana": 1627,
+     "equivalente_mediana": 1930,
+     "cero_antes_pct": 16,
+     "cero_ahora_pct": 50
+    },
+    "pinophilus": {
+     "citas": 18,
+     "altitud_mediana": 1634,
+     "equivalente_mediana": 1894,
+     "cero_antes_pct": 22,
+     "cero_ahora_pct": 44
+    },
+    "aereus": {
+     "citas": 52,
+     "altitud_mediana": 634,
+     "equivalente_mediana": 1093,
+     "cero_antes_pct": 38,
+     "cero_ahora_pct": 13
+    },
+    "reticulatus": {
+     "citas": 41,
+     "altitud_mediana": 1075,
+     "equivalente_mediana": 1500,
+     "cero_antes_pct": 24,
+     "cero_ahora_pct": 24
+    }
+   }
+  }
+ }
+}

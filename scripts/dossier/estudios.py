@@ -581,6 +581,7 @@ def capitulo_cuando():
                   "salen, basta con la comarca y el día."),
         limites("Esto vale para el cuándo. Para saber la ladera, un punto mal puesto sí importa."))
 
+    alt = _json("altitud_por_region")["regiones"]["norte húmedo"]["todos"]
     yield estudio(
         "¿Sirve la app fuera de sus comarcas?", SI,
         "Para saber cuándo salir, sí. Acierta casi igual en otras zonas de España.",
@@ -601,6 +602,9 @@ def capitulo_cuando():
               "Las diferencias son pequeñas."),
         en_la_app("Lo que cuesta al abrir una comarca es comprobar los permisos y los mapas, no la predicción. Por "
                   "eso cada comarca nueva empieza por la parte legal."),
+        p("Un aviso para el mapa", f"En el norte húmedo los boletus salen mucho más abajo, porque hace el mismo fresco. Con las alturas del "
+                                   f"centro, la fórmula daba un cero a {alt['cero_antes_pct']} de cada 100 citas del norte. Antes de abrir allí "
+                                   "una comarca hay que corregirlo."),
         limites("La regla del níscalo se ajustó en parte con citas de esas regiones, así que ahí el resultado es "
                 "algo optimista. Y esto habla de cuándo salir, no de a qué ladera ir."))
 
@@ -656,6 +660,8 @@ def capitulo_donde():
     fo = _json("forest_layers")["comarcas"]
     fu = _json("fire_layers")["comarcas"]
 
+    nav = _json("navarra_ladera")["principal"]
+
     def fila(d, zona="centro"):
         q = d[f][zona]
         return q["auc"], tuple(q["ic95"])
@@ -677,6 +683,11 @@ def capitulo_donde():
         salio(f"Frente a un punto cualquiera acierta {de100(a1[0])} de cada 100. Frente a otro bosque donde también "
               f"salen setas, {de100(a3[0])}: casi una moneda al aire. Ninguno de los modelos probados lo mejoró. De "
               "todo lo que hay en la ladera, lo que más aporta es el árbol."),
+        p("La prueba más dura", f"En enero de 2027 se repitió en dos cotos de Navarra, con {numero(nav['sitios'])} sitios de "
+                                f"{nav['personas']} personas, comparando cada boletus con las otras setas que había encontrado esa misma "
+                                f"persona. Las reglas se escribieron antes. Salió {de100(nav['valor'])}: una moneda al aire. Un modelo que "
+                                "aprendía de esas mismas setas tampoco lo mejoró. Dentro de un hayedo, lo que hace bueno un rincón no está en "
+                                "los mapas que existen."),
         ejemplo("Entre un campo de cultivo y un pinar de montaña, la app acierta. Entre dos pinares vecinos igual de "
                 "buenos, no sabe cuál elegir."),
         en_la_app("Por eso la app dice «condiciones». Un 80 % significa muy buenas condiciones, no que vaya a haber "

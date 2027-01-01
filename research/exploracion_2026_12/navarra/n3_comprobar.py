@@ -33,3 +33,5 @@ for sp in DIA:
 ph = lambda P: np.array([MAPAS[z][0].static["soil_ph"][r, q] for z, r, q in P])
 B = ph(puntos(lambda c: (c["sp"] or "").replace("Boletus ", "") in DIA and c["gen"] == "Boletus")); O = ph(puntos(lambda c: c["gen"] in CON_ARBOL and (c["sp"] or "").replace("Boletus ", "") not in DIA))
 print("\nsitios sobre caliza o margas (pH del mapa > 7,2): boletus", round(100 * np.mean(B > 7.2)), "% · otras setas de árbol", round(100 * np.mean(O > 7.2)), "%")
+t = [100 * MAPAS[z][1][sp]["mapa"][r, q] < 10 for sp in DIA for z, r, q in puntos(lambda c: c["sp"] == "Boletus " + sp)]
+print("\nlos cuatro boletus: sitios con menos de 10 puntos,", round(100 * np.mean(t)), "% de", len(t))

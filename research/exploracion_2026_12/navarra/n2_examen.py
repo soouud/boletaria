@@ -1,7 +1,8 @@
 """¿Acierta el mapa la ladera? El examen escrito en docs/knowledge/expansion/NAVARRA.md, apartado 1, tal como se escribió.
 
 Necesita n1_citas.py y las dos comarcas montadas. Escribe data/validation/navarra_ladera.json.
-Uso:  BOLETARIA_HIDDEN_ZONES=1 python3 n2_examen.py
+Uso:  BOLETARIA_HIDDEN_ZONES=1 python3 n2_examen.py [nombre de salida]
+El examen se hizo con elevation_shift_m = 0. Con la corrección, la salida es navarra_ladera_corregida.json y no cuenta como examen.
 """
 import json, math, sys
 from collections import Counter, defaultdict
@@ -37,9 +38,10 @@ def mapas(zona: str) -> tuple:
     for sp, dia in DIA.items():
         nota = e.evaluate(species=sp, target_date=dia, scenario="climatology", use_live_weather=False)["final_suitability"]
         pr = perfiles[sp]
-        h = compute_static_habitat(e.static, pr)
+        sube = Z[zona].elevation_shift_m  # 0 en el examen; con la corrección, lo que diga la configuración
+        h = compute_static_habitat(e.static, pr, elevation_shift_m=sube)
         ph = pr["soil_ph"]
-        sin = compute_static_habitat({**e.static, "soil_ph": np.full_like(e.static["soil_ph"], (ph["opt_low"] + ph["opt_high"]) / 2)}, pr)["static_habitat"]
+        sin = compute_static_habitat({**e.static, "soil_ph": np.full_like(e.static["soil_ph"], (ph["opt_low"] + ph["opt_high"]) / 2)}, pr, elevation_shift_m=sube)["static_habitat"]
         hoy = np.where(h["static_habitat"] > 0, nota / np.maximum(h["static_habitat"], 1e-9), np.nan)
         hoy = np.where(np.isfinite(hoy), hoy, np.nanmedian(hoy))
         out[sp] = {"mapa": suave(nota), "sin la regla del suelo": suave(sin * hoy), "solo el árbol": suave(h["host_score"]), "solo la altitud": suave(h["elev_score"]),
@@ -126,5 +128,5 @@ if __name__ == "__main__":
                                    "comparando con los sitios de todos": media(examinar(con_los_suyos=False), "mapa")}}
     p = R["principal"]
     R["aprueba"] = bool(p["ic95_personas"][0] > 0.5 and p["ic95_cuadros"][0] > 0.5)
-    (RAIZ / "data/validation/navarra_ladera.json").write_text(json.dumps(R, ensure_ascii=False, indent=1) + "\n")
+    (RAIZ / "data/validation" / (sys.argv[1] if len(sys.argv) > 1 else "navarra_ladera.json")).write_text(json.dumps(R, ensure_ascii=False, indent=1) + "\n")
     print(json.dumps(R, ensure_ascii=False, indent=1))

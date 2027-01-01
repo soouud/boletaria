@@ -81,8 +81,12 @@ def compute_static_habitat(
     static_layers: Dict[str, np.ndarray],
     profile: Dict[str, Any],
     season_solar_key: str = "solar_mid_autumn",
+    elevation_shift_m: float = 0.0,
 ) -> Dict[str, np.ndarray]:
     """Compute static habitat suitability H(x, y) in [0, 1] and component scores.
+
+    The heights of each profile are those of Guadarrama. `elevation_shift_m` is how many metres higher one would have to
+    climb there to find the climate of this comarca: 0 in the centre of Spain, some 600 in the wet valleys of Navarra.
 
     Supports three ecological guilds:
       - `ectomycorrhizal_mixed` (default: 4 Boletus species — bit-for-bit preserved)
@@ -138,7 +142,7 @@ def compute_static_habitat(
 
     # 2. Elevation suitability
     el = profile["elevation_m"]
-    elev_score = smooth_trapezoid(dem, el["min"], el["opt_low"], el["opt_high"], el["max"])
+    elev_score = smooth_trapezoid(dem + elevation_shift_m if elevation_shift_m else dem, el["min"], el["opt_low"], el["opt_high"], el["max"])
 
     # 3. Slope suitability (steep slopes erode litter & shed water too fast)
     sl = profile["slope_deg"]

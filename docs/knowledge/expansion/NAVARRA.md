@@ -50,7 +50,7 @@ Hecho una sola vez, con las reglas de arriba. 261 sitios de boletus de 21 person
 
 **La idea.** La altitud importa por el fresco. A la misma altura, en Ultzama hace unos 4 °C menos que en Guadarrama. Así que la app debería contar la altitud «como si fuera Guadarrama».
 
-**La regla.** Metros que se suman = (temperatura media anual de Guadarrama − la de la comarca, las dos llevadas a nivel del mar con 6,5 °C por cada 1.000 m) ÷ 0,0065. Con el clima de 2016 a 2025 que ya usa la app. Guadarrama es la media de Lozoya y Alto Guadarrama, donde se hizo la fórmula. **No se ajusta nada con las citas.** Sale: Ultzama, +620 m; Erro, +510 m.
+**La regla.** Metros que se suman = (temperatura media anual de Guadarrama − la de la comarca, las dos llevadas a nivel del mar con 6,5 °C por cada 1.000 m) ÷ 0,0065. Con el clima de 2016 a 2025 que ya usa la app. Guadarrama es la media de Lozoya y Alto Guadarrama, donde se hizo la fórmula. **No se ajusta nada con las citas.** Sale: Ultzama, +630 m; Erro, +510 m.
 
 **Se acepta para las comarcas ocultas si se cumplen las tres:**
 1. **En toda España.** Con las 1.852 citas de boletus del estudio anterior, la parte a la que la altitud da un cero en el norte húmedo (Navarra, País Vasco, La Rioja, Cantabria, Asturias y Galicia) baja, y no pasa del doble de la del centro.
@@ -60,3 +60,68 @@ Hecho una sola vez, con las reglas de arriba. 261 sitios de boletus de 21 person
 **Aunque el examen saliera por encima de 50, no contaría como aprobado:** estas citas ya se han mirado. Haría falta otra comarca sin mirar, como Baztan o Aralar.
 
 **Las diez comarcas de la app no se tocan.** En Soria y Burgos saldrían unos 250 o 300 metros, y habría que estudiarlo aparte.
+
+## 4. Lo que salió de la corrección
+
+![El mapa de Boletus edulis antes y después de corregir la altitud](img/navarra_antes_y_despues.png)
+
+| Condición | Antes | Con la corrección | ¿Se cumple? |
+|---|---|---|---|
+| **1. Citas del norte húmedo a las que la altitud da un cero** (815) | 56 % | **6 %.** En el centro, del 11 al 6 % | **Sí** |
+| **2. Sitios de boletus de Navarra con menos de 10 puntos** | 52 % | 35 %. Tenía que bajar del 25 % | **No** |
+| **3. El examen de la ladera no empeora** | 52 de cada 100 | 54 | **Sí** |
+
+**Con dos de tres, la corrección no está aceptada.** Se queda puesta en las dos comarcas ocultas, porque sin ella el mapa está claramente mal, pero no puede salir a la app así.
+
+- **La idea es buena.** Sin ajustar nada, las alturas casan: *edulis* sale a 1.259 metros «equivalentes» en el norte y a 1.300 en el centro; *reticulatus*, a 1.236 y 1.253; *pinophilus*, a 1.288 y 1.337; *aereus*, a 1.159 y 1.050.
+- **Lo que falla es *B. aereus*.** El 72 % de sus sitios siguen con menos de 10 puntos. La fórmula lo busca en encinares abiertos y cálidos, y allí sale en hayedos y robledales cerrados. Las otras tres se quedan entre el 24 y el 28 %.
+- **El mapa vuelve a servir para lo que sirve en el centro:** frente a un punto cualquiera con árboles pasa de 53 a **62** de cada 100, con todo el margen por encima de 50.
+- **En la ladera sigue sin estar demostrado.** 54 de cada 100: el margen queda por encima de 50 sorteando personas (51 a 57), pero no sorteando cuadros (47 a 59).
+- **En Cataluña la corrección empeora** (ceros del 25 al 33 %). En el Pirineo alto, *edulis* sale muy arriba y se pasaría del límite. No se puede aplicar allí sin estudiarlo.
+
+## 5. ¿Lo haría mejor otra fórmula?
+
+**No con estos mapas.** Se probó a aprender de las setas de una comarca y examinar en la otra, con altitud, pendiente, orientación, humedad del terreno, roca, árbol y espesor del bosque. Es una exploración, no un examen, y no va a la app: las citas son de uso no comercial.
+
+| Quién puntúa | De cada 100 | Margen |
+|---|---|---|
+| El mapa corregido | 54 | 51 a 57 |
+| Un modelo sencillo que aprende | 55 | 49 a 63 |
+| Un modelo complejo que aprende | 49 | 43 a 56 |
+
+**Qué significa.** Dentro de un hayedo, lo que hace bueno un rincón no está en los mapas que existen. Aquí había 237 citas con el sitio exacto, el doble que nunca, y miles de otras setas con las que comparar. **No merece la pena seguir buscando una fórmula mejor para el rincón.** Lo que puede aportar son los setales de cada persona y las salidas que también apuntan «no encontré nada».
+
+## 6. Qué llevan las dos comarcas
+
+| | Ultzama | Erro–Roncesvalles |
+|---|---|---|
+| Superficie | 230 km² | 511 km² |
+| Bosque | 15.570 ha: tres cuartas partes, haya | 33.930 ha: haya, 62 %; pino, 24 % |
+| Con permiso (el coto oficial) | 6.511 ha, el 35 % del bosque | 13.750 ha, el 30 % del bosque |
+| El resto | **Sin confirmar:** la app no dice que sea libre | Igual |
+| Estaciones del tiempo | Eugi, Irurtzun, Areso, Irurita y Articutza | Roncesvalles, Eugi, Oroz-Betelu, Valcarlos e Irurita |
+| Quemado en 2025 y 2026 | 4 ha de bosque | 31 ha de bosque |
+| Lluvia, según las estaciones | 1.510 litros al año | 1.713 litros al año |
+
+**Un fallo arreglado de paso:** la capa de incendios confundía la hoja nueva de primavera con bosque quemado, y en Erro daba 308 hectáreas donde hay 31. Ahora, si hay muchas falsas alarmas, solo cuenta lo que está dentro del límite oficial del fuego. En las diez comarcas de la app no cambia nada.
+
+**No se ven en la app.** No salen en el mapa, ni en el chat, ni en la tarea diaria. Para verlas hace falta `BOLETARIA_HIDDEN_ZONES=1`, y en producción no funciona ni así. Una prueba lo vigila.
+
+## 7. Qué falta para publicarlas
+
+1. ***B. aereus* en el norte:** qué árbol y cuánta sombra quiere allí. Hay que sacarlo de estudios publicados o de citas libres, no de las que ya se han mirado.
+2. **Repetir la prueba de la altitud en otra comarca sin mirar,** como Baztan o Aralar.
+3. **La corrección de las heladas,** que no se ha hecho. Hay que calcularla con las noches de otoño, como en las demás.
+4. **Permisos:** confirmar precios de 2027 y preguntar qué rige fuera de los cotos. El mapa oficial es de enero de 2020.
+5. **Reservas naturales:** no se ha mirado si dentro hay alguna con la recogida prohibida.
+6. **Que alguien de allí mire el mapa.**
+7. **Al publicarlas:** quitar `hidden: true`, las dos líneas de `.dockerignore`, rehacer `permisos`, y añadirlas al menú del mapa (`web/app.js`) y del móvil.
+
+## 8. Límites
+
+- **21 personas** tienen sitios de boletus que se puedan comparar. Es poco para hablar de todo Navarra.
+- Las citas tienen hasta 250 metros de error, y una ladera cambia en menos.
+- Se compara con sitios donde la misma persona apuntó otras setas. Un sitio sin apuntar no es un sitio sin boletus.
+- Vale para hayedos. En un terreno más variado, el mapa puede distinguir más.
+
+Cifras en `data/validation/navarra_ladera.json` (el examen), `navarra_ladera_corregida.json` y `navarra_se_puede_aprender.json`; código en `research/exploracion_2026_12/navarra/`.
