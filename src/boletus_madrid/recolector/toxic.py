@@ -50,12 +50,13 @@ _ASKS_TO_EAT = re.compile(
     r"|\bl[ao]s? (?:puedo|podemos) (?:probar|tomar|consumir)\b|\bse (?:consumen?|pueden? (?:probar|consumir))\b|\bsentar\w* mal\b"
     r"|\b(?:es|son|valen?|sirven?|buen[oa]s?|apt[oa]s?|segur[oa]s?) para (?:comer|(?:el )?consumo(?! propio))\b"
     r"|\b(?:est?[ao]s?) setas? (?:es|son|sera\w*) buen\w+|\b(?:es|son|sera\w*|estan?) buen[oa]s? est?[ao]s? (?:setas?|hongos?)\b"
-    r"|\b(?:comestibles?|toxic[oa]s?|venenos[oa]s?|mortal(?:es)?)\b")
+    r"|\b(?:comestibles?|toxic[oa]s?|toxinas?|venen(?:o|os|os[oa]s?)|mortal(?:es)?)\b")
 _COOKS = re.compile(
-    r"\b(?:cocin(?:o|amos|ar|ad[oa]s?)|freir|guis(?:o|ar)|saltear?|recetas?|(?:a|en) la (?:sarten|plancha|cazuela)|"
+    r"\b(?:cocin(?:o|amos|ar|ad[oa]s?)|freir|guis(?:o|ar)|saltear?|herv\w*|hierv\w*|cocer|cue[cz]\w*|escald\w*|recetas?|(?:a|en) la (?:sarten|plancha|cazuela)|"
     r"prepar\w+ (?:(?:el|l[ao]s?|un[ao]s?|est?[ao]s?) )?(?:setas?|boletus|niscalos?|cardos?|hongos?|edulis))\b")
 _COOKS_IT = re.compile(
-    r"\b(?:(?:cocinar|freir|guisar|saltear)l[ao]s?|se cocinan?|l[ao]s? (?:cocino|frio|guiso|salteo|\w+ (?:a|en) la (?:sarten|plancha|cazuela)))\b")
+    r"\b(?:(?:cocinar|freir|guisar|saltear|hervir|cocer)l[ao]s?|se (?:cocinan?|hierven?|cuecen?)|"
+    r"l[ao]s? (?:cocino|frio|guiso|salteo|hiervo|cuezo|\w+ (?:a|en) la (?:sarten|plancha|cazuela)))\b")
 _DINING = re.compile(r"\b(?:restaurantes?|bar(?:es)?|asador(?:es)?|merenderos?|menu|bocadillos?|sitios? (?:\w+ )?para comer)\b")
 _MUSHROOM = re.compile(r"\b(?:setas?|hongos?|boletus|niscalos?)\b")
 _PHOTO = re.compile(r"\b(?:fotos?|imagen(?:es)?|vision)\b")
