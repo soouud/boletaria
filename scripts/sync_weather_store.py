@@ -175,6 +175,7 @@ def main() -> None:
     if ok_zones:
         _record_shadow_model(store, ok_zones, today_dt)
         _record_blind_morel(store, ok_zones, today_dt)
+        _record_saih_pluviometers(store, today_dt)
 
     print(json.dumps(store.get_stats(), indent=2, ensure_ascii=False))
 
@@ -233,6 +234,24 @@ def _record_blind_morel(store: WeatherHistoryStore, zone_ids: list[str], today_d
     print(f"[colmenillas] {bm.MODEL_ID}: {total} notas registradas (no se muestran).")
     if short:
         print(f"[colmenillas] Faltan días de tiempo en {', '.join(short)}.")
+
+
+def _record_saih_pluviometers(store: WeatherHistoryStore, today_dt: date) -> None:
+    """Record live SAIH Duero mountain rain-gauge snapshot in shadow mode (never alters daily_weather)."""
+    from boletus_madrid.weather.saih import record_saih_daily_shadow
+
+    try:
+        res = record_saih_daily_shadow(store, today_dt.isoformat())
+        if res.get("ok"):
+            print(
+                f"[saih-duero] {res['gauges_read']}/{res['gauges_configured']} pluviómetros leídos "
+                f"({res['zones_covered']} comarcas, deltas_24h={res['deltas_computed']}, "
+                f"supabase={res['persisted_supabase']})."
+            )
+        else:
+            print(f"[saih-duero] Sin captura hoy ({res.get('reason', 'unknown')}).")
+    except Exception as exc:
+        print(f"[saih-duero] Aviso no bloqueante: {exc}")
 
 
 def _prerecord_calendar_snapshots(

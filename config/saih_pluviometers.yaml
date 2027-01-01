@@ -1,0 +1,339 @@
+source:
+  name: Confederación Hidrográfica del Duero — SIRCA / SAIH Duero (Estado Pluviómetros)
+  url: https://datos.chduero.es/dataset/05988b20-50e9-4306-961b-95a0d11f138e/resource/b7689d17-262c-499d-9676-86d441bab49c/download/estado_pluviometros.json
+  license: Datos abiertos públicos CHD / datos.gob.es (sin clave API)
+  update_freq_min: 10
+  mode: shadow_collection
+  note: Recogida diaria en sombra para validar lluvia 24h (delta de p_ahidrologico_actual_lm2)
+    frente a AEMET antes de integrarla en los pesos de producción.
+zones:
+  guadarrama_lozoya:
+    basin_coverage: duero_saih_abierto
+    note: ''
+    pluviometers:
+    - codigo: '2182'
+      name: La Granja, 2182
+      municipio: Real Sitio de San Ildefonso
+      provincia: Segovia
+      lat: 40.91263
+      lon: -4.01384
+      elev_m: 1113.9
+      basin: duero
+      distance_km: 16.7
+    - codigo: '2525'
+      name: Valsaín, 2525
+      municipio: San Ildefonso
+      provincia: Segovia
+      lat: 40.89037
+      lon: -4.02212
+      elev_m: 1120.0
+      basin: duero
+      distance_km: 17.0
+    - codigo: '2526'
+      name: Salida del embalse de El Pontón Alto, 2526
+      municipio: Palazuelos de Eresma
+      provincia: Segovia
+      lat: 40.92131
+      lon: -4.0497
+      elev_m: 1056.0
+      basin: duero
+      distance_km: 19.8
+    - codigo: PL-56
+      name: Pluv. Sotosalbos, PL-56
+      municipio: Sotosalbos
+      provincia: Segovia
+      lat: 41.03105
+      lon: -3.94877
+      elev_m: 1210.0
+      basin: duero
+      distance_km: 20.0
+  alto_guadarrama:
+    basin_coverage: duero_saih_abierto
+    note: ''
+    pluviometers:
+    - codigo: PL-59
+      name: Pluv. Rivera de los Molinos, PL-59
+      municipio: Losa, La
+      provincia: Segovia
+      lat: 40.82803
+      lon: -4.13629
+      elev_m: 1310.0
+      basin: duero
+      distance_km: 10.7
+    - codigo: '2525'
+      name: Valsaín, 2525
+      municipio: San Ildefonso
+      provincia: Segovia
+      lat: 40.89037
+      lon: -4.02212
+      elev_m: 1120.0
+      basin: duero
+      distance_km: 12.8
+    - codigo: '2182'
+      name: La Granja, 2182
+      municipio: Real Sitio de San Ildefonso
+      provincia: Segovia
+      lat: 40.91263
+      lon: -4.01384
+      elev_m: 1113.9
+      basin: duero
+      distance_km: 15.4
+    - codigo: '2526'
+      name: Salida del embalse de El Pontón Alto, 2526
+      municipio: Palazuelos de Eresma
+      provincia: Segovia
+      lat: 40.92131
+      lon: -4.0497
+      elev_m: 1056.0
+      basin: duero
+      distance_km: 16.4
+  sierra_rincon:
+    basin_coverage: duero_saih_abierto
+    note: ''
+    pluviometers:
+    - codigo: PL-52
+      name: Pluv. Riaza, PL-52
+      municipio: Riaza
+      provincia: Segovia
+      lat: 41.28282
+      lon: -3.43994
+      elev_m: 1420.0
+      basin: duero
+      distance_km: 25.0
+    - codigo: PL-51
+      name: Pluv. El Muyo, PL-51
+      municipio: Riaza
+      provincia: Segovia
+      lat: 41.28896
+      lon: -3.3187
+      elev_m: 1270.0
+      basin: duero
+      distance_km: 28.8
+    - codigo: '2016'
+      name: Pajares de Pedraza, 2016
+      municipio: Arahuetes
+      provincia: Segovia
+      lat: 41.16727
+      lon: -3.85475
+      elev_m: 938.0
+      basin: duero
+      distance_km: 33.6
+  sierra_oeste:
+    basin_coverage: tajo_sin_api_abierta
+    note: 'Vertiente del Tajo: sin JSON abierto oficial en SAIH Tajo (CHT); cobertura
+      principal con AEMET + Open-Meteo.'
+    pluviometers: []
+  soria_pinar_grande:
+    basin_coverage: duero_saih_abierto
+    note: ''
+    pluviometers:
+    - codigo: PL-46
+      name: Pluv. Pinar Grande, PL-46
+      municipio: Soria
+      provincia: Soria
+      lat: 41.8844
+      lon: -2.88057
+      elev_m: 1200.0
+      basin: duero
+      distance_km: 7.2
+    - codigo: '2101'
+      name: Molinos de Duero, 2101
+      municipio: Molinos de Duero
+      provincia: Soria
+      lat: 41.88877
+      lon: -2.78593
+      elev_m: 1100.0
+      basin: duero
+      distance_km: 10.9
+    - codigo: '2000'
+      name: Vinuesa, 2000
+      municipio: Vinuesa
+      provincia: Soria
+      lat: 41.91126
+      lon: -2.75761
+      elev_m: 1090.0
+      basin: duero
+      distance_km: 14.3
+    - codigo: PL-47
+      name: Pluv. Covaleda, PL-47
+      municipio: Covaleda
+      provincia: Soria
+      lat: 41.95236
+      lon: -2.87213
+      elev_m: 1445.0
+      basin: duero
+      distance_km: 14.7
+  soria_urbion:
+    basin_coverage: duero_saih_abierto
+    note: ''
+    pluviometers:
+    - codigo: PL-47
+      name: Pluv. Covaleda, PL-47
+      municipio: Covaleda
+      provincia: Soria
+      lat: 41.95236
+      lon: -2.87213
+      elev_m: 1445.0
+      basin: duero
+      distance_km: 5.5
+    - codigo: '2000'
+      name: Vinuesa, 2000
+      municipio: Vinuesa
+      provincia: Soria
+      lat: 41.91126
+      lon: -2.75761
+      elev_m: 1090.0
+      basin: duero
+      distance_km: 9.5
+    - codigo: '2101'
+      name: Molinos de Duero, 2101
+      municipio: Molinos de Duero
+      provincia: Soria
+      lat: 41.88877
+      lon: -2.78593
+      elev_m: 1100.0
+      basin: duero
+      distance_km: 10.8
+    - codigo: PL-46
+      name: Pluv. Pinar Grande, PL-46
+      municipio: Soria
+      provincia: Soria
+      lat: 41.8844
+      lon: -2.88057
+      elev_m: 1200.0
+      basin: duero
+      distance_km: 12.0
+  segovia_montes:
+    basin_coverage: duero_saih_abierto
+    note: ''
+    pluviometers:
+    - codigo: '2526'
+      name: Salida del embalse de El Pontón Alto, 2526
+      municipio: Palazuelos de Eresma
+      provincia: Segovia
+      lat: 40.92131
+      lon: -4.0497
+      elev_m: 1056.0
+      basin: duero
+      distance_km: 4.2
+    - codigo: '2525'
+      name: Valsaín, 2525
+      municipio: San Ildefonso
+      provincia: Segovia
+      lat: 40.89037
+      lon: -4.02212
+      elev_m: 1120.0
+      basin: duero
+      distance_km: 5.1
+    - codigo: '2182'
+      name: La Granja, 2182
+      municipio: Real Sitio de San Ildefonso
+      provincia: Segovia
+      lat: 40.91263
+      lon: -4.01384
+      elev_m: 1113.9
+      basin: duero
+      distance_km: 6.2
+    - codigo: PL-59
+      name: Pluv. Rivera de los Molinos, PL-59
+      municipio: Losa, La
+      provincia: Segovia
+      lat: 40.82803
+      lon: -4.13629
+      elev_m: 1310.0
+      basin: duero
+      distance_km: 8.5
+  avila_gredos:
+    basin_coverage: tajo_sin_api_abierta
+    note: 'Vertiente del Tajo: sin JSON abierto oficial en SAIH Tajo (CHT); cobertura
+      principal con AEMET + Open-Meteo.'
+    pluviometers:
+    - codigo: '2046'
+      name: Ávila, 2046
+      municipio: Ávila
+      provincia: Ávila
+      lat: 40.64984
+      lon: -4.70718
+      elev_m: 1066.0
+      basin: duero
+      distance_km: 31.8
+  cantalojas_galve:
+    basin_coverage: duero_saih_abierto
+    note: ''
+    pluviometers:
+    - codigo: PL-51
+      name: Pluv. El Muyo, PL-51
+      municipio: Riaza
+      provincia: Segovia
+      lat: 41.28896
+      lon: -3.3187
+      elev_m: 1270.0
+      basin: duero
+      distance_km: 15.2
+    - codigo: PL-52
+      name: Pluv. Riaza, PL-52
+      municipio: Riaza
+      provincia: Segovia
+      lat: 41.28282
+      lon: -3.43994
+      elev_m: 1420.0
+      basin: duero
+      distance_km: 23.8
+    - codigo: '2004'
+      name: Gormaz, 2004
+      municipio: Gormaz
+      provincia: Soria
+      lat: 41.48651
+      lon: -3.01052
+      elev_m: 880.0
+      basin: duero
+      distance_km: 34.2
+    - codigo: '2017'
+      name: Navapalos, 2017
+      municipio: Burgo de Osma, El
+      provincia: Soria
+      lat: 41.50816
+      lon: -3.10341
+      elev_m: 868.0
+      basin: duero
+      distance_km: 34.2
+  burgos_pinares:
+    basin_coverage: duero_saih_abierto
+    note: ''
+    pluviometers:
+    - codigo: PL-45a
+      name: Pluv. Quintanar de la Sierra, PL-45a
+      municipio: Quintanar de la Sierra
+      provincia: Burgos
+      lat: 42.03716
+      lon: -3.00452
+      elev_m: 1389.0
+      basin: duero
+      distance_km: 5.8
+    - codigo: '2165'
+      name: Palacios de la Sierra, 2165
+      municipio: Palacios de la Sierra
+      provincia: Burgos
+      lat: 41.96725
+      lon: -3.12482
+      elev_m: 1054.0
+      basin: duero
+      distance_km: 6.9
+    - codigo: '2166'
+      name: Salida del embalse de Castrovido, 2166
+      municipio: Castrovido
+      provincia: Burgos
+      lat: 42.04554
+      lon: -3.24918
+      elev_m: 976.0
+      basin: duero
+      distance_km: 15.7
+    - codigo: PL-47
+      name: Pluv. Covaleda, PL-47
+      municipio: Covaleda
+      provincia: Soria
+      lat: 41.95236
+      lon: -2.87213
+      elev_m: 1445.0
+      basin: duero
+      distance_km: 17.2

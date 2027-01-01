@@ -1,0 +1,90 @@
+{
+  "generado_por": "scripts/unify_citation_catalog.py",
+  "fuentes_leidas": [
+    "data/training/citas_libres_1975_2009.csv",
+    "data/raw/niscalo_cardo_occurrences_open.csv",
+    "data/training/citas_solo_examen_1975_2009.csv",
+    "data/raw/niscalo_cardo_occurrences_eval_all.json",
+    "data/raw/ml_cyl_boletus_occurrences.csv",
+    "data/validation/gbif_boletus_madrid.json",
+    "data/validation/gbif_boletus_madrid_all.json"
+  ],
+  "libres_entrenables": {
+    "total": 711,
+    "sin_inaturalist": 619,
+    "inaturalist_cc_by": 92,
+    "licencias": {
+      "CC BY": 611,
+      "CC0": 100
+    },
+    "por_especie": {
+      "aereus": {
+        "total": 33,
+        "1975-2009": 33,
+        "2010-2026": 0,
+        "sin_inaturalist": 33
+      },
+      "cardo": {
+        "total": 26,
+        "1975-2009": 5,
+        "2010-2026": 21,
+        "sin_inaturalist": 20
+      },
+      "colmenillas": {
+        "total": 116,
+        "1975-2009": 116,
+        "2010-2026": 0,
+        "sin_inaturalist": 115
+      },
+      "edulis": {
+        "total": 23,
+        "1975-2009": 23,
+        "2010-2026": 0,
+        "sin_inaturalist": 23
+      },
+      "niscalo": {
+        "total": 487,
+        "1975-2009": 225,
+        "2010-2026": 262,
+        "sin_inaturalist": 402
+      },
+      "pinophilus": {
+        "total": 13,
+        "1975-2009": 13,
+        "2010-2026": 0,
+        "sin_inaturalist": 13
+      },
+      "reticulatus": {
+        "total": 13,
+        "1975-2009": 13,
+        "2010-2026": 0,
+        "sin_inaturalist": 13
+      }
+    },
+    "datasets_acreditados": 38
+  },
+  "solo_examen_ids": {
+    "total": 3865,
+    "licencias": {
+      "CC BY-NC": 3431,
+      "NO_VERIFICADA": 434
+    },
+    "por_especie": {
+      "aereus": 242,
+      "cardo": 480,
+      "colmenillas": 270,
+      "edulis": 407,
+      "niscalo": 2019,
+      "pinophilus": 148,
+      "reticulatus": 299
+    }
+  },
+  "planta_huesped_excluida_eryngium_campestre": {
+    "open": 2824,
+    "eval_only": 1342
+  },
+  "huecos_conocidos": [
+    "Boletus modernos (2010-2026) con licencia CC0/CC BY verificada: los CSV locales de CyL y Madrid no traían columna de licencia, por lo que se dejan en solo_examen hasta re-descargar filtrando licencia en GBIF.",
+    "Ausencias de campo («fui al monte y no había setas»): 0 registros propios todavía; pendiente de la beta de primavera y otoño 2027."
+  ]
+}

@@ -1,0 +1,712 @@
+seta,especie,fecha,anio,lat,lon,pais,precision_m,tipo,licencia,es_inaturalist,periodo,fuente,gbif_id,dataset
+aereus,Boletus aereus,1987-10-15,1987,43.2,-5.16,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435933020,b3fe5970-62d6-4589-9407-ccf30e07984a
+aereus,Boletus aereus,1996-09-15,1996,42.15,0.51,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207062,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+aereus,Boletus aereus,1996-09-29,1996,42.15,0.51,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206603,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+aereus,Boletus aereus,1996-10-22,1996,42.15,0.51,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207486,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+aereus,Boletus aereus,1997-09-02,1997,42.05,1.03,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207213,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+aereus,Boletus aereus,1999-08-20,1999,42.16,1.14,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206714,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+aereus,Boletus aereus,2000-10-19,2000,42.31,0.66,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207139,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+aereus,Boletus aereus,2002-09-08,2002,42.31,0.66,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206810,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+aereus,Boletus aereus,2002-10-03,2002,37.94,-5.56,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919556,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-10-08,2002,37.9,-5.61,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919474,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-10-10,2002,37.94,-5.63,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919552,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-10-10,2002,37.74,-5.62,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919554,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-10-10,2002,37.95,-5.63,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919580,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-10-24,2002,37.94,-5.57,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919713,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-10-24,2002,37.95,-5.61,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31920347,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-10-29,2002,37.93,-5.84,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919470,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-10-29,2002,37.74,-5.62,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919476,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-11-05,2002,37.87,-5.83,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919428,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-11-12,2002,37.87,-5.83,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31920269,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2002-11-16,2002,37.94,-5.56,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31920039,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2003-04-30,2003,37.82,-5.71,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31920285,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2003-10-23,2003,37.89,-5.83,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919939,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2003-10-23,2003,37.87,-5.83,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919946,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2003-10-29,2003,37.89,-5.83,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919683,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2003-10-29,2003,37.87,-5.83,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919937,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2003-11-05,2003,37.95,-5.56,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919925,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2003-11-07,2003,37.94,-5.56,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919738,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2003-11-28,2003,37.95,-5.56,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31920068,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2003-12-13,2003,37.86,-5.55,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919403,837e52dc-f762-11e1-a439-00145eb45e9a
+aereus,Boletus aereus,2004-09-27,2004,40.37,-3.65,ES,,observacion,CC BY,0,1975-2009,gbif_1975_2009,2249339297,040c5662-da76-4782-a48e-cdea1892d14c
+aereus,Boletus aereus,2005-10-16,2005,41.32,0.97,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208001,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+aereus,Boletus aereus,2006-10-07,2006,41.32,0.97,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459206858,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+aereus,Boletus aereus,2009-11-10,2009,41.32,0.97,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459207252,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+cardo,Pleurotus eryngii,1987-10-11,1987,40.71,-4.18,ES,3036,herbario,CC0,0,1975-2009,gbif_1975_2009,6878247601,16951588-c045-4055-9c3c-6ac4b3bbdb56
+cardo,Pleurotus eryngii,1998-10-10,1998,43.06,-5.04,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435933006,b3fe5970-62d6-4589-9407-ccf30e07984a
+cardo,Pleurotus eryngii,2002-10-23,2002,37.93,-5.7,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923950,837e52dc-f762-11e1-a439-00145eb45e9a
+cardo,Pleurotus eryngii,2002-12-11,2002,37.87,-5.63,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923979,837e52dc-f762-11e1-a439-00145eb45e9a
+cardo,Pleurotus eryngii,2003-11-01,2003,37.94,-5.56,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923836,837e52dc-f762-11e1-a439-00145eb45e9a
+cardo,Pleurotus eryngii,2011-02-17,2011,39.64,2.56,ES,250,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,5023786819,6ac3f774-d9fb-4796-b3e9-92bf6c81c084
+cardo,Pleurotus eryngii,2011-11-03,2011,44.08,3.2,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3942611042,3276a4f0-f6d4-44c8-8fb5-7f26e7ebafad
+cardo,Pleurotus eryngii,2011-11-03,2011,42.17,3.07,ES,731,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5897228587,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+cardo,Pleurotus eryngii,2012-11-24,2012,42.17,3.07,ES,729,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,3090598758,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+cardo,Pleurotus eryngii,2014-12-01,2014,44.35,2.69,FR,3552,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569069705,b7b219b2-b602-40a2-8427-3d02884bf70d
+cardo,Pleurotus eryngii,2016-04-28,2016,41.55,0.65,ES,500,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459210290,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+cardo,Pleurotus eryngii,2017-09-28,2017,43.54,2.33,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4545620726,023738a3-115f-4add-be40-20d9d28b8165
+cardo,Pleurotus eryngii,2017-09-28,2017,43.56,2.3,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4545827818,023738a3-115f-4add-be40-20d9d28b8165
+cardo,Pleurotus eryngii,2018-05-12,2018,41.25,-3.48,ES,300,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294355184,058a6684-fbe4-416b-b247-accee284027d
+cardo,Pleurotus eryngii,2018-05-13,2018,41.33,-3.35,ES,300,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294355018,058a6684-fbe4-416b-b247-accee284027d
+cardo,Pleurotus eryngii,2018-11-10,2018,42.43,-1.01,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294356866,058a6684-fbe4-416b-b247-accee284027d
+cardo,Pleurotus eryngii,2018-11-14,2018,40.65,-3.97,ES,10,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294356085,058a6684-fbe4-416b-b247-accee284027d
+cardo,Pleurotus eryngii,2018-11-14,2018,43.88,2.79,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4570300399,b7b219b2-b602-40a2-8427-3d02884bf70d
+cardo,Pleurotus eryngii,2019-11-14,2019,42.26,-2.74,ES,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993070252,058a6684-fbe4-416b-b247-accee284027d
+cardo,Pleurotus eryngii,2019-11-26,2019,42.17,-0.48,ES,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993069867,058a6684-fbe4-416b-b247-accee284027d
+cardo,Pleurotus eryngii,2019-12-06,2019,42.53,-1.02,ES,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993069501,058a6684-fbe4-416b-b247-accee284027d
+cardo,Pleurotus eryngii,2020-10-04,2020,44.44,2.53,FR,5888,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569320261,b7b219b2-b602-40a2-8427-3d02884bf70d
+cardo,Pleurotus eryngii,2021-11-28,2021,40.44,-3.58,ES,185,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,3455382348,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+cardo,Pleurotus eryngii,2023-11-10,2023,40.44,-3.28,ES,46,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4945481934,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+cardo,Pleurotus eryngii,2024-10-18,2024,41.84,-2.44,ES,8,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4973936411,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+cardo,Pleurotus eryngii,2025-12-06,2025,41.05,-4.63,ES,51,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6499516968,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+colmenillas,Morchella semilibera,1983-01-16,1983,40.49,-5.92,ES,5000,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055996,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella deliciosa,1987-04-27,1987,41.96,-3.66,ES,7071,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055647,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella elata,1989-04-24,1989,41.71,-8.15,PT,,observacion,CC BY,0,1975-2009,gbif_1975_2009,1656631542,6bfdaa32-6a59-4b1f-8c99-ce8f1f7a4d52
+colmenillas,Morchella hortensis,1990-04-01,1990,42.99,-3.22,ES,5000,observacion,CC0,0,1975-2009,gbif_1975_2009,3913056573,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella elata,1990-05-15,1990,42.93,-6.29,ES,2000,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055561,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,1992-04-02,1992,43.24,-5.11,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435935239,b3fe5970-62d6-4589-9407-ccf30e07984a
+colmenillas,Morchella esculenta,1992-04-22,1992,40.89,-4.17,ES,1000,observacion,CC0,0,1975-2009,gbif_1975_2009,3913056426,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,1992-05-25,1992,41.06,-3.9,ES,1000,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055993,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella elata,1993-04-17,1993,41.58,-4.64,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055600,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,1993-04-24,1993,41.5,-4.62,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056422,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,1993-04-29,1993,41.51,-4.85,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055669,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,1993-05-01,1993,41.58,-4.64,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055907,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,1994-05-25,1994,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210510,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella elata,1995-05-22,1995,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209949,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella elata,1996-05-08,1996,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209167,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella semilibera,1996-05-11,1996,42.37,0.82,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209266,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella crassipes,1996-05-11,1996,42.79,-4.26,ES,5000,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055654,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella elata,1996-05-25,1996,42.46,1.23,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209240,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,1996-05-25,1996,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209856,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella vulgaris,1998-03-14,1998,43.39,-5.32,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435932483,b3fe5970-62d6-4589-9407-ccf30e07984a
+colmenillas,Morchella esculenta,1998-04-01,1998,43.38,-5.35,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435935202,b3fe5970-62d6-4589-9407-ccf30e07984a
+colmenillas,Morchella hortensis,1998-04-03,1998,43.51,-5.39,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435932459,b3fe5970-62d6-4589-9407-ccf30e07984a
+colmenillas,Morchella esculenta,1998-04-19,1998,42.62,-5.62,ES,2000,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055933,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,1998-04-25,1998,42.56,-5.6,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435933001,b3fe5970-62d6-4589-9407-ccf30e07984a
+colmenillas,Morchella esculenta,1998-04-27,1998,42.71,-5.64,ES,5000,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055589,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,1998-05-01,1998,41.67,-3.69,ES,5000,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055102,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella elata,1998-05-01,1998,41.72,-3.8,ES,1000,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055565,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,1998-05-15,1998,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209044,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella semilibera,1999-04-24,1999,41.58,-4.64,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055904,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,1999-04-29,1999,41.54,-4.59,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055642,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,1999-04-30,1999,42.11,0.58,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208991,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella semilibera,1999-04-30,1999,42.4,0.74,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209965,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,1999-05-06,1999,41.54,-4.59,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055573,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,1999-05-08,1999,42.38,0.86,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210619,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella tridentina,1999-05-14,1999,41.54,-4.47,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056600,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,1999-05-15,1999,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209268,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,1999-05-29,1999,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210153,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella semilibera,2000-04-21,2000,41.51,-4.85,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055924,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2000-04-22,2000,41.58,-4.64,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056453,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella tridentina,2000-05-04,2000,41.54,-4.47,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056626,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2000-05-05,2000,41.54,-4.47,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055640,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2000-05-06,2000,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209151,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2000-05-06,2000,42.37,1.03,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209817,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2000-05-11,2000,41.97,0.49,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210368,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella elata,2000-05-27,2000,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208990,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2001-04-14,2001,41.58,-4.64,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056442,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2001-05-20,2001,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209598,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2001-05-26,2001,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209239,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella costata,2002-03-16,2002,43.12,-6.25,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435933706,b3fe5970-62d6-4589-9407-ccf30e07984a
+colmenillas,Morchella esculenta,2002-04-03,2002,37.93,-5.71,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924035,837e52dc-f762-11e1-a439-00145eb45e9a
+colmenillas,Morchella esculenta,2002-04-10,2002,37.96,-5.67,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924039,837e52dc-f762-11e1-a439-00145eb45e9a
+colmenillas,Morchella esculenta,2002-04-10,2002,37.98,-5.67,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924092,837e52dc-f762-11e1-a439-00145eb45e9a
+colmenillas,Morchella elata,2002-04-24,2002,37.94,-5.5,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924036,837e52dc-f762-11e1-a439-00145eb45e9a
+colmenillas,Morchella esculenta,2003-04-02,2003,37.9,-5.65,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924055,837e52dc-f762-11e1-a439-00145eb45e9a
+colmenillas,Morchella esculenta,2003-04-02,2003,37.9,-5.63,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924064,837e52dc-f762-11e1-a439-00145eb45e9a
+colmenillas,Morchella esculenta,2003-04-10,2003,40.73,-5.65,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055613,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2003-04-13,2003,41.56,-4.78,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055929,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2003-04-20,2003,41.1,-6.72,ES,5000,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055994,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2003-04-22,2003,37.9,-5.63,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924136,837e52dc-f762-11e1-a439-00145eb45e9a
+colmenillas,Morchella semilibera,2003-04-23,2003,41.77,-3.36,ES,100,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055096,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2003-04-24,2003,41.77,-3.36,ES,100,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055093,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2003-04-29,2003,41.77,-3.36,ES,100,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055089,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2003-04-30,2003,38.02,-5.78,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924137,837e52dc-f762-11e1-a439-00145eb45e9a
+colmenillas,Morchella esculenta,2003-04-30,2003,38.03,-5.81,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924139,837e52dc-f762-11e1-a439-00145eb45e9a
+colmenillas,Morchella ovalis,2004-04-02,2004,41.63,0.65,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209472,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2004-04-08,2004,40.59,-5.59,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055745,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2004-04-09,2004,40.48,-5.77,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056435,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2004-04-11,2004,40.98,-5.56,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055983,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2004-04-21,2004,41.5,-4.62,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055892,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2004-04-24,2004,41.76,-5.06,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055909,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella tridentina,2004-04-30,2004,42.05,-3.54,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056588,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2004-05-09,2004,42.84,-4.77,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055622,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2005-03-09,2005,40.93,-5.12,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056617,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella elata,2005-04-15,2005,40.42,-6.05,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055605,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2005-04-25,2005,42.84,-4.77,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055629,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2005-05-12,2005,40.96,-5.66,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056005,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella deliciosa,2005-05-14,2005,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209684,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2005-05-21,2005,42.72,-4.82,ES,5000,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056456,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2006-03-01,2006,40.48,-5.74,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055747,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2006-03-25,2006,41.62,-4.73,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056507,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2006-03-28,2006,41.58,-3.7,ES,5000,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055778,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella tridentina,2006-04-06,2006,42.05,-3.54,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056586,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2006-04-08,2006,41.5,-4.62,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055890,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2006-04-13,2006,41.65,-4.72,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055782,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella elata,2006-04-14,2006,41.51,-4.91,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055597,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2006-04-14,2006,42.01,-4.53,ES,5000,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055962,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2006-04-17,2006,40.98,-5.56,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055981,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella elata,2006-04-19,2006,41.51,-4.91,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055595,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2006-04-22,2006,41.58,-4.64,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056440,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella deliciosa,2006-04-23,2006,41.65,-4.72,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055577,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2006-04-23,2006,42.82,-4.73,ES,200,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055960,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella crassipes,2006-04-24,2006,41.65,-4.72,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055650,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2006-04-25,2006,42.84,-4.77,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055754,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2006-04-29,2006,41.54,-4.59,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055569,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2006-04-29,2006,41.54,-4.58,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056522,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella deliciosa,2006-04-30,2006,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209927,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2006-04-30,2006,42.01,-4.53,ES,5000,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055760,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella deliciosa,2006-05-13,2006,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208813,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2007-04-02,2007,41.65,-4.72,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056505,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2007-04-15,2007,41.63,0.65,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459209739,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella deliciosa,2007-04-28,2007,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210059,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2007-04-29,2007,40.45,-5.75,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055741,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2007-05-11,2007,42.67,0.77,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209778,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella elata,2008-02-04,2008,43.4,-5.71,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435934067,b3fe5970-62d6-4589-9407-ccf30e07984a
+colmenillas,Morchella tridentina,2008-04-07,2008,42.84,-4.77,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056607,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2008-04-14,2008,41.54,-4.58,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056518,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2008-04-17,2008,41.58,-4.64,ES,707,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056464,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2008-04-20,2008,41.1,-5.66,ES,71,herbario,CC0,0,1975-2009,gbif_1975_2009,3913056002,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella esculenta,2008-05-03,2008,42.05,-3.54,ES,7071,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055915,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella tridentina,2008-05-17,2008,42.41,1.29,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459208837,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2009-04-03,2009,41.34,0.52,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459209231,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2009-04-18,2009,41.34,0.52,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459210711,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella esculenta,2009-04-25,2009,41.58,-3.7,ES,5000,observacion,CC0,0,1975-2009,gbif_1975_2009,3913055775,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+colmenillas,Morchella semilibera,2009-04-30,2009,41.76,-3.09,ES,,observacion,CC BY,1,1975-2009,gbif_1975_2009,1898843877,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+colmenillas,Morchella deliciosa,2009-05-08,2009,42.41,1.29,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459210564,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+colmenillas,Morchella semilibera,2009-05-24,2009,42.48,-4.5,ES,5000,herbario,CC0,0,1975-2009,gbif_1975_2009,3913055966,c31a4657-27d1-4a4f-a5fa-fe8c034eb7a9
+edulis,Boletus edulis,1994-09-10,1994,42.45,1.25,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207294,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,1994-10-02,1994,42.45,1.25,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207253,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,1996-08-21,1996,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206700,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,1996-09-14,1996,42.67,0.79,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207073,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,1996-09-14,1996,42.42,0.63,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207693,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,1997-07-05,1997,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207075,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,1997-08-15,1997,42.53,1.11,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207068,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,1997-09-20,1997,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206847,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,1997-09-20,1997,42.46,1.23,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207485,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,1998-10-03,1998,43.2,-5.12,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435934202,b3fe5970-62d6-4589-9407-ccf30e07984a
+edulis,Boletus edulis,1999-10-23,1999,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207731,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2001-10-27,2001,42.45,1.25,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206752,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2002-07-27,2002,42.62,1.34,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207845,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2003-09-14,2003,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207230,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2004-07-23,2004,42.62,1.34,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207019,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2005-07-06,2005,42.63,1.01,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207696,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2005-08-16,2005,42.62,1.34,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207009,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2005-09-03,2005,42.62,1.34,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207434,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2005-09-17,2005,42.67,0.77,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206676,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2005-09-29,2005,42.59,1.06,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207359,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2006-10-28,2006,42.41,1.29,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459207391,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2007-08-25,2007,42.65,0.96,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459206914,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+edulis,Boletus edulis,2009-07-09,2009,42.62,1.34,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459207248,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1976-10-03,1976,42.09,1.79,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275110128,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1976-10-20,1976,41.64,2.28,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275110107,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1978-11-10,1978,40.02,4.18,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108875,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1978-11-11,1978,41.76,2.92,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107178,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1979-11-08,1979,42.71,-1.44,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108998,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1980-11-28,1980,40.03,3.7,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108878,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1980-11-30,1980,39.98,4.11,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108887,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1982-11-26,1982,39.91,4.04,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108951,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1982-11-27,1982,39.99,4.11,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108928,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1982-11-27,1982,39.98,4.1,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108973,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1983-11-25,1983,39.99,4.07,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108953,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1983-11-25,1983,40.0,4.07,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108956,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1984-11-17,1984,39.99,4.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108959,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1984-11-17,1984,40.0,4.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108962,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1984-11-19,1984,39.66,2.53,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108873,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius quieticolor,1985-09-08,1985,42.61,0.93,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107695,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius quieticolor,1985-09-10,1985,42.61,0.81,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107678,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1985-10-29,1985,42.09,2.15,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107512,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1985-11-15,1985,39.92,4.21,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107562,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1985-11-15,1985,40.0,4.07,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108950,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1985-11-15,1985,39.99,4.07,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108969,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1985-11-16,1985,40.04,3.94,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108949,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1985-11-17,1985,40.02,3.91,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108934,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1985-11-19,1985,39.66,2.53,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108886,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1985-11-20,1985,39.48,2.88,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108885,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1985-11-20,1985,39.75,2.65,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108893,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1986-11-11,1986,39.93,4.1,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108939,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1986-11-11,1986,39.99,4.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108960,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1986-11-11,1986,40.0,4.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108967,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1986-11-12,1986,39.96,4.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108945,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1986-11-13,1986,39.96,4.14,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108952,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1986-11-14,1986,40.04,3.96,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107539,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1986-11-15,1986,39.96,4.21,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108947,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1986-11-17,1986,39.48,2.88,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108891,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1986-11-20,1986,39.66,2.53,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108877,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1987-10-18,1987,39.48,3.23,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108883,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1987-10-23,1987,43.26,-1.88,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107435,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1987-11-06,1987,43.26,-1.88,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107466,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1987-11-22,1987,41.34,1.85,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109004,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1988-11-13,1988,41.3,1.98,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108983,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1988-11-18,1988,39.96,4.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108955,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1988-11-18,1988,40.0,4.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108966,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1988-11-18,1988,39.99,4.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108971,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1988-11-19,1988,39.96,4.14,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108940,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1988-11-19,1988,39.95,4.14,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108942,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1988-11-19,1988,39.95,4.11,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108954,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1988-11-20,1988,38.15,-4.06,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107383,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1989-01-13,1989,39.56,-8.69,PT,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107408,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1989-01-17,1989,39.43,-9.2,PT,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107398,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius semisanguifluus,1989-10-08,1989,42.37,1.76,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109109,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1989-10-14,1989,42.6,-0.2,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107525,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius semisanguifluus,1989-10-15,1989,42.56,0.02,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109100,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1989-10-16,1989,42.6,-0.07,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107545,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1989-10-17,1989,42.63,0.18,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107521,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1989-10-18,1989,42.56,0.02,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108965,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1989-10-20,1989,39.66,3.12,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108900,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1989-12-17,1989,41.28,2.02,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108975,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1989-12-17,1989,41.28,2.01,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108978,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1989-12-17,1989,41.28,2.03,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108980,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-01-28,1990,41.34,1.85,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108987,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-10-28,1990,41.28,2.03,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108982,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-10-28,1990,41.28,2.02,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108985,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-10-28,1990,41.28,2.01,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108993,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-11-15,1990,38.65,-3.61,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108784,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-11-17,1990,39.62,3.13,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275110224,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-11-18,1990,41.28,2.01,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108984,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-11-18,1990,41.28,2.03,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108990,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-11-18,1990,41.28,2.02,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108991,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-11-18,1990,39.6,2.91,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275110247,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-12-02,1990,39.69,2.55,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275110220,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1990-12-15,1990,39.62,2.55,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275110234,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1991-10-10,1991,40.51,-0.5,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109002,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1991-10-19,1991,41.31,1.97,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108988,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-10-24,1991,40.73,0.18,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107589,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-10-24,1991,40.76,0.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107597,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-10-24,1991,40.65,0.08,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107612,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-10-25,1991,43.27,-3.15,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107188,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1991-10-27,1991,41.35,1.83,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108979,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-11-13,1991,41.48,-2.37,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107606,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-11-15,1991,40.73,0.18,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107582,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-11-15,1991,40.78,0.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107592,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-11-15,1991,40.69,-0.06,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107595,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-11-15,1991,40.69,0.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107619,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-11-15,1991,37.97,-4.82,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923344,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-11-23,1991,41.31,1.97,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107532,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-11-24,1991,41.35,1.83,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107554,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1991-11-29,1991,40.53,-0.13,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107622,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1991-12-08,1991,41.31,1.97,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109000,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-01-12,1992,41.31,1.97,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108974,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-06-27,1992,38.8,-0.79,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108958,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-07-01,1992,40.78,0.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107602,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-07-02,1992,40.51,-0.5,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109012,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-08-27,1992,40.51,-0.5,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109029,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-10-16,1992,40.53,-0.13,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109006,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-10-17,1992,40.73,0.18,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107658,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-10-17,1992,40.69,0.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109007,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-10-18,1992,40.65,0.08,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107585,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-10-20,1992,41.48,-2.37,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107697,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-10-20,1992,40.51,-0.5,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109013,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-10-31,1992,41.31,1.97,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107551,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-11-05,1992,40.51,-0.5,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107681,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-11-10,1992,39.8,2.88,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108858,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-11-10,1992,39.85,2.89,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108871,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-11-11,1992,40.53,-0.13,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107581,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-11-12,1992,39.75,3.43,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108867,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-11-13,1992,39.77,2.67,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108846,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-11-13,1992,39.79,2.77,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108854,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-11-14,1992,39.89,3.0,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108864,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1992-11-16,1992,38.64,1.37,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108852,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-11-19,1992,40.66,-0.01,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107646,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-11-19,1992,40.76,0.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107665,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-11-20,1992,40.51,-0.5,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107671,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1992-11-20,1992,41.48,-2.37,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107700,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1993-10-14,1993,40.76,0.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107653,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1993-10-17,1993,40.69,-0.06,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107667,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1993-10-18,1993,40.76,0.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107663,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1993-10-18,1993,40.69,0.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107677,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1993-11-06,1993,41.27,2.04,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109032,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1993-11-06,1993,41.27,2.06,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109038,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1993-11-10,1993,40.8,-3.79,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107352,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1993-11-17,1993,40.54,0.05,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109003,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1993-11-19,1993,40.76,0.17,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107645,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1993-11-20,1993,39.16,2.95,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109016,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1993-12-04,1993,40.66,-0.01,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107609,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1993-12-18,1993,42.05,1.95,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107630,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1994-10-02,1994,41.57,1.21,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209376,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1994-10-06,1994,42.46,1.23,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210458,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,1994-10-11,1994,40.59,-1.04,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109014,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1994-10-25,1994,40.73,0.18,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107632,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1994-10-29,1994,42.09,0.56,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209033,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1994-11-12,1994,41.33,1.01,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209065,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1994-11-13,1994,42.05,1.06,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207960,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,1994-11-15,1994,38.66,1.39,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109011,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1994-11-15,1994,42.06,2.49,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109015,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1994-11-19,1994,42.47,0.73,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208203,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1994-11-20,1994,42.47,0.75,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209005,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1994-11-20,1994,42.42,0.63,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209281,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius semisanguifluus,1994-11-22,1994,37.92,-4.87,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924546,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius semisanguifluus,1994-12-01,1994,37.92,-4.86,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923271,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1994-12-03,1994,41.32,0.46,ES,71,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208742,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,1994-12-05,1994,41.81,0.92,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109023,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1995-09-23,1995,42.45,1.25,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209563,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1995-09-29,1995,42.05,1.5,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210639,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,1995-10-09,1995,41.74,-3.07,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108804,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1995-10-12,1995,42.45,1.25,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209550,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1995-10-22,1995,41.33,1.01,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209116,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1995-11-05,1995,40.15,-4.76,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107375,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1995-11-25,1995,41.33,1.96,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109050,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1995-11-26,1995,40.15,-4.76,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107405,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1995-11-30,1995,40.51,-4.77,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107385,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1995-12-08,1995,40.51,-4.77,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108799,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius semisanguifluus,1996-01-02,1996,38.66,-0.48,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109092,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1996-03-17,1996,41.27,2.01,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107611,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1996-03-17,1996,41.27,2.03,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107618,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1996-03-17,1996,41.27,2.02,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107644,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1996-08-22,1996,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209210,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1996-09-11,1996,42.05,1.06,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209142,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1996-09-14,1996,42.42,0.63,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209396,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1996-09-29,1996,42.15,0.51,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209017,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1996-09-30,1996,40.71,0.16,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107440,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1996-10-16,1996,41.85,2.41,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109001,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1996-10-18,1996,38.67,-0.48,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107441,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1996-10-18,1996,38.67,-0.49,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108908,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1996-11-09,1996,41.36,1.57,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108932,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1996-11-12,1996,41.18,1.57,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108943,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1996-11-15,1996,38.65,-0.56,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275108914,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1996-11-23,1996,41.33,1.77,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107608,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1996-11-24,1996,41.32,1.77,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109040,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,1996-12-07,1996,41.32,1.77,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109053,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1997-07-05,1997,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208655,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1997-08-15,1997,42.53,1.11,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208215,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1997-09-02,1997,42.05,1.06,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208606,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1997-09-20,1997,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209018,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1997-09-20,1997,42.46,1.23,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210260,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1997-10-06,1997,42.04,0.98,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209258,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius vinosus,1997-11-15,1997,37.93,-4.81,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923416,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius semisanguifluus,1997-12-02,1997,37.94,-4.77,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923431,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1998-09-11,1998,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208900,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1998-09-11,1998,42.46,1.23,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209252,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1998-10-10,1998,42.37,1.03,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208385,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1998-10-10,1998,42.39,0.79,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208761,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius quieticolor,1998-10-13,1998,43.18,-3.41,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275107353,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,1998-10-14,1998,43.57,-5.85,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435933801,b3fe5970-62d6-4589-9407-ccf30e07984a
+niscalo,Lactarius deliciosus,1998-10-16,1998,42.39,0.79,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208669,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1998-10-16,1998,42.42,0.63,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208825,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1998-10-16,1998,42.46,1.23,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209741,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1998-10-24,1998,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208939,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1999-09-18,1999,42.16,1.14,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209283,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1999-09-26,1999,42.46,1.23,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209081,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1999-09-26,1999,42.45,1.25,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209392,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1999-09-26,1999,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209434,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1999-09-26,1999,42.38,1.34,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209520,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,1999-09-29,1999,42.07,0.91,ES,1000,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459209260,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1999-10-23,1999,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209379,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,1999-10-23,1999,41.32,0.46,ES,71,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209510,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,1999-10-30,1999,42.04,0.98,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208733,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2000-10-13,2000,42.33,0.73,ES,2000,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459208867,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,2000-11-14,2000,40.04,0.01,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109039,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,2000-11-16,2000,41.5,-8.78,PT,,herbario,CC BY,0,1975-2009,gbif_1975_2009,125739530,84d13eba-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,2000-12-02,2000,40.1,0.04,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109030,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,2000-12-02,2000,42.09,0.56,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207988,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,2000-12-10,2000,40.04,0.01,ES,700,observacion,CC BY,0,1975-2009,gbif_1975_2009,1275109036,83598aa6-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius vinosus,2001-11-03,2001,41.76,2.4,ES,1000,herbario,CC BY,0,1975-2009,gbif_1975_2009,2332503255,e4deab67-0998-4140-b573-0ba1f624eb3e
+niscalo,Lactarius deliciosus,2002-08-07,2002,42.73,0.77,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210051,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2002-10-31,2002,37.9,-5.64,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923919,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,2002-11-15,2002,37.9,-5.64,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923922,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,2002-12-05,2002,37.95,-5.42,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31924045,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,2003-10-18,2003,42.39,0.79,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210004,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2003-11-12,2003,37.89,-5.63,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923751,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,2003-11-13,2003,37.86,-5.55,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923713,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius deliciosus,2003-11-14,2003,37.86,-5.76,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31923738,837e52dc-f762-11e1-a439-00145eb45e9a
+niscalo,Lactarius sanguifluus,2003-11-23,2003,41.28,0.39,ES,71,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209611,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,2003-12-06,2003,41.32,0.46,ES,71,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208145,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2004-07-23,2004,42.62,1.34,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459209751,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2005-09-03,2005,42.62,1.34,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208450,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,2005-11-26,2005,41.32,0.46,ES,71,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459210408,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2006-10-20,2006,40.37,-3.65,ES,,observacion,CC BY,0,1975-2009,gbif_1975_2009,2250186109,040c5662-da76-4782-a48e-cdea1892d14c
+niscalo,Lactarius sanguifluus,2006-11-06,2006,41.57,-6.23,PT,,observacion,CC BY,0,1975-2009,gbif_1975_2009,2456345129,6bfdaa32-6a59-4b1f-8c99-ce8f1f7a4d52
+niscalo,Lactarius deliciosus,2006-11-07,2006,41.52,-6.82,PT,,observacion,CC BY,0,1975-2009,gbif_1975_2009,2456344926,6bfdaa32-6a59-4b1f-8c99-ce8f1f7a4d52
+niscalo,Lactarius semisanguifluus,2006-11-09,2006,41.91,-6.72,PT,,observacion,CC BY,0,1975-2009,gbif_1975_2009,2456345010,6bfdaa32-6a59-4b1f-8c99-ce8f1f7a4d52
+niscalo,Lactarius deliciosus,2006-11-09,2006,41.48,-6.85,PT,,observacion,CC BY,0,1975-2009,gbif_1975_2009,2456345031,6bfdaa32-6a59-4b1f-8c99-ce8f1f7a4d52
+niscalo,Lactarius vinosus,2006-11-11,2006,41.34,1.07,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459209329,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius quieticolor,2007-08-25,2007,42.65,0.96,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459208786,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius quieticolor,2007-10-31,2007,43.57,-6.21,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435935914,b3fe5970-62d6-4589-9407-ccf30e07984a
+niscalo,Lactarius quieticolor,2009-09-27,2009,42.41,1.29,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459208908,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2010-07-11,2010,43.59,3.52,FR,2498,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4150500692,78f9c4e7-04f0-4d37-8be3-8917136ec2c2
+niscalo,Lactarius sanguifluus,2010-10-03,2010,42.59,2.28,FR,2312,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2492382153,fe4baa57-8f75-472b-982a-7711e3739873
+niscalo,Lactarius deliciosus,2011-05-28,2011,42.46,1.23,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459210219,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2011-06-16,2011,42.59,2.28,FR,2312,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2493100202,fe4baa57-8f75-472b-982a-7711e3739873
+niscalo,Lactarius semisanguifluus,2011-08-01,2011,43.06,0.74,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569667845,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius sanguifluus,2011-08-12,2011,44.08,3.2,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3942610904,3276a4f0-f6d4-44c8-8fb5-7f26e7ebafad
+niscalo,Lactarius quieticolor,2011-09-10,2011,42.47,2.36,FR,4478,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2492561721,fe4baa57-8f75-472b-982a-7711e3739873
+niscalo,Lactarius deliciosus,2011-09-26,2011,43.23,0.9,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569417393,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius sanguifluus,2011-09-28,2011,42.59,2.28,FR,2312,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2493277045,fe4baa57-8f75-472b-982a-7711e3739873
+niscalo,Lactarius deliciosus,2011-10-22,2011,42.45,1.25,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459208521,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2011-11-17,2011,43.64,3.97,FR,2975,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4150536328,78f9c4e7-04f0-4d37-8be3-8917136ec2c2
+niscalo,Lactarius quieticolor,2011-11-19,2011,43.09,0.89,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4570029061,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2011-11-25,2011,43.64,3.97,FR,2975,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4150520835,78f9c4e7-04f0-4d37-8be3-8917136ec2c2
+niscalo,Lactarius deliciosus,2011-11-28,2011,43.0,-0.1,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4149348831,fd59706a-2e9e-4d12-ba07-a2617e7d11c1
+niscalo,Lactarius quieticolor,2011-11-28,2011,43.13,0.7,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4571725150,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius semisanguifluus,2011-12-04,2011,43.66,3.99,FR,500,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3935150434,e765780e-42d8-473f-a210-6365554f07b4
+niscalo,Lactarius quieticolor,2011-12-26,2011,43.11,0.75,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569356697,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius sanguifluus,2012-02-11,2012,43.97,3.57,FR,2133,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4150481873,78f9c4e7-04f0-4d37-8be3-8917136ec2c2
+niscalo,Lactarius quieticolor,2012-10-13,2012,44.15,2.77,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569804424,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2012-10-27,2012,42.15,2.12,ES,529,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,3090596767,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius sanguifluus,2012-11-03,2012,44.18,3.01,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4568544376,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius vinosus,2012-11-10,2012,41.34,1.01,ES,707,herbario,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209460,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2012-11-11,2012,43.66,3.99,FR,500,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587843365,4a24f3ad-adff-4422-a6e4-072a362b93d0
+niscalo,Lactarius sanguifluus,2012-11-16,2012,43.91,3.49,FR,500,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3929870180,306aab9c-6c36-4cd3-be8c-7848f99a4b0e
+niscalo,Lactarius deliciosus,2012-11-17,2012,44.47,-0.91,FR,8573,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2492061052,26e9823f-0545-4b67-9e6d-30b16d657835
+niscalo,Lactarius sanguifluus,2012-11-18,2012,41.32,0.44,ES,707,herbario,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459208948,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2012-11-21,2012,43.52,3.2,FR,2805,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4150521091,78f9c4e7-04f0-4d37-8be3-8917136ec2c2
+niscalo,Lactarius sanguifluus,2012-11-25,2012,43.72,3.86,FR,500,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587850186,4a24f3ad-adff-4422-a6e4-072a362b93d0
+niscalo,Lactarius deliciosus,2012-11-28,2012,44.19,3.15,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4568644162,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2012-11-29,2012,43.52,3.2,FR,2805,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4150501096,78f9c4e7-04f0-4d37-8be3-8917136ec2c2
+niscalo,Lactarius deliciosus,2012-12-02,2012,43.46,3.81,FR,500,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4588029105,4a24f3ad-adff-4422-a6e4-072a362b93d0
+niscalo,Lactarius sanguifluus,2013-07-11,2013,43.61,3.4,FR,1799,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4150461844,78f9c4e7-04f0-4d37-8be3-8917136ec2c2
+niscalo,Lactarius deliciosus,2013-09-14,2013,42.84,0.14,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3935736677,e2d928f8-abbc-402c-9c78-c34f248ca096
+niscalo,Lactarius quieticolor,2013-09-21,2013,42.4,1.24,ES,200,herbario,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209761,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2013-09-23,2013,42.84,-0.17,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3935724205,e2d928f8-abbc-402c-9c78-c34f248ca096
+niscalo,Lactarius deliciosus,2013-10-12,2013,43.1,0.45,FR,1912,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587889145,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius sanguifluus,2013-10-15,2013,44.33,2.63,FR,4784,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569659923,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2013-11-18,2013,43.09,0.91,FR,2094,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569068051,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2013-11-23,2013,44.19,3.15,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4568652066,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius sanguifluus,2013-11-28,2013,43.57,3.83,FR,2457,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4150520313,78f9c4e7-04f0-4d37-8be3-8917136ec2c2
+niscalo,Lactarius deliciosus,2014-01-06,2014,43.23,0.9,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569742773,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2014-08-27,2014,42.83,0.17,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4543139990,e2d928f8-abbc-402c-9c78-c34f248ca096
+niscalo,Lactarius deliciosus,2014-09-02,2014,42.04,1.0,ES,400,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209269,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,2014-09-25,2014,42.07,0.87,ES,707,herbario,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459210560,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius quieticolor,2014-09-27,2014,42.41,1.25,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209601,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius quieticolor,2014-10-12,2014,43.18,-0.04,FR,4708,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587771872,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius quieticolor,2014-11-10,2014,43.36,0.23,FR,5000,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587778464,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2014-11-10,2014,43.18,-0.04,FR,4708,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587852505,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius sanguifluus,2014-11-16,2014,43.72,3.86,FR,500,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4588101047,4a24f3ad-adff-4422-a6e4-072a362b93d0
+niscalo,Lactarius sanguifluus,2014-11-21,2014,41.32,0.97,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459210259,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2014-11-23,2014,43.66,3.99,FR,500,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4588077191,4a24f3ad-adff-4422-a6e4-072a362b93d0
+niscalo,Lactarius deliciosus,2014-11-24,2014,43.18,-0.04,FR,4708,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587801895,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2014-12-08,2014,43.36,0.03,FR,2621,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587772036,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2014-12-15,2014,43.45,0.22,FR,5000,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587882579,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius semisanguifluus,2014-12-22,2014,43.15,0.72,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569345671,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2014-12-22,2014,43.45,0.22,FR,5000,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587827823,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2015-01-05,2015,43.45,0.22,FR,5000,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587837221,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2015-09-11,2015,42.24,1.71,ES,1606,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,3090608768,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2015-09-14,2015,42.04,0.98,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209127,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2015-09-14,2015,42.0,1.03,ES,200,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209443,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius quieticolor,2015-09-18,2015,42.66,0.92,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459208808,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2015-09-29,2015,42.13,0.5,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459208950,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,2015-09-29,2015,42.15,0.51,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209695,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2015-10-03,2015,42.59,1.1,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459208318,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2015-10-05,2015,43.24,0.83,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4568778768,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2015-10-06,2015,42.04,0.98,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459208673,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius semisanguifluus,2015-10-11,2015,42.53,-0.17,ES,2000,herbario,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209494,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2015-10-12,2015,43.11,0.75,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4570558326,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2015-10-19,2015,43.36,0.03,FR,2621,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587873885,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2015-10-25,2015,42.29,2.14,ES,554,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,3947052369,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius semisanguifluus,2015-10-31,2015,43.51,-5.39,ES,,herbario,CC0,0,2010-2026,gbif_niscalo_cardo_2010_2026,4435934256,b3fe5970-62d6-4589-9407-ccf30e07984a
+niscalo,Lactarius sanguifluus,2015-11-18,2015,43.29,2.78,FR,2452,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4150462211,78f9c4e7-04f0-4d37-8be3-8917136ec2c2
+niscalo,Lactarius deliciosus,2015-11-19,2015,42.25,1.09,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459208886,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,2015-11-22,2015,43.56,4.06,FR,10,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3935331524,e765780e-42d8-473f-a210-6365554f07b4
+niscalo,Lactarius deliciosus,2015-11-23,2015,43.09,0.89,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569267152,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2015-12-21,2015,43.11,0.75,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569981943,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2016-01-04,2016,43.18,-0.04,FR,4708,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587819842,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius quieticolor,2016-09-22,2016,42.68,2.11,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4543144874,e2d928f8-abbc-402c-9c78-c34f248ca096
+niscalo,Lactarius deliciosus,2016-09-23,2016,42.68,2.11,FR,5302,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4545671407,323c7189-3af3-4500-928d-8f8582dbd19d
+niscalo,Lactarius deliciosus,2016-10-05,2016,42.46,1.23,ES,707,herbario,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459208738,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2016-10-20,2016,42.45,1.25,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209692,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2016-11-12,2016,43.18,-0.04,FR,4708,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587860668,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2016-11-27,2016,43.64,4.12,FR,2107,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4150461896,78f9c4e7-04f0-4d37-8be3-8917136ec2c2
+niscalo,Lactarius deliciosus,2016-11-27,2016,43.57,4.08,FR,3012,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4548106526,2cd32ec7-50f9-46a2-8223-a183591e0fda
+niscalo,Lactarius quieticolor,2016-11-28,2016,43.36,0.03,FR,2621,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587810359,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2016-12-05,2016,43.18,-0.04,FR,4708,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587795702,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius quieticolor,2017-08-27,2017,42.97,-0.14,FR,5625,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587800944,dd1c3873-636c-4dfe-b265-8faddcc52bd1
+niscalo,Lactarius deliciosus,2017-09-25,2017,43.12,0.73,FR,4498,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4570768384,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2017-10-02,2017,43.2,0.68,FR,4003,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569548119,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2017-10-14,2017,43.64,-0.08,FR,3927,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587836443,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2017-11-11,2017,42.32,2.1,ES,385,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,3947735367,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2017-11-11,2017,43.18,-0.04,FR,4708,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587802046,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius quieticolor,2018-08-03,2018,42.86,0.32,FR,1966,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587860489,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius quieticolor,2018-08-25,2018,42.65,0.88,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459210337,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,2018-08-28,2018,42.26,1.97,ES,1953,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,3013909659,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius quieticolor,2018-09-05,2018,42.59,1.1,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209300,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2018-09-05,2018,42.6,1.09,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459210288,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2018-09-20,2018,42.67,2.08,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4543133506,e2d928f8-abbc-402c-9c78-c34f248ca096
+niscalo,Lactarius deliciosus,2018-09-23,2018,44.07,3.57,FR,10,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4586610716,5ead3776-cbc5-4d4f-90b4-201606262367
+niscalo,Lactarius deliciosus,2018-09-27,2018,42.57,0.51,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294355498,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2018-09-28,2018,42.51,0.39,ES,10,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294355306,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2018-09-28,2018,42.52,0.39,ES,10,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294355336,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2018-09-28,2018,42.51,-0.66,ES,200,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294355340,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius quieticolor,2018-09-28,2018,42.53,0.38,ES,200,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294355356,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2018-09-29,2018,42.64,0.57,ES,300,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294354931,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2018-09-29,2018,42.67,0.58,ES,10,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294355037,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2018-09-29,2018,42.68,0.65,ES,200,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294355663,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2018-10-02,2018,42.72,2.03,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569783534,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2018-10-12,2018,42.52,-0.16,ES,10,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294356778,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius sanguifluus,2018-10-21,2018,42.05,0.94,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459208698,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2018-10-27,2018,42.45,-1.06,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294356264,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2018-10-28,2018,42.51,-1.03,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294356555,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius quieticolor,2018-10-29,2018,43.18,-0.04,FR,4708,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587762912,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius quieticolor,2018-11-01,2018,41.81,-1.83,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294357013,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius quieticolor,2018-11-03,2018,41.8,-1.79,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294356250,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2018-11-05,2018,43.2,0.68,FR,4003,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4570641940,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius quieticolor,2018-11-05,2018,43.16,0.0,FR,1686,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587796047,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2018-11-08,2018,41.82,-1.81,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294357034,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius semisanguifluus,2018-11-10,2018,41.33,1.01,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459208663,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2018-11-10,2018,41.31,0.99,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209310,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius deliciosus,2018-11-11,2018,43.1,0.45,FR,1912,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587778915,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2018-11-12,2018,43.11,0.78,FR,2409,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569497195,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2018-11-12,2018,43.12,0.73,FR,4498,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569636386,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2018-11-14,2018,43.9,2.85,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4568983238,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2018-11-17,2018,42.43,-1.0,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294357056,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2018-11-18,2018,42.94,2.39,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4050777707,017f23ba-bf04-4eb7-a076-04ab2e5de250
+niscalo,Lactarius deliciosus,2018-11-18,2018,43.46,3.81,FR,500,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587836024,4a24f3ad-adff-4422-a6e4-072a362b93d0
+niscalo,Lactarius deliciosus,2018-11-25,2018,41.96,0.59,ES,707,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2459209180,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+niscalo,Lactarius sanguifluus,2018-11-25,2018,43.71,3.86,FR,500,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587994296,4a24f3ad-adff-4422-a6e4-072a362b93d0
+niscalo,Lactarius deliciosus,2018-11-27,2018,44.31,4.02,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587490852,3f073b81-3d4b-4299-b3fe-652f2820e6e7
+niscalo,Lactarius sanguifluus,2018-11-29,2018,43.19,2.27,FR,1650,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3472417507,43027054-3812-4599-b7bc-a01f1df5b071
+niscalo,Lactarius sanguifluus,2018-11-29,2018,43.2,2.29,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4051271407,017f23ba-bf04-4eb7-a076-04ab2e5de250
+niscalo,Lactarius deliciosus,2018-12-02,2018,40.89,-4.39,ES,1052,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,5166796314,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2018-12-03,2018,43.12,0.73,FR,4498,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4568857668,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2018-12-06,2018,41.49,-1.62,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294356414,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius quieticolor,2018-12-06,2018,41.5,-1.62,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294356770,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius vinosus,2018-12-08,2018,39.0,1.4,ES,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294355925,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius semisanguifluus,2018-12-10,2018,43.65,1.32,FR,3189,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587795351,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2018-12-12,2018,43.19,2.27,FR,1650,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3472612985,43027054-3812-4599-b7bc-a01f1df5b071
+niscalo,Lactarius deliciosus,2018-12-12,2018,43.19,2.28,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4051901822,017f23ba-bf04-4eb7-a076-04ab2e5de250
+niscalo,Lactarius deliciosus,2018-12-19,2018,42.38,-2.59,ES,25,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2294357080,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2019-07-14,2019,42.81,0.81,ES,31,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,2294494140,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2019-08-24,2019,42.76,0.29,FR,10205,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4568784637,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2019-09-28,2019,44.37,3.82,FR,60,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587722630,3f073b81-3d4b-4299-b3fe-652f2820e6e7
+niscalo,Lactarius deliciosus,2019-10-05,2019,44.35,2.69,FR,3552,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4570139965,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2019-10-15,2019,42.85,-0.14,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569859670,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2019-10-15,2019,42.91,-0.26,FR,9966,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587771304,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2019-10-15,2019,42.85,-0.13,FR,10518,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587827321,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius quieticolor,2019-10-15,2019,42.91,0.25,FR,5000,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587873898,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2019-10-29,2019,42.45,2.11,FR,4486,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3491355998,7247dc2e-b862-4555-b533-7701d183271b
+niscalo,Lactarius deliciosus,2019-10-30,2019,44.34,3.85,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587722634,3f073b81-3d4b-4299-b3fe-652f2820e6e7
+niscalo,Lactarius semisanguifluus,2019-11-02,2019,41.83,-1.8,ES,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993071304,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius semisanguifluus,2019-11-11,2019,44.44,2.53,FR,5888,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569947777,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius sanguifluus,2019-11-11,2019,44.4,2.72,FR,5713,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569963952,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius sanguifluus,2019-11-13,2019,44.26,4.13,FR,10,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3491482962,7247dc2e-b862-4555-b533-7701d183271b
+niscalo,Lactarius deliciosus,2019-11-16,2019,43.2,0.68,FR,4003,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569999853,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2019-11-17,2019,44.17,3.16,FR,3354,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569050594,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2019-11-19,2019,42.23,-0.08,ES,300,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993070180,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2019-11-19,2019,43.7,-1.43,FR,10,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3491492959,7247dc2e-b862-4555-b533-7701d183271b
+niscalo,Lactarius sanguifluus,2019-11-20,2019,43.7,0.99,FR,1547,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569756952,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2019-11-21,2019,40.81,-7.56,PT,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993070060,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2019-11-21,2019,40.83,-7.52,PT,20,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993070434,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2019-11-21,2019,40.86,-7.51,PT,10,herbario,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993070629,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2019-11-23,2019,40.36,-7.04,PT,20,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993069841,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2019-11-24,2019,43.66,1.34,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4570236669,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2019-11-25,2019,43.65,1.32,FR,3189,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4587819759,1b7630de-f1b3-4918-837d-92cf375b8af9
+niscalo,Lactarius deliciosus,2019-11-27,2019,42.23,-0.25,ES,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993069772,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius sanguifluus,2019-11-30,2019,38.74,-9.19,PT,,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,2465344468,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2019-11-30,2019,42.27,-2.32,ES,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993069713,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2019-12-06,2019,42.55,-1.12,ES,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993069568,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius sanguifluus,2019-12-06,2019,39.81,2.88,ES,1000,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5230610891,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2019-12-07,2019,40.85,-3.89,ES,10,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993070387,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius semisanguifluus,2019-12-13,2019,41.5,-1.63,ES,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993071500,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius deliciosus,2019-12-21,2019,42.44,-2.61,ES,100,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,2993071430,058a6684-fbe4-416b-b247-accee284027d
+niscalo,Lactarius sanguifluus,2020-10-15,2020,44.37,2.47,FR,5398,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4570500968,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius sanguifluus,2020-10-16,2020,44.17,2.97,FR,4372,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569368300,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2020-10-29,2020,44.1,3.12,FR,10176,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4570329499,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius sanguifluus,2020-11-01,2020,43.09,2.83,FR,79,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,2981029883,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2020-11-01,2020,40.89,-8.24,PT,8,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,3070475288,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2020-11-07,2020,44.34,3.99,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4586702600,dab79717-f6c0-4111-b11d-7f05fb3f7e57
+niscalo,Lactarius quieticolor,2020-11-11,2020,44.35,2.69,FR,3552,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569542831,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2020-11-18,2020,44.37,2.47,FR,5398,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4569594057,b7b219b2-b602-40a2-8427-3d02884bf70d
+niscalo,Lactarius deliciosus,2020-11-18,2020,44.37,3.94,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4586812328,dab79717-f6c0-4111-b11d-7f05fb3f7e57
+niscalo,Lactarius quieticolor,2021-06-03,2021,43.68,0.8,FR,,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4567698574,9cef136b-b61b-41e4-8b37-fce09d9b7c3a
+niscalo,Lactarius deliciosus,2021-07-24,2021,42.51,2.4,FR,32,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,3486331689,c9147f19-8032-48df-8dfc-ee9571956634
+niscalo,Lactarius deliciosus,2021-10-10,2021,40.75,-3.9,ES,58,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4177017362,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2021-10-16,2021,41.67,-2.49,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,3398847322,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2021-10-18,2021,40.9,-8.24,PT,15,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,3398915630,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2021-11-07,2021,41.1,-3.49,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5166859400,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2021-11-07,2021,41.11,-3.49,ES,1065,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567423384,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2021-11-12,2021,40.87,-3.76,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5167937375,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2021-12-24,2021,40.19,-5.04,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567364843,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius sanguifluus,2022-10-01,2022,42.14,2.06,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4453669597,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius sanguifluus,2022-10-06,2022,40.36,-0.59,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4453951592,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-10-15,2022,40.52,-1.67,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4440627638,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-10-22,2022,40.68,-4.14,ES,31,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4177068599,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-10-26,2022,42.53,-8.87,ES,5,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566607397,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-10-29,2022,40.68,-4.13,ES,51,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4176955537,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-10-29,2022,40.68,-4.12,ES,41,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566425161,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-10-29,2022,40.29,-4.8,ES,10,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566523626,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-11-11,2022,41.72,-8.13,PT,4,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566400020,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-11-16,2022,42.24,1.86,ES,1507,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6470313108,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-11-17,2022,44.4,4.21,FR,1000,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4544512972,bb6eb093-b9c4-4884-aadb-cadd0b9a3a5e
+niscalo,Lactarius deliciosus,2022-11-19,2022,44.44,4.29,FR,1000,observacion,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,4544564435,bb6eb093-b9c4-4884-aadb-cadd0b9a3a5e
+niscalo,Lactarius deliciosus,2022-11-26,2022,39.49,-8.46,PT,122,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,4177110649,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-12-13,2022,37.17,-7.86,PT,5,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4006605651,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-12-14,2022,37.05,-7.98,PT,13,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566732112,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2022-12-17,2022,38.9,-9.18,PT,,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567495819,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2023-10-13,2023,41.95,-2.7,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5062593217,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2023-10-18,2023,42.0,-2.85,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567132704,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius quieticolor,2023-10-27,2023,42.33,2.01,ES,,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,4442626074,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2023-11-15,2023,40.9,-8.24,PT,3,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4510249274,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2023-11-18,2023,39.89,-7.55,PT,8,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567304586,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2023-12-31,2023,37.61,-8.61,PT,,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,4507692874,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-01-21,2024,40.66,-4.13,ES,30,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567482741,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-09-28,2024,41.97,-2.62,ES,61,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4953081980,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius semisanguifluus,2024-10-10,2024,42.73,-0.59,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5903863290,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius sanguifluus,2024-10-17,2024,44.2,3.02,FR,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4973870550,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-10-20,2024,40.73,-3.86,ES,5,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566671745,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-10-25,2024,41.96,1.92,ES,7143,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567393611,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-01,2024,42.12,2.21,ES,661,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4978215121,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-01,2024,40.19,-5.04,ES,4,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4994308576,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-03,2024,38.54,-9.01,PT,1523,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566548809,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-03,2024,38.53,-9.01,PT,8,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567206576,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-04,2024,42.82,2.58,FR,,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,5920027736,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-09,2024,39.28,-9.29,PT,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4980730720,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-09,2024,38.73,-9.24,PT,5,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567450370,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-10,2024,42.06,2.61,ES,3,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567266010,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius sanguifluus,2024-11-10,2024,38.52,-9.14,PT,3,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567289446,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-14,2024,42.91,2.41,FR,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4982113958,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-16,2024,38.61,-9.04,PT,5,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4987523766,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-16,2024,38.61,-9.05,PT,1427,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,4987537345,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-16,2024,40.52,-1.68,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5007932453,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius vinosus,2024-11-21,2024,41.73,2.48,ES,81,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,6185683348,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius sanguifluus,2024-11-22,2024,41.73,2.48,ES,,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566492354,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-11-26,2024,41.73,2.48,ES,,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567038494,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-12-06,2024,39.96,-0.46,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566769011,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-12-22,2024,38.54,-9.01,PT,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566561945,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-12-28,2024,41.56,-5.82,ES,154,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566963632,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2024-12-30,2024,38.53,-9.01,PT,6,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567117619,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2025-01-23,2025,37.04,-7.97,PT,2,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5063289933,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2025-09-20,2025,40.9,-8.24,PT,2,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5830561350,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2025-09-26,2025,42.35,2.16,ES,246,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5844197969,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius sanguifluus,2025-10-09,2025,44.19,3.51,FR,9,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5892796250,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2025-10-14,2025,42.37,2.15,ES,8,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5868052064,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2025-10-16,2025,42.29,2.24,ES,4,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6567006949,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2025-10-27,2025,42.84,-0.1,FR,22,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5892589108,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius quieticolor,2025-11-21,2025,43.87,3.07,FR,83,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,5909323549,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2025-11-21,2025,43.1,-7.65,ES,13376,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,6566776074,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2025-11-30,2025,40.21,-8.38,PT,5,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6147344613,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2026-09-30,2026,42.85,-0.14,FR,5,observacion,CC0,1,2010-2026,gbif_niscalo_cardo_2010_2026,6579693344,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2026-10-17,2026,42.34,1.99,ES,187,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6907378587,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius sanguifluus,2026-11-10,2026,43.87,3.03,FR,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6918751548,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2026-11-11,2026,41.53,1.64,ES,497,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6919034559,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2026-11-12,2026,43.86,3.08,FR,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6918547838,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius sanguifluus,2026-11-19,2026,40.03,-1.95,ES,5,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6934022451,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2026-11-22,2026,41.61,-8.76,PT,3,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6934567919,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2026-11-22,2026,42.45,-8.87,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6953152377,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2026-11-25,2026,42.69,-9.03,ES,,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6944224533,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius deliciosus,2026-11-27,2026,36.24,-5.4,ES,,herbario,CC BY,0,2010-2026,gbif_niscalo_cardo_2010_2026,6954941792,a7ef675a-9851-4919-ac77-a0f956e70d2b
+niscalo,Lactarius sanguifluus,2026-12-02,2026,43.63,3.86,FR,2,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6952029495,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+niscalo,Lactarius sanguifluus,2026-12-05,2026,41.08,0.91,ES,32,observacion,CC BY,1,2010-2026,gbif_niscalo_cardo_2010_2026,6951901691,50c9509d-22c7-4a22-a47d-8c48425ef4a7
+pinophilus,Boletus pinophilus,1989-12-06,1989,43.46,-6.22,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435933053,b3fe5970-62d6-4589-9407-ccf30e07984a
+pinophilus,Boletus pinophilus,1995-10-21,1995,42.41,1.29,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459206661,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+pinophilus,Boletus pinophilus,1995-10-22,1995,41.33,1.01,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459186592,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+pinophilus,Boletus pinophilus,1997-09-20,1997,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207042,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+pinophilus,Boletus pinophilus,1998-05-30,1998,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206699,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+pinophilus,Boletus pinophilus,1999-05-15,1999,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208111,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+pinophilus,Boletus pinophilus,1999-10-23,1999,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207178,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+pinophilus,Boletus pinophilus,2000-05-27,2000,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206855,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+pinophilus,Boletus pinophilus,2003-09-14,2003,42.41,1.29,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459208832,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+pinophilus,Boletus pinophilus,2005-07-05,2005,42.62,1.34,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207337,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+pinophilus,Boletus pinophilus,2005-09-17,2005,42.67,0.77,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206701,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+pinophilus,Boletus pinophilus,2006-11-03,2006,40.37,-3.65,ES,,observacion,CC BY,0,1975-2009,gbif_1975_2009,2249339734,040c5662-da76-4782-a48e-cdea1892d14c
+pinophilus,Boletus pinophilus,2006-11-10,2006,41.91,-6.86,PT,,observacion,CC BY,0,1975-2009,gbif_1975_2009,2456345016,6bfdaa32-6a59-4b1f-8c99-ce8f1f7a4d52
+reticulatus,Boletus reticulatus,1997-08-27,1997,42.02,1.06,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207591,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+reticulatus,Boletus reticulatus,1997-09-02,1997,42.05,1.03,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207967,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+reticulatus,Boletus reticulatus,1997-10-06,1997,42.04,0.98,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207076,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+reticulatus,Boletus reticulatus,1999-08-05,1999,42.43,0.95,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207205,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+reticulatus,Boletus reticulatus,1999-08-16,1999,43.0,-5.8,ES,,herbario,CC0,0,1975-2009,gbif_1975_2009,4435933169,b3fe5970-62d6-4589-9407-ccf30e07984a
+reticulatus,Boletus reticulatus,1999-08-20,1999,42.16,1.14,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459206864,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+reticulatus,Boletus reticulatus,1999-09-27,1999,41.31,0.97,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207920,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+reticulatus,Boletus reticulatus,1999-09-28,1999,41.33,1.01,ES,707,observacion,CC BY,0,1975-2009,gbif_1975_2009,2459207462,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+reticulatus,Boletus reticulatus,2002-11-12,2002,37.88,-5.69,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31919435,837e52dc-f762-11e1-a439-00145eb45e9a
+reticulatus,Boletus reticulatus,2003-05-16,2003,37.81,-5.59,ES,,herbario,CC BY,0,1975-2009,gbif_1975_2009,31920146,837e52dc-f762-11e1-a439-00145eb45e9a
+reticulatus,Boletus reticulatus,2004-08-27,2004,40.37,-3.65,ES,,observacion,CC BY,0,1975-2009,gbif_1975_2009,2249337810,040c5662-da76-4782-a48e-cdea1892d14c
+reticulatus,Boletus reticulatus,2006-10-16,2006,42.06,2.49,ES,707,herbario,CC BY,0,1975-2009,gbif_1975_2009,2459207045,bf4ab07a-4d9b-4ee9-af03-d22651385dbc
+reticulatus,Boletus reticulatus,2006-11-07,2006,41.52,-6.82,PT,,observacion,CC BY,0,1975-2009,gbif_1975_2009,2456344914,6bfdaa32-6a59-4b1f-8c99-ce8f1f7a4d52

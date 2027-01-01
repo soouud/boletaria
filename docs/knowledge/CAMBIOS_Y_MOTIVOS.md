@@ -279,6 +279,11 @@ Funciona en las diez comarcas.
 - **Es un documento interno.** No está en `web/docs` y no se ofrece en la página.
 - **Se quitan los otros cinco PDF internos** (01 a 05, del 12 de diciembre). Se ha comprobado que eran copias de documentos Markdown que siguen en la rama. Ocupaban 22 MB y se quedaban viejos sin que nadie lo notara.
 
+### 1.31 Catálogo unificado de citas (`1975–2026`), pluviómetros SAIH Duero en sombra y modo beta económico
+- **Catálogo unificado de citas (`data/training/`):** `scripts/unify_citation_catalog.py` genera `citas_unificadas_libres.csv` (**711 citas** de setas reales con licencia comercial abierta verificada `CC0` / `CC BY`, marcando `es_inaturalist` para filtrar en 1 línea; excluye los 4.166 registros de planta huésped *Eryngium campestre*), `citas_unificadas_creditos.csv` (38 datasets) y `citas_unificadas_solo_examen_ids.csv` (**3.865 IDs** no comerciales o sin licencia verificada, sin coordenadas ni nombres). Mantiene intactos los ficheros base de `1975–2009`.
+- **Pluviómetros SAIH Duero en sombra (`config/saih_pluviometers.yaml`, `src/boletus_madrid/weather/saih.py`):** 9 de 10 comarcas mapeadas a los pluviómetros oficiales públicos de la Confederación Hidrográfica del Duero (`datos.chduero.es`, sin clave API), destacando `PL-46` Pinar Grande, `PL-47` Covaleda, `PL-45a` Quintanar de la Sierra, `2525` Valsaín y `PL-51` El Muyo. `sync_weather_store.py` registra una instantánea diaria en `app_documents['saih-duero-daily']` para validar lluvia 24 h frente a AEMET antes de tocar producción. Detalle y diagnóstico de la caída de AEMET (`1 ene 2027`, clave válida hasta marzo 2027) en [ESTACIONES_Y_PLUVIOMETROS.md](meteo/ESTACIONES_Y_PLUVIOMETROS.md).
+- **Cloud Run en modo económico:** resuelto el aviso del punto 1.30 — `deploy_cloudrun.sh` usa `--cpu-throttling`, `1 vCPU`, `2 GiB`, `1 worker` (`BOLETARIA_MAP_MEMORY_MB=650`) para aprovechar la capa gratuita durante la beta.
+
 ## 2. Propuestas
 
 Falta decidirlas. Cada una lleva la prueba que la motiva.
