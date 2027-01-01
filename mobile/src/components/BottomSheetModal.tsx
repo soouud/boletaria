@@ -14,7 +14,7 @@ import {
   View,
   ViewStyle,
 } from "react-native";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../utils/haptics";
 
 interface BottomSheetModalProps {
   visible: boolean;

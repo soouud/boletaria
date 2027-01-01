@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   ActivityIndicator,
   Alert,
-  Modal,
   Platform,
   ScrollView,
   StyleSheet,
@@ -13,8 +12,8 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
-import Svg, { Circle, Line, Path, Polyline, Rect, Text as SvgText } from "react-native-svg";
+import * as Haptics from "../utils/haptics";
+import Svg, { Circle, Line, Polyline, Text as SvgText } from "react-native-svg";
 import {
   ApiHttpError,
   CalendarDay,
@@ -2096,8 +2095,8 @@ export function CalendarPermitsScreen({
           )}
 
           <Text style={styles.permitDisclaimer}>
-            Los códigos visuales son identificadores deterministas generados a partir de los datos
-            de tu permiso; no sustituyen al documento oficial del coto.
+            Los datos guardados aquí son un resumen de apoyo; lleva siempre el documento oficial del
+            coto (PDF o foto adjunta) junto con tu DNI.
           </Text>
         </ScrollView>
       )}

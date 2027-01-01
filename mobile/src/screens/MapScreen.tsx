@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -23,7 +23,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import * as Location from "expo-location";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../utils/haptics";
 import Svg, {
   Circle,
   Defs,
@@ -614,12 +614,6 @@ function formatShortEsDate(isoStr?: string): string {
   return `${dNum} ${months[mIdx] || parts[1]}`;
 }
 
-function formatFullEsDate(isoStr: string): string {
-  if (!isoStr || isoStr.length < 10) return isoStr;
-  const parts = isoStr.slice(0, 10).split("-");
-  return `${formatShortEsDate(isoStr)} ${parts[0]}`;
-}
-
 function formatSolarHour(hour: number): string {
   const h = Math.floor(hour);
   const mins = Math.round((hour - h) * 60);
@@ -820,7 +814,6 @@ export function MapScreen({
   // Studio map display state
   const [is3D, setIs3D] = useState<boolean>(true);
   const [mapBearing, setMapBearing] = useState<number>(-18);
-  const [viewModeMenuOpen, setViewModeMenuOpen] = useState<boolean>(false);
   const [layer, setLayer] = useState<OverlayLayerId>("suitability");
   const [basemap, setBasemap] = useState<BasemapId>("satellite_pro");
   const [hourSolar, setHourSolar] = useState<number>(13);
@@ -857,7 +850,6 @@ export function MapScreen({
   const [drawStep, setDrawStep] = useState<"idle" | "drawing" | "confirm" | "naming">("idle");
   const [drawnPoints, setDrawnPoints] = useState<Array<{ x: number; y: number }>>([]);
   const drawnPointsRef = useRef<Array<{ x: number; y: number }>>([]);
-  const [pickMode, setPickMode] = useState<boolean>(false);
   const [creatorCenter, setCreatorCenter] = useState<{ lon: number; lat: number } | null>(null);
   const [creatorShape, setCreatorShape] = useState<"circle" | "polygon">("circle");
   const [creatorPolygon, setCreatorPolygon] = useState<Array<[number, number]>>([]);
@@ -877,15 +869,7 @@ export function MapScreen({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [offlinePackAvailable, setOfflinePackAvailable] = useState<boolean>(false);
   const inspectSeqRef = useRef<number>(0);
-  const inspectAbortRef = useRef<AbortController | null>(null);
   const offlineToastShownRef = useRef<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      inspectAbortRef.current?.abort();
-      inspectAbortRef.current = null;
-    };
-  }, []);
 
   const COMPACT_SHEET_PAD = 276;
   const EXPANDED_SHEET_MAX_H = Math.min(470, Math.round(Dimensions.get("window").height * 0.56));
@@ -896,8 +880,6 @@ export function MapScreen({
   const closeInspector = useCallback(() => {
     animateFluid();
     inspectSeqRef.current += 1;
-    inspectAbortRef.current?.abort();
-    inspectAbortRef.current = null;
     inspectorDragY.setValue(0);
     setInspecting(false);
     setInspectError(null);
@@ -1087,8 +1069,6 @@ export function MapScreen({
       targetZoom?: number
     ) => {
       const reqId = ++inspectSeqRef.current;
-      inspectAbortRef.current?.abort();
-      inspectAbortRef.current = null;
 
       if (!silent) {
         setSelectedCoords({ lon, lat });
@@ -1338,13 +1318,11 @@ export function MapScreen({
     setFilterOpen(false);
     setForecastSheetOpen(false);
     setForecastExpanded(false);
-    setViewModeMenuOpen(false);
     closeInspector();
     setCreatorOpen(true);
     setDrawStep("drawing");
     setDrawnPoints([]);
     drawnPointsRef.current = [];
-    setPickMode(false);
     setCreatorCenter(null);
     setCreatorShape("circle");
     setCreatorPolygon([]);
@@ -1359,7 +1337,6 @@ export function MapScreen({
     setDrawStep("idle");
     setDrawnPoints([]);
     drawnPointsRef.current = [];
-    setPickMode(false);
     setCreatorCenter(null);
     setCreatorPolygon([]);
     setCreatorShape("circle");
@@ -1378,10 +1355,7 @@ export function MapScreen({
       setSpeciesPickerOpen(false);
       setForecastSheetOpen(false);
       setForecastExpanded(false);
-      setViewModeMenuOpen(false);
       inspectSeqRef.current += 1;
-      inspectAbortRef.current?.abort();
-      inspectAbortRef.current = null;
       setInspectData(null);
       setInspectError(null);
       setInspecting(false);
@@ -1475,16 +1449,10 @@ export function MapScreen({
     [showToast]
   );
 
-  const handlePickCenter = (lon: number, lat: number) => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
-    setCreatorCenter({ lon, lat });
-    setPickMode(false);
-  };
-
   const handleSaveCustomZone = async () => {
     if (!creatorCenter) {
-      setPickMode(true);
-      showToast("Marca primero el punto central en el mapa.");
+      setDrawStep("drawing");
+      showToast("Dibuja primero tu zona en el mapa.");
       return;
     }
     const trimmed = creatorName.trim();
@@ -2555,14 +2523,11 @@ export function MapScreen({
         is3D={is3D}
         activeCustomZone={activeCustomZone}
         previewCircle={previewCircle}
-        pickMode={pickMode}
         onMapTap={(lon, lat) => {
-          setViewModeMenuOpen(false);
           setForecastSheetOpen(false);
           setForecastExpanded(false);
           handleInspect(lon, lat);
         }}
-        onPickCenter={handlePickCenter}
         onDrawnCircleFitted={handleDrawnCircleFitted}
         onBearingChange={setMapBearing}
         onPitchModeChange={setIs3D}

@@ -6,7 +6,6 @@ import {
   ImprovingSectorsResponse,
   SPECIES_OPTIONS,
   SpeciesId,
-  SummaryResponse,
 } from "../types";
 
 const OFFLINE_INDEX_KEY = "boletaria_offline_packs_index_v1";
@@ -118,9 +117,6 @@ export interface OfflinePackData {
   meta: OfflinePackMeta;
   forecasts: Record<string, ForecastResponse>;
   improving: Record<string, ImprovingSectorsResponse>;
-  summaries?: Record<string, unknown>;
-  cotosGeojson?: unknown;
-  zonesGeojson?: unknown;
 }
 
 function addDays(iso: string, offset: number): string {
@@ -163,21 +159,6 @@ export async function hasOfflinePack(zoneId: string): Promise<boolean> {
   if (!zoneId) return false;
   const index = await loadOfflinePackIndex();
   return Boolean(index[zoneId]);
-}
-
-export async function getCachedOfflineSummary(
-  zoneId: string,
-  species: SpeciesId
-): Promise<SummaryResponse | null> {
-  try {
-    const raw = await AsyncStorage.getItem(`${OFFLINE_DATA_PREFIX}${zoneId}`);
-    if (!raw) return null;
-    const pack = JSON.parse(raw) as OfflinePackData;
-    const entry = pack?.summaries?.[species];
-    return entry ? (entry as SummaryResponse) : null;
-  } catch {
-    return null;
-  }
 }
 
 export async function getCachedOfflineForecast(
@@ -230,19 +211,12 @@ export async function downloadOfflinePack(params: {
     return resp.json();
   };
 
-  params.onProgress?.(8, "Descargando datos de comarca y cotos...");
-  const [zonesGeojson, cotosGeojson] = await Promise.all([
-    fetchJsonSafe("/api/zones").catch(() => null),
-    fetchJsonSafe(`/api/cotos?date=${encodeURIComponent(anchorDate)}`).catch(() => null),
-  ]);
-
   const forecasts: Record<string, ForecastResponse> = {};
   const improving: Record<string, ImprovingSectorsResponse> = {};
-  const summaries: Record<string, unknown> = {};
 
   for (let i = 0; i < SPECIES_OPTIONS.length; i++) {
     const sp = SPECIES_OPTIONS[i];
-    const basePct = 18 + Math.round((i / SPECIES_OPTIONS.length) * 72);
+    const basePct = 10 + Math.round((i / SPECIES_OPTIONS.length) * 80);
     params.onProgress?.(
       basePct,
       `Descargando predicción +10 días (${sp.shortName})...`
@@ -264,30 +238,19 @@ export async function downloadOfflinePack(params: {
       live: "true",
       top_n: "5",
     });
-    const qsSum = new URLSearchParams({
-      zone: params.zoneId,
-      species: sp.id,
-      date: anchorDate,
-      scenario: "climatology",
-      live: "true",
-    });
 
-    const [fc, imp, sum] = await Promise.all([
+    const [fc, imp] = await Promise.all([
       fetchJsonSafe(`/api/forecast?${qsFc.toString()}`),
       fetchJsonSafe(`/api/improving_sectors?${qsImp.toString()}`),
-      fetchJsonSafe(`/api/summary?${qsSum.toString()}`).catch(() => null),
     ]);
 
     forecasts[sp.id] = fc as ForecastResponse;
     improving[sp.id] = imp as ImprovingSectorsResponse;
-    if (sum) {
-      summaries[sp.id] = sum;
-    }
   }
 
   params.onProgress?.(
     94,
-    "Guardando datos +10d y cotos sin conexión (cartografía base requiere carga previa)..."
+    "Guardando datos +10d sin conexión (cartografía base requiere carga previa)..."
   );
 
   const draftData: OfflinePackData = {
@@ -303,9 +266,6 @@ export async function downloadOfflinePack(params: {
     },
     forecasts,
     improving,
-    summaries,
-    zonesGeojson,
-    cotosGeojson,
   };
 
   const serialized = JSON.stringify(draftData);

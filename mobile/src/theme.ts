@@ -98,5 +98,3 @@ export const LIGHT_THEME = {
   onAccent: "#FAF9F5",
   radius: THEME.radius,
 };
-
-export type ThemeTokens = typeof LIGHT_THEME;

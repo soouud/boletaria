@@ -52,9 +52,7 @@ export interface Map3DCanvasProps {
     shape?: "circle" | "polygon";
     polygon?: Array<[number, number]>;
   } | null;
-  pickMode: boolean;
   onMapTap: (lon: number, lat: number) => void;
-  onPickCenter: (lon: number, lat: number) => void;
   onDrawnCircleFitted?: (shape: {
     lon: number;
     lat: number;
@@ -196,10 +194,42 @@ function buildMapHtml(apiBaseUrl: string): string {
   <script>
     (function () {
       const API_BASE = ${safeBase};
+      const API_ORIGIN = (function () {
+        try {
+          return new URL(API_BASE).origin;
+        } catch (e) {
+          return "";
+        }
+      })();
+      function isSameApiOrigin(url) {
+        if (typeof url !== "string" || !url) return false;
+        if (API_BASE && (url === API_BASE || url.startsWith(API_BASE + "/") || url.startsWith(API_BASE + "?"))) {
+          return true;
+        }
+        if (!API_ORIGIN) return false;
+        try {
+          return new URL(url, API_BASE).origin === API_ORIGIN;
+        } catch (e) {
+          return false;
+        }
+      }
+      function authFetchHeaders() {
+        return state.authToken ? { Authorization: "Bearer " + state.authToken } : {};
+      }
+      function localTodayIso() {
+        const now = new Date();
+        return (
+          now.getFullYear() +
+          "-" +
+          String(now.getMonth() + 1).padStart(2, "0") +
+          "-" +
+          String(now.getDate()).padStart(2, "0")
+        );
+      }
       const STUDY_BOUNDS = [-5.05, 40.10, -2.50, 42.20];
       let state = {
         species: "edulis",
-        date: new Date().toISOString().slice(0, 10),
+        date: localTodayIso(),
         scenario: "climatology",
         live: true,
         layer: "suitability",
@@ -210,8 +240,7 @@ function buildMapHtml(apiBaseUrl: string): string {
         improvingSectors: [],
         selectedPin: null,
         is3D: true,
-        pickMode: false,
-        authToken: null,
+        authToken: window.__boletariaInitialAuthToken || null,
         personalVersion: "",
         rev: 1,
       };
@@ -271,7 +300,7 @@ function buildMapHtml(apiBaseUrl: string): string {
         maxTileCacheSize: 100,
         attributionControl: false,
         transformRequest: (url) =>
-          state.authToken && url.startsWith(API_BASE + "/tiles/layer/") && url.includes("pm=")
+          state.authToken && isSameApiOrigin(url)
             ? { url, headers: { Authorization: "Bearer " + state.authToken } }
             : { url },
         style: {
@@ -780,9 +809,10 @@ function buildMapHtml(apiBaseUrl: string): string {
       }
 
       function loadCotos() {
-        fetch(API_BASE + "/api/cotos")
-          .then((r) => r.json())
+        fetch(API_BASE + "/api/cotos", { headers: authFetchHeaders() })
+          .then((r) => (r.ok ? r.json() : null))
           .then((fc) => {
+            if (!fc) return;
             const src = map.getSource("cotos-boundaries");
             if (src) src.setData(fc);
             while (cotoMarkers.length) cotoMarkers.pop().remove();
@@ -825,13 +855,10 @@ function buildMapHtml(apiBaseUrl: string): string {
       }
 
       function loadFindings() {
-        const headers = {};
-        if (state.authToken) {
-          headers["Authorization"] = "Bearer " + state.authToken;
-        }
-        fetch(API_BASE + "/api/findings", { headers })
-          .then((r) => r.json())
+        fetch(API_BASE + "/api/findings", { headers: authFetchHeaders() })
+          .then((r) => (r.ok ? r.json() : null))
           .then((d) => {
+            if (!d) return;
             const src = map.getSource("user-findings");
             if (src && d && d.geojson) src.setData(d.geojson);
             const nextVersion = String((d && d.personal_version) || "");
@@ -872,8 +899,8 @@ function buildMapHtml(apiBaseUrl: string): string {
       }
 
       function loadStudyZones() {
-        fetch(API_BASE + "/api/zones")
-          .then((r) => r.json())
+        fetch(API_BASE + "/api/zones", { headers: authFetchHeaders() })
+          .then((r) => (r.ok ? r.json() : null))
           .then((gj) => {
             const src = map.getSource("study-zones");
             if (src && gj) src.setData(gj);
@@ -1029,10 +1056,6 @@ function buildMapHtml(apiBaseUrl: string): string {
       map.on("click", (e) => {
         const lon = e.lngLat.lng;
         const lat = e.lngLat.lat;
-        if (state.pickMode) {
-          postRN({ type: "pickCenter", lon, lat });
-          return;
-        }
         postRN({ type: "mapTap", lon, lat });
       });
 
@@ -1055,7 +1078,6 @@ function buildMapHtml(apiBaseUrl: string): string {
           state.live = Boolean(msg.live);
           state.layer = nextLayer;
           state.hourSolar = nextHour;
-          state.pickMode = Boolean(msg.pickMode);
           if (dateChanged && mapLoaded) syncCotosLegalDateFilters();
           if (changed && mapLoaded) refreshOverlay(false);
         } else if (msg.type === "setBasemap") {
@@ -1232,11 +1254,16 @@ function buildMapHtml(apiBaseUrl: string): string {
           const nextToken = msg.authToken || null;
           const changed = nextToken !== state.authToken;
           state.authToken = nextToken;
-          if (changed && mapLoaded) loadFindings();
+          if (changed && mapLoaded) {
+            loadStudyZones();
+            loadCotos();
+            loadFindings();
+            refreshOverlay(true);
+          }
         } else if (msg.type === "refreshFindings") {
           loadFindings();
         } else if (msg.type === "reloadOverlay") {
-          if (mapLoaded) refreshOverlay();
+          if (mapLoaded) refreshOverlay(true);
         }
       };
     })();
@@ -1263,9 +1290,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Map3DCanvasProps>(
       is3D,
       activeCustomZone,
       previewCircle,
-      pickMode,
       onMapTap,
-      onPickCenter,
       onDrawnCircleFitted,
       onBearingChange,
       onPitchModeChange,
@@ -1291,7 +1316,6 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Map3DCanvasProps>(
       is3D,
       activeCustomZone,
       previewCircle,
-      pickMode,
     });
     latestRef.current = {
       authToken,
@@ -1308,7 +1332,6 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Map3DCanvasProps>(
       is3D,
       activeCustomZone,
       previewCircle,
-      pickMode,
     };
 
     const html = useMemo(() => buildMapHtml(apiBaseUrl), [apiBaseUrl]);
@@ -1349,9 +1372,8 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Map3DCanvasProps>(
         live,
         layer,
         hourSolar,
-        pickMode,
       });
-    }, [species, date, scenario, live, layer, hourSolar, pickMode]);
+    }, [species, date, scenario, live, layer, hourSolar]);
 
     useEffect(() => {
       if (!readyRef.current) return;
@@ -1412,7 +1434,6 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Map3DCanvasProps>(
             live: cur.live,
             layer: cur.layer,
             hourSolar: cur.hourSolar,
-            pickMode: cur.pickMode,
           });
           send({ type: "setAuthToken", authToken: cur.authToken || null });
           send({ type: "setStudioTheme", studioTheme: cur.studioTheme });
@@ -1425,8 +1446,6 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Map3DCanvasProps>(
           onMapReady?.();
         } else if (payload.type === "mapTap") {
           onMapTap(payload.lon, payload.lat);
-        } else if (payload.type === "pickCenter") {
-          onPickCenter(payload.lon, payload.lat);
         } else if (payload.type === "drawnCircleFitted") {
           onDrawnCircleFitted?.({
             lon: Number(payload.lon),
@@ -1455,6 +1474,7 @@ export const Map3DCanvas = forwardRef<Map3DCanvasHandle, Map3DCanvasProps>(
           key={apiBaseUrl}
           ref={webRef}
           source={{ html, baseUrl: apiBaseUrl }}
+          injectedJavaScriptBeforeContentLoaded={`window.__boletariaInitialAuthToken = ${JSON.stringify(authToken || null)}; true;`}
           originWhitelist={["*"]}
           javaScriptEnabled
           domStorageEnabled

@@ -22,7 +22,7 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../utils/haptics";
 import {
   analyzeVisionPhoto,
   deleteVisionImage,
@@ -41,7 +41,7 @@ import {
   sendRecolectorChat,
   StoredVisionImage,
 } from "../api/recolector";
-import { getTodayIso } from "../api/client";
+import { getAuthToken, getTodayIso } from "../api/client";
 import { BottomSheetModal } from "../components/BottomSheetModal";
 import { BoletusTabIcon } from "../components/TabIcons";
 import { LIGHT_THEME } from "../theme";
@@ -56,6 +56,7 @@ export interface PinContext {
 
 export interface RecolectorScreenProps {
   apiBaseUrl: string;
+  authToken?: string | null;
   userName?: string;
   userPlan?: string;
   activeZoneId: string;
@@ -238,6 +239,7 @@ function FormattedMarkdown({ text, isUser = false }: { text: string; isUser?: bo
 
 export function RecolectorScreen({
   apiBaseUrl,
+  authToken,
   userName,
   userPlan,
   activeZoneId,
@@ -255,6 +257,11 @@ export function RecolectorScreen({
 }: RecolectorScreenProps) {
   const insets = useSafeAreaInsets();
   const planTier = useMemo(() => getPlanTier(userPlan), [userPlan]);
+  const effectiveAuthToken = authToken ?? getAuthToken();
+  const authImageHeaders = useMemo(
+    () => (effectiveAuthToken ? { Authorization: `Bearer ${effectiveAuthToken}` } : undefined),
+    [effectiveAuthToken]
+  );
   const [viewTab, setViewTab] = useState<ViewTab>("chat");
   const [activeSessionId, setActiveSessionId] = useState<string>(() => makeMessageId("chat"));
   const [savedSessions, setSavedSessions] = useState<ChatSession[]>([]);
@@ -1230,13 +1237,17 @@ export function RecolectorScreen({
     if (msg.kind === "vision" && msg.visionData) {
       const v = msg.visionData;
       const previewUri = msg.localImageUri || resolveApiMediaUrl(apiBaseUrl, v.image_url);
+      const isRemotePreview = !msg.localImageUri && Boolean(previewUri);
       const modelLabel = formatModelLabel(v.model_name, v.model_version, v.vision_backend);
 
       return (
         <View key={msg.id} style={styles.assistantBubble}>
           {previewUri ? (
             <Image
-              source={{ uri: previewUri }}
+              source={{
+                uri: previewUri,
+                headers: isRemotePreview ? authImageHeaders : undefined,
+              }}
               style={styles.visionChatThumb}
               resizeMode="cover"
             />
@@ -1478,7 +1489,7 @@ export function RecolectorScreen({
                 <View style={styles.galleryThumbWrap}>
                   {thumbUrl ? (
                     <Image
-                      source={{ uri: thumbUrl }}
+                      source={{ uri: thumbUrl, headers: authImageHeaders }}
                       style={styles.galleryThumb}
                       resizeMode="cover"
                     />
@@ -1846,6 +1857,7 @@ export function RecolectorScreen({
               <Image
                 source={{
                   uri: resolveApiMediaUrl(apiBaseUrl, selectedImage.image_url) || "",
+                  headers: authImageHeaders,
                 }}
                 style={styles.detailPhoto}
                 resizeMode="cover"

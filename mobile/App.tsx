@@ -7,6 +7,7 @@ import {
   ApiHttpError,
   AuthAccountResponse,
   BoletariaApi,
+  clearAuthSession,
   DEFAULT_SERVER_URL,
   getAuthToken,
   getTodayIso,
@@ -33,7 +34,8 @@ import { FocusRequest, MapScreen } from "./src/screens/MapScreen";
 import { RecolectorScreen } from "./src/screens/RecolectorScreen";
 import { SettingsScreen } from "./src/screens/SettingsScreen";
 import { ZonesScreen } from "./src/screens/ZonesScreen";
-import { LIGHT_THEME, THEME } from "./src/theme";
+import { LIGHT_THEME } from "./src/theme";
+import { initHapticsPreference } from "./src/utils/haptics";
 import {
   AccountPayload,
   BASE_ZONES,
@@ -103,6 +105,7 @@ function BoletariaMobileApp() {
   const [account, setAccount] = useState<AccountPayload | null>(null);
   const [findings, setFindings] = useState<FindingRecord[]>([]);
   const [findingsVersion, setFindingsVersion] = useState<number>(0);
+  const [sessionEpoch, setSessionEpoch] = useState<number>(0);
   const [focusRequest, setFocusRequest] = useState<FocusRequest | null>(null);
   const [openCreatorTrigger, setOpenCreatorTrigger] = useState<number>(0);
   const [pendingPrompt, setPendingPrompt] = useState<{
@@ -125,48 +128,66 @@ function BoletariaMobileApp() {
 
   const api = useMemo(() => new BoletariaApi(serverUrl), [serverUrl]);
 
+  const [permitPlan, setPermitPlan] = useState<PermitPlan | null>(null);
+
+  const resetSessionToLogin = useCallback(async (shouldClearStorage: boolean) => {
+    const hadSessionState = Boolean(
+      rememberedSessionRef.current || getAuthToken()
+    );
+    rememberedSessionRef.current = null;
+    if (shouldClearStorage) {
+      await clearAuthSession();
+    }
+    setAuthTokenState(null);
+    setPermitPlan(null);
+    await refreshPermitNotices([]);
+    setAccount(null);
+    setFindings([]);
+    setFocusRequest(null);
+    setPendingPrompt(null);
+    if (hadSessionState) {
+      setSessionEpoch((n) => n + 1);
+    }
+    setTab("map");
+    setAuthMode("login");
+    setSplashVisible(true);
+  }, []);
+
   const syncAccount = useCallback(async () => {
     try {
-      let data = await api.getAccount();
-      // If local device remembers a signed-in user but backend restarted signed-out, restore silently
+      const data = await api.getAccount();
+      // If local device remembers a signed-in user but server session expired / signed out,
+      // return cleanly to login instead of calling passwordless /api/account/login.
       if (!data?.user?.signed_in && rememberedSessionRef.current) {
-        try {
-          const restored: AuthAccountResponse =
-            rememberedSessionRef.current.provider === "google"
-              ? await api.loginWithGoogle({
-                  email: rememberedSessionRef.current.email,
-                  name: rememberedSessionRef.current.name,
-                })
-              : await api.loginWithEmail({
-                  email: rememberedSessionRef.current.email,
-                  name: rememberedSessionRef.current.name,
-                });
-          data = restored;
-          const nextToken = restored.access_token || getAuthToken();
-          if (nextToken) {
-            setAuthToken(nextToken);
-            setAuthTokenState(nextToken);
-          }
-        } catch {
-          // Keep current account response if re-login fails
-        }
+        await resetSessionToLogin(true);
+        setConnected(true);
+        return;
       }
       setAccount(data);
       setAuthTokenState(getAuthToken());
       setConnected(true);
-    } catch {
+    } catch (err) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        await resetSessionToLogin(true);
+        setConnected(true);
+        return;
+      }
       setConnected(false);
       const cached = await api.getCachedAccount();
       if (cached) setAccount(cached);
     }
-  }, [api]);
+  }, [api, resetSessionToLogin]);
 
   const syncFindings = useCallback(async () => {
     try {
       const items = await api.listFindings();
       setFindings(items);
       setFindingsVersion((v) => v + 1);
-    } catch {
+    } catch (err) {
+      if (err instanceof ApiHttpError && err.status === 401) {
+        setFindings([]);
+        return;
+      }
       const cached = await api.getCachedFindings();
       if (cached.length) setFindings(cached);
     }
@@ -179,6 +200,7 @@ function BoletariaMobileApp() {
   // Check remembered login session immediately on app launch
   useEffect(() => {
     let cancelled = false;
+    void initHapticsPreference();
     Promise.all([loadAuthSession(), loadSavedServerUrl()]).then(([session, savedUrl]) => {
       if (cancelled) return;
       setServerUrl(savedUrl);
@@ -221,6 +243,13 @@ function BoletariaMobileApp() {
 
   useEffect(() => {
     if (!bootLoaded) return;
+    if (!rememberedSessionRef.current) {
+      if (!initialBootRef.current) {
+        initialBootRef.current = true;
+        setInitialSyncDone(true);
+      }
+      return;
+    }
     let active = true;
     syncAll().finally(() => {
       if (!active) return;
@@ -437,6 +466,7 @@ function BoletariaMobileApp() {
       setAuthTokenState(nextToken || null);
       await saveAuthSession(session);
       setAccount(data);
+      setSessionEpoch((n) => n + 1);
       // Show loading message over the spinning voxel, then fade out cleanly into Studio
       splashLoadingDurationRef.current = 1650;
       setSplashStatus("Cargando Boletaria Studio 3D...");
@@ -451,8 +481,6 @@ function BoletariaMobileApp() {
     [api, activeZoneId, species, syncFindings]
   );
 
-  const [permitPlan, setPermitPlan] = useState<PermitPlan | null>(null);
-
   const handleLogout = useCallback(async () => {
     rememberedSessionRef.current = null;
     await api.logout();
@@ -461,6 +489,9 @@ function BoletariaMobileApp() {
     await refreshPermitNotices([]);
     setAccount(null);
     setFindings([]);
+    setFocusRequest(null);
+    setPendingPrompt(null);
+    setSessionEpoch((n) => n + 1);
     setTab("map");
     setAuthMode("login");
     setSplashVisible(true);
@@ -474,6 +505,9 @@ function BoletariaMobileApp() {
     await refreshPermitNotices([]);
     setAccount(null);
     setFindings([]);
+    setFocusRequest(null);
+    setPendingPrompt(null);
+    setSessionEpoch((n) => n + 1);
     setTab("map");
     setAuthMode("login");
     setSplashVisible(true);
@@ -640,6 +674,7 @@ function BoletariaMobileApp() {
       const updated = await api.updateProfile(patch);
       setAccount(updated);
       setConnected(true);
+      return updated;
     },
     [api]
   );
@@ -694,6 +729,7 @@ function BoletariaMobileApp() {
         <View style={[styles.body, !isStudioTab && { backgroundColor: LIGHT_THEME.bg }]}>
           {/* Keep MapScreen mounted at full size (never display:none) so WebGL canvas & pins stay accurate */}
           <View
+            key={`map-${sessionEpoch}`}
             style={[styles.mapLayer, !isStudioTab && styles.mapLayerHidden]}
             pointerEvents={isStudioTab ? "auto" : "none"}
           >
@@ -736,6 +772,7 @@ function BoletariaMobileApp() {
           </View>
 
           <View
+            key={`recolector-${sessionEpoch}`}
             style={[
               styles.tabForeground,
               tab !== "recolector" && styles.keepAliveHidden,
@@ -743,6 +780,7 @@ function BoletariaMobileApp() {
           >
             <RecolectorScreen
               apiBaseUrl={serverUrl}
+              authToken={authToken}
               userName={account?.user?.name}
               userPlan={account?.user?.plan}
               activeZoneId={activeZoneId}
@@ -856,6 +894,7 @@ function BoletariaMobileApp() {
                   serverUrl={serverUrl}
                   connected={connected}
                   user={account?.user || null}
+                  access={account?.access || null}
                   avatars={account?.avatars || []}
                   onSaveServerUrl={handleSaveServerUrl}
                   onTestAndSync={syncAll}
@@ -986,6 +1025,7 @@ function BoletariaMobileApp() {
         mode={authMode === "authenticated" ? "loading" : authMode}
         statusText={authMode === "loading" ? splashStatus : undefined}
         versionText="Beta 2027"
+        apiBaseUrl={serverUrl}
         inviteRequired={inviteRequired}
         googleLogin={googleLogin}
         onLoginEmail={({ email: em, password: pw, name: nm, inviteCode: ic, isRegister, adult }) =>

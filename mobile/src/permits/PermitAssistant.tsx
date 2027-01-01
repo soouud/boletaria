@@ -19,6 +19,7 @@ import * as DocumentPicker from "expo-document-picker";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { WebView } from "react-native-webview";
 import { createPermit, PermitDocument } from "../api/calendar";
+import { getAuthToken } from "../api/client";
 import { LIGHT_THEME } from "../theme";
 import type { PermitPlan } from "../types";
 import { cleanDni, dayFromSpanish, dayToSpanish, dniLooksWrong, fillScript, PermitHolder, portalFor, readFillResult } from "./fill";
@@ -72,9 +73,14 @@ export function PermitAssistant({ plan, apiBaseUrl, signedIn, onClose, onSaved }
 
   const reportFunnel = (funnelStep: "opened" | "portal_opened" | "saved", hasDoc = false) => {
     if (!plan || !apiBaseUrl) return;
+    const token = getAuthToken();
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
     fetch(`${apiBaseUrl.replace(/\/+$/, "")}/api/metrics/permit-funnel`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers,
       body: JSON.stringify({
         step: funnelStep,
         surface: "mobile",

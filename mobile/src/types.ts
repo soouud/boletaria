@@ -143,19 +143,10 @@ export interface PermitRecord {
   document_at?: string;
 }
 
-export interface VisionCandidate {
-  species: string;
-  common_name?: string;
-  confidence_pct: number;
-}
-
-export interface VisionImageRecord {
-  id: string;
-  created_at: string;
-  image_url: string;
-  model_name?: string;
-  model_version?: string;
-  top_candidates: VisionCandidate[];
+export interface AccountAccess {
+  can_view_investors?: boolean;
+  can_view_technology?: boolean;
+  plan_locked?: boolean;
 }
 
 export interface AccountUser {
@@ -188,11 +179,11 @@ export interface AvatarCatalogItem {
 
 export interface AccountPayload {
   user: AccountUser;
+  access?: AccountAccess;
   avatars?: AvatarCatalogItem[];
   custom_zones: CustomZone[];
   private_model: PrivateModelSummary;
   permits?: PermitRecord[];
-  vision_images?: VisionImageRecord[];
 }
 
 export interface FindingRecord {
@@ -356,28 +347,6 @@ export interface ImprovingSectorsResponse {
   zone_id?: string;
   zone_name?: string;
   sectors: ImprovingSector[];
-}
-
-export interface SummaryResponse {
-  zone_id?: string;
-  zone_name?: string;
-  pilot_name?: string;
-  weather_source?: string;
-  mean_precip_25d_mm: number;
-  stats: {
-    max_suitability_pct: number;
-    mean_suitability_pct: number;
-    optimal_harvestable_ha: number;
-    mean_soil_temp_c: number;
-    mean_soil_moisture: number;
-  };
-  top_sectors: Array<{
-    lon: number;
-    lat: number;
-    elev_m: number;
-    point_suitability_pct?: number;
-    mean_suitability_pct: number;
-  }>;
 }
 
 export interface ZoneMeta {
@@ -596,10 +565,6 @@ export const SPECIES_GROUPS: Array<{
     items: SPECIES_OPTIONS.filter((s) => s.group === "otras_setas"),
   },
 ];
-
-export function getSpeciesOption(sp?: string | null): SpeciesOption {
-  return SPECIES_OPTIONS.find((s) => s.id === sp) || SPECIES_OPTIONS[0];
-}
 
 export function formatSpeciesDisplayName(sp?: string | null): string {
   const hit = SPECIES_OPTIONS.find((s) => s.id === sp);

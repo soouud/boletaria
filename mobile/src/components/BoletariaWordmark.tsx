@@ -1,4 +1,3 @@
-import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import Svg, { G, Line, Path } from "react-native-svg";
 import { SERIF_FONT, THEME } from "../theme";

@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as SecureStore from "expo-secure-store";
 import { forgetHolder } from "../permits/holder";
 import { forgetPapers } from "../permits/papers";
 import { NativeModules } from "react-native";
@@ -10,18 +11,20 @@ import {
   ImprovingSectorsResponse,
   InspectResponse,
   SpeciesId,
-  SummaryResponse,
 } from "../types";
 import {
   getCachedOfflineForecast,
   getCachedOfflineImproving,
-  getCachedOfflineSummary,
 } from "../utils/offlinePacks";
 
 const SERVER_URL_KEY = "boletaria_mobile_server_url_v1";
 const CACHE_ACCOUNT_KEY = "boletaria_mobile_cache_account_v1";
 const CACHE_FINDINGS_KEY = "boletaria_mobile_cache_findings_v1";
 const AUTH_SESSION_KEY = "boletaria_mobile_auth_session_v1";
+const AUTH_TOKEN_SECURE_KEY = "boletaria_mobile_auth_token_v1";
+const SECURE_STORE_OPTS: SecureStore.SecureStoreOptions = {
+  keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
+};
 
 export interface StoredAuthSession {
   email: string;
@@ -80,6 +83,36 @@ export function setAuthToken(token: string | null | undefined): void {
   currentAuthToken = clean ? clean : null;
 }
 
+async function readSecureAuthToken(): Promise<string | null> {
+  try {
+    const token = await SecureStore.getItemAsync(AUTH_TOKEN_SECURE_KEY, SECURE_STORE_OPTS);
+    return token && token.trim() ? token.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeSecureAuthToken(token: string | null | undefined): Promise<void> {
+  const clean = typeof token === "string" ? token.trim() : "";
+  try {
+    if (clean) {
+      await SecureStore.setItemAsync(AUTH_TOKEN_SECURE_KEY, clean, SECURE_STORE_OPTS);
+    } else {
+      await SecureStore.deleteItemAsync(AUTH_TOKEN_SECURE_KEY, SECURE_STORE_OPTS);
+    }
+  } catch {
+    // Best-effort when SecureStore is unavailable (e.g. web)
+  }
+}
+
+async function deleteSecureAuthToken(): Promise<void> {
+  try {
+    await SecureStore.deleteItemAsync(AUTH_TOKEN_SECURE_KEY, SECURE_STORE_OPTS);
+  } catch {
+    // Best-effort cleanup
+  }
+}
+
 export async function loadAuthSession(): Promise<StoredAuthSession | null> {
   try {
     const raw = await AsyncStorage.getItem(AUTH_SESSION_KEY);
@@ -89,8 +122,22 @@ export async function loadAuthSession(): Promise<StoredAuthSession | null> {
     }
     const parsed = JSON.parse(raw) as StoredAuthSession;
     if (parsed && typeof parsed.email === "string" && parsed.email.includes("@")) {
-      setAuthToken(parsed.accessToken || null);
-      return parsed;
+      let secureToken = await readSecureAuthToken();
+      // Transparent one-time migration of legacy JWT stored in AsyncStorage to SecureStore
+      if (typeof parsed.accessToken === "string" && parsed.accessToken.trim()) {
+        const legacyToken = parsed.accessToken.trim();
+        if (!secureToken) {
+          await writeSecureAuthToken(legacyToken);
+          secureToken = legacyToken;
+        }
+        const { accessToken: _legacy, ...metadataOnly } = parsed;
+        await AsyncStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(metadataOnly)).catch(() => {});
+      }
+      setAuthToken(secureToken);
+      return {
+        ...parsed,
+        accessToken: secureToken || undefined,
+      };
     }
     setAuthToken(null);
     return null;
@@ -101,12 +148,16 @@ export async function loadAuthSession(): Promise<StoredAuthSession | null> {
 }
 
 export async function saveAuthSession(session: StoredAuthSession): Promise<void> {
-  setAuthToken(session.accessToken || null);
-  await AsyncStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(session));
+  const token = typeof session.accessToken === "string" ? session.accessToken.trim() : "";
+  setAuthToken(token || null);
+  await writeSecureAuthToken(token || null);
+  const { accessToken: _omit, ...metadataOnly } = session;
+  await AsyncStorage.setItem(AUTH_SESSION_KEY, JSON.stringify(metadataOnly));
 }
 
 export async function clearStaleAuthToken(): Promise<void> {
   setAuthToken(null);
+  await deleteSecureAuthToken();
   try {
     const raw = await AsyncStorage.getItem(AUTH_SESSION_KEY);
     if (!raw) return;
@@ -123,6 +174,7 @@ export async function clearStaleAuthToken(): Promise<void> {
 
 export async function clearAuthSession(): Promise<void> {
   setAuthToken(null);
+  await deleteSecureAuthToken();
   await forgetHolder().catch(() => {}); // el DNI y el nombre de los permisos, que solo están en el teléfono
   await forgetPapers(); // y las copias de los PDF
   await AsyncStorage.multiRemove([
@@ -382,7 +434,13 @@ export class BoletariaApi {
   }
 
   async getAccount(): Promise<AccountPayload> {
-    const data = await fetchJson<AccountPayload>(this.baseUrl, "/api/account");
+    const data = await fetchJson<AccountPayload>(
+      this.baseUrl,
+      "/api/account",
+      undefined,
+      25000,
+      false
+    );
     AsyncStorage.setItem(CACHE_ACCOUNT_KEY, JSON.stringify(data)).catch(() => {});
     return data;
   }
@@ -586,16 +644,6 @@ export class BoletariaApi {
     );
   }
 
-  async listCalendarWatches(): Promise<CalendarWatchRecord[]> {
-    const res = await fetchJson<{ watches?: CalendarWatchRecord[] }>(
-      this.baseUrl,
-      "/api/notifications/watches",
-      { method: "GET" },
-      10000
-    );
-    return Array.isArray(res.watches) ? res.watches : [];
-  }
-
   async saveCalendarWatch(params: {
     date: string;
     zone_id: string;
@@ -614,11 +662,16 @@ export class BoletariaApi {
   }
 
   async deleteCalendarWatch(
-    dateIso: string
+    dateIso: string,
+    opts?: { zone_id?: string; species?: string }
   ): Promise<{ deleted: boolean; watches?: CalendarWatchRecord[] }> {
+    const qs = new URLSearchParams();
+    if (opts?.zone_id) qs.set("zone_id", opts.zone_id);
+    if (opts?.species) qs.set("species", opts.species);
+    const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return fetchJson<{ deleted: boolean; watches?: CalendarWatchRecord[] }>(
       this.baseUrl,
-      `/api/notifications/watches/${encodeURIComponent(dateIso)}`,
+      `/api/notifications/watches/${encodeURIComponent(dateIso)}${suffix}`,
       { method: "DELETE" },
       10000
     );
@@ -738,8 +791,11 @@ export class BoletariaApi {
           body: JSON.stringify({ species: nextSpecies }),
         }
       );
-    } catch {
-      // Seamless fallback if local Flask server hasn't restarted with PATCH yet
+    } catch (err) {
+      if (!(err instanceof ApiHttpError && (err.status === 404 || err.status === 405))) {
+        throw err;
+      }
+      // Seamless fallback only when older local Flask server does not expose PATCH yet
       const recreated = await this.addFinding({
         lon: finding.lon,
         lat: finding.lat,
@@ -782,29 +838,6 @@ export class BoletariaApi {
       qs.set("hour", String(params.hour));
     }
     return fetchJson<InspectResponse>(this.baseUrl, `/api/inspect?${qs.toString()}`);
-  }
-
-  async getSummary(params: {
-    zone: string;
-    species: SpeciesId;
-    date: string;
-    scenario: string;
-    live: boolean;
-  }): Promise<SummaryResponse> {
-    const qs = new URLSearchParams({
-      zone: params.zone,
-      species: params.species,
-      date: params.date,
-      scenario: params.scenario,
-      live: params.live ? "true" : "false",
-    });
-    try {
-      return await fetchJson<SummaryResponse>(this.baseUrl, `/api/summary?${qs.toString()}`);
-    } catch (err) {
-      const cached = await getCachedOfflineSummary(params.zone, params.species);
-      if (cached) return cached;
-      throw err;
-    }
   }
 
   async getForecast(params: {

@@ -20,7 +20,6 @@
         "applinks:www.boletaria.es"
       ],
       "infoPlist": {
-        "LSApplicationQueriesSchemes": ["whatsapp"],
         "NSLocationWhenInUseUsageDescription": "Boletaria usa tu posición GPS para mostrarte tu ubicación en el mapa 3D y guardar tus setales privados.",
         "NSCameraUsageDescription": "Boletaria usa la cámara para analizar fotos de setas con Boletáculo Vision.",
         "NSPhotoLibraryUsageDescription": "Boletaria accede a tu galería para subir fotos de setas a Boletáculo Vision.",

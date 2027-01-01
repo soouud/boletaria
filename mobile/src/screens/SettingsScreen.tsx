@@ -17,10 +17,17 @@ import {
 } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../utils/haptics";
 import { BoletariaApi } from "../api/client";
 import { LIGHT_THEME, SERIF_FONT } from "../theme";
-import { AccountUser, AvatarCatalogItem, BaseZoneId, getPlanTier } from "../types";
+import {
+  AccountAccess,
+  AccountPayload,
+  AccountUser,
+  AvatarCatalogItem,
+  BaseZoneId,
+  getPlanTier,
+} from "../types";
 import { askForPermitNotices, PREFS_STORAGE_KEY, refreshPermitNotices } from "../permits/notices";
 import { syncNotificationPreferences } from "../utils/notifications";
 import {
@@ -36,6 +43,7 @@ interface Props {
   serverUrl: string;
   connected: boolean;
   user: AccountUser | null;
+  access?: AccountAccess | null;
   avatars?: AvatarCatalogItem[];
   onSaveServerUrl: (url: string) => Promise<void>;
   onTestAndSync: () => Promise<void>;
@@ -44,25 +52,19 @@ interface Props {
     avatar_id?: string;
     plan?: string;
     name?: string;
-  }) => Promise<void>;
+  }) => Promise<AccountPayload | void>;
   onLogout?: () => Promise<void>;
   onDeleteAccount?: () => Promise<void>;
 }
 
 
 interface DevicePrefs {
-  notifOptimal: boolean;
-  notifForecast: boolean;
   notifPermits: boolean;
-  notifRecolector: boolean;
   hapticsEnabled: boolean;
 }
 
 const DEFAULT_PREFS: DevicePrefs = {
-  notifOptimal: true,
-  notifForecast: true,
   notifPermits: true,
-  notifRecolector: false,
   hapticsEnabled: true,
 };
 
@@ -148,6 +150,7 @@ export function SettingsScreen({
   serverUrl,
   connected,
   user,
+  access,
   avatars,
   onSaveServerUrl,
   onTestAndSync,
@@ -203,7 +206,18 @@ export function SettingsScreen({
       .then((raw) => {
         if (!raw) return;
         const parsed = JSON.parse(raw) as Partial<DevicePrefs>;
-        setPrefs((prev) => ({ ...prev, ...parsed }));
+        const next: DevicePrefs = {
+          notifPermits:
+            typeof parsed.notifPermits === "boolean"
+              ? parsed.notifPermits
+              : DEFAULT_PREFS.notifPermits,
+          hapticsEnabled:
+            typeof parsed.hapticsEnabled === "boolean"
+              ? parsed.hapticsEnabled
+              : DEFAULT_PREFS.hapticsEnabled,
+        };
+        setPrefs(next);
+        Haptics.setHapticsEnabled(next.hapticsEnabled);
       })
       .catch(() => {});
   }, []);
@@ -217,10 +231,7 @@ export function SettingsScreen({
       const res = await syncNotificationPreferences(
         serverUrl,
         {
-          notifOptimal: nextPrefs.notifOptimal,
-          notifForecast: nextPrefs.notifForecast,
           notifPermits: nextPrefs.notifPermits,
-          notifRecolector: nextPrefs.notifRecolector,
         },
         { requestPermission }
       );
@@ -247,10 +258,13 @@ export function SettingsScreen({
   const updatePref = <K extends keyof DevicePrefs>(key: K, value: DevicePrefs[K]) => {
     const next: DevicePrefs = { ...prefs, [key]: value };
     setPrefs(next);
+    if (key === "hapticsEnabled") {
+      Haptics.setHapticsEnabled(Boolean(value));
+    }
     AsyncStorage.setItem(PREFS_STORAGE_KEY, JSON.stringify(next))
       .catch(() => {})
       .then(() => (key === "notifPermits" ? switchPermitNotices(Boolean(value)) : undefined));
-    if (key === "hapticsEnabled" ? value : prefs.hapticsEnabled) {
+    if (next.hapticsEnabled) {
       Haptics.selectionAsync().catch(() => {});
     }
     if (key !== "hapticsEnabled") {
@@ -324,6 +338,7 @@ export function SettingsScreen({
 
   const currentPlanLabel = user?.plan || "Beta · Recolector+";
   const planTier = useMemo(() => getPlanTier(user?.plan), [user?.plan]);
+  const planLocked = Boolean(access?.plan_locked);
 
   const totalOfflineMb = useMemo(() => {
     return Object.values(offlinePacks).reduce((sum, p) => sum + (p.estimatedMb || 0), 0);
@@ -414,10 +429,32 @@ export function SettingsScreen({
 
   const handleSelectPlan = async (plan: PlanOption) => {
     if (!onUpdateProfile || isPlanActive(plan)) return;
+    if (planLocked) {
+      Alert.alert(
+        "Cambio de plan bloqueado",
+        "Tu plan actual está gestionado por el servidor y no se puede cambiar manualmente desde este dispositivo."
+      );
+      return;
+    }
+    const previousPlan = (user?.plan || "").trim().toLowerCase();
     setSavingPlanId(plan.id);
     setServiceBannerError(null);
     try {
-      await onUpdateProfile({ plan: plan.id });
+      const updated = await onUpdateProfile({ plan: plan.id });
+      const serverLocked = Boolean(updated?.access?.plan_locked);
+      const returnedPlan = (updated?.user?.plan || "").trim().toLowerCase();
+      const unchanged =
+        Boolean(updated?.user?.plan) &&
+        returnedPlan !== plan.id.toLowerCase() &&
+        returnedPlan !== plan.name.toLowerCase() &&
+        returnedPlan === previousPlan;
+      if (serverLocked || unchanged) {
+        Alert.alert(
+          "Cambio de plan no disponible",
+          "El servidor mantiene tu plan actual y no permite cambiarlo desde la app."
+        );
+        return;
+      }
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
       Alert.alert("Plan actualizado", `Tu cuenta ahora tiene activo el plan ${plan.name}.`);
     } catch (err: any) {
@@ -667,7 +704,7 @@ export function SettingsScreen({
                     key={plan.id}
                     style={[styles.planCard, active && styles.planCardActive]}
                     onPress={() => handleSelectPlan(plan)}
-                    disabled={active || Boolean(savingPlanId) || !user?.signed_in}
+                    disabled={active || planLocked || Boolean(savingPlanId) || !user?.signed_in}
                     activeOpacity={0.82}
                   >
                     <View style={styles.planTopRow}>
@@ -706,7 +743,7 @@ export function SettingsScreen({
                       ))}
                     </View>
 
-                    {!active && user?.signed_in ? (
+                    {!active && user?.signed_in && !planLocked ? (
                       <View style={styles.planSelectFooter}>
                         {busy ? (
                           <ActivityIndicator size="small" color={LIGHT_THEME.moss} />

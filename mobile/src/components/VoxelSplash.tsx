@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
@@ -17,7 +17,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import * as Haptics from "expo-haptics";
+import * as Haptics from "../utils/haptics";
 import Svg, { G, Line, Path } from "react-native-svg";
 import { THEME } from "../theme";
 import { BoletariaWordmark } from "./BoletariaWordmark";
@@ -34,6 +34,7 @@ const INPUT_BORDER = "#B8B1A2";
 export interface VoxelSpinnerProps {
   size?: number;
   light?: boolean;
+  animated?: boolean;
 }
 
 export type VoxelSplashMode = "checking" | "login" | "loading";
@@ -303,14 +304,20 @@ type RenderPrimitive =
       strokeWidth: number;
     };
 
-export function VoxelSpinner({ size = 148, light = true }: VoxelSpinnerProps) {
+export const VoxelSpinner = memo(function VoxelSpinner({
+  size = 148,
+  light = true,
+  animated = true,
+}: VoxelSpinnerProps) {
   // Start near the signature Boletaria Voxel 3/4 perspective angle
+  const angleRef = useRef<number>(-0.34);
   const [angle, setAngle] = useState<number>(-0.34);
 
   useEffect(() => {
+    if (!animated) return;
     let rafId = 0;
     let lastTs = 0;
-    let currentAngle = -0.34;
+    let currentAngle = angleRef.current;
     const angularSpeed = 0.92; // rad/s (~6.8s per smooth 360-degree rotation)
 
     const tick = (ts: number) => {
@@ -318,6 +325,7 @@ export function VoxelSpinner({ size = 148, light = true }: VoxelSpinnerProps) {
       const dt = Math.min(0.05, Math.max(0, (ts - lastTs) / 1000));
       lastTs = ts;
       currentAngle = (currentAngle + angularSpeed * dt) % (Math.PI * 2);
+      angleRef.current = currentAngle;
       setAngle(currentAngle);
       rafId = requestAnimationFrame(tick);
     };
@@ -326,7 +334,7 @@ export function VoxelSpinner({ size = 148, light = true }: VoxelSpinnerProps) {
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [animated]);
 
   const primitives = useMemo<RenderPrimitive[]>(() => {
     const ry = angle;
@@ -470,7 +478,7 @@ export function VoxelSpinner({ size = 148, light = true }: VoxelSpinnerProps) {
       </Svg>
     </View>
   );
-}
+});
 
 function GoogleGLogo({ size = 18 }: { size?: number }) {
   return (
@@ -739,6 +747,7 @@ export function VoxelSplash({
             <VoxelSpinner
               size={isLoginMode ? (keyboardVisible ? 88 : 116) : 164}
               light={false}
+              animated={!isLoginMode}
             />
 
             <View style={[styles.wordmarkWrap, isLoginMode && styles.wordmarkWrapLogin]}>

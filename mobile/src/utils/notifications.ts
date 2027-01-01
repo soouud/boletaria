@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { Platform } from "react-native";
-import { BoletariaApi, CalendarWatchRecord } from "../api/client";
+import { BoletariaApi } from "../api/client";
 
 const LOCAL_DEVICE_TOKEN_KEY = "boletaria_mobile_local_push_token_v1";
 
@@ -26,15 +26,11 @@ export interface NotificationSyncResult {
  * or Expo Go when the optional native package is not installed yet.
  */
 function probeExpoNotifications(): ExpoNotificationsLike | null {
+  if (Platform.OS === "web") return null;
   try {
-    const g = globalThis as Record<string, unknown>;
-    const dynRequire = g.require as ((id: string) => unknown) | undefined;
-    if (typeof dynRequire === "function") {
-      const modName = ["expo", "notifications"].join("-");
-      const mod = dynRequire(modName) as ExpoNotificationsLike | undefined;
-      if (mod && typeof mod.getPermissionsAsync === "function") {
-        return mod;
-      }
+    const mod = require("expo-notifications") as ExpoNotificationsLike | undefined;
+    if (mod && typeof mod.getPermissionsAsync === "function") {
+      return mod;
     }
   } catch {
     // Package is not installed or unavailable in Expo Go; fall back cleanly.
@@ -171,22 +167,14 @@ export async function syncCalendarWatchToggle(params: {
         label: params.label,
       });
     } else {
-      await api.deleteCalendarWatch(params.date);
+      await api.deleteCalendarWatch(params.date, {
+        zone_id: params.zoneId,
+        species: params.species,
+      });
     }
     return true;
   } catch {
     // Non-blocking when offline or against older local backend
     return false;
-  }
-}
-
-export async function fetchRemoteCalendarWatches(
-  apiBaseUrl: string
-): Promise<CalendarWatchRecord[]> {
-  try {
-    const api = new BoletariaApi(apiBaseUrl);
-    return await api.listCalendarWatches();
-  } catch {
-    return [];
   }
 }
