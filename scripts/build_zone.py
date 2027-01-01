@@ -95,6 +95,10 @@ def _mdt_5m(zid: str, g) -> np.ndarray:
     return out
 
 
+# Riscos mirados uno a uno en el modelo de 5 m: laderas que bajan de verdad hasta el río, no rebotes del láser (fila, columna)
+CHECKED_CLIFFS = {"navarra_erro": {(275, 460), (407, 323), (408, 330), (414, 333)}}
+
+
 def relieve(zid: str, cfg) -> None:
     import tifffile
 
@@ -106,7 +110,9 @@ def relieve(zid: str, cfg) -> None:
     # El modelo del IGN trae rebotes del láser que no son suelo: en Cantalojas, picos de hasta 378 m
     dem, wrong = repair_dem(dem, _mdt_5m(zid, g))
     cliffs = cliff_cells(dem)
-    print(f"{int(wrong.sum())} celdas con picos falsos, corregidas; {int(cliffs.sum())} a más de 60 m de sus vecinas (riscos)")
+    for cell in CHECKED_CLIFFS.get(zid, ()):
+        cliffs[cell] = False
+    print(f"{int(wrong.sum())} celdas con picos falsos, corregidas; {int(cliffs.sum())} a más de 60 m de sus vecinas (riscos), sin contar {len(CHECKED_CLIFFS.get(zid, ()))} ya mirados")
     if cliffs.sum() > 3:
         raise RuntimeError(f"El relieve sigue roto: {np.argwhere(cliffs)[:10].tolist()} (fila, columna). Míralo antes de seguir")
     tif = RAW / f"{zid}_mdt_limpio.tif"
@@ -284,6 +290,13 @@ def _cotos() -> dict:
     return {f["properties"]["c_clave_id"]: f["geometry"] for f in d["features"] if f.get("geometry")}
 
 
+def _acotados_navarra() -> dict:
+    """Los 16 acotados de setas de Navarra por nombre (IDENA, CC BY 4.0, contenido de enero de 2020)."""
+    d = cached("navarra_acotados.json", "https://idena.navarra.es/ogc/wfs", dict(
+        service="WFS", version="2.0.0", request="GetFeature", typeNames="IDENA:FOREST_Pol_AMicologico", outputFormat="application/json", srsName="EPSG:25830"))
+    return {f["properties"]["TEMATICO"].strip(): f["geometry"] for f in d["features"] if f.get("geometry")}
+
+
 def permisos(zid: str, cfg) -> None:
     import yaml
 
@@ -306,18 +319,23 @@ def permisos(zid: str, cfg) -> None:
     public = burn(g, [(f["geometry"], 1) for f in montes if "Públicos" in str(f["properties"]["nombre_propiedad"])], "uint8") > 0
     needs_cotos = any(p.get("cotos") for p in [*rules["permits"], rules.get("unconfirmed") or {}])
     cotos = _cotos() if needs_cotos else {}
+    if any(p.get("acotados") for p in rules["permits"]):
+        cotos = {**cotos, **_acotados_navarra()}
 
     def area(p: dict) -> np.ndarray:
-        missing = [m for m in p.get("montes") or () if m not in by_number] + [c for c in p.get("cotos") or () if c not in cotos]
+        named = [*(p.get("cotos") or ()), *(p.get("acotados") or ())]
+        missing = [m for m in p.get("montes") or () if m not in by_number] + [c for c in named if c not in cotos]
         if missing:
             raise RuntimeError(f"No encuentro estos montes o cotos: {missing}")
-        shapes = [x for m in p.get("montes") or () for x in by_number[m]] + [cotos[c] for c in p.get("cotos") or ()]
+        shapes = [x for m in p.get("montes") or () for x in by_number[m]] + [cotos[c] for c in named]
         return burn(g, [(x, 1) for x in shapes], "uint8") > 0
 
     wood = st["host_id"] > 0.5
     zone = np.where(wood & ~inside, 1, 2)
     ref = np.where(wood & ~inside, lo.REF_UNLISTED, np.where(public, general["public"]["ref"], general["private"]["ref"]))
     ref[~inside & ~wood] = 0
+    if general.get("unknown"):
+        zone[inside] = 1
     if rules.get("unconfirmed"):
         mask = area(rules["unconfirmed"])
         zone[mask], ref[mask] = 1, lo.REF_UNLISTED
@@ -325,12 +343,13 @@ def permisos(zid: str, cfg) -> None:
     for kind, name in (("public", "monte público"), ("private", "terreno particular o sin catalogar")):
         refs[general[kind]["ref"]] = {
             "label": f"{general['label']} — {name}", "municipality": general["name"], "permit_url": general["source"],
-            "permit_label": "Ver la norma", "permit_note": general[kind]["note"], "permit_tokens": []}
+            "permit_label": "Ver la norma", "permit_note": general[kind]["note"], "permit_tokens": [],
+            **({"no_contour": True} if general.get("unknown") else {})}
     ha = g.resolution_m**2 / 1e4
     for p in rules["permits"]:
         mask = area(p)
         zone[mask], ref[mask] = 1, p["ref"]
-        code = p.get("code") or ", ".join(p.get("cotos") or ()) or "MUP " + ", ".join(map(str, p["montes"]))
+        code = p.get("code") or ", ".join(p.get("cotos") or ()) or ("acotado oficial" if p.get("acotados") else "MUP " + ", ".join(map(str, p["montes"])))
         # Cómo puede venir escrito en el permiso, ya sin tildes ni signos: el nombre y la clave
         keys = [k for a, n in re.findall(r"([A-Z]+)-(\d{5})", code) for k in (f"{a} {n}".lower(), f"{a} {n[:2]} {n[2:]}".lower())]
         refs[p["ref"]] = {

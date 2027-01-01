@@ -169,3 +169,51 @@ burgos_pinares:
     source: "https://bocyl.jcyl.es/boletines/2017/10/09/pdf/BOCYL-D-09102017-1.pdf"
     public: {ref: 541, note: "Hasta 3 kg por persona y día, para casa y nunca de noche (Decreto 31/2017). No consta ningún coto, pero si hay carteles de coto, mandan ellos."}
     private: {ref: 542, note: "Hasta 3 kg por persona y día, para casa y nunca de noche (Decreto 31/2017), salvo que el dueño lo tenga acotado o reservado con carteles."}
+
+# Ocultas (config/madrid_zones.yaml). Leído en las webs de los dos parques el 1-1-2027. Confirmar precios antes de publicar.
+# acotados: nombre en el mapa oficial de Navarra (IDENA, CC BY 4.0, enero de 2020).
+navarra_ultzama:
+  permits:
+    - ref: 551
+      owner: "Ultzama"
+      where: "parque micológico de Ultzama"
+      aliases: ["ultzama", "ulzama"]
+      acotados: ["Ultzama"]
+      phone: "646 184 263"
+      phone_of: "Parque Micológico de Ultzama"
+      buy: "Por internet en parquemicologicoultzama.com."
+      online: "https://parquemicologicoultzama.com/es/permisos"
+      price: "7 € al día, 12 € el fin de semana u 85 € al año."
+      limit: "Máximo 8 kg al día."
+      caveat: "Los permisos del día se pueden acabar. Deja el resguardo en el salpicadero; si no puedes imprimirlo, escribe la fecha y el código. Nunca de noche."
+      source: "https://parquemicologicoultzama.com/es/permisos"
+  general:
+    provinces: [31]
+    unknown: true  # fuera del acotado no sabemos qué rige: el mapa lo deja «sin confirmar», no libre
+    name: "Navarra, fuera del acotado"
+    label: "Sin confirmar: pregunta en el ayuntamiento"
+    source: "https://boe.es/buscar/act.php?id=BOE-A-1991-7362"
+    public: {ref: 571, note: "No consta que aquí haya coto, pero puede haber una ordenanza que no hemos encontrado. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos."}
+    private: {ref: 572, note: "No consta que aquí haya coto, y puede ser terreno particular: pregunta al dueño o al ayuntamiento. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos."}
+
+navarra_erro:
+  permits:
+    - ref: 561
+      owner: "Erro - Roncesvalles"
+      where: "Erro, Burguete y Roncesvalles"
+      aliases: ["erro", "roncesvalles", "orreaga", "burguete", "auritz", "espinal"]
+      acotados: ["Erro, Auritz / Burguete, Orreaga / Roncesvalles"]
+      buy: "Por internet en parquemicologicoerro.com, en la oficina de Bizkarreta o en bares y campings de la zona."
+      online: "https://www.parquemicologicoerro.com/permisos/"
+      price: "5 € al día u 80 € al año, del 1 de junio al 1 de junio."
+      limit: "Máximo 8 kg al día."
+      caveat: "El comprado por internet hay que llevarlo impreso: en el móvil no vale. Deja el resguardo en el salpicadero. Nunca de noche."
+      source: "https://www.parquemicologicoerro.com/permisos/"
+  general:
+    provinces: [31]
+    unknown: true  # fuera del acotado no sabemos qué rige: el mapa lo deja «sin confirmar», no libre
+    name: "Navarra, fuera del acotado"
+    label: "Sin confirmar: pregunta en el ayuntamiento"
+    source: "https://boe.es/buscar/act.php?id=BOE-A-1991-7362"
+    public: {ref: 573, note: "No consta que aquí haya coto, pero puede haber una ordenanza que no hemos encontrado. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos."}
+    private: {ref: 574, note: "No consta que aquí haya coto, y puede ser terreno particular: pregunta al dueño o al ayuntamiento. La norma de Navarra va en ejemplares (hasta 30 por persona y día), no en kilos. Si hay carteles, mandan ellos."}

@@ -23,6 +23,8 @@ Este apartado se guardó en el repositorio **antes** de calcular ninguna nota.
 
 **Además se mirará, sin que decida:** cada comarca y cada seta por separado; si la fórmula gana a mirar solo el árbol o solo la altitud; y qué pasa si todas las personas pesan igual o si nadie tiene límite.
 
+**Añadido después, también antes de calcular ninguna nota: el suelo.** Al montar el mapa se ha visto que más de la cuarta parte del bosque de Ultzama está sobre margas y calizas, y ahí la fórmula da muy poca nota a los boletus. Pero llueve más de 1.300 litros al año, y tanta agua puede lavar la cal y dejar el suelo de encima ácido. **Se mirará aparte si la fórmula acierta más sin la regla del suelo.** No cambia la condición para aprobar: se examina el mapa tal como es.
+
 **Lo que ya se sabía al escribir esto:** cuántas citas hay, que tres de cada cuatro hectáreas de bosque son hayedo, y que la misma prueba en el centro de España dio 53 (empate). No se había mirado ninguna nota ni ningún mapa de estas comarcas.
 
 **Si aprueba,** se podrá decir por primera vez que el mapa orienta dentro del bosque, al menos en hayedos del norte. **Si suspende,** se seguirá diciendo lo de ahora: descarta lo malo, pero no elige entre dos buenos bosques.
