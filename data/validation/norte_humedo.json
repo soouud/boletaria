@@ -1,0 +1,595 @@
+{
+ "_que_es": "Segunda corrección para el norte húmedo. Reglas escritas antes: NAVARRA.md, apartado 8. Citas de uso no comercial incluidas: solo examinan",
+ "subida_de_altitud_m": {
+  "examen_baztan": 740,
+  "examen_aralar": 620,
+  "navarra_ultzama": 630,
+  "navarra_erro": 510
+ },
+ "examen": {
+  "como está": {
+   "con menos de 10 puntos": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.669,
+    "ic95_personas": [
+     0.534,
+     0.799
+    ],
+    "ic95_cuadros": [
+     0.545,
+     0.796
+    ]
+   },
+   "B. aereus con menos de 10": {
+    "sitios": 19,
+    "personas": 11,
+    "valor": 0.285,
+    "ic95_personas": [
+     0.06,
+     0.616
+    ],
+    "ic95_cuadros": [
+     0.095,
+     0.568
+    ]
+   },
+   "frente a un punto cualquiera con árboles": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.544,
+    "ic95_personas": [
+     0.483,
+     0.621
+    ],
+    "ic95_cuadros": [
+     0.479,
+     0.605
+    ]
+   },
+   "frente a otra seta de la misma persona": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.522,
+    "ic95_personas": [
+     0.471,
+     0.598
+    ],
+    "ic95_cuadros": [
+     0.477,
+     0.575
+    ]
+   },
+   "por seta, con menos de 10": {
+    "edulis": [
+     32,
+     0.84
+    ],
+    "pinophilus": [
+     5,
+     1.0
+    ],
+    "aereus": [
+     19,
+     0.26
+    ],
+    "reticulatus": [
+     46,
+     0.72
+    ]
+   }
+  },
+  "solo la altitud": {
+   "con menos de 10 puntos": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.376,
+    "ic95_personas": [
+     0.239,
+     0.505
+    ],
+    "ic95_cuadros": [
+     0.245,
+     0.518
+    ]
+   },
+   "B. aereus con menos de 10": {
+    "sitios": 19,
+    "personas": 11,
+    "valor": 0.474,
+    "ic95_personas": [
+     0.242,
+     0.818
+    ],
+    "ic95_cuadros": [
+     0.203,
+     0.784
+    ]
+   },
+   "frente a un punto cualquiera con árboles": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.469,
+    "ic95_personas": [
+     0.379,
+     0.567
+    ],
+    "ic95_cuadros": [
+     0.37,
+     0.558
+    ]
+   },
+   "frente a otra seta de la misma persona": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.471,
+    "ic95_personas": [
+     0.404,
+     0.554
+    ],
+    "ic95_cuadros": [
+     0.396,
+     0.539
+    ]
+   },
+   "por seta, con menos de 10": {
+    "edulis": [
+     32,
+     0.44
+    ],
+    "pinophilus": [
+     5,
+     0.8
+    ],
+    "aereus": [
+     19,
+     0.42
+    ],
+    "reticulatus": [
+     46,
+     0.24
+    ]
+   }
+  },
+  "altitud, copas y árbol": {
+   "con menos de 10 puntos": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.376,
+    "ic95_personas": [
+     0.239,
+     0.505
+    ],
+    "ic95_cuadros": [
+     0.245,
+     0.518
+    ]
+   },
+   "B. aereus con menos de 10": {
+    "sitios": 19,
+    "personas": 11,
+    "valor": 0.474,
+    "ic95_personas": [
+     0.242,
+     0.818
+    ],
+    "ic95_cuadros": [
+     0.203,
+     0.784
+    ]
+   },
+   "frente a un punto cualquiera con árboles": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.472,
+    "ic95_personas": [
+     0.381,
+     0.57
+    ],
+    "ic95_cuadros": [
+     0.373,
+     0.562
+    ]
+   },
+   "frente a otra seta de la misma persona": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.478,
+    "ic95_personas": [
+     0.414,
+     0.56
+    ],
+    "ic95_cuadros": [
+     0.401,
+     0.546
+    ]
+   },
+   "por seta, con menos de 10": {
+    "edulis": [
+     32,
+     0.44
+    ],
+    "pinophilus": [
+     5,
+     0.8
+    ],
+    "aereus": [
+     19,
+     0.42
+    ],
+    "reticulatus": [
+     46,
+     0.24
+    ]
+   }
+  },
+  "corregido": {
+   "con menos de 10 puntos": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.247,
+    "ic95_personas": [
+     0.147,
+     0.373
+    ],
+    "ic95_cuadros": [
+     0.133,
+     0.382
+    ]
+   },
+   "B. aereus con menos de 10": {
+    "sitios": 19,
+    "personas": 11,
+    "valor": 0.411,
+    "ic95_personas": [
+     0.182,
+     0.727
+    ],
+    "ic95_cuadros": [
+     0.153,
+     0.719
+    ]
+   },
+   "frente a un punto cualquiera con árboles": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.493,
+    "ic95_personas": [
+     0.407,
+     0.586
+    ],
+    "ic95_cuadros": [
+     0.398,
+     0.581
+    ]
+   },
+   "frente a otra seta de la misma persona": {
+    "sitios": 102,
+    "personas": 29,
+    "valor": 0.504,
+    "ic95_personas": [
+     0.445,
+     0.582
+    ],
+    "ic95_cuadros": [
+     0.437,
+     0.57
+    ]
+   },
+   "por seta, con menos de 10": {
+    "edulis": [
+     32,
+     0.31
+    ],
+    "pinophilus": [
+     5,
+     0.8
+    ],
+    "aereus": [
+     19,
+     0.37
+    ],
+    "reticulatus": [
+     46,
+     0.09
+    ]
+   }
+  }
+ },
+ "ya miradas, no cuentan": {
+  "como está": {
+   "con menos de 10 puntos": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.466,
+    "ic95_personas": [
+     0.343,
+     0.607
+    ],
+    "ic95_cuadros": [
+     0.334,
+     0.583
+    ]
+   },
+   "B. aereus con menos de 10": {
+    "sitios": 50,
+    "personas": 13,
+    "valor": 0.363,
+    "ic95_personas": [
+     0.125,
+     0.578
+    ],
+    "ic95_cuadros": [
+     0.189,
+     0.573
+    ]
+   },
+   "frente a un punto cualquiera con árboles": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.524,
+    "ic95_personas": [
+     0.466,
+     0.586
+    ],
+    "ic95_cuadros": [
+     0.47,
+     0.584
+    ]
+   },
+   "frente a otra seta de la misma persona": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.525,
+    "ic95_personas": [
+     0.475,
+     0.572
+    ],
+    "ic95_cuadros": [
+     0.486,
+     0.57
+    ]
+   },
+   "por seta, con menos de 10": {
+    "edulis": [
+     95,
+     0.56
+    ],
+    "pinophilus": [
+     29,
+     1.0
+    ],
+    "aereus": [
+     50,
+     0.46
+    ],
+    "reticulatus": [
+     87,
+     0.29
+    ]
+   }
+  },
+  "solo la altitud": {
+   "con menos de 10 puntos": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.248,
+    "ic95_personas": [
+     0.156,
+     0.345
+    ],
+    "ic95_cuadros": [
+     0.162,
+     0.367
+    ]
+   },
+   "B. aereus con menos de 10": {
+    "sitios": 50,
+    "personas": 13,
+    "valor": 0.646,
+    "ic95_personas": [
+     0.411,
+     0.841
+    ],
+    "ic95_cuadros": [
+     0.447,
+     0.85
+    ]
+   },
+   "frente a un punto cualquiera con árboles": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.602,
+    "ic95_personas": [
+     0.55,
+     0.66
+    ],
+    "ic95_cuadros": [
+     0.534,
+     0.653
+    ]
+   },
+   "frente a otra seta de la misma persona": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.537,
+    "ic95_personas": [
+     0.502,
+     0.573
+    ],
+    "ic95_cuadros": [
+     0.47,
+     0.59
+    ]
+   },
+   "por seta, con menos de 10": {
+    "edulis": [
+     95,
+     0.23
+    ],
+    "pinophilus": [
+     29,
+     0.21
+    ],
+    "aereus": [
+     50,
+     0.7
+    ],
+    "reticulatus": [
+     87,
+     0.26
+    ]
+   }
+  },
+  "altitud, copas y árbol": {
+   "con menos de 10 puntos": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.225,
+    "ic95_personas": [
+     0.141,
+     0.314
+    ],
+    "ic95_cuadros": [
+     0.146,
+     0.336
+    ]
+   },
+   "B. aereus con menos de 10": {
+    "sitios": 50,
+    "personas": 13,
+    "valor": 0.491,
+    "ic95_personas": [
+     0.292,
+     0.679
+    ],
+    "ic95_cuadros": [
+     0.316,
+     0.689
+    ]
+   },
+   "frente a un punto cualquiera con árboles": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.603,
+    "ic95_personas": [
+     0.552,
+     0.661
+    ],
+    "ic95_cuadros": [
+     0.535,
+     0.654
+    ]
+   },
+   "frente a otra seta de la misma persona": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.537,
+    "ic95_personas": [
+     0.501,
+     0.573
+    ],
+    "ic95_cuadros": [
+     0.47,
+     0.59
+    ]
+   },
+   "por seta, con menos de 10": {
+    "edulis": [
+     95,
+     0.23
+    ],
+    "pinophilus": [
+     29,
+     0.21
+    ],
+    "aereus": [
+     50,
+     0.54
+    ],
+    "reticulatus": [
+     87,
+     0.26
+    ]
+   }
+  },
+  "corregido": {
+   "con menos de 10 puntos": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.077,
+    "ic95_personas": [
+     0.034,
+     0.131
+    ],
+    "ic95_cuadros": [
+     0.038,
+     0.131
+    ]
+   },
+   "B. aereus con menos de 10": {
+    "sitios": 50,
+    "personas": 13,
+    "valor": 0.361,
+    "ic95_personas": [
+     0.167,
+     0.587
+    ],
+    "ic95_cuadros": [
+     0.18,
+     0.543
+    ]
+   },
+   "frente a un punto cualquiera con árboles": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.533,
+    "ic95_personas": [
+     0.48,
+     0.589
+    ],
+    "ic95_cuadros": [
+     0.481,
+     0.587
+    ]
+   },
+   "frente a otra seta de la misma persona": {
+    "sitios": 261,
+    "personas": 27,
+    "valor": 0.501,
+    "ic95_personas": [
+     0.453,
+     0.549
+    ],
+    "ic95_cuadros": [
+     0.454,
+     0.555
+    ]
+   },
+   "por seta, con menos de 10": {
+    "edulis": [
+     95,
+     0.06
+    ],
+    "pinophilus": [
+     29,
+     0.03
+    ],
+    "aereus": [
+     50,
+     0.32
+    ],
+    "reticulatus": [
+     87,
+     0.08
+    ]
+   }
+  }
+ },
+ "condiciones": {
+  "1_menos_del_25": true,
+  "2_aereus_menos_del_33": false,
+  "3_gana_a_un_punto_cualquiera": false
+ },
+ "aprueba": false
+}

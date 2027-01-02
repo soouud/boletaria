@@ -2,6 +2,7 @@
 
 from datetime import date, timedelta
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -177,3 +178,26 @@ def test_the_page_keeps_letters_big_enough():
 
     css = (PROJECT_ROOT / "web" / "finde.html").read_text(encoding="utf-8").split("<style>")[1].split("</style>")[0]
     assert min(float(x) for x in re.findall(r"font-size: ([\d.]+)px", css)) >= 14
+
+
+def test_the_phone_shows_the_same_weekend_as_the_web():
+    root = Path(__file__).resolve().parents[1]
+    phone = (root / "mobile" / "src" / "screens" / "WeekendScreen.tsx").read_text(encoding="utf-8")
+    page = (root / "web" / "finde.html").read_text(encoding="utf-8")
+    for words in ("Ninguna comarca destaca este fin de semana. Van de mejor a peor.", "De mejor a peor, con la previsión de hoy.",
+                  "Ahora mismo no tenemos la previsión. Esto es lo habitual en estas fechas.", "Ahora no tenemos su previsión: es lo habitual en estas fechas."):
+        assert words in phone and words in page, words
+    assert "%" not in phone.replace('"100%"', "") and "suitability" not in phone  # in words, no percentages
+    assert 'apiBaseUrl={apiBaseUrl} onOpenDayOnMap={onOpenDayOnMap}' in (root / "mobile" / "src" / "screens" / "CalendarPermitsScreen.tsx").read_text(encoding="utf-8")
+
+
+def test_the_weekend_permit_brings_what_the_assistant_needs():
+    from boletus_madrid.config import DATA_DIR, load_zones_config
+    from boletus_madrid.model.engine import BoletusEngine
+
+    eng = BoletusEngine(pilot_dir=DATA_DIR / "zones" / "soria_pinar_grande", cfg=load_zones_config()["soria_pinar_grande"])
+    today = date.today().replace(month=10, day=15)
+    permit = wk.zone_weekend("soria_pinar_grande", eng, wk.weekend_days(today), today)["permit"]
+    assert permit and permit["url"].startswith("https://") and "plan" in permit
+    if permit["plan"]:
+        assert permit["plan"]["url"] == permit["url"] and permit["plan"]["coto"] == permit["where"]

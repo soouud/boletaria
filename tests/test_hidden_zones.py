@@ -12,7 +12,8 @@ import pytest
 from boletus_madrid.config import DATA_DIR, load_species_profiles, load_zones_config
 from boletus_madrid.model.suitability import compute_static_habitat
 
-HIDDEN = ("navarra_ultzama", "navarra_erro")
+NAVARRA = ("navarra_ultzama", "navarra_erro")
+HIDDEN = (*NAVARRA, "teruel_albarracin")
 
 
 @pytest.fixture(autouse=True)
@@ -72,7 +73,7 @@ def test_los_metros_que_se_suman_salen_del_clima(zid):
     assert json.load(gzip.open(DATA_DIR / "climate" / f"{zid}_2016_2025.json.gz"))["fields"][0] == "temp_2m_c"
 
 
-@pytest.mark.parametrize("zid", HIDDEN)
+@pytest.mark.parametrize("zid", NAVARRA)
 def test_fuera_del_coto_no_se_dice_que_sea_libre(zid):
     d = np.load(DATA_DIR / "zones" / zid / "legal.npz")
     bosque = np.load(DATA_DIR / "zones" / zid / "forest.npz")["host_id"] > 0

@@ -418,7 +418,7 @@ def permisos(zid: str, cfg) -> None:
 
 
 IGN_ROADS = "https://servicios.idee.es/wfs-inspire/transportes"
-PROVINCES = {9: "Burgos", 19: "Guadalajara", 20: "Gipuzkoa", 26: "La Rioja", 31: "Navarra", 40: "Segovia", 42: "Soria"}
+PROVINCES = {9: "Burgos", 16: "Cuenca", 19: "Guadalajara", 20: "Gipuzkoa", 26: "La Rioja", 31: "Navarra", 40: "Segovia", 42: "Soria", 44: "Teruel"}
 IGN_NAMES = "https://www.ign.es/wfs-inspire/ngbe"
 
 

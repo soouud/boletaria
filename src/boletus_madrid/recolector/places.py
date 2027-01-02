@@ -276,6 +276,7 @@ _ZONE_WORDS = {
     "guadarrama_lozoya": ("valle del lozoya", "valle de lozoya"),
     "cantalojas_galve": ("sierra de ayllon", "ayllon"), "burgos_pinares": ("pinares burgos", "pinares de burgos"),
     "rioja_cameros": ("cameros", "sierra de cameros", "cebollera", "sierra de cebollera", "sierra cebollera"),
+    "teruel_albarracin": ("albarracin", "montes universales"),
 }
 
 
@@ -295,6 +296,7 @@ _PROVINCES = {
     "soria": ("soria_pinar_grande", "soria_urbion"), "segovia": ("segovia_montes",), "avila": ("avila_gredos",),
     "madrid": ("guadarrama_lozoya", "alto_guadarrama", "sierra_rincon", "sierra_oeste"),
     "guadalajara": ("cantalojas_galve",), "burgos": ("burgos_pinares",), "rioja": ("rioja_cameros",),
+    "teruel": ("teruel_albarracin",),
 }
 
 

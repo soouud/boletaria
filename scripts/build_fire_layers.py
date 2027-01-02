@@ -38,7 +38,7 @@ TILES = {  # tesela Sentinel-2 que cubre cada comarca
     "guadarrama_lozoya": "30/T/VL", "alto_guadarrama": "30/T/VL", "sierra_rincon": "30/T/VL", "segovia_montes": "30/T/VL",
     "sierra_oeste": "30/T/UK", "avila_gredos": "30/T/UK", "soria_pinar_grande": "30/T/WM", "soria_urbion": "30/T/WM",
     "cantalojas_galve": "30/T/VL", "burgos_pinares": "30/T/VM", "rioja_cameros": "30/T/WM",
-    "navarra_ultzama": "30/T/XN", "navarra_erro": "30/T/XN",
+    "navarra_ultzama": "30/T/XN", "navarra_erro": "30/T/XN", "teruel_albarracin": "30/T/XK",
 }
 SINCE = "2025-01-01"
 MIN_HA = 15.0

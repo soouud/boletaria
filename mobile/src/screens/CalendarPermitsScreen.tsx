@@ -28,6 +28,7 @@ import {
 import { getTodayIso } from "../api/client";
 import { askForPermitNotices, refreshPermitNotices } from "../permits/notices";
 import { PermitPaper } from "../permits/PermitPaper";
+import { WeekendScreen } from "./WeekendScreen";
 import { permitStatus } from "../permits/reminders";
 import { BottomSheetModal } from "../components/BottomSheetModal";
 import { LIGHT_THEME, SERIF_FONT } from "../theme";
@@ -36,6 +37,7 @@ import {
   BASE_ZONES,
   CustomZone,
   getPlanTier,
+  PermitPlan,
   PermitRecord,
   ScenarioId,
   SPECIES_GROUPS,
@@ -61,9 +63,13 @@ export interface CalendarPermitsScreenProps {
     live?: boolean;
   }) => void;
   onOpenPlans?: () => void;
+  /** Abre el asistente del permiso */
+  onGetPermit?: (plan: PermitPlan) => void;
+  /** Con qué pestaña empezar: un aviso de un permiso lleva a «Permisos» */
+  startAt?: SegmentTab;
 }
 
-type SegmentTab = "calendario" | "permisos";
+export type SegmentTab = "finde" | "calendario" | "permisos";
 type CategoryKey = "comarcas" | "favoritos";
 type PickerKind = "category" | "zone" | "species" | null;
 
@@ -206,9 +212,12 @@ export function CalendarPermitsScreen({
   onRefreshAccount,
   onOpenDayOnMap,
   onOpenPlans,
+  onGetPermit,
+  startAt = "calendario",
 }: CalendarPermitsScreenProps) {
   const isFreePlan = useMemo(() => getPlanTier(userPlan).tier === "free", [userPlan]);
-  const [segment, setSegment] = useState<SegmentTab>("calendario");
+  const [segment, setSegment] = useState<SegmentTab>(startAt);
+  useEffect(() => setSegment(startAt), [startAt]);
 
   // Initial category & zone based on favoriteZoneId
   const initialIsCustom = useMemo(
@@ -656,6 +665,17 @@ export function CalendarPermitsScreen({
       <View style={styles.topHeader}>
         <View style={styles.segmentWrap}>
           <TouchableOpacity
+            style={[styles.segmentBtn, segment === "finde" && styles.segmentBtnActive]}
+            onPress={() => {
+              setSegment("finde");
+              Haptics.selectionAsync().catch(() => {});
+            }}
+            activeOpacity={0.8}
+          >
+            <Text style={[styles.segmentText, segment === "finde" && styles.segmentTextActive]}>Este finde</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
             style={[styles.segmentBtn, segment === "calendario" && styles.segmentBtnActive]}
             onPress={() => {
               setSegment("calendario");
@@ -718,7 +738,9 @@ export function CalendarPermitsScreen({
         </View>
       </View>
 
-      {segment === "calendario" ? (
+      {segment === "finde" ? (
+        <WeekendScreen apiBaseUrl={apiBaseUrl} onOpenDayOnMap={onOpenDayOnMap} onGetPermit={onGetPermit} />
+      ) : segment === "calendario" ? (
         <ScrollView
           style={styles.scroll}
           contentContainerStyle={styles.content}

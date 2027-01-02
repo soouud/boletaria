@@ -5,8 +5,8 @@
 **En corto**
 - **No acierta la ladera:** 52 de cada 100, una moneda al aire. Un modelo que aprende de esas mismas setas tampoco lo consigue. Los mapas que existen no dicen qué rincón de un hayedo es mejor.
 - **Apareció un fallo importante:** la fórmula usa las alturas de Guadarrama. En el norte los boletus salen mucho más abajo, y daba un cero a más de la mitad de los sitios donde la gente los encuentra.
-- **La corrección funciona a medias.** Arregla tres de los cuatro boletus, pero no *B. aereus*. No está aceptada.
-- **No se pueden publicar todavía.** Lo que falta está en el apartado 7.
+- **La corrección no vale.** Se probó dos veces. En dos comarcas nuevas, Baztan y Aralar, quita los ceros pero acierta el sitio 49 de cada 100 veces. Vía cerrada (apartado 9).
+- **No se pueden publicar con el mapa de siempre.** Sí podrían salir con calendario y permisos, sin colorear laderas. Está sin decidir.
 
 ## 1. El examen, escrito antes de hacerlo
 
@@ -115,15 +115,66 @@ Hecho una sola vez, con las reglas de arriba. 261 sitios de boletus de 21 person
 
 ## 7. Qué falta para publicarlas
 
-1. ***B. aereus* en el norte:** qué árbol y cuánta sombra quiere allí. Hay que sacarlo de estudios publicados o de citas libres, no de las que ya se han mirado.
-2. **Repetir la prueba de la altitud en otra comarca sin mirar,** como Baztan o Aralar.
-3. **La corrección de las heladas,** que no se ha hecho. Hay que calcularla con las noches de otoño, como en las demás.
+1. ~~*B. aereus* en el norte: qué árbol y cuánta sombra quiere allí.~~ Hecho (apartado 8): no basta.
+2. ~~Repetir la prueba de la altitud en otra comarca sin mirar.~~ Hecho: **suspende** (apartado 9).
+3. **La corrección de las heladas.** Medida el 1-1-2027 (Ultzama, −0,32 °C; Erro, −0,39) con solo 3 y 27 heladas: sin aplicar.
 4. **Permisos:** confirmar precios de 2027 y preguntar qué rige fuera de los cotos. El mapa oficial es de enero de 2020.
 5. **Reservas naturales:** no se ha mirado si dentro hay alguna con la recogida prohibida.
 6. **Que alguien de allí mire el mapa.**
 7. **Al publicarlas:** quitar `hidden: true`, las dos líneas de `.dockerignore`, rehacer `permisos`, y añadirlas al menú del mapa (`web/app.js`) y del móvil.
 
-## 8. Límites
+## 8. Segunda corrección, escrita antes de probarla
+
+2 de enero de 2027. Este apartado se guarda en el repositorio **antes** de mirar el dato nuevo del suelo y de calcular ninguna nota en las comarcas del examen.
+
+**Qué falla en *B. aereus*,** visto en el terreno y sin volver a mirar las setas: en los bosques de Ultzama y Erro, tres reglas pensadas para el centro de España lo dejan casi a cero.
+
+| Regla | Qué pasa allí | Qué se cambia | De dónde sale |
+|---|---|---|---|
+| **Copas** | Un hayedo cerrado vale cero: 76 de cada 100 hectáreas de haya | Las mismas copas que *B. reticulatus*, el otro boletus de verano de esos bosques | En Europa templada se anota en robledales y hayedos, no en dehesas |
+| **Árbol** | La haya vale 0,15 y el roble 0,9 | **La haya pasa a 0,35** | 48 citas libres (CC0 y CC BY, sin iNaturalist) de Bélgica, Gran Bretaña, Dinamarca, Alemania, Suiza y Luxemburgo con el árbol anotado: roble, 56 %; haya, 32 %. En *B. edulis*, 29 % y 34 %. Se reparte como en *edulis*: 0,9 × (32/56) ÷ (34/29) × 0,8 |
+| **Suelo** (para los cuatro boletus) | La acidez se deduce de la roca, y la caliza deja a cero casi la mitad del robledal | **La más ácida de dos:** la que sale de la roca y la medida en los primeros 15 cm por [SoilGrids](https://www.isric.org/explore/soilgrids) (CC BY 4.0) | Con más de 1.200 litros al año, la lluvia lava la cal de arriba |
+
+La altitud se corrige como en el apartado 3. **Solo para comarcas con más de 1.200 litros al año.** Las once de la app no se tocan. **Ningún número se ajusta con las citas de Navarra.**
+
+**El examen se hace en dos comarcas que nadie ha mirado: Baztan–Bidasoa y Aralar.** Hay unas 110 citas de boletus con 250 m de error o menos desde el año 2000, unas 24 de *aereus*. Un sitio cuenta una vez y cada persona pesa como mucho diez sitios, igual que antes. Como allí no hay montado el tiempo, la nota es la del terreno (de 0 a 100).
+
+**Se acepta si se cumplen las tres:**
+1. **Menos del 25 %** de los sitios de boletus tienen menos de 10 puntos.
+2. **En *B. aereus*, menos del 33 %.**
+3. **Da más nota a los sitios de boletus que a un punto cualquiera con árboles a menos de 5 km,** con los dos márgenes por encima de 50. Así no vale con subir la nota a todo.
+
+**Además se mirará, sin que decida:** la comparación con otras setas de la misma persona; lo mismo en Ultzama y Erro; y qué aporta cada uno de los cambios.
+
+**Un cambio, anotado antes de calcular ninguna nota.** El servidor de geología del IGME está caído. La roca de las dos comarcas del examen sale de la [litología del Gobierno de Navarra](https://idena.navarra.es) (1:25.000, CC BY 4.0), traducida a acidez con la misma regla que usa la app. Solo cuentan los sitios con roca conocida, así que se queda fuera la parte guipuzcoana de Aralar.
+
+**Si aprueba,** la corrección queda aceptada para el norte húmedo. **Si suspende,** Navarra sigue oculta y se dice.
+
+## 9. El resultado: suspende otra vez
+
+2 de enero de 2027. 102 sitios de boletus de Baztan–Bidasoa y Aralar.
+
+| Condición | Sin corregir | Corregido | ¿Se cumple? |
+|---|---|---|---|
+| **1. Sitios con menos de 10 puntos** (menos del 25 %) | 67 % | **24,7 %** | **Sí**, por poco |
+| **2. En *B. aereus*** (menos del 33 %; son 19 sitios) | 28 % | 41 % | **No** |
+| **3. Gana a un punto cualquiera con árboles** (los dos márgenes por encima de 50) | 54 | **49 de cada 100** (41 a 59) | **No** |
+
+**La corrección arregla el «cero a todo», pero el mapa no sabe decir qué sitio es mejor.** 49 de cada 100 es como tirar una moneda.
+
+- **El 62 de cada 100 del apartado 4 no se repite.** Con solo la altitud, en las comarcas nuevas sale 47. Era de las citas ya miradas, y por eso no contaba como examen.
+- **En Ultzama y Erro** la segunda corrección baja los sitios con casi cero puntos del 47 al 8 %, pero también quita acierto: 53 de cada 100.
+- **Ya son tres intentos:** la fórmula de Guadarrama, la corrección de altitud y esta. Y una fórmula que aprende de las setas de allí tampoco acierta (apartado 5).
+
+**Se cierra esta vía.** No se acepta la corrección ni se busca otra. En la configuración de las dos comarcas ocultas no se cambia nada.
+
+**Lo que sí funciona allí es el calendario:** acierta la temporada 75 de cada 100 veces y el año 65, con 355 citas ([OTRAS_REGIONES.md](OTRAS_REGIONES.md)).
+
+**Cómo se podría abrir Navarra sin la altitud:** dar lo que está demostrado y quitar lo que no. Es decir, cuándo ir, permisos, tiempo, heladas y cómo llegar; y un mapa que enseñe el bosque y los cotos, **sin colorear unas laderas mejor que otras** y diciendo por qué. Es una decisión de producto y está sin tomar.
+
+Cifras en `data/validation/norte_humedo.json`; código en `research/exploracion_2026_12/navarra/n7_examen_norte.py`.
+
+## 10. Límites
 
 - **21 personas** tienen sitios de boletus que se puedan comparar. Es poco para hablar de todo Navarra.
 - Las citas tienen hasta 250 metros de error, y una ladera cambia en menos.

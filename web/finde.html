@@ -83,7 +83,7 @@
   </header>
 
   <main class="finde">
-    <div class="finde-eyebrow">Resumen semanal · 10 Comarcas</div>
+    <div class="finde-eyebrow">Resumen semanal</div>
     <h1>¿Dónde voy este fin de semana?</h1>
     <p class="finde-when" id="findeWhen" hidden></p>
     <p class="finde-lead" id="findeLead" aria-live="polite">Mirando el tiempo de las comarcas…</p>
@@ -148,6 +148,12 @@
         return a;
       }
 
+      function permitLink(permit) {
+        var a = link(permit.url, "Permiso de " + permit.where, false, true);
+        if (permit.plan) a.dataset.permitPlan = JSON.stringify(permit.plan);
+        return a;
+      }
+
       function card(z, noForecast) {
         var li = el("li", "finde-card " + z.level), top = el("div", "finde-top");
         top.append(el("h2", "", z.zone_name), el("span", "finde-level", z.level_label));
@@ -163,7 +169,7 @@
         z.warnings.forEach(function (w) { li.append(el("p", "finde-warn", w)); });
         var act = el("div", "finde-actions");
         act.append(link(z.studio_url, "Ver en el mapa", true));
-        if (z.permit) act.append(link(z.permit.url, "Permiso de " + z.permit.where, false, true));
+        if (z.permit) act.append(permitLink(z.permit));
         li.append(act);
         return li;
       }
@@ -199,5 +205,6 @@
       load();
     })();
   </script>
+  <script src="/static/permit_assistant.js?v=3"></script>
 </body>
 </html>

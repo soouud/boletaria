@@ -75,7 +75,7 @@ def _next_season(profiles: Dict[str, Any], start: date) -> Optional[Dict[str, st
         day = start + timedelta(days=ahead)
         for profile in profiles.values():
             if not is_off_season(day.timetuple().tm_yday, profile):
-                return {"species_name": profile["scientific_name"], "month": _MONTHS[day.month - 1]}
+                return {"species_name": _plain_name(profile), "month": _MONTHS[day.month - 1]}
     return None
 
 
@@ -130,7 +130,8 @@ def zone_weekend(zone_id: str, zone_eng: Any, days: List[date], today: date) -> 
     r, c = best["cell"]
     info = zone_eng.legal_info(r, c, best["day"].isoformat())
     if info.get("permit_tokens") and info.get("permit_url"):
-        out["permit"] = {"where": str(info.get("municipality") or ""), "url": str(info["permit_url"])}
+        # `plan` only if it is sold online: with it, the app helps to fill in the form
+        out["permit"] = {"where": str(info.get("municipality") or ""), "url": str(info["permit_url"]), "plan": info.get("permit_plan")}
     x, y = zone_eng.grid.rowcol_to_xy(np.array([r]), np.array([c]))
     lon, lat = utm30n_to_wgs84(x[0], y[0])
     out["studio_url"] += f"&lon={float(lon):.5f}&lat={float(lat):.5f}&inspect=1"
