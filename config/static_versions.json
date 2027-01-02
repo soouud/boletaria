@@ -1,0 +1,102 @@
+{
+ "app.js": {
+  "v": "121",
+  "sha": "e4dafc671cdefab3"
+ },
+ "compromiso_sim.js": {
+  "v": "2",
+  "sha": "aa8898e9be6cd84c"
+ },
+ "dev.js": {
+  "v": "5",
+  "sha": "1a43428f5caf454f"
+ },
+ "header_auth.js": {
+  "v": "7",
+  "sha": "fe7178066635903c"
+ },
+ "help_editorial.css": {
+  "v": "19",
+  "sha": "dadca3d589d9f513"
+ },
+ "images/boletaria_cesta_qa.png": {
+  "v": "2",
+  "sha": "c9aa93cfecbff882"
+ },
+ "images/boletus_montana.png": {
+  "v": "2",
+  "sha": "1959f1b997bc80f6"
+ },
+ "images/compromiso_micelio_sketch.jpg": {
+  "v": "2",
+  "sha": "929fcdaff6b367f6"
+ },
+ "images/help/legal_zones.png": {
+  "v": "2027",
+  "sha": "9ce03b5301ab83e6"
+ },
+ "images/help/overview_3d.png": {
+  "v": "2027",
+  "sha": "83438154bd8ef35e"
+ },
+ "images/help/soil_temp_3d.png": {
+  "v": "2027",
+  "sha": "b2b5b61c50fc4d9e"
+ },
+ "images/help/twi_3d.png": {
+  "v": "2027",
+  "sha": "af12cac13c1f9c32"
+ },
+ "images/login_boletus_blueprint_left.jpg": {
+  "v": "2",
+  "sha": "d11a2eff3b7fede1"
+ },
+ "images/login_boletus_blueprint_right.jpg": {
+  "v": "2",
+  "sha": "53c062babb0ee375"
+ },
+ "images/spot2027/shot_01_paseo.jpg": {
+  "v": "6",
+  "sha": "c4e772b5bb2e598c"
+ },
+ "images/spot2027/shot_02_coche.jpg": {
+  "v": "5",
+  "sha": "7f643624b13ea136"
+ },
+ "images/spot2027/shot_03_pino.jpg": {
+  "v": "6",
+  "sha": "4e4ec51bf6fdd23d"
+ },
+ "images/spot2027/shot_04_intriga.jpg": {
+  "v": "4",
+  "sha": "65d701ee44c4c9f5"
+ },
+ "landing_forest_scroll.css": {
+  "v": "4",
+  "sha": "bdee98ad90b86a6a"
+ },
+ "landing_forest_scroll.js": {
+  "v": "4",
+  "sha": "981b2cdf72695436"
+ },
+ "media/spot_2027_teaser.mp4": {
+  "v": "6",
+  "sha": "19f7904f1f1da5ff"
+ },
+ "permit_assistant.js": {
+  "v": "3",
+  "sha": "144eea437d45e146"
+ },
+ "studio_showcase.css": {
+  "v": "2",
+  "sha": "b06dce002846d8e7"
+ },
+ "studio_showcase.js": {
+  "v": "3",
+  "sha": "f591724e0c702c40"
+ },
+ "toc_scrollspy.js": {
+  "v": "1",
+  "sha": "ee092363ca880d9e"
+ }
+}

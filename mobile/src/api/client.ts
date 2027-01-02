@@ -22,6 +22,7 @@ const CACHE_ACCOUNT_KEY = "boletaria_mobile_cache_account_v1";
 const CACHE_FINDINGS_KEY = "boletaria_mobile_cache_findings_v1";
 const AUTH_SESSION_KEY = "boletaria_mobile_auth_session_v1";
 const AUTH_TOKEN_SECURE_KEY = "boletaria_mobile_auth_token_v1";
+const PHONE_OWNER_KEY = "boletaria_mobile_phone_owner_v1";
 const SECURE_STORE_OPTS: SecureStore.SecureStoreOptions = {
   keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY,
 };
@@ -147,7 +148,19 @@ export async function loadAuthSession(): Promise<StoredAuthSession | null> {
   }
 }
 
+/** El servidor da un token nuevo de vez en cuando a quien usa la app, para que la sesión no caduque a mitad de temporada */
+export async function keepRenewedToken(fresh: string | null, used: string | null): Promise<void> {
+  const token = (fresh || "").trim();
+  if (!token || !used || currentAuthToken !== used) return; // mientras tanto ha salido o ha entrado otra persona
+  setAuthToken(token);
+  await writeSecureAuthToken(token);
+}
+
 export async function saveAuthSession(session: StoredAuthSession): Promise<void> {
+  const email = session.email.trim().toLowerCase();
+  const owner = await AsyncStorage.getItem(PHONE_OWNER_KEY).catch(() => null);
+  if (owner && owner !== email) await forgetPrivateThings();
+  await AsyncStorage.setItem(PHONE_OWNER_KEY, email);
   const token = typeof session.accessToken === "string" ? session.accessToken.trim() : "";
   setAuthToken(token || null);
   await writeSecureAuthToken(token || null);
@@ -172,20 +185,44 @@ export async function clearStaleAuthToken(): Promise<void> {
   }
 }
 
-export async function clearAuthSession(): Promise<void> {
-  setAuthToken(null);
-  await deleteSecureAuthToken();
-  await forgetHolder().catch(() => {}); // el DNI y el nombre de los permisos, que solo están en el teléfono
-  await forgetPapers(); // y las copias de los PDF
+/** Lo que solo está en el teléfono y es de una persona */
+async function forgetPrivateThings(): Promise<void> {
+  await forgetHolder().catch(() => {}); // el DNI y el nombre de los permisos
+  await forgetPapers(); // las copias de los PDF
   await AsyncStorage.multiRemove([
-    AUTH_SESSION_KEY,
-    CACHE_ACCOUNT_KEY,
-    CACHE_FINDINGS_KEY,
     "boletaria_watched_calendar_days_v1",
     "boletaria_recolector_sessions_v1",
     "boletaria_recolector_thread_v1",
     "boletaria_recolector_active_session_v1",
   ]);
+}
+
+/** Al cerrar sesión o borrar la cuenta: no queda nada suyo */
+export async function clearAuthSession(): Promise<void> {
+  setAuthToken(null);
+  await deleteSecureAuthToken();
+  await forgetPrivateThings();
+  await AsyncStorage.multiRemove([AUTH_SESSION_KEY, CACHE_ACCOUNT_KEY, CACHE_FINDINGS_KEY, PHONE_OWNER_KEY]);
+}
+
+/**
+ * La sesión ha caducado, pero el teléfono es de la misma persona: se le pide que entre y nada más.
+ * Su permiso, su nombre y sus avisos la esperan. Si entra otra, `saveAuthSession` lo borra todo antes.
+ */
+export async function expireAuthSession(): Promise<void> {
+  const raw = await AsyncStorage.getItem(AUTH_SESSION_KEY).catch(() => null);
+  let email = "";
+  try {
+    email = String(JSON.parse(raw || "{}").email || "").trim().toLowerCase();
+  } catch {
+    // una sesión ilegible es como no saber de quién es
+  }
+  const owner = email || (await AsyncStorage.getItem(PHONE_OWNER_KEY).catch(() => null));
+  if (!owner) return clearAuthSession();
+  await AsyncStorage.setItem(PHONE_OWNER_KEY, owner);
+  setAuthToken(null);
+  await deleteSecureAuthToken();
+  await AsyncStorage.multiRemove([AUTH_SESSION_KEY, CACHE_ACCOUNT_KEY, CACHE_FINDINGS_KEY]);
 }
 
 const ENV_API_URL =
@@ -352,6 +389,7 @@ async function fetchJson<T>(
       await clearStaleAuthToken();
       return fetchJson<T>(baseUrl, path, init, timeoutMs, false);
     }
+    await keepRenewedToken(resp.headers.get("X-Boletaria-Token"), sentToken);
     const text = await resp.text();
     let data: Record<string, unknown> = {};
     if (text) {

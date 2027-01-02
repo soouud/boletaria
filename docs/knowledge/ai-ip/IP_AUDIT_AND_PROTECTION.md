@@ -2,6 +2,8 @@
 
 **Responsable:** Líder de IA y Propiedad Intelectual (`ai-ip-lead`)  
 **Alcance:** Páginas públicas de libre acceso (`web/*.html`), generador de documentos técnicos (`scripts/generate_papers.py`) y PDFs públicos (`web/docs/boletaria_paper_*.pdf`).  
+> **2 de enero de 2027.** `scripts/generate_papers.py` y los dos PDF que hacía ya no existen. Ahora hay un solo dosier, `scripts/generate_dossier.py`. Lo que sigue sobre esos ficheros es historia.
+
 **Estado:** Auditoría completada; remediación aplicada en las 7 páginas públicas editables y en `scripts/generate_papers.py` (`--edition public` por defecto); recomendaciones documentadas para `web/negocio.html` (solo lectura en este ciclo).
 
 ---

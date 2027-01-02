@@ -37,7 +37,7 @@ Opciones:
   --tag TAG               Etiqueta de imagen (por defecto: git short SHA o timestamp)
   --min-instances N       Instancias mínimas (por defecto: 0; usar 1 para cero cold starts)
   --max-instances N       Instancias máximas (por defecto: 10)
-  --storage-backend MODE  local | gcs | supabase (por defecto: supabase)
+  --storage-backend MODE  local | supabase (por defecto: supabase)
   --supabase-url URL      URL pública del proyecto Supabase
   --apple-team-id ID      Apple Developer Team ID (Universal Links)
   --android-sha256 SHA    Huella SHA-256 del keystore Android (App Links)

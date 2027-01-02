@@ -271,7 +271,7 @@ def create_app(
 
     @app.errorhandler(UnknownUserError)
     def _unknown_user(exc):
-        return jsonify({"error": "Sesión inválida o cuenta eliminada."}), 401
+        return jsonify({"error": "Sesión inválida o cuenta eliminada.", "code": "ACCOUNT_GONE"}), 401
 
     @app.errorhandler(413)
     def _payload_too_large(_exc):
@@ -281,6 +281,7 @@ def create_app(
         }), 413
 
     AUTH_COOKIE_NAME = "boletaria_token"
+    RENEWED_TOKEN_HEADER = "X-Boletaria-Token"
 
     def _set_auth_cookie(resp: Response, token: str) -> Response:
         is_prod = runs_in_production()
@@ -325,18 +326,18 @@ def create_app(
             if not token:
                 if source == "cookie" and not must_auth:
                     return "default", None, None
-                return None, None, (jsonify({"error": "Token Bearer inválido."}), 401)
+                return None, None, (jsonify({"error": "Token Bearer inválido.", "code": "SESSION_EXPIRED"}), 401)
             try:
                 claims = auth.verify_token(token)
             except InvalidTokenError as exc:
                 if source == "cookie" and not must_auth:
                     return "default", None, None
-                return None, None, (jsonify({"error": str(exc)}), 401)
+                return None, None, (jsonify({"error": str(exc), "code": "SESSION_EXPIRED"}), 401)
             uid = str(claims["user_id"])
             if claims.get("_verified_by") == "boletaria" and auth.get_user_by_id(uid) is None:
                 if source == "cookie" and not must_auth:
                     return "default", None, None
-                return None, None, (jsonify({"error": "Sesión inválida o cuenta eliminada."}), 401)
+                return None, None, (jsonify({"error": "Sesión inválida o cuenta eliminada.", "code": "ACCOUNT_GONE"}), 401)
             return uid, claims, None
 
         if must_auth:
@@ -743,7 +744,9 @@ def create_app(
         if _is_private_gate_enabled() and not _is_private_gate_public_path(req_path_low):
             if not _is_authenticated_request():
                 if req_path_low.startswith("/api/") or req_path_low.startswith("/tiles/"):
-                    return jsonify({"error": "authentication_required"}), 401
+                    _, _, err = _resolve_auth_context(require_auth=True)
+                    why = (err[0].get_json() or {}).get("code") if err else None  # expired, or the account is gone
+                    return jsonify({"error": "authentication_required", **({"code": why} if why else {})}), 401
                 raw_path = request.path or "/"
                 invite = request.args.get("invite") or ""
                 if raw_path in ("/login", "/acceso") and invite:
@@ -1343,7 +1346,13 @@ def create_app(
         if err is not None:
             return err
         assert uid is not None
-        return jsonify(_build_account_payload(uid, claims))
+        resp = make_response(jsonify(_build_account_payload(uid, claims)))
+        resp.headers["Cache-Control"] = "no-store"
+        fresh = auth.renewed_token(claims) if claims else None
+        if fresh:
+            resp.headers[RENEWED_TOKEN_HEADER] = fresh  # the phone and the browser keep it in place of the old one
+            _set_auth_cookie(resp, fresh)
+        return resp
 
     @app.route("/api/account/login", methods=["POST"])
     def account_login():

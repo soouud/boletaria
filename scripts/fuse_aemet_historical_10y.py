@@ -135,7 +135,7 @@ def fuse_zone_archive(
     """Fuse real AEMET station observations onto the complete 2016-2025 zone archive."""
     base_path = HIST_10Y_DIR / f"{zid}_{start_year}_{end_year}.json"
     if not base_path.exists():
-        raise FileNotFoundError(f"Base 10y archive missing: {base_path} (run sync_historical_10y.py first)")
+        raise FileNotFoundError(f"Base 10y archive missing: {base_path} (run build_climate_archive.py first)")
 
     base = json.loads(base_path.read_text(encoding="utf-8"))
     # Keep pristine base elevation if already fused previously

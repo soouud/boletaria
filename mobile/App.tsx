@@ -9,6 +9,7 @@ import {
   BoletariaApi,
   clearAuthSession,
   DEFAULT_SERVER_URL,
+  expireAuthSession,
   getAuthToken,
   getTodayIso,
   isLiveTenDayWindow,
@@ -131,17 +132,20 @@ function BoletariaMobileApp() {
 
   const [permitPlan, setPermitPlan] = useState<PermitPlan | null>(null);
 
-  const resetSessionToLogin = useCallback(async (shouldClearStorage: boolean) => {
+  /** `gone`: la cuenta ya no existe y se borra todo. Si solo ha caducado la sesión, los permisos y sus avisos se quedan */
+  const resetSessionToLogin = useCallback(async (gone: boolean) => {
     const hadSessionState = Boolean(
       rememberedSessionRef.current || getAuthToken()
     );
     rememberedSessionRef.current = null;
-    if (shouldClearStorage) {
+    if (gone) {
       await clearAuthSession();
+      await refreshPermitNotices([]);
+    } else {
+      await expireAuthSession();
     }
     setAuthTokenState(null);
     setPermitPlan(null);
-    await refreshPermitNotices([]);
     setAccount(null);
     setFindings([]);
     setFocusRequest(null);
@@ -160,7 +164,7 @@ function BoletariaMobileApp() {
       // If local device remembers a signed-in user but server session expired / signed out,
       // return cleanly to login instead of calling passwordless /api/account/login.
       if (!data?.user?.signed_in && rememberedSessionRef.current) {
-        await resetSessionToLogin(true);
+        await resetSessionToLogin(false);
         setConnected(true);
         return;
       }
@@ -169,7 +173,7 @@ function BoletariaMobileApp() {
       setConnected(true);
     } catch (err) {
       if (err instanceof ApiHttpError && err.status === 401) {
-        await resetSessionToLogin(true);
+        await resetSessionToLogin(err.code === "ACCOUNT_GONE");
         setConnected(true);
         return;
       }
@@ -427,8 +431,12 @@ function BoletariaMobileApp() {
             err instanceof ApiHttpError ? err.status : 503
           );
         }
-        // Offline / local preview fallback when no server is reachable at all
         setConnected(false);
+        // Sin cobertura no se inventa una cuenta: al estar vacía, borraría del teléfono los permisos guardados
+        if (!__DEV__) {
+          throw new Error("Para entrar hace falta conexión. Inténtalo donde haya cobertura: lo que tienes guardado no se pierde.");
+        }
+        // Local preview without a server, only while developing
         data = {
           user: {
             signed_in: true,

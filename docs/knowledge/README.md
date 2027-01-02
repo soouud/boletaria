@@ -36,7 +36,7 @@
 ## Decisiones Transversales y Hallazgos Críticos (2026-12-12)
 
 ### 1. Propiedad Intelectual (IP) — Regla de Oro
-- **Clasificación en 4 niveles** (`docs/knowledge/ai-ip/IP_AUDIT_AND_PROTECTION.md`): **Público** (web abierta + PDFs divulgativos), **Comercial**, **NDA** (`scripts/generate_papers.py --edition internal`) y **Secreto Industrial** (código/pesos/umbrales calibrados).
+- **Clasificación en 4 niveles** (`docs/knowledge/ai-ip/IP_AUDIT_AND_PROTECTION.md`): **Público** (web abierta + PDFs divulgativos), **Comercial**, **NDA** (documentación interna, `docs/knowledge/ai-ip/`) y **Secreto Industrial** (código/pesos/umbrales calibrados).
 - Las 7 páginas de libre acceso (`landing`, `ayuda*`, `qa`) y los PDFs públicos (`web/docs/boletaria_paper_*.pdf`) han sido saneados para **no revelar** nombres de fuentes/proveedores primarios, ecuaciones exactas ni hiperparámetros calibrados. `tests/test_api.py` incluye aserciones negativas anti-fuga.
 - **Pendiente para revisión consciente:** aplicar la tabla de 9 puntos de saneamiento sobre `web/negocio.html` documentada en `docs/knowledge/ai-ip/IP_AUDIT_AND_PROTECTION.md` §3.2.
 

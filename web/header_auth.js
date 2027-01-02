@@ -85,7 +85,20 @@
           headers.set("Authorization", "Bearer " + token);
         }
         var nextInit = Object.assign({}, init || {}, { headers: headers });
-        return nativeFetch(input, nextInit);
+        var ours = headers.get("authorization") === "Bearer " + token;
+        var method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+        return nativeFetch(input, nextInit).then(function (resp) {
+          if (!ours || getToken() !== token) return resp;
+          var fresh = resp.headers.get("X-Boletaria-Token");
+          if (fresh) setToken(fresh);
+          if (resp.status !== 401) return resp;
+          return resp.clone().json().catch(function () { return {}; }).then(function (why) {
+            if (why.code !== "SESSION_EXPIRED" && why.code !== "ACCOUNT_GONE") return resp;
+            // Sin quitar el token caducado fallaría hasta el mapa, que no necesita cuenta
+            clearToken();
+            return method === "GET" ? nativeFetch(input, init) : resp;
+          });
+        });
       } catch (_err) {
         return nativeFetch(input, init);
       }

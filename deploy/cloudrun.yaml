@@ -48,7 +48,7 @@ spec:
               value: "INFO"
             - name: MPLCONFIGDIR
               value: "/tmp/matplotlib"
-            # Storage backend para imágenes de Vision y permisos: local | gcs | supabase
+            # Storage backend para imágenes de Vision y permisos: local | supabase
             - name: BOLETARIA_STORAGE_BACKEND
               value: "supabase"
             # Bloquea cambio de plan desde cliente en producción (solo admin/webhook)

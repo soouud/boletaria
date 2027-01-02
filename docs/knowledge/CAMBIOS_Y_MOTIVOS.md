@@ -415,6 +415,26 @@ Repasa lo que se subió a `dev` el 1 de enero por la noche. Cada cosa se encontr
 - **La altitud no necesita corrección** y el mapa pone los boletus donde dice el parque.
 - **Un fallo nuestro que ha salido:** la seta de cardo vale cero por encima de 1.500 metros, y allí sale más arriba. Está sin corregir, porque cambia las once comarcas.
 
+### 1.37i Limpieza, seguridad y memoria (`4b2f3b4`, `1e78dbb`, `150cd65` y `3ff40ea`, en `dev`)
+
+- **Limpieza:** fuera 16.000 líneas que no se usaban: los guiones de los dos PDF antiguos, estilos, dibujos y las fotos de muestra de Vision. Si se vuelve a evaluar Vision con `eval_species_cv_accuracy.py`, hay que recuperarlas del historial.
+- **Memoria:** con once comarcas y 60 calendarios, de 1,50 a 1,37 GB. Las notas del mapa no cambian (0,02 puntos de 100 como mucho).
+- **Seguridad:** la sesión del móvil va en la parte cifrada del teléfono; nadie puede cambiarse el correo ni el plan al registrarse otra vez; tope de 20 MB por envío.
+- **Previsión:** a más de 15 días se enseña lo habitual y no se pide al servicio del tiempo.
+
+### 1.37j La sesión no caduca mientras se usa, y no se lleva el permiso (rama `fix/sesion-y-versiones`)
+
+- **Por qué:** la sesión duraba 30 días justos aunque se usara a diario. Al caducar, el móvil borraba el PDF del permiso, el nombre, el DNI y los avisos.
+- **Ahora se renueva sola** una vez al día mientras se usa, hasta seis meses. Después hay que volver a entrar.
+- **Si caduca, lo guardado espera.** Se borra al cerrar sesión, si se borra la cuenta o si entra otra persona. La [privacidad](../../web/privacidad.html) lo dice.
+- **Entrar sin cobertura ya no crea una cuenta inventada.** Al estar vacía, borraba los permisos guardados. Ahora dice que hace falta conexión.
+- **En la web,** una sesión caducada dejaba de cargar hasta el mapa. Ahora se suelta y sigue.
+
+### 1.37k Nadie se queda con una web vieja (misma rama)
+
+- **Por qué:** el navegador guarda un año los ficheros con `?v=`. Si cambian y el número no, la gente sigue viendo los de antes. Ya había pasado con siete.
+- **Qué:** `python3 scripts/bump_static.py` sube el número en todas las páginas, y una prueba falla si se olvida.
+
 ### 1.38 El modelo de los boletus funciona igual sin iNaturalist (estudio; la app no cambia)
 - **Por qué:** sus condiciones prohíben entrenar modelos comerciales con sus datos, y el modelo congelado aprendió en parte de ellos.
 - **Había más dependencia de la que creíamos.** Eran suyas 186 de las 1.088 citas, pero también todos los «días con gente» con que se comparaban.

@@ -4,7 +4,7 @@
 Es la base del potencial «habitual» de una fecha (mapa, ficha, chat y calendario). Va en el repositorio para que todas
 las máquinas den lo mismo: sin él, la app usaba una media mensual fija que saltaba el día 1 de cada mes.
 Datos: ERA5 y ERA5-Land (Copernicus), servidos en abierto por Open-Meteo en AWS (CC BY 4.0). Centro de cada comarca.
-Mismo formato que sync_historical_10y.py: temperatura media y mínima, lluvia, viento MEDIO diario y ET0.
+Temperatura media y mínima, lluvia, viento MEDIO diario y ET0.
 
 Uso:  pip install omfiles requests && PYTHONPATH=src:scripts python3 scripts/build_climate_archive.py
 """

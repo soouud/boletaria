@@ -28,6 +28,8 @@ from ..storage.supabase_data import StorageUnavailable, SupabaseRest, is_uuid
 
 DEFAULT_DEV_JWT_SECRET = "boletaria-local-dev-jwt-secret-change-in-production"
 DEFAULT_JWT_TTL_SECONDS = 30 * 24 * 3600  # 30 days
+RENEW_AFTER_SECONDS = 24 * 3600  # a session in use gets a new token once a day...
+MAX_SESSION_SECONDS = 180 * 24 * 3600  # ...until half a year after the password or Google login
 PBKDF2_ITERATIONS = 120_000
 GOOGLE_TOKENINFO_URL = "https://oauth2.googleapis.com/tokeninfo"
 DEFAULT_PRIVILEGED_EMAILS = "acorrochanon@gmail.com"
@@ -231,6 +233,13 @@ class LoginThrottle:
             self._failures.pop(f"mail:{str(email or '').strip().lower()}", None)
 
 
+def _default_ttl_seconds() -> int:
+    try:
+        return int(os.environ.get("BOLETARIA_JWT_TTL_SECONDS", "").strip() or DEFAULT_JWT_TTL_SECONDS)
+    except ValueError:
+        return DEFAULT_JWT_TTL_SECONDS
+
+
 def issue_jwt(
     payload: Dict[str, Any],
     *,
@@ -239,14 +248,7 @@ def issue_jwt(
 ) -> str:
     """Create a compact HS256 JWT."""
     now = int(time.time())
-    if ttl_seconds is None:
-        raw_ttl = os.environ.get("BOLETARIA_JWT_TTL_SECONDS", "").strip()
-        try:
-            ttl = int(raw_ttl) if raw_ttl else DEFAULT_JWT_TTL_SECONDS
-        except ValueError:
-            ttl = DEFAULT_JWT_TTL_SECONDS
-    else:
-        ttl = int(ttl_seconds)
+    ttl = _default_ttl_seconds() if ttl_seconds is None else int(ttl_seconds)
 
     claims = dict(payload)
     claims.setdefault("iat", now)
@@ -565,6 +567,24 @@ class AuthStore:
             "provider": str(user.get("provider") or "email"),
         }
         return issue_jwt(payload, secret=self._jwt_secret, ttl_seconds=ttl_seconds)
+
+    def renewed_token(self, claims: Dict[str, Any]) -> Optional[str]:
+        """A fresh token for a session that is being used, or None if it is not time yet or it has lasted long enough.
+
+        Without this everybody is thrown out 30 days after the login, in mid-season, even using the app every day."""
+        if claims.get("_verified_by") != "boletaria":
+            return None
+        try:
+            issued = int(claims["iat"])
+            logged_in = int(claims.get("auth_time") or issued)
+        except (KeyError, TypeError, ValueError):
+            return None
+        now = int(time.time())
+        left = logged_in + MAX_SESSION_SECONDS - now
+        if now - issued < RENEW_AFTER_SECONDS or left <= 0:
+            return None
+        keep = {k: claims[k] for k in ("sub", "email", "name", "provider") if k in claims}
+        return issue_jwt({**keep, "auth_time": logged_in}, secret=self._jwt_secret, ttl_seconds=min(_default_ttl_seconds(), left))
 
     def verify_token(self, token: str) -> Dict[str, Any]:
         return verify_jwt(
