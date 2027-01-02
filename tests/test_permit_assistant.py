@@ -72,7 +72,9 @@ def test_no_paga_ni_manda_el_dni():
     save = screen[screen.index("await createPermit("):screen.index("await onSaved()")]
     assert "holder" not in save  # ni el nombre: la pantalla promete que Boletaria no lo recibe
     client = (ROOT / "mobile" / "src" / "api" / "client.ts").read_text(encoding="utf-8")
-    assert "await forgetHolder()" in client[client.index("async function clearAuthSession"):][:300]
+    # Se borra al cerrar sesión. Lo que pasa al caducar o al entrar otra persona, en test_session_lasts.py
+    assert "await forgetPrivateThings()" in client[client.index("async function clearAuthSession"):][:300]
+    assert "await forgetHolder()" in client[client.index("async function forgetPrivateThings"):][:200]
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="sin Node")
