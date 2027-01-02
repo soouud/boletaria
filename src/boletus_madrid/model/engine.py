@@ -786,6 +786,12 @@ class BoletusEngine:
         if cached_hit is not None:
             return cached_hit
 
+        if use_live_weather and date.fromisoformat(target_iso) > date.today() + timedelta(days=15):
+            # Beyond the 15-day live forecast horizon: degrade directly to 10-year historical
+            # climatology without calling Open-Meteo or serving a wrong-season live cache.
+            use_live_weather = False
+            scenario = "climatology"
+
         if use_live_weather:
             # Serialize live weather fetches per zone engine so concurrent mobile requests
             # (/api/inspect, /api/summary, /api/forecast, /api/improving_sectors) share ONE

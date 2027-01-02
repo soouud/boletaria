@@ -66,6 +66,8 @@ def fetch_open_meteo_series(
     start = target - timedelta(days=lookback_days)
     end = target + timedelta(days=forecast_days)
     today = date.today()
+    if target > today + timedelta(days=15):
+        raise ValueError(f"Target date {target_date} exceeds Open-Meteo's 15-day forecast horizon")
 
     cdir = cache_dir or (DATA_DIR / "weather_cache")
     cdir.mkdir(parents=True, exist_ok=True)
@@ -76,7 +78,7 @@ def fetch_open_meteo_series(
     # Prefer today's unified live forecast snapshot when in the near-present/future window
     # so single-day and +10d forecast queries always read the exact same Open-Meteo run.
     req_end_cap = min(end, today + timedelta(days=15))
-    if is_live_window and live_cache_file.exists():
+    if is_live_window and start <= req_end_cap and live_cache_file.exists():
         try:
             with open(live_cache_file, "r", encoding="utf-8") as f:
                 live_payload = json.load(f)
