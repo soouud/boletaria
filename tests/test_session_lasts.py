@@ -32,17 +32,14 @@ def phone(engine, tmp_path, monkeypatch):
     auth = AuthStore(db_path=tmp_path / "auth.db", jwt_secret=SECRET)
     app = create_app(engine=engine, findings_store=FindingsStore(db_path=tmp_path / "f.db"),
                      account_store=AccountStore(account_path=tmp_path / "a.json"), auth_store=auth)
-    client = app.test_client()
+    client = app.test_client(use_cookies=False)
     made = client.post("/api/auth/register", json={"email": "ana@example.com", "password": "secreta1", "name": "Ana", "adult": True}).get_json()
-    client.delete_cookie("boletaria_token")
 
     def ask(days_old: int = 0, logged_in_days_ago: int | None = None, path: str = "/api/account", left: int = 5):
         now = int(time.time())
         extra = {} if logged_in_days_ago is None else {"auth_time": now - logged_in_days_ago * DAY}
         token = issue_jwt({"sub": made["user_id"], "email": "ana@example.com", "iat": now - days_old * DAY, "exp": now + left * DAY, **extra}, secret=SECRET)
-        r = client.get(path, headers={"Authorization": f"Bearer {token}"})
-        client.delete_cookie("boletaria_token")
-        return r
+        return client.get(path, headers={"Authorization": f"Bearer {token}"})
     ask.auth, ask.uid = auth, made["user_id"]
     return ask
 
